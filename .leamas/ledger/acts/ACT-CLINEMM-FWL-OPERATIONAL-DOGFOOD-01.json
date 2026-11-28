@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "item_ids": [
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "AWAITING_INDEPENDENT_SESSION_B",
+  "retained_obligation": "pending",
+  "note": "Operational adoption step COMPLETE for the operational integration, the actual IECR intake and the Session A checkpoint; the genuinely independent Session B has not executed. The ACT closes as an EXECUTION; the engineering obligations it addressed remain outstanding in the ledger with their own acceptance decisions. Closing this ACT is NOT acceptance of every addressed work item: FWL-FRESH-AGENT-QUALIFICATION (independent agent continuity) and FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 (authoritative cutover) remain OPEN and PENDING, FWL-CONSOLIDATED-IECR-INTAKE remains pending the operator's frontier review. The authoritative cutover was NOT activated. Authority mode remains LEGACY_AUTHORITATIVE. Evidence: .factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/ (exit-report.md + SHA256SUMS)."
+}
