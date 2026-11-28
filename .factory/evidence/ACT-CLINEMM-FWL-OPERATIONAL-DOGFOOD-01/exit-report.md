@@ -19,7 +19,7 @@ are committed; the genuinely independent Session B has not yet executed.
 | Installed Leamas version | `0.1.1-0.20261128224727-6af59a597d35` (clean build, `vcs.modified=false`) |
 | SESSION_A_HEAD | `a43ec8b3a60c1121f10234104960568d5f19784a` |
 | SESSION_B_HEAD | NOT EXECUTED |
-| FINAL_HEAD | `a43ec8b3a60c1121f10234104960568d5f19784a` |
+| FINAL_HEAD | `36d4e299753c5d3eb54814c351f4c56a186bcaeb` |
 | Authority mode | `LEGACY_AUTHORITATIVE` |
 
 The installed executable is the **operator-qualified successor**, not the
@@ -28,7 +28,9 @@ and not a sandbox-local substitute.
 
 ## 2. Working-tree state
 
-`git status --short` is empty at FINAL_HEAD. Zero deletions across the whole
+`git status --short` is empty at FINAL_HEAD. FINAL_HEAD is the commit that carries this exit
+report; the report itself is committed by that same commit, so its FINAL_HEAD
+value names the commit that contains it. Zero deletions across the whole
 ACT (`git diff --diff-filter=D 9267f7dc1..HEAD` is empty). The protected
 stash branch `recovery/protected-stash-20261117` and its worktree directory
 are preserved. No push, no merge, no tag, no history rewrite.
