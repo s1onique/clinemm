@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "recorded_at": "2026-11-28T22:59:52.194771+00:00",
+  "entry": {
+    "entry_head": "9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d",
+    "branch": "act/clinemm-fwl-cutover01",
+    "working_tree_status": "",
+    "stashes": "",
+    "worktrees": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm                  9267f7dc1 [act/clinemm-fwl-cutover01]\n/private/tmp/clinemm-stash-recovery-20261117                                8b76c9e3e [recovery/protected-stash-20261117] prunable\n/private/tmp/fwl02.3kjYK9Nh/source                                          29774ba05 (detached HEAD)\n/private/tmp/worktree-bun.7ddCHQ                                            bbdccf8a2 (detached HEAD) prunable\n/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-m31-action-first 38e726c45 [experiment/m31-action-first]\n/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-m31-bounded      0366ea506 (detached HEAD)",
+    "ancestry_note": "ENTRY_HEAD is the accepted historical integration commit 9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d itself (act/clinemm-fwl-cutover01). The frozen historical source e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 is an ancestor of it.",
+    "ancestry_of_source": "yes",
+    "integrations_since_9267f7dc1": "none \u2014 no commits after the accepted integration baseline",
+    "protected_worktrees_at_entry": {
+      "note": "Captured at entry, before any mutation of this ACT.",
+      "list": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm                  9267f7dc1 [act/clinemm-fwl-cutover01]\n/private/tmp/clinemm-stash-recovery-20261117                                8b76c9e3e [recovery/protected-stash-20261117] prunable\n/private/tmp/fwl02.3kjYK9Nh/source                                          29774ba05 (detached HEAD)\n/private/tmp/worktree-bun.7ddCHQ                                            bbdccf8a2 (detached HEAD) prunable\n/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-m31-action-first 38e726c45 [experiment/m31-action-first]\n/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-m31-bounded      0366ea506 (detached HEAD)",
+      "prunable_at_entry": [
+        "/private/tmp/clinemm-stash-recovery-20261117",
+        "/private/tmp/worktree-bun.7ddCHQ"
+      ],
+      "protected_stash_branch": "recovery/protected-stash-20261117 @ 8b76c9e3e (preserved)",
+      "later_note": "A disposable isolated checkout under /tmp was created via 'git worktree add' for the destructive negative witnesses. The host filesystem reached 100% capacity and macOS truncated that /tmp worktree's working files; the worktree was then removed and pruned. The protected stash-recovery worktree was ALREADY prunable at entry (its .git link was absent) and its branch + working files are preserved. The real repository ledger was verified intact (437 records, validation PASSED) after the event."
+    }
+  },
+  "leamas_identity": {
+    "resolved_path": "/usr/local/bin/leamas",
+    "expected_installation_path": "/usr/local/bin/leamas",
+    "version_output": "version: 0.1.0+dev.6af59a597d35.20261128T224743Z\ndeclared_version: dev\ncommit: 6af59a597d35a8142103fd4d7da6542c7e8e2875\nbuild_time: 2026-11-28T22:47:43Z",
+    "embedded_source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "build_clean": true,
+    "vcs_modified": "false",
+    "build_time": "2026-11-28T22:47:27Z",
+    "byte_size": 20187682,
+    "sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6",
+    "successor_not_historical": "6af59a597d35a8142103fd4d7da6542c7e8e2875 != 07a872ffd2125e1ab0b7f59bb8a5171c176a9bff (the historical migration consumer) \u2014 the operator-qualified successor binary is installed.",
+    "go_version": "go1.26.6",
+    "module": "github.com/s1onique/leamas v0.1.1-0.20261128224727-6af59a597d35"
+  },
+  "ledger": {
+    "ledger_root": ".leamas/ledger",
+    "canonical_json_files": 437,
+    "validation": "ledger validation PASSED",
+    "stats": "# Ledger Statistics\n\n- epics: 21\n- work items: 54\n- live work items: 54\n- archived work items: 0\n- act records: 316\n- evidence references: 4\n- unfinished obligations: 54\n- superseded work items: 0\n- ready work items: 26\n- blocked work items: 14\n- workstreams: 17"
+  },
+  "authority_mode": "LEGACY_AUTHORITATIVE",
+  "authority_mode_evidence": "AGENTS.md 'Factory Work Ledger (Leamas)' section states the authority switch has NOT been activated; .factory/migration/FWL-INSTALL/rollback.md section 2 requires explicit operator approval."
+}

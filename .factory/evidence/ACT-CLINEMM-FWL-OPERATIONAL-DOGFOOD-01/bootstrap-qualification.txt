@@ -1,0 +1,127 @@
+Factory Work Ledger — bootstrap qualification receipt
+ACT: ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01
+Date: 2026-11-28T23:07:22Z
+Leamas: version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+SHA-256: f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6
+Ledger root: .leamas/ledger (437 canonical records at the installation baseline)
+
+### B1: valid installed ledger bootstraps successfully
+Factory Work Ledger bootstrap
+  repo root    : /tmp/fwl-disp
+  ledger root  : /tmp/fwl-disp/.leamas/ledger
+  mode         : bootstrap
+  leamas       : /usr/local/bin/leamas
+  leamas ver   : version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+  metadata     : present
+  manifest     : .leamas/ledger/CANONICAL-MANIFEST.sha256 (437 frozen installation digests)
+  manifest     : frozen installation baseline CONSISTENT (437 digests)
+  manifest     : NOTE — current ledger integrity is NOT established by this manifest.
+                The ledger legitimately mutates after installation. Current integrity is
+                established by native validation, revision authority, Git-tracked canonical
+                history and registered evidence digests.
+ledger validation PASSED
+# Ledger Statistics
+
+- epics: 21
+- work items: 54
+- live work items: 54
+- archived work items: 0
+- act records: 316
+- evidence references: 4
+- unfinished obligations: 54
+- superseded work items: 0
+- ready work items: 26
+- blocked work items: 14
+- workstreams: 17
+  bootstrap complete
+  exit=0 PASS
+### B2: legitimate native checkpoint changes a canonical record; next bootstrap succeeds without rewriting the installation manifest
+checkpoint recorded on EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP (revision 2)
+  checkpoint exit=0
+Factory Work Ledger bootstrap
+  repo root    : /tmp/fwl-disp
+  ledger root  : /tmp/fwl-disp/.leamas/ledger
+  mode         : bootstrap
+  leamas       : /usr/local/bin/leamas
+  leamas ver   : version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+  metadata     : present
+  manifest     : .leamas/ledger/CANONICAL-MANIFEST.sha256 (437 frozen installation digests)
+  manifest     : frozen installation baseline CONSISTENT (437 digests)
+  manifest     : NOTE — current ledger integrity is NOT established by this manifest.
+                The ledger legitimately mutates after installation. Current integrity is
+                established by native validation, revision authority, Git-tracked canonical
+                history and registered evidence digests.
+ledger validation PASSED
+# Ledger Statistics
+
+- epics: 21
+- work items: 54
+- live work items: 54
+- archived work items: 0
+- act records: 316
+- evidence references: 4
+- unfinished obligations: 54
+- superseded work items: 0
+- ready work items: 26
+- blocked work items: 14
+- workstreams: 17
+  bootstrap complete
+  bootstrap-after-mutation exit=0 PASS
+  PASS: installation manifest NOT rewritten (M=6f64b52263df32d9e22fe696786c695e09e5057df0b123619b8ed50d9d8317b9)
+### B3: missing metadata with existing records fails without initialization or canonical byte changes
+Factory Work Ledger bootstrap
+  repo root    : /tmp/fwl-disp
+  ledger root  : /tmp/fwl-disp/.leamas/ledger
+  mode         : bootstrap
+  leamas       : /usr/local/bin/leamas
+  leamas ver   : version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+ERROR: required metadata .leamas/ledger/meta.json is MISSING but 436 canonical record(s) are present. Refusing to initialize or repair: a missing metadata file is not proof that the records were never present. Restore meta.json from Git (git checkout -- .leamas/ledger/meta.json) and re-run. 1
+  exit=1 PASS
+  PASS: meta.json NOT recreated (no initialization)
+  PASS: no other canonical byte changed
+### B4: missing executable fails without a success claim
+Factory Work Ledger bootstrap
+  repo root    : /tmp/fwl-disp
+  ledger root  : /tmp/fwl-disp/.leamas/ledger
+  mode         : bootstrap
+ERROR: 'leamas' is not on PATH — the qualified ledger executable is required; bootstrap cannot proceed. 2
+  exit=2 PASS (fails closed)
+### B5: pending recovery state is not silently discarded or initialized over
+Factory Work Ledger bootstrap
+  repo root    : /tmp/fwl-disp
+  ledger root  : /tmp/fwl-disp/.leamas/ledger
+  mode         : bootstrap
+  leamas       : /usr/local/bin/leamas
+  leamas ver   : version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+  metadata     : present
+  PENDING      : .leamas/ledger/journal/ contains uncommitted transaction state
+  PENDING      : recovery state PRESERVED. Inspect it with
+                'leamas ledger recover --root .leamas/ledger --json'.
+                Bootstrap does NOT discard or initialize over pending state.
+  recover      : {
+  "interrupted": false,
+  "ok": true,
+  "restored_files": null,
+  "rolled_back": false,
+  "tx_id": ""
+}
+ERROR: pending recovery state detected — bootstrap cannot certify the ledger until it is resolved. 1
+  exit=1 PASS (fails closed)
+witness.json
+  PASS: pending state preserved
+  PASS: no canonical byte changed
+### B6: a fresh checkout of the committed integration state bootstraps without losing tracked records
+  records before=437
+- ready work items: 26
+- blocked work items: 14
+- workstreams: 17
+  bootstrap complete
+  records after=437  exit=
+  PASS: fresh checkout bootstraps, tracked records conserved
+### B7: verify-only bootstrap leaves canonical bytes unchanged
+- blocked work items: 14
+- workstreams: 17
+  bootstrap complete
+  PASS: canonical bytes unchanged (exit=)
+
+RESULT: B1-B7 ALL PASS (7/7)

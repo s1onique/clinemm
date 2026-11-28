@@ -9,25 +9,27 @@
   "consumer_binary": "/usr/local/bin/leamas",
   "consumer_version": "0.1.0+dev.07a872ffd212.20261128T161934Z",
   "canonical_record_inventory": {
+    "scope": "FULL INSTALLATION BASELINE \u2014 every canonical JSON record tracked at the installation commit 9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d (frozen installation evidence; NOT regenerated after later ledger mutations).",
     "epics": 21,
     "items": 54,
     "acts": 316,
-    "decisions": 13,
+    "decisions": 14,
     "evidence": 4,
     "knowledge": 5,
     "migrations": 22,
     "meta": 1,
-    "_total_json": 436
+    "_total_json": 437
   },
   "persisted_checksum_manifest": {
     "path": ".leamas/ledger/CANONICAL-MANIFEST.sha256",
     "algorithm": "sha256",
-    "record_digest_count": 436,
+    "record_digest_count": 437,
     "self_excluded": [
       "CANONICAL-MANIFEST.sha256",
       ".lock"
     ],
-    "verify_command": "cd <repo> && grep -v '^#' .leamas/ledger/CANONICAL-MANIFEST.sha256 | shasum -a 256 -c -"
+    "verify_command": "cd <repo> && grep -v '^#' .leamas/ledger/CANONICAL-MANIFEST.sha256 | shasum -a 256 -c -",
+    "scope_note": "Frozen installation evidence. Verified against the installation baseline recorded in this receipt, NEVER against the live mutable ledger. The ledger legitimately mutates after installation."
   },
   "source_reference_verification": {
     "total_source_refs": 529,
@@ -148,5 +150,18 @@
       },
       "overflow_handling": "The CLI's --max-tokens does NOT truncate: it emits the full content and appends 'bootstrap exceeds the N-token budget; no required obligation was silently truncated.' The scoped projections are used instead, and omitted detail remains accessible on demand via `show`."
     }
+  },
+  "pre_integration_fwmi_inventory": {
+    "scope": "PRE-INTEGRATION FWMI MIGRATION BASELINE \u2014 the state produced by the historical FWMI v1 migration alone, before the operational integration added its own records. Conserved for provenance; not the installation baseline.",
+    "epics": 21,
+    "items": 45,
+    "acts": 316,
+    "decisions": 13,
+    "evidence": 4,
+    "knowledge": 5,
+    "migrations": 22,
+    "meta": 1,
+    "_total_json": 436,
+    "note": "The prior value of canonical_record_inventory was this pre-integration inventory (436) and it was off by one against the manifest (437) because the decision record FWL-W4-SELECTION-SEMANTICS was added after that inventory was written. The discrepancy was in the RECEIPT, not in the ledger."
   }
 }
