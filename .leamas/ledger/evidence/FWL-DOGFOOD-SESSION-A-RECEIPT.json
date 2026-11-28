@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-DOGFOOD-SESSION-A-RECEIPT",
+  "kind": "file",
+  "title": "Session A handoff receipt (ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01, W6.1) — Session A only; does not establish independent continuity",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json",
+  "sha256": "c3c1a77d659cc43f5f3ba0ade5716a5d717132c3e180c35cfad14d991a1f48f3",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Session A performs genuine ledger-based engineering work.",
+  "byte_size": 4520,
+  "verified": true
+}

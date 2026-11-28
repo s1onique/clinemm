@@ -62,7 +62,7 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — in_progress
   - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — open
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — in_progress
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side) — in_progress
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01` [task] ACT-CLINEMM-UPSTREAM-CATCHUP-RECON01 — upstream fork-distance catch-up — open

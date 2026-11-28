@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "section": "W6.1 \u2014 Session A evidence (the durable handoff)",
+  "session_role": "Session A",
+  "session_identity_note": "A scripted CLI process, a subagent or a continuation within the same conversation is NOT an independent agent session. Session B must be a genuinely separate operator-started agent session.",
+  "installed_leamas_executable": {
+    "path": "/usr/local/bin/leamas",
+    "version": "0.1.1-0.20261128224727-6af59a597d35",
+    "source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6"
+  },
+  "repository_identity": {
+    "branch": "act/clinemm-fwl-cutover01",
+    "entry_head": "9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d",
+    "session_a_head": "185bac31789b570aff530958e933df33eaed5fd5"
+  },
+  "canonical_work_item_identity": "EPIC-CLINEMM-IECR/CMP-04",
+  "checkpoint_revision": 3,
+  "checkpoint_lifecycle": "in_progress",
+  "checkpoint_summary_location": "the canonical ledger record .leamas/ledger/items/EPIC-CLINEMM-IECR__CMP-04.json (summary field, revision 3)",
+  "durable_knowledge_record": ".leamas/ledger/knowledge/FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY.json",
+  "relevant_evidence_artifacts": [
+    {
+      "artifact": ".factory/evidence/ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01/05-pck-knowledge-benchmark.md",
+      "location": "frozen historical source head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+      "role": "the historical disposition that answers the W1 PCK attribution question"
+    },
+    {
+      "artifact": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/runtime.ts:92",
+      "location": "current tree",
+      "role": "DEFAULT_PCK_DEADLINE_MS = 180_000, re-verified against the current tree"
+    }
+  ],
+  "native_validation_receipt": "leamas ledger validate -> ledger validation PASSED (22 epics, 98 work items, 316 act records, 5 evidence references, 1 superseded, 13 blocked, 489 canonical JSON files)",
+  "exact_continuation_condition": "EPIC-CLINEMM-IECR/CMP-04 is lifecycle=in_progress, acceptance=pending, revision 3, with five machine-enforced criteria. The next bounded action recorded on it is: a live capture that acquires POSITIVELY CORRELATED parent and PCK request evidence (same run, same session, distinct request identities) before any performance or knowledge-quality claim is made. The unresolved question is PCK_KNOWLEDGE_QUALITY = NOT_EXECUTED \u2014 whether the PCK closed-vocabulary atoms can express the historical findings at all was never executed. CMP-04 may be closed only on admissible live capture evidence that positively correlates the parent and PCK request identities; the historical CAPTURE_INSUFFICIENT disposition alone does not satisfy it. This ACT establishes no live provider capture, so Session B's authorized continuation is a bounded evidence-recovery or reconciliation step on this obligation, not a live provider experiment and not unrelated ClineMM application implementation.",
+  "how_session_b_discovers_this": [
+    "AGENTS.md 'Factory Work Ledger (Leamas)' names the ledger, the safe bootstrap script, the CLI and the canonical outstanding cutover obligation.",
+    "factory/scripts/fwl/ledger-bootstrap.sh bootstraps without initialization and reports the ledger inventory.",
+    "leamas ledger prime --epic EPIC-CLINEMM-IECR yields the IECR scope (about 1185 estimated tokens).",
+    "leamas ledger show --root .leamas/ledger --json 'EPIC-CLINEMM-IECR/CMP-04' yields the persisted checkpoint, criteria and continuation condition.",
+    "leamas ledger show --root .leamas/ledger --json 'EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION' yields the eight continuity criteria Session B must satisfy.",
+    "The .agents/skills/factory-work-ledger/SKILL.md 'Correction commands' section gives the verified syntax for persisting the continuation."
+  ],
+  "operator_instruction": "Start a genuinely fresh codium-clinemm task on branch act/clinemm-fwl-cutover01 at Session A commit 185bac31789b570aff530958e933df33eaed5fd5, with authority to discover and continue the persisted dogfood work. Do NOT give the new session the checkpoint contents, the source investigation result, the exact next action or the prior conversation \u2014 it must recover them from the repository.",
+  "evidence_class": "REAL_AGENT_SESSION (Session A only; the independent-continuity verdict still requires Session B)"
+}

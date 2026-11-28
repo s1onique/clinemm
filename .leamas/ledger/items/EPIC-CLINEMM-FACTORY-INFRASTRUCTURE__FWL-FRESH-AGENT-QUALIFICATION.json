@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
   "item_id": "FWL-FRESH-AGENT-QUALIFICATION",
   "title": "Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session",
-  "summary": "Independent agent-session qualification of the installed ledger. STRUCTURAL QUALIFICATION COMPLETE: 13/13 CLI checks PASSED against an isolated fixture through the real Leamas CLI (receipt: .factory/evidence/ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01/w6-qualification-receipt.txt, sha256 d51cb0ab76e5a6bd314a38cfc4aa1e16cdb8c602427929063dbfa3842aaf9fdb). STRUCTURAL EVIDENCE IS NOT AGENT-SESSION EVIDENCE: the second-session recovery was a separate CLI process against the same fixture, NOT an independent agent session, so independent agent continuity is NOT claimed. This obligation remains OPEN until a genuinely independent agent session is run and recorded. The installed ClineMM ledger was not polluted by any qualification probe.",
+  "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W6.1) — SESSION A HANDOFF. SESSION A performed genuine ledger-based engineering work: it repaired the operational bootstrap contract (7/7 qualification witnesses), restored the complete machine-enforced acceptance criteria of all nine integration-owned work items, withdrew the incorrect structural-evidence association, resolved the duplicate cutover obligations by revision-guarded unlink plus supersession, registered the actual operator-supplied IECR intake (44 work items, 8 workstreams, 1 epic, 12 exit criteria, 0 ambiguities, 0 unresolved, exact replay with zero canonical delta) and performed a bounded evidence-recovery continuation on EPIC-CLINEMM-IECR/CMP-04. SESSION A persisted and committed a meaningful checkpoint: the continuation point lives in the canonical ledger at EPIC-CLINEMM-IECR/CMP-04 (lifecycle in_progress, acceptance pending, revision 3, five machine-enforced criteria) with the durable knowledge record FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY; SESSION_A_HEAD is 185bac31789b570aff530958e933df33eaed5fd5 on branch act/clinemm-fwl-cutover01. INSTALLED EXECUTABLE IDENTITY: /usr/local/bin/leamas, 0.1.1-0.20261128224727-6af59a597d35, source commit 6af59a597d35a8142103fd4d7da6542c7e8e2875, sha256 f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6. NATIVE VALIDATION: ledger validation PASSED. AWAITING SESSION B: a genuinely independent operator-started agent session must discover the ledger through repository instructions alone, recover the outstanding obligation, relevant evidence and continuation condition, perform an authorized meaningful continuation, persist it, and supply repository-bound evidence that establishes the continuity result. The structural CLI qualification does NOT satisfy this criterion and its incorrect criterion binding has been withdrawn. Session A does not simulate Session B. EVIDENCE: .factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json",
   "kind": "task",
-  "lifecycle": "open",
+  "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 6,
+  "revision": 8,
   "acceptance_criteria": [
     "Session A performs genuine ledger-based engineering work.",
     "Session A persists and commits a meaningful checkpoint.",
@@ -26,6 +26,12 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-A-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session A performs genuine ledger-based engineering work."
     }
   ],
   "correction_actor": "codium-clinemm",
