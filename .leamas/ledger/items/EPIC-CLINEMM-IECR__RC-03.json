@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-03",
+  "title": "MiniMax Low effort serialization",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "b438681e180a828e8479a21ed7c2b375203946fb6de9358eb066e0dd9fc761bf",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-03",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "RC-03\tMiniMax Low effort serialization CLOSED Historical tested scope\t—",
+  "source_line": 59,
+  "source_detail": "Historical tested scope"
+}

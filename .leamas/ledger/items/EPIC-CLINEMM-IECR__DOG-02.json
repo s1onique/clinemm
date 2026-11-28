@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "DOG-02",
+  "title": "Credential and task-contract compliance",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "DOG",
+  "source_fingerprint": "48c73b18bb47796f037ad7adac126c9ee68c8f763b8312901b5ea5c6eb9ac5b8",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "DOG-02",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "DOG-02\tCredential and task-contract compliance QUEUED Operational safety and obligation conservation\tP1",
+  "source_line": 120,
+  "source_detail": "Operational safety and obligation conservation"
+}

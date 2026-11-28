@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CMP-01",
+  "title": "CMP-09 integrated authority and accounting",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CMP",
+  "source_fingerprint": "fc22458417d0be5ed1dc390b23ee7ab2431fe69f9fad555632c96cebff9b2c8a",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CMP-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "CMP-01\tCMP-09 integrated authority and accounting CLOSED Accepted at a47349f816\t—",
+  "source_line": 70,
+  "source_detail": "Accepted at a47349f816"
+}

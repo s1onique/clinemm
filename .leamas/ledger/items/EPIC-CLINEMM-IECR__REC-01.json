@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-01",
+  "title": "R1 instruction delivery and retention",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "2727776115c6d08ca1d184c1741750084a8142cd7df5add9226948f60da7ca82",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "REC-01\tR1 instruction delivery and retention CLOSED Delivery, not behavioral efficacy\t—",
+  "source_line": 99,
+  "source_detail": "Delivery, not behavioral efficacy"
+}

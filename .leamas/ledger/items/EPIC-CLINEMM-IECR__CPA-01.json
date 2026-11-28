@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-01",
+  "title": "Cache-preserving auxiliary inference recon",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "87c0d41cf5ca1dbbaacd83a20e15b99ea1fa8caaeee99fb742c81183737cbf23",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "CPA-01\tCache-preserving auxiliary inference recon CLOSED Accepted at 9e20409e6 and successor recon\t—",
+  "source_line": 78,
+  "source_detail": "Accepted at 9e20409e6 and successor recon"
+}

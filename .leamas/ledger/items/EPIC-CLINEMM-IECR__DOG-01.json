@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "DOG-01",
+  "title": "Round C′ P40 baseline",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "DOG",
+  "source_fingerprint": "5bcacb95ebf86bc90e031ff3a9d00cb462138efb06be4eefa732fc5db6aa4c79",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "DOG-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "DOG-01\tRound C′ P40 baseline CLOSED 101 requests, 95.94% cache-read\t—",
+  "source_line": 119,
+  "source_detail": "101 requests, 95.94% cache-read"
+}

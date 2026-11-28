@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-11",
+  "title": "Adaptive runtime reasoning allocation",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "813c48c454f052436a7bcdb12c573df97f23d90ca969bc35e24ec1b7030ac42b",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-11",
+    "confidence": "conversational"
+  },
+  "source_status": "HYPOTHESIS",
+  "source_row": "REC-11\tAdaptive runtime reasoning allocation HYPOTHESIS Depends on controlled model comparisons\tP1",
+  "source_line": 109,
+  "source_detail": "Depends on controlled model comparisons"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-09",
+  "title": "Progress-aware R2 round budget",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "74f562507a54aa65cf089a9e4877ddb847a9b26e15cdffc4814900cd6565899e",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-09",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "REC-09\tProgress-aware R2 round budget QUEUED 8+8 proposed, not selected\tP1",
+  "source_line": 107,
+  "source_detail": "8+8 proposed, not selected"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "OBS-01",
+  "title": "Arm A ordinary usage reconciliation",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "OBS",
+  "source_fingerprint": "bfa98866796388fca4f7165aca724af9f324a09823fc9726dc9a9cdd076e8750",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "OBS-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "OBS-01\tArm A ordinary usage reconciliation CLOSED 138/138 single-attempt scope\t—",
+  "source_line": 89,
+  "source_detail": "138/138 single-attempt scope"
+}

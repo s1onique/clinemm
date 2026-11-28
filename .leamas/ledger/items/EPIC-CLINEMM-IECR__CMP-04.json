@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CMP-04",
+  "title": "Historical W1 PCK attribution",
+  "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W5.5) — bounded evidence-recovery, CONTINUATION POINT. ESTABLISHED: the frozen historical source answers the W1 PCK attribution question directly. .factory/evidence/ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01/05-pck-knowledge-benchmark.md records that NO message in the frozen transcript carries 74446 input tokens with zero cache-read tokens; the nearest large zero-reuse request (msg_gsaXCS3r, 22714 input tokens / 0 cache-read) occurs AFTER the compaction timestamp and is therefore a post-compaction cold prefill of the compacted history, not a 74446-token auxiliary request. Its AMENDMENT-01 disposition is 'Historical PCK request identity: CAPTURE_INSUFFICIENT', 'Historical PCK cold-prefill duration: UNESTABLISHED', 'Historical PCK cache reuse: UNESTABLISHED'. RE-VERIFIED IN THE CURRENT TREE: DEFAULT_PCK_DEADLINE_MS = 180_000 at sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/runtime.ts:92, so the 180 s deadline claim survives. RECONCILIATION: the intake status CLOSED_INSUFFICIENT is CONSISTENT with the historical disposition — the historical request was never positively identifiable and the historical investigation was CLOSED, not reopened. UNRESOLVED QUESTION: PCK_KNOWLEDGE_QUALITY = NOT_EXECUTED — whether the PCK closed-vocabulary atoms can express the historical findings at all was never executed. NEXT BOUNDED ACTION: a live capture acquiring POSITIVELY CORRELATED parent and PCK request evidence (same run, same session, distinct request identities) before any performance claim. DETAIL: knowledge record FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY. NO PRODUCTION CODE CHANGED.",
+  "kind": "task",
+  "lifecycle": "in_progress",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 3,
+  "acceptance_criteria": [
+    "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
+    "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
+    "Any production-source claim re-verified in the current tree is cited at an exact committed location.",
+    "The unresolved question and the next bounded action are recorded durably.",
+    "No performance or knowledge-quality claim is made without positively correlated live request evidence."
+  ],
+  "workstream": "CMP",
+  "source_fingerprint": "4f57549acb0ec55da7b4993ecdd3ffd707d80480a4501dca896cedfb8ae34185",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CMP-04",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED_INSUFFICIENT",
+  "source_status": "CLOSED_INSUFFICIENT",
+  "source_row": "CMP-04\tHistorical W1 PCK attribution CLOSED_INSUFFICIENT Historical request not positively identified\tP2",
+  "source_line": 73,
+  "source_detail": "Historical request not positively identified"
+}

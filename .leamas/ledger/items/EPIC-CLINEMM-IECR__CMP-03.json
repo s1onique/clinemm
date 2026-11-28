@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CMP-03",
+  "title": "Semantic and counterevidence conservation",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CMP",
+  "source_fingerprint": "0a840bf50647b8d176b027dfc8f29b7a401f5d2c7ac85c86838a3fbd7b741bae",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CMP-03",
+    "confidence": "conversational"
+  },
+  "source_status": "LIVE_WITNESS",
+  "source_row": "CMP-03\tSemantic and counterevidence conservation LIVE_WITNESS W2 weak fallback, stronger later summary\tP1",
+  "source_line": 72,
+  "source_detail": "W2 weak fallback, stronger later summary"
+}

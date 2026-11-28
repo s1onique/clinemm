@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "DOG-05",
+  "title": "DeepSeek None versus Low trajectories",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "DOG",
+  "source_fingerprint": "7a32516ea52271b5ee777f22c5d4ad07d017622bc018df0f3d92202dabe0e954",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "DOG-05",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "DOG-05\tDeepSeek None versus Low trajectories BLOCKED OBS-06 and RC-09\tP1",
+  "source_line": 123,
+  "source_detail": "OBS-06 and RC-09"
+}

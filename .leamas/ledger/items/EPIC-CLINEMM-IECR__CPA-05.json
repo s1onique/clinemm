@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-05",
+  "title": "PCK knowledge utility qualification",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "7748194be906a8cc3ad67ec5f9483c6ac3d6a9feac1e8c249731890f1c62aa3d",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-05",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "CPA-05\tPCK knowledge utility qualification BLOCKED W1 + W2 acceptance oracles\tP1",
+  "source_line": 82,
+  "source_detail": "W1 + W2 acceptance oracles"
+}

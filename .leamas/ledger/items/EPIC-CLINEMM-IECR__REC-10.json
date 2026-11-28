@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-10",
+  "title": "Repeated recovery episode suppression",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "0c3100fa8716414a13917c546ff54797325931d13552f4a19bba947c4f020101",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-10",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "REC-10\tRepeated recovery episode suppression QUEUED Recurrence discriminator required\tP1",
+  "source_line": 108,
+  "source_detail": "Recurrence discriminator required"
+}

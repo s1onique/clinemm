@@ -8,8 +8,8 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P0",
-  "evidence_quality": "none",
-  "revision": 2,
+  "evidence_quality": "verified",
+  "revision": 3,
   "acceptance_criteria": [
     "Actual supplied conversational intake identified and preserved.",
     "Every source obligation receives an explicit reconciliation disposition.",
@@ -20,5 +20,13 @@
     "Actual canonical intake validates successfully.",
     "Exact replay does not duplicate or silently overwrite records.",
     "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "FWL-IECR-INTAKE-FIXTURE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Actual supplied conversational intake identified and preserved."
+    }
   ]
 }

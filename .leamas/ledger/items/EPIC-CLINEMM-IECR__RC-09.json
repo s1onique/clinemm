@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-09",
+  "title": "DeepSeek reasoning/tool continuity",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "ee77efd6e8ec079b0e11ca17baf29d374c9464ef3d75b78c5f5191c0d2d1ffd4",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-09",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "RC-09\tDeepSeek reasoning/tool continuity QUEUED Depends on OBS-06\tP1",
+  "source_line": 65,
+  "source_detail": "Depends on OBS-06"
+}

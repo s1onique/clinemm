@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-05",
+  "title": "Live provider HTTP-wire fidelity",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "c788a97235250b84f26421ec3eb7481debf587ce67ce2859b25e23e53399d52a",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-05",
+    "confidence": "conversational"
+  },
+  "source_status": "PARTIAL",
+  "source_row": "RC-05\tLive provider HTTP-wire fidelity PARTIAL Raw wire evidence incomplete\tP2",
+  "source_line": 61,
+  "source_detail": "Raw wire evidence incomplete"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "INT-01",
+  "title": "Final integration and exact-head artifact qualification",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "INT",
+  "source_fingerprint": "11689885ce16575171168120c5f5aae0c8e1cb1f3c321f64389f94d8c051ef2b",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "INT-01",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "INT-01\tFinal integration and exact-head artifact qualification BLOCKED Required implementation and live gates\tP1",
+  "source_line": 128,
+  "source_detail": "Required implementation and live gates"
+}

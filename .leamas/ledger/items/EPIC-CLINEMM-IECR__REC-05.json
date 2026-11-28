@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-05",
+  "title": "R2 bounded-objective selection",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "e7b10d71e935c9e4c47a863b2dabe13c4342c742d90190fa869f74ffff5e3e06",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-05",
+    "confidence": "conversational"
+  },
+  "source_status": "PARTIAL",
+  "source_row": "REC-05\tR2 bounded-objective selection PARTIAL Selection works structurally; stale objective observed\tP1",
+  "source_line": 103,
+  "source_detail": "Selection works structurally; stale objective observed"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-07",
+  "title": "Arm B controlled live recovery",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "7c5f6ddcfded88c2fe9686c5eb7b3f3b697c49cad93e340d982570dc8e821100",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-07",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "REC-07\tArm B controlled live recovery BLOCKED Freshness, accounting and artifact gates\tP1",
+  "source_line": 105,
+  "source_detail": "Freshness, accounting and artifact gates"
+}

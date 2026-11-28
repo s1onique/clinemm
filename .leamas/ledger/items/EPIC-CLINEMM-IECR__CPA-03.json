@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-03",
+  "title": "Fair B′/C′ comparison",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "d44ed427677204e2e2c365425acf5244b7d544003cb0ad4f13cf5714c3c78dfa",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-03",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "CPA-03\tFair B′/C′ comparison CLOSED B′ selected; C′ archived\t—",
+  "source_line": 80,
+  "source_detail": "B′ selected; C′ archived"
+}

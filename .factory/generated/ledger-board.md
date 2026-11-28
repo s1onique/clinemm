@@ -83,6 +83,53 @@
 
 - `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner — open
 
+## EPIC-CLINEMM-IECR — EPIC-CLINEMM-IECR
+
+- `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification — open
+- `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification — open
+- `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation — open
+- `EPIC-CLINEMM-IECR/CPA-04` [task] Live P40 prefix/cache qualification — blocked
+- `EPIC-CLINEMM-IECR/CPA-05` [task] PCK knowledge utility qualification — blocked
+- `EPIC-CLINEMM-IECR/CPA-06` [task] R2 cache-preserving auxiliary route — open
+- `EPIC-CLINEMM-IECR/CPA-07` [task] Compaction auxiliary cache preservation — open
+- `EPIC-CLINEMM-IECR/DOG-02` [task] Credential and task-contract compliance — open
+- `EPIC-CLINEMM-IECR/DOG-03` [task] MiniMax controlled comparative qualification — blocked
+- `EPIC-CLINEMM-IECR/DOG-04` [task] Thinking versus non-thinking execution — open
+- `EPIC-CLINEMM-IECR/DOG-05` [task] DeepSeek None versus Low trajectories — blocked
+- `EPIC-CLINEMM-IECR/INT-01` [task] Final integration and exact-head artifact qualification — blocked
+- `EPIC-CLINEMM-IECR/OBS-02` [task] Orphan auxiliary request attribution — open
+- `EPIC-CLINEMM-IECR/OBS-03` [task] Multi-attempt and retry accounting — open
+- `EPIC-CLINEMM-IECR/OBS-04` [task] Reasoning-exhaustion usage accounting — open
+- `EPIC-CLINEMM-IECR/OBS-05` [task] Active execution versus waiting clocks — open
+- `EPIC-CLINEMM-IECR/OBS-06` [task] DeepSeek telemetry fidelity — open
+- `EPIC-CLINEMM-IECR/RC-08` [task] Model/reasoning hot reconfiguration — open
+- `EPIC-CLINEMM-IECR/RC-09` [task] DeepSeek reasoning/tool continuity — open
+- `EPIC-CLINEMM-IECR/REC-02` [task] R1 productivity classification and effectiveness — open
+- `EPIC-CLINEMM-IECR/REC-03` [task] Output-exhaustion recovery lifecycle — open
+- `EPIC-CLINEMM-IECR/REC-04` [task] D4 one-shot output-budget escalation — open
+- `EPIC-CLINEMM-IECR/REC-05` [task] R2 bounded-objective selection — open
+- `EPIC-CLINEMM-IECR/REC-06` [task] R2 objective freshness and adherence — open
+- `EPIC-CLINEMM-IECR/REC-07` [task] Arm B controlled live recovery — blocked
+- `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry — open
+- `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget — open
+- `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression — open
+- `EPIC-CLINEMM-IECR/REC-11` [task] Adaptive runtime reasoning allocation — open
+- `EPIC-CLINEMM-IECR/CMP-01` [task] CMP-09 integrated authority and accounting — closed
+- `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution — in_progress
+- `EPIC-CLINEMM-IECR/CPA-01` [task] Cache-preserving auxiliary inference recon — closed
+- `EPIC-CLINEMM-IECR/CPA-02` [task] B′ production implementation — open
+- `EPIC-CLINEMM-IECR/CPA-03` [task] Fair B′/C′ comparison — closed
+- `EPIC-CLINEMM-IECR/DOG-01` [task] Round C′ P40 baseline — closed
+- `EPIC-CLINEMM-IECR/OBS-01` [task] Arm A ordinary usage reconciliation — closed
+- `EPIC-CLINEMM-IECR/RC-01` [task] Signed reasoning preservation — closed
+- `EPIC-CLINEMM-IECR/RC-02` [task] Reasoning identity and origin-aware replay — closed
+- `EPIC-CLINEMM-IECR/RC-03` [task] MiniMax Low effort serialization — closed
+- `EPIC-CLINEMM-IECR/RC-04` [task] Runtime reasoning/tool projection — closed
+- `EPIC-CLINEMM-IECR/RC-05` [task] Live provider HTTP-wire fidelity — open
+- `EPIC-CLINEMM-IECR/RC-06` [task] Redacted reasoning compatibility — open
+- `EPIC-CLINEMM-IECR/RC-07` [task] MiniMax native tool-protocol leakage — open
+- `EPIC-CLINEMM-IECR/REC-01` [task] R1 instruction delivery and retention — closed
+
 ## EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING — Product config / branding
 
 - `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TASK-COST-TRUTH-RECON01` [task] ACT-CLINEMM-TASK-COST-TRUTH-RECON01 — two-layer cost-provenance recon — blocked
@@ -152,6 +199,32 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard
 - `EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY/FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01` [task] ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon
 - `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner
+- `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification
+- `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification
+- `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation
+- `EPIC-CLINEMM-IECR/CPA-06` [task] R2 cache-preserving auxiliary route
+- `EPIC-CLINEMM-IECR/DOG-02` [task] Credential and task-contract compliance
+- `EPIC-CLINEMM-IECR/DOG-04` [task] Thinking versus non-thinking execution
+- `EPIC-CLINEMM-IECR/OBS-02` [task] Orphan auxiliary request attribution
+- `EPIC-CLINEMM-IECR/OBS-03` [task] Multi-attempt and retry accounting
+- `EPIC-CLINEMM-IECR/OBS-04` [task] Reasoning-exhaustion usage accounting
+- `EPIC-CLINEMM-IECR/OBS-05` [task] Active execution versus waiting clocks
+- `EPIC-CLINEMM-IECR/OBS-06` [task] DeepSeek telemetry fidelity
+- `EPIC-CLINEMM-IECR/RC-08` [task] Model/reasoning hot reconfiguration
+- `EPIC-CLINEMM-IECR/RC-09` [task] DeepSeek reasoning/tool continuity
+- `EPIC-CLINEMM-IECR/REC-02` [task] R1 productivity classification and effectiveness
+- `EPIC-CLINEMM-IECR/REC-03` [task] Output-exhaustion recovery lifecycle
+- `EPIC-CLINEMM-IECR/REC-04` [task] D4 one-shot output-budget escalation
+- `EPIC-CLINEMM-IECR/REC-05` [task] R2 bounded-objective selection
+- `EPIC-CLINEMM-IECR/REC-06` [task] R2 objective freshness and adherence
+- `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry
+- `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget
+- `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression
+- `EPIC-CLINEMM-IECR/REC-11` [task] Adaptive runtime reasoning allocation
+- `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution
+- `EPIC-CLINEMM-IECR/CPA-02` [task] B′ production implementation
+- `EPIC-CLINEMM-IECR/RC-05` [task] Live provider HTTP-wire fidelity
+- `EPIC-CLINEMM-IECR/RC-07` [task] MiniMax native tool-protocol leakage
 - `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING01` [task] EPIC-CLINEMM-BRANDING01 — visible branding umbrella
 - `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TOOL-EXECUTION-SEMANTICS01` [task] EPIC-CLINEMM-TOOL-EXECUTION-SEMANTICS01 — tool-execution semantics telemetry umbrella
 - `EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01` [task] CODE-COVERAGE-BASELINE01 — code-coverage baseline

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-02",
+  "title": "R1 productivity classification and effectiveness",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "fb9700f63f94a4d52f2f3cb2904b0417258f2116c0df2283681eb800f299baa3",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-02",
+    "confidence": "conversational"
+  },
+  "source_status": "LIVE_WITNESS",
+  "source_row": "REC-02\tR1 productivity classification and effectiveness LIVE_WITNESS Edit-centric classifier unsuitable for SRE\tP1",
+  "source_line": 100,
+  "source_detail": "Edit-centric classifier unsuitable for SRE"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-08",
+  "title": "Model/reasoning hot reconfiguration",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "29504659b4110515a0982eacb0344afc1063ce465c23c0e5da9f92e467176020",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-08",
+    "confidence": "conversational"
+  },
+  "source_status": "INVESTIGATE",
+  "source_row": "RC-08\tModel/reasoning hot reconfiguration INVESTIGATE Window reopen required, operator observation\tP1",
+  "source_line": 64,
+  "source_detail": "Window reopen required, operator observation"
+}

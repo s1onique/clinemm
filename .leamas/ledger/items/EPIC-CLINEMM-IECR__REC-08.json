@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-08",
+  "title": "Bounded automatic output-exhaustion retry",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "e842cb539d50345487cb7b2b6ff8e7b83ffcc6d7b9df25c15be8f2e3a233b1d5",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-08",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "REC-08\tBounded automatic output-exhaustion retry QUEUED B → B → 2B policy\tP1",
+  "source_line": 106,
+  "source_detail": "B → B → 2B policy"
+}

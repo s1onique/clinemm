@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "DOG-03",
+  "title": "MiniMax controlled comparative qualification",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "DOG",
+  "source_fingerprint": "f10fcb0650d1822c5135d464e933fd6249d479b2f5391c5b88cb876b732475a1",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "DOG-03",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "DOG-03\tMiniMax controlled comparative qualification BLOCKED Recovery and telemetry fidelity\tP1",
+  "source_line": 121,
+  "source_detail": "Recovery and telemetry fidelity"
+}

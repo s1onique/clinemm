@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "section": "W5 \u2014 IECR actual intake",
+  "recorded_at": "2026-11-28T23:16:07.965125+00:00",
+  "w5_1_input_custody": {
+    "operator_supplied_artifact": "iecr-board-intake-fixture.json",
+    "repository_path_preserved": ".factory/intake/iecr-board-intake-fixture.json",
+    "original_supply_path": "/Volumes/UserData/Users/chistyakov/Downloads/iecr-board-intake-fixture.json",
+    "byte_size": 21043,
+    "sha256": "bab945991714438fdf66ba5b2efcd7d2a13e484f7d8804a25c7084319bba574c",
+    "sha256_note": "Two copies exist in the operator Downloads folder ('iecr-board-intake-fixture.json' and 'iecr-board-intake-fixture (1).json'); they are byte-identical (same SHA-256). The repository copy is the canonical preserved input.",
+    "source_classification": "CONVERSATIONAL_IMPORT_UNVERIFIED",
+    "source_provenance": {
+      "filename": "Pasted text(20261126-195716).txt",
+      "sha256": "b3c6f489e7e5c124dc36e804a800bb0445ac57db239a2526c45f6e8045f74495",
+      "bytes": 21023,
+      "board_revision": "2026-11-26"
+    },
+    "source_inventory_verified": {
+      "work_items": 44,
+      "workstreams": 8,
+      "parent_epics": 1,
+      "exit_criteria": 12,
+      "CLOSED": 10,
+      "CLOSED_INSUFFICIENT": 1,
+      "historically_unfinished": 33,
+      "historically_blocked": 6,
+      "verdict": "MATCHES the expected source inventory exactly. These counts describe the SUPPLIED SOURCE INVENTORY, not the current engineering truth."
+    }
+  },
+  "w5_2_native_import_reconnaissance": {
+    "importer": "leamas ledger import-original (the native importer for the original IECR board fixture)",
+    "dry_run_text_summary": [
+      "dry run \u2014 no records written",
+      "classification: CONVERSATIONAL_IMPORT_UNVERIFIED",
+      "source work items: 44",
+      "source workstreams: 8",
+      "source epics: 1",
+      "source exit criteria: 12",
+      "distinct source statuses: 10",
+      "unfinished source records: 33",
+      "epics: 0",
+      "items: 0",
+      "skipped: 44",
+      "ambiguities: 0",
+      "unresolved references: 0",
+      "unavailable: the original fixture is not the full historical repository board",
+      "unavailable: no source dependency edges are present in the original fixture",
+      "unavailable: no evidence records or artifact identities are present in the original fixture",
+      "unavailable: no qualification outcomes are present in the original fixture",
+      "unavailable: the source board revision is a snapshot locator, not a verified repository state",
+      "unavailable: the source paste digest is recorded by the fixture, not verified by the importer"
+    ],
+    "dry_run_json": {
+      "ok": true,
+      "dry_run": true,
+      "inventory": {
+        "work_items": 44,
+        "workstreams": 8,
+        "epics": 1,
+        "exit_criteria": 12,
+        "distinct_statuses": 10,
+        "status_counts": {
+          "BLOCKED": 6,
+          "CLOSED": 10,
+          "CLOSED_INSUFFICIENT": 1,
+          "DEFERRED": 2,
+          "FINAL_PREFLIGHT": 1,
+          "HYPOTHESIS": 1,
+          "INVESTIGATE": 3,
+          "LIVE_WITNESS": 4,
+          "PARTIAL": 6,
+          "QUEUED": 10
+        },
+        "unfinished": 33,
+        "classification": "CONVERSATIONAL_IMPORT_UNVERIFIED"
+      },
+      "reconciliation_outcomes": {
+        "unchanged": 44
+      },
+      "plan_counts": {
+        "epics": null,
+        "items": null,
+        "ambiguities": null,
+        "unresolved": null,
+        "quarantined": null
+      },
+      "note_on_plan_null": "The JSON 'plan' field carries null for the plan detail arrays once the source is already imported (the importer reports a no-op plan); the plan detail is taken from the TEXT dry run, whose counts are quoted verbatim in dry_run_text_summary."
+    },
+    "importer_reported_unavailable": [
+      "the original fixture is not the full historical repository board",
+      "no source dependency edges are present in the original fixture",
+      "no evidence records or artifact identities are present in the original fixture",
+      "no qualification outcomes are present in the original fixture",
+      "the source board revision is a snapshot locator, not a verified repository state",
+      "the source paste digest is recorded by the fixture, not verified by the importer"
+    ],
+    "note": "The historical FWMI migration was NOT re-run. No new importer or FWMI package generator was developed."
+  },
+  "w5_3_reconciliation_against_current_engineering_truth": {
+    "source_board_revision": "2026-11-26",
+    "frontier_note": "The conversational intake is dated 2026-11-26; subsequent engineering work may have changed its frontier.",
+    "overlap_analysis": {
+      "method": "Title-token Jaccard comparison of all 44 intake titles against the 54 pre-existing canonical work-item titles.",
+      "matches_at_or_above_0_34": 0,
+      "conclusion": "NO existing canonical obligation overlaps an intake item. The IECR workstreams (RC reasoning, CMP compaction, CPA cache-preserving auxiliary, OBS observation/accounting, REC recovery, BEH tool-failure behaviour, DOG dogfood, INT integration) are a distinct domain from the 54 pre-existing ClineMM obligations. All 44 identities therefore legitimately become NEW canonical obligations \u2014 not because the source count demands 44 additions, but because no existing obligation represents them."
+    },
+    "disposition_per_source_item": [
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-02",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-03",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-04",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-05",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-06",
+        "source_status": "DEFERRED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "deferred",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-07",
+        "source_status": "INVESTIGATE",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-08",
+        "source_status": "INVESTIGATE",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/RC-09",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CMP-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CMP-02",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CMP-03",
+        "source_status": "LIVE_WITNESS",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CMP-04",
+        "source_status": "CLOSED_INSUFFICIENT",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "in_progress",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-02",
+        "source_status": "FINAL_PREFLIGHT",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-03",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-04",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-05",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-06",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/CPA-07",
+        "source_status": "DEFERRED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "deferred",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-02",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-03",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-04",
+        "source_status": "INVESTIGATE",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-05",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/OBS-06",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-02",
+        "source_status": "LIVE_WITNESS",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-03",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-04",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-05",
+        "source_status": "PARTIAL",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-06",
+        "source_status": "LIVE_WITNESS",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-07",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-08",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-09",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-10",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/REC-11",
+        "source_status": "HYPOTHESIS",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/BEH-01",
+        "source_status": "LIVE_WITNESS",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/DOG-01",
+        "source_status": "CLOSED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "closed",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/DOG-02",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/DOG-03",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/DOG-04",
+        "source_status": "QUEUED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "open",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/DOG-05",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      },
+      {
+        "scoped_id": "EPIC-CLINEMM-IECR/INT-01",
+        "source_status": "BLOCKED",
+        "outcome": "New canonical obligation",
+        "canonical_lifecycle": "blocked",
+        "canonical_acceptance": "pending",
+        "source_status_conserved": true
+      }
+    ],
+    "historical_acceptance_not_promoted": {
+      "source_CLOSED_items_canonical_acceptance": {
+        "pending": 10
+      },
+      "source_CLOSED_INSUFFICIENT_item": {
+        "scoped_id": "EPIC-CLINEMM-IECR/CMP-04",
+        "source_status": "CLOSED_INSUFFICIENT",
+        "canonical_lifecycle": "in_progress",
+        "canonical_acceptance": "pending",
+        "note": "NOT equated with completed engineering work."
+      },
+      "verdict": "No imported conversational claim was promoted to current engineering acceptance."
+    }
+  },
+  "w5_4_apply_and_verify": {
+    "applied": true,
+    "receipt": {
+      "nodes": 0,
+      "epics": 0,
+      "relationships": 0,
+      "blockers": 0,
+      "original_dispositions": 0,
+      "criteria": 0,
+      "exit_criteria": 0,
+      "epic_exit_criteria": 0
+    },
+    "verification": {
+      "all_44_source_identities_accounted_for": true,
+      "canonical_iecr_items_created": 44,
+      "no_silent_obligation_disappearance": true,
+      "no_duplicate_outstanding_representation": "No title-overlap existed, so no existing canonical obligation was duplicated.",
+      "parent_epic_and_workstream_structure_conserved": {
+        "epic": 1,
+        "workstreams": [
+          "BEH",
+          "CMP",
+          "CPA",
+          "DOG",
+          "INT",
+          "OBS",
+          "RC",
+          "REC"
+        ]
+      },
+      "exit_criteria_accounted_for": 12,
+      "dependencies_and_explicit_blockers_preserved": "The fixture carries no source dependency edges (importer-reported). The 6 source BLOCKED items are preserved as canonical lifecycle=blocked with their source_detail blocker text intact; the fixture's dependency information is not present to lose.",
+      "unresolved_information_durable": "All 44 records keep source_detail, source_row, source_line and source_fingerprint; the importer's 'unavailable' list records exactly what the fixture cannot supply.",
+      "historical_acceptance_not_promoted": true,
+      "native_canonical_validation": "PASSED",
+      "exact_replay": {
+        "reapplied": true,
+        "outcomes": "44x unchanged",
+        "canonical_delta_lines": 0,
+        "verdict": "Exact replay does not duplicate or silently overwrite records."
+      }
+    }
+  },
+  "w5_5_continuation_point": {
+    "selected_task": "EPIC-CLINEMM-IECR/CMP-04 \u2014 Historical W1 PCK attribution",
+    "task_kind": "bounded evidence recovery (a reconciliation task; NOT ClineMM application implementation)",
+    "canonical_obligation_identity": "EPIC-CLINEMM-IECR/CMP-04",
+    "current_engineering_state": "source_status CLOSED_INSUFFICIENT; canonical lifecycle in_progress; acceptance pending",
+    "what_was_established": [
+      "The frozen historical source answers the W1 PCK attribution question directly: no message in the frozen transcript carries 74446 input tokens with zero cache-read tokens; the nearest large zero-reuse request (msg_gsaXCS3r, 22714 input tokens / 0 cache-read) occurs AFTER the compaction timestamp and is a post-compaction cold prefill of the compacted history.",
+      "Historical disposition: PCK request identity CAPTURE_INSUFFICIENT; cold-prefill duration UNESTABLISHED; cache reuse UNESTABLISHED.",
+      "Re-verified in the CURRENT tree: DEFAULT_PCK_DEADLINE_MS = 180_000 at sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/runtime.ts:92."
+    ],
+    "evidence_references": [
+      ".factory/evidence/ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01/05-pck-knowledge-benchmark.md (at the frozen historical head)",
+      "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/runtime.ts:92 (current tree)"
+    ],
+    "ledger_records_created": [
+      "FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY (knowledge)",
+      "FWL-IECR-INTAKE-FIXTURE (evidence, bound to FWL-CONSOLIDATED-IECR-INTAKE)"
+    ],
+    "unresolved_question": "PCK_KNOWLEDGE_QUALITY = NOT_EXECUTED \u2014 whether the PCK closed-vocabulary atoms can express the historical findings at all was never executed.",
+    "next_bounded_action": "A live capture acquiring POSITIVELY CORRELATED parent and PCK request evidence (same run, same session, distinct request identities) before any performance or knowledge-quality claim is made.",
+    "reopen_or_continuation_condition": "CMP-04 remains lifecycle=in_progress with acceptance=pending. It may be closed only on admissible live capture evidence that positively correlates the parent and PCK request identities; the historical CAPTURE_INSUFFICIENT disposition alone does not satisfy it.",
+    "production_code_changed": false
+  }
+}

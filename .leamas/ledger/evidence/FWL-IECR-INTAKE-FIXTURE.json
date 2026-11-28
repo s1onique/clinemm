@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-INTAKE-FIXTURE",
+  "kind": "file",
+  "title": "Operator-supplied consolidated IECR board intake fixture (CONVERSATIONAL_IMPORT_UNVERIFIED)",
+  "relative_path": ".factory/intake/iecr-board-intake-fixture.json",
+  "sha256": "bab945991714438fdf66ba5b2efcd7d2a13e484f7d8804a25c7084319bba574c",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Actual supplied conversational intake identified and preserved.",
+  "byte_size": 21043,
+  "verified": true
+}

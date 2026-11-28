@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-02",
+  "title": "B′ production implementation",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "158696cab148394e0f868eea335f27a1fd46fd9289595cb3a0abc42b2960a72a",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-02",
+    "confidence": "conversational"
+  },
+  "source_status": "FINAL_PREFLIGHT",
+  "source_row": "CPA-02\tB′ production implementation FINAL_PREFLIGHT Original P0 closed; final block-authority discriminator pending\tP1 / P0?",
+  "source_line": 79,
+  "source_detail": "Original P0 closed; final block-authority discriminator pending"
+}

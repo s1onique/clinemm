@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-06",
+  "title": "R2 cache-preserving auxiliary route",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "4514d2c08bb829cb0be4b81a84ec062d09c06c45df56e9cce2b23aaabcf971f1",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-06",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "CPA-06\tR2 cache-preserving auxiliary route QUEUED After PCK live evidence\tP1",
+  "source_line": 83,
+  "source_detail": "After PCK live evidence"
+}

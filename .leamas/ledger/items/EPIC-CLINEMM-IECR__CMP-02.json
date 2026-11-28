@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CMP-02",
+  "title": "Live compaction/accounting qualification",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CMP",
+  "source_fingerprint": "b3ba76fd6113172183cf9f74537bb08a02a9b8ab6cae093c440376a7c2415306",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CMP-02",
+    "confidence": "conversational"
+  },
+  "source_status": "PARTIAL",
+  "source_row": "CMP-02\tLive compaction/accounting qualification PARTIAL Multi-attempt live proof outstanding\tP1",
+  "source_line": 71,
+  "source_detail": "Multi-attempt live proof outstanding"
+}

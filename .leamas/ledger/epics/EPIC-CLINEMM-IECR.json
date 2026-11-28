@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "title": "EPIC-CLINEMM-IECR",
+  "priority": "P2",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Reasoning and tool continuity qualified across required provider routes",
+    "Explicit thinking configuration reaches the actual provider request",
+    "Provider usage, reasoning and physical-attempt accounting reconciled",
+    "Active execution time separated from operator waiting",
+    "PCK cache improvement established through live engine evidence",
+    "Engineering knowledge and counterevidence conserved across compaction",
+    "Bounded output-exhaustion recovery qualified live",
+    "R1 recognizes meaningful non-edit engineering progress",
+    "R2 selects fresh objectives and avoids unproductive recurrence",
+    "Comparative model trajectories evaluated against identical correctness oracles",
+    "Operational safety and task-contract compliance conserved",
+    "Exact-head release artifact qualified; temporary forensic instrumentation removed or explicitly retained"
+  ]
+}

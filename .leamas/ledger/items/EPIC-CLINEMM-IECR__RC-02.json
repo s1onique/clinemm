@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-02",
+  "title": "Reasoning identity and origin-aware replay",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "1045f30389027531eaeb1cad59fa086f16aa9f047066b50d2116c43243445aa9",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-02",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "RC-02\tReasoning identity and origin-aware replay CLOSED Accepted at 0524b32\t—",
+  "source_line": 58,
+  "source_detail": "Accepted at 0524b32"
+}

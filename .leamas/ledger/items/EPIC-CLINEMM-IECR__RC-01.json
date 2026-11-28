@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-01",
+  "title": "Signed reasoning preservation",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "4a11721137a10e375458af681e1f6797abd8a5d032cc8a0730213d8750d97646",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-01",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "RC-01\tSigned reasoning preservation CLOSED Accepted at 8b929059e\t—",
+  "source_line": 57,
+  "source_detail": "Accepted at 8b929059e"
+}

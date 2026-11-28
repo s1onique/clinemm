@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-06",
+  "title": "Redacted reasoning compatibility",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "999e4bbfa91694008b303aaede50aa6ac74406f5afa27c9bc10971b5efcba912",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-06",
+    "confidence": "conversational"
+  },
+  "source_status": "DEFERRED",
+  "source_row": "RC-06\tRedacted reasoning compatibility DEFERRED No current blocking witness\tP2",
+  "source_line": 62,
+  "source_detail": "No current blocking witness"
+}

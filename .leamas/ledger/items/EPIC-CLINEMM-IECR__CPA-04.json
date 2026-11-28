@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "CPA-04",
+  "title": "Live P40 prefix/cache qualification",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "CPA",
+  "source_fingerprint": "c04e2cdc806b6e11435f5605238ba6e4b803a9b039fb1c179b477f97ed1686a6",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "CPA-04",
+    "confidence": "conversational"
+  },
+  "source_status": "BLOCKED",
+  "source_row": "CPA-04\tLive P40 prefix/cache qualification BLOCKED CPA-02, capture readiness and source acceptance\tP1",
+  "source_line": 81,
+  "source_detail": "CPA-02, capture readiness and source acceptance"
+}

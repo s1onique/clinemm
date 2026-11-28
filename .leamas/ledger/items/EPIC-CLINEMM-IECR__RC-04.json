@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "RC-04",
+  "title": "Runtime reasoning/tool projection",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "RC",
+  "source_fingerprint": "4cc4268bc414d9fd1b849ea0b1ce01caac23841b30d9df5f1825bbf1b86e1cdd",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "RC-04",
+    "confidence": "conversational"
+  },
+  "terminal_disposition": "CLOSED",
+  "source_status": "CLOSED",
+  "source_row": "RC-04\tRuntime reasoning/tool projection CLOSED Accepted at 4b634a589\t—",
+  "source_line": 60,
+  "source_detail": "Accepted at 4b634a589"
+}

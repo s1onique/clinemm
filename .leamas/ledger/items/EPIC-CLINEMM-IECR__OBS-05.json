@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "OBS-05",
+  "title": "Active execution versus waiting clocks",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "OBS",
+  "source_fingerprint": "b185eec78940005c850d759e66d67e7b84b88078a7bcd06330633a67784f31d3",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "OBS-05",
+    "confidence": "conversational"
+  },
+  "source_status": "QUEUED",
+  "source_row": "OBS-05\tActive execution versus waiting clocks QUEUED Historical timestamps insufficient\tP1",
+  "source_line": 93,
+  "source_detail": "Historical timestamps insufficient"
+}

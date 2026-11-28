@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "REC-04",
+  "title": "D4 one-shot output-budget escalation",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "REC",
+  "source_fingerprint": "342c8bb705cd817fc690173eb2abecc1621bee4d325e5430a70e5bbe3b752316",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "REC-04",
+    "confidence": "conversational"
+  },
+  "source_status": "PARTIAL",
+  "source_row": "REC-04\tD4 one-shot output-budget escalation PARTIAL Structural pass; live qualification pending\tP1",
+  "source_line": 102,
+  "source_detail": "Structural pass; live qualification pending"
+}

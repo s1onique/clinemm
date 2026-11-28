@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "OBS-04",
+  "title": "Reasoning-exhaustion usage accounting",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "OBS",
+  "source_fingerprint": "2e3e07b3570ddd361272bafc6381a9bddc5e170706f316cffbbf732b2af5de91",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "OBS-04",
+    "confidence": "conversational"
+  },
+  "source_status": "INVESTIGATE",
+  "source_row": "OBS-04\tReasoning-exhaustion usage accounting INVESTIGATE Zero output despite thinking blocks\tP1",
+  "source_line": 92,
+  "source_detail": "Zero output despite thinking blocks"
+}

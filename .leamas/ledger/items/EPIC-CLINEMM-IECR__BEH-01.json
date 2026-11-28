@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "BEH-01",
+  "title": "Repeated tool failure classification",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "BEH",
+  "source_fingerprint": "e66ad3d1c3804e847c9ad933e107f4d34d694a183c71fb548677dd8020a811e2",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "BEH-01",
+    "confidence": "conversational"
+  },
+  "source_status": "LIVE_WITNESS",
+  "source_row": "BEH-01\tRepeated tool failure classification LIVE_WITNESS Repeated zsh equals-expansion errors\tP1",
+  "source_line": 114,
+  "source_detail": "Repeated zsh equals-expansion errors"
+}

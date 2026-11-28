@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "OBS-02",
+  "title": "Orphan auxiliary request attribution",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "OBS",
+  "source_fingerprint": "950390c77d44d1ca48704eecc8836e321c89aca012b3e011c5e847a2300caeac",
+  "provenance": {
+    "source": "Pasted text(20261126-195716).txt",
+    "source_id": "OBS-02",
+    "confidence": "conversational"
+  },
+  "source_status": "PARTIAL",
+  "source_row": "OBS-02\tOrphan auxiliary request attribution PARTIAL Historical orphan plus PCK capture joins\tP1",
+  "source_line": 90,
+  "source_detail": "Historical orphan plus PCK capture joins"
+}
