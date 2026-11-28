@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W3-DISPOSITION-E7-E8-E9-CHAIN-PRESERVED",
+  "title": "OPERATIONAL DISPOSITION (W3): missing E7 prerequisite — explicit blocker and the E8 -\u003e E9 -\u003e ELMIZATION02 progression are preserved",
+  "rationale": "CONSERVATIVE OPERATIONAL DEFAULT, NOT A RESOLUTION OF THE UNDERLYING ENGINEERING QUESTION. E7 has no committed definition anywhere in the frozen historical source (every textual match is a substring of 'CYCLE7'), as recorded by FWL-W2-AMBIGUITY-E7-MISSING-PREREQUISITE. OPERATIONAL DISPOSITION: the explicit blocker on E8 is PRESERVED, and the E8 -\u003e E9 -\u003e ELMIZATION02 progression is PRESERVED exactly. E7 is NOT invented from its identifier; its actual obligation is recovered only when the architecture lane is resumed. No engineering decision is implied by this disposition.",
+  "item_id": "EPIC-CLINEMM-ARCHITECTURE/E8",
+  "revision": 1
+}

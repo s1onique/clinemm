@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W3-DISPOSITION-R0-DEFERRED-RECON",
+  "title": "OPERATIONAL DISPOSITION (W3): Seatbelt R0 — incomplete acceptance-criteria coverage preserved, deferred reconnaissance candidate",
+  "rationale": "CONSERVATIVE OPERATIONAL DEFAULT, NOT A RESOLUTION OF THE UNDERLYING ENGINEERING QUESTION. The source records no acceptance-criterion set for the R0 execution-obligation propagation obligation (source_row 'DEFER / NOT_STARTED / RECON_REQUIRED', criteria_coverage UNKNOWN), as recorded by FWL-W2-AMBIGUITY-R0-INCOMPLETE-CRITERIA. OPERATIONAL DISPOSITION: the incomplete acceptance-criteria coverage is PRESERVED as-is and the obligation is retained as a DEFERRED RECONNAISSANCE CANDIDATE. No repair is dispatched until the real obligation is established; no criteria are invented here. The imported source provenance is untouched.",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SINGLE-R0-EXECUTION-OBLIGATION-PROPAGATION",
+  "revision": 1
+}

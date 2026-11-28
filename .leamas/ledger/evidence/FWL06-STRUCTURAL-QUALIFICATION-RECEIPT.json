@@ -7,9 +7,9 @@
   "sha256": "d51cb0ab76e5a6bd314a38cfc4aa1e16cdb8c602427929063dbfa3842aaf9fdb",
   "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown.",
   "byte_size": 3083,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown."
 }

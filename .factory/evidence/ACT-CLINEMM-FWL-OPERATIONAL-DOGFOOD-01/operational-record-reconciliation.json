@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "section": "W2.1/W2.5 \u2014 operational record reconciliation (BEFORE and AFTER)",
+  "epic": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "defect": "The previous repeatable-flag defect caused the nine integration-owned work items to carry INCOMPLETE machine-enforced acceptance criteria. Only one criterion survived per item; the remaining intended mandatory conditions exist only in summary prose, which is not machine-enforced.",
+  "records": {
+    "FWL-AUTHORITATIVE-CUTOVER-APPROVAL": {
+      "revision": 7,
+      "lifecycle": "blocked",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "A reversible activation procedure is executed and its rollback is verified."
+      ],
+      "dependencies": [
+        {
+          "kind": "blocks",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT"
+        },
+        {
+          "kind": "blocks",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "FWL-LINK-CORRECTION-RECEIPT",
+          "class": "structural",
+          "criterion": ""
+        },
+        {
+          "evidence_id": "FWL-LINK-CORRECTION-RECEIPT-02",
+          "class": "structural",
+          "criterion": "Explicit written operator approval naming the effective commit."
+        }
+      ],
+      "blockers": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending",
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending"
+      ]
+    },
+    "FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2": {
+      "revision": 2,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "A reversible activation procedure is executed and its rollback is verified."
+      ],
+      "dependencies": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE"
+        }
+      ],
+      "evidence": [],
+      "blockers": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending"
+      ]
+    },
+    "FWL-CONSOLIDATED-IECR-INTAKE": {
+      "revision": 1,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index."
+      ],
+      "dependencies": [],
+      "evidence": [],
+      "blockers": null
+    },
+    "FWL-CROSS-REPOSITORY-DEPLOYMENT": {
+      "revision": 2,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "No ClineMM-specific record is copied into a foreign repository's ledger."
+      ],
+      "dependencies": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "evidence": [],
+      "blockers": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ]
+    },
+    "FWL-FRESH-AGENT-QUALIFICATION": {
+      "revision": 4,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "The result is recorded as ledger evidence and reported separately from the structural qualification."
+      ],
+      "dependencies": [],
+      "evidence": [
+        {
+          "evidence_id": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT",
+          "class": "structural",
+          "criterion": "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown."
+        },
+        {
+          "evidence_id": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02",
+          "class": "structural",
+          "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification."
+        }
+      ],
+      "blockers": null
+    },
+    "FWL-GENERATOR-PIPELINE-CLEANUP": {
+      "revision": 1,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "The cleanup does not alter the historical source head the package reconciles FROM."
+      ],
+      "dependencies": [],
+      "evidence": [],
+      "blockers": null
+    },
+    "FWL-HISTORICAL-RENDERING-IMPROVEMENT": {
+      "revision": 1,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "No historical evidence content is deleted in the repair."
+      ],
+      "dependencies": [],
+      "evidence": [],
+      "blockers": null
+    },
+    "FWL-MCP-GUI-INTEGRATION": {
+      "revision": 2,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "The GUI work surface cannot become a second independently mutable authority."
+      ],
+      "dependencies": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "evidence": [],
+      "blockers": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ]
+    },
+    "FWL-SUPPLEMENTAL-HISTORICAL-INTAKE": {
+      "revision": 1,
+      "lifecycle": "open",
+      "acceptance": "pending",
+      "acceptance_criteria": [
+        "No historical decision or knowledge is rewritten, dropped or promoted to acceptance."
+      ],
+      "dependencies": [],
+      "evidence": [],
+      "blockers": null
+    }
+  },
+  "after": [
+    {
+      "item": "FWL-AUTHORITATIVE-CUTOVER-APPROVAL",
+      "revision": {
+        "before": 7,
+        "after": 11
+      },
+      "lifecycle": {
+        "before": "blocked",
+        "after": "blocked"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "withdrawn"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 9
+      },
+      "dependencies_before": [
+        {
+          "kind": "blocks",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT"
+        },
+        {
+          "kind": "blocks",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION"
+        }
+      ],
+      "dependencies_after": [],
+      "evidence_before": [
+        "FWL-LINK-CORRECTION-RECEIPT",
+        "FWL-LINK-CORRECTION-RECEIPT-02"
+      ],
+      "evidence_after": [
+        "FWL-LINK-CORRECTION-RECEIPT",
+        "FWL-LINK-CORRECTION-RECEIPT-02"
+      ],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+      "blockers_before": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending",
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending"
+      ],
+      "blockers_after": null
+    },
+    {
+      "item": "FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+      "revision": {
+        "before": 2,
+        "after": 4
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "in_progress"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 9
+      },
+      "dependencies_before": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE"
+        }
+      ],
+      "dependencies_after": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE"
+        }
+      ],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending"
+      ],
+      "blockers_after": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending"
+      ]
+    },
+    {
+      "item": "FWL-CONSOLIDATED-IECR-INTAKE",
+      "revision": {
+        "before": 1,
+        "after": 2
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 9
+      },
+      "dependencies_before": [],
+      "dependencies_after": [],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": null,
+      "blockers_after": null
+    },
+    {
+      "item": "FWL-CROSS-REPOSITORY-DEPLOYMENT",
+      "revision": {
+        "before": 2,
+        "after": 3
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 4
+      },
+      "dependencies_before": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "dependencies_after": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ],
+      "blockers_after": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ]
+    },
+    {
+      "item": "FWL-FRESH-AGENT-QUALIFICATION",
+      "revision": {
+        "before": 4,
+        "after": 6
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 8
+      },
+      "dependencies_before": [],
+      "dependencies_after": [],
+      "evidence_before": [
+        "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT",
+        "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02"
+      ],
+      "evidence_after": [
+        "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02"
+      ],
+      "withdrawn_criterion_bindings": [
+        "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown."
+      ],
+      "superseded_by": null,
+      "blockers_before": null,
+      "blockers_after": null
+    },
+    {
+      "item": "FWL-GENERATOR-PIPELINE-CLEANUP",
+      "revision": {
+        "before": 1,
+        "after": 2
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 3
+      },
+      "dependencies_before": [],
+      "dependencies_after": [],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": null,
+      "blockers_after": null
+    },
+    {
+      "item": "FWL-HISTORICAL-RENDERING-IMPROVEMENT",
+      "revision": {
+        "before": 1,
+        "after": 2
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 3
+      },
+      "dependencies_before": [],
+      "dependencies_after": [],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": null,
+      "blockers_after": null
+    },
+    {
+      "item": "FWL-MCP-GUI-INTEGRATION",
+      "revision": {
+        "before": 2,
+        "after": 3
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 3
+      },
+      "dependencies_before": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "dependencies_after": [
+        {
+          "kind": "requires",
+          "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+        }
+      ],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ],
+      "blockers_after": [
+        "dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending"
+      ]
+    },
+    {
+      "item": "FWL-SUPPLEMENTAL-HISTORICAL-INTAKE",
+      "revision": {
+        "before": 1,
+        "after": 2
+      },
+      "lifecycle": {
+        "before": "open",
+        "after": "open"
+      },
+      "acceptance": {
+        "before": "pending",
+        "after": "pending"
+      },
+      "criteria_count": {
+        "before": 1,
+        "after": 3
+      },
+      "dependencies_before": [],
+      "dependencies_after": [],
+      "evidence_before": [],
+      "evidence_after": [],
+      "withdrawn_criterion_bindings": [],
+      "superseded_by": null,
+      "blockers_before": null,
+      "blockers_after": null
+    }
+  ],
+  "w2_5_verification": {
+    "every_intended_criterion_present": true,
+    "no_unsupported_evidence_association": true,
+    "exactly_one_outstanding_cutover_obligation": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 (acceptance=pending, lifecycle=in_progress)",
+    "historical_duplicate_discoverable": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL (superseded_by V2, acceptance=withdrawn, criteria 9, both evidence associations conserved)",
+    "no_unresolved_accidental_relationship_direction": "V1's two erroneous inverted outgoing edges withdrawn via revision-guarded unlink (actor codium-clinemm); V2 keeps 'requires FWL-CONSOLIDATED-IECR-INTAKE'; the two deferred items keep 'requires V2'",
+    "no_implicit_downstream_authority": "Supersession did not grant the deferred items any authority: they still require V2, and V2 is not accepted.",
+    "native_validation": "PASSED",
+    "no_unrelated_imported_record_changed": "git diff --name-only shows exactly 10 changed canonical records: the 9 integration-owned work items + the 1 evidence record whose criterion binding was withdrawn. No imported record was mutated."
+  }
+}

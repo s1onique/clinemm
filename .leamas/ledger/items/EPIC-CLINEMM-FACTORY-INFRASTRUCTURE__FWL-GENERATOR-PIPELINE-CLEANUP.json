@@ -9,8 +9,10 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 2,
   "acceptance_criteria": [
-    "The cleanup does not alter the historical source head the package reconciles FROM."
+    "The cleanup does not alter the historical source head the package reconciles FROM.",
+    "The generator writers become order-independent or fail loudly on out-of-order invocation.",
+    "Running the writers out of order can no longer silently produce an incomplete package."
   ]
 }

@@ -58,9 +58,8 @@
 ## EPIC-CLINEMM-FACTORY-INFRASTRUCTURE — Factory infrastructure
 
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board) — blocked
-  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending
-  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — open
+  - superseded by EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — in_progress
   - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — open
@@ -194,11 +193,6 @@
 
 - BLOCKED on `DIRAC-EDITING-RECON01`.
 - dependency EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01 is pending
-
-## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board)
-
-- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending
-- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending
 
 ## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)
 

@@ -9,8 +9,16 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 2,
   "acceptance_criteria": [
+    "Actual supplied conversational intake identified and preserved.",
+    "Every source obligation receives an explicit reconciliation disposition.",
+    "Existing canonical overlap is resolved without duplicate outstanding obligations.",
+    "Historical status and source provenance are conserved.",
+    "No unverified conversational acceptance is promoted.",
+    "Unresolved prerequisites and criteria remain visible.",
+    "Actual canonical intake validates successfully.",
+    "Exact replay does not duplicate or silently overwrite records.",
     "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index."
   ]
 }

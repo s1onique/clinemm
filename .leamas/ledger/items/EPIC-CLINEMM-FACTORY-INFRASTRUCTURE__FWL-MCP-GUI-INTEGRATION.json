@@ -9,9 +9,11 @@
   "acceptance": "pending",
   "priority": "P3",
   "evidence_quality": "none",
-  "revision": 2,
+  "revision": 3,
   "acceptance_criteria": [
-    "The GUI work surface cannot become a second independently mutable authority."
+    "The GUI work surface cannot become a second independently mutable authority.",
+    "The GUI surface is a projection of the canonical ledger, never an independently editable work state.",
+    "MCP exposure is not dispatched before the authoritative cutover is approved."
   ],
   "dependencies": [
     {

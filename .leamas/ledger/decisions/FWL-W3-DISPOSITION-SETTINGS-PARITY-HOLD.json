@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W3-DISPOSITION-SETTINGS-PARITY-HOLD",
+  "title": "OPERATIONAL DISPOSITION (W3): settings-surface parity — HOLD pending targeted reconciliation",
+  "rationale": "CONSERVATIVE OPERATIONAL DEFAULT, NOT A RESOLUTION OF THE UNDERLYING ENGINEERING QUESTION. The source conflict between the epic detail file's OPEN/HOLD_FOR_EXECUTION placement and the board frontier table's CLOSED_V2 claim remains open and is recorded by the earlier decision FWL-W2-AMBIGUITY-SETTINGS-PARITY-STATUS. OPERATIONAL DISPOSITION: HOLD. This lane is not dispatched for implementation on the basis of EITHER historical claim; a targeted reconciliation of the two committed representations is required first. The obligation stays visible and unresolved in the ledger; no engineering decision is implied by this disposition and the imported source provenance is untouched.",
+  "item_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+  "revision": 1
+}

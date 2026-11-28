@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W3-DISPOSITION-EDITOR-TOOL-AWAITING-LIVE-SPECIMEN",
+  "title": "OPERATIONAL DISPOSITION (W3): editor-tool approval friction — WAITING_FOR_LIVE_SPECIMEN",
+  "rationale": "CONSERVATIVE OPERATIONAL DEFAULT, NOT A RESOLUTION OF THE UNDERLYING ENGINEERING QUESTION. The source disagreement recorded by FWL-W2-AMBIGUITY-EDITOR-TOOL-NEXT-VS-HOLD (epic detail file 'NEXT / HIGH' versus board frontier 'HOLD') remains unresolved. OPERATIONAL DISPOSITION: WAITING_FOR_LIVE_SPECIMEN. No reproduction is manufactured and no speculative repair is started; the lane waits for a real live specimen of the friction. The obligation stays visible and unresolved; the imported source provenance is untouched.",
+  "item_id": "EPIC-CLINEMM-APPROVAL-PROTECTION/EDITOR-TOOL-APPROVAL-FRICTION-RECON01",
+  "revision": 1
+}

@@ -9,22 +9,25 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 4,
+  "revision": 6,
   "acceptance_criteria": [
+    "Session A performs genuine ledger-based engineering work.",
+    "Session A persists and commits a meaningful checkpoint.",
+    "Session B is a genuinely independent agent session.",
+    "Session B discovers the ledger through repository instructions without receiving the prior conversation or checkpoint contents.",
+    "Session B correctly recovers the outstanding obligation, relevant evidence and continuation condition.",
+    "Session B performs an authorized meaningful continuation and persists it.",
+    "Session identities and repository-bound evidence establish the continuity result.",
     "The result is recorded as ledger evidence and reported separately from the structural qualification."
   ],
   "evidence": [
-    {
-      "evidence_id": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown."
-    },
     {
       "evidence_id": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02",
       "quality": "verified",
       "class": "structural",
       "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification."
     }
-  ]
+  ],
+  "correction_actor": "codium-clinemm",
+  "correction_note": "Structural CLI qualification does not establish independent agent continuity. The receipt is a 13/13 structural CLI check against an isolated fixture; its second-session recovery was a separate CLI process, NOT an independent agent session. Evidence identity, artifact bytes, artifact digest and historical association are conserved; only the incorrect criterion binding is withdrawn."
 }

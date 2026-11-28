@@ -9,8 +9,10 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 2,
   "acceptance_criteria": [
-    "No historical evidence content is deleted in the repair."
+    "No historical evidence content is deleted in the repair.",
+    "The legacy board satisfies its own markdown validator (scripts/check-epic-board-markdown.py) with zero issues.",
+    "The repair is confined to rendering; no engineering obligation, decision or evidence is altered."
   ]
 }

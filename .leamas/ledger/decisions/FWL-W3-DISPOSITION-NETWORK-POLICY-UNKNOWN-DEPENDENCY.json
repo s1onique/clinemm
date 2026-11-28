@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W3-DISPOSITION-NETWORK-POLICY-UNKNOWN-DEPENDENCY",
+  "title": "OPERATIONAL DISPOSITION (W3): network-policy hardening — deferred status and UNKNOWN dependency coverage retained",
+  "rationale": "CONSERVATIVE OPERATIONAL DEFAULT, NOT A RESOLUTION OF THE UNDERLYING ENGINEERING QUESTION. The obligation is imported with priority P0, lifecycle open, acceptance deferred, source_qualification UNKNOWN and dependency_coverage UNKNOWN, and the committed source does not state which prerequisites it depends on (MIGRATION-297ea0f37aa8da63 classifies it as 'unresolved / incomplete_dependency_coverage: UNKNOWN'), as recorded by FWL-W2-AMBIGUITY-NETWORK-POLICY-COVERAGE. OPERATIONAL DISPOSITION: the DEFERRED status and the UNKNOWN dependency coverage are RETAINED. UNKNOWN does not mean known empty — the dependency set is not asserted to be complete or to be absent. No engineering decision is implied by this disposition.",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/NETWORK-POLICY-HARDENING",
+  "revision": 1
+}
