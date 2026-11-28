@@ -1,0 +1,107 @@
+Factory Work Ledger — B5 recording CLI witness (pending recovery state)
+ACT: ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01
+Witness script: factory/scripts/fwl/bootstrap-recover-witness.sh
+Leamas: version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z
+SHA-256: f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6
+
+PURPOSE
+  The pending-recovery branch of factory/scripts/fwl/ledger-bootstrap.sh used
+  to invoke `leamas ledger recover` while REPORTING pending recovery state.
+  `recover` is a canonical mutation operation: it rolls back or restores the
+  files of an interrupted transaction. A bootstrap that reports pending state
+  must not also mutate the ledger it is reporting on -- least of all in
+  --verify-only mode, whose whole contract is "change nothing".
+
+METHOD
+  A RECORDING WRAPPER is installed around the `leamas` executable, so every
+  invocation the bootstrap makes is captured verbatim into a call log. The
+  bootstrap is then run against a DISPOSABLE ledger carrying pending recovery
+  state, in BOTH modes (ordinary and --verify-only).
+
+  The disposable ledger is built at <tmp>/disp with the script under test at
+  <tmp>/disp/factory/scripts/fwl/ledger-bootstrap.sh, because the bootstrap
+  derives its REPO_ROOT from its own location on disk. That makes the
+  bootstrap's derived repo root the disposable root; the installed ledger is
+  never reachable from it. The disposable ledger carries a valid meta.json so
+  the run reaches the pending-recovery branch instead of stopping at the
+  earlier metadata gate.
+
+ASSERTIONS (per run)
+  1. the bootstrap exited NONZERO (fails closed on pending recovery state);
+  2. the call log contains ZERO `recover` invocations;
+  3. the call log contains NO other canonical mutation operation
+     (init / import / import-original / import-interchange / migrate-board /
+      reconcile);
+  4. the pending recovery state on disk is byte-for-byte UNCHANGED;
+  5. no canonical record byte changed.
+
+NEGATIVE CONTROL -- THE WITNESS WAS PROVEN ABLE TO FAIL
+  The same witness was run against the ORIGINAL (defective) bootstrap, taken
+  from the pre-correction commit. It FAILED as required, detecting exactly two
+  recover invocations -- one in ordinary mode, one in verify-only mode:
+
+      mode=ordinary exit=1
+      mode=verify-only exit=1
+      recorded leamas invocations:
+          --version
+          ledger recover --root .leamas/ledger --json
+          --version
+          ledger recover --root .leamas/ledger --json
+      recover invocations       : 2 (required: 0)
+      RESULT: FAIL
+      WITNESS EXIT=1
+
+  A witness that cannot fail proves nothing; this one was shown to fail on the
+  defect it exists to catch, and to pass only once the defect was removed.
+
+=== FIXED BOOTSTRAP -- ORDINARY MODE ===
+Factory Work Ledger bootstrap
+  repo root    : <disposable>/disp
+  ledger root  : <disposable>/disp/.leamas/ledger
+  mode         : bootstrap
+  leamas       : <wrapper>/bin/leamas
+  metadata     : present
+  PENDING      : .leamas/ledger/journal/ contains uncommitted transaction state
+  PENDING      : recovery state PRESERVED and UNTOUCHED.
+                Bootstrap does NOT discard, roll back, restore or initialize over pending state.
+                The pending state is left exactly as it is on disk.
+                Resolve it deliberately, under operator authority, with:
+                  'leamas ledger recover --root .leamas/ledger --json'
+                (that command is a CANONICAL MUTATION and is deliberately NOT run here).
+ERROR: pending recovery state detected -- bootstrap cannot certify the ledger until it is resolved. 1
+  exit=1 PASS (fails closed)
+
+=== FIXED BOOTSTRAP -- VERIFY-ONLY MODE ===
+Factory Work Ledger bootstrap
+  repo root    : <disposable>/disp
+  ledger root  : <disposable>/disp/.leamas/ledger
+  mode         : verify-only
+  leamas       : <wrapper>/bin/leamas
+  metadata     : present
+  PENDING      : .leamas/ledger/journal/ contains uncommitted transaction state
+  PENDING      : recovery state PRESERVED and UNTOUCHED.
+                Bootstrap does NOT discard, roll back, restore or initialize over pending state.
+                The pending state is left exactly as it is on disk.
+                Resolve it deliberately, under operator authority, with:
+                  'leamas ledger recover --root .leamas/ledger --json'
+                (that command is a CANONICAL MUTATION and is deliberately NOT run here).
+ERROR: pending recovery state detected -- bootstrap cannot certify the ledger until it is resolved. 1
+  exit=1 PASS (fails closed)
+
+=== RECORDED CALL LOG (fixed bootstrap, both modes) ===
+--version
+--version
+
+  recover invocations       : 0 (required: 0)
+  canonical mutation calls  : 0 (required: 0)
+  pending state sha256      : 500ef6b5daa19d047af7d1691221d334177d755697bc7ef4a1c647d7a0c65918 (preserved: identical)
+  canonical record sha256   : 5013fcf0dbe3421178717e4bcb1b1280a392cf2fb27564cfe6d629f3d7de4cfc (preserved: identical)
+
+RESULT: PASS (zero recover invocations in ordinary and verify-only modes)
+WITNESS EXIT=0
+
+CONTRACT CHANGE
+  The bootstrap's contract header now states rule 4b: this script invokes NO
+  canonical mutation operation, and in particular NEVER invokes
+  `leamas ledger recover`. Pending recovery state is REPORTED and PRESERVED;
+  resolving it is a separate, operator-authorized action outside this script.

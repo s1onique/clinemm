@@ -19,19 +19,52 @@ are committed; the genuinely independent Session B has not yet executed.
 | Installed Leamas version | `0.1.1-0.20261128224727-6af59a597d35` (clean build, `vcs.modified=false`) |
 | SESSION_A_HEAD | `a43ec8b3a60c1121f10234104960568d5f19784a` |
 | SESSION_B_HEAD | NOT EXECUTED |
-| FINAL_HEAD | `36d4e299753c5d3eb54814c351f4c56a186bcaeb` |
 | Authority mode | `LEGACY_AUTHORITATIVE` |
 
 The installed executable is the **operator-qualified successor**, not the
 historical migration consumer (`07a872ffd2125e1ab0b7f59bb8a5171c176a9bff`)
 and not a sandbox-local substitute.
 
+### 1a. Handoff ancestry (actual, verifiable)
+
+A file **cannot name the commit that publishes it**: the commit does not exist
+until the file is written, and writing the file changes the commit. An earlier
+revision of this report tried to name its own publication commit and the name
+went stale the moment a later correction commit superseded it. This report
+therefore records the **ancestry that is actually observable** and lets the
+reader resolve the publication commit from Git.
+
+| Role | Commit | How to resolve it |
+|---|---|---|
+| Historical integration entry | `9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d` | `ENTRY_HEAD` — named, stable. |
+| Session A handoff commit | `a43ec8b3a60c1121f10234104960568d5f19784a` | `SESSION_A_HEAD` — named, stable. |
+| Session A checkpoint commit | `185bac31789b570aff530958e933df33eaed5fd5` | The commit that carried the Session A checkpoint into the ledger. |
+| Exit-report publication commit | *(not named here by design)* | `git log --format='%H %s' -- .factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/exit-report.md` — the most recent commit that touched this file **is** the publication commit. |
+| Terminal handoff commit | *(not named here by design)* | `git log --format='%H %s' -1` on the branch, or `git rev-parse HEAD` at the time of handoff. |
+
+The two unnamed rows are deliberate: naming them here would recreate the
+self-reference that made an earlier revision of this report wrong. The
+commands in the right-hand column resolve them unambiguously and are
+independent of this document's contents.
+
+**Inventory of the handoff surface** — the artifacts a successor session
+needs, all tracked in Git:
+
+| Artifact | Purpose |
+|---|---|
+| `.factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/exit-report.md` | This report. |
+| `.factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json` | The Session A durable handoff receipt (checkpoint, continuation condition, discovery path). |
+| `.factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/bootstrap-qualification.txt` | The bootstrap qualification transcript. |
+| `.factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/SHA256SUMS` | Digests of every artifact in this directory. |
+| `factory/scripts/fwl/ledger-bootstrap.sh` | The safe bootstrap (never initializes; never invokes a canonical mutation). |
+| `factory/scripts/fwl/bootstrap-recover-witness.sh` | The B5 recording CLI witness (zero `recover` invocations, both modes). |
+| `.agents/skills/factory-work-ledger/SKILL.md` | The operating contract and verified CLI syntax. |
+| `.factory/migration/FWL-INSTALL/rollback.md` | Activation / rollback procedure, preconditions and post-activation criteria separated. |
+
 ## 2. Working-tree state
 
-`git status --short` is empty at FINAL_HEAD. FINAL_HEAD is the commit that carries this exit
-report; the report itself is committed by that same commit, so its FINAL_HEAD
-value names the commit that contains it. Zero deletions across the whole
-ACT (`git diff --diff-filter=D 9267f7dc1..HEAD` is empty). The protected
+`git status --short` is empty at the handoff commit. Zero deletions across the
+whole ACT (`git diff --diff-filter=D 9267f7dc1..HEAD` is empty). The protected
 stash branch `recovery/protected-stash-20261117` and its worktree directory
 are preserved. No push, no merge, no tag, no history rewrite.
 
@@ -126,12 +159,37 @@ token-budget infrastructure was introduced.
 | B2 legitimate native checkpoint, then a bootstrap that does NOT rewrite the installation manifest | PASS |
 | B3 missing metadata with existing records fails without initialization or canonical byte change | PASS |
 | B4 missing executable fails without a success claim | PASS (exit 2) |
-| B5 pending recovery state is not silently discarded or initialized over | PASS |
+| B5 pending recovery state is not silently discarded or initialized over | PASS (recording CLI witness; ZERO `recover` invocations in ordinary AND verify-only modes) |
 | B6 a fresh checkout of the committed integration state bootstraps without losing tracked records | PASS (437 -> 437) |
 | B7 verify-only bootstrap leaves canonical bytes unchanged | PASS |
 
 Destructive negative controls ran against a DISPOSABLE ledger, never against
 the installed ledger.
+
+### 7a. B5 correction — the bootstrap no longer recovers
+
+The B5 witness was re-run as a **recording CLI witness**
+(`factory/scripts/fwl/bootstrap-recover-witness.sh`) after a reproduced defect:
+the pending-recovery branch of the bootstrap invoked `leamas ledger recover`
+while *reporting* pending recovery state, including in `--verify-only` mode.
+`recover` is a canonical mutation operation — it rolls back or restores the
+files of an interrupted transaction — so a bootstrap that reports pending state
+must not also mutate the ledger it is reporting on.
+
+| Property | Result |
+|---|---|
+| `recover` invocations, ordinary mode | 0 (was 1) |
+| `recover` invocations, verify-only mode | 0 (was 1) |
+| Other canonical mutation invocations (`init`, `import`, `import-original`, `import-interchange`, `migrate-board`, `reconcile`) | 0 |
+| Pending recovery state | preserved byte-for-byte |
+| Canonical record bytes | unchanged |
+| Bootstrap exit code, both modes | 1 (fails closed) |
+
+The witness was **proven able to fail**: run against the original defective
+bootstrap it detected exactly 2 `recover` invocations and exited 1. A witness
+that cannot fail proves nothing. Full transcript in
+`b5-recover-witness.txt`; the original defective B5 transcript is retained
+verbatim in `bootstrap-qualification.txt` as provenance.
 
 Other gates: `factory:fwl02:test` 73/73 PASS; `verify:repository-hygiene:test`
 9/9 PASS; `verify:fwl02-typecheck` clean; `leamas ledger validate` PASSED;
@@ -186,7 +244,12 @@ mutable work state. The generated board is a derived read-only projection.
 
 ## 12. Exact operator activation procedure
 
-See `.factory/migration/FWL-INSTALL/rollback.md` §2. In short:
+See `.factory/migration/FWL-INSTALL/rollback.md` §2. The procedure is split
+into **preconditions** (checkable BEFORE activation, §2.1) and
+**post-activation acceptance criteria** (outcomes of the activation, §2.1a) —
+they are no longer conflated in one list.
+
+**Preconditions (§2.1) — all must hold before the activation is performed:**
 
 1. `leamas ledger validate` passes.
 2. `factory/scripts/fwl/ledger-bootstrap.sh` exits 0.
@@ -194,11 +257,20 @@ See `.factory/migration/FWL-INSTALL/rollback.md` §2. In short:
 4. Every open item's lifecycle/acceptance reviewed by the operator.
 5. The five W2 ambiguity rulings recorded.
 6. `EPIC-CLINEMM-IECR` registered under `FWL-CONSOLIDATED-IECR-INTAKE` (done).
+7. The explicit operator cutover approval is **recorded** as a ledger decision
+   (an *input* to the activation).
+
+**Activation steps (§2.2):**
+
 7. Record the approval as a ledger decision; point AGENTS.md at the ledger and
    declare the mode `LEDGER_AUTHORITATIVE`; keep the generated board as the
    navigation surface; reconcile the ACT closure hook to `leamas ledger close`;
    replace the legacy board gate with the ledger-native equivalent ONLY once
    ledger-native correctness obligations are established.
+
+**Post-activation acceptance criteria (§2.1a) — verified AFTER the activation,
+not before it:**
+
 8. Satisfy all nine acceptance criteria of
    `FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2`, including the explicit operator
    approval and the executed-and-verified activation.
@@ -213,6 +285,13 @@ validate the resulting state; resume work only under a single declared
 authority. Rollback must never delete `.leamas/ledger`, reinitialize the
 ledger, reimport old data over evolved state, discard post-cutover decisions
 or evidence, or treat reverting the installation commit as semantic rollback.
+
+Rollback is **path-scoped to the authority-integration paths** (`AGENTS.md`,
+`factory/scripts/fwl/`, `.factory/migration/FWL-INSTALL/`,
+`.agents/skills/factory-work-ledger/`). It is deliberately NOT a blanket
+`git revert` of the integration or cutover commit: such a revert would
+indiscriminately revert canonical engineering records — decisions, evidence
+associations and checkpoints that the ledger exists to conserve.
 
 Qualified in a disposable ledger: the ledger directory was not deleted, a
 post-cutover decision survived, the ledger was not reinitialized, validation

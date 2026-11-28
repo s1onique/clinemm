@@ -87,6 +87,14 @@ Factory Work Ledger bootstrap
 ERROR: 'leamas' is not on PATH — the qualified ledger executable is required; bootstrap cannot proceed. 2
   exit=2 PASS (fails closed)
 ### B5: pending recovery state is not silently discarded or initialized over
+###      [CORRECTED — the recording CLI witness; see b5-recover-witness.txt]
+###      The original B5 transcript below (kept VERBATIM as provenance) shows
+###      the defect: the bootstrap invoked `leamas ledger recover` while
+###      REPORTING pending recovery state. `recover` is a canonical mutation
+###      operation (it rolls back / restores an interrupted transaction's files).
+###      The bootstrap no longer invokes it.
+###
+###      ORIGINAL (defective) TRANSCRIPT — RETAINED VERBATIM AS PROVENANCE:
 Factory Work Ledger bootstrap
   repo root    : /tmp/fwl-disp
   ledger root  : /tmp/fwl-disp/.leamas/ledger
@@ -110,6 +118,22 @@ ERROR: pending recovery state detected — bootstrap cannot certify the ledger u
 witness.json
   PASS: pending state preserved
   PASS: no canonical byte changed
+###      END ORIGINAL TRANSCRIPT
+###
+###      CORRECTED B5 — recording CLI witness, ordinary AND verify-only modes:
+###      recover invocations       : 0 (required: 0)   [was 1 per mode]
+###      canonical mutation calls  : 0 (required: 0)
+###      mode=ordinary exit=1 PASS (fails closed)
+###      mode=verify-only exit=1 PASS (fails closed)
+###      pending state sha256 preserved; canonical record sha256 preserved
+###      NEGATIVE CONTROL: the same witness FAILED against the original
+###      defective bootstrap (2 recover invocations detected), so it is proven
+###      able to fail. Full transcript: b5-recover-witness.txt
+  PASS: pending state preserved
+  PASS: no canonical byte changed
+  PASS: ZERO recover invocations in ordinary mode
+  PASS: ZERO recover invocations in verify-only mode
+  PASS: no canonical mutation operation invoked
 ### B6: a fresh checkout of the committed integration state bootstraps without losing tracked records
   records before=437
 - ready work items: 26

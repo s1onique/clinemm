@@ -32,11 +32,24 @@ all 22 historical epic detail documents are **untouched and preserved**.
 
 ### Rollback (before cutover)
 
-Reverting the integration commit restores the pre-ACT state completely. The
-ledger is additive:
+Rollback is a **targeted, path-scoped** reversal. It is NOT a blanket
+`git revert` of the integration commit: the integration commit also carried
+canonical ledger records, registered evidence and the historical ACT
+evidence, and reverting it wholesale would **indiscriminately revert canonical
+engineering records** — discarding decisions, evidence associations and
+checkpoints that the ledger is supposed to conserve.
+
+Revert only the *authority-integration* paths that are actually in scope for
+the suspension, and leave the canonical records alone:
 
 ```bash
-git revert --no-edit <integration-commit>
+# Revert the authority-integration paths ONLY. Review the path list before
+# running it; do NOT use `git revert` on the whole commit.
+git checkout HEAD~1 -- \
+  AGENTS.md \
+  factory/scripts/fwl/ \
+  .factory/migration/FWL-INSTALL/ \
+  .agents/skills/factory-work-ledger/
 ```
 
 **DO NOT** deactivate the ledger by deleting `.leamas/ledger`. The ledger
@@ -53,7 +66,10 @@ declaration* (see §3), not the records.
 approval.** The operator approves the cutover in writing, naming the commit at
 which it takes effect.
 
-### 2.1 Preconditions
+### 2.1 Preconditions (checkable BEFORE activation)
+
+Every item below must hold **before** §2.2 is executed. Each is verifiable in
+the current state, without performing the activation.
 
 - [ ] `leamas ledger validate` passes.
 - [ ] `factory/scripts/fwl/ledger-bootstrap.sh` exits 0.
@@ -68,6 +84,28 @@ which it takes effect.
       registered. It is registered as `EPIC-CLINEMM-IECR` (44 work items, 8
       workstreams, 12 exit criteria) under the obligation
       `FWL-CONSOLIDATED-IECR-INTAKE`.
+- [ ] The explicit operator cutover approval is **recorded** (as a ledger
+      decision, per §2.2 step 1). This is a precondition because it is an
+      *input* to the activation, not a consequence of it.
+
+### 2.1a Post-activation acceptance criteria (checkable ONLY AFTER activation)
+
+These are **outcomes** of §2.2. They are NOT preconditions and must NOT be
+used to gate the decision to activate — listing them as preconditions would be
+circular, since the activation cannot be "executed and verified" before it has
+been executed. They are satisfied by performing §2.2 and then verifying it.
+
+- [ ] The authority declaration in `AGENTS.md` reads `LEDGER_AUTHORITATIVE`,
+      and the legacy board is frozen as the preserved historical record.
+- [ ] `leamas ledger validate` still passes after the activation.
+- [ ] `factory/scripts/fwl/ledger-render-board.sh --check` still reports
+      in-sync after the activation.
+- [ ] The ledger-native validators have replaced the legacy board gate
+      (§2.2 step 5), and no existing validator has been disabled without its
+      replacement being established.
+- [ ] The activation is executed and verified: the declared authority mode in
+      the repository matches the mode the operator approved, and the generated
+      projection is regenerated from the canonical ledger.
 - [ ] The canonical outstanding cutover obligation
       `FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` has every one of its nine
       machine-enforced acceptance criteria satisfied, including
@@ -118,8 +156,14 @@ git rev-parse HEAD:.leamas/ledger            # the committed ledger tree
 
 # 4. Revert or suspend the authority declaration.
 #    Change AGENTS.md's authority mode back to LEGACY_AUTHORITATIVE and
-#    revert the cutover commit in the normal, reviewed way:
-git revert --no-edit <cutover-commit>
+#    restore the authority-integration paths ONLY. Do NOT `git revert` the
+#    cutover commit wholesale: that would indiscriminately revert canonical
+#    engineering records (decisions, evidence associations, checkpoints).
+git checkout <pre-cutover-commit> -- \
+  AGENTS.md \
+  factory/scripts/fwl/ \
+  .factory/migration/FWL-INSTALL/ \
+  .agents/skills/factory-work-ledger/
 
 # 5. Reconcile post-cutover changes before permitting another mutable authority.
 #    Every decision, knowledge record, evidence association and checkpoint
@@ -141,7 +185,11 @@ factory/scripts/fwl/ledger-render-board.sh --check
 - reinitialize the ledger (`leamas ledger init` is destructive);
 - reimport old historical data over evolved canonical state;
 - discard post-cutover decisions or evidence;
-- treat reverting the original installation commit as semantic rollback.
+- treat reverting the original installation commit as semantic rollback;
+- **revert canonical engineering records indiscriminately** — a blanket
+  `git revert` of the integration or cutover commit. Rollback is path-scoped to
+  the authority-integration paths; canonical records are conserved, never
+  reverted as a side effect.
 
 The ledger records survive the rollback (they are additive) and can be
 re-activated later without re-running the historical migration.

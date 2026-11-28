@@ -141,8 +141,12 @@ later changes: a stale evidence record blocks `accept`. Consequences:
 record, otherwise it errors with `insufficient or inadmissible evidence`.
 
 `archive` is fail-closed too: an item whose `acceptance` is not `accepted` cannot
-be archived (`unfinished obligation may not be archived`). Use
-`archive --transfer-to <item>` to conserve the obligation of an unfinished record.
+be archived (`unfinished obligation may not be archived`). The `--transfer-to`
+flag exists, but for an unfinished record the CLI **rejects** it
+(`unfinished-work archival transfers are disabled in this release`), so it is
+NOT a usable workaround for an unaccepted item. An unfinished obligation is
+conserved by leaving it open, or by `supersede --by <survivor>`, which keeps
+the obsolete record discoverable with its criteria and evidence intact.
 
 ## Workflow
 
@@ -159,6 +163,13 @@ fails closed on missing metadata, a missing qualified executable, pending
 recovery state or a validation failure, and it does not compare the live
 mutable ledger against the frozen installation manifest. It prints the
 authority-mode-relevant inventory without touching a canonical byte.
+
+It also invokes **no canonical mutation operation** — in particular it NEVER
+runs `leamas ledger recover`, which rolls back or restores the files of an
+interrupted transaction. Pending recovery state is **reported and preserved**;
+resolving it is a separate, operator-authorized action. The recording CLI
+witness `factory/scripts/fwl/bootstrap-recover-witness.sh` proves zero
+`recover` invocations in both ordinary and `--verify-only` mode.
 
 Discover the repository and ledger identity, then read a **compact**
 projection. Full historical Markdown ingestion is forbidden as the ordinary
@@ -349,9 +360,15 @@ leamas ledger reopen --id "$ITEM" --expect-revision "$REV"
 
 Archive **only genuinely retired obligations**. An item whose acceptance is
 not `accepted` cannot be archived (`unfinished obligation may not be
-archived`). Use `archive --transfer-to <item>` to conserve the obligation of
-an unfinished record; unfinished-work archival transfer remains unsupported
-in this release.
+archived`).
+
+`--transfer-to` is **not** the way to retire an unfinished obligation. The flag
+exists, but the CLI refuses it for a record whose acceptance is not `accepted`:
+`unfinished-work archival transfers are disabled in this release`. To conserve
+the obligation of an unfinished record, either leave it open, or use
+`supersede --by <survivor>` (see "Supersession" above), which keeps the
+obsolete record discoverable with its criteria and evidence associations
+intact.
 
 ```bash
 leamas ledger archive --id "$ITEM" --expect-revision "$REV" \

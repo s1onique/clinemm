@@ -16,6 +16,11 @@
 #      reported as a success.
 #   4. Pending recovery state is PRESERVED and SURFACED (never silently
 #      discarded, never initialized over).
+#   4b. This script invokes NO canonical mutation operation. In particular it
+#       NEVER invokes `leamas ledger recover`, which rolls back / restores the
+#       files of an interrupted transaction — a canonical mutation. Pending
+#       recovery state is REPORTED and PRESERVED; resolving it is a separate,
+#       operator-authorized action outside this script.
 #   5. A validation failure CANNOT be reported as success (the CLI's exit code
 #      is honoured).
 #   6. Verify-only mode does not modify canonical records.
@@ -112,10 +117,12 @@ for lockfile in "${LEDGER_ROOT}"/.lock.*; do
 	fi
 done
 if [ "$RECOVERY_PENDING" -eq 1 ]; then
-	echo "  PENDING      : recovery state PRESERVED. Inspect it with"
-	echo "                'leamas ledger recover --root ${LEDGER_REL} --json'."
-	echo "                Bootstrap does NOT discard or initialize over pending state."
-	echo "  recover      : $("$LEAMAS_BIN" ledger recover --root "${LEDGER_REL}" --json 2>&1 | head -20 || true)"
+	echo "  PENDING      : recovery state PRESERVED and UNTOUCHED."
+	echo "                Bootstrap does NOT discard, roll back, restore or initialize over pending state."
+	echo "                The pending state is left exactly as it is on disk."
+	echo "                Resolve it deliberately, under operator authority, with:"
+	echo "                  'leamas ledger recover --root ${LEDGER_REL} --json'"
+	echo "                (that command is a CANONICAL MUTATION and is deliberately NOT run here)."
 	fail "pending recovery state detected — bootstrap cannot certify the ledger until it is resolved." 1
 fi
 
