@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-APPLICATION-OWNERSHIP-PROJECTION-COHERENCE01",
+  "title": "ACT-CLINEMM-P0-APPLICATION-OWNERSHIP-PROJECTION-COHERENCE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_APPLICATION_OWNERSHIP_ALREADY_COHERENT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29945,
+      "end_line": 29996,
+      "sha256": "ec18f02a0ba7662f416e7ea16277bbd918dd27cfeea84a1ee1a3d4669e95c008",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-APPLICATION-OWNERSHIP-PROJECTION-COHERENCE01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01-CORRECTION02",
+  "title": "ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01-CORRECTION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_REAL_TASK_EPERM_NOT_REPRODUCED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9719,
+      "end_line": 9752,
+      "sha256": "47c6940e6bf67d4283e5c7f10118c671992b7b13e7fe440898788f2442e0f590",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01-CORRECTION02",
+    "confidence": "imported"
+  }
+}

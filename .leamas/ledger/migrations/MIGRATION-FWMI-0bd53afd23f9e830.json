@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-0bd53afd23f9e830",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epic-board.md",
+  "source_line": 9352,
+  "source_digest": "7609495c48a9b98af4122434244688a3905218090f09cacbc879b954d7c066bc",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9352,
+      "end_line": 9421,
+      "sha256": "7609495c48a9b98af4122434244688a3905218090f09cacbc879b954d7c066bc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 19,
+      "end_line": 26,
+      "sha256": "40ca524be2107f097bb9ac53b76a33211f4532f44ca6ec82788ddf2f0820c745",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-IECR",
+  "outcome": "MISSING_INFORMATION",
+  "detail": "UNRESOLVED: IECR_CONSOLIDATED_BOARD_NOT_PRESENT_IN_SOURCE. The committed ClineMM source at SOURCE_HEAD contains no `EPIC-CLINEMM-IECR` epic document, no `.factory/epics/` file for it, and no board row naming it. The consolidated IECR epic board does not exist in Git and is therefore NOT represented in this migration. This is NOT a repository migration defect: the operator has indicated the consolidated IECR epic was never formally delegated to codium-clinemm, and the operator will supply the consolidated conversational IECR epic separately for explicit new-epic registration rather than fabricated historical migration. Individual repository-owned ACT contracts, reports and evidence relating to reasoning continuity, PCK, compaction, observability, recovery and dogfood remain accounted for normally through the ordinary epic records and the historical ACT index.",
+  "revision": 1
+}

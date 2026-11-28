@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TART-P4-IMPORTED-SONOMA-REAL-GUEST-LIFECYCLE01",
+  "title": "ACT-CLINEMM-TART-P4-IMPORTED-SONOMA-REAL-GUEST-LIFECYCLE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "IN PROGRESS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4689,
+      "end_line": 4843,
+      "sha256": "c4f98c9e402f314839e6daee4fcb29063af11ee48cf29cab12b6ab5caf406929",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TART-P4-IMPORTED-SONOMA-REAL-GUEST-LIFECYCLE01",
+    "confidence": "imported"
+  }
+}

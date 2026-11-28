@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "title": "Approval protection",
+  "status": "ACTIVE — command-policy recon CLOSED + YOLO approval-bypass DEFER (de-queued) + editor/tool approval-friction recon NEXT + classic-protection recon OPEN + HOST-TEST RUNNER OPEN as the host-only-behaviour dependency",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A new command-risk classifier ACT lands (V1.x or V2.x correction) — append to `command-risk-classification.md` ledger row; defer here.",
+    "A new approval-friction recon lands (a future editor/tool ACT, or a future classic-protection ACT) — append to this file's ACT ledger row.",
+    "A new temporary YOLO bypass proposal is raised — first check the `defer-not-bypass` rule: any new ACT must prove the substrate is insufficient against the production-equivalent composition, not just propose a workaround.",
+    "A new classic (non-Seatbelt) approval protection recon ACT lands — append to this file's ACT ledger row.",
+    "A new host-only-behaviour dependency lands — append to this file's ACT ledger row."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 14,
+      "end_line": 20,
+      "sha256": "3229625ce1b2d6d076e26a972e3b95a59a12d6f9dc75d8ed80ab795b0654527a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 42,
+      "end_line": 66,
+      "sha256": "c98a4e0595973cde5f4c4e0efdf33a7bb506187a74943edc74f218b308b81e7b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "8581c2737867f17afd3d3f0f527bbe6bfa62027b49167440af6407018cd02d60"
+}

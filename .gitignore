@@ -181,3 +181,34 @@ tools/macos-host-helper/native/helper
 # write to ~/.vscodium-roz (macOS TCC), so the VSIX was installed here
 # instead. Ephemeral; never part of the source tree.
 /.vscodium-roz-ext/
+
+# Factory Work Ledger (Leamas) runtime artifacts.
+#
+# The canonical ledger records under `.leamas/ledger/` are TRACKED durable
+# engineering record (21 epics, 45 engineering obligations, 316 historical
+# ACT records, 22 migration reconciliation records). They travel with the
+# repository so a fresh clone can bootstrap the ledger without the
+# historical Markdown board.
+#
+# The following are RUNTIME / MACHINE-SPECIFIC and must NOT be tracked:
+#   - the runtime lock file (transient, machine-local)
+#   - transaction journals and temporary artifacts written during a mutation
+#   - migration workspace copies of the interchange package
+#   - duplicate canonical databases
+#   - machine-specific absolute paths
+#
+# The canonical digest manifest IS tracked: it is the receipt that binds the
+# installed records to the qualified migration.
+.leamas/ledger/.lock
+.leamas/ledger/.lock.*
+.leamas/ledger/journal/
+.leamas/ledger/transactions/
+.leamas/ledger/tmp/
+.leamas/ledger/*.db
+.leamas/ledger/*.db-journal
+.leamas/ledger/*.db-wal
+.leamas/ledger/*.db-shm
+.leamas/ledger/*.sqlite
+.leamas/ledger/*.sqlite3
+/leamas-ledger-workspace/
+/.leamas-ledger-migration-workspace/

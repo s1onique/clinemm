@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-W2-KNOWLEDGE-GITHUB-DISTRIBUTION01",
+  "title": "Recovered committed source location for GITHUB-DISTRIBUTION01",
+  "summary": "Recovered committed source location: .factory/epics/distribution-ci.md lines 69-88 at frozen historical source head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; verified sha256 2fb94b290ba762b8fff8072d2f83a13e330a0ddecded6c3859a8f6455f221c72. `### GITHUB-DISTRIBUTION01` canonical detail section. This supersedes the semantically empty blank-line reference inherited from the FWMI v1 import as the MEANINGFUL location; the original import provenance is preserved unchanged.",
+  "relative_path": ".factory/epics/distribution-ci.md",
+  "item_id": "EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01",
+  "revision": 1
+}

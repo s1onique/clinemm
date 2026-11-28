@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR03",
+  "title": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR03",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_HELD_TERMINAL_SECONDARY_MAP_NO_LRU (correction)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4975,
+      "end_line": 5030,
+      "sha256": "71e862db4245a7d625219edc358528135b50b286229ece781eb4b583701e2baf",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR03",
+    "confidence": "imported"
+  }
+}

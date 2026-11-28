@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-TASK-HEADER-PROJECTION01",
+  "title": "ACT-CLINEMM-ELM-TASK-HEADER-PROJECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_NO_NEW_ELM_MIGRATION_NEEDED (re-validation)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 5412,
+      "end_line": 5415,
+      "sha256": "338bd9f50eb4cec0f6fb958d255e1f9301f8dc40153a6b90debde1238b31fba8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-TASK-HEADER-PROJECTION01",
+    "confidence": "imported"
+  }
+}

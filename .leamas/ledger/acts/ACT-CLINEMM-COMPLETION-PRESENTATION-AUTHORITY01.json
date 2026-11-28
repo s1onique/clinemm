@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-PRESENTATION-AUTHORITY01",
+  "title": "ACT-CLINEMM-COMPLETION-PRESENTATION-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_COMPLETION_PRESENTATION_AUTHORITY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7543,
+      "end_line": 7636,
+      "sha256": "fbc9386423d4f728594b700c04fa80b7229fb79395515adfe8601ab8c6c27501",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-PRESENTATION-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

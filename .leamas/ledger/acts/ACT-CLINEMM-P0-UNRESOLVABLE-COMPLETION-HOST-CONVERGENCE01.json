@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-UNRESOLVABLE-COMPLETION-HOST-CONVERGENCE01",
+  "title": "ACT-CLINEMM-P0-UNRESOLVABLE-COMPLETION-HOST-CONVERGENCE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_UNRESOLVABLE_COMPLETION_HOST_CONVERGENCE_PRELIVE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27957,
+      "end_line": 28030,
+      "sha256": "6138642f9320ba996be6853c170d87557fd00b199f7475073399d5162c1df428",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-UNRESOLVABLE-COMPLETION-HOST-CONVERGENCE01",
+    "confidence": "imported"
+  }
+}

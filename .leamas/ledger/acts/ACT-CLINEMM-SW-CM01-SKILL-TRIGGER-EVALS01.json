@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SW-CM01-SKILL-TRIGGER-EVALS01",
+  "title": "ACT-CLINEMM-SW-CM01-SKILL-TRIGGER-EVALS01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_SKILL_TRIGGER_EVALS_RUNTIME_SEAM_CHARACTERIZED_LIVE_CAPTURE_INSUFFICIENT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20433,
+      "end_line": 20510,
+      "sha256": "fab26a3d62d7f428f55586a1427d96cacdd953dc5a5dca208ed02cf283ecb324",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20511,
+      "end_line": 20560,
+      "sha256": "46ca96be9093fe71f6577ab62df42e67d59f05b089806c8107efe538c84af830",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-SW-CM01-SKILL-TRIGGER-EVALS01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-RECOVERY-PRODUCT-CONTRACT-FREEZE-PROBE01",
+  "title": "ACT-CLINEMM-P0-RECOVERY-PRODUCT-CONTRACT-FREEZE-PROBE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "EPSD01 — PASS_EPSD01_NO_EXISTING_PUBLICATION_DISTINGUISHES_BCB_BLOCK_FROM_API_REQ_FAILED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 30075,
+      "end_line": 30138,
+      "sha256": "bfde94a710e51de8add99fa433f7e0c8a67e1f93c6e5071b66b27acb9abe2f83",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-RECOVERY-PRODUCT-CONTRACT-FREEZE-PROBE01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ARCHITECTURE",
+  "item_id": "E9",
+  "title": "E9 — effect interpreter",
+  "summary": "Bounded effect execution / interpreter work, sequenced AFTER E8. Explicitly HELD: no action in this board ACT. Reopen condition: E8 unblocks E9, at which point the effect interpreter work begins.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "architecture",
+  "source_fingerprint": "e83f89bb9fb27bda856c58b01c3ea2ed2b78843a489abd7fe0c322ba2068ea1e",
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-ARCHITECTURE/E8",
+      "required_outcome": "E8 completion unblocks E9",
+      "source_refs": [
+        {
+          "path": ".factory/epics/architecture.md",
+          "start_line": 44,
+          "end_line": 44,
+          "sha256": "8233cad318874dd1ddc075cb6a1b17df7b095d167482d05eaddb677ad15c9cc9",
+          "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "E9",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "E8 unblocks E9 (→ effect interpreter work begins)."
+    }
+  ],
+  "source_blockers": [
+    "E8 (legacy writer retirement) must complete before E9 (effect interpreter) begins."
+  ],
+  "source_status": "deferred",
+  "source_row": "HOLD",
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "7cf552314918d72269f7026aecd8650cf77a7ee8d8186210b3d67023516f18a0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9433,
+      "end_line": 9433,
+      "sha256": "e1a2a7b7e0a7ee1af073d138379a4010264dc2808f27de3a1359b01fbf889592",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXECUTION-PROGRESS-CLASSIFIER-CORRECTION-01",
+  "title": "ACT-CLINEMM-EXECUTION-PROGRESS-CLASSIFIER-CORRECTION-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "GO_EXECUTION_PROGRESS_CLASSIFIER_DOGFOOD",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 43932,
+      "end_line": 44098,
+      "sha256": "681a4d08fb7d423f80f73aa9abe205c3c7fcc78075dca691252303e83bbb77df",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 44099,
+      "end_line": 44337,
+      "sha256": "f46c5fd76bc0f94cba79669e3cee0c404f39e91937ac2873456fa457f57ec9f6",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXECUTION-PROGRESS-CLASSIFIER-CORRECTION-01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TASK-CONTROL-LIVENESS",
+  "title": "Task control liveness",
+  "status": "CLOSED family (the generation-fence repair is bounded; the queued-prompt integrity work is bounded; the bug-family closure is a structural statement of how to recognize this class of bug in future reviews. The \"live\" qualification against a live Cline-- extension host is not asserted here — the source-verbatim is \"bounded generation-fence repair landed\"; exact-head LIVE qualification = pending).",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Any new message-coordinator invariant violation should be evaluated against the bug-family signature before starting a fresh ACT."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/task-control-liveness.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "a0c16cad88e8659a29f147e3d728725bbd137fbf359d9fa90e0e28c1afff84ba",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/task-control-liveness.md",
+      "start_line": 27,
+      "end_line": 34,
+      "sha256": "975d287bbcd754d4af51eb9c2355b8022443c29cc1adce92c3b276fabbdce16b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "TERMINAL",
+  "source_fingerprint": "763745ce812ca854eee3d1cef22f7129a32852aaa10fc6a38ce169c0d4a19a00"
+}

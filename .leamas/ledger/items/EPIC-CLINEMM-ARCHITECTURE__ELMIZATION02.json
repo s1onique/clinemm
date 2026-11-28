@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ARCHITECTURE",
+  "item_id": "ELMIZATION02",
+  "title": "EPIC-CLINEMM-ELMIZATION02 — authority-domain migration",
+  "summary": "Migrate deterministic behavioral authority where doing so reduces duplicated state/policy decisions. Target direction: Elm → deterministic state transitions / policy / projections; TypeScript → VS Code APIs + effects; React → rendering / DOM/event adaptation. Forbidden goal: \"Rewrite everything in Elm\". First post-E9 action: authority-domain recon. Gated on E9.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "architecture",
+  "source_fingerprint": "8aab2a98a6afd688b051d8cca5afcc5c5b512cddeed2f71b0556503e00ec17d7",
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-ARCHITECTURE/E9",
+      "required_outcome": "E9 completion unblocks ELMIZATION02",
+      "source_refs": [
+        {
+          "path": ".factory/epics/architecture.md",
+          "start_line": 45,
+          "end_line": 45,
+          "sha256": "46fd5731eed478e0af099b2882b842090221658b9838f357d602f36a6ca2e37b",
+          "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ELMIZATION02",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "E9 unblocks ELMIZATION02 (→ authority-domain recon starts)."
+    }
+  ],
+  "source_blockers": [
+    "E9 (effect interpreter) must complete before ELMIZATION02's authority-domain recon starts."
+  ],
+  "source_status": "blocked",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 40,
+      "end_line": 40,
+      "sha256": "794c3fe679213ec4c70e16b89ffd1eca4ef6122bb76e0f94a182fbdf9dab1ee0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "BLOCKED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

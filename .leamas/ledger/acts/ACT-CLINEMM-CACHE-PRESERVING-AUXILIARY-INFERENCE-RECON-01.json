@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01",
+  "title": "ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "GO_PCK_PREFIX_PRESERVING_IMPLEMENTATION",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 636,
+      "end_line": 862,
+      "sha256": "383b32f1c58d6663b85fa5bf1c6dd7ad1cb3f83cc66c0f6e632b99ca2cc78f20",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01",
+    "confidence": "imported"
+  }
+}

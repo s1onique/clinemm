@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DISTRIBUTION-CI",
+  "title": "Distribution / CI",
+  "status": "ACTIVE — all 3 items open",
+  "priority": "P2",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Artifact trust binding: every published artifact must carry `SOURCE_HEAD`, `VERSION`, `PATH`, `BYTE_SIZE`, `SHA256`, and (where relevant) `installed version`."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "d0749be57c4ca13ea5fcc063690862d042955a0dd5b91416bd9ebcbe50f04948",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 20,
+      "end_line": 46,
+      "sha256": "ce738360bb00aea8e0dab4ba2b7b6084aa899764d710e041e7c27e56c9e6717c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "6a8c881b6301dc76b6525b91350625b5ef4b77bb7a7bb5bbb03520ded061bff3"
+}

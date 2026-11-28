@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01",
+  "title": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PREFIX_MUTATION_ISOLATED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 39086,
+      "end_line": 39193,
+      "sha256": "fd2e0611815d5376d820d2266a62e82bfde1cf1b658d86dbf816beb88ced82b5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01",
+    "confidence": "imported"
+  }
+}

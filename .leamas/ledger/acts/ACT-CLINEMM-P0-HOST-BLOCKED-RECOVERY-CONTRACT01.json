@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-HOST-BLOCKED-RECOVERY-CONTRACT01",
+  "title": "ACT-CLINEMM-P0-HOST-BLOCKED-RECOVERY-CONTRACT01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_RECOVERY_PRODUCT_CONTRACT_REQUIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29997,
+      "end_line": 30074,
+      "sha256": "f22e1b3752197a83ae30a21583ba25a1d577b27454ad53c30405a2313ea8e661",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-HOST-BLOCKED-RECOVERY-CONTRACT01",
+    "confidence": "imported"
+  }
+}

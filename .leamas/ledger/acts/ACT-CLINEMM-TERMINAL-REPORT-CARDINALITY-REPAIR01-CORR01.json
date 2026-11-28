@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TERMINAL-REPORT-CARDINALITY-REPAIR01-CORR01",
+  "title": "ACT-CLINEMM-TERMINAL-REPORT-CARDINALITY-REPAIR01-CORR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CORRECTED_STRUCTURAL_LIVE_PENDING (RED→GREEN held-attribution correction, 8/8 GREEN)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 5217,
+      "end_line": 5261,
+      "sha256": "03e65bb683afd77a846158690a09aac45a8ac9ea22791e6795bbb1b233d356fa",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TERMINAL-REPORT-CARDINALITY-REPAIR01-CORR01",
+    "confidence": "imported"
+  }
+}

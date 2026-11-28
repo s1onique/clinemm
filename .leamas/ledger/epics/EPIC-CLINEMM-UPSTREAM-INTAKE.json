@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-UPSTREAM-INTAKE",
+  "title": "Upstream intake",
+  "status": "CLOSED (the closed-substrate / first-triage / four-corrections cycle is complete and the cumulative invariant holds: 12 surviving EXACT_MAPs and 5 IMPORTs satisfy the binding rule)",
+  "priority": "P2",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A new upstream intake cycle is needed (substrate is re-runnable; this is normal and not a defect).",
+    "A new lexical-overlap defect class is identified in a future triage cycle.",
+    "The binding invariant is violated by a future cycle (an upstream issue is cited as evidence for a canonical epic whose failure contract it does not reproduce)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/upstream-intake.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "25d53d48ed8844c792c7e16dfc616a03342a5784c6d94fdc7ca1e84a9dfb0650",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/upstream-intake.md",
+      "start_line": 30,
+      "end_line": 72,
+      "sha256": "1d61b29dced80911613c1fc3b287051a3a2e621c4a6d8b41a7eb585d70645bc0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "TERMINAL",
+  "source_fingerprint": "14011e1b3e2e831eaa790a91b4c37cbe5ff5ac80cd64fc664551b4352786690b"
+}

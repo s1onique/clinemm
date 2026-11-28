@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "HUSKY-TOOLCHAIN-PATH-PORTABILITY01",
+  "title": "HUSKY-TOOLCHAIN-PATH-PORTABILITY01 — repository hook tool discovery portability",
+  "summary": "Make repository hooks reliably discover required developer tools across Apple Silicon Homebrew, Intel Homebrew, Linuxbrew, Nix / GUI / non-login environments. Current state (do NOT touch in this backlog ACT): `.husky/pre-commit` enumerates Homebrew prefixes for darwin-arm64, darwin-x86_64, and Linuxbrew for the gitleaks binary; the gitleaks branch fails CLOSED if gitleaks cannot be located. The `cd apps/vscode \u0026\u0026 bunx lint-staged` step does NOT enumerate prefixes; bun / bunx are operator-side PATH-injected. Constraints carried into any future ACT: recon first; no machine-specific tracked symlinks; no broad global PATH mutation unless evidence justifies it; prefer bounded per-tool discovery if opened (e.g. `command -v` chain with documented fallbacks); do NOT silently weaken the gitleaks requirement.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "factory-infrastructure",
+  "source_fingerprint": "ae5a43e7b4d74eef04c8504165781ce923575091add78acddb6db9ac40de4371",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "HUSKY-TOOLCHAIN-PATH-PORTABILITY01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Another operator / CI environment reproduces the failure (a new hook-related tool dropped from PATH on a fresh checkout)."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Factory decides developer-tool portability warrants proactive work (e.g. a cluster of PATH-shadowing findings that would benefit from a unified resolution)."
+    }
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-THREAD-FUTURE-WORK-BACKLOG-NORMALIZATION01/reconciliation.md (FW-06, recorded 2026-08-29 by the thread-future-work normalization ACT)"
+  ],
+  "source_status": "deferred",
+  "source_row": "FUTURE / DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 58,
+      "end_line": 100,
+      "sha256": "b218c8a44a1ce324f31ec7fe8ffab5b31d115b2e2265ac5dc5cc20cf8ffde270",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

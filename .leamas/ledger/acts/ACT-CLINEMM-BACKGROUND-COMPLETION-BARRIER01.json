@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_BACKGROUND_COMPLETION_BARRIER (GREEN + adversarial + integration closed-loop; LIVE-A..D deferred)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20724,
+      "end_line": 20913,
+      "sha256": "7cb8a248ab0d2573633141619029083ad3fa514a861df0dc9d96317610789059",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20914,
+      "end_line": 21011,
+      "sha256": "f7234beffe85cfe167026e6f4230fbb705e81c938be903ecd8c6ee9edffe6075",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01",
+    "confidence": "imported"
+  }
+}

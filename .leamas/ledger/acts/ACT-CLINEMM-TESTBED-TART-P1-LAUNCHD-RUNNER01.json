@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-RUNNER01",
+  "title": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-RUNNER01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CLINEMM_TART_LAUNCHD_RUNNER",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 26966,
+      "end_line": 27006,
+      "sha256": "0d13d7b63d8b1044c03cb24db9b7b01e09a100bfd17ac6825db69b5db7604273",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-RUNNER01",
+    "confidence": "imported"
+  }
+}

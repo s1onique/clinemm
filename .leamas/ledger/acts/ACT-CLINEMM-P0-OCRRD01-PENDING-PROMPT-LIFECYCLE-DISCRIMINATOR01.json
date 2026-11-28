@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-OCRRD01-PENDING-PROMPT-LIFECYCLE-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-P0-OCRRD01-PENDING-PROMPT-LIFECYCLE-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_OCRRD01_PENDING_PROMPT_LIFECYCLE_CONVERGENCE_PENDING_EXECUTION",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29669,
+      "end_line": 29840,
+      "sha256": "e3b385dfa62e4de2b48091919c1a21076926718dbd1d99cf4e714da16da1a4b5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-OCRRD01-PENDING-PROMPT-LIFECYCLE-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

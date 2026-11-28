@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "receipt_id": "FWL-INSTALL-01",
+  "purpose": "Compact, repository-native receipt binding the installed Factory Work Ledger to the qualified FWMI v1 historical migration. Replaces the full historical migration evidence bundle in ordinary operational bootstrap context.",
+  "historical_source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "producer_head": "a549b78eac2db70fcb4d2faf3c97b42f4f0b7267",
+  "consumer_head": "07a872ffd2125e1ab0b7f59bb8a5171c176a9bff",
+  "consumer_sha256": "0c9816713e77d7b7cb7ecc2b69995e175cd86c144a26ba7bb22092b66d42a777",
+  "consumer_binary": "/usr/local/bin/leamas",
+  "consumer_version": "0.1.0+dev.07a872ffd212.20261128T161934Z",
+  "canonical_record_inventory": {
+    "epics": 21,
+    "items": 54,
+    "acts": 316,
+    "decisions": 13,
+    "evidence": 4,
+    "knowledge": 5,
+    "migrations": 22,
+    "meta": 1,
+    "_total_json": 436
+  },
+  "persisted_checksum_manifest": {
+    "path": ".leamas/ledger/CANONICAL-MANIFEST.sha256",
+    "algorithm": "sha256",
+    "record_digest_count": 436,
+    "self_excluded": [
+      "CANONICAL-MANIFEST.sha256",
+      ".lock"
+    ],
+    "verify_command": "cd <repo> && grep -v '^#' .leamas/ledger/CANONICAL-MANIFEST.sha256 | shasum -a 256 -c -"
+  },
+  "source_reference_verification": {
+    "total_source_refs": 529,
+    "exact_matches": 521,
+    "blank_line_refs": 8,
+    "per_family": {
+      "migrations": 68,
+      "acts": 361,
+      "items": 57,
+      "epics": 43
+    },
+    "method": "git show <source_head>:<path> | sed -n '<start>,<end>p' | sha256",
+    "result": "PASS \u2014 every non-blank source reference reproduces its recorded sha256 exactly at the frozen historical source head."
+  },
+  "migration_reconciliation_records": 22,
+  "full_historical_evidence_location": ".factory/migration/FWL02/ (NOT part of the ordinary bootstrap context)",
+  "full_historical_evidence_receipt": {
+    "validation_receipt": ".factory/migration/FWL02/validation-receipt.json",
+    "validation_receipt_verdict": "SOURCE_RECONCILIATION_READY",
+    "validation_receipt_checks_total": 90,
+    "validation_receipt_checks_nonpass": 0
+  },
+  "authority_status": {
+    "canonical_mutable_authority": "PENDING_OPERATOR_APPROVAL \u2014 the legacy Markdown board remains authoritative until the operator explicitly approves the authority switch.",
+    "historical_acceptance_promotion": "NONE \u2014 the migration recorded imported historical claims only; no imported claim was promoted to current engineering acceptance.",
+    "idempotence": "The historical migration was NOT re-run. This installation is a byte-preserving adoption of the operator-installed qualified records."
+  },
+  "known_limitations": [
+    "5 imported work items carry a single source reference pointing at a BLANK line in the historical source (CLASSIC-PROTECTION-RECON01, GITHUB-DISTRIBUTION01, BRANDING01, CODE-COVERAGE-BASELINE01, RUNTIME-TASK-PROGRESSION-RECON01). The blank-line digest is sha256('\\n')=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b. Supplemental provenance for these items is registered through the native ledger (decision/knowledge records), NOT by rewriting the immutable imported source fingerprint.",
+    "3 migration reconciliation records additionally cite the same blank-line digest as a secondary reference; those records are immutable import provenance and are NOT rewritten."
+  ],
+  "operational_integration": {
+    "act": "ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01",
+    "installed_artifacts": [
+      ".leamas/ledger/ (canonical records + CANONICAL-MANIFEST.sha256)",
+      ".factory/migration/FWL-INSTALL/install-receipt.json",
+      ".factory/migration/FWL-INSTALL/rollback.md",
+      "factory/scripts/fwl/ledger-bootstrap.sh",
+      "factory/scripts/fwl/ledger-render-board.sh",
+      ".factory/generated/ledger-board.md (GENERATED read-only projection)",
+      ".agents/skills/factory-work-ledger/ (+ .claude/skills symlink)",
+      "AGENTS.md (Factory Work Ledger ownership contract)"
+    ],
+    "new_ledger_records": {
+      "work_items": 9,
+      "decisions": 13,
+      "knowledge": 5,
+      "evidence": 4,
+      "note": "13 decisions = 5 supplemental provenance (W2) + 5 ambiguity records (W2) + 2 deferred-state records (W7) + 1 supersede record (W7). 5 knowledge = supplemental provenance (W2). 4 evidence = 2 criterion-bound link-correction receipts + 2 structural-qualification receipts."
+    },
+    "authority_cutover": "NOT ACTIVATED \u2014 pending explicit operator approval. See .factory/migration/FWL-INSTALL/rollback.md.",
+    "legacy_board_preserved": {
+      "epic_board_lines": 44731,
+      "epic_detail_documents": 22,
+      "modified_by_this_act": false
+    },
+    "known_limitations": [
+      "5 imported work items carry a single source reference pointing at a BLANK line in the historical source (CLASSIC-PROTECTION-RECON01, GITHUB-DISTRIBUTION01, BRANDING01, CODE-COVERAGE-BASELINE01, RUNTIME-TASK-PROGRESSION-RECON01). The blank-line digest is sha256 of a single newline. Recovered committed locations were registered as supplemental provenance (native `decision add` + `knowledge add`); the imported source_refs and source_fingerprint were NOT rewritten.",
+      "3 migration reconciliation records additionally cite the same blank-line digest as a secondary reference; those records are immutable import provenance and are NOT rewritten.",
+      "The legacy board's own CI gate (scripts/check-epic-board-markdown.py) FAILS with 646 issues. This is PRE-EXISTING: it reproduces identically at the frozen historical head. The validator's own unit tests pass. This ACT does not disable or bypass it.",
+      "`leamas ledger init` is destructive against a populated ledger (405 -> 1 records) and still reports validation PASSED. Use factory/scripts/fwl/ledger-bootstrap.sh instead.",
+      "`leamas ledger prime --max-tokens N` does NOT truncate: it emits the full content and appends an overflow notice. Use the scoped projections (--epic / --max-items).",
+      "`leamas ledger link --from A --to B` makes A the DEPENDENT (A depends on B), for both --kind blocks and --kind requires. The CLI provides no unlink operation and disables archival of unfinished work, so a mis-directed link cannot be removed \u2014 only superseded by a new record.",
+      "`leamas ledger checkpoint --summary` OVERWRITES the item's `summary` field rather than appending a checkpoint list.",
+      "14 imported obligations reference a source_current_act with no historical ACT record. This is correct conservation: those ACTs were still open at the frozen source head, so no closed execution existed to import. `interchange-history` resolves only ACTs that actually executed and closed.",
+      "The fresh-agent qualification was executed STRUCTURALLY (12/12 CLI checks against an isolated fixture). The second-session recovery was a separate CLI process against the same fixture, NOT an independent agent session. Recorded as an open obligation FWL-FRESH-AGENT-QUALIFICATION."
+    ],
+    "fresh_agent_qualification": {
+      "result": "13/13 PASS (STRUCTURAL)",
+      "receipt": ".factory/evidence/ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01/w6-qualification-receipt.txt",
+      "receipt_sha256": "d51cb0ab76e5a6bd314a38cfc4aa1e16cdb8c602427929063dbfa3842aaf9fdb",
+      "method": "Isolated fixture (byte copy of the installed ledger in its own git repo); every mutation through the real Leamas CLI.",
+      "pollution_check": "The installed ClineMM ledger was NOT mutated by any qualification probe and was verified clean afterwards.",
+      "honest_limitation": "STRUCTURAL, not agent-session, evidence. The second-session recovery was a separate CLI process against the same fixture, NOT an independent agent session. Independent agent continuity is NOT claimed; the obligation FWL-FRESH-AGENT-QUALIFICATION remains OPEN."
+    },
+    "context_budget_measurements": {
+      "method": "estimated tokens = characters / 4 (chars/4 heuristic, consistent with the reported 2957 baseline for 11736 chars)",
+      "full_prime_qualified_baseline_45_items": {
+        "chars": 11736,
+        "est_tokens": 2934,
+        "target": 2000,
+        "verdict": "EXCEEDS TARGET"
+      },
+      "full_prime_current_54_items": {
+        "chars": 14875,
+        "est_tokens": 3718,
+        "target": 2000,
+        "verdict": "EXCEEDS TARGET"
+      },
+      "scoped_epic_projections": {
+        "EPIC-CLINEMM-QUALITY-SUBSTRATE": {
+          "chars": 553,
+          "est_tokens": 138
+        },
+        "EPIC-CLINEMM-APPROVAL-PROTECTION": {
+          "chars": 1130,
+          "est_tokens": 282
+        },
+        "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION": {
+          "chars": 1626,
+          "est_tokens": 406
+        },
+        "EPIC-CLINEMM-SAFE-YOLO-SEATBELT": {
+          "chars": 1904,
+          "est_tokens": 476
+        },
+        "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE": {
+          "chars": 3863,
+          "est_tokens": 965
+        }
+      },
+      "max_items_is_not_a_budget_control": {
+        "full": 3718,
+        "max_items_3": 2062,
+        "max_items_5": 2071,
+        "max_items_10": 2271,
+        "note": "The item count barely moves the size because the per-item blocked lines are long. The SCOPE (--epic) is the effective control. All scoped --epic projections fit the 2000-token target."
+      },
+      "overflow_handling": "The CLI's --max-tokens does NOT truncate: it emits the full content and appends 'bootstrap exceeds the N-token budget; no required obligation was silently truncated.' The scoped projections are used instead, and omitted detail remains accessible on demand via `show`."
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-0d2afd2b12de0b6c",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epic-board.md",
+  "source_line": 9753,
+  "source_digest": "a9ddf1120e37da4370e49fae5dbcf2a0828e84131fe2fd6376945e8cf26feff1",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9753,
+      "end_line": 9753,
+      "sha256": "a9ddf1120e37da4370e49fae5dbcf2a0828e84131fe2fd6376945e8cf26feff1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10040,
+      "end_line": 10040,
+      "sha256": "fd4b07dab2b6dc5297dcdceb06f65fff6b30ad638a4c0049b361cfa5f9c9b72c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10366,
+      "end_line": 10366,
+      "sha256": "e3c60f55515ebae167af22dcfcfce27e1ab640dd11002a46dfcb2993c0e47eaa",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 13770,
+      "end_line": 13770,
+      "sha256": "bc6e0838ab4bf82f5bbf1ac893e8bd0ae3ddf4c6606b19c9eb53f7b398f52cbe",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 14645,
+      "end_line": 14645,
+      "sha256": "6a5e099bc235f5502f4d8500a70fa7cd37ecccaeac05dd8683565a273e701066",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 17082,
+      "end_line": 17082,
+      "sha256": "c6b28338acb5a60c3e64cd251227dbfa1b306916d3fe8dbce7c274d948921e0a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19040,
+      "end_line": 19040,
+      "sha256": "bc5a130835e644ddaf398175cb3faeaa31c3f63cdc8a88d293b475145b398c4d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20180,
+      "end_line": 20180,
+      "sha256": "f04d992c95cd3988e953a9bb273f9107f3d8a37b440f9cddf1e05c3bc0ca54b1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20433,
+      "end_line": 20433,
+      "sha256": "0477f4baac8d0ce625b6921aecb8503e82b4a6063bd0c85e710cf0d709f11a72",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20724,
+      "end_line": 20724,
+      "sha256": "adfc509c23ed047e863617d88297d69cb0421cd867d5a5165fb5129768efad65",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 21012,
+      "end_line": 21012,
+      "sha256": "a864e869024e6eef93b2d478db0f09b47f1e2c42b3d141d8c27ed5c5f782bb80",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 24570,
+      "end_line": 24570,
+      "sha256": "40e93c4fd0f7334e11b7a6524bb921bf06f5427ec757c229424599ce4337c796",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25800,
+      "end_line": 25800,
+      "sha256": "6b8f34cebd79a4e3f56819fb702404b67c1b71cd538b12d582c33c7e35abbaf9",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25975,
+      "end_line": 25975,
+      "sha256": "880ed3a180fe8d90c1b96a6164d1af32e26c4290723921b67e822ecb15ed45ff",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 32658,
+      "end_line": 32658,
+      "sha256": "3280abddb238c13bf6ea16a1827b7f88400985b531b2b4de7251431eae12cb49",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34822,
+      "end_line": 34822,
+      "sha256": "0ff1fc0bb23f2dc819eee1edf88ddf8ec809028161088eb7577a8204e4f70ed1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6882,
+      "end_line": 6882,
+      "sha256": "95011f697f22c735329499b108f3de76161153c756648c559ea332f413a67bfd",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7010,
+      "end_line": 7010,
+      "sha256": "8ab418ac1cadeffb2588d33ab0a50d6fff334dbbb27cb8eca70d47ad1a3f0620",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-BACKGROUND-COMMAND-PROCEED-WHILE-RUNNING-ABORT-OWNERSHIP-RELEASE01,ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01,ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01,ACT-CLINEMM-BACKGROUND-EXEC-SIGNAL-AUTHORITY-BOUNDARY-RECON02,ACT-CLINEMM-BACKGROUND-HANDOFF-TURNSTATE-DISCRIMINATOR01,ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01-CORRECTION01-REAL-ELM-PROVIDER,ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CALLER-REASON-DISCRIMINATOR,ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION,ACT-CLINEMM-CONTINUATION-CARDINALITY-CORRELATION-LOSS01,ACT-CLINEMM-EXTENSION-HOST-TERMINATION-LIVE-CLASSIFICATION01,ACT-CLINEMM-HELPER-SPAWN-KQUEUE-PREATTACH-DISCRIMINATOR01,ACT-CLINEMM-HELPER-SUPERVISED-COMMAND-CONTAINMENT01,ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01,ACT-CLINEMM-SW-CM01-SKILL-TRIGGER-EVALS01,ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01,ACT-CLINEMM-TART-P4.1-C1-GO-NATIVE-HELPER-ATOMIC-BUILD01,ACT-CLINEMM-TESTBED-TART-P1-SUBSTRATE01,ACT-MYC-CLINEMM-TASK-HEADER-TELEMETRY01",
+  "outcome": "SOURCE_CONFLICT",
+  "detail": "CONFLICT: Competing HISTORICAL VERDICTS for eighteen ACT identities, discovered by the corrected report-section extraction, preserved explicitly and NOT silently deduplicated. These identities were previously INVISIBLE to the reconciliation: the level-1-only header pattern matched only the prepend-ordered report log and skipped every level-2 report section, so 149 distinct historical identities — including these eighteen conflicting ones — carried no disposition at all. The corrected extraction indexes BOTH heading levels, which raises the historical index from 167 to 316 distinct identities and exposes these eighteen as carrying competing verdicts across their report sections. Each identity is recorded ONCE in `historical-index.json` with `reconciliation: CONFLICTING` and carries EVERY competing source reference, so the competing claims remain individually addressable. These are HISTORICAL ASSERTIONS: no competing verdict establishes engineering acceptance, and the migration does not select one as authoritative. The migration did not need to reconstruct any of these reports semantically: they are accounted for at the COLD level — identity, verdict and exact source range — with their complete original bytes preserved verbatim in the committed source archive. The identity list is deliberately exhaustive and is NOT tuned to reproduce any previous count.",
+  "revision": 1
+}

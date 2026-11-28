@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE",
+  "item_id": "HOST-TEST-RUNNER",
+  "title": "HOST-TEST RUNNER — author the host-orchestrated runner",
+  "summary": "Authoring ACT must ship: (a) the runner binary / script, (b) the corpus/result schema, (c) at least one minimal invocation per dependent ACT (real-kernel Seatbelt probe + fresh VSIX dogfood + live approval-UI capture), (d) the audit-log contract (ACT ID, source HEAD, corpus file path, runner version, host OS / kernel, start/end wall time, full result; appended to `.factory/evidence/\u003cACT\u003e/`). No widening of authority: the runner runs as the host user, does not gain Seatbelt privileges the user lacks, and is not a covert YOLO bypass. A separate ACT is also required (NOT part of the runner ACT) to reclassify prior per-test Vitest `skipIf(!HAS_SUBSTRATE)` callers from `SKIP` to `HOST_REQUIRED` via the runner.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "host-test-infrastructure",
+  "source_fingerprint": "67501319c1f27cb590c2c22ca9d5be251ec35d50f0c1dc7533d1cf69c86a6411",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "HOST-TEST-RUNNER",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A Seatbelt / approval / classic-protection ACT needs host-only evidence and the runner does not yet cover the required corpus (→ new runner ACT scoped)."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "The runner is observed widening authority / leaking secrets / being used as a covert bypass (→ HALT the runner ACT and any consumer)."
+    }
+  ],
+  "source_status": "open",
+  "source_row": "OPEN / HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/host-test-infrastructure.md",
+      "start_line": 33,
+      "end_line": 33,
+      "sha256": "cc26f631158ab763f4b2e70d91a406bc9bd3dd8c9910bd447816be7a1382d7cf",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/host-test-infrastructure.md",
+      "start_line": 38,
+      "end_line": 46,
+      "sha256": "87d948f119c58256f2c5177f6e82b0bd1a67f7b7266957b7790418bc22b1998a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

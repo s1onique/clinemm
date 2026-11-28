@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-COMPLETION-COMMIT-SHADOW-DIVERGENCE-RECONREPAIR01",
+  "title": "ACT-CLINEMM-P0-COMPLETION-COMMIT-SHADOW-DIVERGENCE-RECONREPAIR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CAPTURE_INSUFFICIENT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4937,
+      "end_line": 4974,
+      "sha256": "b7228f81544b8dbf8ad06e4fd4071738f40a2dd9ecd074c71b6d4ea2f7d26f13",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-COMPLETION-COMMIT-SHADOW-DIVERGENCE-RECONREPAIR01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-COMPLETION-REEVALUATION-CAPABILITY-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-P0-COMPLETION-REEVALUATION-CAPABILITY-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CRCD_PRODUCTION_DEFECT_AND_REPAIR",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 28031,
+      "end_line": 28092,
+      "sha256": "a8a5d254ff916612e11b0daa167d5b7002e1408666a3586c7b7b9d65fce98b49",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-COMPLETION-REEVALUATION-CAPABILITY-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

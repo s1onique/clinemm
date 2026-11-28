@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM08-DEFERRED-COMPLETION-BARRIER-AUTHORITY-MIGRATION",
+  "title": "ACT-CLINEMM-ELM-SEAM08-DEFERRED-COMPLETION-BARRIER-AUTHORITY-MIGRATION",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CLOSED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 28917,
+      "end_line": 28970,
+      "sha256": "d560356014d038605c27f0efd3a8f5137d622701f5089f953659f5ff1710bb6e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM08-DEFERRED-COMPLETION-BARRIER-AUTHORITY-MIGRATION",
+    "confidence": "imported"
+  }
+}

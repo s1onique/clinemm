@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CONSUMPTION_BARRIER",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 21012,
+      "end_line": 21143,
+      "sha256": "835a887c4f96ac406fc4d6f8faeddfce2729014f90fd75d1de4b7ff9f1fe94d8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 21144,
+      "end_line": 21164,
+      "sha256": "2da32eaaae37bfdcbcac339bf4a35ba9057701eafbecf17afa7203c408be9a1a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01",
+    "confidence": "imported"
+  }
+}

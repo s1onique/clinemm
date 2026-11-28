@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ROUNDC-COMPACTION-FIDELITY-CORRECTION01",
+  "title": "ACT-CLINEMM-ROUNDC-COMPACTION-FIDELITY-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_WITH_CORRECTION_APPLIED_S1_REPAIRED_S2_HALTED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37395,
+      "end_line": 37497,
+      "sha256": "c5c70d7d7f484ea2c6c50cd4013873488ed386888c890c9cfbef195fec224627",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ROUNDC-COMPACTION-FIDELITY-CORRECTION01",
+    "confidence": "imported"
+  }
+}

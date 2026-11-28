@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TESTBED-TART-P1-SUBSTRATE01",
+  "title": "ACT-CLINEMM-TESTBED-TART-P1-SUBSTRATE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CORRECTION02_CLOSED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6882,
+      "end_line": 6906,
+      "sha256": "1b523abb10dee92e2abea21e6392fcf7e7a7e7156fc11f2176b3d2ccc7cfdef8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6907,
+      "end_line": 6935,
+      "sha256": "d5ca65bcdb35ccabbd603710021d10feec357d4a9659959b394cd18b2e72af62",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6936,
+      "end_line": 7009,
+      "sha256": "46675a451b0f04ce12f7032c14975425579a44b88c48b10e317418a0665fb3f5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TESTBED-TART-P1-SUBSTRATE01",
+    "confidence": "imported"
+  }
+}

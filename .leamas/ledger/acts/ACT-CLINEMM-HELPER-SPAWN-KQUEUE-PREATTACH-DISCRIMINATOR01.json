@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HELPER-SPAWN-KQUEUE-PREATTACH-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-HELPER-SPAWN-KQUEUE-PREATTACH-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PREEXEC BOUNDED FIX / HALT_PREATTACH_DISCRIMINATOR_STILL_HAS_A_RACE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10366,
+      "end_line": 10420,
+      "sha256": "fe4310798823b5f60de3dd2eec56f6a220dfa35c9257fd7d4211de4cef986ad0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10421,
+      "end_line": 10538,
+      "sha256": "2e6eb79560ba127b2c6b9f5b18abb696bdcc0e00a7201c1b7deb3e1bb4e46ff8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10539,
+      "end_line": 10655,
+      "sha256": "6b1070767b8b3f5a7dae30923db092b9af2ab36b0c3037a9d61c362c4cf01da6",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10656,
+      "end_line": 10799,
+      "sha256": "dba9de28edab1f32cfc494e1f0dbc99e5316c2955b82bc9e92cd71c9f29f0091",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10800,
+      "end_line": 10913,
+      "sha256": "456ccd4ccf0de57ba043da87c93413a8b71872cefc9eee62aeed53111de4dd6d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10914,
+      "end_line": 11043,
+      "sha256": "ca46f7a60c32d4cf747e7476ad5d05da552ff4de54ddde32904f31ae70daa648",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11044,
+      "end_line": 11185,
+      "sha256": "51c0ee80eb15b663338a8acfa52bd28212e867d3d5db89b892d2d91f6fbfcd41",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11186,
+      "end_line": 11370,
+      "sha256": "bf7777950156f61668edb7c427cb363005913ad234dee38c2ea01de6c0a8af64",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11371,
+      "end_line": 11573,
+      "sha256": "914f110ea37421e0d03411e37db09b11a95ecf8ec788c28ef9ec06f208569587",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11574,
+      "end_line": 11698,
+      "sha256": "a6b43c127f8cb79a5abbbc1040aa063385d6b4822685912b1fb2059d7c1e3dd9",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11699,
+      "end_line": 11828,
+      "sha256": "f267a35ac3251e7a76775e8703666bd2d16064faa546c62b54fcb65b494c6da7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-HELPER-SPAWN-KQUEUE-PREATTACH-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM08.3-E3.1-QUALIFICATION",
+  "title": "ACT-CLINEMM-ELM-SEAM08.3-E3.1-QUALIFICATION",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_WITH_NONBLOCKING_RESIDUE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29083,
+      "end_line": 29185,
+      "sha256": "2e145b85073946cff9b05f5986513acd2d6d730bb69d46b8f771d6e0e47596cc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM08.3-E3.1-QUALIFICATION",
+    "confidence": "imported"
+  }
+}

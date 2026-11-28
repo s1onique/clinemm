@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01",
+  "title": "ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01 — SSH-agent credential authority implementation",
+  "summary": "Executable qualification of the frozen `sshAuthenticationAuthority: deny | agent` contract (§15 of RECON01). Production-seam code at HEAD `ff96ea8fe` (the C1 correction cycle) implements the contract: `CommandCapability.sshAuthenticationAuthority` field in `sdk/packages/core/src/runtime/sandbox/types.ts`; `path-literal` AF_UNIX system-socket + remote unix-socket rules in `seatbelt-profile.ts`; `materializeEnvironment` step-3 allow list reintroduces `SSH_AUTH_SOCK` only in agent mode without weakening `SECRET_BLOCKLIST`; activation via `apps/vscode/src/sdk/sandbox-policy.ts` under the temporary env control `CLINEMM_SAFE_YOLO_SSH_AGENT=allow` (the temporary control is itself catalogued for replacement by the settings-surface-parity recon). Phase E/F/G LIVE qualification captured 2026-08-29: SSH_AUTH_SOCK visible, ssh-add shows the RSA key, raw-key `cat` returns EPERM (load-bearing invariant), outbound SSH to `ubuntu@81.177.33.219` returns `SSH_AGENT_AUTH_OK` from host `indeep01`. 4 host-substrate tests (SSH-03/04/06/12) report SKIP under `HAS_SUBSTRATE === false` in this VSCodium authoring shell; they flip to PASS on Terminal.app / iTerm2 / debug-harness without code change.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "acceptance_criteria": [
+    "`CommandCapability.sshAuthenticationAuthority` field present with the closed union `undefined | { mode: \"agent\", resolvedAuthSock }`.",
+    "Seatbelt backend emits the two-rule agent SSH pair exactly as RECON01 §5.1 specifies, with `path-literal` (NOT filesystem `literal`, NOT `subpath`).",
+    "`materializeEnvironment` reintroduces `SSH_AUTH_SOCK` only when the capability's env allow list contains it (step 3 wins over step 4); `SSH_AUTH_SOCK` stays in `SECRET_BLOCKLIST`.",
+    "Substrate-gated RED suite passes on Terminal.app / iTerm2 / debug-harness for SSH-03..SSH-14.",
+    "`readonly`-identity-file mode is NOT added.",
+    "`SECRET_BLOCKLIST` is unchanged.",
+    "No launchd socket parent directory is added to any filesystem grant list."
+  ],
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "a4b705f2a4fcbc9819b5aff001626c30395a523be2c92454caf91d3cf6a32b46",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "The `readonly`-identity-file mode is out of scope for V1; renegotiating the frozen §15 contract requires a NEW recon ACT."
+    }
+  ],
+  "source_related_acts": [
+    "ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-RECON01",
+    "ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01/final-report.md",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01/live-qualification/identity.txt",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01/live-qualification/live-ssh-transcript.txt",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01/live-qualification/environment.json"
+  ],
+  "terminal_disposition": "closed",
+  "source_status": "closed",
+  "source_row": "CLOSED / PASS_SEATBELT_SSH_AGENT_AUTHORITY_V1",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 50,
+      "end_line": 50,
+      "sha256": "2c6dd493fdf1572e8fd7a5c3e78e943b368f6cef5e0db5dde4f07bf66496beb5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/acts/ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01.md",
+      "start_line": 329,
+      "end_line": 345,
+      "sha256": "68d119ae2e7be40244077de46f2604b41bb0b5efeb65b828a99ebca2e7f9e381",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "LIVE_QUALIFIED",
+  "source_lifecycle": "TERMINAL",
+  "criteria_coverage": "COMPLETE",
+  "dependency_coverage": "COMPLETE"
+}

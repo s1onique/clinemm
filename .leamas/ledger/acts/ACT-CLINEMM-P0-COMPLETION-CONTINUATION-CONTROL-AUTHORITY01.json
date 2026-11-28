@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01",
+  "title": "ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "REOPENED as CORRECTION01",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27063,
+      "end_line": 27147,
+      "sha256": "2abd04badd5c3a0201e673970e7e5663cbcd907ccfeaba2e5188d8d91db79297",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

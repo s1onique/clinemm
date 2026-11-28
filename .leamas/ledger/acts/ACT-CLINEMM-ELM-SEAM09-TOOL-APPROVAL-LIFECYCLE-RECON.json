@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM09-TOOL-APPROVAL-LIFECYCLE-RECON",
+  "title": "ACT-CLINEMM-ELM-SEAM09-TOOL-APPROVAL-LIFECYCLE-RECON",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_ELM_SEAM09_RECON",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 30334,
+      "end_line": 30460,
+      "sha256": "b9b0ef34ae635bfdf8a067d8e81beb160f265493a3c346451792044648c0ad36",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM09-TOOL-APPROVAL-LIFECYCLE-RECON",
+    "confidence": "imported"
+  }
+}

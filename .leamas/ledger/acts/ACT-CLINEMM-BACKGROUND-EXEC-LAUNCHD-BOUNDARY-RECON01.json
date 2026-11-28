@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-EXEC-LAUNCHD-BOUNDARY-RECON01",
+  "title": "ACT-CLINEMM-BACKGROUND-EXEC-LAUNCHD-BOUNDARY-RECON01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CAPTURE_INSUFFICIENT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34668,
+      "end_line": 34821,
+      "sha256": "9a318833497487d9f743dd37d0a60721f3524c47e1e04fe0c8fee6a4dbebf96a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-EXEC-LAUNCHD-BOUNDARY-RECON01",
+    "confidence": "imported"
+  }
+}

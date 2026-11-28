@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMMAND-PROCESS-OUTCOME-TRACE-BRIDGE01-CORRECTION01",
+  "title": "ACT-CLINEMM-COMMAND-PROCESS-OUTCOME-TRACE-BRIDGE01-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_STRUCTURAL_VERIFIED_CORRECTION01",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3457,
+      "end_line": 3532,
+      "sha256": "95e5322fb0afbccbf5756d313fcb35e247378af5cc09f6c3ea4e8ddd63db57b4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMMAND-PROCESS-OUTCOME-TRACE-BRIDGE01-CORRECTION01",
+    "confidence": "imported"
+  }
+}

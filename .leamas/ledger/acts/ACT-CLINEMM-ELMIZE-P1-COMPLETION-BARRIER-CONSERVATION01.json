@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-BARRIER-CONSERVATION01",
+  "title": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-BARRIER-CONSERVATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_NO_ELM_MIGRATION_NEEDED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6716,
+      "end_line": 6733,
+      "sha256": "534ec9b8600df62e83f35a28dcb40231402ee38ba8bf92b49ea65c5c209e215c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-BARRIER-CONSERVATION01",
+    "confidence": "imported"
+  }
+}

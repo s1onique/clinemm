@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DISTRIBUTION-CI",
+  "item_id": "GITHUB-DISTRIBUTION01",
+  "title": "EPIC-CLINEMM-GITHUB-DISTRIBUTION01 — GitHub distribution",
+  "summary": "Two distinct questions, do not conflate: (A) publish a Cline-- distributable artifact to GitHub (likely primary artifact: VSIX via GitHub Release asset); (B) determine whether any package genuinely belongs in GitHub Packages. Artifact trust binding: `SOURCE_HEAD`, `VERSION`, `PATH`, `BYTE_SIZE`, `SHA256`, installed version where relevant. Rule: do not rebuild a supposedly identical release artifact after qualification unless reproducibility is separately proven.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "distribution-ci",
+  "source_fingerprint": "4a7c79e2fcd48d2856533794f3597381d63f5d8412b70fb5060858b37586448f",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "GITHUB-DISTRIBUTION01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 38,
+      "end_line": 38,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

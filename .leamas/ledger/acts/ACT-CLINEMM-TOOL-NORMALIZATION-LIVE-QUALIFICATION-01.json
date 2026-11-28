@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TOOL-NORMALIZATION-LIVE-QUALIFICATION-01",
+  "title": "ACT-CLINEMM-TOOL-NORMALIZATION-LIVE-QUALIFICATION-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_LIVE_NORMALIZATION_QUALIFIED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 38210,
+      "end_line": 38314,
+      "sha256": "8d9a433922bfc69cdf5612531a9b3a6d93888f6457ee4a28c27c83048da0da63",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 38315,
+      "end_line": 38400,
+      "sha256": "9eb3a121fa37298e4b818ea2ed943452f396562f62de341c1115ef97228628e8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TOOL-NORMALIZATION-LIVE-QUALIFICATION-01",
+    "confidence": "imported"
+  }
+}

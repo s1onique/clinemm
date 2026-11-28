@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS",
+  "item_id": "EDIT-BACKEND-ABSTRACTION01",
+  "title": "EDIT-BACKEND-ABSTRACTION01 — editing-backend abstraction",
+  "summary": "Define the backend interface + capability declaration; do NOT integrate any non-native backend in this ACT. The backend interface must be capability-based (declare what you support, not what you are); allow per-session and per-call override; preserve audit-trail parity. BLOCKED on the recon.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "dynamic-editing-backends",
+  "source_fingerprint": "38521760bab02baa359a3a3f5ec1fecac3f9ed7aad4e45662928e6bb5e5130bf",
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01",
+      "required_outcome": "The recon lands and scopes the minimum abstraction surface",
+      "source_refs": [
+        {
+          "path": ".factory/epics/dynamic-editing-backends.md",
+          "start_line": 25,
+          "end_line": 25,
+          "sha256": "831fe3c04df7a9636704897ab8a76cc59f773c34bfa6860f2a2c02e60a033832",
+          "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "EDIT-BACKEND-ABSTRACTION01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A user-visible benefit of a non-native backend is reproduced in production-equivalent tests against the Cline-native path (→ the BLOCK is reconsidered)."
+    }
+  ],
+  "source_blockers": [
+    "BLOCKED on `DIRAC-EDITING-RECON01`."
+  ],
+  "source_status": "blocked",
+  "source_row": "BLOCKED on recon",
+  "source_refs": [
+    {
+      "path": ".factory/epics/dynamic-editing-backends.md",
+      "start_line": 36,
+      "end_line": 36,
+      "sha256": "6004a6024ada23104f2f68d7624ef2b04c2736cefff097290648bac4bd0d3471",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "BLOCKED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

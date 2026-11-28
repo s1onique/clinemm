@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLEAF-SYMBOLIZATION02",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLEAF-SYMBOLIZATION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_HOTLEAF_cwi_SYMBOLIZED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 15499,
+      "end_line": 15678,
+      "sha256": "d268bcaa921dcb0589cc3e58444ae56bb0b14de6be03e4703c28b175bc9fd0e8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-SESSION-EVENT-HOTLEAF-SYMBOLIZATION02",
+    "confidence": "imported"
+  }
+}

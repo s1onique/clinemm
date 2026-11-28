@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HARNESS-NEUTRAL-TRACE-CONTRACT-RECON01",
+  "title": "ACT-CLINEMM-HARNESS-NEUTRAL-TRACE-CONTRACT-RECON01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_RECON_WITH_GAPS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 33958,
+      "end_line": 34059,
+      "sha256": "6ce9879f2e1c96611217e6f680be3d803885e5153f1493ac10653740606a1aca",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-HARNESS-NEUTRAL-TRACE-CONTRACT-RECON01",
+    "confidence": "imported"
+  }
+}

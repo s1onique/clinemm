@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-TERMINAL-QUEUE-CONVERGENCE01",
+  "title": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-TERMINAL-QUEUE-CONVERGENCE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_COMPLETION_TERMINAL_QUEUE_HOST_REPAIR_PRELIVE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27707,
+      "end_line": 27753,
+      "sha256": "b0819ddbb53383d7dd2e06cdd0245fe024b60b094de30670e586b47ba023df6b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELMIZE-P1-COMPLETION-TERMINAL-QUEUE-CONVERGENCE01",
+    "confidence": "imported"
+  }
+}

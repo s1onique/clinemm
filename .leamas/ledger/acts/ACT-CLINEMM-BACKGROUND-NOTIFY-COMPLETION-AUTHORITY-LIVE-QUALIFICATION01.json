@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-LIVE-QUALIFICATION01",
+  "title": "ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-LIVE-QUALIFICATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CAPTURE_INSUFFICIENT[SYSTEM] (Electron sandbox blocker)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19943,
+      "end_line": 20064,
+      "sha256": "0c5a3152c3fa88334e7cbc5cb1fea6905de7619e9a5741dc8e755ca8f06cf6e3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-LIVE-QUALIFICATION01",
+    "confidence": "imported"
+  }
+}

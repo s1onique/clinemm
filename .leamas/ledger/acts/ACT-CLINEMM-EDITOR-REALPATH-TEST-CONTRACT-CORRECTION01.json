@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01",
+  "title": "ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 2689,
+      "end_line": 2777,
+      "sha256": "7f01900b4c3ea8bbfe782b317ebcb8216913b1f919ef25626591927af05a77b8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01",
+    "confidence": "imported"
+  }
+}

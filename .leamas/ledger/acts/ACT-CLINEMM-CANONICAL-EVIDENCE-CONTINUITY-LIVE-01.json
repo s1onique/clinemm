@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-CANONICAL-EVIDENCE-CONTINUITY-LIVE-01",
+  "title": "ACT-CLINEMM-CANONICAL-EVIDENCE-CONTINUITY-LIVE-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CANONICAL_CONTINUITY_LIVE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37873,
+      "end_line": 37993,
+      "sha256": "74693fce0e33bfc483d2c56cdcc6df798b0111d4d2b2addf131c8d686f1281de",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-CANONICAL-EVIDENCE-CONTINUITY-LIVE-01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION",
+  "item_id": "RUNTIME-TASK-PROGRESSION-RECON01",
+  "title": "ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01 — runtime progression recon",
+  "summary": "First ACT: bounded RECON + exact live RED. The deliverable is a markdown document that (a) characterizes the failure modes observed in our local recurrence, (b) maps each observed mode to one or more upstream signals (RADAR), (c) proposes a bounded RED-family test seam (not implementation), (d) does NOT pre-classify cause. Do not implement any production change in this ACT. The umbrella ACT is OPEN with OWN01 RED reproduced at HEAD `f106bc63d` and OWN02-OWN03-RECON at CAPTURE_INSUFFICIENT; the producer-side recon successor `ACT-CLINEMM-RUNTIME-FINISH-SEMANTICS-RECON01` is CLOSED / VERDICT_AMENDED / NOT_LIVE_CAUSE. Strongest preserved structural findings: `agent-runtime.ts:1371` IS a real latent defect under `requireCompletionTool=true`; the downstream AgentFinishReason collapse is a real latent defect; neither is the live cause.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "runtime-task-progression",
+  "source_fingerprint": "7a028ee71b8ce80c15562303d23f78119b95d5aedebc4efa9ec41efbc1317843",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "RUNTIME-TASK-PROGRESSION-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A new user-visible non-progressing-task symptom is reproduced at the local canonical seam."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01",
+    "ACT-CLINEMM-RUNTIME-FINISH-SEMANTICS-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01/OWN02-OWN03-RECON/recon-report.md",
+    ".factory/evidence/ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01/background-job-authority-topology.md"
+  ],
+  "source_status": "open",
+  "source_row": "HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/runtime-task-progression.md",
+      "start_line": 73,
+      "end_line": 73,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

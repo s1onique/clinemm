@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "title": "Factory infrastructure",
+  "status": "ACTIVE (substrate-level rules)",
+  "priority": "P0",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Git safety: repository ruleset `cline-- protect published history` (`id=21037630`) blocks force pushes to `main`. `BYPASS_ACTOR_COUNT = 0`. Reopen conditions: ruleset disabled; `non_fast_forward` removed; any bypass actor added; branch protection changed to allow force pushes; default branch moves out of `refs/heads/main`; ownership/topology changes."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 5,
+      "end_line": 18,
+      "sha256": "db5e409d68ef315a2e03cb6ea6a1dc968d93e6e5d3589920275b5d697e84ea0d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 19,
+      "end_line": 55,
+      "sha256": "ad41011a35a59c2814f223f658539a165b960b573bc8f09e3b41d474244b58ba",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "b44715e599af1d81159e932dec532e2c72edfb55197ae2d1e4731d072ce11678"
+}

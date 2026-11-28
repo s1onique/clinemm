@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-297ea0f37aa8da63",
+  "scoped_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/NETWORK-POLICY-HARDENING",
+  "outcome": "unresolved",
+  "detail": "incomplete_dependency_coverage: UNKNOWN",
+  "revision": 1
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-PROVENANCE-RUNTIME-TASK-PROGRESSION-RECON01",
+  "title": "Supplemental source provenance for RUNTIME-TASK-PROGRESSION-RECON01",
+  "rationale": "Supplemental provenance for the blank-line source reference on EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01. The imported source_refs of this item point at a single BLANK line in the historical source (sha256 of a single newline = 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b), which carries no semantic content. The committed source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 contains the meaningful committed location for this obligation: .factory/epics/runtime-task-progression.md lines 60-70 (ACT ledger row for ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01). Verified digest of that committed range: sha256 b06d1dcbea04629848158dbf5ba44ba2d5cbda80fb79c4899665a638a48b9104. The original import provenance and the immutable imported source_fingerprint are NOT rewritten; this decision records the recovered location as supplemental provenance. The imported blank-line reference remains in place as the historical import artefact.",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "revision": 1
+}

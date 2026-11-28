@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-MODEL-BEHAVIOR-LIVE-EVENT-COVERAGE01",
+  "title": "ACT-CLINEMM-MODEL-BEHAVIOR-LIVE-EVENT-COVERAGE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_STRUCTURAL_ONLY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4311,
+      "end_line": 4343,
+      "sha256": "72e18172f37f6dfc7a80b95d88a324c2ada02dfbbe2979c0e7a78d8645193581",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-MODEL-BEHAVIOR-LIVE-EVENT-COVERAGE01",
+    "confidence": "imported"
+  }
+}

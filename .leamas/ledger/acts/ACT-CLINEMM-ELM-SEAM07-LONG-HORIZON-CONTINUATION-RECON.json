@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM07-LONG-HORIZON-CONTINUATION-RECON",
+  "title": "ACT-CLINEMM-ELM-SEAM07-LONG-HORIZON-CONTINUATION-RECON",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_ELM_SEAM07_RECON",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 28621,
+      "end_line": 28779,
+      "sha256": "1a6b71d2e85b3cd6ad36ac7e07febd15aa4f033dae92460900089091f4e39876",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM07-LONG-HORIZON-CONTINUATION-RECON",
+    "confidence": "imported"
+  }
+}

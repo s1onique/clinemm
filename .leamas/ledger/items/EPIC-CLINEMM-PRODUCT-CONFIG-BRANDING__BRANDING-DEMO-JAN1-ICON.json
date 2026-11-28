@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "item_id": "BRANDING-DEMO-JAN1-ICON",
+  "title": "ACT-CLINEMM-BRANDING-DEMO-JAN1-ICON01 — January 1 demo icon decoration",
+  "summary": "On January 1, make the ClineMM extension icon subtly shiny / festive. This is a deliberately tiny end-to-end demo task for product / UI release plumbing. Why a deferred row (not an ACT yet): no existing backlog entry owns date-driven icon decoration; the existing EPIC-CLINEMM-BRANDING01 umbrella's first bounded slice is the icon-replacement ACT (different concern: `‖ → --`); adding a DEMO/LOW backlog row under the umbrella epic keeps the eventual ACT visible without promoting it to NEXT. Constraints carried into any future ACT: deterministic date seam (e.g. `Date.now()` within a configurable date range, or a build-time `JAN1_DEMO_ENABLED` flag — NOT a clock-driven side effect without an explicit toggle); testable without waiting for January 1; no external network dependency; no large branding redesign (single decorative treatment on Jan 1 only; preserve the normal icon on every other date); easy revert / removal. This is a demo task, not product-critical work; the DEMO/LOW priority is intentional and must not be promoted ahead of any P0 / P1 work.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P3",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "product-config-branding",
+  "source_fingerprint": "a3f778efd6922fd820dc08a06aabb08e4cd0db2d98667baef922d9b7f0ccec62",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "BRANDING-DEMO-JAN1-ICON",
+    "confidence": "imported"
+  },
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-THREAD-FUTURE-WORK-BACKLOG-NORMALIZATION01/reconciliation.md (FW-09, recorded 2026-08-29 by the thread-future-work normalization ACT)"
+  ],
+  "source_status": "deferred",
+  "source_row": "FUTURE / UNIMPLEMENTED",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 51,
+      "end_line": 90,
+      "sha256": "dd07c524285364fc1e59202ed9befab0f2ae8b7ed47660eccd2ee5209e872fd5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

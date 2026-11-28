@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-8a8ffd0d2345f477",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/product-config-branding.md",
+  "source_line": 39,
+  "source_digest": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9366,
+      "end_line": 9366,
+      "sha256": "9ecc074c3f8cbf93de22bf68559868390ee4054c0c149e98c1fc6d62376f598a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+  "outcome": "SOURCE_CONFLICT",
+  "detail": "CONFLICT: W4 Candidate 2 — the source carries competing representations of one ACT identity, and the reconciliation preserves both rather than selecting one. (a) product-config-branding.md Open work places the ACT under THIS epic with original_status `OPEN / HOLD_FOR_EXECUTION` and states the placement is \"tentative epic placement pending the ACT's §11 owning-epic decision tree\", with the §3 inventory deferred and three epistemic guards held (GUARD_NO_WHOLESALE_UPSTREAM_COPY, GUARD_PRESERVE_DELIBERATE_DIVERGENCE, GUARD_NO_PTAD_TAB). (b) The board's Current frontier table records the SAME lane as `CLOSED_V2` with NEXT = (none), i.e. the operational index treats the settings-surface-parity lane as closed. The board's Active-epics table also does not list a settings-parity lane, and the board's \"Deferred / hold\" table does NOT list it. The migration therefore records the ACT as a BLOCKED obligation under product-config-branding (the epic-file placement is the durable, explicitly-scoped location) with qualification PARTIAL (recon §2 `PASS_RECON_SURFACE_MAPPED` at authorship, §3 inventory deferred) and records the board's `CLOSED_V2` frontier claim as a competing representation for OPERATOR JUDGEMENT. The migration does NOT assert that the ACT is closed: a `CLOSED_V2` frontier-lane state is not an ACT closure verdict, and the epic file's own placement instruction is the more specific authority for the ACT's identity.",
+  "revision": 1
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS",
+  "item_id": "DIRAC-EDITING-RECON01",
+  "title": "DIRAC-EDITING-RECON01 — Dirac-style editing-backend recon",
+  "summary": "Working-label recon. Must characterize: the current edit path (which calls, which authority, which audit), which Dirac-style mechanics are *actually* needed (not all of them), and the minimum abstraction surface required to plug a non-native backend. Do not implement anything in this ACT. Target modes are `cline-native`, `dirac`, `auto`; `auto` selects per-file using the backend's claimed suitability for the file class. The Cline-native edit path is the safety baseline: no new backend may widen filesystem authority, weaken approval semantics, or skip the existing audit trail; the Cline-native path remains the default unless the user explicitly opts in. Hash-anchored / AST-aware mechanics are a *candidate* capability, not a *proven* one — every claim must come from a bounded recon, not a marketing description. Conservative-first ordering: recon first, abstraction second, backend integration third, qualification fourth.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "dynamic-editing-backends",
+  "source_fingerprint": "f711b1af59a77e72542fd45e722ea98a7d921623a8ffbced7de6621b83fee4b8",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "DIRAC-EDITING-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A user-visible benefit of a non-native backend is reproduced in production-equivalent tests against the Cline-native path."
+    }
+  ],
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/dynamic-editing-backends.md",
+      "start_line": 35,
+      "end_line": 35,
+      "sha256": "180cbf2ab3cee6df2682aadca66608e18b1a7c03903ab5de7df2a60a59c9efe2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

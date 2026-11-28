@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY",
+  "item_id": "MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01",
+  "title": "ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01 — MCP auto-approval-off authority recon",
+  "summary": "Read-only recon of the MCP auto-approval-off authority boundary (upstream #10499). No production change until the recon resolves the live-vs-structural question. Per the factory causal reviewer (2026-09-01): \"Give it its own authority owner.\" The upstream defect says execution proceeds without approval, which is a fail-closed-against-the-user violation — hence `P0-if-reproduced` (deterministic security boundary). Blocked by: n/a. Sequenced after this ACT (gated on its verdict): a bounded repair ACT only if recon proves a defect, or `SUPERSEDED` closure if recon exonerates.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-mcp-authority",
+  "source_fingerprint": "49a29e612c1252fa56a4cc25afc48e333587f08fb93be84bf113a51577eed61a",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A bounded repair ACT only if recon proves a defect, or `SUPERSEDED` closure if recon exonerates."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01",
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-mcp-authority.md",
+      "start_line": 13,
+      "end_line": 17,
+      "sha256": "3259d31dfa75a28985abf795a53890aa9adfaa8c18283785e37015f6dd7cb68b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

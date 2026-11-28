@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "item_id": "DESTRUCTIVE-SCOPE-REFINEMENT-RECON",
+  "title": "ACT-CLINEMM-DESTRUCTIVE-SCOPE-REFINEMENT-RECON01 — destructive scope refinement",
+  "summary": "Introduce a future REFINE_SCOPE decision between ALLOW/ASK/DENY for broad or selector-based destructive mutations. Core doctrine: `BROAD_MUTATION != AUTHORIZED_MUTATION` — a broad/selector-based action must deterministically estimate/expand impact where safely possible, force an additional model intent-refinement turn, require an exact bounded target set + intended postcondition, re-evaluate normal policy from scratch, and execute only the precise replacement request. The refinement model is NOT an independent reviewer; the host remains authority. Initial exemplars: `rm *.tmp`, `rm -rf generated/`, `find ... -delete`, `git clean -fdx`. Doctrine anchors: upstream Cline approvals allow an agent to reformulate after a denied tool call, so the typed REFINE_SCOPE response plugs into an existing behavioral substrate; a syntactic-only rm/find classifier is demonstrably brittle in other coding agents, so future doctrine must be semantic scope refinement, not more regex. Anti-patterns: NO \"Are you sure?\" self-review; NO free-form \"explain why this is safe\" as sufficient proof; NO rm-specific regex-only architecture; NO automatic execution merely because the second model turn agrees.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-protection",
+  "source_fingerprint": "7282f6ee69f4c1e9d12058e6269e3008ef5992b4dc96152ed2da60636fca6008",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "DESTRUCTIVE-SCOPE-REFINEMENT-RECON",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A live broad-mutation specimen is captured and the current command-policy surface admits it without a refinement turn."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "The command-risk V3 family explicitly needs a typed REFINE_SCOPE family."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Upstream Cline ships an analogous REFINE_SCOPE primitive that warrants a parity recon."
+    }
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-THREAD-FUTURE-WORK-BACKLOG-NORMALIZATION01/reconciliation.md (FW-01, recorded 2026-08-29 by the thread-future-work normalization ACT)"
+  ],
+  "source_status": "deferred",
+  "source_row": "FUTURE / UNIMPLEMENTED",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 67,
+      "end_line": 130,
+      "sha256": "8c3286594b45ec4bae94f8d9ea41beb27d0daa4f2ad703c5ee027831f7c6144d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

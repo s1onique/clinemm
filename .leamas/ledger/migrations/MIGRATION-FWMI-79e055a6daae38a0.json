@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-79e055a6daae38a0",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epic-board.md",
+  "source_line": 4578,
+  "source_digest": "454553eecce3752db703a7aedbe11e1d91c1b3f1c59748f80632169c670e53f4",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4578,
+      "end_line": 4578,
+      "sha256": "454553eecce3752db703a7aedbe11e1d91c1b3f1c59748f80632169c670e53f4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4579,
+      "end_line": 4579,
+      "sha256": "454553eecce3752db703a7aedbe11e1d91c1b3f1c59748f80632169c670e53f4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-LIFECYCLE-TRACEABILITY-01-CORRECTION01",
+  "outcome": "SOURCE_CONFLICT",
+  "detail": "CONFLICT: One ACT identity with MULTIPLE report sections carrying the SAME verdict (`PASS_STRUCTURAL_ONLY`) at different line ranges. The historical index records the identity once with `reconciliation: AMBIGUOUS` and carries both source references, so the repeated representation stays addressable. The verdict is a historical assertion and is not promoted into acceptance. NOTE: `AMBIGUOUS_UNRESOLVED` is NOT a member of the FWMI v1 reconciliation-resolution wire vocabulary (`UNRESOLVED`, `RESOLVED`, `DUPLICATE`, `CONFLICT`, `SUPERSEDED`); the wire `resolution` for this record is `CONFLICT` and the finer-grained distinction lives in this reason. The record is listed here separately from the seven-identity conflict record above because the underlying ambiguity is materially different (repeated identical verdict vs. competing different verdicts) and the ACT requires that distinct reconciliation records remain distinct.",
+  "revision": 1
+}

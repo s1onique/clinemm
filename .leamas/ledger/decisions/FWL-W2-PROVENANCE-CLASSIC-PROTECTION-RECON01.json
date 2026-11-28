@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-PROVENANCE-CLASSIC-PROTECTION-RECON01",
+  "title": "Supplemental source provenance for CLASSIC-PROTECTION-RECON01",
+  "rationale": "Supplemental provenance for the blank-line source reference on EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01. The imported source_refs of this item point at a single BLANK line in the historical source (sha256 of a single newline = 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b), which carries no semantic content. The committed source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 contains the meaningful committed location for this obligation: .factory/epics/approval-protection.md lines 39-40 (ACT ledger row + Open-work bullet for ACT-CLINEMM-CLASSIC-PROTECTION-RECON01). Verified digest of that committed range: sha256 8736dd60e658a6656756c96b4cb9414bb0ddee9a1d64296eee485e13eba9ea90. The original import provenance and the immutable imported source_fingerprint are NOT rewritten; this decision records the recovered location as supplemental provenance. The imported blank-line reference remains in place as the historical import artefact.",
+  "item_id": "EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01",
+  "revision": 1
+}

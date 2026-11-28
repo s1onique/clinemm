@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-AUTHENTICATED-DEV-CAPABILITIES",
+  "item_id": "AUTH-DEV-CAP-DESIGN01",
+  "title": "AUTH-DEV-CAP-DESIGN01 — per-family credential-capability design",
+  "summary": "Design space only. The deliverable is a markdown document under `.factory/epics/authenticated-dev-capabilities.md` that names: each credential family, the proposed host-side executor pattern, the audit-log contract, and an explicit **per-family opt-in surface** the user would toggle. No source code, no credential bytes, no live invocation in the design ACT. The V1 sensitive-read confinement contract was deliberately scoped to SSH / GnuPG / macOS-keychain and EXCLUDED `~/.aws/`, `~/.kube/`, `~/.docker/config.json`, `~/.config/gh/hosts.yml`; the design ACT must propose how to handle the excluded surfaces without breaking the V1 boundary. The four per-family implementation ACTs (`AUTH-DEV-CAP-AWS01`, `AUTH-DEV-CAP-KUBE01`, `AUTH-DEV-CAP-DOCKER01`, `AUTH-DEV-CAP-GH01`) are all explicitly DEFER on the design ACT landing.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "authenticated-dev-capabilities",
+  "source_fingerprint": "0da265204203b6065c017f8a105b8b522207bd16a8146194748b4a0245f352db",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "AUTH-DEV-CAP-DESIGN01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "The user asks for an authenticated capability that the current ClineMM cannot provide safely."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "An upstream Cline-- change exposes a credential surface that conflicts with the V1 boundary."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A bounded credential-helper integration is proven safe in another ClineMM epic and can be reused."
+    }
+  ],
+  "source_status": "deferred",
+  "source_row": "DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epics/authenticated-dev-capabilities.md",
+      "start_line": 47,
+      "end_line": 56,
+      "sha256": "53fa9cac841ebab33252842c9e992ba86fb4ad79a1a1d5159f575d4ca4bdaa45",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

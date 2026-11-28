@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY",
+  "title": "File-tool workspace-escape authority",
+  "status": "OPEN (RECON lane)",
+  "priority": "P0",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Q1 endpoint enumeration + Q2/Q3 sanitization regime + Q3 base-directory authority + Q4 lowest composition seam + Q5 RED matrix with A/B/C/D controls must complete before any repair is authorized."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/file-tool-workspace-realpath-authority.md",
+      "start_line": 6,
+      "end_line": 21,
+      "sha256": "6822b73a119df7f273df81215e135f60c78ba754c6c24ef6ed705ff13dfa0c29",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/file-tool-workspace-realpath-authority.md",
+      "start_line": 71,
+      "end_line": 160,
+      "sha256": "52170c568306cf721d7997d3ccbbdbe36351b8ccf83d44af6ae4ee5eddffaede",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9368,
+      "end_line": 9368,
+      "sha256": "86d3478f0695ececf9b67f8a4b2bdba2799b0830ceab31617d9f4c37174f29a3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "249d27080eb8087ec0dfacefb22001fc0d86fc4aa3660e61292176e9ddf9ead9"
+}

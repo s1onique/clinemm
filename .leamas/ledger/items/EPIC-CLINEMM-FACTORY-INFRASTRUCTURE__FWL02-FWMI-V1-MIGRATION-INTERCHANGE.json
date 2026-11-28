@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL02-FWMI-V1-MIGRATION-INTERCHANGE",
+  "title": "FWL02 — FWMI v1 migration interchange (producer side)",
+  "summary": "The producer emits a source-bound FWMI v1 interchange package (source manifest, epic records, historical index, reconciliation manifest). The operator runs the shadow migration EXTERNALLY, against the real package, in the Leamas repository, once both sides are ready. The consumer side is owned by Leamas and is NOT implemented here. The exchange contract is documented at `docs/factory/work-ledger-interchange.md` in the Leamas repository. Leamas is the SOLE implementation owner of the Factory Work Ledger and of its FWMI v1 import consumer; the consumer lives in the existing Go ledger domain, importer, transaction store, evidence authority and rendering mechanisms of the Leamas repository. There is no second ledger implementation in ClineMM, no universal Markdown parser and no architectural expansion. The `ACT-CLINEMM-FWL02-INTERCHANGE-IMPORT-ADAPTER01` adapter was an experiment in the wrong repository. It was removed; the evidence package of that ACT is retained as the historical record of the experiment, not as a canonical implementation.",
+  "kind": "task",
+  "lifecycle": "in_progress",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "factory-infrastructure",
+  "source_fingerprint": "a8bc4d6404e2056abc3ae70f3b5fab13b21444ede3ac2a3d5fdc6e4bac92fc2b",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "FWL02-FWMI-V1-MIGRATION-INTERCHANGE",
+    "confidence": "imported"
+  },
+  "source_current_act": "ACT-CLINEMM-FWL02-B-HISTORICAL-RECONCILIATION-01",
+  "source_related_acts": [
+    "ACT-CLINEMM-FWL02-INTERCHANGE-IMPORT-ADAPTER01"
+  ],
+  "source_evidence_locators": [
+    "docs/closure-plans/ACT-CLINEMM-FWL02-INTERCHANGE-IMPORT-ADAPTER01.json"
+  ],
+  "source_status": "in_progress",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 26,
+      "end_line": 26,
+      "sha256": "86255883769e5f0da622dc792afc1b88e0092ee8137dff23134e29315c1b3f5e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 28,
+      "end_line": 44,
+      "sha256": "3155dbbf2c54d568e7bf90e9348b0ece807b586243702f259d663a24e9d3d90e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 48,
+      "end_line": 54,
+      "sha256": "a74f9c055cfe64553a60d7e4e5bc464f3cd1a882d064e417ef465857f448521b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9421,
+      "end_line": 9421,
+      "sha256": "64c7def12f04f2e24d1ab13220b230c3e1293b1afde5736dfedec94363ec6697",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "ACTIVE",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

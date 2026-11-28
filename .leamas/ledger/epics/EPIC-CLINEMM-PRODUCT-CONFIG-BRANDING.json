@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "title": "Product config / branding",
+  "status": "ACTIVE — closed cost/consolidation substrate + 2 open product fronts",
+  "priority": "P2",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Cost display observed diverging from the canonical cost source.",
+    "Main branch loses the consolidated state (i.e. a non-canonical branch re-emerges as a long-lived side).",
+    "A new visible-branding ACT lands that supersedes `ACT-CLINEMM-BRANDING-ACTIVITYBAR-ICON01`.",
+    "`ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01` §11 decides to spawn `EPIC-CLINEMM-SETTINGS-SUBSTRATE01` — at that point this row migrates to the new epic detail file and this row collapses to a durable cross-reference link."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "34b609d136af6ad67e2065aa87abc3e6baf65483a74e35826b7f5ea07cb2c027",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 34,
+      "end_line": 49,
+      "sha256": "0b80a0f6c861ea9139c88a07bd6c6ae6f390f9b05575b05d3d714fd518f2dbe2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "3eee4cbf66bc0dc59f8d2051333cfd434fadd2edc109d006ae11ba28f92069bc"
+}

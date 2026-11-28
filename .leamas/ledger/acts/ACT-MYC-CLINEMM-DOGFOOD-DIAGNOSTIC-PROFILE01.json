@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-MYC-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE01",
+  "title": "ACT-MYC-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "VERDICT=PASS_MYC_DOGFOOD_DIAGNOSTIC_PROFILE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 22370,
+      "end_line": 22477,
+      "sha256": "624037b13d98252520dbc71c3bf21a2dea1bcafdaa1370622a361c869c70ddb1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-MYC-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE01",
+    "confidence": "imported"
+  }
+}

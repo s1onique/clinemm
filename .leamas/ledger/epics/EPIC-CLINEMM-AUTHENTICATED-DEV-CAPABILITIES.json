@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-AUTHENTICATED-DEV-CAPABILITIES",
+  "title": "Authenticated dev capabilities",
+  "status": "DEFER (intentionally not current execution debt; do **not** auto-promote without a fresh ACT — see reopen conditions below).",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "The user asks for an authenticated capability that the current ClineMM cannot provide safely (→ the design ACT gets prioritized).",
+    "An upstream Cline-- change exposes a credential surface that conflicts with the V1 boundary (→ the design ACT must precede any bridge ACT).",
+    "A bounded credential-helper integration is proven safe in another ClineMM epic and can be reused (→ unblock the corresponding per-family ACT)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/authenticated-dev-capabilities.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "a08a7cb8ef0b50199259da4c1dad67c02cbe143423aa2c67248e30618e414146",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/authenticated-dev-capabilities.md",
+      "start_line": 37,
+      "end_line": 60,
+      "sha256": "78f12fe9cba49234591e850698c2f8795a5624d172ee382c48d645e0881fa356",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "DEFERRED",
+  "source_fingerprint": "e6c9608a9f35c227bf3eedb5e0b78dcb107578bc8719621d668e0c95f5c1fa00"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01",
+  "title": "ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_SESSION_BOUND_MCP_AUTOSTART",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 22478,
+      "end_line": 22822,
+      "sha256": "174cc3a4f423ed19e8fe48c479c6be6c484a19ef493e801b30204a186a13282b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-MYC-CLINEMM-MCP-SESSION-AUTOSTART01",
+    "confidence": "imported"
+  }
+}

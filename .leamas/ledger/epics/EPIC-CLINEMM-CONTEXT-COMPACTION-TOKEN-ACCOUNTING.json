@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-CONTEXT-COMPACTION-TOKEN-ACCOUNTING",
+  "title": "Context / compaction",
+  "status": "DISCRIMINATOR EXECUTED + FORM-REVIEW HARDENED + REVIEWER-DISPOSITION PASS_WITH_ONE_P1_FIX + C1: GO. Recon ACT is CLOSED_WITH_RESIDUE (CASE_A — Cross-scale ratio-transfer mismatch REPRODUCED, LIKELY_CAUSE = CROSS_SCALE_RATIO_TRANSFER_ASSUMPTION, ROOT_CAUSE = NOT_YET_PROMOTED).",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "The three admissible header-bar contracts are classified by the recon: C1 (bar = last provider observation, label fix only), C2 (bar = working-context estimate, projection fix), C3 (bar changes semantic source after compaction, wire-contract fix)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/context-compaction-token-accounting.md",
+      "start_line": 23,
+      "end_line": 112,
+      "sha256": "67f71b91a7de90e41bfc2975af2430e6ce6b4b3596c4a174ccf11f013aada4ae",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9377,
+      "end_line": 9377,
+      "sha256": "5119b0b83b892024fbd26bbb9754725271f7c90ec1c084d85d696173225c36a4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "f3cb2eaf0f8d9f54904da293d7f9ec672350b122e854710d2747785400a1114b"
+}

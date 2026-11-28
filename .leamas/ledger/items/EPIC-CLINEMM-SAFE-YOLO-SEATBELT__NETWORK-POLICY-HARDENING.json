@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "NETWORK-POLICY-HARDENING",
+  "title": "Network-policy hardening / allowlisting (post-V1)",
+  "summary": "Post-V1 network-policy hardening and allowlisting. The board's Deferred / hold table records this item as consciously postponed; the epic detail file carries the WHY.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "214c569a77bf6421f35decbe0724d9d5ed890b580912ebe8f8446d2761aba794",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "NETWORK-POLICY-HARDENING",
+    "confidence": "imported"
+  },
+  "source_status": "deferred",
+  "source_row": "DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9435,
+      "end_line": 9435,
+      "sha256": "9ce264271d8200d02a54e3c43211d340e57b230ed8614fb78560676223706bf7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "UNKNOWN"
+}

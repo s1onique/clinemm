@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-ALLOCATION-AUTHORITY01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-ALLOCATION-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_ALLOCATION_INFRASTRUCTURE_READY_LIVE_CAPTURE_PENDING (post HALT_ALLOCATION_FINALIZATION_BROKEN + post HALT_ALLOCATION_INSTALLED_BUNDLE_IDENTITY_PATH_UNPROVEN)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 16084,
+      "end_line": 16248,
+      "sha256": "7667012764dcbaa45ed3570b7e515818912d5f1a7fc8eb96dec53a1ac59afde4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-ALLOCATION-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

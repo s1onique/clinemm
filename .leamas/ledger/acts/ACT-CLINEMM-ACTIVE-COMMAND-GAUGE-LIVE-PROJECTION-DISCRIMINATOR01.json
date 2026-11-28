@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ACTIVE-COMMAND-GAUGE-LIVE-PROJECTION-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-ACTIVE-COMMAND-GAUGE-LIVE-PROJECTION-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_SOURCE_LEVEL_GAUGE_CHAIN (LIVE_GREEN = PENDING_OPERATOR_QUALIFICATION) (CASE_B)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 12310,
+      "end_line": 13277,
+      "sha256": "ddf89df56737bf68fa5e131c4571866168f04389ed1ce7a32445081e128bd91e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ACTIVE-COMMAND-GAUGE-LIVE-PROJECTION-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

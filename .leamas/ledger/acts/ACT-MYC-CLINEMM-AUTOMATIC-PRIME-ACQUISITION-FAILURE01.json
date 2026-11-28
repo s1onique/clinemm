@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-MYC-CLINEMM-AUTOMATIC-PRIME-ACQUISITION-FAILURE01",
+  "title": "ACT-MYC-CLINEMM-AUTOMATIC-PRIME-ACQUISITION-FAILURE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_DIAGNOSTIC_EXPANSION",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 23468,
+      "end_line": 23641,
+      "sha256": "7abb05fc3e187cb3fc9dbe21b0d610dabc430125ead7f800853004cb9cf667f6",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-MYC-CLINEMM-AUTOMATIC-PRIME-ACQUISITION-FAILURE01",
+    "confidence": "imported"
+  }
+}

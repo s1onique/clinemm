@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-BLOCKED-OBSERVATION-CAPABILITY-RECOVERY-PROBE01",
+  "title": "ACT-CLINEMM-P0-BLOCKED-OBSERVATION-CAPABILITY-RECOVERY-PROBE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_BOCR01_HOST_HOLD_AND_RECOVERY_INTACT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29438,
+      "end_line": 29486,
+      "sha256": "7e19509bb25c1740809fddd6119fd1ac864840eef1c3db6c55a4c3291265f5b5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-BLOCKED-OBSERVATION-CAPABILITY-RECOVERY-PROBE01",
+    "confidence": "imported"
+  }
+}

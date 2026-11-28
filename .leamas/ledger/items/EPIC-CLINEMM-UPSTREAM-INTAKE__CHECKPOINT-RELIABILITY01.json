@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-UPSTREAM-INTAKE",
+  "item_id": "CHECKPOINT-RELIABILITY01",
+  "title": "EPIC-CLINEMM-CHECKPOINT-RELIABILITY01 — checkpoint reliability",
+  "summary": "Cross-cutting supporting work recorded as OPEN on the board's \"Open supporting work\" table, owned by the upstream-intake detail file. The board states the dependency as n/a.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "upstream-intake",
+  "source_fingerprint": "85200424b1c7506a080672fda21f3215ce311840d80a4dd46b97c2633baaf05a",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CHECKPOINT-RELIABILITY01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9417,
+      "end_line": 9417,
+      "sha256": "da39da4f5ab2b5018236943375f7e06254960df535aaf7c907930471c565368e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

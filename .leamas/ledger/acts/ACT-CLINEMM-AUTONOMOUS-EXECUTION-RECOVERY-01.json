@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01",
+  "title": "ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "GO_AUTONOMOUS_RECOVERY_R1_DOGFOOD",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 1750,
+      "end_line": 1826,
+      "sha256": "bc3cad915cf7b7606dacad9e519dc0da115c04c3cb5e70933217bafb299c39da",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01",
+    "confidence": "imported"
+  }
+}

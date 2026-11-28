@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-AMBIGUITY-NETWORK-POLICY-COVERAGE",
+  "title": "UNRESOLVED (operator decision required): unknown network-policy prerequisite coverage",
+  "rationale": "SOURCE-EVIDENCED UNKNOWN, NOT INVENTED BY THIS ACT. The network-policy hardening / allowlisting obligation is imported with priority=P0, lifecycle=open, acceptance=deferred, source_row=DEFER, source_lifecycle=DEFERRED, source_qualification=UNKNOWN and dependency_coverage=UNKNOWN. The committed source records this item as consciously postponed post-V1 with the WHY carried by the epic detail file; it does not state which prerequisites the obligation depends on, and the reconciliation record MIGRATION-297ea0f37aa8da63 classifies it as 'unresolved / incomplete_dependency_coverage: UNKNOWN'. MIGRATION CHOICE: the item is imported as a P0 deferred obligation with UNKNOWN dependency coverage. No prerequisite relationship was fabricated and no acceptance was promoted. OPERATOR DECISION REQUIRED: supply the prerequisite set (and the network-policy surface boundary) so dependency_coverage can be established. Until then the obligation is preserved as deferred and is NOT dispatchable for implementation.",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/NETWORK-POLICY-HARDENING",
+  "revision": 1
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION",
+  "title": "Runtime task progression",
+  "status": "OPEN — fresh epic opened at FUTURE-BACKLOG-CENSUS01-CORRECTION01. The canonical ACT `ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01` is OPEN with OWN01 RED reproduced at HEAD `f106bc63d` and OWN02-OWN03-RECON at CAPTURE_INSUFFICIENT.",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A new user-visible non-progressing-task symptom is reproduced at the local canonical seam (→ reopen `RUNTIME-TASK-PROGRESSION-RECON01` or open a per-symptom ACT).",
+    "A `RUNTIME_THINKING_STALL` upstream issue graduates from RADAR to IMPORT against this epic (requires a strict destination-contract test against the recon evidence).",
+    "A Cancel-affordance authority defect is reproduced at the local canonical seam (→ unblock `CANCEL-AFFORDANCE-AUTHORITY-RECON`)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/runtime-task-progression.md",
+      "start_line": 5,
+      "end_line": 13,
+      "sha256": "fc6f90e08b4065df40cff46f60c4b6794f6e584bebb78046eca0d064649b9a14",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/runtime-task-progression.md",
+      "start_line": 72,
+      "end_line": 86,
+      "sha256": "2a139871e5eca27eaf7b2215edc8a936bbb5c5d3908254ce6038e731aa489296",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "OPEN",
+  "source_fingerprint": "07e633c7e4a81781627976a96f91404cad0d1ca4bd7001c615e07945ca84385b"
+}

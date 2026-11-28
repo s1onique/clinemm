@@ -1,0 +1,54 @@
+ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01
+Fresh-agent qualification of the Factory Work Ledger — STRUCTURAL receipt
+
+METHOD
+  Isolated ledger fixture at /tmp/fwl-final2 (a byte copy of the installed
+  ledger at .leamas/ledger/, in its own git repository). Every mutation was
+  executed through the REAL Leamas CLI (leamas 0.1.0+dev.07a872ffd212,
+  commit 07a872ffd2125e1ab0b7f59bb8a5171c176a9bff). The installed ClineMM
+  ledger was NOT mutated by any qualification probe; it was verified clean
+  afterwards (no FWL06/FWL-TEST artefacts present).
+
+RESULT: 13 / 13 PASS
+
+  PASS  W6-01  fresh agent discovers the ledger without loading historical Markdown
+  PASS  W6-02  scoped bootstrap identifies intended work and prerequisites
+  PASS  W6-03  work item selected and claimed with revision authority
+  PASS  W6-04  ACT records a meaningful checkpoint
+  PASS  W6-05  second independent process recovers the checkpoint
+  PASS  W6-06  evidence registered under the existing authority contract
+  PASS  W6-07  ACT closure conserves unfinished engineering obligations
+  PASS  W6-08  stale revision mutation is rejected
+  PASS  W6-09a unfinished work cannot be archived (fail-closed)
+  PASS  W6-09b finished work archives without losing historical identity
+  PASS  W6-10  generated board reflects canonical state
+  PASS  W6-11  historical lookup remains functional
+  PASS  W6-12  semantic no-op does not increment the revision
+
+HONEST SCOPE LIMITATION — STRUCTURAL vs AGENT-SESSION EVIDENCE
+  These are STRUCTURAL results. Every check was executed by a scripted CLI
+  replay against an isolated fixture. In particular, W6-05 ("second independent
+  session recovers the checkpoint") was satisfied by a SEPARATE CLI PROCESS
+  reading the same fixture — NOT by a genuinely independent agent session.
+  This is NOT independent agent continuity evidence.
+
+  The independent-agent-session qualification therefore remains an OPEN
+  obligation: EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION.
+
+CLI CONTRACT FINDINGS (observed during qualification)
+  * `leamas ledger init` is DESTRUCTIVE against a populated ledger: 405 records
+    -> 1, and it still reports "ledger validation PASSED". Use
+    factory/scripts/fwl/ledger-bootstrap.sh instead.
+  * `show` takes NO --id flag and its positional argument must come AFTER the
+    flags (Go flag parsing stops at the first non-flag argument).
+  * `link --from A --to B` makes A the DEPENDENT (A depends on B) for both
+    --kind blocks and --kind requires. There is NO unlink operation.
+  * `checkpoint --summary` OVERWRITES the item's `summary` field; it does not
+    append a checkpoint list.
+  * `prime --max-tokens N` does NOT truncate; it emits the full content and
+    appends an overflow notice.
+  * `accept` requires EVERY bound evidence record to be criterion-associated and
+    non-stale; evidence records are immutable, so an unbound evidence record can
+    never be repaired in place.
+  * `archive` refuses unfinished obligations, and unfinished-work archival
+    transfers are disabled in this release.

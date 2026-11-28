@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "item_id": "APPROVAL-TRANSACTION-RECORDER-FUTURE-WORK",
+  "title": "Approval transaction recorder — future work",
+  "summary": "Already carried by the existing `ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01` \"Reopen / new-work conditions\" block; recorded here so a future reviewer can find it from this epic's deferred section as well. Future seam: the smallest DEFAULT_OFF persistent approval transaction recorder at the real approval entry/terminal seam. Required future fields: schema version, timestamp, session identity, task identity if available, canonical approval / correlation identity, tool name, policy auto-approve state, `shouldAutoApproveTool` result, ENTRY | TERMINAL, approved/rejected/cancelled outcome. Constraints: no policy change; no diagnostic side effect inside semantic state updaters; no heuristic toolName + timestamp identity; no \"latest pending approval\" correlation; bounded / removable / default-off; reuse canonical approval identity if the current runtime supplies one. The existing `tools/factory/capture-approval-specimen.py` remains the consumer; do not redesign it.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-protection",
+  "source_fingerprint": "47fc60a3595dc5780fd16a81f6f9bb7f991ee74c50d2eff0cfae5f8aee39a5a0",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "APPROVAL-TRANSACTION-RECORDER-FUTURE-WORK",
+    "confidence": "imported"
+  },
+  "source_related_acts": [
+    "ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-THREAD-FUTURE-WORK-BACKLOG-NORMALIZATION01/reconciliation.md (FW-02, recorded 2026-08-29)",
+    ".factory/evidence/ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01/captures/specimen-20260827-command-approval01.json"
+  ],
+  "source_status": "deferred",
+  "source_row": "FUTURE / UNIMPLEMENTED",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 132,
+      "end_line": 167,
+      "sha256": "df50736a1cac8a8f5f73231e9c7c88e9b9f92ddaa72eec6028466446465f8224",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

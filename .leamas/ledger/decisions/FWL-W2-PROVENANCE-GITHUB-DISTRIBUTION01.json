@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-PROVENANCE-GITHUB-DISTRIBUTION01",
+  "title": "Supplemental source provenance for GITHUB-DISTRIBUTION01",
+  "rationale": "Supplemental provenance for the blank-line source reference on EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01. The imported source_refs of this item point at a single BLANK line in the historical source (sha256 of a single newline = 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b), which carries no semantic content. The committed source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 contains the meaningful committed location for this obligation: .factory/epics/distribution-ci.md lines 69-88 (`### GITHUB-DISTRIBUTION01` canonical detail section). Verified digest of that committed range: sha256 2fb94b290ba762b8fff8072d2f83a13e330a0ddecded6c3859a8f6455f221c72. The original import provenance and the immutable imported source_fingerprint are NOT rewritten; this decision records the recovered location as supplemental provenance. The imported blank-line reference remains in place as the historical import artefact.",
+  "item_id": "EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01",
+  "revision": 1
+}

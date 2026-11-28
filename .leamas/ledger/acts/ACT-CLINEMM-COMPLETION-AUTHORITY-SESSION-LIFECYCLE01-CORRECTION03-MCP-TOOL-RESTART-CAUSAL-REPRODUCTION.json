@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_FIRST_ELM_AUTHORITY_SEAM",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25975,
+      "end_line": 26054,
+      "sha256": "8abc93408e503e52a292d73e9c1dc2313cf878820f17f674aaa4b458734b9d60",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 26055,
+      "end_line": 26131,
+      "sha256": "6082b42171f4fdfe4b5c827b45ab9a18242eb5471c9cf92c20df9c242965e385",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-EXEC-SAME-SANDBOX-SIGNAL-REPAIR01",
+  "title": "ACT-CLINEMM-BACKGROUND-EXEC-SAME-SANDBOX-SIGNAL-REPAIR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "REPAIR_IMPLEMENTED_AND_STRUCTURALLY_QUALIFIED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 35155,
+      "end_line": 35438,
+      "sha256": "c789023e2ec57d5380d87d6b22724d68577f514d49ff26d5725c965a305c3fd3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-EXEC-SAME-SANDBOX-SIGNAL-REPAIR01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-59b509222ca31f0c",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epic-board.md",
+  "source_line": 27790,
+  "source_digest": "942f96a3a5c7990131de1de41936fc63b3cd75d1c9fb5f8ceda23f682decd194",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27790,
+      "end_line": 27790,
+      "sha256": "942f96a3a5c7990131de1de41936fc63b3cd75d1c9fb5f8ceda23f682decd194",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29487,
+      "end_line": 29487,
+      "sha256": "b55d48ad5bf5f241f837b5c896919ad5f099170f19103f451b58b00840c038c8",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 31150,
+      "end_line": 31150,
+      "sha256": "68bf9b02736dd35d475ca65235693c6a4c2e022e66d80fe98aeb4b521aa61b1f",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 31833,
+      "end_line": 31833,
+      "sha256": "f9733281208bbd43f5b818708081aaab9062961191c0ca761998ce77df5b067f",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37994,
+      "end_line": 37994,
+      "sha256": "cd9d371205da2b75af2bba1eea91d9999d5138207a6ea102bd2e03f30238fdc7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 38210,
+      "end_line": 38210,
+      "sha256": "81b81f6fcd4e87aa9d128703ad02e5ab149cd473fb04b0c1775a0b4048c6da1b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 43932,
+      "end_line": 43932,
+      "sha256": "f65ec67bd2e0878d3409660f08b467ae754c83e1eed065b0f8040917765754af",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-CANCEL-LIVENESS-DISCRIMINATOR01,ACT-CLINEMM-EXECUTION-PROGRESS-CLASSIFIER-CORRECTION-01,ACT-CLINEMM-HTEC02-POST-START-LATE-TERMINAL-RELEASE-CORRECTION01,ACT-CLINEMM-P0-OBSERVATION-CAPABILITY-RUNTIME-REGISTRY-DISCRIMINATOR01,ACT-CLINEMM-P0-TERMINAL-WAKE-QUEUE-CONSUMER-PROBE01,ACT-CLINEMM-ROUNDC-LIVE-LATENCY-ATTRIBUTION-01,ACT-CLINEMM-TOOL-NORMALIZATION-LIVE-QUALIFICATION-01",
+  "outcome": "SOURCE_CONFLICT",
+  "detail": "CONFLICT: Competing HISTORICAL VERDICTS for one ACT identity, preserved explicitly and NOT silently deduplicated. The board carries more than one report section for each of these seven identities, and the section headers state different verdicts (for example `ACT-CLINEMM-CANCEL-LIVENESS-DISCRIMINATOR01` appears once as `IN PROGRESS` and once as `BOUNDED P1 REFINEMENTS`; `ACT-CLINEMM-P0-TERMINAL-WAKE-QUEUE-CONSUMER-PROBE01` appears as `IN_PROGRESS`, `P1_CONTRACT_AMENDMENT_APPLIED` and `WAKE_PATH_BOUNDED`). The historical index therefore records ONE identity per ACT with `reconciliation: CONFLICTING` and carries EVERY competing source reference, so the competing claims remain individually addressable. These are HISTORICAL ASSERTIONS: no competing verdict establishes engineering acceptance, and the migration does not select one as authoritative. Each identity's section ranges are preserved in the historical index's `source_refs`.",
+  "revision": 1
+}

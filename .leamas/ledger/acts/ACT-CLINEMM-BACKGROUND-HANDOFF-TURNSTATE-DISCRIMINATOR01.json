@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-HANDOFF-TURNSTATE-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-BACKGROUND-HANDOFF-TURNSTATE-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "LIVE_FIRST_IDLE_WRITER_BOUND",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9753,
+      "end_line": 9838,
+      "sha256": "c3a01d08ffd0ef5d26782dd61a79f9320579c7e1303caffcd6b7c216b166b2e3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9839,
+      "end_line": 9944,
+      "sha256": "c9e2a93b0bcec8e5b26c82b0db0dd6255a2ec6ac96bd96d7ad999db349719dea",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-HANDOFF-TURNSTATE-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

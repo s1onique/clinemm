@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01",
+  "title": "ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALTED_AT_PRODUCTION_CONSUMER_GAP",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6651,
+      "end_line": 6691,
+      "sha256": "ff6da8bfc6e5947f06e4d33452412800fc73094f5bfc33dac0ae3e6826cdfaa5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPOSER-REASONING-EFFORT-LABEL01",
+  "title": "ACT-CLINEMM-COMPOSER-REASONING-EFFORT-LABEL01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_STRUCTURAL_ONLY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3888,
+      "end_line": 3925,
+      "sha256": "f88a99e77a4dd8d360195ad651fb580e64ee5fef7c2ac7544e84ce378d41ff96",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPOSER-REASONING-EFFORT-LABEL01",
+    "confidence": "imported"
+  }
+}

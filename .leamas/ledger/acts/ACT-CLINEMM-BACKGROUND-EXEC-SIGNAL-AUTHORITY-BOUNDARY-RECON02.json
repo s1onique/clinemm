@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-EXEC-SIGNAL-AUTHORITY-BOUNDARY-RECON02",
+  "title": "ACT-CLINEMM-BACKGROUND-EXEC-SIGNAL-AUTHORITY-BOUNDARY-RECON02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "READY_FOR_OPERATOR_PROBES",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34822,
+      "end_line": 34978,
+      "sha256": "a0e358c42e7794c6fd58ba62531865402842d37f4829d275b342c9b78676a67c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34979,
+      "end_line": 35057,
+      "sha256": "137e532afab6734a102346cfb3485ce95ab75eacdf726bf51b9193528af4ca13",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 35058,
+      "end_line": 35154,
+      "sha256": "f2135c3b6dd307d81d13c3c2c51dcfccae8b71d0671d3a4434d4b467cc7e2623",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-EXEC-SIGNAL-AUTHORITY-BOUNDARY-RECON02",
+    "confidence": "imported"
+  }
+}

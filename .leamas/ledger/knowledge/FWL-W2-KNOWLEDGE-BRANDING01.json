@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-W2-KNOWLEDGE-BRANDING01",
+  "title": "Recovered committed source location for BRANDING01",
+  "summary": "Recovered committed source location: .factory/epics/product-config-branding.md lines 512-541 at frozen historical source head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; verified sha256 5f2fce46eb1fa0b081909f9174eab0ad03aec7766729c1954355ddbb8b8211d6. `### BRANDING01` canonical detail section. This supersedes the semantically empty blank-line reference inherited from the FWMI v1 import as the MEANINGFUL location; the original import provenance is preserved unchanged.",
+  "relative_path": ".factory/epics/product-config-branding.md",
+  "item_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING01",
+  "revision": 1
+}

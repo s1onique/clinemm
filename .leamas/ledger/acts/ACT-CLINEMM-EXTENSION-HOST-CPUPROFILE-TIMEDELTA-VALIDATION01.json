@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-CPUPROFILE-TIMEDELTA-VALIDATION01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-CPUPROFILE-TIMEDELTA-VALIDATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CWI_CPU_HOTLEAF_REFUTED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 15679,
+      "end_line": 15864,
+      "sha256": "b56df5ad82c5409ed6e65390879fbcebcbd4d6a4ede199359ed089702d0d7ae7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-CPUPROFILE-TIMEDELTA-VALIDATION01",
+    "confidence": "imported"
+  }
+}

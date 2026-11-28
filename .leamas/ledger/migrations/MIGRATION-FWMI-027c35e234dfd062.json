@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-027c35e234dfd062",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/command-risk-classification.md",
+  "source_line": 1,
+  "source_digest": "0b9c3d337c0580e3a1dd36d427113a3ff07806a99d7d556de0ad9318c452a694",
+  "source_refs": [
+    {
+      "path": ".factory/epics/command-risk-classification.md",
+      "start_line": 1,
+      "end_line": 12,
+      "sha256": "0b9c3d337c0580e3a1dd36d427113a3ff07806a99d7d556de0ad9318c452a694",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": ".factory/epics/command-risk-classification.md",
+  "outcome": "INCOMPLETE_COVERAGE",
+  "detail": "RESOLVED: This file is 460,166 bytes and contains several full ACT closure narratives (V1 bounded classifier, V1 CORRECTION01 VSCode host parity, V2 parser-assisted framework + HALT_SHIPPING, V2 READONLY-AND-COMPOSITION01). The epic-level state (CLOSED framework; further rules / expansion deferred pending a fresh ACT) and the durable contract conclusions were reconciled semantically into the epic record. The per-ACT closure narratives were accounted for at the COLD level — their identities and verdicts are indexed through the historical ACT index and their complete original bytes remain in the committed source archive — rather than being reconstructed as new work items.",
+  "revision": 1
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-LIVE01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMPLETION-LIVE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_LIVE_FINALIZATION_MECHANISM",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 21494,
+      "end_line": 21584,
+      "sha256": "7ddf2ab4c8338568e3cac5d90e46237913051f6a350494fa471e8db5d7d6d331",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-LIVE01",
+    "confidence": "imported"
+  }
+}

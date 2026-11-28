@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMMANDJOB-DESCENDANT-CONSERVATION-TELEMETRY01",
+  "title": "ACT-CLINEMM-COMMANDJOB-DESCENDANT-CONSERVATION-TELEMETRY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_ACTIVE_COMMAND_GAUGE_START_DELTA_NOT_OBSERVED + BOUNDED FIX CYCLE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 8447,
+      "end_line": 8530,
+      "sha256": "2a9f1393a4dc0cd9d74d8b751c95eab82aad57fbfdbab3e1b12937850a7ad4ec",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMMANDJOB-DESCENDANT-CONSERVATION-TELEMETRY01",
+    "confidence": "imported"
+  }
+}

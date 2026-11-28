@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-QUALITY-SUBSTRATE",
+  "item_id": "CODE-COVERAGE-BASELINE01",
+  "title": "CODE-COVERAGE-BASELINE01 — code-coverage baseline",
+  "summary": "Status: OPEN / HIGH. The ratchet ACT (`CODE-COVERAGE-RATCHET01`) is closed and ready to enforce non-regression once the baseline is set; the baseline itself is not yet fixed.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "quality-substrate",
+  "source_fingerprint": "618ef5e773588f17ebd0a91bb2afe469c057de7e96cd3390c7faa5978c30fa9d",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CODE-COVERAGE-BASELINE01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Code-coverage baseline moves without an explicit ACT authorizing the move."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Vitest baseline regresses (any failure count \u003e 0)."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-CODE-COVERAGE-BASELINE01",
+  "source_related_acts": [
+    "ACT-CLINEMM-CODE-COVERAGE-BASELINE01"
+  ],
+  "source_evidence_locators": [
+    ".factory/quality/code-coverage-baseline.json"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN / HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/quality-substrate.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

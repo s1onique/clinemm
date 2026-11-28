@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-PROVENANCE-CODE-COVERAGE-BASELINE01",
+  "title": "Supplemental source provenance for CODE-COVERAGE-BASELINE01",
+  "rationale": "Supplemental provenance for the blank-line source reference on EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01. The imported source_refs of this item point at a single BLANK line in the historical source (sha256 of a single newline = 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b), which carries no semantic content. The committed source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 contains the meaningful committed location for this obligation: .factory/epics/quality-substrate.md lines 206-223 (`### CODE-COVERAGE-BASELINE01` canonical detail section). Verified digest of that committed range: sha256 66fcdb3fc1033919f90d770986b8ce4b39fc492e4ea326b3a52e11de03434fc6. The original import provenance and the immutable imported source_fingerprint are NOT rewritten; this decision records the recovered location as supplemental provenance. The imported blank-line reference remains in place as the historical import artefact.",
+  "item_id": "EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01",
+  "revision": 1
+}

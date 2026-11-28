@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_BACKGROUND_TERMINAL_CARD_PROJECTION_REPAIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 14144,
+      "end_line": 14644,
+      "sha256": "0251a961dba99adaf7c3d63c429ce673834b1513fe9715e8283840d660ce4360",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-LONG-HORIZON-PENDING-PROMPT-AUTHORITY-TRANSPORT01",
+  "title": "ACT-CLINEMM-LONG-HORIZON-PENDING-PROMPT-AUTHORITY-TRANSPORT01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_PENDING_PROMPT_AUTHORITY_TRANSPORT_NEUTRAL",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 8260,
+      "end_line": 8341,
+      "sha256": "63f57229d35af80d4a510e6b0a6fede5ed663d2278956f3eab03f2b91554c2f5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-LONG-HORIZON-PENDING-PROMPT-AUTHORITY-TRANSPORT01",
+    "confidence": "imported"
+  }
+}

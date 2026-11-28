@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-LIFECYCLE-TRACEABILITY-01-CORRECTION02",
+  "title": "ACT-CLINEMM-LIFECYCLE-TRACEABILITY-01-CORRECTION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CLOSED_CLEAN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 4547,
+      "end_line": 4577,
+      "sha256": "2038f346c95894c0546456e88c0c90098b02218fd5cf6c8a71c4da0a576e8548",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-LIFECYCLE-TRACEABILITY-01-CORRECTION02",
+    "confidence": "imported"
+  }
+}

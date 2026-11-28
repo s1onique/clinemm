@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-caef4bb2dfc0d51b",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/webview-seam-aop.md",
+  "source_line": 1,
+  "source_digest": "1461df93823025df0d7b5040be9794bd8f24f827df8650e519c600f7aecdc2f4",
+  "source_refs": [
+    {
+      "path": ".factory/epics/webview-seam-aop.md",
+      "start_line": 1,
+      "end_line": 12,
+      "sha256": "1461df93823025df0d7b5040be9794bd8f24f827df8650e519c600f7aecdc2f4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": ".factory/epics/webview-seam-aop.md",
+  "outcome": "INCOMPLETE_COVERAGE",
+  "detail": "RESOLVED: This file is 159,285 bytes and contains multiple full ACT closure narratives (AOPC02 Phase A E1/E2/E3 discriminator, AOPC02 PHASE-A-CORRECTION01 real SdkController producer discriminator, and the live-capture sub-ACTs). The epic-level state (CLOSED; all sub-ACTs landed) and the durable conclusions were reconciled semantically. The per-ACT closure narratives were accounted for at the COLD level — identities and verdicts indexed through the historical ACT index; complete original bytes preserved in the committed source archive — not reconstructed as new work items. The RESULT01 sub-ACT's `AWAITING_DOGFOOD` state is preserved as the epic's exit criterion.",
+  "revision": 1
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "item_id": "EDITOR-TOOL-APPROVAL-FRICTION-RECON01",
+  "title": "ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01 — editor/tool YOLO confirmation-UI recon",
+  "summary": "Recon of the non-command / editor-tool YOLO confirmation UI surface. Phase 0 captures one live YOLO confirmation UI and freezes `TOOL_NAME / TOOL_INPUT_KIND / YOLO_EFFECTIVE / SEATBELT_EFFECTIVE / UI_PROMPT_TYPE / PROMPT_OCCURS_BEFORE_OR_AFTER_TOOL_EXECUTION`. Phase 1 traces the `SdkController` non-command tool approval callback at `SdkController.ts:799..818` (where `shouldAutoApproveTool` reads `autoApprovalSettings.actions.editFiles` / `.editFilesExternally` / MCP per-tool flags + session override) and freezes `TOOL_POLICY_SOURCE / SESSION_OVERRIDE_SOURCE / AUTO_APPROVAL_SETTINGS_SOURCE / REQUEST_TOOL_APPROVAL_CALLBACK / FINAL_UI_PROMPT_SEAM`. Phase 2: exact RED with YOLO+Seatbelt on the live-prompt tool; possible outcomes — `callback=ASK` → policy defect, `callback=ALLOW` + UI still prompts → completion/UI seam defect (most likely per upstream #13114), callback never reached → seam moved. Per upstream SDK docs, tool auto-approval is a SEPARATE surface from command policy. SCOPE_BOUNDARY: this ACT is the non-command / editor-tool YOLO confirmation UI surface (frozen §0 invariant: `VS Code interactive Act mode + YOLO_REQUESTED + Seatbelt selected+available + relevant editing permission enabled ⇒ an ordinary native editing tool MUST NOT require an additional user approval before execution`). It is NOT a generic approval-friction catchall: command-policy friction is owned by safe-yolo-seatbelt.md (R5 + workspace-realpath family), and live command-policy ASK is owned by `ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02`. Sibling — not superseded-by — the command-policy lanes.",
+  "kind": "task",
+  "lifecycle": "in_progress",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-protection",
+  "source_fingerprint": "b80a64408ee236e4a2ff964d04826db77699b63aec0bdcbf8d8912aa251b9b71",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "EDITOR-TOOL-APPROVAL-FRICTION-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A new approval-friction recon lands (a future editor/tool ACT, or a future classic-protection ACT) — append to this file's ACT ledger row."
+    }
+  ],
+  "source_blockers": [
+    "Operator-driven live editor/non-command specimen plus host/Aqua availability are the remaining gates; the completion-authority prerequisite is SATISFIED per `SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01` (CLOSED / UPSTREAM_SUPERSEDED at `15c7e3374`)."
+  ],
+  "source_current_act": "ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01/captures/specimen-20260827-command-approval01.json"
+  ],
+  "source_status": "in_progress",
+  "source_row": "NEXT / HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 44,
+      "end_line": 44,
+      "sha256": "04e921bf214dd6e43e9cc99c9c13994a933b2e5cf2fd73b03d1c9b73079d3db3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "ACTIVE",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

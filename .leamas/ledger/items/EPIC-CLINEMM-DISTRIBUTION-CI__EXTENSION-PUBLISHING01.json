@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DISTRIBUTION-CI",
+  "item_id": "EXTENSION-PUBLISHING01",
+  "title": "EPIC-CLINEMM-EXTENSION-PUBLISHING01 — publish to VS Code Marketplace + Open VSX",
+  "summary": "Publish ClineMM \"like Cline does\" to VS Code Marketplace + Open VSX; lives under the `distribution-ci.md` detail file rather than requiring a new detail file. First ACT under the umbrella: `VSCODE-MARKETPLACE-PUBLISH-RECON01` — recon the VS Code Marketplace publish path (publisher account, PAT scopes, vsce tooling, release asset shape). Second ACT: `OPENVSX-PUBLISH-RECON01` — recon the Open VSX / Codium publish path (namespace, token, ovsx tooling, mirror). `DUAL-REGISTRY-RELEASE-AUTOMATION01` is BLOCKED on the two recon ACTs; `RELEASE-IDENTITY-AND-PROVENANCE01` is BLOCKED on dual-registry; `PUBLISHING-QUALIFICATION01` is BLOCKED on provenance.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "distribution-ci",
+  "source_fingerprint": "8384d19a41f13d0df9ab05af07d9f14155d02f4d947cfe3e49b0c91b440a16b7",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "EXTENSION-PUBLISHING01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 26,
+      "end_line": 30,
+      "sha256": "d203a2129aacb0ec4350ccb09d5ef82833312bb53dac72e89151dc17f595cf03",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9395,
+      "end_line": 9395,
+      "sha256": "6d92b9a22b69dd461a82342ce93fdc5fe7cb32ba9f4c29f7801c8e1e8c4a793c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

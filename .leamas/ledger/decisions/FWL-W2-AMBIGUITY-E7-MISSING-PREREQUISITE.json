@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-AMBIGUITY-E7-MISSING-PREREQUISITE",
+  "title": "UNRESOLVED (operator decision required): missing E7 prerequisite for E8",
+  "rationale": "SOURCE-EVIDENCED ABSENCE, NOT INVENTED BY THIS ACT. E7 is named by the committed source ONLY as a precondition for E8 ('E7 evidence and dependencies justify legacy writer retirement') at .factory/epics/architecture.md lines 14 and 38, and as E8's reopen condition at line 44. An exhaustive whole-tree search of the committed source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 finds NO definition of E7: every textual match for 'E7' in .factory/ is a substring of 'CYCLE7'. There is no E7 engineering description, no acceptance criteria, no owning record and no board row. E7 is therefore NOT invented as a work item and NOT registered as a synthetic obligation. MIGRATION CHOICE: the E8 record carries the E7 precondition as an explicit BLOCKER with its source reference, and the missing E7 obligation is surfaced for the operator. OPERATOR DECISION REQUIRED: supply the E7 obligation, or confirm that E7 lives outside this repository. Until then E8 remains deferred and the E7/E8/E9 dependency chain (E7 -\u003e E8 -\u003e E9 -\u003e ELMIZATION02) is preserved exactly as the source states it. No E7 record, criteria or acceptance was fabricated.",
+  "item_id": "EPIC-CLINEMM-ARCHITECTURE/E8",
+  "revision": 1
+}

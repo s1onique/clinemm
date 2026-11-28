@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01",
+  "title": "ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_STRUCTURAL_ONLY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3854,
+      "end_line": 3887,
+      "sha256": "24a34458f4e0162723d9bbb68eb7e2ef8aa4591670450b7104b3e87a939bb541",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01",
+    "confidence": "imported"
+  }
+}

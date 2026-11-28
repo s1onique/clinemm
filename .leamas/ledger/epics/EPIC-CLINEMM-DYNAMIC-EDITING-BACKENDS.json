@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS",
+  "title": "Dynamic editing backends / Dirac",
+  "status": "ACTIVE — fresh epic opened at FUTURE-BACKLOG-CENSUS01 (2026-08-27). No ACT authored yet; the items below are working labels (canonical ACT IDs are assigned per FACT-001 in `.factory/epics/factory-infrastructure.md`).",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A user-visible benefit of a non-native backend is reproduced in production-equivalent tests against the Cline-native path (→ the BLOCK on `EDIT-BACKEND-ABSTRACTION01` is reconsidered).",
+    "The Cline-native edit path widens authority / weakens approval / skips the audit trail (→ HOLD all backend work until repaired)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/dynamic-editing-backends.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "b7bf276e6c79f319c37546010a5c517af50d34240f06232e33bbb5cd6ac767a2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/dynamic-editing-backends.md",
+      "start_line": 22,
+      "end_line": 46,
+      "sha256": "9c843b1d657f2110db7b07374cebdaaf8de7996571a88b7795c6a076c1b5b089",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "37a6c6fc5431486fa88384dbb52120e961f87f0b239dcc0aefbd3283af29dc26"
+}

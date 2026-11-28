@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-UPSTREAM-INTAKE",
+  "item_id": "CLINEIGNORE-FILTERING01",
+  "title": "EPIC-CLINEMM-CLINEIGNORE-FILTERING01 — .clineignore filtering",
+  "summary": "Cross-cutting supporting work recorded as OPEN on the board's \"Open supporting work\" table, owned by the upstream-intake detail file. The board states the dependency as n/a.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "upstream-intake",
+  "source_fingerprint": "d3962b2416c952849d2a7f420b0d5d15d2141856209b197cd1eb9faeb6997cbd",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CLINEIGNORE-FILTERING01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9419,
+      "end_line": 9419,
+      "sha256": "36da4aa2164ffe0e0ba7117a3da019aea534d61c7c529158a0f3164898de539d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "item_id": "BYPASS01",
+  "title": "BYPASS01 — temporary YOLO bypass (de-queued)",
+  "summary": "Temporary YOLO bypass proposal, de-queued. The board's Deferred / hold table records it as consciously postponed; the source states it is only reconsidered if `EDITOR-TOOL-APPROVAL-FRICTION-RECON01` rediscovers it.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-protection",
+  "source_fingerprint": "2d3ad40320b5e33957031ffc74a7a4c915ddbb6062ebdb8a8911531abf79cbe9",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "BYPASS01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "`EDITOR-TOOL-APPROVAL-FRICTION-RECON01` rediscovers the bypass need."
+    }
+  ],
+  "source_status": "deferred",
+  "source_row": "DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9431,
+      "end_line": 9431,
+      "sha256": "20278414d8976a455102a2af746312e563e3fbc445bb992f792c39d13936f3a4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

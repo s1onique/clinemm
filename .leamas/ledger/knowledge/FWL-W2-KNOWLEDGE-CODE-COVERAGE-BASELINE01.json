@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-W2-KNOWLEDGE-CODE-COVERAGE-BASELINE01",
+  "title": "Recovered committed source location for CODE-COVERAGE-BASELINE01",
+  "summary": "Recovered committed source location: .factory/epics/quality-substrate.md lines 206-223 at frozen historical source head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; verified sha256 66fcdb3fc1033919f90d770986b8ce4b39fc492e4ea326b3a52e11de03434fc6. `### CODE-COVERAGE-BASELINE01` canonical detail section. This supersedes the semantically empty blank-line reference inherited from the FWMI v1 import as the MEANINGFUL location; the original import provenance is preserved unchanged.",
+  "relative_path": ".factory/epics/quality-substrate.md",
+  "item_id": "EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01",
+  "revision": 1
+}

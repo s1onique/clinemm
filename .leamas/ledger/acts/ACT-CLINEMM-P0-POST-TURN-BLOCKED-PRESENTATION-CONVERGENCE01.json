@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-POST-TURN-BLOCKED-PRESENTATION-CONVERGENCE01",
+  "title": "ACT-CLINEMM-P0-POST-TURN-BLOCKED-PRESENTATION-CONVERGENCE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_POST_TURN_BLOCKED_PRESENTATION_CONVERGENCE_PRELIVE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 28464,
+      "end_line": 28519,
+      "sha256": "059a39b5b7d63839fa658ba7fed040cb6e5a944c66e2b9de1d3d7efac1628073",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-POST-TURN-BLOCKED-PRESENTATION-CONVERGENCE01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-OOM-REGRESSION-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-OOM-REGRESSION-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "DISCRIMINATORS_INSTALLED_LIVE_SPECIMEN_READY_FOR_OPERATOR",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 18502,
+      "end_line": 18879,
+      "sha256": "15ccc0c61261ae30129871ed982c75d6196ce6da205e4d9848af3f3cb17cacdf",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-OOM-REGRESSION-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

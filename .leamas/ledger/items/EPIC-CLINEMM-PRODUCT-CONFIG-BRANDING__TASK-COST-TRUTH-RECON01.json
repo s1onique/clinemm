@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "item_id": "TASK-COST-TRUTH-RECON01",
+  "title": "ACT-CLINEMM-TASK-COST-TRUTH-RECON01 — two-layer cost-provenance recon",
+  "summary": "Recon-only; binds `TASK_DISPLAYED_COST` to authoritative per-request cost evidence AND to a truthful billing-semantic label. Authored 2026-08-27 at the launch commit (Layer-1 arithmetic recon) and re-framed 2026-08-27 (Layer-2 billing-semantic layer added in response to an expert product/accounting review against a real MiniMax Ultra Token Plan task). The reframe DID NOT supersede `EPIC-CLINEMM-COST-DISPLAY-TRUTH01` (CLOSED) — the Layer-2 framework adds a NEW presentation-truth layer ABOVE the closed display-source contract. The closing condition is `(Layer-1, Layer-2)`: `(C, I)` → C1 GO (`COST_PROVENANCE_ARITHMETIC_VERIFIED`); `(A/B/D/E, *)` → RED-LAYER-1 + accumulator-repair ACT; `(C, II)` (the canonical MiniMax Ultra case) → RED-LAYER-2 + `PASS_COST_PROVENANCE_PRESENTATION_REPAIR_V1`; `(C, III)` and `(*, H)` → corresponding Layer-2-G / Layer-2-H presentation-repair ACTs. Until §3 produces a specimen, `CORRECTNESS = UNKNOWN` and the dollar amount is NEVER the stop rule. HELD until the operational frontier (`EDITOR-TOOL-APPROVAL-FRICTION-RECON01`, `OPEN / WAITING_FOR_LIVE_SPECIMEN`) is bound; sequenced next after that.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "product-config-branding",
+  "source_fingerprint": "fdc6c00e50b1cffea3d0b6b2d048fe65e2415be3e3c7e0ad75599a890e92e946",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "TASK-COST-TRUTH-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Cost display observed diverging from the canonical cost source."
+    }
+  ],
+  "source_blockers": [
+    "Held until the operational frontier (`EDITOR-TOOL-APPROVAL-FRICTION-RECON01`, `OPEN / WAITING_FOR_LIVE_SPECIMEN`) is bound; sequenced next after that."
+  ],
+  "source_current_act": "ACT-CLINEMM-TASK-COST-TRUTH-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-TASK-COST-TRUTH-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-TASK-COST-TRUTH-RECON01/probe-minimax-ultra-billing-semantics.md"
+  ],
+  "source_status": "blocked",
+  "source_row": "OPEN / HOLD_FOR_EXECUTION",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 38,
+      "end_line": 38,
+      "sha256": "5580cdff2c86261d74e11ef24711075a247a31ba3712b0fc0669f59b83f955f2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "BLOCKED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

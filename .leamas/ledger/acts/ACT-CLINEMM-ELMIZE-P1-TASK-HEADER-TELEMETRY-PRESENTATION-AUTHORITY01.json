@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-TELEMETRY-PRESENTATION-AUTHORITY01",
+  "title": "ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-TELEMETRY-PRESENTATION-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_NO_NEW_ELM_MIGRATION_NEEDED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6763,
+      "end_line": 6790,
+      "sha256": "a878d35d0cc113c88a75ec6c55aed9de8e02b8dc9d6260e7fac8192a056ee10d",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-TELEMETRY-PRESENTATION-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

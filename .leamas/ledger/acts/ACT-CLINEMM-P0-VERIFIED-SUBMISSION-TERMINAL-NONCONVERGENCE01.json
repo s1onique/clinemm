@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-VERIFIED-SUBMISSION-TERMINAL-NONCONVERGENCE01",
+  "title": "ACT-CLINEMM-P0-VERIFIED-SUBMISSION-TERMINAL-NONCONVERGENCE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_COMPLETION_CONSERVATION_BLOCKED_AS_DESIGNED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29347,
+      "end_line": 29437,
+      "sha256": "f55642bd803860139b45d1e1a0d4c8a1e41bb53b27a662d7f3426fbbd0404924",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-VERIFIED-SUBMISSION-TERMINAL-NONCONVERGENCE01",
+    "confidence": "imported"
+  }
+}

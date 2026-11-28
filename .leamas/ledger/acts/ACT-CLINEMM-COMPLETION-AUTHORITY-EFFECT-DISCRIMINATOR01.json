@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-EFFECT-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-EFFECT-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_AUTHORITY_EFFECT_REPAIR + HALT_LIVE_NOT_QUALIFIED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 26300,
+      "end_line": 26555,
+      "sha256": "ffd2a1922f12f12be3983703c192f9b2f7cbd943120ab5e2d01466630f1beb72",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-EFFECT-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

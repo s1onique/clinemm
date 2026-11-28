@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-GENERATOR-PIPELINE-CLEANUP",
+  "title": "Clean up the FWMI v1 generator pipeline (optional follow-up)",
+  "summary": "Optional generator-pipeline cleanup. The producer under factory/scripts/fwl02/ has a documented pipeline-ordering hazard: generate.ts wipes the package directory before supplemental.ts and validate.ts write into it, so running the writers out of order silently produces an incomplete package. Cleanup would make the writers order-independent or fail loudly on out-of-order invocation. This is a follow-up improvement, not a correctness blocker for the installed ledger.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "acceptance_criteria": [
+    "The cleanup does not alter the historical source head the package reconciles FROM."
+  ]
+}

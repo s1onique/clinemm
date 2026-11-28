@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-EXECUTION-BOUNDARY01",
+  "title": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-EXECUTION-BOUNDARY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CLINEMM_TART_LAUNCHD_BOUNDARY_CODE_READY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 6734,
+      "end_line": 6762,
+      "sha256": "73301d9e50a20dd6dd63a211ee77161d92d879db9e9523920d842d2675cd8568",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TESTBED-TART-P1-LAUNCHD-EXECUTION-BOUNDARY01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W2-AMBIGUITY-R0-INCOMPLETE-CRITERIA",
+  "title": "UNRESOLVED (operator decision required): incomplete R0 acceptance criteria",
+  "rationale": "SOURCE-EVIDENCED INCOMPLETENESS, NOT INVENTED BY THIS ACT. The R0 execution-obligation propagation obligation is imported with source_row='DEFER / NOT_STARTED / RECON_REQUIRED', source_status=deferred, source_qualification=UNKNOWN and criteria_coverage=UNKNOWN. The committed source at .factory/epics/safe-yolo-seatbelt.md lines 159-172 does not state an acceptance criterion set for this item: it records a classification ('BOUNDED DEFECT CANDIDATE', SYNTHETIC_REAL / REAL_PRODUCTION_SEAM) that is explicitly NOT demonstrated as the cause of the intermittent approval-card bug, with the live investigation owned by a separate CORRECTION02 ACT and this item kept as a sibling candidate. MIGRATION CHOICE: the item is imported with acceptance=deferred and criteria_coverage=UNKNOWN. No acceptance criterion was fabricated and no acceptance was promoted. OPERATOR DECISION REQUIRED: author or supply the acceptance criteria for this obligation before it can be dispatched, accepted or closed.",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SINGLE-R0-EXECUTION-OBLIGATION-PROPAGATION",
+  "revision": 1
+}

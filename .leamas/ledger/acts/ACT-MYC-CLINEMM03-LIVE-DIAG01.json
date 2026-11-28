@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-MYC-CLINEMM03-LIVE-DIAG01",
+  "title": "ACT-MYC-CLINEMM03-LIVE-DIAG01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_LIVE_DIAG_SCAFFOLD_BUILT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7637,
+      "end_line": 7699,
+      "sha256": "af46dec13a8d069af3f7c681be916e706e3343cce674ec34aed8c23549033af7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-MYC-CLINEMM03-LIVE-DIAG01",
+    "confidence": "imported"
+  }
+}

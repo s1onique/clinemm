@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "item_id": "BRANDING01",
+  "title": "EPIC-CLINEMM-BRANDING01 — visible branding umbrella",
+  "summary": "The umbrella epic is board row 21. Its first bounded slice is `ACT-CLINEMM-BRANDING-ACTIVITYBAR-ICON01` (board row 24, `NEXT / MED`). Icon: `‖ → --`. Preserve VS Code monochrome / theming behavior.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "product-config-branding",
+  "source_fingerprint": "dbd248b669945e46afaa4a44eaaa9e3a9d4ce6d0b650760e8508671ae0070611",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "BRANDING01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A new visible-branding ACT lands that supersedes `ACT-CLINEMM-BRANDING-ACTIVITYBAR-ICON01`."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-BRANDING-ACTIVITYBAR-ICON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-BRANDING-ACTIVITYBAR-ICON01"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 37,
+      "end_line": 37,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

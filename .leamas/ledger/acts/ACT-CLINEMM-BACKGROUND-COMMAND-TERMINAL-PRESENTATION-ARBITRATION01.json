@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-PRESENTATION-ARBITRATION01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-PRESENTATION-ARBITRATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "BOUNDED REPAIR",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19195,
+      "end_line": 19782,
+      "sha256": "284a0fb49f425ce693a23e96a24cdc566c42a1296a5948c957a30bc300f88f2b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-PRESENTATION-ARBITRATION01",
+    "confidence": "imported"
+  }
+}

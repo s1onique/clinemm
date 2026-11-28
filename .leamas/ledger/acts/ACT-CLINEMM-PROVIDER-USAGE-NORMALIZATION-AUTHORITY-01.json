@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PROVIDER-USAGE-NORMALIZATION-AUTHORITY-01",
+  "title": "ACT-CLINEMM-PROVIDER-USAGE-NORMALIZATION-AUTHORITY-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "GO_PROVIDER_USAGE_NORMALIZATION_AUTHORITY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 44338,
+      "end_line": 44426,
+      "sha256": "00c1244114ab0e1cdfbf4686663a5213aca0974df498b7708b315eadbde03269",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-PROVIDER-USAGE-NORMALIZATION-AUTHORITY-01",
+    "confidence": "imported"
+  }
+}

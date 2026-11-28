@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-MCP-GUI-INTEGRATION",
+  "title": "Integrate the Factory Work Ledger with MCP and the GUI (deferred)",
+  "summary": "MCP and GUI integration for the Factory Work Ledger. Deferred: the operational integration delivered the CLI-native path (leamas ledger ...), which is sufficient for agent workflows. Surfacing the ledger in the ClineMM GUI and over MCP is deferred until the authority cutover is approved, so that the GUI does not present a work surface whose authority is still in flux.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P3",
+  "evidence_quality": "none",
+  "revision": 2,
+  "acceptance_criteria": [
+    "The GUI work surface cannot become a second independently mutable authority."
+  ],
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+      "note": "MCP/GUI integration is blocked by the authoritative cutover approval, so the GUI does not present a work surface whose authority is still in flux."
+    }
+  ]
+}

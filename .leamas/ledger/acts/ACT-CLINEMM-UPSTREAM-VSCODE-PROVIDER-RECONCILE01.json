@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-UPSTREAM-VSCODE-PROVIDER-RECONCILE01",
+  "title": "ACT-CLINEMM-UPSTREAM-VSCODE-PROVIDER-RECONCILE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_NO_CHANGE_NEEDED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3657,
+      "end_line": 3702,
+      "sha256": "14e9d75a718c2a710e4b40c79e22adc6423ee83a6dd29f39c2267267bf8f7b5f",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-UPSTREAM-VSCODE-PROVIDER-RECONCILE01",
+    "confidence": "imported"
+  }
+}

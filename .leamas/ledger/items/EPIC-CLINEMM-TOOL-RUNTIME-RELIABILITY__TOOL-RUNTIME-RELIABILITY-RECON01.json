@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY",
+  "item_id": "TOOL-RUNTIME-RELIABILITY-RECON01",
+  "title": "TOOL-RUNTIME-RELIABILITY-RECON01 — tool/command runtime-correctness recon",
+  "summary": "First ACT: bounded RECON + exact live RED. The deliverable is a markdown document that (a) characterizes each of the 7 clusters against local ClineMM evidence, (b) promotes only the clusters that pass the strict destination-contract test against this epic, (c) leaves the rest as RADAR with a clear re-promotion path, (d) does NOT pre-classify cause. No production change in this ACT. Scope boundary: tool-runtime-reliability = \"did an individual tool/command execute, return, time out, parse, route, retry, terminate correctly?\"; runtime-task-progression = \"after that event, did the overall agent/task make the correct state transition and continue?\"; tool-execution-semantics = \"telemetry classification of what the tool was (mechanism / outcome / duration / effect-class / purpose)\". These three questions are separately answerable and must NOT be merged into a single epic. Correction-03 cluster inventory: terminal-timeout / wait lifecycle 9; tool-call parsing 5; MCP routing / approval / validation 3; shell integration 2; tool loop / retry 2; file-edit reliability 1; tool-approval UX 1 (total 23 upstream issues, recorded as RADAR / cluster-assigned; none graduated to IMPORT yet).",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "tool-runtime-reliability",
+  "source_fingerprint": "f2feb99b838e1e16dc8072ceb05d67b82eb278dd77ba13cd9a65a86496d49e0a",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "TOOL-RUNTIME-RELIABILITY-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A cluster reproduces at the local canonical seam (→ the cluster ACT gets unblocked and authored as a bounded repair ACT)."
+    },
+    {
+      "kind": "source_reopen_condition",
+      "detail": "An upstream `RELATED_TOOL_RUNTIME` issue graduates from RADAR to IMPORT against this epic."
+    }
+  ],
+  "source_evidence_locators": [
+    ".factory/upstream/cline-upstream-triage.md"
+  ],
+  "source_status": "open",
+  "source_row": "HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/tool-runtime-reliability.md",
+      "start_line": 75,
+      "end_line": 75,
+      "sha256": "9a4c325196615aae01182b0b376884800d5c0d592cbee787c67b36a622bc01a5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

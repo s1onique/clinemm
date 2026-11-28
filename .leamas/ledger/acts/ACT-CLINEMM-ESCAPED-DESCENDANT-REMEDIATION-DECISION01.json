@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ESCAPED-DESCENDANT-REMEDIATION-DECISION01",
+  "title": "ACT-CLINEMM-ESCAPED-DESCENDANT-REMEDIATION-DECISION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS (BOUNDED CORRECTION02)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 11829,
+      "end_line": 11971,
+      "sha256": "b7538805c07f9cbecc40cdbe3b9e0c8560396051d1af10d277375ef7cdef2064",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ESCAPED-DESCENDANT-REMEDIATION-DECISION01",
+    "confidence": "imported"
+  }
+}

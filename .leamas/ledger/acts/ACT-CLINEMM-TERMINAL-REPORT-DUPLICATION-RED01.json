@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TERMINAL-REPORT-DUPLICATION-RED01",
+  "title": "ACT-CLINEMM-TERMINAL-REPORT-DUPLICATION-RED01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "NOT_REPRODUCED (category D — INTENTIONAL_HISTORY)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 5291,
+      "end_line": 5316,
+      "sha256": "27bb6b3b6178c92c2f00ceb321b2f2b2e1608366c43674ff60fde41f16b69538",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TERMINAL-REPORT-DUPLICATION-RED01",
+    "confidence": "imported"
+  }
+}

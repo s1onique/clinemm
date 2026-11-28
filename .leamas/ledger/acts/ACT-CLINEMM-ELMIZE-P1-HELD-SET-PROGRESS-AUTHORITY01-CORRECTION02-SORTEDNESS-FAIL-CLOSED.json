@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELMIZE-P1-HELD-SET-PROGRESS-AUTHORITY01-CORRECTION02-SORTEDNESS-FAIL-CLOSED",
+  "title": "ACT-CLINEMM-ELMIZE-P1-HELD-SET-PROGRESS-AUTHORITY01-CORRECTION02-SORTEDNESS-FAIL-CLOSED",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_HELD_SET_SORTEDNESS_FAIL_CLOSED_PRELIVE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27664,
+      "end_line": 27706,
+      "sha256": "4e7dbd962ef94ebf109b15105a5dd23bf4358ff4b9b26251172ee9371f65cf1e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELMIZE-P1-HELD-SET-PROGRESS-AUTHORITY01-CORRECTION02-SORTEDNESS-FAIL-CLOSED",
+    "confidence": "imported"
+  }
+}

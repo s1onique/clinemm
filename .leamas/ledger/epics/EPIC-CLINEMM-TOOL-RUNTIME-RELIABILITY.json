@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY",
+  "title": "Tool runtime reliability",
+  "status": "OPEN — fresh epic opened at FUTURE-BACKLOG-CENSUS01-CORRECTION01. No ACT authored yet; the items below are working labels (canonical ACT IDs are assigned per FACT-001 in `.factory/epics/factory-infrastructure.md`).",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A cluster reproduces at the local canonical seam (→ the cluster ACT gets unblocked and authored as a bounded repair ACT).",
+    "An upstream `RELATED_TOOL_RUNTIME` issue graduates from RADAR to IMPORT against this epic.",
+    "A new cluster is observed locally that does not fit the 7-cluster taxonomy (→ the umbrella taxonomy is amended in a separate ACT)."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/tool-runtime-reliability.md",
+      "start_line": 5,
+      "end_line": 12,
+      "sha256": "e4aa3f9f0eda840a086690494b086cd7cdbc4abf7238fd28161ff76cc999720e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/tool-runtime-reliability.md",
+      "start_line": 73,
+      "end_line": 86,
+      "sha256": "9fb0b367df94e7b79bdf98ac677c80daee816d05885dda758f9e33323cf98514",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "OPEN",
+  "source_fingerprint": "578772abdbc26b8cec6d0d581da2dc741f0dc4f868db75b932d2f3427a943e63"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TART-P1-REAL-GUEST-LAUNCHD-QUALIFICATION02",
+  "title": "ACT-CLINEMM-TART-P1-REAL-GUEST-LAUNCHD-QUALIFICATION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CLOSED_HALTED_CLEAN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 31715,
+      "end_line": 31832,
+      "sha256": "9f6951437c639e4c070949c971dd211e7e9c6467b37a9bb51a33ea53438c7962",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TART-P1-REAL-GUEST-LAUNCHD-QUALIFICATION02",
+    "confidence": "imported"
+  }
+}

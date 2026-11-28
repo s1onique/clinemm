@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMMAND-AGENT-CONTINUATION01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMMAND-AGENT-CONTINUATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_PRODUCT_CONTRACT_REQUIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 13860,
+      "end_line": 14143,
+      "sha256": "61157525e3c4d49086006b1d4292fb3db18abe19440756f86d91640446d94385",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMMAND-AGENT-CONTINUATION01",
+    "confidence": "imported"
+  }
+}

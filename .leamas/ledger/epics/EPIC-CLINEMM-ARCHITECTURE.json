@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ARCHITECTURE",
+  "title": "Architecture",
+  "status": "ACTIVE — open recon + held epics",
+  "priority": "P2",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "E7 evidence and dependencies justify legacy writer retirement (→ unblock E8).",
+    "E8 unblocks E9 (→ effect interpreter work begins).",
+    "E9 unblocks ELMIZATION02 (→ authority-domain recon starts).",
+    "The `NEEDS_CLASSIFICATION` historical rows (`ARCH-01`, `ARCH-02`) get a bounded reclassification ACT."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "1a6df24b2ecd2e3ad18ede86a640e074b710901349ad2df91eb57bbde3eacf3b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 34,
+      "end_line": 52,
+      "sha256": "13bb38c05c1286a3f005d94e2bd38d730d78430aee5445425ca5e8a8a8b1fe18",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "3e78202c79e5e627bae091e065318ed4b366af6b2fce13b264259064ab3ddb22"
+}

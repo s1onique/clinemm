@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-TURN-STATE-PROVENANCE-HOTPATH01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-TURN-STATE-PROVENANCE-HOTPATH01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CORRECTION02",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 15376,
+      "end_line": 15498,
+      "sha256": "5f57578e27b507ac700e3fa186223950a40893dc2b8673a531e5f3fdd8dca69a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-TURN-STATE-PROVENANCE-HOTPATH01",
+    "confidence": "imported"
+  }
+}

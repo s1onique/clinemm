@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W7-DEFERRED-FWL-MCP-GUI-INTEGRATION",
+  "title": "Deferred state recorded for FWL-MCP-GUI-INTEGRATION",
+  "rationale": "This obligation is DEFERRED. The Leamas CLI cannot set acceptance=deferred through `update` (acceptance is settable only by the explicit `accept` operation, which requires admissible bound evidence) and there is no delete/create-acceptance path, so the deferred state is recorded here as a durable decision instead. Semantics: this work MUST NOT be dispatched for implementation until the authoritative cutover is approved (see FWL-AUTHORITATIVE-CUTOVER-APPROVAL), so that the GUI does not present a work surface whose authority is still in flux, and so that the MCP surface cannot become a second independently mutable authority. Its ledger lifecycle remains open with acceptance pending, so it is advisory-only and is listed in the ready projection; the operator must treat it as not-now per this decision.",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION",
+  "revision": 1
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01-CORRECTION01-REAL-ELM-PROVIDER",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01-CORRECTION01-REAL-ELM-PROVIDER",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_FIRST_ELM_AUTHORITY_SEAM",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 24570,
+      "end_line": 24643,
+      "sha256": "aef4c8864f1383da34b18294e184b1f1c7bc1e243aad97c7de8d7fab13695252",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 24644,
+      "end_line": 24716,
+      "sha256": "d002f99b0a7e4ee347f365dfcfeb2143d1ed33798ebd65b765a1a88326060b98",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01-CORRECTION01-REAL-ELM-PROVIDER",
+    "confidence": "imported"
+  }
+}

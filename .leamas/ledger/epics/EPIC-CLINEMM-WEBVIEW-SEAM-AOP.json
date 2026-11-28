@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-WEBVIEW-SEAM-AOP",
+  "title": "Webview seam AOP",
+  "status": "CLOSED (all sub-ACTs landed; family is historical substrate)",
+  "priority": "P2",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "The RESULT01 sub-ACT (`…LIVE-CAPTURE01-RESULT01`) is `AWAITING_DOGFOOD` — when it lands, it will be recorded in the epic detail file."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/webview-seam-aop.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "be7e68fd8832aa41360c984394cb1718b700be2356d0861e8e255ff445c494bd",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/webview-seam-aop.md",
+      "start_line": 37,
+      "end_line": 44,
+      "sha256": "812d142b43644f80074b001f596f5aca2aff386b61ecf73d303d570bf839a317",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "TERMINAL",
+  "source_fingerprint": "c4f68da3f0a5744f611a0c54a06130e2e8d7dfcaecdfac5413f3c9d444a9087c"
+}

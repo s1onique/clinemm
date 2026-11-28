@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ROUND-C-NONCONVERGENCE-RECON-CORRECTION02",
+  "title": "ACT-CLINEMM-ROUND-C-NONCONVERGENCE-RECON-CORRECTION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_PROBE_SEMANTICS_CORRECTED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 40431,
+      "end_line": 40581,
+      "sha256": "951603234aa86a7f7a7c8d3fc7d28380a37c818be4b42dccda3c172bd88d6d12",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ROUND-C-NONCONVERGENCE-RECON-CORRECTION02",
+    "confidence": "imported"
+  }
+}

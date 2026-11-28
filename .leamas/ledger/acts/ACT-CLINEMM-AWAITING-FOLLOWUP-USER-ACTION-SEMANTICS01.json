@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-AWAITING-FOLLOWUP-USER-ACTION-SEMANTICS01",
+  "title": "ACT-CLINEMM-AWAITING-FOLLOWUP-USER-ACTION-SEMANTICS01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "BOUNDED_PRODUCT_REPAIR_CLOSURE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9945,
+      "end_line": 10039,
+      "sha256": "56e873ca244f36ce6eb16fdfa988af4f0c4d5b4fd9643499c2bc3d03d560cbd7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-AWAITING-FOLLOWUP-USER-ACTION-SEMANTICS01",
+    "confidence": "imported"
+  }
+}

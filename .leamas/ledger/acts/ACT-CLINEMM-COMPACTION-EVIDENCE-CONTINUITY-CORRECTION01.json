@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPACTION-EVIDENCE-CONTINUITY-CORRECTION01",
+  "title": "ACT-CLINEMM-COMPACTION-EVIDENCE-CONTINUITY-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "VERIFIED_EVIDENCE_ATTRIBUTION_AND_PRIVACY_CORRECTED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 36704,
+      "end_line": 36820,
+      "sha256": "cbef0d1089004a913b8ab446f88a687d3c00088573b5d9bc0b94de3715adaa14",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPACTION-EVIDENCE-CONTINUITY-CORRECTION01",
+    "confidence": "imported"
+  }
+}

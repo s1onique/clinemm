@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM11-WEBVIEW-REPLICA-AUTHORITY-RECON",
+  "title": "ACT-CLINEMM-ELM-SEAM11-WEBVIEW-REPLICA-AUTHORITY-RECON",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "NOT_A_GOOD_ELM_SEAM",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 30736,
+      "end_line": 31030,
+      "sha256": "ff679d513fc6dad866936d5a0efddd64abd62efb2e81c31620abb629e6c10bac",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM11-WEBVIEW-REPLICA-AUTHORITY-RECON",
+    "confidence": "imported"
+  }
+}

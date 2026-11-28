@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-LIVE-CAPTURE-LAUNCHER01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-LIVE-CAPTURE-LAUNCHER01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_LIVE_CAPTURE_LAUNCHER_READY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 17357,
+      "end_line": 18501,
+      "sha256": "5341ddc5f21f768326133f3e323fd70bdaf51019ec11267299ea7f4dcf27b2f4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-LIVE-CAPTURE-LAUNCHER01",
+    "confidence": "imported"
+  }
+}

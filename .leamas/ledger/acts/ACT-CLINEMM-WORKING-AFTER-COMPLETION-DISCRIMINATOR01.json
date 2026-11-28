@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-WORKING-AFTER-COMPLETION-DISCRIMINATOR01",
+  "title": "ACT-CLINEMM-WORKING-AFTER-COMPLETION-DISCRIMINATOR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CAPTURE_INSUFFICIENT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37004,
+      "end_line": 37394,
+      "sha256": "4686d4c1cf536d02809c4c347d585c491a433d7d9b3fa2a863560dda1e4c9234",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-WORKING-AFTER-COMPLETION-DISCRIMINATOR01",
+    "confidence": "imported"
+  }
+}

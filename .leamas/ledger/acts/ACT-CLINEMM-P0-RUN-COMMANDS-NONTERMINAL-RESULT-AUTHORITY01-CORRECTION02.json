@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-RUN-COMMANDS-NONTERMINAL-RESULT-AUTHORITY01-CORRECTION02",
+  "title": "ACT-CLINEMM-P0-RUN-COMMANDS-NONTERMINAL-RESULT-AUTHORITY01-CORRECTION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "TERMINAL_STATE_MONOTONICITY_SAFETY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 28212,
+      "end_line": 28305,
+      "sha256": "eb583bdb29fa1b96ca03edded83db04326effc99ee8bc89285692aa9a2e6050a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-RUN-COMMANDS-NONTERMINAL-RESULT-AUTHORITY01-CORRECTION02",
+    "confidence": "imported"
+  }
+}

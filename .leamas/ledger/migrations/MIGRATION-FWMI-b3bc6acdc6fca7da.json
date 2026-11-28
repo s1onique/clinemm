@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-b3bc6acdc6fca7da",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/approval-protection.md",
+  "source_line": 44,
+  "source_digest": "04e921bf214dd6e43e9cc99c9c13994a933b2e5cf2fd73b03d1c9b73079d3db3",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 44,
+      "end_line": 44,
+      "sha256": "04e921bf214dd6e43e9cc99c9c13994a933b2e5cf2fd73b03d1c9b73079d3db3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9358,
+      "end_line": 9358,
+      "sha256": "661acaf1b2a8523523e2ed5d06b3142f9178846ac410103d9d0fb51dedddf587",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/runtime-task-progression.md",
+      "start_line": 78,
+      "end_line": 78,
+      "sha256": "89c4c8708b94dabbf859e4a3deea8f79f17af256ebfe38e4869ad6ff86e674db",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-APPROVAL-PROTECTION/EDITOR-TOOL-APPROVAL-FRICTION-RECON01",
+  "outcome": "SOURCE_CONFLICT",
+  "detail": "CONFLICT: The two source representations of the editor/tool recon carry DIFFERENT current states: approval-protection.md's Open work records `NEXT / HIGH` (replaces the de-queued BYPASS01 slot), while the board's Current frontier table records the SAME lane as `HOLD` with the NEXT column still naming the ACT, and the board's \"Deferred / hold\" table records BYPASS01 as DEFER with the NEXT column \"(only if EDITOR-TOOL-APPROVAL-FRICTION-RECON01 rediscovers it)\". The runtime-task-progression.md record states the ACT is \"Now restored to NEXT with the prior IMPLEMENTATION01 blocker removed\". The source therefore disagrees about whether the lane is NEXT or HOLD. Both claims are preserved: the epic-file records carry the more specific and more recent status (NEXT), the board's HOLD state is retained as a competing claim, and the conflict is surfaced for operator judgement rather than silently resolved. No acceptance authority is granted by either claim.",
+  "revision": 1
+}

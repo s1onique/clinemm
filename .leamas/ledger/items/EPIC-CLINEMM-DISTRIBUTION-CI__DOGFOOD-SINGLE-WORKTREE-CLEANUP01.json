@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DISTRIBUTION-CI",
+  "item_id": "DOGFOOD-SINGLE-WORKTREE-CLEANUP01",
+  "title": "ACT-CLINEMM-DOGFOOD-SINGLE-WORKTREE-CLEANUP01 — drop the detached dogfood worktree",
+  "summary": "Symptom: the dogfood builder still creates a detached temporary Git worktree, contrary to the current one-worktree repository policy. Goal: package/install dogfood without linked Git worktree topology, if safely possible. **Do not execute in this ACT** (per the source's own instruction). Status: OPEN (P2).",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "distribution-ci",
+  "source_fingerprint": "c3923c90d9f1cc49d15ad9ae130489a9734eea59b7896aec03212a358602d50a",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "DOGFOOD-SINGLE-WORKTREE-CLEANUP01",
+    "confidence": "imported"
+  },
+  "source_current_act": "ACT-CLINEMM-DOGFOOD-SINGLE-WORKTREE-CLEANUP01",
+  "source_related_acts": [
+    "ACT-CLINEMM-DOGFOOD-SINGLE-WORKTREE-CLEANUP01"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN (P2)",
+  "source_refs": [
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "492e64034bcf6a74e33580f57048d4d1127b1f885715af3ab4639441d666d2d3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

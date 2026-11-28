@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-RNL-DRAIN-LEAF-SYMBOLIZATION01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-RNL-DRAIN-LEAF-SYMBOLIZATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_SYMBOLIZATION_WITH_CAUSALITY_GAP — HALT_REPAIR_ACT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 15865,
+      "end_line": 16083,
+      "sha256": "0b03c31fe13a4b1f361fd7b4b656dae0858c57d54ec006c8c2d9712def5c0b96",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-RNL-DRAIN-LEAF-SYMBOLIZATION01",
+    "confidence": "imported"
+  }
+}

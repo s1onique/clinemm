@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-TERMINAL-WAKE-QUEUE-CONSUMER-PROBE01",
+  "title": "ACT-CLINEMM-P0-TERMINAL-WAKE-QUEUE-CONSUMER-PROBE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "IN_PROGRESS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27790,
+      "end_line": 27842,
+      "sha256": "8c3d3df11ca9bf679de8ab9a138dbb2078e4a8515c762b1c799f66ddc16a17f2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27843,
+      "end_line": 27895,
+      "sha256": "af451efe079e3b2b3e620228d3e62b9071a15764af4d05912b2519b6ce9f1282",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 27896,
+      "end_line": 27956,
+      "sha256": "6644ddb066041c55ea554453d157aa9f42c3ab47700e317cc83cbf6e3337103e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-TERMINAL-WAKE-QUEUE-CONSUMER-PROBE01",
+    "confidence": "imported"
+  }
+}

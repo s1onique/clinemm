@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HOST-HELPER-BOUNDED-REQUEST-LIFECYCLE01",
+  "title": "ACT-CLINEMM-HOST-HELPER-BOUNDED-REQUEST-LIFECYCLE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "READY_FOR_OPERATOR_QUALIFICATION",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3080,
+      "end_line": 3159,
+      "sha256": "44309e1aa24286429da04445a2278cd537bcc013cc0843db67f527f7b32ee7c3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-HOST-HELPER-BOUNDED-REQUEST-LIFECYCLE01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION",
+  "item_id": "CLOSED-LIVE-UPGRADE",
+  "title": "RUNTIME-TASK-PROGRESSION `CLOSED_LIVE` upgrade",
+  "summary": "The optional future `CLOSED_LIVE` upgrade of `RUNTIME-TASK-PROGRESSION01`, deferred until a live ClineMM recurrence is available. The board's Deferred / hold table records it as consciously postponed.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "runtime-task-progression",
+  "source_fingerprint": "1b10bd42cc5bb59fb5685a3ede240f50e33a91902704c47dd1b956db89d6f12a",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CLOSED-LIVE-UPGRADE",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Only after a fresh live ClineMM recurrence."
+    }
+  ],
+  "source_status": "deferred",
+  "source_row": "DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9434,
+      "end_line": 9434,
+      "sha256": "363d167ae3ec09d72695e1055eaf8a66ad4bdc180848d1c1b4f5e841b8aed8d4",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

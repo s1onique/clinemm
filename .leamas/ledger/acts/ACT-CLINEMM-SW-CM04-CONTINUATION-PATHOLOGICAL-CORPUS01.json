@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01",
+  "title": "ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CONTINUATION_PATHOLOGICAL_CORPUS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20180,
+      "end_line": 20261,
+      "sha256": "1c431a52a01dc4be85177290123884d317cefeb9bb90dff4ae1f805d5a632854",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20262,
+      "end_line": 20346,
+      "sha256": "9b6b6d3ceba2731bad9175780f33e3a163a6fc0d23dd3b8b220ed82de741aea5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 20347,
+      "end_line": 20432,
+      "sha256": "895f897a33a4744102938210c11f7ac892a00594febab39c7812c561fe8ba98a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01",
+    "confidence": "imported"
+  }
+}

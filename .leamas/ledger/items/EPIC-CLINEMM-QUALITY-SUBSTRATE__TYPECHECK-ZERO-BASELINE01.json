@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-QUALITY-SUBSTRATE",
+  "item_id": "TYPECHECK-ZERO-BASELINE01",
+  "title": "TYPECHECK-ZERO-BASELINE01 — typecheck zero-diagnostic baseline (CI parity leg)",
+  "summary": "Status: CLOSED at the local canonical seam (canonical `tsc --noEmit -p apps/vscode/tsconfig.json` exits 0 with 0 diagnostics); OPEN at CI parity (PARITY=PARTIAL — `apps/vscode/package.json:check-types` is the local gate; `.github/workflows/ext-vscode-test.yml` does not currently gate the canonical tsc command). The CI-parity leg is tracked under `EPIC-CLINEMM-GITHUB-ACTIONS01` for a future ACT.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "quality-substrate",
+  "source_fingerprint": "593f49a07e8d2486f87f57395fc1102c000f2c4fad3eba4fbb89aeed703f00cc",
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01",
+      "required_outcome": "CI parity leg closed by the GitHub Actions recon/repair ACT",
+      "source_refs": [
+        {
+          "path": ".factory/epics/quality-substrate.md",
+          "start_line": 38,
+          "end_line": 38,
+          "sha256": "b279ac533984cfb2a4fefff3fbbbf552a406680455cf01b2aba234701784073a",
+          "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "TYPECHECK-ZERO-BASELINE01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Typecheck baseline regresses on the canonical `tsc --noEmit -p apps/vscode/tsconfig.json`."
+    }
+  ],
+  "source_blockers": [
+    "The CI-parity leg is tracked under `EPIC-CLINEMM-GITHUB-ACTIONS01`; the workflow does not currently gate the canonical tsc command."
+  ],
+  "source_status": "blocked",
+  "source_row": "CLOSED at local canonical seam; OPEN at CI parity",
+  "source_refs": [
+    {
+      "path": ".factory/epics/quality-substrate.md",
+      "start_line": 38,
+      "end_line": 38,
+      "sha256": "b279ac533984cfb2a4fefff3fbbbf552a406680455cf01b2aba234701784073a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "PARTIAL",
+  "source_lifecycle": "BLOCKED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

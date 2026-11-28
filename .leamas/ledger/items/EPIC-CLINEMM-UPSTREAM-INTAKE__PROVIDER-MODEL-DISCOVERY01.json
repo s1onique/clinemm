@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-UPSTREAM-INTAKE",
+  "item_id": "PROVIDER-MODEL-DISCOVERY01",
+  "title": "EPIC-CLINEMM-PROVIDER-MODEL-DISCOVERY01 — provider model discovery",
+  "summary": "Cross-cutting supporting work recorded as OPEN on the board's \"Open supporting work\" table, owned by the upstream-intake detail file. The board states the dependency as n/a.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "upstream-intake",
+  "source_fingerprint": "7ff4f795769ddf10ffa350c09d77aaf78175f54919cc5dd9dd514ebd2ab58a1b",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "PROVIDER-MODEL-DISCOVERY01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9420,
+      "end_line": 9420,
+      "sha256": "1ef9e28cfe09860ddbc13223e891b641229d59dd62857c4bbe2b157745342b87",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

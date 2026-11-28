@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-UPSTREAM-INTAKE",
+  "item_id": "MCP-PROCESS-LIFECYCLE01",
+  "title": "EPIC-CLINEMM-MCP-PROCESS-LIFECYCLE01 — MCP process lifecycle",
+  "summary": "Cross-cutting supporting work recorded as OPEN on the board's \"Open supporting work\" table, owned by the upstream-intake detail file. The board states the dependency as n/a. The tool-runtime-reliability epic cross-references it as a durable sibling for the MCP routing / approval / validation cluster (3 issues) and does NOT subsume it.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "upstream-intake",
+  "source_fingerprint": "a65fcb5cad81fffb08a7a830c535825fb01e6af92cfefba0b9047ccc0d9c7bc2",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "MCP-PROCESS-LIFECYCLE01",
+    "confidence": "imported"
+  },
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9418,
+      "end_line": 9418,
+      "sha256": "ae41c3321d1b70e59f2cd0376a89fa70819d060a793e534763c7f7cf1a56c8b0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

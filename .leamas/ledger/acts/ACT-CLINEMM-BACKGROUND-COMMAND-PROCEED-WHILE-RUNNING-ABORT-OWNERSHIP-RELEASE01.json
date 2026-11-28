@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMMAND-PROCEED-WHILE-RUNNING-ABORT-OWNERSHIP-RELEASE01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMMAND-PROCEED-WHILE-RUNNING-ABORT-OWNERSHIP-RELEASE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "RED_REPRODUCED_ABLATION_PENDING + BOUNDED REPAIR",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 13770,
+      "end_line": 13817,
+      "sha256": "53d84dc96619e4405ec7572bee0ec45660fd1d0c6ecbfe295513fd68c663bd0c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 13818,
+      "end_line": 13859,
+      "sha256": "c857df33ee16e8f69f4b933d4324188e54a17082b5691d6c18c68221556e8154",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMMAND-PROCEED-WHILE-RUNNING-ABORT-OWNERSHIP-RELEASE01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "R5-MANUAL-APPROVAL-LANE",
+  "title": "R5 manual approval lane — open R5 defect trigger",
+  "summary": "The `R5_MANUAL_APPROVAL_LANE` stays OPEN with a sharp `NEXT_R5_TRIGGER`: the next genuine R5 defect must satisfy `mode=all + mandatorySeatbelt=true + all path-bearing operands INSIDE authorized workspace roots + no explicit deny / hard floor / missing evidence` BUT `finalDecision=ask AND approval UI published`. After `f56e87af0+` lands, dogfood should watch for \"an unexpected prompt on a fully-authorized, all-inside request.\" This is not a separate ACT; it is a standing trigger that reopens the R5 lane.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "bfb23327dedf0d82146ff14abcaba8b4cee81c93c90596f3bbfef7492dbd7620",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "R5-MANUAL-APPROVAL-LANE",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "An unexpected prompt is observed on a fully-authorized, all-inside request under `mode=all + mandatorySeatbelt=true`."
+    }
+  ],
+  "source_related_acts": [
+    "ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 46,
+      "end_line": 46,
+      "sha256": "789ab0e0d0ff7aef53cb1f3b5a5714c5164ba386770a3b33271652cff219a44a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

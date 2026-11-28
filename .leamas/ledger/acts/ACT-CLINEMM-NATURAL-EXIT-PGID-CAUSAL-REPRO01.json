@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-NATURAL-EXIT-PGID-CAUSAL-REPRO01",
+  "title": "ACT-CLINEMM-NATURAL-EXIT-PGID-CAUSAL-REPRO01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CAUSAL_REPRO",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 2973,
+      "end_line": 3079,
+      "sha256": "d44850fe9ae663b4079dd5031d372570c7f13ccafc5fd57d515f62c2fd56ae23",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-NATURAL-EXIT-PGID-CAUSAL-REPRO01",
+    "confidence": "imported"
+  }
+}

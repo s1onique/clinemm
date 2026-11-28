@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01",
+  "title": "ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_STRUCTURAL_ONLY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 38492,
+      "end_line": 38584,
+      "sha256": "ed86742e8bd43363e083681de3e0fd2d3141635de5c5264a716441e46011f7be",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01",
+    "confidence": "imported"
+  }
+}

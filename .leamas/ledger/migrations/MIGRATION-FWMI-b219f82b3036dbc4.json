@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-b219f82b3036dbc4",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/safe-yolo-seatbelt.md",
+  "source_line": 159,
+  "source_digest": "2ca6d9fa7c6ad83c71af1dff7119404fce282e597938df69f72b87cf944bf459",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 159,
+      "end_line": 172,
+      "sha256": "2ca6d9fa7c6ad83c71af1dff7119404fce282e597938df69f72b87cf944bf459",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SEATBELT-ALL-R0-EXECUTION-OBLIGATION-PROPAGATION",
+  "outcome": "MISSING_INFORMATION",
+  "detail": "UNRESOLVED: The source's deferred block for this item states its classification and its non-ownership relationship (`…CORRECTION02` owns the live investigation; this is a sibling candidate, NOT bundled), and gives the observation site, but the excerpt recovered in this reconciliation does not carry the full acceptance criteria for the sibling recon. The item is therefore represented with criteria_coverage UNKNOWN and qualification UNKNOWN rather than being given invented acceptance criteria. The full text remains recoverable from the committed source archive.",
+  "revision": 1
+}

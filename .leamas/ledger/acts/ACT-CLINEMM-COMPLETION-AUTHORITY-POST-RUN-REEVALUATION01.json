@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_POST_RUN_REEVALUATION_IMPLEMENTATION_AND_ARTIFACT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25298,
+      "end_line": 25371,
+      "sha256": "84d7f42aa209e60e7b83fee15d169997f473767ba05287887f5a90af4de9b6a3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01",
+    "confidence": "imported"
+  }
+}

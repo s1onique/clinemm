@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-APPROVAL-PROTECTION",
+  "item_id": "CLASSIC-PROTECTION-RECON01",
+  "title": "ACT-CLINEMM-CLASSIC-PROTECTION-RECON01 — classic (non-Seatbelt) approval protection recon",
+  "summary": "Classic (non-Seatbelt) approval protection recon — the next-frontier after Safe-YOLO is fully closed. Unblocked by `SEATBELT-DEFAULT-ON01` closure (now satisfied). Likely first deliverable: characterize the path-authority / command-policy / network-read surfaces that take over when Seatbelt is OFF, and compare them to the Seatbelt-confined boundaries to identify any drift.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "approval-protection",
+  "source_fingerprint": "ebeed49625a6975f5cf918d2cf2f293b2a9c554d0a8abeb20741e42bed2ef280",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CLASSIC-PROTECTION-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A new classic (non-Seatbelt) approval protection recon ACT lands — append to this file's ACT ledger row."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-CLASSIC-PROTECTION-RECON01",
+  "source_status": "open",
+  "source_row": "OPEN / HIGH",
+  "source_refs": [
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 43,
+      "end_line": 43,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

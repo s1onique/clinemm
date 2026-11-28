@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-MYC-CLINEMM-TASK-HEADER-TELEMETRY01",
+  "title": "ACT-MYC-CLINEMM-TASK-HEADER-TELEMETRY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "CORRECTION03 (LIVE-GO)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7010,
+      "end_line": 7092,
+      "sha256": "714191e7e119a2e26a91ca391de6804b2c488cf0c0b2afaf7dde0d57d3697dfa",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7093,
+      "end_line": 7168,
+      "sha256": "786361b63d30eb5bea9831741a4ecc33138867744668cd2713e9bb859612edf2",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7169,
+      "end_line": 7300,
+      "sha256": "b71f25cf6d34ff695a8f1a3ce4a06378bd3ccf751b88aacd8d5a6a4b263a0a12",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 7301,
+      "end_line": 7356,
+      "sha256": "00072803fdfb7d8ad3de3aac05d8fd1854bedec498bb4171537b8fc15a79bd02",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-MYC-CLINEMM-TASK-HEADER-TELEMETRY01",
+    "confidence": "imported"
+  }
+}

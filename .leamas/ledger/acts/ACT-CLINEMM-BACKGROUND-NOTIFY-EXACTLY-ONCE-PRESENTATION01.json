@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-NOTIFY-EXACTLY-ONCE-PRESENTATION01",
+  "title": "ACT-CLINEMM-BACKGROUND-NOTIFY-EXACTLY-ONCE-PRESENTATION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_PRESENTATION_EXACTLY_ONCE_REPAIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 8126,
+      "end_line": 8259,
+      "sha256": "6612f56bd4a0e9ddbc381def3c15481ba4c9f6abe0b2247a86370d4e35bec60f",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-NOTIFY-EXACTLY-ONCE-PRESENTATION01",
+    "confidence": "imported"
+  }
+}

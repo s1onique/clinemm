@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ELM-SEAM08.3-CORRECTION01-STALE-FALLBACK-ON-DRIFT",
+  "title": "ACT-CLINEMM-ELM-SEAM08.3-CORRECTION01-STALE-FALLBACK-ON-DRIFT",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_STALE_FALLBACK_ON_DRIFT_REPAIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 29273,
+      "end_line": 29346,
+      "sha256": "52402fd6345803448804557f3c0322cc5a543cd74a15526930620a81143834cb",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ELM-SEAM08.3-CORRECTION01-STALE-FALLBACK-ON-DRIFT",
+    "confidence": "imported"
+  }
+}

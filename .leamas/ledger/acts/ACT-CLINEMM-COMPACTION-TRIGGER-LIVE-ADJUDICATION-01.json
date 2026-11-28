@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPACTION-TRIGGER-LIVE-ADJUDICATION-01",
+  "title": "ACT-CLINEMM-COMPACTION-TRIGGER-LIVE-ADJUDICATION-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_OBSERVED_TRIGGER_CAUSALITY",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37779,
+      "end_line": 37872,
+      "sha256": "cc88d8f0465620b53d9b562c2a76c4b452ba2013add284addb27a30f063520fc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPACTION-TRIGGER-LIVE-ADJUDICATION-01",
+    "confidence": "imported"
+  }
+}

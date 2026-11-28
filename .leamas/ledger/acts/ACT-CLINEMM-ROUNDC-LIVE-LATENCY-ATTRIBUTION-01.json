@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ROUNDC-LIVE-LATENCY-ATTRIBUTION-01",
+  "title": "ACT-CLINEMM-ROUNDC-LIVE-LATENCY-ATTRIBUTION-01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "NOT_REPRODUCED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37994,
+      "end_line": 38128,
+      "sha256": "da64d980a0b58bdc626e13262198f2a1c8e19fe941256130fa561566c9e6aff5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 38129,
+      "end_line": 38209,
+      "sha256": "7a66eff99c6195695132197258009133a360d8082dfd7eb78b465f61cc7f4e88",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-ROUNDC-LIVE-LATENCY-ATTRIBUTION-01",
+    "confidence": "imported"
+  }
+}

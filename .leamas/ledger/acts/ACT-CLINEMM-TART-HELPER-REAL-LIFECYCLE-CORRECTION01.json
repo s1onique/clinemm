@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TART-HELPER-REAL-LIFECYCLE-CORRECTION01",
+  "title": "ACT-CLINEMM-TART-HELPER-REAL-LIFECYCLE-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_TART_LAUNCHD_REAL_GUEST",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 31031,
+      "end_line": 31068,
+      "sha256": "3e6d4210eeab8e069ad1b08d3a2b04cf9842b4d7de791cb188214baaf94b123e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TART-HELPER-REAL-LIFECYCLE-CORRECTION01",
+    "confidence": "imported"
+  }
+}

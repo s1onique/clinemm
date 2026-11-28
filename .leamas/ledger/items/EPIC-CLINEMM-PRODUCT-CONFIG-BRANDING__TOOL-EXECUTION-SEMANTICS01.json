@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "item_id": "TOOL-EXECUTION-SEMANTICS01",
+  "title": "EPIC-CLINEMM-TOOL-EXECUTION-SEMANTICS01 — tool-execution semantics telemetry umbrella",
+  "summary": "The umbrella epic is board row 20. Its first ACT `TOOL-EXECUTION-SEMANTICS-RECON01` already closed `PASS_RECON`. The bounded implementation slice `ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-IMPLEMENTATION01` (= working label `TES-IMPL-01`) landed the mechanism-only TaskHeader projection. The V2 outcome slice `ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01` (= working label `TES-OUT-01`) closed `PASS_STRUCTURAL_ONLY` and adds the bounded RUNTIME-OUTCOME projection (`✓ / ✕ / … / ?`) next to the unchanged mechanism strip. Per the recon verdict, mechanism/outcome/duration are REAL; `purpose` is `UNAVAILABLE_FROM_TRACE` and must remain UNAVAILABLE in the projection. Do NOT infer semantic purpose from command/tool arguments — classify only from the canonical registered tool identity (`apply_patch` / native write tool → EDIT; `run_commands` / `execute_command` → COMMAND; native read/search → READ/SEARCH; `mcp_*` → MCP; structurally unknown → OTHER/UNKNOWN). Still deferred under this epic: subprocess-terminal exit statuses, tool duration aggregation, effect classification, retry/recovery deduplication, and any new model-behavior events.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "product-config-branding",
+  "source_fingerprint": "8f312ce107c20f366e00af0107293c5d56d4d210be613f42d49d655972e6b620",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "TOOL-EXECUTION-SEMANTICS01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Main branch loses the consolidated state (i.e. a non-canonical branch re-emerges as a long-lived side)."
+    }
+  ],
+  "source_related_acts": [
+    "ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-RECON01",
+    "ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-IMPLEMENTATION01",
+    "ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01"
+  ],
+  "source_evidence_locators": [
+    "docs/architecture/elm/task-state-tes01-tool-execution-semantics-recon-evidence.md"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 36,
+      "end_line": 36,
+      "sha256": "5275838c2c98fea7c96b9754b5270c536a37c853a3a2d576c92302f1bb18d443",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "STRUCTURAL_ONLY",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

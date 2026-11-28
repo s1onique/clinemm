@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-DISTRIBUTION-CI",
+  "item_id": "GITHUB-ACTIONS01",
+  "title": "EPIC-CLINEMM-GITHUB-ACTIONS01 — GitHub Actions recon",
+  "summary": "First ACT: `ACT-CLINEMM-GITHUB-ACTIONS-RECON01` — recon existing workflows, actual failing jobs, package-manager topology, typecheck / test / build gates, VSIX packaging, permissions / secrets, release triggers. **GitHub Actions recon first, repair never** — the first ACT is a recon, not a repair. No repair in this board ACT.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "distribution-ci",
+  "source_fingerprint": "7a6e0f685bfbf9cac1f93ef73f7d89ba5ee29ca1fc51caa8e1b4bdd972c1bbb8",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "GITHUB-ACTIONS01",
+    "confidence": "imported"
+  },
+  "source_current_act": "ACT-CLINEMM-GITHUB-ACTIONS-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-GITHUB-ACTIONS-RECON01"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN",
+  "source_refs": [
+    {
+      "path": ".factory/epics/distribution-ci.md",
+      "start_line": 37,
+      "end_line": 37,
+      "sha256": "148721863a684e28fe9f076d71156d9d552d6c5abcaacd73e742467cf5b7825e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

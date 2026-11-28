@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-QUALITY-SUBSTRATE",
+  "title": "Quality substrate",
+  "status": "ACTIVE — closed substrate + open frontier (typecheck umbrella partially open at CI parity + code-coverage baseline still open)",
+  "priority": "P1",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "Vitest baseline regresses (any failure count \u003e 0).",
+    "Runtime-task-progression defect reproduces at the canonical seam.",
+    "Typecheck baseline regresses on the canonical `tsc --noEmit -p apps/vscode/tsconfig.json` (the gate is GREEN twice on prior commit; future runs must also exit 0 with 0 diagnostics).",
+    "Code-coverage baseline moves without an explicit ACT authorizing the move."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/quality-substrate.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "30e408a6022c29f04665004399c7317e2a8a31b3a1b2f680f93afd5e92722325",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/quality-substrate.md",
+      "start_line": 36,
+      "end_line": 53,
+      "sha256": "ccb715904aad5b7f50e4238602f1dbd9286ca42037287c7b22838184027ace7c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "577f4d93053697e007a9e21426c5b54194e5f470aebe749dc88f564780a7be8d"
+}

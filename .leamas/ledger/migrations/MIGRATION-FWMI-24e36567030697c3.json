@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-24e36567030697c3",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/architecture.md",
+  "source_line": 38,
+  "source_digest": "b51c2babe07389ae3dbd7472c647f8435eecbb25047041535e34cbb7e25ffa38",
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 38,
+      "end_line": 38,
+      "sha256": "b51c2babe07389ae3dbd7472c647f8435eecbb25047041535e34cbb7e25ffa38",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 43,
+      "end_line": 43,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-ARCHITECTURE/E7",
+  "outcome": "MISSING_INFORMATION",
+  "detail": "UNRESOLVED: E7 is named by the source ONLY as a precondition for E8 (\"E7 evidence and dependencies justify legacy writer retirement\") and has no engineering description, acceptance criteria or owning record in the committed source. E7 is therefore NOT invented as a work item. The E8 record carries the E7 precondition as an explicit BLOCKER with its source reference, and the missing E7 obligation is surfaced here for the operator to supply or to confirm that E7 lives outside this repository.",
+  "revision": 1
+}

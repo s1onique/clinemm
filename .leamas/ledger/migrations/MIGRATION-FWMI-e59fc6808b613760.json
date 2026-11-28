@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-e59fc6808b613760",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/product-config-branding.md",
+  "source_line": 39,
+  "source_digest": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9366,
+      "end_line": 9366,
+      "sha256": "9ecc074c3f8cbf93de22bf68559868390ee4054c0c149e98c1fc6d62376f598a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+  "outcome": "OPERATOR_JUDGEMENT",
+  "detail": "UNRESOLVED: Operator decision required: does the board's `CLOSED_V2` Current-frontier state for the Settings-surface-parity lane retire the ACT, or does the epic file's explicit `OPEN / HOLD_FOR_EXECUTION` placement govern? The source does not settle this, and the ACT's own §11 owning-epic decision tree (which may spawn `EPIC-CLINEMM-SETTINGS-SUBSTRATE01`) has not landed in committed source. This record preserves the ambiguity rather than resolving it. The migration's chosen representation is the epic-file placement, which is the more specific and explicitly-scoped source statement; the competing board claim is preserved here.",
+  "revision": 1
+}

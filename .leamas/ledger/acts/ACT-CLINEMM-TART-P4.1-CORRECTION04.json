@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TART-P4.1-CORRECTION04",
+  "title": "ACT-CLINEMM-TART-P4.1-CORRECTION04",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "BOUNDED C1 FIX (ENVIRONMENT_BLOCKED)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 32498,
+      "end_line": 32657,
+      "sha256": "44066390ec82464bb5531fd2b7b32150bf98d99ae8fe811b8ae917a9cc079d80",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TART-P4.1-CORRECTION04",
+    "confidence": "imported"
+  }
+}

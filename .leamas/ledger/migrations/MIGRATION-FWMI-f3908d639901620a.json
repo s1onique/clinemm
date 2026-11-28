@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-f3908d639901620a",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/architecture.md",
+  "source_line": 38,
+  "source_digest": "e93478a2495fddc50d0c37774a942088f3c9f32072f6ad282a786cdbe1554dab",
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 38,
+      "end_line": 45,
+      "sha256": "e93478a2495fddc50d0c37774a942088f3c9f32072f6ad282a786cdbe1554dab",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9432,
+      "end_line": 9433,
+      "sha256": "cf31590dd573853f3ee3bfae610104b18aa22c0b495f9a202e49a99d48b95040",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-ARCHITECTURE/E8,EPIC-CLINEMM-ARCHITECTURE/E9,EPIC-CLINEMM-ARCHITECTURE/ELMIZATION02",
+  "outcome": "CROSS_LINK",
+  "detail": "RESOLVED: W4 Candidate 3 — the source establishes an explicit three-step ordering. architecture.md Open work states \"E8 unblocks E9 (→ effect interpreter work begins)\" and \"E9 unblocks ELMIZATION02 (→ authority-domain recon starts)\", and the same file's Reopen / new-work conditions repeat the chain. The board's Deferred / hold table records E8 HOLD \"after E7 evidence + dependencies justify it\" and E9 HOLD \"after E8\". The migration therefore recovers the actual engineering meanings of E8 and E9 (E8 = retire the remaining legacy writer authority once E7 evidence justifies it; E9 = bounded effect execution / interpreter work sequenced after E8) and records explicit DEPENDS_ON edges with required outcomes. E7 itself is not represented as a work item because the source names it only as a precondition, not as an obligation owned by this epic.",
+  "revision": 1
+}

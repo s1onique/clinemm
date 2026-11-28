@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PENDING-PROMPT-LOST-WAKEUP01",
+  "title": "ACT-CLINEMM-PENDING-PROMPT-LOST-WAKEUP01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_RED_NOT_REPRODUCED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 22212,
+      "end_line": 22369,
+      "sha256": "14e23c5e7eb0f3f01eb14b46d83083ea945a9dcc4a156a04f8e4829765d7c641",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-PENDING-PROMPT-LOST-WAKEUP01",
+    "confidence": "imported"
+  }
+}

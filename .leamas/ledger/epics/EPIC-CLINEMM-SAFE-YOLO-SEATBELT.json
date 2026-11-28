@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "title": "Safe-YOLO + Darwin Seatbelt",
+  "status": "ACTIVE",
+  "priority": "P0",
+  "provenance": {
+    "source": "clinemm",
+    "confidence": "imported"
+  },
+  "revision": 1,
+  "exit_criteria": [
+    "A Seatbelt-default-ON regression breaks the selector contract (`SeatbeltSandboxBackendExperimental` no longer the canonical selector on Darwin when the OS-level sandbox feature is enabled).",
+    "Real-kernel host qualification remains `HOST_REQUIRED` where applicable: any ACT that asserts a real-kernel Seatbelt property must include a `host_test_runner` artifact or explicitly mark `HOST_REQUIRED` in the verdict."
+  ],
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "521c4e53b224ca13ee3c103dd0d83373fda28757f7c91cdf66138e1418997fca",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 42,
+      "end_line": 58,
+      "sha256": "298a339a38ca4d8aaafc83cead2422e6e5188230e2956bc8b66f4407c9b1dd09",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_lifecycle": "ACTIVE",
+  "source_fingerprint": "5d2fcbd6cbe0d2e76b3a719578a7ec764cec5833235614fe6f8fd2d5aca0d115"
+}

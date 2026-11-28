@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PGID-CONTAINMENT-PRODUCTION-DOGFOOD01",
+  "title": "ACT-CLINEMM-PGID-CONTAINMENT-PRODUCTION-DOGFOOD01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_PRODUCTION_SEAM_NOT_DRIVABLE_FROM_SHELL",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 12215,
+      "end_line": 12309,
+      "sha256": "4bae40f0620e981fd8408d9f06b796196b297eb69436def3879181051c65ed00",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-PGID-CONTAINMENT-PRODUCTION-DOGFOOD01",
+    "confidence": "imported"
+  }
+}

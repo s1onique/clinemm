@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01",
+  "title": "ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_DIAGNOSTIC_INSTRUMENTATION_LANDED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 14645,
+      "end_line": 14759,
+      "sha256": "120c0d829ea22690d7c5783304d3c6701b3279107b80bd8437b68a4d18940cf7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 14760,
+      "end_line": 14852,
+      "sha256": "3fe13fbb7cd907f7c0dd02e932dade517f55d172933f27ac6a3eda2896bc8cbb",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 14853,
+      "end_line": 14928,
+      "sha256": "dc2bd9a074453891f04057cf49a55506177ab3e87516fc3b27a072f0412f6b3e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

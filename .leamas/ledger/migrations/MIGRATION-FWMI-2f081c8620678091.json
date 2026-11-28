@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-2f081c8620678091",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/factory-infrastructure.md",
+  "source_line": 26,
+  "source_digest": "86255883769e5f0da622dc792afc1b88e0092ee8137dff23134e29315c1b3f5e",
+  "source_refs": [
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 26,
+      "end_line": 26,
+      "sha256": "86255883769e5f0da622dc792afc1b88e0092ee8137dff23134e29315c1b3f5e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 28,
+      "end_line": 44,
+      "sha256": "3155dbbf2c54d568e7bf90e9348b0ece807b586243702f259d663a24e9d3d90e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "ACT-CLINEMM-FWL02-INTERCHANGE-IMPORT-ADAPTER01",
+  "outcome": "SUPERSEDED",
+  "detail": "SUPERSEDED: The historical experimental TypeScript FWMI adapter is preserved as historical evidence and is NOT an active capability. factory-infrastructure.md's ACT ledger records it as `SUPERSEDED — the ClineMM-side adapter is DISOWNED; Leamas owns the consumer`, and the Ownership section states the adapter \"was an experiment in the wrong repository. It was removed; the evidence package of that ACT is retained as the historical record of the experiment, not as a canonical implementation.\" The migration therefore does NOT represent the adapter as a work item; it is indexed in `historical-index.json` as a historical execution whose disposition is SUPERSEDED. The FWL02 producer-side obligation is a SEPARATE identity (`EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE`), and the superseded closure plan at `docs/closure-plans/ACT-CLINEMM-FWL02-INTERCHANGE-IMPORT-ADAPTER01.json` records verdict `SUPERSEDED`.",
+  "revision": 1
+}

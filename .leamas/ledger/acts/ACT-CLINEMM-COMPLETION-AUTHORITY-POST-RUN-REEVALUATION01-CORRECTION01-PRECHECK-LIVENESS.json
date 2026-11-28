@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01-CORRECTION01-PRECHECK-LIVENESS",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01-CORRECTION01-PRECHECK-LIVENESS",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_CONTINUATION_DELIVERY (precheck classified; downstream delivery unresolved)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25372,
+      "end_line": 25461,
+      "sha256": "cd4361640a1fd287d23c3fd172fda823288bfc39efead835fd6b21c963d0b460",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01-CORRECTION01-PRECHECK-LIVENESS",
+    "confidence": "imported"
+  }
+}

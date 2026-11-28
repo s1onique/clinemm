@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-47b12319bcf4ad4c",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/safe-yolo-seatbelt.md",
+  "source_line": 44,
+  "source_digest": "2b389c9bcc0650a60211d5819c15dc2bfc99183e1967c07cc5b5db99d0f9e3cd",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 44,
+      "end_line": 44,
+      "sha256": "2b389c9bcc0650a60211d5819c15dc2bfc99183e1967c07cc5b5db99d0f9e3cd",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/host-test-infrastructure.md",
+      "start_line": 38,
+      "end_line": 40,
+      "sha256": "d792617a9e25b0b7047354765b69ce2b16ed4808f059868e62c130b1f2f07e97",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 42,
+      "end_line": 42,
+      "sha256": "16172bdcbe99cae25b06155cce0d53985b4e3fe6cf9d2efd95888a30739058fc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-APPROVAL-PROTECTION/HOST-TEST-RUNNER,EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER,EPIC-CLINEMM-SAFE-YOLO-SEATBELT/HOST-TEST-RUNNER",
+  "outcome": "DUPLICATE_REPRESENTATION",
+  "detail": "DUPLICATE: One engineering obligation with THREE source representations, and the source establishes the ownership explicitly: safe-yolo-seatbelt.md Open work states the row is \"the working label\" and names the full open-work description; approval-protection.md Open work states \"See `.factory/epics/safe-yolo-seatbelt.md` for the full open-work description\" — i.e. approval-protection DELEGATES its representation to safe-yolo; and host-test-infrastructure.md is the canonical detail file that \"gives the working label a canonical detail file so the lane has durable backlog rather than a single-row reference\" and carries the authoring requirements (runner binary / script, corpus/result schema, one minimal invocation per dependent ACT, audit-log contract). The source also states the cross-epic requirement: \"Author as a new ACT ... do NOT roll the runner into an existing closed ACT (would invalidate closure evidence)\". The migration therefore keeps ONLY `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` as the authoritative, lifecycle-bearing obligation — it owns the durable detail file and the authoring contract. The safe-yolo-seatbelt.md and approval-protection.md representations are NOT represented as independent work items and carry NO lifecycle authority: they are preserved HERE, in this reconciliation record, and in the supplemental source accounting (`source-accounting.json`). The prior treatment — retaining all three records and suppressing the duplication with CROSS_LINK edges — is withdrawn: a CROSS_LINK is an ordinary relationship, not an alias-lifecycle mechanism, and three lifecycle-bearing records for one obligation let the consumer schedule the same runner three times.",
+  "revision": 1
+}

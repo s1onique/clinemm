@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-POSTMERGE-VSCODE-REACHABILITY-SECURITY-QUAL01",
+  "title": "ACT-CLINEMM-POSTMERGE-VSCODE-REACHABILITY-SECURITY-QUAL01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_WITH_NONBLOCKING_RESIDUE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 35523,
+      "end_line": 35661,
+      "sha256": "57d9408602ae60632383d00762303d87a77b9d51bbeb630ba7eca6dda3e6471a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-POSTMERGE-VSCODE-REACHABILITY-SECURITY-QUAL01",
+    "confidence": "imported"
+  }
+}

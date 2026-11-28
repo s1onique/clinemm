@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01",
+  "title": "ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01 — outside-read policy reconciliation",
+  "summary": "Policy / contract reconciliation recon for live specimen `54T24A8CE5`. Operator chose `NOT_A_DEFECT_POLICY_EXPECTED` with policy `WORKSPACE_IS_DATA_AUTHORITY_BOUNDARY`: `host_workspace_realpath_authority` IS the data-authority boundary, NOT a pre-Seatbelt convenience; `ALL` does NOT bypass it. `54T24A8CE5` = `CLOSED_EXPECTED`. Distinct from the R0 execution-obligation recon (sibling candidate) and from the workspace-realpath CORRECTION02 live-failure lane, which closed REPAIRED but with `54T24A8CE5_CAUSAL_BINDING=NOT PROVEN`.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "30b9ccdca112cd6499e6a22248340c33d90928d305384a984ccc8f82d9712bfb",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A new R5 defect matches the `NEXT_R5_TRIGGER` predicate (mode=all + mandatorySeatbelt=true + all path-bearing operands inside authorized workspace roots + no explicit deny / hard floor / missing evidence) AND `finalDecision=ask` AND the approval UI is published."
+    }
+  ],
+  "source_related_acts": [
+    "ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01/entry-freeze.txt",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01/source-seam-map.md",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01/adversarial-case-inventory.md",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01/final-report.md",
+    ".factory/evidence/ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01/verdict-record.md"
+  ],
+  "terminal_disposition": "closed",
+  "source_status": "closed",
+  "source_row": "CLOSED / PASS_RECON_NO_DEFECT_FOUND_V1",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 46,
+      "end_line": 46,
+      "sha256": "789ab0e0d0ff7aef53cb1f3b5a5714c5164ba386770a3b33271652cff219a44a",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "LIVE_QUALIFIED",
+  "source_lifecycle": "TERMINAL",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

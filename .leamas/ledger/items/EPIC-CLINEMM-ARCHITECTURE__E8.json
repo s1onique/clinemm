@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ARCHITECTURE",
+  "item_id": "E8",
+  "title": "E8 — legacy writer retirement",
+  "summary": "Retire the remaining legacy writer authority, but only when E7 evidence and dependencies justify it. Explicitly HELD: no action in this board ACT. Reopen condition: E7 evidence and dependencies justify legacy writer retirement.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "architecture",
+  "source_fingerprint": "dda5725967a4eb1c7525aac642d4e637055338f2f966da26c7d357d187c734ae",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "E8",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "E7 evidence and dependencies justify legacy writer retirement (→ unblock E8)."
+    }
+  ],
+  "source_blockers": [
+    "E7 evidence and dependencies must justify legacy writer retirement before E8 can be unblocked."
+  ],
+  "source_status": "deferred",
+  "source_row": "HOLD",
+  "source_refs": [
+    {
+      "path": ".factory/epics/architecture.md",
+      "start_line": 38,
+      "end_line": 38,
+      "sha256": "b51c2babe07389ae3dbd7472c647f8435eecbb25047041535e34cbb7e25ffa38",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9432,
+      "end_line": 9432,
+      "sha256": "c47196971c3978b2981c168f5b3094c44749a3d23a0551708267104f7116abdc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

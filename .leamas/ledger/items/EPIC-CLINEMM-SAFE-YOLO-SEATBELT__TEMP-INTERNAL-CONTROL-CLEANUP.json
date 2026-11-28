@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "TEMP-INTERNAL-CONTROL-CLEANUP",
+  "title": "TEMP-INTERNAL-CONTROL-CLEANUP — temporary / internal control inventory and classification",
+  "summary": "This is the PRIMARY owner of the temporary / internal control cleanup inventory; the cross-cutting child row in product-config-branding.md is the secondary row because the eventual replacement is a settings surface. It is an inventory + classification task: each temporary / internal control must be classified as KEEP_INTERNAL / REPLACE_WITH_SETTING / REMOVE_AFTER_SUCCESSOR / DEBUG_ONLY before any cleanup ACT can be opened. No inventory exists yet; opening a \"cleanup\" ACT without the inventory would be premature. Inventory: `CLINEMM_SAFE_YOLO_NETWORK` → REPLACE_WITH_SETTING; `CLINEMM_SAFE_YOLO_SSH_AGENT` → REPLACE_WITH_SETTING; PTAD env controls → REPLACE_WITH_SETTING (GUARD_NO_PTAD_TAB preserved); `CLINEMM_EXPERIMENTAL_SANDBOX` (sandbox-backend.ts) → KEEP_INTERNAL (substrate-only, not user-facing); any still-live `CLINEMM_EXPERIMENTAL_*` naming that is semantically stale → classification TBD by inventory. Constraints carried into any future ACT: no action in this backlog ACT beyond making the debt durable; the settings-parity ACT's §3 inventory may surface these env controls as SUPERSEDED_BY_CLINEMM rows; do not silently convert temporary env controls into permanent public API.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "7f7e005545d3a57c7fa184ad8eb49e34b12a7bfdb7a2164b102303ca6df43ae7",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "TEMP-INTERNAL-CONTROL-CLEANUP",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A future ACT is opened whose mission is the temporary / internal control inventory; the inventory must be produced before any cleanup ACT is opened."
+    }
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-THREAD-FUTURE-WORK-BACKLOG-NORMALIZATION01/reconciliation.md (FW-11, recorded 2026-08-29 by the thread-future-work normalization ACT)"
+  ],
+  "source_status": "deferred",
+  "source_row": "FUTURE / DEFER",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 110,
+      "end_line": 157,
+      "sha256": "c50d4227c5de4a7d2ed27db2a0d37329129270184721eae71000d8b39cde3cab",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

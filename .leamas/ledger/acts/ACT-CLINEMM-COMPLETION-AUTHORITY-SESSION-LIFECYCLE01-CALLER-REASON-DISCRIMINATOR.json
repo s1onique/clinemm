@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CALLER-REASON-DISCRIMINATOR",
+  "title": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CALLER-REASON-DISCRIMINATOR",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "INSTRUMENTED_BUILD",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25800,
+      "end_line": 25877,
+      "sha256": "9d0f1ce21ad5843a034888d64bc4ad5aa7bfe9b411cd4705b6fd0c2a6ed14df7",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25878,
+      "end_line": 25974,
+      "sha256": "fd4d3b3aab2b4d1e42284adf9fde04e011184f17a6f815850d9dac8695fab9d0",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CALLER-REASON-DISCRIMINATOR",
+    "confidence": "imported"
+  }
+}

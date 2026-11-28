@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TART-P4.1-C1-GO-NATIVE-HELPER-ATOMIC-BUILD01",
+  "title": "ACT-CLINEMM-TART-P4.1-C1-GO-NATIVE-HELPER-ATOMIC-BUILD01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "BOUNDED C1 FIX FOR IN-PLACE BUILD HAZARD",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 32658,
+      "end_line": 32734,
+      "sha256": "87cb281f0e82d70d36f460ebfbc5c72b513bb14ebdf68d045febc1b0b33085b5",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 32735,
+      "end_line": 32828,
+      "sha256": "531188703c8941e6ee91d128c8b4a77d1d22a50414bf5afbaa97cd27fd628ddf",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TART-P4.1-C1-GO-NATIVE-HELPER-ATOMIC-BUILD01",
+    "confidence": "imported"
+  }
+}

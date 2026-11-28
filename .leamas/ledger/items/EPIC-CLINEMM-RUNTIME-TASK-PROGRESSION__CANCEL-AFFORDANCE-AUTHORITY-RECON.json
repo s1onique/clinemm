@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION",
+  "item_id": "CANCEL-AFFORDANCE-AUTHORITY-RECON",
+  "title": "CANCEL-AFFORDANCE-AUTHORITY-RECON — Cancel-affordance authority recon",
+  "summary": "HIGH — partial. The static source-seam map half is bound by `ACT-CLINEMM-TASK-CANCEL-UI-RECON01` (CLOSED / RECON_ONLY / CAPTURE_INSUFFICIENT at `162dfb137` over `15c7e3374`): proves `turnState.phase === \"streaming\"` is the predicate, `SdkTaskControlCoordinator.cancelTask` is the SDK owner, and upstream-vs-ClineMM Cancel button structure is byte-identical (no removal in either source). The LIVE capture half remains open: the four-value capture (`turnState.phase`, `foregroundCommandRunning`, `backgroundCommandRunning`, lastMessage.{type, say, ask, partial}) discriminates `UI_RENDER_DEFECT` from `TURN_STATE_PROJECTION_DEFECT` from benign non-streaming phases. First deliverable on resumption: a regression that fails when the invariant is violated in either direction (idle+Cancel visible, or active+Cancel absent). Do not invent a third authority; the invariant is already durable.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "acceptance_criteria": [
+    "C04_CURRENT_CANCEL_OWNER_IDENTIFIED = PASS (SdkTaskControlCoordinator.cancelTask).",
+    "C05_CURRENT_RENDER_PREDICATE_IDENTIFIED = PASS (streaming-phase-only).",
+    "C07_UPSTREAM_COMPARISON = PASS (byte-identical Cancel).",
+    "C09_LIVE_RENDER_INPUTS_CAPTURED = NOT_CAPTURED (no turnState dump; phase unknown).",
+    "C10_FIRST_BROKEN_BOUNDARY = UNBOUND (two candidates remain; requires LIVE phase capture).",
+    "C12_CAUSAL_DISCRIMINATOR = NOT_APPLICABLE (requires LIVE phase to discriminate).",
+    "C14_CANCEL_AUTOAPPROVE_INDEPENDENCE = PASS (predicate independent).",
+    "C15_CANCEL_NOT_COMPLETION = PASS (cancel does NOT emit task.completed).",
+    "C16_CANCEL_NOT_CLEAR = PASS (cancel ≠ clearTask).",
+    "C17_LONG_RUNNING_CANCEL = PASS (foreground_command_running config exposes Cancel + Proceed).",
+    "C23_LIVE_CANCEL_VISIBLE = NOT_TESTED (would require LIVE UI).",
+    "C24_LIVE_CANCEL_EFFECTIVE = NOT_TESTED."
+  ],
+  "workstream": "runtime-task-progression",
+  "source_fingerprint": "79d738bfc34e4727964b13389d4da6a0646c433f559d4cf597aa5969ec645ec5",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "CANCEL-AFFORDANCE-AUTHORITY-RECON",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "A Cancel-affordance authority defect is reproduced at the local canonical seam (→ unblock `CANCEL-AFFORDANCE-AUTHORITY-RECON`)."
+    }
+  ],
+  "source_blockers": [
+    "The LIVE four-value capture half is outstanding; the static source-seam map half is already bound."
+  ],
+  "source_related_acts": [
+    "ACT-CLINEMM-TASK-CANCEL-UI-RECON01"
+  ],
+  "source_status": "open",
+  "source_row": "HIGH — partial",
+  "source_refs": [
+    {
+      "path": ".factory/epics/runtime-task-progression.md",
+      "start_line": 74,
+      "end_line": 74,
+      "sha256": "02c2ea5252ecdbeb23d9f938f10f8bf2db65218821eb6ab19eb876e6f035db79",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/acts/ACT-CLINEMM-TASK-CANCEL-UI-RECON01.md",
+      "start_line": 479,
+      "end_line": 506,
+      "sha256": "e39f2da31987dbde402dd68f76a51cfde8b698d836a8fd66496adb0ffde42197",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "INSUFFICIENT",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "COMPLETE",
+  "dependency_coverage": "COMPLETE"
+}

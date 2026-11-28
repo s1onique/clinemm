@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "title": "Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)",
+  "summary": "Operator approval gate for the single-authority cutover from the independently editable Markdown epic boards to the native Leamas ledger. This is the AUTHORITATIVE record for that obligation; it supersedes EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL, whose two dependency entries were linked in the inverted direction (in the Leamas link contract the --from item is the dependent) and which therefore falsely reads as 'the cutover depends on the deferred items'. The Leamas CLI provides no unlink operation and disables archival of unfinished work, so v1 is retained as a superseded artifact rather than deleted; no historical evidence was destroyed. The ledger is installed, byte-verified and qualified; the legacy board remains authoritative until this approval is given. Activation and rollback procedure: .factory/migration/FWL-INSTALL/rollback.md. Preconditions: ledger validates, manifest verifies, generated board is in sync, the five recorded W2 ambiguities have operator rulings, and the consolidated IECR epic has been supplied and registered (see FWL-CONSOLIDATED-IECR-INTAKE). This ACT does NOT activate the authority switch.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 2,
+  "acceptance_criteria": [
+    "A reversible activation procedure is executed and its rollback is verified."
+  ],
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+      "note": "Cutover precondition: the operator-supplied consolidated IECR epic must be registered before the authority switch. The frozen source did not contain it — MIGRATION-FWMI-0bd53afd23f9e830 recorded it as MISSING_INFORMATION and it was deliberately not invented."
+    }
+  ]
+}

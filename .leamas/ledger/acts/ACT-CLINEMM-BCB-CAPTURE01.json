@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BCB-CAPTURE01",
+  "title": "ACT-CLINEMM-BCB-CAPTURE01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CAPTURE_DELIVERED + LIVE_QUALIFICATION_BLOCKED_BY_ENV",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 5448,
+      "end_line": 5465,
+      "sha256": "e8483a376a121f8e60b6c8b4612d05638bc3ebcdfb77e507215cbaf0f3084e7b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BCB-CAPTURE01",
+    "confidence": "imported"
+  }
+}

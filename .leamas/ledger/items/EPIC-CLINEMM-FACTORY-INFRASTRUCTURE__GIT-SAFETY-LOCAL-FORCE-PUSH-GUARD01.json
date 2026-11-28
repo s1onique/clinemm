@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01",
+  "title": "ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard",
+  "summary": "Defense-in-depth local pre-push hook. The remote-side protection is the GitHub ruleset `cline-- protect published history` (`id=21037630`); the local guard is the second line. Status: OPEN (P2, non-blocking).",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "factory-infrastructure",
+  "source_fingerprint": "3e2162f3ca1d5641bbe6d63be1fd800118f73e3b85eed86ec99f5151b5a67e0f",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Git safety: repository ruleset `cline-- protect published history` (`id=21037630`) blocks force pushes to `main`. `BYPASS_ACTOR_COUNT = 0`. Reopen conditions: ruleset disabled; `non_fast_forward` removed; any bypass actor added; branch protection changed to allow force pushes; default branch moves out of `refs/heads/main`; ownership/topology changes."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01",
+  "source_related_acts": [
+    "ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01"
+  ],
+  "source_status": "open",
+  "source_row": "OPEN (P2, non-blocking)",
+  "source_refs": [
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 24,
+      "end_line": 24,
+      "sha256": "1cfa97ec3883e9a4b6da968879e7b6343c2df86ebd3b3653660925ad2b7d6eec",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/factory-infrastructure.md",
+      "start_line": 47,
+      "end_line": 47,
+      "sha256": "7408492fa16b3a7ddc0bf5c85975230cc2a9b76b48cae8c28758cb3b017aecbc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "OPEN",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

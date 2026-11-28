@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-WEBVIEW-STATE-SESSION-LISTING-REENUMERATION-REPAIR01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-WEBVIEW-STATE-SESSION-LISTING-REENUMERATION-REPAIR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_WEBVIEW_SESSION_LISTING_REENUMERATION_REPAIRED_PENDING_LIVE_CAPTURE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 16249,
+      "end_line": 16328,
+      "sha256": "1c7afe1f1fdd7129e1d670e07237c179afcbaa212ef3866f3a1eeded2c6898bd",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-WEBVIEW-STATE-SESSION-LISTING-REENUMERATION-REPAIR01",
+    "confidence": "imported"
+  }
+}

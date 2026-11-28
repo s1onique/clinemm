@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-CONSOLIDATED-IECR-INTAKE",
+  "title": "Register the operator-supplied consolidated IECR epic into the Factory Work Ledger",
+  "summary": "Consolidated IECR epic intake. The consolidated IECR epic board does NOT exist in the ClineMM Git source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; migration record MIGRATION-FWMI-0bd53afd23f9e830 records this as MISSING_INFORMATION and deliberately did NOT represent or invent it. The operator supplies the consolidated IECR epic separately for explicit new-epic registration rather than fabricated historical migration. This obligation is a placeholder for that operator-supplied intake; no IECR content has been invented here.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "acceptance_criteria": [
+    "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index."
+  ]
+}

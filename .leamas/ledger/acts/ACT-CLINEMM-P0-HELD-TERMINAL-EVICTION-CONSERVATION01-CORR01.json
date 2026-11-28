@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR01",
+  "title": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_HELD_TERMINAL_EVICTION_REPAIR (correction)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 5089,
+      "end_line": 5139,
+      "sha256": "f29188d9f795a538143016ef43da8582dafd8bb653167faa7573bb8a79197e6c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01-CORR01",
+    "confidence": "imported"
+  }
+}

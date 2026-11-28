@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY",
+  "item_id": "FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01",
+  "title": "ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon",
+  "summary": "OPEN / `RECON_LANE_AUTHORIZED / NO_LIVE_FAIL_BIND_YET` per the Factory causal reviewer verdict `C1: GO_FILE_TOOL_SECURITY_RECON` on commit `217e7f53c`. Live evidence anchor: a model-controlled host file mutation created `/Projects/Runtime/...` outside the workspace while shell-side deletion later hit Seatbelt denial (containment-boundary candidate; the post-Q5-GREEN umbrella ACT cannot host this). Production files changed at ENTRY: 0. Q1 endpoint enumeration + Q2/Q3 sanitization regime + Q3 base-directory authority + Q4 lowest composition seam + Q5 RED matrix with A/B/C/D controls (A. model name has traversal `..` with global base → write target escapes workspace MUST be refused; B. model name is absolute path → MUST be refused; C. clean alphanumeric + global base → ALLOWED (control / no false positive); D. clean alphanumeric + workspace-resolved base → ALLOWED (regression-preserving)). NO production repair until Q5 RED authored + Factory reviewer authorizes. Conservation: ACAS01 vitest 4/4 PASS preserved; BHTD01 vitest 6/6 PASS preserved; Q5RR01 vitest 6/6 PASS preserved. Parallel-lanes note: `FRESH_POST_REPAIR_LIVE` for Q5 runs in parallel and does NOT gate this ACT; if this ACT closes REPAIR_AUTHORIZED, a bounded child ACT follows the contract ACT / implementation ACT / Q5-RED matrix discipline used for `BACKGROUND-JOB-OWNER-IDENTITY-CONTRACT01`.",
+  "kind": "task",
+  "lifecycle": "in_progress",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "file-tool-workspace-realpath-authority",
+  "source_fingerprint": "d65c34e4b180b94fd94efb45bf5aa2880f9992334f0b71e8dc79b9319f474718",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "Live evidence captured that binds a real creator of the escape (the live-failure bind is still pending)."
+    }
+  ],
+  "source_current_act": "ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01"
+  ],
+  "source_evidence_locators": [
+    ".factory/evidence/ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01/00-scope.md",
+    ".factory/evidence/ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01/entry-freeze.txt"
+  ],
+  "source_status": "in_progress",
+  "source_row": "OPEN / RECON_LANE_AUTHORIZED / NO_LIVE_FAIL_BIND_YET",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9368,
+      "end_line": 9368,
+      "sha256": "86d3478f0695ececf9b67f8a4b2bdba2799b0830ceab31617d9f4c37174f29a3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/file-tool-workspace-realpath-authority.md",
+      "start_line": 135,
+      "end_line": 152,
+      "sha256": "f4960bdbc585bd0c0b0557adf09d992d51fdf9c4efd3201d98247777cd0d776e",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNQUALIFIED",
+  "source_lifecycle": "ACTIVE",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

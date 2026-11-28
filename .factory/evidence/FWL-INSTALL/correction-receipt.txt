@@ -1,0 +1,1 @@
+FWL integration receipt: the mis-linked dependency entries are superseded by the corrected pair (FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2).

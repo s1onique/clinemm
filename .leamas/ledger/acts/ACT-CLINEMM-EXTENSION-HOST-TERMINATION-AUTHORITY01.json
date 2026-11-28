@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-EXTENSION-HOST-TERMINATION-AUTHORITY01",
+  "title": "ACT-CLINEMM-EXTENSION-HOST-TERMINATION-AUTHORITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_TERMINATION_AUTHORITY_INFRASTRUCTURE_READY_LIVE_SPECIMEN_AUTHORIZED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 16710,
+      "end_line": 17081,
+      "sha256": "bfaaeda53cafa4f887c072e1cc43affa6dc73ccbddce3d97063a07d507463091",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-EXTENSION-HOST-TERMINATION-AUTHORITY01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-AUTHORITATIVE-CUTOVER-APPROVAL",
+  "title": "Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board)",
+  "summary": "Operator approval gate for the single-authority cutover from the independently editable Markdown epic boards to the native Leamas ledger. The ledger is installed, byte-verified and qualified; the legacy board remains authoritative until this approval is given. Activation and rollback procedure: .factory/migration/FWL-INSTALL/rollback.md. Preconditions: ledger validates, manifest verifies, generated board is in sync, the five recorded W2 ambiguities have operator rulings, and the consolidated IECR epic has been supplied and registered. This ACT does NOT activate the authority switch.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "verified",
+  "revision": 7,
+  "acceptance_criteria": [
+    "A reversible activation procedure is executed and its rollback is verified."
+  ],
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT",
+      "note": "Deferred: cross-repository deployment MUST NOT be dispatched until the authoritative cutover is approved."
+    },
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION",
+      "note": "Deferred: MCP/GUI integration MUST NOT be dispatched until the authoritative cutover is approved, so the GUI does not present a work surface whose authority is still in flux."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "FWL-LINK-CORRECTION-RECEIPT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-LINK-CORRECTION-RECEIPT-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Explicit written operator approval naming the effective commit."
+    }
+  ]
+}

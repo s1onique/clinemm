@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-CONTINUATION-CARDINALITY-CORRELATION-LOSS01",
+  "title": "ACT-CLINEMM-CONTINUATION-CARDINALITY-CORRELATION-LOSS01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CONTINUATION_CORRELATION_RESTORED",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19040,
+      "end_line": 19130,
+      "sha256": "245dc404a6fb2222a442b4e8e0d8fa5edc1f69c1a0f51037aa34632ee26ab966",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19131,
+      "end_line": 19166,
+      "sha256": "2a415985a501b0f994b2063e92cb90dcde520668e71f01d33b3f7dc875ffce38",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 19167,
+      "end_line": 19194,
+      "sha256": "07c6c40181382eb3262d449bd9a06776a73cd3306be9f4d815a5a376c3ad629c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-CONTINUATION-CARDINALITY-CORRELATION-LOSS01",
+    "confidence": "imported"
+  }
+}

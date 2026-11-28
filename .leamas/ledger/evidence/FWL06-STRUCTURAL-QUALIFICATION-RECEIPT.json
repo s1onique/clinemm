@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT",
+  "kind": "file",
+  "title": "FWL06 structural qualification receipt (13/13 CLI checks; NOT agent-session evidence)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01/w6-qualification-receipt.txt",
+  "sha256": "d51cb0ab76e5a6bd314a38cfc4aa1e16cdb8c602427929063dbfa3842aaf9fdb",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A genuinely independent agent session (not a scripted CLI replay) discovers the ledger without loading historical Markdown.",
+  "byte_size": 3083,
+  "verified": true
+}

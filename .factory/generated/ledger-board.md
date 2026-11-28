@@ -1,0 +1,231 @@
+# Factory Work Ledger — generated navigation board
+
+<!-- GENERATED FILE — DO NOT EDIT. -->
+<!-- Source of truth: .leamas/ledger/ (canonical records) -->
+<!-- Regenerate: factory/scripts/fwl/ledger-render-board.sh -->
+<!-- Authority status: the legacy Markdown board remains authoritative
+     until the operator explicitly approves the authority cutover. -->
+
+# Factory Work Ledger
+
+## EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY — Approval / MCP authority
+
+- `EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY/MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01` [task] ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01 — MCP auto-approval-off authority recon — open
+
+## EPIC-CLINEMM-APPROVAL-PROTECTION — Approval protection
+
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/APPROVAL-TRANSACTION-RECORDER-FUTURE-WORK` [task] Approval transaction recorder — future work — open
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/BYPASS01` [task] BYPASS01 — temporary YOLO bypass (de-queued) — open
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01` [task] ACT-CLINEMM-CLASSIC-PROTECTION-RECON01 — classic (non-Seatbelt) approval protection recon — open
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/DESTRUCTIVE-SCOPE-REFINEMENT-RECON` [task] ACT-CLINEMM-DESTRUCTIVE-SCOPE-REFINEMENT-RECON01 — destructive scope refinement — open
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/EDITOR-TOOL-APPROVAL-FRICTION-RECON01` [task] ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01 — editor/tool YOLO confirmation-UI recon — in_progress
+  - blocked: Operator-driven live editor/non-command specimen plus host/Aqua availability are the remaining gates; the completion-authority prerequisite is SATISFIED per `SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01` (CLOSED / UPSTREAM_SUPERSEDED at `15c7e3374`).
+
+## EPIC-CLINEMM-ARCHITECTURE — Architecture
+
+- `EPIC-CLINEMM-ARCHITECTURE/E8` [task] E8 — legacy writer retirement — open
+  - blocked: E7 evidence and dependencies must justify legacy writer retirement before E8 can be unblocked.
+- `EPIC-CLINEMM-ARCHITECTURE/E9` [task] E9 — effect interpreter — open
+  - blocked: E8 (legacy writer retirement) must complete before E9 (effect interpreter) begins.
+  - blocked: dependency EPIC-CLINEMM-ARCHITECTURE/E8 is deferred
+- `EPIC-CLINEMM-ARCHITECTURE/ELMIZATION02` [task] EPIC-CLINEMM-ELMIZATION02 — authority-domain migration — blocked
+  - blocked: E9 (effect interpreter) must complete before ELMIZATION02's authority-domain recon starts.
+  - blocked: dependency EPIC-CLINEMM-ARCHITECTURE/E9 is deferred
+
+## EPIC-CLINEMM-AUTHENTICATED-DEV-CAPABILITIES — Authenticated dev capabilities
+
+- `EPIC-CLINEMM-AUTHENTICATED-DEV-CAPABILITIES/AUTH-DEV-CAP-DESIGN01` [task] AUTH-DEV-CAP-DESIGN01 — per-family credential-capability design — open
+
+## EPIC-CLINEMM-CONTEXT-COMPACTION-TOKEN-ACCOUNTING — Context / compaction
+
+- `EPIC-CLINEMM-CONTEXT-COMPACTION-TOKEN-ACCOUNTING/COMPACTION-HEADER-BAR-FRESHNESS-RECON01` [task] ACT-CLINEMM-COMPACTION-HEADER-BAR-FRESHNESS-RECON01 — post-compaction header-bar freshness recon — in_progress
+  - blocked: The recon MUST author the real RED only after the C1/C2/C3 semantic contract is frozen.
+
+## EPIC-CLINEMM-DISTRIBUTION-CI — Distribution / CI
+
+- `EPIC-CLINEMM-DISTRIBUTION-CI/EXTENSION-PUBLISHING01` [task] EPIC-CLINEMM-EXTENSION-PUBLISHING01 — publish to VS Code Marketplace + Open VSX — open
+- `EPIC-CLINEMM-DISTRIBUTION-CI/DOGFOOD-SINGLE-WORKTREE-CLEANUP01` [task] ACT-CLINEMM-DOGFOOD-SINGLE-WORKTREE-CLEANUP01 — drop the detached dogfood worktree — open
+- `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01` [task] EPIC-CLINEMM-GITHUB-ACTIONS01 — GitHub Actions recon — open
+- `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01` [task] EPIC-CLINEMM-GITHUB-DISTRIBUTION01 — GitHub distribution — open
+
+## EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS — Dynamic editing backends / Dirac
+
+- `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01` [task] DIRAC-EDITING-RECON01 — Dirac-style editing-backend recon — open
+- `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/EDIT-BACKEND-ABSTRACTION01` [task] EDIT-BACKEND-ABSTRACTION01 — editing-backend abstraction — blocked
+  - blocked: BLOCKED on `DIRAC-EDITING-RECON01`.
+  - blocked: dependency EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01 is pending
+
+## EPIC-CLINEMM-FACTORY-INFRASTRUCTURE — Factory infrastructure
+
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board) — blocked
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — open
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side) — in_progress
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01` [task] ACT-CLINEMM-UPSTREAM-CATCHUP-RECON01 — upstream fork-distance catch-up — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up) — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-RENDERING-IMPROVEMENT` [task] Improve the historical board rendering so the legacy board satisfies its own markdown validator (optional follow-up) — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/HUSKY-TOOLCHAIN-PATH-PORTABILITY01` [task] HUSKY-TOOLCHAIN-PATH-PORTABILITY01 — repository hook tool discovery portability — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` [task] Deploy the Factory Work Ledger to other repositories (deferred) — open
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION` [task] Integrate the Factory Work Ledger with MCP and the GUI (deferred) — open
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
+
+## EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY — File-tool workspace-escape authority
+
+- `EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY/FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01` [task] ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon — in_progress
+
+## EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE — Host test infrastructure
+
+- `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner — open
+
+## EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING — Product config / branding
+
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TASK-COST-TRUTH-RECON01` [task] ACT-CLINEMM-TASK-COST-TRUTH-RECON01 — two-layer cost-provenance recon — blocked
+  - blocked: Held until the operational frontier (`EDITOR-TOOL-APPROVAL-FRICTION-RECON01`, `OPEN / WAITING_FOR_LIVE_SPECIMEN`) is bound; sequenced next after that.
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING01` [task] EPIC-CLINEMM-BRANDING01 — visible branding umbrella — open
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TOOL-EXECUTION-SEMANTICS01` [task] EPIC-CLINEMM-TOOL-EXECUTION-SEMANTICS01 — tool-execution semantics telemetry umbrella — open
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01` [task] ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01 — upstream settings-surface parity recon — blocked
+  - blocked: Held until the operational frontier is bound; sequenced after `TASK-COST-TRUTH-RECON01`.
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING-DEMO-JAN1-ICON` [task] ACT-CLINEMM-BRANDING-DEMO-JAN1-ICON01 — January 1 demo icon decoration — open
+
+## EPIC-CLINEMM-QUALITY-SUBSTRATE — Quality substrate
+
+- `EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01` [task] CODE-COVERAGE-BASELINE01 — code-coverage baseline — open
+- `EPIC-CLINEMM-QUALITY-SUBSTRATE/TYPECHECK-ZERO-BASELINE01` [task] TYPECHECK-ZERO-BASELINE01 — typecheck zero-diagnostic baseline (CI parity leg) — blocked
+  - blocked: The CI-parity leg is tracked under `EPIC-CLINEMM-GITHUB-ACTIONS01`; the workflow does not currently gate the canonical tsc command.
+  - blocked: dependency EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01 is pending
+
+## EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION — Runtime task progression
+
+- `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/CANCEL-AFFORDANCE-AUTHORITY-RECON` [task] CANCEL-AFFORDANCE-AUTHORITY-RECON — Cancel-affordance authority recon — open
+  - blocked: The LIVE four-value capture half is outstanding; the static source-seam map half is already bound.
+- `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/CLOSED-LIVE-UPGRADE` [task] RUNTIME-TASK-PROGRESSION `CLOSED_LIVE` upgrade — open
+- `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01` [task] ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01 — runtime progression recon — open
+
+## EPIC-CLINEMM-SAFE-YOLO-SEATBELT — Safe-YOLO + Darwin Seatbelt
+
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/NETWORK-POLICY-HARDENING` [task] Network-policy hardening / allowlisting (post-V1) — open
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/R5-MANUAL-APPROVAL-LANE` [task] R5 manual approval lane — open R5 defect trigger — open
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01` [task] ACT-CLINEMM-SEATBELT-ALL-OUTSIDE-READ-POLICY-RECON01 — outside-read policy reconciliation — closed
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01` [task] ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01 — SSH-agent credential authority implementation — closed
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/SINGLE-R0-EXECUTION-OBLIGATION-PROPAGATION` [task] ACT-CLINEMM-SEATBELT-ALL-R0-EXECUTION-OBLIGATION-RECON01 — R0 execution-obligation propagation — open
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/TEMP-INTERNAL-CONTROL-CLEANUP` [task] TEMP-INTERNAL-CONTROL-CLEANUP — temporary / internal control inventory and classification — open
+
+## EPIC-CLINEMM-TASK-CONTROL-LIVENESS — Task control liveness
+
+- `EPIC-CLINEMM-TASK-CONTROL-LIVENESS/R3-R4-ADVERSARIAL-SCHEDULES` [task] R3/R4 task-control adversarial schedules — open
+
+## EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY — Tool runtime reliability
+
+- `EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/TOOL-RUNTIME-RELIABILITY-RECON01` [task] TOOL-RUNTIME-RELIABILITY-RECON01 — tool/command runtime-correctness recon — open
+
+## EPIC-CLINEMM-UPSTREAM-INTAKE — Upstream intake
+
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/CHECKPOINT-RELIABILITY01` [task] EPIC-CLINEMM-CHECKPOINT-RELIABILITY01 — checkpoint reliability — open
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/MCP-PROCESS-LIFECYCLE01` [task] EPIC-CLINEMM-MCP-PROCESS-LIFECYCLE01 — MCP process lifecycle — open
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/CLINEIGNORE-FILTERING01` [task] EPIC-CLINEMM-CLINEIGNORE-FILTERING01 — .clineignore filtering — open
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/PROVIDER-MODEL-DISCOVERY01` [task] EPIC-CLINEMM-PROVIDER-MODEL-DISCOVERY01 — provider model discovery — open
+
+
+## Ready work items
+
+# Ready Work
+
+- `EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY/MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01` [task] ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01 — MCP auto-approval-off authority recon
+- `EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01` [task] ACT-CLINEMM-CLASSIC-PROTECTION-RECON01 — classic (non-Seatbelt) approval protection recon
+- `EPIC-CLINEMM-DISTRIBUTION-CI/EXTENSION-PUBLISHING01` [task] EPIC-CLINEMM-EXTENSION-PUBLISHING01 — publish to VS Code Marketplace + Open VSX
+- `EPIC-CLINEMM-DISTRIBUTION-CI/DOGFOOD-SINGLE-WORKTREE-CLEANUP01` [task] ACT-CLINEMM-DOGFOOD-SINGLE-WORKTREE-CLEANUP01 — drop the detached dogfood worktree
+- `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01` [task] EPIC-CLINEMM-GITHUB-ACTIONS01 — GitHub Actions recon
+- `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01` [task] EPIC-CLINEMM-GITHUB-DISTRIBUTION01 — GitHub distribution
+- `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01` [task] DIRAC-EDITING-RECON01 — Dirac-style editing-backend recon
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side)
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up)
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-RENDERING-IMPROVEMENT` [task] Improve the historical board rendering so the legacy board satisfies its own markdown validator (optional follow-up)
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard
+- `EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY/FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01` [task] ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon
+- `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING01` [task] EPIC-CLINEMM-BRANDING01 — visible branding umbrella
+- `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TOOL-EXECUTION-SEMANTICS01` [task] EPIC-CLINEMM-TOOL-EXECUTION-SEMANTICS01 — tool-execution semantics telemetry umbrella
+- `EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01` [task] CODE-COVERAGE-BASELINE01 — code-coverage baseline
+- `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01` [task] ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01 — runtime progression recon
+- `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/R5-MANUAL-APPROVAL-LANE` [task] R5 manual approval lane — open R5 defect trigger
+- `EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/TOOL-RUNTIME-RELIABILITY-RECON01` [task] TOOL-RUNTIME-RELIABILITY-RECON01 — tool/command runtime-correctness recon
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/CHECKPOINT-RELIABILITY01` [task] EPIC-CLINEMM-CHECKPOINT-RELIABILITY01 — checkpoint reliability
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/MCP-PROCESS-LIFECYCLE01` [task] EPIC-CLINEMM-MCP-PROCESS-LIFECYCLE01 — MCP process lifecycle
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/CLINEIGNORE-FILTERING01` [task] EPIC-CLINEMM-CLINEIGNORE-FILTERING01 — .clineignore filtering
+- `EPIC-CLINEMM-UPSTREAM-INTAKE/PROVIDER-MODEL-DISCOVERY01` [task] EPIC-CLINEMM-PROVIDER-MODEL-DISCOVERY01 — provider model discovery
+
+## Blocked work items
+
+# Blockers
+
+## `EPIC-CLINEMM-APPROVAL-PROTECTION/EDITOR-TOOL-APPROVAL-FRICTION-RECON01` ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01 — editor/tool YOLO confirmation-UI recon
+
+- Operator-driven live editor/non-command specimen plus host/Aqua availability are the remaining gates; the completion-authority prerequisite is SATISFIED per `SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01` (CLOSED / UPSTREAM_SUPERSEDED at `15c7e3374`).
+
+## `EPIC-CLINEMM-ARCHITECTURE/E8` E8 — legacy writer retirement
+
+- E7 evidence and dependencies must justify legacy writer retirement before E8 can be unblocked.
+
+## `EPIC-CLINEMM-ARCHITECTURE/E9` E9 — effect interpreter
+
+- E8 (legacy writer retirement) must complete before E9 (effect interpreter) begins.
+- dependency EPIC-CLINEMM-ARCHITECTURE/E8 is deferred
+
+## `EPIC-CLINEMM-ARCHITECTURE/ELMIZATION02` EPIC-CLINEMM-ELMIZATION02 — authority-domain migration
+
+- E9 (effect interpreter) must complete before ELMIZATION02's authority-domain recon starts.
+- dependency EPIC-CLINEMM-ARCHITECTURE/E9 is deferred
+
+## `EPIC-CLINEMM-CONTEXT-COMPACTION-TOKEN-ACCOUNTING/COMPACTION-HEADER-BAR-FRESHNESS-RECON01` ACT-CLINEMM-COMPACTION-HEADER-BAR-FRESHNESS-RECON01 — post-compaction header-bar freshness recon
+
+- The recon MUST author the real RED only after the C1/C2/C3 semantic contract is frozen.
+
+## `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/EDIT-BACKEND-ABSTRACTION01` EDIT-BACKEND-ABSTRACTION01 — editing-backend abstraction
+
+- BLOCKED on `DIRAC-EDITING-RECON01`.
+- dependency EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01 is pending
+
+## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board)
+
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT is pending
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION is pending
+
+## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)
+
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
+
+## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` Deploy the Factory Work Ledger to other repositories (deferred)
+
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
+
+## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION` Integrate the Factory Work Ledger with MCP and the GUI (deferred)
+
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
+
+## `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TASK-COST-TRUTH-RECON01` ACT-CLINEMM-TASK-COST-TRUTH-RECON01 — two-layer cost-provenance recon
+
+- Held until the operational frontier (`EDITOR-TOOL-APPROVAL-FRICTION-RECON01`, `OPEN / WAITING_FOR_LIVE_SPECIMEN`) is bound; sequenced next after that.
+
+## `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01` ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01 — upstream settings-surface parity recon
+
+- Held until the operational frontier is bound; sequenced after `TASK-COST-TRUTH-RECON01`.
+
+## `EPIC-CLINEMM-QUALITY-SUBSTRATE/TYPECHECK-ZERO-BASELINE01` TYPECHECK-ZERO-BASELINE01 — typecheck zero-diagnostic baseline (CI parity leg)
+
+- The CI-parity leg is tracked under `EPIC-CLINEMM-GITHUB-ACTIONS01`; the workflow does not currently gate the canonical tsc command.
+- dependency EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01 is pending
+
+## `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/CANCEL-AFFORDANCE-AUTHORITY-RECON` CANCEL-AFFORDANCE-AUTHORITY-RECON — Cancel-affordance authority recon
+
+- The LIVE four-value capture half is outstanding; the static source-seam map half is already bound.
+

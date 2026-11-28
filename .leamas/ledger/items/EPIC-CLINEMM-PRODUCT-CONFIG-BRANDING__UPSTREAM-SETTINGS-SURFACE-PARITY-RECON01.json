@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING",
+  "item_id": "UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+  "title": "ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01 — upstream settings-surface parity recon",
+  "summary": "Status: tentative epic placement pending the ACT's §11 owning-epic decision tree. If the candidate restore list (§5) has ≥ 3 entries spanning distinct categories, the ACT will spawn `EPIC-CLINEMM-SETTINGS-SUBSTRATE01`; otherwise this row's detail file link is the durable answer. Authored 2026-08-27 at the launch commit; recon §2 `PASS_RECON_SURFACE_MAPPED` at authorship, §3 inventory deferred. Three epistemic guards held by the ACT: NO wholesale upstream copy (`GUARD_NO_WHOLESALE_UPSTREAM_COPY`), preserve deliberate fork divergence (`GUARD_PRESERVE_DELIBERATE_DIVERGENCE` — Seatbelted-YOLO possibly replacing upstream plain-YOLO is a candidate supersession requiring §6 evidence, not an assumption), NO bespoke PTAD tab (`GUARD_NO_PTAD_TAB` — PTAD may fold into an existing Advanced/Diagnostics section, but never a top-level tab). The recon MUST classify each missing setting as `MISSING_ACCIDENTALLY` / `REMOVED_INTENTIONALLY` / `SUPERSEDED_BY_CLINEMM` / `UPSTREAM_NOT_APPLICABLE` / `PRESENT_IN_BOTH`; only the first class drives a candidate restore. HELD until the operational frontier is bound; sequenced after `TASK-COST-TRUTH-RECON01`.",
+  "kind": "task",
+  "lifecycle": "blocked",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "product-config-branding",
+  "source_fingerprint": "578cc03c815b6673d8af84f17653d1d06833e0f96b854da9ca24ca94e864365d",
+  "dependencies": [
+    {
+      "kind": "relates",
+      "ref": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/TEMP-INTERNAL-CONTROL-CLEANUP",
+      "note": "RELATED_TO",
+      "source_refs": [
+        {
+          "path": ".factory/epics/product-config-branding.md",
+          "start_line": 39,
+          "end_line": 39,
+          "sha256": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+          "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+    "confidence": "imported"
+  },
+  "reopen_conditions": [
+    {
+      "kind": "source_reopen_condition",
+      "detail": "`ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01` §11 decides to spawn `EPIC-CLINEMM-SETTINGS-SUBSTRATE01` — at that point this row migrates to the new epic detail file and this row collapses to a durable cross-reference link."
+    }
+  ],
+  "source_blockers": [
+    "Held until the operational frontier is bound; sequenced after `TASK-COST-TRUTH-RECON01`."
+  ],
+  "source_current_act": "ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01",
+  "source_related_acts": [
+    "ACT-CLINEMM-UPSTREAM-SETTINGS-SURFACE-PARITY-RECON01"
+  ],
+  "source_status": "blocked",
+  "source_row": "OPEN / HOLD_FOR_EXECUTION",
+  "source_refs": [
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 39,
+      "end_line": 39,
+      "sha256": "360aa8d565566e3168c417ab4d4a5d6f6e4412628b4ec136c55af54f56d106b1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "PARTIAL",
+  "source_lifecycle": "BLOCKED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

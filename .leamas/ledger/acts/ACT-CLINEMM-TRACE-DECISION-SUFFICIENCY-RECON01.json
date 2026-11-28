@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TRACE-DECISION-SUFFICIENCY-RECON01",
+  "title": "ACT-CLINEMM-TRACE-DECISION-SUFFICIENCY-RECON01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_RECON_WITH_GAPS",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34289,
+      "end_line": 34391,
+      "sha256": "4bea0535e8c5e05369a2534b4dd7c1dcf1337e633df4bb3ae7d3f086902822b6",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-TRACE-DECISION-SUFFICIENCY-RECON01",
+    "confidence": "imported"
+  }
+}

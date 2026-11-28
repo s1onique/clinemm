@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "SINGLE-R0-EXECUTION-OBLIGATION-PROPAGATION",
+  "title": "ACT-CLINEMM-SEATBELT-ALL-R0-EXECUTION-OBLIGATION-RECON01 — R0 execution-obligation propagation",
+  "summary": "Classification: `BOUNDED DEFECT CANDIDATE`, `SYNTHETIC_REAL / REAL_PRODUCTION_SEAM`, but NOT demonstrated as cause of the intermittent approval-card bug — `…CORRECTION02` is the owner of THAT live investigation; this is a sibling candidate, NOT bundled into CORRECTION02.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "workstream": "safe-yolo-seatbelt",
+  "source_fingerprint": "1b575d6ab2baf39d63d100dccd9c05207544016fcb819ba3fe752f3344b270c8",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "SINGLE-R0-EXECUTION-OBLIGATION-PROPAGATION",
+    "confidence": "imported"
+  },
+  "source_status": "deferred",
+  "source_row": "DEFER / NOT_STARTED / RECON_REQUIRED",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 159,
+      "end_line": 172,
+      "sha256": "2ca6d9fa7c6ad83c71af1dff7119404fce282e597938df69f72b87cf944bf459",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "source_qualification": "UNKNOWN",
+  "source_lifecycle": "DEFERRED",
+  "criteria_coverage": "UNKNOWN",
+  "dependency_coverage": "COMPLETE"
+}

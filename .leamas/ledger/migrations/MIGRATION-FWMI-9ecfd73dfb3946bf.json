@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-9ecfd73dfb3946bf",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/safe-yolo-seatbelt.md",
+  "source_line": 5,
+  "source_digest": "521c4e53b224ca13ee3c103dd0d83373fda28757f7c91cdf66138e1418997fca",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 5,
+      "end_line": 11,
+      "sha256": "521c4e53b224ca13ee3c103dd0d83373fda28757f7c91cdf66138e1418997fca",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": ".factory/epics/safe-yolo-seatbelt.md",
+  "outcome": "INCOMPLETE_COVERAGE",
+  "detail": "RESOLVED: This file is 49,311 bytes and its \"Current status\" bullet is a single very long paragraph enumerating many closed substrate contracts (SEATBELT-DEFAULT-ON01, the workspace-write / network-open / sensitive-read / YOLO-mutation-confinement contracts, SEATBELT-NETWORK-EGRESS-RECON01, SEATBELT-NETWORK-LIVE-DOWNSTREAM-RECON01, SANDBOX-CAPABILITIES-LIVE-REGRESSION01, SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01, SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02, SEATBELT-SSH-AGENT-AUTHORITY-RECON01 and its implementation successor). The CURRENT obligations were reconciled semantically (Open work section); the closed substrate contracts are historical executions indexed through the historical ACT index, and the closed-contract narrative remains verbatim in the committed source archive. The R5 manual-approval lane was carried forward as an OPEN obligation because the source explicitly keeps it open with a `NEXT_R5_TRIGGER`.",
+  "revision": 1
+}

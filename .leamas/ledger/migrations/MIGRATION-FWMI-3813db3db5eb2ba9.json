@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-3813db3db5eb2ba9",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/safe-yolo-seatbelt.md",
+  "source_line": 110,
+  "source_digest": "84efa1ffcce60586430f51638749fe04b0866d1c1497336f610eb25726a59040",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 110,
+      "end_line": 124,
+      "sha256": "84efa1ffcce60586430f51638749fe04b0866d1c1497336f610eb25726a59040",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 93,
+      "end_line": 100,
+      "sha256": "1840bece2137be9f3642f128fed6aab2ac9654b0113f4f1a73d13f2ccf76bef1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/product-config-branding.md",
+      "start_line": 131,
+      "end_line": 140,
+      "sha256": "b091136b4a4c1d902d97cf80cf6a1f91d39d6359af145380972fb548a445095f",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TEMP-INTERNAL-CONTROL-CLEANUP,EPIC-CLINEMM-SAFE-YOLO-SEATBELT/TEMP-INTERNAL-CONTROL-CLEANUP",
+  "outcome": "DUPLICATE_REPRESENTATION",
+  "detail": "DUPLICATE: W4 Candidate 1 RESOLVED by source inspection, and CONSOLIDATED to a single authoritative obligation. The source establishes ONE engineering obligation represented twice. safe-yolo-seatbelt.md labels its row \"TEMP-INTERNAL-CONTROL-CLEANUP (primary owner)\" and states \"This is the primary owner of the temporary / internal control cleanup inventory; the cross-cutting child in product-config-branding.md Deferred work is the secondary row because the eventual replacement is a settings surface.\" product-config-branding.md labels its row \"TEMP-INTERNAL-CONTROL-CLEANUP (cross-cutting child of settings-parity)\" and states \"The primary owner is safe-yolo-seatbelt.md (the env controls are owned by the seatbelt substrate); this row in product-config-branding.md is a cross-link because the eventual replacement is a settings surface that lives in EPIC-CLINEMM-BRANDING01-adjacent settings UI.\" Both rows carry the SAME working label, the SAME proposed-ACT-ID doctrine, the SAME priority (P2 / DEFER), the SAME state (FUTURE / DEFER) and the SAME classification list. The source therefore establishes SHARED OWNERSHIP with an unambiguous primary owner. The migration keeps ONLY `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/TEMP-INTERNAL-CONTROL-CLEANUP` as the authoritative, lifecycle-bearing obligation. The product-config-branding.md representation is NOT represented as an independent work item and carries NO lifecycle authority: it is preserved HERE, in this reconciliation record, and in the supplemental source accounting (`source-accounting.json`), so the source's second representation stays discoverable and source-referenced without becoming a second schedulable obligation. The prior treatment — retaining both records and suppressing the duplicate with a CROSS_LINK — is withdrawn: a CROSS_LINK is an ordinary relationship, not an alias-lifecycle mechanism, and two lifecycle-bearing records for one obligation let the consumer schedule the same work twice.",
+  "revision": 1
+}

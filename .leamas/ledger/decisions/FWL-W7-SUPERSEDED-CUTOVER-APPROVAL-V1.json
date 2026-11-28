@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-W7-SUPERSEDED-CUTOVER-APPROVAL-V1",
+  "title": "SUPERSEDED: FWL-AUTHORITATIVE-CUTOVER-APPROVAL is superseded by FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "rationale": "SUPERSEDED. This record is retained as a superseded artifact and carries NO authority. Its two dependency entries were linked with the inverted direction: in the Leamas link contract the --from item is the DEPENDENT, so 'link --from FWL-AUTHORITATIVE-CUTOVER-APPROVAL --to \u003cX\u003e --kind blocks' recorded 'the cutover approval depends on \u003cX\u003e', which is the reverse of the intended relationship (the cutover approval gates cross-repository deployment and MCP/GUI integration). The Leamas CLI provides no unlink operation, and archival of unfinished work is disabled in this release ('unfinished-work archival transfers are disabled in this release'), so the record could not be removed or re-linked in place. THE AUTHORITATIVE OBLIGATION IS EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2, which carries the correct dependency edges (it requires FWL-CONSOLIDATED-IECR-INTAKE; the deferred items FWL-CROSS-REPOSITORY-DEPLOYMENT and FWL-MCP-GUI-INTEGRATION require it). No historical evidence was destroyed. The cutover itself remains PENDING OPERATOR APPROVAL and was NOT activated by this ACT.",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL",
+  "revision": 1
+}

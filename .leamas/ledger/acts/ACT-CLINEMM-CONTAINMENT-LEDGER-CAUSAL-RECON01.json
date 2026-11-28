@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-CONTAINMENT-LEDGER-CAUSAL-RECON01",
+  "title": "ACT-CLINEMM-CONTAINMENT-LEDGER-CAUSAL-RECON01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_RECON",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 3254,
+      "end_line": 3336,
+      "sha256": "0b89d3f6552387cde569fbfd49349ec8aadb08a4ef3b26657e6099e6293f9347",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-CONTAINMENT-LEDGER-CAUSAL-RECON01",
+    "confidence": "imported"
+  }
+}

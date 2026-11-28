@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-LINK-CORRECTION-RECEIPT-02",
+  "kind": "file",
+  "title": "FWL dependency-link correction receipt (criterion-bound)",
+  "relative_path": ".factory/evidence/FWL-INSTALL/correction-receipt.txt",
+  "sha256": "3b5b045f228ea1cff810990a5e60181eb226c85b0095cb77addaea2307e741f9",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Explicit written operator approval naming the effective commit.",
+  "byte_size": 137,
+  "verified": true
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01-CORRECTION01-LIVE-CALLBACK-OUTCOME",
+  "title": "ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01-CORRECTION01-LIVE-CALLBACK-OUTCOME",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "INSTRUMENTED_BUILD",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 25589,
+      "end_line": 25664,
+      "sha256": "9fbc05cee194d366ce4d5f5c6d9ff488324d2178c63e04942c5493c3833f8755",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01-CORRECTION01-LIVE-CALLBACK-OUTCOME",
+    "confidence": "imported"
+  }
+}

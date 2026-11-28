@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "migration_id": "MIGRATION-FWMI-135aa2ba882efd2c",
+  "source_repository": "clinemm",
+  "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+  "source_path": ".factory/epics/safe-yolo-seatbelt.md",
+  "source_line": 45,
+  "source_digest": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+  "source_refs": [
+    {
+      "path": ".factory/epics/safe-yolo-seatbelt.md",
+      "start_line": 45,
+      "end_line": 45,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epics/approval-protection.md",
+      "start_line": 43,
+      "end_line": 43,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 9359,
+      "end_line": 9359,
+      "sha256": "4127d597870b4bb15cc6743fbfa6b82f2a3e53538fa90523e895e6aff71e7cc1",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "scoped_id": "EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01,EPIC-CLINEMM-SAFE-YOLO-SEATBELT/CLASSIC-PROTECTION-RECON01",
+  "outcome": "DUPLICATE_REPRESENTATION",
+  "detail": "DUPLICATE: One engineering obligation with two source representations, and the source establishes SHARED OWNERSHIP with an unambiguous authoritative owner. safe-yolo-seatbelt.md Open work names `ACT-CLINEMM-CLASSIC-PROTECTION-RECON01` with the status `OPEN / HIGH`, the unblocking condition (`SEATBELT-DEFAULT-ON01` closure now satisfied) and the same first-deliverable description (characterize the path-authority / command-policy / network-read surfaces that take over when Seatbelt is OFF, and compare them to the Seatbelt-confined boundaries to identify any drift); it points at the safe-yolo NEXT pointer at row 16. approval-protection.md Open work names the same ACT with the same status and the same description. The board's Current frontier table carries the lane ONCE — `Approval / classic | P1 | OPEN | CLASSIC-PROTECTION-RECON01` — and its Detail link points at `approval-protection.md`, which is the authoritative placement. The migration therefore keeps ONLY `EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01` as the lifecycle-bearing obligation. The safe-yolo-seatbelt.md representation is NOT an independent work item and carries NO lifecycle authority: it is preserved HERE and in the supplemental source accounting (`source-accounting.json`), so the source's second representation stays discoverable and source-referenced. The prior treatment — retaining both records and linking them with a RELATED_TO edge — is withdrawn: a RELATED_TO edge is an ordinary relationship, not an alias-lifecycle mechanism, and two lifecycle-bearing records for one obligation let the consumer schedule the same recon twice.",
+  "revision": 1
+}

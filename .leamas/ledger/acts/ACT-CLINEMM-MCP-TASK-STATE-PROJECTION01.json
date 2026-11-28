@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01",
+  "title": "ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_WITH_NONBLOCKING_RESIDUE (identity-boundary CORRECTION01)",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 37527,
+      "end_line": 37664,
+      "sha256": "371b40f3d20ef66b688525fde9c4dffeeaf072a9b9f3cf71099f15c456ec24e3",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HELPER-SUPERVISED-COMMAND-CONTAINMENT01",
+  "title": "ACT-CLINEMM-HELPER-SUPERVISED-COMMAND-CONTAINMENT01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "DISCRIMINATOR_VERDICT_NONE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10040,
+      "end_line": 10143,
+      "sha256": "d14d3e69b8affcf506ad9340cfa581dd4f81833b9ea705138240c532527b04fc",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    },
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 10144,
+      "end_line": 10365,
+      "sha256": "fd7949c765d38659710bb25bc8acbe9f56d5f5c9fac3596dcf3c6fafa724f878",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "CONFLICTING",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-HELPER-SUPERVISED-COMMAND-CONTAINMENT01",
+    "confidence": "imported"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-EXEC-EPERM-QUALIFICATION01-CORRECTION01",
+  "title": "ACT-CLINEMM-BACKGROUND-EXEC-EPERM-QUALIFICATION01-CORRECTION01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_CORRECTION_WITH_ONE_NEW_FIX",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 34496,
+      "end_line": 34667,
+      "sha256": "d7cab0d9c18394a8915f911747aff996da416badbd95754383a76120b3c49bff",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-EXEC-EPERM-QUALIFICATION01-CORRECTION01",
+    "confidence": "imported"
+  }
+}

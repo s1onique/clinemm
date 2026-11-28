@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-CONSUMER-AVAILABILITY01",
+  "title": "ACT-CLINEMM-BACKGROUND-COMPLETION-CONSUMER-AVAILABILITY01",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "PASS_FINALIZATION_CONSUMER_AVAILABLE",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 21585,
+      "end_line": 21743,
+      "sha256": "e59c2c4c08ed087f07a2c35ef1c7a2d383eca03adc0cdf9bd1744b8b90a5e08c",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-BACKGROUND-COMPLETION-CONSUMER-AVAILABILITY01",
+    "confidence": "imported"
+  }
+}

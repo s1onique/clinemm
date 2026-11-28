@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION02",
+  "title": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION02",
+  "verdict": "pending",
+  "revision": 1,
+  "archived": true,
+  "original_verdict": "HALT_CROSS_REQUEST_LINEAGE_CONTRACT",
+  "source_refs": [
+    {
+      "path": ".factory/epic-board.md",
+      "start_line": 39315,
+      "end_line": 39446,
+      "sha256": "3412de713989d10ddfc6127a938a71df4b55c8ba7ac1f284c19e9adfff018ffb",
+      "source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6"
+    }
+  ],
+  "reconciliation": "UNAMBIGUOUS",
+  "provenance": {
+    "source": "clinemm",
+    "source_id": "ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION02",
+    "confidence": "imported"
+  }
+}
