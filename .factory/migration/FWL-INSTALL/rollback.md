@@ -1,6 +1,8 @@
 # Factory Work Ledger — activation and rollback procedure
 
-**ACT:** `ACT-CLINEMM-FWL-CUTOVER-AND-OPERATIONAL-INTEGRATION-01`
+**ACT:** `ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01`
+
+**Authority mode: `LEGACY_AUTHORITATIVE`.**
 
 **Current authority state:** the **legacy Markdown board**
 (`.factory/epic-board.md` + `.factory/epics/*.md`) is still the authoritative
@@ -16,13 +18,14 @@ executed by this ACT.
 
 | Artifact | State |
 |---|---|
-| `.leamas/ledger/**` | Tracked canonical records (405 files + manifest). |
-| `.leamas/ledger/CANONICAL-MANIFEST.sha256` | Tracked digest manifest of every canonical record. |
+| `.leamas/ledger/**` | Tracked canonical records (437 at the installation baseline). |
+| `.leamas/ledger/CANONICAL-MANIFEST.sha256` | **Frozen** installation digest manifest. Verified against its own installation baseline only — NEVER against the live mutable ledger, and never regenerated after a ledger mutation. |
 | `.factory/migration/FWL-INSTALL/install-receipt.json` | Tracked compact install receipt. |
-| `factory/scripts/fwl/ledger-bootstrap.sh` | Tracked non-destructive bootstrap/verify. |
+| `factory/scripts/fwl/ledger-bootstrap.sh` | Tracked safe bootstrap. It NEVER initializes a ledger and fails closed on missing metadata / missing qualified executable / pending recovery state / validation failure. |
 | `factory/scripts/fwl/ledger-render-board.sh` | Tracked generated-board renderer (`--check` drift gate). |
 | `.factory/generated/ledger-board.md` | Tracked **generated** read-only navigation projection. |
 | `.agents/skills/factory-work-ledger/` | Tracked skill (symlinked into `.claude/skills/`). |
+| `.factory/intake/iecr-board-intake-fixture.json` | Tracked preserved operator-supplied IECR intake fixture. |
 
 None of these changes the legacy board. The legacy board, its 44,731 lines and
 all 22 historical epic detail documents are **untouched and preserved**.
@@ -36,16 +39,11 @@ ledger is additive:
 git revert --no-edit <integration-commit>
 ```
 
-To deactivate the ledger without reverting the commit:
-
-```bash
-rm -rf .leamas/ledger            # legacy board remains authoritative
-rm -rf .factory/generated         # generated projection only
-```
-
-There is **no** data loss risk in either direction: the ledger records are
-regenerated from the historical source by the (not re-run) migration, and the
-legacy board is never written by the ledger.
+**DO NOT** deactivate the ledger by deleting `.leamas/ledger`. The ledger
+records are the only copy of the migrated engineering state; deleting them
+destroys the historical record, and the historical migration is **not re-run**
+by design. If the ledger must be suspended, suspend the *authority
+declaration* (see §3), not the records.
 
 ---
 
@@ -58,7 +56,7 @@ which it takes effect.
 ### 2.1 Preconditions
 
 - [ ] `leamas ledger validate` passes.
-- [ ] `factory/scripts/fwl/ledger-bootstrap.sh` reports the manifest OK.
+- [ ] `factory/scripts/fwl/ledger-bootstrap.sh` exits 0.
 - [ ] `factory/scripts/fwl/ledger-render-board.sh --check` reports in-sync.
 - [ ] Every open item in the ledger has a lifecycle/acceptance state that the
       operator has reviewed — no item is silently `open` where the board said
@@ -67,8 +65,14 @@ which it takes effect.
       recorded as decisions `FWL-W2-AMBIGUITY-*`; each still needs an
       operator ruling before the affected lane may be dispatched).
 - [ ] The consolidated IECR epic has been supplied by the operator and
-      registered (`MIGRATION-FWMI-0bd53afd23f9e830` records that it was
-      absent from the frozen source and was deliberately NOT invented).
+      registered. It is registered as `EPIC-CLINEMM-IECR` (44 work items, 8
+      workstreams, 12 exit criteria) under the obligation
+      `FWL-CONSOLIDATED-IECR-INTAKE`.
+- [ ] The canonical outstanding cutover obligation
+      `FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` has every one of its nine
+      machine-enforced acceptance criteria satisfied, including
+      "Explicit operator cutover approval recorded." and "Authority activation
+      executed and verified."
 
 ### 2.2 Activation steps
 
@@ -78,7 +82,7 @@ which it takes effect.
 2. **Point AGENTS.md at the ledger.** Replace the "Factory board durability"
    section with the ledger ownership contract: the ledger is the canonical
    mutable work state; the legacy board becomes the preserved historical
-   record.
+   record. Declare the authority mode `LEDGER_AUTHORITATIVE`.
 3. **Make the generated board the navigation surface.** Keep
    `.factory/generated/ledger-board.md` as the read-only projection and wire
    `factory/scripts/fwl/ledger-render-board.sh --check` into CI so drift is
@@ -97,16 +101,47 @@ which it takes effect.
 
 ### 2.3 Rollback of an activated cutover
 
+Rollback is **reversible and non-destructive**. It is NOT a Git revert of the
+cutover commit and it does NOT delete the ledger.
+
 ```bash
-# 1. Restore the legacy board as the authoritative mutable surface.
-#    (git revert the cutover commit)
+# 1. Freeze work-state mutations.
+#    Stop all ledger writes for the duration of the rollback.
+
+# 2. Preserve all canonical records and evidence.
+#    Do NOT delete .leamas/ledger, do NOT re-import, do NOT reinitialize.
+git status --short .leamas/ledger            # must be clean or explained
+
+# 3. Record the current committed ledger identity.
+git rev-parse HEAD
+git rev-parse HEAD:.leamas/ledger            # the committed ledger tree
+
+# 4. Revert or suspend the authority declaration.
+#    Change AGENTS.md's authority mode back to LEGACY_AUTHORITATIVE and
+#    revert the cutover commit in the normal, reviewed way:
 git revert --no-edit <cutover-commit>
 
-# 2. Verify the legacy board is intact and the ledger is still consistent.
-python3 scripts/check-epic-board-markdown.py   # legacy GFM gate (currently
-                                                # pre-existing-FAIL: 646 issues)
+# 5. Reconcile post-cutover changes before permitting another mutable authority.
+#    Every decision, knowledge record, evidence association and checkpoint
+#    recorded after the cutover stays. Reconcile them into the legacy surface
+#    or keep them in the ledger as the preserved record — do not discard them.
+
+# 6. Validate the resulting state.
 leamas ledger validate
+factory/scripts/fwl/ledger-bootstrap.sh
+factory/scripts/fwl/ledger-render-board.sh --check
+
+# 7. Resume work only under a single declared authority.
+#    Confirm AGENTS.md declares exactly one authority before any further work.
 ```
+
+**Rollback must never:**
+
+- delete `.leamas/ledger`;
+- reinitialize the ledger (`leamas ledger init` is destructive);
+- reimport old historical data over evolved canonical state;
+- discard post-cutover decisions or evidence;
+- treat reverting the original installation commit as semantic rollback.
 
 The ledger records survive the rollback (they are additive) and can be
 re-activated later without re-running the historical migration.
@@ -117,10 +152,10 @@ re-activated later without re-running the historical migration.
 
 | Check | Status | Action required at cutover |
 |---|---|---|
-| `scripts/check-epic-board-markdown.py` | **Pre-existing FAIL** — 646 issues, identical at the frozen historical head `e196d0e6`. Not caused by this ACT. The validator's own unit tests pass. | Decide whether the legacy board is repaired (a separate, large ACT) or the gate is retired **only** once ledger-native correctness obligations replace it. |
+| `scripts/check-epic-board-markdown.py` | **Pre-existing FAIL** — 646 issues, identical at the frozen historical head `e196d0e6`. Not caused by the ledger integration. The validator's own unit tests pass. | Decide whether the legacy board is repaired (a separate, large ACT) or the gate is retired **only** once ledger-native correctness obligations replace it. |
 | `leamas ledger validate` | **PASS** | Adopt as the ledger-native canonical-state gate. |
 | `factory/scripts/fwl/ledger-render-board.sh --check` | **PASS** (in sync) | Adopt as the generated-projection drift gate. |
-| `factory/scripts/fwl/ledger-bootstrap.sh` | **PASS** (405 digests) | Adopt as the fresh-clone integrity gate. |
+| `factory/scripts/fwl/ledger-bootstrap.sh` | **PASS** | Adopt as the fresh-clone integrity gate. |
 
 **This ACT does not disable, bypass or weaken any existing validator.** The
 legacy board remains the authoritative mutable surface, so its validator remains
@@ -135,7 +170,7 @@ rather than being masked.
 |---|---|
 | Historical Markdown board preserved and discoverable | Yes — 44,731 lines, 22 epic detail documents, untouched. |
 | Historical evidence deleted | No. |
-| Destructive archival performed | No — the only archive in qualification was an isolated fixture probe that was restored. |
+| Destructive archival performed | No. |
 | Historical migration re-run | No. |
-| Ledger data lost on rollback | No — the ledger is additive. |
+| Ledger data lost on rollback | No — the ledger is additive and the rollback procedure never deletes it. |
 | Automatic push / merge | No. |

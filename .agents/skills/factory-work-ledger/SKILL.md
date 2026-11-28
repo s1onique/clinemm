@@ -32,7 +32,7 @@ These are hard rules. They are not stylistic preferences.
    ledger root and discards every canonical record (verified: 405 → 1) and then
    still reports `ledger validation PASSED`, because an empty ledger is trivially
    valid. Use `factory/scripts/fwl/ledger-bootstrap.sh` instead — it is
-   non-destructive.
+   non-destructive and it NEVER initializes a ledger either.
 2. **Never hand-edit files under `.leamas/ledger/`.** Every mutation goes through
    the CLI, so revision counters and optimistic-concurrency guards stay honest.
 3. **Never treat `leamas ledger next` as an authorization.** It is advisory
@@ -46,7 +46,23 @@ These are hard rules. They are not stylistic preferences.
 6. **Never load the full historical Markdown board as routine bootstrap.** It is
    ~44.7k lines. Use the ledger projections.
 
-## CLI contract (verified against leamas 0.1.0+dev.07a872ffd212)
+## CLI contract (verified against leamas 0.1.1-0.20261128224727-6af59a597d35)
+
+The installed executable is the operator-qualified successor binary:
+
+| Property | Value |
+|---|---|
+| Path | `/usr/local/bin/leamas` |
+| Version | `0.1.1-0.20261128224727-6af59a597d35` (`0.1.0+dev.6af59a597d35.20261128T224743Z`) |
+| Source commit | `6af59a597d35a8142103fd4d7da6542c7e8e2875` |
+| Build | clean (`vcs.modified=false`), `go1.26.6`, darwin/arm64 |
+| SHA-256 | `f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6` |
+
+This is **not** the historical migration consumer (`07a872ffd2125e1ab0b7f59bb8a5171c176a9bff`).
+The successor adds the operational safety corrections this skill documents:
+repeatable acceptance criteria, revision-guarded relationship withdrawal,
+revision-guarded evidence-association withdrawal, deferral, supersession,
+reopening and archival.
 
 The CLI uses Go's `flag` package, which **stops parsing flags at the first
 non-flag argument**. This matters:
@@ -75,7 +91,11 @@ the flags.
 | `update` | Mutate a work item. `--id` required, `--expect-revision` for conditionality. |
 | `claim` | Take ownership. `--id`, `--owner` (required), `--expect-revision`. |
 | `link` | Link two items. `--from`, `--to`, `--kind` (blocks/requires/relates). |
-| `evidence add` | Register evidence. `--id`, `--title` required; `--item`, `--expect-revision`, `--relative-path`, `--sha256`, `--byte-size`, `--class`, `--quality`. |
+| `unlink` | Withdraw an erroneous relationship (conserved in history). `--from`, `--to`, `--kind`, `--actor`, `--expect-revision`. |
+| `defer` | Explicitly defer work WITHOUT granting acceptance. `--id`, `--actor`, `--expect-revision`, `--note`. |
+| `supersede` | Supersede a duplicate obligation, conserving its identity. `--id`, `--by`, `--actor`, `--expect-revision`, `--note`. |
+| `evidence add` | Register evidence. `--id`, `--title` required; `--item`, `--expect-revision`, `--relative-path`, `--sha256`, `--byte-size`, `--class`, `--quality`, `--criterion`. |
+| `evidence withdraw` | Withdraw an INCORRECT evidence-to-criterion association. `--id`, `--item`, `--actor`, `--expect-revision`, `--note`. |
 | `checkpoint` | Record a durable semantic checkpoint. `--id`, `--summary`, `--expect-revision`. |
 | `close` | Record a terminal ACT verdict. `--act` required; `--item`, `--verdict`, `--note`. |
 | `accept` | Record an explicit engineering acceptance. `--id`, `--accepted-by`, `--expect-revision` all required. |
@@ -84,6 +104,10 @@ the flags.
 | `decision add` / `decision show` | Register / look up a durable decision. |
 | `knowledge add` / `knowledge show` | Register / look up a knowledge reference. |
 | `archive` / `restore` | Archive an eligible item / restore it. |
+| `import` / `import-original` | Import a source board (dry-run by default; `--apply` to apply). |
+| `import-interchange` | Import an FWMI v1 interchange package (dry-run by default). |
+| `migrate-board` | Migrate the actual historical board (dry-run by default). |
+| `recover` | Repair an interrupted transaction. |
 | `render` | Derived views: `board`, `epic`, `workstream`, `ready`, `blockers`, `history`, `authority`, `stats`. |
 | `validate` | Validate canonical ledger state. |
 | `stats` | Ledger statistics. |
@@ -125,13 +149,22 @@ be archived (`unfinished obligation may not be archived`). Use
 ### Session entry
 
 ```bash
-factory/scripts/fwl/ledger-bootstrap.sh          # verify + report identity
+factory/scripts/fwl/ledger-bootstrap.sh          # safe bootstrap + identity
 leamas ledger stats --root .leamas/ledger         # ledger identity
 leamas ledger render --root .leamas/ledger --view ready
 ```
 
-Discover the repository and ledger identity, then read a **compact** projection.
-Full historical Markdown ingestion is forbidden as the ordinary bootstrap.
+The bootstrap is **safe and repeatable**: it never initializes a ledger, it
+fails closed on missing metadata, a missing qualified executable, pending
+recovery state or a validation failure, and it does not compare the live
+mutable ledger against the frozen installation manifest. It prints the
+authority-mode-relevant inventory without touching a canonical byte.
+
+Discover the repository and ledger identity, then read a **compact**
+projection. Full historical Markdown ingestion is forbidden as the ordinary
+bootstrap. Load detailed work-item criteria only when you actually need that
+record — use `show` on demand rather than loading the 44,731-line historical
+board.
 
 ### Before execution
 
@@ -186,6 +219,146 @@ need, capture it elsewhere first (e.g. `knowledge add`).
 6. **Archive only genuinely retired work**: accept first, then
    `archive --reopen-condition "…"`. `restore` reverses it.
 
+## Correction commands (verified operational syntax)
+
+These are the **only** supported ways to repair a canonical record. **Never
+hand-edit JSON under `.leamas/ledger/`** to repair a rejected mutation: a
+manual edit breaks the revision counter and the optimistic-concurrency guard,
+and the CLI's evidence authority will treat the record as tampered.
+
+### Reload the current revision before EVERY mutation
+
+```bash
+leamas ledger show --root .leamas/ledger --json "EPIC/ITEM" | jq -r .item.revision
+```
+
+Every mutation that touches an existing record requires `--expect-revision`.
+A stale revision is refused:
+
+```bash
+leamas ledger update --id EPIC-…/ITEM --expect-revision 3 --priority P0
+# ERROR: stale revision: expected revision 99, stored revision is 1
+```
+
+A **semantic no-op does not increment the revision**, so `--expect-revision`
+is safe to pass on every call.
+
+### Repeatable acceptance criteria
+
+`--criterion` is repeatable, and it **REPLACES the declared criteria
+collection**. It does not append. To add one condition you must therefore
+supply the **complete intended collection**, not merely the new entry:
+
+```bash
+leamas ledger update \
+  --id "$ITEM" \
+  --expect-revision "$REV" \
+  --criterion "first mandatory condition" \
+  --criterion "second mandatory condition"
+```
+
+Reload the record afterwards and compare the persisted criteria against the
+intended contract. A condition that appears only in summary prose is **not**
+machine-enforced and does not satisfy an acceptance criterion.
+
+### Relationship withdrawal
+
+In the Leamas link contract **`link --from A --to B` makes A the DEPENDENT**
+(A depends on B), for both `--kind blocks` and `--kind requires`. Get the
+direction right before linking, and withdraw the wrong edge explicitly:
+
+```bash
+leamas ledger unlink \
+  --from "$DEPENDENT" \
+  --to "$PREREQUISITE" \
+  --kind blocks \
+  --actor "$AUTHORIZED_ACTOR" \
+  --expect-revision "$REV"
+```
+
+The withdrawal is conserved in history; it is not a silent deletion.
+
+### Evidence withdrawal
+
+When an evidence artifact is bound to a criterion it does not actually
+establish, withdraw the **association**, never the artifact:
+
+```bash
+leamas ledger evidence withdraw \
+  --id "$EVIDENCE_ID" \
+  --item "$ITEM" \
+  --actor "$AUTHORIZED_ACTOR" \
+  --expect-revision "$REV" \
+  --note "why this association is incorrect"
+```
+
+Evidence identity, artifact bytes, artifact digest and the historical
+association are conserved; the record gains a `withdrawn_criterion` field
+naming the binding that was withdrawn. Register genuine agent-session
+evidence only after the relevant sessions actually execute.
+
+### Deferral
+
+`defer` records an explicit deferral **without granting acceptance**:
+
+```bash
+leamas ledger defer --id "$ITEM" --actor "$AUTHORIZED_ACTOR" \
+  --expect-revision "$REV" --note "why this is not-now"
+```
+
+### Supersession
+
+`supersede` resolves a duplicate obligation while **conserving the
+historical identity** of the obsolete record:
+
+```bash
+leamas ledger supersede \
+  --id "$OBSOLETE" \
+  --by "$SURVIVOR" \
+  --actor "$AUTHORIZED_ACTOR" \
+  --expect-revision "$REV" \
+  --note "why $SURVIVOR is the intended survivor"
+```
+
+Before superseding:
+
+1. Recover **every** mandatory criterion of both records.
+2. Ensure the survivor conserves all required criteria and qualification
+   requirements.
+3. Reconcile erroneous outgoing prerequisites explicitly (withdraw them).
+4. Discover incoming prerequisite references.
+5. Establish the intended replacement references **before** withdrawing
+   obsolete ones, so no obligation becomes executable by accident.
+6. Verify that no obligation becomes executable by accident.
+
+Supersession **preserves historical identity** — the obsolete record remains
+discoverable, with its criteria and evidence associations intact. It does
+**not implicitly grant downstream authority**: items that required the
+obsolete record still require the survivor, and the survivor is not accepted
+by the supersession.
+
+Do not bypass a supersession refusal.
+
+### Reopening
+
+```bash
+leamas ledger reopen --id "$ITEM" --expect-revision "$REV"
+```
+
+### Archival
+
+Archive **only genuinely retired obligations**. An item whose acceptance is
+not `accepted` cannot be archived (`unfinished obligation may not be
+archived`). Use `archive --transfer-to <item>` to conserve the obligation of
+an unfinished record; unfinished-work archival transfer remains unsupported
+in this release.
+
+```bash
+leamas ledger archive --id "$ITEM" --expect-revision "$REV" \
+  --reopen-condition "the condition that brings it back"
+leamas ledger restore --id "$ITEM" --expect-revision "$REV"
+```
+
 ### Historical recovery
 
 ```bash
@@ -222,33 +395,57 @@ and `next --include-live-gate` when a live-gated item is in scope.
 
 ## Context budget
 
-The full ledger `prime` is **~3.7k estimated tokens** against a 2.0k target
-(it was ~2.9k at the 45-item qualified baseline; it grew with the 9 work items
-this integration added). `--max-tokens` **does not truncate** — it emits the full
-content and appends an overflow notice.
+The full ledger `prime` is **~5.7k estimated tokens** against a 2.0k target.
+`--max-tokens` **does not truncate** — it emits the full content and appends
+an overflow notice.
 
-**Use the scoped `--epic` projection.** It is the only projection that reliably
-fits the budget:
+**Use the scoped `--epic` projection.** It is the only projection that
+reliably fits the budget. Measured on the current ledger (98 work items,
+22 epics) with the chars/4 heuristic:
 
 ```bash
-leamas ledger prime --epic EPIC-CLINEMM-APPROVAL-PROTECTION    #  282 est tokens
-leamas ledger prime --epic EPIC-CLINEMM-QUALITY-SUBSTRATE      #  138 est tokens
-leamas ledger prime --epic EPIC-CLINEMM-SAFE-YOLO-SEATBELT     #  476 est tokens
-leamas ledger prime --epic EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION # 406 est tokens
-leamas ledger prime --epic EPIC-CLINEMM-FACTORY-INFRASTRUCTURE #  965 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-QUALITY-SUBSTRATE       #  137 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-ARCHITECTURE            #  189 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-APPROVAL-PROTECTION     #  282 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION #  406 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-SAFE-YOLO-SEATBELT      #  475 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-IECR                    # 1185 est tokens
+leamas ledger prime --epic EPIC-CLINEMM-FACTORY-INFRASTRUCTURE  # 1768 est tokens
 ```
 
-`--max-items` alone is **not** a reliable budget control: the per-item blocked
-lines are long, so `--max-items 3` still measured ~2062 estimated tokens
-(full 3718 → 2062 at 3 items, 2071 at 5, 2271 at 10). The item *count* barely
-moves the size; the *scope* does. Combine `--epic` with `--max-items` for a
-tighter bound.
+All scoped projections fit the 2,000-token target. `--max-items` alone is
+**not** a reliable budget control: the per-item blocked lines are long, so the
+item *count* barely moves the size; the *scope* does. Combine `--epic` with
+`--max-items` for a tighter bound.
 
-If a complete scoped record does not fit the budget, **report the overflow** and
-preserve access to the omitted detail (load it with `show` on demand). Never
-silently truncate a mandatory obligation.
+If a complete scoped record does not fit the budget, **report the overflow**
+and preserve access to the omitted detail (load it with `show` on demand).
+Never silently truncate a mandatory obligation.
+
+## Authority modes
+
+The authority mode is a **single repository-native declaration**, not a
+daemon and not a lifecycle subsystem. The current mode is recorded in
+`AGENTS.md` under "Factory Work Ledger (Leamas)" and in
+`.factory/migration/FWL-INSTALL/install-receipt.json`.
+
+| Mode | Meaning |
+|---|---|
+| `LEGACY_AUTHORITATIVE` | **Current.** The legacy Markdown board (`.factory/epic-board.md` + `.factory/epics/*.md`) remains the authoritative mutable work state. Ledger mutations are limited to migration, intake and operational integration. There is no indefinite dual-write workflow. |
+| `CUTOVER_IN_PROGRESS` | Ordinary engineering-state mutations are frozen. Post-migration legacy changes are reconciled, then canonical state and authority hooks are verified. |
+| `LEDGER_AUTHORITATIVE` | **Not activated.** The ledger is the sole mutable work-state authority; the historical Markdown is frozen; generated Markdown is derived; ACT closure hooks use the ledger; the legacy board validation no longer acts as a competing mutable authority. |
+
+Activating `LEDGER_AUTHORITATIVE` requires **explicit operator approval** and
+is executed by the procedure in `.factory/migration/FWL-INSTALL/rollback.md`.
+It is never activated as a side effect of ordinary engineering work.
+
+The generated board (`.factory/generated/ledger-board.md`) is a **read-only
+projection** in every mode. It is never a second mutable authority and must
+never be hand-edited.
 
 ## Authority cutover status
+
+**Authority mode: `LEGACY_AUTHORITATIVE`.**
 
 **The legacy Markdown board (`.factory/epic-board.md`, `.factory/epics/*.md`) is
 still the authoritative mutable work state.** The ledger is installed, verified
@@ -257,12 +454,20 @@ and usable, but the authority switch has NOT been activated.
 Until the operator explicitly approves the cutover:
 
 - The legacy board remains authoritative.
+- Ledger mutations are limited to **migration, intake preparation and
+  operational integration**. There is no indefinite dual-write workflow: do not
+  keep both surfaces up to date as a matter of course.
 - The generated board (`leamas ledger render --view board`) is a **read-only
   projection** for navigation and cross-checking. It is not a second mutable
   authority, and it must never be hand-edited.
 - The original 44.7k-line board and all historical epic detail documents remain
   preserved and discoverable. Nothing was deleted.
 
+The canonical outstanding cutover obligation is
+`EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2`.
+Its predecessor `FWL-AUTHORITATIVE-CUTOVER-APPROVAL` is **superseded** but
+remains discoverable with its criteria and evidence associations conserved.
+
 See `.factory/migration/FWL-INSTALL/install-receipt.json` for the installed
 ledger identity and `.factory/migration/FWL-INSTALL/rollback.md` for the
-reversible activation procedure.
+reversible activation and rollback procedure.

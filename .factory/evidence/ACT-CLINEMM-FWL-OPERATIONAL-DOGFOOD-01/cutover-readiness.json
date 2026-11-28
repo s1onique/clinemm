@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "section": "W7 \u2014 single-authority cutover preparation",
+  "recorded_at": "2026-11-28T23:19:34.336664+00:00",
+  "authority_mode": "LEGACY_AUTHORITATIVE",
+  "authority_declaration_locations": [
+    "AGENTS.md 'Factory Work Ledger (Leamas)' section",
+    ".factory/migration/FWL-INSTALL/install-receipt.json (authority_status)",
+    ".factory/migration/FWL-INSTALL/rollback.md",
+    ".agents/skills/factory-work-ledger/SKILL.md ('Authority modes')"
+  ],
+  "w7_1_reconcile_post_migration_source_changes": {
+    "method": "git log e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6..HEAD -- .factory/epic-board.md .factory/epics/",
+    "commits_touching_legacy_work_state": 0,
+    "legacy_epic_board_sha256": "2700b1a19afe3c497505355ffff88c02fa8f93f23a88632e098e83fb8a3258f0",
+    "legacy_epic_board_sha256_at_frozen_head": "2700b1a19afe3c497505355ffff88c02fa8f93f23a88632e098e83fb8a3258f0",
+    "source_delta_receipt": "ZERO legacy work-state delta. The legacy board is BYTE-IDENTICAL to the frozen historical source head, and no epic detail document changed after the migration. There are therefore no post-migration legacy changes to reconcile: the ledger's imported state and the legacy board describe the same frontier. The historical migration was NOT re-run.",
+    "new_canonical_work_registered_after_the_migration": [
+      "9 integration-owned work items (FWL-*), criteria restored in W2",
+      "44 IECR work items + 1 parent epic under EPIC-CLINEMM-IECR (W5 intake)",
+      "5 W3 ambiguity disposition decisions",
+      "1 knowledge record FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY",
+      "1 evidence record FWL-IECR-INTAKE-FIXTURE"
+    ]
+  },
+  "w7_2_generated_board": {
+    "path": ".factory/generated/ledger-board.md",
+    "renderer": "factory/scripts/fwl/ledger-render-board.sh",
+    "drift_gate": "factory/scripts/fwl/ledger-render-board.sh --check",
+    "status": "in sync",
+    "second_mutable_authority": "NO \u2014 it is a GENERATED read-only projection, regenerated from the canonical ledger, and it must never be hand-edited.",
+    "regeneration_cadence": "At semantic checkpoints and commit boundaries, not after every conversational turn."
+  },
+  "w7_3_historical_archive": {
+    "root_board": ".factory/epic-board.md (44,731 lines, preserved, byte-identical to the frozen head)",
+    "epic_detail_documents": "22, preserved",
+    "historical_act_contracts": ".factory/acts/ \u2014 preserved",
+    "historical_evidence": ".factory/evidence/ \u2014 preserved",
+    "original_fwmi_package": ".factory/migration/FWL02/ \u2014 preserved",
+    "installation_and_replay_receipts": ".factory/migration/FWL-INSTALL/ \u2014 preserved and updated",
+    "source_identities": "Every imported record keeps its immutable source_fingerprint and source_refs; none was rewritten.",
+    "historical_evidence_deletion": "NONE",
+    "historical_navigation_path_moves": "NONE \u2014 the frozen historical files were left at their existing paths."
+  },
+  "w7_4_validators_and_closure_hooks": {
+    "legacy_board_gate": {
+      "command": "python3 scripts/check-epic-board-markdown.py",
+      "status": "PRE-EXISTING FAIL \u2014 646 rendering issues",
+      "pre_existing_proof": "The legacy board is byte-identical (sha256 2700b1a1\u2026) to the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6, so the failure reproduces identically at the frozen head. It is not caused by the ledger integration.",
+      "action": "NOT disabled and NOT weakened by this ACT. Before cutover the legacy board remains the authoritative mutable surface, so its validator remains the correct gate for it. At cutover it is replaced by the ledger-native equivalent ONLY once ledger-native correctness obligations are established.",
+      "fabricated_green_result": "NONE \u2014 the gate still reports 646 issues and the authority transition is documented rather than hidden."
+    },
+    "ledger_native_gate": {
+      "command": "leamas ledger validate",
+      "status": "PASS"
+    },
+    "generated_projection_gate": {
+      "command": "factory/scripts/fwl/ledger-render-board.sh --check",
+      "status": "PASS (in sync)"
+    },
+    "bootstrap_gate": {
+      "command": "factory/scripts/fwl/ledger-bootstrap.sh",
+      "status": "PASS (exit 0)"
+    },
+    "act_closure_hook": {
+      "command": "leamas ledger close --act <ACT> --item <EPIC/ITEM>",
+      "status": "Available and used; it conserves the engineering obligation by design."
+    }
+  },
+  "w7_5_safe_rollback": {
+    "procedure": ".factory/migration/FWL-INSTALL/rollback.md \u00a72.3",
+    "destructive_instructions_removed": [
+      "rm -rf .leamas/ledger",
+      "reinitializing the ledger",
+      "reimporting old historical data over evolved canonical state",
+      "discarding post-cutover decisions or evidence",
+      "treating the revert of the original installation commit as semantic rollback"
+    ],
+    "procedure_steps": [
+      "Freeze work-state mutations.",
+      "Preserve all canonical records and evidence.",
+      "Record the current committed ledger identity.",
+      "Revert or suspend the authority declaration.",
+      "Reconcile post-cutover changes before permitting another mutable authority.",
+      "Validate the resulting state.",
+      "Resume work only under a single declared authority."
+    ],
+    "qualification": {
+      "location": "a DISPOSABLE ledger copy (never the real installed ledger)",
+      "records_before": 489,
+      "records_after": 490,
+      "checks": {
+        "ledger_directory_not_deleted": true,
+        "post_cutover_decision_survived": true,
+        "ledger_not_reinitialized": true,
+        "validation_after_rollback": "PASSED",
+        "ledger_still_usable_after_rollback": true
+      },
+      "verdict": "The reversible rollback procedure is qualified. No destructive rollback experiment was performed against the real installed ledger."
+    }
+  },
+  "w7_6_activation_boundary": {
+    "executed": false,
+    "reason": "Explicit operator approval is required and was not given. The cutover obligation FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is NOT accepted.",
+    "activation_command_sequence": [
+      "77:### 2.2 Activation steps\n78-\n79-1. **Announce the switch.** Record the approval as a ledger decision bound to\n80-   the affected items, e.g."
+    ],
+    "mandatory_verification": [
+      "leamas ledger validate",
+      "factory/scripts/fwl/ledger-bootstrap.sh (exit 0)",
+      "factory/scripts/fwl/ledger-render-board.sh --check (in sync)",
+      "every open item's lifecycle/acceptance reviewed by the operator",
+      "the five W2 ambiguity rulings recorded",
+      "EPIC-CLINEMM-IECR registered under FWL-CONSOLIDATED-IECR-INTAKE",
+      "all nine acceptance criteria of FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 satisfied, including the explicit operator approval and the executed-and-verified activation"
+    ],
+    "note": "The cutover obligation must NOT be accepted solely because the procedure is documented."
+  },
+  "remaining_cutover_blockers": [
+    "Explicit operator cutover approval is not recorded (criterion 'Explicit operator cutover approval recorded.').",
+    "Authority activation has not been executed and verified (criterion 'Authority activation executed and verified.').",
+    "Rollback semantics verified without engineering-state loss \u2014 qualified in a DISPOSABLE ledger, but not yet qualified against the real installed ledger in an activated state (criterion 'Rollback semantics verified without engineering-state loss.').",
+    "The five W2 engineering ambiguities still need operator rulings before the affected lanes are dispatched; they do not block the ledger adoption itself.",
+    "Independent agent continuity (FWL-FRESH-AGENT-QUALIFICATION) is NOT_EXECUTED \u2014 Session B has not run."
+  ]
+}
