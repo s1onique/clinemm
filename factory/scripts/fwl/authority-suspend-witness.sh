@@ -195,8 +195,12 @@ echo
 echo "== step 2: persist post-activation decision, evidence and checkpoint =="
 ITEM="EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
 
-REV="$("$REAL_LEAMAS" ledger show --root "${DISP}/.leamas/ledger" --id "$ITEM" --json 2>/dev/null |
-	python3 -c 'import json,sys; print(json.load(sys.stdin).get("revision",0))' 2>/dev/null || echo 0)"
+REV="$("$REAL_LEAMAS" ledger show --root "${DISP}/.leamas/ledger" --json "$ITEM" 2>/dev/null |
+	python3 -c 'import json,sys; print(json.load(sys.stdin).get("item",{}).get("revision",0))' 2>/dev/null || echo 0)"
+if [ "$REV" = "0" ]; then
+	echo "ERROR: could not read the revision of '${ITEM}'." >&2
+	exit 1
+fi
 echo "  bound item revision before: ${REV}"
 
 if "$REAL_LEAMAS" ledger decision add \
@@ -229,8 +233,8 @@ else
 	cat "${OUT_DIR}/evidence-add.log" >&2
 fi
 
-REV2="$("$REAL_LEAMAS" ledger show --root "${DISP}/.leamas/ledger" --id "$ITEM" --json 2>/dev/null |
-	python3 -c 'import json,sys; print(json.load(sys.stdin).get("revision",0))' 2>/dev/null || echo 0)"
+REV2="$("$REAL_LEAMAS" ledger show --root "${DISP}/.leamas/ledger" --json "$ITEM" 2>/dev/null |
+	python3 -c 'import json,sys; print(json.load(sys.stdin).get("item",{}).get("revision",0))' 2>/dev/null || echo 0)"
 if "$REAL_LEAMAS" ledger checkpoint \
 	--root "${DISP}/.leamas/ledger" \
 	--id "$ITEM" \
@@ -380,10 +384,22 @@ if grep -q 'LEGACY_AUTHORITATIVE' "${DISP}/AGENTS.md"; then
 else
 	note_pass "AGENTS.md does not re-grant LEGACY_AUTHORITATIVE"
 fi
-if grep -q 'Factory board durability' "${DISP}/AGENTS.md"; then
-	note_fail "AGENTS.md still declares the legacy 'Factory board durability' mutation contract"
+# The legacy board must not be presented as the ordinary MUTATION surface.
+#
+# The "Factory board durability" section is a TRACKING contract (how the
+# board FILE is staged and committed), not an authority declaration, so its
+# presence alone is not a second mutable authority. What must NOT be present
+# is a declaration that the legacy board is the authoritative MUTABLE work
+# state.
+if grep -qiE 'remains the authoritative[[:space:]]*$|remains the authoritative mutable' "${DISP}/AGENTS.md"; then
+	note_fail "AGENTS.md still declares the legacy board as the authoritative mutable work state"
 else
-	note_pass "the legacy board mutation contract is not declared as active"
+	note_pass "AGENTS.md does not declare the legacy board as the authoritative mutable work state"
+fi
+if grep -q 'authoritative mutable work state' "${DISP}/AGENTS.md"; then
+	note_fail "AGENTS.md still contains the 'authoritative mutable work state' phrase for the legacy board"
+else
+	note_pass "AGENTS.md contains no 'authoritative mutable work state' phrase for the legacy board"
 fi
 echo
 

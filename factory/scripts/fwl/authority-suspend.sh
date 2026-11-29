@@ -231,11 +231,11 @@ set_authority_mode() {
 	# AGENTS.md
 	local agents_file="${REPO_ROOT}/AGENTS.md"
 	if [ -f "$agents_file" ]; then
-		python3 - "$agents_file" "$mode_line" <<'PYEOF'
+		python3 - "$agents_file" "$mode_line" "$mode" <<'PYEOF'
 import re
 import sys
 
-path, mode_line = sys.argv[1], sys.argv[2]
+path, mode_line, mode = sys.argv[1], sys.argv[2], sys.argv[3]
 with open(path, encoding="utf-8") as handle:
     text = handle.read()
 pattern = re.compile(r"\*\*Authority mode: `[^`]+`\.\*\*")
@@ -243,6 +243,35 @@ if not pattern.search(text):
     sys.stderr.write(f"ERROR: no authority-mode declaration found in {path}\n")
     sys.exit(1)
 text = pattern.sub(mode_line, text, count=1)
+
+# The legacy board's authority paragraph must not keep declaring the legacy
+# Markdown board as the authoritative MUTABLE work state while the canonical
+# ledger holds the newer engineering state. The paragraph is replaced with
+# the frozen-historical-record statement.
+legacy_paragraph = re.compile(
+    r"The legacy Markdown board\s*\n?\s*"
+    r"\(`?\.factory/epic-board\.md`?[^)]*\)\s*"
+    r"remains the authoritative\s*\n?\s*mutable work state[^.]*\.",
+    re.MULTILINE,
+)
+frozen_paragraph = (
+    "The legacy Markdown board (`.factory/epic-board.md` plus "
+    "`.factory/epics/*.md`) is the FROZEN HISTORICAL RECORD. It is not the "
+    "authoritative mutable work state."
+)
+text, count = legacy_paragraph.subn(frozen_paragraph, text, count=1)
+if count == 0 and mode != "LEGACY_AUTHORITATIVE":
+    # The paragraph may already have been replaced by an earlier activation.
+    # Only fail when it still claims the legacy board is authoritative.
+    if re.search(
+        r"remains the authoritative\s*\n?\s*mutable work state", text
+    ):
+        sys.stderr.write(
+            f"ERROR: {path} still declares the legacy board as the "
+            "authoritative mutable work state\n"
+        )
+        sys.exit(1)
+
 with open(path, "w", encoding="utf-8") as handle:
     handle.write(text)
 PYEOF
