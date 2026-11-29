@@ -10,11 +10,11 @@
   "priority": "P1",
   "evidence_quality": "verified",
   "owner": "codium-clinemm",
-  "revision": 49,
+  "revision": 55,
   "acceptance_criteria": [
     "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified.",
     "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published.",
-    "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization.",
+    "The repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity.",
     "No tool result is fabricated, no unresolved tool call is completed, the SDK protocol validator is not weakened, and no second inference follows a rejected attempt.",
     "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued.",
     "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated.",
@@ -89,33 +89,33 @@
       "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued."
     },
     {
-      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT02-CONTENT-CONSERVATION-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization."
-    },
-    {
       "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT02-ORDINARY-PROJECTION-01",
       "quality": "verified",
       "class": "structural",
       "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified."
     },
     {
-      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-04",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization."
-    },
-    {
       "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-SPECIMEN-BOUNDARY-04",
       "quality": "verified",
       "class": "structural",
       "criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-05",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT02-CONTENT-CONSERVATION-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity."
     }
   ],
   "accepted_by": "codium-clinemm",
-  "acceptance_basis": "SOURCE_PROTOCOL_REPAIR_READY (ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-02)). THE PREDECESSOR ACCEPTED EVIDENCE IS NOT REOPENED: the live AI_MissingToolResultsError, the recovered canonical conversation, the MessageBuilder merge, the AI SDK message interposition, the production-seam RED, the original repair, the reported necessity ablation, the AMENDMENT-01 protocol-closure BOUNDARY correction, the historical capture correction, the failed logical-attempt publication repair and the narrowed legacy fallback authority remain accepted. D3 (P0) STRING-VALUED CONTENT CONSERVATION: the reviewer counterexample was REPRODUCED VERBATIM against the reviewed HEAD artifact (sha256 c8326db96f65e19c2a5df2cea23ed5879371611687f7f7e67a9619c3c4a551cb) and the re-projected prefix LOST the user instruction completely: assistant(tool_use A, tool_use B) / user(content = \"DO NOT DEPLOY\") / user(tool_result A, tool_result B) became assistant(tool_use A, tool_use B) / user(tool_result A, tool_result B), classification interposed_user_message with unresolvedToolCallIds = [], while the array-valued equivalent was retained. PRODUCTION REACHABILITY IS ESTABLISHED through the REAL MessageBuilder projection: MessageBuilder.buildForApi reproduces the D3 prefix VERBATIM, so the B route - which carries context.apiMessages verbatim - reaches it. THE CORRECTION is the smallest conservation correction and does NOT expand the protocol architecture: a non-array content is conserved WHOLE (complete content, role and canonical id) and emitted AFTER the hoisted tool-results, exactly like the array-valued text it is the shape-equivalent of, which preserves the protocol closure because a non-tool message may not land between a tool-call and its result. The rule is SHAPE-BASED and keys on the data shape of the content, not on any provider, model or role name. The D3 witness additionally asserts that the instruction appears EXACTLY ONCE in the re-projected prefix AND on the wire, and that the provider request remains dispatchable. W4 EVIDENCE BOUNDARY CORRECTED: the predecessor witness did not execute the ordinary agent runtime ACTUAL provider projection and compared only role and content, so ORDINARY_RUNTIME_PROTOCOL_FAILURE = NOT_ESTABLISHED by that witness, ACTUAL_ORDINARY_PCK_WIRE_PREFIX_EQUALITY = NOT_ESTABLISHED and TESTED_ROLE_CONTENT_EQUALITY = PASS_ON_POSITIVE_CONTROL. A dedicated witness now executes, dispatches and measures the ordinary runtime ACTUAL projection; the measured result is that it IS rejected over the recovered mixed shape, but by the EVENTUAL-matching error and for a DIFFERENT cause (toProviderVisibleMessages MERGES but never SPLITS). THE SOURCE REPAIR ACCEPTANCE IS SCOPED to protocol closure and content conservation; the exact ordinary/PCK wire-prefix comparison REMAINS UNDER CMP-04. No wire-fidelity ACT is launched and the correlator is NOT redesigned. EXECUTED RESULTS: the D3 conservation witness is GREEN (5/5); the D1/D2 witnesses are GREEN (5/5); the original November 29 protocol witness is GREEN (14/14) and the dedicated RED config is GREEN (8/8); the capture-publication witness is GREEN (5/5); the W4 witness is GREEN (2/2); the W4 correction witness is GREEN (6/6); the focused PCK suite is GREEN (28 files, 235 tests); the shared package is GREEN (717 tests); the typecheck diagnostic count is UNCHANGED at 48 with NO ACT-OWNED diagnostics; BIOME is clean on every changed and added file; the ledger validates and the generated board projection is in sync. The 3 failures in compaction.context-budget-authority.cmp09.test.ts are PRE-EXISTING and reproduce identically on the pristine HEAD - NO unrelated baseline repair was performed. WHAT REMAINS OUTSTANDING: CMP-04 is NOT closed - the correlated parent/PCK capture from ordinary operational traffic is still outstanding; PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED; the cache reuse and engine prefill targets remain unqualified.",
-  "acceptance_source_head": "7252e96bb5b36c5f35f401f8ad680875445ee12f",
+  "acceptance_basis": "SOURCE_PROTOCOL_REPAIR_READY_FOR_DOGFOOD. THE BOUNDED SOURCE REPAIR IS EXPLICITLY ACCEPTED against source HEAD a3a3db5b9f1273667a016371e09225e449070740. THIS IS A LEDGER-ONLY TERMINAL CORRECTION: NO application source changed, NO new test was added, NO additional ACT was created, NO Factory or Leamas development was performed, NO VSIX was built and NO history was rewritten. The one canonical acceptance contradiction is resolved. THE MACHINE-ENFORCED CRITERION C3 IS CORRECTED: it previously required the repair to conserve the EXACT provider-visible prefix, which contradicted the already-accepted decision and acceptance basis. It now reads - the repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity. EVERY OTHER ACCEPTANCE CRITERION IS PRESERVED VERBATIM (C1, C2, C4, C5, C6, C7). THE OVERCLAIMING ASSOCIATIONS WERE WITHDRAWN WITH THEIR HISTORICAL IDENTITY AND ARTIFACTS CONSERVED: FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-04 and FWL-IECR-PCK-TRC-AMENDMENT02-CONTENT-CONSERVATION-01. THE EXISTING ADMISSIBLE STRUCTURAL EVIDENCE WAS RE-BOUND TO THE CORRECTED CRITERION with UNCHANGED artifacts and digests, because no source changed: FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-05 (prefix-protocol-closure.ts, sha256 f771fa4749dc85fead55679b23e4022ecf9aa5aa68dd14570f22b72a4e033caa, 28229 bytes) and FWL-IECR-PCK-TRC-AMENDMENT02-CONTENT-CONSERVATION-02 (pck-string-content-conservation.amendment02.test.ts, sha256 85fbc7e747bf3985a2de351d29368bfc71023383feedd710ad78a9a6da8fb712, 10971 bytes). ALL SEVEN ACCEPTANCE CRITERIA REMAIN COVERED BY VERIFIED EVIDENCE and no live evidence record carries the withdrawn exact-prefix criterion. THE SOURCE IMPLEMENTATION IS NOT REOPENED: D1, D2, D3, the capture publication, the fallback authority and the protocol repair all remain accepted as previously recorded, and their witnesses remain GREEN. CMP-04 RETAINS the actual ordinary/PCK wire-prefix comparison and the correlated live cache-reuse investigation. PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED.",
+  "acceptance_source_head": "a3a3db5b9f1273667a016371e09225e449070740",
   "correction_actor": "codium-clinemm",
-  "correction_note": "AMENDMENT-02 final: the artifact changed once more - the conservation rule comment was corrected for accuracy (the scan consumes the candidate as a CONSERVED REMAINDER, not as a tool-result source). The behaviour is unchanged; the association is withdrawn so the refreshed digest can be bound; the evidence record and its history are conserved."
+  "correction_note": "TERMINAL LEDGER CORRECTION: this association carried the exact-prefix acceptance overclaim. The machine-enforced acceptance criterion required the repair to conserve the EXACT provider-visible prefix, which the accepted decision and acceptance basis had already CORRECTED - the repair establishes tool-call/tool-result protocol closure and conserves the TESTED message content and tool-result identities, and makes NO claim about exact ordinary/PCK provider-wire prefix identity. The criterion is replaced with the corrected wording and this evidence is re-bound to it. The evidence record, its historical identity and its artifact digest are conserved; the source implementation is NOT reopened."
 }

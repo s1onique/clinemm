@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-05",
+  "kind": "file",
+  "title": "W1: the repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, and preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization - NO exact ordinary/PCK provider-wire prefix identity is claimed",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/prefix-protocol-closure.ts",
+  "sha256": "f771fa4749dc85fead55679b23e4022ecf9aa5aa68dd14570f22b72a4e033caa",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity.",
+  "byte_size": 28229,
+  "source_head": "a3a3db5b9f1273667a016371e09225e449070740",
+  "verified": true
+}

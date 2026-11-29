@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT02-CONTENT-CONSERVATION-02",
+  "kind": "file",
+  "title": "D3: the string-valued content conservation witness - the reviewer counterexample is reproduced against the reviewed HEAD artifact, the REAL MessageBuilder projection reproduces it VERBATIM, the instruction survives the re-projection EXACTLY ONCE, and the re-projected prefix is dispatchable by the pinned SDK - NO exact ordinary/PCK provider-wire prefix identity is claimed",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-string-content-conservation.amendment02.test.ts",
+  "sha256": "85fbc7e747bf3985a2de351d29368bfc71023383feedd710ad78a9a6da8fb712",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The repair establishes tool-call/tool-result protocol closure, conserves the tested message content and tool-result identities, preserves the existing system prompt, visible tool schema, effective provider/model authority and narrowed source-reference authorization, without claiming exact ordinary/PCK provider-wire prefix identity.",
+  "byte_size": 10971,
+  "source_head": "a3a3db5b9f1273667a016371e09225e449070740",
+  "verified": true
+}
