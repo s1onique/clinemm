@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-CMP-04-PCK-STRATA-DEPLOYED-SERVER-REVISION-01",
+  "title": "The deployed Strata endpoint revision and the exact PCK rejection seam",
+  "summary": "The DEPLOYED endpoint source revision was recovered by reading the registered worktrees: the Kurchatov main checkout has NO serve/server.py (the server lives in terminal/serve/ on main), and the deployed worktree is .act-worktrees/kurchatov-original at revision 7ad7c531d. The exact rejection seam is serve/server.py:7573-7574: prepare_format(req.get('response_format'), messages) followed by 'if validator is not None and (tools or req.get(\"strata_mcp\")): raise ValueError(\"structured response_format with tools/MCP is not supported\")'. It was EXECUTED against the real server handler with a mock engine and NO live inference: response_format plus client tools -\u003e HTTP 400 with the observed sentence; response_format alone -\u003e HTTP 200; client tools alone -\u003e HTTP 200. The refusal is therefore a property of the endpoint applied to the request's own tools, and it is reproducible without any live provider experiment.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01/red-reproduction-output.txt",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "revision": 1
+}

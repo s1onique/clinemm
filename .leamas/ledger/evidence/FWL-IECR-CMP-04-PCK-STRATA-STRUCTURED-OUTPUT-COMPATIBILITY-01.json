@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01",
+  "kind": "file",
+  "title": "The PCK B-prime structured-output compatibility repair, qualified over the real transport and the deployed endpoint source",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01/qualification-report.md",
+  "sha256": "6618cac374d572fd095cd4117c323dfea73b3c25649e6fda1b61129545cd0d9b",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 16072,
+  "verified": true,
+  "withdrawn_criterion": "The unresolved question and the next bounded action are recorded durably."
+}

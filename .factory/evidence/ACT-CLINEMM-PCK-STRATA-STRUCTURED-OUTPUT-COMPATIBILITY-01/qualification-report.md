@@ -379,9 +379,12 @@ No network, no inference.
 Recorded through CMP-04 in the canonical ledger, bound to the item's **PCK structured-output
 compatibility** acceptance criterion:
 
-- **Evidence** `FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01` — the RED reproduction
-  against the deployed endpoint source (strengthened terminal predicate), the corrected
-  cache-prefix boundary, the 13 focused witnesses and the end-to-end `RT.5` witness.
+- **Evidence** `FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-01` — this
+  corrected qualification artifact (the RED reproduction with the strengthened terminal
+  predicate, the corrected cache-prefix boundary, the 13 focused witnesses and the end-to-end
+  `RT.5` witness), bound to the PCK structured-output compatibility criterion. The predecessor
+  `FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01` is **conserved** with its
+  durable-next-action association **WITHDRAWN** — the evidence was not deleted.
 - **Knowledge** `FWL-IECR-CMP-04-PCK-STRATA-DEPLOYED-SERVER-REVISION-01` — the deployed endpoint
   revision and the exact rejection seam.
 - **Knowledge** `FWL-IECR-CMP-04-PCK-STRATA-UPSTREAM-REPAIR-ABSENT-01` — the upstream repair and its
