@@ -1277,7 +1277,31 @@ export class LocalRuntimeHost implements RuntimeHost {
 					// mapping that keeps the reported counters observable;
 					// it derives nothing, and a counter the provider did not
 					// report stays ABSENT.
-					return forwardPckTerminalObservations(summary);
+					// ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01
+					// (TERMINAL CORRECTION-01) — W1.
+					//
+					// THE EFFECTIVE REQUEST AUTHORITY.
+					//
+					// It is reported from HERE — the ONLY place that resolves
+					// and applies the policy — so the attempt can distinguish
+					// a policy that was APPLIED from one the operator merely
+					// REQUESTED. `resolvedPckInferencePolicyId` is set by the
+					// resolver above and is `undefined` whenever the policy
+					// was refused for the effective model, provider, feature
+					// state or policy id, so a refused policy is reported as
+					// ABSENT authority rather than a matching one.
+					//
+					// Nothing is derived: the provider, model and base URL are
+					// the EFFECTIVE configuration the transport was handed.
+					return {
+						...forwardPckTerminalObservations(summary),
+						effectivePckAuthority: {
+							policyId: resolvedPckInferencePolicyId,
+							providerId: checkpointProviderConfig.providerId,
+							modelId: checkpointProviderConfig.modelId,
+							baseUrl: checkpointProviderConfig.baseUrl,
+						},
+					};
 				},
 				// ACT-CLINEMM-PCK-GENERATION-ELIGIBILITY-REPAIR-01: the
 				// decision identity is NOT supplied here.

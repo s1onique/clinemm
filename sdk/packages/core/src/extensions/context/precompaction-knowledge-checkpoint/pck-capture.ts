@@ -50,13 +50,24 @@
  * this record with the prefix-forensics and usage records on that id.
  */
 
-import { appendFileSync, mkdirSync } from "node:fs";
+import type { Stats } from "node:fs";
+import {
+	appendFileSync,
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { getPrefixForensicsCohortId } from "@cline/shared";
 import { resolveClineDataDir } from "@cline/shared/storage";
 import {
+	isAuthorizedStrataEndpoint,
+	normalizeEndpointOrigin,
+	QWEN_STRATA_V1_ALLOWED_MODEL_IDS,
+	QWEN_STRATA_V1_COMPATIBLE_PROVIDER_IDS,
 	QWEN_STRATA_V1_POLICY_ID,
-	readSelectedPckInferencePolicyId,
 } from "./inference-policy";
 
 /**
@@ -89,11 +100,11 @@ export function isPckPrefixCaptureEnabled(
  * observation.
  *
  * WHAT IT IS. A SEPARATE, DEFAULT-OFF, SINGLE-ATTEMPT specimen that persists
- * the SANITIZED SHAPE of ONE attempt's public text: its byte size, a bounded
- * head excerpt and a bounded tail excerpt. A head+tail excerpt resolves the
- * discriminator — a JSON object cut mid-object ends without its closing
- * braces and with an unterminated string, whereas prose and repetition do not
- * — which a byte size alone cannot do.
+ * ONE attempt's COMPLETE public response inside the attempt's existing
+ * maximum response-size bound, together with the attempt correlation and the
+ * EFFECTIVE request authority that authorized it. A complete response is
+ * preferred over head/tail excerpts: an excerpt that fails to resolve the
+ * discriminator would spend the one authorized acquisition for nothing.
  *
  * THE SCOPE BOUNDS, ALL ENFORCED HERE RATHER THAN ONLY DOCUMENTED:
  *
@@ -102,16 +113,20 @@ export function isPckPrefixCaptureEnabled(
  *     performs no filesystem access.
  *   - EXPLICIT OPERATOR OPT-IN: the same variable.
  *   - ONE SELECTED PCK ATTEMPT: at most ONE specimen per process.
- *   - AUTHORIZED LOCAL STRATA ROUTE ONLY: the operator must have selected the
- *     qualified `qwen-strata-v1` policy AND the attempt must have taken the
- *     authorized B' route.
- *   - PUBLIC RESPONSE ONLY: the input is the attempt's public text. Private
- *     reasoning is never read, tool-call arguments and tool-result bodies are
- *     never read, and no provider credential is reachable from this module.
+ *   - EFFECTIVE AUTHORITY ONLY: the route must be the authorized B', the
+ *     policy must have been APPLIED by the resolver (not merely requested),
+ *     and the effective provider, model AND endpoint must all be the
+ *     qualified local Strata ones. Missing authority fails closed.
+ *   - PUBLIC RESPONSE ONLY, REASONING EXCLUDED: the persisted text is the
+ *     SHARED `extractPublicResponseText` definition the parser uses, so
+ *     private reasoning cannot cross this boundary. Tool-call arguments,
+ *     tool-result bodies and provider credentials are never read.
  *   - EXISTING MAXIMUM RESPONSE-SIZE BOUND: the caller reaches this writer
  *     only AFTER the attempt's own `MAX_PCK_RESPONSE_CHARS` check.
- *   - RESTRICTIVE LOCAL FILE PERMISSIONS: directory `0o700`, file `0o600`,
- *     under the shared data directory — never in the repository.
+ *   - FRESH PRIVATE DESTINATION, EXCLUSIVE CREATION: a fresh `mkdtemp`
+ *     directory under a `0o700` base whose existing permissions and symlink
+ *     status are INSPECTED and refused rather than corrected, and a file
+ *     created with `wx` and `0o600`.
  *   - NO PUBLICATION: nothing here writes to Git, to an evidence bundle or to
  *     the ledger.
  *   - NO STATE-SEMANTIC DELTA: the writer returns `void`, mutates no caller
@@ -122,8 +137,8 @@ export function isPckPrefixCaptureEnabled(
  *
  * REMOVAL TRIGGER: the first usable specimen, or `CAPTURE_INSUFFICIENT`.
  *
- * THE TEXT IS POTENTIALLY SENSITIVE. It is inspected LOCALLY; only sanitized
- * findings belong in normal evidence.
+ * THE TEXT IS POTENTIALLY SENSITIVE even after reasoning separation. It is
+ * inspected LOCALLY; only sanitized findings belong in normal evidence.
  */
 
 /**
@@ -131,15 +146,6 @@ export function isPckPrefixCaptureEnabled(
  */
 export const PCK_PUBLIC_RESPONSE_SPECIMEN_ENV_VAR =
 	"CLINEMM_PCK_PUBLIC_RESPONSE_SPECIMEN";
-
-/**
- * The maximum number of characters carried by EACH excerpt.
- *
- * A short head+tail excerpt is sufficient only if it actually resolves the
- * discriminator; 512 characters show the opening JSON shape and the closing
- * (or truncated) shape of a `max-tokens` response.
- */
-export const PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS = 512;
 
 /**
  * Whether the bounded public-response specimen is enabled.
@@ -400,12 +406,108 @@ export function recordPckPrefixCapture(
 }
 
 /**
+ * THE EFFECTIVE AUTHORITY of one PCK request.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL CORRECTION-01)
+ * — W1.
+ *
+ * Every field is an OBSERVATION of the request that was actually dispatched:
+ * the policy the runtime APPLIED, and the provider, model and endpoint that
+ * answered it. It is never derived from the operator's requested environment
+ * values, so a requested-but-not-applied policy cannot authorize anything.
+ */
+export interface PckEffectiveRequestAuthority {
+	/** The policy identifier the runtime ACTUALLY applied, if any. */
+	readonly policyId?: string;
+	/** The EFFECTIVE provider id. */
+	readonly providerId?: string;
+	/** The EFFECTIVE model id. */
+	readonly modelId?: string;
+	/** The EFFECTIVE provider base URL. */
+	readonly baseUrl?: string;
+}
+
+/**
+ * Why the bounded specimen was or was not authorized.
+ *
+ * Every value is DISTINCT and OBSERVABLE, so a refusal is diagnosable without
+ * weakening the gate. `authorized` is the only permitting value; every other
+ * value FAILS CLOSED.
+ */
+export type PckSpecimenAuthorityReason =
+	| "authorized"
+	| "diagnostic_disabled"
+	| "route_not_b_prime"
+	| "authority_missing"
+	| "policy_not_applied"
+	| "provider_not_authorized"
+	| "model_not_authorized"
+	| "endpoint_not_authorized";
+
+/**
+ * Evaluate the EFFECTIVE authorization of one specimen acquisition.
+ *
+ * THIS IS THE CORRECTION. The predecessor admitted a specimen when the
+ * REQUESTED policy environment variable matched, which is not authority: the
+ * resolver can refuse the policy for the effective model, for the effective
+ * provider, for a disabled feature or for an unknown policy id, and the
+ * request then runs WITHOUT the qualified policy. The counterexample is
+ * therefore reproducible: `CLINEMM_PCK_INFERENCE_POLICY=qwen-strata-v1` with a
+ * direct `anthropic` provider, or with a non-allowlisted model, selects B′
+ * with the policy NOT applied.
+ *
+ * The gate consumes the resolved authority only: applied policy identity,
+ * effective provider, effective model and effective endpoint origin.
+ */
+export function evaluatePckSpecimenAuthority(input: {
+	readonly route: "b_prime" | "legacy";
+	readonly effective: PckEffectiveRequestAuthority | undefined;
+	readonly env?: Readonly<Record<string, string | undefined>>;
+}): PckSpecimenAuthorityReason {
+	if (!isPckPublicResponseSpecimenEnabled(input.env)) {
+		return "diagnostic_disabled";
+	}
+	if (input.route !== "b_prime") {
+		return "route_not_b_prime";
+	}
+	const effective = input.effective;
+	if (effective === undefined) {
+		return "authority_missing";
+	}
+	if (effective.policyId !== QWEN_STRATA_V1_POLICY_ID) {
+		return "policy_not_applied";
+	}
+	if (
+		!effective.providerId ||
+		!QWEN_STRATA_V1_COMPATIBLE_PROVIDER_IDS.includes(effective.providerId)
+	) {
+		return "provider_not_authorized";
+	}
+	if (
+		!effective.modelId ||
+		!QWEN_STRATA_V1_ALLOWED_MODEL_IDS.includes(effective.modelId)
+	) {
+		return "model_not_authorized";
+	}
+	if (!isAuthorizedStrataEndpoint(effective.baseUrl)) {
+		return "endpoint_not_authorized";
+	}
+	return "authorized";
+}
+
+/**
  * ONE sanitized specimen.
  *
- * EVERY field is a scalar or a bounded excerpt, so the record is bounded by
- * construction. It NEVER carries the extraction objective, the parent
- * conversation, the extraction suffix, private reasoning, a tool-result body,
- * a tool argument or a credential.
+ * EVERY field other than the public response itself is a scalar, so the record
+ * is bounded by construction. It NEVER carries the extraction objective, the
+ * parent conversation, the extraction suffix, private reasoning, a tool-result
+ * body, a tool argument or a credential.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL CORRECTION-01)
+ * — W2: the record carries the COMPLETE public response inside the attempt's
+ * existing maximum response-size bound, rather than incomplete head/tail
+ * excerpts, because an excerpt that does not resolve the discriminator would
+ * burn the one authorized acquisition.
  */
 export interface PckPublicResponseSpecimenRecord {
 	/** The wall-clock instant of the attempt. */
@@ -414,22 +516,22 @@ export interface PckPublicResponseSpecimenRecord {
 	readonly sessionId: string | undefined;
 	/** The compaction decision identity, when the host supplied it. */
 	readonly decisionId: string | undefined;
-	/** The physical provider request identity — the join key. */
+	/** The physical provider request identity — the attempt correlation. */
 	readonly providerRequestId: string | undefined;
 	/** The authorized route. It is ALWAYS "b_prime". */
 	readonly route: "b_prime";
-	/** The measured byte size of the public text. */
+	/** The policy identifier the runtime ACTUALLY applied. */
+	readonly policyId: string;
+	/** The EFFECTIVE provider id. */
+	readonly providerId: string;
+	/** The EFFECTIVE model id. */
+	readonly modelId: string;
+	/** The EFFECTIVE endpoint ORIGIN. It is ALWAYS the authorized origin. */
+	readonly endpointOrigin: string;
+	/** The measured byte size of the public response. */
 	readonly publicTextByteSize: number;
-	/** The measured character length of the public text. */
+	/** The measured character length of the public response. */
 	readonly publicTextCharCount: number;
-	/** The first bounded excerpt of the public text. */
-	readonly excerptHead: string;
-	/** The last bounded excerpt of the public text. */
-	readonly excerptTail: string;
-	/** Whether the head excerpt omits characters. */
-	readonly headTruncated: boolean;
-	/** Whether the tail excerpt omits characters. */
-	readonly tailTruncated: boolean;
 	/**
 	 * Whether the attempt's OWN `extractCheckpointJson` produced an object.
 	 *
@@ -437,6 +539,14 @@ export interface PckPublicResponseSpecimenRecord {
 	 * re-parsed here.
 	 */
 	readonly jsonParsed: boolean;
+	/**
+	 * THE COMPLETE PUBLIC RESPONSE, with private reasoning excluded by the
+	 * SAME definition the parser uses (`extractPublicResponseText`).
+	 *
+	 * It is potentially sensitive. It is written to a private local file ONLY
+	 * and is never published to Git, to the ledger or to an evidence bundle.
+	 */
+	readonly publicResponse: string;
 }
 
 /**
@@ -458,75 +568,159 @@ export function resetPckPublicResponseSpecimenStateForTesting(): void {
 }
 
 /**
- * The specimen DIRECTORY.
+ * The specimen BASE directory.
  *
- * It sits beside the prefix capture, under the shared data directory, so it
- * is removed with the rest of the local state and is never part of the
+ * It sits beside the prefix capture, under the shared data directory, so it is
+ * removed with the rest of the local state and is never part of the
  * repository.
  */
-function specimenDirectory(): string {
+function specimenBaseDirectory(): string {
 	return join(resolveClineDataDir(), "pck-public-response-specimen");
+}
+
+/**
+ * Prepare a FRESH PRIVATE destination for ONE specimen.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL CORRECTION-01)
+ * — W2. The predecessor relied on `mkdirSync(..., {mode})` plus
+ * `appendFileSync(..., {mode})`, and BOTH are no-ops on a path that already
+ * exists: a pre-existing world-readable directory or file kept its
+ * permissions, and a pre-existing symbolic link was followed. This function
+ * therefore:
+ *
+ *   1. inspects the base with `lstat` and REFUSES a symbolic link or a
+ *      non-directory;
+ *   2. REFUSES a base whose group/other permission bits are set, instead of
+ *      "fixing" it — an unsafe destination is a refusal, not a repair;
+ *   3. creates the base only when it is absent, with `0o700`;
+ *   4. creates a FRESH per-acquisition directory with `mkdtemp` inside the
+ *      base, so the destination never pre-exists.
+ *
+ * It returns `undefined` on any refusal, and the caller then records nothing.
+ */
+function prepareSpecimenDestination(): string | undefined {
+	const base = specimenBaseDirectory();
+	if (existsSync(base) || lstatOrUndefined(base) !== undefined) {
+		const baseStat = lstatOrUndefined(base);
+		if (baseStat === undefined || !baseStat.isDirectory()) {
+			return undefined;
+		}
+		// A symbolic link is not a directory here, but be explicit: the
+		// refusal must not depend on `lstat` semantics alone.
+		if (baseStat.isSymbolicLink()) {
+			return undefined;
+		}
+		// An unsafe EXISTING destination is REFUSED, never corrected.
+		if ((baseStat.mode & 0o077) !== 0) {
+			return undefined;
+		}
+	} else {
+		mkdirSync(base, { recursive: true, mode: 0o700 });
+		const created = lstatOrUndefined(base);
+		if (created === undefined || !created.isDirectory()) {
+			return undefined;
+		}
+		if ((created.mode & 0o077) !== 0) {
+			return undefined;
+		}
+	}
+	// A FRESH directory per acquisition: `mkdtemp` creates with `0o700` and
+	// fails rather than reusing an existing path.
+	return mkdtempSync(join(base, "specimen-"));
+}
+
+/** `lstat`, or `undefined` when the path does not exist. */
+function lstatOrUndefined(path: string): Stats | undefined {
+	try {
+		return lstatSync(path);
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Write ONE specimen with EXCLUSIVE creation.
+ *
+ * `wx` fails if the path exists, so an existing file — including a symbolic
+ * link — is never followed or overwritten. Permissions are requested at
+ * creation (`0o600`) for a file that cannot pre-exist.
+ */
+function writeSpecimenFile(
+	directory: string,
+	record: PckPublicResponseSpecimenRecord,
+): void {
+	const path = join(directory, "public-response.json");
+	writeFileSync(path, `${JSON.stringify(record)}\n`, {
+		encoding: "utf8",
+		mode: 0o600,
+		flag: "wx",
+	});
 }
 
 /**
  * Record ONE bounded specimen.
  *
- * It is the SINGLE write path, and it is failure-isolated: a filesystem error
- * never changes the attempt's outcome.
+ * It is the SINGLE write path, and it is failure-isolated: a filesystem error —
+ * or an authorization refusal — never changes the attempt's outcome.
  */
 export function recordPckPublicResponseSpecimen(input: {
-	readonly text: string;
+	readonly publicResponse: string;
 	readonly jsonParsed: boolean;
 	readonly capturedAt: string;
 	readonly route: "b_prime" | "legacy";
+	readonly effective: PckEffectiveRequestAuthority | undefined;
 	readonly sessionId?: string;
 	readonly decisionId?: string;
 	readonly providerRequestId?: string;
 }): void {
 	try {
-		if (specimenWritten || !isPckPublicResponseSpecimenEnabled()) {
+		if (specimenWritten) {
 			return;
 		}
-		// THE AUTHORIZED LOCAL STRATA ROUTE ONLY. Both conditions are read
-		// from the REALITY of the attempt: the operator's selected policy and
-		// the route the runtime actually took.
-		if (input.route !== "b_prime") {
+		// THE EFFECTIVE AUTHORITY ONLY. A requested-but-not-applied policy,
+		// an unauthorized provider, model or endpoint, a missing authority and
+		// a legacy route all FAIL CLOSED.
+		if (
+			evaluatePckSpecimenAuthority({
+				route: input.route,
+				effective: input.effective,
+			}) !== "authorized"
+		) {
 			return;
 		}
-		if (readSelectedPckInferencePolicyId() !== QWEN_STRATA_V1_POLICY_ID) {
+		const effective = input.effective as PckEffectiveRequestAuthority & {
+			readonly policyId: string;
+			readonly providerId: string;
+			readonly modelId: string;
+		};
+		const endpointOrigin = normalizeEndpointOrigin(effective.baseUrl);
+		if (endpointOrigin === undefined) {
 			return;
 		}
-		const text = input.text;
-		const charCount = text.length;
-		const excerptHead = text.slice(
-			0,
-			PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
-		);
-		const excerptTail =
-			charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS
-				? text.slice(-PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS)
-				: text;
-		const record: PckPublicResponseSpecimenRecord = {
+		const text = input.publicResponse;
+		// An empty public response is not a specimen.
+		if (text.trim().length === 0) {
+			return;
+		}
+		const directory = prepareSpecimenDestination();
+		if (directory === undefined) {
+			return;
+		}
+		writeSpecimenFile(directory, {
 			capturedAt: input.capturedAt,
 			sessionId: input.sessionId,
 			decisionId: input.decisionId,
 			providerRequestId: input.providerRequestId,
 			route: "b_prime",
+			policyId: effective.policyId,
+			providerId: effective.providerId,
+			modelId: effective.modelId,
+			endpointOrigin,
 			publicTextByteSize: Buffer.byteLength(text, "utf8"),
-			publicTextCharCount: charCount,
-			excerptHead,
-			excerptTail,
-			headTruncated: charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
-			tailTruncated: charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
+			publicTextCharCount: text.length,
 			jsonParsed: input.jsonParsed,
-		};
-		const directory = specimenDirectory();
-		mkdirSync(directory, { recursive: true, mode: 0o700 });
-		appendFileSync(
-			join(directory, "pck-public-response-specimen.jsonl"),
-			`${JSON.stringify(record)}\n`,
-			{ encoding: "utf8", mode: 0o600 },
-		);
+			publicResponse: text,
+		});
 		specimenWritten = true;
 	} catch {
 		// The diagnostic must never affect the attempt.

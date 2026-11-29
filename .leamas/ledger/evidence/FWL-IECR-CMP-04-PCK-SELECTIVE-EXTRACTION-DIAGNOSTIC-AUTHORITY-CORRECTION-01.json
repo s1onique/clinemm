@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-SELECTIVE-EXTRACTION-DIAGNOSTIC-AUTHORITY-CORRECTION-01",
+  "kind": "file",
+  "title": "Diagnostic authorization correction: the bounded public-response specimen now consumes the EFFECTIVE request authority (applied policy, provider, model and authorized Strata endpoint origin), persists the complete reasoning-excluded public response into a fresh private exclusively-created destination, and fails closed on every missing or unauthorized condition",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01/terminal-report-02-diagnostic-authority-correction.md",
+  "sha256": "633ba58e086051ab70a1607e0bbe4036a0acc51ed48fb299df5db58e8cf4f283",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 8645,
+  "source_head": "beb17e0e14dde33d76fbfcbd56ae946cdabd9d34",
+  "verified": true
+}

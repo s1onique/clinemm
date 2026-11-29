@@ -255,12 +255,29 @@ export function buildCheckpointRequest(
  * the caller validates it against the closed contract, so no value is
  * interpreted here.
  */
-export function extractCheckpointJson(text: string): unknown {
-	const withoutFence = text
+export function extractPublicResponseText(text: string): string {
+	return text
 		.replace(/<think>[\s\S]*?<\/think>/gi, "")
 		.replace(/^\s*```(?:json)?\s*/i, "")
 		.replace(/\s*```\s*$/, "")
 		.trim();
+}
+
+/**
+ * Extract the FIRST JSON object from a model response.
+ *
+ * The model may wrap the JSON in a fenced code block, so the fence is
+ * stripped before the object is located. The result is returned UNPARSED:
+ * the caller validates it against the closed contract, so no value is
+ * interpreted here.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL CORRECTION-01)
+ * — W1: the reasoning exclusion and fence strip are the SHARED
+ * {@link extractPublicResponseText} definition, so the text the parser reads
+ * and the text any diagnostic persists cannot diverge.
+ */
+export function extractCheckpointJson(text: string): unknown {
+	const withoutFence = extractPublicResponseText(text);
 	const start = withoutFence.indexOf("{");
 	const end = withoutFence.lastIndexOf("}");
 	if (start === -1 || end === -1 || end < start) {

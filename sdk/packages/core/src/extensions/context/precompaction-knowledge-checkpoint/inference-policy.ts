@@ -365,3 +365,51 @@ export function applyPckInferencePolicy(
 		},
 	};
 }
+
+/**
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL CORRECTION-01)
+ * — W1.
+ *
+ * THE AUTHORIZED LOCAL STRATA ENDPOINT.
+ *
+ * The optimized policy is qualified against ONE deployed engine. The model and
+ * provider allowlists above identify WHAT was qualified; this constant
+ * identifies WHERE it was qualified. Both are needed, because the same model
+ * id served by a different engine is a different experiment.
+ *
+ * The origin is the identity. The deployed engine serves the same endpoint as
+ * `<origin>`, `<origin>/v1` and `<origin>//v1` in its recorded artifacts, so a
+ * comparison of ORIGINS accepts every recorded spelling of the qualified route
+ * while rejecting any other host.
+ */
+export const AUTHORIZED_STRATA_ENDPOINT_ORIGIN = "http://192.168.50.239:8080";
+
+/**
+ * Reduce a configured base URL to its ORIGIN.
+ *
+ * It returns `undefined` for a value that names no HTTP origin, so an absent,
+ * empty or relative endpoint is UNKNOWN rather than silently authorized.
+ */
+export function normalizeEndpointOrigin(
+	baseUrl: string | undefined,
+): string | undefined {
+	if (typeof baseUrl !== "string") {
+		return undefined;
+	}
+	const match = /^(https?:\/\/)([^/?#]+)/i.exec(baseUrl.trim());
+	if (match === null) {
+		return undefined;
+	}
+	return `${match[1].toLowerCase()}${match[2].toLowerCase()}`;
+}
+
+/**
+ * Whether an EFFECTIVE endpoint is the authorized local Strata engine.
+ *
+ * Fail-closed: an absent or unrecognizable endpoint is NOT authorized.
+ */
+export function isAuthorizedStrataEndpoint(
+	baseUrl: string | undefined,
+): boolean {
+	return normalizeEndpointOrigin(baseUrl) === AUTHORIZED_STRATA_ENDPOINT_ORIGIN;
+}

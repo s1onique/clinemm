@@ -66,8 +66,12 @@ import {
 	CHECKPOINT_SYSTEM_PROMPT,
 	extractCheckpointJson,
 	extractCheckpointProposals,
+	extractPublicResponseText,
 } from "./model-request";
-import { recordPckPublicResponseSpecimen } from "./pck-capture";
+import {
+	type PckEffectiveRequestAuthority,
+	recordPckPublicResponseSpecimen,
+} from "./pck-capture";
 import type { PrefixPreservingAuxiliaryRequest } from "./prefix-preserving-request";
 import {
 	type AdmittedCheckpointRecord,
@@ -377,6 +381,19 @@ export type PckGenerate = (input: {
 	readonly incompleteReason?: string;
 	readonly outputTokens?: number;
 	readonly reasoningTokenCount?: number;
+	/**
+	 * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (TERMINAL
+	 * CORRECTION-01) — W1.
+	 *
+	 * THE EFFECTIVE REQUEST AUTHORITY the transport actually dispatched with:
+	 * the policy identifier the host APPLIED at its resolution boundary, plus
+	 * the effective provider id, model id and base URL.
+	 *
+	 * It is reported by the SAME closure that resolves and applies the policy,
+	 * so a REQUESTED policy the resolver refused can never be mistaken for an
+	 * applied one. It is observation only: no decision in the attempt reads it.
+	 */
+	readonly effectivePckAuthority?: PckEffectiveRequestAuthority;
 }>;
 
 /**
@@ -848,10 +865,15 @@ async function executePckAttempt(
 	// change the extraction outcome, the publication outcome or any caller
 	// state, and no decision reads it.
 	recordPckPublicResponseSpecimen({
-		text: response.text,
+		publicResponse: extractPublicResponseText(response.text),
 		jsonParsed: parsed !== undefined,
 		capturedAt: new Date().toISOString(),
 		route: input.route ?? "legacy",
+		// THE EFFECTIVE AUTHORITY, reported by the transport closure that
+		// resolved and applied the policy. A requested-but-not-applied policy
+		// arrives here as an absent or different `policyId`, so it cannot
+		// authorize a specimen.
+		effective: response.effectivePckAuthority,
 		...(input.captureContext?.sessionId !== undefined
 			? { sessionId: input.captureContext.sessionId }
 			: {}),

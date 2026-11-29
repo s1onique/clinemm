@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/CMP-04"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "W1-W4 complete. Exit SELECTIVE_EXTRACTION_EXPERIMENT_READY_FOR_DOGFOOD. The public-response diagnostic now authorizes on the EFFECTIVE PCK request authority (applied policy id, effective provider, model and Strata endpoint origin), fails closed on six distinct refusals plus missing authority, refuses an existing unsafe or symbolic-link destination instead of repairing it, creates a fresh private directory per acquisition with exclusive 0600 file creation, and persists the complete reasoning-excluded public response within the existing maximum response-size bound. Counterexample reachability recorded as SOURCE_ESTABLISHED and NOT LIVE OBSERVED. Nine required negative controls plus the positive control and the reasoning boundary witnessed in 16 tests; focused PCK suite 32 files / 287 tests passing; zero touched-file typecheck diagnostics; biome clean; ledger validation and board drift gate pass. The prompt experiment was not reopened. PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED."
+}
