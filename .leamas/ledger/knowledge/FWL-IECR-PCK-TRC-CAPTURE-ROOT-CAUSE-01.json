@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-PCK-TRC-CAPTURE-ROOT-CAUSE-01",
+  "title": "The missing November 29 capture had TWO independent causes, neither of them the protocol defect",
+  "summary": "The 2026-11-29 unsuccessful PCK outcome produced no capture for two reasons that are INDEPENDENT of the protocol defect. (a) ARMING: CLINEMM_PCK_PREFIX_CAPTURE was unset, so the default-off contract suppressed the capture; this is the authorized behaviour, not a defect. (b) DIRECTORY RESOLUTION: the capture HARDCODED $HOME/.cline/data instead of resolving its directory through the shared resolver, so on a host whose extension data directory is elsewhere (the dogfood profile binds CLINE_DATA_DIR to the extension's global storage, ~/.vscodium-roz/cline-data) an armed capture would land outside the operator's data directory. The sibling captures (prefix-forensics, usage-observability, provider-request-captures) all resolve through the shared resolver and were present under the correct directory; no pck-prefix-capture directory was present under either directory, which confirms the capture was never armed.",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "revision": 1
+}

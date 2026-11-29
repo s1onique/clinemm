@@ -85,6 +85,7 @@
 
 ## EPIC-CLINEMM-IECR — EPIC-CLINEMM-IECR
 
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01` [task] PCK request protocol closure repair — closed
 - `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification — open
 - `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification — open
 - `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation — open
@@ -120,6 +121,8 @@
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget — open
 - `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression — open
 - `EPIC-CLINEMM-IECR/REC-11` [task] Adaptive runtime reasoning allocation — open
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV26-DEADLINE-LIKE-FAILURE-01` [task] The November 26 deadline-like PCK failure — recorded, NOT claimed repaired — open
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV29-COMPACTION-LATENCY-PENALTY-01` [task] The November 29 compaction span and the subsequent cache-recovery penalty — recorded as a performance finding — open
 - `EPIC-CLINEMM-IECR/CMP-01` [task] CMP-09 integrated authority and accounting — closed
 - `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution — in_progress
 - `EPIC-CLINEMM-IECR/CPA-01` [task] Cache-preserving auxiliary inference recon — closed
@@ -219,6 +222,8 @@
 - `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget
 - `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV26-DEADLINE-LIKE-FAILURE-01` [task] The November 26 deadline-like PCK failure — recorded, NOT claimed repaired
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV29-COMPACTION-LATENCY-PENALTY-01` [task] The November 29 compaction span and the subsequent cache-recovery penalty — recorded as a performance finding
 - `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution
 - `EPIC-CLINEMM-IECR/CPA-02` [task] B′ production implementation
 - `EPIC-CLINEMM-IECR/RC-05` [task] Live provider HTTP-wire fidelity

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-PCK-TRC-LEGACY-AUTHORITY-WIDENING-01",
+  "title": "The LEGACY route is NOT an authorized fallback for the interposed shape: its citation authority is WIDER",
+  "summary": "The LEGACY PCK route's citation authority is the CANONICAL authority, while the B' route's authority is the NARROWED visible-and-unambiguous authority. Falling back to the LEGACY route for an interposed prefix would therefore RESTORE the publication-authority bypass the B' route exists to close: a reference the production projection merged away (and which therefore resolves to absent and cannot cite) would acquire authority again. This was demonstrated concretely: routing the interposed prefix to the LEGACY route made the pck-publication-authority witnesses P0.2 and P0.3 fail. The interposed shape is therefore RE-PROJECTED, not routed to the legacy route. Only a genuinely UNRESOLVED tool call selects the legacy route, because no re-projection can close it.",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "revision": 1
+}

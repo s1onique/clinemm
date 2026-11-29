@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "ACT-CLINEMM-PCK-NOV26-DEADLINE-LIKE-FAILURE-01",
+  "title": "The November 26 deadline-like PCK failure — recorded, NOT claimed repaired",
+  "summary": "A separate PCK failure observed on 2026-11-26 that presented a deadline-like shape. It is NOT the 2026-11-29 protocol defect and is NOT claimed repaired: no specimen and no causal evidence was recovered for it in this ACT.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "owner": "codium-clinemm",
+  "revision": 2,
+  "acceptance_criteria": [
+    "The November 26 failure is recorded as a SEPARATE observation, is not conflated with the November 29 protocol defect, and is not claimed repaired without evidence.",
+    "The next required observation for this failure is stated durably: the specimen must be recovered from the retained November 26 session evidence and the causal discriminator established before any repair is proposed."
+  ],
+  "dependencies": [
+    {
+      "kind": "relates",
+      "ref": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+      "note": "A separate November 26 observation, NOT the November 29 protocol defect and NOT claimed repaired."
+    }
+  ]
+}

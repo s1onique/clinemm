@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-NO-FABRICATION-01",
+  "kind": "file",
+  "title": "No tool result is fabricated, no unresolved tool call is completed, the SDK protocol validator is not weakened and no second inference follows a rejected attempt",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-tool-result-conservation.test.ts",
+  "sha256": "7cfadb060b30b710febf42a0816a4b35f9e85d0ff02a3e9fd6efa92d98b92d1e",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "No tool result is fabricated, no unresolved tool call is completed, the SDK protocol validator is not weakened, and no second inference follows a rejected attempt.",
+  "byte_size": 27107,
+  "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
+  "verified": true
+}

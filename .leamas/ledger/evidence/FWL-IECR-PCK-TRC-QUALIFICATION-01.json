@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-QUALIFICATION-01",
+  "kind": "file",
+  "title": "The qualification witness: conservation, the necessity ablation, the authority preservation and the default-off contract",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-tool-result-conservation.test.ts",
+  "sha256": "7cfadb060b30b710febf42a0816a4b35f9e85d0ff02a3e9fd6efa92d98b92d1e",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A necessity/ablation witness demonstrates that reverting the repair reproduces the protocol failure, and the focused PCK, compaction, provider-message and runtime-host tests and the targeted typecheck and hygiene gates pass.",
+  "byte_size": 27107,
+  "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
+  "verified": true
+}

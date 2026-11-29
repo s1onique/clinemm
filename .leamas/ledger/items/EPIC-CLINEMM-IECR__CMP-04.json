@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 26,
+  "revision": 29,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -17,7 +17,9 @@
     "The unresolved question and the next bounded action are recorded durably.",
     "No performance or knowledge-quality claim is made without positively correlated live request evidence.",
     "The offline analyzer measures the observations the captured artifacts establish and refuses the ones they do not, and it is qualified over bounded SYNTHETIC fixtures that exercise the actual artifact loader, correlator and command seams.",
-    "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed over that LIVE capture by the offline correlator."
+    "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed over that LIVE capture by the offline correlator.",
+    "The PCK REQUEST PROTOCOL CLOSURE is repaired at the source: the B' route's parent prefix preserves the provider's tool-call/tool-result closure, the exact previously missing tool result is conserved, no tool result is fabricated, the SDK protocol validator is not weakened, and the narrowed citation authority is not widened.",
+    "The PCK capture's publication path resolves its directory through the shared data-directory resolver, so an ARMED capture is observable under the operator's real data directory; the capture stays DEFAULT-OFF and a failed logical attempt remains distinguishable from a physical dispatch."
   ],
   "workstream": "CMP",
   "source_fingerprint": "4f57549acb0ec55da7b4993ecdd3ffd707d80480a4501dca896cedfb8ae34185",
@@ -51,6 +53,18 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The offline analyzer measures the observations the captured artifacts establish and refuses the ones they do not, and it is qualified over bounded SYNTHETIC fixtures that exercise the actual artifact loader, correlator and command seams."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-PROTOCOL-CLOSURE-REPAIR-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The PCK REQUEST PROTOCOL CLOSURE is repaired at the source: the B' route's parent prefix preserves the provider's tool-call/tool-result closure, the exact previously missing tool result is conserved, no tool result is fabricated, the SDK protocol validator is not weakened, and the narrowed citation authority is not widened."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-CAPTURE-PUBLICATION-PATH-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The PCK capture's publication path resolves its directory through the shared data-directory resolver, so an ARMED capture is observable under the operator's real data directory; the capture stays DEFAULT-OFF and a failed logical attempt remains distinguishable from a physical dispatch."
     }
   ],
   "provenance": {

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-RESULT-CONSERVATION-01",
+  "kind": "file",
+  "title": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-tool-result-conservation.red01.test.ts",
+  "sha256": "c2d214645766d173c8f4e568ad6a355bd42337f936aeba96b091f185dc912397",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued.",
+  "byte_size": 20470,
+  "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
+  "verified": true
+}

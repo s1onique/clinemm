@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CAPTURE-PUBLICATION-PATH-01",
+  "kind": "file",
+  "title": "The PCK capture's publication path resolves through the shared data-directory resolver, so an ARMED capture is observable under the operator's real data directory",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-capture.ts",
+  "sha256": "313fac3f4db5110e4191c4314ade5609ade771eb7cb436bf89c56ba776549bb7",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The PCK capture's publication path resolves its directory through the shared data-directory resolver, so an ARMED capture is observable under the operator's real data directory; the capture stays DEFAULT-OFF and a failed logical attempt remains distinguishable from a physical dispatch.",
+  "byte_size": 11062,
+  "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
+  "verified": true
+}

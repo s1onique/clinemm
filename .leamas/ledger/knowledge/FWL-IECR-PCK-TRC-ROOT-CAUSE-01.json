@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-PCK-TRC-ROOT-CAUSE-01",
+  "title": "The violated protocol boundary: a merged tool-result message interposes a user message between the tool-call and its result",
+  "summary": "The B' (prefix-preserving) PCK route dispatches context.apiMessages, which MessageBuilder.buildForApi produces by MERGING a following user text message INTO the tool-result message. The pinned AI SDK v7 prompt formatter (formatMessagesForAiSdk) SPLITS that merged message back into a user message (the text) and a tool message (the result), so the user message lands BETWEEN the assistant tool-call and its tool-result. The AI SDK's convertToLanguageModelPrompt validator then throws AI_MissingToolResultsError at that user message. The ORDINARY agent request is unaffected because the runtime's own projection (toProviderVisibleMessages in @cline/shared request-budget.ts) keeps tool-results in a tool-result-ONLY message. The canonical history is well-formed; the invalid interposition is introduced by the projection.",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "revision": 1
+}
