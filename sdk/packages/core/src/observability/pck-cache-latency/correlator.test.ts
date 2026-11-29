@@ -6,22 +6,17 @@
  * ## What this file proves, and what it does NOT
  *
  * It proves that the ANALYZER behaves as specified: that it joins
- * correctly, refuses ambiguous joins, and never turns a missing
- * measurement into a zero.
+ * correctly, refuses ambiguous joins, conserves the attempt
+ * population, and never turns a missing measurement into a zero.
  *
  * It proves NOTHING about live cache residency or live performance.
  * Every fixture here is SYNTHETIC, and every assertion is labelled as
- * such. A synthetic fixture can never establish actual cache
- * residency or actual live performance.
+ * such.
  */
 
 import { describe, expect, it } from "vitest";
-import {
-	CORRELATOR_ID,
-	correlate,
-	deriveTokenAccounting,
-	findConflictingPhysicalIdentities,
-} from "./correlator";
+import { CORRELATOR_ID, correlate, deriveTokenAccounting } from "./correlator";
+import { findConflictingPhysicalIdentities } from "./identity";
 import type {
 	CompactionDecisionObservation,
 	PhysicalRequestObservation,
@@ -57,6 +52,7 @@ function fixture(
 		executionStartedAt: "2026-11-26T12:00:10.000Z",
 		executionSpanMs: 5_000,
 		executionObserved: true,
+		executionStatus: "observed",
 		...overrides.decision,
 	};
 	const requests: PhysicalRequestObservation[] = overrides.requests ?? [
@@ -64,6 +60,7 @@ function fixture(
 			// The PRECEDING ordinary physical request — the cache
 			// donor candidate. It shares the PCK attempt's prefix.
 			physicalRequestId: "phys-donor",
+			identityBoundary: "transport-attempt",
 			logicalRequestId: "logical-donor",
 			preparationRequestId: "prep-donor",
 			sessionId: SESSION,
@@ -75,6 +72,7 @@ function fixture(
 			durationMs: 900,
 			inputTokens: 100_000,
 			cacheReadTokens: 0,
+			cacheWriteTokens: 0,
 			accountingSemantics: "input-includes-cache",
 			purpose: "ordinary",
 			prefixFingerprint: "prefix-shared",
@@ -82,6 +80,7 @@ function fixture(
 		{
 			// The PCK auxiliary attempt.
 			physicalRequestId: "phys-pck",
+			identityBoundary: "transport-attempt",
 			logicalRequestId: "logical-pck",
 			decisionId: "decision-1",
 			sessionId: SESSION,
@@ -93,6 +92,7 @@ function fixture(
 			durationMs: 1_200,
 			inputTokens: 100_000,
 			cacheReadTokens: 96_000,
+			cacheWriteTokens: 0,
 			accountingSemantics: "input-includes-cache",
 			purpose: "pck",
 			route: "b_prime",
@@ -102,6 +102,7 @@ function fixture(
 			// The POST-COMPACTION ordinary request — the logical
 			// parent, dispatched for real after the compaction.
 			physicalRequestId: "phys-post",
+			identityBoundary: "transport-attempt",
 			logicalRequestId: "logical-post",
 			preparationRequestId: "prep-parent",
 			sessionId: SESSION,
@@ -113,6 +114,7 @@ function fixture(
 			durationMs: 800,
 			inputTokens: 40_000,
 			cacheReadTokens: 30_000,
+			cacheWriteTokens: 0,
 			accountingSemantics: "input-includes-cache",
 			purpose: "ordinary",
 		},
@@ -121,7 +123,7 @@ function fixture(
 }
 
 describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE controls (SYNTHETIC)", () => {
-	it("establishes the A0 attribution: PCK did not execute and no attempt was observed", () => {
+	it("establishes the A0 attribution: no attempt was OBSERVED and none is invented", () => {
 		const { decision, requests } = fixture();
 		const withoutPck = requests.filter((request) => request.purpose !== "pck");
 		const receipt = correlate({
@@ -131,13 +133,16 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 		});
 		const record = receipt.records[0];
 		expect(receipt.correlatorId).toBe(CORRELATOR_ID);
-		expect(record.pckExecuted).toBe(false);
+		expect(record.pckExecutionStatus).toBe("unavailable");
 		expect(record.pckAttempts).toHaveLength(0);
-		expect(
-			record.missingObservations.some(
-				(missing) => missing.observation === "PCK auxiliary request",
-			),
-		).toBe(true);
+		const missing = record.missingObservations.find(
+			(item) => item.observation === "PCK auxiliary request",
+		);
+		expect(missing).toBeDefined();
+		expect(missing?.classification).toBe("UNAVAILABLE_FROM_TRACE");
+		// The absence of an observation is never evidence that PCK did
+		// not execute.
+		expect(missing?.reason).toContain("not evidence");
 	});
 
 	it("establishes the LEGACY A attribution: the attempt took the legacy route", () => {
@@ -153,7 +158,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 			evidenceKind: "SYNTHETIC",
 		});
 		const record = receipt.records[0];
-		expect(record.pckExecuted).toBe(true);
+		expect(record.pckExecutionStatus).toBe("observed");
 		expect(record.selectedRoute).toBe("legacy");
 		expect(record.pckAttempts).toHaveLength(1);
 	});
@@ -166,7 +171,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 			evidenceKind: "SYNTHETIC",
 		});
 		const record = receipt.records[0];
-		expect(record.pckExecuted).toBe(true);
+		expect(record.pckExecutionStatus).toBe("observed");
 		expect(record.selectedRoute).toBe("b_prime");
 		expect(record.pckLogicalRequestId).toBe("logical-pck");
 		expect(record.pckAttempts[0].physicalRequestId).toBe("phys-pck");
@@ -178,6 +183,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 			...requests,
 			{
 				physicalRequestId: "phys-pck-retry",
+				identityBoundary: "transport-attempt",
 				logicalRequestId: "logical-pck",
 				decisionId: "decision-1",
 				sessionId: SESSION,
@@ -187,6 +193,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 				durationMs: 700,
 				inputTokens: 100_000,
 				cacheReadTokens: 95_000,
+				cacheWriteTokens: 0,
 				accountingSemantics: "input-includes-cache",
 				purpose: "pck",
 				route: "b_prime",
@@ -203,11 +210,11 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 		expect(
 			record.pckAttempts.map((attempt) => attempt.physicalRequestId),
 		).toEqual(["phys-pck", "phys-pck-retry"]);
-		// Both attempts share ONE logical request identity.
 		expect(
 			new Set(record.pckAttempts.map((attempt) => attempt.logicalRequestId))
 				.size,
 		).toBe(1);
+		expect(record.attemptPopulation.observedUniqueAttemptCount).toBe(2);
 	});
 
 	it("establishes the NORMALIZED cache-reuse calculation", () => {
@@ -244,7 +251,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 		expect(record.pckAttempts[0].enginePrefillDurationMs).toBeUndefined();
 	});
 
-	it("establishes the cache-donor identity when the prefix identities match", () => {
+	it("keeps the cache donor INFERRED: a matching prefix is compatibility, not identity", () => {
 		const { decision, requests } = fixture();
 		const receipt = correlate({
 			decisions: [decision],
@@ -252,7 +259,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — POSITIVE control
 			evidenceKind: "SYNTHETIC",
 		});
 		const record = receipt.records[0];
-		expect(record.cacheDonor.basis).toBe("established");
+		expect(record.cacheDonor.basis).toBe("inferred");
 		expect(record.cacheDonor.request?.physicalRequestId).toBe("phys-donor");
 		expect(record.precedingPhysicalRequest?.physicalRequestId).toBe(
 			"phys-donor",
@@ -301,7 +308,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 		expect(record.precedingPhysicalRequest).toBeUndefined();
 		expect(
 			record.missingObservations.some(
-				(item) => item.observation === "physical attempt identity phys-donor",
+				(item) => item.observation === "identity phys-donor",
 			),
 		).toBe(true);
 	});
@@ -343,12 +350,15 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 		const tokens = receipt.records[0].pckAttempts[0].tokens;
 		expect(tokens.cacheReadTokens).toBeUndefined();
 		expect(tokens.cacheReuseRatio).toBeUndefined();
-		expect(tokens.uncachedInputTokens).toBe(100_000);
+		// The uncached part CANNOT be derived without the cache
+		// measurement: the total input count is not the uncached count.
+		expect(tokens.uncachedInputTokens).toBeUndefined();
 	});
 
 	it("refuses an INVALID token accounting rather than reporting a negative count", () => {
 		const accounting = deriveTokenAccounting({
 			physicalRequestId: "phys-invalid",
+			identityBoundary: "transport-attempt",
 			inputTokens: 100,
 			cacheReadTokens: 500,
 			accountingSemantics: "input-includes-cache",
@@ -358,9 +368,25 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 		expect(accounting.cacheReadTokens).toBe(500);
 	});
 
+	it("refuses a NEGATIVE token count and preserves it as an invalid measurement", () => {
+		const accounting = deriveTokenAccounting({
+			physicalRequestId: "phys-negative",
+			identityBoundary: "transport-attempt",
+			inputTokens: 100,
+			cacheReadTokens: -1,
+			accountingSemantics: "input-includes-cache",
+		});
+		expect(accounting.cacheReuseRatio).toBeUndefined();
+		expect(accounting.cacheReadTokens).toBeUndefined();
+		expect(accounting.invalidMeasurements).toHaveLength(1);
+		expect(accounting.invalidMeasurements?.[0].field).toBe("cacheReadTokens");
+		expect(accounting.invalidMeasurements?.[0].value).toBe(-1);
+	});
+
 	it("refuses a derived reuse ratio when the accounting semantics are unknown", () => {
 		const accounting = deriveTokenAccounting({
 			physicalRequestId: "phys-unknown-semantics",
+			identityBoundary: "transport-attempt",
 			inputTokens: 100,
 			cacheReadTokens: 50,
 		});
@@ -377,6 +403,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 		const parentAsPreceding: PhysicalRequestObservation[] = [
 			{
 				physicalRequestId: "phys-parent",
+				identityBoundary: "transport-attempt",
 				logicalRequestId: "logical-parent",
 				preparationRequestId: "prep-parent",
 				sessionId: SESSION,
@@ -420,6 +447,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 			...requests,
 			{
 				physicalRequestId: "phys-pck-legacy",
+				identityBoundary: "transport-attempt",
 				logicalRequestId: "logical-pck",
 				decisionId: "decision-1",
 				sessionId: SESSION,
@@ -451,6 +479,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 					...decision,
 					executionSpanMs: undefined,
 					executionStartedAt: undefined,
+					executionStatus: "unavailable",
 				},
 			],
 			requests,
@@ -458,42 +487,34 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 		});
 		const record = receipt.records[0];
 		expect(record.compactionExecutionSpanMs).toBeUndefined();
+		expect(record.compactionExecutionStatus).toBe("unavailable");
 		const missing = record.missingObservations.find(
 			(item) => item.observation === "compaction execution span",
 		);
 		expect(missing?.classification).toBe("UNAVAILABLE_FROM_TRACE");
-		// Without the common clock, the attribution is NON-EXCLUSIVE.
+		// Without the common clock, the attribution is NON-EXCLUSIVE and
+		// no interval is claimed.
 		expect(record.criticalPath.exclusive).toBe(false);
-		expect(record.criticalPath.exclusiveCriticalPathMs).toBeUndefined();
+		expect(record.criticalPath.intervalOverlapMs).toBeUndefined();
 	});
 
-	it("refuses an exclusive attribution when the intervals OVERLAP", () => {
+	it("never claims an EXCLUSIVE contribution from an interval overlap", () => {
 		const { decision, requests } = fixture();
-		// An ordinary request whose interval overlaps the PCK attempt's.
-		const overlapping: PhysicalRequestObservation[] = [
-			...requests,
-			{
-				physicalRequestId: "phys-overlapping",
-				sessionId: SESSION,
-				runCohortId: COHORT,
-				startedAt: "2026-11-26T12:00:11.000Z",
-				durationMs: 900,
-				purpose: "ordinary",
-			},
-		];
 		const receipt = correlate({
 			decisions: [decision],
-			requests: overlapping,
+			requests,
 			evidenceKind: "SYNTHETIC",
 		});
 		const record = receipt.records[0];
 		expect(record.criticalPath.exclusive).toBe(false);
-		expect(record.criticalPath.exclusiveCriticalPathMs).toBeUndefined();
+		// The attempt lies inside the compaction's interval: the
+		// intersection is 1 200 ms and it is NOT an exclusive claim.
+		expect(record.criticalPath.intervalOverlapMs).toBe(1_200);
 		expect(record.criticalPath.attemptDurationMs).toBe(1_200);
-		expect(record.criticalPath.reason).toContain("overlaps");
+		expect(record.criticalPath.reason).toContain("NOT attributed exclusively");
 	});
 
-	it("reports PCK as NOT EXECUTED when the feature was disabled", () => {
+	it("classifies the PCK attempt as NOT OBSERVED when the feature was disabled", () => {
 		const { decision, requests } = fixture();
 		const receipt = correlate({
 			decisions: [decision],
@@ -501,7 +522,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 			evidenceKind: "SYNTHETIC",
 		});
 		const record = receipt.records[0];
-		expect(record.pckExecuted).toBe(false);
+		expect(record.pckExecutionStatus).toBe("unavailable");
 		expect(record.selectedRoute).toBeUndefined();
 		expect(record.cacheDonor.basis).toBe("unavailable");
 	});
@@ -537,6 +558,7 @@ describe("PCK / cache-reuse / compaction-latency correlator — NEGATIVE control
 			...requests,
 			{
 				physicalRequestId: "phys-tied",
+				identityBoundary: "transport-attempt",
 				sessionId: SESSION,
 				runCohortId: COHORT,
 				startedAt: "2026-11-26T12:00:00.000Z",

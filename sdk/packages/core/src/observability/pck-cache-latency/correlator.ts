@@ -6,41 +6,38 @@
  *
  * ## What it consumes
  *
- * The observations the EXISTING instrumentation already writes:
- *
- *   - the PCK prefix capture (`pck-prefix-capture.jsonl`),
- *   - the provider usage observability capture,
- *   - the prefix forensics capture,
- *   - the Round C latency trace.
- *
- * Nothing new is captured. This module is an ANALYZER, not a capture
- * subsystem, and it is not imported by production code.
+ * The observations the EXISTING instrumentation already writes: the
+ * PCK prefix capture, the provider usage-observability capture and the
+ * Round C latency trace. Nothing new is captured. This module is an
+ * ANALYZER, not a capture subsystem, and it is not imported by
+ * production code.
  *
  * ## The distinctions it preserves
  *
- * The correlator keeps these APART, because collapsing them is exactly
- * the misattribution this ACT exists to prevent:
- *
  *   1. the LOGICAL PARENT request being prepared
  *      (`preparationRequestId`) — NOT automatically the cache donor;
- *   2. the ACTUAL PHYSICAL request executed BEFORE compaction — the
- *      previous turn's dispatch, which is a candidate cache donor;
+ *   2. the ACTUAL PHYSICAL request executed BEFORE compaction;
  *   3. the PCK LOGICAL request identity and its PHYSICAL attempts;
  *   4. the COMPACTION decision and its execution span;
- *   5. the ORDINARY physical request dispatched AFTER compaction — the
- *      parent, dispatched with the compacted transcript.
- *
- * The parent (1) and the post-compaction request (5) are the SAME
- * logical request at different points in its life, so the correlator
- * never reports the parent as the preceding physical request.
+ *   5. the ORDINARY request dispatched AFTER compaction.
  *
  * ## The refusal discipline
  *
  * A missing measurement is never a zero, an ambiguous join is never
- * resolved by taking the first match, and an unavailable ratio is
- * absent rather than defaulted.
+ * resolved by taking the first match, an unavailable ratio is absent
+ * rather than defaulted, and the ABSENCE of an observation is never
+ * reported as evidence of non-execution.
  */
 
+import {
+	type ConflictingPhysicalIdentity,
+	compareScope,
+	reconcileObservations,
+	scopeIsAbsent,
+} from "./identity";
+import { computeAttemptPopulation } from "./population";
+import { attributeCriticalPath } from "./timing";
+import { deriveTokenAccounting } from "./token-accounting";
 import {
 	CAPTURE_INSUFFICIENT,
 	type CacheDonorRecord,
@@ -48,98 +45,23 @@ import {
 	type CompactionDecisionObservation,
 	type CorrelationEvidenceKind,
 	type CorrelationReceipt,
-	type CriticalPathAttribution,
+	type InputQualification,
 	type MissingObservation,
 	type PckAttemptRecord,
+	type PckExecutionStatus,
 	type PckRoute,
 	type PhysicalRequestObservation,
 	type RequestIdentity,
-	type TokenAccounting,
-	type TokenAccountingSemantics,
 	UNAVAILABLE_FROM_TRACE,
 } from "./types";
 
 /** The correlator's own identity, bound into every receipt. */
-export const CORRELATOR_ID = "pck-cache-latency-correlator/1" as const;
+export const CORRELATOR_ID = "pck-cache-latency-correlator/2" as const;
 
 /** The receipt schema version. */
-export const CORRELATOR_SCHEMA_VERSION = 1 as const;
+export const CORRELATOR_SCHEMA_VERSION = 2 as const;
 
-/**
- * Derive the token accounting of ONE request.
- *
- * ## The refusal rule
- *
- * The reuse ratio is derived ONLY when BOTH of these hold:
- *
- *   - the accounting semantics are known, so the denominator is
- *     unambiguous; and
- *   - the cache-read measurement is present.
- *
- * When the cache measurement is absent the ratio is ABSENT — never
- * zero. When the semantics are unknown the raw values are PRESERVED
- * and the ratio is REFUSED, because a ratio computed across an unknown
- * denominator is a fabricated number.
- *
- * ## The normalization
- *
- * `input-includes-cache` means the provider's input count already
- * contains the cached tokens, so the total is the reported input count
- * and the uncached part is the total minus the cache reads.
- *
- * `input-excludes-cache` means the provider's input count covers only
- * the uncached part, so the total is the reported input count plus the
- * cache reads and the cache writes.
- */
-export function deriveTokenAccounting(
-	request: PhysicalRequestObservation,
-): TokenAccounting {
-	const semantics: TokenAccountingSemantics =
-		request.accountingSemantics ?? "unavailable";
-	const cacheReadTokens = request.cacheReadTokens;
-	const cacheWriteTokens = request.cacheWriteTokens;
-	const reportedInput = request.inputTokens;
-
-	if (semantics === "unavailable" || reportedInput === undefined) {
-		// The RAW values survive. The derived ones do not exist.
-		return {
-			...(cacheReadTokens !== undefined ? { cacheReadTokens } : {}),
-			...(cacheWriteTokens !== undefined ? { cacheWriteTokens } : {}),
-			accountingSemantics: semantics,
-		};
-	}
-
-	const totalInputTokens =
-		semantics === "input-includes-cache"
-			? reportedInput
-			: reportedInput + (cacheReadTokens ?? 0) + (cacheWriteTokens ?? 0);
-
-	// A negative or impossible accounting is REFUSED rather than
-	// reported: the numbers contradict each other.
-	const uncachedInputTokens = totalInputTokens - (cacheReadTokens ?? 0);
-	if (uncachedInputTokens < 0) {
-		return {
-			...(cacheReadTokens !== undefined ? { cacheReadTokens } : {}),
-			...(cacheWriteTokens !== undefined ? { cacheWriteTokens } : {}),
-			totalInputTokens,
-			accountingSemantics: semantics,
-		};
-	}
-
-	const cacheReuseRatio =
-		cacheReadTokens !== undefined && totalInputTokens > 0
-			? cacheReadTokens / totalInputTokens
-			: undefined;
-
-	return {
-		totalInputTokens,
-		...(cacheReadTokens !== undefined ? { cacheReadTokens } : {}),
-		...(cacheWriteTokens !== undefined ? { cacheWriteTokens } : {}),
-		uncachedInputTokens,
-		...(cacheReuseRatio !== undefined ? { cacheReuseRatio } : {}),
-		accountingSemantics: semantics,
-	};
-}
+export { deriveTokenAccounting } from "./token-accounting";
 
 /**
  * Project a physical request into the receipt's identity shape.
@@ -149,6 +71,7 @@ export function toRequestIdentity(
 ): RequestIdentity {
 	return {
 		physicalRequestId: request.physicalRequestId,
+		identityBoundary: request.identityBoundary,
 		...(request.logicalRequestId !== undefined
 			? { logicalRequestId: request.logicalRequestId }
 			: {}),
@@ -174,132 +97,103 @@ export function toRequestIdentity(
 
 /**
  * The input bundle the correlator reads.
- *
- * It is the NORMALIZED projection of the existing capture artifacts:
- * the PCK prefix capture, the provider usage-observability capture, the
- * prefix-forensics capture and the Round C latency trace.
  */
 export interface CorrelatorInput {
 	/** The compaction decisions the artifacts describe. */
 	readonly decisions: readonly CompactionDecisionObservation[];
 	/** The physical provider requests the artifacts describe. */
 	readonly requests: readonly PhysicalRequestObservation[];
-	/** The evidence kind of the bundle. */
+	/**
+	 * The evidence kind of the bundle.
+	 *
+	 * The SAFE DEFAULT is UNVERIFIED: a bundle is LIVE only when the
+	 * operator established a source-bound capture receipt for it.
+	 */
 	readonly evidenceKind?: CorrelationEvidenceKind;
+	/** The qualification of the input bundle. */
+	readonly qualification?: InputQualification;
 }
 
 /**
- * Whether two half-open intervals OVERLAP.
- *
- * A zero-length interval never overlaps: it has no interior.
+ * The DEFAULT qualification of a bundle that carried no provenance.
  */
-function intervalsOverlap(
-	aStart: number,
-	aEnd: number,
-	bStart: number,
-	bEnd: number,
-): boolean {
-	return aStart < bEnd && bStart < aEnd;
+function defaultQualification(
+	evidenceKind: CorrelationEvidenceKind,
+): InputQualification {
+	return {
+		evidenceKind,
+		complete: false,
+		provenance: "none",
+		reasons: [
+			"no operator input manifest was supplied, so the bundle's provenance is not established and the bundle is not classified LIVE",
+		],
+		loaderFailureCount: 0,
+		loaderFailureReasons: [],
+	};
 }
 
 /**
- * A physical request identity that the artifacts disagree about.
- *
- * Two records claim the same physical identity but describe different
- * things — different session, different cohort, different token
- * accounting. Such an identity is NOT resolved by taking the first
- * record: it is REJECTED.
+ * Parse an instant into milliseconds, or return NaN.
  */
-export interface ConflictingPhysicalIdentity {
-	readonly physicalRequestId: string;
-	readonly reason: string;
-}
-
-/**
- * Find the physical identities the artifacts CONFLICT about.
- *
- * The check is deliberately strict: a physical identity is expected to
- * be unique, so a second record carrying the same identity is either
- * a duplicate of the first (harmless) or a genuine conflict (not
- * harmless). A duplicate whose OBSERVED values agree is collapsed; a
- * duplicate whose values disagree is reported.
- */
-export function findConflictingPhysicalIdentities(
-	requests: readonly PhysicalRequestObservation[],
-): ConflictingPhysicalIdentity[] {
-	const conflicts: ConflictingPhysicalIdentity[] = [];
-	const byIdentity = new Map<string, PhysicalRequestObservation[]>();
-	for (const request of requests) {
-		const bucket = byIdentity.get(request.physicalRequestId);
-		if (bucket === undefined) {
-			byIdentity.set(request.physicalRequestId, [request]);
-		} else {
-			bucket.push(request);
-		}
+function instantMs(value: string | undefined): number {
+	if (value === undefined) {
+		return Number.NaN;
 	}
-	for (const [physicalRequestId, bucket] of byIdentity) {
-		if (bucket.length < 2) {
-			continue;
-		}
-		const first = bucket[0];
-		for (const other of bucket.slice(1)) {
-			if (other.sessionId !== first.sessionId) {
-				conflicts.push({
-					physicalRequestId,
-					reason: `the identity appears in two sessions (${first.sessionId ?? "unknown"} and ${other.sessionId ?? "unknown"})`,
-				});
-				break;
-			}
-			if (other.runCohortId !== first.runCohortId) {
-				conflicts.push({
-					physicalRequestId,
-					reason: `the identity appears in two run cohorts (${first.runCohortId ?? "unknown"} and ${other.runCohortId ?? "unknown"})`,
-				});
-				break;
-			}
-			if (
-				other.inputTokens !== first.inputTokens ||
-				other.cacheReadTokens !== first.cacheReadTokens ||
-				other.logicalRequestId !== first.logicalRequestId
-			) {
-				conflicts.push({
-					physicalRequestId,
-					reason:
-						"the identity carries conflicting token accounting or logical-request identity",
-				});
-				break;
-			}
-		}
-	}
-	return conflicts;
+	const parsed = Date.parse(value);
+	return Number.isNaN(parsed) ? Number.NaN : parsed;
 }
 
 /**
- * The RESULT of selecting the PRECEDING physical request.
- *
- * The selection is by IDENTITY, never by chronology alone: the
- * preceding request is the one that shares the DECISION's preparation
- * identity and was dispatched BEFORE the compaction's execution span.
+ * The RESULT of selecting a related ordinary request.
  */
-interface PrecedingSelection {
+interface Selection {
 	readonly request?: PhysicalRequestObservation;
 	readonly reason: string;
 }
 
 /**
- * Select the physical request that executed BEFORE the compaction.
+ * Whether an observation is in the decision's POSITIVELY ESTABLISHED
+ * scope.
  *
- * ## The rule
+ * A missing scope is NOT a wildcard: an observation that does not
+ * carry the decision's session is not silently accepted as being in
+ * it.
+ */
+function scopeVerdict(
+	decision: CompactionDecisionObservation,
+	request: PhysicalRequestObservation,
+): "match" | "conflict" | "unscoped" {
+	return compareScope(
+		{
+			...(decision.sessionId !== undefined
+				? { sessionId: decision.sessionId }
+				: {}),
+			...(decision.runCohortId !== undefined
+				? { runCohortId: decision.runCohortId }
+				: {}),
+		},
+		{
+			...(request.sessionId !== undefined
+				? { sessionId: request.sessionId }
+				: {}),
+			...(request.runCohortId !== undefined
+				? { runCohortId: request.runCohortId }
+				: {}),
+		},
+	);
+}
+
+/**
+ * Select the ordinary request that executed BEFORE the compaction.
  *
- * A candidate is one that
+ * A candidate must
  *
- *   - shares the decision's session and cohort,
- *   - is an ORDINARY request (not a PCK auxiliary one),
- *   - carries a preparation identity DIFFERENT from the decision's
- *     preparation identity — because the decision's own preparation
- *     identity is the LOGICAL PARENT, and the parent is not
- *     automatically the donor; and
- *   - was dispatched before the compaction's execution started.
+ *   - be an ORDINARY request;
+ *   - be in the decision's positively established scope;
+ *   - carry a preparation identity DIFFERENT from the decision's own
+ *     preparation identity — that identity is the LOGICAL PARENT, and
+ *     the parent is not automatically the donor; and
+ *   - have been DISPATCHED before the compaction's execution started.
  *
  * When the candidates disagree — several equally-plausible requests —
  * the selection is REFUSED rather than resolved by taking the first.
@@ -307,52 +201,32 @@ interface PrecedingSelection {
 function selectPrecedingRequest(
 	decision: CompactionDecisionObservation,
 	requests: readonly PhysicalRequestObservation[],
-): PrecedingSelection {
+): Selection {
 	const ordinary = requests.filter(
-		(request) => request.purpose !== "pck" && request.purpose !== undefined,
+		(request) =>
+			request.purpose === "ordinary" && request.purpose !== undefined,
 	);
-	const sameScope = ordinary.filter((request) => {
-		if (
-			decision.sessionId !== undefined &&
-			request.sessionId !== undefined &&
-			request.sessionId !== decision.sessionId
-		) {
-			return false;
-		}
-		if (
-			decision.runCohortId !== undefined &&
-			request.runCohortId !== undefined &&
-			request.runCohortId !== decision.runCohortId
-		) {
-			return false;
-		}
-		return true;
-	});
-
-	// The decision's own preparation identity names the LOGICAL PARENT.
-	// It is excluded explicitly, so it can never be mistaken for the
-	// preceding physical request.
-	const distinctFromParent = sameScope.filter(
+	const scoped = ordinary.filter(
+		(request) => scopeVerdict(decision, request) === "match",
+	);
+	const distinctFromParent = scoped.filter(
 		(request) =>
 			decision.preparationRequestId === undefined ||
 			request.preparationRequestId !== decision.preparationRequestId,
 	);
 
-	const decisionStartMs = decision.executionStartedAt
-		? Date.parse(decision.executionStartedAt)
-		: decision.observedAt
-			? Date.parse(decision.observedAt)
-			: Number.NaN;
+	const decisionStartMs = instantMs(
+		decision.executionStartedAt ?? decision.observedAt,
+	);
+	if (Number.isNaN(decisionStartMs)) {
+		return {
+			reason:
+				"the decision carries no established instant, so no request can be placed before it",
+		};
+	}
 
 	const dispatchedBefore = distinctFromParent.filter((request) => {
-		if (Number.isNaN(decisionStartMs)) {
-			// Without a decision instant, no request can be placed
-			// BEFORE the decision by observation.
-			return false;
-		}
-		const requestStartMs = request.startedAt
-			? Date.parse(request.startedAt)
-			: Number.NaN;
+		const requestStartMs = instantMs(request.startedAt);
 		if (Number.isNaN(requestStartMs)) {
 			return false;
 		}
@@ -362,19 +236,17 @@ function selectPrecedingRequest(
 	if (dispatchedBefore.length === 0) {
 		return {
 			reason:
-				"no ordinary physical request was dispatched before the compaction's execution with a distinct preparation identity",
+				"no ordinary physical request in the decision's scope was dispatched before the compaction's execution with a distinct preparation identity",
 		};
 	}
 
-	// The LATEST such request is the immediately preceding one. If two
-	// share that instant, the selection is ambiguous and refused.
 	const sorted = [...dispatchedBefore].sort(
-		(a, b) => Date.parse(a.startedAt ?? "") - Date.parse(b.startedAt ?? ""),
+		(a, b) => instantMs(a.startedAt) - instantMs(b.startedAt),
 	);
 	const latest = sorted[sorted.length - 1];
-	const latestMs = Date.parse(latest.startedAt ?? "");
+	const latestMs = instantMs(latest.startedAt);
 	const tied = sorted.filter(
-		(request) => Date.parse(request.startedAt ?? "") === latestMs,
+		(request) => instantMs(request.startedAt) === latestMs,
 	);
 	if (tied.length > 1) {
 		return {
@@ -384,24 +256,27 @@ function selectPrecedingRequest(
 	return {
 		request: latest,
 		reason:
-			"the latest ordinary physical request dispatched before the compaction's execution, with a preparation identity distinct from the logical parent",
+			"the latest ordinary physical request in the decision's scope dispatched before the compaction's execution, with a preparation identity distinct from the logical parent",
 	};
 }
 
 /**
- * Select the ORDINARY physical request dispatched AFTER the compaction.
+ * Select the ORDINARY request dispatched AFTER the compaction.
  *
- * It is the request whose preparation identity EQUALS the decision's
- * preparation identity: the logical parent, dispatched for real once
- * the compaction had rewritten the transcript.
+ * It must carry the decision's preparation identity — the logical
+ * parent, dispatched for real once the compaction had rewritten the
+ * transcript — AND it must have been dispatched AFTER the compaction's
+ * execution ENDED. The preparation association alone is not enough: a
+ * parent dispatched BEFORE the compaction is not a post-compaction
+ * dispatch.
  *
  * The post-compaction request is NEVER a cache donor: it runs after
- * the reuse it would explain, so it cannot have caused it.
+ * the reuse it would explain.
  */
 function selectPostCompactionRequest(
 	decision: CompactionDecisionObservation,
 	requests: readonly PhysicalRequestObservation[],
-): PrecedingSelection {
+): Selection {
 	if (decision.preparationRequestId === undefined) {
 		return {
 			reason:
@@ -410,24 +285,47 @@ function selectPostCompactionRequest(
 	}
 	const candidates = requests.filter(
 		(request) =>
-			request.purpose !== "pck" &&
+			request.purpose === "ordinary" &&
+			scopeVerdict(decision, request) === "match" &&
 			request.preparationRequestId === decision.preparationRequestId,
 	);
 	if (candidates.length === 0) {
 		return {
 			reason:
-				"no ordinary physical request carries the decision's preparation identity",
+				"no ordinary physical request in the decision's scope carries the decision's preparation identity",
 		};
 	}
-	if (candidates.length > 1) {
+	const decisionStartMs = instantMs(decision.executionStartedAt);
+	const spanMs = decision.executionSpanMs;
+	if (Number.isNaN(decisionStartMs) || spanMs === undefined) {
 		return {
-			reason: `the post-compaction dispatch is ambiguous: ${candidates.length} physical requests carry the decision's preparation identity`,
+			reason:
+				"the compaction's execution interval is unavailable, so the post-compaction CHRONOLOGY cannot be established and the preparation association alone is not accepted",
+		};
+	}
+	const compactionEndMs = decisionStartMs + spanMs;
+	const dispatchedAfter = candidates.filter((request) => {
+		const requestStartMs = instantMs(request.startedAt);
+		if (Number.isNaN(requestStartMs)) {
+			return false;
+		}
+		return requestStartMs >= compactionEndMs;
+	});
+	if (dispatchedAfter.length === 0) {
+		return {
+			reason:
+				"no ordinary physical request carrying the decision's preparation identity was dispatched after the compaction's execution ended",
+		};
+	}
+	if (dispatchedAfter.length > 1) {
+		return {
+			reason: `the post-compaction dispatch is ambiguous: ${dispatchedAfter.length} physical requests carry the decision's preparation identity after the compaction`,
 		};
 	}
 	return {
-		request: candidates[0],
+		request: dispatchedAfter[0],
 		reason:
-			"the ordinary physical request carrying the decision's preparation identity, dispatched after the compaction",
+			"the ordinary physical request carrying the decision's preparation identity and dispatched after the compaction's execution ended",
 	};
 }
 
@@ -436,14 +334,12 @@ function selectPostCompactionRequest(
  *
  * ## The rule
  *
- * The donor is ESTABLISHED only when the artifacts carry a PREFIX
- * identity that the PCK attempt and the candidate share: two requests
- * with the same prefix fingerprint belong to the same CACHE DOMAIN, so
- * the donor is identified by identity.
- *
- * Without a shared prefix identity the donor can only be INFERRED from
- * ordering, and that is reported as such — ordering is chronology,
- * not causal identity.
+ * A matching PREFIX fingerprint establishes PREFIX COMPATIBILITY only:
+ * it says that two requests belong to the same cache domain, not that
+ * one of them populated the other's cache. The donor is therefore only
+ * ever INFERRED (by dispatch order) or UNAVAILABLE here, unless
+ * native engine evidence establishes it — which no artifact in this
+ * bundle provides.
  */
 function identifyCacheDonor(
 	pckAttempt: PckAttemptRecord | undefined,
@@ -472,120 +368,16 @@ function identifyCacheDonor(
 	) {
 		return {
 			request: toRequestIdentity(preceding),
-			basis: "established",
+			basis: "inferred",
 			reason:
-				"the PCK attempt and the preceding physical request share one prefix identity, so they belong to the same cache domain",
+				"the PCK attempt and the preceding physical request share one prefix fingerprint, which establishes PREFIX COMPATIBILITY only; no native engine evidence establishes the cache donor",
 		};
 	}
 	return {
 		request: toRequestIdentity(preceding),
 		basis: "inferred",
 		reason:
-			"the preceding physical request was identified by dispatch order only; no shared prefix identity establishes that it is the cache donor",
-	};
-}
-
-/**
- * Attribute a PCK attempt's duration to the compaction's CRITICAL PATH.
- *
- * ## The exclusive-attribution rule
- *
- * An EXCLUSIVE attribution requires COMMON-CLOCK interval evidence:
- *
- *   - the compaction's execution interval (its start and its span), and
- *   - the attempt's interval (its start and its duration),
- *
- * AND the attempt's interval must not OVERLAP another measured
- * interval that belongs to the same critical path. When it does
- * overlap, the durations are NOT subtracted blindly: the attribution
- * is reported as NON-EXCLUSIVE, because the shared time cannot be
- * attributed to one without the other.
- *
- * When the common-clock evidence is absent, the measured attempt
- * duration is reported with a NON-EXCLUSIVE attribution.
- */
-function attributeCriticalPath(
-	decision: CompactionDecisionObservation,
-	attempts: readonly PckAttemptRecord[],
-	otherIntervals: readonly {
-		readonly startMs: number;
-		readonly endMs: number;
-	}[],
-): CriticalPathAttribution {
-	const measured = attempts.find((attempt) => attempt.durationMs !== undefined);
-	if (measured?.durationMs === undefined) {
-		return {
-			exclusive: false,
-			reason:
-				"no PCK attempt duration was measured, so no critical-path contribution can be attributed",
-		};
-	}
-	const attemptDurationMs = measured.durationMs;
-
-	const decisionStartMs = decision.executionStartedAt
-		? Date.parse(decision.executionStartedAt)
-		: Number.NaN;
-	const spanMs = decision.executionSpanMs;
-	const attemptStartMs = measured.startedAt
-		? Date.parse(measured.startedAt)
-		: Number.NaN;
-
-	if (
-		Number.isNaN(decisionStartMs) ||
-		spanMs === undefined ||
-		Number.isNaN(attemptStartMs)
-	) {
-		return {
-			attemptDurationMs,
-			exclusive: false,
-			reason:
-				"the common-clock interval evidence is unavailable, so the attempt duration is reported as a non-exclusive attribution",
-		};
-	}
-
-	const attemptEndMs = attemptStartMs + attemptDurationMs;
-	const compactionEndMs = decisionStartMs + spanMs;
-
-	const overlapsCompaction = intervalsOverlap(
-		attemptStartMs,
-		attemptEndMs,
-		decisionStartMs,
-		compactionEndMs,
-	);
-	if (!overlapsCompaction) {
-		return {
-			attemptDurationMs,
-			exclusive: false,
-			reason:
-				"the PCK attempt's interval does not overlap the compaction's execution interval, so it contributes nothing to the compaction's critical path",
-		};
-	}
-
-	const overlapsOther = otherIntervals.some((interval) =>
-		intervalsOverlap(
-			attemptStartMs,
-			attemptEndMs,
-			interval.startMs,
-			interval.endMs,
-		),
-	);
-	if (overlapsOther) {
-		return {
-			attemptDurationMs,
-			exclusive: false,
-			reason:
-				"the PCK attempt's interval overlaps another measured interval on the critical path, so the shared time cannot be attributed exclusively",
-		};
-	}
-
-	// The attempt lies INSIDE the compaction's execution interval, so
-	// its whole duration is on the critical path.
-	return {
-		attemptDurationMs,
-		exclusiveCriticalPathMs: attemptDurationMs,
-		exclusive: true,
-		reason:
-			"the PCK attempt's interval lies inside the compaction's execution interval and overlaps no other measured interval, so its whole duration is on the compaction's critical path",
+			"the preceding physical request was identified by dispatch order only; no native engine evidence establishes that it is the cache donor",
 	};
 }
 
@@ -594,39 +386,75 @@ function attributeCriticalPath(
  *
  * ## What the receipt establishes, and what it refuses
  *
- * Every per-decision record answers the questions the ACT asks, in
- * the order the ACT asks them, and states explicitly what it could
- * NOT establish. In particular:
+ * Every per-decision record states explicitly what it could NOT
+ * establish. In particular:
  *
- *   - `pckExecuted` is true only when a PCK physical attempt was
- *     actually OBSERVED — an enabled switch is not proof of
- *     execution;
- *   - `selectedRoute` is the route the attempt ACTUALLY took, not the
- *     route an operator enabled;
- *   - the cache donor's basis is `established` only when a shared
- *     prefix identity proves it, and `inferred` otherwise;
+ *   - `pckExecutionStatus` is `observed` only when a PCK physical
+ *     attempt was actually OBSERVED — an enabled switch is not proof
+ *     of execution, and the absence of an observation is not proof of
+ *     non-execution;
+ *   - `selectedRoute` is the route the attempt ACTUALLY took;
+ *   - the cache donor's basis is never `established` without native
+ *     engine evidence;
  *   - a missing cache measurement never becomes a zero, and an
  *     unavailable ratio stays absent.
  */
 export function correlate(input: CorrelatorInput): CorrelationReceipt {
-	const evidenceKind = input.evidenceKind ?? "LIVE";
-	const conflicts = findConflictingPhysicalIdentities(input.requests);
-	const conflictingIds = new Set(
-		conflicts.map((conflict) => conflict.physicalRequestId),
-	);
-	const usableRequests = input.requests.filter(
-		(request) => !conflictingIds.has(request.physicalRequestId),
+	const evidenceKind: CorrelationEvidenceKind =
+		input.evidenceKind ?? "UNVERIFIED";
+
+	const reconciled = reconcileObservations(input.requests);
+	const conflicts: ConflictingPhysicalIdentity[] = [...reconciled.conflicts];
+
+	// The DECISION identities are reconciled too: two observations of
+	// one decision that disagree about its scope are a conflict, not a
+	// silent merge.
+	const decisionsById = new Map<string, CompactionDecisionObservation[]>();
+	for (const decision of input.decisions) {
+		const bucket = decisionsById.get(decision.decisionId);
+		if (bucket === undefined) {
+			decisionsById.set(decision.decisionId, [decision]);
+		} else {
+			bucket.push(decision);
+		}
+	}
+	const decisions: CompactionDecisionObservation[] = [];
+	for (const [decisionId, bucket] of decisionsById) {
+		const first = bucket[0];
+		const conflicting = bucket.some(
+			(other) =>
+				other.sessionId !== first.sessionId ||
+				other.runCohortId !== first.runCohortId,
+		);
+		if (conflicting) {
+			conflicts.push({
+				physicalRequestId: decisionId,
+				reason:
+					"the same decision identity is described by observations that disagree about its session or run cohort",
+			});
+			continue;
+		}
+		decisions.push(first);
+	}
+
+	const records = decisions.map((decision) =>
+		correlateDecision(
+			decision,
+			reconciled.observations,
+			conflicts,
+			evidenceKind,
+		),
 	);
 
-	const records = input.decisions.map((decision) =>
-		correlateDecision(decision, usableRequests, conflicts, evidenceKind),
-	);
+	const qualification =
+		input.qualification ?? defaultQualification(evidenceKind);
 
 	return {
 		schemaVersion: CORRELATOR_SCHEMA_VERSION,
 		evidenceKind,
 		correlatorId: CORRELATOR_ID,
 		decisionCount: records.length,
+		inputQualification: qualification,
 		records,
 	};
 }
@@ -643,11 +471,45 @@ function correlateDecision(
 	const missing: MissingObservation[] = [];
 
 	// The PCK attempts are the physical requests the capture attributed
-	// to THIS decision. They are joined by the decision identity, never
-	// by proximity.
-	const attemptRequests = requests.filter(
+	// to THIS decision. They are joined by the decision identity and
+	// scoped by the identities that are POSITIVELY established.
+	const attemptCandidates = requests.filter(
 		(request) => request.decisionId === decision.decisionId,
 	);
+	const attemptRequests: PhysicalRequestObservation[] = [];
+	for (const candidate of attemptCandidates) {
+		const verdict = scopeVerdict(decision, candidate);
+		if (verdict === "conflict") {
+			missing.push({
+				observation: `PCK physical attempt ${candidate.physicalRequestId}`,
+				classification: CAPTURE_INSUFFICIENT,
+				reason:
+					"the attempt's session or run cohort contradicts the decision's scope, so it was not associated with this decision",
+			});
+			continue;
+		}
+		if (
+			verdict === "unscoped" &&
+			!scopeIsAbsent({
+				...(decision.sessionId !== undefined
+					? { sessionId: decision.sessionId }
+					: {}),
+				...(decision.runCohortId !== undefined
+					? { runCohortId: decision.runCohortId }
+					: {}),
+			})
+		) {
+			missing.push({
+				observation: `PCK physical attempt ${candidate.physicalRequestId}`,
+				classification: CAPTURE_INSUFFICIENT,
+				reason:
+					"the attempt does not carry the decision's established scope, so the join is not positively scoped and a missing scope is not treated as a wildcard",
+			});
+			continue;
+		}
+		attemptRequests.push(candidate);
+	}
+
 	const pckAttempts: PckAttemptRecord[] = attemptRequests.map((request) => ({
 		physicalRequestId: request.physicalRequestId,
 		...(request.logicalRequestId !== undefined
@@ -672,7 +534,8 @@ function correlateDecision(
 			: {}),
 	}));
 
-	const pckExecuted = pckAttempts.length > 0;
+	const pckExecutionStatus: PckExecutionStatus =
+		pckAttempts.length > 0 ? "observed" : "unavailable";
 
 	// The ROUTE the attempt ACTUALLY took. When the attempts disagree,
 	// the route is AMBIGUOUS and the selection is refused.
@@ -697,17 +560,38 @@ function correlateDecision(
 		selectedRoute = decision.selectedRoute;
 	}
 
-	if (!pckExecuted) {
+	if (pckExecutionStatus === "unavailable") {
 		missing.push({
 			observation: "PCK auxiliary request",
 			classification: UNAVAILABLE_FROM_TRACE,
 			reason:
-				"no PCK physical attempt was observed for this decision, so PCK did not execute for it",
+				"no PCK physical attempt was OBSERVED for this decision; the absence of an observation is not evidence that PCK did not execute",
 		});
 	}
 
-	// The PRECEDING physical request. It is selected by identity, and
-	// the LOGICAL PARENT is explicitly excluded from the candidates.
+	// The ATTEMPT POPULATION, conserved.
+	const attemptPopulation = computeAttemptPopulation(
+		pckAttempts.map((attempt) => {
+			const source = attemptRequests.find(
+				(request) => request.physicalRequestId === attempt.physicalRequestId,
+			);
+			return {
+				physicalRequestId: attempt.physicalRequestId,
+				...(source?.physicalAttemptCount !== undefined
+					? { declaredAttemptCount: source.physicalAttemptCount }
+					: {}),
+			};
+		}),
+	);
+	if (!attemptPopulation.coverageComplete) {
+		missing.push({
+			observation: "PCK physical attempt coverage",
+			classification: CAPTURE_INSUFFICIENT,
+			reason: attemptPopulation.note,
+		});
+	}
+
+	// The PRECEDING physical request.
 	const precedingSelection = selectPrecedingRequest(decision, requests);
 	if (precedingSelection.request === undefined) {
 		missing.push({
@@ -732,12 +616,12 @@ function correlateDecision(
 		pckAttempts[0],
 		precedingSelection.request,
 	);
-	if (cacheDonor.basis === "inferred") {
+	if (cacheDonor.basis !== "established") {
 		missing.push({
 			observation: "cache donor identity",
 			classification: UNAVAILABLE_FROM_TRACE,
 			reason:
-				"no shared prefix identity establishes the cache donor; the candidate was identified by dispatch order alone",
+				"no native engine evidence establishes the cache donor; a matching prefix fingerprint establishes prefix compatibility only",
 		});
 	}
 
@@ -756,7 +640,7 @@ function correlateDecision(
 	const enginePrefillEstablished = pckAttempts.some(
 		(attempt) => attempt.enginePrefillDurationMs !== undefined,
 	);
-	if (pckExecuted && !enginePrefillEstablished) {
+	if (pckExecutionStatus === "observed" && !enginePrefillEstablished) {
 		missing.push({
 			observation: "engine prefill duration",
 			classification: UNAVAILABLE_FROM_TRACE,
@@ -768,31 +652,13 @@ function correlateDecision(
 	// The conflicts the artifacts reported.
 	for (const conflict of conflicts) {
 		missing.push({
-			observation: `physical attempt identity ${conflict.physicalRequestId}`,
+			observation: `identity ${conflict.physicalRequestId}`,
 			classification: CAPTURE_INSUFFICIENT,
 			reason: `the artifacts disagree about this identity: ${conflict.reason}; the identity was rejected rather than resolved by taking the first record`,
 		});
 	}
 
-	// The critical-path attribution. The OTHER measured intervals are
-	// the ones the PCK attempt must not be subtracted against.
-	const otherIntervals = requests
-		.filter((request) => request.decisionId !== decision.decisionId)
-		.flatMap((request) => {
-			if (request.startedAt === undefined || request.durationMs === undefined) {
-				return [];
-			}
-			const startMs = Date.parse(request.startedAt);
-			if (Number.isNaN(startMs)) {
-				return [];
-			}
-			return [{ startMs, endMs: startMs + request.durationMs }];
-		});
-	const criticalPath = attributeCriticalPath(
-		decision,
-		pckAttempts,
-		otherIntervals,
-	);
+	const criticalPath = attributeCriticalPath(decision, pckAttempts);
 
 	const logicalRequestId =
 		decision.pckLogicalRequestId ??
@@ -818,7 +684,8 @@ function correlateDecision(
 		...(decision.inferencePolicyId !== undefined
 			? { inferencePolicyId: decision.inferencePolicyId }
 			: {}),
-		pckExecuted,
+		compactionExecutionStatus: decision.executionStatus,
+		pckExecutionStatus,
 		...(logicalRequestId !== undefined
 			? { pckLogicalRequestId: logicalRequestId }
 			: {}),
@@ -840,6 +707,7 @@ function correlateDecision(
 			? { compactionExecutionSpanMs: decision.executionSpanMs }
 			: {}),
 		criticalPath,
+		attemptPopulation,
 		...(decision.extractionOutcome !== undefined
 			? { extractionOutcome: decision.extractionOutcome }
 			: {}),

@@ -5,13 +5,12 @@
  *
  * ## The report's discipline
  *
- * The report answers the ACT's questions in the order the ACT asks
- * them, and it states the UNKNOWN as explicitly as the known. A
- * number that is absent from the receipt is absent from the report
- * too — the report never fills a gap with a plausible-looking value.
+ * The report states the UNKNOWN as explicitly as the known. A number
+ * that is absent from the receipt is absent from the report too — the
+ * report never fills a gap with a plausible-looking value.
  *
- * A SYNTHETIC receipt is labelled SYNTHETIC in the first line, so a
- * synthetic result can never be read as a live one.
+ * The evidence kind is printed in the first lines, so a SYNTHETIC or
+ * UNVERIFIED result can never be read as a live one.
  */
 
 import type { CorrelationReceipt } from "./types";
@@ -42,15 +41,37 @@ export function renderCorrelationReport(receipt: CorrelationReceipt): string {
 	lines.push(`- Correlator: \`${receipt.correlatorId}\``);
 	lines.push(`- Evidence kind: **${receipt.evidenceKind}**`);
 	lines.push(`- Decisions covered: ${receipt.decisionCount}`);
+	lines.push(
+		`- Input bundle complete: **${receipt.inputQualification.complete ? "YES" : "NO"}**`,
+	);
+	lines.push(`- Provenance: ${receipt.inputQualification.provenance}`);
 	lines.push("");
 
 	if (receipt.evidenceKind !== "LIVE") {
 		lines.push(
-			"> This report is SYNTHETIC/STRUCTURAL. It qualifies the ANALYZER only.",
+			"> This report is SYNTHETIC / STRUCTURAL / UNVERIFIED. It qualifies the ANALYZER only.",
 		);
 		lines.push(
 			"> It establishes NO fact about live cache residency or live performance.",
 		);
+		lines.push("");
+	}
+
+	if (receipt.inputQualification.reasons.length > 0) {
+		lines.push(`### Input qualification`);
+		lines.push("");
+		for (const reason of receipt.inputQualification.reasons) {
+			lines.push(`- ${reason}`);
+		}
+		lines.push("");
+	}
+
+	if (receipt.inputQualification.loaderFailureCount > 0) {
+		lines.push(`### Loader failures`);
+		lines.push("");
+		for (const reason of receipt.inputQualification.loaderFailureReasons) {
+			lines.push(`- ${reason}`);
+		}
 		lines.push("");
 	}
 
@@ -60,16 +81,19 @@ export function renderCorrelationReport(receipt: CorrelationReceipt): string {
 		lines.push(`| Question | Answer |`);
 		lines.push(`| --- | --- |`);
 		lines.push(
-			`| 1. Did PCK actually execute? | ${record.pckExecuted ? "YES" : "NO"} |`,
+			`| 1. Was a PCK attempt OBSERVED? | ${record.pckExecutionStatus === "observed" ? "YES" : "NOT ESTABLISHED (no attempt observed)"} |`,
+		);
+		lines.push(
+			`| 1a. Was the compaction EXECUTION observed? | ${record.compactionExecutionStatus} |`,
 		);
 		lines.push(
 			`| 2. Which route executed? | ${record.selectedRoute ?? "UNAVAILABLE_FROM_TRACE"} |`,
 		);
 		lines.push(
-			`| 3. Positively correlated with the compaction? | ${record.pckExecuted ? "YES" : "NO"} |`,
+			`| 3. Positively correlated with the compaction? | ${record.pckExecutionStatus === "observed" ? "YES" : "NO"} |`,
 		);
 		lines.push(
-			`| 4. How many physical attempts? | ${record.pckAttempts.length} |`,
+			`| 4. How many physical attempts? | ${record.attemptPopulation.observedUniqueAttemptCount} observed unique (declared: ${optional(record.attemptPopulation.declaredAttemptCount)}, missing: ${optional(record.attemptPopulation.missingAttemptCount)}) |`,
 		);
 		const attempt = record.pckAttempts[0];
 		lines.push(
@@ -83,7 +107,7 @@ export function renderCorrelationReport(receipt: CorrelationReceipt): string {
 			`| 8. How much time was spent in PCK? | ${optional(record.criticalPath.attemptDurationMs)} ms |`,
 		);
 		lines.push(
-			`| 9. Exclusively on the compaction's critical path? | ${optional(record.criticalPath.exclusiveCriticalPathMs)} ms (exclusive: ${record.criticalPath.exclusive}) |`,
+			`| 9. Exclusively on the compaction's critical path? | NO — the attribution is non-exclusive; measured interval overlap ${optional(record.criticalPath.intervalOverlapMs)} ms |`,
 		);
 		lines.push(
 			`| 10. Actual engine prefill duration? | ${optional(attempt?.enginePrefillDurationMs)} ms |`,
@@ -110,6 +134,11 @@ export function renderCorrelationReport(receipt: CorrelationReceipt): string {
 			}
 			lines.push("");
 		}
+
+		lines.push(`### Attempt population`);
+		lines.push("");
+		lines.push(record.attemptPopulation.note);
+		lines.push("");
 
 		if (record.missingObservations.length > 0) {
 			lines.push("### Missing observations");
