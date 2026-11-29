@@ -20,9 +20,17 @@
  */
 
 import {
+	effectRequiresPersistence,
+	snapshotValid,
+	specToWire,
+	TWLIdentityError,
+	type TWLItemSpecInput,
+	type TWLOpenOptions,
+	type TWLOpOutcome,
+} from "./contracts"
+import {
 	loadTaskWorkLedgerKernel,
 	type TaskWorkLedgerKernel,
-	type TWLEffectJson,
 	type TWLProjectionJson,
 	type TWLSnapshotJson,
 	type TWLStepResult,
@@ -36,79 +44,8 @@ import {
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
-export interface TWLItemSpecInput {
-	itemId: string
-	parentItemId?: string | null
-	title: string
-	dependencies?: string[]
-	verificationCondition?: string | null
-	nextAction?: string | null
-}
-
-export interface TWLOpenOptions {
-	readonly sessionId: string
-	readonly taskId: string
-	readonly objective: string
-	readonly completionCondition: string | null
-	readonly roundLimit?: number
-	readonly items?: TWLItemSpecInput[]
-	/** Defaults to `resolveTaskWorkLedgerKernelPath()` when omitted. */
-	readonly kernelPath?: string
-	readonly store: TWLSnapshotStore
-	readonly verificationDeps?: TWLHostVerificationDeps
-}
-
-export type TWLOpOutcome =
-	| {
-			readonly kind: "committed"
-			readonly model: TWLSnapshotJson
-			readonly effect: TWLEffectJson
-			readonly projection: TWLProjectionJson
-	  }
-	| {
-			readonly kind: "refused"
-			readonly violation: string
-			readonly model: TWLSnapshotJson
-			readonly projection: TWLProjectionJson
-	  }
-	| {
-			readonly kind: "not_persisted"
-			readonly model: TWLSnapshotJson
-			readonly effect: TWLEffectJson
-			readonly projection: TWLProjectionJson
-	  }
-	| {
-			readonly kind: "commit_failed"
-			readonly cause: string
-			readonly committedModel: TWLSnapshotJson
-			readonly committedRevision: number
-			readonly projection: TWLProjectionJson
-	  }
-
-export class TWLIdentityError extends Error {
-	constructor(message: string) {
-		super(`[twl-coordinator] ${message}`)
-		this.name = "TWLIdentityError"
-	}
-}
-
-/** Effects that require the candidate to become durable before anything else. */
-function effectRequiresPersistence(effect: TWLEffectJson): boolean {
-	return (
-		effect.kind === "persist_snapshot" || effect.kind === "yield_to_parent" || effect.kind === "authorize_parent_completion"
-	)
-}
-
-function specToWire(spec: TWLItemSpecInput): Record<string, unknown> {
-	return {
-		itemId: spec.itemId,
-		parentItemId: spec.parentItemId ?? null,
-		title: spec.title,
-		dependencies: spec.dependencies ?? [],
-		verificationCondition: spec.verificationCondition ?? null,
-		nextAction: spec.nextAction ?? null,
-	}
-}
+export type { TWLItemSpecInput, TWLOpenOptions, TWLOpOutcome } from "./contracts"
+export { snapshotValid, TWLIdentityError, TWLReconciliationRequiredError } from "./contracts"
 
 export class TaskWorkLedgerCoordinator {
 	private constructor(
@@ -121,6 +58,12 @@ export class TaskWorkLedgerCoordinator {
 		readonly restored: boolean,
 	) {}
 
+	/** Serializes operations: exactly one may be in flight at a time. */
+	private tail: Promise<unknown> = Promise.resolve()
+
+	/** Non-null while the durable state is ambiguous. */
+	private ambiguousCause: string | null = null
+
 	/**
 	 * Open the ledger for a task: restore the committed snapshot when one
 	 * exists, otherwise initialize from the task contract.
@@ -128,6 +71,11 @@ export class TaskWorkLedgerCoordinator {
 	 * A restored ledger is `suspended` (the kernel decides that); resumption is
 	 * an explicit `resume()`. This is what makes an interrupted execution
 	 * resumable unfinished work instead of silently-completed work.
+	 *
+	 * Initialization requires BOTH the absence of a durable snapshot AND the
+	 * absence of the durable initialization marker. A marker without a snapshot
+	 * means a previously initialized ledger lost its state; that is a closed
+	 * failure, never permission to start a fresh ledger over lost work.
 	 */
 	static async open(options: TWLOpenOptions): Promise<TaskWorkLedgerCoordinator> {
 		const kernel = loadTaskWorkLedgerKernel(options.kernelPath ?? resolveTaskWorkLedgerKernelPath())
@@ -141,11 +89,22 @@ export class TaskWorkLedgerCoordinator {
 			if (snapshot.taskId !== options.taskId) {
 				throw new TWLIdentityError(`durable ledger belongs to task ${snapshot.taskId}, not ${options.taskId}`)
 			}
-			const step = await kernel.apply({ tag: "restore_snapshot", snapshot }, 0)
+			if (!snapshotValid(snapshot)) {
+				throw new TWLIdentityError("durable ledger snapshot does not satisfy the snapshot invariants")
+			}
+			const step = await kernel.apply({ tag: "restore_snapshot", snapshot }, null)
 			if (step.effect.kind === "refuse_transition") {
 				throw new TWLIdentityError(`kernel refused snapshot restore: ${step.effect.violation}`)
 			}
 			return new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, true)
+		}
+
+		// No snapshot. If the durable marker says this session was already
+		// initialized, the state was lost and we MUST fail closed.
+		if (options.store.hasInitializationMarker?.(options.sessionId) === true) {
+			throw new TWLIdentityError(
+				`session ${options.sessionId} has a durable initialization marker but no durable ledger snapshot; refusing to initialize over lost work`,
+			)
 		}
 
 		const step = await kernel.apply(
@@ -158,7 +117,7 @@ export class TaskWorkLedgerCoordinator {
 				roundLimit: options.roundLimit ?? 8,
 				items: (options.items ?? []).map(specToWire),
 			},
-			0,
+			null,
 		)
 		if (step.effect.kind === "refuse_transition") {
 			throw new TWLIdentityError(`kernel refused initialization: ${step.effect.violation}`)
@@ -242,8 +201,21 @@ export class TaskWorkLedgerCoordinator {
 		receiptId: string,
 		source: "host_observation" | "model_assertion" | "command_exit" | "structure",
 		verdict: "verified" | "unverified" | "unavailable",
+		conditionId: string,
+		requestRevision: number,
 	): Promise<TWLOpOutcome> {
-		return this.run({ tag: "consume_verification", itemId, receiptId, source, verdict })
+		return this.run({ tag: "consume_verification", itemId, receiptId, source, verdict, conditionId, requestRevision })
+	}
+
+	/**
+	 * Charge one REAL runtime round to the active item.
+	 *
+	 * `roundId` is the exact identity of the observation. A duplicated or replayed
+	 * identity is not charged twice. Reaching the quantum limit is a scheduling
+	 * boundary (a `yield_to_parent` effect), never an engineering verdict.
+	 */
+	recordRound(itemId: string, roundId: string): Promise<TWLOpOutcome> {
+		return this.run({ tag: "record_round", itemId, roundId })
 	}
 
 	withdraw(itemId: string, reason: string): Promise<TWLOpOutcome> {
@@ -272,16 +244,45 @@ export class TaskWorkLedgerCoordinator {
 	 * The request is a kernel transition; the verdict is a real host observation;
 	 * only the kernel may promote the item. When the contract cannot be
 	 * evaluated the verdict is `unavailable` and the item stays outstanding.
+	 *
+	 * Both the authorized condition identity and the exact request identity come
+	 * from the COMMITTED model — the caller cannot supply them, so a receipt can
+	 * never be retargeted at a different condition or a different request.
 	 */
 	async verifyItem(itemId: string, contract: TWLVerificationContract): Promise<TWLOpOutcome> {
 		const current = this.committed.items.find((item) => item.itemId === itemId)
-		const attempt = (current?.receipts.length ?? 0) + 1
+		if (!current) {
+			return {
+				kind: "refused",
+				violation: `unknown_item:${itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		const attempt = current.receipts.length + 1
 		const requested = await this.requestVerification(itemId)
 		if (requested.kind === "refused" || requested.kind === "commit_failed") {
 			return requested
 		}
+		// The committed model now carries the exact request identity.
+		const bound = this.committed.items.find((item) => item.itemId === itemId)
+		if (!bound || bound.pendingRequestRevision === null) {
+			return {
+				kind: "refused",
+				violation: `verification_request_identity_missing:${itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
 		const verdict = verifyItemContract(itemId, contract, this.verificationDeps, attempt)
-		return this.consumeVerification(itemId, verdict.receiptId, "host_observation", verdict.verdict)
+		return this.consumeVerification(
+			itemId,
+			verdict.receiptId,
+			"host_observation",
+			verdict.verdict,
+			bound.conditionId,
+			bound.pendingRequestRevision,
+		)
 	}
 
 	// -- internals ----------------------------------------------------------
@@ -289,14 +290,40 @@ export class TaskWorkLedgerCoordinator {
 	/**
 	 * Apply one operation with the commit ordering.
 	 *
-	 * `expectRevision` is ALWAYS the committed revision, so the kernel's own
+	 * The kernel is handed the EXACT committed snapshot, so the candidate is
+	 * always evaluated from durable state and the worker can never run ahead of
+	 * it. `expectRevision` is the committed revision, so the kernel's own
 	 * stale-revision guard is exercised on every call.
+	 *
+	 * Operations are serialized: a second operation cannot observe a half-applied
+	 * first one.
 	 */
-	private async run(operation: Record<string, unknown>): Promise<TWLOpOutcome> {
+	private run(operation: Record<string, unknown>): Promise<TWLOpOutcome> {
+		const result = this.tail.then(() => this.runExclusive(operation))
+		// Keep the chain alive even when the operation rejects.
+		this.tail = result.then(
+			() => undefined,
+			() => undefined,
+		)
+		return result
+	}
+
+	private async runExclusive(operation: Record<string, unknown>): Promise<TWLOpOutcome> {
 		const previous = this.committed
+
+		if (this.ambiguousCause !== null) {
+			return {
+				kind: "commit_failed",
+				cause: `durable state is ambiguous (${this.ambiguousCause}); reconcile() before mutating`,
+				committedModel: previous,
+				committedRevision: previous.revision,
+				projection: this.projection,
+			}
+		}
+
 		let step: TWLStepResult
 		try {
-			step = await this.kernel.apply({ ...operation, expectRevision: previous.revision }, previous.revision)
+			step = await this.kernel.apply({ ...operation, expectRevision: previous.revision }, previous)
 		} catch (error) {
 			return {
 				kind: "commit_failed",
@@ -356,6 +383,10 @@ export class TaskWorkLedgerCoordinator {
 	/**
 	 * Persist a candidate and bind the acknowledgement to it. Returns false (and
 	 * leaves the committed state untouched) on any failure or mismatch.
+	 *
+	 * A failure marks the durable state AMBIGUOUS: the candidate is not published,
+	 * no dependent effect runs, and further mutation is refused until
+	 * `reconcile()` re-reads the store.
 	 */
 	private commitCandidate(step: TWLStepResult): boolean {
 		const candidate = step.model
@@ -368,16 +399,98 @@ export class TaskWorkLedgerCoordinator {
 		try {
 			const ack = this.store.write(candidate)
 			if (ack.sessionId !== candidate.sessionId || ack.taskId !== candidate.taskId || ack.revision !== candidate.revision) {
+				this.ambiguousCause = `acknowledgement mismatch at revision ${candidate.revision}`
 				return false
 			}
 			if (expectedTransitionId !== null && ack.transitionId !== expectedTransitionId) {
+				this.ambiguousCause = `acknowledgement transition mismatch at revision ${candidate.revision}`
 				return false
 			}
-		} catch {
+		} catch (error) {
+			this.ambiguousCause = error instanceof Error ? error.message : String(error)
 			return false
 		}
 		this.committed = candidate
 		this.projection = step.projection
 		return true
+	}
+
+	/** True while the durable state is ambiguous and further mutation is refused. */
+	needsReconciliation(): boolean {
+		return this.ambiguousCause !== null
+	}
+
+	/**
+	 * Re-establish which revision is actually durable, after an ambiguous write.
+	 *
+	 * The durable snapshot is re-read and re-validated:
+	 *
+	 *   - equal to the committed revision → nothing landed; the ledger resumes
+	 *     from that revision and the ambiguity is cleared;
+	 *   - exactly one ahead → the write DID land; the kernel restores it and the
+	 *     ledger adopts it as durable state (restoration is distinguished from any
+	 *     subsequent recovery transition);
+	 *   - anything else is unreconcilable and stays closed.
+	 */
+	reconcile(): Promise<TWLOpOutcome> {
+		const result = this.tail.then(() => this.reconcileExclusive())
+		this.tail = result.then(
+			() => undefined,
+			() => undefined,
+		)
+		return result
+	}
+
+	private async reconcileExclusive(): Promise<TWLOpOutcome> {
+		const previous = this.committed
+		const fail = (cause: string): TWLOpOutcome => ({
+			kind: "commit_failed",
+			cause,
+			committedModel: previous,
+			committedRevision: previous.revision,
+			projection: this.projection,
+		})
+
+		if (this.ambiguousCause === null) {
+			return fail("no reconciliation is pending")
+		}
+
+		let durable: TWLSnapshotJson | null
+		try {
+			durable = this.store.read(previous.sessionId)
+		} catch (error) {
+			return fail(`durable ledger unreadable (${error instanceof Error ? error.message : String(error)})`)
+		}
+		if (durable === null) {
+			return fail("durable ledger disappeared during reconciliation")
+		}
+		if (!snapshotValid(durable)) {
+			return fail("durable ledger snapshot does not satisfy the snapshot invariants")
+		}
+		if (durable.revision === previous.revision) {
+			this.ambiguousCause = null
+			return {
+				kind: "not_persisted",
+				model: previous,
+				effect: { kind: "no_effect" },
+				projection: this.projection,
+			}
+		}
+		if (durable.revision !== previous.revision + 1) {
+			return fail(`durable revision ${durable.revision} is not reconcilable from committed revision ${previous.revision}`)
+		}
+		const step = await this.kernel.apply({ tag: "restore_snapshot", snapshot: durable }, null)
+		if (step.effect.kind === "refuse_transition") {
+			return fail(`kernel refused reconciliation restore: ${step.effect.violation}`)
+		}
+		this.committed = step.model
+		this.projection = step.projection
+		this.ambiguousCause = null
+		return {
+			kind: "committed",
+			model: step.model,
+			effect: { kind: "no_effect" },
+			projection: step.projection,
+		}
 	}
 }

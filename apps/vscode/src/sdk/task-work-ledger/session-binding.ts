@@ -40,15 +40,36 @@ export interface TWLSessionBindingOptions {
 	readonly enabled?: boolean
 }
 
+export interface TWLRecoveryAttachment {
+	/** True only when a TWL binding was actually opened and is attached. */
+	readonly attached: boolean
+	/**
+	 * True when this session is ALREADY a TWL task (a durable snapshot or
+	 * initialization marker exists). Such a task must never silently fall back to
+	 * the predecessor architecture because loading failed.
+	 */
+	readonly expected?: boolean
+}
+
 /**
  * Whether the predecessor R2 bounded-objective recovery may be attached.
  *
- * The two architectures are mutually exclusive per activation: a TWL-enabled
- * session must not also run R2's selection inference and system-prompt
- * objective projection.
+ * R2 may be suppressed ONLY when a TWL binding was ACTUALLY opened and attached
+ * to this session. An operator opt-in flag is not enough: if the replacement
+ * runtime failed to initialize, suppressing R2 would leave the activation with
+ * no recovery architecture at all. So:
+ *
+ *   - `null` / `{ attached: false }`  → R2 stays available (the incumbent path);
+ *   - `{ attached: true }`            → R2 is suppressed for this activation;
+ *   - `{ attached: false, expected: true }` → ALSO suppressed: this is an
+ *     already-initialized TWL task whose ledger failed to load. Substituting the
+ *     predecessor architecture would silently change the task's engineering
+ *     authority, so the activation fails closed instead.
  */
-export function allowsBoundedObjectiveRecovery(twlEnabled: boolean = isTaskWorkLedgerEnabled()): boolean {
-	return !twlEnabled
+export function allowsBoundedObjectiveRecovery(attachment: TWLRecoveryAttachment | null = null): boolean {
+	if (attachment === null) return true
+	if (attachment.expected === true) return false
+	return !attachment.attached
 }
 
 export class TaskWorkLedgerSessionBinding {
@@ -99,14 +120,60 @@ export class TaskWorkLedgerSessionBinding {
 	}
 }
 
+/**
+ * Derive the host verification contract for an item from its AUTHORIZED
+ * verification condition.
+ *
+ * The original completion condition is immutable and is the ONLY thing that may
+ * define what verifies the item. Evidence references are an observation of what
+ * the item mentions — they are NOT a substitute for the condition, so:
+ *
+ *   1. a machine-checkable authorized condition (`exists:<path>`,
+ *      `structure:<path>:<markers>`) is evaluated against exactly that condition;
+ *   2. any other authorized condition is a SEMANTIC claim, answered
+ *      `unavailable` — never `verified`;
+ *   3. only an item with NO authorized condition may fall back to resolving its
+ *      evidence references.
+ *
+ * This is what stops "attach an unrelated existing file" from turning an unmet
+ * semantic completion condition into a passing verification.
+ */
 export function contractForItem(item: TWLWorkItemJson): TWLVerificationContract {
+	const condition = item.verificationCondition
+	if (condition !== null) {
+		const parsed = parseMachineCheckableCondition(condition)
+		return parsed ?? { kind: "semantic_claim", claim: condition }
+	}
 	if (item.evidenceRefs.length > 0) {
 		return { kind: "evidence_refs_resolve", refs: item.evidenceRefs }
 	}
-	return {
-		kind: "semantic_claim",
-		claim: item.verificationCondition ?? `completion of ${item.itemId}`,
+	return { kind: "semantic_claim", claim: `completion of ${item.itemId}` }
+}
+
+/**
+ * Parse the small, closed grammar of machine-checkable authorized conditions.
+ *
+ * Anything that does not match is NOT machine-checkable — there is deliberately
+ * no heuristic interpretation of prose.
+ */
+export function parseMachineCheckableCondition(condition: string): TWLVerificationContract | null {
+	const trimmed = condition.trim()
+	const exists = /^exists:\s*(.+)$/i.exec(trimmed)
+	if (exists) {
+		return { kind: "artifact_exists", path: exists[1].trim() }
 	}
+	const structure = /^structure:\s*(.+?)\s*:\s*(.+)$/is.exec(trimmed)
+	if (structure) {
+		const markers = structure[2]
+			.split("|")
+			.map((marker) => marker.trim())
+			.filter((marker) => marker.length > 0)
+		if (markers.length === 0) {
+			return null
+		}
+		return { kind: "artifact_structure", path: structure[1].trim(), requiredMarkers: markers }
+	}
+	return null
 }
 
 /**

@@ -11,7 +11,7 @@
  * semantic is produced by the Elm kernel.
  */
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -208,7 +208,16 @@ describe("Task Work Ledger — compiled Elm kernel through the production bridge
 		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir))
 		try {
 			expect((await ledger.requestVerification("root")).kind).toBe("committed")
-			const refused = await ledger.consumeVerification("root", "model-says-done", "model_assertion", "verified")
+			const awaited = ledger.model().items.find((candidate) => candidate.itemId === "root")
+			expect(awaited?.pendingRequestRevision).not.toBeNull()
+			const refused = await ledger.consumeVerification(
+				"root",
+				"model-says-done",
+				"model_assertion",
+				"verified",
+				awaited?.conditionId ?? "",
+				awaited?.pendingRequestRevision ?? 0,
+			)
 			expect(refused.kind).toBe("refused")
 			if (refused.kind === "refused") {
 				expect(refused.violation).toContain("verification_not_from_host")
@@ -351,15 +360,18 @@ describe("Task Work Ledger — session seam", () => {
 			enabled: false,
 		})
 		expect(binding).toBeNull()
-		expect(allowsBoundedObjectiveRecovery(false)).toBe(true)
+		expect(allowsBoundedObjectiveRecovery({ attached: false })).toBe(true)
 	})
 
-	it("T12 TWL and the predecessor R2 recovery are mutually exclusive per activation", () => {
-		expect(allowsBoundedObjectiveRecovery(true)).toBe(false)
-		process.env.CLINEMM_TASK_WORK_LEDGER = "1"
-		expect(allowsBoundedObjectiveRecovery()).toBe(false)
-		process.env.CLINEMM_TASK_WORK_LEDGER = "0"
+	it("T12 R2 is suppressed only by an ACTUALLY attached TWL binding", () => {
+		// No attachment information: the incumbent architecture stays available.
 		expect(allowsBoundedObjectiveRecovery()).toBe(true)
+		expect(allowsBoundedObjectiveRecovery(null)).toBe(true)
+		expect(allowsBoundedObjectiveRecovery({ attached: false })).toBe(true)
+		// An attached ledger owns the activation.
+		expect(allowsBoundedObjectiveRecovery({ attached: true })).toBe(false)
+		// An already-initialized TWL task must not silently fall back.
+		expect(allowsBoundedObjectiveRecovery({ attached: false, expected: true })).toBe(false)
 	})
 
 	it("T9/T19 the session binding verifies through real host observations only", async () => {
@@ -395,6 +407,352 @@ describe("Task Work Ledger — session seam", () => {
 			expect(after?.state).toBe("verified")
 		} finally {
 			binding.dispose()
+		}
+	})
+})
+
+// ---------------------------------------------------------------------------
+// AMENDMENT-01 (W1/W8) — RED discriminators against the unchanged surfaces
+// ---------------------------------------------------------------------------
+
+interface MemoryStore extends TWLSnapshotStore {
+	readonly durable: TWLSnapshotJson | null
+	readonly writeCount: number
+}
+
+/** In-memory store that can be told to fail specific write ordinals. */
+function memoryStore(failWrites: number[] = []): MemoryStore {
+	let durable: TWLSnapshotJson | null = null
+	let writeCount = 0
+	return {
+		get durable() {
+			return durable
+		},
+		get writeCount() {
+			return writeCount
+		},
+		read: () => durable,
+		write: (snapshot: TWLSnapshotJson): TWLSnapshotAck => {
+			writeCount += 1
+			if (failWrites.includes(writeCount)) {
+				throw new Error("disk full")
+			}
+			durable = snapshot
+			return {
+				sessionId: snapshot.sessionId,
+				taskId: snapshot.taskId,
+				revision: snapshot.revision,
+				transitionId: snapshot.lastTransitionId,
+			}
+		},
+		hasInitializationMarker: () => durable !== null,
+	}
+}
+
+describe("AMENDMENT-01 discriminators — verification authority", () => {
+	it("D1/W8-1 an unmet SEMANTIC completion condition cannot be downgraded by attaching an unrelated artifact", async () => {
+		// An artifact that exists and even resolves as a path — the classic
+		// "attach an unrelated existing file" move.
+		const unrelated = join(sessionsDir, "unrelated.md")
+		writeFileSync(unrelated, "nothing to do with the completion condition\n")
+
+		const binding = await openTaskWorkLedgerForSession({
+			sessionId: "d1-session",
+			taskId: "d1-task",
+			objective: "produce a falsification report",
+			completionCondition: "report exists with a 10-row matrix",
+			sessionsDir,
+			enabled: true,
+		})
+		expect(binding).not.toBeNull()
+		if (!binding) return
+		try {
+			const root = binding.coordinator.model().items.find((item) => item.itemId === "root")
+			expect(root?.verificationCondition).toBe("report exists with a 10-row matrix")
+
+			// Attaching the unrelated file must NOT change the contract.
+			expect((await binding.coordinator.observeProgress("root", [unrelated], true)).kind).toBe("committed")
+			const contract = binding.verificationContractFor("root")
+			expect(contract.kind).toBe("semantic_claim")
+
+			await binding.coordinator.selectItem("root")
+			const outcome = await binding.verifyItem("root")
+			expect(outcome.kind).toBe("committed")
+			const after = binding.coordinator.model().items.find((item) => item.itemId === "root")
+			expect(after?.state).not.toBe("verified")
+			expect(after?.receipts.at(-1)?.verdict).toBe("unavailable")
+			expect(after?.conditionId).toBe("cond:report exists with a 10-row matrix")
+		} finally {
+			binding.dispose()
+		}
+	})
+
+	it("D1/W8-2 a machine-checkable AUTHORIZED condition is what positive verification satisfies", async () => {
+		const report = join(sessionsDir, "report.md")
+		writeFileSync(report, "| R1 | ok |\n| R2 | ok |\n")
+		const binding = await openTaskWorkLedgerForSession({
+			sessionId: "d1b-session",
+			taskId: "d1b-task",
+			objective: "produce a falsification report",
+			completionCondition: `structure:${report}:| R1 || R2 |`,
+			sessionsDir,
+			enabled: true,
+		})
+		expect(binding).not.toBeNull()
+		if (!binding) return
+		try {
+			expect(binding.verificationContractFor("root").kind).toBe("artifact_structure")
+			await binding.coordinator.selectItem("root")
+			expect((await binding.verifyItem("root")).kind).toBe("committed")
+			const after = binding.coordinator.model().items.find((item) => item.itemId === "root")
+			expect(after?.state).toBe("verified")
+			expect(after?.receipts.at(-1)?.conditionId).toBe(`cond:structure:${report}:| R1 || R2 |`)
+		} finally {
+			binding.dispose()
+		}
+	})
+
+	it("W8-3 wrong-condition and wrong-request receipts are refused by the kernel", async () => {
+		const ledger = await openWithStore(memoryStore())
+		try {
+			expect((await ledger.selectItem("root")).kind).toBe("committed")
+			expect((await ledger.requestVerification("root")).kind).toBe("committed")
+			const awaited = ledger.model().items.find((item) => item.itemId === "root")
+			expect(awaited?.pendingRequestRevision).not.toBeNull()
+
+			const wrongCondition = await ledger.consumeVerification(
+				"root",
+				"receipt-wrong-condition",
+				"host_observation",
+				"verified",
+				"cond:something else",
+				awaited?.pendingRequestRevision ?? 0,
+			)
+			expect(wrongCondition.kind).toBe("refused")
+			if (wrongCondition.kind === "refused") {
+				expect(wrongCondition.violation).toContain("verification_condition_mismatch")
+			}
+
+			const wrongRequest = await ledger.consumeVerification(
+				"root",
+				"receipt-wrong-request",
+				"host_observation",
+				"verified",
+				awaited?.conditionId ?? "",
+				(awaited?.pendingRequestRevision ?? 0) + 7,
+			)
+			expect(wrongRequest.kind).toBe("refused")
+			if (wrongRequest.kind === "refused") {
+				expect(wrongRequest.violation).toContain("verification_request_mismatch")
+			}
+
+			const after = ledger.model().items.find((item) => item.itemId === "root")
+			expect(after?.receipts).toHaveLength(0)
+			expect(after?.state).toBe("awaiting_verification")
+		} finally {
+			ledger.dispose()
+		}
+	})
+})
+
+describe("AMENDMENT-01 discriminators — commit semantics", () => {
+	it("D2/W8-4 a failed persistence does not poison the next transition, and a successful retry preserves state", async () => {
+		// Write 1 = initialization. Write 2 = the select that fails.
+		const store = memoryStore([2])
+		const ledger = await openWithStore(store)
+		try {
+			const failed = await ledger.selectItem("root")
+			expect(failed.kind).toBe("commit_failed")
+			expect(ledger.committedRevision()).toBe(1)
+			expect(ledger.needsReconciliation()).toBe(true)
+
+			// The durable state is ambiguous: further mutation is refused rather
+			// than applied from a worker that ran ahead of committed state.
+			const blocked = await ledger.selectItem("root")
+			expect(blocked.kind).toBe("commit_failed")
+			if (blocked.kind === "commit_failed") {
+				expect(blocked.cause).toContain("ambiguous")
+			}
+
+			// Reconcile: nothing landed, so the committed revision stands.
+			const reconciled = await ledger.reconcile()
+			expect(reconciled.kind).toBe("not_persisted")
+			expect(ledger.needsReconciliation()).toBe(false)
+
+			// The retry now proceeds correctly FROM the committed revision.
+			const retried = await ledger.selectItem("root")
+			expect(retried.kind).toBe("committed")
+			expect(ledger.committedRevision()).toBe(2)
+			expect(ledger.model().activeItemId).toBe("root")
+			expect(store.durable?.revision).toBe(2)
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("D2/W8-5 concurrent operations are serialized and cannot overwrite each other", async () => {
+		const store = memoryStore()
+		const ledger = await openWithStore(store)
+		try {
+			const [first, second] = await Promise.all([ledger.selectItem("root"), ledger.resume()])
+			expect(first.kind).toBe("committed")
+			// The second operation was evaluated against the revision the FIRST
+			// one committed — never against a half-applied state.
+			expect(second.kind).toBe("committed")
+			expect(ledger.committedRevision()).toBe(3)
+			expect(store.durable?.revision).toBe(3)
+			// Both effects landed in order: select (rev 2) then resume (rev 3).
+			expect(ledger.model().activeItemId).toBe("root")
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("D4/W8-7 a deleted sidecar for an initialized ledger fails closed instead of re-initializing", async () => {
+		const store = new SidecarTWLSnapshotStore(sessionsDir)
+		const first = await openWithStore(store)
+		expect(first.committedRevision()).toBe(1)
+		first.dispose()
+
+		// Simulate loss of the snapshot while the initialization marker survives.
+		rmSync(twlSnapshotPath(sessionsDir, "session-1"), { force: true })
+
+		await expect(openWithStore(new SidecarTWLSnapshotStore(sessionsDir))).rejects.toThrow(/missing|initialization marker/)
+		// The lost-work path must not have created a replacement ledger.
+		expect(existsSync(twlSnapshotPath(sessionsDir, "session-1"))).toBe(false)
+	})
+
+	it("W8-8 a corrupt but structurally decodable snapshot fails closed", async () => {
+		const store = new SidecarTWLSnapshotStore(sessionsDir)
+		const probe = await openWithStore(store)
+		const snapshot = probe.model()
+		probe.dispose()
+
+		// Decodes as JSON, carries the right schema/identity, but claims a
+		// revision of 0 and an item set with no root obligation.
+		const corrupt = {
+			...snapshot,
+			revision: 0,
+			items: snapshot.items.filter((item) => item.itemId !== "root"),
+		}
+		writeFileSync(twlSnapshotPath(sessionsDir, "session-1"), JSON.stringify(corrupt))
+
+		await expect(openWithStore(new SidecarTWLSnapshotStore(sessionsDir))).rejects.toThrow(/invariants/)
+	})
+})
+
+describe("AMENDMENT-01 discriminators — lifecycle and quantum", () => {
+	it("D5/W8-11 a yield for an inactive item is refused and does not disturb the active one", async () => {
+		const ledger = await openWithStore(memoryStore(), {
+			items: [
+				{ itemId: "i1", title: "gather evidence" },
+				{ itemId: "i2", title: "answer questions" },
+			],
+		})
+		try {
+			expect((await ledger.selectItem("i1")).kind).toBe("committed")
+			const refused = await ledger.yieldQuantum("i2", "yield")
+			expect(refused.kind).toBe("refused")
+			if (refused.kind === "refused") {
+				expect(refused.violation).toContain("inactive_item_execution")
+			}
+			expect(ledger.model().activeItemId).toBe("i1")
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("D6/W8-12 eight actual recorded rounds produce a conserved quantum expiry", async () => {
+		const store = memoryStore()
+		const ledger = await openWithStore(store, { items: [{ itemId: "i1", title: "gather evidence" }] })
+		try {
+			expect((await ledger.selectItem("i1")).kind).toBe("committed")
+			expect((await ledger.observeProgress("i1", ["evidence:matrix"], true)).kind).toBe("committed")
+			expect((await ledger.checkpoint("i1", "cp-1", "matrix assembled", ["evidence:matrix"], "verify matrix")).kind).toBe(
+				"committed",
+			)
+
+			let boundaryEffect: string | undefined
+			for (let round = 1; round <= 8; round += 1) {
+				const outcome = await ledger.recordRound("i1", `round-${round}`)
+				expect(outcome.kind === "committed" || outcome.kind === "not_persisted").toBe(true)
+				if (outcome.kind === "committed") {
+					boundaryEffect = outcome.effect.kind
+				}
+			}
+
+			// The EIGHTH real round performed the scheduling boundary; nothing
+			// explicitly called yield.
+			expect(boundaryEffect).toBe("yield_to_parent")
+			const item = ledger.model().items.find((candidate) => candidate.itemId === "i1")
+			expect(item?.state).toBe("in_progress")
+			expect(item?.checkpoint?.checkpointId).toBe("cp-1")
+			expect(item?.nextAction).toBe("verify matrix")
+			expect(item?.evidenceRefs).toEqual(["evidence:matrix"])
+			expect(item?.chargedRoundIds).toHaveLength(8)
+			expect(ledger.model().activeItemId).toBeNull()
+			expect(store.durable?.revision).toBe(ledger.committedRevision())
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("D13/W8-13 a duplicated round observation does not double-charge", async () => {
+		const ledger = await openWithStore(memoryStore(), { items: [{ itemId: "i1", title: "gather evidence" }] })
+		try {
+			await ledger.selectItem("i1")
+			const first = await ledger.recordRound("i1", "round-1")
+			expect(first.kind).toBe("committed")
+			const revisionAfterFirst = ledger.committedRevision()
+			const replay = await ledger.recordRound("i1", "round-1")
+			expect(replay.kind).toBe("not_persisted")
+			expect(ledger.committedRevision()).toBe(revisionAfterFirst)
+			const item = ledger.model().items.find((candidate) => candidate.itemId === "i1")
+			expect(item?.chargedRoundIds).toEqual(["round-1"])
+		} finally {
+			ledger.dispose()
+		}
+	})
+
+	it("D3/W8-9 a decomposed non-root parent reaches legitimate verification of its ORIGINAL condition", async () => {
+		const report = join(sessionsDir, "report.md")
+		writeFileSync(report, "matrix content\n")
+		const ledger = await openWithStore(memoryStore(), {
+			items: [{ itemId: "i1", title: "gather evidence", verificationCondition: `exists:${report}` }],
+		})
+		try {
+			expect(
+				(
+					await ledger.decompose("i1", [
+						{ itemId: "i1a", title: "child a", parentItemId: "i1", verificationCondition: `exists:${report}` },
+						{ itemId: "i1b", title: "child b", parentItemId: "i1", verificationCondition: `exists:${report}` },
+					])
+				).kind,
+			).toBe("committed")
+
+			const decomposed = ledger.model().items.find((item) => item.itemId === "i1")
+			expect(decomposed?.state).toBe("decomposed")
+
+			// Children still outstanding: no verification request is legitimate.
+			expect((await ledger.requestVerification("i1")).kind).toBe("refused")
+
+			for (const child of ["i1a", "i1b"]) {
+				expect((await ledger.selectItem(child)).kind).toBe("committed")
+				const childOutcome = await ledger.verifyItem(child, { kind: "artifact_exists", path: report })
+				expect(childOutcome.kind).toBe("committed")
+			}
+
+			// Both children resolved: the PARENT is now verifiable — and only then.
+			// `verifyItem` issues the request itself, so the parent's ORIGINAL
+			// condition is what the receipt answers.
+			const verified = await ledger.verifyItem("i1", { kind: "artifact_exists", path: report })
+			expect(verified.kind).toBe("committed")
+			const parent = ledger.model().items.find((item) => item.itemId === "i1")
+			expect(parent?.state).toBe("verified")
+			// The parent was verified against its OWN condition, not its children.
+			expect(parent?.conditionId).toBe(`cond:exists:${report}`)
+		} finally {
+			ledger.dispose()
 		}
 	})
 })

@@ -31,13 +31,15 @@ import { join } from "node:path"
 import type { TWLSnapshotJson } from "./elm-bridge"
 
 export class TWLSnapshotError extends Error {
-	constructor(message: string, reason: "malformed" | "identity_mismatch" | "schema_unsupported" | "write_failed") {
+	constructor(message: string, _reason: "malformed" | "identity_mismatch" | "schema_unsupported" | "write_failed") {
 		super(`[twl-snapshot] ${message}`)
 		this.name = "TWLSnapshotError"
 	}
 }
 
-/** What a successful write durably committed. */
+/**
+ * What a successful write durably committed.
+ */
 export interface TWLSnapshotAck {
 	readonly sessionId: string
 	readonly taskId: string
@@ -48,20 +50,57 @@ export interface TWLSnapshotAck {
 export interface TWLSnapshotStore {
 	read(sessionId: string): TWLSnapshotJson | null
 	write(snapshot: TWLSnapshotJson): TWLSnapshotAck
+	/**
+	 * Whether this session has a durable record that a TWL ledger was
+	 * initialized at some point, INDEPENDENT of whether the snapshot survives.
+	 *
+	 * This is what stops a deleted/corrupted snapshot from being read as
+	 * "never initialized" and silently re-opened over lost work. A store that
+	 * cannot retain such a marker must say so by omitting the method — the
+	 * coordinator then treats every absence as a genuine first initialization,
+	 * which is the weaker but honest reading.
+	 */
+	hasInitializationMarker?(sessionId: string): boolean
 }
 
-export const TWL_SNAPSHOT_SCHEMA_VERSION = 1
+export const TWL_SNAPSHOT_SCHEMA_VERSION = 2
 
 export function twlSnapshotPath(sessionsDir: string, sessionId: string): string {
 	return join(sessionsDir, `${sessionId}.work-ledger.json`)
 }
 
+/** Durable "this session had a ledger" marker; written after the first snapshot. */
+export function twlInitializationMarkerPath(sessionsDir: string, sessionId: string): string {
+	return join(sessionsDir, `${sessionId}.work-ledger.init.json`)
+}
+
 export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
-	constructor(private readonly sessionsDir: string) {}
+	constructor(
+		private readonly sessionsDir: string,
+		/**
+		 * The single-writer token for this sidecar. Exactly one coordinator may own
+		 * a session's sidecar; a second writer for the same session is refused at
+		 * write time rather than silently interleaving revisions.
+		 */
+		readonly writerId: string = "primary",
+	) {}
+
+	private static readonly writers = new Map<string, string>()
+
+	hasInitializationMarker(sessionId: string): boolean {
+		return existsSync(twlInitializationMarkerPath(this.sessionsDir, sessionId))
+	}
 
 	read(sessionId: string): TWLSnapshotJson | null {
 		const path = twlSnapshotPath(this.sessionsDir, sessionId)
+		const markerPath = twlInitializationMarkerPath(this.sessionsDir, sessionId)
 		if (!existsSync(path)) {
+			if (existsSync(markerPath)) {
+				throw new TWLSnapshotError(
+					`session ${sessionId} was initialized but its ledger snapshot is missing; refusing to treat lost work as an uninitialized ledger`,
+					"malformed",
+				)
+			}
 			return null
 		}
 		let raw: string
@@ -99,13 +138,26 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		if (!existsSync(this.sessionsDir)) {
 			mkdirSync(this.sessionsDir, { recursive: true })
 		}
-		const path = twlSnapshotPath(this.sessionsDir, snapshot.sessionId)
+		const key = twlSnapshotPath(this.sessionsDir, snapshot.sessionId)
+		const holder = SidecarTWLSnapshotStore.writers.get(key)
+		if (holder !== undefined && holder !== this.writerId) {
+			throw new TWLSnapshotError(
+				`ledger sidecar for session ${snapshot.sessionId} is owned by writer ${holder}, not ${this.writerId}`,
+				"write_failed",
+			)
+		}
+		SidecarTWLSnapshotStore.writers.set(key, this.writerId)
+
+		const path = key
 		const temporary = `${path}.tmp-${process.pid}`
 		const payload = `${JSON.stringify(snapshot)}\n`
 		try {
 			const fd = openSync(temporary, "w")
 			try {
-				writeSync(fd, payload)
+				const written = writeSync(fd, payload)
+				if (written !== Buffer.byteLength(payload, "utf8")) {
+					throw new Error(`short write: ${written}/${Buffer.byteLength(payload, "utf8")} bytes`)
+				}
 				fsyncSync(fd)
 			} finally {
 				closeSync(fd)
@@ -119,11 +171,36 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 			}
 			throw new TWLSnapshotError(`cannot commit ledger sidecar (${describe(error)})`, "write_failed")
 		}
+		// The marker is written AFTER the first snapshot lands, so a crash between
+		// the two leaves a usable snapshot and no marker (a safe state), never a
+		// marker that locks out a ledger that never existed.
+		this.ensureInitializationMarker(snapshot)
 		return {
 			sessionId: snapshot.sessionId,
 			taskId: snapshot.taskId,
 			revision: snapshot.revision,
 			transitionId: snapshot.lastTransitionId,
+		}
+	}
+
+	private ensureInitializationMarker(snapshot: TWLSnapshotJson): void {
+		const markerPath = twlInitializationMarkerPath(this.sessionsDir, snapshot.sessionId)
+		if (existsSync(markerPath)) {
+			return
+		}
+		const temporary = `${markerPath}.tmp-${process.pid}`
+		const payload = `${JSON.stringify({ sessionId: snapshot.sessionId, taskId: snapshot.taskId, schemaVersion: TWL_SNAPSHOT_SCHEMA_VERSION })}\n`
+		try {
+			const fd = openSync(temporary, "w")
+			try {
+				writeSync(fd, payload)
+				fsyncSync(fd)
+			} finally {
+				closeSync(fd)
+			}
+			renameSync(temporary, markerPath)
+		} catch (error) {
+			throw new TWLSnapshotError(`cannot commit ledger initialization marker (${describe(error)})`, "write_failed")
 		}
 	}
 }

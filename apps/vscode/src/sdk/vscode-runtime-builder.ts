@@ -8,6 +8,7 @@ import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
+import { createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
 
 interface McpToolDescriptor {
@@ -379,6 +380,18 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 		Logger.log(
 			`[VscodeRuntimeTools] Added custom run_commands tool (mode=${executionMode}, timeoutMs=${executionMode === "vscodeTerminal" ? VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS : "supervised"})`,
 		)
+	}
+
+	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 (AMENDMENT-01 W5): register the ONE
+	// stable model-callable work-ledger tool when this session actually owns a
+	// TWL binding. A session without a binding gets no tool at all, so the
+	// TWL-disabled path is byte-identical to before.
+	if (options?.sessionId) {
+		const twlBinding = getTaskWorkLedgerBinding(options.sessionId)
+		if (twlBinding) {
+			tools.push(createTaskWorkLedgerTool(twlBinding))
+			Logger.log("[VscodeRuntimeTools] Added task_work_ledger tool (TWL binding attached)")
+		}
 	}
 
 	Logger.log(`[VscodeRuntimeTools] Prepared ${tools.length} VSCode extra tools`)

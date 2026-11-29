@@ -32,6 +32,7 @@ import {
 	OLLAMA_DEFAULT_CONTEXT_WINDOW,
 } from "@cline/llms"
 import { buildClineSystemPrompt, isClineProvider } from "@cline/shared"
+import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
 import type { HistoryItem } from "@shared/HistoryItem"
@@ -81,7 +82,10 @@ import { resolveExperimentalSandboxMode } from "./sandbox-policy"
 import { buildSapProviderConfig, type SapProviderConfig } from "./sap-config"
 import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } from "./session-auto-approval"
 import type { SdkSessionHost } from "./session-host"
-import { allowsBoundedObjectiveRecovery } from "./task-work-ledger/session-binding"
+import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
+import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
+import { openTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
+import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -1195,6 +1199,75 @@ export function resolveApiLine(providerId: string, config: ApiConfiguration): Pr
  * This replaces the previous two-path approach (SDK ProviderSettingsManager +
  * StateManager.buildApiHandlerSettings) which both failed silently.
  */
+/**
+ * ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 (AMENDMENT-01 W5/D7).
+ *
+ * Resolve whether THIS activation actually runs the Task Work Ledger, returning
+ * the information the R2 decision needs:
+ *
+ *   - `null`                    → TWL is not requested; R2 keeps running.
+ *   - `{ attached: true }`      → the ledger is open and owns this activation.
+ *   - `{ attached: false }`     → TWL was requested but is unavailable and this
+ *                                 session has no TWL history; R2 keeps running.
+ *   - `{ attached: false, expected: true }` → an ALREADY-INITIALIZED TWL task
+ *                                 whose ledger could not be loaded. R2 is also
+ *                                 suppressed: substituting a different recovery
+ *                                 architecture would silently change the task's
+ *                                 engineering authority.
+ */
+async function resolveTaskWorkLedgerAttachment(input: {
+	sessionId?: string
+	prompt?: string
+	mode: Mode
+}): Promise<TWLRecoveryAttachment | null> {
+	if (!isTaskWorkLedgerEnabled()) {
+		return null
+	}
+	// TWL is scoped to ACT mode, exactly like R1/R2: in PLAN mode the agent is
+	// explicitly forbidden to execute, so there is no execution quantum to own.
+	if (input.mode === "plan") {
+		return null
+	}
+	const sessionId = input.sessionId?.trim()
+	if (!sessionId) {
+		// A NEW task has no id yet, so no ledger can be bound to it here. That is
+		// "not attached", not "expected" — the id is allocated later.
+		return null
+	}
+
+	const sessionsDir = resolveSessionDataDir()
+	const store = new SidecarTWLSnapshotStore(sessionsDir)
+	let expected = false
+	try {
+		expected = store.read(sessionId) !== null || store.hasInitializationMarker(sessionId)
+	} catch {
+		// A corrupt sidecar, or a marker without a snapshot, belongs to an
+		// already-initialized ledger. Fail closed rather than treat it as new.
+		expected = true
+	}
+
+	const objective = (input.prompt ?? "").trim()
+	if (!expected && objective.length === 0) {
+		// Nothing to initialize from and nothing to restore.
+		return null
+	}
+
+	try {
+		const binding = await openTaskWorkLedgerBinding({
+			sessionId,
+			taskId: sessionId,
+			objective,
+			completionCondition: null,
+			sessionsDir,
+			enabled: true,
+		})
+		return { attached: binding !== null, expected }
+	} catch (error) {
+		Logger.error(`[TWL] ledger unavailable for session ${sessionId}`, error)
+		return { attached: false, expected }
+	}
+}
+
 export async function buildSessionConfig(input: SessionConfigInput): Promise<CoreSessionConfig> {
 	const cwd = input.cwd
 	if (!cwd) {
@@ -1548,6 +1621,25 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		? createSessionSecretProviderForRestore()
 		: createSessionSecretProviderForStart()
 
+	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 (AMENDMENT-01 W5/D7):
+	// ATTEMPT A REAL TWL BINDING BEFORE DECIDING ABOUT THE PREDECESSOR R2
+	// ARCHITECTURE.
+	//
+	// R2 may only be suppressed when the replacement runtime was actually
+	// initialized and attached to THIS session. An environment opt-in alone is
+	// not enough — if the ledger cannot be opened the incumbent recovery
+	// architecture must keep running rather than leaving the activation with
+	// none.
+	//
+	// A session that already carries a durable TWL sidecar (`expected`) must
+	// NEVER silently fall back to R2: its engineering authority is the ledger,
+	// so a failed load fails closed instead of substituting a different model.
+	const twlAttachment = await resolveTaskWorkLedgerAttachment({
+		sessionId: input.sessionId,
+		prompt: input.prompt,
+		mode,
+	})
+
 	const config: CoreSessionConfig = {
 		providerId: sdkProviderId,
 		modelId,
@@ -1688,7 +1780,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 					// architectures. With TWL opted in the R2 policy key is
 					// ABSENT, so no selection inference, no objective projection
 					// and no second planning request exist for that activation.
-					...(isBoundedObjectiveDogfoodEnabled() && allowsBoundedObjectiveRecovery()
+					...(isBoundedObjectiveDogfoodEnabled() && allowsBoundedObjectiveRecovery(twlAttachment)
 						? {
 								boundedObjectivePolicy: {
 									enabled: true,

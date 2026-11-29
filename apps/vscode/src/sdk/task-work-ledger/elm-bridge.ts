@@ -52,10 +52,24 @@ export interface TWLWorkItemJson {
 	} | null
 	nextAction: string | null
 	verificationCondition: string | null
-	receipts: Array<{ receiptId: string; itemId: string; source: string; verdict: string; revision: number }>
+	/** Stable identity of the AUTHORIZED verification condition (kernel-derived). */
+	conditionId: string
+	/** Exact identity of the outstanding verification request, if any. */
+	pendingRequestRevision: number | null
+	receipts: Array<{
+		receiptId: string
+		itemId: string
+		source: string
+		verdict: string
+		revision: number
+		conditionId: string
+		requestRevision: number
+	}>
 	childItemIds: string[]
 	withdrawalReason: string | null
 	yieldCount: number
+	/** Exact identities of the runtime rounds charged to this item. */
+	chargedRoundIds: string[]
 	createdRevision: number
 	updatedRevision: number
 }
@@ -129,6 +143,7 @@ interface OutboundMessage {
 	projection?: TWLProjectionJson
 	refused?: string
 	error?: string
+	opId?: string | null
 }
 
 function describeError(error: unknown): string {
@@ -208,20 +223,29 @@ export function effectRevisionOf(effect: TWLEffectJson): number | null {
 /**
  * A single kernel instance bound to one ledger.
  *
- * Operations are posted one at a time. `apply` requires EXACTLY ONE response per
- * post and validates the correlation surface:
+ * Operations are posted one at a time. Each post carries the EXACT committed
+ * snapshot the host believes is durable, plus a unique operation identity. The
+ * kernel is stateless across posts (it re-evaluates every operation against the
+ * supplied snapshot), so a transition whose persistence failed cannot leave the
+ * worker ahead of committed state.
+ *
+ * `apply` requires EXACTLY ONE matching response per post and validates the
+ * correlation surface:
  *
  *   - `response.kind === "decode_error"` → protocol error (the host posted an
  *     operation the kernel does not understand; the decoder IS the contract);
- *   - `response.model.revision` must be the previous revision (refusal or
- *     `no_effect`) or exactly `previous + 1`;
+ *   - `response.opId` must equal the operation identity we posted, so a delayed,
+ *     duplicated or wrong-task reply cannot authorize anything;
+ *   - `response.model.revision` must be the base revision (refusal or
+ *     `no_effect`) or exactly `base + 1`;
  *   - when the effect carries a revision it must equal `model.revision`;
- *   - the session identity may not drift after the first operation.
+ *   - the session identity may not drift away from the committed base.
  */
 export class TaskWorkLedgerKernel {
 	private readonly queue: OutboundMessage[] = []
 	private readonly waiters: Array<(message: OutboundMessage) => void> = []
 	private expectedSessionId: string | null = null
+	private operationCounter = 0
 
 	constructor(
 		private readonly ports: {
@@ -285,28 +309,50 @@ export class TaskWorkLedgerKernel {
 	/**
 	 * Post one operation and return the correlated step result.
 	 *
-	 * `previousRevision` is the revision the CALLER believes is committed. It is
-	 * the stale-write guard at the boundary: the host never asks the kernel to
-	 * advance from a revision it has not durably committed.
+	 * `base` is the EXACT snapshot the caller believes is durably committed. It is
+	 * sent to the kernel, which evaluates the operation against it — the host never
+	 * asks the kernel to advance from a revision it has not durably committed, and
+	 * the kernel never carries state forward that the host failed to persist.
+	 *
+	 * `initialize` and `restore_snapshot` are the two operations whose input state
+	 * is the empty ledger, so they are posted without a base snapshot.
 	 */
-	async apply(operation: Record<string, unknown>, previousRevision: number, timeoutMs = 4000): Promise<TWLStepResult> {
-		this.ports.inbound.send(operation)
-		const response = await this.next(timeoutMs, String(operation.tag))
+	async apply(operation: Record<string, unknown>, base: TWLSnapshotJson | null, timeoutMs = 4000): Promise<TWLStepResult> {
+		const tag = String(operation.tag)
+		const carriesOwnBase = tag === "initialize" || tag === "restore_snapshot"
+		const previousRevision = carriesOwnBase ? 0 : (base?.revision ?? 0)
+		if (!carriesOwnBase && !base) {
+			throw new TWLKernelProtocolError(`operation ${tag} requires the committed snapshot`)
+		}
+
+		this.operationCounter += 1
+		const opId = `${tag}#${this.operationCounter}`
+		this.ports.inbound.send({
+			...operation,
+			opId,
+			...(carriesOwnBase ? {} : { snapshot: base }),
+		})
+		const response = await this.next(timeoutMs, tag)
 		if (response.kind === "decode_error") {
-			throw new TWLKernelProtocolError(`kernel rejected operation ${String(operation.tag)}: ${response.error ?? "unknown"}`)
+			throw new TWLKernelProtocolError(`kernel rejected operation ${tag}: ${response.error ?? "unknown"}`)
 		}
 		if (response.kind !== "state" || !response.model || !response.effect || !response.projection) {
-			throw new TWLKernelProtocolError(`malformed kernel response to ${String(operation.tag)}`)
+			throw new TWLKernelProtocolError(`malformed kernel response to ${tag}`)
+		}
+		if (response.opId !== opId) {
+			// A delayed, duplicated or wrong-task reply must never authorize this
+			// operation.
+			throw new TWLKernelProtocolError(
+				`operation correlation failure on ${tag}: expected opId ${opId} received ${String(response.opId)}`,
+			)
 		}
 		const revision = response.model.revision
 		// `restore_snapshot` is not a transition: it adopts a previously
 		// committed revision, so the +1 rule does not apply. Every other
 		// operation must move by zero (refusal / no_effect) or exactly one.
-		const isRestore = operation.tag === "restore_snapshot"
+		const isRestore = tag === "restore_snapshot"
 		if (!isRestore && revision !== previousRevision && revision !== previousRevision + 1) {
-			throw new TWLKernelProtocolError(
-				`revision discontinuity on ${String(operation.tag)}: previous=${previousRevision} received=${revision}`,
-			)
+			throw new TWLKernelProtocolError(`revision discontinuity on ${tag}: base=${previousRevision} received=${revision}`)
 		}
 		if (isRestore && revision < 0) {
 			throw new TWLKernelProtocolError(`restore_snapshot produced a negative revision ${revision}`)
@@ -314,12 +360,13 @@ export class TaskWorkLedgerKernel {
 		const effectRevision = effectRevisionOf(response.effect)
 		if (effectRevision !== null && effectRevision !== revision) {
 			throw new TWLKernelProtocolError(
-				`effect/model revision mismatch on ${String(operation.tag)}: effect=${effectRevision} model=${revision}`,
+				`effect/model revision mismatch on ${tag}: effect=${effectRevision} model=${revision}`,
 			)
 		}
-		if (this.expectedSessionId !== null && response.model.sessionId !== this.expectedSessionId) {
+		const expectedSession = this.expectedSessionId ?? base?.sessionId ?? null
+		if (expectedSession !== null && expectedSession !== "" && response.model.sessionId !== expectedSession) {
 			throw new TWLKernelProtocolError(
-				`kernel session drift: expected ${this.expectedSessionId} received ${response.model.sessionId}`,
+				`kernel session drift on ${tag}: expected ${expectedSession} received ${response.model.sessionId}`,
 			)
 		}
 		this.expectedSessionId = response.model.sessionId

@@ -29,6 +29,7 @@ module Domain exposing
     , DecomposePayload
     , WithdrawPayload
     , CancelPayload
+    , RoundPayload
     , schemaVersion
     , maxBreakdownFanout
     , emptyModel
@@ -54,6 +55,9 @@ module Domain exposing
     , unresolvedDependencies
     , wouldCreateCycle
     , reachableFrom
+    , conditionIdFor
+    , childrenResolved
+    , chargeableRoundsUsed
     )
 
 {-| Pure data layer for the Task Work Ledger (TWL) transition kernel.
@@ -82,10 +86,15 @@ scheduling quantum, never as engineering authority.
 
 
 {-| Snapshot schema version. Bumped only with a migration.
+
+v2 binds every verification receipt to the item's authorized condition identity
+and to the exact verification request it answers, records the durable
+initialization authority in the item set, and conserves per-item round charges.
+A v1 snapshot is refused rather than silently reinterpreted.
 -}
 schemaVersion : Int
 schemaVersion =
-    1
+    2
 
 
 {-| A breakdown may not fan out without bound (S4 bounded decomposition).
@@ -242,6 +251,8 @@ type alias Receipt =
     , source : VerificationSource
     , verdict : Verdict
     , revision : Int
+    , conditionId : String
+    , requestRevision : Int
     }
 
 
@@ -256,10 +267,13 @@ type alias WorkItem =
     , checkpoint : Maybe Checkpoint
     , nextAction : Maybe String
     , verificationCondition : Maybe String
+    , conditionId : String
+    , pendingRequestRevision : Maybe Int
     , receipts : List Receipt
     , childItemIds : List String
     , withdrawalReason : Maybe String
     , yieldCount : Int
+    , chargedRoundIds : List String
     , createdRevision : Int
     , updatedRevision : Int
     }
@@ -332,6 +346,7 @@ type Msg
     | ConsumeVerification ConsumeVerificationPayload
     | DecomposeItem DecomposePayload
     | WithdrawItem WithdrawPayload
+    | RecordRound RoundPayload
     | Suspend
     | Resume
     | EvaluateCompletion
@@ -412,6 +427,8 @@ type alias ConsumeVerificationPayload =
     , receiptId : String
     , source : VerificationSource
     , verdict : Verdict
+    , conditionId : String
+    , requestRevision : Int
     }
 
 
@@ -426,6 +443,16 @@ type alias WithdrawPayload =
     { expectRevision : Int
     , itemId : String
     , reason : String
+    }
+
+
+{-| One chargeable runtime round, bound to an exact session/item/quantum
+identity by `roundId`. Replaying the same `roundId` is not a second charge.
+-}
+type alias RoundPayload =
+    { expectRevision : Int
+    , itemId : String
+    , roundId : String
     }
 
 
@@ -486,6 +513,10 @@ type Violation
     | UnresolvedBlockers String
     | DuplicateReceipt String
     | SnapshotSchemaUnsupported Int
+    | InactiveItemExecution String
+    | VerificationConditionMismatch String
+    | VerificationRequestMismatch String
+    | QuantumRoundBeforeSelection String
 
 
 
@@ -690,3 +721,52 @@ wouldCreateCycle model itemId dependencyId =
 
     else
         List.member itemId (reachableFrom model [ dependencyId ])
+
+
+{-| The STABLE identity of an item's authorized verification condition.
+
+This is what a verification receipt is bound to. It is derived from the
+condition the item was created with and is never rewritten by a transition, by
+attaching evidence references, or by any host observation. Two different
+conditions therefore never share an identity, and evidence attached to an item
+cannot stand in for the condition's identity.
+-}
+conditionIdFor : Maybe String -> String
+conditionIdFor condition =
+    case condition of
+        Just text ->
+            "cond:" ++ String.trim text
+
+        Nothing ->
+            "cond:none"
+
+
+{-| True when every child of a decomposed parent has been dispositioned by an
+explicit terminal engineering outcome.
+
+This ENABLES parent verification; it never verifies the parent. The parent keeps
+its own original condition and must still be host-verified against exactly that
+condition.
+-}
+childrenResolved : Model -> WorkItem -> Bool
+childrenResolved model parent =
+    List.all
+        (\childId ->
+            case findItem childId model of
+                Just child ->
+                    child.state == Verified || child.state == Withdrawn
+
+                Nothing ->
+                    False
+        )
+        parent.childItemIds
+
+
+{-| How many distinct rounds have actually been charged to the ledger's current
+quantum. Derived, never stored twice: the per-item `chargedRoundIds` are the
+conserved facts.
+-}
+chargeableRoundsUsed : Model -> Int
+chargeableRoundsUsed model =
+    List.foldl (\item acc -> acc + List.length item.chargedRoundIds) 0 model.items
+

@@ -89,6 +89,9 @@ step msg model =
         WithdrawItem payload ->
             withdrawItem payload model
 
+        RecordRound payload ->
+            recordRound payload model
+
         Suspend ->
             withActive "suspend" (\m -> { m | suspended = True }) model
 
@@ -244,10 +247,13 @@ rootItem parent revision =
     , checkpoint = Nothing
     , nextAction = Nothing
     , verificationCondition = parent.completionCondition
+    , conditionId = conditionIdFor parent.completionCondition
+    , pendingRequestRevision = Nothing
     , receipts = []
     , childItemIds = []
     , withdrawalReason = Nothing
     , yieldCount = 0
+    , chargedRoundIds = []
     , createdRevision = revision
     , updatedRevision = revision
     }
@@ -265,10 +271,13 @@ buildItem revision spec =
     , checkpoint = Nothing
     , nextAction = spec.nextAction
     , verificationCondition = spec.verificationCondition
+    , conditionId = conditionIdFor spec.verificationCondition
+    , pendingRequestRevision = Nothing
     , receipts = []
     , childItemIds = []
     , withdrawalReason = Nothing
     , yieldCount = 0
+    , chargedRoundIds = []
     , createdRevision = revision
     , updatedRevision = revision
     }
@@ -732,6 +741,14 @@ yieldQuantum payload model =
                         if isDisposed item.state then
                             Err (QuantumExpiryAsCompletion payload.itemId)
 
+                        else if m.activeItemId /= Just payload.itemId then
+                            -- A quantum boundary belongs to the item that owns
+                            -- the active execution. Yielding a non-active item
+                            -- would clear somebody else's active execution, so
+                            -- it is refused outright rather than applied to the
+                            -- ledger-global quantum slot.
+                            Err (InactiveItemExecution payload.itemId)
+
                         else
                             let
                                 bumped =
@@ -834,6 +851,86 @@ unfinishedState state =
         InProgress
 
 
+{-| Charge one REAL runtime round to the item that owns the active execution.
+
+Boundaries this function enforces:
+
+  - only the active item may be charged (a round observed for any other item is
+    refused, never silently attributed);
+  - every charge carries an exact `roundId`, and a `roundId` already present
+    ANYWHERE in the ledger is not charged again — a duplicated, replayed or
+    retried observation cannot double-charge;
+  - reaching the quantum limit performs the SCHEDULING boundary itself: the item
+    is returned to the parent as unfinished work (`quantum_expired`), exactly
+    like an explicit yield. The objective, evidence references, the admissible
+    checkpoint and the remaining work are all conserved, and no branch can reach
+    `Verified`, `Withdrawn` or `Decomposed`. Expiry is never a verdict.
+-}
+recordRound : RoundPayload -> Model -> Result Violation ( Model, Effect )
+recordRound payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if isDisposed item.state then
+                            Err (QuantumExpiryAsCompletion payload.itemId)
+
+                        else if m.activeItemId /= Just payload.itemId then
+                            Err (InactiveItemExecution payload.itemId)
+
+                        else if String.trim payload.roundId == "" then
+                            Err (QuantumRoundBeforeSelection payload.itemId)
+
+                        else if List.any (\candidate -> List.member payload.roundId candidate.chargedRoundIds) m.items then
+                            -- Already charged under the exact same identity.
+                            Ok ( m, NoEffect )
+
+                        else
+                            let
+                                roundsUsed =
+                                    m.quantum.roundsUsed + 1
+
+                                charged =
+                                    { item
+                                        | chargedRoundIds = item.chargedRoundIds ++ [ payload.roundId ]
+                                        , updatedRevision = m.revision + 1
+                                    }
+
+                                exhausted =
+                                    roundsUsed >= m.quantum.roundLimit
+                            in
+                            if exhausted then
+                                let
+                                    ( advanced, _ ) =
+                                        advance "record_round"
+                                            { m
+                                                | items = replaceItem { charged | state = unfinishedState item.state } m.items
+                                                , activeItemId = Nothing
+                                                , quantum = { roundsUsed = 0, roundLimit = m.quantum.roundLimit }
+                                            }
+                                in
+                                Ok ( advanced, YieldToParent "quantum_expired" payload.itemId advanced.revision )
+
+                            else
+                                let
+                                    ( advanced, persistEffect ) =
+                                        advance "record_round"
+                                            { m
+                                                | items = replaceItem charged m.items
+                                                , quantum = { roundsUsed = roundsUsed, roundLimit = m.quantum.roundLimit }
+                                            }
+                                in
+                                -- The charge itself is durable state: it must be
+                                -- persisted before anything else happens.
+                                Ok ( advanced, persistEffect )
+            )
+
+
 
 -- ---------------------------------------------------------------------------
 -- Blocking
@@ -932,6 +1029,10 @@ unblockItem payload model =
 
 The request clears the active slot: the item is now waiting for the host, not
 being executed. Nothing is verified by the request itself.
+
+The request also binds the EXACT request identity (`pendingRequestRevision`) and
+the item's authorized condition identity, and neither can be supplied by the
+caller — both come from the committed model. A later receipt must match them.
 -}
 requestVerification : RequestVerificationPayload -> Model -> Result Violation ( Model, Effect )
 requestVerification payload model =
@@ -944,7 +1045,7 @@ requestVerification payload model =
                         Err (UnknownItem payload.itemId)
 
                     Just item ->
-                        if item.state /= InProgress && item.state /= Pending then
+                        if not (mayRequestVerification m item) then
                             Err (ItemNotEligible payload.itemId)
 
                         else
@@ -953,6 +1054,7 @@ requestVerification payload model =
                                     (\target ->
                                         { target
                                             | state = AwaitingVerification
+                                            , pendingRequestRevision = Just (m.revision + 1)
                                             , updatedRevision = m.revision + 1
                                         }
                                     )
@@ -961,6 +1063,25 @@ requestVerification payload model =
                                 )
                                 |> Result.map (\( next, _ ) -> advance "request_verification" next)
             )
+
+
+{-| Which states may issue a verification request.
+
+`Decomposed` is eligible ONLY once every child has been dispositioned.
+Resolving the children is exactly what makes the parent's ORIGINAL condition
+verifiable again — and it never verifies the parent. Without this, a decomposed
+non-root item has no legitimate path back to verification of its own condition.
+-}
+mayRequestVerification : Model -> WorkItem -> Bool
+mayRequestVerification m item =
+    if item.state == Pending || item.state == InProgress then
+        True
+
+    else if item.state == Decomposed then
+        childrenResolved m item
+
+    else
+        False
 
 
 {-| Consume a correlated host verification verdict.
@@ -992,43 +1113,70 @@ consumeVerification payload model =
                         else if item.state /= AwaitingVerification then
                             Err (VerificationWithoutRequest payload.itemId)
 
+                        else if payload.conditionId /= item.conditionId then
+                            -- The receipt answers a DIFFERENT condition than the
+                            -- one this item is authorized against. Evidence that
+                            -- resolves cannot substitute for the contract.
+                            Err (VerificationConditionMismatch payload.itemId)
+
                         else if List.any (\receipt -> receipt.receiptId == payload.receiptId) item.receipts then
                             Err (DuplicateReceipt payload.receiptId)
 
                         else
-                            let
-                                receipt =
-                                    { receiptId = payload.receiptId
-                                    , itemId = payload.itemId
-                                    , source = payload.source
-                                    , verdict = payload.verdict
-                                    , revision = m.revision + 1
-                                    }
+                            case item.pendingRequestRevision of
+                                Nothing ->
+                                    Err (VerificationWithoutRequest payload.itemId)
 
-                                nextState =
-                                    case payload.verdict of
-                                        VerdictVerified ->
-                                            Verified
+                                Just requested ->
+                                    if payload.requestRevision /= requested then
+                                        -- A receipt issued against another
+                                        -- verification request (older, newer, or
+                                        -- someone else's) may not authorize this
+                                        -- one.
+                                        Err (VerificationRequestMismatch payload.itemId)
 
-                                        VerdictUnverified ->
-                                            InProgress
+                                    else
+                                        let
+                                            receipt =
+                                                { receiptId = payload.receiptId
+                                                , itemId = payload.itemId
+                                                , source = payload.source
+                                                , verdict = payload.verdict
+                                                , revision = m.revision + 1
+                                                , conditionId = payload.conditionId
+                                                , requestRevision = payload.requestRevision
+                                                }
 
-                                        VerdictUnavailable ->
-                                            AwaitingVerification
-                            in
-                            Ok
-                                ( updateItem payload.itemId
-                                    (\target ->
-                                        { target
-                                            | state = nextState
-                                            , receipts = target.receipts ++ [ receipt ]
-                                            , updatedRevision = m.revision + 1
-                                        }
-                                    )
-                                    m
-                                , NoEffect
-                                )
-                                |> Result.map (\( next, _ ) -> advance "consume_verification" next)
+                                            nextState =
+                                                case payload.verdict of
+                                                    VerdictVerified ->
+                                                        Verified
+
+                                                    VerdictUnverified ->
+                                                        InProgress
+
+                                                    VerdictUnavailable ->
+                                                        AwaitingVerification
+                                        in
+                                        Ok
+                                            ( updateItem payload.itemId
+                                                (\target ->
+                                                    { target
+                                                        | state = nextState
+                                                        , pendingRequestRevision =
+                                                            if nextState == AwaitingVerification then
+                                                                target.pendingRequestRevision
+
+                                                            else
+                                                                Nothing
+                                                        , receipts = target.receipts ++ [ receipt ]
+                                                        , updatedRevision = m.revision + 1
+                                                    }
+                                                )
+                                                m
+                                            , NoEffect
+                                            )
+                                            |> Result.map (\( next, _ ) -> advance "consume_verification" next)
             )
 
 
@@ -1240,6 +1388,18 @@ violationName violation =
 
         SnapshotSchemaUnsupported _ ->
             "snapshot_schema_unsupported"
+
+        InactiveItemExecution _ ->
+            "inactive_item_execution"
+
+        VerificationConditionMismatch _ ->
+            "verification_condition_mismatch"
+
+        VerificationRequestMismatch _ ->
+            "verification_request_mismatch"
+
+        QuantumRoundBeforeSelection _ ->
+            "quantum_round_without_identity"
 
 
 holdReasonName : HoldReason -> String

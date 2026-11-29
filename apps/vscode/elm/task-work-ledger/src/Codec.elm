@@ -118,6 +118,8 @@ encodeReceipt receipt =
         , ( "source", encodeSource receipt.source )
         , ( "verdict", encodeVerdict receipt.verdict )
         , ( "revision", Encode.int receipt.revision )
+        , ( "conditionId", Encode.string receipt.conditionId )
+        , ( "requestRevision", Encode.int receipt.requestRevision )
         ]
 
 
@@ -150,10 +152,13 @@ encodeWorkItem item =
         , ( "checkpoint", encodeMaybe encodeCheckpoint item.checkpoint )
         , ( "nextAction", encodeMaybe Encode.string item.nextAction )
         , ( "verificationCondition", encodeMaybe Encode.string item.verificationCondition )
+        , ( "conditionId", Encode.string item.conditionId )
+        , ( "pendingRequestRevision", encodeMaybe Encode.int item.pendingRequestRevision )
         , ( "receipts", Encode.list encodeReceipt item.receipts )
         , ( "childItemIds", encodeStringList item.childItemIds )
         , ( "withdrawalReason", encodeMaybe Encode.string item.withdrawalReason )
         , ( "yieldCount", Encode.int item.yieldCount )
+        , ( "chargedRoundIds", encodeStringList item.chargedRoundIds )
         , ( "createdRevision", Encode.int item.createdRevision )
         , ( "updatedRevision", Encode.int item.updatedRevision )
         ]
@@ -307,6 +312,18 @@ violationLabel violation =
 
         SnapshotSchemaUnsupported version ->
             "snapshot_schema_unsupported:" ++ String.fromInt version
+
+        InactiveItemExecution itemId ->
+            "inactive_item_execution:" ++ itemId
+
+        VerificationConditionMismatch itemId ->
+            "verification_condition_mismatch:" ++ itemId
+
+        VerificationRequestMismatch itemId ->
+            "verification_request_mismatch:" ++ itemId
+
+        QuantumRoundBeforeSelection itemId ->
+            "quantum_round_without_identity:" ++ itemId
 
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
@@ -522,12 +539,14 @@ decodeCheckpoint =
 
 decodeReceipt : Decoder Receipt
 decodeReceipt =
-    Decode.map5 Receipt
+    Decode.map7 Receipt
         (Decode.field "receiptId" Decode.string)
         (Decode.field "itemId" Decode.string)
         (Decode.field "source" decodeSource)
         (Decode.field "verdict" decodeVerdict)
         (Decode.field "revision" Decode.int)
+        (Decode.field "conditionId" Decode.string)
+        (Decode.field "requestRevision" Decode.int)
 
 
 type alias ItemHead =
@@ -545,6 +564,7 @@ type alias ItemBody =
     , checkpoint : Maybe Checkpoint
     , nextAction : Maybe String
     , verificationCondition : Maybe String
+    , pendingRequestRevision : Maybe Int
     }
 
 
@@ -553,6 +573,7 @@ type alias ItemTail =
     , childItemIds : List String
     , withdrawalReason : Maybe String
     , yieldCount : Int
+    , chargedRoundIds : List String
     , createdRevision : Int
     , updatedRevision : Int
     }
@@ -570,21 +591,31 @@ decodeItemHead =
 
 decodeItemBody : Decoder ItemBody
 decodeItemBody =
-    Decode.map5 ItemBody
+    Decode.map6 ItemBody
         (Decode.field "blockers" decodeStringList)
         (Decode.field "evidenceRefs" decodeStringList)
         (Decode.maybe (Decode.field "checkpoint" decodeCheckpoint))
         (Decode.maybe (Decode.field "nextAction" Decode.string))
         (Decode.maybe (Decode.field "verificationCondition" Decode.string))
+        (Decode.oneOf
+            [ Decode.maybe (Decode.field "pendingRequestRevision" Decode.int)
+            , Decode.succeed Nothing
+            ]
+        )
 
 
 decodeItemTail : Decoder ItemTail
 decodeItemTail =
-    Decode.map6 ItemTail
+    Decode.map7 ItemTail
         (Decode.field "receipts" (Decode.list decodeReceipt))
         (Decode.field "childItemIds" decodeStringList)
         (Decode.maybe (Decode.field "withdrawalReason" Decode.string))
         (Decode.field "yieldCount" Decode.int)
+        (Decode.oneOf
+            [ Decode.field "chargedRoundIds" decodeStringList
+            , Decode.succeed []
+            ]
+        )
         (Decode.field "createdRevision" Decode.int)
         (Decode.field "updatedRevision" Decode.int)
 
@@ -601,10 +632,13 @@ assembleItem head body tail =
     , checkpoint = body.checkpoint
     , nextAction = body.nextAction
     , verificationCondition = body.verificationCondition
+    , conditionId = conditionIdFor body.verificationCondition
+    , pendingRequestRevision = body.pendingRequestRevision
     , receipts = tail.receipts
     , childItemIds = tail.childItemIds
     , withdrawalReason = tail.withdrawalReason
     , yieldCount = tail.yieldCount
+    , chargedRoundIds = tail.chargedRoundIds
     , createdRevision = tail.createdRevision
     , updatedRevision = tail.updatedRevision
     }
@@ -873,13 +907,22 @@ decoder =
                             |> Decode.map RequestVerification
 
                     "consume_verification" ->
-                        Decode.map5 ConsumeVerificationPayload
+                        Decode.map7 ConsumeVerificationPayload
                             (Decode.field "expectRevision" Decode.int)
                             (Decode.field "itemId" Decode.string)
                             (Decode.field "receiptId" Decode.string)
                             (Decode.field "source" decodeSource)
                             (Decode.field "verdict" decodeVerdict)
+                            (Decode.field "conditionId" Decode.string)
+                            (Decode.field "requestRevision" Decode.int)
                             |> Decode.map ConsumeVerification
+
+                    "record_round" ->
+                        Decode.map3 RoundPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.field "roundId" Decode.string)
+                            |> Decode.map RecordRound
 
                     "withdraw_item" ->
                         Decode.map3 WithdrawPayload

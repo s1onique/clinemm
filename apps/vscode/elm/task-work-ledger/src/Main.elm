@@ -28,7 +28,7 @@ Outbound shapes (closed set):
 operation; in that case `model` is byte-identical to the previous model.
 -}
 
-import Codec exposing (decoder, encodeEffect, encodeModel, encodeProjection)
+import Codec exposing (decoder, encodeEffect, encodeModel, encodeProjection, modelDecoder)
 import Domain exposing (Model, emptyModel)
 import Json.Decode as Decode
 import Json.Encode as Encode exposing (Value)
@@ -49,6 +49,49 @@ type Msg
     = Step Value
 
 
+{-| One inbound operation: the committed snapshot it must be evaluated against,
+plus the operation itself.
+
+The kernel is deliberately NOT a stateful reducer. Every operation is applied to
+the snapshot the HOST supplies, which is by construction the last durably
+committed revision. The worker's own stored model is only ever the base it was
+handed, so it can never advance ahead of the durable ledger — a transition that
+failed to persist therefore cannot poison the next one.
+-}
+type alias Inbound =
+    { base : Model
+    , msg : Domain.Msg
+    , opId : Maybe String
+    }
+
+
+inboundEnvelope : Decode.Decoder Inbound
+inboundEnvelope =
+    Decode.field "tag" Decode.string
+        |> Decode.andThen
+            (\tag ->
+                let
+                    base =
+                        -- `initialize` and `restore_snapshot` are the two
+                        -- operations whose input state is the empty ledger; every
+                        -- other operation MUST carry the committed snapshot.
+                        if tag == "initialize" || tag == "restore_snapshot" then
+                            Decode.succeed emptyModel
+
+                        else
+                            Decode.field "snapshot" modelDecoder
+                in
+                Decode.map3 Inbound
+                    base
+                    decoder
+                    (Decode.oneOf
+                        [ Decode.maybe (Decode.field "opId" Decode.string)
+                        , Decode.succeed Nothing
+                        ]
+                    )
+            )
+
+
 main : Program Flags Model Msg
 main =
     Platform.worker
@@ -66,12 +109,12 @@ init _ =
 
 
 updateMain : Msg -> Model -> ( Model, Cmd Msg )
-updateMain (Step value) model =
-    case Decode.decodeValue decoder value of
-        Ok kernelMsg ->
+updateMain (Step value) storedModel =
+    case Decode.decodeValue inboundEnvelope value of
+        Ok envelope ->
             let
-                ( newModel, effect ) =
-                    apply kernelMsg model
+                ( candidate, effect ) =
+                    apply envelope.msg envelope.base
 
                 refusal =
                     case effect of
@@ -83,22 +126,34 @@ updateMain (Step value) model =
 
                         _ ->
                             []
+
+                opIdField =
+                    case envelope.opId of
+                        Just opId ->
+                            [ ( "opId", Encode.string opId ) ]
+
+                        Nothing ->
+                            []
             in
-            ( newModel
+            -- The worker keeps the BASE it was handed, never the candidate. The
+            -- candidate becomes authoritative only when the host reports that it
+            -- was durably acknowledged.
+            ( envelope.base
             , outbound
                 (Encode.object
                     ([ ( "kind", Encode.string "state" )
-                     , ( "model", encodeModel newModel )
+                     , ( "model", encodeModel candidate )
                      , ( "effect", encodeEffect effect )
-                     , ( "projection", encodeProjection newModel )
+                     , ( "projection", encodeProjection candidate )
                      ]
                         ++ refusal
+                        ++ opIdField
                     )
                 )
             )
 
         Err err ->
-            ( model
+            ( storedModel
             , outbound
                 (Encode.object
                     [ ( "kind", Encode.string "decode_error" )

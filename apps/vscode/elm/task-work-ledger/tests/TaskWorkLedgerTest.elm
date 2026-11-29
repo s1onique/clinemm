@@ -124,7 +124,16 @@ requestVerificationStep itemId =
 
 
 verifyStep : String -> VerificationSource -> Verdict -> String -> Model -> Model
-verifyStep itemId source verdict receiptId =
+verifyStep itemId source verdict receiptId model =
+    let
+        bound =
+            case findItem itemId model of
+                Just item ->
+                    ( item.conditionId, Maybe.withDefault 0 item.pendingRequestRevision )
+
+                Nothing ->
+                    ( "", 0 )
+    in
     step
         (\revision ->
             ConsumeVerification
@@ -133,8 +142,11 @@ verifyStep itemId source verdict receiptId =
                 , receiptId = receiptId
                 , source = source
                 , verdict = verdict
+                , conditionId = Tuple.first bound
+                , requestRevision = Tuple.second bound
                 }
         )
+        model
 
 
 blockStep : String -> List String -> Model -> Model
@@ -177,6 +189,27 @@ verifiedModel itemId model =
 -- ---------------------------------------------------------------------------
 
 
+decomposeStep : String -> List ItemSpec -> Model -> Model
+decomposeStep itemId items =
+    step (\revision -> DecomposeItem { expectRevision = revision, itemId = itemId, items = items })
+
+
+recordRoundStep : String -> String -> Model -> Model
+recordRoundStep itemId roundId =
+    step (\revision -> RecordRound { expectRevision = revision, itemId = itemId, roundId = roundId })
+
+
+childSpec : String -> String -> ItemSpec
+childSpec itemId parentItemId =
+    { itemId = itemId
+    , parentItemId = Just parentItemId
+    , title = "child " ++ itemId
+    , dependencies = []
+    , verificationCondition = Just ("condition for " ++ itemId)
+    , nextAction = Nothing
+    }
+
+
 suite : Test
 suite =
     describe "Task Work Ledger transition kernel"
@@ -195,6 +228,11 @@ suite =
         , t15_crossSessionMutationRejected
         , t18_modelAssertionCannotManufactureReceipt
         , t20_deterministicSnapshots
+        , t21_decomposedParentReachesVerification
+        , t22_inactiveItemYieldIsRefused
+        , t23_eightRoundsDriveSchedulingBoundary
+        , t24_roundReplayIsNotDoubleCharged
+        , t25_receiptMustAnswerTheAuthorizedCondition
         ]
 
 
@@ -606,6 +644,8 @@ t13_verificationAuthorityNotWeakened =
                             , receiptId = "r-exit"
                             , source = InferredFromCommandExit
                             , verdict = VerdictVerified
+                            , conditionId = "cond:condition for i1"
+                            , requestRevision = awaiting.revision
                             }
                         )
                         awaiting
@@ -709,6 +749,8 @@ t18_modelAssertionCannotManufactureReceipt =
                             , receiptId = "model-says-done"
                             , source = AssertedByModel
                             , verdict = VerdictVerified
+                            , conditionId = "cond:condition for i1"
+                            , requestRevision = awaiting.revision
                             }
                         )
                         awaiting
@@ -721,6 +763,8 @@ t18_modelAssertionCannotManufactureReceipt =
                             , receiptId = "children-all-verified"
                             , source = InferredFromStructure
                             , verdict = VerdictVerified
+                            , conditionId = "cond:condition for i1"
+                            , requestRevision = awaiting.revision
                             }
                         )
                         awaiting
@@ -779,3 +823,205 @@ t20_deterministicSnapshots =
                 ]
                 ()
 
+
+{-| D3 — a non-root decomposed item retires its ORIGINAL condition by having it
+verified. Resolving every child enables the parent's own verification; it never
+verifies the parent.
+-}
+t21_decomposedParentReachesVerification : Test
+t21_decomposedParentReachesVerification =
+    test "D3 a decomposed non-root parent reaches legitimate verification" <|
+        \_ ->
+            let
+                decomposed =
+                    startWith [ itemSpec "i1" [] ]
+                        |> decomposeStep "i1" [ childSpec "i1a" "i1", childSpec "i1b" "i1" ]
+
+                earlyRefusal =
+                    effectOf
+                        (RequestVerification { expectRevision = decomposed.revision, itemId = "i1" })
+                        decomposed
+
+                childrenVerified =
+                    decomposed
+                        |> verifyStep "i1a" VerifiedByHostObservation VerdictVerified "r-a"
+                        |> verifyStep "i1b" VerifiedByHostObservation VerdictVerified "r-b"
+
+                afterRequest =
+                    requestVerificationStep "i1" childrenVerified
+
+                verified =
+                    verifyStep "i1" VerifiedByHostObservation VerdictVerified "r-parent" afterRequest
+            in
+            Expect.all
+                [ \_ -> expectItem "i1" decomposed (\i -> Expect.equal Decomposed i.state)
+                , \_ ->
+                    case earlyRefusal of
+                        RefuseTransition (ItemNotEligible "i1") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected the unresolved-children refusal, got " ++ Debug.toString other)
+                , \_ -> expectItem "i1" childrenVerified (\i -> Expect.equal Decomposed i.state)
+                , \_ -> expectItem "i1" afterRequest (\i -> Expect.equal AwaitingVerification i.state)
+                , \_ -> expectItem "i1" verified (\i -> Expect.equal Verified i.state)
+                ]
+
+
+{-| D5 — a quantum boundary belongs to the item that owns the active execution.
+-}
+t22_inactiveItemYieldIsRefused : Test
+t22_inactiveItemYieldIsRefused =
+    test "D5 a yield for an inactive item is refused" <|
+        \_ ->
+            let
+                active =
+                    startWith [ itemSpec "i1" [], itemSpec "i2" [] ] |> selectStep "i1"
+
+                refused =
+                    effectOf
+                        (YieldQuantum
+                            { expectRevision = active.revision
+                            , itemId = "i2"
+                            , disposition = QuantumYield
+                            }
+                        )
+                        active
+
+                after =
+                    yieldStep "i2" QuantumYield active
+            in
+            Expect.all
+                [ \_ ->
+                    case refused of
+                        RefuseTransition (InactiveItemExecution "i2") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected inactive-item refusal, got " ++ Debug.toString other)
+                , \_ -> Expect.equal (Just "i1") after.activeItemId
+                , \_ -> Expect.equal active.revision after.revision
+                ]
+
+
+
+{-| D6 / D13 — eight REAL recorded rounds perform the scheduling boundary
+themselves, and a replayed round identity is not charged twice.
+-}
+t23_eightRoundsDriveSchedulingBoundary : Test
+t23_eightRoundsDriveSchedulingBoundary =
+    test "D6 eight recorded rounds produce a conserved quantum boundary" <|
+        \_ ->
+            let
+                start =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> observeStep "i1" [ "evidence:matrix" ] True
+                        |> checkpointStep "i1"
+
+                play model n =
+                    recordRoundStep "i1" ("round-" ++ String.fromInt n) model
+
+                seventh =
+                    List.foldl play start (List.range 1 7)
+
+                final =
+                    play seventh 8
+
+                boundaryEffect =
+                    Tuple.second
+                        (apply
+                            (RecordRound { expectRevision = seventh.revision, itemId = "i1", roundId = "round-8" })
+                            seventh
+                        )
+            in
+            Expect.all
+                [ \_ -> Expect.equal (YieldToParent "quantum_expired" "i1" final.revision) boundaryEffect
+                , \_ -> expectItem "i1" final (\i -> Expect.equal InProgress i.state)
+                , \_ -> expectItem "i1" final (\i -> Expect.equal (Just "cp-1") (Maybe.map .checkpointId i.checkpoint))
+                , \_ -> expectItem "i1" final (\i -> Expect.equal [ "evidence:matrix" ] i.evidenceRefs)
+                , \_ -> Expect.equal Nothing final.activeItemId
+                , \_ ->
+                    Expect.equal
+                        8
+                        (List.length (Maybe.withDefault [] (Maybe.map .chargedRoundIds (findItem "i1" final))))
+                ]
+
+
+t24_roundReplayIsNotDoubleCharged : Test
+t24_roundReplayIsNotDoubleCharged =
+    test "D13 a duplicated round observation does not double-charge" <|
+        \_ ->
+            let
+                once =
+                    startWith [ itemSpec "i1" [] ] |> selectStep "i1" |> recordRoundStep "i1" "round-1"
+
+                twice =
+                    recordRoundStep "i1" "round-1" once
+            in
+            Expect.all
+                [ \_ -> Expect.equal once.revision twice.revision
+                , \_ ->
+                    Expect.equal
+                        1
+                        (List.length (Maybe.withDefault [] (Maybe.map .chargedRoundIds (findItem "i1" twice))))
+                ]
+
+
+{-| W2 — a receipt must answer the item's AUTHORIZED condition and the exact
+outstanding verification request.
+-}
+t25_receiptMustAnswerTheAuthorizedCondition : Test
+t25_receiptMustAnswerTheAuthorizedCondition =
+    test "W2 wrong-condition and wrong-request receipts are refused" <|
+        \_ ->
+            let
+                awaiting =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> requestVerificationStep "i1"
+
+                wrongCondition =
+                    effectOf
+                        (ConsumeVerification
+                            { expectRevision = awaiting.revision
+                            , itemId = "i1"
+                            , receiptId = "r-wrong"
+                            , source = VerifiedByHostObservation
+                            , verdict = VerdictVerified
+                            , conditionId = "cond:some other condition"
+                            , requestRevision = awaiting.revision
+                            }
+                        )
+                        awaiting
+
+                wrongRequest =
+                    effectOf
+                        (ConsumeVerification
+                            { expectRevision = awaiting.revision
+                            , itemId = "i1"
+                            , receiptId = "r-wrong-request"
+                            , source = VerifiedByHostObservation
+                            , verdict = VerdictVerified
+                            , conditionId = "cond:condition for i1"
+                            , requestRevision = awaiting.revision + 5
+                            }
+                        )
+                        awaiting
+            in
+            Expect.all
+                [ \_ ->
+                    case wrongCondition of
+                        RefuseTransition (VerificationConditionMismatch "i1") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a condition mismatch refusal, got " ++ Debug.toString other)
+                , \_ ->
+                    case wrongRequest of
+                        RefuseTransition (VerificationRequestMismatch "i1") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a request mismatch refusal, got " ++ Debug.toString other)
+                ]
