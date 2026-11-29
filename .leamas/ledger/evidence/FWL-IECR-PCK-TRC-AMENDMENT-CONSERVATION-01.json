@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-01",
+  "kind": "file",
+  "title": "W1: the repair conserves the exact provider-visible prefix, the system prompt, the visible tool schema, the effective provider/model authority, the tool-result content and identity, and the existing source-reference authorization",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/prefix-protocol-closure.ts",
+  "sha256": "8fce6a64440ade41f3fb39ca894248ef1825b08a93cfa333ad3308b9ff08a114",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization.",
+  "byte_size": 22243,
+  "verified": true
+}

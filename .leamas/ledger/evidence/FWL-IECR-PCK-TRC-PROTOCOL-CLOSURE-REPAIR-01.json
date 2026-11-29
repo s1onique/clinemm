@@ -7,10 +7,10 @@
   "sha256": "a8ebeea110b1a507f45158d31cd8a3bfd16e65a730252213223af71bd2ac8c72",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization.",
   "byte_size": 13204,
   "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization."
 }

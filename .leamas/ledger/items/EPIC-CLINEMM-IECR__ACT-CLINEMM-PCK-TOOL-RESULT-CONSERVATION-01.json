@@ -3,14 +3,14 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "title": "PCK request protocol closure repair",
-  "summary": "SOURCE_PROTOCOL_REPAIR_READY. The observed 2026-11-29 AI_MissingToolResultsError for call_275c678f58f1463fbde26052 was reproduced at the real production PCK dispatch seam through the pinned AI SDK v7 prompt-conversion seam, against the ACTUAL retained specimen (session 1795959531295_trx3y, extension 4.1.26-c8cebad25), and repaired at the source. The B' route's parent prefix now preserves the provider's tool-call/tool-result closure; the exact previously missing tool result is conserved; no tool result is fabricated; the SDK protocol validator is not weakened; the narrowed citation authority is not widened; a genuinely unresolved tool call stays unresolved and selects the existing authorized LEGACY route; no second inference follows a rejected attempt. The PCK capture's publication path now resolves through the shared data-directory resolver; the capture stays DEFAULT-OFF, carries metadata only, and a failed logical attempt remains distinguishable from a physical dispatch. CMP-04 is NOT closed: the correlated parent/PCK capture from ordinary operational traffic is still outstanding, PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED, and the cache reuse and engine prefill targets remain unqualified. The November 26 deadline-like failure is recorded separately and is NOT claimed repaired. The November 29 compaction span (42332.029292 ms) and the subsequent cache-recovery penalty are recorded separately as performance findings. Source HEAD 0149fb3d37e9e98cc5c6d8da41e9d73393a532e5.",
+  "summary": "SOURCE_PROTOCOL_REPAIR_READY. The observed 2026-11-29 AI_MissingToolResultsError for call_275c678f58f1463fbde26052 was reproduced at the real production PCK dispatch seam through the pinned AI SDK v7 prompt-conversion seam, against the ACTUAL retained specimen (session 1795959531295_trx3y, extension 4.1.26-c8cebad25), and repaired at the source. ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) corrected the protocol-closure BOUNDARY: the predecessor's classifier established only EVENTUAL matching, and the reviewer's counterexamples D1 and D2 - both REACHABLE, because MessageBuilder.buildForApi reproduces them VERBATIM - were REJECTED by the real pinned SDK. The repair HOISTS the tool-results that answer an assistant message's tool-calls into a tool-result-ONLY message that immediately follows that assistant message, which is the ordinary route's own projection semantics, and the closure check now mirrors the pinned validator's OWN rule at the SAME message boundaries. The B' route's parent prefix now preserves the provider's tool-call/tool-result closure; the exact previously missing tool result is conserved; no tool result is fabricated; the SDK protocol validator is not weakened; the narrowed citation authority is not widened; a genuinely unresolved tool call stays unresolved and selects the existing authorized LEGACY route, which now carries the SAME narrowed authority so the fallback cannot widen it; no second inference follows a rejected attempt. A failed logical attempt is now PUBLISHED by the PCK capture with extractionOutcome=failed and with NO fabricated physical attempt identity, provider usage or physical request duration; the capture stays DEFAULT-OFF and carries metadata only. The actual provider-wire prefix relationship was measured over the REAL HTTP bodies: for the recovered mixed shape the ordinary arm is REJECTED at protocol validation and has no wire body, so wire-prefix equality is NOT established there, while over the already-valid positive control the two wire prefixes ARE identical. THE HISTORICAL CAPTURE DISPOSITION IS CORRECTED: OS_VISIBLE_CAPTURE_CONFIGURATION = ENABLED, RUNTIME_CAPTURE_GUARD_EVALUATION = UNOBSERVED, CAPTURE_DIRECTORY_RESOLUTION_DEFECT = CONFIRMED, HISTORICAL_CAPTURE_ABSENCE_CAUSE = UNKNOWN; the erroneous 'the capture was unset' claim is superseded and the original records are conserved. The shared capture-directory resolver repair is retained. CMP-04 is NOT closed: the correlated parent/PCK capture from ordinary operational traffic is still outstanding, PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED, and the cache reuse and engine prefill targets remain unqualified. The November 26 deadline-like failure is recorded separately and is NOT claimed repaired. The November 29 compaction span (42332.029292 ms) and the subsequent cache-recovery penalty are recorded separately as performance findings. Source HEAD 7df077fdb19d727c7ca739c53222b2ca6be32c38.",
   "kind": "task",
   "lifecycle": "closed",
   "acceptance": "accepted",
   "priority": "P1",
   "evidence_quality": "verified",
   "owner": "codium-clinemm",
-  "revision": 11,
+  "revision": 26,
   "acceptance_criteria": [
     "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified.",
     "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published.",
@@ -35,28 +35,10 @@
       "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified."
     },
     {
-      "evidence_id": "FWL-IECR-PCK-TRC-PROTOCOL-CLOSURE-REPAIR-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization."
-    },
-    {
       "evidence_id": "FWL-IECR-PCK-TRC-QUALIFICATION-01",
       "quality": "verified",
       "class": "structural",
       "criterion": "A necessity/ablation witness demonstrates that reverting the repair reproduces the protocol failure, and the focused PCK, compaction, provider-message and runtime-host tests and the targeted typecheck and hygiene gates pass."
-    },
-    {
-      "evidence_id": "FWL-IECR-PCK-TRC-CAPTURE-PUBLICATION-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated."
-    },
-    {
-      "evidence_id": "FWL-IECR-PCK-TRC-SPECIMEN-BOUNDARY-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published."
     },
     {
       "evidence_id": "FWL-IECR-PCK-TRC-NO-FABRICATION-01",
@@ -69,9 +51,59 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-BOUNDARY-WITNESS-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-WIRE-PREFIX-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CAPTURE-FAILED-ATTEMPT-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-LEGACY-AUTHORITY-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "No tool result is fabricated, no unresolved tool call is completed, the SDK protocol validator is not weakened, and no second inference follows a rejected attempt."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-COMPACTION-SEAM-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-SPECIMEN-BOUNDARY-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CAPTURE-PUBLICATION-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated."
+    },
+    {
+      "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CONSERVATION-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The repair conserves the exact provider-visible prefix, the existing system prompt, the existing visible tool schema, the effective provider/model authority, the actual tool-result content and identity, and the existing source-reference authorization."
     }
   ],
   "accepted_by": "codium-clinemm",
-  "acceptance_basis": "SOURCE_PROTOCOL_REPAIR_READY. The observed 2026-11-29 AI_MissingToolResultsError for call_275c678f58f1463fbde26052 was reproduced at the real production PCK dispatch seam through the pinned AI SDK v7 prompt-conversion seam, against the ACTUAL retained specimen (session 1795959531295_trx3y, extension 4.1.26-c8cebad25), and repaired at the source. The B' route's parent prefix now preserves the provider's tool-call/tool-result closure; the exact previously missing tool result is conserved; no tool result is fabricated; the SDK protocol validator is not weakened; the narrowed citation authority is not widened; a genuinely unresolved tool call stays unresolved and selects the existing authorized LEGACY route; no second inference follows a rejected attempt. The PCK capture's publication path now resolves through the shared data-directory resolver; the capture stays DEFAULT-OFF, carries metadata only, and a failed logical attempt remains distinguishable from a physical dispatch. CMP-04 is NOT closed: the correlated parent/PCK capture from ordinary operational traffic is still outstanding, PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED, and the cache reuse and engine prefill targets remain unqualified. The November 26 deadline-like failure is recorded separately and is NOT claimed repaired. The November 29 compaction span (42332.029292 ms) and the subsequent cache-recovery penalty are recorded separately as performance findings.",
-  "acceptance_source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5"
+  "acceptance_basis": "SOURCE_PROTOCOL_REPAIR_READY (ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)). THE PREDECESSOR'S ACCEPTED EVIDENCE IS NOT REOPENED: the live AI_MissingToolResultsError, the recovered canonical conversation, the MessageBuilder merge, the AI SDK message interposition, the production-seam RED, the original repair and the reported necessity ablation remain accepted, and the shared capture-directory resolver repair is retained. W1 (P0-A) PROTOCOL BOUNDARY CONSERVATION: the reviewer's counterexamples D1 and D2 were REPRODUCED against the REAL pinned AI SDK validator (ai@7 convertToLanguageModelPrompt) through the real production transport: D1 (assistant(tool_call A, tool_call B) / user(tool_result A, text notice) / user(tool_result B)) is classified interposed_user_message with unresolvedToolCallIds=[] and is REJECTED with 'Tool result is missing for tool call call_B'; D2 (assistant(tool_call A, tool_call B) / user(text notice) / user(tool_result A, tool_result B)) is classified valid with unresolvedToolCallIds=[] and is REJECTED with 'Tool results are missing for tool calls call_A, call_B'. BOTH SHAPES ARE REACHABLE: the REAL production projection MessageBuilder.buildForApi reproduces D1 and D2 VERBATIM. THE CORRECTION: the re-projection now HOISTS the tool-results that answer an assistant message's tool-calls into a tool-result-ONLY message that immediately follows that assistant message, which is the ORDINARY route's own projection semantics (the ordinary agent projection toProviderVisibleMessages already keeps tool-results in a tool-result-ONLY message), and the closure check mirrors the pinned validator's OWN rule at the SAME message boundaries. AFTER THE CORRECTION both shapes are DISPATCHABLE through the real pinned SDK (one physical request each, no protocol error). The original live-specimen repair is PRESERVED: the mixed message still splits into its tool-results and its remaining parts, the CONTENT of every part is carried verbatim, the created messages carry NO canonical id so the narrowed citation authority is preserved EXACTLY, and no unresolved tool call is completed. NO new general-purpose protocol validator was created. The splitter's part-order semantics are recorded honestly: the tool-result GROUP keeps its original relative order and the non-tool parts follow it, so global part-order conservation is NOT claimed. W2 (P0-B) HISTORICAL CAPTURE EVIDENCE: the predecessor's assertion that CLINEMM_PCK_PREFIX_CAPTURE was UNSET during the November 29 specimen, and that the absence of the capture directory therefore CONFIRMED the capture was never armed, is ERRONEOUS and is SUPERSEDED through native ledger authority by knowledge FWL-IECR-PCK-TRC-CAPTURE-ROOT-CAUSE-CORRECTION-01 and decision FWL-IECR-PCK-TRC-CAPTURE-HISTORY-SUPERSEDED-01; the original records are CONSERVED unchanged and remain discoverable. THE CORRECTED HISTORICAL DISPOSITION: OS_VISIBLE_CAPTURE_CONFIGURATION = ENABLED (PID 7001, positively identified by VSCODE_ESM_ENTRYPOINT=vs/workbench/api/node/extensionHostProcess, carried CLINEMM_PCK_PREFIX_CAPTURE=1 together with CLINEMM_PCK_CLOSED_ENABLED=1, CLINEMM_PCK_INFERENCE_POLICY=qwen-strata-v1, CLINEMM_PCK_PREFIX_PRESERVING_ENABLED=1, CLINEMM_RUNTIME_PROFILE=dogfood, CLINEMM_USAGE_OBSERVABILITY=1, CLINE_CAPTURE_PROVIDER_REQUEST=off, CLINE_PRIVATE_COMPACTION_CANDIDATE_CAPTURE=0, with HOME correct); RUNTIME_CAPTURE_GUARD_EVALUATION = UNOBSERVED; CAPTURE_DIRECTORY_RESOLUTION_DEFECT = CONFIRMED; HISTORICAL_CAPTURE_ABSENCE_CAUSE = UNKNOWN. The ABSENCE of the artifact does not prove the capture was disabled. The shared capture-directory resolver repair is retained. No stronger historical evidence was recovered; no launcher troubleshooting was repeated and no historical evidence was rewritten. W3 (P1) FAILED LOGICAL-ATTEMPT CAPTURE: the publication gap was REPRODUCED - the observed attempt was attached only when the gate admitted a record, so a failed logical attempt published NO capture at all. The bounded repair attaches the observed attempt and its capture context on their OWN condition, so a terminal logical attempt is published with extractionOutcome=failed and failureReason=provider_failure and with NO fabricated physical attempt identity, NO provider usage, NO physical request duration and NO physical attempt cardinality; the gate-admitted, projected and committed counts are all zero. The extraction outcome now distinguishes 'failed' from 'rejected' (only gate_rejected is a rejection), and the physical request duration is reported only when a physical request identity was established. The capture remains DEFAULT-OFF and metadata-only, and the ordinary compaction is unchanged. W4 (P1) ACTUAL PROVIDER-WIRE PREFIX: a paired ordinary/PCK request witness was executed over the REAL HTTP bodies, with the same canonical conversation, the real ordinary production provider projection, the real B' production composition, the same provider/model configuration, the same system prompt and tool schema, the pinned real provider formatter and an injected fetch recording both bodies. The OBSERVED RELATIONSHIP over the recovered mixed shape: the ORDINARY arm is REJECTED by the pinned SDK's own validator before any physical dispatch, because the real ordinary production projection MERGES the following user text message into the tool-result message, so the ordinary request has NO wire body to compare against; the B' arm IS dispatched with the wire prefix roles [system, user, assistant, tool, tool, user]. WIRE-PREFIX EQUALITY IS THEREFORE NOT ESTABLISHED for that shape, and the precise limitation is recorded. Over the already-valid POSITIVE CONTROL the two wire prefixes ARE identical message-for-message and content-for-content (first divergence -1). No exact prefix preservation is claimed from flattened content, role subsequences or equivalent sets of blocks, and ENGINE CACHE RESIDENCY is NOT claimed from HTTP equality alone. W5 (P1) LEGACY AUTHORITY NEGATIVE CONTROL: the bypass REPRODUCED - the unresolved_tool_call fallback reverted to the CANONICAL (wider) authority, so a reference the B' binding EXCLUDED became publishable. The bounded fail-closed correction carries the SAME narrowed authority into the unresolved_tool_call fallback, and the other legacy reasons keep their existing authority exactly. No global publication-gate redesign was performed. THE ORIGINAL NOVEMBER 29 PROTOCOL WITNESS IS GREEN (8/8 in the dedicated RED config). THE PCK SUITE IS GREEN (26 files, 224 tests) and the broader core suite shows NO NEW FAILURES against the recorded baseline (28 failed files / 139 failed tests before and after; 433 -\u003e 435 passing files, 6608 -\u003e 6617 passing tests). NO ACT-OWNED TYPECHECK DIAGNOSTICS: the diagnostic count is UNCHANGED at 48 before and after. BIOME IS CLEAN on every changed and added file. THE LEDGER VALIDATES. WHAT REMAINS OUTSTANDING: CMP-04 is NOT closed - the correlated parent/PCK capture from ordinary operational traffic is still outstanding; PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED; the November 26 deadline-like failure remains a SEPARATE item and is NOT claimed repaired; the November 29 post-compaction cache-recovery penalty remains a SEPARATE item. The correlator architecture was NOT reopened, no live provider experiment was performed, no compaction was forced, and NO VSIX was built in this amendment.",
+  "acceptance_source_head": "7df077fdb19d727c7ca739c53222b2ca6be32c38",
+  "correction_actor": "codium-clinemm",
+  "correction_note": "The artifact changed under ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01): the protocol-closure boundary was corrected. The association is withdrawn so the refreshed digest can be bound; the evidence record and its history are conserved."
 }

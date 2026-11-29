@@ -7,10 +7,10 @@
   "sha256": "fe16eb4d8b4ee77d59bf3a5361d5f7b7489ad21e5174c659cc8df3fcb844bac2",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated.",
   "byte_size": 13322,
   "source_head": "0149fb3d37e9e98cc5c6d8da41e9d73393a532e5",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated."
 }

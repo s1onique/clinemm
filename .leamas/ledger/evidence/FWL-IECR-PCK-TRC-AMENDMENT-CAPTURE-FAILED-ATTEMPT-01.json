@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-CAPTURE-FAILED-ATTEMPT-01",
+  "kind": "file",
+  "title": "W3: the failed logical-attempt capture witness - the terminal logical attempt is published with NO fabricated physical attempt identity, provider usage or physical request duration",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-capture-publication.test.ts",
+  "sha256": "4670a5dd38eff16aeab0b75692247542b741e180ab033e85beb585f6499eb0e1",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated.",
+  "byte_size": 16759,
+  "verified": true
+}

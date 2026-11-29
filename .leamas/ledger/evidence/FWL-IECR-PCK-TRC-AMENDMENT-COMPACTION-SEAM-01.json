@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-COMPACTION-SEAM-01",
+  "kind": "file",
+  "title": "W3/W5: the production compaction seam - the observed attempt is attached on its own condition, the extraction outcome distinguishes failed from rejected, the physical request duration requires a physical request identity, and the narrowed authority reaches the unresolved_tool_call fallback",
+  "relative_path": "sdk/packages/core/src/extensions/context/compaction.ts",
+  "sha256": "5be0b2fc5eb60948be959f646444bb0376bfe55a9868f6fab2521dc538ed63c9",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A failed logical attempt is distinguishable from a physical dispatch in the capture, the capture remains DEFAULT-OFF, and no physical attempt identity, provider usage, route execution or request duration is fabricated.",
+  "byte_size": 157390,
+  "verified": true
+}

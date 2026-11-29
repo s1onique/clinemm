@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-WIRE-PREFIX-01",
+  "kind": "file",
+  "title": "W4: the actual provider-wire prefix relationship - the paired ordinary/PCK request witness over the REAL HTTP bodies, with the first divergence reported and the limitation recorded",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-provider-wire-prefix.amendment01.test.ts",
+  "sha256": "a16e20c1895bff71f9b4d78793e329f55bff583d09101f1c16d62a5d7ad8ba59",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued.",
+  "byte_size": 19947,
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-LEGACY-AUTHORITY-01",
+  "kind": "file",
+  "title": "W5: the legacy-authority negative control - the unresolved_tool_call fallback no longer widens the citation authority of an EXCLUDED reference",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-publication-authority.test.ts",
+  "sha256": "922082081d678d6e201b069f5871446d06810c05af29010d5715f86cc2bc4781",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "No tool result is fabricated, no unresolved tool call is completed, the SDK protocol validator is not weakened, and no second inference follows a rejected attempt.",
+  "byte_size": 21615,
+  "verified": true
+}
