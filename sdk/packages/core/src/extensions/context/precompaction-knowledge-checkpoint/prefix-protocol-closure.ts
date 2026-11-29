@@ -27,9 +27,14 @@
  * This was observed live on 2026-11-29 (session 1795959531295_trx3y,
  * tool call call_275c678f58f1463fbde26052).
  *
- * The ORDINARY agent request is unaffected: the runtime's own projection
- * (`toProviderVisibleMessages`) keeps tool-results in a tool-result-ONLY
- * message, so no user message is ever interposed.
+ * The ORDINARY agent request is unaffected by the MERGE itself: the
+ * runtime's own projection (`toProviderVisibleMessages`) never merges a
+ * user TEXT message into a tool-result message — it merges only
+ * tool-result-only messages into each other. So the ordinary runtime does
+ * not CREATE this shape. (It can still REJECT a canonical conversation
+ * that already carries a mixed message, because that projection merges but
+ * never SPLITS — see `pck-ordinary-runtime-projection.amendment02.test.ts`
+ * for the measured boundary.)
  *
  * ============================================================================
  * THE PROTOCOL RULE (AMENDMENT-01 — THE CORRECTED BOUNDARY)
@@ -92,6 +97,29 @@
  * Nothing is dropped, nothing is fabricated, no tool result is invented, and
  * no unresolved tool call is completed. The CONTENT of every part is carried
  * through verbatim; only the MESSAGE BOUNDARIES move.
+ *
+ * ============================================================================
+ * THE CONTENT-CONSERVATION RULE (AMENDMENT-02 - D3)
+ * ============================================================================
+ *
+ * The re-projection conserves EVERY message's content, whatever its shape:
+ *
+ *   - an ARRAY-valued content is split into its tool-results (hoisted) and
+ *     its remaining parts (a split-off remainder), and
+ *   - a NON-ARRAY-valued content is conserved WHOLE: the message keeps its
+ *     complete content, its role and its canonical id.
+ *
+ * The second rule is a CORRECTION. Before it, a non-array content was read
+ * as an EMPTY array, so the message contributed neither tool-results nor a
+ * remainder, and the scan CONSUMED it — a string-valued user message (for
+ * example the instruction "DO NOT DEPLOY") VANISHED from the re-projected
+ * prefix with no trace. The array-valued equivalent was retained, because an
+ * array DOES contribute a part.
+ *
+ * The non-array message is emitted AFTER the hoisted tool-results, exactly
+ * like the array-valued text it is the shape-equivalent of. That is what
+ * keeps the protocol closure: a non-tool message may not land between a
+ * tool-call and its result.
  *
  * When the re-projection still cannot yield a protocol-valid prefix — which
  * happens when the parent prefix itself contains a genuinely unresolved tool
@@ -370,17 +398,79 @@ function reprojectPrefix(
 		const hoisted: HoistedGroup[] = [];
 		// The parts that are not the hoisted tool-results, in their original
 		// order, grouped by the message they came from.
+		//
+		// A remainder is EITHER a set of parts split off an array-valued
+		// message, or a WHOLE non-array message conserved verbatim. The
+		// `content` of a whole-message remainder is the message's COMPLETE
+		// original content — not a part list.
 		const remainders: {
 			readonly role: string;
 			readonly parts: readonly unknown[];
+			/** The canonical id to carry, when the remainder has one. */
+			readonly id: string | undefined;
+			/**
+			 * Whether the remainder is a WHOLE message whose content is not
+			 * an array. Such a remainder carries its content VERBATIM.
+			 */
+			readonly whole: boolean;
 		}[] = [];
 		// The messages AFTER the assistant message, scanned for the answers.
 		let scan = index + 1;
 		for (; scan < messages.length && outstanding.size > 0; scan += 1) {
 			const candidate = messages[scan];
-			const parts = Array.isArray(candidate.content)
-				? (candidate.content as readonly unknown[])
-				: [];
+			// ============================================================================
+			// THE NON-ARRAY CONTENT IS CONSERVED (AMENDMENT-02 — D3)
+			// ============================================================================
+			//
+			// A candidate whose content is NOT an array carries no tool-result
+			// block: it can neither ANSWER an outstanding tool call nor be
+			// SPLIT into a tool-result part and a remainder. So the scan has
+			// nothing to hoist out of it and nothing to carry out of it as a
+			// remainder.
+			//
+			// It is therefore CONSERVED VERBATIM: the whole message — its role,
+			// its complete content and its canonical id — is carried through
+			// unchanged, and the scan does NOT consume it.
+			//
+			// WHY THIS MATTERS (THE D3 DEFECT)
+			//
+			// Before this correction the scan read a non-array content as an
+			// EMPTY array. The candidate then produced neither tool-results
+			// nor a remainder, and the scan CONSUMED it anyway — so a
+			// string-valued user message (for example the instruction
+			// "DO NOT DEPLOY") VANISHED from the re-projected prefix. The
+			// content was lost with no trace: the classification reported
+			// `interposed_user_message` with no unresolved calls, so the
+			// loss was invisible.
+			//
+			// The array-valued equivalent (`[{ type: "text", text: ... }]`)
+			// was retained, because an array DOES contribute a part.
+			//
+			// The rule is SHAPE-BASED: it keys on the DATA SHAPE of the
+			// content, not on any provider, model or role name.
+			if (!Array.isArray(candidate.content)) {
+				// The WHOLE message is conserved: its complete content, its
+				// role and its canonical id. It is NOT consumed by the scan
+				// as a tool-result source — it carries no tool-result — and
+				// it is emitted AFTER the hoisted tool-results, exactly like
+				// the array-valued text it is the shape-equivalent of.
+				//
+				// Emitting it AFTER the hoisted results (rather than in its
+				// original position) is what keeps the protocol closure:
+				// a non-tool message may not land between a tool-call and
+				// its result. The array-valued counterpart — the same text
+				// as `[{ type: "text", text: ... }]` — is already emitted
+				// there by the split-off-remainder path, so the two shapes
+				// behave IDENTICALLY.
+				remainders.push({
+					role: candidate.role,
+					parts: [candidate.content],
+					id: candidate.id,
+					whole: true,
+				});
+				continue;
+			}
+			const parts = candidate.content as readonly unknown[];
 			const answers: unknown[] = [];
 			const otherParts: unknown[] = [];
 			for (const part of parts) {
@@ -407,7 +497,17 @@ function reprojectPrefix(
 				});
 			}
 			if (otherParts.length > 0) {
-				remainders.push({ role: candidate.role, parts: otherParts });
+				remainders.push({
+					role: candidate.role,
+					parts: otherParts,
+					// A split-off remainder carries NO canonical id, for the
+					// reason documented on `createdMessage`: the production
+					// projection already dropped the id of the message it
+					// merged away, so a reference that was `absent` stays
+					// `absent`.
+					id: undefined,
+					whole: false,
+				});
 			}
 		}
 		// The hoisted tool-result messages. They carry NO canonical id of
@@ -423,8 +523,22 @@ function reprojectPrefix(
 			result.push(hoistedMessage);
 		}
 		// The remaining parts follow the hoisted results, in their original
-		// order. Each is a CREATED message, so each carries NO canonical id.
+		// order. Each is a CREATED message, so each carries NO canonical id
+		// — EXCEPT a conserved whole message, which keeps its OWN id.
+		//
+		// A conserved whole message carries its COMPLETE original content
+		// (a string stays a string), so nothing about it is lost or
+		// reshaped.
 		for (const remainder of remainders) {
+			if (remainder.whole) {
+				const conserved: PrefixProtocolMessage = {
+					role: remainder.role,
+					content: remainder.parts[0],
+					...(remainder.id === undefined ? {} : { id: remainder.id }),
+				};
+				result.push(conserved);
+				continue;
+			}
 			result.push(createdMessage(remainder.role, remainder.parts));
 		}
 		// The scan consumed the messages it examined. When the outstanding

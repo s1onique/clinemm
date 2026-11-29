@@ -456,6 +456,31 @@ async function dispatchPaired(
  * So the PAIRED witness compares the ordinary PARENT AGENT request against
  * the PCK auxiliary request's prefix. That is the relationship the B' route
  * exists to establish.
+ *
+ * ============================================================================
+ * THE EVIDENCE BOUNDARY (CORRECTED - ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01
+ * (AMENDMENT-02))
+ * ============================================================================
+ *
+ * This arm uses `MessageBuilder.buildForApi` - the PCK/B' COMPACTION-side
+ * projection - and NOT the ordinary agent runtime's ACTUAL provider
+ * projection (`toProviderVisibleMessages` in `@cline/shared`, which is what
+ * `agent-runtime.ts` itself calls). So this arm does NOT execute the
+ * ordinary runtime's provider projection and dispatch.
+ *
+ * Its comparison checks only ROLE and CONTENT, not the COMPLETE
+ * provider-visible messages.
+ *
+ * Therefore:
+ *
+ *   ORDINARY_RUNTIME_PROTOCOL_FAILURE        = NOT_ESTABLISHED (here)
+ *   ACTUAL_ORDINARY_PCK_WIRE_PREFIX_EQUALITY = NOT_ESTABLISHED
+ *   TESTED_ROLE_CONTENT_EQUALITY             = PASS_ON_POSITIVE_CONTROL
+ *
+ * The exact ordinary/PCK wire-prefix comparison remains under CMP-04. The
+ * ordinary runtime's ACTUAL projection is executed, dispatched and measured
+ * by the dedicated witness
+ * `pck-ordinary-runtime-projection.amendment02.test.ts`.
  */
 async function dispatchOrdinaryParentAgentRequest(
 	history: MessageWithMetadata[],
@@ -538,10 +563,17 @@ describe("ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W4", ()
 			// THE OBSERVED RELATIONSHIP, RECORDED HONESTLY.
 			//
 			// The ORDINARY arm over this shape is REJECTED by the pinned
-			// SDK's own validator before any physical dispatch: the REAL
-			// ordinary production projection MERGES the following user
-			// text message into the tool-result message, so the ordinary
-			// request is protocol-INVALID on exactly this shape.
+			// SDK's own validator before any physical dispatch, so the
+			// ordinary request has no wire body to compare against.
+			//
+			// THE BOUNDARY (CORRECTED - AMENDMENT-02): this arm projects
+			// with `MessageBuilder.buildForApi`, the PCK/B' COMPACTION-side
+			// projection, NOT the ordinary agent runtime's ACTUAL provider
+			// projection (`toProviderVisibleMessages`). So the rejection
+			// observed here is a property of THIS projection, and it does
+			// NOT establish the ordinary runtime's behaviour. The ordinary
+			// runtime's ACTUAL projection is executed, dispatched and
+			// measured by `pck-ordinary-runtime-projection.amendment02.test.ts`.
 			//
 			// The B' arm, after the protocol-closure re-projection, IS
 			// dispatchable.
