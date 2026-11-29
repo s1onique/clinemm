@@ -6,10 +6,10 @@
   "summary": "Cross-repository deployment of the Factory Work Ledger. Deferred: the ledger's record families are ClineMM-specific in content (21 ClineMM epics, 45 ClineMM obligations, 316 ClineMM historical ACT records), so deploying the ledger means deploying the TOOL plus an empty or independently-migrated ledger, never this repository's records. Deferred until the ClineMM cutover is approved and the cross-repository import path is defined.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P3",
   "evidence_quality": "none",
-  "revision": 3,
+  "revision": 4,
   "acceptance_criteria": [
     "No ClineMM-specific record is copied into a foreign repository's ledger.",
     "Deployment carries the TOOL plus an empty or independently-migrated ledger only.",
@@ -22,5 +22,7 @@
       "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
       "note": "Cross-repository deployment is blocked by the authoritative cutover approval."
     }
-  ]
+  ],
+  "correction_actor": "codium-clinemm (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01, W9)",
+  "correction_note": "DEFERRED, NOT COMPLETED. This obligation is explicitly deferred and remains deferred unless separately authorized. The operator's W9 instruction lists it under deferred FWL work that remains deferred. The deferral is recorded natively so the disposition is machine-visible rather than prose-only. No acceptance is granted and no engineering obligation is discharged: this item remains an outstanding engineering obligation with acceptance=pending."
 }

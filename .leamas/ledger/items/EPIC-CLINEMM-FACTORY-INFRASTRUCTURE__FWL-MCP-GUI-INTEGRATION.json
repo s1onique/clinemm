@@ -6,10 +6,10 @@
   "summary": "MCP and GUI integration for the Factory Work Ledger. Deferred: the operational integration delivered the CLI-native path (leamas ledger ...), which is sufficient for agent workflows. Surfacing the ledger in the ClineMM GUI and over MCP is deferred until the authority cutover is approved, so that the GUI does not present a work surface whose authority is still in flux.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P3",
   "evidence_quality": "none",
-  "revision": 3,
+  "revision": 4,
   "acceptance_criteria": [
     "The GUI work surface cannot become a second independently mutable authority.",
     "The GUI surface is a projection of the canonical ledger, never an independently editable work state.",
@@ -21,5 +21,7 @@
       "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
       "note": "MCP/GUI integration is blocked by the authoritative cutover approval, so the GUI does not present a work surface whose authority is still in flux."
     }
-  ]
+  ],
+  "correction_actor": "codium-clinemm (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01, W9)",
+  "correction_note": "DEFERRED, NOT COMPLETED. This obligation is explicitly deferred and remains deferred unless separately authorized. The operator's W9 instruction lists it under deferred FWL work that remains deferred. The deferral is recorded natively so the disposition is machine-visible rather than prose-only. No acceptance is granted and no engineering obligation is discharged: this item remains an outstanding engineering obligation with acceptance=pending."
 }

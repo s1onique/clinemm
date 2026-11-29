@@ -6,13 +6,15 @@
   "summary": "Optional historical rendering improvement. The legacy board .factory/epic-board.md (44,731 lines) currently FAILS its own CI gate scripts/check-epic-board-markdown.py with 646 issues (unbalanced fences producing ATX headings inside code fences, and a missing canonical task-index table header). This failure is PRE-EXISTING and reproduces identically at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; it is not caused by the ledger integration. This optional obligation covers repairing the legacy board's rendering so the legacy gate can pass on the preserved historical board. It is NOT required for the ledger cutover.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P2",
   "evidence_quality": "none",
-  "revision": 2,
+  "revision": 3,
   "acceptance_criteria": [
     "No historical evidence content is deleted in the repair.",
     "The legacy board satisfies its own markdown validator (scripts/check-epic-board-markdown.py) with zero issues.",
     "The repair is confined to rendering; no engineering obligation, decision or evidence is altered."
-  ]
+  ],
+  "correction_actor": "codium-clinemm (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01, W9)",
+  "correction_note": "DEFERRED, NOT COMPLETED. This obligation is explicitly deferred and remains deferred unless separately authorized. The operator's W9 instruction lists it under deferred FWL work that remains deferred. The deferral is recorded natively so the disposition is machine-visible rather than prose-only. No acceptance is granted and no engineering obligation is discharged: this item remains an outstanding engineering obligation with acceptance=pending."
 }

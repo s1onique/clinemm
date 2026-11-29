@@ -6,13 +6,15 @@
   "summary": "Supplemental historical decisions and knowledge intake. The FWMI v1 migration package carried the 22 migration reconciliation records, the historical ACT index and the source accounting, but the full decisions-and-knowledge index was not represented as native ledger decisions/knowledge records. Intake the remaining supplemental historical decisions and knowledge into .leamas/ledger/decisions/ and .leamas/ledger/knowledge/ through the native CLI, preserving their original source references and the historical head they were authored against.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 2,
+  "revision": 3,
   "acceptance_criteria": [
     "No historical decision or knowledge is rewritten, dropped or promoted to acceptance.",
     "The remaining supplemental historical decisions and knowledge are represented as native ledger decisions/knowledge records.",
     "Original source references and the historical head they were authored against are preserved."
-  ]
+  ],
+  "correction_actor": "codium-clinemm (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01, W9)",
+  "correction_note": "DEFERRED, NOT COMPLETED. This obligation is explicitly deferred and remains deferred unless separately authorized. The operator's W9 instruction lists it under deferred FWL work that remains deferred. The deferral is recorded natively so the disposition is machine-visible rather than prose-only. No acceptance is granted and no engineering obligation is discharged: this item remains an outstanding engineering obligation with acceptance=pending."
 }
