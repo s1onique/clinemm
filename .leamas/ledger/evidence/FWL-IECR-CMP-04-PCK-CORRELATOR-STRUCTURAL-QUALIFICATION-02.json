@@ -7,9 +7,9 @@
   "sha256": "13862423fa55fb2e0a510b39138f6343bbaeddfd9ce4b5b1515ba8b0b0ba798c",
   "item_id": "EPIC-CLINEMM-IECR/CMP-04",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation.",
   "byte_size": 28047,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
 }

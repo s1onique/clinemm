@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-DISCRIMINATORS-03",
+  "kind": "file",
+  "title": "The seven reproduced defects, exercised through the corrected actual loader, correlator and command seams, with the positive controls, the loader-level A0, LEGACY and B-prime cases and the legitimate missing-measurement cases",
+  "relative_path": "sdk/packages/core/src/observability/pck-cache-latency/discriminators.correction01.test.ts",
+  "sha256": "9e40adf95f64718cac6b0c8cc9b382fc115c5e2c888d23f5e8ac5fa081ddb7be",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The offline analyzer measures the observations the captured artifacts establish and refuses the ones they do not, and it is qualified over bounded SYNTHETIC fixtures that exercise the actual artifact loader, correlator and command seams.",
+  "byte_size": 9523,
+  "source_head": "1256e195e",
+  "verified": true
+}

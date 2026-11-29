@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-STRUCTURAL-QUALIFICATION-03",
+  "kind": "file",
+  "title": "Corrected offline PCK cache-reuse / compaction-latency correlator: STRUCTURAL qualification over bounded SYNTHETIC fixtures (43/43), bound to the FINAL post-hygiene bytes; successor of the withdrawn -02 binding",
+  "relative_path": "sdk/packages/core/src/observability/pck-cache-latency/correlator.ts",
+  "sha256": "6623eca0ff0dcd33d0d7af00560c9056ec88254e92be3032ec197d224a20175e",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The offline analyzer measures the observations the captured artifacts establish and refuses the ones they do not, and it is qualified over bounded SYNTHETIC fixtures that exercise the actual artifact loader, correlator and command seams.",
+  "byte_size": 23535,
+  "source_head": "1256e195e",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-COMMAND-03",
+  "kind": "file",
+  "title": "Corrected correlator command: the evidence kind comes from the operator input manifest and from nothing else, so a synthetic bundle stays SYNTHETIC, a bundle without a manifest is UNVERIFIED, and the loader failures reach the machine-readable output; successor of the withdrawn -02 binding",
+  "relative_path": "sdk/packages/core/scripts/pck-cache-latency.correlate.ts",
+  "sha256": "16674f8546faad79203fd7c4ab96fbbe538d7a17f6ac2842d08c856d71b2afcd",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The offline analyzer measures the observations the captured artifacts establish and refuses the ones they do not, and it is qualified over bounded SYNTHETIC fixtures that exercise the actual artifact loader, correlator and command seams.",
+  "byte_size": 5522,
+  "source_head": "1256e195e",
+  "verified": true
+}
