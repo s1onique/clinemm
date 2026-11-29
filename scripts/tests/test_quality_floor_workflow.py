@@ -357,5 +357,204 @@ class TestQualityFloorGHA13Contracts(unittest.TestCase):
         )
 
 
+
+
+class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
+    """
+    W7D (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01) — the ledger-authority
+    job's textual contracts must hold.
+
+    These contracts guard the REPLACEMENT quality-floor gates:
+
+      FWL-W7D.a  The `ledger-authority` job MUST exist and MUST run the
+                 five replacement gates: the safe bootstrap, the native
+                 ledger validation, the generated-projection drift check,
+                 the frozen historical source integrity check and the
+                 authority declaration consistency check.
+
+      FWL-W7D.b  The qualified `leamas` executable MUST be provisioned from
+                 PINNED SOURCE by factory/scripts/fwl/provision-leamas.sh.
+                 The workflow MUST NOT download an unpinned "latest" binary.
+
+      FWL-W7D.c  The provisioning pin MUST live in
+                 factory/scripts/fwl/leamas-provision.lock and MUST name a
+                 full 40-character commit, and the provisioning script MUST
+                 verify the built executable's own reported commit.
+
+      FWL-W7D.d  The retired mutable-board obligation MUST be REPLACED, not
+                 silently dropped: the board-validator job MUST remain (the
+                 validator and its unit tests are preserved), and the
+                 replacement ledger-authority job MUST be present.
+
+      FWL-W7D.f  No workflow may invoke `leamas ledger init`, which is
+                 destructive against a populated ledger.
+    """
+
+    def setUp(self):
+        self.assertTrue(
+            QUALITY_FLOOR.exists(),
+            f"FWL-W7D contract guard FAIL: quality-floor.yml must exist "
+            f"at {QUALITY_FLOOR}.",
+        )
+        self.text = _read(QUALITY_FLOOR)
+        self.job = self._job_body("ledger-authority")
+
+    def _job_body(self, job_name: str) -> str:
+        """The body of a named job, up to the next top-level job key."""
+        m = re.search(
+            rf"^[ \t]*{re.escape(job_name)}:[^\n]*\n(?P<body>(?:[ \t]+[^\n]*\n|[ \t]*\n)*)",
+            self.text,
+            re.MULTILINE,
+        )
+        self.assertIsNotNone(m, f"job {job_name!r} not found in the workflow")
+        return m.group("body")
+
+    def test_ledger_authority_job_exists(self):
+        self.assertIn(
+            "ledger-authority:",
+            self.text,
+            "FWL-W7D.a: the quality-floor workflow MUST contain a "
+            "'ledger-authority' job that runs the replacement gates.",
+        )
+
+    def test_all_five_replacement_gates_are_run(self):
+        required = [
+            ("factory/scripts/fwl/ledger-bootstrap.sh", "safe bootstrap"),
+            ("leamas ledger validate", "native ledger validation"),
+            (
+                "factory/scripts/fwl/ledger-render-board.sh --check",
+                "generated-projection drift check",
+            ),
+            (
+                "scripts/check-fwl-historical-integrity.py",
+                "frozen historical source integrity",
+            ),
+            (
+                "scripts/check-fwl-authority-consistency.py",
+                "authority declaration consistency",
+            ),
+        ]
+        for needle, label in required:
+            self.assertIn(
+                needle,
+                self.job,
+                f"FWL-W7D.a: the ledger-authority job MUST run the "
+                f"{label} gate ({needle}).",
+            )
+
+
+    def test_provisioning_pin_is_a_full_commit_and_verified(self):
+        lock = REPO_ROOT / "factory" / "scripts" / "fwl" / "leamas-provision.lock"
+        self.assertTrue(
+            lock.exists(),
+            f"FWL-W7D.c: the provisioning pin must exist at {lock}.",
+        )
+        lock_text = _read(lock)
+        m = re.search(
+            r'^LEAMAS_SOURCE_COMMIT="(?P<commit>[0-9a-f]{40})"$',
+            lock_text,
+            re.MULTILINE,
+        )
+        self.assertIsNotNone(
+            m,
+            "FWL-W7D.c: leamas-provision.lock MUST pin a full 40-character "
+            "source commit.",
+        )
+        script = (
+            REPO_ROOT / "factory" / "scripts" / "fwl" / "provision-leamas.sh"
+        )
+        self.assertTrue(script.exists(), f"FWL-W7D.c: {script} must exist.")
+        script_text = _read(script)
+        self.assertIn(
+            "LEAMAS_EXPECTED_COMMIT",
+            script_text,
+            "FWL-W7D.c: the provisioning script MUST verify the built "
+            "executable's own reported commit against the pin.",
+        )
+        self.assertIn(
+            "LEAMAS_SOURCE_COMMIT",
+            script_text,
+            "FWL-W7D.c: the provisioning script MUST read the pin.",
+        )
+
+    def test_retired_mutable_board_obligation_is_replaced_not_dropped(self):
+        # The board-validator job and its unit tests must remain: only the
+        # forward-looking mutable-board OBLIGATION is retired, the validator
+        # itself is preserved.
+        board_job = self._job_body("board-validator")
+        self.assertIn(
+            "scripts/check-epic-board-markdown.py",
+            board_job,
+            "FWL-W7D.d: the board-validator job MUST remain; the legacy "
+            "validator is retired only as the mutable-board GATE, not "
+            "deleted.",
+        )
+        self.assertIn(
+            "test_check_epic_board_markdown.py",
+            board_job,
+            "FWL-W7D.d: the board validator's unit tests MUST remain.",
+        )
+        self.assertIn(
+            "ledger-authority:",
+            self.text,
+            "FWL-W7D.d: the retired mutable-board obligation MUST be "
+            "REPLACED by the ledger-authority job.",
+        )
+
+    def test_no_destructive_ledger_init_in_any_workflow(self):
+        offenders: list[str] = []
+        for wf in (REPO_ROOT / ".github" / "workflows").glob("*.yml"):
+            txt = _read(wf)
+            for line_no, line in enumerate(txt.splitlines(), start=1):
+                stripped = line.split("#", 1)[0]
+                if re.search(r"\bleamas\s+ledger\s+init\b", stripped):
+                    offenders.append(f"{wf.name}:{line_no}: {line.strip()}")
+        self.assertEqual(
+            offenders,
+            [],
+            "FWL-W7D.f: no workflow may invoke `leamas ledger init`; it is "
+            f"destructive against a populated ledger. Found: {offenders}",
+        )
+
+    def test_workflow_permissions_remain_read_only(self):
+        self.assertIn(
+            "contents: read",
+            self.text,
+            "FWL-W7D.e: the workflow-level read-only permissions contract "
+            "must remain in force for the added job.",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+    def test_executable_is_provisioned_from_pinned_source(self):
+        self.assertIn(
+            "factory/scripts/fwl/provision-leamas.sh",
+            self.job,
+            "FWL-W7D.b: the ledger-authority job MUST provision the "
+            "qualified leamas executable from pinned source.",
+        )
+
+    def test_no_unpinned_leamas_download(self):
+        # A reference to a "latest" download URL is forbidden: the
+        # executable must be built from the pinned source commit.
+        forbidden = [
+            "releases/latest",
+            "releases/download/latest",
+            "/latest/download",
+            "latest/download/leamas",
+        ]
+        for wf in (REPO_ROOT / ".github" / "workflows").glob("*.yml"):
+            txt = _read(wf)
+            for needle in forbidden:
+                self.assertNotIn(
+                    needle,
+                    txt,
+                    f"FWL-W7D.b: {wf.name} references an unpinned leamas "
+                    f"download ({needle}). The executable must be built from "
+                    f"the pinned source commit.",
+                )
+
 if __name__ == "__main__":
     unittest.main()

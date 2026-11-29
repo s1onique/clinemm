@@ -145,6 +145,18 @@ jobs:
 
             # GHA01 / GHA10: validator is dependency-free stdlib.
             # Validator exits non-zero on fence/table/markdown issues.
+            #
+            # W7D (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01): the legacy board
+            # validator is retired ONLY as the MUTABLE-BOARD gate. The legacy
+            # board is now the FROZEN HISTORICAL RECORD, so its GFM structure
+            # no longer carries a forward-looking mutation obligation. Its
+            # REPLACEMENT is the ledger-authority job below, which enforces
+            # the CANONICAL work state instead of the syntax of a historical
+            # surface.
+            #
+            # The validator itself is NOT deleted and NOT globally disabled:
+            # the script, its unit tests and this job all remain. What is
+            # retired is only the forward-looking mutable-board obligation.
             - name: Validate epic board markdown
               run: python3 scripts/check-epic-board-markdown.py
 
@@ -166,3 +178,108 @@ jobs:
                     -s scripts/tests \
                     -p 'test_check_epic_board_markdown.py' \
                     -v
+
+    # W7D (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01) — the replacement
+    # quality-floor gates for the retired mutable-board obligation.
+    #
+    # These five gates enforce the CANONICAL work state, which is strictly
+    # stronger than the syntax of the surface that became historical:
+    #
+    #   1. Safe bootstrap          — a fresh checkout can discover and
+    #                                 certify the canonical ledger without
+    #                                 mutating it.
+    #   2. Native ledger validation — the canonical records are semantically
+    #                                 valid.
+    #   3. Projection drift check  — the generated navigation projection is
+    #                                 derived from the canonical ledger and
+    #                                 not hand-edited.
+    #   4. Frozen historical source integrity — the preserved historical
+    #                                 board and epic documents are byte-
+    #                                 unchanged by the ledger integration.
+    #   5. Authority declaration consistency — exactly ONE authority mode is
+    #                                 declared, consistently across every
+    #                                 enforcement surface.
+    #
+    # The qualified `leamas` executable is PROVISIONED FROM PINNED SOURCE
+    # by factory/scripts/fwl/provision-leamas.sh. It is never downloaded as
+    # an unpinned "latest" binary. The Mac-installed binary is NOT evidence
+    # that this runner has one: it is a platform-specific Mach-O executable
+    # that cannot run on this linux/amd64 runner image at all.
+    ledger-authority:
+        runs-on: ubuntu-latest
+        name: Factory Work Ledger Authority Gates
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            # The Go toolchain is required to build the pinned Leamas
+            # source. The version is pinned so the build is reproducible.
+            - name: Setup Go
+              uses: actions/setup-go@v5
+              with:
+                  go-version: "1.25.0"
+                  cache: false
+
+            # SOURCE-BOUND PROVISIONING. The pin lives in
+            # factory/scripts/fwl/leamas-provision.lock and names the exact
+            # upstream commit. The script refuses to install an executable
+            # whose own --version output does not report that commit.
+            - name: Provision the qualified Leamas executable from pinned source
+              working-directory: ${{ github.workspace }}
+              run: |
+                  mkdir -p "$HOME/leamas-bin"
+                  factory/scripts/fwl/provision-leamas.sh --install-dir "$HOME/leamas-bin"
+                  echo "$HOME/leamas-bin" >> "$GITHUB_PATH"
+
+            - name: Report the provisioned executable identity
+              working-directory: ${{ github.workspace }}
+              run: |
+                  which leamas
+                  leamas --version
+
+            # GATE 1 — safe bootstrap.
+            #
+            # The bootstrap NEVER initializes a ledger, fails closed on
+            # missing metadata / missing qualified executable / pending
+            # recovery state / a validation failure, and invokes NO canonical
+            # mutation operation (in particular NEVER `leamas ledger
+            # recover`).
+            - name: Gate 1 - safe bootstrap
+              working-directory: ${{ github.workspace }}
+              run: factory/scripts/fwl/ledger-bootstrap.sh
+
+            # GATE 2 — native ledger validation.
+            - name: Gate 2 - native ledger validation
+              working-directory: ${{ github.workspace }}
+              run: leamas ledger validate --root .leamas/ledger
+
+            # GATE 3 — generated projection drift.
+            #
+            # The generated board is a DERIVED read-only projection. It must
+            # match the canonical ledger exactly and is never hand-edited.
+            - name: Gate 3 - generated projection drift check
+              working-directory: ${{ github.workspace }}
+              run: factory/scripts/fwl/ledger-render-board.sh --check
+
+            # GATE 4 — frozen historical source integrity.
+            #
+            # The historical board and the epic detail documents are the
+            # preserved historical record. They must be byte-unchanged
+            # relative to the frozen historical source head recorded in the
+            # install receipt.
+            - name: Gate 4 - frozen historical source integrity
+              working-directory: ${{ github.workspace }}
+              run: |
+                  python3 scripts/check-fwl-historical-integrity.py
+
+            # GATE 5 — authority declaration consistency.
+            #
+            # Exactly ONE authority mode must be declared, and it must be
+            # declared CONSISTENTLY across AGENTS.md, SKILL.md and the
+            # install receipt. Two divergent declarations would mean two
+            # authorities.
+            - name: Gate 5 - authority declaration consistency
+              working-directory: ${{ github.workspace }}
+              run: |
+                  python3 scripts/check-fwl-authority-consistency.py
+

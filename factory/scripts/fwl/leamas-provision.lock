@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#
+# ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7D) — the pinned identity of the
+# qualified Leamas executable used by the Factory Work Ledger enforcement
+# surfaces.
+#
+# THIS FILE IS THE SINGLE SOURCE OF TRUTH for the CI provisioning pin.
+# `factory/scripts/fwl/provision-leamas.sh` reads it and refuses to install an
+# executable whose own `--version` output does not report the pinned commit.
+#
+# WHY A PIN AND NOT "LATEST"
+#   An unpinned download is not a qualified executable: it can change under
+#   the enforcement surfaces, it cannot be reproduced, and it cannot be
+#   audited. The pin below names the exact upstream source commit that the
+#   ledger's canonical records were produced and validated against.
+#
+# THE PINNED COMMIT
+#   6af59a597d35a8142103fd4d7da6542c7e8e2875
+#   "fix(ledger): enforce operational safety and obligation conservation"
+#
+#   This is the same commit the installed Mac binary reports
+#   (`leamas --version` -> commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875),
+#   and it is the tip of the upstream `main` branch. It is verified by
+#   `git ls-remote https://github.com/s1onique/leamas.git refs/heads/main`.
+#
+# THE VERSION
+#   0.1.0 is the strict SemVer stamped into the artifact. The upstream
+#   `make release` target REJECTS a non-SemVer VERSION, so the pinned
+#   version is reproducible by construction.
+#
+# This file is sourced by the provisioning script. Keep it as pure variable
+# assignments.
+
+LEAMAS_REPO_URL="https://github.com/s1onique/leamas.git"
+LEAMAS_SOURCE_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
+LEAMAS_VERSION="0.1.0"
+LEAMAS_EXPECTED_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
