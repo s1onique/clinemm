@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-BOUNDARY-WITNESS-02",
+  "kind": "file",
+  "title": "W1: the executable boundary witness - the reviewer counterexamples D1 and D2 are reproduced against the real pinned AI SDK, proved REACHABLE, and shown CLOSED by the repair",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-protocol-closure-boundary.amendment01.test.ts",
+  "sha256": "9667372360bb14b87df39ff988f0c7621660a44e61b8521a5fdbe93f60aa41d8",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified.",
+  "byte_size": 12421,
+  "verified": true
+}

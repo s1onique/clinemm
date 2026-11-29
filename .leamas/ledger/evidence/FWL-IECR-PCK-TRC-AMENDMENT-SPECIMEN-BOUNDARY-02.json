@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-SPECIMEN-BOUNDARY-02",
+  "kind": "file",
+  "title": "W1: the CORRECTED protocol-closure boundary against the retained specimen - the boundary is now the pinned validator's OWN per-message-boundary rule",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/prefix-protocol-closure.ts",
+  "sha256": "c8326db96f65e19c2a5df2cea23ed5879371611687f7f7e67a9619c3c4a551cb",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published.",
+  "byte_size": 22889,
+  "verified": true
+}

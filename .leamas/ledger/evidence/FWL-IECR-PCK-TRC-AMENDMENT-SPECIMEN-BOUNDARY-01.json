@@ -7,9 +7,9 @@
   "sha256": "8fce6a64440ade41f3fb39ca894248ef1825b08a93cfa333ad3308b9ff08a114",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published.",
   "byte_size": 22243,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The first boundary at which the tool-call/tool-result closure becomes invalid is identified against the actual retained specimen, and no raw conversation content, credential or private reasoning is published."
 }

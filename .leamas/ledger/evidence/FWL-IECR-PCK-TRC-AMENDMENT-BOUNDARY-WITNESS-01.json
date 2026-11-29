@@ -7,9 +7,9 @@
   "sha256": "64c2c0640a8c802a6589ac85ad04f24e1b224fe129d6782a69e18e71a64394eb",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified.",
   "byte_size": 12125,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified."
 }
