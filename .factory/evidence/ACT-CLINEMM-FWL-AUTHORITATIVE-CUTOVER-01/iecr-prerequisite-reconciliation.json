@@ -141,5 +141,43 @@
     "No superseded, archived or deleted obligation.",
     "No second exhaustive historical investigation; the canonical historical ACT index and the board's own report region were consulted on demand."
   ],
-  "evidence_class": "review"
+  "evidence_class": "review",
+  "w7c_clarification": {
+    "act": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7C)",
+    "purpose": "This receipt distinguishes the TWO DIFFERENT exclusion mechanisms so that a prose-only evidence condition is never mistaken for an independently machine-enforced blocker field.",
+    "machine_enforced_dependency_edges": {
+      "count": 6,
+      "edges": [
+        "RC-09 -> OBS-06",
+        "DOG-05 -> OBS-06",
+        "DOG-05 -> RC-09",
+        "CPA-04 -> CPA-02",
+        "CPA-05 -> CMP-04",
+        "CPA-06 -> CMP-04"
+      ],
+      "note": "Each of these names a canonical work item identity and is enforced natively by the ledger's dependency graph."
+    },
+    "prose_only_evidence_conditions": {
+      "count": 4,
+      "records": {
+        "CPA-04": "capture readiness and source acceptance",
+        "CPA-05": "W1 and W2 acceptance oracles",
+        "INT-01": "required implementation and live gates",
+        "REC-11": "controlled model comparisons"
+      },
+      "enforcement": "Each is a DURABLE EXPLICIT BLOCKER recorded in the record's own summary and disposition fields. None is an independently machine-enforced blocker field: each names no canonical work item, so inventing a dependency identity for it would be unsafe.",
+      "exclusion_mechanism": "For these records the exclusion from the ready projection follows from the field-level lifecycle/acceptance disposition (CPA-04, CPA-05 and INT-01 are lifecycle=blocked; REC-11 is acceptance=deferred), NOT from the dependency graph. REC-11 and INT-01 have NO dependency edge at all."
+    },
+    "not_weakened": [
+      "All six native blocking dependency edges remain in place and were verified present.",
+      "The four records' lifecycle/acceptance dispositions are unchanged: CPA-04 blocked/pending, CPA-05 blocked/pending, INT-01 blocked/pending, REC-11 open/deferred.",
+      "All four records remain excluded from the ready projection.",
+      "No blocking dependency edge was withdrawn, softened or removed.",
+      "No imported source field was rewritten and no canonical JSON was hand-edited."
+    ],
+    "native_audit_records": [
+      "FWL-W7C-IECR-INTAKE-ACCEPTANCE-CLAIM-CORRECTION (knowledge) - corrects the wording of the intake acceptance decision.",
+      "FWL-W7C-REC-11-PROBE-NOTE-RECONCILIATION (knowledge) - reconciles REC-11's overwritten correction rationale."
+    ]
+  }
 }
