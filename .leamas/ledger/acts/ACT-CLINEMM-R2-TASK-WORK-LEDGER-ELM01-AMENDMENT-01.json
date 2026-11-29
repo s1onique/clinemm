@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "PARTIAL_TWL_IMPLEMENTATION. Repaired and executably qualified: D1 (authorized verification condition can no longer be downgraded by incidental evidence), D2 (stateless kernel evaluates every event against the committed snapshot; serialized operations; exact opId correlation; ambiguous persistence halts mutation until reconcile()), D3 (decomposed non-root parent reaches verification of its ORIGINAL condition once children are dispositioned), D4 (durable initialization marker: a missing snapshot of an initialized ledger fails closed), D5 (quantum boundary belongs to the active item), D6 (record_round charges real round identities; the eighth round performs the scheduling boundary itself), D7 (R2 suppression follows an ACTUALLY attached binding, not the env flag; an initialized TWL task never silently falls back). Production vertical slice OPENED: buildSessionConfig attempts the real binding, vscode-runtime-builder registers the single model-callable task_work_ledger tool over existing SDK tool infrastructure, TWL-disabled sessions unchanged. Evidence: 27/27 vitest through the compiled kernel (digest 07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0), check-types 0 errors, biome clean, coordinator 496 lines. NOT earned: the end-to-end synthetic integration witness, runtime round feeding from the agent runtime own round counter, W7 compaction/task-contract coupling, Elm-native test compilation (no elm-test binary; Elm test deps require the unreachable package registry). REC-02/05/06/09/10 remain outstanding."
+}

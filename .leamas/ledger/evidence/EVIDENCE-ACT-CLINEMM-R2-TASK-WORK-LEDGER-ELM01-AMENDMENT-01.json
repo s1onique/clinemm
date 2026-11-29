@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01",
+  "kind": "file",
+  "title": "TWL AMENDMENT-01: 27/27 executable RED-discriminator qualification against the compiled Elm kernel (D1-D7, W8 1/2/3/4/5/7/8/9/11/12/13)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.elm01.test.ts",
+  "sha256": "07a86ab1109dbe7a5a2a07440dfcd1797e2436b9f780d0bd57e4b338a718f473",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel",
+  "byte_size": 29636,
+  "verified": true
+}

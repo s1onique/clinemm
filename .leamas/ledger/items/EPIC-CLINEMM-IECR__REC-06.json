@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 (PARTIAL): the Elm Task Work Ledger transition kernel now exists (apps/vscode/elm/task-work-ledger: Domain/Transition/Codec/Main; elm-test 15/15), loads through the production host bridge (sandboxed namespace, revision-correlated, fail-closed), persists its canonical snapshot to a task-local sidecar with atomic write + acknowledgement binding (no new database or service), and binds the existing host verification authority to per-item verdicts (artifact_exists / artifact_structure / evidence_refs_resolve supported; semantic correctness reported unavailable, no structural fallback). Parent completion consults the committed ledger and an unfinished mandatory item holds it. TWL is opt-in (CLINEMM_TASK_WORK_LEDGER) and mutually exclusive with the predecessor R2 bounded-objective recovery per activation; the TWL-disabled path is unchanged. Executable evidence: Elm suite 15/15, TypeScript integration suite through the real compiled kernel 16/16, R2 verification/recovery fixtures 23/23 unchanged, apps/vscode check-types 0 errors, biome lint clean. STILL OPEN (why PARTIAL, not READY_FOR_DOGFOOD): (1) the bounded work-ledger operation surface is not yet registered as a model-callable tool in the SDK tool list (W4 dispatch); (2) the SDK runtime still contains its bounded-objective expiry branch, unreachable for a TWL activation because the R2 policy key is absent, but not removed (W5 replacement); (3) no live dogfood observation performed or claimed; (4) cache displacement from the old prefix rewrite remains unqualified. REC-06 and REC-02/REC-05/REC-09/REC-10 acceptance conditions are NOT established.",
+  "summary": "TWL AMENDMENT-01 (source qualification only): Elm kernel repaired (authorized-condition binding, stateless committed-snapshot evaluation, record_round quantum accounting, decomposed-parent verification, active-item yield guard); TS seam repaired (D1 contract integrity, D2 commit ordering + reconcile, D4 init marker, D7 attachment-based R2 gating) and the production vertical slice opened (session factory opens one binding, model-callable task_work_ledger tool registered). Executable: 27/27 through the compiled kernel, check-types 0, biome clean. OUTSTANDING: end-to-end synthetic witness, runtime round feeding, W7 compaction coupling, Elm-native test compilation, live dogfood.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 6,
+  "revision": 8,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -22,6 +22,12 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01",
       "quality": "verified",
       "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel"
     }
   ],
   "provenance": {
