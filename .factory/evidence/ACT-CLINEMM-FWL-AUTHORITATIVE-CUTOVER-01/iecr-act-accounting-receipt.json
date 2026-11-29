@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W2 - accounting of the individual IECR-related repository-owned ACT records",
+  "criterion": "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index.",
+  "method": "The historical ACT index was searched for the ACT identities that implement the IECR subject matter, and each was verified to be PRESENT, REACHABLE and CONSERVED. No ACT record was created, merged or removed by this accounting.",
+  "act_records_examined": [
+    {
+      "act_id": "ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01",
+      "in_historical_act_index": true,
+      "ledger_record": ".leamas/ledger/acts/ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01.json",
+      "verdict": "pending",
+      "original_verdict": "PASS_STRUCTURAL_ONLY",
+      "archived": true,
+      "reconciliation": "UNAMBIGUOUS",
+      "source_ref": ".factory/epic-board.md:303-490",
+      "epic_association": "not carried on the imported ACT record; the canonical owner of the subject is EPIC-CLINEMM-IECR/OBS-05, and the historical ACT's own EPIC field reads 'OBS-05'",
+      "accounted_through": "the historical ACT index (leamas ledger interchange-history resolves it) and the canonical work item EPIC-CLINEMM-IECR/OBS-05, whose reconciled disposition cites this ACT by identity"
+    },
+    {
+      "act_id": "ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01",
+      "in_historical_act_index": true,
+      "ledger_record": ".leamas/ledger/acts/ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01.json",
+      "verdict": "pending",
+      "original_verdict": "READY_FOR_EXPERIMENTAL_LIVE_QUALIFICATION_PENDING_SOURCE_ACCEPTANCE",
+      "archived": true,
+      "reconciliation": "UNAMBIGUOUS",
+      "source_ref": ".factory/epic-board.md:491-635",
+      "epic_association": "not carried on the imported ACT record; the canonical owners of the PCK subject are EPIC-CLINEMM-IECR/CMP-04 and EPIC-CLINEMM-IECR/CPA-02",
+      "accounted_through": "the historical ACT index and the canonical PCK work items; the board records that the W1 knowledge benchmark remains the semantic acceptance oracle and was NOT executed"
+    },
+    {
+      "act_id": "ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01",
+      "in_historical_act_index": true,
+      "ledger_record": ".leamas/ledger/acts/ACT-CLINEMM-CACHE-PRESERVING-AUXILIARY-INFERENCE-RECON-01.json",
+      "verdict": "pending",
+      "original_verdict": "PASS_STRUCTURAL_ONLY",
+      "archived": true,
+      "reconciliation": "UNAMBIGUOUS",
+      "accounted_through": "the historical ACT index and the canonical CPA-01 work item, whose source detail records 'Accepted at 9e20409e6 and successor recon'"
+    }
+  ],
+  "act_index_totals": {
+    "total_act_records_in_ledger": 317,
+    "epic_record_EPIC-CLINEMM-IECR_present": true,
+    "iecr_epic_exit_criteria_count": 12,
+    "iecr_epic_exit_criteria_source": "preserved from the imported source; the epic record's exit criteria cover reasoning/tool continuity, explicit thinking configuration, usage and attempt accounting, active-versus-waiting separation, PCK cache improvement, knowledge and counterevidence conservation, bounded output-exhaustion recovery, R1 progress recognition, R2 objective freshness, comparative model trajectories, operational safety and task-contract compliance, and exact-head release artifact qualification"
+  },
+  "conservation_note": "An imported ACT whose work-item association was not carried by the frozen source keeps that association UNRESOLVED rather than invented. That is correct conservation, not a lookup defect. This accounting records the association where the source actually states it (the OBS-05 ACT states its own EPIC field) and leaves it unstated where the source does not.",
+  "not_performed": [
+    "No ACT record was created, edited, merged, archived or deleted.",
+    "No epic association was invented on an imported ACT record.",
+    "No IECR reimport and no FWMI rerun.",
+    "No acceptance of any IECR engineering obligation."
+  ],
+  "evidence_class": "review"
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-DOGFOOD-SESSION-B-IDENTITY-CORRECTION",
+  "kind": "file",
+  "title": "Supplemental identity-correction receipt: binds the ACTUAL installed Leamas executable identity (source commit and SHA-256 verified live) to the Session B continuity receipt and explains the single-character source_commit transcription discrepancy without modifying the original receipt or its digest",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/session-b-identity-correction-receipt.json",
+  "sha256": "3330bfb3937f647352e0f6dd2dd3887e859c0769596576038a66d22345541f19",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Session identities and repository-bound evidence establish the continuity result.",
+  "byte_size": 5443,
+  "verified": true
+}

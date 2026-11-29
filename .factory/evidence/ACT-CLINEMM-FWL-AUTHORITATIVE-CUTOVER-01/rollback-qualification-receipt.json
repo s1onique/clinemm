@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W6 - safe rollback qualification (ISOLATED, in a disposable activated checkout)",
+  "scope_limit": "This is an ISOLATED ROLLBACK QUALIFICATION. It is NOT an operational activation. The canonical repository's authority mode was NOT changed by this exercise. The disposable checkout was created by cloning the canonical checkout to /tmp and was deleted afterwards.",
+  "isolation": {
+    "disposable_checkout": "/tmp/fwl-rollback-iso",
+    "creation": "git clone --no-hardlinks . /tmp/fwl-rollback-iso, then checkout of the canonical HEAD 0b28b78a150ff613d7bbf2bf3b69c1087b49c42b",
+    "canonical_checkout_affected": false,
+    "disposal": "the disposable checkout was removed after the exercise; the canonical checkout was never activated and never rolled back"
+  },
+  "unstable_rollback_reference_corrected": {
+    "location": ".factory/migration/FWL-INSTALL/rollback.md",
+    "before": "two occurrences of a relative rollback baseline: 'git checkout HEAD~1 --' in section 1 and 'git checkout <pre-cutover-commit> --' in section 2.3",
+    "after": "both now name the KNOWN-GOOD PRE-ACTIVATION AUTHORITY BASELINE explicitly, and section 1 records that baseline in a table with its derivation rule",
+    "known_good_pre_activation_authority_baseline": {
+      "commit": "2830f8ccb",
+      "subject": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W4/W7): integrate the Factory skill, authority modes and a safe rollback procedure",
+      "authority_mode_at_that_commit": "LEGACY_AUTHORITATIVE",
+      "why": "It is the last known-good state in which the authority integration was present AND the authority declaration still read LEGACY_AUTHORITATIVE. Reverting the authority-integration paths to it restores the legacy authority declaration without touching any canonical ledger record.",
+      "derivation_rule": "git log --oneline -- .agents/skills/factory-work-ledger/ AGENTS.md - the last commit before the authority declaration was switched to LEDGER_AUTHORITATIVE",
+      "verified": "git ls-tree confirms 2830f8ccb contains AGENTS.md, factory/scripts/fwl/ledger-bootstrap.sh, factory/scripts/fwl/ledger-render-board.sh, .factory/migration/FWL-INSTALL/install-receipt.json, .factory/migration/FWL-INSTALL/rollback.md and .agents/skills/factory-work-ledger/SKILL.md, and that .factory/epic-board.md plus the 22 epic detail documents are intact at that commit."
+    },
+    "why_head_tilde_one_was_unsafe": "HEAD~1 is a RELATIVE reference: it names a different commit after every follow-up commit, so it silently restores the wrong content exactly when a rollback is executed after intervening work."
+  },
+  "demonstration_steps": [
+    {
+      "step": 1,
+      "name": "Activate the ledger authority",
+      "performed": "In the disposable checkout only, the AGENTS.md authority declaration was switched to LEDGER_AUTHORITATIVE and the 'Factory board durability' section was replaced with the ledger-ownership contract.",
+      "observed": "AGENTS.md line 39 read 'Authority mode: LEDGER_AUTHORITATIVE. The ledger is the sole mutable work-state authority.'"
+    },
+    {
+      "step": 2,
+      "name": "Perform a legitimate native ledger mutation",
+      "performed": "Three DIFFERENT canonical record types were created through the native CLI: a decision (FWL-W6-ROLLBACK-QUALIFICATION-MUTATION), an evidence association (FWL-W6-ROLLBACK-QUALIFICATION-EVIDENCE, bound to the criterion 'Rollback semantics verified without engineering-state loss.'), and a checkpoint (on EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2, taking the item from revision 5 to revision 6 with a post-activation summary).",
+      "observed": "All three were recorded successfully by the native CLI with revision-guarded optimistic concurrency."
+    },
+    {
+      "step": 3,
+      "name": "Commit it",
+      "performed": "git add -A && git commit in the disposable checkout.",
+      "observed": "Commit 30e925105 created; the working tree was clean afterwards."
+    },
+    {
+      "step": 4,
+      "name": "Freeze ordinary mutations and suspend authority activation",
+      "performed": "A PATH-SCOPED revert of the authority-integration paths ONLY: git checkout 2830f8ccb -- AGENTS.md factory/scripts/fwl/ .factory/migration/FWL-INSTALL/ .agents/skills/factory-work-ledger/ . No git revert, no git reset, no deletion of .leamas/ledger.",
+      "observed": "AGENTS.md line 40 read 'Authority mode: LEGACY_AUTHORITATIVE.' - the authority suspension took effect. Exactly 4 authority-integration paths changed."
+    },
+    {
+      "step": 5,
+      "name": "Reconcile the post-activation state before granting another mutable authority",
+      "performed": "The post-activation canonical records were inspected and confirmed to be present and intact; they were reconciled into the ledger as the preserved record and were NOT discarded. No legacy-surface rewrite was attempted because the ledger retains them canonically.",
+      "observed": "The decision record, the evidence record and the checkpoint summary were all still present and unmodified."
+    },
+    {
+      "step": 6,
+      "name": "Validate the resulting state",
+      "performed": "leamas ledger validate, factory/scripts/fwl/ledger-bootstrap.sh, factory/scripts/fwl/ledger-render-board.sh --check",
+      "observed": "ledger validation PASSED; the bootstrap completed with 18 workstreams and reported no pending recovery state; the generated-board drift gate reported 'OK: generated board matches the canonical ledger'."
+    },
+    {
+      "step": 7,
+      "name": "Verify the engineering mutation remains preserved",
+      "performed": "The three post-activation record types were re-read.",
+      "observed": "PRESERVED - the decision FWL-W6-ROLLBACK-QUALIFICATION-MUTATION resolves through 'leamas ledger decision show' with its full rationale intact; the evidence record FWL-W6-ROLLBACK-QUALIFICATION-EVIDENCE retains its artifact digest 7622ce98730ba03a12049b9f479cefbb15166aa4238123ac4e2ba9db04748512, byte size 40, item binding and criterion binding; the checkpoint survived as the item's summary at revision 6."
+    }
+  ],
+  "preservation_verification": {
+    "canonical_ledger_records_touched_by_the_rollback": 0,
+    "method": "git diff --stat 30e925105 -- .leamas/ledger/ returned EMPTY, so the rollback touched ZERO canonical ledger records.",
+    "historical_artifacts_touched_by_the_rollback": 0,
+    "method": "git diff --stat 30e925105 -- .factory/ returned exactly ONE path, .factory/migration/FWL-INSTALL/rollback.md, which IS one of the four authority-integration paths being restored by the rollback itself. No historical board, no epic detail document, no evidence artifact and no FWL02 package file was touched.",
+    "authority_paths_changed_by_the_rollback": [
+      "AGENTS.md",
+      ".agents/skills/factory-work-ledger/SKILL.md",
+      ".factory/migration/FWL-INSTALL/rollback.md",
+      "factory/scripts/fwl/ledger-bootstrap.sh"
+    ],
+    "historical_artifacts_still_present_after_the_rollback": {
+      "epic_board_lines": 44731,
+      "epic_detail_documents": 22,
+      "evidence_files": 7120,
+      "act_report_files": 267,
+      "fwl02_package_files": 29
+    },
+    "ledger_not_deleted_or_reinitialized": {
+      "canonical_json_records": 499,
+      "decision_records": 22,
+      "note": "The ledger survived the rollback intact. It was never deleted and never re-initialized; 'leamas ledger init' was never run."
+    },
+    "historical_installation_commit_not_reverted": true
+  },
+  "prohibitions_observed": [
+    "The installed ledger was NOT deleted.",
+    "The ledger was NOT re-initialized.",
+    "The historical installation commit was NOT reverted.",
+    "No blanket 'git revert' or 'git reset' was used; the rollback was path-scoped.",
+    "No destructive rollback exercise was performed against the real installed ledger; it was performed in a disposable clone.",
+    "No historical evidence was deleted."
+  ],
+  "distinction": "An ISOLATED ROLLBACK QUALIFICATION (this receipt) is not an ACTUAL OPERATIONAL ACTIVATION. The canonical repository remains LEGACY_AUTHORITATIVE and no authority switch has been performed there.",
+  "evidence_class": "live_qualification"
+}

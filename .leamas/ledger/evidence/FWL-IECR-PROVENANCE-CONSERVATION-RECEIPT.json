@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PROVENANCE-CONSERVATION-RECEIPT",
+  "kind": "file",
+  "title": "Provenance conservation receipt: the imported source_status, source_detail, source_row, source_line and source_fingerprint of every one of the 44 records are conserved unchanged; the OBS-05 reconciled disposition is recorded as supplemental provenance only and no imported claim was promoted to acceptance",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+  "sha256": "3dd1d2a73925c5cb0ca368dd82088aba9496c8043861062b1595f78628590a3d",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Historical status and source provenance are conserved.",
+  "byte_size": 13017,
+  "verified": true
+}

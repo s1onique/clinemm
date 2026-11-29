@@ -3,14 +3,22 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "CPA-04",
   "title": "Live P40 prefix/cache qualification",
+  "summary": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W2) prerequisite reconciliation. Source prerequisite (verbatim): 'CPA-02, capture readiness and source acceptance'. The CPA-02 edge names a canonical work item identity and is machine-enforced as a native blocking dependency. The remaining capture-readiness and source-acceptance conditions are EVIDENCE CONDITIONS, not work-item identities, and are retained as DURABLE EXPLICIT BLOCKERS rather than invented as dependencies; no capture-readiness or source-acceptance work item was fabricated. CPA-04 remains an outstanding engineering obligation and is NOT accepted.",
   "kind": "task",
   "lifecycle": "blocked",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 3,
   "workstream": "CPA",
   "source_fingerprint": "c04e2cdc806b6e11435f5605238ba6e4b803a9b039fb1c179b477f97ed1686a6",
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/CPA-02",
+      "note": "Source prerequisite (verbatim): CPA-04 source_detail = 'CPA-02, capture readiness and source acceptance'. The CPA-02 edge names a canonical work item identity and is machine-enforced. The remaining capture-readiness and source-acceptance conditions are EVIDENCE conditions and are retained as an explicit blocker, not invented as dependencies."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "CPA-04",

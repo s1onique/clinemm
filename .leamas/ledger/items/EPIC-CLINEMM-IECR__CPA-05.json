@@ -3,14 +3,22 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "CPA-05",
   "title": "PCK knowledge utility qualification",
+  "summary": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W2) prerequisite reconciliation. Source prerequisite (verbatim): 'W1 + W2 acceptance oracles'. The W1 and W2 acceptance oracles are the historical PCK investigation WAVES, not canonical work items; no W1 or W2 identity was invented. The canonical owner of the missing PCK live evidence is CMP-04, whose machine-enforced criterion requires positively correlated live request evidence before any knowledge-quality claim; that edge is machine-enforced as a native blocking dependency. PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED and CMP-04 remains outstanding. CPA-05 remains an outstanding engineering obligation and is NOT accepted.",
   "kind": "task",
   "lifecycle": "blocked",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 3,
   "workstream": "CPA",
   "source_fingerprint": "7748194be906a8cc3ad67ec5f9483c6ac3d6a9feac1e8c249731890f1c62aa3d",
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/CMP-04",
+      "note": "Source prerequisite (verbatim): CPA-05 source_detail = 'W1 + W2 acceptance oracles'. The W1/W2 acceptance oracles are the historical PCK investigation WAVES, not work items. The canonical owner of the missing PCK live evidence is CMP-04, whose criterion requires positively correlated live request evidence before any knowledge-quality claim. No W1 or W2 identity was invented."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "CPA-05",

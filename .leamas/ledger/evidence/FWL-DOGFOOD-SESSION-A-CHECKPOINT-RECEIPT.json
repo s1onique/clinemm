@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-DOGFOOD-SESSION-A-CHECKPOINT-RECEIPT",
+  "kind": "file",
+  "title": "Session A checkpoint evidence: the durable handoff identifies the canonical work item, the checkpoint revision and lifecycle, the persisted summary location, the durable knowledge record and the native validation receipt",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json",
+  "sha256": "c3c1a77d659cc43f5f3ba0ade5716a5d717132c3e180c35cfad14d991a1f48f3",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Session A persists and commits a meaningful checkpoint.",
+  "byte_size": 4520,
+  "verified": true
+}

@@ -16,7 +16,8 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
 	FWMI_COVERAGES,
@@ -1077,21 +1078,44 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 		"frontier.md",
 	];
 
+	/**
+	 * The digest of every GENERATOR-PRODUCED artifact in a DISPOSABLE replay
+	 * output directory.
+	 */
+	function replayDigests(dir: string): Map<string, string> {
+		return artifactDigests(dir);
+	}
+
 	function packageDigests(): Map<string, string> {
+		return artifactDigests(PACKAGE_DIR);
+	}
+
+	/**
+	 * The digest of every GENERATOR-PRODUCED artifact in an arbitrary package
+	 * directory, keyed by its path relative to that directory.
+	 *
+	 * The generator owns `source-manifest.json`, `epics/*.json`,
+	 * `historical-index.json`, `reconciliation.json` and `frontier.md`. The
+	 * supplemental artifacts (`source-accounting.json`,
+	 * `decisions-and-knowledge-index.json`, `source-delta.md`) and the
+	 * validation receipt are written by OTHER writers and are compared
+	 * separately.
+	 */
+	function artifactDigests(dir: string): Map<string, string> {
 		const digests = new Map<string, string>();
 		for (const name of GENERATOR_ARTIFACTS) {
 			digests.set(
 				name,
 				createHash("sha256")
-					.update(readFileSync(join(PACKAGE_DIR, name)))
+					.update(readFileSync(join(dir, name)))
 					.digest("hex"),
 			);
 		}
-		for (const name of readdirSync(join(PACKAGE_DIR, "epics")).sort()) {
+		for (const name of readdirSync(join(dir, "epics")).sort()) {
 			digests.set(
 				`epics/${name}`,
 				createHash("sha256")
-					.update(readFileSync(join(PACKAGE_DIR, "epics", name)))
+					.update(readFileSync(join(dir, "epics", name)))
 					.digest("hex"),
 			);
 		}
@@ -1103,16 +1127,43 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 		// The generator resolves the FROZEN source head, never `HEAD`, so the
 		// regeneration is reproducible even after the publication commit
 		// advances HEAD.
-		const result = spawnSync(
-			"bun",
-			[join(REPO_ROOT, "factory/scripts/fwl02/generate.ts")],
-			{ cwd: REPO_ROOT, encoding: "utf8" },
+		//
+		// The regeneration is REPLAYED INTO A DISPOSABLE OUTPUT DIRECTORY.
+		// The generator owns the package directory and starts by removing it,
+		// so replaying it against the committed historical package would
+		// DELETE the committed artifacts that the generator does not own
+		// (`decisions-and-knowledge-index.json`, `source-accounting.json`,
+		// `source-delta.md`, `validation-receipt.json`). Replaying against a
+		// disposable directory keeps the committed historical package
+		// byte-identical, which is what this test is actually asserting.
+		// The disposable output directory lives in the OPERATING SYSTEM TEMP
+		// directory, not in the repository, so the replay can never leave
+		// untracked repository dirt behind even if it fails midway.
+		const outDir = join(
+			tmpdir(),
+			`fwl02-replay-${process.pid}-${Date.now()}`,
 		);
-		expect(result.status).toBe(0);
-		const after = packageDigests();
-		expect(after.size).toBe(before.size);
-		for (const [path, digest] of before) {
-			expect(after.get(path)).toBe(digest);
+		rmSync(outDir, { recursive: true, force: true });
+		try {
+			const result = spawnSync(
+				"bun",
+				[
+					join(REPO_ROOT, "factory/scripts/fwl02/generate.ts"),
+					"--out-dir",
+					outDir,
+				],
+				{ cwd: REPO_ROOT, encoding: "utf8" },
+			);
+			expect(result.status).toBe(0);
+			const after = replayDigests(outDir);
+			expect(after.size).toBe(before.size);
+			for (const [path, digest] of before) {
+				expect(after.get(path)).toBe(digest);
+			}
+			// The committed historical package must be untouched by the replay.
+			expect(packageDigests()).toEqual(before);
+		} finally {
+			rmSync(outDir, { recursive: true, force: true });
 		}
 	}, 60_000);
 });

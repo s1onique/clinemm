@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-INTAKE-VALIDATION-RECEIPT",
+  "kind": "file",
+  "title": "Canonical intake validation receipt: native ledger validation PASSED over the canonical intake (22 epics, 98 work items, 317 ACT records, 15 evidence references, 1 superseded)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-intake-replay-receipt.txt",
+  "sha256": "f9f6264013a01cd652a4282749d94f894b5d41a5012cb9798b18e06c010ecc9a",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Actual canonical intake validates successfully.",
+  "byte_size": 5253,
+  "verified": true
+}

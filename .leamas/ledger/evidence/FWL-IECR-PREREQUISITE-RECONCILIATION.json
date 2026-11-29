@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PREREQUISITE-RECONCILIATION",
+  "kind": "file",
+  "title": "Source-to-canonical prerequisite reconciliation receipt: all 44 intake records inspected for explicit prerequisite language; 7 prerequisite-bearing records reconciled (5 native blocking links, 3 durable explicit evidence-condition blockers); RC-09 proven non-executable independently of its unsatisfied OBS-06 prerequisite; OBS-05 disposition reconciled",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+  "sha256": "3dd1d2a73925c5cb0ca368dd82088aba9496c8043861062b1595f78628590a3d",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Every source obligation receives an explicit reconciliation disposition.",
+  "byte_size": 13017,
+  "verified": true
+}

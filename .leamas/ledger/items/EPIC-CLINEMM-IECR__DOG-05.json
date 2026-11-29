@@ -8,9 +8,21 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 3,
   "workstream": "DOG",
   "source_fingerprint": "7a32516ea52271b5ee777f22c5d4ad07d017622bc018df0f3d92202dabe0e954",
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/OBS-06",
+      "note": "Source prerequisite (verbatim): DOG-05 source_detail = 'OBS-06 and RC-09'. Native revision-guarded blocking prerequisite: DOG-05 (DeepSeek None versus Low trajectories) is not executable until OBS-06 (DeepSeek telemetry fidelity) is satisfied."
+    },
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/RC-09",
+      "note": "Source prerequisite (verbatim): DOG-05 source_detail = 'OBS-06 and RC-09'. Native revision-guarded blocking prerequisite: DOG-05 is not executable until RC-09 (DeepSeek reasoning/tool continuity) is satisfied."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "DOG-05",

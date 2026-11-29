@@ -5,11 +5,11 @@
   "title": "Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session",
   "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W11, SESSION B) — THE INDEPENDENT-CONTINUITY LEG IS EXECUTED AND QUALIFIED. SESSION B was a genuinely separate, operator-started agent session. It received NO prior conversation, NO checkpoint contents, NO source-investigation result and NO next-action instruction; it recovered everything from repository state alone, via AGENTS.md -\u003e .agents/skills/factory-work-ledger/SKILL.md -\u003e factory/scripts/fwl/ledger-bootstrap.sh (safe bootstrap, ledger validation PASSED, NO canonical mutation invoked — no init, no recover) -\u003e leamas ledger interchange-history / prime --epic EPIC-CLINEMM-IECR / show. RECOVERED: this obligation (eight machine-enforced criteria), the persisted checkpoint at EPIC-CLINEMM-IECR/CMP-04 (revision 3), the durable knowledge FWL-IECR-CMP-04-W1-PCK-ATTRIBUTION-RECOVERY, the relevant evidence artifacts and the exact continuation condition. AUTHORIZED CONTINUATION PERFORMED: the CMP-04 checkpoint authorised a bounded evidence-recovery or reconciliation step — explicitly NOT a live provider experiment and NOT unrelated application implementation. Session B executed the K4 STATIC EXPRESSIBILITY qualification of the frozen historical benchmark matrix: the question 'can the PCK's own closed-vocabulary atoms express the K1..K5 findings at all' is a STATIC property of the production source (a closed set of runtime-owned constants plus a total gate function), so it was decided with NO provider, NO model and NO live capture. RESULT: K1, K4 and K5 are EXPRESSIBLE; K2 (the hypothetical 11-pods -\u003e 880 figure, the 400 budget, the 80 pool maximum, the replica count) and K3 (the count 'six', the MARK_RAN mechanism) are NOT EXPRESSIBLE and are therefore OMITTED — the omission is a property of the shipped closed vocabulary, and the historical rule 'the limitation is recorded rather than accommodated by widening the model's authority' is honoured. NEGATIVE CONTROL PROVEN ABLE TO FAIL: one benchmark-specific atom injected into the PRODUCTION vocabulary makes 3 of the 8 tests fail; the production vocabulary was restored byte-identically (sha256 257a589c31d571513410b5329dac7d88ac93da4f642c063985131d4c78cdb5bf). NO PRODUCTION CODE CHANGED. EVIDENCE: FWL-DOGFOOD-SESSION-B-RECEIPT (class live_qualification, quality verified) bound to this item and distinct from the structural receipt FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02; artifact .factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-receipt.json (sha256 eb718cb17d4a4605c9987df37b5f87812abb790eac39992b5ee25e090d524ded), with the run transcript and the negative-control transcript alongside it, all listed in SHA256SUMS (11/11 verify). Session B's commit is c021b21e53369d197410c03b9408d2c96626577e on branch main, descending from the handoff ancestor 082518c78a62155aa66b57497e7916e1357852c4 (matched exactly). VERDICT: SESSION_B_LEG_QUALIFIED — the independent-continuity leg of this obligation is satisfied. SCOPE OF THE VERDICT (what it is NOT): this does NOT qualify PCK_KNOWLEDGE_QUALITY, which remains NOT_EXECUTED (live extraction quality); it establishes NO performance and NO knowledge-quality claim; it does NOT accept this engineering obligation (acceptance remains pending — acceptance is a separate, explicit operator judgement); it does NOT activate the authoritative cutover (authority mode remains LEGACY_AUTHORITATIVE and FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 stays open and pending, still blocked by FWL-CONSOLIDATED-IECR-INTAKE); and it does NOT retire the CMP-04 obligation, whose correlated live parent/PCK capture is still the only route to its performance question. REMAINING OBLIGATION: the correlated live capture (same run, same session, distinct request identities) remains outstanding and is explicitly NOT authorized by this session.",
   "kind": "task",
-  "lifecycle": "in_progress",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 10,
+  "revision": 20,
   "acceptance_criteria": [
     "Session A performs genuine ledger-based engineering work.",
     "Session A persists and commits a meaningful checkpoint.",
@@ -38,8 +38,53 @@
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-B-INDEPENDENCE-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session B is a genuinely independent agent session."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-B-DISCOVERY-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session B discovers the ledger through repository instructions without receiving the prior conversation or checkpoint contents."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-B-RECOVERY-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session B correctly recovers the outstanding obligation, relevant evidence and continuation condition."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-B-CONTINUATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session B performs an authorized meaningful continuation and persists it."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-A-CHECKPOINT-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Session A persists and commits a meaningful checkpoint."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-SESSION-B-IDENTITY-CORRECTION",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Session identities and repository-bound evidence establish the continuity result."
+    },
+    {
+      "evidence_id": "FWL-DOGFOOD-FRESH-AGENT-CRITERION-COVERAGE",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification."
     }
   ],
+  "accepted_by": "operator",
+  "acceptance_basis": "Independent agent continuity qualified: 8/8 machine-enforced criteria carry criterion-bound, digest-verified, repository-committed evidence. Operator confirmed Session B independence and the criterion coverage; the Session B receipt source_commit transcription error is bound to the actual installed executable identity by a supplemental correction receipt without altering the original. PCK_KNOWLEDGE_QUALITY, live performance and actual PCK task conservation remain NOT_ESTABLISHED; CMP-04 remains outstanding.",
+  "acceptance_source_head": "0b28b78a150ff613d7bbf2bf3b69c1087b49c42b",
   "correction_actor": "codium-clinemm",
-  "correction_note": "Structural CLI qualification does not establish independent agent continuity. The receipt is a 13/13 structural CLI check against an isolated fixture; its second-session recovery was a separate CLI process, NOT an independent agent session. Evidence identity, artifact bytes, artifact digest and historical association are conserved; only the incorrect criterion binding is withdrawn."
+  "correction_note": "probe to determine whether --criterion is repeatable"
 }

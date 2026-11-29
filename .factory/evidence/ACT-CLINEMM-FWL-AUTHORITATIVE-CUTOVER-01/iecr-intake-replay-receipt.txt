@@ -1,0 +1,72 @@
+IECR INTAKE REPLAY IDEMPOTENCY RECEIPT
+Generated: ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W2)
+Command: leamas ledger import-original --root .leamas/ledger --source .factory/intake/iecr-board-intake-fixture.json (DRY RUN - no records written)
+Fixture sha256: bab945991714438fdf66ba5b2efcd7d2a13e484f7d8804a25c7084319bba574c
+
+--- CANONICAL VALIDATION ---
+ledger validation PASSED
+
+--- DRY-RUN REPLAY OUTPUT ---
+dry run — no records written
+classification: CONVERSATIONAL_IMPORT_UNVERIFIED
+source work items: 44
+source workstreams: 8
+source epics: 1
+source exit criteria: 12
+distinct source statuses: 10
+unfinished source records: 33
+epics: 0
+items: 0
+skipped: 44
+ambiguities: 0
+unresolved references: 0
+reconciliation: EPIC-CLINEMM-IECR/BEH-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CMP-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CMP-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CMP-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CMP-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-05: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-06: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/CPA-07: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/DOG-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/DOG-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/DOG-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/DOG-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/DOG-05: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/INT-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-05: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/OBS-06: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-05: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-06: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-07: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-08: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/RC-09: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-01: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-02: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-03: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-04: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-05: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-06: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-07: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-08: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-09: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-10: unchanged: the replay produced no canonical delta
+reconciliation: EPIC-CLINEMM-IECR/REC-11: unchanged: the replay produced no canonical delta
+unavailable: the original fixture is not the full historical repository board
+unavailable: no source dependency edges are present in the original fixture
+unavailable: no evidence records or artifact identities are present in the original fixture
+unavailable: no qualification outcomes are present in the original fixture
+unavailable: the source board revision is a snapshot locator, not a verified repository state
+unavailable: the source paste digest is recorded by the fixture, not verified by the importer

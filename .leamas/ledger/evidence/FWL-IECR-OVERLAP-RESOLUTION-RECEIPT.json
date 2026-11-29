@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-OVERLAP-RESOLUTION-RECEIPT",
+  "kind": "file",
+  "title": "Canonical-overlap resolution receipt: the eight candidate overlap pairs were inspected by SUBJECT and all have disjoint scopes, so no canonical overlap was merged and no duplicate outstanding obligation was created; the OBS-05 disposition difference is reconciled as supplemental provenance",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+  "sha256": "3dd1d2a73925c5cb0ca368dd82088aba9496c8043861062b1595f78628590a3d",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Existing canonical overlap is resolved without duplicate outstanding obligations.",
+  "byte_size": 13017,
+  "verified": true
+}

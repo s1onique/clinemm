@@ -5,11 +5,11 @@
   "title": "Register the operator-supplied consolidated IECR epic into the Factory Work Ledger",
   "summary": "Consolidated IECR epic intake. The consolidated IECR epic board does NOT exist in the ClineMM Git source at the frozen historical head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; migration record MIGRATION-FWMI-0bd53afd23f9e830 records this as MISSING_INFORMATION and deliberately did NOT represent or invent it. The operator supplies the consolidated IECR epic separately for explicit new-epic registration rather than fabricated historical migration. This obligation is a placeholder for that operator-supplied intake; no IECR content has been invented here.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 3,
+  "revision": 12,
   "acceptance_criteria": [
     "Actual supplied conversational intake identified and preserved.",
     "Every source obligation receives an explicit reconciliation disposition.",
@@ -27,6 +27,57 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Actual supplied conversational intake identified and preserved."
+    },
+    {
+      "evidence_id": "FWL-IECR-PREREQUISITE-RECONCILIATION",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Every source obligation receives an explicit reconciliation disposition."
+    },
+    {
+      "evidence_id": "FWL-IECR-INTAKE-VALIDATION-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Actual canonical intake validates successfully."
+    },
+    {
+      "evidence_id": "FWL-IECR-INTAKE-REPLAY-IDEMPOTENCY-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Exact replay does not duplicate or silently overwrite records."
+    },
+    {
+      "evidence_id": "FWL-IECR-PROVENANCE-CONSERVATION-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Historical status and source provenance are conserved."
+    },
+    {
+      "evidence_id": "FWL-IECR-NO-PROMOTED-ACCEPTANCE-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "No unverified conversational acceptance is promoted."
+    },
+    {
+      "evidence_id": "FWL-IECR-PREREQUISITE-VISIBILITY-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Unresolved prerequisites and criteria remain visible."
+    },
+    {
+      "evidence_id": "FWL-IECR-OVERLAP-RESOLUTION-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Existing canonical overlap is resolved without duplicate outstanding obligations."
+    },
+    {
+      "evidence_id": "FWL-IECR-ACT-ACCOUNTING-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index."
     }
-  ]
+  ],
+  "accepted_by": "operator",
+  "acceptance_basis": "The consolidated IECR intake is accepted as a REGISTERED, RECONCILED and NON-DUPLICATING intake: 9/9 machine-enforced criteria carry criterion-bound, digest-verified, repository-committed evidence, the 44-item fixture is unmodified, the seven prerequisite-bearing records are reconciled with the critical invariant that RC-09 is non-executable independently of its unsatisfied OBS-06 prerequisite, and the three IECR-implementing ACTs remain accounted for through the ordinary epic records and the historical ACT index. This accepts the INTAKE REGISTRATION ONLY - the 44 underlying engineering obligations remain outstanding and unaccepted.",
+  "acceptance_source_head": "0b28b78a150ff613d7bbf2bf3b69c1087b49c42b"
 }

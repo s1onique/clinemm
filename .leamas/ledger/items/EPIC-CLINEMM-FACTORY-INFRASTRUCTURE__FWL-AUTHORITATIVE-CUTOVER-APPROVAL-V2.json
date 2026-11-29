@@ -8,8 +8,8 @@
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P0",
-  "evidence_quality": "none",
-  "revision": 4,
+  "evidence_quality": "verified",
+  "revision": 11,
   "acceptance_criteria": [
     "Installed operational binary identity established.",
     "Operational integration safety qualified.",
@@ -26,6 +26,50 @@
       "kind": "requires",
       "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
       "note": "Cutover precondition: the operator-supplied consolidated IECR epic must be registered before the authority switch. The frozen source did not contain it — MIGRATION-FWMI-0bd53afd23f9e830 recorded it as MISSING_INFORMATION and it was deliberately not invented."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "FWL-NON-DESTRUCTIVE-TEST-GATE-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Operational integration safety qualified."
+    },
+    {
+      "evidence_id": "FWL-ROLLBACK-QUALIFICATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Rollback semantics verified without engineering-state loss."
+    },
+    {
+      "evidence_id": "FWL-ROLLBACK-QUALIFICATION-RECEIPT-02",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "A reversible activation procedure is executed and its rollback is verified."
+    },
+    {
+      "evidence_id": "FWL-CUTOVER-BINARY-IDENTITY-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Installed operational binary identity established."
+    },
+    {
+      "evidence_id": "FWL-PRE-ACTIVATION-READINESS-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A single mutable engineering-state authority established."
+    },
+    {
+      "evidence_id": "FWL-HISTORICAL-SOURCES-DISCOVERABLE-RECEIPT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Historical sources remain discoverable."
+    },
+    {
+      "evidence_id": "FWL-GENERATED-PROJECTION-DERIVED-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Generated projections remain derived and deterministic."
     }
   ]
 }

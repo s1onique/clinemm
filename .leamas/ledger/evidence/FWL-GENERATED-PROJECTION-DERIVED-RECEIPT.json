@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-GENERATED-PROJECTION-DERIVED-RECEIPT",
+  "kind": "file",
+  "title": "Generated projections remain derived and deterministic: the navigation board is regenerated from the canonical ledger by ledger-render-board.sh and its --check drift gate reports in-sync; it is marked GENERATED / DO NOT EDIT and is never a second mutable authority",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/pre-activation-readiness-receipt.json",
+  "sha256": "7ea86a92f1703794343e78b9561a12c494fd22148fe97221fc3002f59741d081",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Generated projections remain derived and deterministic.",
+  "byte_size": 12739,
+  "verified": true
+}

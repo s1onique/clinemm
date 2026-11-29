@@ -3,12 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-11",
   "title": "Adaptive runtime reasoning allocation",
+  "summary": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W2) prerequisite reconciliation. Source prerequisite (verbatim): 'Depends on controlled model comparisons'. The controlled model comparison is an EVIDENCE CONDITION, not a named canonical work item, so NO dependency identity was invented and NO work item was created for it. DURABLE EXPLICIT BLOCKER: REC-11 is not dispatchable until a controlled model comparison exists. The imported source_status HYPOTHESIS is conserved unchanged. REC-11 remains an outstanding engineering obligation and is NOT accepted.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 3,
   "workstream": "REC",
   "source_fingerprint": "813c48c454f052436a7bcdb12c573df97f23d90ca969bc35e24ec1b7030ac42b",
   "provenance": {
@@ -19,5 +20,7 @@
   "source_status": "HYPOTHESIS",
   "source_row": "REC-11\tAdaptive runtime reasoning allocation HYPOTHESIS Depends on controlled model comparisons\tP1",
   "source_line": 109,
-  "source_detail": "Depends on controlled model comparisons"
+  "source_detail": "Depends on controlled model comparisons",
+  "correction_actor": "codium-clinemm",
+  "correction_note": "PROBE"
 }

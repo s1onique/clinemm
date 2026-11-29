@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W1 - complete criterion coverage audit for the fresh-agent qualification",
+  "work_item": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "audit_method": "Every mandatory criterion declared on the work item was read from the canonical ledger record, and every registered evidence record bound to that work item was read from the canonical ledger, including each record's bound criterion. A criterion with no criterion-bound evidence was identified as a COVERAGE GAP and was closed by registering a criterion-associated evidence record through the native CLI.",
+  "criteria_at_audit_start": [
+    "Session A performs genuine ledger-based engineering work.",
+    "Session A persists and commits a meaningful checkpoint.",
+    "Session B is a genuinely independent agent session.",
+    "Session B discovers the ledger through repository instructions without receiving the prior conversation or checkpoint contents.",
+    "Session B correctly recovers the outstanding obligation, relevant evidence and continuation condition.",
+    "Session B performs an authorized meaningful continuation and persists it.",
+    "Session identities and repository-bound evidence establish the continuity result.",
+    "The result is recorded as ledger evidence and reported separately from the structural qualification."
+  ],
+  "coverage_gap_found": {
+    "description": "The Session B receipt was registered against ONE criterion only. Its registration did NOT automatically cover the remaining Session B criteria, so five criteria had no criterion-bound evidence and could not have satisfied the fail-closed acceptance gate.",
+    "criteria_without_criterion_bound_evidence_at_audit_start": [
+      "Session A persists and commits a meaningful checkpoint.",
+      "Session B is a genuinely independent agent session.",
+      "Session B discovers the ledger through repository instructions without receiving the prior conversation or checkpoint contents.",
+      "Session B correctly recovers the outstanding obligation, relevant evidence and continuation condition.",
+      "Session B performs an authorized meaningful continuation and persists it.",
+      "Session identities and repository-bound evidence establish the continuity result."
+    ],
+    "resolution": "The single Session B artifact evidences the whole Session B leg, so it was registered against EACH remaining Session B criterion through the native CLI repeatable --criterion binding. The Session A checkpoint criterion was closed by the pre-existing Session A artifact, which carries that criterion explicitly. No new experiment was manufactured: every registered artifact is a pre-existing repository-committed receipt or the identity-correction receipt that binds the actual executable identity."
+  },
+  "separation_of_claims": {
+    "independent_agent_continuity": "QUALIFIED - the six Session B criteria plus the two Session A criteria are each covered by a criterion-bound, digest-verified, repository-committed artifact.",
+    "static_PCK_expressibility": "PARTIAL structural qualification with synthetic evidence inputs (recorded separately as FWL-IECR-CMP-04-K4-STATIC-EXPRESSIBILITY, class structural, bound to EPIC-CLINEMM-IECR/CMP-04).",
+    "actual_PCK_task_conservation": "NOT ESTABLISHED by the new expressibility test.",
+    "PCK_KNOWLEDGE_QUALITY": "NOT_EXECUTED.",
+    "live_performance": "NOT ESTABLISHED.",
+    "CMP-04": "REMAINS OUTSTANDING - it is not closed and not accepted by this coverage work."
+  },
+  "structural_qualification_is_not_session_evidence": "FWL06-STRUCTURAL-QUALIFICATION-RECEIPT (revision 2) carries a withdrawn_criterion field: its earlier binding to the independence criterion was withdrawn for exactly that reason. The structural CLI receipt continues to be registered as structural evidence against the reporting criterion only and is NOT counted toward the independence criteria.",
+  "not_performed": [
+    "No additional agent-session experiment.",
+    "No live provider experiment.",
+    "No new qualification obligation was created; the existing FWL-FRESH-AGENT-QUALIFICATION record was completed, not replaced.",
+    "No hand-edit of any file under .leamas/ledger/.",
+    "No acceptance was recorded by this receipt."
+  ],
+  "evidence_class": "review"
+}

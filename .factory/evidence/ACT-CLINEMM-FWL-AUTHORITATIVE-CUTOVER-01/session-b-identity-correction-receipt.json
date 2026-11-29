@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W1 — supplemental identity-correction receipt for the Session B receipt",
+  "purpose": "Bind the ACTUAL installed Leamas executable identity to the Session B continuity receipt, whose installed_leamas_executable.source_commit carries a single-character transcription error. The original receipt and its digest are preserved unchanged.",
+  "correction_target": {
+    "evidence_id": "FWL-DOGFOOD-SESSION-B-RECEIPT",
+    "artifact": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-receipt.json",
+    "sha256": "eb718cb17d4a4605c9987df37b5f87812abb790eac39992b5ee25e090d524ded",
+    "byte_size": 8565,
+    "preserved_unchanged": true,
+    "note": "The original artifact bytes are NOT modified. This receipt is a SUPPLEMENTAL provenance record, not an edit."
+  },
+  "defect": {
+    "field": "installed_leamas_executable.source_commit",
+    "recorded_value": "6af59a597d35a8142103fd4b7da6542c7e8e2875",
+    "actual_value": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "difference": "A single character at zero-based index 23 of the 40-character hex digest: 'b' was recorded where 'd' is correct (the '4b7' / '4d7' discrepancy).",
+    "class": "transcription error in a receipt field, NOT an executable-identity discrepancy",
+    "why_it_is_not_a_substantive_discrepancy": "Every other identity field of the same receipt is correct and independently corroborates the SAME executable: the recorded version string '0.1.1-0.20261128224727-6af59a597d35' carries the correct '6af59a597d35' prefix, and the recorded SHA-256 'f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6' is the digest of the actual installed binary. The SHA-256 is the stronger identifier: it pins the exact bytes of the executable that produced the Session B evidence, and it is unchanged and correct in the receipt."
+  },
+  "actual_installed_executable_identity": {
+    "path": "/usr/local/bin/leamas",
+    "verified_by": "leamas --version, executed in the canonical checkout during ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+    "version": "0.1.0+dev.6af59a597d35.20261128T224743Z",
+    "declared_version": "dev",
+    "source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "build_time": "2026-11-28T22:47:43Z",
+    "sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6",
+    "sha256_matches_accepted_identity": true,
+    "accepted_identity_source": "The ACT's accepted historical anchor for the installed binary digest."
+  },
+  "corroboration": {
+    "session_a_receipt": {
+      "artifact": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json",
+      "sha256": "c3c1a77d659cc43f5f3ba0ade5716a5d717132c3e180c35cfad14d991a1f48f3",
+      "byte_size": 4520,
+      "recorded_source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+      "matches_actual": true,
+      "note": "The Session A receipt records the CORRECT source commit for the SAME executable. The defect is confined to the Session B receipt."
+    },
+    "install_receipt": {
+      "artifact": ".factory/migration/FWL-INSTALL/install-receipt.json",
+      "role": "the frozen installed-ledger identity record"
+    },
+    "bootstrap_observation": "factory/scripts/fwl/ledger-bootstrap.sh independently reports the executable version and its commit prefix '6af59a597d35' from the live binary during the same session."
+  },
+  "effect_on_the_continuity_verdict": "NONE. The Session B continuity verdict rests on the executed discovery path, the recovered obligation, the recovered continuation condition, the persisted continuation and the repository-bound receipts. The corrected field strengthens rather than weakens it: it removes the last possibility that the Session B evidence was produced by a different executable than the operator-qualified one.",
+  "operator_confirmation": {
+    "confirmed_by": "operator",
+    "statement": "Session B was a genuinely independent agent session and did not receive Session A's conversation, checkpoint contents or technical continuation instructions. The independent agent continuity result is accepted, subject to complete native criterion-associated evidence registration.",
+    "scope_limit": "This confirmation covers the INDEPENDENCE and CONTINUITY legs only. It does not accept FWL-FRESH-AGENT-QUALIFICATION as an engineering obligation by itself, does not qualify PCK_KNOWLEDGE_QUALITY, does not establish live performance, and does not activate the authoritative cutover."
+  },
+  "separation_of_claims": {
+    "independent_agent_continuity": "QUALIFIED",
+    "static_PCK_expressibility": "PARTIAL structural qualification with synthetic evidence inputs (K1/K4/K5 expressible; K2/K3 not expressible and therefore omitted; negative control proves the witness can fail)",
+    "actual_PCK_task_conservation": "NOT ESTABLISHED by the new expressibility test",
+    "PCK_KNOWLEDGE_QUALITY": "NOT_EXECUTED",
+    "live_performance": "NOT ESTABLISHED",
+    "CMP-04": "REMAINS OUTSTANDING"
+  },
+  "not_performed": [
+    "No modification of the original Session B receipt or of its recorded digest.",
+    "No hand-edit of any file under .leamas/ledger/.",
+    "No Leamas modification.",
+    "No FWMI rerun and no IECR reimport.",
+    "No additional agent-session experiment and no live provider experiment.",
+    "No authoritative cutover activation."
+  ],
+  "evidence_class": "review"
+}

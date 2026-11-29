@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-ROLLBACK-QUALIFICATION-RECEIPT-02",
+  "kind": "file",
+  "title": "Safe rollback qualification, reversible-procedure leg: the rollback procedure itself was executed end to end and its rollback was verified in a disposable activated checkout",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json",
+  "sha256": "fa2d201d030cab1225959b60677a7c9d73bf91240468d923734339d3504b5185",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "A reversible activation procedure is executed and its rollback is verified.",
+  "byte_size": 8266,
+  "verified": true
+}

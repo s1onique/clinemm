@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-DOGFOOD-FRESH-AGENT-CRITERION-COVERAGE",
+  "kind": "file",
+  "title": "Criterion coverage audit receipt: every mandatory criterion of the fresh-agent qualification is covered by a criterion-bound, digest-verified, repository-committed artifact; the coverage gap found at audit start and its native-CLI closure are recorded",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/fresh-agent-qualification-criterion-coverage.json",
+  "sha256": "f147164c4581c0a306ab557f84023a277524aa6b5927a95e9b585c8006562d09",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification.",
+  "byte_size": 4371,
+  "verified": true
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W4 - non-destructive historical qualification gate",
+  "defect": {
+    "observed_behaviour": "The repository gate 'bun run factory:fwl02:test' reported PASS (73/73) while DELETING four TRACKED historical package files from the working tree.",
+    "deleted_files": [
+      ".factory/migration/FWL02/decisions-and-knowledge-index.json",
+      ".factory/migration/FWL02/source-accounting.json",
+      ".factory/migration/FWL02/source-delta.md",
+      ".factory/migration/FWL02/validation-receipt.json"
+    ],
+    "historical_precedent": "The SAME side effect was already corrected once, in commit 185bac317 ('restore four historical FWL02 evidence files deleted by mistake'), so the trap was RECURRING. The standing operational knowledge record FWL-FACTORY-FWL02-TEST-GATE-DELETES-FOUR-HISTORICAL-FILES documented the recurring hazard and prescribed 'git checkout -- .factory/migration/FWL02/' as the remediation. That remediation is now OBSOLETE because the cause is removed."
+  },
+  "precise_mutation_seam": {
+    "writer": "factory/scripts/fwl02/generate.ts",
+    "destructive_statement": "rmSync(PACKAGE_DIR, { recursive: true, force: true })",
+    "why_it_is_destructive": "PACKAGE_DIR resolves to the COMMITTED historical package directory .factory/migration/FWL02. The generator removes the whole directory and then re-creates only the artifacts IT owns. The four artifacts written by OTHER writers - supplemental.ts (source-accounting.json, decisions-and-knowledge-index.json, source-delta.md) and validate.ts (validation-receipt.json) - are therefore PERMANENTLY DELETED by a generator run.",
+    "trigger": "factory/scripts/fwl02/fwl02-migration.test.ts, the 'regeneration from the frozen source head is byte-identical' test, which spawns the generator with { cwd: REPO_ROOT } against the canonical package directory.",
+    "why_the_test_passed_anyway": "The test compared only the four GENERATOR-owned artifacts before and after the run. The four artifacts the generator does NOT own were never compared, so their deletion was invisible to the assertion.",
+    "reproduction": "Reproduced against an isolated disposable copy: applying the generator's rmSync to a copy of the package directory left only the 'epics' directory behind, confirming the four non-generator artifacts are lost."
+  },
+  "smallest_repair": {
+    "approach": "BOUNDED OUTPUT-PATH INJECTION on the generator only.",
+    "change_1": "factory/scripts/fwl02/generate.ts - the package output directory is now resolved through resolveOutputDir(), which honours a '--out-dir <path>' argument and otherwise defaults to the committed .factory/migration/FWL02 location. The generator's source head, serialization, artifact set and semantics are UNCHANGED; only the destination directory is injectable.",
+    "change_2": "factory/scripts/fwl02/fwl02-migration.test.ts - the regeneration replay now writes into a DISPOSABLE output directory in the OPERATING SYSTEM TEMP directory (never a repository path), and the test additionally asserts that the committed historical package digests are unchanged after the replay.",
+    "not_done": [
+      "No second migration pipeline was built.",
+      "No automatic git checkout, git reset or git restoration was used to repair the problem after tests.",
+      "No generator semantics were changed - the disposable replay output is byte-identical to the committed package.",
+      "Production historical package regeneration remains a deliberate, explicit operator action; it is never an implicit test side effect."
+    ]
+  },
+  "mandatory_witness": {
+    "step_1_committed_inventory_and_hashes": {
+      "tracked_package_files": 29,
+      "inventory_method": "git ls-files .factory/migration/FWL02/",
+      "hash_method": "git hash-object <file> for each tracked path, recorded before the gate ran",
+      "worktree_matched_index_before": true
+    },
+    "step_2_execute_the_gate": {
+      "command": "bun run factory:fwl02:test",
+      "result": "73 pass, 0 fail, 5850 expect() calls, 2 test files, 12.34s"
+    },
+    "step_3_recompute_inventory_and_hashes": {
+      "tracked_package_files": 29,
+      "inventory_diff": "EMPTY - no missing file and no added file",
+      "hash_diff": "EMPTY - all 29 files byte-identical (no changed file)",
+      "git_status_for_the_package": "clean",
+      "leftover_disposable_output": "none - the replay output directory lives in the OS temp directory and is removed in a finally block"
+    },
+    "step_4_no_missing_added_or_changed": "SATISFIED - 29/29 historical package files byte-identical, nothing missing, nothing added, nothing changed",
+    "step_5_existing_focused_suite_passes": "SATISFIED - 73/73 pass, 0 fail",
+    "generator_semantics_unchanged": {
+      "method": "A disposable replay of the generator was compared against the committed package.",
+      "result": "source-manifest.json, historical-index.json, reconciliation.json and frontier.md MATCH, and every file in epics/ is IDENTICAL - so the generator produces byte-identical output in either directory and its semantics were not altered."
+    }
+  },
+  "not_performed": [
+    "The destructive gate was NOT repeatedly executed against the canonical checkout: the witness ran once, after the repair, and the pre-repair defect was reproduced against an ISOLATED disposable copy instead.",
+    "The historical FWL02 package was NOT regenerated or modified.",
+    "No production historical package regeneration was performed.",
+    "No automatic git checkout, git reset or restoration was used to repair the package after a test.",
+    "No Leamas modification."
+  ],
+  "evidence_class": "live_qualification"
+}

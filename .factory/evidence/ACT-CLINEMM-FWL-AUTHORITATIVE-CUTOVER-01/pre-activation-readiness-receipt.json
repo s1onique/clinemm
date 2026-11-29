@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W7 - pre-activation readiness receipt",
+  "verdict": "READY_FOR_OPERATOR_CUTOVER",
+  "scope_note": "This receipt covers PRE-ACTIVATION readiness only. It does NOT require activation outcomes before activation, and it does NOT claim that the authority switch has been performed. The canonical repository remains LEGACY_AUTHORITATIVE.",
+  "repository_identity": {
+    "repository": "clinemm",
+    "branch": "main",
+    "entry_head": "0b28b78a150ff613d7bbf2bf3b69c1087b49c42b",
+    "entry_head_subject": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W11): record the recurring factory:fwl02:test gate side effect",
+    "accepted_session_a_handoff_ancestor": "082518c78a62155aa66b57497e7916e1357852c4",
+    "accepted_session_a_handoff_is_ancestor_of_entry_head": true,
+    "accepted_session_b_final_head": "0b28b78a150ff613d7bbf2bf3b69c1087b49c42b",
+    "entry_head_equals_session_b_final_head": true,
+    "working_tree_at_entry": "clean",
+    "unexpected_tracked_dirt": "NONE - the repository trust gate was not triggered",
+    "filesystem_capacity": "70 GB available on the 927 GB volume (93% used) - sufficient"
+  },
+  "executable_identity": {
+    "path": "/usr/local/bin/leamas",
+    "version": "0.1.0+dev.6af59a597d35.20261128T224743Z",
+    "declared_version": "dev",
+    "source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "build_time": "2026-11-28T22:47:43Z",
+    "sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6",
+    "matches_accepted_installed_binary_digest": true,
+    "matches_accepted_installed_source_commit": true,
+    "transcription_correction": "The Session B receipt recorded source_commit as 6af59a597d35a8142103fd4b7da6542c7e8e2875 (the 4b7 form). The actual is 6af59a597d35a8142103fd4d7da6542c7e8e2875 (the 4d7 form) - a single character at index 23. The correction is bound by FWL-DOGFOOD-SESSION-B-IDENTITY-CORRECTION and the original receipt and its digest are preserved unchanged."
+  },
+  "safe_bootstrap": {
+    "command": "factory/scripts/fwl/ledger-bootstrap.sh",
+    "result": "exit 0",
+    "metadata": "present",
+    "frozen_installation_manifest": "437 digests, CONSISTENT with the frozen installation baseline",
+    "manifest_scope_note": "The frozen installation manifest is NOT a check of the live mutable ledger; current integrity is established by native validation, revision authority, Git-tracked canonical history and registered evidence digests.",
+    "initialization_performed": false,
+    "recovery_invoked": false,
+    "pending_recovery_state": "none reported",
+    "canonical_mutations_invoked": 0
+  },
+  "native_ledger_validation": {
+    "command": "leamas ledger validate --root .leamas/ledger",
+    "result": "ledger validation PASSED",
+    "canonical_inventory_at_preparation": {
+      "epics": 22,
+      "work_items": 98,
+      "live_work_items": 98,
+      "archived_work_items": 0,
+      "act_records": 317,
+      "evidence_references": 23,
+      "unfinished_obligations": 95,
+      "superseded_work_items": 1,
+      "ready_work_items": 48,
+      "blocked_work_items": 17,
+      "workstreams": 18
+    }
+  },
+  "independent_agent_continuity_acceptance": {
+    "work_item": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+    "state": "acceptance=accepted, lifecycle=closed",
+    "criterion_coverage": "8/8 machine-enforced criteria carry criterion-bound, digest-verified, repository-committed evidence; 0 missing, 0 bound-but-undeclared",
+    "coverage_gap_closed": "The Session B receipt had been registered against ONE criterion only; six criteria had no criterion-bound evidence. The gap was closed through the native CLI by registering the pre-existing artifacts against each criterion they actually evidence, plus the identity-correction receipt. No new experiment was manufactured.",
+    "operator_confirmation": "Recorded as FWL-FRESH-AGENT-QUALIFICATION-OPERATOR-CONFIRMATION. The operator confirmed Session B was a genuinely independent agent session that received no prior conversation, checkpoint contents or technical continuation instructions.",
+    "separation_of_claims": "Independent agent continuity QUALIFIED; static PCK expressibility PARTIAL structural with synthetic evidence inputs; actual PCK task conservation NOT ESTABLISHED; PCK_KNOWLEDGE_QUALITY NOT_EXECUTED; live performance NOT ESTABLISHED; CMP-04 REMAINS OUTSTANDING."
+  },
+  "iecr_intake_acceptance": {
+    "work_item": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+    "state": "acceptance=accepted, lifecycle=closed",
+    "criterion_coverage": "9/9 machine-enforced criteria carry criterion-bound, digest-verified, repository-committed evidence",
+    "scope_limit": "The INTAKE REGISTRATION is accepted. The 44 underlying engineering obligations remain outstanding and unaccepted; no imported conversational claim was promoted to acceptance.",
+    "fixture_not_reimported": true,
+    "fixture_digest_unchanged": "bab945991714438fdf66ba5b2efcd7d2a13e484f7d8804a25c7084319bba574c"
+  },
+  "explicit_prerequisite_reconciliation": {
+    "receipt": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+    "records_inspected": 44,
+    "prerequisite_bearing_records": 7,
+    "native_blocking_links_established": [
+      "RC-09 --blocks--> OBS-06",
+      "DOG-05 --blocks--> OBS-06",
+      "DOG-05 --blocks--> RC-09",
+      "CPA-04 --blocks--> CPA-02",
+      "CPA-05 --blocks--> CMP-04",
+      "CPA-06 --blocks--> CMP-04"
+    ],
+    "durable_explicit_blockers_retained": [
+      "CPA-04: capture readiness and source acceptance",
+      "CPA-05: the W1/W2 acceptance oracles",
+      "REC-11: controlled model comparisons",
+      "INT-01: required implementation and live gates"
+    ],
+    "no_identity_invented": true,
+    "no_acceptance_manufactured_to_satisfy_a_dependency": true,
+    "no_ordinary_cross_link_represented_as_a_blocking_prerequisite": true,
+    "critical_invariant": "RC-09 MUST NOT become executable independently of its unsatisfied OBS-06 prerequisite - SATISFIED. Before reconciliation RC-09 was lifecycle=open with dependencies=null and appeared in the ready projection; after reconciliation it reports 'blocker: dependency EPIC-CLINEMM-IECR/OBS-06 is pending' and is ABSENT from the ready projection.",
+    "verified_projections": "ready 52 -> 48 (exactly the four records whose unsatisfied prerequisites are now machine-enforced: RC-09, CPA-06, REC-11, CPA-05). The three prerequisites OBS-06, CPA-02 and CMP-04 correctly remain ready. blocked 13 -> 17.",
+    "obs_05_disposition": "The intake fixture recorded OBS-05 as QUEUED / 'Historical timestamps insufficient'. The canonical historical source (ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01, verdict PASS_STRUCTURAL_ONLY) records ACCEPTED_FOR_LIVE_QUALIFICATION with LIVE QUALIFICATION NOT EXECUTED. The imported fields are LEFT UNMODIFIED; the reconciled disposition is recorded as supplemental provenance. OBS-05 remains OPEN and PENDING, is NOT accepted, and the live-qualification matrix was NOT narrowed, so the operational effect of the stale disposition is safe."
+  },
+  "conservative_disposition_of_localized_ambiguities": {
+    "operator_approval": "Recorded as FWL-W3-OPERATOR-APPROVED-CONSERVATIVE-DISPOSITIONS",
+    "dispositions_preserved": [
+      "Settings parity: HOLD pending targeted reconciliation",
+      "Editor-tool: WAITING_FOR_LIVE_SPECIMEN",
+      "Missing E7: retain the E8 blocker",
+      "Seatbelt R0: deferred recon candidate, criteria incomplete",
+      "Network policy: deferred, dependency coverage UNKNOWN"
+    ],
+    "what_the_approval_does_not_do": "It does NOT establish any of the five missing facts, does NOT resolve any of the five underlying engineering questions, and does NOT make any of them dispatchable. Each corresponding work item remains non-dispatchable until its own gates are satisfied.",
+    "adoption_does_not_require_resolving_the_underlying_questions": true
+  },
+  "non_destructive_qualification_gate": {
+    "receipt": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/non-destructive-test-gate-receipt.json",
+    "defect": "bun run factory:fwl02:test reported PASS while deleting four TRACKED historical package files",
+    "seam": "factory/scripts/fwl02/generate.ts rmSync(PACKAGE_DIR, {recursive:true, force:true}) triggered by the 'reproducible regeneration' test",
+    "smallest_repair": "Bounded output-path injection on the generator only ('--out-dir'), with the test replaying into a disposable OS-temp directory and additionally asserting the committed package digests are unchanged",
+    "witness": "29/29 tracked package files byte-identical after the gate; nothing missing, added or changed; 73/73 tests pass; the disposable replay output is byte-identical to the committed package, so generator semantics are unchanged",
+    "no_git_checkout_or_reset_repair": true,
+    "no_second_migration_pipeline": true
+  },
+  "projection_consistency": {
+    "command": "factory/scripts/fwl/ledger-render-board.sh --check",
+    "result": "OK: generated board matches the canonical ledger",
+    "projection_is_derived": true,
+    "projection_is_never_hand_edited": true,
+    "projection_is_never_a_second_mutable_authority": true
+  },
+  "single_authority_integration": {
+    "prepared_plan": ".factory/migration/FWL-INSTALL/authority-cutover-plan.md",
+    "prepared_but_not_executed": true,
+    "transition": "LEGACY_AUTHORITATIVE -> CUTOVER_IN_PROGRESS -> LEDGER_AUTHORITATIVE",
+    "declaration_surfaces_prepared": [
+      "AGENTS.md (Factory Work Ledger section)",
+      ".agents/skills/factory-work-ledger/SKILL.md (Authority modes table + Authority cutover status section)",
+      ".factory/migration/FWL-INSTALL/install-receipt.json (authority_status.canonical_mutable_authority)"
+    ],
+    "closure_hook": "leamas ledger close records the terminal ACT verdict and conserves the engineering obligation; the legacy board row-append discipline is retired for NEW work only",
+    "validator_reconciliation": "The legacy board validator is retired ONLY as the obsolete mutable-board gate and is replaced by its ESTABLISHED ledger-native equivalents: leamas ledger validate (canonical-state gate), ledger-render-board.sh --check (generated-projection drift gate) and ledger-bootstrap.sh (fresh-clone integrity gate). No validator is globally disabled; the validator script and its unit tests remain in the repository. The legacy validator's 646 reported issues are PRE-EXISTING and identical at the frozen historical head e196d0e6.",
+    "ordinary_bootstrap_remains_scoped": true,
+    "full_historical_board_ingestion_not_required": true,
+    "historical_markdown_preserved": "44,731 lines of .factory/epic-board.md and 22 epic detail documents remain intact and discoverable",
+    "no_second_mutable_authority": "The generated projection is derived and read-only in every mode; the legacy board is frozen and historical after the switch"
+  },
+  "safe_rollback_qualification": {
+    "receipt": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json",
+    "unstable_reference_corrected": "rollback.md used 'git checkout HEAD~1 --' in section 1 and 'git checkout <pre-cutover-commit> --' in section 2.3. Both now name the explicit known-good pre-activation authority baseline 2830f8ccb.",
+    "isolated_demonstration": "7 steps executed in a disposable activated checkout: activate, mutate (decision + evidence + checkpoint), commit, freeze and suspend, reconcile, validate, verify preservation",
+    "canonical_ledger_records_touched_by_the_rollback": 0,
+    "historical_artifacts_touched_by_the_rollback": 0,
+    "post_activation_mutations_preserved": "YES - the decision, the evidence association and the checkpoint all survived",
+    "ledger_not_deleted_or_reinitialized": true,
+    "historical_installation_commit_not_reverted": true,
+    "distinction": "ISOLATED rollback qualification, NOT operational activation"
+  },
+  "outstanding_before_activation": [
+    "The operator's explicit approval of the prepared state has NOT been supplied - the operator instructed: 'Do not activate the authority switch until I explicitly approve that prepared state.'",
+    "Two cutover criteria are activation OUTCOMES and are deliberately not claimed: 'Authority activation executed and verified.' and 'Explicit operator cutover approval recorded.' (the second becomes satisfiable the moment the approval is recorded).",
+    "PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED and CMP-04 remains outstanding.",
+    "The five conservative dispositions do not establish their missing facts."
+  ],
+  "evidence_class": "review"
+}

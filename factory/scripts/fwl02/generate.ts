@@ -58,7 +58,37 @@ import {
 } from "./source-refs.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "../../..");
-const PACKAGE_DIR = join(REPO_ROOT, ".factory/migration/FWL02");
+
+/**
+ * The package output directory.
+ *
+ * The default is the committed historical package location. It can be
+ * redirected with `--out-dir <path>` so a REGENERATION REPLAY can run against
+ * a DISPOSABLE output directory instead of the committed historical package.
+ *
+ * This is a BOUNDED OUTPUT-PATH INJECTION, not a second migration pipeline:
+ * the generator's semantics, its source head, its serialization and its
+ * artifact set are identical whichever directory it writes to.
+ */
+const PACKAGE_DIR = resolveOutputDir();
+
+/**
+ * Resolve the output directory.
+ *
+ * `--out-dir` is read from `process.argv` directly because this module is a
+ * top-level script, not an exported entry point.
+ */
+function resolveOutputDir(): string {
+	const flagIndex = process.argv.indexOf("--out-dir");
+	if (flagIndex === -1) {
+		return join(REPO_ROOT, ".factory/migration/FWL02");
+	}
+	const value = process.argv[flagIndex + 1];
+	if (!value) {
+		throw new Error("--out-dir requires a directory path");
+	}
+	return resolve(REPO_ROOT, value);
+}
 
 /**
  * The frozen source head for this package.

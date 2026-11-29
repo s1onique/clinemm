@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W2 - source-to-canonical prerequisite reconciliation receipt",
+  "scope": "All 44 records of the operator-supplied consolidated IECR intake fixture were inspected for explicit prerequisite language. The fixture was NOT reimported and its identity was NOT modified; the reconciliation is recorded as a supplemental receipt against the canonical intake obligation.",
+  "fixture": {
+    "artifact": ".factory/intake/iecr-board-intake-fixture.json",
+    "sha256": "bab945991714438fdf66ba5b2efcd7d2a13e484f7d8804a25c7084319bba574c",
+    "byte_size": 21043,
+    "classification": "CONVERSATIONAL_IMPORT_UNVERIFIED",
+    "records_inspected": 44,
+    "reimport_performed": false
+  },
+  "method": "Every one of the 44 source_row values was read verbatim. A record was classified as PREREQUISITE-BEARING only when its own source text names another canonical work item identity, or names a condition that a canonical work item is the owner of. Textual similarity of titles was NOT used as proof of a prerequisite relationship. Records whose only match was incidental prose (for example RC-07 'Four W2 messages; origin unknown', CMP-03 'W2 weak fallback', REC-06 'W2/W3 looping') were classified as NOT PREREQUISITE-BEARING.",
+  "prerequisite_bearing_records": [
+    {
+      "source_id": "RC-09",
+      "verbatim_source_detail": "Depends on OBS-06",
+      "classification": "UNAMBIGUOUS_WORK_ITEM_PREREQUISITE",
+      "resolution": "NATIVE_BLOCKING_LINK",
+      "native_link": "EPIC-CLINEMM-IECR/RC-09 --blocks--> EPIC-CLINEMM-IECR/OBS-06",
+      "note": "RC-09 names OBS-06 by identity. The link is machine-enforced: RC-09 now reports 'blocker: dependency EPIC-CLINEMM-IECR/OBS-06 is pending' and is EXCLUDED from the ready projection. Before the reconciliation RC-09 was lifecycle=open with NO dependency and appeared in the ready projection, so it could have been dispatched independently of its unsatisfied prerequisite."
+    },
+    {
+      "source_id": "DOG-05",
+      "verbatim_source_detail": "OBS-06 and RC-09",
+      "classification": "UNAMBIGUOUS_WORK_ITEM_PREREQUISITE",
+      "resolution": "NATIVE_BLOCKING_LINKS",
+      "native_links": [
+        "EPIC-CLINEMM-IECR/DOG-05 --blocks--> EPIC-CLINEMM-IECR/OBS-06",
+        "EPIC-CLINEMM-IECR/DOG-05 --blocks--> EPIC-CLINEMM-IECR/RC-09"
+      ],
+      "note": "DOG-05 names both OBS-06 and RC-09 by identity. Both are now machine-enforced blockers. DOG-05 was already lifecycle=blocked by its imported source status, but the blocking REASON was not machine-enforced until now."
+    }
+  ],
+  "evidence_condition_records": [
+    {
+      "source_id": "CPA-04",
+      "verbatim_source_detail": "CPA-02, capture readiness and source acceptance",
+      "classification": "MIXED",
+      "resolution": "PARTIAL_NATIVE_LINK_PLUS_RETAINED_BLOCKER",
+      "native_link": "EPIC-CLINEMM-IECR/CPA-04 --blocks--> EPIC-CLINEMM-IECR/CPA-02",
+      "retained_condition": "capture readiness and source acceptance are EVIDENCE CONDITIONS, not work-item identities, and are retained as a durable explicit blocker rather than invented as dependencies. No capture-readiness or source-acceptance work item was fabricated.",
+      "note": "CPA-02 is named by identity ('CPA-02'), so that edge is unambiguous. CPA-02's own source status is FINAL_PREFLIGHT - 'Original P0 closed; final block-authority discriminator pending' - so it is itself not satisfied, and the edge is safe."
+    },
+    {
+      "source_id": "CPA-05",
+      "verbatim_source_detail": "W1 + W2 acceptance oracles",
+      "classification": "EVIDENCE_CONDITION",
+      "resolution": "RETAINED_DURABLE_BLOCKER",
+      "retained_condition": "The W1 and W2 acceptance oracles are the historical PCK investigation WAVES, not canonical work items. The board records that 'The W1 knowledge benchmark remains the semantic acceptance oracle and was NOT executed here.' The canonical owner of the PCK live-evidence obligation is EPIC-CLINEMM-IECR/CMP-04, whose machine-enforced criterion states that 'No performance or knowledge-quality claim is made without positively correlated live request evidence.' CPA-05 is therefore linked to CMP-04 as the canonical owner of the missing PCK live evidence.",
+      "native_link": "EPIC-CLINEMM-IECR/CPA-05 --blocks--> EPIC-CLINEMM-IECR/CMP-04",
+      "note": "The W1/W2 oracle reference is a wave label, not an invented work item. No new W1 or W2 identity was created. PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED and CMP-04 remains outstanding."
+    },
+    {
+      "source_id": "CPA-06",
+      "verbatim_source_detail": "After PCK live evidence",
+      "classification": "EVIDENCE_CONDITION",
+      "resolution": "NATIVE_BLOCKING_LINK",
+      "native_link": "EPIC-CLINEMM-IECR/CPA-06 --blocks--> EPIC-CLINEMM-IECR/CMP-04",
+      "note": "The PCK live evidence is owned by CMP-04, whose live capture obligation is outstanding. CPA-06 was lifecycle=open with NO dependency and appeared in the ready projection, so it could have been dispatched before the PCK live evidence existed. It is now machine-enforced."
+    },
+    {
+      "source_id": "REC-11",
+      "verbatim_source_detail": "Depends on controlled model comparisons",
+      "classification": "EVIDENCE_CONDITION",
+      "resolution": "RETAINED_DURABLE_BLOCKER",
+      "retained_condition": "'Controlled model comparisons' is an evidence condition, not a named work item. No comparison work item was invented. The disposition is retained as an explicit durable blocker and REC-11 stays non-dispatchable until a controlled model comparison exists.",
+      "note": "REC-11 source_status is HYPOTHESIS - a hypothesis is not an executable obligation, so its open lifecycle is safe, but the condition is recorded durably."
+    },
+    {
+      "source_id": "INT-01",
+      "verbatim_source_detail": "Required implementation and live gates",
+      "classification": "EVIDENCE_CONDITION",
+      "resolution": "RETAINED_DURABLE_BLOCKER",
+      "retained_condition": "'Required implementation and live gates' names no work item. INT-01 is the FINAL integration obligation, so gating it on a guessed set of implementation items would risk either a false edge or an accidental dispatch. The condition is retained as a durable explicit blocker.",
+      "note": "INT-01 source_status is BLOCKED, so it is already non-dispatchable; the durable blocker records WHY."
+    }
+  ],
+  "records_without_prerequisite_language": {
+    "count": 37,
+    "note": "The remaining 37 records carry no explicit prerequisite language naming a canonical work item or an owned evidence condition. Their imported source statuses are conserved unchanged; no dependency was invented for them and none was inferred from title similarity."
+  },
+  "disposition_change_findings": [
+    {
+      "source_id": "OBS-05",
+      "intake_source_status": "QUEUED",
+      "intake_source_detail": "Historical timestamps insufficient",
+      "canonical_historical_disposition": "ACCEPTED_FOR_LIVE_QUALIFICATION",
+      "canonical_evidence": "ACT-CLINEMM-OBS05-RUNTIME-DURATION-ACCOUNTING-01 (CORRECTION-01), verdict PASS_STRUCTURAL_ONLY, recorded at .factory/epic-board.md lines 1-72; the historical ACT index resolves it at .factory/epic-board.md:303-490. The ACT states 'The verdict is PASS_STRUCTURAL_ONLY and OBS-05 is ACCEPTED_FOR_LIVE_QUALIFICATION' and 'LIVE QUALIFICATION: NOT EXECUTED'.",
+      "finding": "The conversational intake fixture records a STALE and WEAKER disposition than the canonical historical source. The dedicated implementation ACT advanced OBS-05 substantially beyond 'QUEUED / Historical timestamps insufficient': the accounting architecture, the TurnStateTracker lifecycle authority, the interval accumulator, the legacy-coverage downgrade and the publication-identity anchor were all implemented and structurally qualified.",
+      "action_taken": "The imported source_status and source_detail are LEFT UNMODIFIED - imported claims are not acceptance and an imported source_fingerprint must never be rewritten. The reconciled disposition is recorded as supplemental provenance. OBS-05 therefore remains OPEN and PENDING: it is NOT accepted, and the live qualification is still outstanding, so the operational effect of the stale disposition is safe (nothing becomes dispatchable that should not be).",
+      "retained_condition": "The live-qualification matrix was NOT narrowed and every matrix entry remains an explicit qualification requirement, not a passed claim. OBS-05 remains non-dispatchable for live qualification until the operator authorizes VSIX packaging and installation.",
+      "not_accepted": "The structural result does NOT close or accept OBS-05."
+    }
+  ],
+  "overlap_inspection": {
+    "method": "Potential semantic overlap among the 44 intake records and against canonical records was inspected by SUBJECT, not by title-token similarity. Title-token similarity is advisory and was never treated as proof of semantic non-overlap.",
+    "observations": [
+      "OBS-05 (active execution versus waiting clocks), OBS-03 (multi-attempt and retry accounting) and OBS-04 (reasoning-exhaustion usage accounting) all concern usage accounting but have DISJOINT subjects: clock attribution, attempt cardinality and reasoning-block accounting respectively. No merge was performed.",
+      "CMP-02 (live compaction/accounting qualification) and CMP-04 (historical W1 PCK attribution) are distinct: CMP-02 is the live compaction/accounting qualification, CMP-04 is the historical PCK request-identity attribution. They were NOT merged; CMP-04 remains the canonical owner of the missing PCK live evidence and is separately outstanding.",
+      "CPA-05 and CPA-06 both depend on PCK live evidence but have disjoint subjects: knowledge UTILITY qualification versus the R2 cache-preserving auxiliary ROUTE. They were NOT merged.",
+      "CPA-04 and CPA-05 are distinct: live P40 prefix/cache qualification versus PCK knowledge utility qualification.",
+      "DOG-05 and DOG-03 are distinct: DeepSeek None-versus-Low trajectories versus MiniMax controlled comparative qualification.",
+      "RC-09 and OBS-06 are distinct but PREREQUISITE-RELATED, not overlapping: OBS-06 is DeepSeek telemetry fidelity (the provider-side recording), RC-09 is DeepSeek reasoning/tool continuity (the continuity behaviour under test). The relationship is a dependency, and both were preserved as separate records."
+    ],
+    "no_duplicate_obligations_created": true,
+    "no_records_superseded_or_archived": true
+  },
+  "verified_projections_after_reconciliation": {
+    "rc_09": {
+      "before": "lifecycle=open, dependencies=null, PRESENT in the ready projection",
+      "after": "depends_on(blocks) OBS-06; 'blocker: dependency EPIC-CLINEMM-IECR/OBS-06 is pending'; ABSENT from the ready projection and PRESENT in the blockers view",
+      "invariant": "RC-09 MUST NOT become executable independently of its unsatisfied OBS-06 prerequisite - SATISFIED"
+    },
+    "obs_06": "Remains in the ready projection, which is correct: it is the PREREQUISITE, not the dependent.",
+    "dog_05": "Both blockers machine-enforced.",
+    "cpa_06": "No longer dispatchable before the PCK live evidence exists.",
+    "ready_count_before": 52,
+    "ready_count_after": 50,
+    "note": "The ready count decreased by exactly the two records whose unsatisfied prerequisites are now machine-enforced (RC-09 and CPA-06). No obligation was deleted, accepted or archived to achieve this."
+  },
+  "acceptance_scope": {
+    "evaluated": "The consolidated IECR intake criteria were evaluated against the canonical intake obligation.",
+    "scope_limit": "Accepting the INTAKE as registered is NOT accepting the 44 underlying engineering obligations. Every one of the 44 remains an outstanding engineering obligation with acceptance=pending, except where an imported source status already recorded a terminal disposition, and none of those imported statuses was promoted to acceptance by this reconciliation.",
+    "not_accepted_by_this_receipt": [
+      "The 44 underlying IECR engineering obligations.",
+      "OBS-05, whose live qualification remains outstanding.",
+      "CMP-04, which remains outstanding and whose PCK_KNOWLEDGE_QUALITY is NOT_EXECUTED.",
+      "Any performance or knowledge-quality claim."
+    ]
+  },
+  "not_performed": [
+    "No IECR reimport; the fixture identity and digest are unchanged.",
+    "No FWMI rerun.",
+    "No invention of a missing work-item identity.",
+    "No manufacture of acceptance to satisfy a dependency.",
+    "No representation of an ordinary cross-link as a blocking prerequisite.",
+    "No additional agent-session experiment and no live provider experiment.",
+    "No hand-edit of any file under .leamas/ledger/.",
+    "No superseded, archived or deleted obligation.",
+    "No second exhaustive historical investigation; the canonical historical ACT index and the board's own report region were consulted on demand."
+  ],
+  "evidence_class": "review"
+}

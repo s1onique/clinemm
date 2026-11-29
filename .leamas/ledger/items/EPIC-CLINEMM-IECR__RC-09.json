@@ -8,9 +8,16 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 2,
   "workstream": "RC",
   "source_fingerprint": "ee77efd6e8ec079b0e11ca17baf29d374c9464ef3d75b78c5f5191c0d2d1ffd4",
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/OBS-06",
+      "note": "Source prerequisite (verbatim): RC-09 source_detail = 'Depends on OBS-06'. Native revision-guarded blocking prerequisite: RC-09 (DeepSeek reasoning/tool continuity) is not executable until OBS-06 (DeepSeek telemetry fidelity) is satisfied."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "RC-09",

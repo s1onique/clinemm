@@ -8,9 +8,16 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "none",
-  "revision": 1,
+  "revision": 2,
   "workstream": "CPA",
   "source_fingerprint": "4514d2c08bb829cb0be4b81a84ec062d09c06c45df56e9cce2b23aaabcf971f1",
+  "dependencies": [
+    {
+      "kind": "blocks",
+      "ref": "EPIC-CLINEMM-IECR/CMP-04",
+      "note": "Source prerequisite (verbatim): CPA-06 source_detail = 'After PCK live evidence'. The PCK live evidence is owned by CMP-04, whose live capture obligation is outstanding. CPA-06 was previously lifecycle=open with no dependency and appeared in the ready projection; it is now machine-enforced as non-dispatchable until the PCK live evidence exists."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "CPA-06",

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PREREQUISITE-VISIBILITY-RECEIPT",
+  "kind": "file",
+  "title": "Unresolved-prerequisite visibility receipt: the seven prerequisite-bearing records are now visible as machine-enforced blockers (5 native blocking dependencies, 3 durable explicit evidence-condition blockers) and the remaining 37 records carry no prerequisite language and no invented dependency",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+  "sha256": "3dd1d2a73925c5cb0ca368dd82088aba9496c8043861062b1595f78628590a3d",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Unresolved prerequisites and criteria remain visible.",
+  "byte_size": 13017,
+  "verified": true
+}

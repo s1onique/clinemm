@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-INTAKE-REPLAY-IDEMPOTENCY-RECEIPT",
+  "kind": "file",
+  "title": "Exact-replay idempotency receipt: a dry-run replay of the operator-supplied fixture over the canonical ledger produced NO canonical delta for all 44 source records (44/44 unchanged), so replay neither duplicates nor silently overwrites records",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-intake-replay-receipt.txt",
+  "sha256": "f9f6264013a01cd652a4282749d94f894b5d41a5012cb9798b18e06c010ecc9a",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Exact replay does not duplicate or silently overwrite records.",
+  "byte_size": 5253,
+  "verified": true
+}

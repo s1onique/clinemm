@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-NON-DESTRUCTIVE-TEST-GATE-RECEIPT",
+  "kind": "file",
+  "title": "Non-destructive historical qualification gate: the factory:fwl02:test gate no longer deletes the four tracked historical package artifacts; the witness proves 29/29 package files byte-identical after the gate, with 73/73 tests passing and generator semantics unchanged",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/non-destructive-test-gate-receipt.json",
+  "sha256": "15cd0677b2d7b800cd3a9668620a0a2f33e82d2bd4fa569876253d268b34c711",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Operational integration safety qualified.",
+  "byte_size": 5723,
+  "verified": true
+}

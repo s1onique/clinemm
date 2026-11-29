@@ -45,12 +45,27 @@ the suspension, and leave the canonical records alone:
 ```bash
 # Revert the authority-integration paths ONLY. Review the path list before
 # running it; do NOT use `git revert` on the whole commit.
-git checkout HEAD~1 -- \
+#
+# The baseline is the KNOWN-GOOD PRE-ACTIVATION AUTHORITY BASELINE, named
+# explicitly. It is NOT `HEAD~1`: `HEAD~1` is unstable - it moves with every
+# commit and silently names a different baseline after each activation or
+# follow-up commit, which is exactly the reference a rollback must not have.
+git checkout 2830f8ccb -- \
   AGENTS.md \
   factory/scripts/fwl/ \
   .factory/migration/FWL-INSTALL/ \
   .agents/skills/factory-work-ledger/
 ```
+
+**Known-good pre-activation authority baseline:**
+
+| Property | Value |
+|---|---|
+| Commit | `2830f8ccb` (`ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W4/W7): integrate the Factory skill, authority modes and a safe rollback procedure`) |
+| Authority mode at that commit | `LEGACY_AUTHORITATIVE` |
+| Why it is the baseline | It is the last known-good state in which the authority integration was present AND the authority declaration still read `LEGACY_AUTHORITATIVE`. Reverting the authority-integration paths to it restores the legacy authority declaration without touching any canonical ledger record. |
+| What it does NOT include | It does not include the canonical ledger records. The ledger is additive and survives the rollback; it is never reverted. |
+| How to re-derive it | `git log --oneline -- .agents/skills/factory-work-ledger/ AGENTS.md` — the last commit before the authority declaration was switched to `LEDGER_AUTHORITATIVE`. |
 
 **DO NOT** deactivate the ledger by deleting `.leamas/ledger`. The ledger
 records are the only copy of the migrated engineering state; deleting them
@@ -159,7 +174,12 @@ git rev-parse HEAD:.leamas/ledger            # the committed ledger tree
 #    restore the authority-integration paths ONLY. Do NOT `git revert` the
 #    cutover commit wholesale: that would indiscriminately revert canonical
 #    engineering records (decisions, evidence associations, checkpoints).
-git checkout <pre-cutover-commit> -- \
+#
+#    The baseline is the KNOWN-GOOD PRE-ACTIVATION AUTHORITY BASELINE
+#    (2830f8ccb), recorded explicitly in section 1. It is NOT a relative
+#    reference: a relative reference such as HEAD~1 names a different commit
+#    after every follow-up commit, so it silently restores the wrong content.
+git checkout 2830f8ccb -- \
   AGENTS.md \
   factory/scripts/fwl/ \
   .factory/migration/FWL-INSTALL/ \

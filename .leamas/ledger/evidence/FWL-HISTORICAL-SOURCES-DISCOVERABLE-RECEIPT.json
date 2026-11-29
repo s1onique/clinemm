@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-HISTORICAL-SOURCES-DISCOVERABLE-RECEIPT",
+  "kind": "file",
+  "title": "Historical sources remain discoverable: the 44,731-line legacy board, the 22 epic detail documents, the 267 ACT report documents, the 400 evidence directories and the 29-file FWL02 historical migration package are all intact and reachable; the generated projection is derived and read-only and is never a second mutable authority",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/pre-activation-readiness-receipt.json",
+  "sha256": "7ea86a92f1703794343e78b9561a12c494fd22148fe97221fc3002f59741d081",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Historical sources remain discoverable.",
+  "byte_size": 12739,
+  "verified": true
+}

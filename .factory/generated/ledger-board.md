@@ -60,9 +60,8 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board) — blocked
   - superseded by EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — in_progress
-  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — open
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — in_progress
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — closed
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side) — in_progress
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01` [task] ACT-CLINEMM-UPSTREAM-CATCHUP-RECON01 — upstream fork-distance catch-up — open
@@ -89,13 +88,18 @@
 - `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification — open
 - `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation — open
 - `EPIC-CLINEMM-IECR/CPA-04` [task] Live P40 prefix/cache qualification — blocked
+  - blocked: dependency EPIC-CLINEMM-IECR/CPA-02 is pending
 - `EPIC-CLINEMM-IECR/CPA-05` [task] PCK knowledge utility qualification — blocked
+  - blocked: dependency EPIC-CLINEMM-IECR/CMP-04 is pending
 - `EPIC-CLINEMM-IECR/CPA-06` [task] R2 cache-preserving auxiliary route — open
+  - blocked: dependency EPIC-CLINEMM-IECR/CMP-04 is pending
 - `EPIC-CLINEMM-IECR/CPA-07` [task] Compaction auxiliary cache preservation — open
 - `EPIC-CLINEMM-IECR/DOG-02` [task] Credential and task-contract compliance — open
 - `EPIC-CLINEMM-IECR/DOG-03` [task] MiniMax controlled comparative qualification — blocked
 - `EPIC-CLINEMM-IECR/DOG-04` [task] Thinking versus non-thinking execution — open
 - `EPIC-CLINEMM-IECR/DOG-05` [task] DeepSeek None versus Low trajectories — blocked
+  - blocked: dependency EPIC-CLINEMM-IECR/OBS-06 is pending
+  - blocked: dependency EPIC-CLINEMM-IECR/RC-09 is pending
 - `EPIC-CLINEMM-IECR/INT-01` [task] Final integration and exact-head artifact qualification — blocked
 - `EPIC-CLINEMM-IECR/OBS-02` [task] Orphan auxiliary request attribution — open
 - `EPIC-CLINEMM-IECR/OBS-03` [task] Multi-attempt and retry accounting — open
@@ -104,6 +108,7 @@
 - `EPIC-CLINEMM-IECR/OBS-06` [task] DeepSeek telemetry fidelity — open
 - `EPIC-CLINEMM-IECR/RC-08` [task] Model/reasoning hot reconfiguration — open
 - `EPIC-CLINEMM-IECR/RC-09` [task] DeepSeek reasoning/tool continuity — open
+  - blocked: dependency EPIC-CLINEMM-IECR/OBS-06 is pending
 - `EPIC-CLINEMM-IECR/REC-02` [task] R1 productivity classification and effectiveness — open
 - `EPIC-CLINEMM-IECR/REC-03` [task] Output-exhaustion recovery lifecycle — open
 - `EPIC-CLINEMM-IECR/REC-04` [task] D4 one-shot output-budget escalation — open
@@ -190,8 +195,7 @@
 - `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01` [task] EPIC-CLINEMM-GITHUB-ACTIONS01 — GitHub Actions recon
 - `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01` [task] EPIC-CLINEMM-GITHUB-DISTRIBUTION01 — GitHub distribution
 - `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01` [task] DIRAC-EDITING-RECON01 — Dirac-style editing-backend recon
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side)
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up)
@@ -202,7 +206,6 @@
 - `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification
 - `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification
 - `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation
-- `EPIC-CLINEMM-IECR/CPA-06` [task] R2 cache-preserving auxiliary route
 - `EPIC-CLINEMM-IECR/DOG-02` [task] Credential and task-contract compliance
 - `EPIC-CLINEMM-IECR/DOG-04` [task] Thinking versus non-thinking execution
 - `EPIC-CLINEMM-IECR/OBS-02` [task] Orphan auxiliary request attribution
@@ -211,7 +214,6 @@
 - `EPIC-CLINEMM-IECR/OBS-05` [task] Active execution versus waiting clocks
 - `EPIC-CLINEMM-IECR/OBS-06` [task] DeepSeek telemetry fidelity
 - `EPIC-CLINEMM-IECR/RC-08` [task] Model/reasoning hot reconfiguration
-- `EPIC-CLINEMM-IECR/RC-09` [task] DeepSeek reasoning/tool continuity
 - `EPIC-CLINEMM-IECR/REC-02` [task] R1 productivity classification and effectiveness
 - `EPIC-CLINEMM-IECR/REC-03` [task] Output-exhaustion recovery lifecycle
 - `EPIC-CLINEMM-IECR/REC-04` [task] D4 one-shot output-budget escalation
@@ -220,7 +222,6 @@
 - `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget
 - `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression
-- `EPIC-CLINEMM-IECR/REC-11` [task] Adaptive runtime reasoning allocation
 - `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution
 - `EPIC-CLINEMM-IECR/CPA-02` [task] B′ production implementation
 - `EPIC-CLINEMM-IECR/RC-05` [task] Live provider HTTP-wire fidelity
@@ -267,10 +268,6 @@
 - BLOCKED on `DIRAC-EDITING-RECON01`.
 - dependency EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01 is pending
 
-## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)
-
-- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE is pending
-
 ## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` Deploy the Factory Work Ledger to other repositories (deferred)
 
 - dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
@@ -278,6 +275,27 @@
 ## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION` Integrate the Factory Work Ledger with MCP and the GUI (deferred)
 
 - dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
+
+## `EPIC-CLINEMM-IECR/CPA-04` Live P40 prefix/cache qualification
+
+- dependency EPIC-CLINEMM-IECR/CPA-02 is pending
+
+## `EPIC-CLINEMM-IECR/CPA-05` PCK knowledge utility qualification
+
+- dependency EPIC-CLINEMM-IECR/CMP-04 is pending
+
+## `EPIC-CLINEMM-IECR/CPA-06` R2 cache-preserving auxiliary route
+
+- dependency EPIC-CLINEMM-IECR/CMP-04 is pending
+
+## `EPIC-CLINEMM-IECR/DOG-05` DeepSeek None versus Low trajectories
+
+- dependency EPIC-CLINEMM-IECR/OBS-06 is pending
+- dependency EPIC-CLINEMM-IECR/RC-09 is pending
+
+## `EPIC-CLINEMM-IECR/RC-09` DeepSeek reasoning/tool continuity
+
+- dependency EPIC-CLINEMM-IECR/OBS-06 is pending
 
 ## `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TASK-COST-TRUTH-RECON01` ACT-CLINEMM-TASK-COST-TRUTH-RECON01 — two-layer cost-provenance recon
 

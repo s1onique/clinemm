@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-CUTOVER-BINARY-IDENTITY-RECEIPT",
+  "kind": "file",
+  "title": "Installed operational binary identity: the qualified Leamas executable at /usr/local/bin/leamas reports source commit 6af59a597d35a8142103fd4d7da6542c7e8e2875 and SHA-256 f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6, both verified live in the canonical checkout and matching the accepted historical anchors",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/session-b-identity-correction-receipt.json",
+  "sha256": "3330bfb3937f647352e0f6dd2dd3887e859c0769596576038a66d22345541f19",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Installed operational binary identity established.",
+  "byte_size": 5443,
+  "verified": true
+}

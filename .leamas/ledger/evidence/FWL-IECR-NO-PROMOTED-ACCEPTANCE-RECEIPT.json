@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-NO-PROMOTED-ACCEPTANCE-RECEIPT",
+  "kind": "file",
+  "title": "No-promotion receipt: every one of the 44 imported conversational claims retained its imported source status and acceptance=pending; no imported claim was promoted to engineering acceptance, and the acceptance of the intake registration does not accept the underlying obligations",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-prerequisite-reconciliation.json",
+  "sha256": "3dd1d2a73925c5cb0ca368dd82088aba9496c8043861062b1595f78628590a3d",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "No unverified conversational acceptance is promoted.",
+  "byte_size": 13017,
+  "verified": true
+}

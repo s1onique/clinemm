@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-ACT-ACCOUNTING-RECEIPT",
+  "kind": "file",
+  "title": "IECR-related ACT accounting receipt: the three IECR-implementing ACT records (OBS05 runtime duration accounting, PCK prefix preserving implementation, cache-preserving auxiliary inference recon) are present in the historical ACT index, reachable through interchange-history, conserved with their original verdicts and source ranges, and accounted for through the ordinary canonical epic and work-item records",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-act-accounting-receipt.json",
+  "sha256": "4910efd4ef00ab42a8f3b91d24d70aabbc14894bc126c1c1340bbc0bb1545dae",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "The individual IECR-related repository-owned ACT records remain accounted for through the ordinary epic records and the historical ACT index.",
+  "byte_size": 4152,
+  "verified": true
+}
