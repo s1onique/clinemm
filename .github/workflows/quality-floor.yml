@@ -139,6 +139,14 @@ jobs:
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
+              with:
+                  # D2 (CORRECTION): the ledger-native historical integrity
+                  # check derives its EXPECTED inventory from the frozen Git
+                  # tree at the recorded historical source head. A shallow
+                  # checkout does not contain that commit, so the full
+                  # history is required here as well as in the
+                  # ledger-authority job.
+                  fetch-depth: 0
 
             # GHA12: fresh checkout, no caching, no developer-machine residue.
             # Python 3 is preinstalled on ubuntu-latest.
@@ -150,15 +158,24 @@ jobs:
             # validator is retired ONLY as the MUTABLE-BOARD gate. The legacy
             # board is now the FROZEN HISTORICAL RECORD, so its GFM structure
             # no longer carries a forward-looking mutation obligation. Its
-            # REPLACEMENT is the ledger-authority job below, which enforces
-            # the CANONICAL work state instead of the syntax of a historical
-            # surface.
+            # REPLACEMENT is the ledger-native historical integrity check,
+            # which is executed below — and again as Gate 4 of the
+            # ledger-authority job.
             #
             # The validator itself is NOT deleted and NOT globally disabled:
             # the script, its unit tests and this job all remain. What is
             # retired is only the forward-looking mutable-board obligation.
-            - name: Validate epic board markdown
-              run: python3 scripts/check-epic-board-markdown.py
+            #
+            # D2 (CORRECTION): the obsolete legacy board validation command
+            # is NO LONGER executed as a gate. The legacy board is frozen
+            # historical record; running the forward-looking markdown gate
+            # over it (and failing on pre-existing historical issues) is
+            # exactly the obsolete behaviour the retirement describes. The
+            # gate is replaced by the ledger-native historical integrity
+            # check, which asserts that the historical sources are
+            # byte-unchanged relative to the frozen historical head.
+            - name: Validate frozen historical sources (ledger-native)
+              run: python3 scripts/check-fwl-historical-integrity.py
 
             # GHA07: also run the validator's own unit tests so a
             # regression in the validator does not silently flip the
@@ -211,6 +228,27 @@ jobs:
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
+              with:
+                  # D2 (CORRECTION): Gate 4 derives the expected historical
+                  # inventory from the FROZEN GIT TREE at the recorded
+                  # historical source head. The default shallow checkout
+                  # (fetch-depth: 1) does not contain that commit, so the
+                  # gate failed closed in CI for the wrong reason. The full
+                  # history is fetched here, and the frozen commit is
+                  # fetched explicitly below.
+                  fetch-depth: 0
+
+            # D2 (CORRECTION): explicitly fetch the frozen historical source
+            # commit recorded in the install receipt, so the gate does not
+            # depend on the checkout depth alone.
+            - name: Fetch the frozen historical source commit
+              working-directory: ${{ github.workspace }}
+              run: |
+                  HEAD_COMMIT="$(python3 -c "import json;print(json.load(open('.factory/migration/FWL-INSTALL/install-receipt.json'))['historical_source_head'])")"
+                  echo "frozen historical source head: ${HEAD_COMMIT}"
+                  git fetch --no-tags --quiet origin "${HEAD_COMMIT}" || true
+                  git cat-file -e "${HEAD_COMMIT}^{commit}"
+                  echo "the frozen historical source commit is available"
 
             # The Go toolchain is required to build the pinned Leamas
             # source. The version is pinned so the build is reproducible.

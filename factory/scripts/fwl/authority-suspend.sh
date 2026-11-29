@@ -1,58 +1,74 @@
 #!/usr/bin/env bash
 #
-# ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — authority SUSPENSION procedure.
+# ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — authority SUSPENSION / RESUME.
 #
 # PURPOSE
 #   Suspend an activated authoritative cutover WITHOUT destroying the newer
-#   engineering state that lives only in the canonical ledger.
+#   engineering state that lives only in the canonical ledger — and WITHOUT
+#   restoring whole historical authority files.
 #
-#   This replaces the obsolete rollback procedure, whose baseline
-#   (`2830f8ccb`) predates the bootstrap safety correction at `082518c78`.
-#   Restoring that baseline resurrected the pre-correction bootstrap, which
-#   invoked `leamas ledger recover` — a CANONICAL MUTATION — while REPORTING
-#   pending recovery state. The accepted bootstrap safety contract MUST
-#   survive every authority mode and every rollback.
+#   D3 CORRECTION
+#   The previous procedure restored ENTIRE authority files from a historical
+#   commit. That discarded unrelated instructions added after the activation
+#   and could leave contradictory authority guidance behind.
+#
+#   This procedure UPDATES THE CURRENT DECLARATION SURFACES IN PLACE:
+#     * AGENTS.md — the authority-mode declaration and the sentence after it;
+#     * .agents/skills/factory-work-ledger/SKILL.md — the declaration, the
+#       authority-mode table's current marker and the cutover-status sentence;
+#     * .factory/migration/FWL-INSTALL/install-receipt.json — the
+#       authority_status.canonical_mutable_authority field ONLY.
+#
+#   No historical version of any file is checked out. Unrelated instructions,
+#   the installation metadata, the activation provenance and the safety
+#   carriers are preserved.
 #
 # CONTRACT
-#   1. The qualified pre-activation baseline is DISCOVERED DYNAMICALLY from
-#      the repository's own history, never hardcoded and never a relative
-#      reference such as `HEAD~1`.
-#   2. The discovered baseline MUST satisfy the bootstrap safety contract:
-#      its `ledger-bootstrap.sh` must NOT invoke `leamas ledger recover`.
-#      A baseline that fails this check is REJECTED, not used.
-#   3. ONLY the authority-switch delta is restored. Whole directories that
-#      contain unrelated safety corrections are NEVER restored.
-#   4. Suspension enters `CUTOVER_IN_PROGRESS`. It does NOT automatically
-#      re-grant `LEGACY_AUTHORITATIVE` while newer engineering state
-#      remains exclusively in the ledger.
-#   5. No canonical ledger record, artifact, decision, evidence association
+#   1. The suspension requires an OPERATOR-CONTROLLED ENGINEERING MUTATION
+#      FREEZE: `--freeze-confirmed` must be passed AND the canonical ledger
+#      must carry no uncommitted modification. Without the freeze the
+#      procedure fails closed.
+#   2. The suspension enters `CUTOVER_IN_PROGRESS`. It NEVER re-grants
+#      `LEGACY_AUTHORITATIVE`.
+#   3. No canonical ledger record, artifact, decision, evidence association
 #      or checkpoint is ever deleted, reverted or re-imported.
+#   4. The derived projection (.factory/generated/ledger-board.md) is
+#      regenerated, so the projection drift gate stays green in every mode.
+#   5. The resume is EXPLICIT: `--resume` returns the CURRENT declaration
+#      surfaces to `LEDGER_AUTHORITATIVE`.
 #
 # Usage:
-#   factory/scripts/fwl/authority-suspend.sh [--discover-only]
-#   factory/scripts/fwl/authority-suspend.sh [--baseline <commit>]
+#   factory/scripts/fwl/authority-suspend.sh --suspend --freeze-confirmed
+#   factory/scripts/fwl/authority-suspend.sh --resume
 #
 # Exit codes:
-#   0  suspension executed (or baseline discovered) successfully
-#   1  integrity failure (no qualified baseline, or the restore failed)
-#   2  environment failure (git unavailable, or not in a git repository)
+#   0  the suspension (or the resume) executed successfully
+#   1  contract violation (freeze not confirmed, dirty ledger, failed gate)
+#   2  environment failure (git or leamas unavailable, not a git repository)
 #
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 LEDGER_REL=".leamas/ledger"
+MODE_HELPER="factory/scripts/fwl/authority-mode.py"
+RENDER_SCRIPT="factory/scripts/fwl/ledger-render-board.sh"
+CONSISTENCY_GATE="scripts/check-fwl-authority-consistency.py"
 
-DISCOVER_ONLY=0
-FORCED_BASELINE=""
+ACTION=""
+FREEZE_CONFIRMED=0
 while [ "$#" -gt 0 ]; do
 	case "$1" in
-	--discover-only)
-		DISCOVER_ONLY=1
+	--suspend)
+		ACTION="suspend"
 		shift
 		;;
-	--baseline)
-		FORCED_BASELINE="${2:-}"
-		shift 2
+	--resume)
+		ACTION="resume"
+		shift
+		;;
+	--freeze-confirmed)
+		FREEZE_CONFIRMED=1
+		shift
 		;;
 	*)
 		echo "unknown argument: $1" >&2
@@ -61,8 +77,13 @@ while [ "$#" -gt 0 ]; do
 	esac
 done
 
+if [ -z "$ACTION" ]; then
+	echo "ERROR: an action is required: --suspend or --resume." >&2
+	exit 2
+fi
+
 if ! command -v git >/dev/null 2>&1; then
-	echo "ERROR: 'git' is not on PATH — the baseline discovery requires git." >&2
+	echo "ERROR: 'git' is not on PATH — the suspension requires git." >&2
 	exit 2
 fi
 if ! git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
@@ -70,272 +91,92 @@ if ! git -C "$REPO_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
 	exit 2
 fi
 
-# --- The authority-switch surfaces ------------------------------------------
-#
-# These are the ONLY paths whose authority declaration is switched by the
-# cutover. The bootstrap scripts are NOT here: they carry the safety
-# contract, not the authority declaration, and they must survive the
-# suspension intact.
-AUTHORITY_SURFACES=(
-	"AGENTS.md"
-	".agents/skills/factory-work-ledger/SKILL.md"
-	".factory/migration/FWL-INSTALL/install-receipt.json"
-)
-
-# The safety-carrying surfaces that a rollback must NEVER revert.
-SAFETY_CARRIERS=(
-	"factory/scripts/fwl/ledger-bootstrap.sh"
-	"factory/scripts/fwl/bootstrap-recover-witness.sh"
-)
-
 fail() {
 	echo "ERROR: $*" >&2
 	exit 1
 }
 
-# --- Baseline qualification --------------------------------------------------
+# --- The engineering mutation freeze ------------------------------------------
 #
-# A baseline is QUALIFIED when:
-#   (a) it contains the authority integration (the authority surfaces exist),
-#   (b) its authority declaration is NOT `LEDGER_AUTHORITATIVE` (it is a
-#       pre-activation state), and
-#   (c) its `ledger-bootstrap.sh` does NOT invoke `leamas ledger recover`
-#       (the accepted bootstrap safety contract is present).
-#
-# The candidates are the commits that touch the authority surfaces, newest
-# first. The FIRST candidate that satisfies (a), (b) and (c) is the
-# qualified pre-activation state.
-baseline_is_qualified() {
-	local commit="$1"
-	local path
+# The suspension FREEZES ordinary engineering-state mutations. The freeze is
+# OPERATOR-CONTROLLED: it is not inferred, it is declared by the operator and
+# it is verified against the canonical ledger.
+if [ "$ACTION" = "suspend" ] && [ "$FREEZE_CONFIRMED" -ne 1 ]; then
+	fail "the operator-controlled engineering mutation freeze was NOT confirmed; pass --freeze-confirmed to suspend the authority."
+fi
 
-	# (a) the authority integration is present.
-	for path in "${AUTHORITY_SURFACES[@]}"; do
-		if ! git -C "$REPO_ROOT" cat-file -e "${commit}:${path}" 2>/dev/null; then
-			return 1
-		fi
-	done
+LEDGER_DIR="${REPO_ROOT}/${LEDGER_REL}"
+if [ ! -d "$LEDGER_DIR" ]; then
+	echo "ERROR: the canonical ledger is missing: ${LEDGER_DIR}" >&2
+	exit 2
+fi
 
-	# (b) the authority declaration is NOT the activated mode.
-	if git -C "$REPO_ROOT" show "${commit}:AGENTS.md" 2>/dev/null |
-		grep -q 'LEDGER_AUTHORITATIVE'; then
-		return 1
-	fi
-
-	# (c) the bootstrap safety contract is present: the bootstrap must NOT
-	#     INVOKE `leamas ledger recover`.
-	#
-	#     The discriminator is an actual CLI INVOCATION, not a textual
-	#     mention. The corrected bootstrap deliberately NAMES `leamas ledger
-	#     recover` in prose — it tells the operator how to resolve pending
-	#     recovery state deliberately, and states that the bootstrap does NOT
-	#     run it. A naive grep for the string would therefore reject the
-	#     CORRECT bootstrap and select the defective one.
-	#
-	#     An invocation is the CLI binary being executed with the `ledger
-	#     recover` subcommand. The defective bootstrap had:
-	#
-	#       echo "  recover      : $("$LEAMAS_BIN" ledger recover --root ... )"
-	#
-	#     so the invocation always carries the CLI variable immediately
-	#     before `ledger recover`. Matching that form distinguishes an
-	#     invocation from a quoted, printed instruction.
-	if git -C "$REPO_ROOT" show "${commit}:factory/scripts/fwl/ledger-bootstrap.sh" \
-		2>/dev/null |
-		grep -qE 'LEAMAS_BIN[^[:space:]]*[[:space:]]+ledger[[:space:]]+recover'; then
-		return 1
-	fi
-
-	return 0
-}
-
-discover_baseline() {
-	local commit
-	# Newest first. `git log` on the authority surfaces yields the commits
-	# that could have changed the authority declaration.
-	while read -r commit; do
-		[ -n "$commit" ] || continue
-		if baseline_is_qualified "$commit"; then
-			echo "$commit"
-			return 0
-		fi
-	done < <(
-		git -C "$REPO_ROOT" log --format='%H' -- "${AUTHORITY_SURFACES[@]}"
-	)
-	return 1
-}
-
-if [ -n "$FORCED_BASELINE" ]; then
-	BASELINE="$FORCED_BASELINE"
-	if ! baseline_is_qualified "$BASELINE"; then
-		fail "the supplied baseline '${BASELINE}' is NOT a qualified pre-activation state (it either lacks the authority integration, already declares LEDGER_AUTHORITATIVE, or its bootstrap still invokes 'leamas ledger recover')."
-	fi
-else
-	BASELINE="$(discover_baseline || true)"
-	if [ -z "$BASELINE" ]; then
-		fail "no qualified pre-activation baseline could be discovered from the repository history."
+if [ "$ACTION" = "suspend" ]; then
+	DIRTY="$(git -C "$REPO_ROOT" status --porcelain -- "${LEDGER_REL}" || true)"
+	if [ -n "$DIRTY" ]; then
+		fail "the canonical ledger carries uncommitted modifications; the engineering mutation freeze is not in effect. Refusing to suspend."
 	fi
 fi
 
-echo "qualified pre-activation baseline: ${BASELINE}"
-git -C "$REPO_ROOT" log -1 --format='  %h %s' "$BASELINE"
-
-if [ "$DISCOVER_ONLY" -eq 1 ]; then
-	exit 0
-fi
-
-# --- Preserve the canonical ledger identity ---------------------------------
+# --- The canonical ledger identity --------------------------------------------
 #
 # The ledger records are ADDITIVE. The suspension never deletes them, never
-# reinitializes them and never reimports over them. The identity is recorded
-# before and after so a divergence is detectable.
-LEDGER_TREE_BEFORE="$(git -C "$REPO_ROOT" rev-parse "HEAD:${LEDGER_REL}" 2>/dev/null || echo 'ABSENT')"
-LEDGER_FILE_COUNT_BEFORE="$(find "${REPO_ROOT}/${LEDGER_REL}" -type f 2>/dev/null | wc -l | tr -d ' ')"
-echo "canonical ledger tree before: ${LEDGER_TREE_BEFORE} (${LEDGER_FILE_COUNT_BEFORE} files)"
-
-# --- Restore ONLY the authority-switch delta --------------------------------
-#
-# Each surface is restored INDIVIDUALLY from the qualified baseline, and the
-# safety-carrying surfaces are explicitly NOT touched.
-for path in "${AUTHORITY_SURFACES[@]}"; do
-	if ! git -C "$REPO_ROOT" cat-file -e "${BASELINE}:${path}" 2>/dev/null; then
-		fail "the qualified baseline '${BASELINE}' does not contain '${path}'."
-	fi
-	git -C "$REPO_ROOT" checkout "$BASELINE" -- "$path"
-	echo "restored authority surface: ${path}"
-done
-
-for path in "${SAFETY_CARRIERS[@]}"; do
-	if git -C "$REPO_ROOT" cat-file -e "HEAD:${path}" 2>/dev/null; then
-		echo "preserved safety carrier (NOT restored): ${path}"
-	fi
-done
-
-# --- Enter CUTOVER_IN_PROGRESS ----------------------------------------------
-#
-# The suspension does NOT automatically re-grant LEGACY_AUTHORITATIVE. While
-# newer engineering state remains exclusively in the canonical ledger, the
-# legacy Markdown board may NOT regain ordinary mutation authority: that
-# would create a SECOND mutable authority over state that only exists in the
-# ledger.
-#
-# The authority declaration is switched to `CUTOVER_IN_PROGRESS`, which
-# FREEZES ordinary engineering-state mutations. Ordinary work resumes only
-# after an explicit, separate reconciliation.
-set_authority_mode() {
-	local mode="$1"
-	local mode_line
-
-	mode_line="**Authority mode: \`${mode}\`.**"
-
-	# AGENTS.md
-	local agents_file="${REPO_ROOT}/AGENTS.md"
-	if [ -f "$agents_file" ]; then
-		python3 - "$agents_file" "$mode_line" "$mode" <<'PYEOF'
-import re
-import sys
-
-path, mode_line, mode = sys.argv[1], sys.argv[2], sys.argv[3]
-with open(path, encoding="utf-8") as handle:
-    text = handle.read()
-pattern = re.compile(r"\*\*Authority mode: `[^`]+`\.\*\*")
-if not pattern.search(text):
-    sys.stderr.write(f"ERROR: no authority-mode declaration found in {path}\n")
-    sys.exit(1)
-text = pattern.sub(mode_line, text, count=1)
-
-# The legacy board's authority paragraph must not keep declaring the legacy
-# Markdown board as the authoritative MUTABLE work state while the canonical
-# ledger holds the newer engineering state. The paragraph is replaced with
-# the frozen-historical-record statement.
-legacy_paragraph = re.compile(
-    r"The legacy Markdown board\s*\n?\s*"
-    r"\(`?\.factory/epic-board\.md`?[^)]*\)\s*"
-    r"remains the authoritative\s*\n?\s*mutable work state[^.]*\.",
-    re.MULTILINE,
-)
-frozen_paragraph = (
-    "The legacy Markdown board (`.factory/epic-board.md` plus "
-    "`.factory/epics/*.md`) is the FROZEN HISTORICAL RECORD. It is not an "
-    "authority for ordinary engineering-state mutation."
-)
-text, count = legacy_paragraph.subn(frozen_paragraph, text, count=1)
-if count == 0 and mode != "LEGACY_AUTHORITATIVE":
-    # The paragraph may already have been replaced by an earlier activation.
-    # Only fail when it still claims the legacy board is authoritative.
-    if re.search(
-        r"remains the authoritative\s*\n?\s*mutable work state", text
-    ):
-        sys.stderr.write(
-            f"ERROR: {path} still declares the legacy board as the "
-            "authoritative mutable work state\n"
-        )
-        sys.exit(1)
-
-with open(path, "w", encoding="utf-8") as handle:
-    handle.write(text)
-PYEOF
-		echo "AGENTS.md authority mode -> ${mode}"
-	fi
-
-	# SKILL.md — the "Authority cutover status" declaration.
-	local skill_file="${REPO_ROOT}/.agents/skills/factory-work-ledger/SKILL.md"
-	if [ -f "$skill_file" ]; then
-		python3 - "$skill_file" "$mode_line" <<'PYEOF'
-import re
-import sys
-
-path, mode_line = sys.argv[1], sys.argv[2]
-with open(path, encoding="utf-8") as handle:
-    text = handle.read()
-pattern = re.compile(r"\*\*Authority mode: `[^`]+`\.\*\*")
-if not pattern.search(text):
-    sys.stderr.write(f"ERROR: no authority-mode declaration found in {path}\n")
-    sys.exit(1)
-text = pattern.sub(mode_line, text, count=1)
-with open(path, "w", encoding="utf-8") as handle:
-    handle.write(text)
-PYEOF
-		echo "SKILL.md authority mode -> ${mode}"
-	fi
-
-	# install-receipt.json — the canonical_mutable_authority field.
-	local receipt="${REPO_ROOT}/.factory/migration/FWL-INSTALL/install-receipt.json"
-	if [ -f "$receipt" ]; then
-		python3 - "$receipt" "$mode" <<'PYEOF'
-import json
-import sys
-
-path, mode = sys.argv[1], sys.argv[2]
-with open(path, encoding="utf-8") as handle:
-    receipt = json.load(handle)
-status = receipt.get("authority_status")
-if not isinstance(status, dict):
-    sys.stderr.write(f"ERROR: no authority_status object in {path}\n")
-    sys.exit(1)
-status["canonical_mutable_authority"] = (
-    f"{mode} — ordinary engineering-state mutations are frozen while the "
-    "canonical ledger is the sole mutable engineering-state authority."
-)
-with open(path, "w", encoding="utf-8") as handle:
-    json.dump(receipt, handle, indent=2, ensure_ascii=False)
-    handle.write("\n")
-PYEOF
-		echo "install-receipt.json authority_status -> ${mode}"
-	fi
+# reinitializes them and never reimports over them. The inventory and the byte
+# conservation are recorded before and after so a divergence is detectable.
+ledger_inventory() {
+	find "$LEDGER_DIR" -type f | LC_ALL=C sort | while read -r file; do
+		shasum -a 256 "$file" | awk -v p="${file#"$REPO_ROOT"/}" '{print $1"  "p}'
+	done
 }
 
-set_authority_mode "CUTOVER_IN_PROGRESS"
+INVENTORY_BEFORE="$(ledger_inventory)"
+COUNT_BEFORE="$(printf '%s\n' "$INVENTORY_BEFORE" | grep -c . || true)"
+echo "canonical ledger inventory before: ${COUNT_BEFORE} records"
 
-# --- Verify the ledger was preserved ----------------------------------------
-LEDGER_FILE_COUNT_AFTER="$(find "${REPO_ROOT}/${LEDGER_REL}" -type f 2>/dev/null | wc -l | tr -d ' ')"
-echo "canonical ledger files after: ${LEDGER_FILE_COUNT_AFTER}"
-if [ "$LEDGER_FILE_COUNT_BEFORE" != "$LEDGER_FILE_COUNT_AFTER" ]; then
-	fail "the canonical ledger file count changed during the suspension (${LEDGER_FILE_COUNT_BEFORE} -> ${LEDGER_FILE_COUNT_AFTER}); canonical records must never be discarded."
+# --- Switch the CURRENT declaration surfaces ----------------------------------
+#
+# The switch is done IN PLACE. No `git checkout <commit> -- <path>` is ever
+# executed, so unrelated instructions, installation metadata and activation
+# provenance survive untouched.
+TARGET_MODE="CUTOVER_IN_PROGRESS"
+if [ "$ACTION" = "resume" ]; then
+	TARGET_MODE="LEDGER_AUTHORITATIVE"
 fi
 
-echo "authority suspension complete: authority mode is CUTOVER_IN_PROGRESS."
-echo "Post-activation decisions, evidence associations and checkpoints are PRESERVED."
-echo "Ordinary work resumes only under a single declared authority."
+python3 "${REPO_ROOT}/${MODE_HELPER}" --root "$REPO_ROOT" --mode "$TARGET_MODE"
 
+# --- Regenerate the derived projection -----------------------------------------
+#
+# The generated board is a DERIVED read-only projection of the canonical
+# ledger; its authority-status line is derived from the declared mode. It is
+# regenerated (never hand-edited) so the projection drift gate stays green.
+if command -v leamas >/dev/null 2>&1; then
+	"${REPO_ROOT}/${RENDER_SCRIPT}" >/dev/null
+	echo "derived projection regenerated for ${TARGET_MODE}"
+else
+	echo "ERROR: 'leamas' is not on PATH — the derived projection cannot be regenerated." >&2
+	exit 2
+fi
 
+# --- Verify the authority declaration consistency -----------------------------
+python3 "${REPO_ROOT}/${CONSISTENCY_GATE}" >/dev/null
+echo "authority declaration consistency: PASS (${TARGET_MODE})"
+
+# --- Verify the ledger was preserved ------------------------------------------
+INVENTORY_AFTER="$(ledger_inventory)"
+COUNT_AFTER="$(printf '%s\n' "$INVENTORY_AFTER" | grep -c . || true)"
+if [ "$COUNT_BEFORE" != "$COUNT_AFTER" ]; then
+	fail "the canonical ledger file count changed during the procedure (${COUNT_BEFORE} -> ${COUNT_AFTER}); canonical records must never be discarded."
+fi
+if [ "$INVENTORY_BEFORE" != "$INVENTORY_AFTER" ]; then
+	fail "the canonical ledger content changed during the procedure; canonical records must never be mutated."
+fi
+echo "canonical ledger inventory after : ${COUNT_AFTER} records (byte-identical)"
+
+if [ "$ACTION" = "suspend" ]; then
+	echo "authority suspension complete: authority mode is CUTOVER_IN_PROGRESS."
+	echo "Post-activation decisions, evidence associations and checkpoints are PRESERVED."
+	echo "LEGACY_AUTHORITATIVE was NOT re-granted."
+else
+	echo "authority resume complete: authority mode is LEDGER_AUTHORITATIVE."
+fi

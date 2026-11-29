@@ -1,32 +1,35 @@
 #!/usr/bin/env bash
 #
-# ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — disposable authority-transition
-# witness.
+# ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — disposable authority suspension
+# witness (D3 correction).
 #
 # PURPOSE
-#   Execute the ACTUAL proposed authority transition — including the real
-#   enforcement surfaces — in a DISPOSABLE checkout, then execute the ACTUAL
-#   suspension procedure against it, and verify that:
+#   Execute the ACTUAL authority transition and the ACTUAL suspension /
+#   resume procedures — including the real enforcement surfaces — in a
+#   DISPOSABLE checkout, then verify that:
 #
 #     1. the transition is executed and the enforcement surfaces agree;
 #     2. a legitimate POST-ACTIVATION decision, evidence association and
 #        checkpoint are persisted through the native CLI;
-#     3. the suspension procedure runs and suspends the authority;
-#     4. the canonical engineering records and artifacts are PRESERVED;
-#     5. the CORRECTED bootstrap safety contract SURVIVES the suspension;
-#     6. the existing B5 recording witness PASSES against the restored
-#        bootstrap;
-#     7. there are ZERO `recover` invocations and the pending-state bytes are
-#        unchanged;
-#     8. NO second mutable authority is enabled;
-#     9. the CI / enforcement state is consistent with the resulting
-#        authority mode.
+#     3. the suspension REQUIRES the operator-controlled engineering mutation
+#        freeze and refuses to run without it;
+#     4. the suspension switches the CURRENT declaration surfaces IN PLACE:
+#        no historical file is restored, and an unrelated instruction added
+#        after the activation SURVIVES;
+#     5. the canonical engineering records and artifacts are PRESERVED with
+#        exact inventory and byte conservation;
+#     6. the installation metadata, the activation provenance and the safety
+#        carriers are PRESERVED;
+#     7. there is NO conflicting authority guidance and LEGACY_AUTHORITATIVE
+#        is NOT re-granted;
+#     8. ALL applicable authority enforcement gates pass in the suspended
+#        fixture, and the corrected B5 recording witness stays GREEN;
+#     9. the EXPLICIT resume returns the fixture to LEDGER_AUTHORITATIVE.
 #
 # SAFETY
 #   The witness NEVER touches the canonical repository's ledger, evidence or
 #   authority declaration. It clones the checkout into a disposable
-#   directory, works exclusively there, and disposes of it on exit. The
-#   installed `leamas` binary is invoked through its absolute path.
+#   directory, works exclusively there, and disposes of it on exit.
 #
 # Usage:
 #   factory/scripts/fwl/authority-suspend-witness.sh [--out-dir <dir>]
@@ -82,14 +85,14 @@ note_pass() {
 }
 
 DISP="${WORK}/checkout"
-echo "authority-transition witness"
+echo "authority suspension witness"
 echo "  real leamas    : ${REAL_LEAMAS}"
 echo "  real leamas ver: $("${REAL_LEAMAS}" --version 2>&1 | tr '\n' ' ')"
 echo "  disposable root: ${DISP}"
 echo "  source repo    : ${REPO_ROOT}"
 echo
 
-# --- 0. Build the disposable checkout --------------------------------------
+# --- 0. Build the disposable checkout ----------------------------------------
 git clone --quiet --no-hardlinks "$REPO_ROOT" "$DISP" 2>/dev/null
 git -C "$DISP" config user.email "witness@cline.local"
 git -C "$DISP" config user.name "FWL Authority Witness"
@@ -99,7 +102,6 @@ if [ ! -d "${DISP}/.leamas/ledger" ]; then
 	echo "ERROR: the disposable checkout has no .leamas/ledger." >&2
 	exit 2
 fi
-echo "  disposable ledger: ${DISP}/.leamas/ledger"
 
 SUSPEND="${DISP}/factory/scripts/fwl/authority-suspend.sh"
 BOOTSTRAP="${DISP}/factory/scripts/fwl/ledger-bootstrap.sh"
@@ -109,13 +111,7 @@ if [ ! -f "$SUSPEND" ]; then
 	exit 2
 fi
 
-
-# --- 1. Execute the ACTUAL proposed authority transition --------------------
-#
-# The transition is executed on the REAL enforcement surfaces, using the same
-# mechanism the activation uses: the authority declaration in AGENTS.md, the
-# SKILL.md authority-mode table and cutover-status section, and the
-# install-receipt.json authority_status.
+# --- 1. Execute the ACTUAL proposed authority transition ----------------------
 echo "== step 1: execute the authority transition =="
 python3 - "$DISP" <<'PYEOF'
 import json
@@ -124,7 +120,6 @@ import sys
 
 root = sys.argv[1]
 
-# AGENTS.md — the single repository-native authority declaration.
 agents = f"{root}/AGENTS.md"
 with open(agents, encoding="utf-8") as handle:
     text = handle.read()
@@ -137,7 +132,6 @@ text = re.sub(
 with open(agents, "w", encoding="utf-8") as handle:
     handle.write(text)
 
-# SKILL.md — the authority-mode table and the cutover-status declaration.
 skill = f"{root}/.agents/skills/factory-work-ledger/SKILL.md"
 with open(skill, encoding="utf-8") as handle:
     text = handle.read()
@@ -150,7 +144,6 @@ text = re.sub(
 with open(skill, "w", encoding="utf-8") as handle:
     handle.write(text)
 
-# install-receipt.json — the canonical_mutable_authority field.
 receipt_path = f"{root}/.factory/migration/FWL-INSTALL/install-receipt.json"
 with open(receipt_path, encoding="utf-8") as handle:
     receipt = json.load(handle)
@@ -180,15 +173,29 @@ else
 	note_fail "install-receipt.json does not declare LEDGER_AUTHORITATIVE"
 fi
 
-# The enforcement surface must be committed so the suspension operates on a
-# real activated state.
 git -C "$DISP" add -A
 git -C "$DISP" commit --quiet -m "witness: activate LEDGER_AUTHORITATIVE"
 echo "  activation commit: $(git -C "$DISP" rev-parse --short HEAD)"
 echo
 
+# --- 1b. Add an UNRELATED instruction AFTER the activation --------------------
+#
+# This instruction must survive the suspension: the corrected procedure edits
+# the CURRENT declaration surfaces IN PLACE instead of restoring whole
+# historical files.
+cat >> "${DISP}/AGENTS.md" <<'EOF'
 
-# --- 2. Persist legitimate post-activation records --------------------------
+## Post-activation unrelated instruction (witness)
+
+This instruction was added AFTER the activation commit. It is unrelated to the
+authority declaration and MUST survive the authority suspension unchanged.
+EOF
+git -C "$DISP" add -A
+git -C "$DISP" commit --quiet -m "witness: add an unrelated post-activation instruction"
+echo "  unrelated post-activation instruction committed"
+echo
+
+# --- 2. Persist legitimate post-activation records ----------------------------
 #
 # These are REAL native-CLI mutations, not fixtures. They are the records the
 # suspension MUST preserve.
@@ -251,17 +258,55 @@ fi
 git -C "$DISP" add -A
 git -C "$DISP" commit --quiet -m "witness: record post-activation canonical records"
 
-# The identities that MUST survive the suspension.
 DECISION_PATH="${DISP}/.leamas/ledger/decisions/FWL-W7A-WITNESS-POST-ACTIVATION-DECISION.json"
 EVIDENCE_PATH="${DISP}/.leamas/ledger/evidence/FWL-W7A-WITNESS-POST-ACTIVATION-EVIDENCE.json"
-LEDGER_FILE_COUNT_ACTIVATED="$(find "${DISP}/.leamas/ledger" -type f | wc -l | tr -d ' ')"
-echo "  ledger files after activation records: ${LEDGER_FILE_COUNT_ACTIVATED}"
+
+# The identities that MUST survive the suspension.
+ledger_inventory() {
+	find "${DISP}/.leamas/ledger" -type f | LC_ALL=C sort | while read -r file; do
+		shasum -a 256 "$file" | awk -v p="${file#"$DISP"/}" '{print $1"  "p}'
+	done
+}
+INVENTORY_BEFORE="$(ledger_inventory)"
+echo "  ledger inventory before the suspension: $(printf '%s\n' "$INVENTORY_BEFORE" | grep -c . || true) records"
+
+# The installation metadata and the activation provenance (everything in the
+# receipt EXCEPT the single authority-mode field).
+receipt_without_mode() {
+	python3 - "$1" <<'PYEOF'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    receipt = json.load(handle)
+receipt.get("authority_status", {}).pop("canonical_mutable_authority", None)
+print(json.dumps(receipt, indent=2, sort_keys=True))
+PYEOF
+}
+receipt_without_mode "${DISP}/.factory/migration/FWL-INSTALL/install-receipt.json" > "${OUT_DIR}/receipt-meta-before.json"
+
+# The safety carriers.
+shasum -a 256 "${DISP}/factory/scripts/fwl/ledger-bootstrap.sh" \
+	"${DISP}/factory/scripts/fwl/bootstrap-recover-witness.sh" > "${OUT_DIR}/safety-carriers-before.txt"
 echo
 
+# --- 3. The engineering mutation freeze is REQUIRED ---------------------------
+echo "== step 3: the suspension requires the operator-controlled freeze =="
+if bash "$SUSPEND" --suspend >"${OUT_DIR}/suspend-unfrozen.log" 2>&1; then
+	note_fail "the suspension RAN without the operator-confirmed engineering mutation freeze"
+else
+	note_pass "the suspension REFUSED to run without the operator-confirmed freeze"
+fi
+if grep -q 'LEDGER_AUTHORITATIVE' "${DISP}/AGENTS.md"; then
+	note_pass "the refused suspension left the authority declaration untouched"
+else
+	note_fail "the refused suspension changed the authority declaration"
+fi
+echo
 
-# --- 3. Execute the ACTUAL suspension procedure -----------------------------
-echo "== step 3: execute the actual suspension procedure =="
-if bash "$SUSPEND" >"${OUT_DIR}/suspend.log" 2>&1; then
+# --- 4. Execute the ACTUAL suspension procedure -------------------------------
+echo "== step 4: execute the actual suspension procedure =="
+if bash "$SUSPEND" --suspend --freeze-confirmed >"${OUT_DIR}/suspend.log" 2>&1; then
 	note_pass "the actual suspension procedure completed"
 else
 	note_fail "the actual suspension procedure failed"
@@ -270,8 +315,15 @@ fi
 sed 's/^/    /' "${OUT_DIR}/suspend.log"
 echo
 
-# --- 4. Verify the canonical engineering records are preserved ---------------
-echo "== step 4: verify canonical records and artifacts are preserved =="
+# --- 5. Verify the canonical engineering records are preserved -----------------
+echo "== step 5: verify canonical records and artifacts are preserved =="
+INVENTORY_AFTER="$(ledger_inventory)"
+if [ "$INVENTORY_BEFORE" = "$INVENTORY_AFTER" ]; then
+	note_pass "the canonical ledger inventory and byte conservation are exact"
+else
+	note_fail "the canonical ledger inventory or content changed"
+	diff <(printf '%s\n' "$INVENTORY_BEFORE") <(printf '%s\n' "$INVENTORY_AFTER") | head -20 >&2 || true
+fi
 if [ -f "$DECISION_PATH" ]; then
 	note_pass "the post-activation decision record survived"
 else
@@ -282,11 +334,11 @@ if [ -f "$EVIDENCE_PATH" ]; then
 else
 	note_fail "the post-activation evidence association was LOST"
 fi
-LEDGER_FILE_COUNT_SUSPENDED="$(find "${DISP}/.leamas/ledger" -type f | wc -l | tr -d ' ')"
-if [ "$LEDGER_FILE_COUNT_ACTIVATED" = "$LEDGER_FILE_COUNT_SUSPENDED" ]; then
-	note_pass "the canonical ledger file count is unchanged (${LEDGER_FILE_COUNT_SUSPENDED})"
+if "$REAL_LEAMAS" ledger show --root "${DISP}/.leamas/ledger" --json "$ITEM" 2>/dev/null |
+	grep -q 'Post-activation checkpoint recorded by the authority-transition witness'; then
+	note_pass "the post-activation checkpoint survived"
 else
-	note_fail "the canonical ledger file count changed (${LEDGER_FILE_COUNT_ACTIVATED} -> ${LEDGER_FILE_COUNT_SUSPENDED})"
+	note_fail "the post-activation checkpoint was LOST"
 fi
 if "$REAL_LEAMAS" ledger validate --root "${DISP}/.leamas/ledger" >"${OUT_DIR}/validate-after.log" 2>&1; then
 	note_pass "the canonical ledger still validates after the suspension"
@@ -306,67 +358,34 @@ else
 fi
 echo
 
-# --- 5. Verify the corrected bootstrap safety contract survives -------------
-echo "== step 5: verify the corrected bootstrap safety contract survives =="
-if grep -qE 'NEVER invokes `leamas ledger recover`' "$BOOTSTRAP"; then
-	note_pass "the bootstrap carries the safety-contract clause"
+# --- 6. Verify the installation metadata and safety carriers survive ----------
+echo "== step 6: verify installation metadata, activation provenance and safety carriers =="
+receipt_without_mode "${DISP}/.factory/migration/FWL-INSTALL/install-receipt.json" > "${OUT_DIR}/receipt-meta-after.json"
+if diff -q "${OUT_DIR}/receipt-meta-before.json" "${OUT_DIR}/receipt-meta-after.json" >/dev/null; then
+	note_pass "the installation metadata and the activation provenance are preserved"
 else
-	note_fail "the bootstrap lost the safety-contract clause"
+	note_fail "the installation metadata or the activation provenance changed"
+	diff "${OUT_DIR}/receipt-meta-before.json" "${OUT_DIR}/receipt-meta-after.json" | head -20 >&2 || true
 fi
-if grep -qE 'LEAMAS_BIN[^[:space:]]*[[:space:]]+ledger[[:space:]]+recover' "$BOOTSTRAP"; then
-	note_fail "the bootstrap INVOKES 'leamas ledger recover' after the suspension"
+shasum -a 256 "${DISP}/factory/scripts/fwl/ledger-bootstrap.sh" \
+	"${DISP}/factory/scripts/fwl/bootstrap-recover-witness.sh" > "${OUT_DIR}/safety-carriers-after.txt"
+if diff -q "${OUT_DIR}/safety-carriers-before.txt" "${OUT_DIR}/safety-carriers-after.txt" >/dev/null; then
+	note_pass "the safety carriers are byte-unchanged"
 else
-	note_pass "the bootstrap does NOT invoke 'leamas ledger recover' after the suspension"
+	note_fail "a safety carrier changed"
+fi
+if grep -q 'Post-activation unrelated instruction (witness)' "${DISP}/AGENTS.md"; then
+	note_pass "the unrelated instruction added after the activation SURVIVED"
+else
+	note_fail "the unrelated post-activation instruction was DISCARDED"
+fi
+if git -C "$DISP" show --stat --oneline HEAD -- AGENTS.md | grep -q 'AGENTS.md'; then
+	:
 fi
 echo
 
-# --- 6. Run the existing B5 recording witness against the restored bootstrap -
-echo "== step 6: run the B5 recording witness against the restored bootstrap =="
-if bash "$B5_WITNESS" --out-dir "${OUT_DIR}/b5" >"${OUT_DIR}/b5.log" 2>&1; then
-	note_pass "the B5 recording witness PASSED against the restored bootstrap"
-else
-	note_fail "the B5 recording witness FAILED against the restored bootstrap"
-	cat "${OUT_DIR}/b5.log" >&2
-fi
-echo
-
-
-# --- 7. Verify zero recover invocations and unchanged pending-state bytes ---
-echo "== step 7: verify zero recover invocations and unchanged pending state =="
-CALL_LOG="${OUT_DIR}/b5/leamas-call-log.txt"
-if [ -f "$CALL_LOG" ]; then
-	RECOVER_CALLS="$(grep -cE '(^|[[:space:]])ledger[[:space:]]+recover([[:space:]]|$)' "$CALL_LOG" || true)"
-	MUTATION_CALLS="$(grep -cE '(^|[[:space:]])ledger[[:space:]]+(init|import|import-original|import-interchange|migrate-board|reconcile)([[:space:]]|$)' "$CALL_LOG" || true)"
-	if [ "$RECOVER_CALLS" -eq 0 ]; then
-		note_pass "zero 'recover' invocations recorded (${RECOVER_CALLS})"
-	else
-		note_fail "${RECOVER_CALLS} 'recover' invocation(s) recorded"
-	fi
-	if [ "$MUTATION_CALLS" -eq 0 ]; then
-		note_pass "zero canonical mutation invocations recorded (${MUTATION_CALLS})"
-	else
-		note_fail "${MUTATION_CALLS} canonical mutation invocation(s) recorded"
-	fi
-else
-	note_fail "the B5 call log was not produced"
-fi
-# The B5 witness asserts the pending-state bytes are unchanged; confirm the
-# recorded exit codes are nonzero (fail-closed).
-for label in ordinary verify-only; do
-	EXIT_FILE="${OUT_DIR}/b5/bootstrap-${label}.exit"
-	if [ -f "$EXIT_FILE" ]; then
-		CODE="$(cat "$EXIT_FILE")"
-		if [ "$CODE" != "0" ]; then
-			note_pass "the bootstrap fails closed on pending recovery state in ${label} mode (exit ${CODE})"
-		else
-			note_fail "the bootstrap exited 0 on pending recovery state in ${label} mode"
-		fi
-	fi
-done
-echo
-
-# --- 8. Verify no second mutable authority is enabled ------------------------
-echo "== step 8: verify no second mutable authority is enabled =="
+# --- 7. Verify no conflicting authority guidance ------------------------------
+echo "== step 7: verify no conflicting authority guidance =="
 MODE_LINES="$(grep -ho 'Authority mode: `[A-Z_]*`' "${DISP}/AGENTS.md" "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" | sort -u)"
 echo "    declared modes: $(echo "$MODE_LINES" | tr '\n' ' ')"
 if [ "$(echo "$MODE_LINES" | wc -l | tr -d ' ')" -eq 1 ]; then
@@ -375,7 +394,7 @@ else
 	note_fail "more than one authority mode is declared"
 fi
 if grep -q 'CUTOVER_IN_PROGRESS' "${DISP}/AGENTS.md"; then
-	note_pass "AGENTS.md is suspended in CUTOVER_IN_PROGRESS (LEGACY_AUTHORITATIVE was NOT auto-regranted)"
+	note_pass "AGENTS.md is suspended in CUTOVER_IN_PROGRESS"
 else
 	note_fail "AGENTS.md is not suspended in CUTOVER_IN_PROGRESS"
 fi
@@ -384,15 +403,6 @@ if grep -q 'LEGACY_AUTHORITATIVE' "${DISP}/AGENTS.md"; then
 else
 	note_pass "AGENTS.md does not re-grant LEGACY_AUTHORITATIVE"
 fi
-# The legacy board must not be presented as the ordinary MUTATION surface.
-#
-# The "Factory board durability" section is a TRACKING contract (how the
-# board FILE is staged and committed), not an authority declaration, so its
-# presence alone is not a second mutable authority. What must NOT be present
-# is an ASSERTION that the legacy board IS the authoritative mutable work
-# state. The check therefore looks for the ASSERTIVE form ("remains the
-# authoritative mutable work state") and not for the mere presence of the
-# words.
 if grep -qiE 'remains the authoritative[[:space:]]+mutable work state' "${DISP}/AGENTS.md"; then
 	note_fail "AGENTS.md still asserts the legacy board IS the authoritative mutable work state"
 else
@@ -403,25 +413,105 @@ if grep -qiE 'legacy Markdown board[^.]*authoritative mutable work state' "${DIS
 else
 	note_pass "AGENTS.md does not bind 'authoritative mutable work state' to the legacy Markdown board"
 fi
+if grep -q 'CUTOVER_IN_PROGRESS —' "${DISP}/.factory/migration/FWL-INSTALL/install-receipt.json"; then
+	note_pass "the install receipt declares CUTOVER_IN_PROGRESS"
+else
+	note_fail "the install receipt does not declare CUTOVER_IN_PROGRESS"
+fi
+SKILL_CURRENT="$(grep -E '^\| .(CUTOVER_IN_PROGRESS|LEDGER_AUTHORITATIVE).' "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" | grep -c '\*\*Current\.\*\*' || true)"
+if [ "$SKILL_CURRENT" = "1" ]; then
+	note_pass "exactly one SKILL.md authority-mode row is marked as the current mode"
+else
+	note_fail "the SKILL.md authority-mode table marks ${SKILL_CURRENT} rows as current"
+fi
 echo
 
-# --- 9. Verify the CI / enforcement state is consistent ---------------------
-echo "== step 9: verify CI / enforcement state is consistent =="
+# --- 8. Verify every applicable authority enforcement gate --------------------
+echo "== step 8: verify all authority enforcement gates in the suspended fixture =="
 if bash "${DISP}/factory/scripts/fwl/ledger-bootstrap.sh" >"${OUT_DIR}/bootstrap-after.log" 2>&1; then
-	note_pass "the safe bootstrap succeeds against the suspended state"
+	note_pass "gate 1 - safe bootstrap succeeds against the suspended state"
 else
-	note_fail "the safe bootstrap failed against the suspended state"
+	note_fail "gate 1 - the safe bootstrap failed against the suspended state"
 	cat "${OUT_DIR}/bootstrap-after.log" >&2
 fi
-if bash "${DISP}/factory/scripts/fwl/ledger-render-board.sh" --check >"${OUT_DIR}/render-check.log" 2>&1; then
-	note_pass "the generated-projection drift gate reports in-sync"
+if "$REAL_LEAMAS" ledger validate --root "${DISP}/.leamas/ledger" >/dev/null 2>&1; then
+	note_pass "gate 2 - native ledger validation succeeds"
 else
-	note_fail "the generated-projection drift gate reports drift"
+	note_fail "gate 2 - native ledger validation failed"
+fi
+if bash "${DISP}/factory/scripts/fwl/ledger-render-board.sh" --check >"${OUT_DIR}/render-check.log" 2>&1; then
+	note_pass "gate 3 - the generated-projection drift gate reports in-sync"
+else
+	note_fail "gate 3 - the generated-projection drift gate reports drift"
 	cat "${OUT_DIR}/render-check.log" >&2
+fi
+if python3 "${DISP}/scripts/check-fwl-historical-integrity.py" >"${OUT_DIR}/historical-integrity.log" 2>&1; then
+	note_pass "gate 4 - the frozen historical source integrity gate passes"
+else
+	note_fail "gate 4 - the frozen historical source integrity gate failed"
+	cat "${OUT_DIR}/historical-integrity.log" >&2
+fi
+if python3 "${DISP}/scripts/check-fwl-authority-consistency.py" >"${OUT_DIR}/authority-consistency.log" 2>&1; then
+	note_pass "gate 5 - the authority declaration consistency gate passes"
+else
+	note_fail "gate 5 - the authority declaration consistency gate failed"
+	cat "${OUT_DIR}/authority-consistency.log" >&2
+fi
+if bash "$B5_WITNESS" --out-dir "${OUT_DIR}/b5" >"${OUT_DIR}/b5.log" 2>&1; then
+	note_pass "the B5 recording witness PASSED against the suspended state"
+else
+	note_fail "the B5 recording witness FAILED against the suspended state"
+	cat "${OUT_DIR}/b5.log" >&2
+fi
+CALL_LOG="${OUT_DIR}/b5/leamas-call-log.txt"
+if [ -f "$CALL_LOG" ]; then
+	RECOVER_CALLS="$(grep -cE '(^|[[:space:]])ledger[[:space:]]+recover([[:space:]]|$)' "$CALL_LOG" || true)"
+	if [ "$RECOVER_CALLS" -eq 0 ]; then
+		note_pass "zero 'recover' invocations recorded (${RECOVER_CALLS})"
+	else
+		note_fail "${RECOVER_CALLS} 'recover' invocation(s) recorded"
+	fi
 fi
 echo
 
-# --- Verdict -----------------------------------------------------------------
+# --- 9. The explicit resume returns LEDGER_AUTHORITATIVE ---------------------
+echo "== step 9: the explicit resume returns LEDGER_AUTHORITATIVE =="
+if bash "$SUSPEND" --resume >"${OUT_DIR}/resume.log" 2>&1; then
+	note_pass "the explicit resume completed"
+else
+	note_fail "the explicit resume failed"
+	cat "${OUT_DIR}/resume.log" >&2
+fi
+if grep -q 'Authority mode: `LEDGER_AUTHORITATIVE`' "${DISP}/AGENTS.md" &&
+	grep -q 'Authority mode: `LEDGER_AUTHORITATIVE`' "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" &&
+	grep -q 'LEDGER_AUTHORITATIVE —' "${DISP}/.factory/migration/FWL-INSTALL/install-receipt.json"; then
+	note_pass "the resumed fixture declares LEDGER_AUTHORITATIVE on every surface"
+else
+	note_fail "the resumed fixture does not declare LEDGER_AUTHORITATIVE on every surface"
+fi
+if bash "${DISP}/factory/scripts/fwl/ledger-render-board.sh" --check >"${OUT_DIR}/render-check-resumed.log" 2>&1; then
+	note_pass "the generated-projection drift gate is green after the resume"
+else
+	note_fail "the generated-projection drift gate reports drift after the resume"
+fi
+if python3 "${DISP}/scripts/check-fwl-authority-consistency.py" >"${OUT_DIR}/authority-consistency-resumed.log" 2>&1; then
+	note_pass "the authority declaration consistency gate is green after the resume"
+else
+	note_fail "the authority declaration consistency gate failed after the resume"
+fi
+if [ "$(ledger_inventory)" = "$INVENTORY_BEFORE" ]; then
+	note_pass "the canonical ledger is byte-identical after the resume"
+else
+	note_fail "the canonical ledger changed during the resume"
+fi
+if grep -q 'Post-activation unrelated instruction (witness)' "${DISP}/AGENTS.md"; then
+	note_pass "the unrelated post-activation instruction still survives after the resume"
+else
+	note_fail "the unrelated post-activation instruction was discarded by the resume"
+fi
+echo
+
+# --- Verdict ------------------------------------------------------------------
 echo "== witness verdict =="
 if [ "$FAILED" -eq 0 ]; then
 	echo "  RESULT: PASS"

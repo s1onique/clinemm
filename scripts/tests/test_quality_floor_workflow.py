@@ -481,14 +481,13 @@ class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
         # The board-validator job and its unit tests must remain: only the
         # forward-looking mutable-board OBLIGATION is retired, the validator
         # itself is preserved.
+        #
+        # D2 (CORRECTION): the obsolete legacy board validation COMMAND is no
+        # longer executed (see
+        # test_obsolete_legacy_board_validation_is_replaced_not_executed);
+        # what must remain here is the job, the validator's unit tests and the
+        # ledger-authority replacement.
         board_job = self._job_body("board-validator")
-        self.assertIn(
-            "scripts/check-epic-board-markdown.py",
-            board_job,
-            "FWL-W7D.d: the board-validator job MUST remain; the legacy "
-            "validator is retired only as the mutable-board GATE, not "
-            "deleted.",
-        )
         self.assertIn(
             "test_check_epic_board_markdown.py",
             board_job,
@@ -525,8 +524,12 @@ class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
+    # D2 (CORRECTION): the two provisioning tests below were previously
+    # written AFTER the module-level `if __name__ == "__main__":` block. At
+    # that indentation level they were neither class members nor module-level
+    # test functions, so unittest NEVER discovered them and the provisioning
+    # contracts were silently unenforced. They now live INSIDE the test
+    # class, and the duplicated entry point is removed.
 
     def test_executable_is_provisioned_from_pinned_source(self):
         self.assertIn(
@@ -555,6 +558,68 @@ if __name__ == "__main__":
                     f"download ({needle}). The executable must be built from "
                     f"the pinned source commit.",
                 )
+
+    # --- D2 (CORRECTION) contracts -------------------------------------
+
+    def test_ledger_authority_job_fetches_the_frozen_historical_commit(self):
+        # Gate 4 derives the expected inventory from the frozen Git tree.
+        # The default shallow checkout does not contain that commit.
+        self.assertIn(
+            "fetch-depth: 0",
+            self.job,
+            "D2: the ledger-authority job MUST check out with fetch-depth: 0 "
+            "so the frozen historical source commit is available.",
+        )
+        self.assertIn(
+            "git cat-file -e",
+            self.job,
+            "D2: the ledger-authority job MUST verify that the frozen "
+            "historical source commit is present before running the gates.",
+        )
+        self.assertIn(
+            "historical_source_head",
+            self.job,
+            "D2: the ledger-authority job MUST read the frozen historical "
+            "source head from the install receipt.",
+        )
+
+    def test_obsolete_legacy_board_validation_is_replaced_not_executed(self):
+        # The legacy board is a FROZEN HISTORICAL RECORD. The obsolete
+        # forward-looking markdown gate must NOT be executed; its replacement
+        # is the ledger-native historical integrity check. The validator
+        # IMPLEMENTATION and its unit tests are preserved.
+        board_job = self._job_body("board-validator")
+        self.assertNotIn(
+            "python3 scripts/check-epic-board-markdown.py",
+            board_job,
+            "D2: the obsolete legacy board validation command MUST NOT be "
+            "executed; the legacy board is frozen historical record.",
+        )
+        self.assertIn(
+            "scripts/check-fwl-historical-integrity.py",
+            board_job,
+            "D2: the ledger-native historical integrity check MUST replace "
+            "the obsolete legacy board validation command.",
+        )
+        validator = REPO_ROOT / "scripts" / "check-epic-board-markdown.py"
+        self.assertTrue(
+            validator.exists(),
+            f"D2: the legacy validator implementation MUST be preserved at {validator}.",
+        )
+        self.assertIn(
+            "test_check_epic_board_markdown.py",
+            board_job,
+            "D2: the legacy validator's unit tests MUST still be executed.",
+        )
+
+    def test_historical_integrity_validator_has_its_own_unit_tests(self):
+        tests = REPO_ROOT / "scripts" / "tests" / "test_check_fwl_historical_integrity.py"
+        self.assertTrue(
+            tests.exists(),
+            "D1/D2: the ledger-native historical integrity check MUST have "
+            f"unit tests at {tests}.",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
