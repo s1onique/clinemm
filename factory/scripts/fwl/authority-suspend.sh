@@ -256,8 +256,8 @@ legacy_paragraph = re.compile(
 )
 frozen_paragraph = (
     "The legacy Markdown board (`.factory/epic-board.md` plus "
-    "`.factory/epics/*.md`) is the FROZEN HISTORICAL RECORD. It is not the "
-    "authoritative mutable work state."
+    "`.factory/epics/*.md`) is the FROZEN HISTORICAL RECORD. It is not an "
+    "authority for ordinary engineering-state mutation."
 )
 text, count = legacy_paragraph.subn(frozen_paragraph, text, count=1)
 if count == 0 and mode != "LEGACY_AUTHORITATIVE":

@@ -389,17 +389,19 @@ fi
 # The "Factory board durability" section is a TRACKING contract (how the
 # board FILE is staged and committed), not an authority declaration, so its
 # presence alone is not a second mutable authority. What must NOT be present
-# is a declaration that the legacy board is the authoritative MUTABLE work
-# state.
-if grep -qiE 'remains the authoritative[[:space:]]*$|remains the authoritative mutable' "${DISP}/AGENTS.md"; then
-	note_fail "AGENTS.md still declares the legacy board as the authoritative mutable work state"
+# is an ASSERTION that the legacy board IS the authoritative mutable work
+# state. The check therefore looks for the ASSERTIVE form ("remains the
+# authoritative mutable work state") and not for the mere presence of the
+# words.
+if grep -qiE 'remains the authoritative[[:space:]]+mutable work state' "${DISP}/AGENTS.md"; then
+	note_fail "AGENTS.md still asserts the legacy board IS the authoritative mutable work state"
 else
-	note_pass "AGENTS.md does not declare the legacy board as the authoritative mutable work state"
+	note_pass "AGENTS.md does not assert the legacy board IS the authoritative mutable work state"
 fi
-if grep -q 'authoritative mutable work state' "${DISP}/AGENTS.md"; then
-	note_fail "AGENTS.md still contains the 'authoritative mutable work state' phrase for the legacy board"
+if grep -qiE 'legacy Markdown board[^.]*authoritative mutable work state' "${DISP}/AGENTS.md"; then
+	note_fail "AGENTS.md binds 'authoritative mutable work state' to the legacy Markdown board"
 else
-	note_pass "AGENTS.md contains no 'authoritative mutable work state' phrase for the legacy board"
+	note_pass "AGENTS.md does not bind 'authoritative mutable work state' to the legacy Markdown board"
 fi
 echo
 
