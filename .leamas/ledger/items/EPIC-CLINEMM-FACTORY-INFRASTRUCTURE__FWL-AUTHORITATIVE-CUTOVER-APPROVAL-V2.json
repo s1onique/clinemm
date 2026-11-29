@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 16,
+  "revision": 18,
   "acceptance_criteria": [
     "Installed operational binary identity established.",
     "Operational integration safety qualified.",
@@ -76,6 +76,18 @@
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "Operational integration safety qualified."
+    },
+    {
+      "evidence_id": "FWL-AUTHORITATIVE-ACTIVATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Authority activation executed and verified."
+    },
+    {
+      "evidence_id": "FWL-W8-OPERATOR-APPROVAL-DECISION",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Explicit operator cutover approval recorded."
     }
   ],
   "correction_actor": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A)",

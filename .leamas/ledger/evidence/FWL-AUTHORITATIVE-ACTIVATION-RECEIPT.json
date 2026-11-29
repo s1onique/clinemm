@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-AUTHORITATIVE-ACTIVATION-RECEIPT",
+  "kind": "file",
+  "title": "Authoritative activation receipt: the authority switch was executed and verified (W8)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/authoritative-activation-receipt.json",
+  "sha256": "9a4309bd5626ac69e33d29b7df66ed56b571264ea370913f32ae190736701956",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Authority activation executed and verified.",
+  "byte_size": 10321,
+  "source_head": "f521af7815992b3e672d942fd65cc5cdd8dd73f2",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W8-OPERATOR-APPROVAL-DECISION",
+  "kind": "file",
+  "title": "The explicit operator cutover approval, recorded as a native ledger decision (W8)",
+  "relative_path": ".leamas/ledger/decisions/FWL-W8-OPERATOR-CUTOVER-APPROVAL.json",
+  "sha256": "4a3a60d5eeec9d74614d518e585953024ebadcdd85590751a54c7933b468fee2",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Explicit operator cutover approval recorded.",
+  "byte_size": 3498,
+  "source_head": "f521af7815992b3e672d942fd65cc5cdd8dd73f2",
+  "verified": true
+}
