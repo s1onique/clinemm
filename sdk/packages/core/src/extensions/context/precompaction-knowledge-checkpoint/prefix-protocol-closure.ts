@@ -485,7 +485,23 @@ export function classifyPrefixProtocolClosure(
 	// message immediately following that assistant message, and the other
 	// parts follow it. It is the ordinary route's own projection semantics.
 	const reprojected = reprojectPrefix(messages);
-	const changed = reprojected.length !== messages.length;
+	// Whether the re-projection ACTUALLY changed the prefix.
+	//
+	// The message COUNT alone is not sufficient: a re-projection can move a
+	// MESSAGE BOUNDARY without changing the count, and a classification of
+	// `valid` asserts that NOTHING was changed. So the two sequences are
+	// compared element-wise: the re-projection changed the prefix when any
+	// position differs, in role or in content.
+	const changed =
+		reprojected.length !== messages.length ||
+		reprojected.some((message, index) => {
+			const original = messages[index];
+			return (
+				original === undefined ||
+				original.role !== message.role ||
+				JSON.stringify(original.content) !== JSON.stringify(message.content)
+			);
+		});
 
 	// ============================================================================
 	// THE PROTOCOL-CLOSURE CHECK (AMENDMENT-01 — THE CORRECTED BOUNDARY)

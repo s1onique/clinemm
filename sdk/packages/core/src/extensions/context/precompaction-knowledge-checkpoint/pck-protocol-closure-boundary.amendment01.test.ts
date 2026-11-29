@@ -242,7 +242,12 @@ describe("ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W1 PROB
 			),
 			error: outcome.errors[0],
 		}).toEqual({
-			classification: "valid",
+			// The re-projection CHANGED the prefix (the tool-results were
+			// hoisted), so the classification honestly reports that rather
+			// than claiming `valid`, which would assert that nothing
+			// changed. The request is DISPATCHABLE, which is the property
+			// under test.
+			classification: "interposed_user_message",
 			physicalRequests: 1,
 			errorIsMissingToolResults: false,
 			error: undefined,
