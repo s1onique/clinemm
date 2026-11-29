@@ -1,0 +1,23 @@
+==============================================================================
+RENDERED PROMPTS
+==============================================================================
+--- ordinary parent (the cached prefix) ---
+[{"role": "system", "content": "You are a helpful coding assistant."}, {"role": "user", "content": "Inspect the deployment configuration."}, {"role": "assistant", "content": "I'll run the commands."}]
+
+--- with server-side schema injection ---
+[{"role": "system", "content": "You are a helpful coding assistant.\n\nOUTPUT FORMAT REQUIREMENT: Return exactly one JSON object matching the JSON Schema below. No Markdown, headings, code fences, commentary, or text outside the JSON. Use every required field, correct types, and only allowed fields. Put all requested writing inside the appropriate JSON string fields.\nJSON Schema:\n{\"type\":\"object\"}\nThis applies only to your final answer. To use a tool, call it as usual; the JSON object is what you write once you are done with the tools."}, {"role": "user", "content": "Inspect the deployment configuration."}, {"role": "assistant", "content": "I'll run the commands."}]
+
+==============================================================================
+VERDICT
+==============================================================================
+validator installed: True
+SERIALIZED-MESSAGE common prefix: 67 characters
+serialized ordinary array length: 200 characters
+serialized injected array length: 681 characters
+initial system message (first serialized element) modified: True
+
+SCOPE
+  rendered-token prefix equality: NOT_ESTABLISHED
+  engine cache residency and reuse: NOT_EXECUTED
+  the measured prefix is a SERIALIZED-CHARACTER count, not tokens
+SERVER_INJECTION_MODIFIES_THE_INITIAL_SYSTEM_MESSAGE

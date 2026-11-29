@@ -1,0 +1,29 @@
+==============================================================================
+CASE 1: response_format + client tools  (the live PCK B' shape)
+==============================================================================
+[strata] 400 invalid request: structured response_format with tools/MCP is not supported
+HTTP 400
+{"error": {"type": "invalid_request_error", "message": "structured response_format with tools/MCP is not supported"}}
+
+==============================================================================
+CASE 2: response_format WITHOUT tools  (the legacy PCK shape)
+==============================================================================
+[strata] done: 16 tokens in 0 s (128070.4 tok/s) (stop, cancel=False)
+HTTP 200
+{"id": "chatcmpl-ed1e8384f9814388bfa881f3", "object": "chat.completion", "created": 1795983463, "model": "qwen3.8-flash-next", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"records\":[]}"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 468, "completion_tokens": 16, "total_tokens": 484, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+==============================================================================
+CASE 3: client tools WITHOUT response_format
+==============================================================================
+[strata] done: 16 tokens in 0 s (136400.1 tok/s) (stop, cancel=False)
+HTTP 200
+{"id": "chatcmpl-dc19919f133a4c1893cb9d37", "object": "chat.completion", "created": 1795983463, "model": "qwen3.8-flash-next", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"records\": []}"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1225, "completion_tokens": 16, "total_tokens": 1241, "prompt_tokens_details": {"cached_tokens": 0}}}
+
+==============================================================================
+VERDICT
+==============================================================================
+case1 HTTP status: 400 (required: 400)
+case1 carries the exact rejection message 'structured response_format with tools/MCP is not supported': True
+case2 (response_format only) HTTP 200 control: True
+case3 (tools only) HTTP 200 control: True
+RED_REPRODUCED

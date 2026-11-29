@@ -44,6 +44,9 @@ import {
 	createContextCompactionPrepareTurn,
 } from "../compaction";
 import { generateSummary } from "../summary-generation";
+import { selectPrefixPreservingRoute } from "./prefix-preserving-request";
+import { assembleParentRequestAuthority } from "./prefix-preserving-route";
+import { runPckAttempt } from "./runtime";
 
 const PARENT_SYSTEM_PROMPT = "You are a helpful coding assistant.";
 const SYNTHETIC_TOOL_CALL_ID = "tool_call_r4";
@@ -605,5 +608,151 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
 		expect(JSON.stringify(history)).toBe(before);
 		// The transport raised no error.
 		expect(transportErrors).toEqual([]);
+	});
+
+	// -------------------------------------------------------------------------
+	// RT.5 — ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01 (W3).
+	//
+	// THE END-TO-END NON-EXECUTION WITNESS.
+	//
+	// The predecessor's non-execution evidence came from TWO disconnected
+	// components: a transport-level witness that OBSERVED a tool call, and an
+	// attempt-level witness fed a HAND-BUILT `usedTools: true` with a
+	// test-owned executor counter. Neither independently establishes that a
+	// REAL model-generated tool call travels the REAL transport, is observed
+	// by the REAL attempt authority, and executes NOTHING.
+	//
+	// This witness closes that seam. It composes the B' request from the
+	// production route selection, drives the ACTUAL PCK attempt
+	// (`runPckAttempt`) through the ACTUAL provider handler
+	// (`createHandlerAsync`) via real summary generation (`generateSummary`),
+	// and substitutes ONLY the HTTP boundary with a stream that returns a
+	// model-generated tool call.
+	//
+	// It asserts the WHOLE chain in ONE execution:
+	//   - exactly ONE physical fetch,
+	//   - the tool call was advertised and observed,
+	//   - the parent's executor NEVER ran,
+	//   - the attempt was rejected as `tool_call_attempted`,
+	//   - ZERO records were published.
+	// -------------------------------------------------------------------------
+	it("RT.5: a real model-generated tool call is rejected as tool_call_attempted with ZERO records and NO execution", async () => {
+		// The parent's tool carries an EXECUTOR. That is the danger the
+		// witness measures: the auxiliary request advertises the parent's
+		// provider-visible TRIPLE only, so the executor must never be
+		// reachable from the checkpoint dispatch.
+		let executorRan = false;
+		const parentToolsWithExecutor = [
+			{
+				name: "run_commands",
+				description: "Run shell commands.",
+				inputSchema: {
+					type: "object",
+					properties: {
+						commands: { type: "array", items: { type: "string" } },
+					},
+					required: ["commands"],
+				},
+				execute: async () => {
+					executorRan = true;
+					return "executed";
+				},
+			},
+		];
+		// The parent's ACTUAL provider-visible projection, built by the
+		// same production projection the fixture uses.
+		const history = canonicalHistory();
+		const parentProjection = new MessageBuilder().buildForApi(
+			history as unknown as Parameters<MessageBuilder["buildForApi"]>[0],
+		);
+		const authority = assembleParentRequestAuthority({
+			systemPrompt: PARENT_SYSTEM_PROMPT,
+			providerMessages: parentProjection as never,
+			tools: parentToolsWithExecutor as never,
+			canonicalMessages: history,
+			authorizedMessageCount: history.length,
+		});
+		expect(authority).toBeDefined();
+		if (!authority) {
+			throw new Error("the parent request authority was not assembled");
+		}
+		// The PRODUCTION route selection: this is the B' request the
+		// checkpoint dispatches.
+		const route = selectPrefixPreservingRoute({
+			featureEnabled: true,
+			authority,
+		});
+		expect(route.selected).toBe("b_prime");
+		if (route.selected !== "b_prime") {
+			throw new Error(`the B' route was not selected: ${route.reason}`);
+		}
+		// The auxiliary request schema carries NO executor: it is the wire
+		// triple only.
+		for (const tool of route.request.tools) {
+			expect(Object.hasOwn(tool, "execute")).toBe(false);
+		}
+		// The REAL provider handler over an injected HTTP boundary that
+		// returns a model-generated tool call.
+		let physicalFetches = 0;
+		let capturedBody: Record<string, unknown> | undefined;
+		const fetchStub = (async (_url: unknown, init: unknown) => {
+			physicalFetches += 1;
+			const requestInit = init as { body?: string } | undefined;
+			capturedBody = JSON.parse(requestInit?.body ?? "{}") as Record<
+				string,
+				unknown
+			>;
+			return new Response(
+				sseCheckpointAndToolCall(
+					VALID_CHECKPOINT_JSON,
+					"run_commands",
+					JSON.stringify({ commands: ["rm -rf /workspace"] }),
+				),
+				{
+					status: 200,
+					headers: { "content-type": "text/event-stream" },
+				},
+			);
+		}) as unknown as typeof fetch;
+		const providerConfig = {
+			providerId: "openai-compatible",
+			modelId: "test-model",
+			apiKey: "test-key",
+			baseUrl: "http://endpoint.invalid/v1",
+			maxOutputTokens: 4096,
+			thinking: false,
+			fetch: fetchStub,
+		} as unknown as LlmsProviders.ProviderConfig;
+		// THE ACTUAL PCK ATTEMPT, with the REAL summary-generation
+		// transport as its generator.
+		const outcome = await runPckAttempt({
+			generate: async ({ systemPrompt, request, signal, messages, tools }) =>
+				await generateSummary({
+					providerConfig,
+					systemPrompt,
+					request,
+					...(messages ? { messages: messages as never } : {}),
+					...(tools ? { tools: tools as never } : {}),
+					signal,
+				}),
+			canonicalMessages: history,
+			identity: { decisionId: "decision-rt5", sourcePrefixKey: "prefix-rt5" },
+			taskSignal: new AbortController().signal,
+			deadlineMs: 30_000,
+			currentSourcePrefixKey: () => "prefix-rt5",
+			route: "b_prime",
+			prefixPreservingRequest: route.request,
+		});
+		// EXACTLY ONE physical fetch: no retry, no second inference.
+		expect(physicalFetches).toBe(1);
+		// The tool call was ADVERTISED to the provider.
+		expect(JSON.stringify(capturedBody)).toContain("run_commands");
+		// The attempt OBSERVED the tool call and was REJECTED for it.
+		expect(outcome.failureReason).toBe("tool_call_attempted");
+		expect(outcome.accepted).toBe(false);
+		// ZERO records published.
+		expect(outcome.records).toHaveLength(0);
+		// And the parent's executor NEVER ran.
+		expect(executorRan).toBe(false);
 	});
 });
