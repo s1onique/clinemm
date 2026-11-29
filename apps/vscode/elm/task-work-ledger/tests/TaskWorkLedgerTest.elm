@@ -1,0 +1,781 @@
+module TaskWorkLedgerTest exposing (suite)
+
+{-| Elm-native tests for the Task Work Ledger transition kernel.
+
+ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 (W8).
+
+These tests exercise the REAL transition kernel (`Transition.apply`) — not a
+copy of its rules, and not constants re-declared by the test. Each assertion is
+made against the kernel's returned model or its returned predicted effect.
+
+Test ids (T*) match the frozen qualification matrix in the reconnaissance
+report §W6 supplemented by the ACT's additional load-bearing controls.
+-}
+
+import Codec
+import Domain exposing (..)
+import Expect
+import Json.Decode as Decode
+import Json.Encode as Encode
+import Test exposing (..)
+import Transition exposing (apply)
+
+
+
+-- ---------------------------------------------------------------------------
+-- Fixtures and helpers
+-- ---------------------------------------------------------------------------
+
+
+itemSpec : String -> List String -> ItemSpec
+itemSpec itemId dependencies =
+    { itemId = itemId
+    , parentItemId = Nothing
+    , title = "work " ++ itemId
+    , dependencies = dependencies
+    , verificationCondition = Just ("condition for " ++ itemId)
+    , nextAction = Nothing
+    }
+
+
+initMsg : List ItemSpec -> Msg
+initMsg items =
+    Initialize
+        { sessionId = "session-1"
+        , taskId = "task-1"
+        , objective = "produce a falsification report"
+        , completionCondition = Just "report exists with a 10-row matrix"
+        , roundLimit = 8
+        , items = items
+        }
+
+
+startWith : List ItemSpec -> Model
+startWith items =
+    firstModel (apply (initMsg items) emptyModel)
+
+
+firstModel : ( Model, Effect ) -> Model
+firstModel ( model, _ ) =
+    model
+
+
+effectOf : Msg -> Model -> Effect
+effectOf msg model =
+    Tuple.second (apply msg model)
+
+
+{-| Apply an operation whose revision field is derived from the current model.
+Keeps fixtures honest: a stale revision can never be sent by accident.
+-}
+step : (Int -> Msg) -> Model -> Model
+step build model =
+    firstModel (apply (build model.revision) model)
+
+
+selectStep : String -> Model -> Model
+selectStep itemId =
+    step (\revision -> SelectItem { expectRevision = revision, itemId = itemId })
+
+
+checkpointStep : String -> Model -> Model
+checkpointStep itemId =
+    step
+        (\revision ->
+            CheckpointItem
+                { expectRevision = revision
+                , itemId = itemId
+                , checkpointId = "cp-1"
+                , summary = "matrix assembled"
+                , evidenceRefs = [ "evidence:matrix" ]
+                , nextAction = Just "verify the matrix"
+                }
+        )
+
+
+observeStep : String -> List String -> Bool -> Model -> Model
+observeStep itemId refs evidenceBearing =
+    step
+        (\revision ->
+            ObserveProgress
+                { expectRevision = revision
+                , itemId = itemId
+                , evidenceRefs = refs
+                , evidenceBearing = evidenceBearing
+                }
+        )
+
+
+yieldStep : String -> QuantumDisposition -> Model -> Model
+yieldStep itemId disposition =
+    step
+        (\revision ->
+            YieldQuantum
+                { expectRevision = revision
+                , itemId = itemId
+                , disposition = disposition
+                }
+        )
+
+
+requestVerificationStep : String -> Model -> Model
+requestVerificationStep itemId =
+    step (\revision -> RequestVerification { expectRevision = revision, itemId = itemId })
+
+
+verifyStep : String -> VerificationSource -> Verdict -> String -> Model -> Model
+verifyStep itemId source verdict receiptId =
+    step
+        (\revision ->
+            ConsumeVerification
+                { expectRevision = revision
+                , itemId = itemId
+                , receiptId = receiptId
+                , source = source
+                , verdict = verdict
+                }
+        )
+
+
+blockStep : String -> List String -> Model -> Model
+blockStep itemId blockers =
+    step (\revision -> BlockItem { expectRevision = revision, itemId = itemId, blockers = blockers })
+
+
+withdrawStep : String -> String -> Model -> Model
+withdrawStep itemId reason =
+    step (\revision -> WithdrawItem { expectRevision = revision, itemId = itemId, reason = reason })
+
+
+decomposeStep : String -> List ItemSpec -> Model -> Model
+decomposeStep itemId specs =
+    step (\revision -> DecomposeItem { expectRevision = revision, itemId = itemId, items = specs })
+
+
+expectItem : String -> Model -> (WorkItem -> Expect.Expectation) -> Expect.Expectation
+expectItem itemId model assert =
+    case findItem itemId model of
+        Just item ->
+            assert item
+
+        Nothing ->
+            Expect.fail ("item not found: " ++ itemId)
+
+
+{-| A verified item, produced only through the host-verification path.
+-}
+verifiedModel : String -> Model -> Model
+verifiedModel itemId model =
+    model
+        |> selectStep itemId
+        |> requestVerificationStep itemId
+        |> verifyStep itemId VerifiedByHostObservation VerdictVerified "receipt-1"
+
+
+-- ---------------------------------------------------------------------------
+-- Suite
+-- ---------------------------------------------------------------------------
+
+
+suite : Test
+suite =
+    describe "Task Work Ledger transition kernel"
+        [ t1_quantumExpiryConservesWork
+        , t2_yieldAndResumeConserveProgress
+        , t3_decompositionCannotSatisfyParent
+        , t4_missingPrerequisitesStayExplicit
+        , t5_repeatedStagnationIsNotProgress
+        , t6_evidenceBearingInvestigationIsProgress
+        , t7_restoreConservesOutstandingWork
+        , t8_restartRestoresCommittedRevision
+        , t9_parentCompletionCannotDiscardWork
+        , t10_cancellationConservesItems
+        , t13_verificationAuthorityNotWeakened
+        , t14_staleRevisionRejected
+        , t15_crossSessionMutationRejected
+        , t18_modelAssertionCannotManufactureReceipt
+        , t20_deterministicSnapshots
+        ]
+
+
+{-| T1 — an execution-quantum expiry conserves the unfinished item: identity,
+evidence, checkpoint and next action survive; the item is NOT verified,
+withdrawn, decomposed or deleted.
+-}
+t1_quantumExpiryConservesWork : Test
+t1_quantumExpiryConservesWork =
+    test "T1 quantum expiry conserves unfinished work" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> observeStep "i1" [ "evidence:matrix" ] True
+                        |> checkpointStep "i1"
+
+                effect =
+                    effectOf
+                        (YieldQuantum
+                            { expectRevision = before.revision
+                            , itemId = "i1"
+                            , disposition = QuantumYield
+                            }
+                        )
+                        before
+
+                after =
+                    yieldStep "i1" QuantumYield before
+            in
+            Expect.all
+                [ \_ -> Expect.equal (YieldToParent "quantum_yield" "i1" after.revision) effect
+                , \_ ->
+                    expectItem "i1" after
+                        (\item ->
+                            Expect.all
+                                [ \i -> Expect.equal InProgress i.state
+                                , \i -> Expect.equal [ "evidence:matrix" ] i.evidenceRefs
+                                , \i -> Expect.equal (Just "cp-1") (Maybe.map .checkpointId i.checkpoint)
+                                , \i -> Expect.equal (Just "verify the matrix") i.nextAction
+                                , \i -> Expect.equal 1 i.yieldCount
+                                ]
+                                item
+                        )
+                , \_ -> Expect.equal Nothing after.activeItemId
+                , \_ -> Expect.equal 2 (workItemCount after)
+                ]
+                ()
+
+
+{-| T2 — yield then resume: the same items at the same identities, with the
+checkpoint and continuation condition intact, and the revision monotonic.
+-}
+t2_yieldAndResumeConserveProgress : Test
+t2_yieldAndResumeConserveProgress =
+    test "T2 yield and resume conserve progress and continuation" <|
+        \_ ->
+            let
+                yielded =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> checkpointStep "i1"
+                        |> yieldStep "i1" QuantumYield
+
+                resumed =
+                    selectStep "i1" yielded
+            in
+            Expect.all
+                [ \_ -> Expect.equal [ "root", "i1" ] (List.map .itemId resumed.items)
+                , \_ -> Expect.equal (Just "i1") resumed.activeItemId
+                , \_ ->
+                    expectItem "i1" resumed
+                        (\item ->
+                            Expect.all
+                                [ \i -> Expect.equal InProgress i.state
+                                , \i -> Expect.equal (Just "cp-1") (Maybe.map .checkpointId i.checkpoint)
+                                , \i -> Expect.equal (Just "verify the matrix") i.nextAction
+                                , \i -> Expect.equal 1 i.yieldCount
+                                ]
+                                item
+                        )
+                , \_ -> Expect.equal 0 resumed.quantum.roundsUsed
+                , \_ -> Expect.equal 8 resumed.quantum.roundLimit
+                , \_ -> Expect.atLeast (yielded.revision + 1) resumed.revision
+                ]
+                ()
+
+
+{-| T3 — creating children never satisfies the parent. After a full breakdown of
+every item the parent is still outstanding and completion is still held.
+-}
+t3_decompositionCannotSatisfyParent : Test
+t3_decompositionCannotSatisfyParent =
+    test "T3 decomposition cannot silently satisfy the parent" <|
+        \_ ->
+            let
+                decomposed =
+                    startWith [ itemSpec "i1" [] ]
+                        |> decomposeStep "i1" [ itemSpec "i1-a" [], itemSpec "i1-b" [] ]
+
+                childrenVerified =
+                    decomposed
+                        |> verifiedModel "i1-a"
+                        |> verifiedModel "i1-b"
+            in
+            Expect.all
+                [ \_ -> expectItem "i1" childrenVerified (\item -> Expect.equal Decomposed item.state)
+                , \_ ->
+                    expectItem "i1" childrenVerified
+                        (\item -> Expect.equal [ "i1-a", "i1-b" ] item.childItemIds)
+                , \_ -> Expect.equal [ "root", "i1" ] (mandatoryOutstanding childrenVerified)
+                , \_ ->
+                    case effectOf EvaluateCompletion childrenVerified of
+                        HoldParentCompletion _ (UnfinishedMandatoryItems count) ->
+                            Expect.equal 2 count
+
+                        other ->
+                            Expect.fail ("expected an unfinished-items hold, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T4 — missing prerequisites remain explicit: a dependency that is not
+verified keeps the dependent item ineligible, and blocked work stays blocked.
+-}
+t4_missingPrerequisitesStayExplicit : Test
+t4_missingPrerequisitesStayExplicit =
+    test "T4 missing prerequisites remain explicit" <|
+        \_ ->
+            let
+                base =
+                    startWith [ itemSpec "a" [], itemSpec "b" [ "a" ] ]
+
+                blockedModel =
+                    base |> blockStep "b" [ "needs external spec" ]
+            in
+            Expect.all
+                [ \_ ->
+                    case effectOf (SelectItem { expectRevision = base.revision, itemId = "b" }) base of
+                        RefuseTransition (UnresolvedBlockers "b") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected unresolved blockers, got " ++ Debug.toString other)
+                , \_ ->
+                    expectItem "b" blockedModel
+                        (\item -> Expect.equal [ "needs external spec" ] item.blockers)
+                , \_ -> expectItem "b" blockedModel (\item -> Expect.equal Blocked item.state)
+                , \_ ->
+                    case
+                        effectOf
+                            (SelectItem { expectRevision = blockedModel.revision, itemId = "b" })
+                            blockedModel
+                    of
+                        RefuseTransition (UnresolvedBlockers "b") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected unresolved blockers, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T5 — repeated identical inspection is not progress and grants no extra
+execution: the second observation with the same evidence leaves the ledger
+byte-identical (no revision bump), so stagnation accounting keeps seeing it.
+-}
+t5_repeatedStagnationIsNotProgress : Test
+t5_repeatedStagnationIsNotProgress =
+    test "T5 repeated stagnation does not authorize progress or retries" <|
+        \_ ->
+            let
+                once =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> observeStep "i1" [ "evidence:same" ] True
+
+                twice =
+                    observeStep "i1" [ "evidence:same" ] True once
+
+                activityOnly =
+                    observeStep "i1" [] False twice
+            in
+            Expect.all
+                [ \_ -> Expect.equal NoEffect (effectOf (ObserveProgress { expectRevision = once.revision, itemId = "i1", evidenceRefs = [ "evidence:same" ], evidenceBearing = True }) once)
+                , \_ -> Expect.equal once.revision twice.revision
+                , \_ -> Expect.equal twice.revision activityOnly.revision
+                , \_ -> expectItem "i1" twice (\item -> Expect.equal [ "evidence:same" ] item.evidenceRefs)
+                , \_ ->
+                    case effectOf EvaluateCompletion twice of
+                        HoldParentCompletion _ _ ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("completion must stay held, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T6 — evidence-bearing read-only investigation is representable as progress,
+while tool activity that carries no evidence reference is not.
+-}
+t6_evidenceBearingInvestigationIsProgress : Test
+t6_evidenceBearingInvestigationIsProgress =
+    test "T6 evidence-bearing read-only investigation is progress" <|
+        \_ ->
+            let
+                selected =
+                    startWith [ itemSpec "i1" [] ] |> selectStep "i1"
+
+                withEvidence =
+                    observeStep "i1" [ "grep:matrix-rows=10" ] True selected
+            in
+            Expect.all
+                [ \_ -> Expect.equal (selected.revision + 1) withEvidence.revision
+                , \_ ->
+                    expectItem "i1" withEvidence
+                        (\item -> Expect.equal [ "grep:matrix-rows=10" ] item.evidenceRefs)
+                , \_ -> expectItem "i1" withEvidence (\item -> Expect.equal InProgress item.state)
+                , \_ -> Expect.equal selected.revision (observeStep "i1" [] False selected).revision
+                ]
+                ()
+
+
+encodeToString : Model -> String
+encodeToString model =
+    Encode.encode 0 (Codec.encodeModel model)
+
+
+{-| T7 — a committed snapshot conserves outstanding work across a round-trip
+through the wire codec, and restoring it grants no authority: no active
+execution, ledger suspended, nothing promoted to verified.
+-}
+t7_restoreConservesOutstandingWork : Test
+t7_restoreConservesOutstandingWork =
+    test "T7 compaction/restore cannot erase outstanding work" <|
+        \_ ->
+            let
+                committed =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> observeStep "i1" [ "evidence:matrix" ] True
+                        |> checkpointStep "i1"
+                        |> yieldStep "i1" QuantumYield
+
+                decoded =
+                    Decode.decodeString Codec.modelDecoder (encodeToString committed)
+
+                restored =
+                    case decoded of
+                        Ok snapshot ->
+                            firstModel (apply (RestoreSnapshot snapshot) emptyModel)
+
+                        Err _ ->
+                            emptyModel
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Ok committed) decoded
+                , \_ -> Expect.equal [ "root", "i1" ] (List.map .itemId restored.items)
+                , \_ -> Expect.equal [ "root", "i1" ] (mandatoryOutstanding restored)
+                , \_ -> Expect.equal Nothing restored.activeItemId
+                , \_ -> Expect.equal True restored.suspended
+                , \_ ->
+                    expectItem "i1" restored
+                        (\item ->
+                            Expect.all
+                                [ \i -> Expect.equal InProgress i.state
+                                , \i -> Expect.equal (Just "cp-1") (Maybe.map .checkpointId i.checkpoint)
+                                , \i -> Expect.equal (Just "verify the matrix") i.nextAction
+                                ]
+                                item
+                        )
+                ]
+                ()
+
+
+
+restoreInto : Model -> Model -> Model
+restoreInto snapshot target =
+    firstModel (apply (RestoreSnapshot snapshot) target)
+
+
+{-| T8 — a restart restores the EXACT committed revision, and a stale
+pre-restart update cannot overwrite the restored state.
+-}
+t8_restartRestoresCommittedRevision : Test
+t8_restartRestoresCommittedRevision =
+    test "T8 restart restores the committed revision" <|
+        \_ ->
+            let
+                committed =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> checkpointStep "i1"
+                        |> yieldStep "i1" QuantumYield
+
+                restored =
+                    restoreInto committed emptyModel
+
+                resumed =
+                    step (\_ -> Resume) restored
+
+                staleAttempt =
+                    effectOf (SelectItem { expectRevision = 1, itemId = "i1" }) resumed
+            in
+            Expect.all
+                [ \_ -> Expect.equal committed.revision restored.revision
+                , \_ -> Expect.equal committed.items restored.items
+                , \_ ->
+                    Expect.equal
+                        (Just (transitionIdFor restored.sessionId restored.revision "restore_snapshot"))
+                        restored.lastTransitionId
+                , \_ ->
+                    case staleAttempt of
+                        RefuseTransition (StaleRevision 1 _) ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a stale-revision refusal, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T9 — a parent completion claim consults the committed ledger: any unfinished
+mandatory item holds it, and only a host-verified root authorizes it.
+-}
+t9_parentCompletionCannotDiscardWork : Test
+t9_parentCompletionCannotDiscardWork =
+    test "T9 parent completion cannot discard mandatory unfinished work" <|
+        \_ ->
+            let
+                rootOnlyVerified =
+                    startWith [ itemSpec "i1" [] ] |> verifiedModel "root"
+
+                everythingVerified =
+                    rootOnlyVerified |> verifiedModel "i1"
+            in
+            Expect.all
+                [ \_ -> Expect.equal [ "i1" ] (mandatoryOutstanding rootOnlyVerified)
+                , \_ ->
+                    case effectOf EvaluateCompletion rootOnlyVerified of
+                        HoldParentCompletion "unfinished" (UnfinishedMandatoryItems 1) ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected an unfinished work hold, got " ++ Debug.toString other)
+                , \_ -> Expect.equal [] (mandatoryOutstanding everythingVerified)
+                , \_ ->
+                    case effectOf EvaluateCompletion everythingVerified of
+                        AuthorizeParentCompletion _ ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected completion authorization, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T10 — cancellation preserves every item and its exact disposition, records
+the reason, and freezes engineering transitions.
+-}
+t10_cancellationConservesItems : Test
+t10_cancellationConservesItems =
+    test "T10 cancellation conserves items and authority" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [], itemSpec "i2" [] ]
+                        |> verifiedModel "i1"
+
+                cancelled =
+                    step (\revision -> Cancel { expectRevision = revision, reason = "operator stop" }) before
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Terminal (DispositionCancelled "operator stop")) cancelled.status
+                , \_ -> Expect.equal (Just "operator stop") cancelled.terminalReason
+                , \_ -> Expect.equal before.items cancelled.items
+                , \_ -> Expect.equal [ "root", "i2" ] (mandatoryOutstanding cancelled)
+                , \_ ->
+                    case effectOf (SelectItem { expectRevision = cancelled.revision, itemId = "i2" }) cancelled of
+                        RefuseTransition (TerminalLedgerFrozen _) ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a frozen-ledger refusal, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T13 — the existing verification authority is not weakened: only a host
+observation may verify, and `unavailable` never promotes an item.
+-}
+t13_verificationAuthorityNotWeakened : Test
+t13_verificationAuthorityNotWeakened =
+    test "T13 verification authority is not weakened" <|
+        \_ ->
+            let
+                awaiting =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> requestVerificationStep "i1"
+
+                refusedByCommandExit =
+                    effectOf
+                        (ConsumeVerification
+                            { expectRevision = awaiting.revision
+                            , itemId = "i1"
+                            , receiptId = "r-exit"
+                            , source = InferredFromCommandExit
+                            , verdict = VerdictVerified
+                            }
+                        )
+                        awaiting
+
+                afterUnavailable =
+                    verifyStep "i1" VerifiedByHostObservation VerdictUnavailable "r-unavailable" awaiting
+            in
+            Expect.all
+                [ \_ ->
+                    case refusedByCommandExit of
+                        RefuseTransition (VerificationNotFromHost "command_exit") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a host-only refusal, got " ++ Debug.toString other)
+                , \_ -> expectItem "i1" awaiting (\item -> Expect.equal AwaitingVerification item.state)
+                , \_ -> expectItem "i1" awaiting (\item -> Expect.equal [] item.receipts)
+                , \_ -> expectItem "i1" afterUnavailable (\item -> Expect.equal AwaitingVerification item.state)
+                , \_ -> expectItem "i1" afterUnavailable (\item -> Expect.equal 1 (List.length item.receipts))
+                , \_ -> Expect.equal [ "root", "i1" ] (mandatoryOutstanding afterUnavailable)
+                ]
+                ()
+
+
+{-| T14 — a stale revision is refused and leaves the model byte-identical.
+-}
+t14_staleRevisionRejected : Test
+t14_staleRevisionRejected =
+    test "T14 stale revision mutation is rejected" <|
+        \_ ->
+            let
+                model =
+                    startWith [ itemSpec "i1" [] ]
+
+                ( after, effect ) =
+                    apply (SelectItem { expectRevision = model.revision + 7, itemId = "i1" }) model
+            in
+            Expect.all
+                [ \_ -> Expect.equal (RefuseTransition (StaleRevision (model.revision + 7) model.revision)) effect
+                , \_ -> Expect.equal model after
+                , \_ -> Expect.equal Nothing after.activeItemId
+                ]
+                ()
+
+
+{-| T15 — cross-session and cross-lifecycle mutation is rejected: a snapshot may
+not be restored over a live ledger, a snapshot without session identity is
+refused, and an unsupported schema version fails closed.
+-}
+t15_crossSessionMutationRejected : Test
+t15_crossSessionMutationRejected =
+    test "T15 cross-session mutation is rejected" <|
+        \_ ->
+            let
+                live =
+                    startWith [ itemSpec "i1" [] ]
+
+                snapshot =
+                    { live | revision = 4 }
+
+                wrongSchema =
+                    { snapshot | schemaVersion = 99 }
+
+                noSession =
+                    { snapshot | sessionId = "" }
+            in
+            Expect.all
+                [ \_ -> Expect.equal (RefuseTransition AlreadyInitialized) (effectOf (RestoreSnapshot snapshot) live)
+                , \_ ->
+                    Expect.equal
+                        (RefuseTransition (SnapshotSchemaUnsupported 99))
+                        (effectOf (RestoreSnapshot wrongSchema) emptyModel)
+                , \_ ->
+                    case effectOf (RestoreSnapshot noSession) emptyModel of
+                        RefuseTransition (SessionMismatch "" _) ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a session-mismatch refusal, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T18 — a model-authored completion claim cannot manufacture a host receipt.
+-}
+t18_modelAssertionCannotManufactureReceipt : Test
+t18_modelAssertionCannotManufactureReceipt =
+    test "T18 a model completion claim is not a verification receipt" <|
+        \_ ->
+            let
+                awaiting =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "i1"
+                        |> requestVerificationStep "i1"
+
+                claimed =
+                    effectOf
+                        (ConsumeVerification
+                            { expectRevision = awaiting.revision
+                            , itemId = "i1"
+                            , receiptId = "model-says-done"
+                            , source = AssertedByModel
+                            , verdict = VerdictVerified
+                            }
+                        )
+                        awaiting
+
+                structural =
+                    effectOf
+                        (ConsumeVerification
+                            { expectRevision = awaiting.revision
+                            , itemId = "i1"
+                            , receiptId = "children-all-verified"
+                            , source = InferredFromStructure
+                            , verdict = VerdictVerified
+                            }
+                        )
+                        awaiting
+            in
+            Expect.all
+                [ \_ ->
+                    case claimed of
+                        RefuseTransition (VerificationNotFromHost "model_assertion") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a model-assertion refusal, got " ++ Debug.toString other)
+                , \_ ->
+                    case structural of
+                        RefuseTransition (VerificationNotFromHost "structure") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a structural refusal, got " ++ Debug.toString other)
+                , \_ -> expectItem "i1" awaiting (\item -> Expect.equal AwaitingVerification item.state)
+                , \_ -> expectItem "i1" awaiting (\item -> Expect.equal [] item.receipts)
+                ]
+                ()
+
+
+{-| T20 — determinism: the same initial state and the same ordered input events
+yield an identical canonical snapshot (structural equality AND identical wire
+bytes), including when a refused operation is interleaved.
+-}
+t20_deterministicSnapshots : Test
+t20_deterministicSnapshots =
+    test "T20 identical inputs yield identical canonical snapshots" <|
+        \_ ->
+            let
+                sequence =
+                    [ \model -> selectStep "i1" model
+                    , \model -> checkpointStep "i1" model
+                    , \model -> step (\_ -> SelectItem { expectRevision = 99, itemId = "i1" }) model
+                    , \model -> yieldStep "i1" QuantumYield model
+                    , \model -> observeStep "i1" [ "evidence:x" ] True model
+                    ]
+
+                run =
+                    List.foldl (\next model -> next model)
+                        (startWith [ itemSpec "i1" [] ])
+
+                first =
+                    run sequence
+
+                second =
+                    run sequence
+            in
+            Expect.all
+                [ \_ -> Expect.equal first second
+                , \_ -> Expect.equal (encodeToString first) (encodeToString second)
+                ]
+                ()
+

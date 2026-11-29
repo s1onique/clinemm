@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01",
+  "kind": "file",
+  "title": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01: Elm Task Work Ledger kernel, durable snapshot carrier, host verification binding, production coordinator and executable qualification",
+  "relative_path": "docs/acts/ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01/REPORT.md",
+  "sha256": "fa66a92d17a47529a0af14e21e9abae331491e8ed679dbb2aae9040e5d16a12d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 14649,
+  "source_head": "63c8027296e520d6277c253a94c6afdc49f0991c",
+  "verified": true
+}

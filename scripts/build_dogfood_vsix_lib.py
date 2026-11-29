@@ -596,6 +596,21 @@ _ELM_KERNELS: list = [
         "vsix_entry": "extension/runtime-assets/deferred-completion-barrier.js",
         "vsix_sha_entry": "extension/runtime-assets/deferred-completion-barrier.js.sha256",
     },
+    {
+        # ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
+        # the Task Work Ledger transition kernel. Mirrors the other kernel rows
+        # exactly; the extension pins the same `runtime-assets/` path at
+        # activation (see `apps/vscode/src/extension.ts`).
+        "name": "task-work-ledger",
+        "build_script": "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+        "source_js": "elm/task-work-ledger/vendor/task-work-ledger.js",
+        "source_sha": "elm/task-work-ledger/vendor/task-work-ledger.js.sha256",
+        "staged_dir": "runtime-assets",
+        "staged_name": "task-work-ledger.js",
+        "staged_sha_name": "task-work-ledger.js.sha256",
+        "vsix_entry": "extension/runtime-assets/task-work-ledger.js",
+        "vsix_sha_entry": "extension/runtime-assets/task-work-ledger.js.sha256",
+    },
 ]
 
 # Backwards-compatible single-kernel constants — preserved because

@@ -81,6 +81,7 @@ import { resolveExperimentalSandboxMode } from "./sandbox-policy"
 import { buildSapProviderConfig, type SapProviderConfig } from "./sap-config"
 import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } from "./session-auto-approval"
 import type { SdkSessionHost } from "./session-host"
+import { allowsBoundedObjectiveRecovery } from "./task-work-ledger/session-binding"
 
 // ---------------------------------------------------------------------------
 // Types
@@ -1681,7 +1682,13 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 					// per-invocation deliberate choice, it cannot be
 					// enabled by accident by a workspace or a project
 					// file, and it is absent from every ordinary session.
-					...(isBoundedObjectiveDogfoodEnabled()
+					// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
+					// MUTUAL EXCLUSION. The Task Work Ledger and the predecessor
+					// R2 bounded-objective recovery are two competing recovery
+					// architectures. With TWL opted in the R2 policy key is
+					// ABSENT, so no selection inference, no objective projection
+					// and no second planning request exist for that activation.
+					...(isBoundedObjectiveDogfoodEnabled() && allowsBoundedObjectiveRecovery()
 						? {
 								boundedObjectivePolicy: {
 									enabled: true,

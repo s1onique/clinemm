@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOW-R2-VERIFIED-RECOVERY-SCOPE-CORRECTION-01",
+  "title": "Missing verifyObjective proves verified recovery is unreachable through that authority, not that exhaustion is the only possible terminal outcome",
+  "summary": "CORRECTION to ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01: the reconnaissance claimed that with no host verifyObjective the ONLY reachable terminal verdict for any bounded objective is objective_rounds_exhausted_without_verification. What the production policy actually establishes is narrower and is what the code shows: (a) isBoundedObjectiveVerified can only return true from a host_verdict, and production supplies no verifyObjective, so verified recovery is unreachable THROUGH THAT AUTHORITY; (b) the expired-objective branch is entered when the objective round budget is reached, so exhaustion-without-verification is the outcome when execution reaches its round limit. Other terminal paths (run end before the limit, cancellation, task abort) close the objective with their own reasons and are not established as unreachable. Bounded evidence correction only; no source behaviour changes.",
+  "relative_path": "sdk/packages/agents/src/agent-runtime.ts",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

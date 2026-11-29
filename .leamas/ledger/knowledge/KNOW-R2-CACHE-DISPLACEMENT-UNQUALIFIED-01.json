@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOW-R2-CACHE-DISPLACEMENT-UNQUALIFIED-01",
+  "title": "R2 system-prompt rewriting proves prefix modification; cache displacement and attributable latency remain unqualified",
+  "summary": "CORRECTION to ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01 W5.2: the reconnaissance asserted that activation and de-activation each invalidate the whole provider prefix and that the 8 objective rounds plus the return-to-parent rewrite are a measurable, repeated penalty, citing one session whose steady-state prefix was ~98 percent cache-read. The code establishes only that projectActiveBoundedObjective modifies the system prompt (the cached prefix region) and therefore MODIFIES THE PREFIX. Actual cache displacement per request, and any attributable latency or cost, require correlated provider-side cache evidence for those specific requests; the single session cache-read ratio does not attribute displacement or latency to the rewrite. Treat cache displacement and latency as UNQUALIFIED until correlated evidence exists. Bounded evidence correction only; the successor design constraint it motivated (stable tool schema, incremental suffix projection, one mutation per checkpoint) is retained as a design choice, not as a measured effect.",
+  "relative_path": "sdk/packages/agents/src/agent-runtime.ts",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

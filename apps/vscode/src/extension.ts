@@ -118,6 +118,7 @@ import {
 	clearExtensionSideTaskHeaderSelectorInputDiagnostic,
 	dumpExtensionSideTaskHeaderSelectorInputDiagnostic,
 } from "@/sdk/task-header-selector-input-capture-runtime"
+import { setTaskWorkLedgerProductionKernelPath } from "@/sdk/task-work-ledger/kernel-path"
 import {
 	dumpExtensionSideTurnStateWriterProvenanceDiagnostic,
 	toggleTurnStateWriterProvenanceDiagnosticWorkspaceEnabled,
@@ -783,6 +784,16 @@ export async function activate(context: vscode.ExtensionContext) {
 	setDeferredCompletionBarrierElmProductionKernelPath(
 		path.join(context.extensionUri.fsPath, "runtime-assets", "deferred-completion-barrier.js"),
 	)
+	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
+	// pin the production kernel path for the Task Work Ledger transition
+	// kernel. Mirrors the activation wiring of the other kernels (the last
+	// row of `_ELM_KERNELS` in `scripts/build_dogfood_vsix_lib.py` stages it
+	// into the VSIX at `extension/runtime-assets/task-work-ledger.js`). The
+	// pin is set BEFORE any ledger can be opened, so the loader reads the
+	// staged runtime asset rather than a non-shipped source-tree path.
+	// TWL itself stays OFF unless the operator opts in
+	// (`CLINEMM_TASK_WORK_LEDGER`).
+	setTaskWorkLedgerProductionKernelPath(path.join(context.extensionUri.fsPath, "runtime-assets", "task-work-ledger.js"))
 	if (elmAuthorityActivation.enabled) {
 		Logger.log(`[ELM-AUTHORITY] enabled=true kernelPath=${elmAuthorityActivation.kernelPath}`)
 	} else {

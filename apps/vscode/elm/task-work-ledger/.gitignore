@@ -1,0 +1,16 @@
+# Elm build artifacts and local package cache.
+# Source files (src/, tests/, elm.json, scripts/) are tracked.
+# The compiled JS is reproducible via `scripts/build-elm.sh`.
+
+# Cache of staged packages.
+.elm-home/
+
+# Elm compiler's own scratch directory.
+elm-stuff/
+tests/elm-stuff/
+
+# Generated JS artifacts (produced by `elm make`).
+vendor/*.js
+vendor/*.sha256
+!vendor/.gitkeep
+!vendor/elm.version

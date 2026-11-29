@@ -1,0 +1,908 @@
+module Codec exposing
+    ( decoder
+    , encodeModel
+    , modelDecoder
+    , encodeEffect
+    , encodeProjection
+    , violationLabel
+    )
+
+{-| Wire codec for the Task Work Ledger kernel.
+
+ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01.
+
+Two JSON surfaces:
+
+  - **inbound** (`decoder`) — one tagged operation per message. An unknown tag
+    is a decode error, which the host treats as a closed failure, never as a
+    silent no-op;
+  - **outbound** (`encodeModel`, `encodeEffect`, `encodeProjection`) — the
+    canonical snapshot, the predicted effect, and a bounded operator
+    projection.
+
+`modelDecoder` is the persistence-restore surface. It is strictly versioned by
+the snapshot's own `schemaVersion` field; a snapshot that does not decode is a
+closed failure on the host side.
+-}
+
+import Domain exposing (..)
+import Json.Decode as Decode exposing (Decoder)
+import Json.Encode as Encode exposing (Value)
+
+
+
+-- ---------------------------------------------------------------------------
+-- Encode helpers
+-- ---------------------------------------------------------------------------
+
+
+encodeMaybe : (a -> Value) -> Maybe a -> Value
+encodeMaybe encoder maybe =
+    case maybe of
+        Just value ->
+            encoder value
+
+        Nothing ->
+            Encode.null
+
+
+encodeStringList : List String -> Value
+encodeStringList values =
+    Encode.list Encode.string values
+
+
+encodeState : WorkState -> Value
+encodeState state =
+    Encode.string (workStateName state)
+
+
+encodeVerdict : Verdict -> Value
+encodeVerdict verdict =
+    Encode.string (verdictName verdict)
+
+
+encodeSource : VerificationSource -> Value
+encodeSource source =
+    Encode.string (verificationSourceName source)
+
+
+terminalReasonOf : TerminalDisposition -> String
+terminalReasonOf disposition =
+    case disposition of
+        DispositionCancelled reason ->
+            reason
+
+        DispositionPartial reason ->
+            reason
+
+        DispositionScopeWithdrawn reason ->
+            reason
+
+        DispositionCompleted reason ->
+            reason
+
+
+encodeStatus : LedgerStatus -> Value
+encodeStatus status =
+    case status of
+        Uninitialized ->
+            Encode.object [ ( "kind", Encode.string "uninitialized" ) ]
+
+        Initialized ->
+            Encode.object [ ( "kind", Encode.string "initialized" ) ]
+
+        Terminal disposition ->
+            Encode.object
+                [ ( "kind", Encode.string "terminal" )
+                , ( "disposition", Encode.string (terminalDispositionName disposition) )
+                , ( "reason", Encode.string (terminalReasonOf disposition) )
+                ]
+
+
+encodeCheckpoint : Checkpoint -> Value
+encodeCheckpoint checkpoint =
+    Encode.object
+        [ ( "checkpointId", Encode.string checkpoint.checkpointId )
+        , ( "summary", Encode.string checkpoint.summary )
+        , ( "evidenceRefs", encodeStringList checkpoint.evidenceRefs )
+        , ( "nextAction", encodeMaybe Encode.string checkpoint.nextAction )
+        , ( "revision", Encode.int checkpoint.revision )
+        ]
+
+
+encodeReceipt : Receipt -> Value
+encodeReceipt receipt =
+    Encode.object
+        [ ( "receiptId", Encode.string receipt.receiptId )
+        , ( "itemId", Encode.string receipt.itemId )
+        , ( "source", encodeSource receipt.source )
+        , ( "verdict", encodeVerdict receipt.verdict )
+        , ( "revision", Encode.int receipt.revision )
+        ]
+
+
+encodeParent : ParentAuthority -> Value
+encodeParent parent =
+    Encode.object
+        [ ( "objective", Encode.string parent.objective )
+        , ( "completionCondition", encodeMaybe Encode.string parent.completionCondition )
+        ]
+
+
+encodeQuantum : Quantum -> Value
+encodeQuantum quantum =
+    Encode.object
+        [ ( "roundsUsed", Encode.int quantum.roundsUsed )
+        , ( "roundLimit", Encode.int quantum.roundLimit )
+        ]
+
+
+encodeWorkItem : WorkItem -> Value
+encodeWorkItem item =
+    Encode.object
+        [ ( "itemId", Encode.string item.itemId )
+        , ( "parentItemId", encodeMaybe Encode.string item.parentItemId )
+        , ( "title", Encode.string item.title )
+        , ( "state", encodeState item.state )
+        , ( "dependencies", encodeStringList item.dependencies )
+        , ( "blockers", encodeStringList item.blockers )
+        , ( "evidenceRefs", encodeStringList item.evidenceRefs )
+        , ( "checkpoint", encodeMaybe encodeCheckpoint item.checkpoint )
+        , ( "nextAction", encodeMaybe Encode.string item.nextAction )
+        , ( "verificationCondition", encodeMaybe Encode.string item.verificationCondition )
+        , ( "receipts", Encode.list encodeReceipt item.receipts )
+        , ( "childItemIds", encodeStringList item.childItemIds )
+        , ( "withdrawalReason", encodeMaybe Encode.string item.withdrawalReason )
+        , ( "yieldCount", Encode.int item.yieldCount )
+        , ( "createdRevision", Encode.int item.createdRevision )
+        , ( "updatedRevision", Encode.int item.updatedRevision )
+        ]
+
+
+encodeModel : Model -> Value
+encodeModel model =
+    Encode.object
+        [ ( "schemaVersion", Encode.int model.schemaVersion )
+        , ( "sessionId", Encode.string model.sessionId )
+        , ( "taskId", Encode.string model.taskId )
+        , ( "revision", Encode.int model.revision )
+        , ( "status", encodeStatus model.status )
+        , ( "parent", encodeMaybe encodeParent model.parent )
+        , ( "items", Encode.list encodeWorkItem model.items )
+        , ( "activeItemId", encodeMaybe Encode.string model.activeItemId )
+        , ( "quantum", encodeQuantum model.quantum )
+        , ( "suspended", Encode.bool model.suspended )
+        , ( "lastTransitionId", encodeMaybe Encode.string model.lastTransitionId )
+        , ( "terminalReason", encodeMaybe Encode.string model.terminalReason )
+        ]
+
+
+holdName : HoldReason -> String
+holdName hold =
+    case hold of
+        UnfinishedMandatoryItems _ ->
+            "unfinished_mandatory_items"
+
+        ItemsAwaitingVerification _ ->
+            "items_awaiting_verification"
+
+        BlockedItems _ ->
+            "blocked_items"
+
+        ParentCompletionConditionUnverified ->
+            "parent_completion_condition_unverified"
+
+        NoAuthorizedHostVerifier ->
+            "no_authorized_host_verifier"
+
+
+holdCount : HoldReason -> Int
+holdCount hold =
+    case hold of
+        UnfinishedMandatoryItems count ->
+            count
+
+        ItemsAwaitingVerification count ->
+            count
+
+        BlockedItems count ->
+            count
+
+        ParentCompletionConditionUnverified ->
+            0
+
+        NoAuthorizedHostVerifier ->
+            0
+
+
+encodeEffect : Effect -> Value
+encodeEffect effect =
+    case effect of
+        PersistSnapshot revision transitionId ->
+            Encode.object
+                [ ( "kind", Encode.string "persist_snapshot" )
+                , ( "revision", Encode.int revision )
+                , ( "transitionId", Encode.string transitionId )
+                ]
+
+        YieldToParent disposition itemId revision ->
+            Encode.object
+                [ ( "kind", Encode.string "yield_to_parent" )
+                , ( "disposition", Encode.string disposition )
+                , ( "itemId", Encode.string itemId )
+                , ( "revision", Encode.int revision )
+                ]
+
+        AuthorizeParentCompletion revision ->
+            Encode.object
+                [ ( "kind", Encode.string "authorize_parent_completion" )
+                , ( "revision", Encode.int revision )
+                ]
+
+        HoldParentCompletion reasonText hold ->
+            Encode.object
+                [ ( "kind", Encode.string "hold_parent_completion" )
+                , ( "reason", Encode.string reasonText )
+                , ( "hold", Encode.string (holdName hold) )
+                , ( "count", Encode.int (holdCount hold) )
+                ]
+
+        RefuseTransition violation ->
+            Encode.object
+                [ ( "kind", Encode.string "refuse_transition" )
+                , ( "violation", Encode.string (violationLabel violation) )
+                ]
+
+        NoEffect ->
+            Encode.object [ ( "kind", Encode.string "no_effect" ) ]
+
+
+{-| The violation label is the stable diagnostic name plus the offending
+identity, so the host can log an exact refusal without inspecting the model.
+-}
+violationLabel : Violation -> String
+violationLabel violation =
+    case violation of
+        StaleRevision expected actual ->
+            "stale_revision:" ++ String.fromInt expected ++ ":" ++ String.fromInt actual
+
+        UnknownItem itemId ->
+            "unknown_item:" ++ itemId
+
+        DuplicateItemId itemId ->
+            "duplicate_item_id:" ++ itemId
+
+        DuplicateActiveExecution itemId ->
+            "duplicate_active_execution:" ++ itemId
+
+        CyclicDependency itemId ->
+            "cyclic_dependency:" ++ itemId
+
+        SelfDependency itemId ->
+            "self_dependency:" ++ itemId
+
+        VerificationNotFromHost source ->
+            "verification_not_from_host:" ++ source
+
+        VerificationWithoutRequest itemId ->
+            "verification_without_request:" ++ itemId
+
+        QuantumExpiryAsCompletion itemId ->
+            "quantum_expiry_as_completion:" ++ itemId
+
+        SilentDeletion itemId ->
+            "silent_deletion:" ++ itemId
+
+        ImplicitScopeExpansion itemId ->
+            "implicit_scope_expansion:" ++ itemId
+
+        ItemNotEligible itemId ->
+            "item_not_eligible:" ++ itemId
+
+        UnresolvedBlockers itemId ->
+            "unresolved_blockers:" ++ itemId
+
+        DuplicateReceipt receiptId ->
+            "duplicate_receipt:" ++ receiptId
+
+        SnapshotSchemaUnsupported version ->
+            "snapshot_schema_unsupported:" ++ String.fromInt version
+
+        TerminalLedgerFrozen disposition ->
+            "terminal_ledger_frozen:" ++ disposition
+
+        SessionMismatch expected actual ->
+            "session_mismatch:" ++ expected ++ ":" ++ actual
+
+        BreakdownTooLarge count ->
+            "breakdown_too_large:" ++ String.fromInt count
+
+        CompletionFromChildrenOnly itemId ->
+            "completion_from_children_only:" ++ itemId
+
+        UninitializedLedger ->
+            "uninitialized_ledger"
+
+        AlreadyInitialized ->
+            "already_initialized"
+
+        MissingParentAuthority ->
+            "missing_parent_authority"
+
+        EmptyObjective ->
+            "empty_objective"
+
+
+{-| Bounded operator projection: the smallest useful visible surface (W9).
+
+No React state machine reads the ledger directly; this projection is what the
+host publishes.
+-}
+encodeProjection : Model -> Value
+encodeProjection model =
+    let
+        current =
+            case model.activeItemId of
+                Just itemId ->
+                    case findItem itemId model of
+                        Just item ->
+                            Encode.string item.title
+
+                        Nothing ->
+                            Encode.null
+
+                Nothing ->
+                    Encode.null
+
+        checkpointSummary =
+            List.head
+                (List.filterMap
+                    (\item -> Maybe.map .summary item.checkpoint)
+                    (outstandingItems model)
+                )
+    in
+    Encode.object
+        [ ( "schemaVersion", Encode.int model.schemaVersion )
+        , ( "sessionId", Encode.string model.sessionId )
+        , ( "taskId", Encode.string model.taskId )
+        , ( "revision", Encode.int model.revision )
+        , ( "activeObjective", encodeMaybe Encode.string (activeObjective model) )
+        , ( "verifiedCount", Encode.int (verifiedCount model) )
+        , ( "outstandingCount", Encode.int (List.length (outstandingItems model)) )
+        , ( "blockedCount", Encode.int (blockedCount model) )
+        , ( "currentItem", current )
+        , ( "currentCheckpoint", encodeMaybe Encode.string checkpointSummary )
+        , ( "suspended", Encode.bool model.suspended )
+        , ( "terminal"
+          , case model.status of
+                Terminal disposition ->
+                    Encode.string (terminalDispositionName disposition)
+
+                _ ->
+                    Encode.null
+          )
+        , ( "mandatoryOutstanding", encodeStringList (mandatoryOutstanding model) )
+        ]
+
+
+
+-- ---------------------------------------------------------------------------
+-- Decode helpers
+-- ---------------------------------------------------------------------------
+
+
+decodeState : Decoder WorkState
+decodeState =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "pending" ->
+                        Decode.succeed Pending
+
+                    "in_progress" ->
+                        Decode.succeed InProgress
+
+                    "blocked" ->
+                        Decode.succeed Blocked
+
+                    "awaiting_verification" ->
+                        Decode.succeed AwaitingVerification
+
+                    "verified" ->
+                        Decode.succeed Verified
+
+                    "decomposed" ->
+                        Decode.succeed Decomposed
+
+                    "withdrawn" ->
+                        Decode.succeed Withdrawn
+
+                    other ->
+                        Decode.fail ("unknown work state: " ++ other)
+            )
+
+
+decodeVerdict : Decoder Verdict
+decodeVerdict =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "verified" ->
+                        Decode.succeed VerdictVerified
+
+                    "unverified" ->
+                        Decode.succeed VerdictUnverified
+
+                    "unavailable" ->
+                        Decode.succeed VerdictUnavailable
+
+                    other ->
+                        Decode.fail ("unknown verdict: " ++ other)
+            )
+
+
+decodeSource : Decoder VerificationSource
+decodeSource =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "host_observation" ->
+                        Decode.succeed VerifiedByHostObservation
+
+                    "model_assertion" ->
+                        Decode.succeed AssertedByModel
+
+                    "command_exit" ->
+                        Decode.succeed InferredFromCommandExit
+
+                    "structure" ->
+                        Decode.succeed InferredFromStructure
+
+                    other ->
+                        Decode.fail ("unknown verification source: " ++ other)
+            )
+
+
+terminalDispositionFrom : String -> String -> TerminalDisposition
+terminalDispositionFrom disposition reason =
+    case disposition of
+        "cancelled" ->
+            DispositionCancelled reason
+
+        "partial" ->
+            DispositionPartial reason
+
+        "scope_withdrawn" ->
+            DispositionScopeWithdrawn reason
+
+        _ ->
+            DispositionCompleted reason
+
+
+decodeStatus : Decoder LedgerStatus
+decodeStatus =
+    Decode.field "kind" Decode.string
+        |> Decode.andThen
+            (\kind ->
+                case kind of
+                    "uninitialized" ->
+                        Decode.succeed Uninitialized
+
+                    "initialized" ->
+                        Decode.succeed Initialized
+
+                    "terminal" ->
+                        Decode.map2
+                            (\disposition reason -> Terminal (terminalDispositionFrom disposition reason))
+                            (Decode.field "disposition" Decode.string)
+                            (Decode.field "reason" Decode.string)
+
+                    other ->
+                        Decode.fail ("unknown ledger status: " ++ other)
+            )
+
+
+decodeStringList : Decoder (List String)
+decodeStringList =
+    Decode.list Decode.string
+
+
+decodeCheckpoint : Decoder Checkpoint
+decodeCheckpoint =
+    Decode.map5 Checkpoint
+        (Decode.field "checkpointId" Decode.string)
+        (Decode.field "summary" Decode.string)
+        (Decode.field "evidenceRefs" decodeStringList)
+        (Decode.maybe (Decode.field "nextAction" Decode.string))
+        (Decode.field "revision" Decode.int)
+
+
+decodeReceipt : Decoder Receipt
+decodeReceipt =
+    Decode.map5 Receipt
+        (Decode.field "receiptId" Decode.string)
+        (Decode.field "itemId" Decode.string)
+        (Decode.field "source" decodeSource)
+        (Decode.field "verdict" decodeVerdict)
+        (Decode.field "revision" Decode.int)
+
+
+type alias ItemHead =
+    { itemId : String
+    , parentItemId : Maybe String
+    , title : String
+    , state : WorkState
+    , dependencies : List String
+    }
+
+
+type alias ItemBody =
+    { blockers : List String
+    , evidenceRefs : List String
+    , checkpoint : Maybe Checkpoint
+    , nextAction : Maybe String
+    , verificationCondition : Maybe String
+    }
+
+
+type alias ItemTail =
+    { receipts : List Receipt
+    , childItemIds : List String
+    , withdrawalReason : Maybe String
+    , yieldCount : Int
+    , createdRevision : Int
+    , updatedRevision : Int
+    }
+
+
+decodeItemHead : Decoder ItemHead
+decodeItemHead =
+    Decode.map5 ItemHead
+        (Decode.field "itemId" Decode.string)
+        (Decode.maybe (Decode.field "parentItemId" Decode.string))
+        (Decode.field "title" Decode.string)
+        (Decode.field "state" decodeState)
+        (Decode.field "dependencies" decodeStringList)
+
+
+decodeItemBody : Decoder ItemBody
+decodeItemBody =
+    Decode.map5 ItemBody
+        (Decode.field "blockers" decodeStringList)
+        (Decode.field "evidenceRefs" decodeStringList)
+        (Decode.maybe (Decode.field "checkpoint" decodeCheckpoint))
+        (Decode.maybe (Decode.field "nextAction" Decode.string))
+        (Decode.maybe (Decode.field "verificationCondition" Decode.string))
+
+
+decodeItemTail : Decoder ItemTail
+decodeItemTail =
+    Decode.map6 ItemTail
+        (Decode.field "receipts" (Decode.list decodeReceipt))
+        (Decode.field "childItemIds" decodeStringList)
+        (Decode.maybe (Decode.field "withdrawalReason" Decode.string))
+        (Decode.field "yieldCount" Decode.int)
+        (Decode.field "createdRevision" Decode.int)
+        (Decode.field "updatedRevision" Decode.int)
+
+
+assembleItem : ItemHead -> ItemBody -> ItemTail -> WorkItem
+assembleItem head body tail =
+    { itemId = head.itemId
+    , parentItemId = head.parentItemId
+    , title = head.title
+    , state = head.state
+    , dependencies = head.dependencies
+    , blockers = body.blockers
+    , evidenceRefs = body.evidenceRefs
+    , checkpoint = body.checkpoint
+    , nextAction = body.nextAction
+    , verificationCondition = body.verificationCondition
+    , receipts = tail.receipts
+    , childItemIds = tail.childItemIds
+    , withdrawalReason = tail.withdrawalReason
+    , yieldCount = tail.yieldCount
+    , createdRevision = tail.createdRevision
+    , updatedRevision = tail.updatedRevision
+    }
+
+
+decodeItem : Decoder WorkItem
+decodeItem =
+    Decode.map3 assembleItem decodeItemHead decodeItemBody decodeItemTail
+
+
+decodeParent : Decoder ParentAuthority
+decodeParent =
+    Decode.map2 ParentAuthority
+        (Decode.field "objective" Decode.string)
+        (Decode.maybe (Decode.field "completionCondition" Decode.string))
+
+
+decodeQuantum : Decoder Quantum
+decodeQuantum =
+    Decode.map2 Quantum
+        (Decode.field "roundsUsed" Decode.int)
+        (Decode.field "roundLimit" Decode.int)
+
+
+{-| The persistence-restore surface. Strict: an unknown enum member or a
+missing required field fails closed.
+-}
+modelDecoder : Decoder Model
+modelDecoder =
+    Decode.map3 assembleModel decodeModelHead decodeModelBody decodeModelTail
+
+
+type alias ModelHead =
+    { schemaVersion : Int
+    , sessionId : String
+    , taskId : String
+    , revision : Int
+    , status : LedgerStatus
+    }
+
+
+type alias ModelBody =
+    { parent : Maybe ParentAuthority
+    , items : List WorkItem
+    , activeItemId : Maybe String
+    , quantum : Quantum
+    }
+
+
+type alias ModelTail =
+    { suspended : Bool
+    , lastTransitionId : Maybe String
+    , terminalReason : Maybe String
+    }
+
+
+decodeModelHead : Decoder ModelHead
+decodeModelHead =
+    Decode.map5 ModelHead
+        (Decode.field "schemaVersion" Decode.int)
+        (Decode.field "sessionId" Decode.string)
+        (Decode.field "taskId" Decode.string)
+        (Decode.field "revision" Decode.int)
+        (Decode.field "status" decodeStatus)
+
+
+decodeModelBody : Decoder ModelBody
+decodeModelBody =
+    Decode.map4 ModelBody
+        (Decode.maybe (Decode.field "parent" decodeParent))
+        (Decode.field "items" (Decode.list decodeItem))
+        (Decode.maybe (Decode.field "activeItemId" Decode.string))
+        (Decode.field "quantum" decodeQuantum)
+
+
+decodeModelTail : Decoder ModelTail
+decodeModelTail =
+    Decode.map3 ModelTail
+        (Decode.field "suspended" Decode.bool)
+        (Decode.maybe (Decode.field "lastTransitionId" Decode.string))
+        (Decode.maybe (Decode.field "terminalReason" Decode.string))
+
+
+assembleModel : ModelHead -> ModelBody -> ModelTail -> Model
+assembleModel head body tail =
+    { schemaVersion = head.schemaVersion
+    , sessionId = head.sessionId
+    , taskId = head.taskId
+    , revision = head.revision
+    , status = head.status
+    , parent = body.parent
+    , items = body.items
+    , activeItemId = body.activeItemId
+    , quantum = body.quantum
+    , suspended = tail.suspended
+    , lastTransitionId = tail.lastTransitionId
+    , terminalReason = tail.terminalReason
+    }
+
+
+
+-- ---------------------------------------------------------------------------
+-- Inbound message decoder
+-- ---------------------------------------------------------------------------
+
+
+decodeItemSpec : Decoder ItemSpec
+decodeItemSpec =
+    Decode.map6 ItemSpec
+        (Decode.field "itemId" Decode.string)
+        (Decode.maybe (Decode.field "parentItemId" Decode.string))
+        (Decode.field "title" Decode.string)
+        (Decode.oneOf
+            [ Decode.field "dependencies" decodeStringList
+            , Decode.succeed []
+            ]
+        )
+        (Decode.maybe (Decode.field "verificationCondition" Decode.string))
+        (Decode.maybe (Decode.field "nextAction" Decode.string))
+
+
+decodeItemSpecs : Decoder (List ItemSpec)
+decodeItemSpecs =
+    Decode.oneOf
+        [ Decode.field "items" (Decode.list decodeItemSpec)
+        , Decode.succeed []
+        ]
+
+
+decodeDisposition : Decoder QuantumDisposition
+decodeDisposition =
+    Decode.field "disposition" Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "continue" ->
+                        Decode.succeed QuantumContinue
+
+                    "yield" ->
+                        Decode.succeed QuantumYield
+
+                    "block" ->
+                        Decode.oneOf
+                            [ Decode.map QuantumBlock (Decode.field "reason" Decode.string)
+                            , Decode.succeed (QuantumBlock "unspecified")
+                            ]
+
+                    "refine" ->
+                        Decode.succeed QuantumRefine
+
+                    other ->
+                        Decode.fail ("unknown quantum disposition: " ++ other)
+            )
+
+
+{-| Inbound operations. Each tag maps to exactly one kernel operation.
+Unknown tags fail closed.
+-}
+decoder : Decoder Msg
+decoder =
+    Decode.field "tag" Decode.string
+        |> Decode.andThen
+            (\tag ->
+                case tag of
+                    "initialize" ->
+                        Decode.map6 InitPayload
+                            (Decode.field "sessionId" Decode.string)
+                            (Decode.field "taskId" Decode.string)
+                            (Decode.field "objective" Decode.string)
+                            (Decode.maybe (Decode.field "completionCondition" Decode.string))
+                            (Decode.oneOf
+                                [ Decode.field "roundLimit" Decode.int
+                                , Decode.succeed initialQuantumLimit
+                                ]
+                            )
+                            decodeItemSpecs
+                            |> Decode.map Initialize
+
+                    "restore_snapshot" ->
+                        Decode.field "snapshot" modelDecoder
+                            |> Decode.map RestoreSnapshot
+
+                    "propose_breakdown" ->
+                        Decode.map3 BreakdownPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "parentItemId" Decode.string)
+                            decodeItemSpecs
+                            |> Decode.map ProposeBreakdown
+
+                    "decompose_item" ->
+                        Decode.map3 DecomposePayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            decodeItemSpecs
+                            |> Decode.map DecomposeItem
+
+                    "select_item" ->
+                        Decode.map2 SelectPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            |> Decode.map SelectItem
+
+                    "observe_progress" ->
+                        Decode.map4 ObservePayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.oneOf
+                                [ Decode.field "evidenceRefs" decodeStringList
+                                , Decode.succeed []
+                                ]
+                            )
+                            (Decode.oneOf
+                                [ Decode.field "evidenceBearing" Decode.bool
+                                , Decode.succeed False
+                                ]
+                            )
+                            |> Decode.map ObserveProgress
+
+                    "checkpoint_item" ->
+                        Decode.map6 CheckpointPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.field "checkpointId" Decode.string)
+                            (Decode.field "summary" Decode.string)
+                            (Decode.oneOf
+                                [ Decode.field "evidenceRefs" decodeStringList
+                                , Decode.succeed []
+                                ]
+                            )
+                            (Decode.maybe (Decode.field "nextAction" Decode.string))
+                            |> Decode.map CheckpointItem
+
+                    "yield_quantum" ->
+                        Decode.map3 YieldPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            decodeDisposition
+                            |> Decode.map YieldQuantum
+
+                    "block_item" ->
+                        Decode.map3 BlockPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.oneOf
+                                [ Decode.field "blockers" decodeStringList
+                                , Decode.succeed []
+                                ]
+                            )
+                            |> Decode.map BlockItem
+
+                    "unblock_item" ->
+                        Decode.map3 UnblockPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.oneOf
+                                [ Decode.field "resolved" decodeStringList
+                                , Decode.succeed []
+                                ]
+                            )
+                            |> Decode.map UnblockItem
+
+                    "request_verification" ->
+                        Decode.map2 RequestVerificationPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            |> Decode.map RequestVerification
+
+                    "consume_verification" ->
+                        Decode.map5 ConsumeVerificationPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.field "receiptId" Decode.string)
+                            (Decode.field "source" decodeSource)
+                            (Decode.field "verdict" decodeVerdict)
+                            |> Decode.map ConsumeVerification
+
+                    "withdraw_item" ->
+                        Decode.map3 WithdrawPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.field "reason" Decode.string)
+                            |> Decode.map WithdrawItem
+
+                    "cancel" ->
+                        Decode.map2 CancelPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "reason" Decode.string)
+                            |> Decode.map Cancel
+
+                    "suspend" ->
+                        Decode.succeed Suspend
+
+                    "resume" ->
+                        Decode.succeed Resume
+
+                    "evaluate_completion" ->
+                        Decode.succeed EvaluateCompletion
+
+                    other ->
+                        Decode.fail ("unknown task work ledger operation: " ++ other)
+            )

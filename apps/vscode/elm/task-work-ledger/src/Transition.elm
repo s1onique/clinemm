@@ -1,0 +1,1284 @@
+module Transition exposing
+    ( apply
+    , violationName
+    , holdReasonName
+    , effectName
+    )
+
+{-| The Task Work Ledger transition kernel.
+
+ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01. Frozen contract: `TWL-CONTRACT-FREEZE-01`.
+
+This is the SOLE engineering-transition authority for TWL. There is no parallel
+TypeScript reducer and no structural fallback: a transition the kernel refuses
+leaves the canonical model byte-identical and returns `RefuseTransition`.
+
+`apply` is the only entry point. Each operation is a `Result Violation` step:
+
+  - a refused step returns the UNCHANGED input model (no partial mutation, no
+    revision bump) plus `RefuseTransition violation`;
+  - an accepted step returns the candidate model plus a predicted effect.
+
+The candidate only becomes durable when the host persists it AND the
+acknowledgement matches the candidate's `(sessionId, transitionId, revision)`.
+The kernel never assumes that happened — `PersistSnapshot` is a prediction, not
+a fact.
+
+Invariants enforced here (each has an explicit `Violation`): no silent item
+deletion, no implicit scope expansion, no duplicate active execution, no cyclic
+or self dependency, no stale-revision mutation, no verification from model
+assertion / command exit / structure, no verification without a request, no
+completion merely because children were created, no quantum expiration treated
+as completion, and no new execution authority from persisted state.
+-}
+
+import Domain exposing (..)
+
+
+{-| The single pure transition function.
+-}
+apply : Msg -> Model -> ( Model, Effect )
+apply msg model =
+    case step msg model of
+        Ok result ->
+            result
+
+        Err violation ->
+            ( model, RefuseTransition violation )
+
+
+step : Msg -> Model -> Result Violation ( Model, Effect )
+step msg model =
+    case msg of
+        Initialize payload ->
+            initialize payload model
+
+        RestoreSnapshot snapshot ->
+            restoreSnapshot snapshot model
+
+        ProposeBreakdown payload ->
+            breakdown "propose_breakdown" payload.parentItemId payload.items payload.expectRevision model
+
+        DecomposeItem payload ->
+            breakdown "decompose_item" payload.itemId payload.items payload.expectRevision model
+
+        SelectItem payload ->
+            selectItem payload model
+
+        ObserveProgress payload ->
+            observeProgress payload model
+
+        CheckpointItem payload ->
+            checkpointItem payload model
+
+        YieldQuantum payload ->
+            yieldQuantum payload model
+
+        BlockItem payload ->
+            blockItem payload model
+
+        UnblockItem payload ->
+            unblockItem payload model
+
+        RequestVerification payload ->
+            requestVerification payload model
+
+        ConsumeVerification payload ->
+            consumeVerification payload model
+
+        WithdrawItem payload ->
+            withdrawItem payload model
+
+        Suspend ->
+            withActive "suspend" (\m -> { m | suspended = True }) model
+
+        Resume ->
+            withActive "resume" (\m -> { m | suspended = False }) model
+
+        EvaluateCompletion ->
+            evaluateCompletion model
+
+        Cancel payload ->
+            cancel payload model
+
+
+
+-- ---------------------------------------------------------------------------
+-- Guards and helpers
+-- ---------------------------------------------------------------------------
+
+
+requireRevision : Int -> Model -> Result Violation Model
+requireRevision expected model =
+    if expected == model.revision then
+        Ok model
+
+    else
+        Err (StaleRevision expected model.revision)
+
+
+requireInitialized : Model -> Result Violation Model
+requireInitialized model =
+    case model.status of
+        Uninitialized ->
+            Err UninitializedLedger
+
+        _ ->
+            Ok model
+
+
+{-| An active ledger: initialized and not terminally disposed.
+-}
+requireActive : Model -> Result Violation Model
+requireActive model =
+    case model.status of
+        Uninitialized ->
+            Err UninitializedLedger
+
+        Terminal disposition ->
+            Err (TerminalLedgerFrozen (terminalDispositionName disposition))
+
+        Initialized ->
+            Ok model
+
+
+{-| Commit a candidate: bump the monotonic revision, stamp the deterministic
+transition identity, and predict the persistence effect.
+-}
+advance : String -> Model -> ( Model, Effect )
+advance opName model =
+    let
+        nextRevision =
+            model.revision + 1
+
+        transitionId =
+            transitionIdFor model.sessionId nextRevision opName
+
+        next =
+            { model | revision = nextRevision, lastTransitionId = Just transitionId }
+    in
+    ( next, PersistSnapshot nextRevision transitionId )
+
+
+withActive : String -> (Model -> Model) -> Model -> Result Violation ( Model, Effect )
+withActive opName transform model =
+    requireActive model
+        |> Result.map (\m -> advance opName (transform m))
+
+
+updateItem : String -> (WorkItem -> WorkItem) -> Model -> Model
+updateItem itemId transform model =
+    { model
+        | items =
+            List.map
+                (\item ->
+                    if item.itemId == itemId then
+                        transform item
+
+                    else
+                        item
+                )
+                model.items
+    }
+
+
+appendUnique : List String -> List String -> List String
+appendUnique existing incoming =
+    List.foldl
+        (\value acc ->
+            if List.member value acc then
+                acc
+
+            else
+                acc ++ [ value ]
+        )
+        existing
+        incoming
+
+
+clearActive : String -> Model -> Model
+clearActive itemId model =
+    case model.activeItemId of
+        Just active ->
+            if active == itemId then
+                { model | activeItemId = Nothing }
+
+            else
+                model
+
+        Nothing ->
+            model
+
+
+{-| The only states from which a work item may be engineered further.
+-}
+isOpen : WorkState -> Bool
+isOpen state =
+    state == Pending || state == InProgress || state == Blocked || state == AwaitingVerification
+
+
+isDisposed : WorkState -> Bool
+isDisposed state =
+    state == Verified || state == Withdrawn
+
+
+
+-- ---------------------------------------------------------------------------
+-- Initialize / restore
+-- ---------------------------------------------------------------------------
+
+
+{-| The root work item carries the immutable parent obligation. It is a normal
+work item so that its completion condition must be host-verified exactly like
+any other item: verifying every child never verifies the root.
+-}
+rootItem : ParentAuthority -> Int -> WorkItem
+rootItem parent revision =
+    { itemId = "root"
+    , parentItemId = Nothing
+    , title = parent.objective
+    , state = InProgress
+    , dependencies = []
+    , blockers = []
+    , evidenceRefs = []
+    , checkpoint = Nothing
+    , nextAction = Nothing
+    , verificationCondition = parent.completionCondition
+    , receipts = []
+    , childItemIds = []
+    , withdrawalReason = Nothing
+    , yieldCount = 0
+    , createdRevision = revision
+    , updatedRevision = revision
+    }
+
+
+buildItem : Int -> ItemSpec -> WorkItem
+buildItem revision spec =
+    { itemId = spec.itemId
+    , parentItemId = spec.parentItemId
+    , title = spec.title
+    , state = Pending
+    , dependencies = spec.dependencies
+    , blockers = []
+    , evidenceRefs = []
+    , checkpoint = Nothing
+    , nextAction = spec.nextAction
+    , verificationCondition = spec.verificationCondition
+    , receipts = []
+    , childItemIds = []
+    , withdrawalReason = Nothing
+    , yieldCount = 0
+    , createdRevision = revision
+    , updatedRevision = revision
+    }
+
+
+{-| Validate a batch of proposed items against an existing item set: unique
+identities, resolvable dependencies, no self dependency, no cycle.
+-}
+validateSpecs : Model -> List ItemSpec -> Result Violation ()
+validateSpecs model specs =
+    let
+        existingIds =
+            List.map .itemId model.items
+
+        specIds =
+            List.map .itemId specs
+
+        duplicates =
+            List.filter (\itemId -> List.member itemId existingIds) specIds
+
+        selfDupes =
+            duplicatesSelf specIds
+
+        allIds =
+            existingIds ++ specIds
+
+        dependencyProblem =
+            List.filterMap (dependencyViolation allIds) specs
+
+        cycleProblem =
+            case List.filterMap identity (List.map (cycleViolation model specs) specs) of
+                first :: _ ->
+                    Just first
+
+                [] ->
+                    Nothing
+    in
+    case List.head duplicates of
+        Just duplicate ->
+            Err (DuplicateItemId duplicate)
+
+        Nothing ->
+            case List.head selfDupes of
+                Just duplicate ->
+                    Err (DuplicateItemId duplicate)
+
+                Nothing ->
+                    case List.head dependencyProblem of
+                        Just problem ->
+                            Err problem
+
+                        Nothing ->
+                            case cycleProblem of
+                                Just problem ->
+                                    Err problem
+
+                                Nothing ->
+                                    Ok ()
+
+
+duplicatesSelf : List String -> List String
+duplicatesSelf ids =
+    let
+        count value =
+            List.length (List.filter (\candidate -> candidate == value) ids)
+    in
+    List.filter (\itemId -> count itemId > 1) ids
+
+
+dependencyViolation : List String -> ItemSpec -> Maybe Violation
+dependencyViolation allIds spec =
+    List.filterMap
+        (\dependency ->
+            if dependency == spec.itemId then
+                Just (SelfDependency spec.itemId)
+
+            else if List.member dependency allIds then
+                Nothing
+
+            else
+                Just (UnknownItem dependency)
+        )
+        spec.dependencies
+        |> List.head
+
+
+{-| A proposed item may not depend on something that transitively depends on
+it. Checked over the candidate graph: every proposed dependency chain must not
+reach the item itself.
+-}
+cycleViolation : Model -> List ItemSpec -> ItemSpec -> Maybe Violation
+cycleViolation model specs spec =
+    let
+        candidate =
+            { model | items = model.items ++ List.map (buildItem 0) specs }
+    in
+    if List.member spec.itemId (reachableFrom candidate spec.dependencies) then
+        Just (CyclicDependency spec.itemId)
+
+    else
+        Nothing
+
+
+initialize : InitPayload -> Model -> Result Violation ( Model, Effect )
+initialize payload model =
+    if model.status /= Uninitialized then
+        Err AlreadyInitialized
+
+    else if String.trim payload.objective == "" then
+        Err EmptyObjective
+
+    else
+        let
+            parent =
+                { objective = payload.objective, completionCondition = payload.completionCondition }
+
+            root =
+                rootItem parent 1
+
+            seeded =
+                { model
+                    | sessionId = payload.sessionId
+                    , taskId = payload.taskId
+                    , revision = 1
+                    , status = Initialized
+                    , parent = Just parent
+                    , items = root :: List.map (buildItem 1) payload.items
+                    , activeItemId = Nothing
+                    , quantum =
+                        { roundsUsed = 0
+                        , roundLimit =
+                            if payload.roundLimit > 0 then
+                                payload.roundLimit
+
+                            else
+                                initialQuantumLimit
+                        }
+                    , suspended = False
+                    , terminalReason = Nothing
+                    , lastTransitionId = Just (transitionIdFor payload.sessionId 1 "initialize")
+                }
+        in
+        validateSpecs { model | items = [ root ] } payload.items
+            |> Result.map
+                (\_ ->
+                    ( seeded, PersistSnapshot 1 (transitionIdFor payload.sessionId 1 "initialize") )
+                )
+
+
+{-| Restore a previously committed snapshot.
+
+Deliberately INERT with respect to execution authority:
+
+  - accepted only into an uninitialized ledger, so it can never overwrite live
+    engineering state;
+  - the schema version must match exactly;
+  - any interrupted active execution is cleared to `Nothing`, so the item
+    becomes resumable unfinished work — never promoted to `Verified`, and no
+    uncertain side effect is re-executed;
+  - the ledger is marked `suspended`, so resumption needs an explicit `Resume`;
+  - the effect is `NoEffect`: restoring grants no completion authority.
+-}
+restoreSnapshot : Model -> Model -> Result Violation ( Model, Effect )
+restoreSnapshot snapshot model =
+    if model.status /= Uninitialized then
+        Err AlreadyInitialized
+
+    else if snapshot.schemaVersion /= schemaVersion then
+        Err (SnapshotSchemaUnsupported snapshot.schemaVersion)
+
+    else if String.trim snapshot.sessionId == "" then
+        Err (SessionMismatch snapshot.sessionId "")
+
+    else
+        Ok
+            ( { snapshot
+                | activeItemId = Nothing
+                , suspended = True
+                , lastTransitionId =
+                    Just (transitionIdFor snapshot.sessionId snapshot.revision "restore_snapshot")
+              }
+            , NoEffect
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Decomposition
+-- ---------------------------------------------------------------------------
+
+
+{-| Propose a breakdown (S4): bounded, acyclic, additive only.
+
+Creating children NEVER satisfies the parent. A decomposed parent stays
+outstanding and keeps its own completion condition.
+-}
+breakdown : String -> String -> List ItemSpec -> Int -> Model -> Result Violation ( Model, Effect )
+breakdown opName parentItemId specs expectRevision model =
+    requireActive model
+        |> Result.andThen (requireRevision expectRevision)
+        |> Result.andThen
+            (\m ->
+                if List.length specs > maxBreakdownFanout then
+                    Err (BreakdownTooLarge (List.length specs))
+
+                else
+                    case findItem parentItemId m of
+                        Nothing ->
+                            Err (UnknownItem parentItemId)
+
+                        Just parent ->
+                            if isDisposed parent.state then
+                                Err (ImplicitScopeExpansion parentItemId)
+
+                            else
+                                validateSpecs m specs
+                                    |> Result.map
+                                        (\_ ->
+                                            let
+                                                revision =
+                                                    m.revision + 1
+
+                                                parentState =
+                                                    if parentItemId == "root" then
+                                                        InProgress
+
+                                                    else
+                                                        Decomposed
+
+                                                childIds =
+                                                    List.map .itemId specs
+
+                                                withParent =
+                                                    updateItem parentItemId
+                                                        (\item ->
+                                                            { item
+                                                                | state = parentState
+                                                                , childItemIds = appendUnique item.childItemIds childIds
+                                                                , updatedRevision = revision
+                                                            }
+                                                        )
+                                                        m
+
+                                                withChildren =
+                                                    { withParent
+                                                        | items =
+                                                            withParent.items
+                                                                ++ List.map (buildItem revision) specs
+                                                    }
+                                            in
+                                            advance opName withChildren
+                                        )
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Selection and progress
+-- ---------------------------------------------------------------------------
+
+
+{-| Select an eligible work item for execution.
+
+Eligible: open state, no unresolved blockers, every dependency resolved by host
+verification or explicit withdrawal, ledger not suspended, and no OTHER item
+already active (no duplicate active execution).
+-}
+selectItem : SelectPayload -> Model -> Result Violation ( Model, Effect )
+selectItem payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if m.suspended then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else if not (isOpen item.state) then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else if item.state == Blocked && not (List.isEmpty item.blockers) then
+                            Err (UnresolvedBlockers payload.itemId)
+
+                        else
+                            case unresolvedDependencies m item.dependencies of
+                                _ :: _ ->
+                                    Err (UnresolvedBlockers payload.itemId)
+
+                                [] ->
+                                    case m.activeItemId of
+                                        Just active ->
+                                            if active == payload.itemId then
+                                                Ok ( m, NoEffect )
+
+                                            else
+                                                Err (DuplicateActiveExecution active)
+
+                                        Nothing ->
+                                            Ok
+                                                ( updateItem payload.itemId
+                                                    (\target ->
+                                                        { target
+                                                            | state = InProgress
+                                                            , updatedRevision = m.revision + 1
+                                                        }
+                                                    )
+                                                    { m
+                                                        | activeItemId = Just payload.itemId
+                                                        , quantum =
+                                                            { roundsUsed = 0
+                                                            , roundLimit = m.quantum.roundLimit
+                                                            }
+                                                    }
+                                                , NoEffect
+                                                )
+                                                |> Result.map (\( next, _ ) -> advance "select_item" next)
+            )
+
+
+{-| Record observed evidence references.
+
+Evidence-bearing observation is representable as progress. Tool ACTIVITY that
+carries no new evidence reference is NOT progress: the ledger is left
+byte-identical and returns `NoEffect`, so repeated identical inspection remains
+eligible for stagnation detection (REC-02). Semantic novelty that cannot be
+determined deterministically is therefore never invented.
+-}
+observeProgress : ObservePayload -> Model -> Result Violation ( Model, Effect )
+observeProgress payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if not (isOpen item.state) then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            let
+                                novel =
+                                    if payload.evidenceBearing then
+                                        List.filter
+                                            (\ref -> not (List.member ref item.evidenceRefs))
+                                            payload.evidenceRefs
+
+                                    else
+                                        []
+                            in
+                            if List.isEmpty novel then
+                                Ok ( m, NoEffect )
+
+                            else
+                                Ok
+                                    ( updateItem payload.itemId
+                                        (\target ->
+                                            { target
+                                                | evidenceRefs = appendUnique target.evidenceRefs novel
+                                                , state =
+                                                    if target.state == Pending then
+                                                        InProgress
+
+                                                    else
+                                                        target.state
+                                                , updatedRevision = m.revision + 1
+                                            }
+                                        )
+                                        m
+                                    , NoEffect
+                                    )
+                                    |> Result.map (\( next, _ ) -> advance "observe_progress" next)
+            )
+
+
+{-| Persist an admissible checkpoint and the continuation condition.
+
+An empty summary is refused: a checkpoint must be SUPPLIED, never fabricated.
+When no next action is supplied the field stays `Nothing`, which is the explicit
+"next action unavailable" record — the kernel never invents one.
+-}
+checkpointItem : CheckpointPayload -> Model -> Result Violation ( Model, Effect )
+checkpointItem payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if isDisposed item.state then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else if String.trim payload.summary == "" then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            let
+                                checkpoint =
+                                    { checkpointId = payload.checkpointId
+                                    , summary = payload.summary
+                                    , evidenceRefs = payload.evidenceRefs
+                                    , nextAction = payload.nextAction
+                                    , revision = m.revision + 1
+                                    }
+                            in
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | checkpoint = Just checkpoint
+                                            , nextAction = payload.nextAction
+                                            , evidenceRefs = appendUnique target.evidenceRefs payload.evidenceRefs
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    m
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "checkpoint_item" next)
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Execution-quantum disposition
+-- ---------------------------------------------------------------------------
+
+
+{-| Disposition at an execution-quantum boundary.
+
+This is THE semantic repair. A quantum expiry is a scheduling event:
+
+  - `QuantumContinue` restarts the quantum and keeps the item active;
+  - `QuantumYield` returns the intact item to the parent as unfinished work;
+  - `QuantumBlock` records an explicit blocker;
+  - `QuantumRefine` hands the item back for decomposition.
+
+No branch can reach `Verified`, `Withdrawn` or `Decomposed`, and no branch
+fabricates a checkpoint or a next action. Expiry is never a verdict.
+-}
+yieldQuantum : YieldPayload -> Model -> Result Violation ( Model, Effect )
+yieldQuantum payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if isDisposed item.state then
+                            Err (QuantumExpiryAsCompletion payload.itemId)
+
+                        else
+                            let
+                                bumped =
+                                    { item
+                                        | yieldCount = item.yieldCount + 1
+                                        , updatedRevision = m.revision + 1
+                                    }
+
+                                resetQuantum =
+                                    { roundsUsed = 0, roundLimit = m.quantum.roundLimit }
+
+                                outcome =
+                                    case payload.disposition of
+                                        QuantumContinue ->
+                                            Ok ( { m | items = replaceItem bumped m.items, quantum = resetQuantum }, Nothing )
+
+                                        QuantumYield ->
+                                            Ok
+                                                ( { m
+                                                    | items =
+                                                        replaceItem
+                                                            { bumped | state = unfinishedState item.state }
+                                                            m.items
+                                                    , activeItemId = Nothing
+                                                    , quantum = resetQuantum
+                                                  }
+                                                , Just "quantum_yield"
+                                                )
+
+                                        QuantumBlock reason ->
+                                            Ok
+                                                ( { m
+                                                    | items =
+                                                        replaceItem
+                                                            { bumped
+                                                                | state = Blocked
+                                                                , blockers = appendUnique item.blockers [ reason ]
+                                                            }
+                                                            m.items
+                                                    , activeItemId = Nothing
+                                                    , quantum = resetQuantum
+                                                  }
+                                                , Just "quantum_block"
+                                                )
+
+                                        QuantumRefine ->
+                                            Ok
+                                                ( { m
+                                                    | items =
+                                                        replaceItem
+                                                            { bumped | state = unfinishedState item.state }
+                                                            m.items
+                                                    , activeItemId = Nothing
+                                                    , quantum = resetQuantum
+                                                  }
+                                                , Just "quantum_refine"
+                                                )
+                            in
+                            outcome
+                                |> Result.map
+                                    (\( next, mDisposition ) ->
+                                        let
+                                            ( advanced, persistEffect ) =
+                                                advance "quantum_yield" next
+                                        in
+                                        ( advanced
+                                        , case mDisposition of
+                                            Just name ->
+                                                YieldToParent name payload.itemId advanced.revision
+
+                                            Nothing ->
+                                                persistEffect
+                                        )
+                                    )
+            )
+
+
+replaceItem : WorkItem -> List WorkItem -> List WorkItem
+replaceItem replacement items =
+    List.map
+        (\item ->
+            if item.itemId == replacement.itemId then
+                replacement
+
+            else
+                item
+        )
+        items
+
+
+{-| The only states a quantum boundary may leave an item in. `AwaitingVerification`
+survives a yield (the request stands); everything else is unfinished work.
+-}
+unfinishedState : WorkState -> WorkState
+unfinishedState state =
+    if state == AwaitingVerification then
+        AwaitingVerification
+
+    else
+        InProgress
+
+
+
+-- ---------------------------------------------------------------------------
+-- Blocking
+-- ---------------------------------------------------------------------------
+
+
+{-| Block an item on explicit prerequisites. A block must name what it waits on:
+"blocked because nothing" is not a recordable prerequisite.
+-}
+blockItem : BlockPayload -> Model -> Result Violation ( Model, Effect )
+blockItem payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if List.isEmpty payload.blockers then
+                            Err (UnresolvedBlockers payload.itemId)
+
+                        else if isDisposed item.state then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | state = Blocked
+                                            , blockers = appendUnique target.blockers payload.blockers
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    (clearActive payload.itemId m)
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "block_item" next)
+            )
+
+
+{-| Resolve blockers by identity. A partial unblock leaves the item `Blocked`
+with the remaining prerequisites explicit — never silently dropped.
+-}
+unblockItem : UnblockPayload -> Model -> Result Violation ( Model, Effect )
+unblockItem payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if item.state /= Blocked then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            let
+                                remaining =
+                                    List.filter
+                                        (\blocker -> not (List.member blocker payload.resolved))
+                                        item.blockers
+                            in
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | blockers = remaining
+                                            , state =
+                                                if List.isEmpty remaining then
+                                                    Pending
+
+                                                else
+                                                    Blocked
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    m
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "unblock_item" next)
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Verification (host authority only)
+-- ---------------------------------------------------------------------------
+
+
+{-| Request verification of an item's completion condition.
+
+The request clears the active slot: the item is now waiting for the host, not
+being executed. Nothing is verified by the request itself.
+-}
+requestVerification : RequestVerificationPayload -> Model -> Result Violation ( Model, Effect )
+requestVerification payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if item.state /= InProgress && item.state /= Pending then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | state = AwaitingVerification
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    (clearActive payload.itemId m)
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "request_verification" next)
+            )
+
+
+{-| Consume a correlated host verification verdict.
+
+This is the ONLY path to `Verified`. Three independent guards:
+
+  1. the receipt source must be a host observation — a model assertion, a
+     command exit status or a structural inference is refused outright;
+  2. a receipt is admissible only against an item that requested verification;
+  3. a receipt identity may not be replayed.
+
+`unverified` and `unavailable` are recorded truthfully and leave the item
+outstanding. A missing verifier is never replaced by a structural fallback.
+-}
+consumeVerification : ConsumeVerificationPayload -> Model -> Result Violation ( Model, Effect )
+consumeVerification payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if payload.source /= VerifiedByHostObservation then
+                            Err (VerificationNotFromHost (verificationSourceName payload.source))
+
+                        else if item.state /= AwaitingVerification then
+                            Err (VerificationWithoutRequest payload.itemId)
+
+                        else if List.any (\receipt -> receipt.receiptId == payload.receiptId) item.receipts then
+                            Err (DuplicateReceipt payload.receiptId)
+
+                        else
+                            let
+                                receipt =
+                                    { receiptId = payload.receiptId
+                                    , itemId = payload.itemId
+                                    , source = payload.source
+                                    , verdict = payload.verdict
+                                    , revision = m.revision + 1
+                                    }
+
+                                nextState =
+                                    case payload.verdict of
+                                        VerdictVerified ->
+                                            Verified
+
+                                        VerdictUnverified ->
+                                            InProgress
+
+                                        VerdictUnavailable ->
+                                            AwaitingVerification
+                            in
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | state = nextState
+                                            , receipts = target.receipts ++ [ receipt ]
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    m
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "consume_verification" next)
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Explicit withdrawal / termination
+-- ---------------------------------------------------------------------------
+
+
+{-| Withdraw an item explicitly. Removal always requires a reason, and a
+verified item may not be withdrawn (verification is the stronger outcome).
+-}
+withdrawItem : WithdrawPayload -> Model -> Result Violation ( Model, Effect )
+withdrawItem payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if String.trim payload.reason == "" then
+                            Err (SilentDeletion payload.itemId)
+
+                        else if item.state == Verified || item.state == Withdrawn then
+                            Err (ItemNotEligible payload.itemId)
+
+                        else
+                            Ok
+                                ( updateItem payload.itemId
+                                    (\target ->
+                                        { target
+                                            | state = Withdrawn
+                                            , withdrawalReason = Just payload.reason
+                                            , updatedRevision = m.revision + 1
+                                        }
+                                    )
+                                    (clearActive payload.itemId m)
+                                , NoEffect
+                                )
+                                |> Result.map (\( next, _ ) -> advance "withdraw_item" next)
+            )
+
+
+{-| Terminate execution under existing authority.
+
+Cancellation preserves EVERY item and its exact disposition: nothing is
+satisfied and nothing is deleted, and the terminal reason is recorded. The
+ledger then refuses further engineering transitions.
+-}
+cancel : CancelPayload -> Model -> Result Violation ( Model, Effect )
+cancel payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.map
+            (\m ->
+                advance "cancel"
+                    { m
+                        | status = Terminal (DispositionCancelled payload.reason)
+                        , activeItemId = Nothing
+                        , suspended = False
+                        , terminalReason = Just payload.reason
+                    }
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Completion authorization
+-- ---------------------------------------------------------------------------
+
+
+{-| Evaluate whether the parent may claim completion.
+
+The answer consults the COMMITTED ledger state only:
+
+  - awaiting-verification items hold the claim (verification is not implicit);
+  - blocked items hold the claim;
+  - any other outstanding mandatory item holds the claim;
+  - all items dispositioned but the root obligation not host-verified holds the
+    claim (`ParentCompletionConditionUnverified`): children never verify a
+    parent, and an explicitly withdrawn root is a scope withdrawal, not
+    completion.
+
+Only when the root item is host-verified is completion authorized; the ledger is
+then disposed terminally so its items remain inspectable.
+-}
+evaluateCompletion : Model -> Result Violation ( Model, Effect )
+evaluateCompletion model =
+    requireActive model
+        |> Result.andThen
+            (\m ->
+                let
+                    awaiting =
+                        awaitingVerificationCount m
+
+                    blocked =
+                        blockedCount m
+
+                    outstanding =
+                        List.length (outstandingItems m)
+
+                    rootVerified =
+                        case findItem "root" m of
+                            Just root ->
+                                root.state == Verified
+
+                            Nothing ->
+                                False
+                in
+                if awaiting > 0 then
+                    Ok ( m, HoldParentCompletion "awaiting_verification" (ItemsAwaitingVerification awaiting) )
+
+                else if blocked > 0 then
+                    Ok ( m, HoldParentCompletion "blocked" (BlockedItems blocked) )
+
+                else if outstanding > 0 then
+                    Ok ( m, HoldParentCompletion "unfinished" (UnfinishedMandatoryItems outstanding) )
+
+                else if not rootVerified then
+                    Ok ( m, HoldParentCompletion "parent_condition_unverified" ParentCompletionConditionUnverified )
+
+                else
+                    let
+                        ( advanced, _ ) =
+                            advance "evaluate_completion"
+                                { m | status = Terminal (DispositionCompleted "parent_completion_authorized") }
+                    in
+                    Ok ( advanced, AuthorizeParentCompletion advanced.revision )
+            )
+
+
+
+-- ---------------------------------------------------------------------------
+-- Diagnostic names (stable strings for the host / tests)
+-- ---------------------------------------------------------------------------
+
+
+violationName : Violation -> String
+violationName violation =
+    case violation of
+        UninitializedLedger ->
+            "uninitialized_ledger"
+
+        AlreadyInitialized ->
+            "already_initialized"
+
+        TerminalLedgerFrozen _ ->
+            "terminal_ledger_frozen"
+
+        StaleRevision _ _ ->
+            "stale_revision"
+
+        SessionMismatch _ _ ->
+            "session_mismatch"
+
+        UnknownItem _ ->
+            "unknown_item"
+
+        DuplicateItemId _ ->
+            "duplicate_item_id"
+
+        BreakdownTooLarge _ ->
+            "breakdown_too_large"
+
+        DuplicateActiveExecution _ ->
+            "duplicate_active_execution"
+
+        CyclicDependency _ ->
+            "cyclic_dependency"
+
+        SelfDependency _ ->
+            "self_dependency"
+
+        VerificationNotFromHost _ ->
+            "verification_not_from_host"
+
+        VerificationWithoutRequest _ ->
+            "verification_without_request"
+
+        CompletionFromChildrenOnly _ ->
+            "completion_from_children_only"
+
+        QuantumExpiryAsCompletion _ ->
+            "quantum_expiry_as_completion"
+
+        SilentDeletion _ ->
+            "silent_deletion"
+
+        ImplicitScopeExpansion _ ->
+            "implicit_scope_expansion"
+
+        ItemNotEligible _ ->
+            "item_not_eligible"
+
+        MissingParentAuthority ->
+            "missing_parent_authority"
+
+        EmptyObjective ->
+            "empty_objective"
+
+        UnresolvedBlockers _ ->
+            "unresolved_blockers"
+
+        DuplicateReceipt _ ->
+            "duplicate_receipt"
+
+        SnapshotSchemaUnsupported _ ->
+            "snapshot_schema_unsupported"
+
+
+holdReasonName : HoldReason -> String
+holdReasonName reason =
+    case reason of
+        UnfinishedMandatoryItems _ ->
+            "unfinished_mandatory_items"
+
+        ItemsAwaitingVerification _ ->
+            "items_awaiting_verification"
+
+        BlockedItems _ ->
+            "blocked_items"
+
+        ParentCompletionConditionUnverified ->
+            "parent_completion_condition_unverified"
+
+        NoAuthorizedHostVerifier ->
+            "no_authorized_host_verifier"
+
+
+effectName : Effect -> String
+effectName effect =
+    case effect of
+        PersistSnapshot _ _ ->
+            "persist_snapshot"
+
+        YieldToParent _ _ _ ->
+            "yield_to_parent"
+
+        AuthorizeParentCompletion _ ->
+            "authorize_parent_completion"
+
+        HoldParentCompletion _ _ ->
+            "hold_parent_completion"
+
+        RefuseTransition _ ->
+            "refuse_transition"
+
+        NoEffect ->
+            "no_effect"
+

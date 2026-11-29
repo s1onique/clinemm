@@ -1,0 +1,339 @@
+/**
+ * ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01 — Task Work Ledger (TWL) Elm bridge.
+ *
+ * The compiled Elm kernel is the SOLE engineering-transition authority. This
+ * module is the coarse interop boundary and nothing else:
+ *
+ *   - it loads `runtime-assets/task-work-ledger.js` into a SANDBOXED namespace
+ *     (never `globalThis.Elm`, which the completion-authority kernel occupies);
+ *   - it posts one tagged operation at a time and drains exactly one response;
+ *   - it correlates each response with the revision the caller sent, so a
+ *     delayed, duplicated or wrong-order outbound message can never advance the
+ *     wrong revision;
+ *   - it FAILS CLOSED: a missing/unreadable/unevaluable bundle, a missing port,
+ *     a decode error, or a response that does not correlate is an error — this
+ *     module never fabricates a state, a decision or a default model.
+ *
+ * There is deliberately NO TypeScript re-implementation of any transition here.
+ */
+
+import fs from "node:fs"
+
+/** Canonical snapshot as emitted by `Codec.encodeModel`. */
+export interface TWLSnapshotJson {
+	schemaVersion: number
+	sessionId: string
+	taskId: string
+	revision: number
+	status: { kind: string; disposition?: string; reason?: string }
+	parent: { objective: string; completionCondition: string | null } | null
+	items: TWLWorkItemJson[]
+	activeItemId: string | null
+	quantum: { roundsUsed: number; roundLimit: number }
+	suspended: boolean
+	lastTransitionId: string | null
+	terminalReason: string | null
+}
+
+export interface TWLWorkItemJson {
+	itemId: string
+	parentItemId: string | null
+	title: string
+	state: string
+	dependencies: string[]
+	blockers: string[]
+	evidenceRefs: string[]
+	checkpoint: {
+		checkpointId: string
+		summary: string
+		evidenceRefs: string[]
+		nextAction: string | null
+		revision: number
+	} | null
+	nextAction: string | null
+	verificationCondition: string | null
+	receipts: Array<{ receiptId: string; itemId: string; source: string; verdict: string; revision: number }>
+	childItemIds: string[]
+	withdrawalReason: string | null
+	yieldCount: number
+	createdRevision: number
+	updatedRevision: number
+}
+
+/** Predicted effect. Every effect is performed by this host, never by Elm. */
+export type TWLEffectJson =
+	| { kind: "persist_snapshot"; revision: number; transitionId: string }
+	| { kind: "yield_to_parent"; disposition: string; itemId: string; revision: number }
+	| { kind: "authorize_parent_completion"; revision: number }
+	| { kind: "hold_parent_completion"; reason: string; hold: string; count: number }
+	| { kind: "refuse_transition"; violation: string }
+	| { kind: "no_effect" }
+
+/** Bounded operator projection (W9). */
+export interface TWLProjectionJson {
+	schemaVersion: number
+	sessionId: string
+	taskId: string
+	revision: number
+	activeObjective: string | null
+	verifiedCount: number
+	outstandingCount: number
+	blockedCount: number
+	currentItem: string | null
+	currentCheckpoint: string | null
+	suspended: boolean
+	terminal: string | null
+	mandatoryOutstanding: string[]
+}
+
+export interface TWLStepResult {
+	readonly model: TWLSnapshotJson
+	readonly effect: TWLEffectJson
+	readonly projection: TWLProjectionJson
+	/** Present when the kernel refused the operation. */
+	readonly refused: string | undefined
+}
+
+export class TWLKernelUnavailableError extends Error {
+	constructor(
+		message: string,
+		readonly stage: string,
+	) {
+		super(`[twl-kernel] ${message}`)
+		this.name = "TWLKernelUnavailableError"
+	}
+}
+
+export class TWLKernelProtocolError extends Error {
+	constructor(message: string) {
+		super(`[twl-kernel] ${message}`)
+		this.name = "TWLKernelProtocolError"
+	}
+}
+
+interface KernelNamespace {
+	readonly Main?: {
+		readonly init: (flags: unknown) => {
+			readonly ports: {
+				readonly inbound: { send: (value: unknown) => void }
+				readonly outbound: { subscribe: (callback: (value: unknown) => void) => void }
+			}
+		}
+	}
+}
+
+interface OutboundMessage {
+	kind?: string
+	model?: TWLSnapshotJson
+	effect?: TWLEffectJson
+	projection?: TWLProjectionJson
+	refused?: string
+	error?: string
+}
+
+function describeError(error: unknown): string {
+	if (error instanceof Error) return `${error.name}: ${error.message}`
+	return String(error)
+}
+
+/**
+ * Load the compiled kernel from an absolute path.
+ *
+ * Sandboxing rationale (identical to the TaskHeader kernel loader): the Elm
+ * 0.19.2 IIFE tail is `(function(scope){...}(this))`, and `_Platform_export`
+ * writes the exports onto `scope`. Evaluating with `.call(namespace, namespace)`
+ * makes the outer `this` — and therefore the inner `scope` — a private object,
+ * so two kernels can coexist in one extension host.
+ */
+export function loadTaskWorkLedgerKernel(kernelPath: string): TaskWorkLedgerKernel {
+	if (typeof kernelPath !== "string" || kernelPath.length === 0) {
+		throw new TWLKernelUnavailableError("kernel path not resolved", "path_unresolved")
+	}
+	if (!fs.existsSync(kernelPath)) {
+		throw new TWLKernelUnavailableError(`kernel bundle missing at ${kernelPath}`, "file_missing")
+	}
+	let code: string
+	try {
+		code = fs.readFileSync(kernelPath, "utf8")
+	} catch (error) {
+		throw new TWLKernelUnavailableError(`kernel bundle unreadable (${describeError(error)})`, "read_failed")
+	}
+	if (code.length === 0) {
+		throw new TWLKernelUnavailableError("kernel bundle is empty", "read_failed")
+	}
+
+	let namespace: KernelNamespace
+	try {
+		const evaluator = new Function("scope", `${code}; return this;`)
+		const scoped = {} as Record<string, unknown>
+		evaluator.call(scoped, scoped)
+		namespace = scoped as KernelNamespace
+	} catch (error) {
+		throw new TWLKernelUnavailableError(`kernel bundle failed to evaluate (${describeError(error)})`, "eval_failed")
+	}
+
+	const elm = (namespace as { Elm?: KernelNamespace }).Elm
+	if (!elm) {
+		throw new TWLKernelUnavailableError("kernel did not expose Elm after evaluation", "export_missing")
+	}
+	if (typeof elm.Main?.init !== "function") {
+		throw new TWLKernelUnavailableError("kernel did not expose Elm.Main.init", "main_init_missing")
+	}
+
+	let ports: { inbound: { send: (value: unknown) => void }; outbound: { subscribe: (cb: (value: unknown) => void) => void } }
+	try {
+		ports = elm.Main.init({}).ports
+	} catch (error) {
+		throw new TWLKernelUnavailableError(`kernel app failed to initialize (${describeError(error)})`, "app_init_failed")
+	}
+	if (!ports?.inbound?.send || !ports?.outbound?.subscribe) {
+		throw new TWLKernelUnavailableError("kernel ports are not usable", "ports_invalid")
+	}
+
+	return new TaskWorkLedgerKernel(ports)
+}
+
+/** The revision an effect requires to be durably committed first, if any. */
+export function effectRevisionOf(effect: TWLEffectJson): number | null {
+	switch (effect.kind) {
+		case "persist_snapshot":
+		case "yield_to_parent":
+		case "authorize_parent_completion":
+			return effect.revision
+		default:
+			return null
+	}
+}
+
+/**
+ * A single kernel instance bound to one ledger.
+ *
+ * Operations are posted one at a time. `apply` requires EXACTLY ONE response per
+ * post and validates the correlation surface:
+ *
+ *   - `response.kind === "decode_error"` → protocol error (the host posted an
+ *     operation the kernel does not understand; the decoder IS the contract);
+ *   - `response.model.revision` must be the previous revision (refusal or
+ *     `no_effect`) or exactly `previous + 1`;
+ *   - when the effect carries a revision it must equal `model.revision`;
+ *   - the session identity may not drift after the first operation.
+ */
+export class TaskWorkLedgerKernel {
+	private readonly queue: OutboundMessage[] = []
+	private readonly waiters: Array<(message: OutboundMessage) => void> = []
+	private expectedSessionId: string | null = null
+
+	constructor(
+		private readonly ports: {
+			readonly inbound: { send: (value: unknown) => void }
+			readonly outbound: { subscribe: (callback: (value: unknown) => void) => void }
+		},
+	) {
+		this.ports.outbound.subscribe((value: unknown) => {
+			const message = (value ?? {}) as OutboundMessage
+			const waiter = this.waiters.shift()
+			if (waiter) {
+				waiter(message)
+				return
+			}
+			this.queue.push(message)
+		})
+	}
+
+	/**
+	 * Wait for the next meaningful outbound message.
+	 *
+	 * Elm port delivery is asynchronous (the runtime schedules the outgoing
+	 * port callback), so the response is awaited rather than read
+	 * synchronously. `{kind:"ready"}` banners are skipped; a kernel that never
+	 * answers is a protocol failure, not an empty result.
+	 */
+	private next(timeoutMs: number, operation: string): Promise<OutboundMessage> {
+		const queued = this.shiftMeaningful()
+		if (queued) {
+			return Promise.resolve(queued)
+		}
+		return new Promise<OutboundMessage>((resolve, reject) => {
+			const timer = setTimeout(() => {
+				const index = this.waiters.indexOf(waiter)
+				if (index >= 0) this.waiters.splice(index, 1)
+				reject(new TWLKernelProtocolError(`kernel did not answer ${operation} within ${timeoutMs}ms`))
+			}, timeoutMs)
+			const waiter = (message: OutboundMessage) => {
+				clearTimeout(timer)
+				if (message.kind === "ready") {
+					// Skip banners and keep waiting for the real response.
+					this.next(timeoutMs, operation).then(resolve, reject)
+					return
+				}
+				resolve(message)
+			}
+			this.waiters.push(waiter)
+		})
+	}
+
+	private shiftMeaningful(): OutboundMessage | null {
+		while (this.queue.length > 0) {
+			const message = this.queue.shift() as OutboundMessage
+			if (message.kind !== "ready") {
+				return message
+			}
+		}
+		return null
+	}
+
+	/**
+	 * Post one operation and return the correlated step result.
+	 *
+	 * `previousRevision` is the revision the CALLER believes is committed. It is
+	 * the stale-write guard at the boundary: the host never asks the kernel to
+	 * advance from a revision it has not durably committed.
+	 */
+	async apply(operation: Record<string, unknown>, previousRevision: number, timeoutMs = 4000): Promise<TWLStepResult> {
+		this.ports.inbound.send(operation)
+		const response = await this.next(timeoutMs, String(operation.tag))
+		if (response.kind === "decode_error") {
+			throw new TWLKernelProtocolError(`kernel rejected operation ${String(operation.tag)}: ${response.error ?? "unknown"}`)
+		}
+		if (response.kind !== "state" || !response.model || !response.effect || !response.projection) {
+			throw new TWLKernelProtocolError(`malformed kernel response to ${String(operation.tag)}`)
+		}
+		const revision = response.model.revision
+		// `restore_snapshot` is not a transition: it adopts a previously
+		// committed revision, so the +1 rule does not apply. Every other
+		// operation must move by zero (refusal / no_effect) or exactly one.
+		const isRestore = operation.tag === "restore_snapshot"
+		if (!isRestore && revision !== previousRevision && revision !== previousRevision + 1) {
+			throw new TWLKernelProtocolError(
+				`revision discontinuity on ${String(operation.tag)}: previous=${previousRevision} received=${revision}`,
+			)
+		}
+		if (isRestore && revision < 0) {
+			throw new TWLKernelProtocolError(`restore_snapshot produced a negative revision ${revision}`)
+		}
+		const effectRevision = effectRevisionOf(response.effect)
+		if (effectRevision !== null && effectRevision !== revision) {
+			throw new TWLKernelProtocolError(
+				`effect/model revision mismatch on ${String(operation.tag)}: effect=${effectRevision} model=${revision}`,
+			)
+		}
+		if (this.expectedSessionId !== null && response.model.sessionId !== this.expectedSessionId) {
+			throw new TWLKernelProtocolError(
+				`kernel session drift: expected ${this.expectedSessionId} received ${response.model.sessionId}`,
+			)
+		}
+		this.expectedSessionId = response.model.sessionId
+		return {
+			model: response.model,
+			effect: response.effect,
+			projection: response.projection,
+			refused: response.refused,
+		}
+	}
+
+	/** The kernel has no teardown contract; the instance is dropped by the caller. */
+	dispose(): void {
+		this.queue.length = 0
+		this.waiters.length = 0
+	}
+}
