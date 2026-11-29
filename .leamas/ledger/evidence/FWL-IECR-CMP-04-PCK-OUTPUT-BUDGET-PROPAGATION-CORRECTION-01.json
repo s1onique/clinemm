@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-PROPAGATION-CORRECTION-01",
+  "kind": "file",
+  "title": "The P1 propagation correction: the production PCK adapter forwards the provider output/reasoning counters and the ACTUAL compaction capture carries the normalized finish reason, output tokens and measured public-text byte size",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01/terminal-report-03-correction01-propagation.md",
+  "sha256": "cd96f42577c3b49d43dc0a57818472de9df08bf0670a95a2939fa3980c654020",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4737,
+  "source_head": "97b41dae041b660bd32027ab2516b7f1499393c1",
+  "verified": true
+}

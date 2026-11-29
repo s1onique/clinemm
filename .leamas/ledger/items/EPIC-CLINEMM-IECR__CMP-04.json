@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 41,
+  "revision": 42,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -80,6 +80,11 @@
     },
     {
       "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-QUALIFICATION-02",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-PROPAGATION-CORRECTION-01",
       "quality": "verified",
       "class": "structural"
     }
