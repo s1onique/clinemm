@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-COMMAND",
+  "kind": "file",
+  "title": "Offline correlator's command entry point: reads the operator's capture artifacts and writes the JSON receipt and the human-readable report; captures nothing and installs no probe",
+  "relative_path": "sdk/packages/core/scripts/pck-cache-latency.correlate.ts",
+  "sha256": "91757e1105e7091eb1e6e2b9a7f1328660c59dee20453d686fd84a14734922bb",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 3201,
+  "verified": true,
+  "withdrawn_criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
+}

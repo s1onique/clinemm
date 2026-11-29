@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-STRUCTURAL-QUALIFICATION",
+  "kind": "file",
+  "title": "Offline PCK cache-reuse / compaction-latency correlator: STRUCTURAL qualification over bounded SYNTHETIC fixtures (26/26 tests); no live capture",
+  "relative_path": "sdk/packages/core/src/observability/pck-cache-latency/correlator.ts",
+  "sha256": "6bbe193ab17921e385c6e76191fb3d8a5e7bf14754fb80f920bd3e98f2cedb70",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 28438,
+  "verified": true,
+  "withdrawn_criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
+}

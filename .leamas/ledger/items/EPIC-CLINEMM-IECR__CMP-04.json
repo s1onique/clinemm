@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "CMP-04",
   "title": "Historical W1 PCK attribution",
-  "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W11, SESSION B) — K4 STATIC EXPRESSIBILITY EXECUTED; CONTINUATION POINT ADVANCED. THE K4 QUESTION IS NOW ANSWERED. The frozen historical benchmark's K4 row (05-pck-knowledge-benchmark.md at the frozen head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6) stated, verbatim, 'Whether the PCK's own closed-vocabulary atoms can express these findings at all is NOT_EXECUTED'. It WAS a static question and is NOW EXECUTED, with NO provider, NO model and NO live capture: the closed vocabulary is a closed set of runtime-owned constants (6 atoms / 6 arguments / 5 qualification classes / 5 knowledge kinds) and the publication gate is a total function over them, so expressibility is decidable from the production source alone. RESULT (PARTIAL, WITH NAMED OMISSIONS): EXPRESSIBLE — K1 (the effective production path was never reconciled), K4 (the canonical-reference requirement, enforced by the production gate's REFERENCE_NOT_CANONICAL and not by the model), K5 (the conserved task obligation). NOT EXPRESSIBLE, THEREFORE OMITTED — K2 (the hypothetical '11 pods -\u003e 880 connections' figure, the 400 budget, the 80 per-pod pool maximum, the replica count) and K3 (the count 'six', the MARK_RAN hand-creation mechanism). The omissions are a property of the SHIPPED closed vocabulary, not a defect introduced here; the historical rule is honoured — 'the limitation is recorded rather than accommodated by widening the model's authority'. NEGATIVE CONTROL PROVEN ABLE TO FAIL: injecting one benchmark-specific atom (CONNECTION_BUDGET_SET) into the PRODUCTION vocabulary makes 3 of the 8 qualification tests fail (K4.0 atom count, K4.6 out-of-vocabulary rejection, K4.7 genericity guard); the production vocabulary was restored byte-identically afterwards (sha256 257a589c31d571513410b5329dac7d88ac93da4f642c063985131d4c78cdb5bf, identical to HEAD). NO PRODUCTION CODE CHANGED. EVIDENCE: FWL-IECR-CMP-04-K4-STATIC-EXPRESSIBILITY (structural, verified) bound to this item; artifact sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts (8/8 PASS; surrounding PCK suite 22 files / 197 tests PASS, no regression). DETAIL: knowledge FWL-IECR-CMP-04-K4-STATIC-EXPRESSIBILITY-RESULT. UNCHANGED AND STILL NOT EXECUTED: PCK_KNOWLEDGE_QUALITY (the live extraction-quality experiment) — this result qualifies EXPRESSIBILITY ONLY and establishes NO performance and NO knowledge-quality claim; the correlated live parent/PCK capture (same run, same session, distinct request identities) remains the only route to those, so CMP-04 may NOT be closed on this evidence. THE INTAKE DISPOSITION REMAINS: source_status CLOSED_INSUFFICIENT, consistent with the historical disposition — the historical W1 request was never positively identifiable and the historical investigation was CLOSED, not reopened.  ||||| CONTINUATION POINT ADVANCED 2026-11-29: the K4 static expressibility result stands as the only executed quality-adjacent evidence, and the PCK EXECUTION FRONTIER has now been RECOVERED FROM THE CURRENT TREE (knowledge FWL-IECR-CMP-04-PCK-EXECUTION-FRONTIER-RECOVERED). The parent/PCK correlated join is ALREADY JOINABLE by existing production identities (preparationRequestId == modelRequestId forwarded to the provider layer; the PCK record's decisionId joins to the compaction EXECUTION span; the PCK record's pckPhysicalAttemptId joins to the provider's own request capture), so the causal PCK -\u003e prompt-cache-reuse -\u003e compaction-latency question reduces to ONE dogfood-time correlated capture plus an offline correlator (decision FWL-IECR-CMP-04-PCK-CORRELATED-CACHE-LATENCY-DISCRIMINATOR-DESIGN). RECOMMENDED NEXT ACT: ACT-CLINEMM-PCK-CORRELATED-CACHE-REUSE-LATENCY-DISCRIMINATOR-01. STILL NOT EXECUTED AND UNCHANGED: PCK_KNOWLEDGE_QUALITY (the live extraction-quality experiment), ACTUAL_CACHE_RESIDENCY and ENGINE_PREFILL_DURATION; the \u003e=95% reuse and \u003c15s prefill figures remain PROPOSED TARGETS. The B' private-reasoning wire exposure remains a PENDING operator source-acceptance decision, which is a precondition of the B' arm. CMP-04 may NOT be closed on this record: it is a frontier and a design, not live correlated evidence.",
+  "summary": "CURRENT STATE (2026-11-29). The OFFLINE CORRELATOR EXISTS, IS STRUCTURALLY QUALIFIED, AND IS READY FOR DOGFOOD; NO LIVE CAPTURE HAS OCCURRED. (a) The production seams are ESTABLISHED and the join is VERIFIED against the actual source - knowledge FWL-IECR-CMP-04-PCK-CACHE-LATENCY-SEAM-RECON-VERIFIED - with two identity facts that bound every claim: the preparation identity (createUID('req'), agent-runtime.ts:6160) and the logical model-request identity (createUID('model_request'), :6486) are DISTINCT values joined by the latency trace's provider-boundary metadata; and the PCK capture's pckPhysicalAttemptId is the TRANSPORT id (gw_\u003cnanoid\u003e, compat.ts:870), NOT the model-request id, so the PCK attempt's token accounting is read from the PCK capture's own fields and no join is claimed that does not exist. (b) The correlator is IMPLEMENTED (no production code path, no new capture subsystem, no new wire field, no OBS-05 change) and STRUCTURALLY QUALIFIED at 26/26 synthetic tests over every mandatory negative and positive control - knowledge FWL-IECR-CMP-04-PCK-CACHE-LATENCY-CORRELATOR-QUALIFIED, evidence FWL-IECR-CMP-04-PCK-CORRELATOR-STRUCTURAL-QUALIFICATION / -ARTIFACT-LOADER / -COMMAND. It refuses ambiguous joins, never turns a missing measurement into a zero, refuses a derived reuse ratio when the accounting semantics are unknown, and never derives an engine prefill duration from a total request duration. (c) The operator's bounded B' private-reasoning wire-visibility authorization of 2026-11-26 is RECORDED - decision FWL-IECR-CMP-04-B-PRIVATE-REASONING-WIRE-VISIBILITY-AUTHORIZATION-2026-11-26 - scoped exhaustively to the explicitly enabled experiment on the verified local Strata route, and NOT authorizing external transmission, default enablement, publication, private reasoning as an extraction source, or broader source acceptance. (d) The exact capture and launch procedure is PREPARED - knowledge FWL-IECR-CMP-04-PCK-CACHE-LATENCY-CAPTURE-PROCEDURE: the EXISTING default-off switches only, the extension host's environment inherited from the launching process (an already-running host is unaffected and must be restarted), the capture directories to read back, and the correlator command. THE REMAINING OBLIGATION IS UNCHANGED AND IS NOT SATISFIED: the correlated parent/PCK capture must still be obtained from ordinary operational traffic. This item is NOT closed by the correlator's passing its synthetic tests. CLAIM BOUNDARY, PRESERVED: PCK_KNOWLEDGE_QUALITY REMAINS NOT_EXECUTED; the \u003e=95% reuse and \u003c15s prefill figures remain PROPOSED TARGETS, not measurements; no live cache residency, live cache reuse or live performance figure is established.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 6,
+  "revision": 16,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -26,6 +26,24 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "No performance or knowledge-quality claim is made without positively correlated live request evidence."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-STRUCTURAL-QUALIFICATION-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-ARTIFACT-LOADER-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-COMMAND-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation."
     }
   ],
   "provenance": {
@@ -37,5 +55,7 @@
   "source_status": "CLOSED_INSUFFICIENT",
   "source_row": "CMP-04\tHistorical W1 PCK attribution CLOSED_INSUFFICIENT Historical request not positively identified\tP2",
   "source_line": 73,
-  "source_detail": "Historical request not positively identified"
+  "source_detail": "Historical request not positively identified",
+  "correction_actor": "codium-clinemm",
+  "correction_note": "The artifact was reformatted by the hygiene gate after the first binding; the record is withdrawn and re-bound against the final bytes."
 }

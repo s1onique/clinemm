@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-CORRELATOR-ARTIFACT-LOADER-02",
+  "kind": "file",
+  "title": "Offline correlator's artifact loader: reads the EXISTING PCK prefix capture, usage-observability capture and Round C latency trace, and bridges the logical model-request identity to the preparation identity; bound to the FINAL post-hygiene bytes",
+  "relative_path": "sdk/packages/core/src/observability/pck-cache-latency/artifact-loader.ts",
+  "sha256": "9b22e17c99461b1fc05a4d70d64662ae2e40e4188a606bb34391fc8f768480bd",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The correlated parent/PCK capture is obtained from ordinary operational traffic with the existing default-off instrumentation, and the causal attribution is computed by an offline correlator over the captured artifacts rather than asserted from a manual observation.",
+  "byte_size": 17952,
+  "verified": true
+}
