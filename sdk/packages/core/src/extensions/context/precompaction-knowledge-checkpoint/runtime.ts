@@ -51,6 +51,7 @@
  */
 
 import type {
+	AgentModelFinishReason,
 	Message,
 	MessageWithMetadata,
 	ToolDefinition,
@@ -236,6 +237,61 @@ export interface PckObservedAttempt extends PckAttemptOutcome {
 	 * covers the provider call itself.
 	 */
 	readonly durationMs?: number;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The transport's NORMALIZED terminal finish reason, when it reported
+	 * one. It is the EXISTING `AgentModelFinishReason` vocabulary, carried
+	 * verbatim.
+	 *
+	 * It is an OBSERVATION of how the GENERATION terminated. It is NOT the
+	 * extraction outcome: the extraction outcome is decided independently by
+	 * parsing the public text, so a `max-tokens` termination whose text still
+	 * parses is `accepted`, and a `stop` termination whose text does not parse
+	 * is `failed`.
+	 *
+	 * ABSENT when the transport reported none — an absent reason is UNKNOWN
+	 * and is never replaced by `stop` or by any other value.
+	 */
+	readonly finishReason?: AgentModelFinishReason;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The transport's own INCOMPLETE reason (for example
+	 * `max_output_tokens`), when it reported one.
+	 *
+	 * It is DISTINCT from the provider's RAW `finish_reason`: the existing
+	 * transport seam does not expose the raw provider string, so the raw
+	 * finish reason is recorded as UNAVAILABLE rather than substituted by
+	 * this value.
+	 */
+	readonly incompleteReason?: string;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The provider-reported OUTPUT tokens. ABSENT means UNKNOWN.
+	 */
+	readonly outputTokens?: number;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The provider-reported REASONING tokens, when the provider reported the
+	 * reasoning counter at all. ABSENT means UNKNOWN — the reasoning-token
+	 * consumption of the first physical B′ inference is UNKNOWN, and it stays
+	 * UNKNOWN rather than being reported as zero.
+	 */
+	readonly reasoningTokenCount?: number;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The byte size of the PUBLIC text the attempt received, measured at the
+	 * attempt boundary.
+	 *
+	 * The public-text TOKEN count is NOT available: no token count for the
+	 * public text is exposed by the existing seam and none is derived here
+	 * from a character count. It is recorded as unavailable.
+	 */
+	readonly publicTextByteSize?: number;
 	/** The ROUTE the attempt took. */
 	readonly route: "b_prime" | "legacy";
 }
@@ -307,6 +363,19 @@ export type PckGenerate = (input: {
 	 * cardinality, and it is NEVER a hardcoded constant.
 	 */
 	readonly physicalAttemptCount?: number;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * The EXISTING terminal observations of the generation, forwarded by the
+	 * production transport (`generateSummary`) without being altered.
+	 *
+	 * Every field is OPTIONAL and carried by PRESENCE: a value the transport
+	 * did not report stays ABSENT.
+	 */
+	readonly finishReason?: AgentModelFinishReason;
+	readonly incompleteReason?: string;
+	readonly outputTokens?: number;
+	readonly reasoningTokenCount?: number;
 }>;
 
 /**
@@ -461,6 +530,11 @@ export async function runPckAttempt(input: {
 		cacheReadTokens?: number;
 		physicalAttemptCount?: number;
 		durationMs?: number;
+		finishReason?: AgentModelFinishReason;
+		incompleteReason?: string;
+		outputTokens?: number;
+		reasoningTokenCount?: number;
+		publicTextByteSize?: number;
 	} = {};
 	const outcome = await executePckAttempt(input, observed);
 	return {
@@ -481,6 +555,26 @@ export async function runPckAttempt(input: {
 		// The MEASURED request duration.
 		...(observed.durationMs !== undefined
 			? { durationMs: observed.durationMs }
+			: {}),
+		// ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+		//
+		// The EXISTING terminal observations of the generation are carried
+		// by PRESENCE. A value the transport did not report stays ABSENT,
+		// so it is recorded as UNKNOWN rather than fabricated as zero.
+		...(observed.finishReason !== undefined
+			? { finishReason: observed.finishReason }
+			: {}),
+		...(observed.incompleteReason !== undefined
+			? { incompleteReason: observed.incompleteReason }
+			: {}),
+		...(observed.outputTokens !== undefined
+			? { outputTokens: observed.outputTokens }
+			: {}),
+		...(observed.reasoningTokenCount !== undefined
+			? { reasoningTokenCount: observed.reasoningTokenCount }
+			: {}),
+		...(observed.publicTextByteSize !== undefined
+			? { publicTextByteSize: observed.publicTextByteSize }
 			: {}),
 		route: input.route ?? "legacy",
 	};
@@ -510,6 +604,11 @@ async function executePckAttempt(
 		cacheReadTokens?: number;
 		physicalAttemptCount?: number;
 		durationMs?: number;
+		finishReason?: AgentModelFinishReason;
+		incompleteReason?: string;
+		outputTokens?: number;
+		reasoningTokenCount?: number;
+		publicTextByteSize?: number;
 	},
 ): Promise<PckAttemptOutcome> {
 	const observedReferences = collectObservedCanonicalReferences(
@@ -546,19 +645,13 @@ async function executePckAttempt(
 		taskSignal: input.taskSignal,
 		deadlineMs: input.deadlineMs,
 	});
-	let response:
-		| {
-				text: string;
-				reasoningChars: number;
-				usedTools: boolean;
-				failed: boolean;
-				providerRequestId?: string;
-				usage?: { inputTokens?: number; cacheReadTokens?: number };
-				// ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01
-				// (AMENDMENT-01) — F2: the OBSERVED physical attempt count.
-				physicalAttemptCount?: number;
-		  }
-		| undefined;
+	// ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	//
+	// The received generation is typed by the transport's OWN return
+	// contract, so the terminal observations (finish reason, incomplete
+	// reason, output tokens, reasoning tokens) are the transport's fields and
+	// cannot drift from a second, hand-copied shape.
+	let response: Awaited<ReturnType<PckGenerate>> | undefined;
 	// ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01)
 	// — F2: the request DURATION is MEASURED here, at the attempt's
 	// own boundary, so it covers the provider call itself.
@@ -582,6 +675,30 @@ async function executePckAttempt(
 		observed.providerRequestId = response.providerRequestId;
 		observed.inputTokens = response.usage?.inputTokens;
 		observed.cacheReadTokens = response.usage?.cacheReadTokens;
+		// ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+		//
+		// The EXISTING terminal observations of the generation are forwarded
+		// VERBATIM: the transport already reports them, so nothing here
+		// re-derives or re-normalizes them. Each is carried by PRESENCE — a
+		// value the transport did not report stays ABSENT.
+		//
+		// The PUBLIC-TEXT byte size is MEASURED here, at the attempt's own
+		// boundary, because the attempt is the only place that holds the
+		// received public text. It is a byte count, NOT a token count: the
+		// public-text token count is not exposed by the existing seam.
+		if (response.finishReason !== undefined) {
+			observed.finishReason = response.finishReason;
+		}
+		if (response.incompleteReason !== undefined) {
+			observed.incompleteReason = response.incompleteReason;
+		}
+		if (response.outputTokens !== undefined) {
+			observed.outputTokens = response.outputTokens;
+		}
+		if (response.reasoningTokenCount !== undefined) {
+			observed.reasoningTokenCount = response.reasoningTokenCount;
+		}
+		observed.publicTextByteSize = Buffer.byteLength(response.text, "utf8");
 		// ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01
 		// (AMENDMENT-01) — F2.
 		//

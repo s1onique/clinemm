@@ -103,7 +103,6 @@ export const QWEN_STRATA_V1_COMPATIBLE_PROVIDER_IDS: readonly string[] = [
 	"openai-compatible",
 ];
 
-
 /**
  * The optimized policy's request parameters.
  */
@@ -121,15 +120,59 @@ export interface PckInferencePolicyParameters {
 }
 
 /**
+ * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W1.
+ *
+ * The SOURCE IDENTITY of the experimental output budget.
+ *
+ * The experiment changes EXACTLY ONE parameter of the accepted
+ * `qwen-strata-v1` policy: the output budget. Everything else about the
+ * policy — the exact allowlist, the provider compatibility gate, the request
+ * purpose scope, the operator opt-in, the JSON-object response constraint and
+ * the accepted response-format compatibility guard — is untouched.
+ *
+ * The identity is recorded explicitly so the EXPERIMENTAL policy can never be
+ * confused with the historically qualified one:
+ *
+ *   - `PREDECESSOR_OUTPUT_BUDGET` is the budget the FIRST PHYSICAL B′
+ *     inference actually ran under (session `1795984083813_0xh1s`, decision
+ *     `1795984083813_0xh1s#70#69`, physical attempt `gw_mKfLXDzRFD`). That
+ *     inference terminated with `Max tokens` after 1024 output tokens and its
+ *     extraction outcome was `invalid_json`.
+ *   - `OUTPUT_BUDGET_EXPERIMENT_ID` names the experiment that now requests a
+ *     larger budget.
+ *
+ * The predecessor's historical qualification does NOT transfer. The budget
+ * was changed, so the policy's output-budget behaviour is UNQUALIFIED until a
+ * live B′ inference runs under the new budget. In particular this ACT does
+ * NOT claim that a larger budget repairs extraction — no live evidence for
+ * that exists.
+ */
+export const PCK_OUTPUT_BUDGET_EXPERIMENT_ID =
+	"ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01/output-budget-1024->4096";
+
+/** The output budget the predecessor policy requested. */
+export const PCK_PREDECESSOR_OUTPUT_BUDGET_TOKENS = 1024;
+
+/** The output budget the EXPERIMENTAL policy requests. */
+export const PCK_EXPERIMENT_OUTPUT_BUDGET_TOKENS = 4096;
+
+/**
  * The qualified parameters of the optimized policy.
  *
  * The values are FROZEN here so the policy is a single, auditable constant
  * rather than a set of independently-tunable knobs.
+ *
+ * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W1: `maxOutputTokens` was
+ * raised from the predecessor's 1024 to 4096. That is the ONE authorized
+ * experimental parameter change; `reasoningEffort`, `temperature` and
+ * `responseFormat` are conserved verbatim. There is no new policy framework
+ * and no independently tunable environment knob: the budget remains a frozen
+ * constant, so an operator cannot retune it at runtime.
  */
 export const QWEN_STRATA_V1_PARAMETERS: PckInferencePolicyParameters = {
 	reasoningEffort: "none",
 	temperature: 0.1,
-	maxOutputTokens: 1024,
+	maxOutputTokens: PCK_EXPERIMENT_OUTPUT_BUDGET_TOKENS,
 	responseFormat: { type: "json_object" },
 };
 
@@ -207,7 +250,6 @@ export function readSelectedPckInferencePolicyId(
 	const trimmed = raw.trim();
 	return trimmed.length > 0 ? trimmed : undefined;
 }
-
 
 /**
  * Resolve the optimized inference policy for ONE request.

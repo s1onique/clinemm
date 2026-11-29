@@ -53,13 +53,15 @@ const OPTED_IN_ENV: Readonly<Record<string, string | undefined>> = {
 /**
  * Resolve with the qualified configuration and the opted-in environment.
  */
-function resolveQualified(overrides: {
-	readonly purpose?: "pck" | "other";
-	readonly featureEnabled?: boolean;
-	readonly env?: Readonly<Record<string, string | undefined>>;
-	readonly providerId?: string;
-	readonly modelId?: string;
-} = {}) {
+function resolveQualified(
+	overrides: {
+		readonly purpose?: "pck" | "other";
+		readonly featureEnabled?: boolean;
+		readonly env?: Readonly<Record<string, string | undefined>>;
+		readonly providerId?: string;
+		readonly modelId?: string;
+	} = {},
+) {
 	return resolvePckInferencePolicy({
 		purpose: overrides.purpose ?? "pck",
 		featureEnabled: overrides.featureEnabled ?? true,
@@ -82,7 +84,7 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C2 the bounded resolver",
 		expect(resolution.parameters).toEqual({
 			reasoningEffort: "none",
 			temperature: 0.1,
-			maxOutputTokens: 1024,
+			maxOutputTokens: 4096,
 			responseFormat: { type: "json_object" },
 		});
 		// The decision names the EFFECTIVE model it was made against.
@@ -94,7 +96,7 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C2 the bounded resolver",
 		expect(QWEN_STRATA_V1_PARAMETERS).toEqual({
 			reasoningEffort: "none",
 			temperature: 0.1,
-			maxOutputTokens: 1024,
+			maxOutputTokens: 4096,
 			responseFormat: { type: "json_object" },
 		});
 	});
@@ -128,13 +130,14 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C2 the bounded resolver",
 			"Qwen-Strata-V1",
 			"qwen-strata-v1 ",
 		]) {
-			expect(readSelectedPckInferencePolicyId({
-				[PCK_INFERENCE_POLICY_ENV_VAR]: nearMiss,
-			})).toBe(nearMiss.trim());
+			expect(
+				readSelectedPckInferencePolicyId({
+					[PCK_INFERENCE_POLICY_ENV_VAR]: nearMiss,
+				}),
+			).toBe(nearMiss.trim());
 		}
 	});
 });
-
 
 /**
  * The CONSERVATION MATRIX.

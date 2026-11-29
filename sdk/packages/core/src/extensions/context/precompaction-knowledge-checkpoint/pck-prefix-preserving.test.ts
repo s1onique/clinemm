@@ -856,7 +856,7 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 — C5 GENERATION 
 		// NEW configuration, so it cannot leak into the ordinary request.
 		expect(QWEN_STRATA_V1_PARAMETERS.reasoningEffort).toBe("none");
 		expect(QWEN_STRATA_V1_PARAMETERS.temperature).toBe(0.1);
-		expect(QWEN_STRATA_V1_PARAMETERS.maxOutputTokens).toBe(1024);
+		expect(QWEN_STRATA_V1_PARAMETERS.maxOutputTokens).toBe(4096);
 		expect(QWEN_STRATA_V1_PARAMETERS.responseFormat).toEqual({
 			type: "json_object",
 		});

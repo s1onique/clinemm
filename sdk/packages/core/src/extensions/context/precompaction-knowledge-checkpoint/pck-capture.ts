@@ -165,10 +165,6 @@ export interface PckPrefixCaptureRecord {
 	/** The request duration, in milliseconds, as observed by the runtime. */
 	readonly durationMs: number | undefined;
 	/**
-	 * The PHYSICAL attempt cardinality — how many physical provider
-	 * requests the attempt issued, including retries.
-	 */
-	/**
 	 * The OBSERVED PHYSICAL attempt cardinality — how many physical
 	 * provider requests the attempt issued, including retries.
 	 *
@@ -179,7 +175,50 @@ export interface PckPrefixCaptureRecord {
 	 * the provider established none: an absent cardinality is UNKNOWN,
 	 * and it is never replaced by a hardcoded constant.
 	 */
-	readonly physicalAttemptCount?: number /** The EXTRACTION outcome. */;
+	readonly physicalAttemptCount?: number;
+	/**
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+	 *
+	 * THE GENERATION-TERMINATION OBSERVATIONS.
+	 *
+	 * These are scalars the EXISTING generation seam already produces. They
+	 * are recorded so an output-budget experiment can be read WITHOUT a new
+	 * diagnostic subsystem and WITHOUT capturing a raw response:
+	 *
+	 *   normalizedFinishReason  the transport's normalized terminal reason
+	 *                           (`AgentModelFinishReason`), verbatim.
+	 *   incompleteReason        the transport's own incomplete reason.
+	 *   outputTokens            the provider-reported output tokens.
+	 *   reasoningTokenCount     the provider-reported reasoning tokens.
+	 *   publicTextByteSize      the measured byte size of the public text.
+	 *
+	 * TWO of the six requested observations are NOT exposed by the existing
+	 * seam, and they are therefore recorded as UNAVAILABLE — never as zero:
+	 *
+	 *   - the provider's RAW finish reason: the transport normalizes it and
+	 *     does not publish the raw provider string, and exposing it would
+	 *     require a shared-adapter/protocol change this ACT does not make;
+	 *   - the PUBLIC-TEXT TOKEN count: no token count for the public text is
+	 *     reported by any seam, and none is derived from a character count.
+	 *
+	 * Every field is OPTIONAL and carried by PRESENCE: a value the transport
+	 * did not report is ABSENT, so an older record that predates these fields
+	 * is indistinguishable from one the transport could not fill — and both
+	 * are honestly UNKNOWN rather than a fabricated zero.
+	 */
+	readonly normalizedFinishReason?: string;
+	readonly incompleteReason?: string;
+	readonly outputTokens?: number;
+	readonly reasoningTokenCount?: number;
+	readonly publicTextByteSize?: number;
+	/**
+	 * The EXTRACTION outcome.
+	 *
+	 * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2: it is decided by
+	 * PARSING the public text, independently of how the generation
+	 * TERMINATED. A `max-tokens` termination whose text still parses is
+	 * `accepted`; a `stop` termination whose text does not parse is `failed`.
+	 */
 	readonly extractionOutcome: "accepted" | "rejected" | "failed";
 	/** The failure reason, when the attempt failed. */
 	readonly failureReason: string | undefined;

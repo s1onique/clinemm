@@ -271,7 +271,7 @@ describe("ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01 — W4", () 
 			reasoningEffort: "none",
 			responseFormat: { type: "json_object" },
 			temperature: 0.1,
-			maxTokens: 1024,
+			maxTokens: 4096,
 		});
 		// And the response format exists on ONE frozen policy constant only —
 		// there is no second producer of an explicit response format.
@@ -317,7 +317,7 @@ describe("ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01 — W4", () 
 		// The OTHER policy parameters are all still there.
 		expect(captured.body.reasoning_effort).toBe("none");
 		expect(captured.body.temperature).toBe(0.1);
-		expect(captured.body.max_tokens).toBe(1024);
+		expect(captured.body.max_tokens).toBe(4096);
 		expect(captured.body.model).toBe(QUALIFIED_MODEL_ID);
 		// And the streaming path is intact.
 		expect(captured.body.stream).toBe(true);

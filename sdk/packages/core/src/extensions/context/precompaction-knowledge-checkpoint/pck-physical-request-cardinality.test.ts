@@ -274,7 +274,7 @@ describe("ACT-CLINEMM-PCK-PHYSICAL-REQUEST-CARDINALITY-REPAIR-01 — G1", () => 
 			reasoningEffort: "none",
 			responseFormat: { type: "json_object" },
 			temperature: 0.1,
-			maxTokens: 1024,
+			maxTokens: 4096,
 		});
 		// And the physical-request policy is present as well.
 		expect((seamConfig as { requestPolicy?: unknown }).requestPolicy).toEqual(

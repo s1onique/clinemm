@@ -27,7 +27,7 @@
  * ============================================================================
  *
  *   1. The optimized request carries `reasoning_effort: "none"`,
- *      `temperature: 0.1`, `max_tokens: 1024` and
+ *      `temperature: 0.1`, `max_tokens: 4096` and
  *      `response_format: { type: "json_object" }`.
  *   2. It carries NO CONFLICTING inherited field: the policy's values
  *      REPLACE the inherited ones rather than being added beside them.
@@ -37,8 +37,8 @@
  *   5. The output budget is enforced as a HARD cap on the wire.
  */
 
-import { createHandlerAsync } from "@cline/llms";
 import type { ProviderConfig } from "@cline/llms";
+import { createHandlerAsync } from "@cline/llms";
 import { describe, expect, it } from "vitest";
 import {
 	applyPckInferencePolicy,
@@ -125,7 +125,6 @@ function inheritedConfig(): Record<string, unknown> {
 	};
 }
 
-
 describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualification", () => {
 	it("C3.1: the optimized request carries ALL FOUR policy parameters on the wire", async () => {
 		const applied = applyPckInferencePolicy(
@@ -141,7 +140,7 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualificatio
 		expect(captured.body.temperature).toBe(0.1);
 		// The output budget is the policy's, and it REPLACES the inherited
 		// one rather than being sent beside it.
-		expect(captured.body.max_tokens).toBe(1024);
+		expect(captured.body.max_tokens).toBe(4096);
 		expect(captured.body.max_tokens).not.toBe(INHERITED_MAX_OUTPUT_TOKENS);
 		// The response format is the policy's.
 		expect(captured.body.response_format).toEqual({ type: "json_object" });
@@ -169,7 +168,7 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualificatio
 		expect(captured.body.reasoning_effort).not.toBe("medium");
 		// The other policy parameters are unaffected.
 		expect(captured.body.temperature).toBe(0.1);
-		expect(captured.body.max_tokens).toBe(1024);
+		expect(captured.body.max_tokens).toBe(4096);
 		expect(captured.body.response_format).toEqual({ type: "json_object" });
 	});
 
@@ -262,14 +261,12 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualificatio
 		// The applied configuration is a DIFFERENT object.
 		expect(applied).not.toBe(original);
 		// And it carries the policy.
-		expect((applied as { inferencePolicy?: unknown }).inferencePolicy).toEqual(
-			{
-				reasoningEffort: "none",
-				responseFormat: { type: "json_object" },
-				temperature: 0.1,
-				maxTokens: 1024,
-			},
-		);
+		expect((applied as { inferencePolicy?: unknown }).inferencePolicy).toEqual({
+			reasoningEffort: "none",
+			responseFormat: { type: "json_object" },
+			temperature: 0.1,
+			maxTokens: 4096,
+		});
 		// The shared configuration's OWN temperature field is NOT written:
 		// the policy's numbers live inside the policy, so a general
 		// propagation of the configuration's temperature cannot happen.
@@ -293,7 +290,7 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualificatio
 		// The policy's parameters coexist with the streaming request.
 		expect(captured.body.reasoning_effort).toBe("none");
 		expect(captured.body.response_format).toEqual({ type: "json_object" });
-		expect(captured.body.max_tokens).toBe(1024);
+		expect(captured.body.max_tokens).toBe(4096);
 	});
 
 	it("C3.5: the output budget is a HARD cap — a longer inherited budget cannot win", async () => {
@@ -310,6 +307,6 @@ describe("ACT-CLINEMM-PCK-QWEN-INFERENCE-POLICY-01 — C3 transport qualificatio
 		const captured = await captureOutboundBody({
 			providerConfig: applied as unknown as Record<string, unknown>,
 		});
-		expect(captured.body.max_tokens).toBe(1024);
+		expect(captured.body.max_tokens).toBe(4096);
 	});
 });

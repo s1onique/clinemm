@@ -3490,6 +3490,25 @@ export function createCompactionStateAwarePrepareTurn(input: {
 					// authority that established none leaves it
 					// ABSENT (UNKNOWN) rather than claiming one.
 					physicalAttemptCount: observedAttempt.physicalAttemptCount,
+					// ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 — W2.
+					//
+					// The EXISTING generation-termination observations of the
+					// auxiliary request. They are forwarded from the attempt's
+					// own observation of the generation seam, by PRESENCE: a
+					// value the transport did not report is ABSENT (UNKNOWN)
+					// and is never written as zero.
+					//
+					// The provider's RAW finish reason and the PUBLIC-TEXT
+					// token count are NOT exposed by the existing seam, so
+					// they remain UNAVAILABLE rather than being approximated.
+					normalizedFinishReason:
+						observedAttempt.finishReason === undefined
+							? undefined
+							: String(observedAttempt.finishReason),
+					incompleteReason: observedAttempt.incompleteReason,
+					outputTokens: observedAttempt.outputTokens,
+					reasoningTokenCount: observedAttempt.reasoningTokenCount,
+					publicTextByteSize: observedAttempt.publicTextByteSize,
 					// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)
 					// — W3.
 					//
