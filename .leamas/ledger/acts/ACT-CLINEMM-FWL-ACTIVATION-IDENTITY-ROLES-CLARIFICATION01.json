@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION01",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION",
+  "item_ids": [
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "note": "The activation identity roles are clarified against the actual Git history in the native knowledge record FWL-W10-ACTIVATION-IDENTITY-ROLES. The digest-bound install receipt was NOT rewritten; the remaining documentary residue is batched as a ledger record. Terminal disposition: PASS_WITH_NONBLOCKING_RESIDUE."
+}

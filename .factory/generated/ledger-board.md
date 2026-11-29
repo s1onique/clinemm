@@ -66,6 +66,7 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side) — in_progress
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01` [task] ACT-CLINEMM-UPSTREAM-CATCHUP-RECON01 — upstream fork-distance catch-up — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION` [task] Clarify the activation identity roles against the actual Git history — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up) — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-RENDERING-IMPROVEMENT` [task] Improve the historical board rendering so the legacy board satisfies its own markdown validator (optional follow-up) — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT` [task] Retire the historical working-tree documents and gate their recoverability from Git — closed

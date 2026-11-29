@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-ACTIVATION-IDENTITY-RECEIPT",
+  "kind": "file",
+  "title": "The digest-bound install receipt whose activation identity roles were verified against the actual Git history",
+  "relative_path": ".factory/migration/FWL-INSTALL/install-receipt.json",
+  "sha256": "94dc7a0a489957326831d83604580bf65507c059baf3eddaa335d201a80b54f2",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every activation identity role is verified against the actual Git history, the digest-bound install receipt is not rewritten, and the remaining documentary residue is batched as a native ledger record.",
+  "byte_size": 11949,
+  "verified": true
+}

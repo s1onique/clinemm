@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-ACTIVATION-IDENTITY-ROLES-CLARIFICATION",
+  "title": "Clarify the activation identity roles against the actual Git history",
+  "summary": "The activation identity roles recorded in the install receipt are clarified against the actual Git history. The receipt is a digest-bound historical installation record and is NOT rewritten; the clarification is carried as a native ledger record. The remaining documentary residue is batched as a ledger record instead of being edited into the historical documents.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
+  "priority": "P2",
+  "evidence_quality": "verified",
+  "revision": 3,
+  "acceptance_criteria": [
+    "Every activation identity role is verified against the actual Git history, the digest-bound install receipt is not rewritten, and the remaining documentary residue is batched as a native ledger record."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "FWL-W10-EV-ACTIVATION-IDENTITY-RECEIPT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Every activation identity role is verified against the actual Git history, the digest-bound install receipt is not rewritten, and the remaining documentary residue is batched as a native ledger record."
+    }
+  ],
+  "accepted_by": "Cline Factory under the operator-authorized C1: GO correction"
+}
