@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W8 - authoritative activation receipt",
+  "receipt_id": "FWL-AUTHORITATIVE-ACTIVATION-RECEIPT-01",
+  "authority_mode_after_activation": "LEDGER_AUTHORITATIVE",
+  "operator_approval": {
+    "recorded": true,
+    "native_record": "decision FWL-W8-OPERATOR-CUTOVER-APPROVAL in the canonical ledger",
+    "reviewed_preparation_head": "14263d61722bd20a2a08f246b0a73be2f350337d",
+    "qualified_pre_activation_head": "9da095d4adf1ed99679bb27c650e74fa9b92ba7b",
+    "binding": "The decision names BOTH the reviewed preparation HEAD and the qualified pre-activation descendant, and enumerates the eleven authorized descendant commits.",
+    "not_inferred": "This criterion is satisfied by an actual native ledger decision record, not by the existence of files."
+  },
+  "qualified_pre_activation_state": {
+    "discovered_dynamically": true,
+    "method": "factory/scripts/fwl/authority-suspend.sh --discover-only",
+    "discovered_baseline": "082518c78a62155aa66b57497e7916e1357852c4",
+    "obsolete_baseline_rejected": "2830f8ccb",
+    "note": "The qualified pre-activation state was discovered DYNAMICALLY from the repository's own history before activation, and recorded in the activation record of the install receipt."
+  },
+  "authority_activation": {
+    "executed": true,
+    "activation_head": "9da095d4adf1ed99679bb27c650e74fa9b92ba7b",
+    "enforcement_surfaces": [
+      {
+        "surface": "AGENTS.md",
+        "declares": "LEDGER_AUTHORITATIVE",
+        "sha256": "8eba27626600d73945b225fd8c81887d1f00b345d7d2b564c2fb3038dddb94fc"
+      },
+      {
+        "surface": ".agents/skills/factory-work-ledger/SKILL.md",
+        "declares": "LEDGER_AUTHORITATIVE",
+        "sha256": "b0e0c19ff3baa419c34063b9c1e05bc50e14872262cd0a11ac14d4485d6d1257"
+      },
+      {
+        "surface": ".factory/migration/FWL-INSTALL/install-receipt.json",
+        "declares": "LEDGER_AUTHORITATIVE",
+        "sha256": "94dc7a0a489957326831d83604580bf65507c059baf3eddaa335d201a80b54f2"
+      }
+    ],
+    "single_mutable_authority": {
+      "established": true,
+      "verified_by": "scripts/check-fwl-authority-consistency.py",
+      "result": "AGENTS.md, SKILL.md and install-receipt.json all declare LEDGER_AUTHORITATIVE; exactly ONE authority mode is declared.",
+      "no_second_authority": "The legacy board is declared only as the FROZEN HISTORICAL RECORD. The 'Factory board durability' section's obsolete forward-looking mutation requirement - that every ACT must stage and commit .factory/epic-board.md before closure - was RETIRED and replaced by the ledger-ownership contract. The board's tracking and durability properties are preserved and no legacy board content was changed."
+    },
+    "post_activation_gate_results": [
+      {
+        "gate": 1,
+        "name": "safe bootstrap",
+        "command": "factory/scripts/fwl/ledger-bootstrap.sh",
+        "exit_code": 0,
+        "observed": "bootstrap complete"
+      },
+      {
+        "gate": 2,
+        "name": "native ledger validation",
+        "command": "leamas ledger validate --root .leamas/ledger",
+        "exit_code": 0,
+        "observed": "ledger validation PASSED"
+      },
+      {
+        "gate": 3,
+        "name": "generated projection drift check",
+        "command": "factory/scripts/fwl/ledger-render-board.sh --check",
+        "exit_code": 0,
+        "observed": "OK: generated board matches the canonical ledger"
+      },
+      {
+        "gate": 4,
+        "name": "frozen historical source integrity",
+        "command": "scripts/check-fwl-historical-integrity.py",
+        "exit_code": 0,
+        "observed": "23 historical files checked against e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; RESULT: PASS"
+      },
+      {
+        "gate": 5,
+        "name": "authority declaration consistency",
+        "command": "scripts/check-fwl-authority-consistency.py",
+        "exit_code": 0,
+        "observed": "single declared authority mode: LEDGER_AUTHORITATIVE; RESULT: PASS"
+      }
+    ]
+  },
+  "operational_integration_safety": {
+    "qualified": true,
+    "w7a_rollback_boundary": "The obsolete rollback baseline was inspected as an ACTUAL historical blob and PROVEN to invoke 'leamas ledger recover' while reporting pending recovery state. It is superseded; the operative procedure factory/scripts/fwl/authority-suspend.sh discovers the qualified baseline dynamically, rejects any candidate whose bootstrap invokes the CLI, restores only the authority-switch delta, and suspends into CUTOVER_IN_PROGRESS rather than automatically re-granting LEGACY_AUTHORITATIVE. The disposable witness passed 27 assertions with 0 failures.",
+    "w7b_generator_output_authority": "The generator's --out-dir authority is bounded to a safely established fresh or empty out-of-tree destination, with nine rejected negative controls (repository root, repository ancestor, canonical ledger, evidence directory, unrelated non-empty directory, unsafe symlink, existing file, empty argument, other in-repository path). The full historical package inventory and bytes are unchanged: 29 files, inventory hash 3501cd727c246713a9ec299ad43e0f50bb6883da57f22a5b5ff8a057cc91d4ab.",
+    "w7d_ci_enforcement": "The qualified executable is provisioned from PINNED SOURCE (upstream commit 6af59a597d35a8142103fd4d7da6542c7e8e2875, the tip of upstream main) by factory/scripts/fwl/provision-leamas.sh, which refuses to install an executable whose own --version does not report the pinned commit. The five replacement quality-floor gates pass in a fresh-checkout environment against the source-bound provisioned executable on an isolated PATH. The remote GitHub Actions execution of the `ledger-authority` job remains NOT_EXECUTED because it requires an unauthorized push; NO CI PASS IS CLAIMED FROM A LOCAL MAC-ONLY INVOCATION.",
+    "w7c_canonical_hygiene": "The misleading 'machine-enforced' wording is corrected. Only RC-09 and CPA-06 are excluded by a machine-enforced native blocking dependency edge; REC-11 has no dependency edge and CPA-05's W1/W2 oracle condition is prose-only, so their exclusion follows from their field-level lifecycle/acceptance dispositions. All six native IECR blocking edges remain present and verified, and the four records' dispositions are unchanged."
+  },
+  "corrected_rollback_suspension_qualification": {
+    "qualified": true,
+    "operative_procedure": "factory/scripts/fwl/authority-suspend.sh",
+    "disposable_witness": "factory/scripts/fwl/authority-suspend-witness.sh",
+    "witness_result": "PASS, 27 assertions, 0 failures",
+    "verified_properties": [
+      "the actual proposed authority transition was executed on the real enforcement surfaces",
+      "a legitimate post-activation decision, evidence association and checkpoint were persisted through the native CLI",
+      "the actual suspension procedure was executed",
+      "canonical engineering records and artifacts were preserved",
+      "the corrected bootstrap safety contract survived the suspension",
+      "the pre-existing B5 recording witness passed against the restored bootstrap",
+      "zero recover invocations and unchanged pending-state bytes",
+      "no second mutable authority was enabled",
+      "the CI/enforcement state was consistent with the resulting authority mode"
+    ],
+    "receipt": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/authority-suspend-qualification-receipt.json",
+    "previous_receipt_preserved": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json is preserved unchanged as historical evidence."
+  },
+  "historical_source_preservation": {
+    "preserved": true,
+    "frozen_historical_source_head": "e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6",
+    "historical_files_verified": 23,
+    "verified_by": "scripts/check-fwl-historical-integrity.py",
+    "board_line_count_preserved": 44731,
+    "note": "The legacy board and the 22 epic detail documents are byte-unchanged relative to the frozen historical source head. No historical evidence was deleted."
+  },
+  "canonical_validation_and_projection_consistency": {
+    "ledger_validation": "PASSED",
+    "projection_drift": "in-sync - the generated projection was REGENERATED from the canonical ledger after the activation",
+    "projection_is_derived": true,
+    "projection_authority_status_derived": "A real defect was found during the activation: the generated projection's authority status was HARDCODED and still announced the legacy board as authoritative after the cutover. The status line is now DERIVED from the repository's single authority declaration, so the projection can never contradict the mode in force. The derivation was verified by rendering under both the legacy and the ledger mode and observing the correct status in each.",
+    "never_hand_edited": true
+  },
+  "ledger_native_closure": {
+    "used": true,
+    "detail": "The terminal ACT verdict and the conserved engineering obligation are recorded through `leamas ledger close`, which is the canonical closure path. The legacy board row-append discipline is retired for NEW work only."
+  },
+  "not_claimed": [
+    "The remote GitHub Actions execution of the `ledger-authority` job is NOT claimed: it remains NOT_EXECUTED because it requires an unauthorized push.",
+    "PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED.",
+    "Actual PCK task conservation remains NOT ESTABLISHED.",
+    "Live performance remains NOT ESTABLISHED.",
+    "CMP-04 remains OUTSTANDING.",
+    "The 44 underlying IECR engineering obligations remain outstanding and unaccepted.",
+    "No provider experiment was launched.",
+    "The deferred FWL work remains deferred: cross-repository deployment, MCP and GUI, supplemental historical intake, optional rendering improvements, unrelated Leamas baseline maintenance."
+  ],
+  "constraints_respected": [
+    "No Leamas modifications.",
+    "No new framework, transaction subsystem, database, scheduler or generalized filesystem authority layer.",
+    "No application production-code changes.",
+    "No historical evidence rewriting or deletion.",
+    "No hand-edited canonical JSON.",
+    "No protected-state mutation.",
+    "No blanket revert or reset.",
+    "No push, merge, tag or history rewrite.",
+    "Explicit path staging only."
+  ]
+}
