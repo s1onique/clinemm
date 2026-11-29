@@ -60,7 +60,7 @@
 
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (switch from the legacy Markdown epic board) — blocked
   - superseded by EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — in_progress
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record) — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE` [task] Register the operator-supplied consolidated IECR epic into the Factory Work Ledger — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION` [task] Execute and record the fresh-agent qualification of the Factory Work Ledger as an independent agent session — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package — open
@@ -71,9 +71,7 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/HUSKY-TOOLCHAIN-PATH-PORTABILITY01` [task] HUSKY-TOOLCHAIN-PATH-PORTABILITY01 — repository hook tool discovery portability — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` [task] Deploy the Factory Work Ledger to other repositories (deferred) — open
-  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION` [task] Integrate the Factory Work Ledger with MCP and the GUI (deferred) — open
-  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
 
 ## EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY — File-tool workspace-escape authority
 
@@ -196,11 +194,8 @@
 - `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-ACTIONS01` [task] EPIC-CLINEMM-GITHUB-ACTIONS01 — GitHub Actions recon
 - `EPIC-CLINEMM-DISTRIBUTION-CI/GITHUB-DISTRIBUTION01` [task] EPIC-CLINEMM-GITHUB-DISTRIBUTION01 — GitHub distribution
 - `EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01` [task] DIRAC-EDITING-RECON01 — Dirac-style editing-backend recon
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2` [task] Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-SUPPLEMENTAL-HISTORICAL-INTAKE` [task] Intake the supplemental historical decisions and knowledge not carried by the FWMI v1 migration package
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL02-FWMI-V1-MIGRATION-INTERCHANGE` [task] FWL02 — FWMI v1 migration interchange (producer side)
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up)
-- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-RENDERING-IMPROVEMENT` [task] Improve the historical board rendering so the legacy board satisfies its own markdown validator (optional follow-up)
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard
 - `EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY/FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01` [task] ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon
 - `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner
@@ -268,14 +263,6 @@
 
 - BLOCKED on `DIRAC-EDITING-RECON01`.
 - dependency EPIC-CLINEMM-DYNAMIC-EDITING-BACKENDS/DIRAC-EDITING-RECON01 is pending
-
-## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` Deploy the Factory Work Ledger to other repositories (deferred)
-
-- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
-
-## `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-MCP-GUI-INTEGRATION` Integrate the Factory Work Ledger with MCP and the GUI (deferred)
-
-- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 is pending
 
 ## `EPIC-CLINEMM-IECR/CPA-04` Live P40 prefix/cache qualification
 
