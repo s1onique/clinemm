@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 15,
+  "revision": 16,
   "acceptance_criteria": [
     "Installed operational binary identity established.",
     "Operational integration safety qualified.",
@@ -70,6 +70,12 @@
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "A reversible activation procedure is executed and its rollback is verified."
+    },
+    {
+      "evidence_id": "FWL-CI-AUTHORITY-ENFORCEMENT-QUALIFICATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Operational integration safety qualified."
     }
   ],
   "correction_actor": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A)",

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-CI-AUTHORITY-ENFORCEMENT-QUALIFICATION-RECEIPT",
+  "kind": "file",
+  "title": "CI authority enforcement qualification receipt (W7D)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/ci-authority-enforcement-qualification-receipt.json",
+  "sha256": "090156d83b74419ff9548c0cdad03ed921562501db0eff33f91b09c3e7b6b488",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Operational integration safety qualified.",
+  "byte_size": 9649,
+  "source_head": "8fbf5a255281701f6e8a622e6fbc8554c4394819",
+  "verified": true
+}
