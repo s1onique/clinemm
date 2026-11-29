@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOW-R2-OBJECTIVE-CARRIER-NOT-DURABLE-01",
+  "title": "The R2 objective is carried only by the per-request system prompt and by presentational notices, never by durable task state",
+  "summary": "projectActiveBoundedObjective (agent-runtime.ts:3852, sole call site 6193) appends the rendered objective to the dispatched request system prompt; the objective is never appended to the canonical transcript. On expiry evaluateActiveBoundedObjective (4020-4046) clears activeBoundedObjective and keeps only lastBoundedObjectiveOutcome on the runtime instance, emitting one status-notice that task-state-shadow-coordinator.ts:264 classifies as presentational (not a state mutation). The task-contract compaction recogniser runtimeBoundedObjective (task-contract.ts:274) matches an objective carried in a MESSAGE, which production never writes. Consequence: after expiry the unfinished obligation, evidence references, checkpoint and continuation condition are not recoverable by a fresh session, and the legacy focus-chain task-progress mechanism is not available in the SDK runtime (task_progress is in REMOVED_LEGACY_SAY_TYPES).",
+  "relative_path": "sdk/packages/agents/src/agent-runtime.ts",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

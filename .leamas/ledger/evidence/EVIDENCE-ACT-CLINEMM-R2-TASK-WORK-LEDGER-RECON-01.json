@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01",
+  "kind": "file",
+  "title": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01 reconnaissance report: specimen recovery, seam inventory, conservation gaps and the frozen TWL contract",
+  "relative_path": "docs/acts/ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01/REPORT.md",
+  "sha256": "d084b328e8de751a3d1f280f5c0413f8850dc88dde951fccf23767a06f20e5a2",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 28974,
+  "source_head": "27be9b40c0a5c1c35fded9e5fd659f594c81ea52",
+  "verified": true
+}

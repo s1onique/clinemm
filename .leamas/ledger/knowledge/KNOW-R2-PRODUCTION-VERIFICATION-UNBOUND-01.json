@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOW-R2-PRODUCTION-VERIFICATION-UNBOUND-01",
+  "title": "R2 objective verification has no production authority, so unverified exhaustion is the only reachable outcome",
+  "summary": "isBoundedObjectiveVerified resolves through resolveBoundedObjectiveVerification, whose only authority is the host verifyObjective callback (bounded-objective.ts:335). The production boundedObjectivePolicy installed by apps/vscode/src/sdk/cline-session-factory.ts:1686 supplies enabled/maxActivations/maxObjectiveRounds/maxSelectionInferences and NO verifyObjective. With no callback the verdict is constant unverified, so every objective that is charged any round reaches boundedObjectiveFacts.rounds \u003e= maxObjectiveRounds and terminates as objective_rounds_exhausted_without_verification. Qualified by passing tests V4b/V5c (agent-runtime.bounded-objective-verification-amendment01.test.ts) and CONTROL 7 (agent-runtime.bounded-objective-recovery02.test.ts).",
+  "relative_path": "apps/vscode/src/sdk/cline-session-factory.ts",
+  "item_id": "EPIC-CLINEMM-IECR/REC-09",
+  "revision": 1
+}

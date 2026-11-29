@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "TWL-CONTRACT-FREEZE-01",
+  "title": "Freeze the Task Work Ledger (TWL) as the successor to the R2 bounded-objective abstraction",
+  "rationale": "Production evidence (ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01) shows the R2 recovery cannot succeed: no production boundedObjectivePolicy supplies verifyObjective, so objective_rounds_exhausted_without_verification is the only reachable terminal verdict; the objective is projected only into the per-request system prompt and its outcome is classified presentational, so the unfinished obligation, its evidence references, checkpoint and continuation condition are not conserved anywhere and cannot be resumed without the model recollection. The successor is a task-scoped, revision-safe work ledger carried by the existing session persistence and the existing task-contract compaction section, with a stable tool schema and incremental projection (no system-prompt rewrite, no new planner inference, no new database or service). Execution-quantum expiry becomes a checkpoint/scheduling event (continue, yield, split, block or replan), never an engineering completion or abandonment event. Existing execution limits, cancellation, approval, verification authority and episode suppression are unchanged.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

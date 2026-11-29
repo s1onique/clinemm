@@ -3,14 +3,22 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
+  "summary": "Unfinished R2 objectives are not conserved: the objective is carried only by the per-request system prompt (agent-runtime.ts:6193), expiry clears it (4023), and the terminal notice is presentational (task-state-shadow-coordinator.ts:264), so the obligation, its evidence references, checkpoint and next action have no durable carrier and a fresh session cannot resume them. The frozen successor is the Task Work Ledger (decision TWL-CONTRACT-FREEZE-01, contract in docs/acts/ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01/REPORT.md sections W4-W6): task-scoped, revision-safe, carried by existing session persistence and the existing task-contract compaction section; execution-quantum expiry becomes a checkpoint/scheduling event. Recon ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01 closed with verdict TASK_WORK_LEDGER_CONTRACT_READY; this obligation stays open pending an operator-authorized implementation ACT.",
   "kind": "task",
-  "lifecycle": "open",
+  "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1,
+  "evidence_quality": "verified",
+  "revision": 3,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
+  "evidence": [
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-RECON-01",
+      "quality": "verified",
+      "class": "review"
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "REC-06",
