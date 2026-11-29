@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W7D - qualify the actual authority enforcement",
+  "receipt_id": "FWL-CI-AUTHORITY-ENFORCEMENT-QUALIFICATION-01",
+  "finding": {
+    "summary": "The CI workflow had ZERO ledger enforcement. .github/workflows/quality-floor.yml ran only the legacy board markdown validator. There was NO CI provisioning mechanism for the `leamas` executable anywhere in .github/workflows/.",
+    "mac_binary_is_not_evidence": {
+      "installed_path": "/usr/local/bin/leamas",
+      "installed_file_type": "Mach-O 64-bit executable arm64",
+      "installed_sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6",
+      "installed_reported_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+      "ci_runner_image": "ubuntu-latest (linux/amd64)",
+      "conclusion": "The Mac-installed executable is a platform-specific Mach-O arm64 binary. It CANNOT run on the linux/amd64 CI runner image at all. Its presence on the developer machine is therefore not evidence that the runner has Leamas. A source-bound provisioning mechanism was required.",
+      "qualified_cross_build": {
+        "target": "linux/amd64",
+        "file_type": "ELF 64-bit LSB executable, x86-64, statically linked",
+        "built_from_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875"
+      }
+    }
+  },
+  "source_bound_provisioning": {
+    "mechanism": "factory/scripts/fwl/provision-leamas.sh",
+    "pin_file": "factory/scripts/fwl/leamas-provision.lock",
+    "repository_url": "https://github.com/s1onique/leamas.git",
+    "pinned_source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+    "pinned_version": "0.1.0",
+    "pin_verification": "The script REFUSES to install an executable whose own --version output does not report the pinned commit AND the pinned version. An unpinned 'latest' binary is never downloaded.",
+    "pin_is_reachable": "git ls-remote https://github.com/s1onique/leamas.git refs/heads/main -> 6af59a597d35a8142103fd4d7da6542c7e8e2875 (the pinned commit IS the tip of the upstream main branch).",
+    "build": "GOOS/GOARCH-explicit CGO_ENABLED=0 go build -trimpath with a strict-SemVer version stamp, using the upstream release build contract (the upstream `make release` target rejects a non-SemVer VERSION).",
+    "local_verification": {
+      "native_build_target": "darwin/arm64",
+      "reported_version": "version: 0.1.0",
+      "reported_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+      "artifact_sha256": "1865f4fa0f657e5485bc961f1af3158bfdb5a1e6050d7526f4a547ff4b73da0a",
+      "result": "provisioning OK"
+    },
+    "ci_job": "The `ledger-authority` job in .github/workflows/quality-floor.yml provisions the executable from pinned source before running any gate. It never downloads an unpinned latest binary."
+  },
+  "replacement_quality_floor_gates": {
+    "job": "ledger-authority",
+    "gates": [
+      {
+        "n": 1,
+        "name": "Safe bootstrap",
+        "command": "factory/scripts/fwl/ledger-bootstrap.sh"
+      },
+      {
+        "n": 2,
+        "name": "Native ledger validation",
+        "command": "leamas ledger validate --root .leamas/ledger"
+      },
+      {
+        "n": 3,
+        "name": "Derived projection drift check",
+        "command": "factory/scripts/fwl/ledger-render-board.sh --check"
+      },
+      {
+        "n": 4,
+        "name": "Frozen historical source integrity",
+        "command": "scripts/check-fwl-historical-integrity.py"
+      },
+      {
+        "n": 5,
+        "name": "Authority declaration consistency",
+        "command": "scripts/check-fwl-authority-consistency.py"
+      }
+    ],
+    "strength_note": "The replacement is STRICTER in the dimension that matters: the ledger-native gates enforce the CANONICAL work state, whereas the retired legacy validator only enforced the SYNTAX of a surface that became historical."
+  },
+  "fresh_checkout_qualification": {
+    "method": "The repository was cloned into a disposable directory at the qualified HEAD, the qualified executable was provisioned from the pinned source, and an ISOLATED PATH was used so the gates ran against the freshly provisioned executable and NOT the Mac-installed one.",
+    "fresh_checkout_head": "3ec8dd3650a59c7d3d6adad0a925b4188e2540f4",
+    "isolated_path_executable": "/tmp/fwl-fresh-leamas/leamas",
+    "gate_results": [
+      {
+        "gate": 1,
+        "name": "safe bootstrap",
+        "exit_code": 0,
+        "observed": "bootstrap complete"
+      },
+      {
+        "gate": 2,
+        "name": "native ledger validation",
+        "exit_code": 0,
+        "observed": "ledger validation PASSED"
+      },
+      {
+        "gate": 3,
+        "name": "generated projection drift check",
+        "exit_code": 0,
+        "observed": "OK: generated board matches the canonical ledger"
+      },
+      {
+        "gate": 4,
+        "name": "frozen historical source integrity",
+        "exit_code": 0,
+        "observed": "23 historical files checked against the frozen historical source head e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6; RESULT: PASS"
+      },
+      {
+        "gate": 5,
+        "name": "authority declaration consistency",
+        "exit_code": 0,
+        "observed": "AGENTS.md, SKILL.md and install-receipt.json all declare LEGACY_AUTHORITATIVE; exactly one mode declared; RESULT: PASS"
+      }
+    ],
+    "result": "PASS — all five gates exited 0 in a fresh checkout against a source-bound provisioned executable."
+  },
+  "portability_correction": {
+    "defect": "The generated-projection drift gate used `mktemp -t`, which is NOT portable: on macOS it ignores $TMPDIR and always writes to the per-user /var/folders path, and on GNU coreutils it means something different again. The drift report also went to a hardcoded /tmp path. The gate therefore could not be relied on to run on the actual CI runner.",
+    "correction": "The scratch file and the drift report are now created explicitly inside a writable temporary directory that honours $TMPDIR when it is set, with a portable fallback. Verified: the gate still reports in-sync."
+  },
+  "competing_enforcement_seams": {
+    "inspected": [
+      "AGENTS.md 'Factory board durability' section",
+      ".agents/skills/factory-work-ledger/SKILL.md authority modes and cutover status",
+      ".factory/migration/FWL-INSTALL/rollback.md",
+      ".factory/migration/FWL-INSTALL/authority-cutover-plan.md",
+      ".github/workflows/quality-floor.yml",
+      "scripts/check-epic-board-markdown.py and its unit tests"
+    ],
+    "retired": "Only the OBSOLETE forward-looking mutable-board obligation: the requirement that every ACT that changes board status or evidence must stage and commit .factory/epic-board.md before closure. The legacy board is the frozen historical record and is no longer mutated, so it carries no forward-looking mutation obligation.",
+    "preserved": [
+      "The legacy board validator script itself.",
+      "The legacy board validator's unit tests.",
+      "The board-validator CI job.",
+      "Every unrelated quality gate: the coverage ratchet, the frozen install, the proto generation, the board validator's own syntax check."
+    ],
+    "nothing_globally_disabled": "No validator, script, job or test was deleted, skipped or weakened. The replacement was ADDED alongside the preserved legacy checks.",
+    "ci_contract_guards": {
+      "file": "scripts/tests/test_quality_floor_workflow.py",
+      "added_contracts": [
+        "FWL-W7D.a  the ledger-authority job MUST exist and MUST run all five replacement gates",
+        "FWL-W7D.b  the executable MUST be provisioned from pinned source and no unpinned latest download may appear in any workflow",
+        "FWL-W7D.c  the pin MUST be a full 40-character commit and the provisioning script MUST verify the built executable's reported commit",
+        "FWL-W7D.d  the retired mutable-board obligation MUST be REPLACED, not silently dropped: the board-validator job and its unit tests MUST remain",
+        "FWL-W7D.e  the workflow-level read-only permissions contract MUST remain in force",
+        "FWL-W7D.f  no workflow may invoke `leamas ledger init`, which is destructive against a populated ledger"
+      ],
+      "test_result": "13/13 pass (7 pre-existing GHA13 contracts + 6 new W7D contracts)"
+    }
+  },
+  "remote_execution_status": {
+    "local_runner_qualification": "QUALIFIED — the five replacement gates were executed in a fresh-checkout environment against a source-bound provisioned executable, and all five passed.",
+    "remote_github_actions_execution": "NOT_EXECUTED",
+    "reason": "An actual remote CI execution requires a push to the remote, which this ACT is explicitly forbidden from doing ('No push, merge, tag or history rewrite').",
+    "explicit_clarification": "NO CI PASS IS CLAIMED FROM A LOCAL MAC-ONLY INVOCATION. The local fresh-checkout qualification is reported as LOCAL RUNNER QUALIFICATION; the remote GitHub Actions execution of the `ledger-authority` job remains NOT_EXECUTED until an authorized push occurs. The workflow file, the provisioning script, the pin and the gate scripts are all committed and reviewable; the remote run is the remaining, unauthorized step."
+  },
+  "constraints_respected": [
+    "No Leamas modifications.",
+    "No application production-code changes.",
+    "No historical evidence rewriting or deletion.",
+    "No hand-edited canonical JSON.",
+    "No blanket revert or reset.",
+    "No push, merge, tag or history rewrite.",
+    "Explicit path staging only.",
+    "No new framework, transaction subsystem, database, scheduler or generalized filesystem authority layer."
+  ]
+}
