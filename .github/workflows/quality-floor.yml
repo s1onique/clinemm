@@ -167,14 +167,15 @@ jobs:
             # retired is only the forward-looking mutable-board obligation.
             #
             # D2 (CORRECTION): the obsolete legacy board validation command
-            # is NO LONGER executed as a gate. The legacy board is frozen
+            # is NO LONGER executed as a gate. The legacy board is retired
             # historical record; running the forward-looking markdown gate
             # over it (and failing on pre-existing historical issues) is
             # exactly the obsolete behaviour the retirement describes. The
-            # gate is replaced by the ledger-native historical integrity
-            # check, which asserts that the historical sources are
-            # byte-unchanged relative to the frozen historical head.
-            - name: Validate frozen historical sources (ledger-native)
+            # gate is replaced by the ledger-native historical recoverability
+            # check, which establishes that the retired historical record is
+            # still recoverable byte-exactly from the frozen Git commit and
+            # that it has NOT been reintroduced into the active tree.
+            - name: Validate historical recoverability (ledger-native)
               run: python3 scripts/check-fwl-historical-integrity.py
 
             # GHA07: also run the validator's own unit tests so a
@@ -299,13 +300,18 @@ jobs:
               working-directory: ${{ github.workspace }}
               run: factory/scripts/fwl/ledger-render-board.sh --check
 
-            # GATE 4 — frozen historical source integrity.
+            # GATE 4 — historical recoverability.
             #
-            # The historical board and the epic detail documents are the
-            # preserved historical record. They must be byte-unchanged
-            # relative to the frozen historical source head recorded in the
-            # install receipt.
-            - name: Gate 4 - frozen historical source integrity
+            # The historical Markdown board and the 22 historical epic detail
+            # documents have been RETIRED from the active working tree; Git
+            # history is the cold historical archive. The gate establishes that
+            # the frozen historical commit is available and is an ancestor of
+            # the current committed state, that the historical inventory is
+            # conserved in that commit, that every historical blob is
+            # recoverable byte-exactly, that the retired Markdown is absent
+            # from the active tree (its reintroduction is rejected) and that
+            # the native ledger validation still succeeds.
+            - name: Gate 4 - historical recoverability
               working-directory: ${{ github.workspace }}
               run: |
                   python3 scripts/check-fwl-historical-integrity.py
