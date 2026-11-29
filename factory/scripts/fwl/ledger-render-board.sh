@@ -37,8 +37,22 @@ done
 cd "$REPO_ROOT"
 command -v leamas >/dev/null 2>&1 || { echo "ERROR: 'leamas' not on PATH" >&2; exit 2; }
 
-TMP="$(mktemp -t fwl-board.XXXXXX)"
-trap 'rm -f "$TMP"' EXIT
+# A portable scratch file.
+#
+# `mktemp -t` is NOT portable: on macOS it ignores $TMPDIR and always uses
+# the per-user /var/folders path, and on GNU coreutils it means something
+# different again. The CI runner must be able to run this gate, so the
+# scratch file is created explicitly inside a writable temporary directory
+# that honours $TMPDIR when it is set.
+SCRATCH_DIR="${TMPDIR:-/tmp}"
+if ! mkdir -p "$SCRATCH_DIR" 2>/dev/null || [ ! -w "$SCRATCH_DIR" ]; then
+	SCRATCH_DIR="$(mktemp -d 2>/dev/null)" || {
+		echo "ERROR: no writable temporary directory is available" >&2
+		exit 2
+	}
+fi
+TMP="$(mktemp "${SCRATCH_DIR%/}/fwl-board.XXXXXX")"
+trap 'rm -f "$TMP" "${TMP}.drift"' EXIT
 
 {
 	echo "# Factory Work Ledger — generated navigation board"
@@ -65,13 +79,15 @@ if [ "$CHECK" -eq 1 ]; then
 		echo "DRIFT: generated board missing at ${OUT}" >&2
 		exit 1
 	fi
-	if ! diff -u "$OUT" "$TMP" > /tmp/fwl-board-drift.$$ 2>&1; then
+	# The drift report is written beside the scratch file so it honours the
+	# same portable temporary directory.
+	DRIFT="${TMP}.drift"
+	if ! diff -u "$OUT" "$TMP" > "$DRIFT" 2>&1; then
 		echo "DRIFT: generated board does not match the canonical ledger:" >&2
-		head -40 /tmp/fwl-board-drift.$$ >&2
-		rm -f "/tmp/fwl-board-drift.$$"
+		head -40 "$DRIFT" >&2
 		exit 1
 	fi
-	rm -f "/tmp/fwl-board-drift.$$"
+	rm -f "$DRIFT"
 	echo "OK: generated board matches the canonical ledger"
 	exit 0
 fi
