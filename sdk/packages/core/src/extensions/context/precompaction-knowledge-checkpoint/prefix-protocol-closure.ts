@@ -428,9 +428,10 @@ function reprojectPrefix(
 			// nothing to hoist out of it and nothing to carry out of it as a
 			// remainder.
 			//
-			// It is therefore CONSERVED VERBATIM: the whole message — its role,
+			// It is therefore CONSERVED WHOLE: the whole message — its role,
 			// its complete content and its canonical id — is carried through
-			// unchanged, and the scan does NOT consume it.
+			// unchanged, as a CONSERVED REMAINDER rather than as a
+			// tool-result source.
 			//
 			// WHY THIS MATTERS (THE D3 DEFECT)
 			//

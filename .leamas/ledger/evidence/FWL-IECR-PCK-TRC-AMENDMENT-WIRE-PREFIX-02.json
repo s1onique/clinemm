@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT-WIRE-PREFIX-02",
+  "kind": "file",
+  "title": "W4: the provider-wire prefix witness with the CORRECTED evidence boundary - the arm uses the PCK/B compaction-side projection, NOT the ordinary agent runtime ACTUAL provider projection, and compares only role and content",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-provider-wire-prefix.amendment01.test.ts",
+  "sha256": "d7729cd0eb0798f8d6f56b644d9a775b7addb280c5045e7bb35e4551c24d6745",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued.",
+  "byte_size": 21540,
+  "source_head": "f9e8855db8dc7b58f6a8d152f57e0967377cf197",
+  "verified": true
+}

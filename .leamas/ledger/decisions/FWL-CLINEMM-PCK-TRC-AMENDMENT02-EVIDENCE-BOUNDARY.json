@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWL-CLINEMM-PCK-TRC-AMENDMENT02-EVIDENCE-BOUNDARY",
+  "title": "The W4 exact-prefix acceptance overclaim is corrected: the source repair acceptance is scoped to protocol closure and content conservation, and the exact ordinary/PCK wire-prefix comparison remains under CMP-04",
+  "rationale": "The predecessor W4 witness used MessageBuilder.buildForApi followed by generateSummary, which is the PCK/B COMPACTION-side projection and NOT the ordinary agent runtime ACTUAL provider projection (toProviderVisibleMessages, which agent-runtime.ts itself calls); and its comparison checked only role and content, not the complete provider-visible messages. Therefore ORDINARY_RUNTIME_PROTOCOL_FAILURE = NOT_ESTABLISHED by that witness, ACTUAL_ORDINARY_PCK_WIRE_PREFIX_EQUALITY = NOT_ESTABLISHED, and TESTED_ROLE_CONTENT_EQUALITY = PASS_ON_POSITIVE_CONTROL. A dedicated witness (pck-ordinary-runtime-projection.amendment02.test.ts) now executes, dispatches and measures the ordinary runtime ACTUAL projection; the measured result is that it IS rejected over the recovered mixed shape, but by the EVENTUAL-matching error and for a DIFFERENT cause - toProviderVisibleMessages MERGES but never SPLITS, so the canonical conversation own mixed message is what the pinned validator rejects. The source repair acceptance is scoped to protocol closure and content conservation. The exact ordinary/PCK wire-prefix comparison remains under CMP-04. No wire-fidelity ACT is launched and the correlator is NOT redesigned.",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "revision": 1
+}

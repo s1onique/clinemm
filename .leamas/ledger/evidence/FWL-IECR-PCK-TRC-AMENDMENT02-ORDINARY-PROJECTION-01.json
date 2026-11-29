@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-PCK-TRC-AMENDMENT02-ORDINARY-PROJECTION-01",
+  "kind": "file",
+  "title": "W4 evidence boundary correction: the ordinary agent runtime ACTUAL provider projection (toProviderVisibleMessages) is executed, dispatched through the REAL pinned provider formatter and measured - ORDINARY_RUNTIME_PROTOCOL_FAILURE is NOT_ESTABLISHED by the predecessor witness, ACTUAL_ORDINARY_PCK_WIRE_PREFIX_EQUALITY is NOT_ESTABLISHED, TESTED_ROLE_CONTENT_EQUALITY is PASS_ON_POSITIVE_CONTROL",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-ordinary-runtime-projection.amendment02.test.ts",
+  "sha256": "9e7fc091b8e5031ac29c6084c0e641366ca8060011107c91915fcc33f648ee9a",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The observed protocol failure is reproduced at the real production PCK dispatch seam through the pinned AI SDK prompt-conversion seam, and the exact missing tool-result identity is identified.",
+  "byte_size": 15861,
+  "source_head": "f9e8855db8dc7b58f6a8d152f57e0967377cf197",
+  "verified": true
+}

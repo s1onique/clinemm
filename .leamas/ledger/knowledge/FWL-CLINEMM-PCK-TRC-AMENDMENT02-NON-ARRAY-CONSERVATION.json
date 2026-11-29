@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-CLINEMM-PCK-TRC-AMENDMENT02-NON-ARRAY-CONSERVATION",
+  "title": "A non-array message content carries no tool-result block, so it can neither answer an outstanding tool call nor be split - it is conserved WHOLE and emitted after the hoisted tool-results",
+  "summary": "The D3 conservation rule for the PCK prefix re-projection. A candidate whose content is not an array contributes NO parts, so it can neither answer an outstanding tool call nor be split into a tool-result part and a remainder. Reading it as an EMPTY array and then consuming the candidate DROPPED the message - a string-valued user instruction vanished from the re-projected prefix with no trace, while the array-valued equivalent was retained. The correction conserves such a message WHOLE (complete content, role and canonical id) and emits it AFTER the hoisted tool-results, exactly like the array-valued text it is the shape-equivalent of, which preserves the protocol closure because a non-tool message may not land between a tool-call and its result. The rule is SHAPE-BASED: it keys on the data shape of the content, not on any provider, model or role name. Witness: sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-string-content-conservation.amendment02.test.ts",
+  "relative_path": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-string-content-conservation.amendment02.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
+  "revision": 1
+}

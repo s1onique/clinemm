@@ -7,9 +7,9 @@
   "sha256": "a16e20c1895bff71f9b4d78793e329f55bff583d09101f1c16d62a5d7ad8ba59",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued.",
   "byte_size": 19947,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The exact previously missing tool result is conserved where available, the valid PCK prompt reaches the recording transport substitute, and no additional physical inference is issued."
 }
