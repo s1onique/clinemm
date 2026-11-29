@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-QUALIFICATION-02",
+  "kind": "file",
+  "title": "The executed PCK output-budget qualification: predecessor 1024 versus experimental 4096 on the real transport, with the generation-termination observations conserved through the real capture seam",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01/terminal-report-02-qualification.md",
+  "sha256": "b1a5ad558b566724a5b00a4890146d7194acd4019aa7ba336e8a2b79ef90ef9a",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3881,
+  "source_head": "b32198972e79f563c2c99f70c436a24e20e21496",
+  "verified": true
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/CMP-04"
+  ],
+  "title": "Bounded output-budget discrimination following the first physical B-prime inference",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "W1-W4 executed. The PCK output budget is raised 1024 -\u003e 4096 as the ONE authorized experimental parameter, with reasoning_effort none, temperature 0.1, the json_object response format, the accepted response_format omission for tool-bearing B-prime requests, the exact allowlist, the provider gate, the opt-in, the parser, the closed schema and the publication gate all conserved. The generation-termination observations the existing seam already exposes (normalized finish reason, incomplete reason, output tokens, reasoning tokens, measured public-text byte size) are now persisted by the EXISTING default-off PCK capture, carried by presence; the raw provider finish reason and the public-text token count are NOT exposed by the existing seam and are recorded as UNAVAILABLE rather than fabricated. Qualification: the new 18-row witness plus the full PCK suite (30 files / 267 tests) pass on the real transport, the real attempt seam, the real capture seam and the real publication gate; touched-file typecheck and biome hygiene are clean. NOT claimed: the predecessor's historical qualification does not transfer to the changed budget, a larger budget is not shown to repair extraction, and PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED. Retained separately: the additional-input-token investigation and the post-compaction cache-recovery investigation (ACT-CLINEMM-PCK-NOV29-COMPACTION-LATENCY-PENALTY-01). EXIT: OUTPUT_BUDGET_EXPERIMENT_READY_FOR_DOGFOOD."
+}

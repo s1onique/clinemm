@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-EXPERIMENT-01",
+  "kind": "file",
+  "title": "The bounded PCK output-budget experiment: the observed live B-prime specimen and the explicitly recorded 1024-\u003e4096 policy source identity",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01/terminal-report-01-specimen-and-policy.md",
+  "sha256": "93137e1c48958c52d2d91029b644f0d49025d02d0d88c582937e05612a563551",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4307,
+  "source_head": "b32198972e79f563c2c99f70c436a24e20e21496",
+  "verified": true
+}

@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 39,
+  "revision": 41,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -72,6 +72,16 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The PCK STRUCTURED-OUTPUT COMPATIBILITY is repaired at the source: the provider-native response_format is omitted for exactly the refused combination (a request carrying client tools) and only for the openai-compatible target, the parent tool schema and system prompt are conserved, the request's existing inference-policy authority confines the guard to the authorized PCK Qwen/Strata route, the local JSON parsing, closed-vocabulary schema validation and publication gate are untouched, server-native schema injection is not used, the client's serialized messages are unchanged (rendered-token prefix equality and engine cache residency/reuse are NOT claimed), and the refusal is reproduced against the DEPLOYED endpoint source rather than asserted."
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-EXPERIMENT-01",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-QUALIFICATION-02",
+      "quality": "verified",
+      "class": "structural"
     }
   ],
   "provenance": {
