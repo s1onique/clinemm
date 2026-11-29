@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 11,
+  "revision": 15,
   "acceptance_criteria": [
     "Installed operational binary identity established.",
     "Operational integration safety qualified.",
@@ -36,18 +36,6 @@
       "criterion": "Operational integration safety qualified."
     },
     {
-      "evidence_id": "FWL-ROLLBACK-QUALIFICATION-RECEIPT",
-      "quality": "verified",
-      "class": "live_qualification",
-      "criterion": "Rollback semantics verified without engineering-state loss."
-    },
-    {
-      "evidence_id": "FWL-ROLLBACK-QUALIFICATION-RECEIPT-02",
-      "quality": "verified",
-      "class": "live_qualification",
-      "criterion": "A reversible activation procedure is executed and its rollback is verified."
-    },
-    {
       "evidence_id": "FWL-CUTOVER-BINARY-IDENTITY-RECEIPT",
       "quality": "verified",
       "class": "review",
@@ -70,6 +58,20 @@
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "Generated projections remain derived and deterministic."
+    },
+    {
+      "evidence_id": "FWL-AUTHORITY-SUSPEND-QUALIFICATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Rollback semantics verified without engineering-state loss."
+    },
+    {
+      "evidence_id": "FWL-AUTHORITY-SUSPEND-QUALIFICATION-RECEIPT-02",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "A reversible activation procedure is executed and its rollback is verified."
     }
-  ]
+  ],
+  "correction_actor": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A)",
+  "correction_note": "SUPERSEDED by FWL-AUTHORITY-SUSPEND-QUALIFICATION-RECEIPT-02. The activation/rollback pair this association evidenced used the obsolete baseline 2830f8ccb, which predates the bootstrap safety correction at 082518c78 and resurrects automatic recovery via 'leamas ledger recover'. The evidence record and its artifact bytes are CONSERVED; only this criterion association is withdrawn."
 }
