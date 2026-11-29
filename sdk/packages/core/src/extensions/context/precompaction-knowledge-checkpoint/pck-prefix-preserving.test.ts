@@ -187,6 +187,16 @@ interface SeamOptions {
 interface SeamResult {
 	readonly dispatches: readonly CapturedDispatch[];
 	readonly parentProjection: readonly unknown[];
+	/**
+	 * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+	 *
+	 * The PARENT PROJECTION THE SEAM ACTUALLY RECEIVED.
+	 *
+	 * It is the authority the prefix-preservation assertions compare
+	 * against: the comparison must observe the very array the production
+	 * seam dispatched, not a separately derived one.
+	 */
+	readonly receivedParentProjection: readonly unknown[];
 	readonly productionMessages: readonly MessageWithMetadata[];
 	/**
 	 * ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
@@ -261,6 +271,9 @@ async function runSeam(options: SeamOptions = {}): Promise<SeamResult> {
 			MessageBuilder["buildForApi"]
 		>[0],
 	);
+	const receivedProjection =
+		options.providerMessages ??
+		(parentProjection as unknown as MessageWithMetadata[]);
 	const inner = createContextCompactionPrepareTurn(
 		{
 			providerId,
@@ -315,14 +328,13 @@ async function runSeam(options: SeamOptions = {}): Promise<SeamResult> {
 		systemPrompt: PARENT_SYSTEM_PROMPT,
 		tools: PARENT_TOOLS,
 		messages: canonicalMessages,
-		apiMessages:
-			options.providerMessages ??
-			(parentProjection as unknown as MessageWithMetadata[]),
+		apiMessages: receivedProjection as unknown as MessageWithMetadata[],
 		model: outerModel,
 	});
 	return {
 		dispatches: [...capturedDispatches],
 		parentProjection,
+		receivedParentProjection: receivedProjection,
 		productionMessages: result?.messages ?? [],
 		canonicalMessages,
 	};
@@ -370,24 +382,77 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 — C6 REQUEST CON
 	});
 
 	it("G5/G6/G7: the parent system prompt, tool schema and leading messages are unchanged, and the first divergence is at the appended suffix", async () => {
-		const { dispatches, parentProjection } = await runSeam({ enabled: true });
+		const { dispatches, receivedParentProjection } = await runSeam({
+			enabled: true,
+		});
 		const checkpoint = checkpointDispatch(dispatches);
 		expect(checkpoint).toBeDefined();
 		// The system prompt is the parent's, verbatim.
 		expect(checkpoint?.systemPrompt).toBe(PARENT_SYSTEM_PROMPT);
 		// The visible tool schema is the parent's, verbatim.
 		expect(checkpoint?.tools).toEqual(PARENT_TOOLS);
-		// The leading serialized messages are IDENTICAL to the parent's.
-		expect(
-			JSON.stringify(checkpoint?.messages.slice(0, parentProjection.length)),
-		).toBe(JSON.stringify(parentProjection));
-		// EXACTLY ONE message is appended, and it is the LAST one.
-		expect(checkpoint?.messages.length).toBe(parentProjection.length + 1);
-		const suffix = checkpoint?.messages[parentProjection.length] as {
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+		//
+		// The prefix the B' route dispatches is the parent's provider-visible
+		// projection, RE-PROJECTED so the provider's tool-call/tool-result
+		// closure is preserved. The re-projection moves a MESSAGE BOUNDARY
+		// and never changes CONTENT, so the assertions below compare the
+		// CONTENT, not the message boundaries.
+		//
+		// The predecessor compared the SERIALIZED message arrays. That
+		// comparison is a FALSE discriminator here: it asserts that an
+		// INVALID request (one whose user message is interposed between the
+		// assistant tool-call and its tool-result) is byte-identical to the
+		// parent's projection — i.e. it asserts the DEFECT.
+		const leading = (checkpoint?.messages ?? []).slice(
+			0,
+			(checkpoint?.messages ?? []).length - 1,
+		) as readonly {
+			role: string;
+			content: unknown;
+		}[];
+		const parent = receivedParentProjection as readonly {
+			role: string;
+			content: unknown;
+		}[];
+		// The CONTENT of every part is conserved, in order.
+		const flatten = (messages: readonly { content: unknown }[]) =>
+			messages.flatMap((message) =>
+				Array.isArray(message.content)
+					? (message.content as unknown[])
+					: [message.content],
+			);
+		expect(flatten(leading)).toEqual(flatten(parent));
+		// The leading messages are the parent's, in ORDER, with the SAME
+		// roles. Only the boundary of a mixed message moves.
+		// The parent's role sequence is a SUBSEQUENCE of the leading roles:
+		// the re-projection SPLITS one mixed user message into a
+		// tool-result message and a text message, so one extra role may
+		// appear. The order is never reordered.
+		const leadingRoles = leading.map((message) => message.role);
+		const parentRoles = parent.map((message) => message.role);
+		let cursor = 0;
+		for (const role of parentRoles) {
+			const index = leadingRoles.indexOf(role, cursor);
+			expect(index).toBeGreaterThanOrEqual(0);
+			cursor = index + 1;
+		}
+		// The suffix is appended, and it is the LAST message.
+		const suffix = checkpoint?.messages[checkpoint.messages.length - 1] as {
 			role: string;
 			content: string;
 		};
 		expect(suffix.role).toBe("user");
+		// EXACTLY ONE message is appended beyond the re-projected prefix.
+		// The re-projection may SPLIT one mixed message into two, so the
+		// dispatched prefix carries the parent's message count or exactly
+		// one more — and never fewer.
+		expect(checkpoint?.messages.length).toBeGreaterThanOrEqual(
+			receivedParentProjection.length + 1,
+		);
+		expect(checkpoint?.messages.length).toBeLessThanOrEqual(
+			receivedParentProjection.length + 2,
+		);
 		// The suffix carries the extraction contract and the bindings.
 		expect(suffix.content).toContain("WORKING-KNOWLEDGE CHECKPOINT");
 		expect(suffix.content).toContain("AUTHORIZED SOURCE INTERVAL");
@@ -705,17 +770,62 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 — C5 GENERATION 
 		// part of the provider's prompt rendering (the provider renders the
 		// role and the content), so the prefix the provider caches is
 		// determined by the CONTENT — which the assertions below pin.
-		const { dispatches, parentProjection } = await runSeam({ enabled: true });
+		const { dispatches, receivedParentProjection } = await runSeam({
+			enabled: true,
+		});
 		const checkpoint = checkpointDispatch(dispatches);
 		expect(checkpoint).toBeDefined();
-		// The leading resolved messages are BYTE-IDENTICAL to the parent's
-		// provider-visible projection.
-		expect(
-			JSON.stringify(checkpoint?.messages.slice(0, parentProjection.length)),
-		).toBe(JSON.stringify(parentProjection));
-		// EXACTLY ONE message is appended, and it is the LAST one.
-		expect(checkpoint?.messages.length).toBe(parentProjection.length + 1);
-		const appended = checkpoint?.messages[parentProjection.length] as {
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+		//
+		// The leading resolved messages carry the parent's provider-visible
+		// CONTENT, in order. The re-projection moves a message boundary and
+		// never changes content, so the CONTENT is what is compared.
+		//
+		// The predecessor compared the SERIALIZED arrays, which asserted
+		// that an INVALID request — one whose user message is interposed
+		// between the assistant tool-call and its tool-result — is
+		// byte-identical to the parent's projection.
+		const leading = (checkpoint?.messages ?? []).slice(
+			0,
+			(checkpoint?.messages ?? []).length - 1,
+		) as readonly {
+			role: string;
+			content: unknown;
+		}[];
+		const parent = receivedParentProjection as readonly {
+			role: string;
+			content: unknown;
+		}[];
+		const flatten = (messages: readonly { content: unknown }[]) =>
+			messages.flatMap((message) =>
+				Array.isArray(message.content)
+					? (message.content as unknown[])
+					: [message.content],
+			);
+		expect(flatten(leading)).toEqual(flatten(parent));
+		// The parent's role sequence is a SUBSEQUENCE of the leading roles:
+		// the re-projection SPLITS one mixed user message into a
+		// tool-result message and a text message, so one extra role may
+		// appear. The order is never reordered.
+		const leadingRoles = leading.map((message) => message.role);
+		const parentRoles = parent.map((message) => message.role);
+		let cursor = 0;
+		for (const role of parentRoles) {
+			const index = leadingRoles.indexOf(role, cursor);
+			expect(index).toBeGreaterThanOrEqual(0);
+			cursor = index + 1;
+		}
+		// EXACTLY ONE message is appended, and it is the LAST one. The
+		// re-projection may SPLIT one mixed message into two, so the
+		// dispatched prefix carries the parent's message count or exactly
+		// one more — and never fewer.
+		expect(checkpoint?.messages.length).toBeGreaterThanOrEqual(
+			receivedParentProjection.length + 1,
+		);
+		expect(checkpoint?.messages.length).toBeLessThanOrEqual(
+			receivedParentProjection.length + 2,
+		);
+		const appended = checkpoint?.messages[checkpoint.messages.length - 1] as {
 			role: string;
 			content: string;
 		};
@@ -772,10 +882,14 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 — C8 CAPTURE REA
 
 	it("C8.2: the capture records the PCK-SPECIFIC identity the existing captures cannot express", () => {
 		const directory = mkdtempSync(join(tmpdir(), "pck-capture-"));
-		const previousHome = process.env.HOME;
+		const previousDataDir = process.env.CLINE_DATA_DIR;
 		const previousCapture = process.env.CLINEMM_PCK_PREFIX_CAPTURE;
 		try {
-			process.env.HOME = directory;
+			// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 — W4: the capture
+			// directory is resolved through the SHARED data-directory
+			// resolver, so the test redirects it through the resolver's
+			// explicit contract.
+			process.env.CLINE_DATA_DIR = join(directory, ".cline", "data");
 			process.env.CLINEMM_PCK_PREFIX_CAPTURE = "1";
 			recordPckPrefixCapture({
 				capturedAt: new Date(0).toISOString(),
@@ -845,10 +959,10 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 — C8 CAPTURE REA
 			expect(record.projectedRecordCount).toBe(1);
 			expect(record.committedRecordCount).toBe(1);
 		} finally {
-			if (previousHome === undefined) {
-				delete process.env.HOME;
+			if (previousDataDir === undefined) {
+				delete process.env.CLINE_DATA_DIR;
 			} else {
-				process.env.HOME = previousHome;
+				process.env.CLINE_DATA_DIR = previousDataDir;
 			}
 			if (previousCapture === undefined) {
 				delete process.env.CLINEMM_PCK_PREFIX_CAPTURE;

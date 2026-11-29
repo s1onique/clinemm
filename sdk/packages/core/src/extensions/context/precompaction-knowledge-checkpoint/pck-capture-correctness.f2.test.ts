@@ -167,6 +167,7 @@ interface CapturedHttpRequest {
 let capturedHttpRequests: CapturedHttpRequest[] = [];
 let transportErrors: string[] = [];
 let previousHome: string | undefined;
+let previousDataDir: string | undefined;
 let previousCapture: string | undefined;
 let previousClosed: string | undefined;
 let previousPrefix: string | undefined;
@@ -175,6 +176,7 @@ beforeEach(() => {
 	capturedHttpRequests = [];
 	transportErrors = [];
 	previousHome = process.env.HOME;
+	previousDataDir = process.env.CLINE_DATA_DIR;
 	previousCapture = process.env.CLINEMM_PCK_PREFIX_CAPTURE;
 	previousClosed = process.env.CLINEMM_PCK_CLOSED_ENABLED;
 	previousPrefix = process.env.CLINEMM_PCK_PREFIX_PRESERVING_ENABLED;
@@ -185,6 +187,11 @@ afterEach(() => {
 		delete process.env.HOME;
 	} else {
 		process.env.HOME = previousHome;
+	}
+	if (previousDataDir === undefined) {
+		delete process.env.CLINE_DATA_DIR;
+	} else {
+		process.env.CLINE_DATA_DIR = previousDataDir;
 	}
 	if (previousCapture === undefined) {
 		delete process.env.CLINEMM_PCK_PREFIX_CAPTURE;
@@ -219,12 +226,24 @@ interface CaptureRunResult {
 	readonly providerReceipts: readonly string[];
 }
 
-const CAPTURE_FILE = join(
-	".cline",
-	"data",
-	"pck-prefix-capture",
-	"pck-prefix-capture.jsonl",
-);
+/**
+ * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 — W4.
+ *
+ * The capture DIRECTORY is resolved through the SHARED data-directory
+ * resolver (`resolveClineDataDir()`), which honours `CLINE_DATA_DIR`, then
+ * `CLINE_DIR`, then `~/.cline/data`.
+ *
+ * The predecessor HARDCODED `~/.cline/data`, so on a host whose extension
+ * data directory is elsewhere — for example the dogfood profile, which binds
+ * `CLINE_DATA_DIR` to the extension's global storage — an ARMED capture was
+ * written to a directory the operator does not read, and the capture
+ * produced no observable artifact.
+ *
+ * This test therefore redirects the capture through `CLINE_DATA_DIR`, the
+ * resolver's explicit contract, and asserts that an armed capture is
+ * actually published THERE.
+ */
+const CAPTURE_FILE = join("pck-prefix-capture", "pck-prefix-capture.jsonl");
 
 /**
  * Drive the REAL production composition with an INJECTED fetch.
@@ -242,7 +261,10 @@ async function runComposition(options: {
 	} else {
 		delete process.env.CLINEMM_PCK_PREFIX_CAPTURE;
 	}
-	process.env.HOME = options.home;
+	// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 — W4: the capture
+	// directory is resolved through the SHARED resolver, so the test
+	// redirects it through the resolver's explicit contract.
+	process.env.CLINE_DATA_DIR = join(options.home, ".cline", "data");
 	const providerAttemptIds: string[] = [];
 	// The provider's OWN receipt: the per-request identity the
 	// PRODUCTION transport reported. It is the capture's JOIN key.
@@ -381,8 +403,8 @@ async function runComposition(options: {
 /**
  * The capture records the production writer wrote.
  */
-function readCaptureRecords(home: string): Record<string, unknown>[] {
-	const file = join(home, CAPTURE_FILE);
+function readCaptureRecords(dataDir: string): Record<string, unknown>[] {
+	const file = join(dataDir, CAPTURE_FILE);
 	if (!existsSync(file)) {
 		return [];
 	}
@@ -404,7 +426,7 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
 		// The checkpoint WAS installed, so the attempt really happened.
 		expect(result.installed).toBe(true);
 		expect(transportErrors).toEqual([]);
-		const records = readCaptureRecords(home);
+		const records = readCaptureRecords(join(home, ".cline", "data"));
 		expect(records.length).toBeGreaterThan(0);
 		const record = records[records.length - 1];
 		// F2.1: the EXACT decision identity. The predecessor recorded
@@ -440,7 +462,7 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
 		// effect.
 		expect(result.installed).toBe(true);
 		// But NOTHING was written.
-		expect(readCaptureRecords(home)).toEqual([]);
+		expect(readCaptureRecords(join(home, ".cline", "data"))).toEqual([]);
 		expect(existsSync(join(home, CAPTURE_FILE))).toBe(false);
 	});
 
@@ -452,7 +474,7 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
 			decisionId: "decision-join",
 			home,
 		});
-		const records = readCaptureRecords(home);
+		const records = readCaptureRecords(join(home, ".cline", "data"));
 		expect(records.length).toBeGreaterThan(0);
 		const record = records[records.length - 1];
 		// The provider's OWN receipt: the per-request identity the

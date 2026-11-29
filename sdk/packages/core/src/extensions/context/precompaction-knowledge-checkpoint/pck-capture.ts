@@ -51,9 +51,9 @@
  */
 
 import { appendFileSync, mkdirSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { getPrefixForensicsCohortId } from "@cline/shared";
+import { resolveClineDataDir } from "@cline/shared/storage";
 
 /**
  * The environment variable that enables the capture.
@@ -225,13 +225,24 @@ export interface PckPrefixCaptureRecord {
  * It lives under the shared Cline data directory, so it is separated from
  * the repository and is removed with the rest of the local state.
  *
- * `HOME` is read directly rather than through `homedir()`, so the capture
- * is redirectable for a test without touching the process's home
- * directory.
+ * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 — W4 (the capture
+ * publication path).
+ *
+ * The directory is resolved through the SHARED data-directory resolver
+ * (`resolveClineDataDir()`), which honours `CLINE_DATA_DIR`, then
+ * `CLINE_DIR`, then `~/.cline/data`.
+ *
+ * The predecessor HARDCODED `~/.cline/data`. On a host whose extension data
+ * directory is elsewhere — for example the dogfood profile, which binds
+ * `CLINE_DATA_DIR` to the extension's global storage — the capture was
+ * written to a directory the operator does not read, so an armed capture
+ * produced no observable artifact. The sibling captures (the prefix-forensics
+ * capture, the usage-observability capture and the provider-request capture)
+ * already resolve their directory through the shared resolver; this one now
+ * does too.
  */
 function captureDirectory(): string {
-	const home = process.env.HOME ?? homedir();
-	return join(home, ".cline", "data", "pck-prefix-capture");
+	return join(resolveClineDataDir(), "pck-prefix-capture");
 }
 
 /**

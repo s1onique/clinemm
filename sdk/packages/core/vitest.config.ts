@@ -196,6 +196,24 @@ export default defineConfig({
 			// The PASSING companion for the same mechanism is
 			// `src/extensions/context/precompaction-knowledge-checkpoint/pck-publication-authority.test.ts`.
 			"src/extensions/context/precompaction-knowledge-checkpoint/pck-publication-authority.red01.test.ts",
+			// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01: the RED witness.
+			//
+			// This file asserts the TOOL-RESULT CONSERVATION invariant of
+			// the B' (prefix-preserving) PCK route: a request the ordinary
+			// projection can dispatch must not become an INVALID PCK
+			// request. It FAILS against the predecessor behaviour — which
+			// is exactly the receipt of the observed `AI_MissingToolResults
+			// Error` — and it is deliberately EXCLUDED from the default
+			// suite so it never blocks the normal gate.
+			//
+			// It is runnable ON DEMAND through its dedicated config:
+			//
+			//   bun run test:red:pck-tool-result-conservation
+			//
+			// The PASSING companion for the same mechanism, and for the
+			// causal ablation and the conservation controls, is
+			// `src/extensions/context/precompaction-knowledge-checkpoint/pck-tool-result-conservation.test.ts`.
+			"src/extensions/context/precompaction-knowledge-checkpoint/pck-tool-result-conservation.red01.test.ts",
 		],
 		// Process, Git, and SQLite integration coverage shares this suite with
 		// pure unit tests. Windows hosted runners regularly exceed Vitest's 5s

@@ -41,6 +41,7 @@ import {
 	QUALIFICATION_CLASSES,
 	RUNTIME_ARGUMENTS,
 } from "./closed-vocabulary";
+import { classifyPrefixProtocolClosure } from "./prefix-protocol-closure";
 import type {
 	ProviderVisibleBinding,
 	ProviderVisibleMessage,
@@ -327,12 +328,28 @@ export function buildExtractionSuffix(input: {
  */
 export function composePrefixPreservingRequest(input: {
 	readonly authority: PrefixPreservingParentAuthority;
+	/**
+	 * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+	 *
+	 * The PROTOCOL-SAFE parent prefix, when one was established.
+	 *
+	 * It is ABSENT when the parent prefix was already protocol-valid, in
+	 * which case the parent's own messages are carried VERBATIM.
+	 */
+	readonly protocolSafeMessages?: readonly ProviderVisibleMessage[];
 }): PrefixPreservingAuxiliaryRequest {
 	const { authority } = input;
 	const suffixText = buildExtractionSuffix({ authority });
+	// The parent's messages are carried VERBATIM and IN ORDER.
+	//
+	// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01: the ONLY exception is
+	// the protocol-safe RE-PROJECTION, which moves a MESSAGE BOUNDARY
+	// (never content) so the provider's tool-call/tool-result closure is
+	// preserved. The content of every part is identical.
+	const parentMessages = input.protocolSafeMessages ?? authority.messages;
 	return {
 		systemPrompt: authority.systemPrompt,
-		messages: [...authority.messages, { role: "user", content: suffixText }],
+		messages: [...parentMessages, { role: "user", content: suffixText }],
 		tools: authority.tools,
 		suffixText,
 	};
@@ -362,7 +379,20 @@ export type PrefixPreservingNotEligibleReason =
 	 * survived the projection, so the B' source is materially NARROWER than
 	 * the legacy controlled source view.
 	 */
-	| "no_decisive_evidence";
+	| "no_decisive_evidence"
+	/**
+	 * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+	 *
+	 * The parent prefix contains a tool call with NO result anywhere, so the
+	 * prefix cannot legally support the B' request: appending the extraction
+	 * suffix would leave a tool call unresolved across a user message, which
+	 * the provider protocol forbids.
+	 *
+	 * The genuinely unresolved call is NOT completed. The existing LEGACY
+	 * route is selected instead, so no second inference follows a failed B'
+	 * attempt and no tool result is fabricated.
+	 */
+	| "unresolved_tool_call";
 
 /**
  * The route selection.
@@ -435,8 +465,51 @@ export function selectPrefixPreservingRoute(input: {
 	if (authority.authorizedToolEventReferences.length === 0) {
 		return { selected: "legacy", reason: "no_decisive_evidence" };
 	}
+	// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01.
+	//
+	// THE PROTOCOL-CLOSURE PRECHECK.
+	//
+	// It runs BEFORE the dispatch, so an ineligible prefix never reaches the
+	// provider and a rejected B' never triggers a second inference.
+	//
+	// The parent prefix is CLASSIFIED:
+	//
+	//   - `valid` — the parent's own messages are carried VERBATIM. Nothing
+	//       is changed and the provider-visible prefix is preserved
+	//       byte-for-byte.
+	//
+	//   - `interposed_user_message` — a user message carries BOTH
+	//       tool-results and other parts. The provider's prompt formatter
+	//       splits such a message, so the `user` message would land BETWEEN
+	//       the assistant `tool-call` and its `tool-result`, which the
+	//       protocol forbids. The prefix is RE-PROJECTED: the mixed
+	//       message is split into its tool-results and its remaining
+	//       parts, so the closure is preserved. The CONTENT of every part
+	//       is identical and the NARROWED citation authority is preserved
+	//       exactly — the split-off message carries no canonical id, so a
+	//       reference the projection merged away stays non-authorizing.
+	//
+	//       The LEGACY route is NOT used here: its citation authority is
+	//       the CANONICAL authority, which is WIDER, and falling back to
+	//       it would restore the publication-authority bypass the B'
+	//       route exists to close.
+	//
+	//   - `unresolved_tool_call` — the prefix contains a tool call with NO
+	//       result anywhere. No re-projection can close it, so the
+	//       EXISTING authorized LEGACY route is selected: the genuinely
+	//       unresolved call stays unresolved, no tool result is fabricated,
+	//       and the SDK's protocol validator is NOT weakened.
+	const closure = classifyPrefixProtocolClosure(authority.messages);
+	if (closure.classification === "unresolved_tool_call") {
+		return { selected: "legacy", reason: "unresolved_tool_call" };
+	}
 	return {
 		selected: "b_prime",
-		request: composePrefixPreservingRequest({ authority }),
+		request: composePrefixPreservingRequest({
+			authority,
+			...(closure.classification === "interposed_user_message"
+				? { protocolSafeMessages: closure.messages }
+				: {}),
+		}),
 	};
 }
