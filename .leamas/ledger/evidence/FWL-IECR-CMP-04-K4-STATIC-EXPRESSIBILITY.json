@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-K4-STATIC-EXPRESSIBILITY",
+  "kind": "file",
+  "title": "CMP-04 K4 static expressibility of the historical benchmark matrix: K1/K4/K5 expressible, K2/K3 not expressible and therefore omitted; negative-controlled",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-k4-expressibility.txt",
+  "sha256": "413d9f6e57ccf3b90a7aee42a539a2c2a5662702f56eef7b3533061c978858d7",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "No performance or knowledge-quality claim is made without positively correlated live request evidence.",
+  "byte_size": 374,
+  "verified": true
+}

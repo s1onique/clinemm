@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-DOGFOOD-SESSION-B-RECEIPT",
+  "kind": "file",
+  "title": "Session B independent-agent continuity receipt: genuine independent continuation of the persisted FWL dogfood work",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-receipt.json",
+  "sha256": "eb718cb17d4a4605c9987df37b5f87812abb790eac39992b5ee25e090d524ded",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The result is recorded as ledger evidence and reported separately from the structural qualification.",
+  "byte_size": 8565,
+  "verified": true
+}
