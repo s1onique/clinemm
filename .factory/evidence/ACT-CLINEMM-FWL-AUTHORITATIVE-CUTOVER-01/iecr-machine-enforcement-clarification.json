@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W7C - supplemental clarification of the IECR prerequisite reconciliation and pre-activation readiness receipts",
+  "receipt_id": "FWL-IECR-MACHINE-ENFORCEMENT-CLARIFICATION-01",
+  "why_supplemental": "The two receipts this clarifies - pre-activation-readiness-receipt.json and iecr-prerequisite-reconciliation.json - are DIGEST-BOUND evidence artifacts. Their bytes are referenced by the sha256 and byte_size fields of the canonical evidence records that associate them with acceptance criteria. Editing them in place would have invalidated eight evidence associations. They are therefore PRESERVED BYTE-IDENTICAL and this clarification is registered as a SEPARATE, ADDITIONAL artifact. This is audit hygiene, not another intake investigation: no disposition, no dependency edge and no acceptance is changed.",
+  "the_misleading_claim": "The readiness receipt's verified_projections field and the intake acceptance decision both stated that the ready count fell '52 -> 48, exactly the four records whose unsatisfied prerequisites are now machine-enforced (RC-09, CPA-06, REC-11, CPA-05)'. That conflates two DIFFERENT exclusion mechanisms.",
+  "the_corrected_statement": "RC-09 and CPA-06 are excluded from the ready projection by a MACHINE-ENFORCED native blocking dependency edge (RC-09 -> OBS-06 and CPA-06 -> CMP-04). REC-11 has NO dependency edge at all, and CPA-05's unmet W1/W2 acceptance-oracle condition is PROSE-ONLY; for those two the exclusion follows from their field-level lifecycle/acceptance dispositions (CPA-05 lifecycle=blocked, REC-11 acceptance=deferred), NOT from the dependency graph.",
+  "machine_enforced_dependency_edges": {
+    "count": 6,
+    "edges": [
+      "RC-09 -> OBS-06",
+      "DOG-05 -> OBS-06",
+      "DOG-05 -> RC-09",
+      "CPA-04 -> CPA-02",
+      "CPA-05 -> CMP-04",
+      "CPA-06 -> CMP-04"
+    ],
+    "note": "Each names a canonical work item identity and is enforced natively by the ledger's dependency graph."
+  },
+  "prose_only_evidence_conditions": {
+    "count": 4,
+    "records": {
+      "CPA-04": "capture readiness and source acceptance",
+      "CPA-05": "W1 and W2 acceptance oracles",
+      "INT-01": "required implementation and live gates",
+      "REC-11": "controlled model comparisons"
+    },
+    "enforcement": "Each is a DURABLE EXPLICIT BLOCKER recorded in the record's own summary and disposition fields. None is an independently machine-enforced blocker field: each names no canonical work item, so inventing a dependency identity for it would be unsafe.",
+    "exclusion_mechanism": "For these records the exclusion from the ready projection follows from the field-level lifecycle/acceptance disposition, NOT from the dependency graph. REC-11 and INT-01 have NO dependency edge at all."
+  },
+  "not_weakened": [
+    "All six native blocking dependency edges remain in place and were verified present.",
+    "The four records' lifecycle/acceptance dispositions are unchanged: CPA-04 blocked/pending, CPA-05 blocked/pending, INT-01 blocked/pending, REC-11 open/deferred.",
+    "All four records remain excluded from the ready projection.",
+    "No blocking dependency edge was withdrawn, softened or removed.",
+    "No imported source field was rewritten and no canonical JSON was hand-edited.",
+    "The two clarified receipts are preserved byte-identical, so every existing evidence association remains digest-valid."
+  ],
+  "native_canonical_records": [
+    {
+      "kind": "knowledge",
+      "id": "FWL-W7C-IECR-INTAKE-ACCEPTANCE-CLAIM-CORRECTION",
+      "item": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CONSOLIDATED-IECR-INTAKE",
+      "purpose": "Corrects the wording of the intake acceptance decision."
+    },
+    {
+      "kind": "knowledge",
+      "id": "FWL-W7C-REC-11-PROBE-NOTE-RECONCILIATION",
+      "item": "EPIC-CLINEMM-IECR/REC-11",
+      "purpose": "Reconciles REC-11's overwritten correction rationale, whose canonical correction_note is the residue of a CLI capability probe ('PROBE'). The CLI's correction_note field is written by the correction OPERATIONS; there is no native operation that sets an arbitrary correction note, and this ACT does not hand-edit canonical JSON, so the reconciliation is carried here as a native audit record with the actual rationale preserved in REC-11's corrected summary."
+    }
+  ],
+  "canonical_record_summaries_corrected": {
+    "method": "the native `leamas ledger update` command",
+    "CPA-04": "revision 4",
+    "CPA-05": "revision 4",
+    "INT-01": "revision 3",
+    "REC-11": "revision 5",
+    "effect": "Each summary now states explicitly which part of its blocker is a machine-enforced edge and which part is prose-only."
+  },
+  "scope_unchanged": {
+    "intake_acceptance": "The consolidated IECR intake remains ACCEPTED. This is audit hygiene, not another intake investigation.",
+    "engineering_obligations": "The 44 underlying IECR engineering obligations remain outstanding and unaccepted.",
+    "no_reimport": "The 44-item fixture was NOT reimported and its identity and digest are unchanged.",
+    "no_capability_probes": "No CLI capability probe was repeated against the canonical records."
+  }
+}
