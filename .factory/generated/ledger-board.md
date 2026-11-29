@@ -115,7 +115,7 @@
 - `EPIC-CLINEMM-IECR/REC-03` [task] Output-exhaustion recovery lifecycle — open
 - `EPIC-CLINEMM-IECR/REC-04` [task] D4 one-shot output-budget escalation — open
 - `EPIC-CLINEMM-IECR/REC-05` [task] R2 bounded-objective selection — in_progress
-- `EPIC-CLINEMM-IECR/REC-06` [task] R2 objective freshness and adherence — in_progress
+- `EPIC-CLINEMM-IECR/REC-06` [task] R2 objective freshness and adherence — open
 - `EPIC-CLINEMM-IECR/REC-07` [task] Arm B controlled live recovery — blocked
 - `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry — open
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget — in_progress
