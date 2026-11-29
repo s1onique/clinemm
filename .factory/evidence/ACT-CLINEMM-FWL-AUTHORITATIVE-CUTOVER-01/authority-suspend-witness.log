@@ -1,0 +1,74 @@
+authority-transition witness
+  real leamas    : /usr/local/bin/leamas
+  real leamas ver: version: 0.1.0+dev.6af59a597d35.20261128T224743Z declared_version: dev commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875 build_time: 2026-11-28T22:47:43Z 
+  disposable root: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-rSIwK4/fwl-authority-witness.pKXJtj/checkout
+  source repo    : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+
+  disposable ledger: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-rSIwK4/fwl-authority-witness.pKXJtj/checkout/.leamas/ledger
+== step 1: execute the authority transition ==
+  PASS: AGENTS.md declares LEDGER_AUTHORITATIVE
+  PASS: SKILL.md declares LEDGER_AUTHORITATIVE
+  PASS: install-receipt.json declares LEDGER_AUTHORITATIVE
+  activation commit: 6f21564c9
+
+== step 2: persist post-activation decision, evidence and checkpoint ==
+  bound item revision before: 11
+  PASS: post-activation decision recorded
+  PASS: post-activation evidence association recorded
+  PASS: post-activation checkpoint recorded
+  ledger files after activation records: 530
+
+== step 3: execute the actual suspension procedure ==
+  PASS: the actual suspension procedure completed
+    qualified pre-activation baseline: 082518c78a62155aa66b57497e7916e1357852c4
+      082518c78 ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W10 CORRECTION): the bootstrap must not recover
+    canonical ledger tree before: 84d0185fa1c315780af921386c5bdf80584884b4 (530 files)
+    restored authority surface: AGENTS.md
+    restored authority surface: .agents/skills/factory-work-ledger/SKILL.md
+    restored authority surface: .factory/migration/FWL-INSTALL/install-receipt.json
+    preserved safety carrier (NOT restored): factory/scripts/fwl/ledger-bootstrap.sh
+    preserved safety carrier (NOT restored): factory/scripts/fwl/bootstrap-recover-witness.sh
+    AGENTS.md authority mode -> CUTOVER_IN_PROGRESS
+    SKILL.md authority mode -> CUTOVER_IN_PROGRESS
+    install-receipt.json authority_status -> CUTOVER_IN_PROGRESS
+    canonical ledger files after: 530
+    authority suspension complete: authority mode is CUTOVER_IN_PROGRESS.
+    Post-activation decisions, evidence associations and checkpoints are PRESERVED.
+    Ordinary work resumes only under a single declared authority.
+
+== step 4: verify canonical records and artifacts are preserved ==
+  PASS: the post-activation decision record survived
+  PASS: the post-activation evidence association survived
+  PASS: the canonical ledger file count is unchanged (530)
+  PASS: the canonical ledger still validates after the suspension
+  PASS: the historical Markdown board is preserved
+  PASS: the historical board and epic documents are byte-unchanged
+
+== step 5: verify the corrected bootstrap safety contract survives ==
+  PASS: the bootstrap carries the safety-contract clause
+  PASS: the bootstrap does NOT invoke 'leamas ledger recover' after the suspension
+
+== step 6: run the B5 recording witness against the restored bootstrap ==
+  PASS: the B5 recording witness PASSED against the restored bootstrap
+
+== step 7: verify zero recover invocations and unchanged pending state ==
+  PASS: zero 'recover' invocations recorded (0)
+  PASS: zero canonical mutation invocations recorded (0)
+  PASS: the bootstrap fails closed on pending recovery state in ordinary mode (exit 1)
+  PASS: the bootstrap fails closed on pending recovery state in verify-only mode (exit 1)
+
+== step 8: verify no second mutable authority is enabled ==
+    declared modes: Authority mode: `CUTOVER_IN_PROGRESS` 
+  PASS: exactly one authority mode is declared across AGENTS.md and SKILL.md
+  PASS: AGENTS.md is suspended in CUTOVER_IN_PROGRESS (LEGACY_AUTHORITATIVE was NOT auto-regranted)
+  PASS: AGENTS.md does not re-grant LEGACY_AUTHORITATIVE
+  PASS: AGENTS.md does not assert the legacy board IS the authoritative mutable work state
+  PASS: AGENTS.md does not bind 'authoritative mutable work state' to the legacy Markdown board
+
+== step 9: verify CI / enforcement state is consistent ==
+  PASS: the safe bootstrap succeeds against the suspended state
+  PASS: the generated-projection drift gate reports in-sync
+
+== witness verdict ==
+  RESULT: PASS
+  disposable checkout: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-rSIwK4/fwl-authority-witness.pKXJtj/checkout (disposed on exit)

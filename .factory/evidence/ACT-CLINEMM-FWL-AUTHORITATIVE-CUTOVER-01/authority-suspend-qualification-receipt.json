@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "section": "W7A - corrected rollback authority boundary (P0-A)",
+  "receipt_id": "FWL-AUTHORITY-SUSPEND-QUALIFICATION-01",
+  "supersedes": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json",
+  "supersession_note": "The previous rollback-qualification receipt is PRESERVED unchanged as historical evidence. It qualifies the now-SUPERSEDED procedure whose baseline 2830f8ccb predates the bootstrap safety correction at 082518c78. This receipt qualifies the CORRECTED procedure. Nothing was deleted, rewritten or re-scoped in the previous receipt.",
+  "p0_finding": {
+    "id": "P0-A",
+    "summary": "The prepared rollback restored factory/scripts/fwl/ from 2830f8ccb, which PREDATES the bootstrap safety correction at 082518c78a62155aa66b57497e7916e1357852c4. The historical bootstrap blob at 2830f8ccb INVOKES `leamas ledger recover` while REPORTING pending recovery state, so the rollback RESURRECTED automatic recovery.",
+    "inspection_method": "git show 2830f8ccb:factory/scripts/fwl/ledger-bootstrap.sh - read the ACTUAL historical blob, not the current working tree.",
+    "historical_blob_evidence": {
+      "commit": "2830f8ccbf1142f518564a42af17e33929d1c579",
+      "line_118": "echo \"  recover      : $(\"$LEAMAS_BIN\" ledger recover --root \"${LEDGER_REL}\" --json 2>&1 | head -20 || true)\"",
+      "classification": "ACTUAL CLI INVOCATION of a CANONICAL MUTATION operation, executed while the script reports pending recovery state.",
+      "other_unsafe_commit": "a8bbd9b33ba300919390bef62c038fa3eff7e824 (the pre-correction bootstrap) invokes it as well."
+    },
+    "accepted_contract_that_must_survive": "The bootstrap must invoke NO canonical mutation operation, and in particular NEVER `leamas ledger recover`. Pending recovery state is REPORTED and PRESERVED. This contract MUST survive every authority mode and every rollback.",
+    "discriminator_note": "The safety-contract discriminator is an actual CLI INVOCATION, not a textual mention. The CORRECTED bootstrap deliberately NAMES `leamas ledger recover` in prose, to tell the operator how to resolve pending state deliberately. A naive string grep would therefore REJECT the correct bootstrap and SELECT the defective one."
+  },
+  "correction": {
+    "operative_procedure": "factory/scripts/fwl/authority-suspend.sh",
+    "disposable_witness": "factory/scripts/fwl/authority-suspend-witness.sh",
+    "dynamic_baseline_discovery": "The qualified pre-activation baseline is discovered from the repository's own history at execution time. It is NEVER hardcoded and NEVER a relative reference such as HEAD~1. Candidates are the commits that touched the authority surfaces, newest first; the first candidate that satisfies the qualification is selected.",
+    "baseline_qualification": [
+      "(a) the candidate contains the authority integration (AGENTS.md, .agents/skills/factory-work-ledger/SKILL.md, .factory/migration/FWL-INSTALL/install-receipt.json all exist in it);",
+      "(b) the candidate does NOT declare LEDGER_AUTHORITATIVE (it is a pre-activation state);",
+      "(c) the candidate's factory/scripts/fwl/ledger-bootstrap.sh does NOT invoke `leamas ledger recover` (the accepted bootstrap safety contract is present)."
+    ],
+    "authority_switch_delta_only": "Only the three authority-switch surfaces are restored, one at a time. Whole directories containing unrelated safety corrections are NEVER restored. The safety carriers factory/scripts/fwl/ledger-bootstrap.sh and factory/scripts/fwl/bootstrap-recover-witness.sh are explicitly PRESERVED and are not restored.",
+    "suspension_semantics": "The suspension enters CUTOVER_IN_PROGRESS. It does NOT automatically re-grant LEGACY_AUTHORITATIVE: while newer engineering state remains exclusively in the canonical ledger, the legacy Markdown board may not regain ordinary mutation authority, because that would create a SECOND mutable authority over state that exists only in the ledger.",
+    "canonical_records_preserved": "No canonical ledger record, artifact, decision, evidence association or checkpoint is deleted, reverted, reimported or reinitialized. The ledger file count is asserted before and after.",
+    "rejected_negative_controls": [
+      {
+        "control": "force the obsolete baseline 2830f8ccb",
+        "command": "factory/scripts/fwl/authority-suspend.sh --discover-only --baseline 2830f8ccb",
+        "observed": "exit 1 - the supplied baseline 2830f8ccb is NOT a qualified pre-activation state",
+        "interpretation": "The corrected procedure REJECTS the baseline that resurrects automatic recovery."
+      },
+      {
+        "control": "force the other unsafe baseline a8bbd9b33",
+        "command": "factory/scripts/fwl/authority-suspend.sh --discover-only --baseline a8bbd9b33ba300919390bef62c038fa3eff7e824",
+        "observed": "exit 1 - rejected",
+        "interpretation": "The safety-contract qualification rejects every baseline whose bootstrap still invokes `leamas ledger recover`."
+      },
+      {
+        "control": "accept the corrected baseline 082518c78",
+        "command": "factory/scripts/fwl/authority-suspend.sh --discover-only --baseline 082518c78a62155aa66b57497e7916e1357852c4",
+        "observed": "exit 0 - qualified pre-activation baseline: 082518c78a62155aa66b57497e7916e1357852c4",
+        "interpretation": "The qualified baseline is accepted."
+      }
+    ]
+  },
+  "dynamic_discovery_observation": {
+    "command": "factory/scripts/fwl/authority-suspend.sh --discover-only",
+    "observed": "qualified pre-activation baseline: 082518c78a62155aa66b57497e7916e1357852c4",
+    "subject": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W10 CORRECTION): the bootstrap must not recover",
+    "note": "This is the newest commit that satisfies all three qualification clauses. The obsolete baseline 2830f8ccb is newer in the authority-surface history but is REJECTED by clause (c)."
+  },
+  "mandatory_disposable_witness": {
+    "execution": "factory/scripts/fwl/authority-suspend-witness.sh",
+    "isolation": "The witness clones the checkout into a disposable directory, works exclusively there, and disposes of it on exit. The canonical repository's ledger, evidence and authority declaration are never touched.",
+    "qualified_leamas_identity": {
+      "path": "/usr/local/bin/leamas",
+      "version": "0.1.0+dev.6af59a597d35.20261128T224743Z",
+      "declared_version": "dev",
+      "source_commit": "6af59a597d35a8142103fd4d7da6542c7e8e2875",
+      "build_time": "2026-11-28T22:47:43Z"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "name": "Execute the actual proposed authority transition, including the enforcement surfaces",
+        "performed": "In the disposable checkout only, the AGENTS.md authority declaration, the SKILL.md authority-mode declaration and the install-receipt.json authority_status were switched to LEDGER_AUTHORITATIVE, and the change was committed.",
+        "observed": "All three enforcement surfaces declared LEDGER_AUTHORITATIVE; activation commit 9ec7369a5."
+      },
+      {
+        "step": 2,
+        "name": "Persist a legitimate post-activation decision, evidence association and checkpoint",
+        "performed": "Three DIFFERENT canonical record types were created through the native CLI against the bound item EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 (revision 11): decision FWL-W7A-WITNESS-POST-ACTIVATION-DECISION, evidence FWL-W7A-WITNESS-POST-ACTIVATION-EVIDENCE bound to the criterion 'Rollback semantics verified without engineering-state loss.', and a checkpoint.",
+        "observed": "All three recorded successfully by the native CLI with revision-guarded optimistic concurrency. The ledger file count rose 529 -> 530."
+      },
+      {
+        "step": 3,
+        "name": "Execute the actual suspension/rollback procedure",
+        "performed": "The ACTUAL operative procedure factory/scripts/fwl/authority-suspend.sh was executed in the disposable checkout.",
+        "observed": "The baseline was discovered dynamically as 082518c78a62155aa66b57497e7916e1357852c4; exactly 3 authority-switch surfaces were restored; both safety carriers were preserved and NOT restored; the authority mode was switched to CUTOVER_IN_PROGRESS on all three surfaces; the ledger file count was unchanged at 530."
+      },
+      {
+        "step": 4,
+        "name": "Verify canonical engineering records and artifacts are preserved",
+        "performed": "The post-activation decision record, the post-activation evidence association and the canonical ledger file count were checked, the ledger was revalidated, and the historical board and epic documents were diffed.",
+        "observed": "The decision and the evidence association both survived; the ledger file count was unchanged (530); leamas ledger validate PASSED; .factory/epic-board.md was preserved and the historical board and epic documents were byte-unchanged."
+      },
+      {
+        "step": 5,
+        "name": "Verify the corrected bootstrap safety contract survives",
+        "performed": "The restored bootstrap was inspected for the safety-contract clause and for any actual `leamas ledger recover` invocation.",
+        "observed": "The bootstrap still carries the NEVER-invokes-clause and does NOT invoke the CLI. The accepted safety contract survived the suspension."
+      },
+      {
+        "step": 6,
+        "name": "Run the existing B5 recording witness against the restored bootstrap",
+        "performed": "The pre-existing factory/scripts/fwl/bootstrap-recover-witness.sh was executed against the restored bootstrap.",
+        "observed": "The B5 recording witness PASSED against the restored bootstrap."
+      },
+      {
+        "step": 7,
+        "name": "Verify zero recover invocations and unchanged pending-state bytes",
+        "performed": "The B5 recording call log was inspected for `recover` and for any other canonical mutation operation, and the recorded fail-closed exit codes were checked.",
+        "observed": "0 recover invocations; 0 canonical mutation invocations; the bootstrap fails closed on pending recovery state in BOTH ordinary mode (exit 1) and verify-only mode (exit 1). The B5 witness itself asserts the pending-state bytes are byte-for-byte unchanged."
+      },
+      {
+        "step": 8,
+        "name": "Verify that no second mutable authority is enabled",
+        "performed": "The declared authority modes across AGENTS.md and SKILL.md were collected and checked for uniqueness, and the legacy-board authority assertions were inspected.",
+        "observed": "Exactly ONE authority mode is declared across both surfaces: CUTOVER_IN_PROGRESS. LEGACY_AUTHORITATIVE was NOT re-granted. AGENTS.md does not assert the legacy board IS the authoritative mutable work state, and does not bind 'authoritative mutable work state' to the legacy Markdown board."
+      },
+      {
+        "step": 9,
+        "name": "Verify CI/enforcement state is consistent with the resulting authority mode",
+        "performed": "The safe bootstrap and the generated-projection drift gate were executed against the suspended state.",
+        "observed": "The safe bootstrap succeeded and the generated-projection drift gate reported in-sync."
+      }
+    ],
+    "result": "PASS",
+    "assertion_count": {
+      "pass": 27,
+      "fail": 0
+    },
+    "witness_log": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/authority-suspend-witness.log"
+  },
+  "safe_suspension_outcome": "If legacy reconciliation is unavailable, remaining frozen in CUTOVER_IN_PROGRESS is a valid safe suspension outcome. Automatic reconstruction of the legacy board is NOT required. The legacy board is a preserved historical record, and the generated board remains a derived read-only projection.",
+  "documents_updated": [
+    ".factory/migration/FWL-INSTALL/rollback.md - the obsolete baseline is marked SUPERSEDED and the operative procedure is named; the historical text is retained.",
+    ".factory/migration/FWL-INSTALL/authority-cutover-plan.md - section 5 records the corrected procedure and points at this receipt."
+  ],
+  "constraints_respected": [
+    "No Leamas modifications.",
+    "No historical evidence rewriting or deletion.",
+    "No hand-edited canonical JSON.",
+    "No blanket revert or reset.",
+    "No push, merge, tag or history rewrite.",
+    "Explicit path staging only."
+  ]
+}

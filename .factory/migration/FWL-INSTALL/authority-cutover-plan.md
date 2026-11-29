@@ -160,10 +160,37 @@ about to become historical.
 ## 5. Rollback
 
 The rollback procedure and its semantics are in `rollback.md`. The
-known-good pre-activation authority baseline is **`2830f8ccb`** — recorded
-explicitly, never as a relative reference. A path-scoped rollback of the
-authority-integration paths restores the legacy authority declaration and
-conserves every canonical record, every post-activation decision, every
-evidence association, every checkpoint and every historical artifact. The
-rollback was qualified in isolation before this preparation; see
-`.factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json`.
+**operative** procedure is the executable script
+`factory/scripts/fwl/authority-suspend.sh`.
+
+> **CORRECTED — ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A).**
+>
+> The previously prepared baseline `2830f8ccb` is **SUPERSEDED**. It
+> predates the bootstrap safety correction at `082518c78`, and restoring it
+> RESURRECTS the defective bootstrap that invoked `leamas ledger recover`
+> while reporting pending recovery state. The accepted bootstrap safety
+> contract must survive every authority mode and every rollback.
+>
+> The corrected procedure:
+>
+>   - discovers the qualified pre-activation baseline **dynamically** from the
+>     repository's own history (never hardcoded, never `HEAD~1`);
+>   - **rejects** any candidate whose bootstrap still invokes
+>     `leamas ledger recover`;
+>   - restores **only** the authority-switch delta, one surface at a time,
+>     never whole directories that carry unrelated safety corrections;
+>   - suspends into **`CUTOVER_IN_PROGRESS`** rather than automatically
+>     re-granting `LEGACY_AUTHORITATIVE`, so the legacy board cannot regain
+>     ordinary mutation authority while newer engineering state remains
+>     exclusively in the ledger;
+>   - preserves every canonical record, post-activation decision, evidence
+>     association, checkpoint and historical artifact.
+>
+> The qualified pre-activation state is **discovered dynamically before
+> activation** and recorded with the activation receipt. The corrected
+> procedure was qualified end to end in a disposable activated checkout by
+> `factory/scripts/fwl/authority-suspend-witness.sh`; see
+> `.factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/authority-suspend-qualification-receipt.json`.
+>
+> The previous rollback receipt is preserved as historical evidence at
+> `.factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/rollback-qualification-receipt.json`.

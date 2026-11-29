@@ -39,12 +39,27 @@ evidence, and reverting it wholesale would **indiscriminately revert canonical
 engineering records** — discarding decisions, evidence associations and
 checkpoints that the ledger is supposed to conserve.
 
+> **SUPERSEDED — ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A).**
+>
+> The procedure below names the baseline `2830f8ccb`. That baseline PREDATES
+> the bootstrap safety correction at `082518c78`, and restoring it RESURRECTS
+> the defective bootstrap that invoked `leamas ledger recover` — a CANONICAL
+> MUTATION — while reporting pending recovery state.
+>
+> The **operative** procedure is `factory/scripts/fwl/authority-suspend.sh`.
+> It discovers the qualified pre-activation baseline DYNAMICALLY, verifies
+> that the baseline's bootstrap honours the accepted safety contract, restores
+> ONLY the authority-switch delta, and suspends into `CUTOVER_IN_PROGRESS`
+> rather than automatically re-granting `LEGACY_AUTHORITATIVE`.
+>
+> This section is retained as the HISTORICAL record of the superseded
+> procedure. Do not execute it.
+
 Revert only the *authority-integration* paths that are actually in scope for
 the suspension, and leave the canonical records alone:
 
 ```bash
-# Revert the authority-integration paths ONLY. Review the path list before
-# running it; do NOT use `git revert` on the whole commit.
+# SUPERSEDED — see factory/scripts/fwl/authority-suspend.sh above.
 #
 # The baseline is the KNOWN-GOOD PRE-ACTIVATION AUTHORITY BASELINE, named
 # explicitly. It is NOT `HEAD~1`: `HEAD~1` is unstable - it moves with every
@@ -57,13 +72,14 @@ git checkout 2830f8ccb -- \
   .agents/skills/factory-work-ledger/
 ```
 
-**Known-good pre-activation authority baseline:**
+**Known-good pre-activation authority baseline (SUPERSEDED):**
 
 | Property | Value |
 |---|---|
 | Commit | `2830f8ccb` (`ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W4/W7): integrate the Factory skill, authority modes and a safe rollback procedure`) |
 | Authority mode at that commit | `LEGACY_AUTHORITATIVE` |
 | Why it is the baseline | It is the last known-good state in which the authority integration was present AND the authority declaration still read `LEGACY_AUTHORITATIVE`. Reverting the authority-integration paths to it restores the legacy authority declaration without touching any canonical ledger record. |
+| **WHY IT IS SUPERSEDED (W7A)** | **It predates the bootstrap safety correction at `082518c78`. Restoring it restores the bootstrap that invoked `leamas ledger recover` while reporting pending recovery state — resurrecting automatic recovery. The accepted bootstrap safety contract MUST survive every authority mode and every rollback.** |
 | What it does NOT include | It does not include the canonical ledger records. The ledger is additive and survives the rollback; it is never reverted. |
 | How to re-derive it | `git log --oneline -- .agents/skills/factory-work-ledger/ AGENTS.md` — the last commit before the authority declaration was switched to `LEDGER_AUTHORITATIVE`. |
 
@@ -157,6 +173,49 @@ been executed. They are satisfied by performing §2.2 and then verifying it.
 Rollback is **reversible and non-destructive**. It is NOT a Git revert of the
 cutover commit and it does NOT delete the ledger.
 
+> **OPERATIVE PROCEDURE — ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A).**
+>
+> The executable procedure is `factory/scripts/fwl/authority-suspend.sh`.
+> The manual sequence below is retained for reference; where the two differ,
+> the script is authoritative.
+
+```bash
+# OPERATIVE: the corrected suspension procedure.
+factory/scripts/fwl/authority-suspend.sh
+
+# Discover the qualified pre-activation baseline without suspending.
+factory/scripts/fwl/authority-suspend.sh --discover-only
+```
+
+What the corrected procedure does, and why it differs from the superseded
+sequence:
+
+1. **Discovers the qualified pre-activation baseline DYNAMICALLY.** It is
+   never hardcoded and never a relative reference such as `HEAD~1`. The
+   candidates are the commits that touched the authority surfaces, newest
+   first; the first one that satisfies the qualification is selected.
+2. **Qualifies the baseline against the accepted bootstrap safety contract.**
+   A candidate is REJECTED when its `ledger-bootstrap.sh` invokes
+   `leamas ledger recover`. The discriminator is an actual CLI INVOCATION,
+   not a textual mention: the corrected bootstrap deliberately NAMES
+   `leamas ledger recover` in prose, to tell the operator how to resolve
+   pending recovery state deliberately.
+3. **Restores ONLY the authority-switch delta** — the individual authority
+   surfaces, one at a time. Whole directories that carry unrelated safety
+   corrections are NEVER restored, and the safety-carrying scripts
+   (`ledger-bootstrap.sh`, `bootstrap-recover-witness.sh`) are explicitly
+   preserved.
+4. **Suspends into `CUTOVER_IN_PROGRESS`** instead of automatically
+   re-granting `LEGACY_AUTHORITATIVE`. While newer engineering state remains
+   exclusively in the canonical ledger, the legacy Markdown board may not
+   regain ordinary mutation authority: that would create a SECOND mutable
+   authority over state that only exists in the ledger.
+5. **Never touches a canonical record.** No deletion, no reinitialization, no
+   reimport, no blanket revert, no reset. Post-activation decisions, evidence
+   associations and checkpoints are preserved.
+
+The superseded manual sequence, retained for reference:
+
 ```bash
 # 1. Freeze work-state mutations.
 #    Stop all ledger writes for the duration of the rollback.
@@ -170,15 +229,8 @@ git rev-parse HEAD
 git rev-parse HEAD:.leamas/ledger            # the committed ledger tree
 
 # 4. Revert or suspend the authority declaration.
-#    Change AGENTS.md's authority mode back to LEGACY_AUTHORITATIVE and
-#    restore the authority-integration paths ONLY. Do NOT `git revert` the
-#    cutover commit wholesale: that would indiscriminately revert canonical
-#    engineering records (decisions, evidence associations, checkpoints).
-#
-#    The baseline is the KNOWN-GOOD PRE-ACTIVATION AUTHORITY BASELINE
-#    (2830f8ccb), recorded explicitly in section 1. It is NOT a relative
-#    reference: a relative reference such as HEAD~1 names a different commit
-#    after every follow-up commit, so it silently restores the wrong content.
+#    SUPERSEDED: this restores the pre-correction bootstrap, which invokes
+#    `leamas ledger recover` while reporting pending recovery state.
 git checkout 2830f8ccb -- \
   AGENTS.md \
   factory/scripts/fwl/ \
