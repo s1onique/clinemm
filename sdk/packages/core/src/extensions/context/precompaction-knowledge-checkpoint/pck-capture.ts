@@ -702,6 +702,28 @@ export function recordPckPublicResponseSpecimen(input: {
 		if (text.trim().length === 0) {
 			return;
 		}
+		// TERMINAL CORRECTION-01 — review follow-up (W1).
+		//
+		// A CONSERVATIVE REFUSAL OF AMBIGUOUS REASONING BOUNDARIES.
+		//
+		// The shared normalization removes COMPLETED `<think>…</think>`
+		// blocks only. This experiment investigates responses terminated by
+		// OUTPUT-BUDGET EXHAUSTION, where the reasoning block can be
+		// UNTERMINATED or its closing tag TRUNCATED — the residual marker then
+		// survives normalization and the text may still carry private
+		// reasoning. The diagnostic therefore refuses any text that still
+		// contains a `think` marker shape rather than persisting it. An
+		// unterminated block leaves its OPENING marker behind, so both shapes
+		// are caught by the same test.
+		//
+		// It is NOT a proof that arbitrary generated text contains no
+		// reasoning: it is a bounded refusal for the KNOWN marker shapes. The
+		// shared parser is deliberately NOT changed, and a refusal does not
+		// consume the one-shot acquisition, so an ambiguous boundary cannot
+		// waste the authorized attempt.
+		if (/<\/?think\b/i.test(text)) {
+			return;
+		}
 		const directory = prepareSpecimenDestination();
 		if (directory === undefined) {
 			return;

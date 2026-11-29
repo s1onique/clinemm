@@ -479,4 +479,113 @@ describe("W3.12 — the positive control and the reasoning boundary", () => {
 		expect(raw).not.toContain("PRIVATE-REASONING-SENTINEL");
 		expect(raw).toContain("OPERATION_INVOKED");
 	});
+
+	describe("W3.12 — ambiguous reasoning boundaries (review follow-up)", () => {
+		const TRUNCATED = `{"records":[{"kind":"observation","atom":"OPERATION_INVOKED","evidenceRefs":["id:msg_1"]},{"kind":"observation","atom":"CONFIGURATION_VALUE_SET"`;
+
+		function armDiagnostic(): void {
+			process.env[PCK_PUBLIC_RESPONSE_SPECIMEN_ENV_VAR] = "1";
+		}
+
+		it("W3.12l: an UNTERMINATED reasoning block refuses the specimen", async () => {
+			const dataDir = armDataDir();
+			armDiagnostic();
+			const outcome = await runPckAttempt({
+				generate: async () => ({
+					// No closing tag: budget exhaustion cut the block mid-reasoning,
+					// so the shared normalization removes NOTHING and the opening
+					// marker survives.
+					text: `<think>PRIVATE-REASONING-SENTINEL ${TRUNCATED}`,
+					reasoningChars: 27,
+					usedTools: false,
+					failed: false,
+					finishReason: "max-tokens",
+					providerRequestId: "gw_3",
+					effectivePckAuthority: authorizedAuthority(),
+				}),
+				canonicalMessages: [],
+				identity: { decisionId: "d3", sourcePrefixKey: "p1" },
+				taskSignal: new AbortController().signal,
+				deadlineMs: 5_000,
+				currentSourcePrefixKey: () => "p1",
+				route: "b_prime",
+			});
+			// The extraction outcome is UNCHANGED by the refusal.
+			expect(outcome.failureReason).toBe("invalid_json");
+			// No specimen, so no reasoning can reach the filesystem.
+			expect(specimenFiles(dataDir)).toHaveLength(0);
+		});
+
+		it("W3.12m: a TRUNCATED closing reasoning tag refuses the specimen", async () => {
+			const dataDir = armDataDir();
+			armDiagnostic();
+			await runPckAttempt({
+				generate: async () => ({
+					text: `<think>PRIVATE-REASONING-SENTINEL</thin${TRUNCATED}`,
+					reasoningChars: 27,
+					usedTools: false,
+					failed: false,
+					finishReason: "max-tokens",
+					providerRequestId: "gw_4",
+					effectivePckAuthority: authorizedAuthority(),
+				}),
+				canonicalMessages: [],
+				identity: { decisionId: "d4", sourcePrefixKey: "p1" },
+				taskSignal: new AbortController().signal,
+				deadlineMs: 5_000,
+				currentSourcePrefixKey: () => "p1",
+				route: "b_prime",
+			});
+			expect(specimenFiles(dataDir)).toHaveLength(0);
+		});
+
+		it("W3.12n: a refusal does NOT consume the one-shot acquisition", async () => {
+			const dataDir = armDataDir();
+			armDiagnostic();
+			await runPckAttempt({
+				generate: async () => ({
+					text: `<think>PRIVATE-REASONING-SENTINEL ${TRUNCATED}`,
+					reasoningChars: 27,
+					usedTools: false,
+					failed: false,
+					finishReason: "max-tokens",
+					providerRequestId: "gw_5",
+					effectivePckAuthority: authorizedAuthority(),
+				}),
+				canonicalMessages: [],
+				identity: { decisionId: "d5", sourcePrefixKey: "p1" },
+				taskSignal: new AbortController().signal,
+				deadlineMs: 5_000,
+				currentSourcePrefixKey: () => "p1",
+				route: "b_prime",
+			});
+			expect(specimenFiles(dataDir)).toHaveLength(0);
+			// The next UNAMBIGUOUS authorized attempt still acquires.
+			await runPckAttempt({
+				generate: async () => ({
+					text: TRUNCATED,
+					reasoningChars: 0,
+					usedTools: false,
+					failed: false,
+					finishReason: "max-tokens",
+					providerRequestId: "gw_6",
+					effectivePckAuthority: authorizedAuthority(),
+				}),
+				canonicalMessages: [],
+				identity: { decisionId: "d6", sourcePrefixKey: "p1" },
+				taskSignal: new AbortController().signal,
+				deadlineMs: 5_000,
+				currentSourcePrefixKey: () => "p1",
+				route: "b_prime",
+			});
+			const files = specimenFiles(dataDir);
+			expect(files).toHaveLength(1);
+			const record = JSON.parse(readFileSync(files[0], "utf8")) as Record<
+				string,
+				unknown
+			>;
+			expect(record.providerRequestId).toBe("gw_6");
+			expect(record.publicResponse).not.toMatch(/<\/?think\b/i);
+		});
+	});
 });
