@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-FACTORY-FWL02-TEST-GATE-DELETES-FOUR-HISTORICAL-FILES",
+  "title": "The factory:fwl02:test gate deletes four tracked historical FWL02 evidence files as a side effect; restore them with git checkout before staging",
+  "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W11, Session B) - OBSERVED DURING ACTUAL USE. Running the repository gate 'bun run factory:fwl02:test' (73/73 PASS) DELETED four TRACKED files from the working tree: .factory/migration/FWL02/decisions-and-knowledge-index.json, .factory/migration/FWL02/source-accounting.json, .factory/migration/FWL02/source-delta.md and .factory/migration/FWL02/validation-receipt.json. The gate itself PASSES; the deletion is an unrelated side effect, and it would be silently staged into a commit by a naive 'git add -A'. This is NOT a new defect: it is the SAME side effect that commit 185bac317 ('restore four historical FWL02 evidence files deleted by mistake') already corrected once, so the trap is RECURRING and must be treated as a standing operational hazard. REMEDIATION (verified in this session): 'git checkout -- .factory/migration/FWL02/' restores all four byte-identically; afterwards 'git status --short' is empty and the zero-deletion invariant 'git diff --diff-filter=D 082518c78..HEAD' remains empty. OPERATIONAL RULE: after running factory:fwl02:test, ALWAYS re-check 'git status --short' and restore the four FWL02 files before staging. Prefer explicit 'git add \u003cpaths\u003e' over 'git add -A' so an unrelated gate side effect can never be captured into a commit.",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP",
+  "revision": 1
+}
