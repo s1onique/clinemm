@@ -2,34 +2,28 @@
 """
 check-fwl-historical-integrity.py
 
-ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7D) — Gate 4.
+ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — the historical RECOVERABILITY gate.
 
-The frozen historical source integrity gate.
+The historical Markdown board (`.factory/epic-board.md`) and the 22 historical
+epic detail documents (`.factory/epics/*.md`) have been RETIRED from the
+active working tree. Git history is the cold historical archive.
 
-The legacy Markdown board (`.factory/epic-board.md`) and the epic detail
-documents (`.factory/epics/*.md`) are the PRESERVED HISTORICAL RECORD. They
-are the source the canonical ledger was migrated from, and they remain
-discoverable. This gate asserts that they are byte-unchanged relative to the
-frozen historical source head recorded in the install receipt.
+This gate establishes that the retired historical record is still exactly
+recoverable, and that it has NOT been reintroduced as a live, mutable board:
 
-It is the ledger-native replacement for the retired forward-looking
-mutable-board obligation: instead of checking the GFM syntax of a surface
-that is now historical, it checks that the historical source the canonical
-records were derived from is still exactly what it was.
+  1. the frozen historical source commit is available in this checkout;
+  2. the frozen commit is an ANCESTOR of the current committed state;
+  3. the expected historical path inventory is conserved in that commit;
+  4. every expected historical blob is recoverable BYTE-EXACTLY from the
+     frozen commit;
+  5. the retired historical Markdown files are ABSENT from the active tree
+     (working tree and HEAD);
+  6. the reintroduction of an obsolete mutable board is REJECTED;
+  7. the native ledger validation still succeeds.
 
-INVENTORY DERIVATION (CORRECTION — D1)
-  The EXPECTED inventory is derived from the FROZEN GIT TREE at the recorded
-  historical source head, NOT from the current worktree. Enumerating the
-  worktree is a false-negative generator: a DELETED historical document simply
-  disappears from the enumeration and the check reports PASS.
-
-  The gate therefore compares three things:
-    1. the expected path inventory  — `git ls-tree -r <head> -- <surfaces>`;
-    2. the current path inventory   — the files actually present now;
-    3. the blob identity of every corresponding path.
-
-  A deleted, added, modified or renamed historical document therefore fails,
-  and an unavailable historical commit fails closed.
+The expected historical inventory is derived from the FROZEN GIT TREE, never
+from surviving working-tree files, and no separate inventory database is
+introduced.
 
 Dependency-free stdlib only (matching the repository's script conventions).
 
@@ -38,13 +32,15 @@ Environment:
                  qualification fixtures; unset in ordinary operation.
 
 Exit codes:
-  0  the historical sources are byte-unchanged
-  1  a historical source drifted, or the check could not be performed
+  0  the historical record is recoverable and the active tree is clean
+  1  the historical record is not recoverable, or the active tree is dirty
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -54,11 +50,14 @@ REPO_ROOT = Path(
 ).resolve()
 RECEIPT = REPO_ROOT / ".factory" / "migration" / "FWL-INSTALL" / "install-receipt.json"
 
-# The preserved historical surfaces.
-HISTORICAL_PATHS = [
-    ".factory/epic-board.md",
-    ".factory/epics",
-]
+# The retired historical surfaces.
+HISTORICAL_BOARD = ".factory/epic-board.md"
+HISTORICAL_EPICS_DIR = ".factory/epics"
+
+# The verified historical inventory: the frozen board plus the 22 historical
+# epic detail documents. The COUNT is the verified fact; the PATHS are derived
+# from the frozen Git tree (never from the working tree).
+EXPECTED_EPIC_DOCUMENT_COUNT = 22
 
 
 def _git(*args: str) -> subprocess.CompletedProcess:
@@ -70,36 +69,15 @@ def _git(*args: str) -> subprocess.CompletedProcess:
     )
 
 
-def _blob_sha(head: str, path: str) -> str | None:
-    """The git blob id of `path` at `head`, or None when absent."""
-    result = _git("rev-parse", f"{head}:{path}")
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip() or None
-
-
-def _worktree_blob_sha(path: str) -> str | None:
-    """The git blob id of the CURRENT worktree content of `path`."""
-    result = _git("hash-object", "--", path)
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip() or None
-
-
-def _expected_inventory(head: str) -> dict[str, str]:
-    """
-    The FROZEN inventory of historical paths and their blob identities.
-
-    Derived from the git tree at `head` — never from the current worktree.
-    """
-    result = _git("ls-tree", "-r", "--full-tree", head, "--", *HISTORICAL_PATHS)
+def _frozen_inventory(head: str) -> dict[str, str]:
+    """The historical path inventory and blob identities at `head`."""
+    result = _git("ls-tree", "-r", "--full-tree", head, "--", HISTORICAL_BOARD, HISTORICAL_EPICS_DIR)
     if result.returncode != 0:
         return {}
     inventory: dict[str, str] = {}
     for line in result.stdout.splitlines():
         if not line.strip():
             continue
-        # "<mode> <type> <object>\t<path>"
         meta, _, path = line.partition("\t")
         if not path:
             continue
@@ -110,84 +88,68 @@ def _expected_inventory(head: str) -> dict[str, str]:
     return inventory
 
 
-def _current_inventory() -> dict[str, str]:
-    """
-    The CURRENT inventory of historical paths and their blob identities.
-
-    The paths come from the working tree (so a deleted file is ABSENT and an
-    added file is PRESENT); the blob identities come from the git object
-    database for the current content.
-    """
-    inventory: dict[str, str] = {}
-    for path in HISTORICAL_PATHS:
-        target = REPO_ROOT / path
-        if target.is_file():
-            inventory[path] = _worktree_blob_sha(path)
-            continue
-        if not target.is_dir():
-            continue
-        for entry in sorted(target.rglob("*")):
-            if not entry.is_file():
-                continue
-            rel = entry.relative_to(REPO_ROOT).as_posix()
-            inventory[rel] = _worktree_blob_sha(rel)
-    return inventory
+def _recover(head: str, path: str) -> bytes | None:
+    """The EXACT bytes of `path` at `head`, recovered from the Git object."""
+    result = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "cat-file", "blob", f"{head}:{path}"],
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout
 
 
-def check_inventory(head: str) -> tuple[list[str], int]:
-    """
-    Compare the frozen inventory with the current inventory.
+def _git_blob_id(data: bytes) -> str:
+    """The git blob id of `data` (sha1 of the canonical blob header + body)."""
+    header = f"blob {len(data)}\0".encode()
+    return hashlib.sha1(header + data).hexdigest()  # noqa: S324 - git's own algorithm
 
-    Returns the failure list and the number of compared historical documents.
-    """
-    failures: list[str] = []
-    expected = _expected_inventory(head)
-    current = _current_inventory()
+def _active_tree_paths() -> list[str]:
+    """The retired historical paths that are present in the ACTIVE tree."""
+    offenders: list[str] = []
+    if (REPO_ROOT / HISTORICAL_BOARD).exists():
+        offenders.append(HISTORICAL_BOARD)
+    epics = REPO_ROOT / HISTORICAL_EPICS_DIR
+    if epics.exists():
+        if epics.is_file():
+            offenders.append(HISTORICAL_EPICS_DIR)
+        else:
+            for entry in sorted(epics.rglob("*")):
+                if entry.is_file():
+                    offenders.append(entry.relative_to(REPO_ROOT).as_posix())
+    # The HEAD tree is the committed active state.
+    tracked = _git("ls-tree", "-r", "--name-only", "HEAD", "--", HISTORICAL_BOARD, HISTORICAL_EPICS_DIR)
+    if tracked.returncode == 0:
+        for path in tracked.stdout.splitlines():
+            if path.strip():
+                offenders.append(path.strip())
+    return sorted(set(offenders))
 
-    if not expected:
-        failures.append(
-            "the frozen historical tree declares no historical documents at "
-            f"{head} for the surfaces {', '.join(HISTORICAL_PATHS)}; the "
-            "expected inventory could not be derived"
-        )
-        return failures, 0
 
-    # 1. Deleted historical documents (in the frozen tree, absent now).
-    for path in sorted(set(expected) - set(current)):
-        failures.append(
-            f"{path}: historical document is MISSING from the working tree "
-            "(deleted or renamed away since the frozen historical head)"
-        )
-
-    # 2. Added historical documents (absent in the frozen tree, present now).
-    for path in sorted(set(current) - set(expected)):
-        failures.append(
-            f"{path}: historical document was ADDED after the frozen "
-            "historical head (not part of the frozen historical inventory)"
-        )
-
-    # 3. Modified historical documents (the blob identity changed).
-    checked = 0
-    for path in sorted(set(expected) & set(current)):
-        checked += 1
-        expected_blob = expected[path]
-        actual_blob = current[path]
-        if actual_blob is None:
-            failures.append(f"{path}: the current content could not be hashed")
-        elif expected_blob != actual_blob:
-            failures.append(
-                f"{path}: content drifted from the frozen historical head "
-                f"(expected blob {expected_blob}, found {actual_blob})"
-            )
-
-    return failures, checked
+def _ledger_validation() -> tuple[bool, str]:
+    """The native ledger validation must still succeed."""
+    leamas = shutil.which("leamas")
+    if not leamas:
+        return False, "the qualified 'leamas' executable is not on PATH"
+    result = subprocess.run(
+        [leamas, "ledger", "validate", "--root", str(REPO_ROOT / ".leamas" / "ledger")],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0, (result.stdout + result.stderr).strip()
 
 
 def main() -> int:
+    failures: list[str] = []
+
+    print("Factory Work Ledger — historical recoverability gate")
+
+    # --- The frozen historical source identity --------------------------------
     if not RECEIPT.exists():
         print(f"ERROR: the install receipt is missing: {RECEIPT}", file=sys.stderr)
         return 1
-
     try:
         receipt = json.loads(RECEIPT.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
@@ -202,21 +164,78 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-
-    if _git("cat-file", "-e", f"{head}^{{commit}}").returncode != 0:
-        print(
-            f"ERROR: the frozen historical source head is not present in this "
-            f"checkout: {head}",
-            file=sys.stderr,
-        )
-        return 1
-
-    failures, checked = check_inventory(head)
-
-    print("Factory Work Ledger — frozen historical source integrity")
-    print(f"  expected inventory derived from the frozen git tree at {head}")
     print(f"  frozen historical source head: {head}")
-    print(f"  historical files checked      : {checked}")
+
+    # 1. The frozen commit is available.
+    if _git("cat-file", "-e", f"{head}^{{commit}}").returncode != 0:
+        failures.append(
+            f"the frozen historical source commit is NOT available in this checkout: {head}"
+        )
+        print("  RESULT: FAIL", file=sys.stderr)
+        for failure in failures:
+            print(f"    - {failure}", file=sys.stderr)
+        return 1
+    print("  the frozen historical source commit is available")
+
+    # 2. The frozen commit is an ancestor of the current committed state.
+    if _git("merge-base", "--is-ancestor", head, "HEAD").returncode != 0:
+        failures.append(
+            "the recorded historical source identity is INCORRECT: the frozen "
+            f"commit {head} is not an ancestor of the current committed state"
+        )
+
+    # 3. The expected historical inventory is conserved in the frozen commit.
+    inventory = _frozen_inventory(head)
+    epic_documents = sorted(p for p in inventory if p != HISTORICAL_BOARD)
+    if HISTORICAL_BOARD not in inventory:
+        failures.append(
+            f"the frozen commit {head} does not contain the historical board {HISTORICAL_BOARD}"
+        )
+    if len(epic_documents) != EXPECTED_EPIC_DOCUMENT_COUNT:
+        failures.append(
+            "the frozen commit does not conserve the verified historical "
+            f"inventory: expected {EXPECTED_EPIC_DOCUMENT_COUNT} epic detail "
+            f"documents, found {len(epic_documents)}"
+        )
+    print(
+        f"  the frozen tree conserves {len(inventory)} historical documents "
+        f"({len(epic_documents)} epic detail documents)"
+    )
+
+    # 4. Every expected historical blob is recoverable byte-exactly.
+    recovered = 0
+    for path in sorted(inventory):
+        data = _recover(head, path)
+        if data is None:
+            failures.append(f"{path}: the historical blob is NOT recoverable from {head}")
+            continue
+        if _git_blob_id(data) != inventory[path]:
+            failures.append(
+                f"{path}: the recovered bytes do NOT match the frozen blob identity"
+            )
+            continue
+        recovered += 1
+    print(f"  historical documents recovered byte-exactly: {recovered}/{len(inventory)}")
+
+    # 5. and 6. The retired historical Markdown is absent from the active tree.
+    offenders = _active_tree_paths()
+    if offenders:
+        failures.append(
+            "the retired historical Markdown was REINTRODUCED into the active "
+            "tree: " + ", ".join(offenders)
+        )
+    else:
+        print("  the retired historical Markdown is absent from the active tree")
+
+    # 7. The native ledger validation still succeeds.
+    ledger_ok, ledger_output = _ledger_validation()
+    if not ledger_ok:
+        failures.append(
+            "the native ledger validation does NOT succeed: "
+            + (ledger_output.splitlines()[-1] if ledger_output else "no output")
+        )
+    else:
+        print("  the native ledger validation succeeds")
 
     if failures:
         print("  RESULT: FAIL", file=sys.stderr)

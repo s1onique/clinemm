@@ -347,14 +347,21 @@ else
 	cat "${OUT_DIR}/validate-after.log" >&2
 fi
 if [ -f "${DISP}/.factory/epic-board.md" ]; then
-	note_pass "the historical Markdown board is preserved"
+	note_fail "the RETIRED historical Markdown board was restored into the working tree"
 else
-	note_fail "the historical Markdown board is MISSING"
+	note_pass "the retired historical Markdown board is absent from the working tree"
 fi
-if git -C "$DISP" diff --quiet HEAD -- .factory/epic-board.md .factory/epics/ 2>/dev/null; then
-	note_pass "the historical board and epic documents are byte-unchanged"
+if [ -d "${DISP}/.factory/epics" ]; then
+	note_fail "the RETIRED historical epic detail documents were restored into the working tree"
 else
-	note_fail "the historical board or epic documents changed"
+	note_pass "the retired historical epic detail documents are absent from the working tree"
+fi
+SOURCE_HEAD="$(python3 -c "import json;print(json.load(open('${DISP}/.factory/migration/FWL-INSTALL/install-receipt.json'))['historical_source_head'])")"
+if git -C "$DISP" cat-file -e "${SOURCE_HEAD}:.factory/epic-board.md" 2>/dev/null &&
+	git -C "$DISP" cat-file -e "${SOURCE_HEAD}:.factory/epics/factory-infrastructure.md" 2>/dev/null; then
+	note_pass "the historical record is still recoverable from the frozen Git commit"
+else
+	note_fail "the historical record is NOT recoverable from the frozen Git commit"
 fi
 echo
 

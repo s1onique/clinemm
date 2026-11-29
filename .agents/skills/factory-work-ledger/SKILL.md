@@ -466,7 +466,8 @@ never be hand-edited.
 
 **The canonical ledger is the sole mutable engineering-state authority.** The
 legacy Markdown board (`.factory/epic-board.md`, `.factory/epics/*.md`) is the
-**frozen historical record**: preserved, discoverable, and no longer mutated.
+**cold historical archive in Git history**: the working-tree documents are
+retired and are recovered from the frozen historical commit on demand.
 
 The authority switch was executed and verified under explicit operator
 approval, recorded in the canonical ledger as the decision
@@ -479,17 +480,25 @@ Consequently:
 - **Ordinary engineering-state mutations go to the canonical ledger.** Use
   `leamas ledger close` to record a terminal ACT verdict; it conserves the
   engineering obligation by design. The legacy board's row-append discipline
-  is **retired for NEW work only**.
-- **Do not** add rows to, or rewrite, `.factory/epic-board.md` or the epic
-  detail documents. They are the historical record.
+  is **retired entirely**.
+- **Do not** restore, add rows to, or rewrite `.factory/epic-board.md` or the
+  epic detail documents. They are the cold historical archive; the historical
+  recoverability gate rejects their reintroduction.
+- **Historical recovery goes through Git objects**, never through a
+  working-tree copy: `git show <SOURCE_HEAD>:<path>` with SOURCE_HEAD =
+  `e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6`, or the ledger's historical index
+  and its exact source references (`leamas ledger interchange-history`).
 - The generated board (`leamas ledger render --view board`) is a **read-only
   projection** for navigation and cross-checking. It is not a second mutable
   authority, and it must never be hand-edited.
-- The original 44.7k-line board and all historical epic detail documents remain
-  preserved and discoverable. Nothing was deleted.
+- The original 44.7k-line board and all 22 historical epic detail documents
+  remain recoverable byte-exactly from Git. Nothing was rewritten and no
+  canonical record was deleted.
 - The canonical-state gate is `leamas ledger validate`; the generated-projection
   drift gate is `factory/scripts/fwl/ledger-render-board.sh --check`; the
-  fresh-clone integrity gate is `factory/scripts/fwl/ledger-bootstrap.sh`.
+  fresh-clone integrity gate is `factory/scripts/fwl/ledger-bootstrap.sh`; the
+  historical recoverability gate is
+  `scripts/check-fwl-historical-integrity.py`.
 
 The canonical outstanding cutover obligation is
 `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2`.

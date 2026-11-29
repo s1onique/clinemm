@@ -27,13 +27,20 @@ Toolchain is pre-installed and persisted in the VM: generated gRPC/proto code, t
 
 ## Factory board durability
 
-The legacy board is the **frozen historical record**. Its durability contract
-remains — the files are tracked, discoverable and preserved — but it carries
-**no forward-looking mutation obligation**.
+The legacy board is **retired from the active repository tree**. Git history is
+the **cold historical archive**: `.factory/epic-board.md` and the 22 historical
+`.factory/epics/*.md` documents no longer exist as working-tree files, and
+their reintroduction is rejected by the historical recoverability gate.
 
-- `.factory/epic-board.md` is **tracked durable repository state**, intentionally exempt from the `.factory/*` ignore rule (negation pattern in `.gitignore`).
-- **Ordinary engineering-state mutations go to the canonical ledger**, not to the legacy board. `leamas ledger close` records the terminal ACT verdict and conserves the engineering obligation. The legacy board's row-append discipline is **retired for NEW work only**; the existing board content is preserved unchanged and is never rewritten.
-- Do not use `git add -f .factory/epic-board.md` after `ACT-CLINEMM-FACTORY-BOARD-DURABILITY-AND-FACTORIZE-INTAKE01`; ordinary `git add` must work.
+- **Historical recovery goes through Git objects.** Use
+  `git show <SOURCE_HEAD>:<path>` (SOURCE_HEAD =
+  `e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6`) or the ledger's historical index
+  and its exact source references for targeted recovery. Do NOT restore the
+  retired documents into the canonical checkout.
+- **Ordinary engineering-state mutations go to the canonical ledger.** `leamas ledger close` records the terminal ACT verdict and conserves the engineering obligation. The legacy board's row-append discipline is retired entirely; the board is never rewritten and never regenerated.
+- The historical documents remain **discoverable in Git history**; nothing was
+  rewritten, and no historical ACT contract, historical evidence, FWMI
+  migration package or canonical ledger record was deleted.
 - Before claiming ACT closure, run `git status --short` and ensure no intended delta remains unstaged. The closure check is against the **canonical ledger** and the generated projection, not against a legacy board row.
 
 ## Factory Work Ledger (Leamas)
@@ -43,9 +50,10 @@ repository state**. It is operated with the `leamas` CLI (`leamas ledger …`).
 
 **Authority mode: `LEDGER_AUTHORITATIVE`.** The ledger is the **sole mutable
 engineering-state authority**. The legacy Markdown board (`.factory/epic-board.md`
-plus `.factory/epics/*.md`) is the **frozen historical record**: it is preserved
-and discoverable, but it is no longer mutated. Both are preserved; nothing was
-deleted.
+plus `.factory/epics/*.md`) is the **cold historical archive in Git history**: the
+working-tree documents are retired and are recovered from the frozen historical
+commit on demand, never mutated. The canonical records, the generated projection
+and the Git history are all preserved; nothing was rewritten.
 
 - **Read/record with the ledger now.** Use `leamas ledger prime|list|show|next` to
   discover current work, and `checkpoint` / `evidence add` / `decision add` /
