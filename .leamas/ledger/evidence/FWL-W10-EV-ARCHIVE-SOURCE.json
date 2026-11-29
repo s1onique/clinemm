@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-ARCHIVE-SOURCE",
+  "kind": "file",
+  "title": "The frozen historical source commit that anchors the cold archive: every retired blob is recoverable byte-exactly from it",
+  "relative_path": "scripts/check-fwl-historical-integrity.py",
+  "sha256": "2ba28d2c6f16d16021db116f10483042b9923fdb57da2d73d7ca3cd14dfe9291",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it.",
+  "byte_size": 9362,
+  "verified": true
+}

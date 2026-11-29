@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-RECOVERABILITY-TESTS",
+  "kind": "file",
+  "title": "The mandatory executable controls of the historical recoverability gate",
+  "relative_path": "scripts/tests/test_check_fwl_historical_integrity.py",
+  "sha256": "3119a323ee701d0544fe780cb1b76d7680e2f6375cffa1683ca8be9aaf044ee5",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The historical recoverability gate passes on the retired tree and rejects the reintroduction of the retired board or of a retired epic document.",
+  "byte_size": 8500,
+  "verified": true
+}

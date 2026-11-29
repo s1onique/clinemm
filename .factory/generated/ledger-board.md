@@ -68,6 +68,7 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01` [task] ACT-CLINEMM-UPSTREAM-CATCHUP-RECON01 — upstream fork-distance catch-up — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-GENERATOR-PIPELINE-CLEANUP` [task] Clean up the FWMI v1 generator pipeline (optional follow-up) — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-RENDERING-IMPROVEMENT` [task] Improve the historical board rendering so the legacy board satisfies its own markdown validator (optional follow-up) — open
+- `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT` [task] Retire the historical working-tree documents and gate their recoverability from Git — closed
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/HUSKY-TOOLCHAIN-PATH-PORTABILITY01` [task] HUSKY-TOOLCHAIN-PATH-PORTABILITY01 — repository hook tool discovery portability — open
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-CROSS-REPOSITORY-DEPLOYMENT` [task] Deploy the Factory Work Ledger to other repositories (deferred) — open

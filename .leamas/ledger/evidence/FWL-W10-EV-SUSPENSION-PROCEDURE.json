@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-SUSPENSION-PROCEDURE",
+  "kind": "file",
+  "title": "The corrected emergency authority suspension: in-place declaration switch that never restores the retired historical files",
+  "relative_path": "factory/scripts/fwl/authority-suspend.sh",
+  "sha256": "4fd44c5b2b9b87e5272bcb676e5b0fb11182ab725f0420956c54ed9916e0b3b7",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files.",
+  "byte_size": 7052,
+  "verified": true
+}

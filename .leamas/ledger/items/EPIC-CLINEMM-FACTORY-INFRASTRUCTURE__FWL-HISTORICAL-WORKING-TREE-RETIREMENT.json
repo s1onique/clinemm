@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE",
+  "item_id": "FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "title": "Retire the historical working-tree documents and gate their recoverability from Git",
+  "summary": "Historical working-tree retirement executed and qualified: 23 authorized deletions committed, the historical recoverability gate and its six mandatory controls green, all 534 recorded source references and the FWMI generator tests reproducing from the frozen Git source, and the fresh-checkout qualification passing every enforcement gate.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
+  "priority": "P2",
+  "evidence_quality": "verified",
+  "revision": 10,
+  "acceptance_criteria": [
+    "The 23 verified historical documents are removed from the active tree by ordinary forward Git deletion, with no unrelated deletion and no history rewrite.",
+    "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it.",
+    "The historical recoverability gate passes on the retired tree and rejects the reintroduction of the retired board or of a retired epic document.",
+    "Every recorded historical source reference and every representative historical ACT lookup still reproduces from the Git objects, and the historical migration and generator tests remain executable against the frozen Git source.",
+    "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "FWL-W10-EV-RECOVERABILITY-GATE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The historical recoverability gate passes on the retired tree and rejects the reintroduction of the retired board or of a retired epic document."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-RECOVERABILITY-TESTS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The historical recoverability gate passes on the retired tree and rejects the reintroduction of the retired board or of a retired epic document."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-RECOVERY-WITNESS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Every recorded historical source reference and every representative historical ACT lookup still reproduces from the Git objects, and the historical migration and generator tests remain executable against the frozen Git source."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-RETIREMENT-QUALIFICATION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The 23 verified historical documents are removed from the active tree by ordinary forward Git deletion, with no unrelated deletion and no history rewrite."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-SUSPENSION-PROCEDURE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-SUSPENSION-WITNESS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
+    },
+    {
+      "evidence_id": "FWL-W10-EV-ARCHIVE-SOURCE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it."
+    }
+  ],
+  "accepted_by": "Cline Factory under the operator-authorized C1: GO correction"
+}

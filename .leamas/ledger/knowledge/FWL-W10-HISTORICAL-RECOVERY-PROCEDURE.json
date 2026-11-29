@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-W10-HISTORICAL-RECOVERY-PROCEDURE",
+  "title": "How to recover the retired historical documents",
+  "summary": "The retired historical documents are recovered from the Git object database, never from a working-tree copy. Use `git show e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6:\u003cpath\u003e` (or `git cat-file blob \u003chead\u003e:\u003cpath\u003e`) for an exact byte range; the recorded sha256 of every source reference in the canonical ledger reproduces from those bytes (534 references verified, 8 of them the blank-line digest sha256(\"\\\\n\")=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b). For a historical ACT execution, use `leamas ledger interchange-history --root .leamas/ledger --id \u003cACT\u003e`, which reports the verdict and the exact source range. The recoverability gate is scripts/check-fwl-historical-integrity.py and the executable qualification is factory/scripts/fwl/historical-recovery-witness.sh.",
+  "relative_path": "scripts/check-fwl-historical-integrity.py",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "revision": 1
+}

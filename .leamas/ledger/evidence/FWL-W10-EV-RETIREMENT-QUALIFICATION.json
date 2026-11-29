@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-RETIREMENT-QUALIFICATION",
+  "kind": "file",
+  "title": "The fresh-checkout retirement qualification: all enforcement gates and the exact authorized deletion set",
+  "relative_path": "factory/scripts/fwl/historical-retirement-qualification.sh",
+  "sha256": "23e45e707e59851cbefb991ff647539217b1eeac53ea3797c39389b385373751",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The 23 verified historical documents are removed from the active tree by ordinary forward Git deletion, with no unrelated deletion and no history rewrite.",
+  "byte_size": 6468,
+  "verified": true
+}

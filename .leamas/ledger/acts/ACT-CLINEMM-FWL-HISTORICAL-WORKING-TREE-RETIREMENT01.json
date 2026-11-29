@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-HISTORICAL-WORKING-TREE-RETIREMENT01",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "item_ids": [
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "note": "HISTORICAL_WORKTREE_RETIRED: the 23 verified historical documents were removed from the active tree by ordinary forward Git deletion; the frozen commit e196d0e6243f40ebfd76d2cf0db7bda74e97d6d6 remains an ancestor of the committed state and every historical blob, every recorded source reference and representative historical ACT lookup is recoverable from the Git objects; the historical recoverability gate and its six mandatory controls are green; the canonical ledger remains the sole mutable engineering-state authority; no historical evidence, migration package, canonical record, projection or qualification receipt was deleted and no provenance was rewritten."
+}

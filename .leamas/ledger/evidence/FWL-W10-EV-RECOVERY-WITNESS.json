@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W10-EV-RECOVERY-WITNESS",
+  "kind": "file",
+  "title": "The historical recovery witness: byte-exact recovery, source-reference reproduction, ACT lookups and FWMI test executability",
+  "relative_path": "factory/scripts/fwl/historical-recovery-witness.sh",
+  "sha256": "ffb2e51f35de99ff0ffa3ff4c0dc4350ac47f7fba5c0c3b80e646787f50bbe92",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every recorded historical source reference and every representative historical ACT lookup still reproduces from the Git objects, and the historical migration and generator tests remain executable against the frozen Git source.",
+  "byte_size": 10197,
+  "verified": true
+}
