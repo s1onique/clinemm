@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "CMP-04",
   "title": "Historical W1 PCK attribution",
-  "summary": "W4 BINDING FINALISED: the admissible compatibility evidence is bound to the PCK structured-output compatibility criterion as FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-02, whose sha256 (9e868508...) and byte size (24749) describe the final committed qualification artifact. The two stale associations (FWL-...-COMPATIBILITY-01 bound to the durable-next-action criterion, and the intermediate CORRECTION-01 whose hash changed only by the documentation correction) are WITHDRAWN and conserved; no evidence was deleted. Committed source HEAD 2f84f45d2bdb445a91021e975c82c045c35ce481; artifact/ledger commit eb9bec9dcc024be7587c8446bb57e322bd22ffba. CMP-04 remains in_progress/pending and PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED.",
+  "summary": "ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 (W1-W5). ONE semantic experimental change, applied only to the authorized B-prime extraction route: PCK_EXTRACTION_OBJECTIVE (apps-level: sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/prefix-preserving-route.ts) is replaced by an explicitly selective objective whose identity is ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01/selective-objective-v1 and whose predecessor string is conserved verbatim as PCK_PREDECESSOR_EXTRACTION_OBJECTIVE. It selects at most three high-value representable records from the authorized source interval, makes OMISSION the correct behaviour for unrepresentable findings, forbids inventing vocabulary values, fields or evidence references, prefers consequential reusable observations over routine tool-execution facts, forbids enumeration/repetition/source reproduction, requires the minimum evidence references, permits an empty collection and requires exactly one JSON object with no commentary. EVERY authority prohibition and the closed vocabulary are preserved: the parent system prompt, the parent message projection, the visible tool schema, the narrowed canonical-and-visible citation authority, private reasoning non-authorizing status, the reference bindings and observation metadata, PREFIX_PRESERVING_EXTRACTION_CONTRACT verbatim, the parser, the publication gate, the 4096-token ceiling, the qwen-strata-v1 parameters (reasoning_effort none, temperature 0.1, json_object), the structured-output compatibility correction, the 180-second deadline and the one-physical-attempt policy. NOT implemented: compact rendering, reference aliases, a relocated terminal directive, any cardinality enforcement. THE THREE-RECORD INSTRUCTION IS A PROMPT-LEVEL CONSTRAINT, NOT A SCHEMA CONSTRAINT: no maxItems, parser or gate change was made, and no deterministic cardinality enforcement is claimed. W2 adds ONE bounded DEFAULT-OFF public-response specimen inside the EXISTING capture subsystem (CLINEMM_PCK_PUBLIC_RESPONSE_SPECIMEN=1, refused unless the route is b_prime and the operator selected qwen-strata-v1, at most one specimen per process, 512-character head and tail excerpts only, reached only after MAX_PCK_RESPONSE_CHARS, directory 0o700 and file 0o600 under the shared data directory, no prompt, no private reasoning, no tool-result body, no credential, no Git/evidence/ledger publication of the contents, void return, no caller state mutated, failure-isolated) because no existing seam can produce the already-failed public text; no adapter or transport change was required, so the broad-adapter stop condition did not fire. QUALIFICATION: the focused PCK suite is 32 files / 281 tests passing (271 predecessor tests unchanged plus 10 new), covering the objective reaching the actual suffix, the conserved contract, the prompt-only bound, the unchanged ordinary and legacy paths, the conserved provider-policy parameters, publishability of valid records, non-publishability of invalid or unauthorized records, non-executable tool calls, exactly one physical attempt, and the diagnostic default-off/bounded/non-interference properties; the touched-file typecheck has zero diagnostics in the PCK directory and biome is clean on all four touched files. LIMITATIONS: PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED; nothing establishes that the selective objective repairs extraction; W4 is a prepared live contract, not an execution. Kept SEPARATE and outstanding: compact suffix rendering (7552 bytes / 37.5 percent is a BYTE measurement only), exact input-token decomposition of the 14975 remaining input tokens, R2 cache displacement and post-compaction cache recovery. Exit: SELECTIVE_EXTRACTION_EXPERIMENT_READY_FOR_DOGFOOD.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 42,
+  "revision": 48,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -85,6 +85,21 @@
     },
     {
       "evidence_id": "FWL-IECR-CMP-04-PCK-OUTPUT-BUDGET-PROPAGATION-CORRECTION-01",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-EXTRACTION-EFFICIENCY-RECON-01",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-EXTRACTION-EFFICIENCY-RECON-01-CORRECTION-01",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-IECR-CMP-04-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01",
       "quality": "verified",
       "class": "structural"
     }

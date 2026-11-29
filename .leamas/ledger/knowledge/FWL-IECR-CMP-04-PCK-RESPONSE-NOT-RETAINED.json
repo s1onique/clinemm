@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-CMP-04-PCK-RESPONSE-NOT-RETAINED",
+  "title": "The failed PCK public response is not retained anywhere, and six failure branches are excluded by source",
+  "summary": "The pck-prefix-capture record conserves identity and outcome only (publicTextByteSize 11919, normalizedFinishReason max-tokens, incompleteReason max_tokens, reasoningTokenCount 0, failureReason invalid_json, gateAdmittedRecordCount 0). The public text itself is not in Git, the ledger, reports, provider-request-captures or any file under the data directory. Source-excluded alternatives: tool_call_attempted (usedTools is checked before parsing), oversized_output (MAX_PCK_RESPONSE_CHARS is 64000 and the text is 11919 bytes), no_public_response (non-empty), timeout/cancelled/provider_failure (finish was max-tokens), gate_rejected (only reachable after a successful parse). What remains is plain public text at the ceiling that did not parse. Truncated JSON is consistent and preferred but NOT established; non-JSON prose, repetition and excessive enumeration are equally consistent. The smallest one-shot discriminator is a bounded retention of the first/last 512 bytes plus a record count of that single public text, or one bounded local replay against the same endpoint; both require separate operator authorisation and neither needs global provider-request capture.",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "revision": 1
+}

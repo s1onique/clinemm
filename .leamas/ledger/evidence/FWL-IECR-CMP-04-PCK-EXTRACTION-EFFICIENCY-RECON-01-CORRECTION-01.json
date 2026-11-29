@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-EXTRACTION-EFFICIENCY-RECON-01-CORRECTION-01",
+  "kind": "file",
+  "title": "Attribution correction 01 of the PCK extraction-failure reconnaissance: the count match is exact, the cache donor is inferred, the rendered-prefix identity and new-conversation token count are NOT_ESTABLISHED, the suffix byte measurements are not token measurements, the actual suffix token contribution is UNKNOWN, SUFFIX_NOT_DOMINANT is NOT_ESTABLISHED and the 1-of-7 representability result is sample-level only",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-EXTRACTION-EFFICIENCY-RECON-01/terminal-report-02-attribution-correction.md",
+  "sha256": "e88bab5d2f7719619b79204e7cd7c2256b6e2eea48069fba15dc7be7cd0f8943",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 5079,
+  "verified": true
+}

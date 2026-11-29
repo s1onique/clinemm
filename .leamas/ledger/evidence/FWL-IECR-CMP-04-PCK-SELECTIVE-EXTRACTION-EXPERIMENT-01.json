@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01",
+  "kind": "file",
+  "title": "Selective extraction object experiment: the prompt-only objective replacement, the conserved authorities, the bounded default-off public-response specimen and the focused qualification (281 tests, 0 touched-file typecheck diagnostics, clean hygiene)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01/terminal-report-01-experiment.md",
+  "sha256": "29c718becab45065607f14ba5c6c997faeaa9e5ba3745f5ec52206337121c3e7",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 9694,
+  "verified": true
+}

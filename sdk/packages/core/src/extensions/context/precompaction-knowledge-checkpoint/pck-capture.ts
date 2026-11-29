@@ -54,6 +54,10 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { getPrefixForensicsCohortId } from "@cline/shared";
 import { resolveClineDataDir } from "@cline/shared/storage";
+import {
+	QWEN_STRATA_V1_POLICY_ID,
+	readSelectedPckInferencePolicyId,
+} from "./inference-policy";
 
 /**
  * The environment variable that enables the capture.
@@ -67,6 +71,85 @@ export function isPckPrefixCaptureEnabled(
 	env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
 	return env[PCK_PREFIX_CAPTURE_ENV_VAR]?.trim() === "1";
+}
+
+/**
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W2.
+ *
+ * ============================================================================
+ * THE BOUNDED PUBLIC-RESPONSE SPECIMEN
+ * ============================================================================
+ *
+ * WHY IT EXISTS. The extraction-failure reconnaissance established that the
+ * failed public text is NOT retained anywhere: the prefix capture conserves
+ * the identity and the outcome (`publicTextByteSize` 11 919, `max-tokens`,
+ * `invalid_json`) but never the text. Without the text the ONE open
+ * discriminator cannot be resolved: truncated JSON at the ceiling, non-JSON
+ * prose, repetition and excessive enumeration are all consistent with the
+ * observation.
+ *
+ * WHAT IT IS. A SEPARATE, DEFAULT-OFF, SINGLE-ATTEMPT specimen that persists
+ * the SANITIZED SHAPE of ONE attempt's public text: its byte size, a bounded
+ * head excerpt and a bounded tail excerpt. A head+tail excerpt resolves the
+ * discriminator — a JSON object cut mid-object ends without its closing
+ * braces and with an unterminated string, whereas prose and repetition do not
+ * — which a byte size alone cannot do.
+ *
+ * THE SCOPE BOUNDS, ALL ENFORCED HERE RATHER THAN ONLY DOCUMENTED:
+ *
+ *   - DEFAULT_OFF: requires `CLINEMM_PCK_PUBLIC_RESPONSE_SPECIMEN` to be
+ *     exactly "1". Anything else writes nothing, resolves nothing and
+ *     performs no filesystem access.
+ *   - EXPLICIT OPERATOR OPT-IN: the same variable.
+ *   - ONE SELECTED PCK ATTEMPT: at most ONE specimen per process.
+ *   - AUTHORIZED LOCAL STRATA ROUTE ONLY: the operator must have selected the
+ *     qualified `qwen-strata-v1` policy AND the attempt must have taken the
+ *     authorized B' route.
+ *   - PUBLIC RESPONSE ONLY: the input is the attempt's public text. Private
+ *     reasoning is never read, tool-call arguments and tool-result bodies are
+ *     never read, and no provider credential is reachable from this module.
+ *   - EXISTING MAXIMUM RESPONSE-SIZE BOUND: the caller reaches this writer
+ *     only AFTER the attempt's own `MAX_PCK_RESPONSE_CHARS` check.
+ *   - RESTRICTIVE LOCAL FILE PERMISSIONS: directory `0o700`, file `0o600`,
+ *     under the shared data directory — never in the repository.
+ *   - NO PUBLICATION: nothing here writes to Git, to an evidence bundle or to
+ *     the ledger.
+ *   - NO STATE-SEMANTIC DELTA: the writer returns `void`, mutates no caller
+ *     state and is not consulted by any decision.
+ *   - NO ADDITIONAL INFERENCE: no model call, no tokenizer.
+ *   - FAILURE-ISOLATED: every filesystem error is swallowed, so a diagnostic
+ *     failure cannot change extraction or publication behaviour.
+ *
+ * REMOVAL TRIGGER: the first usable specimen, or `CAPTURE_INSUFFICIENT`.
+ *
+ * THE TEXT IS POTENTIALLY SENSITIVE. It is inspected LOCALLY; only sanitized
+ * findings belong in normal evidence.
+ */
+
+/**
+ * The environment variable that opts into the public-response specimen.
+ */
+export const PCK_PUBLIC_RESPONSE_SPECIMEN_ENV_VAR =
+	"CLINEMM_PCK_PUBLIC_RESPONSE_SPECIMEN";
+
+/**
+ * The maximum number of characters carried by EACH excerpt.
+ *
+ * A short head+tail excerpt is sufficient only if it actually resolves the
+ * discriminator; 512 characters show the opening JSON shape and the closing
+ * (or truncated) shape of a `max-tokens` response.
+ */
+export const PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS = 512;
+
+/**
+ * Whether the bounded public-response specimen is enabled.
+ *
+ * The value must be exactly "1": a near-miss cannot arm the diagnostic.
+ */
+export function isPckPublicResponseSpecimenEnabled(
+	env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+	return env[PCK_PUBLIC_RESPONSE_SPECIMEN_ENV_VAR]?.trim() === "1";
 }
 
 /**
@@ -313,5 +396,139 @@ export function recordPckPrefixCapture(
 		);
 	} catch {
 		// The capture must never affect the attempt.
+	}
+}
+
+/**
+ * ONE sanitized specimen.
+ *
+ * EVERY field is a scalar or a bounded excerpt, so the record is bounded by
+ * construction. It NEVER carries the extraction objective, the parent
+ * conversation, the extraction suffix, private reasoning, a tool-result body,
+ * a tool argument or a credential.
+ */
+export interface PckPublicResponseSpecimenRecord {
+	/** The wall-clock instant of the attempt. */
+	readonly capturedAt: string;
+	/** The session identity, when the host supplied it. */
+	readonly sessionId: string | undefined;
+	/** The compaction decision identity, when the host supplied it. */
+	readonly decisionId: string | undefined;
+	/** The physical provider request identity — the join key. */
+	readonly providerRequestId: string | undefined;
+	/** The authorized route. It is ALWAYS "b_prime". */
+	readonly route: "b_prime";
+	/** The measured byte size of the public text. */
+	readonly publicTextByteSize: number;
+	/** The measured character length of the public text. */
+	readonly publicTextCharCount: number;
+	/** The first bounded excerpt of the public text. */
+	readonly excerptHead: string;
+	/** The last bounded excerpt of the public text. */
+	readonly excerptTail: string;
+	/** Whether the head excerpt omits characters. */
+	readonly headTruncated: boolean;
+	/** Whether the tail excerpt omits characters. */
+	readonly tailTruncated: boolean;
+	/**
+	 * Whether the attempt's OWN `extractCheckpointJson` produced an object.
+	 *
+	 * It is the attempt's parse result reported VERBATIM; nothing is
+	 * re-parsed here.
+	 */
+	readonly jsonParsed: boolean;
+}
+
+/**
+ * Whether a specimen has already been written by this process.
+ *
+ * The bound is ONE SELECTED PCK ATTEMPT, so the second and every later
+ * attempt is refused without touching the filesystem.
+ */
+let specimenWritten = false;
+
+/**
+ * Reset the at-most-once guard.
+ *
+ * It exists ONLY so a focused test can exercise the writer more than once in
+ * one process. Production code never calls it.
+ */
+export function resetPckPublicResponseSpecimenStateForTesting(): void {
+	specimenWritten = false;
+}
+
+/**
+ * The specimen DIRECTORY.
+ *
+ * It sits beside the prefix capture, under the shared data directory, so it
+ * is removed with the rest of the local state and is never part of the
+ * repository.
+ */
+function specimenDirectory(): string {
+	return join(resolveClineDataDir(), "pck-public-response-specimen");
+}
+
+/**
+ * Record ONE bounded specimen.
+ *
+ * It is the SINGLE write path, and it is failure-isolated: a filesystem error
+ * never changes the attempt's outcome.
+ */
+export function recordPckPublicResponseSpecimen(input: {
+	readonly text: string;
+	readonly jsonParsed: boolean;
+	readonly capturedAt: string;
+	readonly route: "b_prime" | "legacy";
+	readonly sessionId?: string;
+	readonly decisionId?: string;
+	readonly providerRequestId?: string;
+}): void {
+	try {
+		if (specimenWritten || !isPckPublicResponseSpecimenEnabled()) {
+			return;
+		}
+		// THE AUTHORIZED LOCAL STRATA ROUTE ONLY. Both conditions are read
+		// from the REALITY of the attempt: the operator's selected policy and
+		// the route the runtime actually took.
+		if (input.route !== "b_prime") {
+			return;
+		}
+		if (readSelectedPckInferencePolicyId() !== QWEN_STRATA_V1_POLICY_ID) {
+			return;
+		}
+		const text = input.text;
+		const charCount = text.length;
+		const excerptHead = text.slice(
+			0,
+			PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
+		);
+		const excerptTail =
+			charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS
+				? text.slice(-PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS)
+				: text;
+		const record: PckPublicResponseSpecimenRecord = {
+			capturedAt: input.capturedAt,
+			sessionId: input.sessionId,
+			decisionId: input.decisionId,
+			providerRequestId: input.providerRequestId,
+			route: "b_prime",
+			publicTextByteSize: Buffer.byteLength(text, "utf8"),
+			publicTextCharCount: charCount,
+			excerptHead,
+			excerptTail,
+			headTruncated: charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
+			tailTruncated: charCount > PCK_PUBLIC_RESPONSE_SPECIMEN_EXCERPT_CHARS,
+			jsonParsed: input.jsonParsed,
+		};
+		const directory = specimenDirectory();
+		mkdirSync(directory, { recursive: true, mode: 0o700 });
+		appendFileSync(
+			join(directory, "pck-public-response-specimen.jsonl"),
+			`${JSON.stringify(record)}\n`,
+			{ encoding: "utf8", mode: 0o600 },
+		);
+		specimenWritten = true;
+	} catch {
+		// The diagnostic must never affect the attempt.
 	}
 }

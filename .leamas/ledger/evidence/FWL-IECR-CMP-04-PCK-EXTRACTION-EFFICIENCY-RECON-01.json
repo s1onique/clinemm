@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-EXTRACTION-EFFICIENCY-RECON-01",
+  "kind": "file",
+  "title": "PCK extraction-failure classification: the suffix is NOT the dominant input term, the closed vocabulary cannot materially represent this session, and the failed public text is not retained",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-EXTRACTION-EFFICIENCY-RECON-01/terminal-report-01-classification.md",
+  "sha256": "88ad4bcdda3b400f7a0ef0e28e4b6272f3bfba6fe34ac20b59bdadc7192577e8",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 9029,
+  "source_head": "025ca12e559b75f7614ffd6ba49c240e3ea0b8e5",
+  "verified": true
+}

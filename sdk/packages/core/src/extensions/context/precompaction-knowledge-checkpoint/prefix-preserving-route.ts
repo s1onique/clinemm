@@ -69,14 +69,72 @@ export function isPckPrefixPreservingEnabled(
 }
 
 /**
- * The EXTRACTION OBJECTIVE the suffix carries.
+ * The identity of the SELECTIVE extraction objective experiment.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W1.
+ *
+ * The experiment changes EXACTLY ONE semantic thing: the extraction
+ * OBJECTIVE text the suffix carries. The contract, the closed vocabulary,
+ * the authorized source interval, the bindings, the observation metadata,
+ * the parser, the publication gate, the 4096-token output ceiling, the
+ * `qwen-strata-v1` provider-policy parameters (reasoning effort `none`,
+ * temperature `0.1`, JSON-object response format), the structured-output
+ * compatibility correction, the 180-second deadline and the one physical
+ * attempt are all CONSERVED.
+ *
+ * The identity is recorded explicitly so the experimental objective can
+ * never be confused with the broad objective it replaces
+ * ({@link PCK_PREDECESSOR_EXTRACTION_OBJECTIVE}).
+ *
+ * THE THREE-RECORD INSTRUCTION IS A PROMPT-LEVEL CONSTRAINT, NOT A SCHEMA
+ * CONSTRAINT. Nothing in the parser or the publication gate enforces a
+ * maximum cardinality, and this experiment does NOT add such enforcement.
+ */
+export const PCK_SELECTIVE_EXTRACTION_OBJECTIVE_EXPERIMENT_ID =
+	"ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01/selective-objective-v1";
+
+/**
+ * The BROAD extraction objective the experiment replaces.
+ *
+ * It is conserved verbatim as the predecessor identity. It asked for
+ * established knowledge, supporting evidence, unresolved hypotheses and
+ * per-claim references with NO record bound and NO omission instruction,
+ * which is the one source-established driver of unbounded fan-out.
+ */
+export const PCK_PREDECESSOR_EXTRACTION_OBJECTIVE =
+	"Report the working knowledge this session has ESTABLISHED, what its evidence actually supports, its unresolved hypotheses, and the canonical references that support each claim.";
+
+/**
+ * The SELECTIVE extraction objective the suffix carries.
+ *
+ * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W1.
  *
  * It is a fixed, runtime-owned statement. It is NOT model-authored and it
  * is NOT user-authored, so a forged instruction in the conversation cannot
  * become the objective.
+ *
+ * It selects AT MOST THREE high-value working-knowledge records and it
+ * makes OMISSION the correct behaviour for a finding the closed vocabulary
+ * cannot represent faithfully. It adds NO vocabulary value, NO field and NO
+ * evidence reference, and it grants NO new authority: every prohibition in
+ * the surrounding contract is untouched.
  */
-export const PCK_EXTRACTION_OBJECTIVE =
-	"Report the working knowledge this session has ESTABLISHED, what its evidence actually supports, its unresolved hypotheses, and the canonical references that support each claim.";
+export const PCK_EXTRACTION_OBJECTIVE = [
+	"Select at most three high-value working-knowledge records from the",
+	"authorized source interval.",
+	"Select only findings that can be represented faithfully using the",
+	"available closed vocabulary.",
+	"Omit findings that cannot be represented. Do not invent vocabulary",
+	"values, additional fields or evidence references.",
+	"Prefer consequential, reusable observations over routine",
+	"tool-execution facts.",
+	"Do not enumerate the conversation, repeat records or reproduce source",
+	"contents.",
+	"Use the minimum evidence references necessary to support each record.",
+	'If no eligible finding exists, return {"records":[]}.',
+	"Return exactly one JSON object conforming to the specified contract,",
+	"without commentary, and stop.",
+].join(" ");
 
 /**
  * The parent request authority, as the ordinary request boundary holds it.

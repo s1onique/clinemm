@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/CMP-04"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "W1-W5 complete. Exit SELECTIVE_EXTRACTION_EXPERIMENT_READY_FOR_DOGFOOD. One prompt-only semantic change (selective extraction objective, identity ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01/selective-objective-v1) with every authority prohibition, the closed vocabulary, the parser, the gate, the 4096 ceiling, the provider policy, the 180s deadline and one physical attempt conserved; plus one bounded DEFAULT-OFF public-response specimen for the W2 discriminator. Focused PCK suite 32 files / 281 tests passing; zero touched-file typecheck diagnostics; biome clean. Not qualified: PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED and W4 is prepared, not executed. Compact suffix rendering, exact input-token decomposition, R2 cache displacement and post-compaction cache recovery remain separate outstanding investigations."
+}

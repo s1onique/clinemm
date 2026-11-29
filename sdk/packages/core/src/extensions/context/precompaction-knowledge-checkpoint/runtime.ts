@@ -67,6 +67,7 @@ import {
 	extractCheckpointJson,
 	extractCheckpointProposals,
 } from "./model-request";
+import { recordPckPublicResponseSpecimen } from "./pck-capture";
 import type { PrefixPreservingAuxiliaryRequest } from "./prefix-preserving-request";
 import {
 	type AdmittedCheckpointRecord,
@@ -628,6 +629,24 @@ async function executePckAttempt(
 		readonly taskSignal: AbortSignal;
 		readonly deadlineMs: number;
 		readonly currentSourcePrefixKey: () => string;
+		/**
+		 * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W2.
+		 *
+		 * The ROUTE the attempt took. It is read by the bounded
+		 * public-response specimen, which refuses any route other than the
+		 * authorized B' one. It has NO semantic effect on the attempt.
+		 */
+		readonly route?: "b_prime" | "legacy";
+		/**
+		 * ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W2.
+		 *
+		 * The host identities the bounded public-response specimen may
+		 * record. Only the session identity is read; nothing else about the
+		 * capture context reaches the specimen.
+		 */
+		readonly captureContext?: {
+			readonly sessionId?: string;
+		};
 		readonly prefixPreservingRequest?: PrefixPreservingAuxiliaryRequest;
 		readonly prefixPreservingAuthority?: {
 			readonly authorizedReferences: readonly string[];
@@ -815,6 +834,34 @@ async function executePckAttempt(
 		};
 	}
 	const parsed = extractCheckpointJson(publicText);
+	// ACT-CLINEMM-PCK-SELECTIVE-EXTRACTION-EXPERIMENT-01 — W2.
+	//
+	// THE BOUNDED PUBLIC-RESPONSE SPECIMEN.
+	//
+	// It is called AFTER the attempt's own size, emptiness and parse
+	// checks, so it can never describe a response the attempt rejected as
+	// oversized or empty, and the parse result it reports is the attempt's
+	// OWN result — nothing is re-parsed.
+	//
+	// It is DEFAULT-OFF, at-most-once, restricted to the authorized local
+	// Strata B' route, failure-isolated and returns `void`: it cannot
+	// change the extraction outcome, the publication outcome or any caller
+	// state, and no decision reads it.
+	recordPckPublicResponseSpecimen({
+		text: response.text,
+		jsonParsed: parsed !== undefined,
+		capturedAt: new Date().toISOString(),
+		route: input.route ?? "legacy",
+		...(input.captureContext?.sessionId !== undefined
+			? { sessionId: input.captureContext.sessionId }
+			: {}),
+		...(input.identity.decisionId !== undefined
+			? { decisionId: input.identity.decisionId }
+			: {}),
+		...(response.providerRequestId !== undefined
+			? { providerRequestId: response.providerRequestId }
+			: {}),
+	});
 	if (parsed === undefined) {
 		return {
 			records: [],
