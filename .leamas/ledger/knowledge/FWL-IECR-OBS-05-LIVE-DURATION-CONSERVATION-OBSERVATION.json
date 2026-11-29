@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-IECR-OBS-05-LIVE-DURATION-CONSERVATION-OBSERVATION",
+  "title": "OBS-05 live dogfood observation: duration conservation holds (Elapsed 9h 24m = Active 5h 02m + Waiting 4h 22m) - conservation property only, NOT a qualification-matrix execution",
+  "summary": "OBSERVED DURING ACTUAL CLINEMM DOGFOOD (operator report, 2026-11-29). The UI displayed Elapsed 9h 24m, Active 5h 02m, Waiting 4h 22m; the displayed duration conservation holds (Active + Waiting = Elapsed). SCOPE OF THE OBSERVATION: the CONSERVATION property of the active/waiting clock accounting, observed in ordinary operational use. NOT ESTABLISHED BY IT: the formal manual live-qualification matrix as a whole (real execution and human waiting separation, webview recreation, resume and completion, terminal stability, task switching and restoration, extension-host recovery, conservation under those transitions, actual background-job and provider lifecycle classification, and the machine-suspend observation limitation) remains UNEXECUTED - this observation is a single live data point on conservation only, not a passed matrix. ACCEPTANCE IS SCOPED: the operator accepts the current implementation for ordinary operational use; that engineering acceptance is NOT the execution of the deferred formal qualification. EVIDENCE COVERAGE IS NOT FABRICATED: no evidence artifact is bound to OBS-05 on the strength of this observation, because none was produced by a qualification run. REOPEN CONDITION: reopen only if actual operational use exposes a correctness defect, or if a subsequent experiment requires stronger measurement authority.",
+  "item_id": "EPIC-CLINEMM-IECR/OBS-05",
+  "revision": 1
+}

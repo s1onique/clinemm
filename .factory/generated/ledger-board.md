@@ -209,7 +209,6 @@
 - `EPIC-CLINEMM-IECR/OBS-02` [task] Orphan auxiliary request attribution
 - `EPIC-CLINEMM-IECR/OBS-03` [task] Multi-attempt and retry accounting
 - `EPIC-CLINEMM-IECR/OBS-04` [task] Reasoning-exhaustion usage accounting
-- `EPIC-CLINEMM-IECR/OBS-05` [task] Active execution versus waiting clocks
 - `EPIC-CLINEMM-IECR/OBS-06` [task] DeepSeek telemetry fidelity
 - `EPIC-CLINEMM-IECR/RC-08` [task] Model/reasoning hot reconfiguration
 - `EPIC-CLINEMM-IECR/REC-02` [task] R1 productivity classification and effectiveness
