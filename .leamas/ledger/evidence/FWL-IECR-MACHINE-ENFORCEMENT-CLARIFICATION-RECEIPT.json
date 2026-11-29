@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-MACHINE-ENFORCEMENT-CLARIFICATION-RECEIPT",
+  "kind": "file",
+  "title": "W7C clarification: the six machine-enforced IECR edges versus the four prose-only evidence conditions",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/iecr-machine-enforcement-clarification.json",
+  "sha256": "d9741ed2f90495823093b8a5813abd24f3e7fda9e2ace9768ea040acd3e1c8fb",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Operational integration safety qualified.",
+  "byte_size": 5227,
+  "source_head": "de49c7745baa3635062d5176cbd4e7d614574b03",
+  "verified": true
+}

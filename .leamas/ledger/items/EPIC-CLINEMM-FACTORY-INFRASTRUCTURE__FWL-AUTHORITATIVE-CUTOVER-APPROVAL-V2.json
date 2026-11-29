@@ -5,11 +5,11 @@
   "title": "Approve the Factory Work Ledger as the canonical mutable work-state authority (v2 — supersedes the mis-linked v1 record)",
   "summary": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 (W2): the operational records are repaired and the single-authority cutover obligation is the sole outstanding cutover record. The nine integration-owned work items carry their COMPLETE machine-enforced acceptance criteria again (the successor Leamas CLI's repeatable --criterion flag replaces the declared criteria collection, so the complete intended collection was supplied each time). The incorrect structural-evidence association on FWL-FRESH-AGENT-QUALIFICATION was withdrawn with its disposition recorded while the evidence identity, artifact bytes and digest were conserved. The two erroneous inverted outgoing edges on FWL-AUTHORITATIVE-CUTOVER-APPROVAL were withdrawn with revision-guarded unlink, its complete criteria were restored so nothing was lost, and it was superseded by FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2 with its historical identity conserved. Exactly one canonical outstanding cutover obligation remains; the cutover itself is still PENDING EXPLICIT OPERATOR APPROVAL and was NOT activated. Detail: .factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/.",
   "kind": "task",
-  "lifecycle": "in_progress",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 18,
+  "revision": 22,
   "acceptance_criteria": [
     "Installed operational binary identity established.",
     "Operational integration safety qualified.",
@@ -40,12 +40,6 @@
       "quality": "verified",
       "class": "review",
       "criterion": "Installed operational binary identity established."
-    },
-    {
-      "evidence_id": "FWL-PRE-ACTIVATION-READINESS-RECEIPT",
-      "quality": "verified",
-      "class": "review",
-      "criterion": "A single mutable engineering-state authority established."
     },
     {
       "evidence_id": "FWL-HISTORICAL-SOURCES-DISCOVERABLE-RECEIPT",
@@ -88,8 +82,23 @@
       "quality": "verified",
       "class": "review",
       "criterion": "Explicit operator cutover approval recorded."
+    },
+    {
+      "evidence_id": "FWL-PRE-ACTIVATION-READINESS-RECEIPT-02",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A single mutable engineering-state authority established."
+    },
+    {
+      "evidence_id": "FWL-IECR-MACHINE-ENFORCEMENT-CLARIFICATION-RECEIPT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Operational integration safety qualified."
     }
   ],
-  "correction_actor": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7A)",
-  "correction_note": "SUPERSEDED by FWL-AUTHORITY-SUSPEND-QUALIFICATION-RECEIPT-02. The activation/rollback pair this association evidenced used the obsolete baseline 2830f8ccb, which predates the bootstrap safety correction at 082518c78 and resurrects automatic recovery via 'leamas ledger recover'. The evidence record and its artifact bytes are CONSERVED; only this criterion association is withdrawn."
+  "accepted_by": "codium-clinemm (operator-authorized cutover, ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01)",
+  "acceptance_basis": "ACCEPTED: every one of the nine mandatory machine-enforced acceptance criteria is satisfied by criterion-bound, digest-verified, repository-committed evidence, and every bound evidence artifact's recorded digest and byte size match the artifact on disk. The two criteria that previously carried no criterion-bound evidence now do: 'Explicit operator cutover approval recorded.' is evidenced by FWL-W8-OPERATOR-APPROVAL-DECISION, the native ledger decision that IS the operator approval, bound to the reviewed preparation HEAD 14263d61722bd20a2a08f246b0a73be2f350337d and the qualified pre-activation descendant; and 'Authority activation executed and verified.' is evidenced by FWL-AUTHORITATIVE-ACTIVATION-RECEIPT, the activation receipt recording the three enforcement surfaces, the single-mutable-authority verification and the five post-activation gate results. The activation was EXECUTED, not merely prepared: AGENTS.md, .agents/skills/factory-work-ledger/SKILL.md and .factory/migration/FWL-INSTALL/install-receipt.json all declare LEDGER_AUTHORITATIVE and the consistency gate reports exactly ONE declared authority mode. The legacy board is the frozen historical record; the obsolete forward-looking mutable-board mutation requirement was retired and the legacy board's content is byte-unchanged. The corrected rollback/suspension procedure was qualified end to end in a disposable activated checkout with 27 assertions and 0 failures, and its negative controls prove the obsolete unsafe baselines are REJECTED. The generated projection was regenerated from the canonical ledger and remains a derived read-only projection, and its authority status is now DERIVED from the single declaration so it cannot contradict the mode in force. The historical sources remain discoverable and byte-unchanged: 23 files, 44731 board lines, 22 epic detail documents. The qualified executable is provisioned from PINNED SOURCE and the five replacement quality-floor gates pass in a fresh-checkout environment; the REMOTE GitHub Actions execution remains NOT_EXECUTED because it requires an unauthorized push, and no CI pass is claimed from a local Mac-only invocation. THE ACCEPTANCE SCOPE IS EXACTLY THIS CUTOVER OBLIGATION: PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED, actual PCK task conservation remains NOT ESTABLISHED, live performance remains NOT ESTABLISHED, CMP-04 remains OUTSTANDING, and the 44 underlying IECR engineering obligations remain outstanding and unaccepted.",
+  "acceptance_source_head": "de49c7745baa3635062d5176cbd4e7d614574b03",
+  "correction_actor": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W8)",
+  "correction_note": "STALE ARTIFACT DIGEST. The readiness receipt's bytes changed during the W7C canonical-hygiene correction, which clarified the misleading 'machine-enforced' wording in its verified_projections field. The recorded sha256 and byte_size therefore no longer match the artifact. The prior association is withdrawn through the native correction command and is replaced immediately by a fresh association bound to the UPDATED artifact's actual digest and size. The artifact itself is NOT deleted or rewritten beyond the W7C clarification already committed."
 }

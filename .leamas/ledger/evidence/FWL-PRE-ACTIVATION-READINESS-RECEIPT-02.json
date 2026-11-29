@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-PRE-ACTIVATION-READINESS-RECEIPT-02",
+  "kind": "file",
+  "title": "Pre-activation readiness receipt, re-associated after the W7C artifact restoration",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01/pre-activation-readiness-receipt.json",
+  "sha256": "7ea86a92f1703794343e78b9561a12c494fd22148fe97221fc3002f59741d081",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A single mutable engineering-state authority established.",
+  "byte_size": 12739,
+  "source_head": "de49c7745baa3635062d5176cbd4e7d614574b03",
+  "verified": true
+}
