@@ -379,6 +379,42 @@ export type PckGenerate = (input: {
 }>;
 
 /**
+ * ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 (CORRECTION-01) — P1.
+ *
+ * THE PRODUCTION ADAPTER'S TERMINAL-OBSERVATION FORWARDING.
+ *
+ * The summarizer reports the provider's OUTPUT and REASONING counters INSIDE
+ * `usage` (`SummaryUsage.outputTokens`, `SummaryUsage.reasoningTokenCount`),
+ * while the PCK attempt reads them as TOP-LEVEL terminal observations of the
+ * received generation. Without this mapping the two counters are DROPPED at
+ * the adapter boundary: the attempt observes them as absent even though the
+ * provider reported them, and the capture can then only record UNKNOWN.
+ *
+ * It is a pure FORWARDING step: nothing is derived, re-normalized, or
+ * synthesized. A counter the provider did not report stays ABSENT — an absent
+ * counter is UNKNOWN, and it is never replaced by zero.
+ *
+ * The function is exported so the production adapter and its witness use the
+ * SAME code: the witness cannot prove a mapping the adapter does not run.
+ */
+export function forwardPckTerminalObservations<
+	T extends {
+		readonly usage?: {
+			readonly outputTokens?: number;
+			readonly reasoningTokenCount?: number;
+		};
+	},
+>(summary: T): T & { outputTokens?: number; reasoningTokenCount?: number } {
+	const outputTokens = summary.usage?.outputTokens;
+	const reasoningTokenCount = summary.usage?.reasoningTokenCount;
+	return {
+		...summary,
+		...(outputTokens !== undefined ? { outputTokens } : {}),
+		...(reasoningTokenCount !== undefined ? { reasoningTokenCount } : {}),
+	};
+}
+
+/**
  * Combine the task's abort signal with the checkpoint's own deadline.
  *
  * The combined signal fires when EITHER source fires, so a cancellation of

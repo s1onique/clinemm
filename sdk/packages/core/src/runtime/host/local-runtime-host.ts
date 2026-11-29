@@ -39,6 +39,7 @@ import {
 } from "../../extensions/context/precompaction-knowledge-checkpoint/inference-policy";
 import { applyPckPhysicalRequestPolicy } from "../../extensions/context/precompaction-knowledge-checkpoint/physical-request-policy";
 import {
+	forwardPckTerminalObservations,
 	isPckClosedEnabled,
 	resolvePckDeadlineMs,
 } from "../../extensions/context/precompaction-knowledge-checkpoint/runtime";
@@ -1251,7 +1252,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 					const pckCheckpointProviderConfig = applyPckPhysicalRequestPolicy(
 						effectiveCheckpointProviderConfig,
 					);
-					return await generateSummary({
+					const summary = await generateSummary({
 						providerConfig: pckCheckpointProviderConfig,
 						systemPrompt,
 						request,
@@ -1266,6 +1267,17 @@ export class LocalRuntimeHost implements RuntimeHost {
 						...(tools ? { tools: tools as ToolDefinition[] } : {}),
 						signal,
 					});
+					// ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01
+					// (CORRECTION-01) — P1.
+					//
+					// The summarizer reports the provider's output and
+					// reasoning counters INSIDE `usage`, while the PCK
+					// attempt reads them as TOP-LEVEL terminal
+					// observations. Forwarding them here is the smallest
+					// mapping that keeps the reported counters observable;
+					// it derives nothing, and a counter the provider did not
+					// report stays ABSENT.
+					return forwardPckTerminalObservations(summary);
 				},
 				// ACT-CLINEMM-PCK-GENERATION-ELIGIBILITY-REPAIR-01: the
 				// decision identity is NOT supplied here.
