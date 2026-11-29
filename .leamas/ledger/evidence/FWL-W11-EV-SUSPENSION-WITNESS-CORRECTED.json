@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W11-EV-SUSPENSION-WITNESS-CORRECTED",
+  "kind": "file",
+  "title": "The corrected disposable authority suspension witness: the authority INSTRUCTION BODY is asserted after BOTH the suspend and the resume, not only the mode identifier",
+  "relative_path": "factory/scripts/fwl/authority-suspend-witness.sh",
+  "sha256": "1af28d0fc2e04d06c21f7e26ebf0f4dba4440079555ff239684cafdf69011a52",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files.",
+  "byte_size": 25073,
+  "verified": true
+}

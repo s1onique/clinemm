@@ -400,14 +400,52 @@ class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
         self.job = self._job_body("ledger-authority")
 
     def _job_body(self, job_name: str) -> str:
-        """The body of a named job, up to the next top-level job key."""
-        m = re.search(
-            rf"^[ \t]*{re.escape(job_name)}:[^\n]*\n(?P<body>(?:[ \t]+[^\n]*\n|[ \t]*\n)*)",
-            self.text,
-            re.MULTILINE,
-        )
-        self.assertIsNotNone(m, f"job {job_name!r} not found in the workflow")
-        return m.group("body")
+        """The body of a named job, bounded by the NEXT sibling job key.
+
+        The body of a job is every following line that is INDENTED DEEPER than
+        the job key. A sibling job key sits at the same indent, so it bounds
+        the body. The previous implementation matched "indented or blank" lines
+        greedily and therefore swallowed the following job — which made every
+        "this job does NOT contain X" assertion vacuously true or false
+        depending on the job's position in the file.
+        """
+        lines = self.text.splitlines()
+        start = None
+        job_indent = ""
+        for index, line in enumerate(lines):
+            stripped = line.lstrip(" \t")
+            if stripped.rstrip() == f"{job_name}:":
+                start = index
+                job_indent = line[: len(line) - len(stripped)]
+                break
+        self.assertIsNotNone(start, f"job {job_name!r} not found in the workflow")
+
+        body: list[str] = []
+        for line in lines[start + 1 :]:
+            if line.strip() == "":
+                body.append(line)
+                continue
+            current_indent = line[: len(line) - len(line.lstrip(" \t"))]
+            if len(current_indent) <= len(job_indent):
+                break
+            body.append(line)
+        return "\n".join(body) + "\n"
+
+    @staticmethod
+    def _executable_text(body: str) -> str:
+        """The job body with YAML COMMENTS removed.
+
+        An executable-content contract must be decided by what the job RUNS,
+        not by what its comments mention. A comment that names a command the
+        job deliberately does NOT run must not read as an invocation.
+        """
+        lines: list[str] = []
+        for line in body.splitlines():
+            content = line.split("#", 1)[0]
+            if content.strip() == "" and line.strip().startswith("#"):
+                continue
+            lines.append(content)
+        return "\n".join(lines)
 
     def test_ledger_authority_job_exists(self):
         self.assertIn(
@@ -595,12 +633,6 @@ class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
             "D2: the obsolete legacy board validation command MUST NOT be "
             "executed; the legacy board is frozen historical record.",
         )
-        self.assertIn(
-            "scripts/check-fwl-historical-integrity.py",
-            board_job,
-            "D2: the ledger-native historical integrity check MUST replace "
-            "the obsolete legacy board validation command.",
-        )
         validator = REPO_ROOT / "scripts" / "check-epic-board-markdown.py"
         self.assertTrue(
             validator.exists(),
@@ -611,6 +643,88 @@ class TestQualityFloorFWLAuthorityContracts(unittest.TestCase):
             board_job,
             "D2: the legacy validator's unit tests MUST still be executed.",
         )
+
+    def test_ledger_dependent_recoverability_gate_is_not_duplicated(self):
+        # D1: the historical recoverability gate is LEDGER-DEPENDENT — it
+        # invokes the native `leamas ledger validate` — so it may only be
+        # executed in the job that provisions the qualified executable from
+        # pinned source. The board-validator job does NOT provision it, so it
+        # MUST NOT execute the gate: the invocation there was a duplicate that
+        # would fail closed for the wrong reason (no qualified executable).
+        #
+        # The validator's UNIT TESTS are retained in the board-validator job:
+        # they execute the ACTUAL gate against DISPOSABLE repositories with
+        # their own stub executable, so the job boundary stays independent of
+        # a developer-installed Leamas executable.
+        board_job = self._job_body("board-validator")
+        board_runs = self._executable_text(board_job)
+        self.assertNotIn(
+            "python3 scripts/check-fwl-historical-integrity.py",
+            board_runs,
+            "D1: the ledger-dependent historical recoverability gate MUST NOT be "
+            "executed in the board-validator job. It is a ledger-dependent gate "
+            "and the board-validator job does not provision the qualified "
+            "executable. Its single authoritative execution belongs to the "
+            "ledger-authority job.",
+        )
+        self.assertIn(
+            "test_check_fwl_historical_integrity.py",
+            board_runs,
+            "D1: the historical recoverability validator's unit tests MUST be "
+            "retained in the board-validator job. They qualify the validator "
+            "against disposable repositories with their own stub executable.",
+        )
+
+        ledger_job = self._job_body("ledger-authority")
+        ledger_runs = self._executable_text(ledger_job)
+        self.assertIn(
+            "python3 scripts/check-fwl-historical-integrity.py",
+            ledger_runs,
+            "D1: the ledger-dependent historical recoverability gate MUST be "
+            "executed in the ledger-authority job, which provisions the pinned "
+            "Leamas executable from pinned source.",
+        )
+        self.assertIn(
+            "factory/scripts/fwl/provision-leamas.sh",
+            ledger_runs,
+            "D1: the ledger-authority job MUST provision the qualified "
+            "executable from pinned source before executing the "
+            "ledger-dependent gate.",
+        )
+
+    def test_authority_mode_round_trip_tests_are_executed(self):
+        # D2: the bidirectional authority-mode switch is qualified by its own
+        # executable unit tests. They MUST run in CI, and they MUST run in the
+        # leamas-independent job, because they require no qualified executable.
+        board_runs = self._executable_text(self._job_body("board-validator"))
+        self.assertIn(
+            "test_authority_mode.py",
+            board_runs,
+            "D2: the authority mode round-trip unit tests MUST be executed in "
+            "CI. They assert that a suspend/resume round trip restores every "
+            "declaration surface byte-exactly, including the instruction BODY.",
+        )
+        tests = REPO_ROOT / "scripts" / "tests" / "test_authority_mode.py"
+        self.assertTrue(
+            tests.exists(),
+            f"D2: the authority mode round-trip unit tests MUST exist at {tests}.",
+        )
+
+    def test_board_validator_job_does_not_depend_on_leamas(self):
+        # D1: the board-validator job boundary must be INDEPENDENT of a
+        # developer-installed Leamas executable. It neither provisions nor
+        # invokes the qualified executable; the ledger-dependent gate lives in
+        # the properly provisioned ledger-authority job.
+        board_runs = self._executable_text(self._job_body("board-validator"))
+        for forbidden in ("leamas ledger validate", "provision-leamas.sh"):
+            self.assertNotIn(
+                forbidden,
+                board_runs,
+                f"D1: the board-validator job MUST NOT depend on the qualified "
+                f"Leamas executable ({forbidden}). It must not inherit a "
+                f"developer-installed executable and it must not duplicate the "
+                f"ledger-authority job's provisioning.",
+            )
 
     def test_historical_integrity_validator_has_its_own_unit_tests(self):
         tests = REPO_ROOT / "scripts" / "tests" / "test_check_fwl_historical_integrity.py"

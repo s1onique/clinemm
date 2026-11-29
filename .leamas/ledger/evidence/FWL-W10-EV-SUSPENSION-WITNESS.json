@@ -7,9 +7,9 @@
   "sha256": "fe6c90e31f0e64ddb75712e4ae31238977b157bbdba4e607b8e5f7308b03580f",
   "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files.",
   "byte_size": 22021,
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
 }

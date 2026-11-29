@@ -92,6 +92,39 @@ echo "  disposable root: ${DISP}"
 echo "  source repo    : ${REPO_ROOT}"
 echo
 
+# The INSTRUCTION BODIES of the declaration surfaces.
+#
+# The mode IDENTIFIER is not the instruction: a surface can declare
+# LEDGER_AUTHORITATIVE and still carry the suspended "ordinary
+# engineering-state mutations are frozen" instruction. The witness therefore
+# checks the actual instruction BODIES, in both the suspended and the resumed
+# state.
+AGENTS_AUTHORITATIVE_BODY="The ledger is the **sole mutable"
+AGENTS_SUSPENDED_BODY="Ordinary engineering-state mutations are **frozen**; the canonical ledger remains the sole record of engineering state."
+SKILL_AUTHORITATIVE_BODY="**The canonical ledger is the sole mutable engineering-state authority.**"
+SKILL_SUSPENDED_BODY="**Ordinary engineering-state mutations are frozen (CUTOVER_IN_PROGRESS).**"
+
+# assert_body <file> <fixed-string> <expected: present|absent> <label>
+assert_body() {
+	local file="$1"
+	local needle="$2"
+	local expectation="$3"
+	local label="$4"
+	if grep -qF -- "$needle" "$file"; then
+		if [ "$expectation" = "present" ]; then
+			note_pass "$label"
+		else
+			note_fail "$label (the stale instruction is still present)"
+		fi
+	else
+		if [ "$expectation" = "absent" ]; then
+			note_pass "$label"
+		else
+			note_fail "$label (the expected instruction is missing)"
+		fi
+	fi
+}
+
 # --- 0. Build the disposable checkout ----------------------------------------
 git clone --quiet --no-hardlinks "$REPO_ROOT" "$DISP" 2>/dev/null
 git -C "$DISP" config user.email "witness@cline.local"
@@ -113,49 +146,20 @@ fi
 
 # --- 1. Execute the ACTUAL proposed authority transition ----------------------
 echo "== step 1: execute the authority transition =="
-python3 - "$DISP" <<'PYEOF'
-import json
-import re
-import sys
-
-root = sys.argv[1]
-
-agents = f"{root}/AGENTS.md"
-with open(agents, encoding="utf-8") as handle:
-    text = handle.read()
-text = re.sub(
-    r"\*\*Authority mode: `[^`]+`\.\*\*",
-    "**Authority mode: `LEDGER_AUTHORITATIVE`.**",
-    text,
-    count=1,
-)
-with open(agents, "w", encoding="utf-8") as handle:
-    handle.write(text)
-
-skill = f"{root}/.agents/skills/factory-work-ledger/SKILL.md"
-with open(skill, encoding="utf-8") as handle:
-    text = handle.read()
-text = re.sub(
-    r"\*\*Authority mode: `[^`]+`\.\*\*",
-    "**Authority mode: `LEDGER_AUTHORITATIVE`.**",
-    text,
-    count=1,
-)
-with open(skill, "w", encoding="utf-8") as handle:
-    handle.write(text)
-
-receipt_path = f"{root}/.factory/migration/FWL-INSTALL/install-receipt.json"
-with open(receipt_path, encoding="utf-8") as handle:
-    receipt = json.load(handle)
-receipt["authority_status"]["canonical_mutable_authority"] = (
-    "LEDGER_AUTHORITATIVE — the canonical ledger is the sole mutable "
-    "engineering-state authority; the legacy Markdown board is the frozen "
-    "historical record."
-)
-with open(receipt_path, "w", encoding="utf-8") as handle:
-    json.dump(receipt, handle, indent=2, ensure_ascii=False)
-    handle.write("\n")
-PYEOF
+#
+# The transition is performed by the ACTUAL helper
+# (factory/scripts/fwl/authority-mode.py), not by a hand-rolled rewrite of the
+# surfaces. The witness therefore qualifies the production seam itself: a
+# hand-rolled rewrite only ever changed the mode IDENTIFIER, which is exactly
+# how a surface could declare LEDGER_AUTHORITATIVE while still carrying the
+# suspended instruction body.
+if python3 "${DISP}/factory/scripts/fwl/authority-mode.py" \
+	--root "$DISP" --mode LEDGER_AUTHORITATIVE >"${OUT_DIR}/activate.log" 2>&1; then
+	note_pass "the authority transition helper completed"
+else
+	note_fail "the authority transition helper failed"
+	cat "${OUT_DIR}/activate.log" >&2
+fi
 
 if grep -q 'LEDGER_AUTHORITATIVE' "${DISP}/AGENTS.md"; then
 	note_pass "AGENTS.md declares LEDGER_AUTHORITATIVE"
@@ -173,8 +177,19 @@ else
 	note_fail "install-receipt.json does not declare LEDGER_AUTHORITATIVE"
 fi
 
+# The activated state must carry the AUTHORITATIVE instruction body, not only
+# the mode identifier.
+assert_body "${DISP}/AGENTS.md" "$AGENTS_AUTHORITATIVE_BODY" present \
+	"AGENTS.md carries the authoritative instruction body after the activation"
+assert_body "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" "$SKILL_AUTHORITATIVE_BODY" present \
+	"SKILL.md carries the authoritative instruction body after the activation"
+
 git -C "$DISP" add -A
-git -C "$DISP" commit --quiet -m "witness: activate LEDGER_AUTHORITATIVE"
+# --allow-empty: the activation may be a NO-OP when the checkout already
+# declares LEDGER_AUTHORITATIVE with the authoritative instruction body, and
+# `git commit` would then fail with "nothing to commit" and abort the witness
+# before it proved anything.
+git -C "$DISP" commit --quiet --allow-empty -m "witness: activate LEDGER_AUTHORITATIVE"
 echo "  activation commit: $(git -C "$DISP" rev-parse --short HEAD)"
 echo
 
@@ -405,6 +420,18 @@ if grep -q 'CUTOVER_IN_PROGRESS' "${DISP}/AGENTS.md"; then
 else
 	note_fail "AGENTS.md is not suspended in CUTOVER_IN_PROGRESS"
 fi
+
+# The INSTRUCTION BODY, not only the mode identifier: a surface that declares
+# CUTOVER_IN_PROGRESS but still carries the authoritative "sole mutable
+# engineering-state authority" instruction is NOT suspended.
+assert_body "${DISP}/AGENTS.md" "$AGENTS_SUSPENDED_BODY" present \
+	"AGENTS.md carries the SUSPENDED instruction body"
+assert_body "${DISP}/AGENTS.md" "$AGENTS_AUTHORITATIVE_BODY" absent \
+	"AGENTS.md no longer carries the authoritative instruction body"
+assert_body "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" "$SKILL_SUSPENDED_BODY" present \
+	"SKILL.md carries the SUSPENDED instruction body"
+assert_body "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" "$SKILL_AUTHORITATIVE_BODY" absent \
+	"SKILL.md no longer carries the authoritative instruction body"
 if grep -q 'LEGACY_AUTHORITATIVE' "${DISP}/AGENTS.md"; then
 	note_fail "AGENTS.md still re-grants LEGACY_AUTHORITATIVE after the suspension"
 else
@@ -496,6 +523,19 @@ if grep -q 'Authority mode: `LEDGER_AUTHORITATIVE`' "${DISP}/AGENTS.md" &&
 else
 	note_fail "the resumed fixture does not declare LEDGER_AUTHORITATIVE on every surface"
 fi
+
+# The RESUME must restore the INSTRUCTION BODY, not only the mode identifier.
+# A resumed surface that still carries the suspended "ordinary
+# engineering-state mutations are frozen" instruction is NOT resumed: the
+# engineering mutation freeze would outlive the resume.
+assert_body "${DISP}/AGENTS.md" "$AGENTS_AUTHORITATIVE_BODY" present \
+	"AGENTS.md carries the AUTHORITATIVE instruction body again after the resume"
+assert_body "${DISP}/AGENTS.md" "$AGENTS_SUSPENDED_BODY" absent \
+	"AGENTS.md no longer carries the suspended instruction after the resume"
+assert_body "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" "$SKILL_AUTHORITATIVE_BODY" present \
+	"SKILL.md carries the AUTHORITATIVE instruction body again after the resume"
+assert_body "${DISP}/.agents/skills/factory-work-ledger/SKILL.md" "$SKILL_SUSPENDED_BODY" absent \
+	"SKILL.md no longer carries the suspended instruction after the resume"
 if bash "${DISP}/factory/scripts/fwl/ledger-render-board.sh" --check >"${OUT_DIR}/render-check-resumed.log" 2>&1; then
 	note_pass "the generated-projection drift gate is green after the resume"
 else

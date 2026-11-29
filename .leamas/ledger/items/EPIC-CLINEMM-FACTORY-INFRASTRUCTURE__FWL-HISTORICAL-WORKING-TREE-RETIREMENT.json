@@ -9,7 +9,7 @@
   "acceptance": "accepted",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 10,
+  "revision": 17,
   "acceptance_criteria": [
     "The 23 verified historical documents are removed from the active tree by ordinary forward Git deletion, with no unrelated deletion and no history rewrite.",
     "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it.",
@@ -49,17 +49,37 @@
       "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
     },
     {
-      "evidence_id": "FWL-W10-EV-SUSPENSION-WITNESS",
+      "evidence_id": "FWL-W10-EV-ARCHIVE-SOURCE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it."
+    },
+    {
+      "evidence_id": "FWL-W11-EV-SUSPENSION-WITNESS-CORRECTED",
       "quality": "verified",
       "class": "structural",
       "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
     },
     {
-      "evidence_id": "FWL-W10-EV-ARCHIVE-SOURCE",
+      "evidence_id": "FWL-W11-EV-AUTHORITY-MODE-BIDIRECTIONAL",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The frozen historical source commit remains available and is an ancestor of the current committed state, and every expected historical blob is recoverable byte-exactly from it."
+      "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
+    },
+    {
+      "evidence_id": "FWL-W11-EV-AUTHORITY-MODE-ROUNDTRIP-TESTS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
+    },
+    {
+      "evidence_id": "FWL-W11-EV-CI-JOB-BOUNDARY-CONTRACTS-02",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files."
     }
   ],
-  "accepted_by": "Cline Factory under the operator-authorized C1: GO correction"
+  "accepted_by": "Cline Factory under the operator-authorized C1: GO correction",
+  "correction_actor": "FWL Terminal Enforcement Residue correction",
+  "correction_note": "The contract test suite was extended with the D2 authority-mode round-trip CI step assertion; the prior digest no longer describes the artifact."
 }

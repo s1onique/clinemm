@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W11-EV-CI-JOB-BOUNDARY-CONTRACTS-02",
+  "kind": "file",
+  "title": "The executable CI job-boundary contract tests: the ledger-dependent recoverability gate is NOT duplicated into the unprovisioned job, whose unit tests are retained, and the authority-mode round-trip tests are executed",
+  "relative_path": "scripts/tests/test_quality_floor_workflow.py",
+  "sha256": "9d2f2c3f766115d78e37901c795fdaf8ea1f0eaeae15921e927979ff34012fa7",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files.",
+  "byte_size": 31654,
+  "verified": true
+}

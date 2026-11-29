@@ -55,33 +55,49 @@ SELECTABLE_MODES = (CUTOVER_IN_PROGRESS, LEDGER_AUTHORITATIVE)
 
 MODE_LINE = re.compile(r"\*\*Authority mode: `([A-Z_]+)`\.\*\*")
 
-# The sentence that follows the AGENTS.md declaration.
-AGENTS_AUTHORITY_SENTENCE = re.compile(
-    r"The ledger is the \*\*sole mutable\s+engineering-state authority\*\*\."
-)
-# The bold cutover-status sentence in SKILL.md.
-SKILL_AUTHORITY_SENTENCE = re.compile(
-    r"\*\*The canonical ledger is the sole mutable engineering-state authority\.\*\*"
-)
-
-# The sentences that are used in place of the two above.
-AGENTS_SENTENCES = {
+# The INSTRUCTION BODY that follows the AGENTS.md declaration, one form per
+# selectable mode. Each form is matched, not just the authoritative one: a
+# suspension replaces the authoritative body with the suspended body, and the
+# resume must be able to find the SUSPENDED body again to put the
+# authoritative one back. A matcher that only recognized the authoritative
+# form left the frozen instruction in place while the mode identifier said
+# LEDGER_AUTHORITATIVE.
+AGENTS_BODIES = {
     LEDGER_AUTHORITATIVE: (
-        "The ledger is the **sole mutable\nengineering-state authority**."
+        re.compile(
+            r"The ledger is the \*\*sole mutable\s+engineering-state authority"
+            r"\*\*\."
+        ),
+        "The ledger is the **sole mutable\nengineering-state authority**.",
     ),
     CUTOVER_IN_PROGRESS: (
+        re.compile(
+            r"Ordinary engineering-state mutations are \*\*frozen\*\*;\s+the "
+            r"canonical ledger remains the sole record of engineering state\."
+        ),
         "Ordinary engineering-state mutations are **frozen**; the canonical "
-        "ledger remains the sole record of engineering state."
+        "ledger remains the sole record of engineering state.",
     ),
 }
-SKILL_SENTENCES = {
+
+# The bold cutover-status body in SKILL.md, one form per selectable mode.
+SKILL_BODIES = {
     LEDGER_AUTHORITATIVE: (
-        "**The canonical ledger is the sole mutable engineering-state authority.**"
+        re.compile(
+            r"\*\*The canonical ledger is the sole mutable engineering-state "
+            r"authority\.\*\*"
+        ),
+        "**The canonical ledger is the sole mutable engineering-state authority.**",
     ),
     CUTOVER_IN_PROGRESS: (
+        re.compile(
+            r"\*\*Ordinary engineering-state mutations are frozen "
+            r"\(CUTOVER_IN_PROGRESS\)\.\*\*\s+The canonical ledger remains the "
+            r"sole record of engineering state\."
+        ),
         "**Ordinary engineering-state mutations are frozen "
         "(CUTOVER_IN_PROGRESS).** The canonical ledger remains the sole record "
-        "of engineering state."
+        "of engineering state.",
     ),
 }
 
@@ -101,12 +117,49 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def _find_body(text: str, bodies: dict[str, tuple[re.Pattern[str], str]], label: str) -> re.Match[str]:
+    """Locate the SINGLE authority instruction body of a surface.
+
+    The body is matched in EVERY known form, not only the authoritative one, so
+    the transformation is bidirectional: a suspend replaces the authoritative
+    body with the suspended one, and a resume finds the suspended body again
+    and puts the authoritative one back.
+
+    Exactly ONE semantic replacement must be possible per surface. Zero matches
+    means the surface carries no recognised instruction body; more than one
+    means the surface is ambiguous. Both are refused rather than silently
+    leaving a stale instruction in place.
+    """
+    matches: list[re.Match[str]] = []
+    for _form_mode, (pattern, _replacement) in bodies.items():
+        matches.extend(pattern.finditer(text))
+
+    if not matches:
+        raise SystemExit(
+            f"ERROR: {label} carries no recognised authority instruction body; "
+            "the declaration would leave the previous instruction in place."
+        )
+    if len(matches) > 1:
+        raise SystemExit(
+            f"ERROR: {label} carries {len(matches)} authority instruction bodies; "
+            "exactly one semantic replacement per surface is required."
+        )
+    return matches[0]
+
+
+def _replace_body(text: str, bodies: dict[str, tuple[re.Pattern[str], str]], mode: str, label: str) -> str:
+    """Replace the authority INSTRUCTION BODY of a surface with the target mode's."""
+    match = _find_body(text, bodies, label)
+    replacement = bodies[mode][1]
+    return text[: match.start()] + replacement + text[match.end() :]
+
+
 def _set_agents_mode(path: Path, mode: str) -> bool:
     text = _read(path)
     if not MODE_LINE.search(text):
         raise SystemExit(f"ERROR: no authority-mode declaration found in {path}")
     text = MODE_LINE.sub(f"**Authority mode: `{mode}`.**", text, count=1)
-    text = AGENTS_AUTHORITY_SENTENCE.sub(AGENTS_SENTENCES[mode], text, count=1)
+    text = _replace_body(text, AGENTS_BODIES, mode, str(path))
     _write(path, text)
     return True
 
@@ -116,7 +169,7 @@ def _set_skill_mode(path: Path, mode: str) -> bool:
     if not MODE_LINE.search(text):
         raise SystemExit(f"ERROR: no authority-mode declaration found in {path}")
     text = MODE_LINE.sub(f"**Authority mode: `{mode}`.**", text, count=1)
-    text = SKILL_AUTHORITY_SENTENCE.sub(SKILL_SENTENCES[mode], text, count=1)
+    text = _replace_body(text, SKILL_BODIES, mode, str(path))
 
     # The authority-mode table: exactly one row may be the current mode.
     def _mark(match: re.Match[str]) -> str:
@@ -134,6 +187,29 @@ def _set_skill_mode(path: Path, mode: str) -> bool:
     return True
 
 
+def _assert_single_body(text: str, bodies: dict[str, tuple[re.Pattern[str], str]], label: str) -> None:
+    """Fail closed unless exactly ONE semantic replacement is possible."""
+    _find_body(text, bodies, label)
+
+
+def _preflight(paths: list[Path]) -> None:
+    """Validate EVERY surface BEFORE any surface is written.
+
+    A half-switched authority declaration — one surface suspended and another
+    still authoritative — is a contradictory state. Every surface is therefore
+    checked first, and the switch is only applied once all of them carry
+    exactly one recognised instruction body.
+    """
+    for path in paths:
+        if not path.exists():
+            continue
+        text = _read(path)
+        if path.name == "AGENTS.md":
+            _assert_single_body(text, AGENTS_BODIES, str(path))
+        elif path.name == "SKILL.md":
+            _assert_single_body(text, SKILL_BODIES, str(path))
+
+
 def _set_receipt_mode(path: Path, mode: str) -> bool:
     receipt = json.loads(_read(path))
     status = receipt.get("authority_status")
@@ -145,10 +221,12 @@ def _set_receipt_mode(path: Path, mode: str) -> bool:
             "canonical ledger is the sole record of engineering state."
         )
     else:
+        # The LEDGER_AUTHORITATIVE wording is the COMMITTED wording, byte for
+        # byte, so a suspend/resume round trip restores the receipt exactly.
         text = (
             f"{mode} — the canonical ledger is the sole mutable "
             "engineering-state authority; the legacy Markdown board is the frozen "
-            "historical record."
+            "historical record and is no longer mutated."
         )
     status["canonical_mutable_authority"] = text
     # Every other field — the installation metadata and the activation
@@ -201,6 +279,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: a required authority surface is missing: {path}", file=sys.stderr)
             return 1
 
+    # Validate EVERY surface before ANY surface is written, so a surface that
+    # does not carry exactly one recognised instruction body can never leave
+    # the declaration half-switched.
+    _preflight([agents, skill])
+
     _set_agents_mode(agents, mode)
     _set_skill_mode(skill, mode)
     _set_receipt_mode(receipt, mode)
@@ -216,4 +299,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

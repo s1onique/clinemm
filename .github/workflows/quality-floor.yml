@@ -135,18 +135,10 @@ jobs:
 
     board-validator:
         runs-on: ubuntu-latest
-        name: Board Markdown Validator
+        name: Validator Unit Tests (Leamas-independent)
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
-              with:
-                  # D2 (CORRECTION): the ledger-native historical integrity
-                  # check derives its EXPECTED inventory from the frozen Git
-                  # tree at the recorded historical source head. A shallow
-                  # checkout does not contain that commit, so the full
-                  # history is required here as well as in the
-                  # ledger-authority job.
-                  fetch-depth: 0
 
             # GHA12: fresh checkout, no caching, no developer-machine residue.
             # Python 3 is preinstalled on ubuntu-latest.
@@ -157,44 +149,79 @@ jobs:
             # W7D (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01): the legacy board
             # validator is retired ONLY as the MUTABLE-BOARD gate. The legacy
             # board is now the FROZEN HISTORICAL RECORD, so its GFM structure
-            # no longer carries a forward-looking mutation obligation. Its
-            # REPLACEMENT is the ledger-native historical integrity check,
-            # which is executed below — and again as Gate 4 of the
-            # ledger-authority job.
+            # no longer carries a forward-looking mutation obligation.
+            #
+            # D1 (CORRECTION): the EXECUTABLE historical recoverability gate
+            # (`python3 scripts/check-fwl-historical-integrity.py`) is NOT run
+            # here. It is a ledger-dependent gate — it invokes the native
+            # `leamas ledger validate` — and this job does not provision the
+            # qualified executable. Its single authoritative execution lives in
+            # the ledger-authority job, which provisions the pinned Leamas
+            # executable from pinned source (Gate 4).
+            #
+            # The job boundary is therefore INDEPENDENT: nothing in this job
+            # depends on a developer-installed Leamas executable, and nothing
+            # here duplicates the ledger-dependent gate.
+            #
+            # The validator's own UNIT TESTS are retained below. They execute
+            # the ACTUAL gate as a subprocess against DISPOSABLE repositories
+            # and provide their own qualified-executable STUB, so they qualify
+            # the validator's contract without the real executable.
             #
             # The validator itself is NOT deleted and NOT globally disabled:
             # the script, its unit tests and this job all remain. What is
             # retired is only the forward-looking mutable-board obligation.
             #
-            # D2 (CORRECTION): the obsolete legacy board validation command
-            # is NO LONGER executed as a gate. The legacy board is retired
-            # historical record; running the forward-looking markdown gate
-            # over it (and failing on pre-existing historical issues) is
-            # exactly the obsolete behaviour the retirement describes. The
-            # gate is replaced by the ledger-native historical recoverability
-            # check, which establishes that the retired historical record is
-            # still recoverable byte-exactly from the frozen Git commit and
-            # that it has NOT been reintroduced into the active tree.
-            - name: Validate historical recoverability (ledger-native)
-              run: python3 scripts/check-fwl-historical-integrity.py
-
-            # GHA07: also run the validator's own unit tests so a
-            # regression in the validator does not silently flip the
-            # gate. The validator tests are zero-network, <100ms, and
-            # run under the existing scripts/tests layout.
-            #
-            # The tests are stdlib-unittest based (NOT pytest); pytest
-            # is not guaranteed on the GitHub Actions ubuntu-latest
-            # runner image and is intentionally not depended on here.
-            # `python3 -m unittest discover` is the dependency-free
-            # way to run them and matches the validator's own
-            # dependency-free claim.
+            # The obsolete legacy board validation command is NO LONGER
+            # executed as a gate. The legacy board is retired historical
+            # record; running the forward-looking markdown gate over it (and
+            # failing on pre-existing historical issues) is exactly the
+            # obsolete behaviour the retirement describes.
             - name: Run board validator unit tests
               working-directory: ${{ github.workspace }}
               run: |
                   python3 -m unittest discover \
                     -s scripts/tests \
                     -p 'test_check_epic_board_markdown.py' \
+                    -v
+
+            # GHA07: also run the historical recoverability validator's unit
+            # tests so a regression in the validator does not silently flip
+            # the gate that the ledger-authority job executes. The tests are
+            # zero-network, <100ms, and run under the existing scripts/tests
+            # layout.
+            #
+            # The tests are stdlib-unittest based (NOT pytest); pytest is not
+            # guaranteed on the GitHub Actions ubuntu-latest runner image and
+            # is intentionally not depended on here. `python3 -m unittest
+            # discover` is the dependency-free way to run them and matches the
+            # validator's own dependency-free claim.
+            #
+            # These tests qualify the validator against DISPOSABLE repositories
+            # with their own stub executable: they do NOT require the real
+            # Leamas executable, so the job boundary stays independent.
+            - name: Run historical recoverability validator unit tests
+              working-directory: ${{ github.workspace }}
+              run: |
+                  python3 -m unittest discover \
+                    -s scripts/tests \
+                    -p 'test_check_fwl_historical_integrity.py' \
+                    -v
+
+            # The authority mode switch is qualified by its own executable unit
+            # tests. They execute the ACTUAL helper against DISPOSABLE roots
+            # and assert that a suspend/resume round trip restores every
+            # declaration surface BYTE-EXACTLY — including the authority
+            # INSTRUCTION BODY, not only the mode identifier.
+            #
+            # Like the validator tests above, these tests require NO qualified
+            # Leamas executable, so the job boundary stays independent.
+            - name: Run authority mode round-trip unit tests
+              working-directory: ${{ github.workspace }}
+              run: |
+                  python3 -m unittest discover \
+                    -s scripts/tests \
+                    -p 'test_authority_mode.py' \
                     -v
 
     # W7D (ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01) — the replacement
@@ -326,4 +353,3 @@ jobs:
               working-directory: ${{ github.workspace }}
               run: |
                   python3 scripts/check-fwl-authority-consistency.py
-

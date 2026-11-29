@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-W11-EV-AUTHORITY-MODE-ROUNDTRIP-TESTS",
+  "kind": "file",
+  "title": "The executable unit tests for the bidirectional authority mode switch: the suspend/resume round trip restores every declaration surface byte-exactly, and the old implementation fails them",
+  "relative_path": "scripts/tests/test_authority_mode.py",
+  "sha256": "2fbd417846337b6156ecdffd2a1c0008a558baf0a3fa2815cc3b021ab29771c5",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-HISTORICAL-WORKING-TREE-RETIREMENT",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The canonical ledger remains the sole mutable engineering-state authority, the native ledger validation still succeeds, and the emergency authority suspension does not restore the retired files.",
+  "byte_size": 9030,
+  "verified": true
+}
