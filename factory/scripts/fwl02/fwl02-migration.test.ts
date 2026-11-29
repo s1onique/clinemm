@@ -16,9 +16,18 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
 	FWMI_COVERAGES,
 	FWMI_LIFECYCLES,
@@ -36,6 +45,10 @@ import {
 	type FwmiSourceRef,
 	reconciliationIdentityKey,
 } from "./contract.ts";
+import {
+	resolveOutputDestination,
+	UnsafeOutputDestinationError,
+} from "./output-destination.ts";
 import {
 	committedFileFacts,
 	readCommittedBytes,
@@ -1091,8 +1104,8 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 	}
 
 	/**
-	 * The digest of every GENERATOR-PRODUCED artifact in an arbitrary package
-	 * directory, keyed by its path relative to that directory.
+	 * The digest of every artifact in an arbitrary package directory, keyed by
+	 * its path relative to that directory.
 	 *
 	 * The generator owns `source-manifest.json`, `epics/*.json`,
 	 * `historical-index.json`, `reconciliation.json` and `frontier.md`. The
@@ -1122,6 +1135,70 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 		return digests;
 	}
 
+	/**
+	 * The digest of EVERY file in a package directory, keyed by its path
+	 * relative to that directory — the FULL INVENTORY, including the four
+	 * supplemental artifacts and the validation receipt that the generator
+	 * does not own.
+	 *
+	 * ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B), invariant B: the
+	 * ENTIRE historical package inventory and bytes must be unchanged after
+	 * the test.
+	 */
+	function fullPackageInventory(dir: string): Map<string, string> {
+		const digests = new Map<string, string>();
+		for (const name of readdirSync(dir).sort()) {
+			const full = join(dir, name);
+			if (statSync(full).isDirectory()) {
+				for (const nested of readdirSync(full).sort()) {
+					digests.set(
+						`${name}/${nested}`,
+						createHash("sha256")
+							.update(readFileSync(join(full, nested)))
+							.digest("hex"),
+					);
+				}
+				continue;
+			}
+			digests.set(
+				name,
+				createHash("sha256").update(readFileSync(full)).digest("hex"),
+			);
+		}
+		return digests;
+	}
+
+	/**
+	 * Run the generator against a DISPOSABLE output directory.
+	 *
+	 * The destination is created with `mkdtempSync`, so it is a genuinely
+	 * FRESH, empty, out-of-tree directory that the generator can safely
+	 * establish for itself.
+	 */
+	function runGeneratorInto(outDir: string) {
+		return spawnSync(
+			"bun",
+			[
+				join(REPO_ROOT, "factory/scripts/fwl02/generate.ts"),
+				"--out-dir",
+				outDir,
+			],
+			{ cwd: REPO_ROOT, encoding: "utf8" },
+		);
+	}
+
+	/**
+	 * A disposable, freshly established, EMPTY output directory.
+	 */
+	function mkdtempOutDir(prefix: string): string {
+		return mkdtempSync(join(tmpdir(), prefix));
+	}
+
+	/**
+	 * ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B), invariant A:
+	 * generator-owned output is byte-identical to the frozen package's
+	 * corresponding artifacts.
+	 */
 	test("regeneration from the frozen source head is byte-identical", () => {
 		const before = packageDigests();
 		// The generator resolves the FROZEN source head, never `HEAD`, so the
@@ -1129,21 +1206,227 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 		// advances HEAD.
 		//
 		// The regeneration is REPLAYED INTO A DISPOSABLE OUTPUT DIRECTORY.
-		// The generator owns the package directory and starts by removing it,
-		// so replaying it against the committed historical package would
-		// DELETE the committed artifacts that the generator does not own
+		// The generator owns the package directory and (for the committed
+		// destination only) starts by removing it, so replaying it against the
+		// committed historical package would DELETE the committed artifacts
+		// that the generator does not own
 		// (`decisions-and-knowledge-index.json`, `source-accounting.json`,
 		// `source-delta.md`, `validation-receipt.json`). Replaying against a
 		// disposable directory keeps the committed historical package
 		// byte-identical, which is what this test is actually asserting.
+		//
 		// The disposable output directory lives in the OPERATING SYSTEM TEMP
 		// directory, not in the repository, so the replay can never leave
-		// untracked repository dirt behind even if it fails midway.
-		const outDir = join(
-			tmpdir(),
-			`fwl02-replay-${process.pid}-${Date.now()}`,
+		// untracked repository dirt behind even if it fails midway. It is
+		// established with `mkdtempSync`, so it is a FRESH, EMPTY,
+		// out-of-tree destination — exactly the kind of destination the
+		// bounded output authority accepts.
+		const outDir = mkdtempOutDir("fwl02-replay-");
+		try {
+			const result = runGeneratorInto(outDir);
+			expect(result.status).toBe(0);
+			const after = replayDigests(outDir);
+			expect(after.size).toBe(before.size);
+			for (const [path, digest] of before) {
+				expect(after.get(path)).toBe(digest);
+			}
+		} finally {
+			rmSync(outDir, { recursive: true, force: true });
+		}
+	}, 60_000);
+
+	/**
+	 * ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B), invariant B:
+	 * the ENTIRE historical package inventory and bytes are unchanged after
+	 * the test.
+	 *
+	 * This is a SEPARATE invariant from the byte-identity of the
+	 * generator-owned artifacts above: it compares the FULL inventory —
+	 * every file, including the four supplemental artifacts and the
+	 * validation receipt that the generator does NOT own, which were
+	 * previously deleted by mistake by an unbounded regeneration.
+	 */
+	test("the entire historical package inventory and bytes are unchanged", () => {
+		const before = fullPackageInventory(PACKAGE_DIR);
+		// The inventory must actually cover the artifacts that are not
+		// generator-owned, otherwise this invariant would be vacuous.
+		for (const supplemental of [
+			"source-accounting.json",
+			"decisions-and-knowledge-index.json",
+			"source-delta.md",
+			"validation-receipt.json",
+		]) {
+			expect(before.has(supplemental)).toBe(true);
+		}
+
+		const outDir = mkdtempOutDir("fwl02-inventory-");
+		try {
+			const result = runGeneratorInto(outDir);
+			expect(result.status).toBe(0);
+		} finally {
+			rmSync(outDir, { recursive: true, force: true });
+		}
+
+		const after = fullPackageInventory(PACKAGE_DIR);
+		expect(after.size).toBe(before.size);
+		for (const [path, digest] of before) {
+			expect(after.get(path)).toBe(digest);
+		}
+		// Nothing added, nothing removed.
+		for (const path of after.keys()) {
+			expect(before.has(path)).toBe(true);
+		}
+	}, 60_000);
+});
+
+/**
+ * ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B) — bounded generator output
+ * authority: the rejected negative controls and the retained successful
+ * disposable control.
+ *
+ * The generator used to accept an arbitrary `--out-dir` and then RECURSIVELY
+ * REMOVE it. These controls prove that the unsafe destinations are rejected
+ * BEFORE any mutation, that a genuinely safe destination still works, and that
+ * the rejection happens without touching the real repository, its ancestors,
+ * the canonical ledger or the evidence directory.
+ *
+ * SAFETY: no negative control is ever executed against the real repository,
+ * an ancestor of it, the canonical ledger or the evidence directory. The
+ * "unsafe destination" cases are asserted at the RESOLVER level — the resolver
+ * is a pure decision function over paths — and the real repository is only
+ * ever READ (to confirm it is still intact afterwards).
+ */
+describe("FWL02 generator — bounded output destination authority", () => {
+	/**
+	 * Resolve a destination and report the rejection reason, or `null` when
+	 * the destination was accepted.
+	 */
+	function rejectionReason(
+		outDirArg: string | null,
+		repoRoot: string = REPO_ROOT,
+	): string | null {
+		try {
+			resolveOutputDestination(repoRoot, outDirArg);
+			return null;
+		} catch (error) {
+			if (error instanceof UnsafeOutputDestinationError) {
+				return error.reason;
+			}
+			throw error;
+		}
+	}
+
+	test("NEGATIVE: the repository root is rejected", () => {
+		expect(rejectionReason(REPO_ROOT)).toBe("REPOSITORY_ROOT");
+		expect(rejectionReason(".")).toBe("REPOSITORY_ROOT");
+		expect(rejectionReason("./")).toBe("REPOSITORY_ROOT");
+	});
+
+	test("NEGATIVE: an ancestor of the repository root is rejected", () => {
+		expect(rejectionReason(dirname(REPO_ROOT))).toBe("REPOSITORY_ANCESTOR");
+		expect(rejectionReason(dirname(dirname(REPO_ROOT)))).toBe(
+			"REPOSITORY_ANCESTOR",
 		);
-		rmSync(outDir, { recursive: true, force: true });
+	});
+
+	test("NEGATIVE: the canonical ledger is rejected", () => {
+		expect(rejectionReason(join(REPO_ROOT, ".leamas/ledger"))).toBe(
+			"PROTECTED_PATH",
+		);
+		expect(rejectionReason(join(REPO_ROOT, ".leamas/ledger/items"))).toBe(
+			"PROTECTED_PATH",
+		);
+	});
+
+	test("NEGATIVE: the evidence directory is rejected", () => {
+		expect(rejectionReason(join(REPO_ROOT, ".factory/evidence"))).toBe(
+			"PROTECTED_PATH",
+		);
+		expect(
+			rejectionReason(join(REPO_ROOT, ".factory/evidence/ACT-CLINEMM")),
+		).toBe("PROTECTED_PATH");
+	});
+
+	test("NEGATIVE: an unrelated non-empty directory is rejected", () => {
+		const nonEmpty = mkdtempSync(join(tmpdir(), "fwl02-nonempty-"));
+		try {
+			writeFileSync(join(nonEmpty, "precious.txt"), "do not delete\n");
+			expect(rejectionReason(nonEmpty)).toBe("NON_EMPTY_DIRECTORY");
+			// The rejection is non-destructive: the directory is intact.
+			expect(readFileSync(join(nonEmpty, "precious.txt"), "utf8")).toBe(
+				"do not delete\n",
+			);
+		} finally {
+			rmSync(nonEmpty, { recursive: true, force: true });
+		}
+	});
+
+	test("NEGATIVE: an unsafe symlink destination is rejected", () => {
+		const base = mkdtempSync(join(tmpdir(), "fwl02-symlink-"));
+		try {
+			const target = join(base, "target");
+			const link = join(base, "link");
+			mkdirSync(target);
+			symlinkSync(target, link);
+			expect(rejectionReason(link)).toBe("SYMLINK");
+			// The symlink's target is untouched.
+			expect(readdirSync(target)).toEqual([]);
+		} finally {
+			rmSync(base, { recursive: true, force: true });
+		}
+	});
+
+	test("NEGATIVE: an existing file destination is rejected", () => {
+		const base = mkdtempSync(join(tmpdir(), "fwl02-file-"));
+		try {
+			const file = join(base, "a-file");
+			writeFileSync(file, "content\n");
+			expect(rejectionReason(file)).toBe("NOT_A_DIRECTORY");
+		} finally {
+			rmSync(base, { recursive: true, force: true });
+		}
+	});
+
+	test("NEGATIVE: an empty --out-dir argument is rejected", () => {
+		expect(rejectionReason("")).toBe("MISSING_ARGUMENT");
+		expect(rejectionReason("   ")).toBe("MISSING_ARGUMENT");
+	});
+
+	test("NEGATIVE: any other in-repository path is rejected", () => {
+		expect(rejectionReason(join(REPO_ROOT, "some/other/dir"))).toBe(
+			"INSIDE_REPOSITORY",
+		);
+	});
+
+	test("POSITIVE: a fresh out-of-tree destination is accepted and never removed", () => {
+		const fresh = join(tmpdir(), `fwl02-fresh-${process.pid}-${Date.now()}`);
+		const resolved = resolveOutputDestination(REPO_ROOT, fresh);
+		expect(resolved.path).toBe(resolve(fresh));
+		expect(resolved.ownsDestination).toBe(false);
+		expect(resolved.existed).toBe(false);
+	});
+
+	test("POSITIVE: an EMPTY out-of-tree destination is accepted", () => {
+		const empty = mkdtempSync(join(tmpdir(), "fwl02-empty-"));
+		try {
+			const resolved = resolveOutputDestination(REPO_ROOT, empty);
+			expect(resolved.path).toBe(resolve(empty));
+			expect(resolved.ownsDestination).toBe(false);
+			expect(resolved.existed).toBe(true);
+		} finally {
+			rmSync(empty, { recursive: true, force: true });
+		}
+	});
+
+	test("POSITIVE: the default destination keeps the deliberate historical regeneration contract", () => {
+		const resolved = resolveOutputDestination(REPO_ROOT, null);
+		expect(resolved.path).toBe(resolve(PACKAGE_DIR));
+		// ONLY the committed historical package may be removed recursively.
+		expect(resolved.ownsDestination).toBe(true);
+	});
+
+	test("POSITIVE: a successful disposable generation control still works", () => {
+		const outDir = mkdtempSync(join(tmpdir(), "fwl02-control-"));
 		try {
 			const result = spawnSync(
 				"bun",
@@ -1155,15 +1438,28 @@ describe("FWL02 migration package — reproducible regeneration", () => {
 				{ cwd: REPO_ROOT, encoding: "utf8" },
 			);
 			expect(result.status).toBe(0);
-			const after = replayDigests(outDir);
-			expect(after.size).toBe(before.size);
-			for (const [path, digest] of before) {
-				expect(after.get(path)).toBe(digest);
-			}
-			// The committed historical package must be untouched by the replay.
-			expect(packageDigests()).toEqual(before);
+			// The generator wrote its own artifacts into the fresh directory.
+			expect(statSync(join(outDir, "source-manifest.json")).isFile()).toBe(
+				true,
+			);
+			expect(statSync(join(outDir, "frontier.md")).isFile()).toBe(true);
+			expect(readdirSync(join(outDir, "epics")).length).toBeGreaterThan(0);
 		} finally {
 			rmSync(outDir, { recursive: true, force: true });
 		}
 	}, 60_000);
+
+	test("the real repository, canonical ledger and evidence directory are intact", () => {
+		// The negative controls above ran entirely at the resolver level and
+		// against disposable directories. This asserts that the real
+		// repository's protected state is untouched.
+		expect(statSync(REPO_ROOT).isDirectory()).toBe(true);
+		expect(statSync(join(REPO_ROOT, ".leamas/ledger")).isDirectory()).toBe(
+			true,
+		);
+		expect(statSync(join(REPO_ROOT, ".factory/evidence")).isDirectory()).toBe(
+			true,
+		);
+		expect(statSync(PACKAGE_DIR).isDirectory()).toBe(true);
+	});
 });

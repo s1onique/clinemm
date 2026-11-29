@@ -43,6 +43,10 @@ import {
 	extractHistoricalActSections,
 	groupHistoricalActs,
 } from "./historical-index.ts";
+import {
+	resolveOutputDestination,
+	UnsafeOutputDestinationError,
+} from "./output-destination.ts";
 import type {
 	Bound,
 	ReconciledEpic,
@@ -69,25 +73,38 @@ const REPO_ROOT = resolve(import.meta.dir, "../../..");
  * This is a BOUNDED OUTPUT-PATH INJECTION, not a second migration pipeline:
  * the generator's semantics, its source head, its serialization and its
  * artifact set are identical whichever directory it writes to.
+ *
+ * ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B): the destination is resolved
+ * and VALIDATED before any mutation. A redirected destination must be a
+ * SAFELY ESTABLISHED FRESH OR EMPTY out-of-tree directory and is NEVER
+ * recursively removed. Only the committed historical package directory — the
+ * generator's own output, selected without `--out-dir` — keeps the deliberate
+ * remove-and-rewrite regeneration contract.
  */
-const PACKAGE_DIR = resolveOutputDir();
+const OUTPUT = resolveOutputDestination(REPO_ROOT, readOutDirArgument());
+const PACKAGE_DIR = OUTPUT.path;
 
 /**
- * Resolve the output directory.
+ * Read the `--out-dir` value from `process.argv`.
  *
  * `--out-dir` is read from `process.argv` directly because this module is a
- * top-level script, not an exported entry point.
+ * top-level script, not an exported entry point. `null` means the flag was not
+ * supplied, which selects the committed historical package.
  */
-function resolveOutputDir(): string {
+function readOutDirArgument(): string | null {
 	const flagIndex = process.argv.indexOf("--out-dir");
 	if (flagIndex === -1) {
-		return join(REPO_ROOT, ".factory/migration/FWL02");
+		return null;
 	}
 	const value = process.argv[flagIndex + 1];
-	if (!value) {
-		throw new Error("--out-dir requires a directory path");
+	if (value === undefined) {
+		throw new UnsafeOutputDestinationError(
+			"MISSING_ARGUMENT",
+			"--out-dir",
+			"--out-dir requires a directory path",
+		);
 	}
-	return resolve(REPO_ROOT, value);
+	return value;
 }
 
 /**
@@ -290,8 +307,17 @@ function buildReconciliation(): FwmiReconciliationRecord[] {
 
 /** Main generation routine. */
 function main(): void {
-	// Start from a clean package directory so a stale file can never survive.
-	rmSync(PACKAGE_DIR, { recursive: true, force: true });
+	// Prepare the package directory.
+	//
+	// ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 (W7B): the recursive removal is
+	// now bounded to the generator's OWN output — the committed historical
+	// package directory selected WITHOUT `--out-dir`. A REDIRECTED destination
+	// is never removed: it was validated as a freshly established or empty
+	// directory before any mutation happened, so there is nothing stale in it
+	// to remove and nothing outside the generator's ownership to destroy.
+	if (OUTPUT.ownsDestination) {
+		rmSync(PACKAGE_DIR, { recursive: true, force: true });
+	}
 	mkdirSync(join(PACKAGE_DIR, "epics"), { recursive: true });
 
 	const manifest = {
