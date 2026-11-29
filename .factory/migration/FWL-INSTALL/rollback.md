@@ -1,20 +1,27 @@
 # Factory Work Ledger — activation and rollback procedure
 
-**ACT:** `ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01`
+**ACT:** `ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01` (procedure),
+`ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01` (activation and correction)
 
-**Authority mode: `LEGACY_AUTHORITATIVE`.**
+**Authority mode: `LEDGER_AUTHORITATIVE`.**
 
-**Current authority state:** the **legacy Markdown board**
-(`.factory/epic-board.md` + `.factory/epics/*.md`) is still the authoritative
-mutable work state. The ledger is installed, verified and usable as a
-**read/record** authority, but the authority switch has **NOT** been activated.
+**Current authority state:** the **canonical ledger** (`.leamas/ledger/`) is the
+**sole mutable engineering-state authority**. The legacy Markdown board
+(`.factory/epic-board.md` + `.factory/epics/*.md`) is the **frozen historical
+record**: preserved, discoverable, and no longer mutated.
 
-This document is the reversible activation procedure. It is deliberately not
-executed by this ACT.
+**The switch HAS been activated**, under the explicit operator approval recorded
+in the canonical ledger as the decision `FWL-W8-OPERATOR-CUTOVER-APPROVAL`,
+bound to the reviewed preparation HEAD `14263d61722bd20a2a08f246b0a73be2f350337d`
+and the qualified pre-activation activation HEAD.
+
+This document is the reversible activation and suspension procedure. The
+**operative** suspension procedure is the executable script
+`factory/scripts/fwl/authority-suspend.sh` (see §2.3 and W7A below).
 
 ---
 
-## 1. What is installed today (reversible, no authority switch)
+## 1. What is installed (reversible, no authority switch)
 
 | Artifact | State |
 |---|---|

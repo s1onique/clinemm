@@ -3,8 +3,9 @@
 <!-- GENERATED FILE — DO NOT EDIT. -->
 <!-- Source of truth: .leamas/ledger/ (canonical records) -->
 <!-- Regenerate: factory/scripts/fwl/ledger-render-board.sh -->
-<!-- Authority status: the legacy Markdown board remains authoritative
-     until the operator explicitly approves the authority cutover. -->
+<!-- Authority status: LEDGER_AUTHORITATIVE — the canonical ledger is
+     the sole mutable engineering-state authority; the legacy Markdown
+     board is the frozen historical record. -->
 
 # Factory Work Ledger
 

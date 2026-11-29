@@ -2,18 +2,19 @@
 
 **ACT:** `ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01`
 
-**Current authority mode: `LEGACY_AUTHORITATIVE`.**
+**Current authority mode: `LEDGER_AUTHORITATIVE`.**
 
-**This document is the PREPARED transition. It has NOT been executed.** The
-authority switch requires explicit operator approval naming the commit at which
-it takes effect. Until then the canonical repository remains
-`LEGACY_AUTHORITATIVE` and the legacy Markdown board remains the authoritative
-mutable work state.
+**This transition HAS been executed.** The authority switch was approved
+explicitly by the operator and activated. The operator approval is recorded in
+the canonical ledger as the decision `FWL-W8-OPERATOR-CUTOVER-APPROVAL`,
+bound to the reviewed preparation HEAD `14263d61722bd20a2a08f246b0a73be2f350337d`
+and the qualified pre-activation activation HEAD.
 
-The reversible activation and rollback procedure is in `rollback.md`. This
-document is the *prepared* variant of it: it names the exact paths, the exact
-commands and the exact verification for the transition that has been prepared
-and is awaiting approval.
+The reversible suspension procedure is in `rollback.md`, and the **operative**
+procedure is the executable script `factory/scripts/fwl/authority-suspend.sh`.
+This document is the *prepared* variant of it: it names the exact paths, the
+exact commands and the exact verification for the transition that was prepared,
+executed and verified.
 
 ---
 

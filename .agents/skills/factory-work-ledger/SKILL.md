@@ -448,9 +448,9 @@ daemon and not a lifecycle subsystem. The current mode is recorded in
 
 | Mode | Meaning |
 |---|---|
-| `LEGACY_AUTHORITATIVE` | **Current.** The legacy Markdown board (`.factory/epic-board.md` + `.factory/epics/*.md`) remains the authoritative mutable work state. Ledger mutations are limited to migration, intake and operational integration. There is no indefinite dual-write workflow. |
-| `CUTOVER_IN_PROGRESS` | Ordinary engineering-state mutations are frozen. Post-migration legacy changes are reconciled, then canonical state and authority hooks are verified. |
-| `LEDGER_AUTHORITATIVE` | **Not activated.** The ledger is the sole mutable work-state authority; the historical Markdown is frozen; generated Markdown is derived; ACT closure hooks use the ledger; the legacy board validation no longer acts as a competing mutable authority. |
+| `LEGACY_AUTHORITATIVE` | The legacy Markdown board (`.factory/epic-board.md` + `.factory/epics/*.md`) is the authoritative mutable work state. Ledger mutations are limited to migration, intake and operational integration. There is no indefinite dual-write workflow. **Not the current mode.** |
+| `CUTOVER_IN_PROGRESS` | Ordinary engineering-state mutations are frozen. Post-migration legacy changes are reconciled, then canonical state and authority hooks are verified. **Not the current mode.** |
+| `LEDGER_AUTHORITATIVE` | **Current.** The ledger is the sole mutable work-state authority; the historical Markdown is frozen; generated Markdown is derived; ACT closure hooks use the ledger; the legacy board validation no longer acts as a competing mutable authority. |
 
 Activating `LEDGER_AUTHORITATIVE` requires **explicit operator approval** and
 is executed by the procedure in `.factory/migration/FWL-INSTALL/rollback.md`.
@@ -462,23 +462,34 @@ never be hand-edited.
 
 ## Authority cutover status
 
-**Authority mode: `LEGACY_AUTHORITATIVE`.**
+**Authority mode: `LEDGER_AUTHORITATIVE`.**
 
-**The legacy Markdown board (`.factory/epic-board.md`, `.factory/epics/*.md`) is
-still the authoritative mutable work state.** The ledger is installed, verified
-and usable, but the authority switch has NOT been activated.
+**The canonical ledger is the sole mutable engineering-state authority.** The
+legacy Markdown board (`.factory/epic-board.md`, `.factory/epics/*.md`) is the
+**frozen historical record**: preserved, discoverable, and no longer mutated.
 
-Until the operator explicitly approves the cutover:
+The authority switch was executed and verified under explicit operator
+approval, recorded in the canonical ledger as the decision
+`FWL-W8-OPERATOR-CUTOVER-APPROVAL`, bound to the reviewed preparation HEAD
+`14263d61722bd20a2a08f246b0a73be2f350337d` and the qualified pre-activation
+activation HEAD.
 
-- The legacy board remains authoritative.
-- Ledger mutations are limited to **migration, intake preparation and
-  operational integration**. There is no indefinite dual-write workflow: do not
-  keep both surfaces up to date as a matter of course.
+Consequently:
+
+- **Ordinary engineering-state mutations go to the canonical ledger.** Use
+  `leamas ledger close` to record a terminal ACT verdict; it conserves the
+  engineering obligation by design. The legacy board's row-append discipline
+  is **retired for NEW work only**.
+- **Do not** add rows to, or rewrite, `.factory/epic-board.md` or the epic
+  detail documents. They are the historical record.
 - The generated board (`leamas ledger render --view board`) is a **read-only
   projection** for navigation and cross-checking. It is not a second mutable
   authority, and it must never be hand-edited.
 - The original 44.7k-line board and all historical epic detail documents remain
   preserved and discoverable. Nothing was deleted.
+- The canonical-state gate is `leamas ledger validate`; the generated-projection
+  drift gate is `factory/scripts/fwl/ledger-render-board.sh --check`; the
+  fresh-clone integrity gate is `factory/scripts/fwl/ledger-bootstrap.sh`.
 
 The canonical outstanding cutover obligation is
 `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2`.

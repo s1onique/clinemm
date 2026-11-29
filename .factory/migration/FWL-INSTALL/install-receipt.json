@@ -9,7 +9,7 @@
   "consumer_binary": "/usr/local/bin/leamas",
   "consumer_version": "0.1.0+dev.07a872ffd212.20261128T161934Z",
   "canonical_record_inventory": {
-    "scope": "FULL INSTALLATION BASELINE \u2014 every canonical JSON record tracked at the installation commit 9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d (frozen installation evidence; NOT regenerated after later ledger mutations).",
+    "scope": "FULL INSTALLATION BASELINE — every canonical JSON record tracked at the installation commit 9267f7dc1f3f4bf9a5583326aa9d7c0eb935a26d (frozen installation evidence; NOT regenerated after later ledger mutations).",
     "epics": 21,
     "items": 54,
     "acts": 316,
@@ -42,7 +42,7 @@
       "epics": 43
     },
     "method": "git show <source_head>:<path> | sed -n '<start>,<end>p' | sha256",
-    "result": "PASS \u2014 every non-blank source reference reproduces its recorded sha256 exactly at the frozen historical source head."
+    "result": "PASS — every non-blank source reference reproduces its recorded sha256 exactly at the frozen historical source head."
   },
   "migration_reconciliation_records": 22,
   "full_historical_evidence_location": ".factory/migration/FWL02/ (NOT part of the ordinary bootstrap context)",
@@ -53,9 +53,24 @@
     "validation_receipt_checks_nonpass": 0
   },
   "authority_status": {
-    "canonical_mutable_authority": "PENDING_OPERATOR_APPROVAL \u2014 the legacy Markdown board remains authoritative until the operator explicitly approves the authority switch.",
-    "historical_acceptance_promotion": "NONE \u2014 the migration recorded imported historical claims only; no imported claim was promoted to current engineering acceptance.",
-    "idempotence": "The historical migration was NOT re-run. This installation is a byte-preserving adoption of the operator-installed qualified records."
+    "canonical_mutable_authority": "LEDGER_AUTHORITATIVE — the canonical ledger is the sole mutable engineering-state authority; the legacy Markdown board is the frozen historical record and is no longer mutated.",
+    "historical_acceptance_promotion": "NONE — the migration recorded imported historical claims only; no imported claim was promoted to current engineering acceptance.",
+    "idempotence": "The historical migration was NOT re-run. This installation is a byte-preserving adoption of the operator-installed qualified records.",
+    "activation": {
+      "activated": true,
+      "operator_approval_decision": "FWL-W8-OPERATOR-CUTOVER-APPROVAL",
+      "reviewed_preparation_head": "14263d61722bd20a2a08f246b0a73be2f350337d",
+      "qualified_pre_activation_head": "95d9e014ff0fdcbc930a8fb26a5c6d6103d24dd9",
+      "qualified_pre_activation_baseline_discovered_dynamically": "082518c78a62155aa66b57497e7916e1357852c4",
+      "suspension_procedure": "factory/scripts/fwl/authority-suspend.sh",
+      "suspension_mode": "CUTOVER_IN_PROGRESS — a suspension does NOT automatically re-grant LEGACY_AUTHORITATIVE while newer engineering state remains exclusively in the ledger.",
+      "enforcement_surfaces": [
+        "AGENTS.md",
+        ".agents/skills/factory-work-ledger/SKILL.md",
+        ".factory/migration/FWL-INSTALL/install-receipt.json"
+      ],
+      "note": "The authority declaration is a SINGLE repository-native declaration, not a daemon and not a lifecycle subsystem. The generated projection (.factory/generated/ledger-board.md) remains a derived read-only projection in every mode."
+    }
   },
   "known_limitations": [
     "5 imported work items carry a single source reference pointing at a BLANK line in the historical source (CLASSIC-PROTECTION-RECON01, GITHUB-DISTRIBUTION01, BRANDING01, CODE-COVERAGE-BASELINE01, RUNTIME-TASK-PROGRESSION-RECON01). The blank-line digest is sha256('\\n')=01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b. Supplemental provenance for these items is registered through the native ledger (decision/knowledge records), NOT by rewriting the immutable imported source fingerprint.",
@@ -80,7 +95,7 @@
       "evidence": 4,
       "note": "13 decisions = 5 supplemental provenance (W2) + 5 ambiguity records (W2) + 2 deferred-state records (W7) + 1 supersede record (W7). 5 knowledge = supplemental provenance (W2). 4 evidence = 2 criterion-bound link-correction receipts + 2 structural-qualification receipts."
     },
-    "authority_cutover": "NOT ACTIVATED \u2014 pending explicit operator approval. See .factory/migration/FWL-INSTALL/rollback.md.",
+    "authority_cutover": "NOT ACTIVATED — pending explicit operator approval. See .factory/migration/FWL-INSTALL/rollback.md.",
     "legacy_board_preserved": {
       "epic_board_lines": 44731,
       "epic_detail_documents": 22,
@@ -92,7 +107,7 @@
       "The legacy board's own CI gate (scripts/check-epic-board-markdown.py) FAILS with 646 issues. This is PRE-EXISTING: it reproduces identically at the frozen historical head. The validator's own unit tests pass. This ACT does not disable or bypass it.",
       "`leamas ledger init` is destructive against a populated ledger (405 -> 1 records) and still reports validation PASSED. Use factory/scripts/fwl/ledger-bootstrap.sh instead.",
       "`leamas ledger prime --max-tokens N` does NOT truncate: it emits the full content and appends an overflow notice. Use the scoped projections (--epic / --max-items).",
-      "`leamas ledger link --from A --to B` makes A the DEPENDENT (A depends on B), for both --kind blocks and --kind requires. The CLI provides no unlink operation and disables archival of unfinished work, so a mis-directed link cannot be removed \u2014 only superseded by a new record.",
+      "`leamas ledger link --from A --to B` makes A the DEPENDENT (A depends on B), for both --kind blocks and --kind requires. The CLI provides no unlink operation and disables archival of unfinished work, so a mis-directed link cannot be removed — only superseded by a new record.",
       "`leamas ledger checkpoint --summary` OVERWRITES the item's `summary` field rather than appending a checkpoint list.",
       "14 imported obligations reference a source_current_act with no historical ACT record. This is correct conservation: those ACTs were still open at the frozen source head, so no closed execution existed to import. `interchange-history` resolves only ACTs that actually executed and closed.",
       "The fresh-agent qualification was executed STRUCTURALLY (12/12 CLI checks against an isolated fixture). The second-session recovery was a separate CLI process against the same fixture, NOT an independent agent session. Recorded as an open obligation FWL-FRESH-AGENT-QUALIFICATION."
@@ -152,7 +167,7 @@
     }
   },
   "pre_integration_fwmi_inventory": {
-    "scope": "PRE-INTEGRATION FWMI MIGRATION BASELINE \u2014 the state produced by the historical FWMI v1 migration alone, before the operational integration added its own records. Conserved for provenance; not the installation baseline.",
+    "scope": "PRE-INTEGRATION FWMI MIGRATION BASELINE — the state produced by the historical FWMI v1 migration alone, before the operational integration added its own records. Conserved for provenance; not the installation baseline.",
     "epics": 21,
     "items": 45,
     "acts": 316,

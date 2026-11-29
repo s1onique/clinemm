@@ -27,21 +27,25 @@ Toolchain is pre-installed and persisted in the VM: generated gRPC/proto code, t
 
 ## Factory board durability
 
+The legacy board is the **frozen historical record**. Its durability contract
+remains — the files are tracked, discoverable and preserved — but it carries
+**no forward-looking mutation obligation**.
+
 - `.factory/epic-board.md` is **tracked durable repository state**, intentionally exempt from the `.factory/*` ignore rule (negation pattern in `.gitignore`).
-- Every ACT that changes board status or evidence **must** stage and commit `.factory/epic-board.md` before closure — do not leave board updates only in the working tree.
+- **Ordinary engineering-state mutations go to the canonical ledger**, not to the legacy board. `leamas ledger close` records the terminal ACT verdict and conserves the engineering obligation. The legacy board's row-append discipline is **retired for NEW work only**; the existing board content is preserved unchanged and is never rewritten.
 - Do not use `git add -f .factory/epic-board.md` after `ACT-CLINEMM-FACTORY-BOARD-DURABILITY-AND-FACTORIZE-INTAKE01`; ordinary `git add` must work.
-- Before claiming ACT closure, run `git status --short` and ensure no intended board delta remains unstaged.
+- Before claiming ACT closure, run `git status --short` and ensure no intended delta remains unstaged. The closure check is against the **canonical ledger** and the generated projection, not against a legacy board row.
 
 ## Factory Work Ledger (Leamas)
 
 The Factory Work Ledger is installed under `.leamas/ledger/` and is **tracked durable
 repository state**. It is operated with the `leamas` CLI (`leamas ledger …`).
 
-**Authority mode: `LEGACY_AUTHORITATIVE`.** The ledger is installed, verified and
-usable, but the authority switch has NOT been activated. The legacy Markdown board
-(`.factory/epic-board.md` plus `.factory/epics/*.md`) remains the authoritative
-mutable work state until the operator explicitly approves the cutover. Both are
-preserved; nothing was deleted.
+**Authority mode: `LEDGER_AUTHORITATIVE`.** The ledger is the **sole mutable
+engineering-state authority**. The legacy Markdown board (`.factory/epic-board.md`
+plus `.factory/epics/*.md`) is the **frozen historical record**: it is preserved
+and discoverable, but it is no longer mutated. Both are preserved; nothing was
+deleted.
 
 - **Read/record with the ledger now.** Use `leamas ledger prime|list|show|next` to
   discover current work, and `checkpoint` / `evidence add` / `decision add` /

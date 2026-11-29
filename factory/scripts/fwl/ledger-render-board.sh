@@ -7,9 +7,13 @@
 #
 #   - It is GENERATED. Never hand-edit it.
 #   - It is REGENERATED from the ledger, so it cannot drift from the truth.
-#   - Until the operator approves the authority cutover, the LEGACY Markdown
-#     board (.factory/epic-board.md + .factory/epics/*.md) remains the
-#     authoritative mutable work state.
+#   - Its authority status is DERIVED from the repository's single authority
+#     declaration, so it can never contradict the mode that is actually in
+#     force. Before the cutover the LEGACY Markdown board
+#     (.factory/epic-board.md + .factory/epics/*.md) is the authoritative
+#     mutable work state; after it, the canonical ledger is the sole mutable
+#     engineering-state authority and the legacy board is the frozen
+#     historical record.
 #
 # Usage:
 #   factory/scripts/fwl/ledger-render-board.sh [--out <path>] [--check]
@@ -54,14 +58,56 @@ fi
 TMP="$(mktemp "${SCRATCH_DIR%/}/fwl-board.XXXXXX")"
 trap 'rm -f "$TMP" "${TMP}.drift"' EXIT
 
+# --- Derive the authority status from the SINGLE authority declaration -------
+#
+# The projection must never contradict the mode that is actually in force, so
+# the status line is DERIVED from the repository's authority declaration
+# rather than hardcoded. A hardcoded line would have kept announcing the
+# legacy board as authoritative after the cutover activated the ledger.
+AUTHORITY_MODE=""
+if [ -f "${REPO_ROOT}/AGENTS.md" ]; then
+	AUTHORITY_MODE="$(grep -oE 'Authority mode: `[A-Z_]+`' "${REPO_ROOT}/AGENTS.md" 2>/dev/null |
+		head -1 | sed -E 's/.*`([A-Z_]+)`.*/\1/' || true)"
+fi
+
+AUTHORITY_STATUS_LINES=()
+case "$AUTHORITY_MODE" in
+LEDGER_AUTHORITATIVE)
+	AUTHORITY_STATUS_LINES=(
+		"<!-- Authority status: LEDGER_AUTHORITATIVE — the canonical ledger is"
+		"     the sole mutable engineering-state authority; the legacy Markdown"
+		"     board is the frozen historical record. -->"
+	)
+	;;
+CUTOVER_IN_PROGRESS)
+	AUTHORITY_STATUS_LINES=(
+		"<!-- Authority status: CUTOVER_IN_PROGRESS — ordinary engineering-state"
+		"     mutations are frozen; the canonical ledger is the sole mutable"
+		"     engineering-state authority. -->"
+	)
+	;;
+LEGACY_AUTHORITATIVE)
+	AUTHORITY_STATUS_LINES=(
+		"<!-- Authority status: LEGACY_AUTHORITATIVE — the legacy Markdown board"
+		"     remains the authoritative mutable work state until the operator"
+		"     explicitly approves the authority cutover. -->"
+	)
+	;;
+*)
+	AUTHORITY_STATUS_LINES=(
+		"<!-- Authority status: UNDECLARED — the repository authority declaration"
+		"     could not be read. -->"
+	)
+	;;
+esac
+
 {
 	echo "# Factory Work Ledger — generated navigation board"
 	echo
 	echo "<!-- GENERATED FILE — DO NOT EDIT. -->"
 	echo "<!-- Source of truth: .leamas/ledger/ (canonical records) -->"
 	echo "<!-- Regenerate: factory/scripts/fwl/ledger-render-board.sh -->"
-	echo "<!-- Authority status: the legacy Markdown board remains authoritative"
-	echo "     until the operator explicitly approves the authority cutover. -->"
+	printf '%s\n' "${AUTHORITY_STATUS_LINES[@]}"
 	echo
 	leamas ledger render --root "${LEDGER_ROOT}" --view board
 	echo
