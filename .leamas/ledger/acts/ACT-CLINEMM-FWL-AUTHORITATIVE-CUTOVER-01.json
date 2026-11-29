@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01",
+  "item_id": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2",
+  "item_ids": [
+    "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-AUTHORITATIVE-CUTOVER-APPROVAL-V2"
+  ],
+  "title": "ACT-CLINEMM-FWL-AUTHORITATIVE-CUTOVER-01 — authoritative cutover preparation (W1-W7)",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "READY_FOR_OPERATOR_CUTOVER. The cutover is PREPARED and evidenced at prepared HEAD d353fffb273fb3a4584a829b76a4b7dcdeca5f03: W1 complete criterion coverage (8/8) and native acceptance of the fresh-agent qualification; W2 prerequisite reconciliation across all 44 intake records with RC-09 proven non-executable independently of its unsatisfied OBS-06 prerequisite, and native acceptance of the intake registration (9/9) with the 44 underlying obligations still outstanding; W3 the five conservative dispositions approved as a batch and preserved exactly; W4 the recurring destructive factory:fwl02:test gate repaired at its precise seam with a bounded output-path injection and a 29/29 byte-identical witness; W5 the single-authority transition prepared at .factory/migration/FWL-INSTALL/authority-cutover-plan.md with the legacy board validator retired only as the obsolete mutable-board gate and replaced by its established ledger-native equivalents; W6 the unstable HEAD~1 rollback reference replaced by the explicit known-good pre-activation authority baseline 2830f8ccb and an isolated rollback demonstration that touches zero canonical ledger records and zero historical artifacts; W7 the pre-activation readiness receipt. The authority switch was NOT activated: the canonical repository remains LEGACY_AUTHORITATIVE and the cutover obligation REMAINS OPEN with acceptance pending, because the operator explicitly instructed that the switch must not be activated until a further explicit approval of this prepared state is supplied. The two remaining cutover criteria are activation OUTCOMES and are deliberately not claimed. Terminal disposition: READY_FOR_OPERATOR_CUTOVER. This ACT verdict records the EXECUTION outcome only and does NOT accept the engineering obligation."
+}
