@@ -213,6 +213,15 @@ async function runComposition(options: {
 	readonly captureEnabled: boolean;
 	readonly dataDir: string;
 	readonly history: MessageWithMetadata[];
+	/**
+	 * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W3.
+	 *
+	 * When TRUE, the PCK request fails DETERMINISTICALLY and LOCALLY,
+	 * BEFORE any physical PCK dispatch. The failure is raised by the
+	 * composition's own boundary, so the recording transport is never
+	 * reached for the PCK request.
+	 */
+	readonly pckPreDispatchFailure?: boolean;
 }): Promise<CaptureRunResult> {
 	process.env.CLINEMM_PCK_CLOSED_ENABLED = "1";
 	process.env.CLINEMM_PCK_PREFIX_PRESERVING_ENABLED = "1";
@@ -300,6 +309,14 @@ async function runComposition(options: {
 		saveState: () => undefined,
 		knowledgeCheckpoint: {
 			generate: async ({ systemPrompt, request, signal, messages, tools }) => {
+				// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)
+				// — W3: the DETERMINISTIC LOCAL FAILURE, before any
+				// physical PCK dispatch.
+				if (options.pckPreDispatchFailure) {
+					throw new Error(
+						"deterministic local failure before physical PCK dispatch",
+					);
+				}
 				try {
 					return await generateSummary({
 						providerConfig: providerConfig as never,
@@ -416,6 +433,66 @@ describe("ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 — W4 CAPTURE", () => {
 			// The PHYSICAL attempt identity is present: a physical dispatch
 			// really happened.
 			expect(typeof record.pckPhysicalAttemptId).toBe("string");
+		} finally {
+			rmSync(dataDir, { recursive: true, force: true });
+		}
+	});
+
+	it("W3.1: a FAILED LOGICAL attempt is published and fabricates NO physical identity, usage or duration", async () => {
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W3.
+		//
+		// The capture is EXPLICITLY ENABLED, the attempt fails
+		// DETERMINISTICALLY and LOCALLY before any physical PCK dispatch,
+		// and the ordinary compaction is allowed to complete.
+		//
+		// The capture must PUBLISH a terminal logical-attempt record, and
+		// that record must NOT fabricate a physical attempt identity, a
+		// provider usage figure or a physical request duration.
+		const dataDir = mkdtempSync(join(tmpdir(), "pck-capture-w3-"));
+		try {
+			const result = await runComposition({
+				pckResponse: sseText(VALID_CHECKPOINT_JSON),
+				captureEnabled: true,
+				dataDir,
+				history: interleavedUserTextHistory(),
+				pckPreDispatchFailure: true,
+			});
+			// The ordinary compaction COMPLETED: the failure of the
+			// auxiliary checkpoint did not abort the compaction. The
+			// attempt boundary absorbs the failure (it is a LOGICAL
+			// attempt failure, not a compaction failure), so no
+			// transport error escapes the auxiliary request.
+			expect(result.transportErrors).toEqual([]);
+			// ZERO physical PCK dispatches: the recording transport was
+			// never reached for the PCK request.
+			const pckRequests = capturedHttpRequests.filter((request) =>
+				JSON.stringify(request.body).includes("WORKING-KNOWLEDGE CHECKPOINT"),
+			);
+			expect(pckRequests.length).toBe(0);
+			// A TERMINAL logical-attempt capture IS published.
+			const records = readCaptureRecords(dataDir);
+			expect(records.length).toBe(1);
+			const record = records[0];
+			// The outcome is the FAILED one, not a success.
+			expect(record.extractionOutcome).toBe("failed");
+			expect(record.failureReason).toBe("provider_failure");
+			// NO physical attempt identity is fabricated.
+			expect(record.pckPhysicalAttemptId).toBeUndefined();
+			// NO provider usage is fabricated.
+			expect(record.inputTokens).toBeUndefined();
+			expect(record.cacheReadTokens).toBeUndefined();
+			// NO physical request duration is fabricated.
+			expect(record.durationMs).toBeUndefined();
+			// NO physical attempt cardinality is fabricated.
+			expect(record.physicalAttemptCount).toBeUndefined();
+			// The LOGICAL identity IS present: the attempt happened.
+			expect(typeof record.pckLogicalRequestId).toBe("string");
+			expect(record.pckLogicalRequestId).toContain("decision-w4-1");
+			// The gate admitted nothing, so nothing was projected and
+			// nothing was committed.
+			expect(record.gateAdmittedRecordCount).toBe(0);
+			expect(record.projectedRecordCount).toBe(0);
+			expect(record.committedRecordCount).toBe(0);
 		} finally {
 			rmSync(dataDir, { recursive: true, force: true });
 		}

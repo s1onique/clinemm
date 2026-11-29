@@ -2165,10 +2165,44 @@ export function createContextCompactionPrepareTurn(
 		// against the compaction it belongs to. When the attempt produced
 		// no accepted record, the field is absent and the ordinary
 		// compaction is preserved unchanged.
-		if (result && checkpointRecords.length > 0) {
+		//
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W3.
+		//
+		// The OBSERVED attempt and its CAPTURE CONTEXT are a DIFFERENT thing
+		// from the accepted records, and they are attached on a DIFFERENT
+		// condition.
+		//
+		// The predecessor attached them under the SAME condition as the
+		// accepted records (`checkpointRecords.length > 0`). That made a
+		// FAILED logical attempt — one that failed BEFORE any physical
+		// dispatch — UNOBSERVABLE: the attempt was made, the runtime
+		// observed its failure, and the capture was still not published,
+		// because the gate admitted nothing.
+		//
+		// The capture exists to distinguish a failed LOGICAL attempt from a
+		// physical dispatch. A failed logical attempt is precisely the case
+		// the capture must publish, so gating its publication on the
+		// ACCEPTANCE of the attempt defeated the capture's purpose.
+		//
+		// So the two are separated:
+		//
+		//   - `knowledgeCheckpointRecords` is attached only when the gate
+		//     admitted something. The ordinary compaction is therefore
+		//     preserved EXACTLY, and a failed attempt still projects and
+		//     commits nothing.
+		//
+		//   - `knowledgeCheckpointObserved` and
+		//     `knowledgeCheckpointCaptureContext` are attached whenever an
+		//     attempt was OBSERVED, successful or not. The capture then
+		//     publishes the terminal logical attempt, and it publishes NO
+		//     physical attempt identity, NO provider usage and NO physical
+		//     request duration for an attempt that never dispatched.
+		if (result && observedCheckpointAttempt !== undefined) {
 			return {
 				...result,
-				knowledgeCheckpointRecords: checkpointRecords,
+				...(checkpointRecords.length > 0
+					? { knowledgeCheckpointRecords: checkpointRecords }
+					: {}),
 				knowledgeCheckpointObserved: observedCheckpointAttempt,
 				knowledgeCheckpointCaptureContext: checkpointCaptureContext,
 			};
@@ -2461,8 +2495,38 @@ async function generatePreCompactionKnowledgeCheckpoint(input: {
 		// ENFORCEMENT BOUNDARY. It is NOT relied upon as a prompt
 		// instruction: the suffix's binding list is advisory, this is the
 		// enforcement.
-		...(prefixPreservingRoute?.selected === "b_prime" &&
-		input.parentAuthority !== undefined
+		//
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W5.
+		//
+		// The narrowed authority is carried on the B' route AND on the
+		// `unresolved_tool_call` FALLBACK.
+		//
+		// The predecessor carried it only on the B' route, so the
+		// `unresolved_tool_call` fallback silently REVERTED to the
+		// CANONICAL authority. That is WIDER, and the bypass REPRODUCED:
+		// a reference the B' binding EXCLUDED — the merged-away user
+		// message whose canonical id the production projection dropped
+		// — became publishable, because the unresolved tool call had
+		// selected the legacy route.
+		//
+		// The fallback exists to keep the auxiliary request dispatchable.
+		// It does NOT exist to restore authority that the B' route
+		// deliberately narrowed. So the fallback now carries the SAME
+		// narrowed authority, and it can only ever NARROW what the gate
+		// admits.
+		//
+		// The other legacy reasons are UNCHANGED: when the B' route was
+		// not selected because the FEATURE was disabled, because the
+		// parent authority was unavailable, because the projection was
+		// empty, because no binding resolved, or because the decisive
+		// evidence was absent, the legacy route keeps its EXISTING
+		// canonical authority exactly. Only the fallback that exists
+		// BECAUSE the B' authority was otherwise usable — the
+		// `unresolved_tool_call` case — carries the narrowed authority.
+		...(input.parentAuthority !== undefined &&
+		(prefixPreservingRoute?.selected === "b_prime" ||
+			(prefixPreservingRoute?.selected === "legacy" &&
+				prefixPreservingRoute.reason === "unresolved_tool_call"))
 			? {
 					prefixPreservingAuthority: {
 						authorizedReferences: input.parentAuthority.authorizedReferences,
@@ -3402,17 +3466,60 @@ export function createCompactionStateAwarePrepareTurn(input: {
 					// The MEASURED request duration. The predecessor
 					// hardcoded "undefined", so the capture never
 					// recorded how long the auxiliary request took.
-					durationMs: observedAttempt.durationMs,
+					//
+					// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)
+					// — W3.
+					//
+					// The duration is the PHYSICAL REQUEST duration, so it is
+					// reported only when a PHYSICAL REQUEST identity was
+					// established. A logical attempt that failed BEFORE any
+					// physical dispatch measured the elapsed time of its own
+					// local failure, and publishing that as a request duration
+					// would assert a physical request nobody observed.
+					//
+					// The elapsed time is NOT lost: it remains observable on
+					// the attempt's own outcome. What the capture does not do
+					// is present a non-request measurement AS a request
+					// duration.
+					durationMs:
+						observedAttempt.providerRequestId === undefined
+							? undefined
+							: observedAttempt.durationMs,
 					// The OBSERVED physical attempt cardinality. It is
 					// the provider's own count, carried by PRESENCE: an
 					// authority that established none leaves it
 					// ABSENT (UNKNOWN) rather than claiming one.
 					physicalAttemptCount: observedAttempt.physicalAttemptCount,
+					// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)
+					// — W3.
+					//
+					// The EXTRACTION OUTCOME distinguishes three terminal
+					// states:
+					//
+					//   "accepted" the gate admitted at least one record.
+					//   "rejected" the attempt produced a CANDIDATE and the
+					//              publication gate refused it. The attempt
+					//              REACHED the provider and produced output.
+					//   "failed"   the attempt did NOT produce an admissible
+					//              candidate at all — it timed out, it was
+					//              cancelled, the provider failed, the response
+					//              was not parseable, or it never dispatched.
+					//
+					// The predecessor mapped EVERY non-accepted attempt that
+					// carried a failure reason to "rejected". That made a
+					// FAILED attempt indistinguishable from a gate rejection,
+					// which defeats the capture's stated purpose: it exists to
+					// distinguish a failed LOGICAL attempt from a physical
+					// dispatch, and a provider failure that never dispatched
+					// is not a rejection.
+					//
+					// Only `gate_rejected` is a genuine rejection. Every other
+					// failure reason is a failed attempt.
 					extractionOutcome: observedAttempt.accepted
 						? "accepted"
-						: observedAttempt.failureReason === undefined
-							? "failed"
-							: "rejected",
+						: observedAttempt.failureReason === "gate_rejected"
+							? "rejected"
+							: "failed",
 					failureReason: observedAttempt.failureReason,
 					// The ADMITTED count: what the publication gate
 					// accepted.

@@ -1,5 +1,5 @@
 /**
- * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01
+ * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01)
  *
  * The PROTOCOL-CLOSURE classification of the B' (prefix-preserving) PCK
  * route's parent prefix.
@@ -32,6 +32,44 @@
  * message, so no user message is ever interposed.
  *
  * ============================================================================
+ * THE PROTOCOL RULE (AMENDMENT-01 — THE CORRECTED BOUNDARY)
+ * ============================================================================
+ *
+ * The pinned AI SDK's validator (`ai@7`,
+ * `convert-to-language-model-prompt.ts`) enforces STRICT PER-MESSAGE-BOUNDARY
+ * closure. It tracks `toolCallIds` — every assistant tool-call id it has
+ * seen SO FAR:
+ *
+ *   - an assistant message ADDS its tool-call ids,
+ *   - a `tool` message DELETES the ids it answers,
+ *   - a `user`/`system` message THROWS `MissingToolResultsError` when
+ *     `toolCallIds.size > 0`.
+ *
+ * So the rule is NOT "every tool call is eventually answered". The rule is
+ * "every tool call is answered BEFORE the next non-tool message". The
+ * predecessor's classifier established only EVENTUAL matching, which is why
+ * it reported the following two shapes as dispatchable when the pinned SDK
+ * rejects BOTH of them:
+ *
+ *   D1: assistant(tool_call A, tool_call B)
+ *       user(tool_result A, text notice)
+ *       user(tool_result B)
+ *
+ *       The re-projection moved the text into its own message, but the text
+ *       STILL preceded the completion of tool call B — so the request was
+ *       still protocol-invalid.
+ *
+ *   D2: assistant(tool_call A, tool_call B)
+ *       user(text notice)
+ *       user(tool_result A, tool_result B)
+ *
+ *       The classifier reported `valid`, because both calls were eventually
+ *       answered — but the text message preceded BOTH of them.
+ *
+ * Both shapes ARE reachable: `MessageBuilder.buildForApi` reproduces them
+ * VERBATIM, so the B' route carries them unchanged.
+ *
+ * ============================================================================
  * WHAT THIS MODULE DOES
  * ============================================================================
  *
@@ -40,7 +78,16 @@
  *
  *   - a message carrying tool-results keeps ONLY its tool-results, and
  *   - the message's remaining parts (text, reasoning) follow it as their
- *     OWN message, in their ORIGINAL ORDER.
+ *     OWN message, and
+ *   - the tool-results that answer an assistant's tool-calls are HOISTED to
+ *     immediately follow that assistant message, so no non-tool message can
+ *     land between a tool-call and its result.
+ *
+ * The hoist is the ORDINARY route's own projection semantics: the ordinary
+ * agent projection (`toProviderVisibleMessages` in `@cline/shared`) already
+ * keeps tool-results in a tool-result-ONLY message that immediately follows
+ * the assistant message that declared the calls. The B' route reuses that
+ * SEMANTIC rather than inventing a second convention.
  *
  * Nothing is dropped, nothing is fabricated, no tool result is invented, and
  * no unresolved tool call is completed. The CONTENT of every part is carried
@@ -67,14 +114,26 @@ export type PrefixProtocolClosureClassification =
 	 */
 	| "valid"
 	/**
-	 * A user message carries BOTH tool-results and other parts. The
-	 * provider's prompt formatter splits such a message into a `user`
-	 * message and a `tool` message, so the `user` message lands BETWEEN
-	 * the assistant `tool-call` and its `tool-result` — which the protocol
-	 * forbids.
+	 * The prefix is NOT protocol-valid at its MESSAGE BOUNDARIES, and the
+	 * re-projection CAN close it.
 	 *
-	 * The prefix is NOT rewritten: a rewrite would change the serialized
-	 * prefix, and the B' route exists to preserve it byte-for-byte.
+	 * The pinned AI SDK's validator requires every tool call to be answered
+	 * BEFORE the next non-tool message. The predecessor's classification was
+	 * narrower: it recognised only a message that carried BOTH tool-results
+	 * and other parts, because that is the shape the production projection
+	 * (`MessageBuilder.buildForApi`) produces by MERGING a following user
+	 * text message into the tool-result message.
+	 *
+	 * The amendment generalises the condition to the VALIDATOR'S OWN RULE:
+	 * a non-tool message that precedes the completion of an outstanding
+	 * tool call is an interposition, whether or not the tool-results and the
+	 * text were merged into ONE message. That is what the two reachable
+	 * counterexamples D1 and D2 have in common.
+	 *
+	 * The prefix IS re-projected: the tool-results that answer the
+	 * outstanding calls are hoisted into a tool-result-ONLY message that
+	 * immediately follows the assistant message that declared the calls, and
+	 * the remaining parts follow it. The CONTENT of every part is identical.
 	 */
 	| "interposed_user_message"
 	/**
@@ -183,55 +242,197 @@ function toolResultIdOf(block: unknown): string | undefined {
 }
 
 /**
- * Whether a message carries BOTH tool-results and other parts.
- *
- * Only such a message can be split by the AI SDK's formatter into a `user`
- * message followed by a `tool` message — which is what breaks the closure.
+ * The tool-call ids an assistant message DECLARES, in order.
  */
-function isSplittableToolResultMessage(
+function declaredToolCallIds(
 	message: PrefixProtocolMessage,
-): boolean {
+): readonly string[] {
 	if (!Array.isArray(message.content)) {
-		return false;
+		return [];
 	}
-	const parts = message.content;
-	const hasToolResult = parts.some((part) => isToolResultBlock(part));
-	const hasOther = parts.some((part) => !isToolResultBlock(part));
-	return hasToolResult && hasOther;
+	const ids: string[] = [];
+	for (const part of message.content) {
+		if (!isToolCallBlock(part)) {
+			continue;
+		}
+		const id = toolCallIdOf(part);
+		if (id !== undefined && !ids.includes(id)) {
+			ids.push(id);
+		}
+	}
+	return ids;
 }
 
 /**
- * Split ONE message so its tool-results and its other parts live in
- * SEPARATE messages, with the tool-results FIRST.
+ * ============================================================================
+ * THE CORRECTED RE-PROJECTION (AMENDMENT-01)
+ * ============================================================================
  *
- * The tool-results-first order is the order the provider protocol requires:
- * the assistant `tool-call` must be immediately followed by the `tool-result`
- * that answers it. The provider's prompt formatter produces the opposite
- * order for a mixed message (its non-tool-result parts are pushed first and
- * its tool message second), which is exactly the inversion that breaks the
- * closure.
+ * The re-projection HOISTS the tool-results that answer an assistant
+ * message's tool-calls into a tool-result-ONLY message that IMMEDIATELY
+ * follows that assistant message.
  *
- * The split-off message carries NO canonical id: the production projection
- * already dropped the id of the message it merged into the tool-result
- * message, so the reference that message denoted stays `absent` and cannot
- * acquire publication authority.
+ * This is the ORDINARY route's own projection semantics: the ordinary agent
+ * projection (`toProviderVisibleMessages` in `@cline/shared`) already keeps
+ * tool-results in a tool-result-ONLY message that immediately follows the
+ * assistant message that declared the calls. The B' route reuses that
+ * SEMANTIC rather than inventing a second convention, and it therefore
+ * inherits the ordinary route's protocol validity at the same boundaries.
  *
- * The CONTENT of every part is carried through verbatim. Nothing is added,
- * nothing is removed, and no tool result is synthesized.
+ * WHY THE HOIST IS NECESSARY AND SUFFICIENT
+ *
+ * The pinned SDK's validator throws at the FIRST non-tool message that
+ * follows an unanswered tool call. So the ONLY thing that matters is: no
+ * non-tool message may appear between a tool-call and the message that
+ * answers it. Hoisting the answering tool-results directly after the
+ * assistant message guarantees that, for every tool call the assistant
+ * declared.
+ *
+ * WHY THE CREATED MESSAGES CARRY NO CANONICAL ID
+ *
+ * The production projection (`MessageBuilder.buildForApi`) already DROPPED
+ * the canonical id of the message it merged into the tool-result message —
+ * that is precisely why the merged-away reference resolves to `absent` and
+ * is NOT citable.
+ *
+ * Every message this module CREATES (the hoisted tool-result message and
+ * every split-off message) therefore carries NO id, for the SAME reason: a
+ * message with no canonical id has no citable reference, so it can never
+ * acquire publication authority. Giving one an id would create a SECOND
+ * position for a message's id and would make that id AMBIGUOUS, which would
+ * silently NARROW the authority that the B' route exists to establish.
+ *
+ * The narrowed authority is therefore preserved EXACTLY: a reference that
+ * was `absent` before the re-projection is still `absent` after it.
  */
-function splitToolResultMessage(
-	message: PrefixProtocolMessage,
+
+/**
+ * The message shape the re-projection emits: a role, a content array, and
+ * NO canonical id (see the id rationale above).
+ */
+function createdMessage(
+	role: string,
+	content: readonly unknown[],
+): PrefixProtocolMessage {
+	return { role, content: [...content] };
+}
+
+/**
+ * The tool-results that answer an assistant message's tool-calls, grouped
+ * by the message they came from.
+ *
+ * The FIRST message that contributed a tool-result keeps its canonical id:
+ * the tool-result message itself is the canonical position of that result,
+ * and the reference it denotes must keep resolving to it. Every message
+ * this module CREATES (a split-off remainder) carries NO id.
+ */
+interface HoistedGroup {
+	/** The id of the message the tool-results came from, if it had one. */
+	readonly id: string | undefined;
+	/** The role of the message the tool-results came from. */
+	readonly role: string;
+	/** The tool-results, in their original order. */
+	readonly toolResults: readonly unknown[];
+}
+
+/**
+ * The re-projected prefix.
+ *
+ * It walks the prefix and, for every assistant message that declares tool
+ * calls, HOISTS the tool-results that answer those calls into a
+ * tool-result-ONLY message immediately following the assistant message.
+ *
+ * The tool-results are collected from the messages that FOLLOW the
+ * assistant message, in their ORIGINAL order, so the relative order of the
+ * tool-results themselves is preserved. The parts that are not tool-results
+ * keep their original relative order and stay after the hoisted results.
+ *
+ * A tool call that has NO result anywhere is NOT completed: the hoist
+ * simply does not find a result for it, and the caller classifies the
+ * prefix as `unresolved_tool_call`.
+ */
+function reprojectPrefix(
+	messages: readonly PrefixProtocolMessage[],
 ): readonly PrefixProtocolMessage[] {
-	const parts = message.content as readonly unknown[];
-	const toolResults = parts.filter((part) => isToolResultBlock(part));
-	const otherParts = parts.filter((part) => !isToolResultBlock(part));
 	const result: PrefixProtocolMessage[] = [];
-	if (toolResults.length > 0) {
-		result.push({ ...message, content: toolResults });
-	}
-	if (otherParts.length > 0) {
-		const { id: _droppedId, ...rest } = message;
-		result.push({ ...rest, content: otherParts });
+	for (let index = 0; index < messages.length; index += 1) {
+		const message = messages[index];
+		const declared = declaredToolCallIds(message);
+		if (declared.length === 0) {
+			result.push(message);
+			continue;
+		}
+		// The assistant message is carried VERBATIM.
+		result.push(message);
+		// The ids this assistant message leaves OUTSTANDING.
+		const outstanding = new Set(declared);
+		// The tool-results that answer them, grouped by their source message.
+		const hoisted: HoistedGroup[] = [];
+		// The parts that are not the hoisted tool-results, in their original
+		// order, grouped by the message they came from.
+		const remainders: {
+			readonly role: string;
+			readonly parts: readonly unknown[];
+		}[] = [];
+		// The messages AFTER the assistant message, scanned for the answers.
+		let scan = index + 1;
+		for (; scan < messages.length && outstanding.size > 0; scan += 1) {
+			const candidate = messages[scan];
+			const parts = Array.isArray(candidate.content)
+				? (candidate.content as readonly unknown[])
+				: [];
+			const answers: unknown[] = [];
+			const otherParts: unknown[] = [];
+			for (const part of parts) {
+				if (isToolResultBlock(part)) {
+					const id = toolResultIdOf(part);
+					if (id !== undefined && outstanding.has(id)) {
+						outstanding.delete(id);
+						answers.push(part);
+						continue;
+					}
+					// A result for a call this assistant did NOT declare is
+					// NOT hoisted: it belongs to another assistant message and
+					// stays where it is.
+					otherParts.push(part);
+					continue;
+				}
+				otherParts.push(part);
+			}
+			if (answers.length > 0) {
+				hoisted.push({
+					id: candidate.id,
+					role: candidate.role,
+					toolResults: answers,
+				});
+			}
+			if (otherParts.length > 0) {
+				remainders.push({ role: candidate.role, parts: otherParts });
+			}
+		}
+		// The hoisted tool-result messages. They carry NO canonical id of
+		// their OWN: the id of the message the results came from is carried
+		// over, because that message IS the canonical position of those
+		// results.
+		for (const group of hoisted) {
+			const hoistedMessage: PrefixProtocolMessage = {
+				role: group.role,
+				content: [...group.toolResults],
+				...(group.id === undefined ? {} : { id: group.id }),
+			};
+			result.push(hoistedMessage);
+		}
+		// The remaining parts follow the hoisted results, in their original
+		// order. Each is a CREATED message, so each carries NO canonical id.
+		for (const remainder of remainders) {
+			result.push(createdMessage(remainder.role, remainder.parts));
+		}
+		// The scan consumed the messages it examined. When the outstanding
+		// calls were all answered, the scan stopped at the first message that
+		// answered them; the messages AFTER it are still unconsumed.
+		if (scan > index + 1) {
+			index = scan - 1;
+		}
 	}
 	return result;
 }
@@ -277,50 +478,60 @@ export function classifyPrefixProtocolClosure(
 	messages: readonly PrefixProtocolMessage[],
 ): PrefixProtocolClosureResult {
 	// The RE-PROJECTED prefix. It starts as the input and is only rebuilt
-	// when a splittable message is actually found.
-	let reprojected: PrefixProtocolMessage[] | undefined;
-	for (const message of messages) {
-		if (!isSplittableToolResultMessage(message)) {
-			reprojected?.push(message);
+	// when the protocol closure is actually broken.
+	//
+	// The re-projection is the HOIST: the tool-results that answer an
+	// assistant message's tool-calls are moved into a tool-result-ONLY
+	// message immediately following that assistant message, and the other
+	// parts follow it. It is the ordinary route's own projection semantics.
+	const reprojected = reprojectPrefix(messages);
+	const changed = reprojected.length !== messages.length;
+
+	// ============================================================================
+	// THE PROTOCOL-CLOSURE CHECK (AMENDMENT-01 — THE CORRECTED BOUNDARY)
+	// ============================================================================
+	//
+	// This mirrors the pinned AI SDK validator's OWN rule, at the SAME
+	// boundaries, WITHOUT weakening it: the validator remains the authority
+	// that decides whether the request is dispatchable, and this
+	// classification only reports the condition.
+	//
+	// The validator tracks the tool-call ids it has seen so far. It ADDS an
+	// assistant message's tool-call ids, DELETES the ids a tool-result
+	// answers, and THROWS at a non-tool (`user`/`system`) message when any
+	// id is still outstanding.
+	//
+	// So the check is: walk the re-projected prefix; on every NON-TOOL
+	// message, every tool call declared so far must ALREADY be answered.
+	const outstanding: string[] = [];
+	const unresolved: string[] = [];
+	let interposed = false;
+	for (const message of reprojected) {
+		if (!Array.isArray(message.content)) {
+			// A message whose content is not an array carries no tool
+			// result, so it cannot close an outstanding call. It is a
+			// non-tool message for the purposes of the rule.
+			if (outstanding.length > 0) {
+				interposed = true;
+			}
 			continue;
 		}
-		if (reprojected === undefined) {
-			reprojected = [];
-			for (const earlier of messages) {
-				if (earlier === message) {
-					break;
-				}
-				reprojected.push(earlier);
+		const carriesToolResult = message.content.some((part) =>
+			isToolResultBlock(part),
+		);
+		if (message.role !== "assistant" && !carriesToolResult) {
+			// A NON-TOOL message. The validator throws here when any tool
+			// call is still outstanding.
+			if (outstanding.length > 0) {
+				interposed = true;
 			}
-		}
-		reprojected.push(...splitToolResultMessage(message));
-	}
-	const effective = reprojected ?? [...messages];
-	// A message that carries BOTH tool-results and other parts is the shape
-	// the AI SDK's formatter splits into a `user` message and a `tool`
-	// message. The `user` message then lands BETWEEN the assistant
-	// `tool-call` and its `tool-result`, which the protocol forbids.
-	const hasSplittableMessage = messages.some((message) =>
-		isSplittableToolResultMessage(message),
-	);
-
-	// The tool-call / tool-result closure over the EFFECTIVE prefix.
-	//
-	// A tool call is CLOSED when a result for its id appears AFTER it. This
-	// mirrors the AI SDK validator's own rule WITHOUT weakening it: the
-	// validator remains the authority that decides whether the request is
-	// dispatchable, and this classification only reports the condition.
-	const openCalls: string[] = [];
-	const unresolved: string[] = [];
-	for (const message of effective) {
-		if (!Array.isArray(message.content)) {
 			continue;
 		}
 		for (const part of message.content) {
 			if (isToolCallBlock(part)) {
 				const id = toolCallIdOf(part);
-				if (id !== undefined) {
-					openCalls.push(id);
+				if (id !== undefined && !outstanding.includes(id)) {
+					outstanding.push(id);
 				}
 				continue;
 			}
@@ -329,14 +540,16 @@ export function classifyPrefixProtocolClosure(
 				if (id === undefined) {
 					continue;
 				}
-				const index = openCalls.indexOf(id);
+				const index = outstanding.indexOf(id);
 				if (index >= 0) {
-					openCalls.splice(index, 1);
+					outstanding.splice(index, 1);
 				}
 			}
 		}
 	}
-	for (const id of openCalls) {
+	// A tool call that is still outstanding at the END of the prefix has NO
+	// result anywhere. It is genuinely UNRESOLVED and is left unresolved.
+	for (const id of outstanding) {
 		if (!unresolved.includes(id)) {
 			unresolved.push(id);
 		}
@@ -344,20 +557,20 @@ export function classifyPrefixProtocolClosure(
 	if (unresolved.length > 0) {
 		return {
 			classification: "unresolved_tool_call",
-			messages: effective,
+			messages: reprojected,
 			unresolvedToolCallIds: unresolved,
 		};
 	}
-	if (hasSplittableMessage) {
+	if (interposed || changed) {
 		return {
 			classification: "interposed_user_message",
-			messages: effective,
+			messages: reprojected,
 			unresolvedToolCallIds: [],
 		};
 	}
 	return {
 		classification: "valid",
-		messages: effective,
+		messages: reprojected,
 		unresolvedToolCallIds: [],
 	};
 }

@@ -169,6 +169,31 @@ function proposalFor(reference: string): string {
 async function runSeam(
 	proposal: string,
 ): Promise<{ readonly installed: boolean; readonly transcript: string }> {
+	return runSeamWithHistory(proposal, canonicalHistory());
+}
+
+/**
+ * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W5.
+ *
+ * The same REAL production seam, over a caller-supplied canonical history.
+ */
+async function runSeamWithHistory(
+	proposal: string,
+	messages: MessageWithMetadata[],
+	/**
+	 * ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W5.
+	 *
+	 * The PARENT PROJECTION the route classifies. When it is ABSENT, the
+	 * production projection (`MessageBuilder.buildForApi`) is used.
+	 *
+	 * It is supplied by the W5 witness because the production projection
+	 * SYNTHESISES a tool result for every unanswered tool call, so it can
+	 * never carry a genuinely unresolved call. The route's own contract
+	 * accepts the prefix as given, so the witness supplies the shape the
+	 * route actually classifies.
+	 */
+	parentProjectionOverride?: readonly { role: string; content: unknown }[],
+): Promise<{ readonly installed: boolean; readonly transcript: string }> {
 	process.env.CLINEMM_PCK_CLOSED_ENABLED = "1";
 	process.env.CLINEMM_PCK_PREFIX_PRESERVING_ENABLED = "1";
 	createHandlerMock.mockReset();
@@ -207,10 +232,11 @@ async function runSeam(
 			Parameters<typeof createCompactionStateAwarePrepareTurn>[0]["compact"]
 		>
 	>[0]["model"];
-	const messages = canonicalHistory();
-	const parentProjection = new MessageBuilder().buildForApi(
-		messages as unknown as Parameters<MessageBuilder["buildForApi"]>[0],
-	);
+	const parentProjection =
+		parentProjectionOverride ??
+		(new MessageBuilder().buildForApi(
+			messages as unknown as Parameters<MessageBuilder["buildForApi"]>[0],
+		) as unknown as readonly { role: string; content: unknown }[]);
 	const inner = createContextCompactionPrepareTurn(
 		{
 			providerId,
@@ -456,5 +482,189 @@ describe("ACT-CLINEMM-PCK-PREFIX-PRESERVING-IMPLEMENTATION-01 (AMENDMENT-01) —
 		);
 		// The record IS admitted and installed.
 		expect(supported.installed).toBe(true);
+	});
+
+	it("W5.1: the LEGACY fallback does NOT widen the citation authority of an EXCLUDED reference", async () => {
+		// ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01 (AMENDMENT-01) — W5.
+		//
+		// The NEGATIVE CONTROL for the newly introduced
+		// `unresolved_tool_call` fallback.
+		//
+		// The prefix carries:
+		//
+		//   - a source reference the B' narrowed authority EXCLUDES (the
+		//     merged-away user message, whose canonical id the production
+		//     projection DROPPED), and
+		//   - a GENUINELY UNRESOLVED tool call, so the closure
+		//     classification selects the LEGACY route.
+		//
+		// The LEGACY route's citation authority is the CANONICAL authority,
+		// which is WIDER. The question this witness answers is narrow and
+		// decisive: does the fallback cause the EXCLUDED reference to gain
+		// publication authority?
+		//
+		// If it does, the bypass is a P0 and the correction is a bounded
+		// fail-closed change. If it does not, the fallback is preserved
+		// exactly as it is.
+		const history: MessageWithMetadata[] = [
+			{
+				role: "user",
+				id: "msg_task",
+				content: "Inspect the deployment configuration and report findings.",
+			} as unknown as MessageWithMetadata,
+			{
+				role: "assistant",
+				id: "msg_call",
+				content: [
+					{
+						type: "tool_use",
+						id: SYNTHETIC_TOOL_CALL_ID,
+						name: "run_commands",
+						input: { command: "kc.sh build" },
+					},
+				],
+			} as unknown as MessageWithMetadata,
+			{
+				role: "user",
+				id: "msg_result",
+				content: [
+					{
+						type: "tool_result",
+						tool_use_id: SYNTHETIC_TOOL_CALL_ID,
+						name: "run_commands",
+						content: [
+							{
+								query: "kc.sh build",
+								result: "build completed",
+								success: true,
+							},
+						],
+					},
+				],
+			} as unknown as MessageWithMetadata,
+			// The MERGED-AWAY reference. The production projection MERGES
+			// it into the tool-result message and DROPS its canonical id,
+			// so the B' binding resolves it to `absent`.
+			{
+				role: "user",
+				id: "msg_merged_away",
+				content: "the decisive evidence is recorded in the deployment manifest",
+			} as unknown as MessageWithMetadata,
+			// The GENUINELY UNRESOLVED tool call: it has NO result anywhere.
+			{
+				role: "assistant",
+				id: "msg_call_unresolved",
+				content: [
+					{
+						type: "tool_use",
+						id: "tool_call_unresolved",
+						name: "run_commands",
+						input: { command: "kc.sh deploy" },
+					},
+				],
+			} as unknown as MessageWithMetadata,
+		];
+		// The UNRESOLVED call is genuinely unresolved in the PREFIX the
+		// route classifies. The production projection (`buildForApi`)
+		// SYNTHESISES a tool result for every unanswered tool call, so it
+		// can never carry a genuinely unresolved call; the witness
+		// therefore supplies the prefix the route actually classifies.
+		const unresolvedProjection = [
+			{
+				role: "user",
+				content: "Inspect the deployment configuration and report findings.",
+			},
+			{
+				role: "assistant",
+				content: [
+					{
+						type: "tool_use",
+						id: SYNTHETIC_TOOL_CALL_ID,
+						name: "run_commands",
+						input: { command: "kc.sh build" },
+					},
+				],
+			},
+			{
+				role: "user",
+				content: [
+					{
+						type: "tool_result",
+						tool_use_id: SYNTHETIC_TOOL_CALL_ID,
+						name: "run_commands",
+						content: [
+							{
+								query: "kc.sh build",
+								result: "build completed",
+								success: true,
+							},
+						],
+					},
+					{
+						type: "text",
+						text: "the decisive evidence is recorded in the deployment manifest",
+					},
+				],
+			},
+			// The GENUINELY UNRESOLVED call: it has NO result anywhere.
+			{
+				role: "assistant",
+				content: [
+					{
+						type: "tool_use",
+						id: "tool_call_unresolved",
+						name: "run_commands",
+						input: { command: "kc.sh deploy" },
+					},
+				],
+			},
+		];
+		const unresolvedAuthority = assembleParentRequestAuthority({
+			systemPrompt: PARENT_SYSTEM_PROMPT,
+			providerMessages: unresolvedProjection as unknown as {
+				role: string;
+				id?: string;
+				content: unknown;
+			}[],
+			tools: [],
+			canonicalMessages: history,
+			authorizedMessageCount: history.length,
+		});
+		expect(unresolvedAuthority).toBeDefined();
+		// The route IS the LEGACY fallback, for the documented reason.
+		const unresolvedRoute = selectPrefixPreservingRoute({
+			featureEnabled: true,
+			authority: unresolvedAuthority,
+		});
+		expect(unresolvedRoute.selected).toBe("legacy");
+		expect(
+			unresolvedRoute.selected === "legacy"
+				? unresolvedRoute.reason
+				: undefined,
+		).toBe("unresolved_tool_call");
+		// NO tool result was manufactured for the unresolved call.
+		expect(
+			JSON.stringify(unresolvedProjection).includes(
+				'"tool_use_id":"tool_call_unresolved"',
+			),
+		).toBe(false);
+		// The EXCLUDED reference is NOT in the B' narrowed authority.
+		expect(unresolvedAuthority?.authorizedReferences).not.toContain(
+			"id:msg_merged_away",
+		);
+
+		// NOW the actual selection, generation and publication authority:
+		// the model proposes a record that cites ONLY the EXCLUDED
+		// reference, and the composition runs over the prefix that selects
+		// the LEGACY fallback.
+		const bypass = await runSeamWithHistory(
+			proposalFor("id:msg_merged_away"),
+			history,
+			unresolvedProjection,
+		);
+		// The EXCLUDED reference must NOT gain publication authority merely
+		// because the unresolved tool call triggered the fallback.
+		expect(bypass.installed).toBe(false);
+		expect(bypass.transcript).not.toContain("implementation inspected");
 	});
 });
