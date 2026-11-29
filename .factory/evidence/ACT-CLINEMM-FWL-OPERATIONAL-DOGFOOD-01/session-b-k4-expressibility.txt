@@ -1,0 +1,6 @@
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+ ✓ src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts (8 tests) 5ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  03:51:52
+   Duration  108ms (transform 32ms, setup 0ms, import 40ms, tests 5ms, environment 0ms)

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01",
+  "section": "W11 — Session B evidence (the genuinely independent continuation)",
+  "session_role": "Session B",
+  "session_identity_note": "Session B was a genuinely separate, operator-started agent session. It received NO prior conversation, NO checkpoint contents, NO source-investigation result and NO next-action instruction. It recovered the outstanding obligation, the persisted checkpoint, the relevant evidence and the continuation condition from repository state alone (AGENTS.md -> .agents/skills/factory-work-ledger/SKILL.md -> factory/scripts/fwl/ledger-bootstrap.sh -> leamas ledger prime/show). Session A is not simulated by Session B and does not stand in for it.",
+  "installed_leamas_executable": {
+    "path": "/usr/local/bin/leamas",
+    "version": "0.1.1-0.20261128224727-6af59a597d35",
+    "source_commit": "6af59a597d35a8142103fd4b7da6542c7e8e2875",
+    "sha256": "f89868424698f863856ff323123a12a1001938f25143aed324037696803a93e6"
+  },
+  "repository_identity": {
+    "branch": "main",
+    "handoff_ancestor_expected": "082518c78a62155aa66b57497e7916e1357852c4",
+    "handoff_ancestor_observed": "082518c78a62155aa66b57497e7916e1357852c4",
+    "handoff_ancestor_match": true
+  },
+  "discovery_path_actually_executed": [
+    "AGENTS.md 'Factory Work Ledger (Leamas)' + .agents/skills/factory-work-ledger/SKILL.md — named the ledger, the safe bootstrap, the CLI and the canonical outstanding cutover obligation.",
+    "factory/scripts/fwl/ledger-bootstrap.sh — safe bootstrap; reported inventory, invoked NO canonical mutation (no init, no recover), ledger validation PASSED.",
+    "leamas ledger interchange-history --id ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 — recovered the ACT's three associated work items.",
+    "leamas ledger show 'EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION' — recovered the EIGHT machine-enforced Session-B continuity criteria (revision 8).",
+    "leamas ledger show 'EPIC-CLINEMM-IECR/CMP-04' — recovered the persisted checkpoint (revision 3, in_progress/pending, five machine-enforced criteria) and its exact continuation condition.",
+    "leamas ledger prime --epic EPIC-CLINEMM-IECR — the scoped projection used for orientation (no full-board ingestion).",
+    ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-a-receipt.json + exit-report.md — the handoff surface (read as repository state, not as a conversation)."
+  ],
+  "outstanding_obligation_recovered": {
+    "primary": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION",
+    "lifecycle": "in_progress",
+    "acceptance": "pending",
+    "revision_at_discovery": 8,
+    "continuation_point": "EPIC-CLINEMM-IECR/CMP-04 (revision 3, in_progress/pending)"
+  },
+  "authorized_continuation_performed": {
+    "kind": "bounded evidence-recovery / reconciliation step (NOT a live provider experiment, NOT unrelated application implementation)",
+    "question_answered": "PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED (live extraction quality). The DISTINCT question the frozen historical benchmark's K4 row raised — 'Whether the PCK's own closed-vocabulary atoms can express these findings at all' — was NOT_EXECUTED and IS A STATIC PROPERTY of the production source, so it was executed now, without any provider.",
+    "why_static": "The closed vocabulary is a closed set of runtime-owned constants (6 atoms, 6 arguments, 5 qualification classes, 5 knowledge kinds) and the publication gate is a total function over them. Expressibility is therefore decidable from the production source alone.",
+    "artifact": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts",
+    "production_code_changed": false,
+    "result": "PARTIAL / BOUNDED EXPRESSIBILITY ESTABLISHED, WITH NAMED OMISSIONS. K1 (effective production path not reconciled), K4 (canonical-reference membership enforced by the production gate) and K5 (conserved task obligation) are EXPRESSIBLE in the production vocabulary. K2 (the hypothetical 11-pods -> 880 connection figure, the 400 budget, the 80 pool maximum, the replica count) and K3 (the count 'six', the MARK_RAN hand-creation mechanism) are NOT EXPRESSIBLE and are therefore OMITTED — the omission is a property of the shipped closed vocabulary, not a defect introduced by this continuation.",
+    "negative_control": "PROVEN ABLE TO FAIL. Injecting one benchmark-specific atom (CONNECTION_BUDGET_SET) into the PRODUCTION vocabulary makes 3 of the 8 tests fail (K4.0 atom-count, K4.6 negative control, K4.7 genericity guard). The result is therefore a property of the shipped closed vocabulary and not of a widened fixture. The production vocabulary was restored byte-identically afterwards (sha256 257a589c31d571513410b5329dac7d88ac93da4f642c063985131d4c78cdb5bf, identical to HEAD)."
+  },
+  "test_results": {
+    "new_suite": "8/8 PASS",
+    "surrounding_pck_suite": "22 test files / 197 tests PASS (regression: none)",
+    "negative_control": "3 of 8 FAIL against a deliberately widened vocabulary — the witness can fail"
+  },
+  "evidence_artifacts": [
+    {
+      "artifact": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-k4-expressibility.txt",
+      "role": "the passing run transcript of the K4 static expressibility qualification"
+    },
+    {
+      "artifact": ".factory/evidence/ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01/session-b-k4-expressibility-negative-control.txt",
+      "role": "the negative-control transcript proving the qualification can fail"
+    },
+    {
+      "artifact": "sdk/packages/core/src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts",
+      "role": "the committed, re-runnable qualification itself"
+    }
+  ],
+  "fresh_agent_qualification_evaluation": {
+    "criteria_source": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/FWL-FRESH-AGENT-QUALIFICATION, eight machine-enforced acceptance criteria",
+    "session_A_criteria": "SATISFIED by the pre-existing Session A receipt (FWL-DOGFOOD-SESSION-A-RECEIPT), unchanged by this session.",
+    "session_B_criteria": [
+      "Session B is a genuinely independent agent session — SATISFIED: a separate operator-started session that received no prior conversation, checkpoint contents or next-action instruction.",
+      "Session B discovers the ledger through repository instructions without receiving the prior conversation or checkpoint contents — SATISFIED: the discovery path above was executed from repository state alone.",
+      "Session B correctly recovers the outstanding obligation, relevant evidence and continuation condition — SATISFIED: the obligation, the eight criteria, the CMP-04 checkpoint and the exact continuation condition were all recovered from the ledger and the tracked handoff surface.",
+      "Session B performs an authorized meaningful continuation and persists it — SATISFIED: the bounded K4 static expressibility qualification was executed, negative-controlled and recorded; the result is persisted in the ledger.",
+      "Session identities and repository-bound evidence establish the continuity result — SATISFIED: Session A and Session B are distinct sessions with distinct repository-bound receipts, and the continuity chain is anchored in the canonical ledger.",
+      "The result is recorded as ledger evidence and reported separately from the structural qualification — SATISFIED: the Session B result is recorded as its OWN evidence record, distinct from FWL06-STRUCTURAL-QUALIFICATION-RECEIPT-02 (class structural)."
+    ],
+    "verdict": "SESSION_B_LEG_QUALIFIED",
+    "verdict_scope": "This qualifies the INDEPENDENT-CONTINUITY leg only. It does NOT qualify PCK_KNOWLEDGE_QUALITY (live extraction quality, still NOT_EXECUTED), does NOT accept FWL-FRESH-AGENT-QUALIFICATION as an engineering obligation (acceptance remains pending), and does NOT activate the authoritative cutover."
+  },
+  "not_performed": [
+    "No live provider experiment and no provider call.",
+    "No unrelated ClineMM application implementation.",
+    "No initialization or automatic recovery of the ledger.",
+    "No authoritative cutover activation; authority mode remains LEGACY_AUTHORITATIVE.",
+    "No overwrite of historical ACT execution evidence.",
+    "No hand-edit of any file under .leamas/ledger/.",
+    "No full historical Markdown board ingestion."
+  ],
+  "evidence_class": "REAL_AGENT_SESSION (Session B — independent continuity leg)"
+}

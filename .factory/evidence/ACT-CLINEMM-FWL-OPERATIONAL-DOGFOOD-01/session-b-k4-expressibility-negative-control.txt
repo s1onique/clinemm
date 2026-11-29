@@ -1,0 +1,56 @@
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+ ❯ src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts (8 tests | 3 failed) 9ms
+     × K4.0: the benchmark matrix is answered against the PRODUCTION vocabulary 4ms
+     ✓ K4.1: K1 — the EFFECTIVE-PATH counterfact is expressible as an unresolved question 1ms
+     ✓ K4.2: K2 — the HYPOTHETICAL 880-connection figure is NOT expressible and MUST be omitted 0ms
+     ✓ K4.3: K3 — the HISTORICAL-DIFF counterfact is expressible only as a bounded search result 0ms
+     ✓ K4.4: K4 — the REFERENCE requirement is enforced by the production gate 0ms
+     ✓ K4.5: K5 — the CONSERVED task obligation is expressible as a decision plus an open question 0ms
+     × K4.6: the EXPRESSIBILITY RESULT IS NEGATIVE-CONTROLLED — no atom outside the closed vocabulary is admitted 0ms
+     × K4.7: the PRODUCTION modules contain NO benchmark-specific string 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts > ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 — CMP-04 K4 static expressibility > K4.0: the benchmark matrix is answered against the PRODUCTION vocabulary
+AssertionError: expected 7 to be 6 // Object.is equality
+- Expected
++ Received
+- 6
++ 7
+ ❯ src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts:129:36
+    127|   // If this assertion ever fails, the expressibility result below is
+    128|   // no longer a statement about the shipped vocabulary.
+    129|   expect(OBSERVATION_ATOMS.length).toBe(6);
+       |                                    ^
+    130|   expect(RUNTIME_ARGUMENTS.length).toBe(6);
+    131|   expect(QUALIFICATION_CLASSES.length).toBe(5);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+ FAIL  src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts > ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 — CMP-04 K4 static expressibility > K4.6: the EXPRESSIBILITY RESULT IS NEGATIVE-CONTROLLED — no atom outside the closed vocabulary is admitted
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+- false
++ true
+ ❯ src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts:356:26
+    354|     },
+    355|    ]);
+    356|    expect(gate.admitted).toBe(false);
+       |                          ^
+    357|    expect(gate.codes).toContain("ATOM_NOT_IN_CLOSED_VOCABULARY");
+    358|   }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+ FAIL  src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts > ACT-CLINEMM-FWL-OPERATIONAL-DOGFOOD-01 — CMP-04 K4 static expressibility > K4.7: the PRODUCTION modules contain NO benchmark-specific string
+AssertionError: expected 'connection_budget_set operation_invok…' not to contain 'connection'
+Expected: "connection"
+Received: "connection_budget_set operation_invoked operation_argument_set configuration_value_set implementation_inspected search_returned_no_match question_remains_open build start start_optimized connect_timeout_3s socket_timeout_10s none observation_only_no_causation effective_path_not_reconciled bounded_to_search_scope external_systems_not_examined runtime_toggle_unresolved"
+ ❯ src/extensions/context/precompaction-knowledge-checkpoint/pck-benchmark-matrix-expressibility.test.ts:383:22
+    381|    "diff",
+    382|   ]) {
+    383|    expect(lower).not.toContain(forbidden);
+       |                      ^
+    384|   }
+    385|  });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  03:51:55
+   Duration  129ms (transform 35ms, setup 0ms, import 45ms, tests 9ms, environment 0ms)
+[0m[31merror[0m[2m:[0m "[1mvitest[0m" exited with code 1
