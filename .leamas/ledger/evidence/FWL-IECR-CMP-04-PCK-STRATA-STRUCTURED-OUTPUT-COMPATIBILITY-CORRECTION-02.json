@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-02",
+  "kind": "file",
+  "title": "The CORRECTED PCK B-prime structured-output compatibility qualification (final artifact): confirmed confinement, serialized-message cache-prefix boundary and the end-to-end transport witness",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01/qualification-report.md",
+  "sha256": "9e868508763885e05f00b182d183c4fe2957aae138c79d2c9778852e7e2ca536",
+  "item_id": "EPIC-CLINEMM-IECR/CMP-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The PCK STRUCTURED-OUTPUT COMPATIBILITY is repaired at the source: the provider-native response_format is omitted for exactly the refused combination (a request carrying client tools) and only for the openai-compatible target, the parent tool schema and system prompt are conserved, the request's existing inference-policy authority confines the guard to the authorized PCK Qwen/Strata route, the local JSON parsing, closed-vocabulary schema validation and publication gate are untouched, server-native schema injection is not used, the client's serialized messages are unchanged (rendered-token prefix equality and engine cache residency/reuse are NOT claimed), and the refusal is reproduced against the DEPLOYED endpoint source rather than asserted.",
+  "byte_size": 24749,
+  "source_head": "eb9bec9dcc024be7587c8446bb57e322bd22ffba",
+  "verified": true
+}

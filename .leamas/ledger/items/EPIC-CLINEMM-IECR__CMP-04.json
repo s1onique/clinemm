@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "CMP-04",
   "title": "Historical W1 PCK attribution",
-  "summary": "TERMINAL CORRECTION (ACT-CLINEMM-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-01, C1 GO): W1 policy confinement is established by EXISTING policy authority (inferencePolicy is produced only by applyPckInferencePolicy from the checkpoint seam after resolvePckInferencePolicy six gates; the producer is pure; no other explicit response-format policy exists), so the three-line tools guard is retained without narrowing; W2 the cache-prefix evidence boundary is CORRECTED (initial system-message modification ESTABLISHED; serialized-message common prefix 67 characters; actual rendered-token prefix equality NOT_ESTABLISHED; engine cache residency and reuse NOT_EXECUTED); W3 the end-to-end RT.5 transport witness exercises the real B-prime route selection, the ACTUAL runPckAttempt, real generateSummary and the actual provider handler with an injected fetch returning a model-generated tool call (exactly ONE physical fetch, the call observed, the parent executor never ran, rejected as tool_call_attempted, ZERO records), and the deployed-server RED terminal predicate now requires HTTP 400 with the exact rejection message plus BOTH HTTP 200 positive controls (re-executed at 7ad7c531d: RED_REPRODUCED); W4 admissible evidence is rebound to the PCK structured-output compatibility criterion and the stale durable-next-action association is WITHDRAWN, not deleted. Committed source HEAD 2f84f45d2bdb445a91021e975c82c045c35ce481. CMP-04 remains in_progress/pending; PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED and actual cache behavior remains under CMP-04.",
+  "summary": "W4 BINDING FINALISED: the admissible compatibility evidence is bound to the PCK structured-output compatibility criterion as FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-02, whose sha256 (9e868508...) and byte size (24749) describe the final committed qualification artifact. The two stale associations (FWL-...-COMPATIBILITY-01 bound to the durable-next-action criterion, and the intermediate CORRECTION-01 whose hash changed only by the documentation correction) are WITHDRAWN and conserved; no evidence was deleted. Committed source HEAD 2f84f45d2bdb445a91021e975c82c045c35ce481; artifact/ledger commit eb9bec9dcc024be7587c8446bb57e322bd22ffba. CMP-04 remains in_progress/pending and PCK_KNOWLEDGE_QUALITY remains NOT_EXECUTED.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 36,
+  "revision": 39,
   "acceptance_criteria": [
     "The historical W1 request identity disposition is recovered from the frozen historical source and is not invented.",
     "The recovered disposition is reconciled against the intake's CLOSED_INSUFFICIENT source status without equating it to completed engineering work.",
@@ -68,7 +68,7 @@
       "criterion": "The PCK capture's publication path resolves its directory through the shared data-directory resolver, so an ARMED capture is observable under the operator's real data directory; the capture stays DEFAULT-OFF and a failed logical attempt remains distinguishable from a physical dispatch."
     },
     {
-      "evidence_id": "FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-01",
+      "evidence_id": "FWL-IECR-CMP-04-PCK-STRATA-STRUCTURED-OUTPUT-COMPATIBILITY-CORRECTION-02",
       "quality": "verified",
       "class": "structural",
       "criterion": "The PCK STRUCTURED-OUTPUT COMPATIBILITY is repaired at the source: the provider-native response_format is omitted for exactly the refused combination (a request carrying client tools) and only for the openai-compatible target, the parent tool schema and system prompt are conserved, the request's existing inference-policy authority confines the guard to the authorized PCK Qwen/Strata route, the local JSON parsing, closed-vocabulary schema validation and publication gate are untouched, server-native schema injection is not used, the client's serialized messages are unchanged (rendered-token prefix equality and engine cache residency/reuse are NOT claimed), and the refusal is reproduced against the DEPLOYED endpoint source rather than asserted."
@@ -85,5 +85,5 @@
   "source_line": 73,
   "source_detail": "Historical request not positively identified",
   "correction_actor": "codium-clinemm",
-  "correction_note": "Terminal correction W4: the association was bound to the durable-next-action criterion; the evidence is re-bound to the PCK structured-output compatibility criterion. Evidence is conserved, not deleted."
+  "correction_note": "Documentation-only artifact correction: the qualification report now names the bound evidence record and the withdrawn predecessor, so its SHA-256 changed. The association is withdrawn and re-bound to the final artifact bytes as its successor; nothing is deleted."
 }
