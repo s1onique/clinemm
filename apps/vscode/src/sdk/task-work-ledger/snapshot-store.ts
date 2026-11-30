@@ -26,6 +26,7 @@
  *     to the candidate it evaluated.
  */
 
+import { randomUUID } from "node:crypto"
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeSync } from "node:fs"
 import { join } from "node:path"
 import type { TWLSnapshotJson } from "./elm-bridge"
@@ -61,6 +62,16 @@ export interface TWLSnapshotStore {
 	 * which is the weaker but honest reading.
 	 */
 	hasInitializationMarker?(sessionId: string): boolean
+	/**
+	 * Acquire single-writer authority for a session's sidecar.
+	 *
+	 * Optional so an in-memory test store is not forced to model a lock. When
+	 * present, the coordinator claims before its first write and releases on
+	 * dispose, and `write` refuses an unclaimed session.
+	 */
+	claim?(sessionId: string): void
+	/** Release single-writer authority previously acquired by `claim`. */
+	release?(sessionId: string): void
 }
 
 export const TWL_SNAPSHOT_SCHEMA_VERSION = 2
@@ -74,21 +85,160 @@ export function twlInitializationMarkerPath(sessionsDir: string, sessionId: stri
 	return join(sessionsDir, `${sessionId}.work-ledger.init.json`)
 }
 
+/** Single-writer claim file for a session's sidecar. */
+export function twlLockPath(sessionsDir: string, sessionId: string): string {
+	return join(sessionsDir, `${sessionId}.work-ledger.lock`)
+}
+
+function isAlreadyExists(error: unknown): boolean {
+	return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "EEXIST"
+}
+
+/** Host-local liveness probe for a recorded lock owner. */
+function isProcessAlive(pid: number): boolean {
+	if (!Number.isInteger(pid) || pid <= 0) return false
+	try {
+		process.kill(pid, 0)
+		return true
+	} catch (error) {
+		// EPERM means the process exists but belongs to another user.
+		return (error as { code?: unknown }).code === "EPERM"
+	}
+}
+
 export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 	constructor(
 		private readonly sessionsDir: string,
 		/**
-		 * The single-writer token for this sidecar. Exactly one coordinator may own
-		 * a session's sidecar; a second writer for the same session is refused at
-		 * write time rather than silently interleaving revisions.
+		 * The single-writer token for this store INSTANCE.
+		 *
+		 * It must be unique per instance, not a shared constant: a shared default
+		 * would make the "is someone else the writer?" check compare a store
+		 * against itself and silently permit two coordinators to interleave
+		 * revisions on the same sidecar (A5). Identity is completed by the
+		 * durable claim below.
 		 */
-		readonly writerId: string = "primary",
+		readonly writerId: string = `writer-${process.pid}-${randomUUID()}`,
 	) {}
 
+	/** In-process holders, keyed by snapshot path. */
 	private static readonly writers = new Map<string, string>()
+	/** Sessions this instance has claimed (and must release). */
+	private readonly claimed = new Set<string>()
 
 	hasInitializationMarker(sessionId: string): boolean {
 		return existsSync(twlInitializationMarkerPath(this.sessionsDir, sessionId))
+	}
+
+	/**
+	 * Acquire single-writer authority for a session.
+	 *
+	 * Two layers, because they answer different questions:
+	 *
+	 *   1. an in-process map that stops a SECOND coordinator in this process from
+	 *      writing the same sidecar (fast, and true within the process);
+	 *   2. an O_EXCL lock file that stops another PROCESS from doing so. `O_EXCL`
+	 *      create is the filesystem contract this relies on — it is real
+	 *      cross-process exclusion on one filesystem, and NOTHING stronger.
+	 *
+	 * A lock left behind by a dead process on this host is reclaimed only when
+	 * its recorded pid is no longer alive; the ledger does not claim to detect
+	 * cross-host staleness, because it cannot.
+	 */
+	claim(sessionId: string): void {
+		const key = twlSnapshotPath(this.sessionsDir, sessionId)
+		const inProcessHolder = SidecarTWLSnapshotStore.writers.get(key)
+		if (inProcessHolder !== undefined && inProcessHolder !== this.writerId) {
+			throw new TWLSnapshotError(
+				`ledger sidecar for session ${sessionId} is already owned by writer ${inProcessHolder} in this process`,
+				"write_failed",
+			)
+		}
+		const lockPath = twlLockPath(this.sessionsDir, sessionId)
+		if (!existsSync(this.sessionsDir)) {
+			mkdirSync(this.sessionsDir, { recursive: true })
+		}
+		if (!this.tryCreateLock(lockPath, sessionId)) {
+			const holder = this.readLock(lockPath)
+			if (holder !== null && holder.writerId === this.writerId) {
+				// Idempotent re-claim by the same instance.
+				SidecarTWLSnapshotStore.writers.set(key, this.writerId)
+				this.claimed.add(sessionId)
+				return
+			}
+			throw new TWLSnapshotError(
+				`ledger sidecar for session ${sessionId} is locked by ${holder === null ? "an unreadable holder" : `writer ${holder.writerId} (pid ${holder.pid})`}`,
+				"write_failed",
+			)
+		}
+		SidecarTWLSnapshotStore.writers.set(key, this.writerId)
+		this.claimed.add(sessionId)
+	}
+
+	release(sessionId: string): void {
+		if (!this.claimed.delete(sessionId)) return
+		const key = twlSnapshotPath(this.sessionsDir, sessionId)
+		if (SidecarTWLSnapshotStore.writers.get(key) === this.writerId) {
+			SidecarTWLSnapshotStore.writers.delete(key)
+		}
+		const lockPath = twlLockPath(this.sessionsDir, sessionId)
+		const holder = this.readLock(lockPath)
+		if (holder !== null && holder.writerId === this.writerId) {
+			try {
+				unlinkSync(lockPath)
+			} catch {
+				// The claim is already released in-process; a leftover file is
+				// reclaimable by pid-liveness, so this is not a reportable failure.
+			}
+		}
+	}
+
+	private tryCreateLock(lockPath: string, sessionId: string): boolean {
+		const payload = `${JSON.stringify({ writerId: this.writerId, pid: process.pid, at: Date.now() })}\n`
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			let fd: number | undefined
+			try {
+				fd = openSync(lockPath, "wx")
+				writeSync(fd, payload)
+				fsyncSync(fd)
+				return true
+			} catch (error) {
+				if (!isAlreadyExists(error)) {
+					throw new TWLSnapshotError(
+						`cannot create ledger lock for session ${sessionId} (${describe(error)})`,
+						"write_failed",
+					)
+				}
+				const holder = this.readLock(lockPath)
+				if (holder !== null && holder.writerId === this.writerId) return true
+				// Reclaim only a lock whose owner is demonstrably gone on THIS host.
+				if (holder !== null && isProcessAlive(holder.pid)) return false
+				try {
+					unlinkSync(lockPath)
+				} catch {
+					return false
+				}
+			} finally {
+				if (fd !== undefined) {
+					try {
+						closeSync(fd)
+					} catch {
+						// closing a descriptor we created cannot fail usefully
+					}
+				}
+			}
+		}
+		return false
+	}
+
+	private readLock(lockPath: string): { writerId: string; pid: number } | null {
+		try {
+			const parsed = JSON.parse(readFileSync(lockPath, "utf8")) as { writerId?: unknown; pid?: unknown }
+			if (typeof parsed.writerId !== "string" || typeof parsed.pid !== "number") return null
+			return { writerId: parsed.writerId, pid: parsed.pid }
+		} catch {
+			return null
+		}
 	}
 
 	read(sessionId: string): TWLSnapshotJson | null {
@@ -138,15 +288,22 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		if (!existsSync(this.sessionsDir)) {
 			mkdirSync(this.sessionsDir, { recursive: true })
 		}
-		const key = twlSnapshotPath(this.sessionsDir, snapshot.sessionId)
-		const holder = SidecarTWLSnapshotStore.writers.get(key)
-		if (holder !== undefined && holder !== this.writerId) {
+		// Writing without single-writer authority would let two coordinators
+		// interleave revisions on the same sidecar (A5).
+		if (!this.claimed.has(snapshot.sessionId)) {
 			throw new TWLSnapshotError(
-				`ledger sidecar for session ${snapshot.sessionId} is owned by writer ${holder}, not ${this.writerId}`,
+				`writer ${this.writerId} does not hold the claim for session ${snapshot.sessionId}`,
 				"write_failed",
 			)
 		}
-		SidecarTWLSnapshotStore.writers.set(key, this.writerId)
+		const key = twlSnapshotPath(this.sessionsDir, snapshot.sessionId)
+		const holder = SidecarTWLSnapshotStore.writers.get(key)
+		if (holder !== this.writerId) {
+			throw new TWLSnapshotError(
+				`ledger sidecar for session ${snapshot.sessionId} is owned by ${holder ?? "nobody"}, not ${this.writerId}`,
+				"write_failed",
+			)
+		}
 
 		const path = key
 		const temporary = `${path}.tmp-${process.pid}`

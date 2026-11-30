@@ -74,6 +74,7 @@ import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
+import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
 import { getEffectiveTerminalExecutionMode } from "./vscode-terminal-execution-mode"
@@ -419,6 +420,22 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// but a stray whitespace from an older session payload would silently
 			// collapse to the static fallback path. Empty string falls through.
 			const sessionIdForMcp = inputWithRemoteConfig.config.sessionId?.trim()
+			// ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 (W2/A1):
+			// attach the work ledger at the AUTHORITATIVE identity boundary —
+			// after the runtime allocated the session id, before autonomous
+			// execution starts, and before the tool set is built (the tool is
+			// only registered for a session that owns a binding). A new task has
+			// no id when `buildSessionConfig` runs, so this is the first point at
+			// which a ledger can legally be bound to it.
+			if (sessionIdForMcp) {
+				const currentMode = StateManager.get().getGlobalSettingsKey("mode")
+				await attachTaskWorkLedgerForStartedSession({
+					sessionId: sessionIdForMcp,
+					objective: inputWithRemoteConfig.prompt ?? null,
+					mode: currentMode === "plan" ? "plan" : "act",
+					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+				})
+			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				getTerminalManager: options.getTerminalManager,

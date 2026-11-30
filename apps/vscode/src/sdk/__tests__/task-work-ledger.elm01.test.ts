@@ -145,13 +145,19 @@ describe("Task Work Ledger — compiled Elm kernel through the production bridge
 	it("T19 the production host binding produces an admissible positive verification", async () => {
 		const reportPath = join(sessionsDir, "report.md")
 		writeFileSync(reportPath, "| R1 | ok |\n| R2 | ok |\n| R3 | ok |\n")
-		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir))
+		// V2: the evaluated predicate is DERIVED from the item's AUTHORIZED
+		// condition. No caller-supplied contract exists, so the test initializes
+		// the ledger with a machine-checkable authorized condition instead.
+		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir), {
+			completionCondition: `exists:${reportPath}`,
+		})
 		try {
-			const verified = await ledger.verifyItem("root", { kind: "artifact_exists", path: reportPath })
+			const verified = await ledger.verifyItem("root")
 			expect(verified.kind).toBe("committed")
 			const root = ledger.model().items.find((candidate) => candidate.itemId === "root")
 			expect(root?.state).toBe("verified")
 			expect(root?.receipts.at(-1)?.source).toBe("host_observation")
+			expect(root?.receipts.at(-1)?.conditionId).toBe(`cond:exists:${reportPath}`)
 
 			const completion = await ledger.evaluateCompletion()
 			expect(completion.kind).toBe("committed")
@@ -168,14 +174,12 @@ describe("Task Work Ledger — compiled Elm kernel through the production bridge
 		// The file exists — a tool that wrote it would have "succeeded" — but the
 		// required structure is absent.
 		writeFileSync(reportPath, "| R1 | ok |\n")
-		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir))
+		const markers = Array.from({ length: 10 }, (_, index) => `| R${index + 1} | ok |`).join("|")
+		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir), {
+			completionCondition: `structure:${reportPath}:${markers}`,
+		})
 		try {
-			const attempted = await ledger.verifyItem("root", {
-				kind: "artifact_structure",
-				path: reportPath,
-				requiredMarkers: ["| R"],
-				minMatchesPerMarker: 10,
-			})
+			const attempted = await ledger.verifyItem("root")
 			expect(attempted.kind).toBe("committed")
 			const root = ledger.model().items.find((candidate) => candidate.itemId === "root")
 			expect(root?.state).not.toBe("verified")
@@ -194,7 +198,7 @@ describe("Task Work Ledger — compiled Elm kernel through the production bridge
 	it("semantic claims are UNAVAILABLE, never structurally verified", async () => {
 		const ledger = await openWithStore(new SidecarTWLSnapshotStore(sessionsDir))
 		try {
-			const outcome = await ledger.verifyItem("root", { kind: "semantic_claim", claim: "the analysis is correct" })
+			const outcome = await ledger.verifyItem("root")
 			expect(outcome.kind).toBe("committed")
 			const root = ledger.model().items.find((candidate) => candidate.itemId === "root")
 			expect(root?.state).toBe("awaiting_verification")
@@ -395,16 +399,18 @@ describe("Task Work Ledger — session seam", () => {
 			expect(item?.state).toBe("awaiting_verification")
 			expect(item?.receipts.at(-1)?.verdict).toBe("unavailable")
 
-			// An item with resolvable evidence references IS machine-checkable.
-			// (The kernel keeps the item in `awaiting_verification` after an
-			// `unavailable` verdict, so it must be explicitly re-selected before
-			// another verification request — no silent re-request.)
+			// An item with evidence references but NO authorized condition remains
+			// unverifiable: evidence references are an observation about what the
+			// item mentions, not a completion condition (V1). Attaching a real,
+			// resolvable artifact must never manufacture a pass.
 			await binding.coordinator.observeProgress("i1", [reportPath], true)
+			expect(binding.verificationContractFor("i1").kind).toBe("semantic_claim")
 			await binding.coordinator.selectItem("i1")
-			const verified = await binding.verifyItem("i1")
-			expect(verified.kind).toBe("committed")
+			const second = await binding.verifyItem("i1")
+			expect(second.kind).toBe("committed")
 			const after = binding.coordinator.model().items.find((candidate) => candidate.itemId === "i1")
-			expect(after?.state).toBe("verified")
+			expect(after?.state).toBe("awaiting_verification")
+			expect(after?.receipts.at(-1)?.verdict).toBe("unavailable")
 		} finally {
 			binding.dispose()
 		}
@@ -738,14 +744,14 @@ describe("AMENDMENT-01 discriminators — lifecycle and quantum", () => {
 
 			for (const child of ["i1a", "i1b"]) {
 				expect((await ledger.selectItem(child)).kind).toBe("committed")
-				const childOutcome = await ledger.verifyItem(child, { kind: "artifact_exists", path: report })
+				const childOutcome = await ledger.verifyItem(child)
 				expect(childOutcome.kind).toBe("committed")
 			}
 
 			// Both children resolved: the PARENT is now verifiable — and only then.
 			// `verifyItem` issues the request itself, so the parent's ORIGINAL
 			// condition is what the receipt answers.
-			const verified = await ledger.verifyItem("i1", { kind: "artifact_exists", path: report })
+			const verified = await ledger.verifyItem("i1")
 			expect(verified.kind).toBe("committed")
 			const parent = ledger.model().items.find((item) => item.itemId === "i1")
 			expect(parent?.state).toBe("verified")

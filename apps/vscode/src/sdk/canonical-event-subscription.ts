@@ -39,9 +39,11 @@
  * `apps/vscode/src/sdk/SdkController.ts:1661`.
  */
 import type { AgentRuntimeEvent } from "@cline/shared"
+import { Logger } from "@/shared/services/Logger"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
 import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import type { TaskShadowHostWiring } from "./task-state-shadow-host-wiring"
+import { feedTaskWorkLedgerRuntimeRound, publishTaskWorkLedgerProjection } from "./task-work-ledger/session-host"
 
 export type Unsubscribe = () => void
 
@@ -120,6 +122,35 @@ export function subscribeCanonicalRuntimeEventsToShadow(
 					})
 				}
 			}
+		}
+		// ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 (W5):
+		// charge the runtime's OWN round identity to the ledger, at the actual
+		// production event boundary. `turn-started` carries `iteration`, which is
+		// the runtime's own definition of a chargeable round. The committed effect
+		// is CONSUMED here: a `yield_to_parent` is the scheduling boundary, and the
+		// new projection is published so the task loop can regain scheduling
+		// authority while the unfinished objective stays conserved.
+		if (event.type === "turn-started" && typeof event.iteration === "number") {
+			const iteration = event.iteration
+			void Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, iteration))
+				.then((disposition) => {
+					if (disposition === null) return
+					if (!disposition.charged) {
+						// Not retried: repeated stagnation must not authorize unbounded
+						// automatic execution.
+						return
+					}
+					const effect = disposition.effect
+					if (effect?.kind === "yield_to_parent") {
+						Logger.log(
+							`[TWL] execution quantum expired at round ${iteration} (${effect.disposition}); scheduling authority returns to the task loop`,
+						)
+					}
+					publishTaskWorkLedgerProjection(sessionId)
+				})
+				.catch((error) => {
+					Logger.warn(`[TWL] round ${iteration} observation failed: ${String(error)}`)
+				})
 		}
 		wiring.observeCanonicalRuntimeEvent({
 			origin: "RUNTIME_CANONICAL",

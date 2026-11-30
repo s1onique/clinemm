@@ -35,17 +35,24 @@ import {
 	type TWLSnapshotJson,
 	type TWLStepResult,
 } from "./elm-bridge"
-import {
-	defaultVerificationDeps,
-	type TWLHostVerificationDeps,
-	type TWLVerificationContract,
-	verifyItemContract,
-} from "./host-verification"
+import { contractForItem, defaultVerificationDeps, type TWLHostVerificationDeps, verifyItemContract } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export type { TWLItemSpecInput, TWLOpenOptions, TWLOpOutcome } from "./contracts"
 export { snapshotValid, TWLIdentityError, TWLReconciliationRequiredError } from "./contracts"
+
+/**
+ * Exact identity of a committed snapshot.
+ *
+ * The Elm codec emits a stable field order, so a canonical string comparison is
+ * an exact comparison. Used to distinguish "the write did not land" (identical
+ * state at the same revision) from "a DIFFERENT state exists at that revision"
+ * (conflicting durable state).
+ */
+function sameSnapshot(a: TWLSnapshotJson, b: TWLSnapshotJson): boolean {
+	return JSON.stringify(a) === JSON.stringify(b)
+}
 
 export class TaskWorkLedgerCoordinator {
 	private constructor(
@@ -65,6 +72,29 @@ export class TaskWorkLedgerCoordinator {
 	private ambiguousCause: string | null = null
 
 	/**
+	 * The last revision at which the ENGINEERING state (items, selection,
+	 * dispositions) actually changed.
+	 *
+	 * Round charging is an ACCOUNTING observation: it commits a durable snapshot
+	 * and therefore advances `revision`, but it does not change what the task
+	 * owes. A model can only observe revisions through tool results, and a round
+	 * is charged in the same turn BEFORE its tool call runs — so if proposals were
+	 * checked against `revision`, every proposal would be stale by construction.
+	 *
+	 * Proposals are therefore checked against this value. It is a projection of
+	 * the committed snapshot history (no second reducer, no new authority): it
+	 * advances exactly when an engineering transition commits, and never for a
+	 * round charge. A proposal formed against an older ENGINEERING state is still
+	 * refused, so nothing is silently rebased.
+	 */
+	private engineeringRevision: number = 0
+
+	/** The revision of the last engineering (non-accounting) transition. */
+	engineeringRevisionValue(): number {
+		return this.engineeringRevision
+	}
+
+	/**
 	 * Open the ledger for a task: restore the committed snapshot when one
 	 * exists, otherwise initialize from the task contract.
 	 *
@@ -80,6 +110,23 @@ export class TaskWorkLedgerCoordinator {
 	static async open(options: TWLOpenOptions): Promise<TaskWorkLedgerCoordinator> {
 		const kernel = loadTaskWorkLedgerKernel(options.kernelPath ?? resolveTaskWorkLedgerKernelPath())
 		const deps = options.verificationDeps ?? defaultVerificationDeps()
+		// Single-writer authority is acquired BEFORE the first read, so two
+		// coordinators cannot both observe the same committed revision and then
+		// interleave writes (A5, A4). Stores that model no lock simply omit it.
+		options.store.claim?.(options.sessionId)
+		try {
+			return await TaskWorkLedgerCoordinator.openClaimed(options, kernel, deps)
+		} catch (error) {
+			options.store.release?.(options.sessionId)
+			throw error
+		}
+	}
+
+	private static async openClaimed(
+		options: TWLOpenOptions,
+		kernel: TaskWorkLedgerKernel,
+		deps: TWLHostVerificationDeps,
+	): Promise<TaskWorkLedgerCoordinator> {
 		const snapshot = options.store.read(options.sessionId)
 
 		if (snapshot) {
@@ -96,7 +143,10 @@ export class TaskWorkLedgerCoordinator {
 			if (step.effect.kind === "refuse_transition") {
 				throw new TWLIdentityError(`kernel refused snapshot restore: ${step.effect.violation}`)
 			}
-			return new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, true)
+			const restored = new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, true)
+			// Adopting durable state establishes the engineering baseline.
+			restored.engineeringRevision = step.model.revision
+			return restored
 		}
 
 		// No snapshot. If the durable marker says this session was already
@@ -124,7 +174,7 @@ export class TaskWorkLedgerCoordinator {
 		}
 		const coordinator = new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, false)
 		// Initialization itself is a persistence obligation.
-		const committed = coordinator.commitCandidate(step)
+		const committed = coordinator.commitCandidate(step, true)
 		if (committed) {
 			return coordinator
 		}
@@ -144,7 +194,11 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	dispose(): void {
-		this.kernel.dispose()
+		try {
+			this.store.release?.(this.committed.sessionId)
+		} finally {
+			this.kernel.dispose()
+		}
 	}
 
 	// -- operations ---------------------------------------------------------
@@ -239,17 +293,22 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	/**
-	 * Bind a host verification contract to per-item verification.
+	 * Request and evaluate verification for an item.
+	 *
+	 * The evaluated predicate is DERIVED INSIDE this seam from the committed
+	 * item's authorized condition; there is no caller-supplied contract, so a
+	 * host caller cannot attach a verdict about one condition to an item whose
+	 * condition is different (V2).
 	 *
 	 * The request is a kernel transition; the verdict is a real host observation;
 	 * only the kernel may promote the item. When the contract cannot be
 	 * evaluated the verdict is `unavailable` and the item stays outstanding.
 	 *
 	 * Both the authorized condition identity and the exact request identity come
-	 * from the COMMITTED model — the caller cannot supply them, so a receipt can
-	 * never be retargeted at a different condition or a different request.
+	 * from the COMMITTED model, so a receipt can never be retargeted at a
+	 * different condition or a different request.
 	 */
-	async verifyItem(itemId: string, contract: TWLVerificationContract): Promise<TWLOpOutcome> {
+	async verifyItem(itemId: string): Promise<TWLOpOutcome> {
 		const current = this.committed.items.find((item) => item.itemId === itemId)
 		if (!current) {
 			return {
@@ -259,6 +318,7 @@ export class TaskWorkLedgerCoordinator {
 				projection: this.projection,
 			}
 		}
+		const contract = contractForItem(current)
 		const attempt = current.receipts.length + 1
 		const requested = await this.requestVerification(itemId)
 		if (requested.kind === "refused" || requested.kind === "commit_failed") {
@@ -362,7 +422,7 @@ export class TaskWorkLedgerCoordinator {
 			}
 		}
 
-		if (!this.commitCandidate(step)) {
+		if (!this.commitCandidate(step, String(operation.tag) !== "record_round")) {
 			return {
 				kind: "commit_failed",
 				cause: "persistence acknowledgement did not match the candidate",
@@ -388,7 +448,7 @@ export class TaskWorkLedgerCoordinator {
 	 * no dependent effect runs, and further mutation is refused until
 	 * `reconcile()` re-reads the store.
 	 */
-	private commitCandidate(step: TWLStepResult): boolean {
+	private commitCandidate(step: TWLStepResult, advancesEngineering: boolean): boolean {
 		const candidate = step.model
 		const expectedTransitionId =
 			step.effect.kind === "persist_snapshot"
@@ -412,6 +472,7 @@ export class TaskWorkLedgerCoordinator {
 		}
 		this.committed = candidate
 		this.projection = step.projection
+		if (advancesEngineering) this.engineeringRevision = candidate.revision
 		return true
 	}
 
@@ -468,6 +529,13 @@ export class TaskWorkLedgerCoordinator {
 			return fail("durable ledger snapshot does not satisfy the snapshot invariants")
 		}
 		if (durable.revision === previous.revision) {
+			// Revision equality is NOT enough: the durable state must be the EXACT
+			// previously committed snapshot. A different snapshot at the same
+			// revision is conflicting durable state, and adopting it would silently
+			// manufacture a different committed state under one revision.
+			if (!sameSnapshot(durable, previous)) {
+				return fail(`durable revision ${durable.revision} conflicts with the committed snapshot at that revision`)
+			}
 			this.ambiguousCause = null
 			return {
 				kind: "not_persisted",

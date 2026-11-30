@@ -1219,31 +1219,46 @@ async function resolveTaskWorkLedgerAttachment(input: {
 	sessionId?: string
 	prompt?: string
 	mode: Mode
+	cwd?: string
 }): Promise<TWLRecoveryAttachment | null> {
-	if (!isTaskWorkLedgerEnabled()) {
-		return null
-	}
-	// TWL is scoped to ACT mode, exactly like R1/R2: in PLAN mode the agent is
-	// explicitly forbidden to execute, so there is no execution quantum to own.
-	if (input.mode === "plan") {
-		return null
-	}
 	const sessionId = input.sessionId?.trim()
-	if (!sessionId) {
-		// A NEW task has no id yet, so no ledger can be bound to it here. That is
-		// "not attached", not "expected" — the id is allocated later.
+	const requested = isTaskWorkLedgerEnabled()
+
+	// A3: inspect EXISTING DURABLE TWL AUTHORITY first, INDEPENDENT of the
+	// operator flag. A task whose ledger was initialized is a TWL task; turning
+	// the opt-in flag off afterwards must not silently hand it back to the
+	// legacy path (that would replace its engineering authority without a
+	// transition).
+	let expected = false
+	if (sessionId) {
+		const inspector = new SidecarTWLSnapshotStore(resolveSessionDataDir())
+		try {
+			expected = inspector.read(sessionId) !== null || inspector.hasInitializationMarker?.(sessionId) === true
+		} catch {
+			// A corrupt sidecar, or a marker without a snapshot, belongs to an
+			// already-initialized ledger. Fail closed rather than treat it as new.
+			expected = true
+		}
+	}
+
+	if (!requested && !expected) {
 		return null
 	}
 
-	const sessionsDir = resolveSessionDataDir()
-	const store = new SidecarTWLSnapshotStore(sessionsDir)
-	let expected = false
-	try {
-		expected = store.read(sessionId) !== null || store.hasInitializationMarker(sessionId)
-	} catch {
-		// A corrupt sidecar, or a marker without a snapshot, belongs to an
-		// already-initialized ledger. Fail closed rather than treat it as new.
-		expected = true
+	if (input.mode === "plan") {
+		// PLAN mode has no execution quantum to own, so no binding is attached.
+		// It still reports existing authority so the predecessor R2 architecture
+		// is not substituted for a TWL task.
+		return expected ? { attached: false, expected: true } : null
+	}
+
+	if (!sessionId) {
+		// A1: a NEW task has no authoritative identity yet, so no ledger can be
+		// bound here. Attachment happens at the identity boundary, once the
+		// runtime has allocated the session id (see attachTaskWorkLedgerForSession).
+		// `pending` keeps the predecessor R2 architecture from ALSO being attached
+		// in the meantime.
+		return requested ? { attached: false, pending: true } : null
 	}
 
 	const objective = (input.prompt ?? "").trim()
@@ -1258,13 +1273,24 @@ async function resolveTaskWorkLedgerAttachment(input: {
 			taskId: sessionId,
 			objective,
 			completionCondition: null,
-			sessionsDir,
+			sessionsDir: resolveSessionDataDir(),
+			workspaceRoots: input.cwd ? [input.cwd] : undefined,
 			enabled: true,
 		})
 		return { attached: binding !== null, expected }
 	} catch (error) {
 		Logger.error(`[TWL] ledger unavailable for session ${sessionId}`, error)
-		return { attached: false, expected }
+		if (expected) {
+			// A2: an initialized TWL task whose durable state cannot be loaded must
+			// NOT proceed into autonomous execution without a replacement ledger.
+			// There is no authorized substitute for its engineering authority.
+			throw new Error(
+				`[TWL] refusing to start session ${sessionId}: its durable work ledger is unavailable (${
+					error instanceof Error ? error.message : String(error)
+				})`,
+			)
+		}
+		return { attached: false, expected: false }
 	}
 }
 
@@ -1638,6 +1664,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		sessionId: input.sessionId,
 		prompt: input.prompt,
 		mode,
+		cwd,
 	})
 
 	const config: CoreSessionConfig = {

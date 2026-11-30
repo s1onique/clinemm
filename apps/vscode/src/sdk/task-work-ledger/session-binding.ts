@@ -22,10 +22,18 @@
 
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { TaskWorkLedgerCoordinator, type TWLItemSpecInput, type TWLOpenOptions } from "./coordinator"
-import type { TWLProjectionJson, TWLWorkItemJson } from "./elm-bridge"
-import { defaultVerificationDeps, type TWLHostVerificationDeps, type TWLVerificationContract } from "./host-verification"
+import type { TWLProjectionJson } from "./elm-bridge"
+import {
+	contractForItem,
+	defaultVerificationDeps,
+	parseMachineCheckableCondition,
+	type TWLHostVerificationDeps,
+	type TWLVerificationContract,
+} from "./host-verification"
 import { isTaskWorkLedgerEnabled, renderLedgerSuffix } from "./projection"
 import { SidecarTWLSnapshotStore, type TWLSnapshotStore } from "./snapshot-store"
+
+export { contractForItem, parseMachineCheckableCondition }
 
 export interface TWLSessionBindingOptions {
 	readonly sessionId: string
@@ -37,6 +45,12 @@ export interface TWLSessionBindingOptions {
 	readonly sessionsDir?: string
 	readonly store?: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
+	/**
+	 * Authorized roots for host verification (the workspace). When supplied, a
+	 * model-proposed `exists:`/`structure:` condition can only observe files
+	 * inside them (V3).
+	 */
+	readonly workspaceRoots?: readonly string[]
 	readonly enabled?: boolean
 }
 
@@ -49,6 +63,13 @@ export interface TWLRecoveryAttachment {
 	 * the predecessor architecture because loading failed.
 	 */
 	readonly expected?: boolean
+	/**
+	 * True when TWL was REQUESTED for a task whose authoritative identity does not
+	 * exist yet (a brand-new task). The ledger is attached later, at the identity
+	 * boundary, so the predecessor architecture must not be attached in the
+	 * meantime — two recovery architectures must never run for one activation.
+	 */
+	readonly pending?: boolean
 }
 
 /**
@@ -61,6 +82,8 @@ export interface TWLRecoveryAttachment {
  *
  *   - `null` / `{ attached: false }`  → R2 stays available (the incumbent path);
  *   - `{ attached: true }`            → R2 is suppressed for this activation;
+ *   - `{ pending: true }`             → R2 is suppressed: the ledger will attach
+ *     once the session identity exists, and it fails closed if it cannot;
  *   - `{ attached: false, expected: true }` → ALSO suppressed: this is an
  *     already-initialized TWL task whose ledger failed to load. Substituting the
  *     predecessor architecture would silently change the task's engineering
@@ -69,6 +92,7 @@ export interface TWLRecoveryAttachment {
 export function allowsBoundedObjectiveRecovery(attachment: TWLRecoveryAttachment | null = null): boolean {
 	if (attachment === null) return true
 	if (attachment.expected === true) return false
+	if (attachment.pending === true) return false
 	return !attachment.attached
 }
 
@@ -98,10 +122,8 @@ export class TaskWorkLedgerSessionBinding {
 	/**
 	 * Derive the host verification contract for an item.
 	 *
-	 * Only machine-checkable observations are offered. Evidence references are
-	 * the one thing the host can resolve without interpreting prose, so they are
-	 * used when present; otherwise the contract is explicitly a semantic claim,
-	 * which the verifier answers `unavailable`.
+	 * Delegates to the trusted seam: only a machine-checkable AUTHORIZED
+	 * condition (or an explicit `unavailable` semantic claim) can be produced.
 	 */
 	verificationContractFor(itemId: string): TWLVerificationContract {
 		const item = this.coordinator.model().items.find((candidate) => candidate.itemId === itemId)
@@ -112,68 +134,12 @@ export class TaskWorkLedgerSessionBinding {
 	}
 
 	verifyItem(itemId: string) {
-		return this.coordinator.verifyItem(itemId, this.verificationContractFor(itemId))
+		return this.coordinator.verifyItem(itemId)
 	}
 
 	dispose(): void {
 		this.coordinator.dispose()
 	}
-}
-
-/**
- * Derive the host verification contract for an item from its AUTHORIZED
- * verification condition.
- *
- * The original completion condition is immutable and is the ONLY thing that may
- * define what verifies the item. Evidence references are an observation of what
- * the item mentions — they are NOT a substitute for the condition, so:
- *
- *   1. a machine-checkable authorized condition (`exists:<path>`,
- *      `structure:<path>:<markers>`) is evaluated against exactly that condition;
- *   2. any other authorized condition is a SEMANTIC claim, answered
- *      `unavailable` — never `verified`;
- *   3. only an item with NO authorized condition may fall back to resolving its
- *      evidence references.
- *
- * This is what stops "attach an unrelated existing file" from turning an unmet
- * semantic completion condition into a passing verification.
- */
-export function contractForItem(item: TWLWorkItemJson): TWLVerificationContract {
-	const condition = item.verificationCondition
-	if (condition !== null) {
-		const parsed = parseMachineCheckableCondition(condition)
-		return parsed ?? { kind: "semantic_claim", claim: condition }
-	}
-	if (item.evidenceRefs.length > 0) {
-		return { kind: "evidence_refs_resolve", refs: item.evidenceRefs }
-	}
-	return { kind: "semantic_claim", claim: `completion of ${item.itemId}` }
-}
-
-/**
- * Parse the small, closed grammar of machine-checkable authorized conditions.
- *
- * Anything that does not match is NOT machine-checkable — there is deliberately
- * no heuristic interpretation of prose.
- */
-export function parseMachineCheckableCondition(condition: string): TWLVerificationContract | null {
-	const trimmed = condition.trim()
-	const exists = /^exists:\s*(.+)$/i.exec(trimmed)
-	if (exists) {
-		return { kind: "artifact_exists", path: exists[1].trim() }
-	}
-	const structure = /^structure:\s*(.+?)\s*:\s*(.+)$/is.exec(trimmed)
-	if (structure) {
-		const markers = structure[2]
-			.split("|")
-			.map((marker) => marker.trim())
-			.filter((marker) => marker.length > 0)
-		if (markers.length === 0) {
-			return null
-		}
-		return { kind: "artifact_structure", path: structure[1].trim(), requiredMarkers: markers }
-	}
-	return null
 }
 
 /**
@@ -196,7 +162,7 @@ export async function openTaskWorkLedgerForSession(
 		roundLimit: options.roundLimit ?? 8,
 		items: options.items ?? [],
 		store,
-		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(),
+		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(options.workspaceRoots),
 	}
 	const coordinator = await TaskWorkLedgerCoordinator.open(openOptions)
 	return new TaskWorkLedgerSessionBinding(coordinator, options.taskId)

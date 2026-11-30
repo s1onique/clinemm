@@ -30,28 +30,84 @@ if (!ports.inbound || !ports.outbound) {
 }
 
 const received = []
-const send = (value) => ports.inbound.send(value)
+/**
+ * The CURRENT port envelope (AMENDMENT-01 D2): the kernel is STATELESS across
+ * operations, so every operation must carry the committed snapshot it is
+ * evaluated against, plus a unique `opId`. This script plays the host's role and
+ * tracks the last committed model itself.
+ */
+let committed = null
+let opCounter = 0
+const send = (operation) => {
+	opCounter += 1
+	const opId = `${operation.tag}#${opCounter}`
+	const carriesOwnBase = operation.tag === "initialize" || operation.tag === "restore_snapshot"
+	ports.inbound.send({
+		...operation,
+		opId,
+		...(carriesOwnBase || committed === null ? {} : { snapshot: committed }),
+		...(carriesOwnBase ? {} : { expectRevision: expectRevisionFor(operation) }),
+	})
+}
+
+/** The revision the host has committed so far (what a proposal is formed against). */
+function expectRevisionFor(operation) {
+	if (operation.tag === "evaluate_completion") return undefined
+	return committed === null ? 1 : committed.revision
+}
+
 ports.outbound.subscribe((v) => {
 	received.push(v)
-	if (v.kind !== "ready") return
-	// Drive a bounded sequence: initialize, select, checkpoint, quantum yield,
-	// then a completion evaluation that MUST be held (work is unfinished).
-	send({
-		tag: "initialize",
-		sessionId: "session-1",
-		taskId: "task-1",
-		objective: "produce a falsification report",
-		roundLimit: 8,
-		items: [{ itemId: "item-a", title: "gather evidence" }],
-	})
-	send({ tag: "select_item", expectRevision: 1, itemId: "item-a" })
-	send({ tag: "observe_progress", expectRevision: 2, itemId: "item-a", evidenceRefs: ["grep:10-rows"], evidenceBearing: true })
-	send({ tag: "observe_progress", expectRevision: 3, itemId: "item-a", evidenceRefs: ["grep:10-rows"], evidenceBearing: true })
-	send({ tag: "checkpoint_item", expectRevision: 3, itemId: "item-a", checkpointId: "cp-1", summary: "matrix assembled", evidenceRefs: ["grep:10-rows"], nextAction: "verify matrix" })
-	send({ tag: "yield_quantum", expectRevision: 4, itemId: "item-a", disposition: "yield" })
-	send({ tag: "evaluate_completion" })
-	send({ tag: "not_a_real_tag" })
+	if (v.kind === "state" && v.model) {
+		// Adopt the candidate the host would durably commit, then drive the NEXT
+		// operation against it — exactly what the production coordinator does.
+		committed = v.model
+		advance()
+		return
+	}
+	if (v.kind === "decode_error") {
+		// A rejected envelope is still a terminal answer for that step.
+		advance()
+		return
+	}
+	if (v.kind === "ready") advance()
 })
+
+/** The bounded sequence, sent one operation per answer. */
+const steps = [
+	() =>
+		send({
+			tag: "initialize",
+			sessionId: "session-1",
+			taskId: "task-1",
+			objective: "produce a falsification report",
+			roundLimit: 8,
+			items: [{ itemId: "item-a", title: "gather evidence" }],
+		}),
+	() => send({ tag: "select_item", itemId: "item-a" }),
+	() => send({ tag: "observe_progress", itemId: "item-a", evidenceRefs: ["grep:10-rows"], evidenceBearing: true }),
+	// Replaying the same observation must be a no_effect, not a second bump.
+	() => send({ tag: "observe_progress", itemId: "item-a", evidenceRefs: ["grep:10-rows"], evidenceBearing: true }),
+	() =>
+		send({
+			tag: "checkpoint_item",
+			itemId: "item-a",
+			checkpointId: "cp-1",
+			summary: "matrix assembled",
+			evidenceRefs: ["grep:10-rows"],
+			nextAction: "verify matrix",
+		}),
+	() => send({ tag: "yield_quantum", itemId: "item-a", disposition: "yield" }),
+	() => send({ tag: "evaluate_completion" }),
+	() => send({ tag: "not_a_real_tag" }),
+]
+
+let stepIndex = 0
+function advance() {
+	const step = steps[stepIndex]
+	stepIndex += 1
+	if (step) step()
+}
 
 setTimeout(() => {
 	const states = received.filter((v) => v.kind === "state")

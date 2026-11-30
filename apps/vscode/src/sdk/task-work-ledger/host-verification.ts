@@ -28,6 +28,7 @@
 
 import { createHash } from "node:crypto"
 import fs from "node:fs"
+import path from "node:path"
 
 export type TWLVerificationContract =
 	| { kind: "artifact_exists"; path: string }
@@ -48,24 +49,126 @@ export interface TWLHostVerificationDeps {
 	exists(path: string): boolean
 	readText(path: string): string | null
 	resolveEvidenceRef(ref: string): boolean
+	/**
+	 * Authorized roots for filesystem observation.
+	 *
+	 * A condition such as `exists:/etc/passwd` is a MODEL PROPOSAL about what
+	 * would verify its own work. Without this bound the default verifier would
+	 * happily stat any path the process can reach, which is an unrestricted
+	 * filesystem capability handed to a proposal (V3). When roots are declared,
+	 * every observed path must resolve INSIDE one of them.
+	 *
+	 * Omitted only by callers that deliberately operate outside a workspace
+	 * scope (tests, in-repo fixtures).
+	 */
+	readonly allowedRoots?: readonly string[]
 }
 
-export function defaultVerificationDeps(): TWLHostVerificationDeps {
+/**
+ * Whether `candidate` resolves inside one of `roots`.
+ *
+ * A sibling whose name merely shares a prefix (`/ws/app` vs `/ws/app-secret`)
+ * is NOT inside: containment is decided on resolved path segments, not on a
+ * string prefix.
+ */
+export function pathWithinRoots(candidate: string, roots: readonly string[]): boolean {
+	if (roots.length === 0) return true
+	let resolved: string
+	try {
+		resolved = path.resolve(candidate)
+	} catch {
+		return false
+	}
+	for (const root of roots) {
+		const resolvedRoot = path.resolve(root)
+		if (resolved === resolvedRoot) return true
+		const relative = path.relative(resolvedRoot, resolved)
+		if (relative.length > 0 && !relative.startsWith("..") && !path.isAbsolute(relative)) {
+			return true
+		}
+	}
+	return false
+}
+
+export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHostVerificationDeps {
+	const roots = allowedRoots === undefined ? undefined : Object.freeze([...allowedRoots])
+	const authorized = (candidate: string): boolean => roots === undefined || pathWithinRoots(candidate, roots)
 	return {
-		exists: (path) => fs.existsSync(path),
-		readText: (path) => {
+		...(roots === undefined ? {} : { allowedRoots: roots }),
+		exists: (candidate) => authorized(candidate) && fs.existsSync(candidate),
+		readText: (candidate) => {
+			if (!authorized(candidate)) return null
 			try {
-				return fs.readFileSync(path, "utf8")
+				return fs.readFileSync(candidate, "utf8")
 			} catch {
 				return null
 			}
 		},
-		resolveEvidenceRef: (ref) => fs.existsSync(ref),
+		resolveEvidenceRef: (ref) => authorized(ref) && fs.existsSync(ref),
 	}
 }
 
 export function contractDigest(contract: TWLVerificationContract): string {
 	return createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 24)
+}
+
+/**
+ * Derive the host verification contract for an item from its AUTHORIZED
+ * verification condition.
+ *
+ * This lives in the TRUSTED verification seam on purpose. The evaluated
+ * predicate must be derived here from committed state — not supplied by a
+ * caller — so a host caller cannot attach a verdict about condition A to an item
+ * whose condition is B (V2).
+ *
+ * The original completion condition is immutable and is the ONLY thing that may
+ * define what verifies the item:
+ *
+ *   1. a machine-checkable authorized condition (`exists:<path>`,
+ *      `structure:<path>:<markers>`) is evaluated against exactly that condition;
+ *   2. any other authorized condition is a SEMANTIC claim, answered
+ *      `unavailable` — never `verified`;
+ *   3. an item with NO authorized condition is also `unavailable`. Evidence
+ *      references are an observation of what the item mentions, NOT a completion
+ *      condition, so attaching an unrelated existing artifact can never turn an
+ *      undeclared condition into a passing verification (V1).
+ */
+export function contractForItem(item: {
+	readonly itemId: string
+	readonly verificationCondition: string | null
+}): TWLVerificationContract {
+	const condition = item.verificationCondition
+	if (condition === null) {
+		return { kind: "semantic_claim", claim: `no authorized completion condition for ${item.itemId}` }
+	}
+	const parsed = parseMachineCheckableCondition(condition)
+	return parsed ?? { kind: "semantic_claim", claim: condition }
+}
+
+/**
+ * Parse the small, closed grammar of machine-checkable authorized conditions.
+ *
+ * Anything that does not match is NOT machine-checkable — there is deliberately
+ * no heuristic interpretation of prose.
+ */
+export function parseMachineCheckableCondition(condition: string): TWLVerificationContract | null {
+	const trimmed = condition.trim()
+	const exists = /^exists:\s*(.+)$/i.exec(trimmed)
+	if (exists) {
+		return { kind: "artifact_exists", path: exists[1].trim() }
+	}
+	const structure = /^structure:\s*(.+?)\s*:\s*(.+)$/is.exec(trimmed)
+	if (structure) {
+		const markers = structure[2]
+			.split("|")
+			.map((marker) => marker.trim())
+			.filter((marker) => marker.length > 0)
+		if (markers.length === 0) {
+			return null
+		}
+		return { kind: "artifact_structure", path: structure[1].trim(), requiredMarkers: markers }
+	}
+	return null
 }
 
 /**
