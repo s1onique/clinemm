@@ -363,5 +363,3 @@ they were recomputed after the commit hooks ran and matched exactly.
    construction); the no-retry property is therefore structural
    (boundary-scoped `continuationAttempted`) and no retry infrastructure was
    added.
-
-Restoring the correction returns 24/24. The correction is load-bearing.

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01-CORRECTED",
+  "kind": "file",
+  "title": "TWL live protocol effectiveness amendment 01 — evidence manifest (corrected digest binding)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01/EVIDENCE.md",
+  "sha256": "8bf53dab843f7b9c15e56f92ea07c23451b19498eae9222df471084564ce63f7",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 18987,
+  "source_head": "9aab7e9b2046c4a4bc7c05f557951d168a155b69",
+  "verified": true
+}

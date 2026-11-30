@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 99,
+  "revision": 101,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -383,7 +383,7 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01-CORRECTED",
       "quality": "verified",
       "class": "review"
     }
@@ -397,6 +397,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01",
-  "correction_note": "W0: source_head was mis-recorded as ENTRY_HEAD 76ac6523f; the executed subject was 3ba6be84a. Association withdrawn; artifact preserved."
+  "correction_actor": "ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01",
+  "correction_note": "withdrawing to re-bind the artifact digest after the evidence manifest was corrected; the artifact identity is unchanged"
 }
