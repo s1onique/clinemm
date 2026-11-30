@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 105,
+  "revision": 106,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -401,6 +401,12 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01",
       "quality": "verified",
       "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and exactly one mutation token, and the production beforeModel seam consumes it"
     }
   ],
   "provenance": {

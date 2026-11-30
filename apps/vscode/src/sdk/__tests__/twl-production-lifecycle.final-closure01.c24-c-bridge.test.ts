@@ -302,21 +302,27 @@ async function settle(promises: Array<Promise<unknown>>): Promise<void> {
 	await Promise.allSettled(promises)
 }
 
-async function buildHarness(decide: (request: AgentModelRequest, call: number) => AgentModelEvent[]): Promise<Harness> {
+async function buildHarness(
+	decide: (request: AgentModelRequest, call: number) => AgentModelEvent[],
+	options: { readonly ledger?: boolean } = {},
+): Promise<Harness> {
+	const withLedger = options.ledger ?? true
 	const workspace = path.join(isolationDir, "workspace")
 	fs.mkdirSync(workspace, { recursive: true })
 	const sessionsDir = path.join(isolationDir, "sessions")
 	fs.mkdirSync(sessionsDir, { recursive: true })
 
-	const binding = await attachTaskWorkLedgerForStartedSession({
-		sessionId: SESSION_ID,
-		objective: OBJECTIVE,
-		mode: "act",
-		completionCondition: null,
-		sessionsDir,
-		workspaceRoots: [workspace],
-	})
-	expect(binding).not.toBeNull()
+	if (withLedger) {
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId: SESSION_ID,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(binding).not.toBeNull()
+	}
 
 	const config = await buildSessionConfig({
 		cwd: workspace,
@@ -326,10 +332,10 @@ async function buildHarness(decide: (request: AgentModelRequest, call: number) =
 	})
 	// The production runtime builder registers the SAME two tools: the ledger
 	// tool from the attached binding and the workspace editor.
-	const twlBinding = getTaskWorkLedgerBinding(SESSION_ID)
-	expect(twlBinding).not.toBeNull()
+	const twlBinding = withLedger ? getTaskWorkLedgerBinding(SESSION_ID) : null
+	if (withLedger) expect(twlBinding).not.toBeNull()
 	const extraTools: HostExtraTools = [
-		createTaskWorkLedgerTool(twlBinding as NonNullable<typeof twlBinding>),
+		...(twlBinding ? [createTaskWorkLedgerTool(twlBinding)] : []),
 		createEditorTool(createEditorExecutor({ restrictToCwd: true }), { cwd: workspace }),
 	] as HostExtraTools
 	const baseBeforeModel = config.hooks?.beforeModel
@@ -631,6 +637,222 @@ describe("ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4", () => {
 		// 11. the restored projection still names the outstanding work.
 		expect(restoredBinding.projection().mandatoryOutstanding.length).toBeGreaterThan(0)
 		disposeTaskWorkLedgerBinding(SESSION_ID)
+	}, 120_000)
+
+	/**
+	 * ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 CORRECTION-01 (W2).
+	 *
+	 * ONE actual delivery witness, reusing THIS connected runtime: the real
+	 * production session factory (`buildSessionConfig`), the real host-owned child
+	 * selection, the real `beforeModel` hook, and the request object the model
+	 * implementation actually receives (`ScriptedModel.requests`).
+	 *
+	 * BOUNDARY, STATED HONESTLY: `AgentModelRequest` is the PROVIDER-BOUND request —
+	 * the last observable point before the transport serializes it. This test does
+	 * not observe the HTTP/SSE wire bytes, so "reaches the provider" is proven and
+	 * "reaches the wire" remains a live qualification obligation.
+	 */
+	it("delivers the active objective into the provider-bound request and follows the owner across a handoff", async () => {
+		let hostRef: LocalRuntimeHost | undefined
+		let modelCalls = 0
+		const harness = await buildHarness((request) => {
+			modelCalls += 1
+			// BUDGET: the completion gate legitimately re-drives the turn while
+			// obligations are outstanding, so this witness bounds itself instead of
+			// waiting for a terminal ledger it does not need to establish.
+			if (modelCalls > 12) {
+				void hostRef?.abort(SESSION_ID, "witness_call_budget_exhausted")
+				return stopWith("witness call budget exhausted")
+			}
+			const view = readLedgerView(request)
+			if (!view) return callTool(TASK_WORK_LEDGER_TOOL_NAME, { operation: "inspect", itemId: "root" })
+			if (!view.items.impl || !view.items.docs) {
+				return callTool(TASK_WORK_LEDGER_TOOL_NAME, {
+					operation: "propose_breakdown",
+					expectedRevision: view.revision,
+					parentItemId: "root",
+					items: [
+						{
+							itemId: "impl",
+							title: "deliver the parser implementation",
+							verificationCondition: `structure:${MODULE_NAME}:export function parseAmount`,
+						},
+						{
+							itemId: "docs",
+							title: "explain the rounding contract",
+							verificationCondition: SEMANTIC_DOCS_CONDITION,
+						},
+					],
+				})
+			}
+			if (view.activeItemId === null) {
+				return callTool(TASK_WORK_LEDGER_TOOL_NAME, {
+					operation: "select",
+					itemId: "impl",
+					expectedRevision: view.revision,
+				})
+			}
+			if (view.activeItemId === "impl") {
+				// The OWNER CHANGES without the model being told to change it.
+				return callTool(TASK_WORK_LEDGER_TOOL_NAME, {
+					operation: "select",
+					itemId: "docs",
+					expectedRevision: view.revision,
+				})
+			}
+			void hostRef?.abort(SESSION_ID, "witness_owner_change_observed")
+			return stopWith("owner change observed")
+		})
+		hostRef = harness.host
+
+		const wallClockAbort = setTimeout(() => {
+			void harness.host.abort(SESSION_ID, "witness_wall_clock_budget")
+		}, 8000)
+		try {
+			await harness.host.runTurn({ sessionId: SESSION_ID, prompt: OBJECTIVE }).catch(() => undefined)
+			await settle(harness.roundPromises)
+		} finally {
+			clearTimeout(wallClockAbort)
+		}
+
+		const requests = harness.model.requests
+		expect(requests.length).toBeGreaterThanOrEqual(4)
+		const textOf = requests.map((request) => requestText(request))
+
+		// 4. The instruction reaches the PROVIDER-BOUND request.
+		const instructed = textOf.filter((text) => text.includes("[TWL ACTIVE OBJECTIVE]"))
+		expect(instructed.length).toBeGreaterThanOrEqual(2)
+
+		// It is an APPEND: in every request that carries it, it is the last message,
+		// so the cached prefix is untouched and the cost is cache-read, not a
+		// displaced prefix.
+		for (const request of requests) {
+			const messages = request.messages as Array<{
+				role: string
+				content?: Array<{ type?: string; text?: string }>
+			}>
+			const lastMessage = messages[messages.length - 1]
+			const lastText = (lastMessage?.content ?? [])
+				.map((part) => (part?.type === "text" ? String(part.text ?? "") : ""))
+				.join("\n")
+			const anywhere = textOf[requests.indexOf(request)]
+			if (anywhere.includes("[TWL ACTIVE OBJECTIVE]")) {
+				expect(lastText).toContain("[TWL ACTIVE OBJECTIVE]")
+				expect(lastMessage?.role).toBe("user")
+			}
+		}
+
+		// 6. A HOST-OWNED OWNER CHANGE updates the instruction in a later request.
+		const owners = textOf.map((text) => /Active item: ([^\s]+)/.exec(text)?.[1] ?? null)
+		const firstImpl = owners.indexOf("impl")
+		const firstDocs = owners.indexOf("docs")
+		expect(firstImpl, `owners=${owners.join(",")}`).toBeGreaterThanOrEqual(0)
+		expect(firstDocs, `owners=${owners.join(",")}`).toBeGreaterThan(firstImpl)
+		// Before any selection the quantum is ownerless and nothing is injected.
+		expect(owners.slice(0, firstImpl).every((owner) => owner === null)).toBe(true)
+
+		// 5. The CURRENT mutation token survives into the request, and it is the
+		// SAME token the model's most recent ledger result carried.
+		for (let index = 0; index < requests.length; index += 1) {
+			const text = textOf[index]
+			if (!text.includes("[TWL ACTIVE OBJECTIVE]")) continue
+			const match = /expectedRevision = (\d+)/.exec(text)
+			expect(match).not.toBeNull()
+			const outcome = readLedgerOutcome(requests[index])
+			expect(outcome).not.toBeNull()
+			const revisionInForce = outcome?.kind === "snapshot" ? outcome.view.revision : outcome?.revision
+			expect(Number(match?.[1])).toBe(revisionInForce)
+		}
+	}, 120_000)
+
+	/**
+	 * 7. TWL-DISABLED BEHAVIOR IS UNCHANGED.
+	 *
+	 * BOUNDARY, STATED HONESTLY: this control executes the REAL composed
+	 * `beforeModel` hook from the REAL production session factory
+	 * (`buildSessionConfig`) but does NOT create a host. It is evidence about the
+	 * factory hook, not about a second host loop — a fourth `LocalRuntimeHost` in
+	 * one vitest worker exhausted the worker's memory (measured), so the connected
+	 * host is used once, above, where it is actually required.
+	 */
+	it("leaves the request untouched when TWL is disabled and appends when it is enabled", async () => {
+		const workspace = path.join(isolationDir, "workspace")
+		fs.mkdirSync(workspace, { recursive: true })
+		const request = {
+			messages: [
+				{ id: "system", role: "system", content: [{ type: "text", text: "SYSTEM" }] },
+				{ id: "user-1", role: "user", content: [{ type: "text", text: OBJECTIVE }] },
+			],
+		}
+		const context = { request, snapshot: { sessionId: SESSION_ID } }
+
+		// DISABLED: the flag is off, so no ledger binding exists and the hook must
+		// return the incumbent control untouched — byte-identical request.
+		process.env.CLINEMM_TASK_WORK_LEDGER = "0"
+		const disabledConfig = await buildSessionConfig({
+			cwd: workspace,
+			mode: "act",
+			sessionId: SESSION_ID,
+			prompt: OBJECTIVE,
+		})
+		const disabledHook = disabledConfig.hooks?.beforeModel
+		expect(disabledHook).toBeDefined()
+		const before = JSON.stringify(request)
+		const disabledResult = await disabledHook?.(context as never)
+		expect(disabledResult).toBeUndefined()
+		expect(JSON.stringify(request)).toBe(before)
+		expect(requestText(request as never)).not.toContain("[TWL ACTIVE OBJECTIVE]")
+
+		// ENABLED, with a scoped item owning the quantum: the SAME hook appends.
+		process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+		const attached = await attachTaskWorkLedgerForStartedSession({
+			sessionId: SESSION_ID,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir: path.join(isolationDir, "sessions"),
+			workspaceRoots: [workspace],
+		})
+		expect(attached).not.toBeNull()
+		const binding = attached as NonNullable<typeof attached>
+		const tool = createTaskWorkLedgerTool(binding)
+		const call = async (input: Record<string, unknown>): Promise<Record<string, unknown>> =>
+			// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+			((await (tool as any).execute(input)) as Array<Record<string, unknown>>)[0]
+		await call({
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			items: [{ itemId: "impl", title: "deliver the parser", verificationCondition: "structure:a:b" }],
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+		})
+		await call({
+			operation: "select",
+			itemId: "impl",
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+		})
+
+		const enabledConfig = await buildSessionConfig({
+			cwd: workspace,
+			mode: "act",
+			sessionId: SESSION_ID,
+			prompt: OBJECTIVE,
+		})
+		const enabledResult = await enabledConfig.hooks?.beforeModel?.(context as never)
+		expect(enabledResult).toBeDefined()
+		const appended = enabledResult?.messages ?? []
+		expect(appended).toHaveLength(request.messages.length + 1)
+		const injected = appended[appended.length - 1] as {
+			role: string
+			content: Array<{ type: string; text: string }>
+			metadata?: Record<string, unknown>
+		}
+		expect(injected.role).toBe("user")
+		expect(injected.content[0].text).toContain("[TWL ACTIVE OBJECTIVE]")
+		expect(injected.content[0].text).toContain("Active item: impl")
+		expect(injected.content[0].text).toContain(`expectedRevision = ${binding.coordinator.engineeringRevisionValue()}`)
+		expect(injected.metadata).toMatchObject({ userRunSpan: 0, taskWorkLedgerActiveObjective: true })
+		// The prefix is untouched: the append never displaces the cached prefix.
+		expect(JSON.stringify(appended.slice(0, request.messages.length))).toBe(JSON.stringify(request.messages))
 	}, 120_000)
 })
 function makePolicy(workspace: string) {

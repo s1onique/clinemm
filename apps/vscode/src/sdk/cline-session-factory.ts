@@ -83,10 +83,12 @@ import { buildSapProviderConfig, type SapProviderConfig } from "./sap-config"
 import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } from "./session-auto-approval"
 import type { SdkSessionHost } from "./session-host"
 import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
+import { buildTWLInjectedMessages } from "./task-work-ledger/request-instruction"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
 import {
 	consumeTaskWorkLedgerSchedulingNotice,
 	openTaskWorkLedgerBinding,
+	taskWorkLedgerActiveObjectiveInstruction,
 	taskWorkLedgerCompletionGate,
 } from "./task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
@@ -1696,25 +1698,35 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		...baseAgentHooks,
 		beforeModel: async (context) => {
 			const control = await baseAgentHooks.beforeModel?.(context)
-			const notice = await consumeTaskWorkLedgerSchedulingNotice(context.snapshot.sessionId)
-			if (!notice) return control
+			const sessionId = context.snapshot.sessionId
+			// ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 (W3).
+			//
+			// The scheduling notice describes an OWNERSHIP TRANSITION and is
+			// emitted at most once per committed transition. It therefore cannot
+			// state what the model is supposed to be doing for the ordinary
+			// rounds that follow - which is exactly the state the frozen live
+			// session ran 85 charged rounds in (R1 68, R2-R10 0-1) with no
+			// model-visible statement of the assigned scope.
+			//
+			// The ACTIVE OBJECTIVE instruction is the projection of the item that
+			// owns the quantum NOW: its scope, its authorized completion
+			// condition, its next action, the explicit focus and the ONE mutation
+			// token. Both are bounded appends, so the cached prefix is preserved.
+			const notice = await consumeTaskWorkLedgerSchedulingNotice(sessionId)
+			const activeObjective = taskWorkLedgerActiveObjectiveInstruction(sessionId)
+			const injected = buildTWLInjectedMessages(
+				sessionId ?? "session",
+				[
+					...(notice ? [{ kind: "scheduling" as const, text: notice }] : []),
+					...(activeObjective ? [{ kind: "active-objective" as const, text: activeObjective }] : []),
+				],
+				Date.now(),
+			)
+			if (injected.length === 0) return control
 			const messages = control?.messages ?? context.request.messages
-			const scheduledAt = Date.now()
 			return {
 				...control,
-				messages: [
-					...messages,
-					{
-						id: `twl-scheduling-${context.snapshot.sessionId ?? "session"}-${scheduledAt}`,
-						role: "user",
-						content: [{ type: "text", text: notice }],
-						createdAt: scheduledAt,
-						// Same shape as the runtime's own reminders: a user-role
-						// message stamped `userRunSpan: 0`, so it is recognised as
-						// injected context rather than user input.
-						metadata: { userRunSpan: 0, taskWorkLedgerScheduling: true },
-					},
-				],
+				messages: [...messages, ...injected],
 			}
 		},
 	}

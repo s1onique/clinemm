@@ -34,6 +34,7 @@ import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
+import { renderActiveObjectiveInstruction } from "./request-instruction"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 
@@ -547,6 +548,31 @@ export function taskWorkLedgerSuffix(sessionId: string): string | null {
 
 export function taskWorkLedgerProjection(sessionId: string): TWLProjectionJson | null {
 	return registry.get(sessionId)?.projection() ?? null
+}
+
+/**
+ * ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 (W3) — the ACTIVE OBJECTIVE
+ * instruction for the model-visible provider request, or `null` when nothing
+ * scoped is assigned.
+ *
+ * This is the model-facing counterpart of the scheduling notice and it is
+ * deliberately SEPARATE from it: the notice describes an ownership TRANSITION
+ * (emitted at most once per committed transition), while this describes the
+ * objective that is in force for EVERY ordinary round of whatever item owns the
+ * quantum.
+ *
+ * It reads committed state only (`coordinator.model()` + the engineering token)
+ * so it can never disagree with the ledger, and it produces no bytes for an
+ * unowned / suspended / terminal ledger.
+ */
+export function taskWorkLedgerActiveObjectiveInstruction(sessionId: string | undefined): string | null {
+	if (!sessionId) return null
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	return renderActiveObjectiveInstruction({
+		snapshot: binding.coordinator.model(),
+		engineeringRevision: binding.coordinator.engineeringRevisionValue(),
+	})
 }
 
 /**
