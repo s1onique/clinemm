@@ -15,13 +15,17 @@
 #   ledger's canonical records were produced and validated against.
 #
 # THE PINNED COMMIT
-#   6af59a597d35a8142103fd4d7da6542c7e8e2875
-#   "fix(ledger): enforce operational safety and obligation conservation"
+#   9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+#   "feat(ledger): enforce the canonical ACT document path at the validation boundary"
 #
-#   This is the same commit the installed Mac binary reports
-#   (`leamas --version` -> commit: 6af59a597d35a8142103fd4d7da6542c7e8e2875),
-#   and it is the tip of the upstream `main` branch. It is verified by
-#   `git ls-remote https://github.com/s1onique/leamas.git refs/heads/main`.
+#   This is the commit that carries the canonical ACT path enforcement
+#   (ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01). The provisioned
+#   executable therefore REJECTS a repository that carries the retired
+#   `factory/acts` ACT root, so the CI enforcement surfaces enforce the
+#   canonical ACT document path instead of only the local checkout doing so.
+#
+#   The previous pin was 6af59a597d35a8142103fd4d7da6542c7e8e2875
+#   ("fix(ledger): enforce operational safety and obligation conservation").
 #
 # THE VERSION
 #   0.1.0 is the strict SemVer stamped into the artifact. The upstream
@@ -32,6 +36,6 @@
 # assignments.
 
 LEAMAS_REPO_URL="https://github.com/s1onique/leamas.git"
-LEAMAS_SOURCE_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
+LEAMAS_SOURCE_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
 LEAMAS_VERSION="0.1.0"
-LEAMAS_EXPECTED_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
+LEAMAS_EXPECTED_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
