@@ -160,8 +160,12 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 
 		const first = await call({ operation: "inspect" })
 		const startToken = token(first)
-		expect(first.ledgerRevision).toBe(startToken)
+		// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W1): the model-facing
+		// result carries ONE revision identity. The durable counter is operator
+		// metadata and is read here from the durable sidecar instead.
+		expect(first.ledgerRevision).toBeUndefined()
 		expect(first.engineeringRevision).toBe(startToken)
+		expect(new SidecarTWLSnapshotStore(sessionsDir).read(SESSION_A)?.revision).toBe(startToken)
 
 		const selected = await call({ operation: "select", itemId: "root", expectedRevision: startToken })
 		expect(selected.disposition).toBe("committed")
@@ -175,7 +179,8 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 
 		const afterRounds = await call({ operation: "inspect" })
 		// The durable counter moved; the mutation token did NOT.
-		expect(afterRounds.ledgerRevision as number).toBeGreaterThan(startToken)
+		expect(new SidecarTWLSnapshotStore(sessionsDir).read(SESSION_A)?.revision as number).toBeGreaterThan(startToken)
+		expect(afterRounds.ledgerRevision).toBeUndefined()
 		expect(token(afterRounds)).toBe(selected.revision)
 
 		// A proposal formed after the rounds — using the token the model was
@@ -219,9 +224,13 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 		expect(String(stale.nextStep)).not.toContain(`expectedRevision: ${currentToken}`)
 
 		// The refusal never substitutes the current revision for the stale
-		// proposal: nothing was committed under a rebased revision.
+		// proposal: the durable state after the refusal is byte-identical to the
+		// durable state the refusal reported, and the token did not move.
+		const durableAfterRefusal = new SidecarTWLSnapshotStore(sessionsDir).read(SESSION_A)
 		const rebuilt = await call({ operation: "inspect" })
-		expect(rebuilt.ledgerRevision).toBe(stale.ledgerRevision)
+		expect(rebuilt.revision).toBe(stale.revision)
+		expect(new SidecarTWLSnapshotStore(sessionsDir).read(SESSION_A)?.revision).toBe(durableAfterRefusal?.revision)
+		expect(rebuilt.ledgerRevision).toBeUndefined()
 	})
 
 	it("another session's token cannot mutate this session's ledger", async () => {
@@ -312,20 +321,48 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 			expect(binding.coordinator.model().items.find((item) => item.itemId === "root")?.state).not.toBe("attested")
 		})
 
-		it("an attestation with no verification request is refused by the kernel", async () => {
+		it("ONE completion intent composes the verification request, settlement and attestation", async () => {
 			writeFileSync(docsPath(), DOCS_SOURCE, "utf8")
 			const { binding, call } = await attach(SESSION_A)
-			// No `request_verification` precedes this proposal.
-			const refused = await call({
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W3): no separate
+			// `request_verification` is issued. The model states completion once and
+			// the HOST composes the existing request + settlement so the kernel's
+			// own precondition (`awaiting_verification`) is satisfied by the same
+			// transitions the explicit path uses.
+			const completed = await call({
 				operation: "attest_completion",
 				itemId: "root",
-				account: "Asserts completion without ever asking the host to open the obligation.",
+				account: "The parser contract document states that minor units require exactly two decimal places.",
 				evidenceRefs: [DOCS_NAME],
 				expectedRevision: token(await call({ operation: "inspect" })),
 			})
+			expect(completed.ok).toBe(true)
+			expect(completed.disposition).toBe("committed")
+			// The composed internal steps are reported truthfully.
+			const steps = completed.steps as Array<{ operation: string; disposition: string }>
+			expect(steps.map((step) => step.operation)).toEqual(["request_verification", "attest_completion"])
+			expect(steps.every((step) => step.disposition === "committed")).toBe(true)
+			expect(binding.coordinator.model().items.find((item) => item.itemId === "root")?.state).toBe("attested")
+		})
+
+		it("a completion intent without evidence is refused before anything commits", async () => {
+			writeFileSync(docsPath(), DOCS_SOURCE, "utf8")
+			const { binding, call } = await attach(SESSION_A)
+			const refused = await call({
+				operation: "attest_completion",
+				itemId: "root",
+				account: "Asserts completion with no citation at all.",
+				expectedRevision: token(await call({ operation: "inspect" })),
+			})
 			expect(refused.ok).toBe(false)
-			expect(String(refused.reason)).toContain("attestation_without_request")
-			expect(binding.coordinator.model().items.find((item) => item.itemId === "root")?.state).not.toBe("attested")
+			expect(String(refused.reason)).toBe("missing_required_argument:evidenceRefs")
+			expect(refused.missingArgument).toBe("evidenceRefs")
+			expect(Array.isArray(refused.requiredArguments)).toBe(true)
+			expect(String(refused.nextStep)).toMatch(/evidenceRefs/)
+			// Nothing was opened, settled or attested by the refusal.
+			const item = binding.coordinator.model().items.find((entry) => entry.itemId === "root")
+			expect(item?.state).not.toBe("attested")
+			expect(item?.pendingRequestRevision).toBeNull()
 		})
 
 		it("evidence outside the authorized roots is not admissible", async () => {

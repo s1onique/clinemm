@@ -137,7 +137,18 @@ describe("W1 — host-owned assurance classification", () => {
 			account: "Everything the task promised has been delivered.",
 			evidenceRefs: [unrelated],
 		})
-		expect(String(completion.disposition)).not.toBe("committed")
+		// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W3): the model states
+		// completion ONCE and the host composes the existing request + settlement,
+		// so the root may now be attested by a single intent. What must not change
+		// is the conservation property this control exists for: an unrelated
+		// artifact cannot disposition the MACHINE-CHECKABLE child, and the ledger
+		// cannot COMPLETE while that mandatory child is outstanding.
+		expect(String(completion.disposition)).toBe("committed")
+		expect(committedItem(binding, "impl").assuranceRequirement).toBe(TWL_ASSURANCE_HOST_VERIFICATION)
+		expect(committedItem(binding, "impl").state).not.toBe("verified")
+		expect(committedItem(binding, "impl").state).not.toBe("attested")
+		expect(binding.coordinator.model().status.kind).not.toBe("completed")
+		expect(binding.projection().mandatoryOutstanding).toContain("impl")
 		expect(binding.coordinator.model().status.kind).not.toBe("completed")
 	})
 

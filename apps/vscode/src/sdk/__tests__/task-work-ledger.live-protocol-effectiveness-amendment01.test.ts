@@ -432,13 +432,13 @@ describe("W3 — one bounded protocol correction", () => {
 		const { call } = await attach(SESSION_A)
 		const inspected = await call({ operation: "inspect" })
 		const projection = inspected.projection as Record<string, unknown>
-		// `revision` must be the ONE mutation token; any durable counter is named
-		// for what it is and can never be mistaken for the token.
+		// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W1): `revision` is the
+		// ONE mutation token and NO durable revision identity is exposed anywhere
+		// on the model-facing surface — not at the top level and not nested.
 		expect(typeof inspected.revision).toBe("number")
 		expect(projection.revision).toBeUndefined()
-		if (projection.ledgerRevision !== undefined) {
-			expect(typeof projection.ledgerRevision).toBe("number")
-		}
+		expect(projection.ledgerRevision).toBeUndefined()
+		expect(inspected.ledgerRevision).toBeUndefined()
 	})
 
 	it("the provider-visible schema does not contradict its own required-argument rule", async () => {

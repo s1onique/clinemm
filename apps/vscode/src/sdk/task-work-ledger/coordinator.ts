@@ -268,8 +268,21 @@ export class TaskWorkLedgerCoordinator {
 		return items.map((spec) => wireSpecForHost(spec, policy))
 	}
 
-	selectItem(itemId: string): Promise<TWLOpOutcome> {
-		return this.run({ tag: "select_item", itemId })
+	/**
+	 * Select one item as the active execution target.
+	 *
+	 * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W2). The HOST also selects,
+	 * as bounded continuation of outstanding eligible work after the model has
+	 * had the scheduling grace to choose. That act is RUNTIME-OWNED SCHEDULING,
+	 * not a model engineering decision: it advances the durable revision (the
+	 * assignment must be persisted and acknowledged like any other transition)
+	 * but it must NOT consume the model's mutation authority, because the model
+	 * can never observe a host act that commits between its own request
+	 * preparation and dispatch. `runtimeOwnedScheduling` states that ownership
+	 * explicitly; a model proposal keeps using the token it was given.
+	 */
+	selectItem(itemId: string, options?: { readonly runtimeOwnedScheduling?: boolean }): Promise<TWLOpOutcome> {
+		return this.run({ tag: "select_item", itemId }, options?.runtimeOwnedScheduling === true)
 	}
 
 	observeProgress(itemId: string, evidenceRefs: string[], evidenceBearing: boolean): Promise<TWLOpOutcome> {
@@ -477,8 +490,8 @@ export class TaskWorkLedgerCoordinator {
 	 * Operations are serialized: a second operation cannot observe a half-applied
 	 * first one.
 	 */
-	private run(operation: Record<string, unknown>): Promise<TWLOpOutcome> {
-		const result = this.tail.then(() => this.runExclusive(operation))
+	private run(operation: Record<string, unknown>, runtimeOwnedScheduling = false): Promise<TWLOpOutcome> {
+		const result = this.tail.then(() => this.runExclusive(operation, runtimeOwnedScheduling))
 		// Keep the chain alive even when the operation rejects.
 		this.tail = result.then(
 			() => undefined,
@@ -487,7 +500,7 @@ export class TaskWorkLedgerCoordinator {
 		return result
 	}
 
-	private async runExclusive(operation: Record<string, unknown>): Promise<TWLOpOutcome> {
+	private async runExclusive(operation: Record<string, unknown>, runtimeOwnedScheduling: boolean): Promise<TWLOpOutcome> {
 		const previous = this.committed
 
 		if (this.ambiguousCause !== null) {
@@ -541,7 +554,12 @@ export class TaskWorkLedgerCoordinator {
 			}
 		}
 
-		if (!this.commitCandidate(step, String(operation.tag) !== "record_round")) {
+		// Round charging is an accounting observation and host-owned continuation
+		// of outstanding work is runtime-owned scheduling: neither is a MODEL
+		// engineering decision, so neither may advance the token the model forms
+		// its proposals against. Every other transition is engineering intent.
+		const advancesEngineering = String(operation.tag) !== "record_round" && !runtimeOwnedScheduling
+		if (!this.commitCandidate(step, advancesEngineering)) {
 			return {
 				kind: "commit_failed",
 				cause: "persistence acknowledgement did not match the candidate",

@@ -479,7 +479,19 @@ describe("ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversari
 				expectedRevision: control.revision(),
 			})
 			expect(noEvidence[0].disposition).toBe("refused")
-			expect(noEvidence[0].reason).toBe("attestation_evidence_unresolved:root")
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W4): the MODEL-FACING
+			// surface refuses the missing citation before proposing anything, which is
+			// strictly earlier than the kernel's own guard. The kernel guard is
+			// exercised directly below so nothing about it is weakened or unproven.
+			expect(noEvidence[0].reason).toBe("missing_required_argument:evidenceRefs")
+			const kernelRefusal = await control.binding.coordinator.attestSemanticCompletion({
+				itemId: "root",
+				attestationId: "kernel:no-evidence",
+				account: "asserted without any support",
+				evidenceRefs: [],
+			})
+			expect(kernelRefusal.kind).toBe("refused")
+			expect(kernelRefusal.kind === "refused" ? kernelRefusal.violation : "").toBe("attestation_evidence_unresolved:root")
 
 			const bogus = await control.call({
 				operation: "attest_completion",

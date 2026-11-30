@@ -200,13 +200,31 @@ interface TWLSchedulingState {
 }
 
 interface TWLSchedulingNotice {
+	/**
+	 * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W2). What produced this
+	 * notice, because the two effects are NOT interchangeable:
+	 *
+	 *   - `quantum_expired`: the quantum ran out and the item went back to the
+	 *     parent as UNFINISHED work; the quantum is now unowned;
+	 *   - `host_continuation`: the bounded grace elapsed without the model
+	 *     choosing, so the HOST established the owner through the existing
+	 *     `select_item` transition. The model must be told, because otherwise a
+	 *     model-visible ownership fact changes with no model-visible
+	 *     information.
+	 *
+	 * Neither kind transfers engineering authority: both leave the mutation
+	 * token exactly where the model last saw it.
+	 */
+	readonly kind: "quantum_expired" | "host_continuation"
 	readonly itemId: string
 	readonly disposition: string
-	/** The committed revision of the effect that produced this notice. */
+	/** The committed DURABLE revision of the effect that produced this notice. */
 	readonly revision: number
-	readonly roundId: string
-	readonly roundsUsed: number
-	readonly roundLimit: number
+	/** The mutation token in force when this notice was published. */
+	readonly engineeringRevision: number
+	readonly roundId?: string
+	readonly roundsUsed?: number
+	readonly roundLimit?: number
 }
 
 const schedulingStates = new Map<string, TWLSchedulingState>()
@@ -855,8 +873,19 @@ async function ensureInitialSchedulingOwner(
 		return
 	}
 	state.continuationAttempted = true
-	const outcome = await binding.coordinator.selectItem(target)
+	const outcome = await binding.coordinator.selectItem(target, { runtimeOwnedScheduling: true })
 	if (outcome.kind === "committed") {
+		// The host now owns the quantum. Publish the fact AND the token: the
+		// continuation does not advance the mutation token, so a model proposal
+		// formed against provider-visible state stays valid, and the notice
+		// removes the remaining ambiguity about WHO owns the execution.
+		state.notice = {
+			kind: "host_continuation",
+			itemId: target,
+			disposition: outcome.effect.kind,
+			revision: outcome.model.revision,
+			engineeringRevision: binding.coordinator.engineeringRevisionValue(),
+		}
 		Logger.log(
 			`[TWL] host-owned continuation selected "${target}" for session ${sessionId} after ${iteration - since} unaccounted turn(s)`,
 		)
@@ -923,9 +952,11 @@ export async function recordTaskWorkLedgerRound(
 		if (outcome.effect.kind === "yield_to_parent") {
 			const state = schedulingState(sessionId)
 			state.notice = {
+				kind: "quantum_expired",
 				itemId: outcome.effect.itemId,
 				disposition: outcome.effect.disposition,
 				revision: outcome.model.revision,
+				engineeringRevision: binding.coordinator.engineeringRevisionValue(),
 				roundId: observation.roundId,
 				// ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.C).
 				//
@@ -1052,6 +1083,23 @@ export async function consumeTaskWorkLedgerSchedulingNotice(sessionId: string | 
 
 	const model = binding.coordinator.model()
 	if (model.status.kind === "terminal") return null
+	if (notice.kind === "host_continuation") {
+		// The host's own ownership assignment is CURRENT ownership. It is
+		// delivered even though an item is active, and it is discarded only when
+		// the model has already moved the engineering state (its own selection
+		// superseded the host's) or ownership changed again.
+		if (model.activeItemId !== notice.itemId) return null
+		if (binding.coordinator.engineeringRevisionValue() !== notice.engineeringRevision) return null
+		return truncateNotice(
+			`[TASK WORK LEDGER] The bounded scheduling grace elapsed without a selection, so the HOST continued the outstanding ` +
+				`eligible work and "${notice.itemId}" is now the active execution item (${notice.disposition}). ` +
+				"This is ownership and accounting only: it is not a verdict, not completion and not withdrawal, and the item " +
+				"remains outstanding. " +
+				`The mutation token is still ${notice.engineeringRevision}; a proposal formed against it remains valid. ` +
+				`Continue the engineering work on "${notice.itemId}", or select another eligible item with ` +
+				`\`${TASK_WORK_LEDGER_TOOL_NAME}\` to hand ownership over safely.`,
+		)
+	}
 	if (model.activeItemId !== null) {
 		// Ownership has already been assigned by an authorized proposal. The
 		// expired-quantum effect is obsolete information and must not be

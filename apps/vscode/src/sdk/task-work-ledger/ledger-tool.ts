@@ -132,6 +132,44 @@ function readOptionalBoolean(record: Record<string, unknown>, key: string): bool
 }
 
 /**
+ * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W4) — the per-operation
+ * argument contract.
+ *
+ * The frozen live session produced `expectedRevision is required for mutation
+ * proposals (checkpoint)` for a checkpoint that omitted BOTH `checkpointId` and
+ * `summary`: the refusal named only the revision, so the model had to infer the
+ * rest of the contract from the schema. Every recoverable refusal now names the
+ * missing argument, the operation's full required set, the token in force and
+ * the next valid action.
+ */
+const TWL_OPERATION_ARGUMENTS: Record<string, readonly string[]> = {
+	inspect: [],
+	propose_breakdown: ["items"],
+	select: ["itemId"],
+	checkpoint: ["itemId", "checkpointId", "summary"],
+	report_blocker: ["itemId", "blockers"],
+	request_verification: ["itemId"],
+	attest_completion: ["itemId", "account", "evidenceRefs"],
+}
+
+function isMissingArgument(record: Record<string, unknown>, key: string): boolean {
+	const value = record[key]
+	if (value === undefined || value === null) return true
+	if (typeof value === "string") return value.trim().length === 0
+	if (Array.isArray(value)) return value.length === 0
+	return false
+}
+
+function argumentGuidance(operation: string, engineeringRevision: number): string {
+	const required = TWL_OPERATION_ARGUMENTS[operation] ?? []
+	return (
+		`${operation} requires ${required.join(", ")} (plus expectedRevision). ` +
+		`Resend ${operation} with every one of those arguments and expectedRevision: ${engineeringRevision}. ` +
+		"No state was changed by this refusal."
+	)
+}
+
+/**
  * Bounded, MODEL-FACING view of the committed projection
  * (ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 W4).
  *
@@ -151,14 +189,17 @@ const TWL_MODEL_OUTSTANDING_LIMIT = 12
 function boundedProjection(projection: TWLProjectionJson): Record<string, unknown> {
 	const objective = projection.activeObjective
 	return {
-		// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W3).
+		// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W1).
 		//
-		// This nested field used to be called `revision`, which made a SECOND
-		// revision identity visible inside a result whose top-level `revision` is
-		// the mutation token. The durable counter is now named for what it is
-		// (`ledgerRevision`) at every level, so exactly one value can look like the
-		// token a model must send back.
-		ledgerRevision: projection.revision,
+		// NO revision identity is exposed inside the projection at all. The
+		// durable counter used to be mirrored here (first as `revision`, then as
+		// `ledgerRevision`), which put a SECOND numeric identity in every result
+		// whose top-level `revision` is the mutation token. The captured live
+		// session `1796056917701_ui0tc` sent `ledgerRevision` back three times
+		// (81 for 77, 97 for 90, 104 for 100) and was refused as stale each time.
+		// The durable counter remains authoritative in the operator projection
+		// (`binding.projection().revision`) and in the durable sidecar; it is not
+		// a model-facing value.
 		activeObjective: objective === null ? null : truncateText(objective, TWL_MODEL_OBJECTIVE_MAX_CHARS),
 		activeObjectiveChars: objective === null ? 0 : objective.length,
 		activeObjectiveTruncated: objective !== null && objective.length > TWL_MODEL_OBJECTIVE_MAX_CHARS,
@@ -207,21 +248,22 @@ function completeProjection(projection: TWLProjectionJson): Record<string, unkno
 /**
  * The ONE value a model must send back as `expectedRevision`.
  *
- * The durable `revision` advances for round charging (an accounting
- * observation), so exposing it as the mutation token made every honest proposal
- * stale by construction — the captured live trace shows `revision 5..8`
- * submitted against engineering revision `2`, four consecutive refusals. The
- * token is therefore the ENGINEERING revision, and the durable counter is
- * reported separately as informational only.
+ * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W1): the result carries
+ * exactly one revision identity. The durable counter (which also advances for
+ * round charging and for runtime-owned scheduling) is NOT part of the
+ * model-facing contract — it used to travel as `ledgerRevision` and the frozen
+ * live session sent it back as the token three times (81/97/104 against
+ * 77/90/100). It stays authoritative in the operator projection and in the
+ * durable snapshot.
+ *
+ * `engineeringRevision` is a byte-identical alias of `revision`, retained for
+ * existing consumers; it can never disagree with the token, so it introduces no
+ * competing identity.
  */
-function mutationToken(engineeringRevision: number, ledgerRevision: number): Record<string, unknown> {
+function mutationToken(engineeringRevision: number): Record<string, unknown> {
 	return {
 		revision: engineeringRevision,
-		// CONSERVED ALIAS: existing witnesses and the scheduling notice mirror the
-		// token under this name. It is the SAME value as `revision` and can never
-		// disagree with it, so it introduces no competing identity.
 		engineeringRevision,
-		ledgerRevision,
 	}
 }
 
@@ -468,13 +510,33 @@ async function runLedgerProposal(
 		return { ok: false, operation, disposition: "stale_binding", reason: STALE_BINDING_REFUSAL }
 	}
 	const coordinator = binding.coordinator
-	const committedRevision = coordinator.committedRevision()
-	// Proposals are checked against the ENGINEERING revision: round charging is an
-	// accounting observation that advances the durable revision but does not
-	// change what the task owes, and the model cannot observe a charge that
-	// commits in the same turn before its tool call runs.
+	// Proposals are checked against the ENGINEERING revision: round charging and
+	// host-owned continuation advance the durable revision but do not change
+	// what the task owes, and the model cannot observe a host act that commits
+	// between its own request preparation and dispatch.
 	const engineeringRevision = coordinator.engineeringRevisionValue()
 	const expectedRevision = readOptionalRevision(record)
+
+	// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W4): the argument contract
+	// is checked BEFORE anything is proposed, so a malformed call is one bounded
+	// refusal that names the missing argument, the operation's required set, the
+	// token in force and the next valid action — instead of a thrown message.
+	const requiredArguments = TWL_OPERATION_ARGUMENTS[operation]
+	if (requiredArguments !== undefined) {
+		for (const argument of requiredArguments) {
+			if (!isMissingArgument(record, argument)) continue
+			return {
+				ok: false,
+				operation,
+				disposition: "refused",
+				reason: `missing_required_argument:${argument}`,
+				missingArgument: argument,
+				requiredArguments,
+				...mutationToken(engineeringRevision),
+				nextStep: argumentGuidance(operation, engineeringRevision),
+			}
+		}
+	}
 
 	// Every MUTATION proposal must carry the revision it was formed against.
 	// A stale proposal is REFUSED, never silently rebased onto current state.
@@ -485,7 +547,10 @@ async function runLedgerProposal(
 				operation,
 				disposition: "refused",
 				reason: `expectedRevision is required for mutation proposals (${operation})`,
-				...mutationToken(engineeringRevision, committedRevision),
+				missingArgument: "expectedRevision",
+				requiredArguments: [...(requiredArguments ?? []), "expectedRevision"],
+				...mutationToken(engineeringRevision),
+				nextStep: argumentGuidance(operation, engineeringRevision),
 			}
 		}
 		if (expectedRevision !== engineeringRevision) {
@@ -494,7 +559,7 @@ async function runLedgerProposal(
 				operation,
 				disposition: "stale_proposal",
 				reason: `proposal formed at revision ${expectedRevision}, the current mutation token is ${engineeringRevision}`,
-				...mutationToken(engineeringRevision, committedRevision),
+				...mutationToken(engineeringRevision),
 				// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W3).
 				//
 				// A stale proposal means the ENGINEERING state moved: the mutation it
@@ -515,7 +580,7 @@ async function runLedgerProposal(
 			return {
 				ok: true,
 				operation,
-				...mutationToken(engineeringRevision, committedRevision),
+				...mutationToken(engineeringRevision),
 				activeItemId: coordinator.model().activeItemId,
 				projection:
 					readOptionalBoolean(record, "complete") === true
@@ -534,7 +599,45 @@ async function runLedgerProposal(
 		}
 		case "select": {
 			const itemId = readString(record, "itemId")
-			return await settle(coordinator.selectItem(itemId))
+			const first = await coordinator.selectItem(itemId)
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W2). A select for a
+			// DIFFERENT item while another owns the quantum is a HANDOFF, not a
+			// conflict. The kernel refuses it only after every other eligibility
+			// check passed, so the refusal itself proves the target is otherwise
+			// eligible; the handoff is then expressed with the EXISTING transitions
+			// (`yield_quantum` returns the current item to the parent as unfinished
+			// work, then `select_item` takes the quantum). Nothing is withdrawn,
+			// nothing is abandoned, and single active ownership is preserved
+			// throughout — the model expresses one engineering intent instead of
+			// managing ownership itself.
+			if (first.kind === "refused" && first.violation.startsWith("duplicate_active_execution:")) {
+				const active = first.violation.slice("duplicate_active_execution:".length)
+				if (active !== itemId) {
+					const yielded = await coordinator.yieldQuantum(active, "yield")
+					if (yielded.kind === "committed" || yielded.kind === "not_persisted") {
+						const selected = await coordinator.selectItem(itemId)
+						return composedSettlement(
+							operation,
+							[
+								{ operation: "yield_quantum", itemId: active, outcome: yielded },
+								{ operation: "select", itemId, outcome: selected },
+							],
+							() => coordinator.engineeringRevisionValue(),
+						)
+					}
+					// The yield itself did not take: report exactly that, and do not
+					// pretend the selection happened.
+					return composedSettlement(
+						operation,
+						[{ operation: "yield_quantum", itemId: active, outcome: yielded }],
+						() => coordinator.engineeringRevisionValue(),
+						{
+							nextStep: `"${active}" could not be handed off, so "${itemId}" was not selected. Inspect the ledger and report a real blocker, or continue "${active}".`,
+						},
+					)
+				}
+			}
+			return settlementOf(operation, first, () => coordinator.engineeringRevisionValue())
 		}
 		case "checkpoint": {
 			const itemId = readString(record, "itemId")
@@ -556,26 +659,236 @@ async function runLedgerProposal(
 		case "attest_completion": {
 			const itemId = readString(record, "itemId")
 			const account = readString(record, "account")
-			const attestationId =
-				readOptionalString(record, "attestationId") ??
-				`model:${itemId}:${coordinator.model().revision}:${engineeringRevision}`
 			const limitations = readStringArray(record, "limitations")
 			// The evidence references are RESOLVED by the host inside the
 			// coordinator; this tool never decides that a reference is valid.
 			const evidenceRefs = readStringArray(record, "evidenceRefs")
-			return await settle(binding.attestSemanticCompletion({ itemId, attestationId, account, evidenceRefs, limitations }))
+			const attestationId =
+				readOptionalString(record, "attestationId") ??
+				`model:${itemId}:${coordinator.model().revision}:${engineeringRevision}`
+			const token = () => coordinator.engineeringRevisionValue()
+
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W3). ONE engineering
+			// intent: "this obligation is complete, and here is the evidence for it".
+			// The kernel requires the item to be awaiting verification, so a model
+			// that states completion first had to discover, issue and settle a
+			// separate verification request before it could speak again. The host
+			// adapter composes the EXISTING transitions — request_verification, the
+			// existing host settlement, then the attestation — so the model expresses
+			// completion once. No second verifier, reducer, scheduler or lifecycle
+			// machine is introduced: every step is the same kernel transition the
+			// explicit path uses, and the kernel still decides admissibility.
+			const steps: ComposedStep[] = []
+			const item = coordinator.model().items.find((entry) => entry.itemId === itemId)
+			if (
+				item !== undefined &&
+				item.pendingRequestRevision === null &&
+				(item.state === "pending" || item.state === "in_progress" || item.state === "decomposed")
+			) {
+				if (item.state === "decomposed") {
+					// A container may only ask the host once its children are
+					// dispositioned (the kernel's own rule). Name the outstanding
+					// children instead of letting an opaque refusal stand in.
+					const dispositioned = new Set(["verified", "attested", "withdrawn"])
+					const unresolvedChildren = coordinator
+						.model()
+						.items.filter((entry) => entry.parentItemId === itemId)
+						.filter((entry) => !dispositioned.has(entry.state))
+						.map((entry) => entry.itemId)
+					if (unresolvedChildren.length > 0) {
+						return {
+							ok: false,
+							operation,
+							disposition: "refused",
+							reason: `unresolved_children:${itemId}`,
+							blockedItem: itemId,
+							blockedBy: unresolvedChildren,
+							currentItem: coordinator.model().activeItemId,
+							...mutationToken(engineeringRevision),
+							nextStep: `"${itemId}" cannot be completed while ${unresolvedChildren.join(", ")} remain outstanding. Disposition those child obligations first; the parent's own condition becomes verifiable once they are.`,
+						}
+					}
+				}
+				const requested = await binding.verifyItem(itemId)
+				steps.push({ operation: "request_verification", itemId, outcome: requested })
+				if (requested.kind !== "committed" && requested.kind !== "not_persisted") {
+					return composedSettlement(operation, steps, token)
+				}
+				const settledItem = coordinator.model().items.find((entry) => entry.itemId === itemId)
+				if (settledItem?.state === "verified") {
+					// The host verified the authorized condition. An attestation is
+					// neither needed nor admissible; say so instead of asserting one.
+					return composedSettlement(operation, steps, token, {
+						ok: true,
+						disposition: "already_verified",
+						nextStep:
+							"The host verified this item's authorized condition, so nothing further is owed for it. Continue with the remaining outstanding work.",
+					})
+				}
+				if (settledItem?.state !== "awaiting_verification") {
+					// The composed verification settled without opening an
+					// attestation window (typically: a machine-checkable condition
+					// that did not hold). The attestation did NOT commit, and the
+					// result must not present the internal verification commit as
+					// the completion intent succeeding.
+					return composedSettlement(operation, steps, token, {
+						ok: false,
+						disposition: "refused",
+						reason: `attestation_not_admissible:${itemId}`,
+						itemState: settledItem?.state ?? null,
+						currentItem: coordinator.model().activeItemId,
+						nextStep:
+							`The verification request for "${itemId}" was opened and settled, but the item is now in state ` +
+							`"${settledItem?.state ?? "unknown"}" and not awaiting verification, so no attestation is admissible. ` +
+							`If its authorized condition is machine-checkable, keep working until it holds and request verification again; ` +
+							"a model attestation can never disposition a machine-checkable obligation.",
+					})
+				}
+			}
+			const attested = await binding.attestSemanticCompletion({
+				itemId,
+				attestationId,
+				account,
+				evidenceRefs,
+				limitations,
+			})
+			steps.push({ operation: "attest_completion", itemId, outcome: attested })
+			return composedSettlement(operation, steps, token)
 		}
 		default:
 			return {
 				ok: false,
 				disposition: "refused",
 				reason: `unsupported operation: ${operation}`,
-				// The mutation token and the durable counter are reported the same way
-				// everywhere, so an unsupported operation cannot leak the durable
-				// counter as if it were the token.
-				...mutationToken(engineeringRevision, committedRevision),
+				...mutationToken(engineeringRevision),
+				nextStep:
+					`Supported operations: ${Object.keys(TWL_OPERATION_ARGUMENTS).join(", ")}. ` +
+					"Resend one of those with its required arguments and the mutation token.",
 			}
 	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (W4) — ACTIONABLE REFUSALS.
+ *
+ * A recoverable refusal must let the model act without inferring internal
+ * lifecycle mechanics from an opaque violation name. Every branch below names
+ * the CURRENT blocker / item and the next VALID engineering action. It never
+ * supplies a verdict, never authorizes a mutation and never rebases anything:
+ * the token in the result stays the one the model must send back.
+ */
+function refusalGuidance(violation: string, model: TWLSnapshotJsonLike, operation: string): Record<string, unknown> {
+	const separator = violation.indexOf(":")
+	const code = separator === -1 ? violation : violation.slice(0, separator)
+	const subject = separator === -1 ? "" : violation.slice(separator + 1)
+	const active = model.activeItemId
+	const item = model.items.find((entry) => entry.itemId === subject)
+	switch (code) {
+		case "unresolved_blockers": {
+			const dispositioned = new Set(["verified", "attested", "withdrawn"])
+			const blocking = [...(item?.dependencies ?? []), ...(item?.blockers ?? [])].filter((prerequisite) => {
+				if (prerequisite === subject) return false
+				const target = model.items.find((entry) => entry.itemId === prerequisite)
+				return target === undefined || !dispositioned.has(target.state)
+			})
+			return {
+				blockedItem: subject,
+				blockedBy: blocking,
+				currentItem: active,
+				nextStep:
+					blocking.length > 0
+						? `"${subject}" is waiting on ${blocking.join(", ")}; it cannot become the active item until those are dispositioned. Continue the active item${
+								active === null ? "" : ` "${active}"`
+							} or disposition the prerequisite work first.`
+						: `"${subject}" cannot take the quantum in its current state (${
+								item?.state ?? "unknown"
+							}). Inspect the ledger and choose an eligible item.`,
+			}
+		}
+		case "duplicate_active_execution":
+			return {
+				currentItem: subject,
+				nextStep: `"${subject}" already owns the execution quantum. Continue it, or select the item you actually want to work on next: selecting another item hands ownership over safely.`,
+			}
+		case "attestation_without_request":
+			return {
+				currentItem: active,
+				nextStep: `"${subject}" has no open verification request, which the kernel requires before an attestation. Resend attest_completion for it: the host opens the request and its settlement, then applies your account and evidence.`,
+			}
+		case "host_verification_required":
+			return {
+				nextStep: `"${subject}" is a machine-checkable obligation: only host verification can disposition it. Use request_verification instead of attest_completion.`,
+			}
+		case "attestation_not_authorized":
+			return {
+				nextStep: `The effective completion policy does not authorize semantic attestation, so "${subject}" stays outstanding until the host verifies its condition. Report the real state of the work instead of attesting.`,
+			}
+		case "item_not_eligible":
+			return {
+				itemId: subject,
+				currentItem: active,
+				nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}". Inspect the ledger and choose an eligible outstanding item.`,
+			}
+		case "unknown_item":
+			return {
+				nextStep: `No item "${subject}" exists in this ledger. Inspect the ledger to read the current item identities.`,
+			}
+		case "terminal_ledger_frozen":
+			return { nextStep: "The ledger is terminal; no further engineering transition is admissible." }
+		default:
+			return {}
+	}
+}
+
+interface TWLSnapshotJsonLike {
+	readonly activeItemId: string | null
+	readonly items: readonly {
+		readonly itemId: string
+		readonly state: string
+		readonly dependencies: readonly string[]
+		readonly blockers: readonly string[]
+	}[]
+}
+
+/** One transition settled inside a composed engineering intent. */
+interface ComposedStep {
+	readonly operation: string
+	readonly itemId: string
+	readonly outcome: TWLOpOutcome
+}
+
+/**
+ * Report a composed intent TRUTHFULLY.
+ *
+ * Partial persistence is never presented as one successful commit: a handoff
+ * whose yield committed while the following select refused reports BOTH steps
+ * and the disposition of the one that actually decided the outcome.
+ */
+function composedSettlement(
+	operation: string,
+	steps: readonly ComposedStep[],
+	engineeringRevision: () => number,
+	override?: Record<string, unknown>,
+): Record<string, unknown> {
+	const last = steps[steps.length - 1]
+	const base: Record<string, unknown> = last === undefined ? {} : settlementOf(operation, last.outcome, engineeringRevision)
+	if (steps.length > 1 || (steps[0] !== undefined && steps[0].operation !== operation)) {
+		base.steps = steps.map((step) => ({
+			operation: step.operation,
+			itemId: step.itemId,
+			disposition:
+				step.outcome.kind === "committed"
+					? "committed"
+					: step.outcome.kind === "not_persisted"
+						? "no_effect"
+						: step.outcome.kind === "refused"
+							? "refused"
+							: "commit_failed",
+			...(step.outcome.kind === "refused" ? { reason: step.outcome.violation } : {}),
+			...(step.outcome.kind === "commit_failed" ? { reason: step.outcome.cause } : {}),
+		}))
+	}
+	return { ...base, ...(override ?? {}) }
 }
 
 /**
@@ -589,13 +902,20 @@ async function settlement(
 	pending: Promise<TWLOpOutcome>,
 	engineeringRevision: () => number,
 ): Promise<unknown> {
-	const outcome = await pending
-	const revision = outcome.kind === "commit_failed" ? outcome.committedRevision : outcome.model.revision
+	return settlementOf(operation, await pending, engineeringRevision)
+}
+
+/**
+ * Report the ACTUAL disposition of one settled outcome.
+ *
+ * A refused or failed commit is reported as such — never as an optimistic
+ * success — and the mutation token in force after the attempt is always
+ * included. The durable counter is deliberately NOT included: it is operator
+ * metadata (see `mutationToken`).
+ */
+function settlementOf(operation: string, outcome: TWLOpOutcome, engineeringRevision: () => number): Record<string, unknown> {
 	// The model forms its NEXT proposal against this value.
-	const engineeringRevisionAfter = engineeringRevision()
-	// `revision` is the mutation token the model must send back; `ledgerRevision`
-	// is the durable counter (it also advances for round accounting).
-	const token = mutationToken(engineeringRevisionAfter, revision)
+	const token = mutationToken(engineeringRevision())
 	switch (outcome.kind) {
 		case "committed":
 			return {
@@ -615,13 +935,15 @@ async function settlement(
 				effect: outcome.effect,
 				projection: boundedProjection(outcome.projection),
 			}
-		case "refused":
+		case "refused": {
+			const guidance = refusalGuidance(outcome.violation, outcome.model, operation)
 			return {
 				ok: false,
 				operation,
 				disposition: "refused",
 				reason: outcome.violation,
 				...token,
+				...guidance,
 				...(outcome.unresolvedEvidenceRefs === undefined
 					? {}
 					: {
@@ -636,6 +958,7 @@ async function settlement(
 						}),
 				projection: boundedProjection(outcome.projection),
 			}
+		}
 		case "commit_failed":
 			return {
 				ok: false,
