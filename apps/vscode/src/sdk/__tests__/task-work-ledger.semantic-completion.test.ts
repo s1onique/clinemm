@@ -372,7 +372,7 @@ describe("ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversari
 		}
 	})
 
-	it("an unresolved child prevents root completion even when the root is attested", async () => {
+	it("an unresolved mandatory child REFUSES root attestation and keeps the child outstanding", async () => {
 		writeFileSync(modulePath(), MODULE_SOURCE)
 		const control = await attached("SESSION-SEM-CONTROL-CHILD")
 		try {
@@ -397,9 +397,25 @@ describe("ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversari
 				evidenceRefs: [modulePath()],
 				expectedRevision: control.revision(),
 			})
-			expect(attested[0].disposition).toBe("committed")
-			expect(control.binding.coordinator.model().items.find((i) => i.itemId === "root")?.state).toBe("attested")
-			// Root attestation does NOT discharge the child.
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W1).
+			//
+			// The parent-completion prerequisite is checked at the COMPLETION
+			// boundary, not only by the terminal gate. An open verification request
+			// for the root makes the attestation admissible to the kernel; it does
+			// not disposition the mandatory child. The refusal must name the child,
+			// and the request must remain open.
+			expect(attested[0].disposition).toBe("refused")
+			expect(String(attested[0].reason)).toMatch(/^unresolved_children:root/)
+			expect(attested[0].blockedItem).toBe("root")
+			expect(attested[0].blockedBy).toEqual(["docs"])
+			const rootItem = control.binding.coordinator.model().items.find((i) => i.itemId === "root")
+			expect(rootItem?.state).toBe("awaiting_verification")
+			expect(rootItem?.attestations).toHaveLength(0)
+			expect(rootItem?.pendingRequestRevision).not.toBeNull()
+			// The child stays mandatory and untouched.
+			const child = control.binding.coordinator.model().items.find((i) => i.itemId === "docs")
+			expect(child?.state).toBe("pending")
+			// The terminal gate STILL holds; it is not the only authority.
 			const hold = await taskWorkLedgerCompletionGate("SESSION-SEM-CONTROL-CHILD")
 			expect(hold).toBeDefined()
 			expect(control.binding.coordinator.model().status.kind).toBe("initialized")

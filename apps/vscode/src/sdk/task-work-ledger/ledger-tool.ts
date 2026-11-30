@@ -170,6 +170,40 @@ function argumentGuidance(operation: string, engineeringRevision: number): strin
 }
 
 /**
+ * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W2).
+ *
+ * MUTATION-AUTHORITY CRITICAL SECTION.
+ *
+ * `runLedgerProposal` reads the mutation token and only then awaits the
+ * coordinator. The coordinator serializes the KERNEL application (`run`), but
+ * that is too late for authority: two tool dispatches can both observe token N,
+ * both pass `expectedRevision === N`, and both commit — the second one after the
+ * first advanced the token, without any renewed authority. The composed
+ * handoff made that worse, because the superseded intent could additionally
+ * yield a quantum it never had the authority to move.
+ *
+ * The correction is at THIS existing boundary, and it is only ordering: the
+ * same token check and the mutations it authorizes now execute inside one
+ * per-binding section, so the token observed is the token in force when the
+ * transition is applied. No transaction framework, no new authority, and no
+ * claim of atomic persistence — a failed persistence is still reported as such.
+ */
+const mutationAuthoritySections = new WeakMap<TaskWorkLedgerSessionBinding, Promise<unknown>>()
+
+function withMutationAuthority<T>(binding: TaskWorkLedgerSessionBinding, task: () => Promise<T>): Promise<T> {
+	const previous = mutationAuthoritySections.get(binding) ?? Promise.resolve()
+	const result = previous.then(task, task)
+	mutationAuthoritySections.set(
+		binding,
+		result.then(
+			() => undefined,
+			() => undefined,
+		),
+	)
+	return result
+}
+
+/**
  * Bounded, MODEL-FACING view of the committed projection
  * (ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 W4).
  *
@@ -488,7 +522,11 @@ export function buildTaskWorkLedgerTool(
 			}
 			const record = input as Record<string, unknown>
 			try {
-				return [await runLedgerProposal(binding, isCurrent, record)]
+				// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W2):
+				// the token check and the mutations it authorizes are one critical
+				// section per binding, so a concurrent intent formed at the same
+				// token cannot dispatch on authority the other intent just consumed.
+				return [await withMutationAuthority(binding, () => runLedgerProposal(binding, isCurrent, record))]
 			} catch (error) {
 				return [{ ok: false, error: error instanceof Error ? error.message : String(error) }]
 			}
@@ -680,35 +718,44 @@ async function runLedgerProposal(
 			// explicit path uses, and the kernel still decides admissibility.
 			const steps: ComposedStep[] = []
 			const item = coordinator.model().items.find((entry) => entry.itemId === itemId)
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W1).
+			//
+			// PARENT-COMPLETION PREREQUISITE, at the completion boundary.
+			//
+			// A parent-completion claim must consult the child-obligation contract
+			// the kernel uses to hold a parent open, BEFORE any verification
+			// request is composed or any attestation is proposed. Relying on the
+			// terminal gate instead would let a premature parent attestation
+			// commit and merely fail to complete the ledger — the ledger would
+			// then carry a false statement that the parent is done.
+			//
+			// The check is not conditioned on the parent's lifecycle state: the
+			// kernel sets a NON-root container to `decomposed` but leaves the ROOT
+			// parent `in_progress` after a breakdown, and an open verification
+			// request (`awaiting_verification`) must not launder the same defect.
+			const unresolvedChildren = unresolvedMandatoryChildren(
+				coordinator.model(),
+				binding.projection().mandatoryOutstanding,
+				itemId,
+			)
+			if (unresolvedChildren.length > 0) {
+				return {
+					ok: false,
+					operation,
+					disposition: "refused",
+					reason: `unresolved_children:${itemId}`,
+					blockedItem: itemId,
+					blockedBy: unresolvedChildren,
+					currentItem: coordinator.model().activeItemId,
+					...mutationToken(engineeringRevision),
+					nextStep: `"${itemId}" cannot be completed while ${unresolvedChildren.join(", ")} remain outstanding. Disposition those child obligations first; the parent's own condition becomes verifiable once they are.`,
+				}
+			}
 			if (
 				item !== undefined &&
 				item.pendingRequestRevision === null &&
 				(item.state === "pending" || item.state === "in_progress" || item.state === "decomposed")
 			) {
-				if (item.state === "decomposed") {
-					// A container may only ask the host once its children are
-					// dispositioned (the kernel's own rule). Name the outstanding
-					// children instead of letting an opaque refusal stand in.
-					const dispositioned = new Set(["verified", "attested", "withdrawn"])
-					const unresolvedChildren = coordinator
-						.model()
-						.items.filter((entry) => entry.parentItemId === itemId)
-						.filter((entry) => !dispositioned.has(entry.state))
-						.map((entry) => entry.itemId)
-					if (unresolvedChildren.length > 0) {
-						return {
-							ok: false,
-							operation,
-							disposition: "refused",
-							reason: `unresolved_children:${itemId}`,
-							blockedItem: itemId,
-							blockedBy: unresolvedChildren,
-							currentItem: coordinator.model().activeItemId,
-							...mutationToken(engineeringRevision),
-							nextStep: `"${itemId}" cannot be completed while ${unresolvedChildren.join(", ")} remain outstanding. Disposition those child obligations first; the parent's own condition becomes verifiable once they are.`,
-						}
-					}
-				}
 				const requested = await binding.verifyItem(itemId)
 				steps.push({ operation: "request_verification", itemId, outcome: requested })
 				if (requested.kind !== "committed" && requested.kind !== "not_persisted") {
@@ -777,7 +824,12 @@ async function runLedgerProposal(
  * supplies a verdict, never authorizes a mutation and never rebases anything:
  * the token in the result stays the one the model must send back.
  */
-function refusalGuidance(violation: string, model: TWLSnapshotJsonLike, operation: string): Record<string, unknown> {
+function refusalGuidance(
+	violation: string,
+	model: TWLSnapshotJsonLike,
+	operation: string,
+	mandatoryOutstanding: readonly string[],
+): Record<string, unknown> {
 	const separator = violation.indexOf(":")
 	const code = separator === -1 ? violation : violation.slice(0, separator)
 	const subject = separator === -1 ? "" : violation.slice(separator + 1)
@@ -811,6 +863,29 @@ function refusalGuidance(violation: string, model: TWLSnapshotJsonLike, operatio
 				nextStep: `"${subject}" already owns the execution quantum. Continue it, or select the item you actually want to work on next: selecting another item hands ownership over safely.`,
 			}
 		case "attestation_without_request":
+			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W3).
+			//
+			// A BLOCKED item cannot be attested at all, so telling the model to
+			// "resend attest_completion" would prescribe an identical inadmissible
+			// retry. Name the actual blocker and the action that can clear it.
+			if (item?.state === "blocked") {
+				// The kernel's own outstanding set decides which named prerequisite
+				// still blocks; this diagnostic does not re-derive eligibility.
+				const outstanding = new Set(mandatoryOutstanding)
+				const blocking = [...item.blockers, ...item.dependencies].filter((prerequisite) => {
+					if (prerequisite === subject) return false
+					const target = model.items.find((entry) => entry.itemId === prerequisite)
+					return target === undefined || outstanding.has(prerequisite)
+				})
+				return {
+					blockedItem: subject,
+					blockedBy: blocking,
+					currentItem: active,
+					nextStep: `"${subject}" is blocked${
+						blocking.length > 0 ? ` by ${blocking.join(", ")}` : ""
+					}, and an attestation can never answer a blocked obligation — resending it would be refused identically. Clear the blocker first (unblock it with the prerequisites that actually resolved), then complete the work and attest.`,
+				}
+			}
 			return {
 				currentItem: active,
 				nextStep: `"${subject}" has no open verification request, which the kernel requires before an attestation. Resend attest_completion for it: the host opens the request and its settlement, then applies your account and evidence.`,
@@ -847,7 +922,33 @@ interface TWLSnapshotJsonLike {
 		readonly state: string
 		readonly dependencies: readonly string[]
 		readonly blockers: readonly string[]
+		readonly childItemIds: readonly string[]
 	}[]
+}
+
+/**
+ * ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W1).
+ *
+ * The kernel's child-obligation contract, read from the kernel.
+ *
+ * `Domain.childrenResolved` holds a parent open until every child in
+ * `childItemIds` carries a terminal disposition (`verified` / `attested` /
+ * `withdrawn`). Rather than re-derive that rule here (which is what let a
+ * `state === "decomposed"` shortcut drift), this intersects the parent's
+ * authoritative child set with the kernel's own `mandatoryOutstanding`
+ * projection. A withdrawn child is therefore satisfied, a missing child is not,
+ * and no second eligibility rule exists in the adapter.
+ */
+function unresolvedMandatoryChildren(
+	model: TWLSnapshotJsonLike,
+	mandatoryOutstanding: readonly string[],
+	parentItemId: string,
+): string[] {
+	const parent = model.items.find((entry) => entry.itemId === parentItemId)
+	if (parent === undefined) return []
+	const present = new Set(model.items.map((entry) => entry.itemId))
+	const outstanding = new Set(mandatoryOutstanding)
+	return parent.childItemIds.filter((childId) => !present.has(childId) || outstanding.has(childId))
 }
 
 /** One transition settled inside a composed engineering intent. */
@@ -936,7 +1037,7 @@ function settlementOf(operation: string, outcome: TWLOpOutcome, engineeringRevis
 				projection: boundedProjection(outcome.projection),
 			}
 		case "refused": {
-			const guidance = refusalGuidance(outcome.violation, outcome.model, operation)
+			const guidance = refusalGuidance(outcome.violation, outcome.model, operation, outcome.projection.mandatoryOutstanding)
 			return {
 				ok: false,
 				operation,

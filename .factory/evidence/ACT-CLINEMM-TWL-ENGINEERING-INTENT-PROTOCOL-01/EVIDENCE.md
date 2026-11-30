@@ -151,11 +151,43 @@ Command: `vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledge
 Both runs cross two quantum boundaries under accounting and reach terminal
 `completed` with the same four obligations resolved. Bytes are measured
 serialized UTF-8 of the results the model received; no provider-token estimate is
-claimed. The predecessor row is a scripted emulation of the predecessor *surface*
-(it re-publishes the durable counter and drives the explicit request chain); the
-ownership-refusal count for the predecessor (3) is taken from the frozen live
-trace, not from the scripted run, because the repaired surface no longer produces
-that refusal.
+claimed.
+
+**Three sources, kept distinct (CORRECTION-01, W3).** The `predecessor` object
+above is an EXECUTED scripted emulation of the predecessor *surface* (it
+re-publishes the durable counter and drives the explicit request chain). It is
+not the live session, and the live refusal counts are not measurements of that
+run:
+
+| Quantity | Repaired (executed) | Predecessor emulation (executed) | Historical live (observed 126–235) |
+| --- | --- | --- | --- |
+| ledger interactions | 35 | 43 | 19 mutation attempts |
+| committed intents | 10 | 13 | 7 |
+| stale proposals | 0 | 1 | 5 |
+| ownership refusals | 0 | 0 | 3 (`duplicate_active_execution`) |
+| completion-protocol refusals | 0 | 0 | 1 `attestation_without_request`, 0 successful attestations |
+| serialized response bytes | 46,485 | 55,547 | not reconstructed |
+| charged rounds | 26 | 28 | not reconstructed |
+| quantum expiries / host continuations | 2 / 2 | 2 / 2 | 2 host re-acquisitions (76→77, 99→100) |
+| obligations resolved | 4 of 4 | 4 of 4 | none completed inside the captured window |
+| final ledger / durable revision | terminal `completed`, rev 48 | terminal `completed`, rev 50 | `initialized`, rev 134, `activeItemId: root` at capture |
+
+Consequently the earlier ACT row that attributed "3 ownership refusals" and
+"2 completion-protocol refusals" to the predecessor arm was wrong: those are
+HISTORICAL LIVE counts. The executed predecessor arm produced neither.
+
+### Retained outstanding live behavioural investigation (revision 134 root fallback)
+
+The frozen capture shows `revision` 134 / `status.kind: initialized` /
+`activeItemId: root`, with `root` `in_progress` and 79 charged rounds, while
+`r1-r5-evidence` and `r6-r10-evidence` were `awaiting_verification` and
+`verdict-matrix` had unresolved dependencies. That state is reachable through the
+EXISTING `selectContinuationTarget` fallback: children that are
+awaiting-verification (or blocked/dependency-incomplete) are not continuable, so
+the only eligible candidate is the `root` container. Whether the host SHOULD
+continue a container while its children await verification is an OUTSTANDING
+LIVE BEHAVIOURAL INVESTIGATION. It is recorded here, not changed: no scheduling
+policy was modified by this ACT or by this correction.
 
 ## W6 — gates
 

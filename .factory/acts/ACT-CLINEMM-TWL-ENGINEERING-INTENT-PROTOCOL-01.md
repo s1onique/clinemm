@@ -68,6 +68,7 @@ stale proposal is rebased and no token is substituted at dispatch.
 
 Missing mutation-authority arguments now produce a concise refusal naming the
 missing argument, the operation's required set, the token in force and the next
+valid action.
 
 ## W2 — Host/model scheduling coordination
 
@@ -156,20 +157,23 @@ ownership handoff, resolution of semantic children, dependent verdict-matrix
 execution and parent completion. The scripted model uses only ordinary
 provider-visible information; the only substituted boundary is model transport.
 
-Measured comparison (same work, same kernel, same runtime):
+Measured comparison (same work, same kernel, same runtime). Three DISTINCT
+sources are separated on purpose — an executed repaired arm, an executed
+predecessor-protocol emulation arm, and the counts observed in the frozen live
+session (not re-executed):
 
-| Quantity | Repaired | Predecessor protocol |
-| --- | --- | --- |
-| ledger interactions | 35 | 43 |
-| committed intents | 10 | 13 |
-| stale proposals | 0 | 1 |
-| ownership refusals | 0 | 3 (frozen live trace) |
-| completion-protocol refusals | 0 | 2 (one per explicit request chain) |
-| serialized response bytes | 46,485 | 55,547 |
-| charged rounds | 26 | 28 |
-| quantum expiries / host continuations | 2 / 2 | 2 / 2 |
-| obligations resolved | 4 of 4 | 4 of 4 |
-| final ledger / durable revision | terminal `completed`, rev 48 | terminal `completed`, rev 50 |
+| Quantity | Repaired (executed) | Predecessor emulation (executed) | Historical live (observed 126–235) |
+| --- | --- | --- | --- |
+| ledger interactions | 35 | 43 | 19 mutation attempts |
+| committed intents | 10 | 13 | 7 |
+| stale proposals | 0 | 1 | 5 |
+| ownership refusals | 0 | 0 | 3 (`duplicate_active_execution`) |
+| completion-protocol refusals | 0 | 0 | 1 `attestation_without_request` + 0 successful attestations |
+| serialized response bytes | 46,485 | 55,547 | not reconstructed |
+| charged rounds | 26 | 28 | not reconstructed |
+| quantum expiries / host continuations | 2 / 2 | 2 / 2 | 2 host re-acquisitions (76→77, 99→100) |
+| obligations resolved | 4 of 4 | 4 of 4 | none completed inside the captured window |
+| final ledger / durable revision | terminal `completed`, rev 48 | terminal `completed`, rev 50 | `initialized`, rev 134, `activeItemId: root` at capture |
 
 The predecessor row is a **scripted-model protocol emulation**, not a live-model
 result: it re-publishes the durable counter the predecessor surface carried and
@@ -198,4 +202,55 @@ temporary instrumentation and no VSIX packaging were introduced.
 
 REC-06 acceptance remains **pending**.
 
-valid action.
+## CORRECTION-01
+
+- Review head / entry: `9ed8ff8f3c377f9a6fc1771b45f4ca1b40c0beb9`; tracked tree clean.
+- Disposition: `PASS_ENGINEERING_INTENT_PROTOCOL`. Evidence:
+  `.factory/evidence/ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01/EVIDENCE.md`.
+
+### W1 — parent assurance conservation (P0, repaired)
+
+`Transition.elm` leaves the ROOT parent `InProgress` after a breakdown (only
+non-root parents become `Decomposed`), so the predecessor adapter's
+`state === "decomposed"` guard never fired for a root and committed a parent
+attestation while a mandatory machine-verifiable child was outstanding; an
+already-open root request was a second path to the same premature commit.
+
+Reproduced through the real tool → coordinator → kernel in all four reachable
+lifecycle shapes (root `in_progress`, non-root `decomposed`, root
+`awaiting_verification`, all children host-verified). RED: expected `refused`,
+received `committed`.
+
+Repair: the completion boundary now consults the kernel's own child-obligation
+contract (`unresolvedMandatoryChildren` over the parent's `childItemIds` and the
+projection's `mandatoryOutstanding`) before any request is composed or any
+attestation proposed, independent of the parent's lifecycle state. No second
+authority, no duplicated eligibility rule, terminal gate unchanged and no longer
+the only protection. Arm 4 still completes after the host verified every child.
+
+### W2 — mutation authority under concurrent dispatch (P0, repaired)
+
+Two tool dispatches could both observe the same token, both pass
+`expectedRevision`, and both commit — including a composed handoff — because the
+coordinator serializes only the kernel application, after the tool's check. The
+smallest correction is at the existing boundary: `withMutationAuthority` makes
+the token check and the transitions it authorises one per-binding section. The
+superseded intent is now refused as `stale_proposal`; renewed authority
+succeeds.
+
+### W3 — cleanup
+
+Blocked-item attestation refusals name the actual blocker instead of prescribing
+an identical retry. The W5 comparison separates the executed repaired arm, the
+executed predecessor-protocol emulation arm and the historical live refusal
+counts (see the corrected table above). The revision-134 root-fallback
+observation is retained as an outstanding live behavioural investigation. No
+scheduling policy was changed.
+
+### W4 — gates
+
+Full TWL inventory 16 files / 177 passed; 13 assurance controls; 3 mutation
+authority controls; 2 bridge suites / 3 passed; typecheck exit 0; biome clean;
+native Elm 20/20; `leamas ledger validate` PASSED. Ablations: disabling only the
+child guard fails exactly 5 assurance controls; disabling only the dispatch
+section fails exactly 2 authority controls. No VSIX packaging.
