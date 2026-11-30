@@ -1,0 +1,16 @@
+tested_source_head: dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5
+
+# compiled Elm kernel actually loaded by the witness (vendor bundle)
+07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+# primary witness artifact
+c5ad7786edd5b758d553d80e3584eaf534758a73872280121295f95fd2270342  apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts
+
+# production files bound by this ACT
+a6cf63254189b583471b37437eeb879b56ef397db19224d962410befa8d5d068  apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+a0e356578433f628e80e8b40c4a1a6dc02f887fe7abedfa9c71e5fb4ef514f85  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+5a6b6798b219bec9fc5fe56811d5b5b64d1d459c53b4af2bbd83a2349ecbb501  apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts
+9b28785595f4359f16d0150f63c32bc5d63588d85c4f32f16f8775b1d23c6fed  apps/vscode/src/sdk/cline-session-factory.ts
+03f91960e56a875c7b5ec19cd9282bedf6a51e95c0b6e1cbcc6584b80d5b4dee  sdk/packages/agents/src/agent-runtime.ts
+b2baf37c67339e06e97f45e0129fc8957121beb180d25278aec3ccdae679151a  sdk/packages/core/src/runtime/orchestration/runtime-builder.ts
+2793aeb469aab90bbab725c1cd75d61a03063df8c46dd70ddbe28d8f178e3bd6  sdk/packages/core/src/types/config.ts

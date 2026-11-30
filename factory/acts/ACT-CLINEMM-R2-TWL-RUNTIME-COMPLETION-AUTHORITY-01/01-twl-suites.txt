@@ -1,0 +1,10 @@
+tested_source_head: dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5
+command: vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger
+ ✓ src/sdk/__tests__/task-work-ledger.reconciliation.test.ts (5 tests) 41ms
+ ✓ src/sdk/__tests__/task-work-ledger.authority-closure.test.ts (11 tests) 131ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts (7 tests) 487ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 853ms
+ ✓ src/sdk/__tests__/task-work-ledger.elm01.test.ts (27 tests) 943ms
+ Test Files  5 passed (5)
+      Tests  59 passed (59)
+   Duration  3.73s (transform 7.99s, setup 13.02s, import 282ms, tests 2.45s, environment 0ms)

@@ -1,0 +1,236 @@
+tested_source_head: dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5
+command: biome check (touched files)
+src/sdk/__tests__/task-work-ledger.reconciliation.test.ts:211:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    209 │ 			const candidate = store.durable
+    210 │ 			expect(candidate).not.toBeNull()
+  > 211 │ 			expect(candidate!.activeItemId).toBe("root")
+        │ 			       ^^^^^^^^^^
+    212 │ 			expect(candidate!.suspended).toBe(false)
+    213 │ 
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    209 209 │   			const candidate = store.durable
+    210 210 │   			expect(candidate).not.toBeNull()
+    211     │ - → → → expect(candidate!.activeItemId).toBe("root")
+        211 │ + → → → expect(candidate?.activeItemId).toBe("root")
+    212 212 │   			expect(candidate!.suspended).toBe(false)
+    213 213 │   
+  
+
+src/sdk/__tests__/task-work-ledger.reconciliation.test.ts:212:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    210 │ 			expect(candidate).not.toBeNull()
+    211 │ 			expect(candidate!.activeItemId).toBe("root")
+  > 212 │ 			expect(candidate!.suspended).toBe(false)
+        │ 			       ^^^^^^^^^^
+    213 │ 
+    214 │ 			const reconciled = await ledger.reconcile()
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    210 210 │   			expect(candidate).not.toBeNull()
+    211 211 │   			expect(candidate!.activeItemId).toBe("root")
+    212     │ - → → → expect(candidate!.suspended).toBe(false)
+        212 │ + → → → expect(candidate?.suspended).toBe(false)
+    213 213 │   
+    214 214 │   			const reconciled = await ledger.reconcile()
+  
+
+src/sdk/__tests__/task-work-ledger.reconciliation.test.ts:227:49 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    225 │ 			expect(ledger.model().activeItemId).toBe("root")
+    226 │ 			expect(ledger.model().suspended).toBe(false)
+  > 227 │ 			expect(ledger.model().lastTransitionId).toBe(candidate!.lastTransitionId)
+        │ 			                                             ^^^^^^^^^^
+    228 │ 			expect(ledger.committedRevision()).toBe(candidate!.revision)
+    229 │ 
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    225 225 │   			expect(ledger.model().activeItemId).toBe("root")
+    226 226 │   			expect(ledger.model().suspended).toBe(false)
+    227     │ - → → → expect(ledger.model().lastTransitionId).toBe(candidate!.lastTransitionId)
+        227 │ + → → → expect(ledger.model().lastTransitionId).toBe(candidate?.lastTransitionId)
+    228 228 │   			expect(ledger.committedRevision()).toBe(candidate!.revision)
+    229 229 │   
+  
+
+src/sdk/__tests__/task-work-ledger.reconciliation.test.ts:228:44 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    226 │ 			expect(ledger.model().suspended).toBe(false)
+    227 │ 			expect(ledger.model().lastTransitionId).toBe(candidate!.lastTransitionId)
+  > 228 │ 			expect(ledger.committedRevision()).toBe(candidate!.revision)
+        │ 			                                        ^^^^^^^^^^
+    229 │ 
+    230 │ 			// The ledger remains productive from exactly that state.
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    226 226 │   			expect(ledger.model().suspended).toBe(false)
+    227 227 │   			expect(ledger.model().lastTransitionId).toBe(candidate!.lastTransitionId)
+    228     │ - → → → expect(ledger.committedRevision()).toBe(candidate!.revision)
+        228 │ + → → → expect(ledger.committedRevision()).toBe(candidate?.revision)
+    229 229 │   
+    230 230 │   			// The ledger remains productive from exactly that state.
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:346:27 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    344 │ 		const binding = await attach(SESSION_ID, `exists:${modulePath()}`, TEST_OBJECTIVE)
+    345 │ 		expect(binding).not.toBeNull()
+  > 346 │ 		const withdrawn = await binding!.coordinator.withdraw("root", "scope reduced by the operator")
+        │ 		                        ^^^^^^^^
+    347 │ 		expect(withdrawn.kind).toBe("committed")
+    348 │ 		expect(binding!.coordinator.model().items.find((item) => item.itemId === "root")?.state).toBe("withdrawn")
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    344 344 │   		const binding = await attach(SESSION_ID, `exists:${modulePath()}`, TEST_OBJECTIVE)
+    345 345 │   		expect(binding).not.toBeNull()
+    346     │ - → → const·withdrawn·=·await·binding!.coordinator.withdraw("root",·"scope·reduced·by·the·operator")
+        346 │ + → → const·withdrawn·=·await·binding?.coordinator.withdraw("root",·"scope·reduced·by·the·operator")
+    347 347 │   		expect(withdrawn.kind).toBe("committed")
+    348 348 │   		expect(binding!.coordinator.model().items.find((item) => item.itemId === "root")?.state).toBe("withdrawn")
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:348:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    346 │ 		const withdrawn = await binding!.coordinator.withdraw("root", "scope reduced by the operator")
+    347 │ 		expect(withdrawn.kind).toBe("committed")
+  > 348 │ 		expect(binding!.coordinator.model().items.find((item) => item.itemId === "root")?.state).toBe("withdrawn")
+        │ 		       ^^^^^^^^
+    349 │ 		// A withdrawal is a scope disposition, never evidence that the task's own
+    350 │ 		// authorized condition was met.
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    346 346 │   		const withdrawn = await binding!.coordinator.withdraw("root", "scope reduced by the operator")
+    347 347 │   		expect(withdrawn.kind).toBe("committed")
+    348     │ - → → expect(binding!.coordinator.model().items.find((item)·=>·item.itemId·===·"root")?.state).toBe("withdrawn")
+        348 │ + → → expect(binding?.coordinator.model().items.find((item)·=>·item.itemId·===·"root")?.state).toBe("withdrawn")
+    349 349 │   		// A withdrawal is a scope disposition, never evidence that the task's own
+    350 350 │   		// authorized condition was met.
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:357:27 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    355 │ 		const binding = await attach(SESSION_ID, structureCondition(), TEST_OBJECTIVE)
+    356 │ 		expect(binding).not.toBeNull()
+  > 357 │ 		const cancelled = await binding!.coordinator.cancel("operator cancelled the task")
+        │ 		                        ^^^^^^^^
+    358 │ 		expect(cancelled.kind).toBe("committed")
+    359 │ 		const ledger = binding!.coordinator.model()
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    355 355 │   		const binding = await attach(SESSION_ID, structureCondition(), TEST_OBJECTIVE)
+    356 356 │   		expect(binding).not.toBeNull()
+    357     │ - → → const·cancelled·=·await·binding!.coordinator.cancel("operator·cancelled·the·task")
+        357 │ + → → const·cancelled·=·await·binding?.coordinator.cancel("operator·cancelled·the·task")
+    358 358 │   		expect(cancelled.kind).toBe("committed")
+    359 359 │   		const ledger = binding!.coordinator.model()
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:359:18 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    357 │ 		const cancelled = await binding!.coordinator.cancel("operator cancelled the task")
+    358 │ 		expect(cancelled.kind).toBe("committed")
+  > 359 │ 		const ledger = binding!.coordinator.model()
+        │ 		               ^^^^^^^^
+    360 │ 		expect(ledger.status.kind).toBe("terminal")
+    361 │ 		expect(ledger.status.disposition).toBe("cancelled")
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    357 357 │   		const cancelled = await binding!.coordinator.cancel("operator cancelled the task")
+    358 358 │   		expect(cancelled.kind).toBe("committed")
+    359     │ - → → const·ledger·=·binding!.coordinator.model()
+        359 │ + → → const·ledger·=·binding?.coordinator.model()
+    360 360 │   		expect(ledger.status.kind).toBe("terminal")
+    361 361 │   		expect(ledger.status.disposition).toBe("cancelled")
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:372:18 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    370 │ 		// Force a real ambiguous commit through the binding's OWN store instance
+    371 │ 		// (the coordinator owns it), then ask the authority.
+  > 372 │ 		const store = (binding!.coordinator as unknown as { store: SidecarTWLSnapshotStore }).store
+        │ 		               ^^^^^^^^
+    373 │ 		const originalWrite = store.write.bind(store)
+    374 │ 		store.write = () => {
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    370 370 │   		// Force a real ambiguous commit through the binding's OWN store instance
+    371 371 │   		// (the coordinator owns it), then ask the authority.
+    372     │ - → → const·store·=·(binding!.coordinator·as·unknown·as·{·store:·SidecarTWLSnapshotStore·}).store
+        372 │ + → → const·store·=·(binding?.coordinator·as·unknown·as·{·store:·SidecarTWLSnapshotStore·}).store
+    373 373 │   		const originalWrite = store.write.bind(store)
+    374 374 │   		store.write = () => {
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:377:24 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    375 │ 			throw new Error("disk full")
+    376 │ 		}
+  > 377 │ 		const failed = await binding!.coordinator.selectItem("root")
+        │ 		                     ^^^^^^^^
+    378 │ 		expect(failed.kind).toBe("commit_failed")
+    379 │ 		expect(binding!.coordinator.needsReconciliation()).toBe(true)
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    375 375 │   			throw new Error("disk full")
+    376 376 │   		}
+    377     │ - → → const·failed·=·await·binding!.coordinator.selectItem("root")
+        377 │ + → → const·failed·=·await·binding?.coordinator.selectItem("root")
+    378 378 │   		expect(failed.kind).toBe("commit_failed")
+    379 379 │   		expect(binding!.coordinator.needsReconciliation()).toBe(true)
+  
+
+src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts:379:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    377 │ 		const failed = await binding!.coordinator.selectItem("root")
+    378 │ 		expect(failed.kind).toBe("commit_failed")
+  > 379 │ 		expect(binding!.coordinator.needsReconciliation()).toBe(true)
+        │ 		       ^^^^^^^^
+    380 │ 		store.write = originalWrite
+    381 │ 
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    377 377 │   		const failed = await binding!.coordinator.selectItem("root")
+    378 378 │   		expect(failed.kind).toBe("commit_failed")
+    379     │ - → → expect(binding!.coordinator.needsReconciliation()).toBe(true)
+        379 │ + → → expect(binding?.coordinator.needsReconciliation()).toBe(true)
+    380 380 │   		store.write = originalWrite
+    381 381 │   
+  
+
+Checked 14 files in 92ms. No fixes applied.
+Found 11 infos.
+exit=0

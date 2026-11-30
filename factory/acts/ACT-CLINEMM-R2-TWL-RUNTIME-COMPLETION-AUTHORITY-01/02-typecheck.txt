@@ -1,0 +1,3 @@
+tested_source_head: dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5
+command: tsc --noEmit (apps/vscode)
+exit=0

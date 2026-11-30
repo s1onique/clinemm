@@ -1,0 +1,22 @@
+tested_source_head: dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5
+
+# Why two pre-existing suites are NOT part of this ACT's gate
+#
+# Both suites were executed on the UNMODIFIED entry head (3f8cc7e) and on the
+# tested tree (dc85f94) with identical results, so neither is a regression of
+# this ACT. They are recorded here only to make that comparison explicit; no
+# unrelated test/cleanup work was performed.
+
+1) sdk/packages/agents/src/agent-runtime.test.ts (bun:test)
+   baseline (entry head, 3f8cc7e, ACT changes stashed): 10 fail / 152
+   tested   (dc85f94):                                  10 fail / 152
+   failure class: environment artifact — the file is written for vitest and
+   calls `vi.waitFor`, which bun:test does not provide
+   ("TypeError: vi.waitFor is not a function").
+
+2) apps/vscode/src/sdk/__tests__/seatbelt-yolo-completion-authority-integration01.red.test.ts
+   baseline (entry head, ACT changes stashed): 12 fail / 13
+   tested   (dc85f94):                         12 fail / 13
+   failure class: the suite's own `vi.mock("@cline/core")` factory spreads
+   `vi.importActual` but the stub does not export
+   `createHostExecutionProgressClassifier`; the file is a `.red` witness.
