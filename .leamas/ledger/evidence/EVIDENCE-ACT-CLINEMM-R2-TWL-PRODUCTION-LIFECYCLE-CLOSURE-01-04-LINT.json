@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-04-LINT",
+  "kind": "file",
+  "title": "Run receipt: touched-file lint and format clean",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01/04-lint.txt",
+  "sha256": "d9c766777d27d6f3861e5fae78bb410aea81712954d6f02d6afd4567883e462c",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "All touched files pass the repository lint and format gates",
+  "byte_size": 2340,
+  "source_head": "ab457dbb93be4ef0d06a8991b3a3903e356bf7a4",
+  "verified": true
+}

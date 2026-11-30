@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-TWL-ACTIVATION-BASELINE-ROUND-IDENTITY-01",
+  "title": "Derive activation-scoped round identity from the committed ledger revision, not from the runtime runId",
+  "rationale": "The runtime runId would discriminate activations, but canonical-event-subscription.ts documents it as diagnostic-only: production MUST NOT branch on it for any semantic decision. A host-side counter would reset on process restart and could collide. The committed revision at attach is durable, is already the ledger identity authority, requires no new durable state, and provably cannot collide across activations that charged rounds.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

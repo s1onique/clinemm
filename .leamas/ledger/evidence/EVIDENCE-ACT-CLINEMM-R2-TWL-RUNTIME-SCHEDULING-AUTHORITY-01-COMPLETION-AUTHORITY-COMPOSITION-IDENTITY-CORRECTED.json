@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-COMPLETION-AUTHORITY-COMPOSITION-IDENTITY-CORRECTED",
+  "kind": "file",
+  "title": "Completion-authority composition: incumbent constraints hold first, and the terminal-tool success path consults the same gate (source identity corrected to 3ba6be84a)",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01/06-completion-authority-composition.txt",
+  "sha256": "25065c9d71013dfb836311a1dc8da39b41a5d149e604312db1e2011226ea5f83",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "See the corrected source-identity receipt",
+  "byte_size": 3855,
+  "source_head": "3ba6be84a2dd6524051ae0965db2832630f0b950",
+  "verified": true
+}

@@ -7,10 +7,10 @@
   "sha256": "50feb042b69d5ae12366304382fb41c677f3c9e83a08cde542955b6bb08480f1",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "No unauthorized semantic verifier was designed, the verification predicate was not weakened, and no operator authorization was manufactured",
   "byte_size": 2753,
   "source_head": "76ac6523fefc902a31fb659995c6e58a9e6850dd",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "No unauthorized semantic verifier was designed, the verification predicate was not weakened, and no operator authorization was manufactured"
 }

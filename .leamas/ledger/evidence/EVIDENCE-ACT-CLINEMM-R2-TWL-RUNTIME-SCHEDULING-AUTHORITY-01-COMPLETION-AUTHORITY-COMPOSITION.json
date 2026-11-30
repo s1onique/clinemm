@@ -7,10 +7,10 @@
   "sha256": "25065c9d71013dfb836311a1dc8da39b41a5d149e604312db1e2011226ea5f83",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "A durable terminal completion transition cannot occur while an incumbent completion constraint refuses success, and no reachable successful termination path bypasses the established completion authority",
   "byte_size": 3855,
   "source_head": "76ac6523fefc902a31fb659995c6e58a9e6850dd",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "A durable terminal completion transition cannot occur while an incumbent completion constraint refuses success, and no reachable successful termination path bypasses the established completion authority"
 }

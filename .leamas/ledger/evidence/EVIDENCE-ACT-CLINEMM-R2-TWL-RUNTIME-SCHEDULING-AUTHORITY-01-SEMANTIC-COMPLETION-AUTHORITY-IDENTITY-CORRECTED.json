@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SEMANTIC-COMPLETION-AUTHORITY-IDENTITY-CORRECTED",
+  "kind": "file",
+  "title": "W7 semantic completion reachability: SEMANTIC_COMPLETION_AUTHORITY_UNAVAILABLE with the bounded obligation preserved (source identity corrected to 3ba6be84a)",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01/08-semantic-completion-authority.txt",
+  "sha256": "50feb042b69d5ae12366304382fb41c677f3c9e83a08cde542955b6bb08480f1",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "See the corrected source-identity receipt",
+  "byte_size": 2753,
+  "source_head": "3ba6be84a2dd6524051ae0965db2832630f0b950",
+  "verified": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-TWL-ACTIVATION-ROUND-IDENTITY-01",
+  "title": "The runtime iteration counter restarts in every activation; round identity must be activation-scoped",
+  "summary": "AgentRuntime.execute() sets state.iteration = 0 before the loop and allocates a fresh runId, so the first turn-started of every activation is again iteration 1. A round identity of \u003csession\u003e:turn:\u003citeration\u003e therefore collides across a dispose/restore, and the Elm kernel — correctly for a replay — refuses to charge the new round, silently freezing quantum accounting. The TWL host scopes identity by the committed revision the activation attached at (\u003csession\u003e:rev\u003cbaseline\u003e:turn:\u003citeration\u003e), a durable fact: any activation that charged a round advanced the durable revision, so a later activation cannot reproduce its identities; an activation that charged nothing recorded no identity to collide with.",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01/REPORT.md",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

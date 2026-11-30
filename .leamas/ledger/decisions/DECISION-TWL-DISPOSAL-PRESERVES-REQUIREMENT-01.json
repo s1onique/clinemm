@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-TWL-DISPOSAL-PRESERVES-REQUIREMENT-01",
+  "title": "Ledger disposal removes the execution binding but conserves the attachment requirement",
+  "rationale": "Deleting the requirement with the transient scheduling state made a required-but-detached session indistinguishable from a session on which TWL was never enabled, so the completion gate failed open. Disposal now re-records required=true with reason binding_disposed, and clears the requirement only on positive evidence of a conserved terminal completion (which has nothing left to hold).",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

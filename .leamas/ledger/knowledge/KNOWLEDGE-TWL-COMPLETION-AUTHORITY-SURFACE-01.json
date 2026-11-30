@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-TWL-COMPLETION-AUTHORITY-SURFACE-01",
+  "title": "The compiled Elm kernel has no authorized semantic-completion route; requesting one is an Elm contract amendment",
+  "summary": "evaluate_completion yields only hold_parent_completion (awaiting verification / blocked / unfinished / parent condition unverified) or authorize_parent_completion (root host-verified). A semantic obligation therefore has no acceptance route other than operator scope withdrawal. A delegated semantic-attestation policy requires an Elm contract change: domain completion-policy field, snapshot codec and invariants, a new tagged operation and transition branch, a kernel rebuild with a new digest, plus the model-surface operation and projection. This ACT deliberately did not start it rather than half-implement a kernel amendment.",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01/REPORT.md",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

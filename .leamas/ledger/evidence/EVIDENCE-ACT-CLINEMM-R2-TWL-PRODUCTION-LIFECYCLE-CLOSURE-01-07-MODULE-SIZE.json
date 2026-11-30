@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-07-MODULE-SIZE",
+  "kind": "file",
+  "title": "Module size policy: session-host 403 / ledger-tool 328 effective lines",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01/07-module-size.txt",
+  "sha256": "71a97b7d12842ea90c0317cde7467468a2aeafd7ef7dfc162f68b7e8201a06b2",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "ACT-owned files remain within the 500-effective-line policy after the split",
+  "byte_size": 801,
+  "source_head": "ab457dbb93be4ef0d06a8991b3a3903e356bf7a4",
+  "verified": true
+}

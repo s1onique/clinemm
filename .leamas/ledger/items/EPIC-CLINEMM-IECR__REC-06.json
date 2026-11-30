@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 39,
+  "revision": 65,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -120,58 +120,106 @@
       "criterion": "The ACT report is the executed artifact behind the run receipt and classifies the evidence as SYNTHETIC_REAL / REAL_PRODUCTION_SEAM"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-TWL-SUITES",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-COMPLETION-AUTHORITY-COMPOSITION-IDENTITY-CORRECTED",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The eight chargeable round reaches the scheduling boundary; expiry is not completion and the conserved item is not abandoned"
+      "criterion": "See the corrected source-identity receipt"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-PRIMARY-RUNTIME-SCHEDULING-WITNESS",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-PRIMARY-RUNTIME-SCHEDULING-WITNESS-IDENTITY-CORRECTED",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The actual runtime consumes the committed quantum-expiry effect and continues productive engineering work; the same item crosses multiple scheduling quanta and outstanding obligations remain durable"
+      "criterion": "See the corrected source-identity receipt"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-COMPLETION-AUTHORITY-COMPOSITION",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-REGRESSION-BASELINE-IDENTITY-CORRECTED",
       "quality": "verified",
       "class": "structural",
-      "criterion": "A durable terminal completion transition cannot occur while an incumbent completion constraint refuses success, and no reachable successful termination path bypasses the established completion authority"
+      "criterion": "See the corrected source-identity receipt"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-TYPECHECK",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-REPORT-IDENTITY-CORRECTED",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "See the corrected source-identity receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-LINT-IDENTITY-CORRECTED",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The affected packages typecheck with no diagnostics at the tested source identity"
+      "criterion": "See the corrected source-identity receipt"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-LINT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-TWL-SUITES-IDENTITY-CORRECTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "See the corrected source-identity receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-RUN-RECEIPT-TYPECHECK-IDENTITY-CORRECTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "See the corrected source-identity receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SEMANTIC-COMPLETION-AUTHORITY-IDENTITY-CORRECTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "See the corrected source-identity receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SOURCE-IDENTITY-IDENTITY-CORRECTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "See the corrected source-identity receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Existing TWL witnesses and the new lifecycle controls execute green on the tested subject, and no predecessor assertion is weakened"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-02-RED-DISCRIMINATOR",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The repaired lifecycle authorities are demonstrably load-bearing: the identical controls reproduce the defect on the unmodified predecessor seam"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-03-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The affected package typechecks with no diagnostics on the tested subject"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-04-LINT",
       "quality": "verified",
       "class": "structural",
       "criterion": "All touched files pass the repository lint and format gates"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-REGRESSION-BASELINE",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-05-SOURCE-IDENTITY",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The ACT introduces no regression in the affected suites and preserves the incumbent runtime completion tests"
+      "criterion": "The receipts are bound to the exact compiled-kernel and production-source identity they were produced against"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SOURCE-IDENTITY",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-06-SOURCE-IDENTITY-CORRECTION",
       "quality": "verified",
       "class": "structural",
-      "criterion": "The run receipts are bound to the exact compiled-kernel and production-source identity they were produced against"
+      "criterion": "The executed production files, compiled kernel and witness digests are verified against the actual implementation subject, and the incorrect association is corrected without rewriting historical commits or artifacts"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SEMANTIC-COMPLETION-AUTHORITY",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-07-MODULE-SIZE",
       "quality": "verified",
       "class": "structural",
-      "criterion": "No unauthorized semantic verifier was designed, the verification predicate was not weakened, and no operator authorization was manufactured"
+      "criterion": "ACT-owned files remain within the 500-effective-line policy after the split"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-REPORT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-REPORT",
       "quality": "verified",
       "class": "review",
-      "criterion": "The execution receipts, corrections and retained obligations are recorded without reopening the accepted completion architecture"
+      "criterion": "The reported corrections, RED discriminator, unexecuted gates and retained obligations are recorded truthfully"
     }
   ],
   "provenance": {
@@ -183,6 +231,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01-AMENDMENT-01",
-  "correction_note": "SYNTHETIC_REAL correction: scripted model transport exercising real runtime components is not LIVE model qualification. Artifact and historical record conserved; association withdrawn and re-bound at class=structural."
+  "correction_actor": "ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01",
+  "correction_note": "W0: source_head was mis-recorded as ENTRY_HEAD 76ac6523f; the executed subject was 3ba6be84a. Association withdrawn; artifact preserved."
 }
