@@ -1,0 +1,2 @@
+Checked 11 files in 32ms. No fixes applied.
+EXIT=0

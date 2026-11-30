@@ -86,6 +86,9 @@ step msg model =
         ConsumeVerification payload ->
             consumeVerification payload model
 
+        AttestCompletion payload ->
+            attestCompletion payload model
+
         WithdrawItem payload ->
             withdrawItem payload model
 
@@ -220,9 +223,13 @@ isOpen state =
     state == Pending || state == InProgress || state == Blocked || state == AwaitingVerification
 
 
+{-| A disposed item carries a terminal engineering disposition. Delegates to the
+domain predicate so `Verified`, `Attested` and `Withdrawn` are treated
+identically everywhere.
+-}
 isDisposed : WorkState -> Bool
 isDisposed state =
-    state == Verified || state == Withdrawn
+    hasTerminalDisposition state
 
 
 
@@ -235,8 +242,8 @@ isDisposed state =
 work item so that its completion condition must be host-verified exactly like
 any other item: verifying every child never verifies the root.
 -}
-rootItem : ParentAuthority -> Int -> WorkItem
-rootItem parent revision =
+rootItem : ParentAuthority -> Int -> AssuranceRequirement -> WorkItem
+rootItem parent revision assurance =
     { itemId = "root"
     , parentItemId = Nothing
     , title = parent.objective
@@ -250,6 +257,8 @@ rootItem parent revision =
     , conditionId = conditionIdFor parent.completionCondition
     , pendingRequestRevision = Nothing
     , receipts = []
+    , assuranceRequirement = assurance
+    , attestations = []
     , childItemIds = []
     , withdrawalReason = Nothing
     , yieldCount = 0
@@ -274,6 +283,8 @@ buildItem revision spec =
     , conditionId = conditionIdFor spec.verificationCondition
     , pendingRequestRevision = Nothing
     , receipts = []
+    , assuranceRequirement = spec.assuranceRequirement
+    , attestations = []
     , childItemIds = []
     , withdrawalReason = Nothing
     , yieldCount = 0
@@ -281,6 +292,24 @@ buildItem revision spec =
     , createdRevision = revision
     , updatedRevision = revision
     }
+
+
+{-| A child created by a breakdown BELONGS to the item the breakdown was
+requested on.
+
+The recorded `childItemIds` and the child's `parentItemId` must agree, or the
+committed ledger cannot be restored (the host's snapshot invariants require the
+link to be consistent). The operation's `parentItemId` is therefore authoritative
+and is stamped on the child; a spec that omits it can never produce a
+structurally unrestorable ledger.
+-}
+buildChild : Int -> String -> ItemSpec -> WorkItem
+buildChild revision parentItemId spec =
+    let
+        item =
+            buildItem revision spec
+    in
+    { item | parentItemId = Just parentItemId }
 
 
 {-| Validate a batch of proposed items against an existing item set: unique
@@ -395,7 +424,7 @@ initialize payload model =
                 { objective = payload.objective, completionCondition = payload.completionCondition }
 
             root =
-                rootItem parent 1
+                rootItem parent 1 payload.rootAssurance
 
             seeded =
                 { model
@@ -406,6 +435,7 @@ initialize payload model =
                     , parent = Just parent
                     , items = root :: List.map (buildItem 1) payload.items
                     , activeItemId = Nothing
+                    , completionPolicy = payload.completionPolicy
                     , quantum =
                         { roundsUsed = 0
                         , roundLimit =
@@ -445,22 +475,66 @@ restoreSnapshot snapshot model =
     if model.status /= Uninitialized then
         Err AlreadyInitialized
 
-    else if snapshot.schemaVersion /= schemaVersion then
-        Err (SnapshotSchemaUnsupported snapshot.schemaVersion)
-
     else if String.trim snapshot.sessionId == "" then
         Err (SessionMismatch snapshot.sessionId "")
 
     else
-        Ok
-            ( { snapshot
-                | activeItemId = Nothing
-                , suspended = True
-                , lastTransitionId =
-                    Just (transitionIdFor snapshot.sessionId snapshot.revision "restore_snapshot")
-              }
-            , NoEffect
-            )
+        case upgradeSnapshot snapshot of
+            Nothing ->
+                Err (SnapshotSchemaUnsupported snapshot.schemaVersion)
+
+            Just upgraded ->
+                Ok
+                    ( { upgraded
+                        | activeItemId = Nothing
+                        , suspended = True
+                        , lastTransitionId =
+                            Just (transitionIdFor upgraded.sessionId upgraded.revision "restore_snapshot")
+                      }
+                    , NoEffect
+                    )
+
+
+{-| Deterministic predecessor-snapshot compatibility.
+
+v3 is the current schema and is adopted verbatim. A v2 snapshot is upgraded
+without changing any engineering fact that the ledger already conserved:
+
+  - every item keeps its state, receipts, evidence references, checkpoints,
+    charged rounds and revision identities;
+  - every item becomes `RequireHostVerification`, so an existing
+    host-verification requirement is NEVER silently converted into a semantic
+    attestation;
+  - no item gains an attestation;
+  - the ledger becomes `HostVerificationOnly`, so attestation is unavailable
+    until the HOST establishes a policy that authorizes it.
+
+Any other version is unsupported and fails closed — an ambiguous snapshot is
+never reinterpreted.
+-}
+upgradeSnapshot : Model -> Maybe Model
+upgradeSnapshot snapshot =
+    if snapshot.schemaVersion == schemaVersion then
+        Just snapshot
+
+    else if snapshot.schemaVersion == 2 then
+        Just
+            { snapshot
+                | schemaVersion = schemaVersion
+                , completionPolicy = HostVerificationOnly
+                , items =
+                    List.map
+                        (\item ->
+                            { item
+                                | assuranceRequirement = RequireHostVerification
+                                , attestations = []
+                            }
+                        )
+                        snapshot.items
+            }
+
+    else
+        Nothing
 
 
 
@@ -525,7 +599,7 @@ breakdown opName parentItemId specs expectRevision model =
                                                     { withParent
                                                         | items =
                                                             withParent.items
-                                                                ++ List.map (buildItem revision) specs
+                                                                ++ List.map (buildChild revision parentItemId) specs
                                                     }
                                             in
                                             advance opName withChildren
@@ -1180,6 +1254,106 @@ consumeVerification payload model =
             )
 
 
+{-| Consume an evidence-backed MODEL ATTESTATION for a semantic item.
+
+This is the ONLY path to `Attested`, and every guard below is load-bearing:
+
+  1. the effective `completionPolicy` must authorize semantic attestation — the
+     HOST establishes it before model execution, and the model cannot grant it
+     to itself;
+  2. the item's own `assuranceRequirement` must be `AllowSemanticAttestation`:
+     a host-verification requirement can NEVER be downgraded to an attestation;
+  3. the item must be awaiting verification (it asked the host first), so
+     attestation answers the SEMANTIC RESIDUE, never a skipped host check;
+  4. the attested condition identity and the exact request identity must match
+     the committed item;
+  5. the bounded completion account must be non-empty;
+  6. at least one evidence reference must be supplied and NONE may be
+     unresolved. Evidence-reference resolution establishes reference validity,
+     not semantic correctness — that is why the disposition is `Attested` and
+     not `Verified`;
+  7. an attestation identity may not be replayed.
+
+Root attestation does NOT discharge unresolved children: children stay
+outstanding, and `evaluateCompletion` keeps holding while any remain.
+-}
+attestCompletion : AttestPayload -> Model -> Result Violation ( Model, Effect )
+attestCompletion payload model =
+    requireActive model
+        |> Result.andThen (requireRevision payload.expectRevision)
+        |> Result.andThen
+            (\m ->
+                case findItem payload.itemId m of
+                    Nothing ->
+                        Err (UnknownItem payload.itemId)
+
+                    Just item ->
+                        if m.completionPolicy /= SemanticAttestationAuthorized then
+                            Err (AttestationNotAuthorized payload.itemId)
+
+                        else if item.assuranceRequirement /= AllowSemanticAttestation then
+                            -- A machine-verifiable obligation cannot be answered
+                            -- by a model attestation.
+                            Err (HostVerificationRequired payload.itemId)
+
+                        else if item.state /= AwaitingVerification then
+                            Err (AttestationWithoutRequest payload.itemId)
+
+                        else if payload.conditionId /= item.conditionId then
+                            Err (AttestationConditionMismatch payload.itemId)
+
+                        else if not (List.isEmpty payload.evidence.unresolved) then
+                            Err (AttestationEvidenceUnresolved payload.itemId)
+
+                        else if List.isEmpty (List.filter (\ref -> String.trim ref /= "") payload.evidence.resolved) then
+                            Err (AttestationEvidenceUnresolved payload.itemId)
+
+                        else if String.trim payload.account == "" then
+                            Err (AttestationAccountRequired payload.itemId)
+
+                        else if List.any (\attestation -> attestation.attestationId == payload.attestationId) item.attestations then
+                            Err (DuplicateAttestation payload.attestationId)
+
+                        else
+                            case item.pendingRequestRevision of
+                                Nothing ->
+                                    Err (AttestationWithoutRequest payload.itemId)
+
+                                Just requested ->
+                                    if payload.requestRevision /= requested then
+                                        Err (AttestationRequestMismatch payload.itemId)
+
+                                    else
+                                        let
+                                            attestation =
+                                                { attestationId = payload.attestationId
+                                                , itemId = payload.itemId
+                                                , conditionId = payload.conditionId
+                                                , evidenceRefs = payload.evidence.resolved
+                                                , account = payload.account
+                                                , limitations = payload.limitations
+                                                , requestRevision = payload.requestRevision
+                                                , revision = m.revision + 1
+                                                }
+                                        in
+                                        Ok
+                                            ( updateItem payload.itemId
+                                                (\target ->
+                                                    { target
+                                                        | state = Attested
+                                                        , pendingRequestRevision = Nothing
+                                                        , attestations = target.attestations ++ [ attestation ]
+                                                        , evidenceRefs = appendUnique target.evidenceRefs payload.evidence.resolved
+                                                        , updatedRevision = m.revision + 1
+                                                    }
+                                                )
+                                                m
+                                            , NoEffect
+                                            )
+                                            |> Result.map (\( next, _ ) -> advance "attest_completion" next)
+            )
+
+
 
 -- ---------------------------------------------------------------------------
 -- Explicit withdrawal / termination
@@ -1281,10 +1455,20 @@ evaluateCompletion model =
                     outstanding =
                         List.length (outstandingItems m)
 
-                    rootVerified =
+                    remaining =
+                        outstandingItems m
+
+                    attestable =
+                        List.length (List.filter (canBeAttested m) remaining)
+
+                    rootDisposed =
                         case findItem "root" m of
                             Just root ->
-                                root.state == Verified
+                                -- A HOST-verified or MODEL-attested root
+                                -- establishes the parent obligation. An
+                                -- explicitly WITHDRAWN root does NOT: a scope
+                                -- withdrawal is the opposite of completion.
+                                root.state == Verified || root.state == Attested
 
                             Nothing ->
                                 False
@@ -1295,10 +1479,25 @@ evaluateCompletion model =
                 else if blocked > 0 then
                     Ok ( m, HoldParentCompletion "blocked" (BlockedItems blocked) )
 
+                else if attestable > 0 && attestable == outstanding then
+                    -- Actionable hold: every remaining obligation is a SEMANTIC
+                    -- one that the effective policy lets an evidence-backed
+                    -- attestation answer. Telling the model to run a host
+                    -- verifier that cannot establish semantic correctness would
+                    -- be a demand for an unavailable mechanism.
+                    Ok
+                        ( m
+                        , HoldParentCompletion "semantic_attestation_required"
+                            (ItemsAwaitingSemanticAttestation attestable)
+                        )
+
                 else if outstanding > 0 then
                     Ok ( m, HoldParentCompletion "unfinished" (UnfinishedMandatoryItems outstanding) )
 
-                else if not rootVerified then
+                else if not rootDisposed then
+                    -- Unreachable while `outstanding` is zero, kept as an
+                    -- explicit guard so "no root obligation" can never authorize
+                    -- completion.
                     Ok ( m, HoldParentCompletion "parent_condition_unverified" ParentCompletionConditionUnverified )
 
                 else
@@ -1401,6 +1600,30 @@ violationName violation =
         QuantumRoundBeforeSelection _ ->
             "quantum_round_without_identity"
 
+        AttestationNotAuthorized _ ->
+            "attestation_not_authorized"
+
+        HostVerificationRequired _ ->
+            "host_verification_required"
+
+        AttestationWithoutRequest _ ->
+            "attestation_without_request"
+
+        AttestationConditionMismatch _ ->
+            "attestation_condition_mismatch"
+
+        AttestationRequestMismatch _ ->
+            "attestation_request_mismatch"
+
+        AttestationAccountRequired _ ->
+            "attestation_account_required"
+
+        AttestationEvidenceUnresolved _ ->
+            "attestation_evidence_unresolved"
+
+        DuplicateAttestation _ ->
+            "duplicate_attestation"
+
 
 holdReasonName : HoldReason -> String
 holdReasonName reason =
@@ -1413,6 +1636,9 @@ holdReasonName reason =
 
         BlockedItems _ ->
             "blocked_items"
+
+        ItemsAwaitingSemanticAttestation _ ->
+            "items_awaiting_semantic_attestation"
 
         ParentCompletionConditionUnverified ->
             "parent_completion_condition_unverified"

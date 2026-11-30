@@ -24,9 +24,16 @@ import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { Logger } from "@/shared/services/Logger"
 import type { TWLOpOutcome } from "./contracts"
+import {
+	TWL_ASSURANCE_HOST_VERIFICATION,
+	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+	TWL_POLICY_HOST_VERIFICATION_ONLY,
+	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+} from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson } from "./elm-bridge"
+import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
-import { isTaskWorkLedgerEnabled } from "./projection"
+import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 
@@ -325,7 +332,8 @@ export async function taskWorkLedgerCompletionHold(sessionId: string | undefined
 					: ""
 			return truncateHold(
 				`[TASK WORK LEDGER] Completion is HELD (${outcome.effect.kind}). The durable ledger still owes work: ` +
-					`verified=${projection.verifiedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}.${remaining} ` +
+					`verified=${projection.verifiedCount} attested=${projection.attestedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}.${remaining} ` +
+					`${actionableHoldAdvice(outcome.effect.kind === "hold_parent_completion" ? outcome.effect.hold : null)} ` +
 					"Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
 			)
 		}
@@ -338,6 +346,36 @@ export async function taskWorkLedgerCompletionHold(sessionId: string | undefined
 				`[TASK WORK LEDGER] Completion is HELD: the durable ledger state is ambiguous (${outcome.cause}). ` +
 					"Ambiguous durable state cannot authorize successful completion.",
 			)
+	}
+}
+
+/**
+ * ACTIONABLE hold advice.
+ *
+ * A hold must not repeatedly demand a mechanism that cannot establish the
+ * obligation. Each hold names the ONE operation that can actually resolve it:
+ *
+ *   - `items_awaiting_semantic_attestation` → an evidence-backed model
+ *     attestation (the policy already authorizes it, so no host verifier is
+ *     being demanded for something no host predicate can establish);
+ *   - `items_awaiting_verification` → the host verification request;
+ *   - `blocked_items` → resolve or withdraw the named prerequisites;
+ *   - anything else → the remaining mandatory items.
+ */
+function actionableHoldAdvice(hold: string | null): string {
+	switch (hold) {
+		case "items_awaiting_semantic_attestation":
+			return (
+				`Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use ` +
+				`\`${TASK_WORK_LEDGER_TOOL_NAME}\` with operation "attest_completion", a bounded completion account and the ` +
+				"evidence references that actually support it. Do not demand a host verifier for a semantic claim."
+			)
+		case "items_awaiting_verification":
+			return `Use \`${TASK_WORK_LEDGER_TOOL_NAME}\` with operation "request_verification" for the item awaiting host verification.`
+		case "blocked_items":
+			return "Resolve the recorded blockers, or state truthfully that the work cannot be completed under the effective policy."
+		default:
+			return ""
 	}
 }
 
@@ -504,6 +542,19 @@ export async function attachTaskWorkLedgerForStartedSession(
 	}
 
 	try {
+		// THE HOST establishes the effective completion policy BEFORE model
+		// execution. A semantic root objective (no machine-checkable condition) is
+		// only attestation-eligible when the dogfood policy authorizes it; a
+		// machine-checkable condition always requires host verification.
+		const completionPolicy = isSemanticAttestationAuthorized()
+			? TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
+			: TWL_POLICY_HOST_VERIFICATION_ONLY
+		const rootAssurance =
+			completionPolicy === TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED &&
+			contractForItem({ itemId: "root", verificationCondition: input.completionCondition ?? null }).kind ===
+				"semantic_claim"
+				? TWL_ASSURANCE_SEMANTIC_ATTESTATION
+				: TWL_ASSURANCE_HOST_VERIFICATION
 		const binding = await openTaskWorkLedgerBinding({
 			sessionId,
 			taskId: sessionId,
@@ -512,6 +563,8 @@ export async function attachTaskWorkLedgerForStartedSession(
 			sessionsDir,
 			workspaceRoots: input.workspaceRoots,
 			enabled: true,
+			completionPolicy,
+			rootAssurance,
 		})
 		requirement.set(sessionId, {
 			required: true,

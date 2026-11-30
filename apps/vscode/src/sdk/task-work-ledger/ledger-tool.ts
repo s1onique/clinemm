@@ -21,12 +21,22 @@ import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
 
 export interface TaskWorkLedgerToolInput {
-	operation: "inspect" | "propose_breakdown" | "select" | "checkpoint" | "report_blocker" | "request_verification"
+	operation:
+		| "inspect"
+		| "propose_breakdown"
+		| "select"
+		| "checkpoint"
+		| "report_blocker"
+		| "request_verification"
+		| "attest_completion"
 	parentItemId?: string
 	itemId?: string
 	items?: TWLItemSpecInput[]
 	checkpointId?: string
 	summary?: string
+	attestationId?: string
+	account?: string
+	limitations?: string[]
 	evidenceRefs?: string[]
 	nextAction?: string | null
 	blockers?: string[]
@@ -58,6 +68,15 @@ function readStringArray(record: Record<string, unknown>, key: string): string[]
 	return value as string[]
 }
 
+function readAssurance(record: Record<string, unknown>): "host_verification" | "semantic_attestation" | undefined {
+	const value = record.assuranceRequirement
+	if (value === undefined || value === null) return undefined
+	if (value === "host_verification" || value === "semantic_attestation") return value
+	// Refused rather than coerced: an unknown assurance class must never silently
+	// become either a host-verification requirement or an attestation.
+	throw new Error(`assuranceRequirement must be "host_verification" or "semantic_attestation"`)
+}
+
 function readItemSpecs(record: Record<string, unknown>): TWLItemSpecInput[] {
 	const value = record.items
 	if (!Array.isArray(value)) {
@@ -68,6 +87,7 @@ function readItemSpecs(record: Record<string, unknown>): TWLItemSpecInput[] {
 			throw new Error("each item must be an object")
 		}
 		const spec = entry as Record<string, unknown>
+		const assurance = readAssurance(spec)
 		return {
 			itemId: readString(spec, "itemId"),
 			title: readString(spec, "title"),
@@ -75,6 +95,7 @@ function readItemSpecs(record: Record<string, unknown>): TWLItemSpecInput[] {
 			dependencies: readStringArray(spec, "dependencies"),
 			verificationCondition: readOptionalString(spec, "verificationCondition") ?? null,
 			nextAction: readOptionalString(spec, "nextAction") ?? null,
+			...(assurance === undefined ? {} : { assuranceRequirement: assurance }),
 		}
 	})
 }
@@ -100,6 +121,12 @@ interface TWLInspectedItem {
 	readonly unresolvedPrerequisites: string[]
 	readonly checkpoint: string | null
 	readonly nextAction: string | null
+	/** `host_verification` or `semantic_attestation`. */
+	readonly assurance: string
+	/** True when THIS item's disposition was a model attestation. */
+	readonly attested: boolean
+	/** True when the effective policy lets an attestation dispose of it. */
+	readonly attestationAvailable: boolean
 }
 
 /**
@@ -108,12 +135,19 @@ interface TWLInspectedItem {
  * Enough to choose the next item — identity, title, state, unresolved
  * prerequisites, checkpoint and next action — without dumping the canonical
  * ledger or any internal coordinator state.
+ *
+ * The four assurance-relevant classes stay distinguishable: `verified` (host),
+ * `attested` (model attestation), `withdrawn` (explicit scope withdrawal) and
+ * everything still outstanding.
  */
-function inspectItems(model: { items: TWLWorkItemJson[] }, itemId: string | undefined): TWLInspectedItem[] {
+function inspectItems(
+	model: { items: TWLWorkItemJson[]; completionPolicy: string },
+	itemId: string | undefined,
+): TWLInspectedItem[] {
 	const byId = new Map(model.items.map((item) => [item.itemId, item]))
 	const isDispositioned = (id: string): boolean => {
 		const item = byId.get(id)
-		return item !== undefined && (item.state === "verified" || item.state === "withdrawn")
+		return item !== undefined && (item.state === "verified" || item.state === "attested" || item.state === "withdrawn")
 	}
 	const project = (item: TWLWorkItemJson): TWLInspectedItem => ({
 		itemId: item.itemId,
@@ -125,6 +159,10 @@ function inspectItems(model: { items: TWLWorkItemJson[] }, itemId: string | unde
 		),
 		checkpoint: item.checkpoint === null ? null : truncateText(item.checkpoint.summary, 200),
 		nextAction: item.nextAction === null ? null : truncateText(item.nextAction, 200),
+		assurance: item.assuranceRequirement,
+		attested: item.state === "attested",
+		attestationAvailable:
+			item.assuranceRequirement === "semantic_attestation" && model.completionPolicy === "semantic_attestation_authorized",
 	})
 
 	if (itemId !== undefined) {
@@ -134,7 +172,7 @@ function inspectItems(model: { items: TWLWorkItemJson[] }, itemId: string | unde
 		return [project(requested), ...children.slice(0, TWL_INSPECT_ITEM_LIMIT - 1).map(project)]
 	}
 	return model.items
-		.filter((item) => item.state !== "verified" && item.state !== "withdrawn")
+		.filter((item) => item.state !== "verified" && item.state !== "attested" && item.state !== "withdrawn")
 		.slice(0, TWL_INSPECT_ITEM_LIMIT)
 		.map(project)
 }
@@ -167,15 +205,26 @@ export function buildTaskWorkLedgerTool(
 			'"select" makes one eligible item the active execution target; ' +
 			'"checkpoint" records a real checkpoint summary plus the next action (never invent one); ' +
 			'"report_blocker" records explicit prerequisites the item waits on; ' +
-			'"request_verification" asks the HOST to verify the item against its ORIGINAL, authorized condition. ' +
-			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, and cannot " +
-			"substitute evidence for a completion condition.",
+			'"request_verification" asks the HOST to verify the item against its ORIGINAL, authorized condition; ' +
+			'"attest_completion" states a bounded, evidence-backed completion account for an item whose authorized ' +
+			"condition is SEMANTIC (only available when the host policy authorizes semantic attestation and the item " +
+			"is declared semantic — a host-verification obligation can never be attested). " +
+			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, cannot grant " +
+			"itself completion authority, and cannot substitute evidence for a completion condition.",
 		inputSchema: {
 			type: "object",
 			properties: {
 				operation: {
 					type: "string",
-					enum: ["inspect", "propose_breakdown", "select", "checkpoint", "report_blocker", "request_verification"],
+					enum: [
+						"inspect",
+						"propose_breakdown",
+						"select",
+						"checkpoint",
+						"report_blocker",
+						"request_verification",
+						"attest_completion",
+					],
 				},
 				expectedRevision: {
 					type: "number",
@@ -209,6 +258,20 @@ export function buildTaskWorkLedgerTool(
 				},
 				checkpointId: { type: "string", description: "Stable checkpoint identity for checkpoint." },
 				summary: { type: "string", description: "What was actually established. Required for checkpoint." },
+				account: {
+					type: "string",
+					description:
+						"Bounded completion account for attest_completion: what was actually established for THIS item's authorized condition, and how.",
+				},
+				attestationId: {
+					type: "string",
+					description: "Stable attestation identity for attest_completion; reusing one is refused.",
+				},
+				limitations: {
+					type: "array",
+					items: { type: "string" },
+					description: "Material limitations of the attestation; omit only when there are none.",
+				},
 				evidenceRefs: { type: "array", items: { type: "string" } },
 				nextAction: { type: "string", description: "The real next action; omit when there is none." },
 				blockers: {
@@ -322,6 +385,18 @@ async function runLedgerProposal(
 		case "request_verification": {
 			const itemId = readString(record, "itemId")
 			return await settle(binding.verifyItem(itemId))
+		}
+		case "attest_completion": {
+			const itemId = readString(record, "itemId")
+			const account = readString(record, "account")
+			const attestationId =
+				readOptionalString(record, "attestationId") ??
+				`model:${itemId}:${coordinator.model().revision}:${engineeringRevision}`
+			const limitations = readStringArray(record, "limitations")
+			// The evidence references are RESOLVED by the host inside the
+			// coordinator; this tool never decides that a reference is valid.
+			const evidenceRefs = readStringArray(record, "evidenceRefs")
+			return await settle(binding.attestSemanticCompletion({ itemId, attestationId, account, evidenceRefs, limitations }))
 		}
 		default:
 			return {

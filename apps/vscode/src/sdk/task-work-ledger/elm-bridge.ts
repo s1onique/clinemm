@@ -33,6 +33,8 @@ export interface TWLSnapshotJson {
 	suspended: boolean
 	lastTransitionId: string | null
 	terminalReason: string | null
+	/** The EFFECTIVE completion policy the HOST established for this ledger. */
+	completionPolicy: string
 }
 
 export interface TWLWorkItemJson {
@@ -68,6 +70,19 @@ export interface TWLWorkItemJson {
 	childItemIds: string[]
 	withdrawalReason: string | null
 	yieldCount: number
+	/** How this item's completion is ALLOWED to be established. */
+	assuranceRequirement: string
+	/** Durable model attestations for a semantic obligation. */
+	attestations: Array<{
+		attestationId: string
+		itemId: string
+		conditionId: string
+		evidenceRefs: string[]
+		account: string
+		limitations: string[]
+		requestRevision: number
+		revision: number
+	}>
 	/** Exact identities of the runtime rounds charged to this item. */
 	chargedRoundIds: string[]
 	createdRevision: number
@@ -91,6 +106,9 @@ export interface TWLProjectionJson {
 	revision: number
 	activeObjective: string | null
 	verifiedCount: number
+	/** Dispositions established by MODEL ATTESTATION (never host verification). */
+	attestedCount: number
+	completionPolicy: string
 	outstandingCount: number
 	blockedCount: number
 	currentItem: string | null

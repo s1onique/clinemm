@@ -74,7 +74,17 @@ export interface TWLSnapshotStore {
 	release?(sessionId: string): void
 }
 
-export const TWL_SNAPSHOT_SCHEMA_VERSION = 2
+/**
+ * The CURRENT snapshot schema version written by this host.
+ *
+ * v3 separates engineering disposition from evidence assurance. A v2 sidecar is
+ * still READ (and upgraded deterministically by the Elm kernel), so an existing
+ * durable ledger is never reset merely because the schema advanced.
+ */
+export const TWL_SNAPSHOT_SCHEMA_VERSION = 3
+
+/** Schema versions this host will attempt to adopt (v2 is upgraded by the kernel). */
+export const TWL_SNAPSHOT_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3]
 
 export function twlSnapshotPath(sessionsDir: string, sessionId: string): string {
 	return join(sessionsDir, `${sessionId}.work-ledger.json`)
@@ -333,7 +343,7 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		if (typeof snapshot.schemaVersion !== "number" || typeof snapshot.revision !== "number") {
 			throw new TWLSnapshotError("ledger sidecar is missing schemaVersion/revision", "malformed")
 		}
-		if (snapshot.schemaVersion !== TWL_SNAPSHOT_SCHEMA_VERSION) {
+		if (!TWL_SNAPSHOT_SUPPORTED_SCHEMA_VERSIONS.includes(snapshot.schemaVersion)) {
 			throw new TWLSnapshotError(`unsupported ledger schemaVersion ${snapshot.schemaVersion}`, "schema_unsupported")
 		}
 		if (snapshot.sessionId !== sessionId) {

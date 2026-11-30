@@ -1,0 +1,3 @@
+HALT_ELM_TEST_NOT_ON_PATH
+fatal: no elm-test (set ELM_TEST_BIN or install elm-test 0.19.x)
+EXIT=2

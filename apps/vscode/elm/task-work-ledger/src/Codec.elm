@@ -66,6 +66,30 @@ encodeSource source =
     Encode.string (verificationSourceName source)
 
 
+encodeAssurance : AssuranceRequirement -> Value
+encodeAssurance requirement =
+    Encode.string (assuranceRequirementName requirement)
+
+
+encodePolicy : CompletionPolicy -> Value
+encodePolicy policy =
+    Encode.string (completionPolicyName policy)
+
+
+encodeAttestation : Attestation -> Value
+encodeAttestation attestation =
+    Encode.object
+        [ ( "attestationId", Encode.string attestation.attestationId )
+        , ( "itemId", Encode.string attestation.itemId )
+        , ( "conditionId", Encode.string attestation.conditionId )
+        , ( "evidenceRefs", encodeStringList attestation.evidenceRefs )
+        , ( "account", Encode.string attestation.account )
+        , ( "limitations", encodeStringList attestation.limitations )
+        , ( "requestRevision", Encode.int attestation.requestRevision )
+        , ( "revision", Encode.int attestation.revision )
+        ]
+
+
 terminalReasonOf : TerminalDisposition -> String
 terminalReasonOf disposition =
     case disposition of
@@ -155,6 +179,8 @@ encodeWorkItem item =
         , ( "conditionId", Encode.string item.conditionId )
         , ( "pendingRequestRevision", encodeMaybe Encode.int item.pendingRequestRevision )
         , ( "receipts", Encode.list encodeReceipt item.receipts )
+        , ( "assuranceRequirement", encodeAssurance item.assuranceRequirement )
+        , ( "attestations", Encode.list encodeAttestation item.attestations )
         , ( "childItemIds", encodeStringList item.childItemIds )
         , ( "withdrawalReason", encodeMaybe Encode.string item.withdrawalReason )
         , ( "yieldCount", Encode.int item.yieldCount )
@@ -179,6 +205,7 @@ encodeModel model =
         , ( "suspended", Encode.bool model.suspended )
         , ( "lastTransitionId", encodeMaybe Encode.string model.lastTransitionId )
         , ( "terminalReason", encodeMaybe Encode.string model.terminalReason )
+        , ( "completionPolicy", encodePolicy model.completionPolicy )
         ]
 
 
@@ -193,6 +220,9 @@ holdName hold =
 
         BlockedItems _ ->
             "blocked_items"
+
+        ItemsAwaitingSemanticAttestation _ ->
+            "items_awaiting_semantic_attestation"
 
         ParentCompletionConditionUnverified ->
             "parent_completion_condition_unverified"
@@ -211,6 +241,9 @@ holdCount hold =
             count
 
         BlockedItems count ->
+            count
+
+        ItemsAwaitingSemanticAttestation count ->
             count
 
         ParentCompletionConditionUnverified ->
@@ -325,6 +358,30 @@ violationLabel violation =
         QuantumRoundBeforeSelection itemId ->
             "quantum_round_without_identity:" ++ itemId
 
+        AttestationNotAuthorized itemId ->
+            "attestation_not_authorized:" ++ itemId
+
+        HostVerificationRequired itemId ->
+            "host_verification_required:" ++ itemId
+
+        AttestationWithoutRequest itemId ->
+            "attestation_without_request:" ++ itemId
+
+        AttestationConditionMismatch itemId ->
+            "attestation_condition_mismatch:" ++ itemId
+
+        AttestationRequestMismatch itemId ->
+            "attestation_request_mismatch:" ++ itemId
+
+        AttestationAccountRequired itemId ->
+            "attestation_account_required:" ++ itemId
+
+        AttestationEvidenceUnresolved itemId ->
+            "attestation_evidence_unresolved:" ++ itemId
+
+        DuplicateAttestation attestationId ->
+            "duplicate_attestation:" ++ attestationId
+
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
 
@@ -385,6 +442,8 @@ encodeProjection model =
         , ( "revision", Encode.int model.revision )
         , ( "activeObjective", encodeMaybe Encode.string (activeObjective model) )
         , ( "verifiedCount", Encode.int (verifiedCount model) )
+        , ( "attestedCount", Encode.int (attestedCount model) )
+        , ( "completionPolicy", encodePolicy model.completionPolicy )
         , ( "outstandingCount", Encode.int (List.length (outstandingItems model)) )
         , ( "blockedCount", Encode.int (blockedCount model) )
         , ( "currentItem", current )
@@ -428,6 +487,9 @@ decodeState =
 
                     "verified" ->
                         Decode.succeed Verified
+
+                    "attested" ->
+                        Decode.succeed Attested
 
                     "decomposed" ->
                         Decode.succeed Decomposed
@@ -481,6 +543,98 @@ decodeSource =
                     other ->
                         Decode.fail ("unknown verification source: " ++ other)
             )
+
+
+{-| Decode the item's assurance requirement. ABSENT means
+`RequireHostVerification`, which is also what a v2 snapshot carries: a missing
+field can never widen the authority a snapshot has.
+-}
+decodeAssurance : Decoder AssuranceRequirement
+decodeAssurance =
+    Decode.oneOf
+        [ Decode.string
+            |> Decode.andThen
+                (\raw ->
+                    case raw of
+                        "host_verification" ->
+                            Decode.succeed RequireHostVerification
+
+                        "semantic_attestation" ->
+                            Decode.succeed AllowSemanticAttestation
+
+                        other ->
+                            Decode.fail ("unknown assurance requirement: " ++ other)
+                )
+        , Decode.succeed RequireHostVerification
+        ]
+
+
+decodeOptionalAssurance : Decoder AssuranceRequirement
+decodeOptionalAssurance =
+    Decode.oneOf
+        [ Decode.field "assuranceRequirement" decodeAssurance
+        , Decode.succeed RequireHostVerification
+        ]
+
+
+{-| The ROOT obligation's assurance class, supplied by the host at initialize.
+Absent means `RequireHostVerification`.
+-}
+decodeRootAssurance : Decoder AssuranceRequirement
+decodeRootAssurance =
+    Decode.oneOf
+        [ Decode.field "rootAssurance" decodeAssurance
+        , Decode.succeed RequireHostVerification
+        ]
+
+
+{-| Decode the ledger's effective completion policy. ABSENT means
+`HostVerificationOnly`: an older/ambiguous snapshot can never authorize
+attestation by omission.
+-}
+decodePolicy : Decoder CompletionPolicy
+decodePolicy =
+    Decode.oneOf
+        [ Decode.string
+            |> Decode.andThen
+                (\raw ->
+                    case raw of
+                        "host_verification_only" ->
+                            Decode.succeed HostVerificationOnly
+
+                        "semantic_attestation_authorized" ->
+                            Decode.succeed SemanticAttestationAuthorized
+
+                        other ->
+                            Decode.fail ("unknown completion policy: " ++ other)
+                )
+        , Decode.succeed HostVerificationOnly
+        ]
+
+
+decodeOptionalPolicy : Decoder CompletionPolicy
+decodeOptionalPolicy =
+    Decode.oneOf
+        [ Decode.field "completionPolicy" decodePolicy
+        , Decode.succeed HostVerificationOnly
+        ]
+
+
+decodeAttestation : Decoder Attestation
+decodeAttestation =
+    Decode.map8 Attestation
+        (Decode.field "attestationId" Decode.string)
+        (Decode.field "itemId" Decode.string)
+        (Decode.field "conditionId" Decode.string)
+        (Decode.field "evidenceRefs" decodeStringList)
+        (Decode.field "account" Decode.string)
+        (Decode.oneOf
+            [ Decode.field "limitations" decodeStringList
+            , Decode.succeed []
+            ]
+        )
+        (Decode.field "requestRevision" Decode.int)
+        (Decode.field "revision" Decode.int)
 
 
 terminalDispositionFrom : String -> String -> TerminalDisposition
@@ -565,6 +719,8 @@ type alias ItemBody =
     , nextAction : Maybe String
     , verificationCondition : Maybe String
     , pendingRequestRevision : Maybe Int
+    , assuranceRequirement : AssuranceRequirement
+    , attestations : List Attestation
     }
 
 
@@ -591,7 +747,7 @@ decodeItemHead =
 
 decodeItemBody : Decoder ItemBody
 decodeItemBody =
-    Decode.map6 ItemBody
+    Decode.map8 ItemBody
         (Decode.field "blockers" decodeStringList)
         (Decode.field "evidenceRefs" decodeStringList)
         (Decode.maybe (Decode.field "checkpoint" decodeCheckpoint))
@@ -600,6 +756,12 @@ decodeItemBody =
         (Decode.oneOf
             [ Decode.maybe (Decode.field "pendingRequestRevision" Decode.int)
             , Decode.succeed Nothing
+            ]
+        )
+        decodeOptionalAssurance
+        (Decode.oneOf
+            [ Decode.field "attestations" (Decode.list decodeAttestation)
+            , Decode.succeed []
             ]
         )
 
@@ -635,6 +797,8 @@ assembleItem head body tail =
     , conditionId = conditionIdFor body.verificationCondition
     , pendingRequestRevision = body.pendingRequestRevision
     , receipts = tail.receipts
+    , assuranceRequirement = body.assuranceRequirement
+    , attestations = body.attestations
     , childItemIds = tail.childItemIds
     , withdrawalReason = tail.withdrawalReason
     , yieldCount = tail.yieldCount
@@ -692,6 +856,7 @@ type alias ModelTail =
     { suspended : Bool
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
+    , completionPolicy : CompletionPolicy
     }
 
 
@@ -716,10 +881,11 @@ decodeModelBody =
 
 decodeModelTail : Decoder ModelTail
 decodeModelTail =
-    Decode.map3 ModelTail
+    Decode.map4 ModelTail
         (Decode.field "suspended" Decode.bool)
         (Decode.maybe (Decode.field "lastTransitionId" Decode.string))
         (Decode.maybe (Decode.field "terminalReason" Decode.string))
+        decodeOptionalPolicy
 
 
 assembleModel : ModelHead -> ModelBody -> ModelTail -> Model
@@ -736,6 +902,7 @@ assembleModel head body tail =
     , suspended = tail.suspended
     , lastTransitionId = tail.lastTransitionId
     , terminalReason = tail.terminalReason
+    , completionPolicy = tail.completionPolicy
     }
 
 
@@ -747,7 +914,7 @@ assembleModel head body tail =
 
 decodeItemSpec : Decoder ItemSpec
 decodeItemSpec =
-    Decode.map6 ItemSpec
+    Decode.map7 ItemSpec
         (Decode.field "itemId" Decode.string)
         (Decode.maybe (Decode.field "parentItemId" Decode.string))
         (Decode.field "title" Decode.string)
@@ -758,6 +925,7 @@ decodeItemSpec =
         )
         (Decode.maybe (Decode.field "verificationCondition" Decode.string))
         (Decode.maybe (Decode.field "nextAction" Decode.string))
+        decodeOptionalAssurance
 
 
 decodeItemSpecs : Decoder (List ItemSpec)
@@ -804,7 +972,7 @@ decoder =
             (\tag ->
                 case tag of
                     "initialize" ->
-                        Decode.map6 InitPayload
+                        Decode.map8 InitPayload
                             (Decode.field "sessionId" Decode.string)
                             (Decode.field "taskId" Decode.string)
                             (Decode.field "objective" Decode.string)
@@ -815,6 +983,8 @@ decoder =
                                 ]
                             )
                             decodeItemSpecs
+                            decodeOptionalPolicy
+                            decodeRootAssurance
                             |> Decode.map Initialize
 
                     "restore_snapshot" ->
@@ -916,6 +1086,35 @@ decoder =
                             (Decode.field "conditionId" Decode.string)
                             (Decode.field "requestRevision" Decode.int)
                             |> Decode.map ConsumeVerification
+
+                    "attest_semantic_completion" ->
+                        Decode.map8 AttestPayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "itemId" Decode.string)
+                            (Decode.field "attestationId" Decode.string)
+                            (Decode.field "conditionId" Decode.string)
+                            (Decode.field "requestRevision" Decode.int)
+                            (Decode.field "account" Decode.string)
+                            (Decode.field "evidence"
+                                (Decode.map2 AttestEvidence
+                                    (Decode.oneOf
+                                        [ Decode.field "resolved" decodeStringList
+                                        , Decode.succeed []
+                                        ]
+                                    )
+                                    (Decode.oneOf
+                                        [ Decode.field "unresolved" decodeStringList
+                                        , Decode.succeed []
+                                        ]
+                                    )
+                                )
+                            )
+                            (Decode.oneOf
+                                [ Decode.field "limitations" decodeStringList
+                                , Decode.succeed []
+                                ]
+                            )
+                            |> Decode.map AttestCompletion
 
                     "record_round" ->
                         Decode.map3 RoundPayload

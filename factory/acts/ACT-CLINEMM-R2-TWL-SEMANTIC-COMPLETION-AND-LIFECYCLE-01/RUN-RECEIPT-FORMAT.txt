@@ -1,0 +1,4 @@
+Formatted 11 files in 13ms. Fixed 2 files.
+EXIT=0
+Checked 11 files in 10ms. No fixes applied.
+CHECK_EXIT=0

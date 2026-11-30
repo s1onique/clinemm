@@ -10,6 +10,10 @@ module Domain exposing
     , Receipt
     , Verdict(..)
     , VerificationSource(..)
+    , AssuranceRequirement(..)
+    , CompletionPolicy(..)
+    , Attestation
+    , AttestEvidence
     , LedgerStatus(..)
     , TerminalDisposition(..)
     , QuantumDisposition(..)
@@ -28,6 +32,7 @@ module Domain exposing
     , ConsumeVerificationPayload
     , DecomposePayload
     , WithdrawPayload
+    , AttestPayload
     , CancelPayload
     , RoundPayload
     , schemaVersion
@@ -37,6 +42,8 @@ module Domain exposing
     , workStateName
     , verdictName
     , verificationSourceName
+    , assuranceRequirementName
+    , completionPolicyName
     , terminalDispositionName
     , quantumDispositionName
     , transitionIdFor
@@ -44,8 +51,11 @@ module Domain exposing
     , itemExists
     , isDispositioned
     , isOutstanding
+    , hasTerminalDisposition
+    , canBeAttested
     , outstandingItems
     , verifiedCount
+    , attestedCount
     , blockedCount
     , awaitingVerificationCount
     , mandatoryOutstanding
@@ -90,11 +100,25 @@ scheduling quantum, never as engineering authority.
 v2 binds every verification receipt to the item's authorized condition identity
 and to the exact verification request it answers, records the durable
 initialization authority in the item set, and conserves per-item round charges.
-A v1 snapshot is refused rather than silently reinterpreted.
+
+v3 (ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01) separates
+ENGINEERING DISPOSITION from EVIDENCE ASSURANCE:
+
+  - the ledger carries an explicit `completionPolicy` that the HOST establishes
+    before model execution, and the model can never grant itself;
+  - every item carries an `assuranceRequirement` decided when it enters the
+    ledger (default `RequireHostVerification`);
+  - a `semantic_attestation` item is answered by an evidence-backed model
+    attestation only when the effective policy authorizes it.
+
+A v1 snapshot is refused. A v2 snapshot is upgraded DETERMINISTICALLY: every v2
+item becomes `RequireHostVerification` with no attestations and the ledger
+becomes `HostVerificationOnly`, so an existing host-verification requirement is
+never silently converted into a semantic attestation.
 -}
 schemaVersion : Int
 schemaVersion =
-    2
+    3
 
 
 {-| A breakdown may not fan out without bound (S4 bounded decomposition).
@@ -165,6 +189,7 @@ type WorkState
     | Blocked
     | AwaitingVerification
     | Verified
+    | Attested
     | Decomposed
     | Withdrawn
 
@@ -186,6 +211,9 @@ workStateName state =
 
         Verified ->
             "verified"
+
+        Attested ->
+            "attested"
 
         Decomposed ->
             "decomposed"
@@ -224,6 +252,75 @@ verificationSourceName source =
 
         InferredFromStructure ->
             "structure"
+
+
+{-| How an item's completion is ALLOWED to be established.
+
+This is the assurance class of a condition, decided by the HOST when the item
+enters the ledger:
+
+  - `RequireHostVerification` — only a correlated host observation may dispose of
+    the item. This is the default and cannot be downgraded by any transition;
+  - `AllowSemanticAttestation` — the condition is semantic (no host predicate can
+    establish it), so an evidence-backed MODEL ATTESTATION may dispose of it, and
+    only while the ledger's effective `completionPolicy` authorizes attestation.
+
+A model attestation is a truthful, bounded account. It is never labelled
+host-verified, and it never substitutes for an unmet machine-verifiable
+condition.
+-}
+type AssuranceRequirement
+    = RequireHostVerification
+    | AllowSemanticAttestation
+
+
+assuranceRequirementName : AssuranceRequirement -> String
+assuranceRequirementName requirement =
+    case requirement of
+        RequireHostVerification ->
+            "host_verification"
+
+        AllowSemanticAttestation ->
+            "semantic_attestation"
+
+
+{-| The EFFECTIVE completion policy of the ledger, established by the HOST before
+model execution. The model cannot grant itself either value: no operation accepts
+a policy argument, and the policy is only ever read from the committed snapshot.
+-}
+type CompletionPolicy
+    = HostVerificationOnly
+    | SemanticAttestationAuthorized
+
+
+completionPolicyName : CompletionPolicy -> String
+completionPolicyName policy =
+    case policy of
+        HostVerificationOnly ->
+            "host_verification_only"
+
+        SemanticAttestationAuthorized ->
+            "semantic_attestation_authorized"
+
+
+{-| One durable model attestation: the bounded completion account for an item, in
+the engineering revision it was made against.
+
+It records the exact `conditionId` (the original AUTHORIZED condition), the
+evidence references the HOST resolved, and the material limitations the model
+declared. It never records a host or an operator authority, because it is
+neither.
+-}
+type alias Attestation =
+    { attestationId : String
+    , itemId : String
+    , conditionId : String
+    , evidenceRefs : List String
+    , account : String
+    , limitations : List String
+    , requestRevision : Int
+    , revision : Int
+    }
 
 
 type Verdict
@@ -270,6 +367,8 @@ type alias WorkItem =
     , conditionId : String
     , pendingRequestRevision : Maybe Int
     , receipts : List Receipt
+    , assuranceRequirement : AssuranceRequirement
+    , attestations : List Attestation
     , childItemIds : List String
     , withdrawalReason : Maybe String
     , yieldCount : Int
@@ -289,6 +388,7 @@ type alias ItemSpec =
     , dependencies : List String
     , verificationCondition : Maybe String
     , nextAction : Maybe String
+    , assuranceRequirement : AssuranceRequirement
     }
 
 
@@ -344,6 +444,7 @@ type Msg
     | UnblockItem UnblockPayload
     | RequestVerification RequestVerificationPayload
     | ConsumeVerification ConsumeVerificationPayload
+    | AttestCompletion AttestPayload
     | DecomposeItem DecomposePayload
     | WithdrawItem WithdrawPayload
     | RecordRound RoundPayload
@@ -360,6 +461,8 @@ type alias InitPayload =
     , completionCondition : Maybe String
     , roundLimit : Int
     , items : List ItemSpec
+    , completionPolicy : CompletionPolicy
+    , rootAssurance : AssuranceRequirement
     }
 
 
@@ -432,6 +535,38 @@ type alias ConsumeVerificationPayload =
     }
 
 
+{-| The model's ATTESTATION PROPOSAL for one semantic item.
+
+Everything here is a proposal. The HOST supplies the trusted inputs:
+
+  - `evidenceRefs` — the references the HOST resolved (reference validity);
+  - `unresolvedEvidenceRefs` — the references the HOST could NOT resolve. Their
+    presence makes the attestation inadmissible, so a model cannot claim support
+    from evidence that does not resolve;
+  - `conditionId` — the item's authorized condition identity, checked by the
+    kernel against committed state.
+
+There is no policy field and no authority field: the model cannot grant itself
+either.
+-}
+type alias AttestEvidence =
+    { resolved : List String
+    , unresolved : List String
+    }
+
+
+type alias AttestPayload =
+    { expectRevision : Int
+    , itemId : String
+    , attestationId : String
+    , conditionId : String
+    , requestRevision : Int
+    , account : String
+    , evidence : AttestEvidence
+    , limitations : List String
+    }
+
+
 type alias DecomposePayload =
     { expectRevision : Int
     , itemId : String
@@ -485,6 +620,7 @@ type HoldReason
     = UnfinishedMandatoryItems Int
     | ItemsAwaitingVerification Int
     | BlockedItems Int
+    | ItemsAwaitingSemanticAttestation Int
     | ParentCompletionConditionUnverified
     | NoAuthorizedHostVerifier
 
@@ -517,6 +653,14 @@ type Violation
     | VerificationConditionMismatch String
     | VerificationRequestMismatch String
     | QuantumRoundBeforeSelection String
+    | AttestationNotAuthorized String
+    | HostVerificationRequired String
+    | AttestationWithoutRequest String
+    | AttestationConditionMismatch String
+    | AttestationRequestMismatch String
+    | AttestationAccountRequired String
+    | AttestationEvidenceUnresolved String
+    | DuplicateAttestation String
 
 
 
@@ -538,6 +682,7 @@ type alias Model =
     , suspended : Bool
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
+    , completionPolicy : CompletionPolicy
     }
 
 
@@ -555,6 +700,7 @@ emptyModel =
     , suspended = False
     , lastTransitionId = Nothing
     , terminalReason = Nothing
+    , completionPolicy = HostVerificationOnly
     }
 
 
@@ -589,13 +735,26 @@ itemExists itemId model =
             False
 
 
-{-| An item is dispositioned only by an explicit terminal engineering outcome
-(verified by the host, or explicitly withdrawn with a reason). Absence is never
-a disposition (S3, S10).
+{-| An item is dispositioned only by an explicit terminal engineering outcome:
+
+  - `Verified`     — a correlated HOST observation established the condition;
+  - `Attested`     — an evidence-backed MODEL attestation established a semantic
+                     condition under an authorizing policy (never host-verified);
+  - `Withdrawn`    — the scope was explicitly withdrawn with a reason.
+
+Absence is never a disposition (S3, S10).
 -}
 isDispositioned : WorkItem -> Bool
 isDispositioned item =
-    item.state == Verified || item.state == Withdrawn
+    hasTerminalDisposition item.state
+
+
+{-| The terminal-disposition predicate over a work state, so every consumer
+(dependencies, children, outstanding work) agrees on exactly the same set.
+-}
+hasTerminalDisposition : WorkState -> Bool
+hasTerminalDisposition state =
+    state == Verified || state == Attested || state == Withdrawn
 
 
 {-| Outstanding means "still mandatory work". A decomposed parent stays
@@ -614,6 +773,26 @@ outstandingItems model =
 verifiedCount : Model -> Int
 verifiedCount model =
     List.length (List.filter (\item -> item.state == Verified) model.items)
+
+
+{-| How many items were disposed of by a MODEL ATTESTATION. Kept separate from
+`verifiedCount` on purpose: attested work is not host-verified work.
+-}
+attestedCount : Model -> Int
+attestedCount model =
+    List.length (List.filter (\item -> item.state == Attested) model.items)
+
+
+{-| True when `item` may be disposed of by a semantic attestation under the
+ledger's EFFECTIVE policy. Used only to make completion holds actionable.
+-}
+canBeAttested : Model -> WorkItem -> Bool
+canBeAttested model item =
+    model.completionPolicy
+        == SemanticAttestationAuthorized
+        && item.assuranceRequirement
+        == AllowSemanticAttestation
+        && not (isDispositioned item)
 
 
 blockedCount : Model -> Int
@@ -658,7 +837,7 @@ dependenciesSatisfied model dependencyIds =
         (\itemId ->
             case findItem itemId model of
                 Just item ->
-                    item.state == Verified || item.state == Withdrawn
+                    hasTerminalDisposition item.state
 
                 Nothing ->
                     False
@@ -672,7 +851,7 @@ unresolvedDependencies model dependencyIds =
         (\itemId ->
             case findItem itemId model of
                 Just item ->
-                    not (item.state == Verified || item.state == Withdrawn)
+                    not (hasTerminalDisposition item.state)
 
                 Nothing ->
                     True
@@ -754,7 +933,7 @@ childrenResolved model parent =
         (\childId ->
             case findItem childId model of
                 Just child ->
-                    child.state == Verified || child.state == Withdrawn
+                    hasTerminalDisposition child.state
 
                 Nothing ->
                     False

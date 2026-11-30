@@ -1,0 +1,20 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+{
+  "predecessor": {
+    "kernel": "predecessor",
+    "authorizedCompletion": false,
+    "holdUnderPredecessorSemantics": "items_awaiting_verification",
+    "attestation": "skipped",
+    "childState": "verified"
+  },
+  "repaired": {
+    "kernel": "repaired",
+    "authorizedCompletion": true,
+    "holdUnderPredecessorSemantics": "items_awaiting_verification",
+    "attestation": "persist_snapshot",
+    "childState": "verified"
+  }
+}
+RED reproduced on the predecessor kernel; GREEN reproduced on the repaired kernel
+EXIT=0

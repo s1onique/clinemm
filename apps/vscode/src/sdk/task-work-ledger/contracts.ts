@@ -11,6 +11,14 @@ import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson } from "./elm-br
 import type { TWLHostVerificationDeps } from "./host-verification"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
+export const TWL_ASSURANCE_HOST_VERIFICATION = "host_verification"
+export const TWL_ASSURANCE_SEMANTIC_ATTESTATION = "semantic_attestation"
+export const TWL_POLICY_HOST_VERIFICATION_ONLY = "host_verification_only"
+export const TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED = "semantic_attestation_authorized"
+
+/** Schema versions this host can safely adopt (v2 is upgraded deterministically). */
+export const TWL_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3]
+
 export interface TWLItemSpecInput {
 	itemId: string
 	parentItemId?: string | null
@@ -18,6 +26,12 @@ export interface TWLItemSpecInput {
 	dependencies?: string[]
 	verificationCondition?: string | null
 	nextAction?: string | null
+	/**
+	 * How this item's completion may be established. Defaults to
+	 * `host_verification`; a `host_verification` obligation can never be
+	 * downgraded to a semantic attestation by any later proposal.
+	 */
+	assuranceRequirement?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
 }
 
 export interface TWLOpenOptions {
@@ -27,6 +41,13 @@ export interface TWLOpenOptions {
 	readonly completionCondition: string | null
 	readonly roundLimit?: number
 	readonly items?: TWLItemSpecInput[]
+	/**
+	 * The EFFECTIVE completion policy, established by the HOST before model
+	 * execution. Never supplied by a model proposal.
+	 */
+	readonly completionPolicy?: typeof TWL_POLICY_HOST_VERIFICATION_ONLY | typeof TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
+	/** Assurance class of the ROOT obligation (the user's task condition). */
+	readonly rootAssurance?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
 	/** Defaults to `resolveTaskWorkLedgerKernelPath()` when omitted. */
 	readonly kernelPath?: string
 	readonly store: TWLSnapshotStore
@@ -98,6 +119,7 @@ export function specToWire(spec: TWLItemSpecInput): Record<string, unknown> {
 		dependencies: spec.dependencies ?? [],
 		verificationCondition: spec.verificationCondition ?? null,
 		nextAction: spec.nextAction ?? null,
+		assuranceRequirement: spec.assuranceRequirement ?? TWL_ASSURANCE_HOST_VERIFICATION,
 	}
 }
 
@@ -111,6 +133,7 @@ export function specToWire(spec: TWLItemSpecInput): Record<string, unknown> {
  * corrupt and must fail closed rather than be adopted.
  */
 export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
+	if (!TWL_SUPPORTED_SCHEMA_VERSIONS.includes(snapshot.schemaVersion)) return false
 	if (!Number.isInteger(snapshot.revision) || snapshot.revision < 1) return false
 	if (!Array.isArray(snapshot.items) || snapshot.items.length === 0) return false
 	if (!snapshot.status || typeof snapshot.status.kind !== "string") return false
@@ -139,6 +162,42 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 		if (!Number.isInteger(item.createdRevision) || item.createdRevision < 1) return false
 		if (!Number.isInteger(item.updatedRevision) || item.updatedRevision < item.createdRevision) return false
 		if (item.updatedRevision > snapshot.revision) return false
+	}
+	if (snapshot.schemaVersion >= 3) {
+		// ASSURANCE SEPARATION (v3). A disposition established by model
+		// attestation is a different engineering fact from a host verification,
+		// so the durable snapshot must not be able to conflate them:
+		//
+		//   - every item declares an assurance class;
+		//   - an `attested` item must carry an attestation bound to its own
+		//     condition, and must be attestation-eligible;
+		//   - a host-verification requirement can never be `attested`;
+		//   - `attested` requires the authorizing policy to be in force.
+		if (snapshot.completionPolicy !== TWL_POLICY_HOST_VERIFICATION_ONLY) {
+			if (snapshot.completionPolicy !== TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED) return false
+		}
+		for (const item of snapshot.items) {
+			if (
+				item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION &&
+				item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION
+			) {
+				return false
+			}
+			if (!Array.isArray(item.attestations)) return false
+			for (const attestation of item.attestations) {
+				if (!attestation.attestationId) return false
+				if (attestation.itemId !== item.itemId) return false
+				if (attestation.conditionId !== item.conditionId) return false
+				if (!Number.isInteger(attestation.revision) || attestation.revision > snapshot.revision) return false
+				if (typeof attestation.account !== "string" || attestation.account.trim().length === 0) return false
+				if (!Array.isArray(attestation.evidenceRefs) || attestation.evidenceRefs.length === 0) return false
+			}
+			if (item.state === "attested") {
+				if (item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION) return false
+				if (snapshot.completionPolicy !== TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED) return false
+				if (item.attestations.length === 0) return false
+			}
+		}
 	}
 	if (!itemIds.has("root")) return false
 	for (const item of snapshot.items) {

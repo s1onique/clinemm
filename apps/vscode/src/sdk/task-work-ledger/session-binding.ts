@@ -21,7 +21,15 @@
  */
 
 import { resolveSessionDataDir } from "@cline/shared/storage"
-import { TaskWorkLedgerCoordinator, type TWLItemSpecInput, type TWLOpenOptions } from "./coordinator"
+import {
+	TWL_ASSURANCE_HOST_VERIFICATION,
+	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+	TWL_POLICY_HOST_VERIFICATION_ONLY,
+	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+	type TWLItemSpecInput,
+	type TWLOpenOptions,
+} from "./contracts"
+import { TaskWorkLedgerCoordinator } from "./coordinator"
 import type { TWLProjectionJson } from "./elm-bridge"
 import {
 	contractForItem,
@@ -52,6 +60,13 @@ export interface TWLSessionBindingOptions {
 	 */
 	readonly workspaceRoots?: readonly string[]
 	readonly enabled?: boolean
+	/**
+	 * The EFFECTIVE completion policy for this ledger, established by the HOST
+	 * before model execution. Defaults to `host_verification_only`.
+	 */
+	readonly completionPolicy?: typeof TWL_POLICY_HOST_VERIFICATION_ONLY | typeof TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
+	/** Assurance class of the root obligation. Defaults to `host_verification`. */
+	readonly rootAssurance?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
 }
 
 export interface TWLRecoveryAttachment {
@@ -137,6 +152,23 @@ export class TaskWorkLedgerSessionBinding {
 		return this.coordinator.verifyItem(itemId)
 	}
 
+	/**
+	 * Propose an evidence-backed MODEL ATTESTATION for a semantic obligation.
+	 *
+	 * This is a PROPOSAL: the host resolves the evidence references and supplies
+	 * the committed condition identity, and the Elm kernel decides admissibility
+	 * from the committed policy and the item's assurance class.
+	 */
+	attestSemanticCompletion(input: {
+		readonly itemId: string
+		readonly attestationId: string
+		readonly account: string
+		readonly evidenceRefs: readonly string[]
+		readonly limitations?: readonly string[]
+	}) {
+		return this.coordinator.attestSemanticCompletion(input)
+	}
+
 	dispose(): void {
 		this.coordinator.dispose()
 	}
@@ -163,6 +195,8 @@ export async function openTaskWorkLedgerForSession(
 		items: options.items ?? [],
 		store,
 		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(options.workspaceRoots),
+		completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
+		rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
 	}
 	const coordinator = await TaskWorkLedgerCoordinator.open(openOptions)
 	return new TaskWorkLedgerSessionBinding(coordinator, options.taskId)

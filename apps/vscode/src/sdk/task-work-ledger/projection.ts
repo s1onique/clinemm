@@ -28,6 +28,24 @@ export function isTaskWorkLedgerEnabled(): boolean {
 	return typeof raw === "string" && (raw.trim() === "1" || raw.trim().toLowerCase() === "true")
 }
 
+/**
+ * The explicit TWL DOGFOOD opt-in for evidence-backed MODEL ATTESTATION of
+ * semantic obligations.
+ *
+ * This is the HOST establishing the effective completion policy BEFORE model
+ * execution. It is deliberately a separate switch from the ledger opt-in: enabling
+ * the ledger must not silently authorize the model to dispose of semantic
+ * obligations, and the model can never grant itself this authority (no operation
+ * carries a policy field).
+ *
+ * When it is OFF the ledger is `host_verification_only` and a semantic obligation
+ * stays outstanding — truthfully incomplete — instead of being attested.
+ */
+export function isSemanticAttestationAuthorized(): boolean {
+	const raw = process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION
+	return typeof raw === "string" && (raw.trim() === "1" || raw.trim().toLowerCase() === "true")
+}
+
 function truncate(value: string, limit: number): string {
 	return value.length <= limit ? value : `${value.slice(0, Math.max(0, limit - 3))}...`
 }
@@ -45,8 +63,11 @@ export function renderLedgerSuffix(projection: TWLProjectionJson): string {
 		lines.push(`current: ${truncate(projection.currentItem.replace(/\s+/g, " ").trim(), 160)}`)
 	}
 	lines.push(
-		`verified=${projection.verifiedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}`,
+		`verified=${projection.verifiedCount} attested=${projection.attestedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}`,
 	)
+	if (projection.completionPolicy === "semantic_attestation_authorized") {
+		lines.push("policy: semantic attestation authorized (evidence-backed, model-attested, NOT host-verified)")
+	}
 	if (projection.currentCheckpoint) {
 		lines.push(`checkpoint: ${truncate(projection.currentCheckpoint.replace(/\s+/g, " ").trim(), 200)}`)
 	}

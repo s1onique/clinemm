@@ -23,6 +23,8 @@ import {
 	effectRequiresPersistence,
 	snapshotValid,
 	specToWire,
+	TWL_ASSURANCE_HOST_VERIFICATION,
+	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWLIdentityError,
 	type TWLItemSpecInput,
 	type TWLOpenOptions,
@@ -179,6 +181,11 @@ export class TaskWorkLedgerCoordinator {
 				completionCondition: options.completionCondition,
 				roundLimit: options.roundLimit ?? 8,
 				items: (options.items ?? []).map(specToWire),
+				// TRUSTED host inputs: the effective policy and the assurance class
+				// of the root obligation are established here, before any model
+				// turn. A model proposal can never supply either.
+				completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
+				rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
 			},
 			null,
 		)
@@ -359,6 +366,61 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	// -- internals ----------------------------------------------------------
+
+	/**
+	 * Propose an evidence-backed MODEL ATTESTATION for a semantic obligation.
+	 *
+	 * The host supplies the two trusted inputs and nothing else:
+	 *
+	 *   - the ACTUAL evidence-reference resolution (a reference that does not
+	 *     resolve makes the attestation inadmissible, and resolution is validity
+	 *     of the reference, NOT semantic correctness);
+	 *   - the item's authorized `conditionId`, taken from committed state so the
+	 *     attestation cannot be retargeted at a different condition.
+	 *
+	 * The effective policy and the item's assurance class are read by the KERNEL
+	 * from the committed snapshot: the model cannot grant itself either, and a
+	 * host-verification requirement can never be attenuated into an attestation.
+	 */
+	async attestSemanticCompletion(input: {
+		readonly itemId: string
+		readonly attestationId: string
+		readonly account: string
+		readonly evidenceRefs: readonly string[]
+		readonly limitations?: readonly string[]
+	}): Promise<TWLOpOutcome> {
+		const current = this.committed.items.find((item) => item.itemId === input.itemId)
+		if (!current) {
+			return {
+				kind: "refused",
+				violation: `unknown_item:${input.itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		const resolved: string[] = []
+		const unresolved: string[] = []
+		for (const ref of input.evidenceRefs) {
+			let ok = false
+			try {
+				ok = this.verificationDeps.resolveEvidenceRef(ref)
+			} catch {
+				ok = false
+			}
+			if (ok) resolved.push(ref)
+			else unresolved.push(ref)
+		}
+		return this.run({
+			tag: "attest_semantic_completion",
+			itemId: input.itemId,
+			attestationId: input.attestationId,
+			conditionId: current.conditionId,
+			requestRevision: current.pendingRequestRevision ?? -1,
+			account: input.account,
+			evidence: { resolved, unresolved },
+			limitations: [...(input.limitations ?? [])],
+		})
+	}
 
 	/**
 	 * Apply one operation with the commit ordering.
