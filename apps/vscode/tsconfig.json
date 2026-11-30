@@ -124,6 +124,13 @@
 		// real composition discriminator. Bridge-only (same alias
 		// surface as SCHR01).
 		"src/sdk/__tests__/skipped-command-host-recovery.shrc01.test.ts",
+		// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W3/W4): the primary
+		// production lifecycle witness imports the real `LocalRuntimeHost` /
+		// `SessionRuntime` / `FileSessionService` through the
+		// `@cline-internal/core/...` bridge aliases, which only exist under
+		// `vitest.config.c2-4-c-bridge.ts`. Excluded here for the same reason as
+		// the other bridge witnesses; execution is owned by that config.
+		"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-QUEUED-PROMPT-STOP-RESUME-INTEGRITY01 / QPSR01:
 		// Stop/Resume integrity discriminator. Bridge-only.
 		"src/sdk/__tests__/queued-prompt-stop-resume-integrity.qpsr01.c24-c-bridge.test.ts",

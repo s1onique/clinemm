@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-W2-SNAPSHOT-AUTHORITY",
+  "kind": "file",
+  "title": "W2: v3 attestation-record validation + proposal authority (1 failed at ENTRY_HEAD, 6 passed after)",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

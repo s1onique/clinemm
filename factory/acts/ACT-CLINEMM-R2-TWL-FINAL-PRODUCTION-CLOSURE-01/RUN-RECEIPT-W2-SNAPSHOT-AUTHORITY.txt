@@ -1,0 +1,16 @@
+ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W2 snapshot + proposal authority
+ENTRY_HEAD: 5a813cfea5717216565b6aac3183603710b4b5e0
+
+=== RED: v3 attestation record validation absent (contracts.ts at ENTRY_HEAD) ===
+     ✓ the committed v3 snapshot satisfies every invariant and is adoptable 51ms
+     × each malformed explicitly supplied v3 field is rejected 41ms
+     ✓ a v2 snapshot has no attestation fields and stays adoptable without widening authority 41ms
+     ✓ the durable sidecar is what a successor activation actually reads 38ms
+     ✓ a proposal formed against a superseded engineering revision is refused, not rebased 44ms
+     ✓ the model-facing schema advertises every accepted operation parameter 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 5 passed (6)
+
+=== GREEN: v3 validation + schema honesty (repair applied) ===
+ ✓ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests) 230ms
+      Tests  6 passed (6)

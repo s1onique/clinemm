@@ -143,6 +143,7 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 
 	const itemIds = new Set<string>()
 	const receiptIds = new Set<string>()
+	const attestationIds = new Set<string>()
 	for (const item of snapshot.items) {
 		if (!item.itemId || itemIds.has(item.itemId)) return false
 		itemIds.add(item.itemId)
@@ -185,12 +186,28 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 			}
 			if (!Array.isArray(item.attestations)) return false
 			for (const attestation of item.attestations) {
-				if (!attestation.attestationId) return false
+				// Identity: present, unique in the attestation namespace (a
+				// replayed attestation identity must not be adoptable), and bound
+				// to THIS item and THIS item's authorized condition.
+				if (typeof attestation.attestationId !== "string" || attestation.attestationId.trim().length === 0) return false
+				if (attestationIds.has(attestation.attestationId)) return false
+				attestationIds.add(attestation.attestationId)
 				if (attestation.itemId !== item.itemId) return false
 				if (attestation.conditionId !== item.conditionId) return false
+				// Revision ordering: an attestation answers a request that was
+				// committed at or before it, and neither may be ahead of the
+				// snapshot that carries them.
 				if (!Number.isInteger(attestation.revision) || attestation.revision > snapshot.revision) return false
+				if (attestation.revision < item.createdRevision) return false
+				if (!Number.isInteger(attestation.requestRevision) || attestation.requestRevision < 1) return false
+				if (attestation.requestRevision > attestation.revision) return false
+				// Non-empty completion account and a valid evidence-reference
+				// representation: at least one non-empty reference, each one a
+				// non-empty string.
 				if (typeof attestation.account !== "string" || attestation.account.trim().length === 0) return false
 				if (!Array.isArray(attestation.evidenceRefs) || attestation.evidenceRefs.length === 0) return false
+				if (attestation.evidenceRefs.some((ref) => typeof ref !== "string" || ref.trim().length === 0)) return false
+				if (!Array.isArray(attestation.limitations)) return false
 			}
 			if (item.state === "attested") {
 				if (item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION) return false

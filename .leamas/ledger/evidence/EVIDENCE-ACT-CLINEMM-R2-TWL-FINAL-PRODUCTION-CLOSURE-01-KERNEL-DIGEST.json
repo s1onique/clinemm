@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-KERNEL-DIGEST",
+  "kind": "file",
+  "title": "W6: compiled Elm kernel SHA-256 9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

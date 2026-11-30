@@ -1,0 +1,11 @@
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
+Compiling ...             Success!
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm
+   task-work-ledger.js    -> 9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5
+EXIT=0
+9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  vendor/task-work-ledger.js

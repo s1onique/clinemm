@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending"
+}

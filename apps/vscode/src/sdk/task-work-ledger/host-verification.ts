@@ -29,6 +29,11 @@
 import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
+import {
+	TWL_ASSURANCE_HOST_VERIFICATION,
+	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+} from "./contracts"
 
 export type TWLVerificationContract =
 	| { kind: "artifact_exists"; path: string }
@@ -291,7 +296,53 @@ export function unavailableVerdict(itemId: string, cause: string): TWLHostVerdic
 	}
 }
 
-/** Map a host verdict onto the kernel's wire vocabulary. */
+/**
+ * ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W1.B) — HOST-OWNED ASSURANCE.
+ *
+ * The model proposes a CONDITION. The host derives the EFFECTIVE assurance class
+ * of the resulting obligation from that condition and from the effective host
+ * policy. A model-supplied `assuranceRequirement` is only ever a STRENGTHENING
+ * request: it may demand host verification of a semantic claim, and it can never
+ * turn a recognized machine-verifiable obligation into something a prose
+ * attestation can dispose of.
+ *
+ * Derivation, in order:
+ *
+ *   1. a machine-checkable authorized condition (`exists:` / `structure:` with at
+ *      least one marker) is ALWAYS `host_verification` — the host can decide it,
+ *      so nothing else may decide it;
+ *   2. a semantic claim (prose, a malformed machine-looking condition, or no
+ *      condition at all) is attestation-ELIGIBLE, but only the host policy can
+ *      grant that eligibility: under `host_verification_only` it stays strict;
+ *   3. under an authorizing policy, an explicit request for host verification is
+ *      honoured, so an item the model wants to keep strict remains strict.
+ *
+ * An item with no authorized condition is `semantic_claim` and therefore never
+ * machine-verified (see `contractForItem`), so it can never be classified as a
+ * host-verification obligation by this function — its eligibility is policy
+ * derived, exactly like any other prose obligation.
+ */
+export function deriveEffectiveAssurance(
+	item: {
+		readonly itemId: string
+		readonly verificationCondition: string | null
+	},
+	policy: string,
+	requested?: TWLAssuranceClass,
+): TWLAssuranceClass {
+	if (contractForItem(item).kind !== "semantic_claim") {
+		return TWL_ASSURANCE_HOST_VERIFICATION
+	}
+	if (policy !== TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED) {
+		return TWL_ASSURANCE_HOST_VERIFICATION
+	}
+	return requested === TWL_ASSURANCE_HOST_VERIFICATION ? TWL_ASSURANCE_HOST_VERIFICATION : TWL_ASSURANCE_SEMANTIC_ATTESTATION
+}
+
+export type TWLAssuranceClass = typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+
+/**
+ * Map a host verdict onto the kernel's wire vocabulary. */
 export function verdictToKernelVerdict(verdict: TWLVerificationVerdict): "verified" | "unverified" | "unavailable" {
 	return verdict
 }

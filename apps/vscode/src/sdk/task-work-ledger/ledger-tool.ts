@@ -68,12 +68,20 @@ function readStringArray(record: Record<string, unknown>, key: string): string[]
 	return value as string[]
 }
 
+/**
+ * Read a model-requested assurance class.
+ *
+ * This is a REQUEST, not a classification. The HOST derives the effective
+ * assurance class from the proposed CONDITION and the effective policy
+ * (`deriveEffectiveAssurance`); this value can only ever STRENGTHEN the
+ * requirement (ask for host verification of a semantic claim). An unknown class
+ * is refused rather than coerced, so it can never silently become either a
+ * host-verification requirement or an attestation.
+ */
 function readAssurance(record: Record<string, unknown>): "host_verification" | "semantic_attestation" | undefined {
 	const value = record.assuranceRequirement
 	if (value === undefined || value === null) return undefined
 	if (value === "host_verification" || value === "semantic_attestation") return value
-	// Refused rather than coerced: an unknown assurance class must never silently
-	// become either a host-verification requirement or an attestation.
 	throw new Error(`assuranceRequirement must be "host_verification" or "semantic_attestation"`)
 }
 
@@ -250,6 +258,12 @@ export function buildTaskWorkLedgerTool(
 								type: "string",
 								description:
 									"Machine-checkable conditions: 'exists:<path>' or 'structure:<path>:<marker>|<marker>'. Any other text is treated as semantic and cannot be machine-verified.",
+							},
+							assuranceRequirement: {
+								type: "string",
+								enum: ["host_verification", "semantic_attestation"],
+								description:
+									"OPTIONAL STRENGTHENING REQUEST only. The host derives the effective assurance class from the condition: a recognized machine-checkable condition is ALWAYS host-verified, and semantic attestation is granted only for an eligible semantic condition under an authorizing host policy. Setting this to semantic_attestation never weakens a machine-verifiable obligation.",
 							},
 							nextAction: { type: "string" },
 						},

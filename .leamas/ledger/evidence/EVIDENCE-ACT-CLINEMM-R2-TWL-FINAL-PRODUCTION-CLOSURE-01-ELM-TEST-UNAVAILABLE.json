@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-ELM-TEST-UNAVAILABLE",
+  "kind": "file",
+  "title": "W6 limitation: elm-test unavailable (duplicate elm binary), compiled-kernel qualification substituted",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

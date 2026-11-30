@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-EVIDENCE-IDENTITIES",
+  "kind": "file",
+  "title": "W7: tested source, kernel, witness and production-source digests with receipt digests",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

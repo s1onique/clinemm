@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-TWL-SUITES",
+  "kind": "file",
+  "title": "W6: 10 TWL suites, 108 tests, 94 predecessor witnesses preserved",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

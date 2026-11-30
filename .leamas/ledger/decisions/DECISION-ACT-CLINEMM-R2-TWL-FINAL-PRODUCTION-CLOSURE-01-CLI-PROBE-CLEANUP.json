@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-CLI-PROBE-CLEANUP",
+  "title": "Accidental ledger probe records removed",
+  "rationale": "A CLI contract probe (leamas ledger evidence add --id X / close --act X) created two unreferenced records (evidence X, act X) seconds before real registration. They carried no criterion, no evidence association and no history, so the false act-closure record was deleted rather than left to misrepresent a closed ACT. No other ledger record was touched.",
+  "revision": 1
+}

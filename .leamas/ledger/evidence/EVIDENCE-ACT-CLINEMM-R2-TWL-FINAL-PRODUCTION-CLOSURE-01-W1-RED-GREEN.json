@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-W1-RED-GREEN",
+  "kind": "file",
+  "title": "W1.A RED / W1.B GREEN: host-owned assurance classification (4 failed at ENTRY_HEAD, 8 passed after)",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

@@ -1,0 +1,29 @@
+(node:81005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:81025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > runs ONE connected lifecycle over the same durable task: decompose, cross the eight-round quantum, continue, verify, attest and complete
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts (2 tests) 1078ms
+     ✓ runs ONE connected lifecycle over the same durable task: decompose, cross the eight-round quantum, continue, verify, attest and complete  411ms
+     ✓ conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation  666ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:44:10
+   Duration  4.99s (transform 2.50s, setup 0ms, import 3.80s, tests 1.08s, environment 0ms)
+
+EXIT=0

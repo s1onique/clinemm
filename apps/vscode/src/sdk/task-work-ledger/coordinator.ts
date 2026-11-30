@@ -37,7 +37,13 @@ import {
 	type TWLSnapshotJson,
 	type TWLStepResult,
 } from "./elm-bridge"
-import { contractForItem, defaultVerificationDeps, type TWLHostVerificationDeps, verifyItemContract } from "./host-verification"
+import {
+	contractForItem,
+	defaultVerificationDeps,
+	deriveEffectiveAssurance,
+	type TWLHostVerificationDeps,
+	verifyItemContract,
+} from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
@@ -54,6 +60,27 @@ export { snapshotValid, TWLIdentityError, TWLReconciliationRequiredError } from 
  */
 function sameSnapshot(a: TWLSnapshotJson, b: TWLSnapshotJson): boolean {
 	return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/**
+ * ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W1.B) — the HOST, not the
+ * model, classifies every proposed obligation.
+ *
+ * The model proposes a CONDITION. This seam derives the effective assurance
+ * class from that condition and from the effective host policy, and lets a model
+ * request only STRENGTHEN the requirement (ask for host verification of a
+ * semantic claim). A recognized machine-verifiable condition is therefore always
+ * a host-verification obligation, no matter what the proposal asked for.
+ */
+function wireSpecForHost(spec: TWLItemSpecInput, policy: string): Record<string, unknown> {
+	return specToWire({
+		...spec,
+		assuranceRequirement: deriveEffectiveAssurance(
+			{ itemId: spec.itemId, verificationCondition: spec.verificationCondition ?? null },
+			policy,
+			spec.assuranceRequirement,
+		),
+	})
 }
 
 export class TaskWorkLedgerCoordinator {
@@ -180,7 +207,11 @@ export class TaskWorkLedgerCoordinator {
 				objective: options.objective,
 				completionCondition: options.completionCondition,
 				roundLimit: options.roundLimit ?? 8,
-				items: (options.items ?? []).map(specToWire),
+				// Initial items are classified by the HOST against the EFFECTIVE
+				// policy — the same derivation every later proposal goes through.
+				items: (options.items ?? []).map((spec) =>
+					wireSpecForHost(spec, options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY),
+				),
 				// TRUSTED host inputs: the effective policy and the assurance class
 				// of the root obligation are established here, before any model
 				// turn. A model proposal can never supply either.
@@ -224,11 +255,17 @@ export class TaskWorkLedgerCoordinator {
 	// -- operations ---------------------------------------------------------
 
 	proposeBreakdown(parentItemId: string, items: TWLItemSpecInput[]): Promise<TWLOpOutcome> {
-		return this.run({ tag: "propose_breakdown", parentItemId, items: items.map(specToWire) })
+		return this.run({ tag: "propose_breakdown", parentItemId, items: this.wireSpecs(items) })
 	}
 
 	decompose(itemId: string, items: TWLItemSpecInput[]): Promise<TWLOpOutcome> {
-		return this.run({ tag: "decompose_item", itemId, items: items.map(specToWire) })
+		return this.run({ tag: "decompose_item", itemId, items: this.wireSpecs(items) })
+	}
+
+	/** Every proposal is classified by the HOST against the committed policy. */
+	private wireSpecs(items: TWLItemSpecInput[]): Record<string, unknown>[] {
+		const policy = this.committed.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY
+		return items.map((spec) => wireSpecForHost(spec, policy))
 	}
 
 	selectItem(itemId: string): Promise<TWLOpOutcome> {

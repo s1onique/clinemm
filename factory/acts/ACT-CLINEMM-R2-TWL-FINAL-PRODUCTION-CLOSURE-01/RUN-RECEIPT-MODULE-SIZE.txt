@@ -1,0 +1,13 @@
+   239 src/sdk/task-work-ledger/contracts.ts
+   726 src/sdk/task-work-ledger/coordinator.ts
+   404 src/sdk/task-work-ledger/elm-bridge.ts
+   348 src/sdk/task-work-ledger/host-verification.ts
+    38 src/sdk/task-work-ledger/kernel-path.ts
+   481 src/sdk/task-work-ledger/ledger-tool.ts
+   102 src/sdk/task-work-ledger/projection.ts
+   203 src/sdk/task-work-ledger/session-binding.ts
+   874 src/sdk/task-work-ledger/session-host.ts
+   442 src/sdk/task-work-ledger/snapshot-store.ts
+  3857 total
+POLICY: 500 lines per implementation module (existing repository policy).
+PRE-EXISTING OVERRUNS (at ENTRY_HEAD 5a813cfea): coordinator.ts 689, session-host.ts 874

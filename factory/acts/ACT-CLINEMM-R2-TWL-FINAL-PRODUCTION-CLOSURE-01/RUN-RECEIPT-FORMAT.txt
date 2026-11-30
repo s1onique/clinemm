@@ -1,0 +1,43 @@
+src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts:77:107 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+  
+    76 │ /** Invoke the REAL model-callable tool exactly as the model surface would. */
+  > 77 │ async function invokeTool(binding: TaskWorkLedgerSessionBinding, input: Record<string, unknown>): Promise<any> {
+       │                                                                                                           ^^^
+    78 │ 	const tool = buildTaskWorkLedgerTool(binding, () => true)
+    79 │ 	const raw = await tool.execute(input, {} as never)
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts:492:48 lint/correctness/noUnusedFunctionParameters  FIXABLE  ━━━━━━━━━━
+
+  ! This parameter is unused.
+  
+    490 │ 		const modulePath = path.join(workspace, MODULE_NAME)
+    491 │ 		const state = { artifact: false, checkpoints: 0 }
+  > 492 │ 		const harness = await buildHarness((request, call) => {
+        │ 		                                             ^^^^
+    493 │ 			if (!state.artifact) {
+    494 │ 				state.artifact = true
+  
+  i Unused parameters might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: If this is intentional, prepend call with an underscore.
+  
+    490 490 │   		const modulePath = path.join(workspace, MODULE_NAME)
+    491 491 │   		const state = { artifact: false, checkpoints: 0 }
+    492     │ - → → const·harness·=·await·buildHarness((request,·call)·=>·{
+        492 │ + → → const·harness·=·await·buildHarness((request,·_call)·=>·{
+    493 493 │   			if (!state.artifact) {
+    494 494 │   				state.artifact = true
+  
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 8 files in 79ms. Fixed 3 files.
+Found 1 warning.
+Found 1 info.
+EXIT=0

@@ -123,6 +123,14 @@ export default defineConfig({
 			// post-completed-`AgentResult` finalization, but did NOT
 			// exercise the real AgentRuntime inside the host.
 			"src/sdk/__tests__/skipped-command-host-recovery.shrc01.test.ts",
+			// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W3/W4): the primary
+			// production lifecycle witness. Real buildSessionConfig +
+			// DefaultRuntimeBuilder + SessionRuntime + AgentRuntime +
+			// LocalRuntimeHost + FileSessionService + the real task_work_ledger /
+			// editor tools + the compiled Elm kernel; only the model transport is
+			// scripted. Requires the bridge aliases above (LocalRuntimeHost /
+			// SessionRuntime / FileSessionService).
+			"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01 BOUNDED CORRECTION:
 			// real LocalRuntimeHost + real PendingPromptsController +
 			// real drain + real runTurn re-entry. The companion

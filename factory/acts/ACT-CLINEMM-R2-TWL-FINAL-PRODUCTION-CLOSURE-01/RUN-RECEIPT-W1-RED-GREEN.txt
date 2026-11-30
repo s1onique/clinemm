@@ -1,0 +1,27 @@
+ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W1.A RED + W1.B GREEN
+ENTRY_HEAD: 5a813cfea5717216565b6aac3183603710b4b5e0
+
+=== RED: the model-supplied assurance reaches Elm (implementation reverted, kernel unchanged) ===
+     × W1.A: a recognized machine-verifiable child is committed as host_verification even when the model asks for semantic attestation 38ms
+     ✓ W1.A: a machine condition the host verified stays verified — never reclassified as attested 30ms
+     × W1.C control: assurance injection cannot widen the semantic surface under host_verification_only 21ms
+     ✓ failed structure predicate cannot be disposed of by unrelated evidence 47ms
+     × a legitimate semantic obligation is attestable under an authorized policy 26ms
+     ✓ an explicitly strict semantic item remains strict and cannot be attested 34ms
+     ✓ ledger-wide attestation is unavailable when the host policy does not authorize it 32ms
+     × policy and verdict injection through the tool surface changes nothing 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+Expected: "host_verification"
+Received: "semantic_attestation"
+Expected: "host_verification"
+Received: "semantic_attestation"
+Expected: "semantic_attestation"
+Received: "host_verification"
+Expected: "host_verification"
+Received: "semantic_attestation"
+      Tests  4 failed | 4 passed (8)
+RED_EXIT=0
+
+=== GREEN: host-derived assurance (repair applied) ===
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (8 tests) 259ms
+      Tests  8 passed (8)
