@@ -137,8 +137,12 @@ One connected scenario over ONE durable task (25–33 real model turns):
    disposed;
 10. the same durable session restored in a NEW host activation
     (`restored === true`, same revision, same item states, same charged rounds);
-11. current outstanding work visible to the restored activation
-    (`mandatoryOutstanding` non-empty in the restored projection);
+11. the restored activation projects the current outstanding work from the
+    committed ledger (`mandatoryOutstanding` non-empty, reconstructed from the
+    durable snapshot — not from a transient notice); the model-visible
+    outstanding-work information is observed in an actual model request earlier
+    in the same scenario (step 5's injected ledger notice and the model's own
+    `inspect` tool results);
 12. new rounds charged after the restore without collisions and without
     duplicate charging (a replayed identity yields `quantumAdvanced: false`);
 13. premature completion held while obligations are outstanding;
