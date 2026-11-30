@@ -171,7 +171,11 @@ export { createMcpTools } from "../../../../sdk/packages/core/src/extensions/mcp
 // The real createShellTool, so tests exercise the actual description
 // building and shell classification (getShellKind) rather than a stub that
 // would have to duplicate those invariants.
-export { createShellTool } from "../../../../sdk/packages/core/src/extensions/tools/definitions"
+// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W5): the REAL `editor`
+// tool definition, so the primary completion-authority witness creates its
+// required deliverable with the production engineering tool instead of a
+// bespoke writer. Same re-export pattern as `createShellTool` above.
+export { createEditorTool, createShellTool } from "../../../../sdk/packages/core/src/extensions/tools/definitions"
 // Real (dependency-light) edit-executor implementations, re-exported from the sdk source so
 // the diff-edit coordinator and its tests exercise the actual content/parse semantics. These
 // modules only pull in node:fs/node:path and the patch parser — not the heavy core runtime.

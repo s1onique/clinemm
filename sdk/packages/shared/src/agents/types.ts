@@ -1016,6 +1016,27 @@ export interface AgentConfig {
 	completionPolicy?: {
 		requireCompletionTool?: boolean;
 		completionGuard?: () => string | undefined;
+		/**
+		 * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3).
+		 *
+		 * The ASYNCHRONOUS completion constraint, evaluated at the SAME
+		 * decision seam as `completionGuard` (the model returned no tool
+		 * calls, and the loop is about to declare the run complete).
+		 *
+		 * A non-empty string HOLDS completion: the text is injected as a
+		 * system-level reminder and the loop CONTINUES. `undefined` leaves the
+		 * incumbent decision untouched. The gate can therefore only CONSTRAIN
+		 * completion — it can never authorize a completion the runtime would
+		 * not otherwise perform.
+		 *
+		 * It is asynchronous because the authority it consults is durable
+		 * (a work ledger whose committed state may need to be re-read and
+		 * re-evaluated). `completionGuard` stays synchronous for existing
+		 * callers.
+		 */
+		completionGate?: (
+			sessionId?: string,
+		) => Promise<string | undefined> | string | undefined;
 	};
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).

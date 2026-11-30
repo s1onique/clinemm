@@ -85,6 +85,115 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 	return acquisition
 }
 
+/*
+ * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3) — the bridge between
+ * the committed work ledger and the RUNTIME completion decision.
+ *
+ * This is not a second completion authority.
+ *
+ *   - The Elm kernel remains the sole transition authority. The gate does not
+ *     decide that anything is complete; it asks the kernel, through
+ *     `coordinator.evaluateCompletion()`, at the exact moment the runtime is
+ *     about to declare the run complete.
+ *   - The result can only HOLD. `hold_parent_completion` becomes a runtime
+ *     reminder and the loop continues; `authorize_parent_completion` is the
+ *     kernel's own terminal disposition, and the gate then answers `undefined`
+ *     so the incumbent completion decision proceeds unchanged.
+ *   - An absent binding (TWL disabled / not attached) answers `undefined`, so
+ *     ordinary sessions keep the incumbent semantics byte-for-byte.
+ *   - An AMBIGUOUS durable state, a refused evaluation, or a failed commit
+ *     answers a HOLD: state that cannot be established must never authorize
+ *     successful completion.
+ */
+
+/** Hard bound on the rendered hold text injected into the model turn. */
+const TWL_COMPLETION_HOLD_MAX_CHARS = 600
+
+function truncateHold(value: string): string {
+	const normalized = value.replace(/\s+/g, " ").trim()
+	return normalized.length <= TWL_COMPLETION_HOLD_MAX_CHARS
+		? normalized
+		: `${normalized.slice(0, TWL_COMPLETION_HOLD_MAX_CHARS - 3)}...`
+}
+
+/**
+ * True when the committed ledger is ALREADY terminally completed.
+ *
+ * This reads a durable FACT (the kernel's own terminal disposition), it does not
+ * compute a completion verdict. A completed ledger has nothing left to hold, and
+ * re-evaluating it would be refused as `terminal_ledger_frozen`.
+ */
+function isTerminallyCompleted(binding: TaskWorkLedgerSessionBinding): boolean {
+	const status = binding.coordinator.model().status
+	return status.kind === "terminal" && status.disposition === "completed"
+}
+
+/**
+ * Evaluate the ledger's completion authority for a session.
+ *
+ * Returns `undefined` when completion may proceed, or a bounded reminder text
+ * that HOLDS completion.
+ */
+export async function taskWorkLedgerCompletionHold(sessionId: string | undefined): Promise<string | undefined> {
+	if (!sessionId) return undefined
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	if (isTerminallyCompleted(binding)) return undefined
+
+	let outcome: TWLOpOutcome
+	try {
+		outcome = await binding.coordinator.evaluateCompletion()
+	} catch (error) {
+		return truncateHold(
+			`[TASK WORK LEDGER] Completion cannot be authorized: the ledger could not be evaluated (${
+				error instanceof Error ? error.message : String(error)
+			}). Resolve the outstanding work or reconcile the ledger before claiming completion.`,
+		)
+	}
+
+	switch (outcome.kind) {
+		case "committed":
+			// The kernel authorized parent completion and durably recorded the
+			// terminal disposition. The incumbent decision proceeds unchanged.
+			if (outcome.effect.kind === "authorize_parent_completion") return undefined
+			return truncateHold(
+				"[TASK WORK LEDGER] Completion is not authorized: the ledger committed a non-terminal effect. Continue the outstanding work.",
+			)
+		case "not_persisted": {
+			const projection = outcome.projection
+			const remaining =
+				projection.mandatoryOutstanding.length > 0
+					? ` Remaining mandatory work: ${projection.mandatoryOutstanding.join("; ")}.`
+					: ""
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD (${outcome.effect.kind}). The durable ledger still owes work: ` +
+					`verified=${projection.verifiedCount} outstanding=${projection.outstandingCount} blocked=${projection.blockedCount}.${remaining} ` +
+					"Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+			)
+		}
+		case "refused":
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD: the ledger refused evaluation (${outcome.violation}). Continue the outstanding work.`,
+			)
+		case "commit_failed":
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD: the durable ledger state is ambiguous (${outcome.cause}). ` +
+					"Ambiguous durable state cannot authorize successful completion.",
+			)
+	}
+}
+
+/**
+ * The runtime completion gate for a session.
+ *
+ * Installed through `completionPolicy.completionGate` (the SAME decision seam as
+ * the incumbent `completionGuard`), so the runtime — not this module — decides
+ * what to do with the hold.
+ */
+export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string | undefined> {
+	return taskWorkLedgerCompletionHold(sessionId)
+}
+
 export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	const binding = registry.get(sessionId)
 	if (!binding) return

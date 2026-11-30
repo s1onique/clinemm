@@ -2568,11 +2568,36 @@ export class AgentRuntime {
 		return buildCompletionToolReminderMessage(terminalToolNames);
 	}
 
-	private getCompletionReminderMessages(): string[] {
-		return [
+	/**
+	 * The completion constraints, evaluated at the moment the model returns no
+	 * tool calls.
+	 *
+	 * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3): the asynchronous
+	 * `completionGate` is evaluated HERE — the same seam as the synchronous
+	 * `completionGuard` — and it can only HOLD completion. When a gate holds,
+	 * its message is delivered as a runtime reminder and the loop continues.
+	 * A gate that throws is treated as a conservative HOLD: an authority that
+	 * cannot answer must never authorize success.
+	 */
+	private async getCompletionReminderMessages(): Promise<string[]> {
+		const messages = [
 			this.getCompletionToolReminderMessage(),
 			this.config.completionPolicy?.completionGuard?.(),
 		].filter((message): message is string => Boolean(message));
+
+		const gate = this.config.completionPolicy?.completionGate;
+		if (gate) {
+			let hold: string | undefined;
+			try {
+				hold = await gate(this.config.sessionId?.trim() || undefined);
+			} catch (error) {
+				hold = `Completion authority could not be established (${error instanceof Error ? error.message : String(error)}); do not claim completion`;
+			}
+			if (hold && hold.trim().length > 0) {
+				messages.push(hold.trim());
+			}
+		}
+		return messages;
 	}
 
 	/**
@@ -4824,7 +4849,7 @@ export class AgentRuntime {
 						toolCallCount: 0,
 					});
 					const completionReminderMessages =
-						this.getCompletionReminderMessages();
+						await this.getCompletionReminderMessages();
 					if (completionReminderMessages.length > 0) {
 						for (const reminderMessage of completionReminderMessages) {
 							await this.addUserReminderMessage(reminderMessage);

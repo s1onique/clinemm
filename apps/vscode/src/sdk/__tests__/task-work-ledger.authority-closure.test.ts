@@ -9,7 +9,9 @@
  *      must not silently mean "any path on the host".
  *   2. WRITER AUTHORITY (`snapshot-store.ts`): exclusive-create. An unreadable,
  *      incomplete or malformed lock owner is UNKNOWN, not dead, and no contender
- *      may unlink it. Only a demonstrably-dead owner on THIS host is reclaimable.
+ *      may unlink it. W4.B narrowed the contract further: NO foreign lock is
+ *      reclaimed automatically — not even one whose recorded pid is
+ *      demonstrably dead on this host.
  *
  * These exercise the production entry points (`defaultVerificationDeps`,
  * `pathWithinRoots`, `SidecarTWLSnapshotStore.claim`) directly — no second
@@ -122,18 +124,20 @@ describe("W2 writer ownership — exclusive create and UNKNOWN owners", () => {
 		expect(existsSync(lockPath)).toBe(true)
 	})
 
-	it("reclaims a lock whose recorded owner is demonstrably dead on this host", async () => {
+	it("refuses a lock whose recorded owner is demonstrably dead on this host (W4.B narrowed contract)", async () => {
 		const deadPid = await deadProcessPid()
 		const lockPath = twlLockPath(workspace, "session-dead")
-		writeFileSync(lockPath, `${JSON.stringify({ writerId: "dead-writer", pid: deadPid, at: Date.now() })}\n`)
+		const payload = `${JSON.stringify({ writerId: "dead-writer", pid: deadPid, at: Date.now() })}\n`
+		writeFileSync(lockPath, payload)
 
-		const claimed = store()
-		claimed.claim("session-dead")
+		// A recorded pid is NOT ownership evidence: it can be dead, recycled, or
+		// another host's. Automatic reclamation let two contenders unlink each
+		// other's locks and both write, so the narrowed contract refuses ALL
+		// foreign locks — including this demonstrably-dead on-host pid.
+		expect(() => store().claim("session-dead")).toThrow(TWLSnapshotError)
 		expect(existsSync(lockPath)).toBe(true)
-		// The new owner is the reclaimer, not the dead writer.
-		expect(readFileSync(lockPath, "utf8")).toContain(claimed.writerId)
-		claimed.release("session-dead")
-		expect(existsSync(lockPath)).toBe(false)
+		// The foreign lock is conserved byte-for-byte: no contender rewrote it.
+		expect(readFileSync(lockPath, "utf8")).toBe(payload)
 	})
 
 	it("a second PROCESS cannot acquire a lock held by a live owner", async () => {

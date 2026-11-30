@@ -189,6 +189,51 @@ describe("W3 reconciliation — exact candidate identity, not revision arithmeti
 		}
 	})
 
+	it("W4.A: reconciliation adopts the COMPLETE durable candidate, not the load-time restore projection", async () => {
+		const store = faultStore()
+		const ledger = await open(store)
+		try {
+			// Execution ownership must be non-trivial for this discriminator: a
+			// real item is selected, so `activeItemId` is exactly the field that
+			// the load-time `restore_snapshot` transition would silently clear.
+			expect((await ledger.selectItem("root")).kind).toBe("committed")
+			expect(ledger.model().activeItemId).toBe("root")
+			expect(ledger.model().suspended).toBe(false)
+
+			// Lose the acknowledgement of the next real transition.
+			store.arm({ atWrite: 3, mode: "lose_ack" })
+			const attempted = await ledger.checkpoint("root", "cp-exact", "recorded", [], "next")
+			expect(attempted.kind).toBe("commit_failed")
+			expect(ledger.needsReconciliation()).toBe(true)
+
+			const candidate = store.durable
+			expect(candidate).not.toBeNull()
+			expect(candidate!.activeItemId).toBe("root")
+			expect(candidate!.suspended).toBe(false)
+
+			const reconciled = await ledger.reconcile()
+			expect(reconciled.kind).toBe("committed")
+
+			// THE DISCRIMINATOR: after a lost acknowledgement and a successful
+			// reconciliation, the committed snapshot IS the complete durable
+			// candidate — activeItemId, suspended, lastTransitionId and every
+			// item field included. Adopting the `restore_snapshot` model instead
+			// would clear `activeItemId`, set `suspended = true` and stamp a new
+			// `lastTransitionId` while keeping the SAME revision, publishing
+			// changed canonical state under the candidate's revision.
+			expect(ledger.model()).toEqual(candidate)
+			expect(ledger.model().activeItemId).toBe("root")
+			expect(ledger.model().suspended).toBe(false)
+			expect(ledger.model().lastTransitionId).toBe(candidate!.lastTransitionId)
+			expect(ledger.committedRevision()).toBe(candidate!.revision)
+
+			// The ledger remains productive from exactly that state.
+			expect(await ledger.evaluateCompletion()).toMatchObject({ kind: "not_persisted" })
+		} finally {
+			ledger.dispose()
+		}
+	})
+
 	it("a DIFFERENT snapshot at the SAME revision leaves mutation blocked", async () => {
 		const store = faultStore()
 		const ledger = await open(store)

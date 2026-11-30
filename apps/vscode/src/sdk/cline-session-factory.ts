@@ -84,7 +84,7 @@ import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } f
 import type { SdkSessionHost } from "./session-host"
 import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
-import { openTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
+import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
 
 // ---------------------------------------------------------------------------
@@ -1693,6 +1693,14 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		// the capability is granted. When false / undefined, the runtime
 		// falls back to the existing text-based completion path.
 		enableSubmitAndExit,
+		// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3): bind the task
+		// work ledger's own completion evaluation to the runtime's completion
+		// decision seam. The gate answers `undefined` when no ledger is attached
+		// (TWL disabled or the session is not a TWL task), so ordinary sessions
+		// keep the incumbent completion semantics unchanged. It can only HOLD
+		// completion — the kernel's `authorize_parent_completion` is what lets
+		// the incumbent decision proceed.
+		completionPolicy: { completionGate: taskWorkLedgerCompletionGate },
 		...(useAutoCondense
 			? {
 					compaction: {

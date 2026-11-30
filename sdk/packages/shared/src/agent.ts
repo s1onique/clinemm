@@ -1314,6 +1314,13 @@ export interface AgentRuntimeConfig {
 	completionPolicy?: {
 		requireCompletionTool?: boolean;
 		completionGuard?: () => string | undefined;
+		/**
+		 * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3): see
+		 * `AgentRuntimeConfig["completionPolicy"]` in ./agents/types.
+		 */
+		completionGate?: (
+			sessionId?: string,
+		) => Promise<string | undefined> | string | undefined;
 	};
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).

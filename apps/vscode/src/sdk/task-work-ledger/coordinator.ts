@@ -592,7 +592,26 @@ export class TaskWorkLedgerCoordinator {
 		if (step.effect.kind === "refuse_transition") {
 			return fail(`kernel refused reconciliation restore: ${step.effect.violation}`)
 		}
-		this.committed = step.model
+		// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W4.A).
+		//
+		// ADOPT THE EXACT CANDIDATE.
+		//
+		// `restore_snapshot` is the LOAD-TIME transition: it clears
+		// `activeItemId`, sets `suspended = true` and stamps a new
+		// `lastTransitionId`, all WITHOUT advancing the durable revision. Using
+		// its model here would mean the committed snapshot differs from the
+		// durable candidate at the same revision — silently changing canonical
+		// engineering state (who owns the quantum, whether the ledger is
+		// suspended, the transition identity) and then writing that divergence
+		// under the candidate's revision.
+		//
+		// Reconciliation is not a load. The durable candidate is the exact state
+		// whose acknowledgement was lost, so it is adopted verbatim. The
+		// suspension/`activeItemId` cleanup that `restore_snapshot` performs is a
+		// NON-AUTHORITATIVE EXECUTION VIEW here (the kernel returns it as the
+		// projection); it is not persisted, and any real suspension or
+		// interrupted-execution recovery must be its own persisted transition.
+		this.committed = durable
 		this.projection = step.projection
 		// Keep the engineering baseline consistent with what was actually adopted:
 		// an accounting-only candidate must not move it.

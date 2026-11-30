@@ -116,17 +116,15 @@ type TWLLockOwner =
 	| { readonly kind: "owner"; readonly writerId: string; readonly pid: number }
 	| { readonly kind: "unknown"; readonly cause: string }
 
-/** Host-local liveness probe for a recorded lock owner. */
-function isProcessAlive(pid: number): boolean {
-	if (!Number.isInteger(pid) || pid <= 0) return false
-	try {
-		process.kill(pid, 0)
-		return true
-	} catch (error) {
-		// EPERM means the process exists but belongs to another user.
-		return (error as { code?: unknown }).code === "EPERM"
-	}
-}
+/**
+ * Host-local liveness probe for a recorded lock owner.
+ *
+ * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W4.B): DELIBERATELY
+ * REMOVED from the contention path. A recorded pid is not ownership evidence —
+ * it can be dead, recycled by an unrelated process, or belong to another host —
+ * and acting on that inference is what produced the concurrent stale-reclaimer
+ * race. An existing foreign lock is now refused unconditionally.
+ */
 
 export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 	constructor(
@@ -163,9 +161,12 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 	 *      create is the filesystem contract this relies on — it is real
 	 *      cross-process exclusion on one filesystem, and NOTHING stronger.
 	 *
-	 * A lock left behind by a dead process on this host is reclaimed only when
-	 * its recorded pid is no longer alive; the ledger does not claim to detect
-	 * cross-host staleness, because it cannot.
+	 * There is NO automatic stale-lock reclamation (W4.B). An existing foreign
+	 * lock — a complete owner record with a live pid, a complete record with a
+	 * dead pid, or an UNKNOWN/incomplete payload — always causes a conservative
+	 * refusal. Reclaiming on a pid-liveness inference lets two contenders delete
+	 * each other's locks and both write; the ledger therefore does not infer that
+	 * authority at all, and does not claim to detect cross-host staleness.
 	 */
 	claim(sessionId: string): void {
 		const key = twlSnapshotPath(this.sessionsDir, sessionId)
@@ -214,8 +215,10 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 			try {
 				unlinkSync(lockPath)
 			} catch {
-				// The claim is already released in-process; a leftover file is
-				// reclaimable by pid-liveness, so this is not a reportable failure.
+				// The claim is already released in-process. A leftover lock file
+				// is NOT automatically reclaimable by any contender (W4.B) — an
+				// operator must clear it explicitly — so this is not a
+				// reportable failure of the release itself.
 			}
 		}
 	}
@@ -247,13 +250,21 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 					return false
 				}
 				if (holder.writerId === this.writerId) return true
-				// Reclaim only a lock whose owner is demonstrably gone on THIS host.
-				if (isProcessAlive(holder.pid)) return false
-				try {
-					unlinkSync(lockPath)
-				} catch {
-					return false
-				}
+				// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W4.B).
+				//
+				// CONSERVATIVE REFUSAL — no automatic stale-lock reclamation.
+				//
+				// Reclaiming a lock because its recorded pid looks dead was the
+				// concurrent stale-reclaimer race: two contenders can both decide
+				// the owner is gone and both unlink/create. `process.kill(pid, 0)`
+				// also cannot distinguish a dead owner from a PID that was
+				// RECYCLED by an unrelated process, or from a lock held by
+				// another host on a shared filesystem.
+				//
+				// The narrowed contract: an existing foreign lock always causes
+				// a refusal, INCLUDING a demonstrably dead on-host PID. Releasing
+				// authority is an operator action, not a contender's inference.
+				return false
 			} finally {
 				if (fd !== undefined) {
 					try {

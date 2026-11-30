@@ -318,6 +318,23 @@ export interface CoreSessionConfig
 	 * transcript/tool/hook context.
 	 */
 	sessionId?: string;
+	/**
+	 * ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3).
+	 *
+	 * Host-supplied completion constraints, merged by the runtime builder into
+	 * the runtime's `completionPolicy`. The host uses `completionGate` to bind a
+	 * durable engineering authority (the task work ledger) to the runtime's own
+	 * completion decision: a non-empty answer HOLDS completion and the loop
+	 * continues.
+	 *
+	 * The field is additive: when the host supplies nothing, the built
+	 * completion policy is exactly what it was before.
+	 */
+	completionPolicy?: {
+		completionGate?: (
+			sessionId?: string,
+		) => Promise<string | undefined> | string | undefined;
+	};
 	workspaceRoot?: string;
 	systemPrompt: string;
 	teamName?: string;

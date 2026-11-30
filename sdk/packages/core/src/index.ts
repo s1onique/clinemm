@@ -1115,6 +1115,8 @@ export { resolveComposioConnectionStatePath } from "./extensions/composio/compos
 // authority the canonical tool-call/result record does not give it.
 export {
 	type AcceptedAdjudication,
+	type AcquisitionEvidence,
+	type AcquisitionEvidenceLedger,
 	ADJUDICATION_ENVELOPE_KIND,
 	ADJUDICATION_ENVELOPE_SCHEMA_VERSION,
 	ADJUDICATION_INSTRUCTION_HEADING,
@@ -1125,8 +1127,6 @@ export {
 	AdjudicationEvidenceRegistry,
 	type AdjudicationParseOutcome,
 	type AdjudicationVocabulary,
-	type AcquisitionEvidence,
-	type AcquisitionEvidenceLedger,
 	acquiredContentIdentity,
 	applyAdjudicationContinuityToCompactedMessages,
 	applyAdjudicationPublicationInstruction,
@@ -1135,8 +1135,8 @@ export {
 	attachEvidenceHandlesToMessages,
 	buildAcquisitionEvidenceLedger,
 	buildCanonicalEvidenceLedger,
-	captureAcquisitionEvidence,
 	type CanonicalEvidenceLedger,
+	captureAcquisitionEvidence,
 	collectPublishedAdjudicationCandidates,
 	deriveAcceptedAdjudications,
 	EVIDENCE_HANDLE_HEX_LENGTH,
@@ -1245,6 +1245,10 @@ export {
 	createDefaultTools,
 	createDefaultToolsWithPreset,
 	createEditorExecutor,
+	// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W5): the `editor`
+	// tool factory, exported alongside `createShellTool` so a host can compose
+	// the REAL production engineering tool without a deep source import.
+	createEditorTool,
 	createHostExecutionProgressClassifier,
 	createShellExecutor,
 	createShellTool,

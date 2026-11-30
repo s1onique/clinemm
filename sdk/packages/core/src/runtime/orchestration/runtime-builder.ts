@@ -187,7 +187,8 @@ function createBuiltinToolsList(
 			// seam that lets the VS Code host flip the submit_and_exit
 			// tool on under mode="act" + capability active, even though
 			// ToolPresets.act carries `enableSubmitAndExit: false`.
-			enableSubmitAndExit: enableSubmitAndExit ?? preset.enableSubmitAndExit ?? false,
+			enableSubmitAndExit:
+				enableSubmitAndExit ?? preset.enableSubmitAndExit ?? false,
 			enableSkills: !!skillsExecutor,
 			...toolRoutingConfig,
 			executors: {
@@ -737,9 +738,9 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 													: undefined,
 												toolExecutors,
 												telemetry ?? config.telemetry,
-														// ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
-														// host-derived enableSubmitAndExit (loaded above).
-														config.enableSubmitAndExit,
+												// ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
+												// host-derived enableSubmitAndExit (loaded above).
+												config.enableSubmitAndExit,
 											),
 											agent,
 										)
@@ -842,9 +843,9 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 									undefined,
 									toolExecutors,
 									telemetry ?? config.telemetry,
-											// ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
-											// host-derived enableSubmitAndExit (loaded above).
-											config.enableSubmitAndExit,
+									// ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
+									// host-derived enableSubmitAndExit (loaded above).
+									config.enableSubmitAndExit,
 								)
 						: undefined,
 					teammateConfigProvider: delegatedAgentConfigProvider,
@@ -916,15 +917,30 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 					return undefined;
 				}
 			: undefined;
+		// ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 (W3): the HOST may
+		// supply an asynchronous completion gate (the task work ledger's own
+		// evaluation). It is merged into the SAME completion policy the builder
+		// already produces — it does not replace `requireCompletionTool` or the
+		// team guard, and when the host supplies nothing the built policy is
+		// exactly what it was before.
+		const hostCompletionGate = config.completionPolicy?.completionGate;
 		const completionPolicy = requiresCompletionTool
 			? {
 					requireCompletionTool: true,
 					...(teamCompletionGuard
 						? { completionGuard: teamCompletionGuard }
 						: {}),
+					...(hostCompletionGate ? { completionGate: hostCompletionGate } : {}),
 				}
-			: teamCompletionGuard
-				? { completionGuard: teamCompletionGuard }
+			: teamCompletionGuard || hostCompletionGate
+				? {
+						...(teamCompletionGuard
+							? { completionGuard: teamCompletionGuard }
+							: {}),
+						...(hostCompletionGate
+							? { completionGate: hostCompletionGate }
+							: {}),
+					}
 				: undefined;
 
 		return {
