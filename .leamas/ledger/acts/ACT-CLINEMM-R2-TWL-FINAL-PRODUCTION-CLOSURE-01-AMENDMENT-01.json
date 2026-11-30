@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "CLOSED_PRODUCTION_SEAM_QUALIFIED. One connected production lifecycle over one durable task (steps 1-20) executed by the real runtime incl. a real post-restore runTurn; native Elm suite compiled and passed 20/20 with the kernel digest unchanged; evidence manifest corrected (no self-entry, subject-bound receipts, unmasked exit codes, demonstrated tamper negative control); limitations element type enforced against the transition contract and both bridge witnesses now type-checked. REC-06 behavioral acceptance remains pending; no LIVE qualification claimed."
+}

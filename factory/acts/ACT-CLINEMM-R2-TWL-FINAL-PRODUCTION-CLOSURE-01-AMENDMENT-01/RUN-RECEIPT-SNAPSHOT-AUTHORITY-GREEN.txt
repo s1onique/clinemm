@@ -1,0 +1,39 @@
+# COMMAND: vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts
+# CWD: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+# SUBJECT: the repaired validator (contracts.ts sha256 9ba949ce87d9c6a6d901b4ba734d667e09af0378d7700f28b26e778832663414)
+# EXPECTED: PASS — malformed limitations rejected, legitimate string list accepted
+# RESTORE PROOF: repaired file digest 9ba949ce87d9c6a6d901b4ba734d667e09af0378d7700f28b26e778832663414 equals the pre-revert digest
+--- verbatim output ---
+(node:74491) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:74524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the committed v3 snapshot satisfies every invariant and is adoptable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > each malformed explicitly supplied v3 field is rejected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > a v2 snapshot has no attestation fields and stays adoptable without widening authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the durable sidecar is what a successor activation actually reads
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — proposal authority at the serialized mutation boundary > a proposal formed against a superseded engineering revision is refused, not rebased
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests) 271ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  11:28:21
+   Duration  4.45s (transform 2.79s, setup 4.00s, import 47ms, tests 271ms, environment 0ms)
+
+EXIT=0

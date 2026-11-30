@@ -239,7 +239,13 @@
 		// AgentConfig forwarding seam, and the REAL `AgentRuntime` with
 		// the PRODUCED policy. The bridge aliases resolve the production
 		// SDK classes for typecheck.
-		"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W3/W4): the primary
+		// production lifecycle witness and its AMENDMENT-01 connected successor.
+		// Both were previously absent from the bridge typecheck path, so they were
+		// only ever COMPILED BY VITEST, never type-checked.
+		"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
+		"src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts"
 	],
 	"exclude": [
 		"node_modules",

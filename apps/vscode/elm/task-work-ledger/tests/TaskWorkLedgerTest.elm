@@ -35,6 +35,10 @@ itemSpec itemId dependencies =
     , dependencies = dependencies
     , verificationCondition = Just ("condition for " ++ itemId)
     , nextAction = Nothing
+    -- Schema v3: every item spec carries an assurance requirement. The fixture
+    -- keeps the STRICT default (`RequireHostVerification`) so no pre-existing
+    -- witness is silently widened to semantic attestation.
+    , assuranceRequirement = RequireHostVerification
     }
 
 
@@ -47,6 +51,12 @@ initMsg items =
         , completionCondition = Just "report exists with a 10-row matrix"
         , roundLimit = 8
         , items = items
+        -- Schema v3 host-supplied authority. These reproduce EXACTLY what the
+        -- codec yields when the fields are absent (see Codec.decodePolicy /
+        -- Codec.decodeRootAssurance): the strictest possible values, so the
+        -- native suite never silently widens a witness into attestation.
+        , completionPolicy = HostVerificationOnly
+        , rootAssurance = RequireHostVerification
         }
 
 
@@ -189,11 +199,11 @@ verifiedModel itemId model =
 -- ---------------------------------------------------------------------------
 
 
-decomposeStep : String -> List ItemSpec -> Model -> Model
-decomposeStep itemId items =
-    step (\revision -> DecomposeItem { expectRevision = revision, itemId = itemId, items = items })
-
-
+-- NOTE: `decomposeStep` is declared ONCE, above (its single definition is the
+-- semantic witness T3 relies on). ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-
+-- AMENDMENT-01 removed a byte-identical duplicate declaration that shadowed it and
+-- made the whole test module fail to compile with "NAME CLASH ... multiple
+-- `decomposeStep` declarations". No witness was deleted or weakened.
 recordRoundStep : String -> String -> Model -> Model
 recordRoundStep itemId roundId =
     step (\revision -> RecordRound { expectRevision = revision, itemId = itemId, roundId = roundId })
@@ -207,6 +217,8 @@ childSpec itemId parentItemId =
     , dependencies = []
     , verificationCondition = Just ("condition for " ++ itemId)
     , nextAction = Nothing
+    -- Same strict default as `itemSpec` (schema v3 assurance requirement).
+    , assuranceRequirement = RequireHostVerification
     }
 
 
@@ -843,9 +855,15 @@ t21_decomposedParentReachesVerification =
                         decomposed
 
                 childrenVerified =
+                    -- Children reach a TERMINAL disposition only through the
+                    -- legitimate path: select -> request verification -> consume
+                    -- a host receipt. A bare receipt is refused (no outstanding
+                    -- request), so using `verifiedModel` here is what actually
+                    -- resolves them; without it the parent's request stays
+                    -- ineligible and the witness would pass vacuously.
                     decomposed
-                        |> verifyStep "i1a" VerifiedByHostObservation VerdictVerified "r-a"
-                        |> verifyStep "i1b" VerifiedByHostObservation VerdictVerified "r-b"
+                        |> verifiedModel "i1a"
+                        |> verifiedModel "i1b"
 
                 afterRequest =
                     requestVerificationStep "i1" childrenVerified
@@ -866,6 +884,7 @@ t21_decomposedParentReachesVerification =
                 , \_ -> expectItem "i1" afterRequest (\i -> Expect.equal AwaitingVerification i.state)
                 , \_ -> expectItem "i1" verified (\i -> Expect.equal Verified i.state)
                 ]
+                ()
 
 
 {-| D5 — a quantum boundary belongs to the item that owns the active execution.
@@ -902,6 +921,7 @@ t22_inactiveItemYieldIsRefused =
                 , \_ -> Expect.equal (Just "i1") after.activeItemId
                 , \_ -> Expect.equal active.revision after.revision
                 ]
+                ()
 
 
 
@@ -919,14 +939,14 @@ t23_eightRoundsDriveSchedulingBoundary =
                         |> observeStep "i1" [ "evidence:matrix" ] True
                         |> checkpointStep "i1"
 
-                play model n =
+                play n model =
                     recordRoundStep "i1" ("round-" ++ String.fromInt n) model
 
                 seventh =
                     List.foldl play start (List.range 1 7)
 
                 final =
-                    play seventh 8
+                    play 8 seventh
 
                 boundaryEffect =
                     Tuple.second
@@ -946,6 +966,7 @@ t23_eightRoundsDriveSchedulingBoundary =
                         8
                         (List.length (Maybe.withDefault [] (Maybe.map .chargedRoundIds (findItem "i1" final))))
                 ]
+                ()
 
 
 t24_roundReplayIsNotDoubleCharged : Test
@@ -966,6 +987,7 @@ t24_roundReplayIsNotDoubleCharged =
                         1
                         (List.length (Maybe.withDefault [] (Maybe.map .chargedRoundIds (findItem "i1" twice))))
                 ]
+                ()
 
 
 {-| W2 — a receipt must answer the item's AUTHORIZED condition and the exact
@@ -1025,3 +1047,4 @@ t25_receiptMustAnswerTheAuthorizedCondition =
                         other ->
                             Expect.fail ("expected a request mismatch refusal, got " ++ Debug.toString other)
                 ]
+                ()

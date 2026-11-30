@@ -151,6 +151,24 @@ describe("W2 — v3 attestation record authority", () => {
 		withDocs(attestedWithoutAttestation).attestations = []
 		expect(snapshotValid(attestedWithoutAttestation)).toBe(false)
 
+		// AMENDMENT-01 (W4): the transition contract declares
+		// `Attestation.limitations : List String`, and the codec decodes it with
+		// `decodeStringList`. A durable snapshot whose limitations are not a
+		// string list can never have come from that contract, so adopting it
+		// would hand the kernel a record it cannot round-trip.
+		const nonStringLimitations = clone(base)
+		withDocs(nonStringLimitations).attestations[0].limitations = [42 as unknown as string]
+		expect(snapshotValid(nonStringLimitations)).toBe(false)
+
+		const nonListLimitations = clone(base)
+		;(withDocs(nonListLimitations).attestations[0] as unknown as Record<string, unknown>).limitations = "none"
+		expect(snapshotValid(nonListLimitations)).toBe(false)
+
+		// ...and a legitimate string list is NOT over-rejected.
+		const legitimateLimitations = clone(base)
+		withDocs(legitimateLimitations).attestations[0].limitations = ["the README is unchanged", ""]
+		expect(snapshotValid(legitimateLimitations)).toBe(true)
+
 		const assuredButUnauthorized = clone(base)
 		assuredButUnauthorized.completionPolicy = "host_verification_only"
 		expect(snapshotValid(assuredButUnauthorized)).toBe(false)

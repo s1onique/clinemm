@@ -207,7 +207,15 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 				if (typeof attestation.account !== "string" || attestation.account.trim().length === 0) return false
 				if (!Array.isArray(attestation.evidenceRefs) || attestation.evidenceRefs.length === 0) return false
 				if (attestation.evidenceRefs.some((ref) => typeof ref !== "string" || ref.trim().length === 0)) return false
+				// AMENDMENT-01 (W4): `limitations` is `List String` in the
+				// transition contract (Domain.Attestation) and is decoded with
+				// `decodeStringList`, so a snapshot carrying anything else cannot
+				// have come from that contract. Checking only `Array.isArray` let a
+				// durable sidecar smuggle non-string elements into a record the
+				// kernel could never round-trip. Empty strings remain legal — the
+				// contract is `String`, not a non-empty string.
 				if (!Array.isArray(attestation.limitations)) return false
+				if (attestation.limitations.some((limitation) => typeof limitation !== "string")) return false
 			}
 			if (item.state === "attested") {
 				if (item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION) return false

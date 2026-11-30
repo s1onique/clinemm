@@ -1,0 +1,15 @@
+# NEGATIVE CONTROL — a changed covered artifact MUST fail verification
+# artifact: apps/vscode/src/sdk/task-work-ledger/contracts.ts
+# 1. the manifest entry is recorded for the PRISTINE bytes:
+#    9ba949ce87d9c6a6d901b4ba734d667e09af0378d7700f28b26e778832663414  apps/vscode/src/sdk/task-work-ledger/contracts.ts
+# 2. verification against the PRISTINE copy (control on the control):
+#    apps/vscode/src/sdk/task-work-ledger/contracts.ts: OK
+#    EXIT=0
+# 3. one line appended to the copy, then the SAME verification:
+#    apps/vscode/src/sdk/task-work-ledger/contracts.ts: FAILED
+#    shasum: WARNING: 1 computed checksum did NOT match
+#    EXIT=1
+# 4. the real tree is unaffected and still verifies:
+#    EXIT=0
+NEGATIVE_CONTROL_STATUS=1
+PRISTINE_CONTROL_STATUS=0

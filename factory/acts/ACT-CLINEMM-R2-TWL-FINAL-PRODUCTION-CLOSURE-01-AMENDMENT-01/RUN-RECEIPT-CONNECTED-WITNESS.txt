@@ -1,0 +1,64 @@
+# COMMAND: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/node_modules/.bin/vitest run --config vitest.config.c2-4-c-bridge.ts src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts
+# CWD: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+# SUBJECT: SUBJECT.sha256
+#   # PRODUCTION SOURCE
+#   9ba949ce87d9c6a6d901b4ba734d667e09af0378d7700f28b26e778832663414  apps/vscode/src/sdk/task-work-ledger/contracts.ts
+#   93041352f2d2993f1ccfc7960311ad01e9ddd62cb9db7b1bca9cc55fe8256d02  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+#   f7452b7ba92c70fd726c66752fbe95fa67b4bec4295177f0fa5e746ac3e35832  apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+#   8c71eeb89d2c93fbccac8166525d3a94b6eea1d75720d9216ddc07243615511d  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+#   27cc777ee2a5f8504408ff55d8e8b8539b650b4b7d118e57331a2be28ab20989  apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+#   81cf87be9c76910b5f77e933289fb747b69ea942194d3c0dd06051344e884846  apps/vscode/src/sdk/cline-session-factory.ts
+#   6c6f41efde666c2b676da9fecdb8dd1e55f368fd10e517ff97a2ae013013388f  apps/vscode/src/sdk/sdk-compaction.ts
+#   # ELM KERNEL SOURCE
+#   5e97a8c8d835a9cfd86174c96c405b830fb0d70b46e205613c5eacc8c232ed50  apps/vscode/elm/task-work-ledger/src/Main.elm
+#   80bbea46b459e65cf40ef1896af47ad763dd4abf1681714d0a0d84aba1f3f20b  apps/vscode/elm/task-work-ledger/src/Domain.elm
+#   beffaa04e551b8324d9d700919a2848162d3803a330bc0c2bb6fe92733b14fc9  apps/vscode/elm/task-work-ledger/src/Transition.elm
+#   443d3eed13080da2d26ab19dba66ba82fb05670f92bfff8dc26108fc6e8fdf0c  apps/vscode/elm/task-work-ledger/src/Codec.elm
+#   f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072  apps/vscode/elm/task-work-ledger/elm.json
+#   9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+#   # TEST SOURCE (not execution proof on its own)
+#   2573016d68ad2a48a00e57fe817e4968a52f125a3291ad16bcabaee821aafda0  apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm
+#   19548957dd531cfab4028bddd81ee356bd16b3725f47dc47814fcf83500b4f37  apps/vscode/src/sdk/__tests__/task-work-ledger.authority-closure.test.ts
+#   cfc4b9a15a3b045d1273dc95fc20d39fce36cc576a9a83c5791f9ed16bdfc805  apps/vscode/src/sdk/__tests__/task-work-ledger.elm01.test.ts
+#   692ef55603a16e8ede104cd7d0b8f65352f51a814239236905cd06161764396b  apps/vscode/src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts
+#   1e69049ec3e2d7a22ea49e67387ea56342ec39fc9fa6a03776205a7e4efbacb8  apps/vscode/src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts
+#   c5a4e8e03ca0f1052b2805a6a770659aa810e188bab61005e8e1492658efcdf3  apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts
+#   3a906de17f70c2d78a9b40fee3a8432cf1f0e6c0b3df8d5afc4f95b92b024a01  apps/vscode/src/sdk/__tests__/task-work-ledger.reconciliation.test.ts
+#   c5ad7786edd5b758d553d80e3584eaf534758a73872280121295f95fd2270342  apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts
+#   9cf63dda89567a87339b831acf4208f432d1ba24b45a2c23fb11069bc9dd59b0  apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts
+#   cadb21392177f2537ed1b5e424ebd801b4e7b65d4de9fbaba67862233d72a1b2  apps/vscode/src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts
+#   351af357746b56fea41cbfcd2e7f69b07d765eed1de64ebe8051fe3185026e09  apps/vscode/src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts
+#   525155c3b8628529985c3e774dbcc203f7ca3c66a457dcc8ac03b3ce778b55ba  apps/vscode/src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+#   4d128baee833e6c601b8e1731d1b69722c3018785caaf729821776f56a1caf6d  apps/vscode/src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts
+#   # CHECKER CONFIGURATION
+#   530cd42c051dbbdb90586ef92d04a64fbf5a81a4d9f137a01c002b8cf1546cf0  apps/vscode/vitest.config.ts
+#   6f9316dbbeb521ca7835900198dd237a47fb3e98cd018afa27ddb61b370b11ac  apps/vscode/vitest.config.c2-4-c-bridge.ts
+#   2ac05ac6dd5cae497cf9d11309df831b9202dc6c82406678d3b6192bfc9c2440  apps/vscode/tsconfig.json
+#   d1a8f53e79108abe19d2bdab6279cea29646c006f705faee3ee509d1125ba849  apps/vscode/tsconfig.c2-4-c-bridge.json
+#   a1468bb201990a2950082fd1c06c72719513e5c8ca1239ab290c8d5fbed5a10b  apps/vscode/baselines/c2-4-c-bridge-ts-baseline.json
+--- verbatim output ---
+(node:56962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:57017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 / W1 > crosses every boundary of ONE durable task: start, artifact, decompose, quantum, scheduling, compaction, interrupt, dispose, restore, post-restore run, refusal, resolution, completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 / W1 > crosses every boundary of ONE durable task: start, artifact, decompose, quantum, scheduling, compaction, interrupt, dispose, restore, post-restore run, refusal, resolution, completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts (1 test) 976ms
+     ✓ crosses every boundary of ONE durable task: start, artifact, decompose, quantum, scheduling, compaction, interrupt, dispose, restore, post-restore run, refusal, resolution, completion  975ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:26:14
+   Duration  7.72s (transform 4.44s, setup 0ms, import 6.60s, tests 976ms, environment 0ms)
+
+EXIT=0

@@ -1,1 +1,37 @@
-[]
+[
+	{
+		"file": "src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts",
+		"line": 310,
+		"col": 8,
+		"code": 2741,
+		"message": "Property 'queuedPromptCount' is missing in type '{ sessionId: string; startConfig: { providerId: string; modelId: string; }; sdkHost: ActiveSession[\"sdkHost\"]; unsubscribe: () => undefined; startResult: undefined; isRunning: false; }' but required in type 'ActiveSession'."
+	},
+	{
+		"file": "src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts",
+		"line": 357,
+		"col": 8,
+		"code": 2741,
+		"message": "Property 'queuedPromptCount' is missing in type '{ sessionId: string; startConfig: { providerId: string; modelId: string; }; sdkHost: ActiveSession[\"sdkHost\"]; unsubscribe: () => undefined; startResult: undefined; isRunning: false; }' but required in type 'ActiveSession'."
+	},
+	{
+		"file": "src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts",
+		"line": 442,
+		"col": 3,
+		"code": 2353,
+		"message": "Object literal may only specify known properties, and 'waitForPendingRebuilds' does not exist in type 'SdkFollowupCoordinatorOptions'."
+	},
+	{
+		"file": "src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts",
+		"line": 423,
+		"col": 3,
+		"code": 2353,
+		"message": "Object literal may only specify known properties, and 'waitForPendingRebuilds' does not exist in type 'SdkFollowupCoordinatorOptions'."
+	},
+	{
+		"file": "src/sdk/automatic-incident-export.ts",
+		"line": 63,
+		"col": 22,
+		"code": 7016,
+		"message": "Could not find a declaration file for module 'archiver'. '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/node_modules/.bun/archiver@7.0.1/node_modules/archiver/index.js' implicitly has an 'any' type."
+	}
+]

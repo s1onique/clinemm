@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 87,
+  "revision": 89,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -334,6 +334,18 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-REPORT",
       "quality": "declared",
       "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01-CONNECTED-LIFECYCLE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The same durable task crosses start, artifact, decompose, quantum, scheduling effect, compaction, interrupt, dispose, restore in a SECOND real LocalRuntimeHost, a real post-restore runTurn, runtime-generated round charges with noncolliding identities, premature-completion refusal by the real completion gate, host-predicate verification, authorized attestation, and terminal completion with runtime/ledger/sidecar agreement."
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01-EVIDENCE-INTEGRITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "shasum -a 256 -c SHA256SUMS verifies 37 entries against actual bytes (EXIT=0); SHA256SUMS.EVIDENCE verifies the manifest plus both verification transcripts (EXIT=0); the negative control appends one line to a copy of a covered artifact and the SAME verification FAILS (EXIT=1) while the pristine copy verifies (EXIT=0)."
     }
   ],
   "provenance": {

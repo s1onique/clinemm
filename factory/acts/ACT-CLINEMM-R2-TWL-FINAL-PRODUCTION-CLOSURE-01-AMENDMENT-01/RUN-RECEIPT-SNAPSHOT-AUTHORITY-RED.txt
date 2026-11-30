@@ -1,0 +1,66 @@
+# COMMAND: vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts
+# CWD: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+# SUBJECT: the ENTRY_HEAD validator (the limitations element-type predicate REMOVED)
+# EXPECTED: FAIL — the malformed-limitations control must be rejected
+--- verbatim output ---
+(node:73971) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:74029) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the committed v3 snapshot satisfies every invariant and is adoptable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > each malformed explicitly supplied v3 field is rejected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > a v2 snapshot has no attestation fields and stays adoptable without widening authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the durable sidecar is what a successor activation actually reads
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — proposal authority at the serialized mutation boundary > a proposal formed against a superseded engineering revision is refused, not rebased
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests | 1 failed) 252ms
+     ✓ the committed v3 snapshot satisfies every invariant and is adoptable 68ms
+     × each malformed explicitly supplied v3 field is rejected 44ms
+     ✓ a v2 snapshot has no attestation fields and stays adoptable without widening authority 39ms
+     ✓ the durable sidecar is what a successor activation actually reads 43ms
+     ✓ a proposal formed against a superseded engineering revision is refused, not rebased 55ms
+     ✓ the model-facing schema advertises every accepted operation parameter 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > each malformed explicitly supplied v3 field is rejected
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts:161:47
+    159|   const nonStringLimitations = clone(base)
+    160|   withDocs(nonStringLimitations).attestations[0].limitations = [42 as …
+    161|   expect(snapshotValid(nonStringLimitations)).toBe(false)
+       |                                               ^
+    162|
+    163|   const nonListLimitations = clone(base)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  11:28:16
+   Duration  4.31s (transform 2.63s, setup 3.82s, import 66ms, tests 252ms, environment 0ms)
+
+EXIT=1

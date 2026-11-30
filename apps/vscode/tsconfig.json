@@ -131,6 +131,7 @@
 		// `vitest.config.c2-4-c-bridge.ts`. Excluded here for the same reason as
 		// the other bridge witnesses; execution is owned by that config.
 		"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
+		"src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-QUEUED-PROMPT-STOP-RESUME-INTEGRITY01 / QPSR01:
 		// Stop/Resume integrity discriminator. Bridge-only.
 		"src/sdk/__tests__/queued-prompt-stop-resume-integrity.qpsr01.c24-c-bridge.test.ts",

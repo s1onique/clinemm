@@ -131,6 +131,14 @@ export default defineConfig({
 			// scripted. Requires the bridge aliases above (LocalRuntimeHost /
 			// SessionRuntime / FileSessionService).
 			"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 (W1): the
+			// CONNECTED production lifecycle witness. ONE durable task crosses
+			// start -> artifact -> decompose -> quantum -> scheduling -> compaction
+			// -> interrupt -> dispose -> restore in a SECOND real host -> real
+			// post-restore runTurn -> premature-completion refusal -> host
+			// verification -> attestation -> completion. Requires the bridge aliases
+			// above (LocalRuntimeHost / SessionRuntime / FileSessionService).
+			"src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01 BOUNDED CORRECTION:
 			// real LocalRuntimeHost + real PendingPromptsController +
 			// real drain + real runTurn re-entry. The companion

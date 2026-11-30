@@ -121,6 +121,11 @@ import { compactSessionMessages } from "../sdk-compaction"
 // notice. No coordinator object is consulted.
 // ---------------------------------------------------------------------------
 
+type HostStartSessionInput = Parameters<LocalRuntimeHost["startSession"]>[0]
+type LocalRuntimeOptions = NonNullable<HostStartSessionInput["localRuntime"]>
+type HostExtraTools = NonNullable<LocalRuntimeOptions["extraTools"]>
+type HostRuntimeBuilder = NonNullable<ConstructorParameters<typeof LocalRuntimeHost>[0]["runtimeBuilder"]>
+
 interface LedgerView {
 	revision: number
 	activeItemId: string | null
@@ -323,10 +328,10 @@ async function buildHarness(decide: (request: AgentModelRequest, call: number) =
 	// tool from the attached binding and the workspace editor.
 	const twlBinding = getTaskWorkLedgerBinding(SESSION_ID)
 	expect(twlBinding).not.toBeNull()
-	const extraTools: unknown[] = [
+	const extraTools: HostExtraTools = [
 		createTaskWorkLedgerTool(twlBinding as NonNullable<typeof twlBinding>),
 		createEditorTool(createEditorExecutor({ restrictToCwd: true }), { cwd: workspace }),
-	]
+	] as HostExtraTools
 	const baseBeforeModel = config.hooks?.beforeModel
 	const hookTrace: Array<{ sessionId?: string; hasControl: boolean }> = []
 	const startConfig = {
@@ -362,7 +367,7 @@ async function buildHarness(decide: (request: AgentModelRequest, call: number) =
 	const created = new LocalRuntimeHost({
 		distinctId: "twl-final-closure-01",
 		sessionService: new FileSessionService(sessionsDir),
-		runtimeBuilder: new DefaultRuntimeBuilder(),
+		runtimeBuilder: new DefaultRuntimeBuilder() as unknown as HostRuntimeBuilder,
 		createAgent,
 	})
 	;(await created.startSession({
@@ -371,7 +376,7 @@ async function buildHarness(decide: (request: AgentModelRequest, call: number) =
 		config: startConfig,
 		// The production host threads the session hooks and the extra tools through
 		// `localRuntime` into the runtime builder (`splitCoreSessionConfig`).
-		localRuntime: { hooks: (startConfig as { hooks?: unknown }).hooks, extraTools },
+		localRuntime: { hooks: config.hooks as LocalRuntimeOptions["hooks"], extraTools },
 	})) as never
 
 	// The host subscription is POINT-IN-TIME (it attaches to the live sessions it
@@ -383,7 +388,7 @@ async function buildHarness(decide: (request: AgentModelRequest, call: number) =
 		const typed = event as { type: string; iteration?: number }
 		events.push({ sessionId, event: typed })
 		if (typed.type === "turn-started" && typeof typed.iteration === "number") {
-			roundPromises.push(feedTaskWorkLedgerRuntimeRound(sessionId, typed.iteration))
+			roundPromises.push(Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, typed.iteration)))
 		}
 	})
 	host = created
@@ -561,9 +566,9 @@ describe("ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4", () => {
 		expect(messages.length).toBeGreaterThan(0)
 		const config = await buildSessionConfig({ cwd: workspace, mode: "act", sessionId: SESSION_ID, prompt: OBJECTIVE })
 		const compacted = await compactSessionMessages({
-			config: config as never,
-			messages: messages as never,
-		})
+			config,
+			messages,
+		} as unknown as Parameters<typeof compactSessionMessages>[0])
 		expect(compacted).toBeDefined()
 		const afterCompaction = getTaskWorkLedgerBinding(SESSION_ID) as NonNullable<ReturnType<typeof getTaskWorkLedgerBinding>>
 		// AUTHORITY INVARIANT: real compaction is a conversation operation. The

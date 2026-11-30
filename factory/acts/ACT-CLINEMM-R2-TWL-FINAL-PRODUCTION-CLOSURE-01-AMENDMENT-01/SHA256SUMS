@@ -1,0 +1,55 @@
+# ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 — SHA256 EVIDENCE MANIFEST
+#
+# This file does NOT list itself: a manifest cannot cover its own bytes.
+# Verify from the repository root with:
+#   shasum -a 256 -c factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/SHA256SUMS
+#
+# SECTION 1 — SUBJECT: the source and configuration under test.
+# These digests identify WHAT was tested. They are not evidence that a
+# test ran; the receipts in SECTION 2 carry that (output + exit status).
+9ba949ce87d9c6a6d901b4ba734d667e09af0378d7700f28b26e778832663414  apps/vscode/src/sdk/task-work-ledger/contracts.ts
+93041352f2d2993f1ccfc7960311ad01e9ddd62cb9db7b1bca9cc55fe8256d02  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+297c583bb66f8415ee8196481ba939d1f358efd7c12f8ce7aeba435fce31ab2f  apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts
+81cf87be9c76910b5f77e933289fb747b69ea942194d3c0dd06051344e884846  apps/vscode/src/sdk/cline-session-factory.ts
+6c6f41efde666c2b676da9fecdb8dd1e55f368fd10e517ff97a2ae013013388f  apps/vscode/src/sdk/sdk-compaction.ts
+5e97a8c8d835a9cfd86174c96c405b830fb0d70b46e205613c5eacc8c232ed50  apps/vscode/elm/task-work-ledger/src/Main.elm
+80bbea46b459e65cf40ef1896af47ad763dd4abf1681714d0a0d84aba1f3f20b  apps/vscode/elm/task-work-ledger/src/Domain.elm
+beffaa04e551b8324d9d700919a2848162d3803a330bc0c2bb6fe92733b14fc9  apps/vscode/elm/task-work-ledger/src/Transition.elm
+443d3eed13080da2d26ab19dba66ba82fb05670f92bfff8dc26108fc6e8fdf0c  apps/vscode/elm/task-work-ledger/src/Codec.elm
+f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072  apps/vscode/elm/task-work-ledger/elm.json
+9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+2573016d68ad2a48a00e57fe817e4968a52f125a3291ad16bcabaee821aafda0  apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm
+351af357746b56fea41cbfcd2e7f69b07d765eed1de64ebe8051fe3185026e09  apps/vscode/src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts
+525155c3b8628529985c3e774dbcc203f7ca3c66a457dcc8ac03b3ce778b55ba  apps/vscode/src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+4d128baee833e6c601b8e1731d1b69722c3018785caaf729821776f56a1caf6d  apps/vscode/src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts
+530cd42c051dbbdb90586ef92d04a64fbf5a81a4d9f137a01c002b8cf1546cf0  apps/vscode/vitest.config.ts
+6f9316dbbeb521ca7835900198dd237a47fb3e98cd018afa27ddb61b370b11ac  apps/vscode/vitest.config.c2-4-c-bridge.ts
+2ac05ac6dd5cae497cf9d11309df831b9202dc6c82406678d3b6192bfc9c2440  apps/vscode/tsconfig.json
+d1a8f53e79108abe19d2bdab6279cea29646c006f705faee3ee509d1125ba849  apps/vscode/tsconfig.c2-4-c-bridge.json
+a1468bb201990a2950082fd1c06c72719513e5c8ca1239ab290c8d5fbed5a10b  apps/vscode/baselines/c2-4-c-bridge-ts-baseline.json
+#
+# SECTION 2 — EXECUTION EVIDENCE: process receipts, the subject snapshot
+# they were bound to, the gate-runner and the RED/GREEN runner.
+#
+# NOT in this manifest, and deliberately so: the two verification
+# transcripts (RUN-RECEIPT-EVIDENCE-VERIFY.txt and
+# RUN-RECEIPT-EVIDENCE-NEGATIVE-CONTROL.txt). A transcript that reports on
+# THIS manifest cannot also be covered by it without a cycle; they are
+# covered by SHA256SUMS.EVIDENCE together with this file.
+483c36823b30bbf0ce7723a1da1f4ff9053f6d121a420bf1d7ef67a09bc2196b  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/SUBJECT.sha256
+4c4299b6abf2fd8b176f6a863426856bf52c9b2b3e561b32e60f99bf582af653  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/REPORT.md
+f2f746c5aa19d88a4a022ce3be886005b09ea639302e23fce57f812dd32553c6  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/run-gates.sh
+0e02889564fc6486913def56630fcc60da2f3333446c0edb1cc44cc1395ff2f3  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/run-w4-redgreen.sh
+24f60b23058715626b1b5abf8b692a8e16634d6a69359b4111bfe92380502fda  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/make-manifest.sh
+f87c12ffe55f0e28c1890278c75a88bfc6efc78d9c1b96ad087dfd01b4c363aa  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/verify-evidence.sh
+31bdc681502691cd13c406815d778ab4d4cf7166f9291464e8012766daab2827  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-BRIDGE-WITNESSES.txt
+68bcad642ff792e43839ebc014e6ed4c1ecb0a60a603dd1b97f7f0a423009940  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-CONNECTED-WITNESS.txt
+2ca8323b7f58ecdd50c1df6ce4856c51ffb9df786ed619516b588add72da16b0  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-ELM-COMPILE.txt
+263f457f504b29a98f21359fa9160834aace85b9780afe5e7d8e3befcf784cba  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-ELM-TEST.txt
+277596a7a10f581834c6b41f1622bdfbc4605ece409d996e5c627210256241d5  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-FORMAT.txt
+502f698f6c9441ce33827be73e2595bb821ff5ac46e812ec110e0f2a18e2bca3  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-LINT.txt
+7654dc85bbd39f8261e1792a5fbd6953d71a112993c4cb9e25d908338916909f  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-SNAPSHOT-AUTHORITY-GREEN.txt
+795f1e0e7985d344b333fa1c07fffed6874b6d440a16a98c9098e5c6321f9483  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-SNAPSHOT-AUTHORITY-RED.txt
+a04671410230ed46266de1bdb7cf93106a5693a8806b9a6468cc8c6bef3b6d22  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-TWL-SUITES.txt
+88d75cc5b79ad00da73a057d0c00f63a4ab54669dec9bc149f530435a5a04636  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-TYPECHECK-BRIDGE.txt
+9bb06ebfa885725bbe51baad9e878d430b2f46f18cec8db4a589d613f425e28e  factory/acts/ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01/RUN-RECEIPT-TYPECHECK.txt
