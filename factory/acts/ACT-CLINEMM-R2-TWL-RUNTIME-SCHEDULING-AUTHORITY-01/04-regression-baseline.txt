@@ -1,0 +1,9 @@
+tested_source_head: 76ac6523fefc902a31fb659995c6e58a9e6850dd
+command: vitest run --config vitest.config.ts src/sdk/cline-session-factory.test.ts
+⎯⎯⎯⎯⎯⎯ Failed Tests 46 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  46 failed | 46 passed (92)
+command: vitest run src/agent-runtime.completion-authority-composition.test.ts
+ ✓ src/agent-runtime.completion-authority-composition.test.ts (4 tests) 11ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

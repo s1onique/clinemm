@@ -1,0 +1,49 @@
+tested_source_head: 76ac6523fefc902a31fb659995c6e58a9e6850dd
+scope: W7 — semantic completion reachability (inspection only; no new verifier designed)
+
+QUESTION
+  Can an ordinary engineering task whose authorized ROOT condition is SEMANTIC
+  reach a truthful terminal completion?
+
+INSPECTED INCUMBENT MECHANISM
+  · apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+      contractForItem(): `exists:<path>` and `structure:<path>:<markers>` parse
+      into machine-checkable contracts; EVERYTHING ELSE becomes
+      `{ kind: "semantic_claim", claim }`. There is deliberately no heuristic
+      interpretation of prose.
+      Verdict vocabulary: "verified" | "unverified" | "unavailable". Only a
+      machine-checkable contract can produce "verified"; a semantic claim
+      produces "unavailable".
+  · apps/vscode/elm/task-work-ledger/src/Transition.elm evaluateCompletion():
+      requires findItem "root" with state == Verified, plus zero outstanding,
+      zero blocked and zero awaiting-verification items. There is no
+      operator-acceptance verdict path.
+  · existing predecessor control C13
+      (task-work-ledger.production-runtime.c24-c-bridge.test.ts) confirms the
+      measured behaviour: verificationContractFor("root").kind ===
+      "semantic_claim"; verifyItem("root") commits a receipt whose verdict is
+      "unavailable" and leaves the item `awaiting_verification`; the ONLY
+      disposition reached in that control is an explicit
+      `coordinator.withdraw("root", …)` — i.e. SCOPE WITHDRAWAL, not
+      verification. A withdrawn root is still not Verified, so it does not
+      authorize terminal completion either.
+
+FINDING
+  SEMANTIC_COMPLETION_AUTHORITY_UNAVAILABLE.
+  For a semantic root condition, the only incumbent routes are
+  (a) a machine-checkable authorized condition (not semantic), or
+  (b) operator scope withdrawal — which W7 explicitly forbids as the mandatory
+      path to ordinary completion, and which does not itself authorize
+      terminal completion.
+  No artifact existence is represented as semantic correctness anywhere in the
+  inspected mechanism, the verification predicate was not weakened, and no
+  operator authorization was manufactured.
+
+CONSEQUENCE FOR THIS ACT
+  The primary witness therefore uses machine-checkable authorized conditions for
+  both obligations and for the root, and it reaches completion through the
+  authorized HOST verification mechanism only.
+  The bounded open obligation is PRESERVED (not discharged, not deferred):
+  "an ordinary engineering task with a semantic acceptance condition has no
+  authorized semantic completion authority; establishing one is successor work".
+  Designing a universal semantic verifier is explicitly out of scope here.

@@ -1,0 +1,5 @@
+tested_source_head: 76ac6523fefc902a31fb659995c6e58a9e6850dd
+
+# apps/vscode typecheck: bun run --bun tsc --noEmit
+result: tsc-exit=0 (no diagnostics)
+# sdk/packages/agents typecheck: tsc -p tsconfig.dev.json --noEmit -> exit 0 (no diagnostics)

@@ -2579,23 +2579,61 @@ export class AgentRuntime {
 	 * A gate that throws is treated as a conservative HOLD: an authority that
 	 * cannot answer must never authorize success.
 	 */
+	/**
+	 * Ask the host-supplied ASYNCHRONOUS completion gate, once.
+	 *
+	 * ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B) — ONE
+	 * implementation, consulted at EVERY success path. The gate is an
+	 * EVALUATION WITH SIDE EFFECTS (the task-work ledger commits a terminal
+	 * disposition when it authorizes), so it must be asked exactly once per
+	 * success decision and never on a path that is already held.
+	 *
+	 * A gate that throws answers a conservative HOLD: an authority that cannot
+	 * answer must never authorize success.
+	 */
+	private async getCompletionGateHold(): Promise<string | undefined> {
+		const gate = this.config.completionPolicy?.completionGate;
+		if (!gate) return undefined;
+		let hold: string | undefined;
+		try {
+			hold = await gate(this.config.sessionId?.trim() || undefined);
+		} catch (error) {
+			hold = `Completion authority could not be established (${error instanceof Error ? error.message : String(error)}); do not claim completion`;
+		}
+		if (!hold) return undefined;
+		const trimmed = hold.trim();
+		return trimmed.length > 0 ? trimmed : undefined;
+	}
+
 	private async getCompletionReminderMessages(): Promise<string[]> {
 		const messages = [
 			this.getCompletionToolReminderMessage(),
 			this.config.completionPolicy?.completionGuard?.(),
 		].filter((message): message is string => Boolean(message));
 
-		const gate = this.config.completionPolicy?.completionGate;
-		if (gate) {
-			let hold: string | undefined;
-			try {
-				hold = await gate(this.config.sessionId?.trim() || undefined);
-			} catch (error) {
-				hold = `Completion authority could not be established (${error instanceof Error ? error.message : String(error)}); do not claim completion`;
-			}
-			if (hold && hold.trim().length > 0) {
-				messages.push(hold.trim());
-			}
+		// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.A) —
+		// INCUMBENT CONSTRAINT COMPOSITION.
+		//
+		// An incumbent completion constraint that ALREADY refuses success holds
+		// this turn on its own, so the asynchronous gate is not consulted. The
+		// gate is not a pure predicate: evaluating it can durably COMMIT a
+		// terminal disposition (the task-work ledger's `evaluateCompletion()`
+		// commits `authorize_parent_completion`). Committing terminal success
+		// while the runtime is still refusing completion records a disposition
+		// the runtime never granted, and that durable record outlives the
+		// incumbent constraint that was holding the turn.
+		//
+		// Ordering is therefore: incumbent constraints first; the gate only
+		// while nothing incumbent refuses. Nothing is lost for the gate — it is
+		// evaluated at the next completion attempt, when it is the only
+		// authority left to answer.
+		if (messages.length > 0) {
+			return messages;
+		}
+
+		const gateHold = await this.getCompletionGateHold();
+		if (gateHold) {
+			messages.push(gateHold);
 		}
 		return messages;
 	}
@@ -4947,6 +4985,32 @@ export class AgentRuntime {
 					toolMessages,
 				);
 				if (terminalToolMessage) {
+					// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B)
+					// — THE TERMINAL COMPLETION TOOL IS A SUCCESS PATH TOO.
+					//
+					// A `completesRun` tool (e.g. `submit_and_exit`) ends the
+					// run through the tool result, NOT through the no-tool-call
+					// branch. The completion gate must therefore be consulted
+					// HERE as well: otherwise a durable engineering authority
+					// that holds completion is bypassed entirely whenever the
+					// terminal tool is enabled.
+					//
+					// The tool call itself already executed and its result is
+					// already in the conversation — the physical operation is
+					// never interrupted or replayed. Only the run's TERMINAL
+					// DISPOSITION is held: the hold is delivered as a runtime
+					// reminder and the loop continues with the outstanding
+					// obligation intact.
+					//
+					// The gate is asked once. `getCompletionReminderMessages`
+					// is deliberately NOT used: the required-completion-tool
+					// reminder was satisfied BY this call, so including it here
+					// would hold every terminal call unconditionally.
+					const gateHold = await this.getCompletionGateHold();
+					if (gateHold) {
+						await this.addUserReminderMessage(gateHold);
+						continue;
+					}
 					// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01
 					// (AMENDMENT-02): close out an ACTIVE bounded objective
 					// at the TERMINAL-TOOL boundary too.

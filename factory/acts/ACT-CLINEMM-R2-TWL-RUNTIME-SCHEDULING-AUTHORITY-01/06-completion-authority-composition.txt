@@ -1,0 +1,70 @@
+tested_source_head: 76ac6523fefc902a31fb659995c6e58a9e6850dd
+command: vitest run src/agent-runtime.completion-authority-composition.test.ts
+result: 4 passed (4)
+
+W1.A — INCUMBENT CONSTRAINT COMPOSITION (the bounded correction)
+
+DEFECT AS FOUND (entry HEAD 76ac6523)
+  getCompletionReminderMessages() built the incumbent constraints
+  (requireCompletionTool reminder + completionGuard) and then consulted the
+  asynchronous completionGate UNCONDITIONALLY. The gate is not a predicate:
+  the task-work ledger's evaluateCompletion() can durably commit
+  `authorize_parent_completion` (a terminal success disposition). So with an
+  incumbent constraint already refusing success, the runtime still invoked the
+  gate and the ledger could durably record terminal completed while the runtime
+  was refusing it.
+
+REPRODUCTION (REAL runtime loop, scripted model transport only)
+  1. all TWL obligations resolved (the gate answers "authorize");
+  2. an incumbent constraint remains outstanding (required completion tool NOT
+     yet called, or completionGuard returns a hold);
+  3. the model attempts completion (no tool calls, finish: stop);
+  4. the incumbent constraint holds the turn;
+  5. BEFORE the fix the gate was invoked at request 1 (measured
+     gateCallsAtRequestIndex == [1]); AFTER the fix the gate is NOT invoked
+     while an incumbent constraint holds (measured [2]).
+
+CONTROL EVIDENCE (measured in this run)
+  · requireCompletionTool case: gate consulted exactly once, at request index 2
+    (the terminal success path where nothing incumbent refuses);
+    durableTerminalCommit is only reachable there.
+  · completionGuard case: guard holds request 1 (no gate call); the gate is
+    consulted once the guard stops refusing (request index 3).
+
+W1.B — ATTACHMENT AND SUCCESS-PATH AUTHORITY
+
+DEFECT AS FOUND (entry HEAD 76ac6523)
+  (a) `taskWorkLedgerCompletionHold` answered `undefined` whenever the
+      session had no in-memory binding, i.e. absence of a binding substituted
+      for positive evidence that TWL is disabled.
+  (b) the TERMINAL TOOL success path (`findCompletingToolMessage` →
+      finishRun("completed"), i.e. `submit_and_exit` when enabled) never
+      consulted completionPolicy.completionGate at all.
+
+CORRECTION (existing decision seams only)
+  (a) session-host now records the ATTACHMENT DECISION already made by
+      attachTaskWorkLedgerForStartedSession (attached / requested-without-
+      objective / plan-mode / not-requested). The gate holds when the ledger is
+      REQUIRED but not attached, and when an acquisition is still in flight.
+      Only positive evidence of "not required" keeps `undefined`.
+  (b) the terminal-tool branch consults the SAME gate implementation
+      (getCompletionGateHold, extracted so there is exactly one call site
+      contract) and, on a hold, delivers the hold as a runtime reminder and
+      CONTINUES. The tool call already executed; its result stays conserved and
+      no physical operation is interrupted or replayed.
+
+CONTROL EVIDENCE (measured in this run)
+  · terminal-tool path: first submission executes (executions ==
+    ["premature","authorized"]) but does NOT terminate; the hold reaches the
+    next request; the legitimate submission terminates; iterations == 2.
+  · no gate configured (TWL disabled): the terminal tool terminates
+    immediately, iterations == 1 — incumbent semantics unchanged.
+
+RUNTIME-WIDE REGRESSION BASELINE (sdk/packages/agents full suite)
+  · entry HEAD (pristine agent-runtime.ts): 10 failed files / 46 failed tests /
+    705 passed
+  · with this ACT's agent-runtime.ts:      9 failed files / 43 failed tests /
+    708 passed
+  The remaining failures are the pre-existing trace/capture suites in this
+  environment (verified by running them against the pristine HEAD file); this
+  ACT removes three of them and adds none.

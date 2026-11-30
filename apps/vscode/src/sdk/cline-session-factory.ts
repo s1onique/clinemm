@@ -84,7 +84,11 @@ import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } f
 import type { SdkSessionHost } from "./session-host"
 import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
-import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
+import {
+	consumeTaskWorkLedgerSchedulingNotice,
+	openTaskWorkLedgerBinding,
+	taskWorkLedgerCompletionGate,
+} from "./task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
 
 // ---------------------------------------------------------------------------
@@ -1667,6 +1671,54 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		cwd,
 	})
 
+	// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W4) — CONSUME THE
+	// COMMITTED SCHEDULING EFFECT AT THE NEXT ORDINARY MODEL TURN.
+	//
+	// `beforeModel` is the EXISTING host-sanctioned extension point for shaping
+	// the model-visible request (the adjudication evidence-handle projection
+	// uses the same seam). The task-work ledger's committed `yield_to_parent`
+	// effect is delivered here as ONE incremental `user`-role message appended
+	// to the request:
+	//
+	//   - the STABLE system prompt and the tool schema are untouched; only an
+	//     append at the end of the message list is made, which is the
+	//     cache-preserving shape;
+	//   - nothing is planned or inferred here — the text is the ledger's own
+	//     committed state, and the model still selects the next work item through
+	//     the existing `task_work_ledger` tool;
+	//   - when no effect was committed (TWL not attached, refused charge, failed
+	//     persistence, stale effect) nothing is returned, so an ordinary session
+	//     dispatches a byte-identical request;
+	//   - the incumbent host hook runs FIRST and this hook appends to ITS result,
+	//     so an incumbent rewrite of the request is preserved.
+	const baseAgentHooks = buildAgentHooks(StateManager.get())
+	const agentHooks: CoreSessionConfig["hooks"] = {
+		...baseAgentHooks,
+		beforeModel: async (context) => {
+			const control = await baseAgentHooks.beforeModel?.(context)
+			const notice = await consumeTaskWorkLedgerSchedulingNotice(context.snapshot.sessionId)
+			if (!notice) return control
+			const messages = control?.messages ?? context.request.messages
+			const scheduledAt = Date.now()
+			return {
+				...control,
+				messages: [
+					...messages,
+					{
+						id: `twl-scheduling-${context.snapshot.sessionId ?? "session"}-${scheduledAt}`,
+						role: "user",
+						content: [{ type: "text", text: notice }],
+						createdAt: scheduledAt,
+						// Same shape as the runtime's own reminders: a user-role
+						// message stamped `userRunSpan: 0`, so it is recognised as
+						// injected context rather than user input.
+						metadata: { userRunSpan: 0, taskWorkLedgerScheduling: true },
+					},
+				],
+			}
+		},
+	}
+
 	const config: CoreSessionConfig = {
 		providerId: sdkProviderId,
 		modelId,
@@ -1901,7 +1953,7 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			},
 			logger: sdkLogger,
 		},
-		hooks: buildAgentHooks(StateManager.get()),
+		hooks: agentHooks,
 	}
 
 	// ACT-CLINEMM-MODEL-BEHAVIOR-COMPARABILITY-AUTHORITY-REPAIR01 (R2):

@@ -1,0 +1,94 @@
+tested_source_head: 76ac6523fefc902a31fb659995c6e58a9e6850dd
+command: vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts
+result: 8 passed (8)
+evidence_class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE inference)
+
+WHAT IS REAL
+  attachTaskWorkLedgerForStartedSession -> SidecarTWLSnapshotStore ->
+  TaskWorkLedgerCoordinator -> compiled Elm kernel (vendor bundle digest
+  07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0)
+  AgentRuntime (REAL loop) / SDK tool dispatch (REAL) / `editor` (REAL
+  production engineering tool) / `task_work_ledger` (the one model tool)
+  subscribeCanonicalRuntimeEventsToShadow (the ACTUAL production round
+  subscription, including the `turn-started` feed)
+  beforeModel hook (the SAME request-shaping seam production installs)
+  Only model transport is scripted.
+
+THE BOUNDARY (W2 — recovered production meaning of a chargeable round)
+  A chargeable round is ONE `turn-started` iteration of AgentRuntime.run().
+  It is emitted once per logical model round, BEFORE the request is dispatched,
+  so:
+    · provider retries inside the round do not emit another `turn-started`;
+    · auxiliary inference (PCK, compaction) runs outside the turn loop and is
+      never charged;
+    · a compaction/retry does not create or consume quantum;
+    · tool execution is NOT a round (it happens inside one round);
+    · replay of the same `turn-started` iteration is refused by the kernel's
+      exact-identity dedupe (roundId == `<sessionId>:turn:<iteration>`).
+  Decision seam used: `beforeModel`. The current turn's charge is AWAITED there
+  before the request is dispatched, so the eighth round reaches the scheduling
+  boundary deterministically instead of racing a fire-and-forget observation,
+  and the committed effect is delivered as ONE appended user-role message
+  (stable system prompt and tool schema untouched).
+
+W6 PRIMARY WITNESS (measured assertions)
+  1. decomposition into two MANDATORY obligations (impl: structure:…,
+     docs: exists:…) — committed through the compiled kernel;
+  2. item A (`impl`) selected — committed;
+  3-9. seven REAL `editor` dispatches (real files written) = rounds 1..7;
+  10. round 8 charges the quantum, Elm commits `yield_to_parent`
+      (quantum_expired), the item is returned to the parent as unfinished work;
+      the runtime consumes the effect at that same ordinary turn;
+  11. QUANTUM EXPIRY IS NOT COMPLETION/ABANDONMENT/CANCELLATION: the notice
+      carries "UNFINISHED", "not completion, not abandonment and not
+      cancellation", and no scope was withdrawn;
+  12. the model re-selects the SAME item: exactly TWO committed selections of
+      `impl` were observed (`committedSelections.length === 2`), i.e. the item
+      crossed the scheduling boundary and received another quantum;
+  13. both obligations resolved through the authorized HOST verification
+      mechanism against the real artifacts;
+  14. an INAPPROPRIATE completion attempt is HELD (the delivered hold is
+      present in the model's request stream);
+  15. the legitimate completion is authorized; `result.status === "completed"`;
+      ledger status terminal/completed; the durable sidecar agrees
+      (durable.revision === ledger.revision).
+
+W3 RED DISCRIMINATOR (same fixture, consumer DISABLED — real runtime only)
+  · durable: activeItemId === null, `impl` state === in_progress (the effect was
+    really committed);
+  · runtime: `schedulingNotices` empty and NO request carries the scheduling
+    effect;
+  · the runtime kept dispatching item-scoped proposals after the ledger had
+    withdrawn ownership (3 dispatches: propose, select, post-boundary
+    checkpoint);
+  · the run could NOT reach a truthful completion: status !== completed and the
+    ledger is not terminal, `impl` and `docs` both unverified — the conserved
+    work was unreachable to the runtime.
+  This is actual runtime behaviour, not a persisted artifact or diagnostic.
+
+W5 EXACT QUANTUM ACCOUNTING (6 passing controls)
+  · the eighth chargeable round reaches the scheduling boundary; expiry is not
+    completion (status not terminal, item not verified, activeItemId null,
+    quantum reset, durable sidecar agrees at the same revision);
+  · the same round identity is never charged twice
+    (`quantumAdvanced === false`, reason `no_effect`, roundsUsed stays 1);
+  · a round cannot be charged to another item (`quantum_owner_mismatch`,
+    roundsUsed stays 0);
+  · a stale scheduling effect cannot change current ownership (after the
+    model's own authorized re-selection the consumed notice is null and
+    activeItemId is the re-selected item);
+  · failed persistence never publishes a scheduling transition
+    (`commit_failed`, no notice, needsReconciliation() true);
+  · a TWL-disabled session keeps the incumbent semantics (round feed null,
+    no notice, completion gate undefined).
+
+W1.B ATTACHMENT AUTHORITY CONTROLS (2 passing)
+  · REQUIRED-but-unattached: the operator opt-in is on and the ledger cannot be
+    initialized (no objective), so the attachment seam returns null. The gate
+    now HOLDS ("requires a work ledger … An absent ledger is not a disabled
+    ledger") instead of answering undefined.
+  · never-required: a plan-mode session (no execution quantum owns it) keeps
+    `undefined`, i.e. the incumbent completion semantics are untouched.
+
+TOTAL: 10 passing tests in this witness file; 69 passing TWL tests across the
+six TWL suites (59 predecessor witnesses + 10 new).

@@ -43,6 +43,72 @@ const registry = new Map<string, TaskWorkLedgerSessionBinding>()
  */
 const inFlight = new Map<string, Promise<TaskWorkLedgerSessionBinding | null>>()
 
+/**
+ * ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B) — POSITIVE
+ * ATTACHMENT AUTHORITY.
+ *
+ * The registry above records which sessions currently OWN a binding. It cannot
+ * answer the question the completion gate actually needs, because the absence
+ * of an entry has two completely different meanings:
+ *
+ *   - TWL was never required for this session (the incumbent semantics apply),
+ *   - TWL WAS required (operator opt-in, or a durable ledger already exists)
+ *     and the binding is not attached right now.
+ *
+ * Only the first may let completion proceed. This map records the DECISION the
+ * existing attachment seam already made, so the gate never has to infer
+ * "disabled" from a missing in-memory object.
+ */
+type TWLAttachmentRequirement = {
+	readonly required: boolean
+	readonly reason: string
+}
+
+const requirement = new Map<string, TWLAttachmentRequirement>()
+
+/**
+ * ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W2/W3/W4) — the
+ * SCHEDULING state of one session.
+ *
+ * Two facts are retained per session, and nothing else:
+ *
+ *   - `charge` is the round charge of the CURRENT turn. It is a real promise so
+ *     the runtime can establish EXACT accounting before it dispatches the next
+ *     ordinary model request instead of racing a fire-and-forget observation.
+ *   - `notice` is the committed-but-not-yet-consumed scheduling effect. It is
+ *     consumed at most once, at the next ordinary model turn, and discarded as
+ *     stale as soon as the ledger state has moved past the effect it describes.
+ */
+interface TWLSchedulingState {
+	charge: Promise<TWLRoundDisposition | null> | null
+	notice: TWLSchedulingNotice | null
+}
+
+interface TWLSchedulingNotice {
+	readonly itemId: string
+	readonly disposition: string
+	/** The committed revision of the effect that produced this notice. */
+	readonly revision: number
+	readonly roundId: string
+	readonly roundsUsed: number
+	readonly roundLimit: number
+}
+
+const schedulingStates = new Map<string, TWLSchedulingState>()
+
+function schedulingState(sessionId: string): TWLSchedulingState {
+	const existing = schedulingStates.get(sessionId)
+	if (existing) return existing
+	const created: TWLSchedulingState = { charge: null, notice: null }
+	schedulingStates.set(sessionId, created)
+	return created
+}
+
+function clearSchedulingState(sessionId: string): void {
+	schedulingStates.delete(sessionId)
+	requirement.delete(sessionId)
+}
+
 /** The TWL binding attached to a session, or `undefined` when TWL is not active. */
 export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessionBinding | undefined {
 	return registry.get(sessionId)
@@ -137,7 +203,34 @@ function isTerminallyCompleted(binding: TaskWorkLedgerSessionBinding): boolean {
 export async function taskWorkLedgerCompletionHold(sessionId: string | undefined): Promise<string | undefined> {
 	if (!sessionId) return undefined
 	const binding = registry.get(sessionId)
-	if (!binding) return undefined
+	if (!binding) {
+		// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B).
+		//
+		// A missing in-memory binding is NOT evidence that TWL is disabled. Ask
+		// the attachment seam what it DECIDED for this session:
+		//
+		//   - an acquisition is still in flight  → the answer is not established
+		//     yet, so it cannot authorize success;
+		//   - the attachment seam recorded that the ledger is REQUIRED (operator
+		//     opt-in, or an already-initialized durable ledger) → the authority
+		//     exists but is not attached, so it cannot authorize success either;
+		//   - only positive evidence of "not required" keeps the incumbent
+		//     semantics byte-for-byte.
+		if (inFlight.has(sessionId)) {
+			return truncateHold(
+				"[TASK WORK LEDGER] Completion is HELD: this session's work ledger is still being attached. " +
+					"Completion cannot be authorized until the ledger is established.",
+			)
+		}
+		const decided = requirement.get(sessionId)
+		if (decided?.required) {
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD: this session requires a work ledger (${decided.reason}) but no ledger is attached. ` +
+					"An absent ledger is not a disabled ledger. Restore the ledger before claiming completion.",
+			)
+		}
+		return undefined
+	}
 	if (isTerminallyCompleted(binding)) return undefined
 
 	let outcome: TWLOpOutcome
@@ -195,6 +288,7 @@ export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string
 }
 
 export function disposeTaskWorkLedgerBinding(sessionId: string): void {
+	clearSchedulingState(sessionId)
 	const binding = registry.get(sessionId)
 	if (!binding) return
 	binding.dispose()
@@ -273,8 +367,17 @@ export async function attachTaskWorkLedgerForStartedSession(
 	const sessionId = input.sessionId.trim()
 	if (sessionId.length === 0) return null
 	const existing = registry.get(sessionId)
-	if (existing) return existing
-	if (input.mode !== "act") return null
+	if (existing) {
+		requirement.set(sessionId, { required: true, reason: "attached" })
+		return existing
+	}
+	if (input.mode !== "act") {
+		// Positive evidence of "no execution quantum owns this session": PLAN
+		// mode never charges rounds, so the completion authority is the
+		// incumbent one.
+		requirement.set(sessionId, { required: false, reason: "plan_mode_no_execution_quantum" })
+		return null
+	}
 
 	const requested = isTaskWorkLedgerEnabled()
 	const sessionsDir = input.sessionsDir ?? resolveSessionDataDir()
@@ -285,13 +388,25 @@ export async function attachTaskWorkLedgerForStartedSession(
 	} catch {
 		expected = true
 	}
-	if (!requested && !expected) return null
+	if (!requested && !expected) {
+		requirement.set(sessionId, { required: false, reason: "twl_not_requested_and_no_durable_ledger" })
+		return null
+	}
 
 	const objective = (input.objective ?? "").trim()
-	if (!expected && objective.length === 0) return null
+	if (!expected && objective.length === 0) {
+		// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B).
+		//
+		// The ledger was REQUESTED but cannot be initialized (no objective to
+		// initialize from). Returning `null` here used to be indistinguishable
+		// from "TWL disabled", which let the completion gate fail open. The
+		// requirement is recorded so the gate holds instead.
+		requirement.set(sessionId, { required: true, reason: "requested_without_objective" })
+		return null
+	}
 
 	try {
-		return await openTaskWorkLedgerBinding({
+		const binding = await openTaskWorkLedgerBinding({
 			sessionId,
 			taskId: sessionId,
 			objective,
@@ -300,6 +415,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 			workspaceRoots: input.workspaceRoots,
 			enabled: true,
 		})
+		requirement.set(sessionId, {
+			required: true,
+			reason: expected ? "durable_ledger_present" : "operator_opt_in",
+		})
+		return binding
 	} catch (error) {
 		// No silent fallback: an opted-in task and an already-initialized task
 		// both have no authorized substitute for the ledger.
@@ -338,6 +458,14 @@ export interface TWLRoundObservation {
  */
 export interface TWLRoundDisposition {
 	readonly charged: boolean
+	/**
+	 * True only when this observation DURABLY advanced the item's quantum.
+	 *
+	 * A replayed/duplicate round identity is accepted by the kernel and produces
+	 * no effect (`charged: true`, `quantumAdvanced: false`), so a caller can
+	 * never mistake a replay for new quantum.
+	 */
+	readonly quantumAdvanced?: boolean
 	readonly reason: string
 	readonly effect?: TWLEffectJson
 	readonly revision?: number
@@ -370,9 +498,46 @@ export async function recordTaskWorkLedgerRound(
 		}
 	}
 	const outcome = await binding.coordinator.recordRound(observation.itemId, observation.roundId)
-	if (outcome.kind === "committed" || outcome.kind === "not_persisted") {
+	if (outcome.kind === "not_persisted") {
+		// The kernel recognised the EXACT round identity already present in the
+		// ledger: the observation was accepted, but it did NOT durably advance
+		// the quantum. `quantumAdvanced` states that precisely, so no caller can
+		// mistake a replay for new quantum.
 		return {
 			charged: true,
+			quantumAdvanced: false,
+			reason: outcome.effect.kind,
+			effect: outcome.effect,
+			revision: outcome.model.revision,
+		}
+	}
+	if (outcome.kind === "committed") {
+		// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W3/W4).
+		//
+		// A COMMITTED `yield_to_parent` is the scheduling boundary: the quantum
+		// expired and the item was returned to the parent as unfinished work.
+		// The effect is retained so the runtime can CONSUME it at its next
+		// ordinary model turn — a returned-and-discarded effect leaves the
+		// quantum silently expired and the runtime executing under ownership the
+		// ledger has withdrawn.
+		//
+		// Only a genuine COMMIT publishes. A refused charge or a failed
+		// persistence acknowledgement publishes nothing, so a scheduling
+		// transition is never advertised that the durable state did not take.
+		if (outcome.effect.kind === "yield_to_parent") {
+			const state = schedulingState(sessionId)
+			state.notice = {
+				itemId: outcome.effect.itemId,
+				disposition: outcome.effect.disposition,
+				revision: outcome.model.revision,
+				roundId: observation.roundId,
+				roundsUsed: outcome.model.quantum.roundsUsed,
+				roundLimit: outcome.model.quantum.roundLimit,
+			}
+		}
+		return {
+			charged: true,
+			quantumAdvanced: true,
 			reason: outcome.effect.kind,
 			effect: outcome.effect,
 			revision: outcome.model.revision,
@@ -389,7 +554,9 @@ export async function recordTaskWorkLedgerRound(
  * read from committed state at the same tick, so the observation is bound to the
  * quantum that actually owned the round.
  *
- * Returns the disposition so the caller can consume scheduling effects.
+ * Returns the disposition so the caller can consume scheduling effects, and
+ * RETAINS the in-flight charge so the next ordinary model turn can establish
+ * exact accounting before it is dispatched.
  */
 export function feedTaskWorkLedgerRuntimeRound(
 	sessionId: string,
@@ -399,10 +566,101 @@ export function feedTaskWorkLedgerRuntimeRound(
 	if (!binding) return null
 	const active = binding.coordinator.model().activeItemId
 	if (active === null) return { charged: false, reason: "no_active_item" }
-	return recordTaskWorkLedgerRound(sessionId, {
+	const state = schedulingState(sessionId)
+	const pending = recordTaskWorkLedgerRound(sessionId, {
 		roundId: `${sessionId}:turn:${iteration}`,
 		itemId: active,
 	})
+	state.charge = pending
+	void pending
+		.catch(() => undefined)
+		.then(() => {
+			// Only the charge that is still CURRENT may be cleared; a later
+			// turn's charge replaces it.
+			if (state.charge === pending) state.charge = null
+		})
+	return pending
+}
+
+/** Hard bound on the rendered scheduling notice injected into the model turn. */
+const TWL_SCHEDULING_NOTICE_MAX_CHARS = 900
+
+function truncateNotice(value: string): string {
+	const normalized = value.replace(/\s+/g, " ").trim()
+	return normalized.length <= TWL_SCHEDULING_NOTICE_MAX_CHARS
+		? normalized
+		: `${normalized.slice(0, TWL_SCHEDULING_NOTICE_MAX_CHARS - 3)}...`
+}
+
+/**
+ * Consume the committed scheduling effect at the runtime's next ordinary model
+ * turn.
+ *
+ * SEMANTICS (W4):
+ *
+ *   - quantum expiry is NOT completion, NOT abandonment, NOT cancellation, and
+ *     it does NOT withdraw engineering scope: the item stays outstanding;
+ *   - the notice only INFORMS the model; ownership is not reassigned here and
+ *     no work item is invented — the model proposes the next item through the
+ *     existing `task_work_ledger` tool;
+ *   - the notice is consumed AT MOST ONCE per committed transition, and is
+ *     discarded as stale when the ledger state has moved past it (the model has
+ *     already re-selected, or the committed revision no longer matches the
+ *     effect). A stale effect therefore cannot change current ownership;
+ *   - exact accounting first: the CURRENT turn's round charge is awaited before
+ *     the notice is rendered, so the eighth chargeable round reaches the
+ *     scheduling boundary deterministically instead of racing the dispatch.
+ *
+ * Returns `null` when there is nothing to consume (no ledger, no committed
+ * effect, or a stale one). Never throws.
+ */
+export async function consumeTaskWorkLedgerSchedulingNotice(sessionId: string | undefined): Promise<string | null> {
+	if (!sessionId) return null
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	const state = schedulingStates.get(sessionId)
+	if (!state) return null
+	if (state.charge) {
+		try {
+			await state.charge
+		} catch {
+			// A failed charge publishes nothing; the durable state decides.
+		}
+	}
+	const notice = state.notice
+	if (!notice) return null
+	// Consume once: the effect is not re-delivered on later turns.
+	state.notice = null
+
+	const model = binding.coordinator.model()
+	if (model.status.kind === "terminal") return null
+	if (model.activeItemId !== null) {
+		// Ownership has already been assigned by an authorized proposal. The
+		// expired-quantum effect is obsolete information and must not be
+		// presented as the current state.
+		return null
+	}
+	if (model.revision !== notice.revision) {
+		// The ledger moved past the effect; the notice describes a superseded
+		// snapshot.
+		return null
+	}
+
+	const projection = binding.projection()
+	const outstanding =
+		projection.mandatoryOutstanding.length > 0
+			? ` Outstanding mandatory work: ${projection.mandatoryOutstanding.join("; ")}.`
+			: ""
+	return truncateNotice(
+		`[TASK WORK LEDGER] The execution quantum for "${notice.itemId}" expired ` +
+			`(${notice.disposition}, ${notice.roundsUsed}/${notice.roundLimit} chargeable rounds). ` +
+			"The item was returned to the parent as UNFINISHED work and remains outstanding: " +
+			"expiry is not completion, not abandonment and not cancellation, and no scope was withdrawn." +
+			outstanding +
+			` Active execution item: none. Continue productive engineering work at revision ${model.revision}: ` +
+			"select the next eligible item (the same item may receive another quantum) or report a real blocker " +
+			`with \`${TASK_WORK_LEDGER_TOOL_NAME}\`.`,
+	)
 }
 
 // ---------------------------------------------------------------------------
