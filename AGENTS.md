@@ -43,6 +43,35 @@ their reintroduction is rejected by the historical recoverability gate.
   migration package or canonical ledger record was deleted.
 - Before claiming ACT closure, run `git status --short` and ensure no intended delta remains unstaged. The closure check is against the **canonical ledger** and the generated projection, not against a legacy board row.
 
+## Factory ACT document path authority
+
+ACT documents are supporting artifacts of the ledger, not a competing
+work-management authority, and they live in exactly one repository location:
+
+| Path | Role |
+| --- | --- |
+| `.factory/acts/` | **canonical** ACT documents |
+| `.factory/evidence/` | execution evidence |
+| `.factory/generated/` | generated ledger projections |
+| `factory/acts/` | **forbidden** — rejected by `leamas ledger validate` |
+
+`leamas ledger validate` rejects the forbidden path (`non_canonical_act_directory`)
+whether it exists as a directory (even empty), a file or a symlink, and it
+rejects ACTIVE ledger references (evidence, knowledge, ACT source refs and ACT
+evidence locators) that target it. The invariant is repository-relative, so it
+holds when the command runs from a subdirectory, and validation never mutates
+the repository. Unrelated content under `factory/` remains legitimate, and
+historical prose or archived records that mention the old path are preserved
+verbatim.
+
+Relocating an artifact is a **supported ledger mutation**, never a hand edit of
+the canonical JSON records:
+
+```bash
+leamas ledger evidence repoint --id <EVIDENCE-ID> --relative-path <new-path> --expect-revision <rev>
+leamas ledger knowledge repoint --id <KNOWLEDGE-ID> --relative-path <new-path> --expect-revision <rev>
+```
+
 ## Factory Work Ledger (Leamas)
 
 The Factory Work Ledger is installed under `.leamas/ledger/` and is **tracked durable
