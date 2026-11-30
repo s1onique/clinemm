@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01",
+  "title": "TWL amendment 01 — bounded host continuation plus shared artifact resolution",
+  "rationale": "P0-SCHEDULING-LIVENESS: after the first quantum expiry the ledger could not regain an owner (the guard required zero charged rounds), so ordinary engineering ran unaccounted indefinitely when the model declined to select. Repair: bounded host-owned continuation through the existing select_item transition, 3 ordinary turns grace per boundary, kernel eligibility only, decomposed root treated as a container (children continued), suspended/terminal/blocked/awaiting-verification never resumed, active item never preempted, at most one automatic attempt per boundary (no retry infrastructure), expiry never completion. P0-VERIFICATION-CONSERVATION: routing exists/readText/resolveEvidenceRef through one whitespace-rejecting anchor-stripping parser changed machine-verification semantics (spaced paths stopped verifying; first root silently won). Repair: shared resolveArtifactPath (name as given, real-path containment, ambiguity refused) for machine verification, semantic-only parseEvidenceReference for the #L anchor, which is an explicit unverified citation. Ablation of either correction returns 4 RED tests; REC-06 acceptance stays pending; provider cache/token-cost qualification and VSIX packaging remain live operator obligations.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}
