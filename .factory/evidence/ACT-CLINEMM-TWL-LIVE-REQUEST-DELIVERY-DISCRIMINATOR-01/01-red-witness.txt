@@ -1,0 +1,107 @@
+ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01 / W4 RED
+PRODUCTION TREE: source correction reverted (factory + builder edits stashed).
+8-test witness, same file as the GREEN capture.
+
+(node:25400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:25420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-01: the EFFECTIVE hook bag delivers the active-objective instruction
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-02: BOTH configuration seams deliver, exactly once each
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-04: checkpoint and active objective coexist without replacement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-05: composition is idempotent - a second application never duplicates the instruction
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-06: a non-matching runtime identity yields no instruction (no cross-session leakage)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-07: an OWNERLESS ledger states nothing (existing semantics retained)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts (8 tests | 3 failed) 265ms
+     × LIVE-RD-01: the EFFECTIVE hook bag delivers the active-objective instruction 100ms
+     × LIVE-RD-02: BOTH configuration seams deliver, exactly once each 33ms
+     ✓ LIVE-RD-03: the INCUMBENT checkpoint is delivered by the same bag (control) 1ms
+     × LIVE-RD-04: checkpoint and active objective coexist without replacement 29ms
+     ✓ LIVE-RD-05: composition is idempotent - a second application never duplicates the instruction 29ms
+     ✓ LIVE-RD-06: a non-matching runtime identity yields no instruction (no cross-session leakage) 31ms
+     ✓ LIVE-RD-07: an OWNERLESS ledger states nothing (existing semantics retained) 40ms
+     ✓ LIVE-RD-08: the incumbent checkpoint's signature is ONE byte-identical user message per interval 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-01: the EFFECTIVE hook bag delivers the active-objective instruction
+AssertionError: expected '' to contain '[TWL ACTIVE OBJECTIVE]'
+
+- Expected
++ Received
+
+- [TWL ACTIVE OBJECTIVE]
+
+ ❯ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts:322:16
+    320|   const text = textsOf(result).join("\n")
+    321|
+    322|   expect(text).toContain(ACTIVE_OBJECTIVE_MARKER)
+       |                ^
+    323|   expect(text).toContain("r2-carrier-timeouts")
+    324|   expect(text).toContain("expectedRevision = ")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-02: BOTH configuration seams deliver, exactly once each
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts:347:83
+    345|   const effectiveHooks = await buildEffectiveHooksViaOrdinarySeam()
+    346|   const effectiveTexts = textsOf(await effectiveHooks.beforeModel?.(ma…
+    347|   expect(effectiveTexts.filter((text) => text.includes(ACTIVE_OBJECTIV…
+       |                                                                                   ^
+    348|  })
+    349|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-04: checkpoint and active objective coexist without replacement
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts:375:74
+    373|   // after the user's own message (the cache-preserving shape).
+    374|   expect(texts.filter((text) => text === CHECKPOINT_TEXT)).toHaveLengt…
+    375|   expect(texts.filter((text) => text.includes(ACTIVE_OBJECTIVE_MARKER)…
+       |                                                                          ^
+    376|   expect(texts[0]).toBe(OBJECTIVE)
+    377|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+   Start at  02:50:59
+   Duration  3.59s (transform 2.01s, setup 2.28s, import 934ms, tests 265ms, environment 0ms)
+
+red-exit=1

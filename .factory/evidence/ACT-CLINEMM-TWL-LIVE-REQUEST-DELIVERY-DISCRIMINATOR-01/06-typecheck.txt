@@ -1,0 +1,2 @@
+ACT-...-DISCRIMINATOR-01 / typecheck (apps/vscode, bunx tsc --noEmit)
+tsc-exit=0

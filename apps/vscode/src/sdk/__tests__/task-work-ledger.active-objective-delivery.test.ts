@@ -272,12 +272,25 @@ describe("W2 — the production beforeModel composition appends it", () => {
 		expect(owners.slice(firstUnowned).some((owner) => owner !== null)).toBe(true)
 	})
 
-	it("is consumed by the REAL factory beforeModel hook", () => {
+	it("is consumed by the REAL configuration seam's beforeModel hook", () => {
 		// Structural gate: the production seam must call the renderer. A repair
 		// that exists but is not wired is exactly the defect this ACT eliminates.
+		//
+		// ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01: the renderer
+		// and the composition now live in ONE authority
+		// (`task-work-ledger/before-model-composition.ts`), and BOTH
+		// configuration seams apply it - the factory AND the builder that
+		// replaces the factory's bag with the bag the runtime actually invokes.
+		const composition = readFileSync(
+			fileURLToPath(new URL("../task-work-ledger/before-model-composition.ts", import.meta.url)),
+			"utf8",
+		)
+		expect(composition).toContain("taskWorkLedgerActiveObjectiveInstruction")
+		expect(composition).toContain("buildTWLInjectedMessages")
 		const factory = readFileSync(fileURLToPath(new URL("../cline-session-factory.ts", import.meta.url)), "utf8")
-		expect(factory).toContain("taskWorkLedgerActiveObjectiveInstruction")
-		expect(factory).toContain("buildTWLInjectedMessages")
+		expect(factory).toContain("composeTaskWorkLedgerBeforeModel")
+		const builder = readFileSync(fileURLToPath(new URL("../sdk-session-config-builder.ts", import.meta.url)), "utf8")
+		expect(builder).toContain("composeTaskWorkLedgerBeforeModel")
 	})
 })
 

@@ -1,0 +1,59 @@
+{
+  "act": "ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01",
+  "primary_item": "EPIC-CLINEMM-IECR/REC-06",
+  "terminal_disposition": "PASS_LIVE_REQUEST_DELIVERY_REPAIRED",
+  "entry_head": "550fb7d60587c5d414108b71f093846c5659c268",
+  "dogfood_source_head": "550fb7d60587c5d414108b71f093846c5659c268",
+  "live_session": "1796080848682_2jbcm",
+  "run_id": "run_GHyaweae",
+  "model": "qwen3.8-flash-next-q2_0",
+  "first_failing_boundary": {
+    "file": "apps/vscode/src/sdk/sdk-session-config-builder.ts",
+    "line": 48,
+    "prior_behaviour": "config.hooks = buildAgentHooks(...) replaced the bag buildSessionConfig had composed",
+    "consequence": "consumeTaskWorkLedgerSchedulingNotice / taskWorkLedgerActiveObjectiveInstruction had no production consumer on the ordinary fresh-task path"
+  },
+  "qualified_request_boundary": "CoreSessionConfig.hooks.beforeModel returned by SdkSessionConfigBuilder.build == the object VscodeSessionHost hands to the local runtime as localRuntime.hooks (vscode-session-host.ts:552-554)",
+  "repair": {
+    "new_file": "apps/vscode/src/sdk/task-work-ledger/before-model-composition.ts",
+    "modified": [
+      "apps/vscode/src/sdk/cline-session-factory.ts",
+      "apps/vscode/src/sdk/sdk-session-config-builder.ts"
+    ],
+    "tests_updated": [
+      "apps/vscode/src/sdk/sdk-session-config-builder.test.ts",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts"
+    ],
+    "new_test": "apps/vscode/src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts",
+    "properties": ["single composition authority", "idempotent", "append-only", "failure-isolated"]
+  },
+  "evidence": {
+    "red": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/01-red-witness.txt",
+    "necessity": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/02-necessity-revert-correction.txt",
+    "green": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/03-green-witness.txt",
+    "kernel_conservation": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/04-conservation-kernel.txt",
+    "connected_bridge": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/05-connected-bridge-witnesses.txt",
+    "typecheck": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/06-typecheck.txt"
+  },
+  "results": {
+    "red_before_repair": "3 failed | 5 passed (8)",
+    "green_after_repair_affected_suites": "47 passed (47)",
+    "twl_kernel_suites": "168 passed (168)",
+    "connected_bridge_witnesses": "5 passed (5)",
+    "typecheck": "exit 0",
+    "lint": "clean (6 touched files)"
+  },
+  "evidence_classes": {
+    "source_qualification": true,
+    "real_production_seam_execution": true,
+    "serialized_request_qualification": false,
+    "installed_extension_live_observation": false
+  },
+  "not_claimed": [
+    "improved live-model adherence",
+    "REC-06 acceptance",
+    "wire-level delivery",
+    "byte comparison against the live 355-byte checkpoint body"
+  ],
+  "vsix_packaged": false
+}

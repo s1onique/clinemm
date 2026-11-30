@@ -49,7 +49,15 @@ describe("SdkSessionConfigBuilder", () => {
 		})
 
 		const config = await builder.build({ cwd: "/workspace", mode: "act" })
-		expect(config.hooks).toBe(hooks)
+		// The effective bag is the incumbent hooks PLUS the task-work ledger
+		// composition. It must NOT be the bare incumbent bag:
+		// `buildSessionConfig` already composed the ledger contributions onto
+		// ITS bag, and this assignment replaces that bag - so a bare
+		// replacement silently removed the active-objective instruction from
+		// every ordinary request (ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-
+		// DISCRIMINATOR-01).
+		expect(typeof config.hooks?.beforeModel).toBe("function")
+		expect(config.hooks).not.toBe(hooks)
 	})
 
 	it("passes the mistake-limit callback into the SDK config without overriding SDK execution defaults", async () => {

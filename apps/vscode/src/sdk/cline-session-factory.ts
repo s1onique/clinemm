@@ -82,15 +82,10 @@ import { resolveExperimentalSandboxMode } from "./sandbox-policy"
 import { buildSapProviderConfig, type SapProviderConfig } from "./sap-config"
 import { deriveExplicitCompletionAuthority, type SessionAutoApprovalOverride } from "./session-auto-approval"
 import type { SdkSessionHost } from "./session-host"
+import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
-import { buildTWLInjectedMessages } from "./task-work-ledger/request-instruction"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
-import {
-	consumeTaskWorkLedgerSchedulingNotice,
-	openTaskWorkLedgerBinding,
-	taskWorkLedgerActiveObjectiveInstruction,
-	taskWorkLedgerCompletionGate,
-} from "./task-work-ledger/session-host"
+import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
 
 // ---------------------------------------------------------------------------
@@ -1694,42 +1689,12 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	//   - the incumbent host hook runs FIRST and this hook appends to ITS result,
 	//     so an incumbent rewrite of the request is preserved.
 	const baseAgentHooks = buildAgentHooks(StateManager.get())
-	const agentHooks: CoreSessionConfig["hooks"] = {
-		...baseAgentHooks,
-		beforeModel: async (context) => {
-			const control = await baseAgentHooks.beforeModel?.(context)
-			const sessionId = context.snapshot.sessionId
-			// ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 (W3).
-			//
-			// The scheduling notice describes an OWNERSHIP TRANSITION and is
-			// emitted at most once per committed transition. It therefore cannot
-			// state what the model is supposed to be doing for the ordinary
-			// rounds that follow - which is exactly the state the frozen live
-			// session ran 85 charged rounds in (R1 68, R2-R10 0-1) with no
-			// model-visible statement of the assigned scope.
-			//
-			// The ACTIVE OBJECTIVE instruction is the projection of the item that
-			// owns the quantum NOW: its scope, its authorized completion
-			// condition, its next action, the explicit focus and the ONE mutation
-			// token. Both are bounded appends, so the cached prefix is preserved.
-			const notice = await consumeTaskWorkLedgerSchedulingNotice(sessionId)
-			const activeObjective = taskWorkLedgerActiveObjectiveInstruction(sessionId)
-			const injected = buildTWLInjectedMessages(
-				sessionId ?? "session",
-				[
-					...(notice ? [{ kind: "scheduling" as const, text: notice }] : []),
-					...(activeObjective ? [{ kind: "active-objective" as const, text: activeObjective }] : []),
-				],
-				Date.now(),
-			)
-			if (injected.length === 0) return control
-			const messages = control?.messages ?? context.request.messages
-			return {
-				...control,
-				messages: [...messages, ...injected],
-			}
-		},
-	}
+	// ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01 (W4): the TWL
+	// composition is the SAME function the ordinary config seam
+	// (`SdkSessionConfigBuilder.build`) applies to the bag it makes EFFECTIVE,
+	// and it is idempotent — so whichever seam produces the effective bag, the
+	// instruction reaches the request exactly once.
+	const agentHooks: CoreSessionConfig["hooks"] = composeTaskWorkLedgerBeforeModel(baseAgentHooks)
 
 	const config: CoreSessionConfig = {
 		providerId: sdkProviderId,

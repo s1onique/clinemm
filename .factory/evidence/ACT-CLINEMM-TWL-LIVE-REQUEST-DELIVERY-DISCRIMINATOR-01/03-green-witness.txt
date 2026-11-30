@@ -1,0 +1,84 @@
+ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01 / W4 GREEN + W5 conservation
+Base vitest config. Touched/affected suites.
+
+(node:26002) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:26018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26022) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/hooks-adapter.test.ts (6 tests) 5ms
+ ✓ src/sdk/sdk-session-config-builder.test.ts (3 tests) 3ms
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 — the active objective reaches the model-visible request > carries all seven actionable facts for the SELECTED child
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 — the active objective reaches the model-visible request > emits no bytes when no scoped item is active
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W2 — the production beforeModel composition appends it > appends ONE user-role injected message and preserves the cached prefix
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W2 — the production beforeModel composition appends it > follows the quantum owner across selection, expiry and host continuation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > keeps the token, every intent and the retrieval path under a realistic long root objective
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > survives a long item title, a long authorized condition and a long next action
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > survives four or more siblings and still names the active item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > holds the bound with every field at its maximum length simultaneously
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > preserves a valid identifier at the accepted contract boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > advertises only real operations, and every advertised intent is dispatchable with the advertised arguments
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts (13 tests) 476ms
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-01: the EFFECTIVE hook bag delivers the active-objective instruction
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-02: BOTH configuration seams deliver, exactly once each
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-04: checkpoint and active objective coexist without replacement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-05: composition is idempotent - a second application never duplicates the instruction
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-06: a non-matching runtime identity yields no instruction (no cross-session leakage)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts > W1 - effective hook ownership at the ordinary fresh-task seam > LIVE-RD-07: an OWNERLESS ledger states nothing (existing semantics retained)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts (8 tests) 256ms
+ ✓ src/sdk/__tests__/before-model-operator-checkpoint.bmoc01.test.ts (13 tests) 6ms
+ ✓ src/sdk/__tests__/before-model-operator-checkpoint.runtime.bmoc01.test.ts (4 tests) 28ms
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  02:51:06
+   Duration  7.18s (transform 14.91s, setup 16.27s, import 10.29s, tests 775ms, environment 0ms)
+
+green-exit=0
