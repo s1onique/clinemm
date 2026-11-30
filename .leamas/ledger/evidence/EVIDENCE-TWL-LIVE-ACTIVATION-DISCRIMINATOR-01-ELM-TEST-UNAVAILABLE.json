@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-ELM-TEST-UNAVAILABLE",
+  "kind": "file",
+  "title": "Elm-native runner unavailable; kernel digest unchanged and kernel executed by TWL suites",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01/ELM-TEST-UNAVAILABLE.txt",
+  "sha256": "2dd157865f98540041c6f49f08020d309791f4c926bebb3bfe4384e5d8bb584f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 657,
+  "source_head": "222e10b2e4d016326020cf29523201f2609529fa",
+  "verified": true
+}

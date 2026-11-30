@@ -1,0 +1,14 @@
+Elm-native test runner availability for the TWL kernel (W6 conservation item).
+
+The repair touches NO Elm source: the compiled kernel digest is identical to
+the digests of both installed copies reported in W0, and the compiled kernel
+is executed by every TWL Vitest suite (the kernel loads and compiles in the
+test run: "Compiled in DEV mode").
+
+elm-test is not installed in this environment, so scripts/test-elm.sh halts:
+
+HALT_ELM_TEST_NOT_ON_PATH
+fatal: no elm-test (set ELM_TEST_BIN or install elm-test 0.19.x)
+
+kernel sha256:
+9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
