@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-SEMANTIC-AUTHORITY",
+  "title": "Semantic completion authority is unavailable for an ordinary engineering task",
+  "summary": "A semantic root acceptance condition (anything that is not exists:/structure:) yields an unavailable verification verdict and leaves the item awaiting_verification; Elm evaluateCompletion requires the root to be Verified, and the only other disposition is operator scope withdrawal, which is neither verification nor a legitimate mandatory path to ordinary completion. No authorized semantic completion authority exists; establishing one is successor work (do not design a universal semantic verifier, do not weaken the predicate, do not manufacture operator authorization).",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01/08-semantic-completion-authority.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

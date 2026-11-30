@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01-REGRESSION-BASELINE",
+  "kind": "file",
+  "title": "Regression baseline: no new failures; three fewer in the agents suite",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01/04-regression-baseline.txt",
+  "sha256": "7a63062362b13a6924219a34b37b7c02b09284a349c099f2675cbae44c42e523",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The ACT introduces no regression in the affected suites and preserves the incumbent runtime completion tests",
+  "byte_size": 478,
+  "source_head": "76ac6523fefc902a31fb659995c6e58a9e6850dd",
+  "verified": true
+}
