@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS",
+  "kind": "file",
+  "title": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts",
+  "sha256": "cadb21392177f2537ed1b5e424ebd801b4e7b65d4de9fbaba67862233d72a1b2",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The real runtime holds a premature completion, resolves semantic obligations by evidence-backed model attestation and completes without operator scope withdrawal",
+  "byte_size": 27952,
+  "verified": true
+}

@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "Runtime scheduling authority established: a committed quantum expiry (yield_to_parent) is consumed at the next ordinary model turn and the runtime continues productive engineering work on conserved scope; incumbent-first completion composition and attachment/success-path authority corrected; exact quantum accounting qualified; semantic completion authority recorded unavailable with the bounded obligation preserved. REC-06 acceptance remains pending.",
+  "summary": "Semantic completion contract established: the Elm ledger separates engineering disposition from evidence assurance (AssuranceRequirement, host-established CompletionPolicy, Attested state) and admits an evidence-backed model attestation for a semantic obligation under the opted-in policy while host-verification requirements stay strict. Schema v3 upgrades v2 deterministically without converting assurance. The model-callable task_work_ledger tool gained attest_completion; no new tool. 94 TWL tests green with the 82 predecessor witnesses preserved; RED on the predecessor kernel, GREEN on the repaired kernel through the production bridge. REC-06 acceptance remains pending: the production session-factory compaction boundary (W5/W6 step 6) is not yet exercised.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 65,
+  "revision": 75,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -220,6 +220,60 @@
       "quality": "verified",
       "class": "review",
       "criterion": "The reported corrections, RED discriminator, unexecuted gates and retained obligations are recorded truthfully"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The real runtime holds a premature completion, resolves semantic obligations by evidence-backed model attestation and completes without operator scope withdrawal"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-RED-GREEN",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The predecessor compiled kernel cannot authorize semantic completion while the amended kernel can, on the same sequence through the production bridge"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "All 82 predecessor witnesses plus the new semantic and adversarial witnesses execute green on the tested source identity"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The affected package typechecks with no diagnostics on the tested source identity"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "All touched files pass the repository lint gate"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-FORMAT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "All touched files pass the repository format gate after formatting"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-KERNEL-DIGEST",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The amended Elm kernel was compiled through the existing pinned toolchain and its actual digest was recorded"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-ELM-TEST-UNAVAILABLE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "elm-test is unavailable in this environment; the amended transitions are therefore qualified only through the real compiled kernel and are not reported as Elm-native tests"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-REPORT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The reported amendment, discriminator, witnesses, unexecuted gates and retained compaction obligation are recorded truthfully"
     }
   ],
   "provenance": {

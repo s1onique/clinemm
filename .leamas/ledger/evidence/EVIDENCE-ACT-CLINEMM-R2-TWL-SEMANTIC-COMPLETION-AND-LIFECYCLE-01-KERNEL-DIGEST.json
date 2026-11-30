@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-KERNEL-DIGEST",
+  "kind": "file",
+  "title": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-KERNEL-DIGEST",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01/RUN-RECEIPT-ELM-COMPILE.txt",
+  "sha256": "c96e92aa80b080fd6cb08e0c01a14e46ae96563508e0d265af7fc54008728517",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The amended Elm kernel was compiled through the existing pinned toolchain and its actual digest was recorded",
+  "byte_size": 713,
+  "verified": true
+}
