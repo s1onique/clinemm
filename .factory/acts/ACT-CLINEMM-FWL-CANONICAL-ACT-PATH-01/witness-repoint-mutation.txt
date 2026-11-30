@@ -1,0 +1,6 @@
+=== RUN   TestRepointEvidenceMovesAByteIdenticalArtifact
+--- PASS: TestRepointEvidenceMovesAByteIdenticalArtifact (0.25s)
+=== RUN   TestRepointEvidenceRefusesADifferentArtifact
+--- PASS: TestRepointEvidenceRefusesADifferentArtifact (0.11s)
+PASS
+ok  	github.com/s1onique/leamas/internal/ledger/service	0.987s

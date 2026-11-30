@@ -1,0 +1,10 @@
+=== RUN   TestV09ForbiddenActPathRejectedFromSubdirectory
+--- PASS: TestV09ForbiddenActPathRejectedFromSubdirectory (0.03s)
+=== RUN   TestValidateFromSubdirectoryAcceptsCanonicalRepository
+--- PASS: TestValidateFromSubdirectoryAcceptsCanonicalRepository (0.04s)
+=== RUN   TestValidateFromRepositoryRootRejectsForbiddenActPath
+--- PASS: TestValidateFromRepositoryRootRejectsForbiddenActPath (0.02s)
+=== RUN   TestValidateRejectsEmptyForbiddenActPath
+--- PASS: TestValidateRejectsEmptyForbiddenActPath (0.02s)
+PASS
+ok  	github.com/s1onique/leamas/cmd/leamas	0.755s

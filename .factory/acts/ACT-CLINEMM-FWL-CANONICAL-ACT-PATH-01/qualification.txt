@@ -1,0 +1,43 @@
+# Qualified validator artifact — ACT-CLINEMM-FWL-CANONICAL-ACT-PATH-01
+
+## Source identity (Leamas)
+HEAD at BUILD time (stamped into the artifact): d37b8ec2c61ed48403e95051e136adf0a5da8b6f
+working tree: dirty (uncommitted change set)
+note: the Leamas checkout is concurrently written by another process; its HEAD
+advanced while this ACT ran (d59e3f3 -> d37b8ec -> 9a767ff). None of those commits
+touch the files listed below, and none of them is included in the artifact.
+HEAD at qualification capture: 9a767ff38288a7859a7a5f4bb90fb55efbfd2a92
+
+## Changed and added source files (path, mode, sha256)
+M  56a63fb1cdf8e91f4e91db4c63c28351ce59738a79d42414d68e618dc7bec449  cmd/leamas/ledger.go
+M  e1a72380d01cf3726c04d8a149453175b7a81d29a602ca27ac99bb099a58bd81  cmd/leamas/ledger_knowledge.go
+M  961016e8684efac2034e744a561da9d778abd9d35d9c854348f52aaf6caef90d  cmd/leamas/ledger_ops.go
+M  2dcbb85ed62f7cf8768a35caa4e334abdc43c002f74dfe9bb6d118cbd86455e6  cmd/leamas/ledger_read.go
+M  78149f6dc49f8cb6ad7a5189abd05ba73c38c0ec7de51ea65eff73a6037bb15f  cmd/leamas/ledger_write2.go
+M  d414ae9cebea1bf2ee8abf4c8a7ac08839fff30ab7fe6f7102af486991ca7780  internal/ledger/service/relations.go
+??  81438153e41769605820ee126e351c375eb300d941f0e0b7e551818731e60597  cmd/leamas/ledger_validate_act_path_test.go
+??  f190a5d5305cc7df620b4fe623fa0fac565becaebecc30793cb79692d4a2d24f  internal/ledger/domain/validate_path_hygiene.go
+??  42dc5b6b1dd612706d9516e7d30b649ea14e2c76744aefe672211c287d3cb6e4  internal/ledger/domain/validate_path_hygiene_test.go
+??  5ae346dc545775145b1f59f76ff04d5182e8e273a95ae58620e231f559ebd364  internal/ledger/service/repoint_evidence_test.go
+
+## Artifact
+7dcaea3be6df9e687f7945bc4c8bb6e6832c7ad2fa3f110ad591fbeba4d42502  /tmp/leamas-qualified
+version: 0.1.0+dev.d37b8ec2c61e.20261130T085937Z
+declared_version: dev
+commit: d37b8ec2c61ed48403e95051e136adf0a5da8b6f
+build_time: 2026-11-30T08:59:37Z
+dirty: true
+
+## Pre-fix artifact (used for the RED control)
+b2e261b90f0b2a1cd1fd8e5ea6919cedb5b354256d5dbcba865eacdefd132448  /tmp/leamas-pre-canonical-act-path.bin
+version: 0.1.0+dev.b0a2a42a9645.20261130T050743Z
+declared_version: dev
+commit: b0a2a42a9645405eee99d3775308491ac82f4ebc
+build_time: 2026-11-30T05:07:43Z
+
+## Build command
+go build -ldflags "-X github.com/s1onique/leamas/internal/version.Commit=d37b8ec2c61ed48403e95051e136adf0a5da8b6f -X github.com/s1onique/leamas/internal/version.BuildTime=2026-11-30T08:59:37Z -X github.com/s1onique/leamas/internal/version.Dirty=true" -o /tmp/leamas-qualified ./cmd/leamas
+
+## Note
+A rebuild with identical ldflags yields a different byte image (Go build id); the
+source identity above, not the byte image alone, is the reproducibility anchor.

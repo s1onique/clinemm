@@ -1,0 +1,6 @@
+inventory_before: 88
+present_at_canonical_path: 88
+missing: 0
+content_or_mode_mismatch: 0
+ledger_records_modified: 48
+changed_key_shapes: {'relative_path,revision': 48}

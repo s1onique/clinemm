@@ -1,0 +1,40 @@
+=== RUN   TestV01CanonicalActDirectoryOnlyAccepted
+--- PASS: TestV01CanonicalActDirectoryOnlyAccepted (0.00s)
+=== RUN   TestV02BothActDirectoriesRejected
+--- PASS: TestV02BothActDirectoriesRejected (0.00s)
+=== RUN   TestV02PreFixSemanticValidatorAcceptedForbiddenDirectory
+--- PASS: TestV02PreFixSemanticValidatorAcceptedForbiddenDirectory (0.00s)
+=== RUN   TestV03ForbiddenActDirectoryOnlyRejected
+--- PASS: TestV03ForbiddenActDirectoryOnlyRejected (0.00s)
+=== RUN   TestV04EmptyForbiddenActDirectoryRejected
+--- PASS: TestV04EmptyForbiddenActDirectoryRejected (0.00s)
+=== RUN   TestV05ForbiddenActDirectoryWithIgnoredContentRejected
+--- PASS: TestV05ForbiddenActDirectoryWithIgnoredContentRejected (0.00s)
+=== RUN   TestV06ForbiddenActPathSymlinkRejected
+=== RUN   TestV06ForbiddenActPathSymlinkRejected/live_symlink
+=== RUN   TestV06ForbiddenActPathSymlinkRejected/dangling_symlink
+--- PASS: TestV06ForbiddenActPathSymlinkRejected (0.01s)
+    --- PASS: TestV06ForbiddenActPathSymlinkRejected/live_symlink (0.00s)
+    --- PASS: TestV06ForbiddenActPathSymlinkRejected/dangling_symlink (0.00s)
+=== RUN   TestV07AbsentActDirectoriesAccepted
+--- PASS: TestV07AbsentActDirectoriesAccepted (0.00s)
+=== RUN   TestV08UnrelatedFactoryContentAccepted
+--- PASS: TestV08UnrelatedFactoryContentAccepted (0.00s)
+=== RUN   TestV10ActiveLedgerReferenceToForbiddenRootRejected
+=== RUN   TestV10ActiveLedgerReferenceToForbiddenRootRejected/evidence_artifact
+=== RUN   TestV10ActiveLedgerReferenceToForbiddenRootRejected/act_source_reference
+=== RUN   TestV10ActiveLedgerReferenceToForbiddenRootRejected/act_evidence_locator
+=== RUN   TestV10ActiveLedgerReferenceToForbiddenRootRejected/knowledge_artifact
+--- PASS: TestV10ActiveLedgerReferenceToForbiddenRootRejected (0.00s)
+    --- PASS: TestV10ActiveLedgerReferenceToForbiddenRootRejected/evidence_artifact (0.00s)
+    --- PASS: TestV10ActiveLedgerReferenceToForbiddenRootRejected/act_source_reference (0.00s)
+    --- PASS: TestV10ActiveLedgerReferenceToForbiddenRootRejected/act_evidence_locator (0.00s)
+    --- PASS: TestV10ActiveLedgerReferenceToForbiddenRootRejected/knowledge_artifact (0.00s)
+=== RUN   TestArchivedActReferenceToForbiddenRootAccepted
+--- PASS: TestArchivedActReferenceToForbiddenRootAccepted (0.00s)
+=== RUN   TestProseMentioningForbiddenPathAccepted
+--- PASS: TestProseMentioningForbiddenPathAccepted (0.00s)
+=== RUN   TestSiblingDirectoryAccepted
+--- PASS: TestSiblingDirectoryAccepted (0.00s)
+PASS
+ok  	github.com/s1onique/leamas/internal/ledger/domain	0.725s
