@@ -685,6 +685,87 @@ export interface TWLRoundDisposition {
 }
 
 /**
+ * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (W3) — HOST-OWNED INITIAL
+ * SCHEDULING, BOUNDED.
+ *
+ * The observed live state was: a mandatory ROOT obligation outstanding,
+ * `activeItemId === null`, ordinary model/runtime execution continuing, and ZERO
+ * charged rounds across 22 invocations. `feedTaskWorkLedgerRuntimeRound`
+ * correctly refuses to charge a round to a fabricated item, so with no
+ * scheduling owner the runtime executed entirely OUTSIDE the ledger's
+ * accounting. Absent ownership is therefore an ILLEGITIMATE no-active-item state
+ * when it can be established.
+ *
+ * No-active-item states, classified:
+ *
+ *   LEGITIMATE (never touched here):
+ *     - the ledger is suspended (explicit resume required);
+ *     - the ledger is terminal;
+ *     - an item owns the obligation but is awaiting verification;
+ *     - a quantum expired and the MODEL must choose the next item;
+ *     - the MODEL has decomposed the root: selection between its children is a
+ *       model decision and is never preempted.
+ *
+ *   ILLEGITIMATE (repaired here):
+ *     - the root obligation was never started AND the model has already had one
+ *       ordinary turn to choose, yet no owner exists. Unbounded, this lets the
+ *       runtime execute forever unaccounted simply by never selecting.
+ *
+ * The repair is BOUNDED CONTINUATION, using the EXISTING kernel transition
+ * (`select_item`) — no second scheduler, no new lifecycle state, no second
+ * reducer:
+ *
+ *   - it never fires during the bounded grace (the first three ordinary turns),
+ *     so the model's own decomposition + selection always wins the bootstrap
+ *     race; a model that checkpoints the ROOT while nothing is active has
+ *     demonstrably targeted the root and ends the grace early;
+ *   - it never fires once the ledger carries any trace of execution (a charged
+ *     round, a checkpoint, a yield) — after a quantum expiry ownership stays the
+ *     model's decision;
+ *   - it never fires for suspended, terminal, blocked or awaiting-verification
+ *     work;
+ *   - a refusal is not retried: repeated automatic attempts must not become a
+ *     scheduler.
+ */
+async function ensureInitialSchedulingOwner(
+	sessionId: string,
+	binding: TaskWorkLedgerSessionBinding,
+	/** The runtime's own turn ordinal; 1 is the first ordinary model turn. */
+	iteration: number,
+): Promise<void> {
+	if (!Number.isFinite(iteration) || iteration < 1) return
+	const model = binding.coordinator.model()
+	if (model.status.kind !== "initialized") return
+	if (model.suspended) return
+	if (model.activeItemId !== null) return
+	const root = model.items.find((item) => item.itemId === "root")
+	if (!root) return
+	// Bounded grace: the first turns stay the model's, so its own decomposition
+	// and selection are never preempted. A model that checkpoints the ROOT while
+	// no item is active has demonstrably targeted the root, which ends the grace.
+	const modelTargetsRoot = root.checkpoint !== null
+	if (!modelTargetsRoot && iteration < 4) return
+	// A decomposed root means the model is driving: which child owns the next
+	// quantum is its decision, not the host's.
+	if (root.childItemIds.length > 0) return
+	// "Never started" is a DURABLE fact, not a state name: the kernel creates the
+	// root already `in_progress`, so the discriminator is the absence of every
+	// trace of execution — no charged round, no yield, no outstanding request.
+	if (root.chargedRoundIds.length > 0) return
+	if (root.yieldCount > 0) return
+	if (root.blockers.length > 0 || root.dependencies.length > 0) return
+	if (root.pendingRequestRevision !== null) return
+	const outcome = await binding.coordinator.selectItem("root")
+	if (outcome.kind === "committed") {
+		Logger.log(`[TWL] host-owned initial scheduling selected the root obligation for session ${sessionId}`)
+		return
+	}
+	// A refused/failed bootstrap selection is not retried here: the model can
+	// still select, and repeated automatic attempts must not become a scheduler.
+	Logger.log(`[TWL] host-owned initial scheduling did not take ownership for session ${sessionId}: ${describeOutcome(outcome)}`)
+}
+
+/**
  * Feed one REAL runtime round observation into the ledger.
  *
  * Returns `null` when no ledger is attached (TWL-disabled sessions are
@@ -789,15 +870,21 @@ export function feedTaskWorkLedgerRuntimeRound(
 ): TWLRoundDisposition | null | Promise<TWLRoundDisposition | null> {
 	const binding = registry.get(sessionId)
 	if (!binding) return null
-	const active = binding.coordinator.model().activeItemId
-	if (active === null) return { charged: false, reason: "no_active_item" }
 	const state = schedulingState(sessionId)
-	const pending = recordTaskWorkLedgerRound(sessionId, {
-		// W3: the identity is scoped to this ACTIVATION, because the runtime's
-		// iteration counter restarts at 1 in every `execute()`.
-		roundId: roundIdentity(sessionId, iteration),
-		itemId: active,
-	})
+	const pending = (async (): Promise<TWLRoundDisposition | null> => {
+		// W3: establish an owner BEFORE charging. A turn that starts with no
+		// scheduling owner would otherwise be accounted to nobody, and the model
+		// could bypass execution accounting simply by never selecting.
+		await ensureInitialSchedulingOwner(sessionId, binding, iteration)
+		const active = binding.coordinator.model().activeItemId
+		if (active === null) return { charged: false, reason: "no_active_item" }
+		return await recordTaskWorkLedgerRound(sessionId, {
+			// W3: the identity is scoped to this ACTIVATION, because the runtime's
+			// iteration counter restarts at 1 in every `execute()`.
+			roundId: roundIdentity(sessionId, iteration),
+			itemId: active,
+		})
+	})()
 	state.charge = pending
 	void pending
 		.catch(() => undefined)

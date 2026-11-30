@@ -66,6 +66,15 @@ export type TWLOpOutcome =
 			readonly violation: string
 			readonly model: TWLSnapshotJson
 			readonly projection: TWLProjectionJson
+			/**
+			 * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (W2).
+			 *
+			 * The evidence references the HOST could not resolve in this proposal,
+			 * present only when the refusal is `attestation_evidence_unresolved`.
+			 * It carries no verdict — the kernel still refuses — it only makes the
+			 * refusal name WHICH references were unusable and therefore actionable.
+			 */
+			readonly unresolvedEvidenceRefs?: readonly string[]
 	  }
 	| {
 			readonly kind: "not_persisted"

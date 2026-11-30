@@ -447,7 +447,7 @@ export class TaskWorkLedgerCoordinator {
 			if (ok) resolved.push(ref)
 			else unresolved.push(ref)
 		}
-		return this.run({
+		const outcome = await this.run({
 			tag: "attest_semantic_completion",
 			itemId: input.itemId,
 			attestationId: input.attestationId,
@@ -457,6 +457,13 @@ export class TaskWorkLedgerCoordinator {
 			evidence: { resolved, unresolved },
 			limitations: [...(input.limitations ?? [])],
 		})
+		// The kernel owns admissibility. When it refuses because a reference did
+		// not resolve, the refusal NAMES the references so the model can obtain
+		// admissible evidence instead of guessing; no verdict is added here.
+		if (outcome.kind === "refused" && unresolved.length > 0) {
+			return { ...outcome, unresolvedEvidenceRefs: unresolved }
+		}
+		return outcome
 	}
 
 	/**

@@ -128,21 +128,76 @@ export function pathWithinRoots(candidate: string, roots: readonly string[]): bo
 	return false
 }
 
+/**
+ * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (W2) — the EVIDENCE REFERENCE
+ * FORM.
+ *
+ * The accepted form is a PATH that a read-only engineering tool actually
+ * produced, optionally carrying a line anchor:
+ *
+ *   `src/app.ts`                 workspace-relative (how `read_files` names it)
+ *   `/ws/src/app.ts`             absolute, inside an authorized root
+ *   `src/app.ts#L12-L20`         the same path plus the observed line range
+ *
+ * Why relative resolution is part of the AUTHORITY BOUNDARY and not a
+ * convenience: the ordinary read-only tooling (`read_files`, `run_commands`)
+ * names artifacts relative to the workspace root, while `path.resolve` inside
+ * the extension host resolves against the HOST process cwd. Resolving evidence
+ * references only as absolute paths therefore made every reference an ordinary
+ * read-only audit could obtain unresolvable — a missing production connection,
+ * not a model error. Resolution stays bounded by the SAME authorized roots, and
+ * the real-path containment check is unchanged, so nothing outside the
+ * workspace becomes admissible.
+ *
+ * What stays INADMISSIBLE:
+ *
+ *   - prose ("git rev-parse HEAD = 42de65…; git status empty"),
+ *   - tool names, claims and narrative summaries,
+ *   - anything resolving outside the authorized roots.
+ *
+ * A reference is NAMED or it is not evidence. Whitespace is the discriminator:
+ * a described observation is never a path, so it is refused rather than
+ * heuristically interpreted.
+ */
+export function resolveEvidencePath(ref: string, roots: readonly string[]): string | null {
+	if (roots.length === 0) return null
+	const trimmed = ref.trim()
+	if (trimmed.length === 0) return null
+	if (/\s/.test(trimmed)) return null
+	const anchor = /#L\d+(?:-L?\d+)?$/.exec(trimmed)
+	const raw = anchor === null ? trimmed : trimmed.slice(0, anchor.index)
+	if (raw.length === 0) return null
+	if (path.isAbsolute(raw)) {
+		return pathWithinRoots(raw, roots) ? raw : null
+	}
+	for (const root of roots) {
+		const candidate = path.resolve(root, raw)
+		if (pathWithinRoots(candidate, roots)) return candidate
+	}
+	return null
+}
+
 export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHostVerificationDeps {
 	const roots = Object.freeze([...(allowedRoots ?? [])])
-	const authorized = (candidate: string): boolean => pathWithinRoots(candidate, roots)
 	return {
 		allowedRoots: roots,
-		exists: (candidate) => authorized(candidate) && fs.existsSync(candidate),
+		exists: (candidate) => {
+			const resolved = resolveEvidencePath(candidate, roots)
+			return resolved !== null && fs.existsSync(resolved)
+		},
 		readText: (candidate) => {
-			if (!authorized(candidate)) return null
+			const resolved = resolveEvidencePath(candidate, roots)
+			if (resolved === null) return null
 			try {
-				return fs.readFileSync(candidate, "utf8")
+				return fs.readFileSync(resolved, "utf8")
 			} catch {
 				return null
 			}
 		},
-		resolveEvidenceRef: (ref) => authorized(ref) && fs.existsSync(ref),
+		resolveEvidenceRef: (ref) => {
+			const resolved = resolveEvidencePath(ref, roots)
+			return resolved !== null && fs.existsSync(resolved)
+		},
 	}
 }
 
