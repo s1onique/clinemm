@@ -1,0 +1,13 @@
+ENTRY_HEAD: 394d6eed0e558cfabb15910e3824674fbbe6adf2
+DOGFOOD_SOURCE_HEAD: 0f97c42bafed03c8bbe910e1053d6b343f4c8f23
+--- changed ---
+ M apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+ M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+?? .factory/acts/ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01/
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts
+--- sha256 ---
+d463b7fec9dc1a9c3f95439010ebee6600f26c8d02d4cccb245e4117933589b5  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+f2fc24da06bf791b1294c344a52b2d68fb87aaa49dec9cbc586fc50235032f4d  apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+87ae0ba8e403f5afb313daba4c6c689907b371502d30716190151bc6ec897042  apps/vscode/src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts
+--- kernel digest (unchanged) ---
+9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js

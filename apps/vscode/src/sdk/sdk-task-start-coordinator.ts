@@ -25,6 +25,12 @@ import type { SessionAutoApprovalOverride } from "./session-auto-approval"
 import type { SdkSessionHost } from "./session-host"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
+// ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (W5): the task OBJECTIVE is
+// registered for the ledger at the authoritative session-id allocation point.
+// `start()` never carries the prompt (the first turn is sent by `send()`), so
+// this is the first seam at which the identity and the objective are both known.
+import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
+import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -272,6 +278,18 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
+				// ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (W5):
+				// Hand the task text to the ledger module now that the
+				// authoritative identity exists. The identity boundary inside
+				// `VscodeSessionHost.prepareStartSessionInput` consumes it
+				// exactly once; without it a fresh ACT activation reaches the
+				// ledger with no objective and cannot initialize (the durable
+				// ledger never appears and completion is held). Only registered
+				// when the operator opted in, so ordinary sessions carry no
+				// ledger state at all.
+				if (isTaskWorkLedgerEnabled() && prompt?.trim()) {
+					registerTaskWorkLedgerObjective(taskSessionId, prompt)
+				}
 				// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: CONSUME the
 				// authorized, task-scoped adjudication contract at the
 				// authoritative session-id allocation point.

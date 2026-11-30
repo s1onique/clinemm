@@ -1,0 +1,52 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts[0m
+(node:94089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:94148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts (6 tests | 2 failed) 10ms
+     ✓ resolves the durable ledger under <CLINE_DIR>/data/sessions (storage location) 2ms
+     ✓ records the fail-closed reason when the objective never reaches the boundary 1ms
+     ✓ preserves incumbent behaviour when TWL is not opted in 1ms
+     × initializes a durable ledger, registers the tool and does not hold completion 2ms
+     × keeps the strict host-only policy when semantic attestation is not authorized 1ms
+     ✓ never attaches a ledger in PLAN mode (no execution quantum) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > initializes a durable ledger, registers the tool and does not hold completion
+AssertionError: expected null not to be null
+ ❯ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts:168:23
+    166|   // 3. Durable authority must exist on disk.
+    167|   const sessionsDir = resolveSessionDataDir()
+    168|   expect(binding).not.toBeNull()
+       |                       ^
+    169|   expect(getTaskWorkLedgerBinding(SESSION_ID)).toBeDefined()
+    170|   expect(existsSync(twlSnapshotPath(sessionsDir, SESSION_ID))).toBe(tr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > keeps the strict host-only policy when semantic attestation is not authorized
+AssertionError: expected null not to be null
+ ❯ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts:199:23
+    197|    workspaceRoots: [workspace],
+    198|   })
+    199|   expect(binding).not.toBeNull()
+       |                       ^
+    200|   expect(binding?.projection().completionPolicy).toBe("host_verificati…
+    201|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  12:30:37
+   Duration  5.82s (transform 3.71s, setup 2.15s, import 3.54s, tests 10ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m script [1m"test:vitest"[0m exited with code 1[0m

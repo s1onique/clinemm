@@ -57,6 +57,63 @@ const registry = new Map<string, TaskWorkLedgerSessionBinding>()
 const inFlight = new Map<string, Promise<TaskWorkLedgerSessionBinding | null>>()
 
 /**
+ * Host-only handoff of the task OBJECTIVE to the identity boundary.
+ *
+ * ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (W5) — bounded repair.
+ *
+ * Why a handoff exists at all:
+ *
+ *   - `buildSessionConfig` runs BEFORE a fresh task has a session id, so it can
+ *     only report `{ pending: true }` and must not bind a ledger;
+ *   - `buildStartSessionInput` deliberately does NOT forward the task text as
+ *     the SDK `prompt` (`start()` must return immediately; the first user turn
+ *     is dispatched separately through `send()`), so the task text is
+ *     STRUCTURALLY absent from the start input the host prepares;
+ *   - the authoritative session id is allocated in `sdk-task-start-coordinator`
+ *     immediately after the config build, which is therefore the FIRST point
+ *     where both the identity and the objective are known.
+ *
+ * That seam registers the objective here and the identity boundary consumes it
+ * EXACTLY once. This is a handoff, NOT a second initializer: the ledger is still
+ * opened only by `attachTaskWorkLedgerForStartedSession`, with the same host
+ * policy, the same durable sidecar and the same fail-closed rules. It mirrors the
+ * established task-scoped intent discipline (`AdjudicationTaskContractStore`:
+ * peek at config build, consume exactly once at session-id allocation) and is
+ * in-memory only — never persisted, never model-visible, bounded in size.
+ */
+const pendingObjectives = new Map<string, string>()
+
+/**
+ * Bound on concurrent handoffs. A start that never reaches the identity
+ * boundary (e.g. the readiness gate throws) cannot grow this without limit.
+ */
+const PENDING_OBJECTIVE_LIMIT = 64
+
+/** Register the task text for a freshly allocated session id. */
+export function registerTaskWorkLedgerObjective(sessionId: string, objective: string): void {
+	const id = sessionId.trim()
+	const text = objective.trim()
+	if (id.length === 0 || text.length === 0) return
+	// Re-registering the same id replaces the older text and refreshes its place
+	// in insertion order, so eviction can never discard a live handoff.
+	if (pendingObjectives.has(id)) {
+		pendingObjectives.delete(id)
+	}
+	if (pendingObjectives.size >= PENDING_OBJECTIVE_LIMIT) {
+		const oldest = pendingObjectives.keys().next()
+		if (!oldest.done) pendingObjectives.delete(oldest.value)
+	}
+	pendingObjectives.set(id, text)
+}
+
+/** Take the handoff for a session. Take-once: a second call returns `undefined`. */
+function takeTaskWorkLedgerObjective(sessionId: string): string | undefined {
+	const objective = pendingObjectives.get(sessionId)
+	if (objective !== undefined) pendingObjectives.delete(sessionId)
+	return objective
+}
+
+/**
  * ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B) — POSITIVE
  * ATTACHMENT AUTHORITY.
  *
@@ -502,6 +559,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 ): Promise<TaskWorkLedgerSessionBinding | null> {
 	const sessionId = input.sessionId.trim()
 	if (sessionId.length === 0) return null
+	// The identity boundary is the ONLY consumer of the host objective handoff.
+	// Take it at ENTRY so no early return below can leave a stale entry behind
+	// (a stale handoff would initialize a LATER activation from a task text that
+	// does not belong to it).
+	const handedOffObjective = takeTaskWorkLedgerObjective(sessionId)
 	const existing = registry.get(sessionId)
 	if (existing) {
 		requirement.set(sessionId, { required: true, reason: "attached" })
@@ -529,7 +591,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 		return null
 	}
 
-	const objective = (input.objective ?? "").trim()
+	const objective = (input.objective ?? "").trim() || handedOffObjective || ""
 	if (!expected && objective.length === 0) {
 		// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W1.B).
 		//

@@ -1,0 +1,24 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts[0m
+(node:95356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:95422) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > initializes a durable ledger, registers the tool and does not hold completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > keeps the strict host-only policy when semantic attestation is not authorized
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts (6 tests) 102ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:30:44
+   Duration  7.77s (transform 4.76s, setup 3.00s, import 4.61s, tests 102ms, environment 0ms)
+
