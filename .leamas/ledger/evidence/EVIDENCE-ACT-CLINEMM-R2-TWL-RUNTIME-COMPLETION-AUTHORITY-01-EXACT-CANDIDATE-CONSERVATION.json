@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-EXACT-CANDIDATE-CONSERVATION",
+  "kind": "file",
+  "title": "W4.A exact-candidate conservation witness: reconciled committed snapshot equals the complete durable candidate",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.reconciliation.test.ts",
+  "sha256": "3a906de17f70c2d78a9b40fee3a8432cf1f0e6c0b3df8d5afc4f95b92b024a01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "After a lost acknowledgement and successful reconciliation the committed snapshot equals the complete durable candidate including activeItemId, suspended, lastTransitionId and all item state",
+  "byte_size": 10283,
+  "source_head": "dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5",
+  "verified": true
+}

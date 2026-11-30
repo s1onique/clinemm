@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-PRIMARY-WITNESS",
+  "kind": "file",
+  "title": "Primary end-to-end runtime completion-authority witness (SYNTHETIC_REAL / REAL_PRODUCTION_SEAM)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts",
+  "sha256": "c5ad7786edd5b758d553d80e3584eaf534758a73872280121295f95fd2270342",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The actual runtime holds a premature completion while mandatory work is outstanding, continues, and authorizes the real completion whose terminal disposition is durably conserved",
+  "byte_size": 16639,
+  "source_head": "dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5",
+  "verified": true
+}

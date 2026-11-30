@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "AMENDMENT-01 (head cf703f6b4): W2/W3 CLOSED, W1/W4/W5/W6 OPEN. Evidence classification CORRECTED: the scripted-model production-runtime witness is SYNTHETIC_REAL, not LIVE; the live_qualification association was withdrawn through native authority and re-bound at class=structural (artifact + history conserved). Closed with RED-\u003eGREEN negative controls against the production entry points: (a) filesystem authority — absent/empty authorized roots now authorize NOTHING and containment follows real paths, so an in-workspace symlink can no longer escape the workspace (previously both granted observation); (b) writer ownership — an unreadable/incomplete/malformed lock owner is UNKNOWN, never dead, and is never unlinked by a contender (previously unlinked and acquired); only a demonstrably dead on-host owner is reclaimed, validated cross-process; (c) exact-candidate reconciliation — the exact attempted candidate is retained and reconciliation accepts ONLY the exact previous snapshot or the exact attempted candidate; any different snapshot at either revision is conflicting durable state and mutation remains blocked. snapshotValid now also validates receipt identity/condition binding, revision ordering, child links and execution ownership. Receipts: TWL 51/51 (11 authority-closure incl. 4 RED-before-repair, 4 reconciliation, 27 elm01, 9 production-runtime), tsc 0, biome clean, compiled-kernel smoke 9/9. Elm sources unchanged; Elm-native NOT_EXECUTED (missing prerequisite). CORRECTION OF PRIOR READINESS: the earlier TASK_WORK_LEDGER_ELM_READY_FOR_DOGFOOD claim was a SOURCE-readiness claim and is superseded — dogfood activation is NOT authorized. Still open: W1 the runtime completion path does not consume the ledger completion hold (evaluateCompletion has no production caller), W4 the yield_to_parent scheduling effect is recorded/logged but not consumed at the runtime scheduling boundary, W5 no production-session-factory compaction/lifecycle witness, W6 no end-to-end witness reaching completion-hold -\u003e authorized terminal completion. REC-02/05/06/09/10 acceptance stays pending.",
+  "summary": "RUNTIME COMPLETION AUTHORITY ESTABLISHED (SYNTHETIC_REAL / REAL_PRODUCTION_SEAM). W1: the production completion decision is agent-runtime getCompletionReminderMessages -\u003e finishRun(completed); evaluateCompletion had no production caller. W3: additive completionPolicy.completionGate at that same seam, async, HOLD-only, consuming the kernel's evaluateCompletion; threaded host -\u003e CoreSessionConfig -\u003e DefaultRuntimeBuilder -\u003e runtime; absent binding answers undefined so TWL-disabled sessions are unchanged. W4.A: reconciliation adopts the exact complete durable candidate (activeItemId/suspended/lastTransitionId/item state conserved) instead of the load-time restore projection. W4.B: automatic stale-lock reclamation removed; every foreign lock, including a demonstrably dead pid, is refused. W4.C: incumbent realpath filesystem authority reused unchanged. W5: primary witness drives REAL AgentRuntime + REAL SDK dispatch + REAL editor engineering tool with SYNTHETIC model transport: artifact absent at entry is created during the run, premature completion is HELD and the loop continues, obligations are resolved by host verification plus an explicit operator scope withdrawal, the kernel authorizes, the runtime returns completed, and the terminal disposition is durably equal in committed state and sidecar. Receipts: TWL 59/59 (27 elm01, 9 production-runtime, 11 authority-closure, 5 reconciliation, 7 completion-authority), tsc 0 diagnostics, biome exit 0, regression baseline compared at both heads. Elm sources unchanged; Elm-native NOT_EXECUTED (missing prerequisite). STILL NOT ACCEPTED: runtime scheduling-effect consumption, exact quantum identity/accounting, production resume/lifecycle, actual compaction and task-contract projection, provider cache displacement, live engineering effectiveness. REC-02/05/06/09/10 acceptance stays pending; dogfood is NOT authorized.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 18,
+  "revision": 28,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -64,6 +64,60 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The W3 exact-candidate reconciliation controls exist and are the executed artifact behind the amendment receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-PRIMARY-WITNESS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The actual runtime holds a premature completion while mandatory work is outstanding, continues, and authorizes the real completion whose terminal disposition is durably conserved"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-RUN-RECEIPT-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Existing TWL suites plus the added witnesses execute green on the tested source identity"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-RUN-RECEIPT-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Typecheck is clean on the tested source identity"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-RUN-RECEIPT-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Touched-file lint is clean on the tested source identity"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-EXACT-CANDIDATE-CONSERVATION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "After a lost acknowledgement and successful reconciliation the committed snapshot equals the complete durable candidate including activeItemId, suspended, lastTransitionId and all item state"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-WRITER-OWNERSHIP-NARROWING",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "An existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid; live-owner and UNKNOWN-owner refusal controls are preserved"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The run receipt is bound to the exact compiled-kernel and production-source identity it was produced against"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-REGRESSION-BASELINE",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "No regression of an unrelated suite is attributed to this ACT; the comparison is explicit at both heads"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The ACT report is the executed artifact behind the run receipt and classifies the evidence as SYNTHETIC_REAL / REAL_PRODUCTION_SEAM"
     }
   ],
   "provenance": {

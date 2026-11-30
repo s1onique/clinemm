@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-RUN-RECEIPT-TYPECHECK",
+  "kind": "file",
+  "title": "Typecheck receipt: apps/vscode tsc --noEmit exit 0 with zero diagnostics",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01/02-typecheck.txt",
+  "sha256": "2b7720e4fae46092ba1e0926aed40d4d695d66a2719de0cd1f51348281d34a4f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Typecheck is clean on the tested source identity",
+  "byte_size": 104,
+  "source_head": "dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5",
+  "verified": true
+}
