@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-RUNTIME-01",
+  "kind": "run_receipt",
+  "title": "ACT-CLINEMM-R2-TWL-PRODUCTION-CLOSURE-01: production-runtime witness executed (36/36, exit 0) at source head eaf8b9ef8",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01/REPORT.md",
+  "sha256": "fb7e337b242d6684f07920cac39bbddee48fbf8cf237a791c6547ebfe53ba80a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Executable production-runtime vertical slice: real AgentRuntime + real SDK tool dispatch + compiled Elm kernel + durable sidecar + 8-round scheduling boundary + continuation + authorized verification + host completion authority",
+  "byte_size": 11858,
+  "source_head": "eaf8b9ef8f11f3fedbef3b89d763e94b1df8d345",
+  "verified": true
+}

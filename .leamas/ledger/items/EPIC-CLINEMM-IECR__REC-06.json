@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "TWL AMENDMENT-01 (source qualification only): Elm kernel repaired (authorized-condition binding, stateless committed-snapshot evaluation, record_round quantum accounting, decomposed-parent verification, active-item yield guard); TS seam repaired (D1 contract integrity, D2 commit ordering + reconcile, D4 init marker, D7 attachment-based R2 gating) and the production vertical slice opened (session factory opens one binding, model-callable task_work_ledger tool registered). Executable: 27/27 through the compiled kernel, check-types 0, biome clean. OUTSTANDING: end-to-end synthetic witness, runtime round feeding, W7 compaction coupling, Elm-native test compilation, live dogfood.",
+  "summary": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 (source head eaf8b9ef8). PRODUCTION-RUNTIME WITNESS ESTABLISHED AND GREEN: apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts drives the REAL AgentRuntime + REAL SDK tool dispatch + compiled Elm kernel + durable sidecar + the REAL canonical-event subscription, with only the model transport replaced (scripted). Executed chain: identity-boundary attach -\u003e model-originated propose_breakdown -\u003e select -\u003e 5 checkpoints -\u003e EIGHTH chargeable round (turn:8) yields to parent with the item conserved -\u003e continuation after expiry -\u003e authorized verification of both children -\u003e host completion authority holds the root. Receipts: TWL 36/36 (27 component + 9 production-runtime incl. 8 focused controls), tsc 0, biome clean (3288 files), smoke 9/9 on the current stateless port envelope. Repaired: A1 attach at identity boundary (+pending for new opted-in tasks), A2 fail-closed on lost durable state, A3 durable authority inspected before the flag, A4 single-flight acquisition, A5 O_EXCL single-writer claim, V1 no evidence fallback, V2 predicate derived in the trusted seam, V3 workspace-scoped verification, and W3 reconciliation now requires the EXACT committed snapshot at the same revision. W5 round feeding is wired at the production event boundary; proposals are checked against the ENGINEERING revision so round accounting cannot make every proposal stale. Elm sources unchanged (sha256 sidecars re-verified). Elm-native tests NOT_EXECUTED (no elm-test runner; Elm registry unreachable) - compiled-kernel results are not promoted to Elm-native. OUTSTANDING for acceptance: live dogfood, measured cache displacement, provider-rendered-token equality, and live model effectiveness. ACT disposition: TASK_WORK_LEDGER_ELM_READY_FOR_DOGFOOD (source readiness only; acceptance stays pending).",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 8,
+  "revision": 12,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -28,6 +28,24 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-RUNTIME-01",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Executable production-runtime vertical slice: real AgentRuntime + real SDK tool dispatch + compiled Elm kernel + durable sidecar + 8-round scheduling boundary + continuation + authorized verification + host completion authority"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-WITNESS-SOURCE-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The primary witness exists and is the executed artifact behind the run receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-KERNEL-DIGEST-01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Compiled-kernel qualification ran through the production bridge against this exact bundle"
     }
   ],
   "provenance": {

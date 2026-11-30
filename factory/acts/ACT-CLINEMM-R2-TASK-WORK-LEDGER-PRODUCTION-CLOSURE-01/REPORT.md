@@ -128,14 +128,18 @@ marker present.
 | Path | SHA-256 | Bytes |
 |---|---|---|
 | `apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js` | `07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0` | 170414 |
-| `apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts` | `e3543e6605fb6c51194619a7deb7493db204681f92542ab20057417ac43abfc3` | 23679 |
+| `apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts` | `c19192c41b861a31202e2562c832cd68c4c0fc462c028af025e55e47a3f57507` | 23914 |
 | `apps/vscode/src/sdk/__tests__/task-work-ledger.elm01.test.ts` | `328b8cf00f09883a69a4e5ca791648ce704ff5f99050b92dbec0273a5714820f` | 29988 |
-| `apps/vscode/src/sdk/task-work-ledger/session-host.ts` | `220a12542469b26209f4ccd12ae14a20ec9538904134e7c43b1c8488392b9de3` | 24713 |
-| `apps/vscode/src/sdk/task-work-ledger/coordinator.ts` | `d1550d397b18742fac0c4318116989bffa2f47e6de8c237f9ce657f57bc3af53` | 20158 |
-| `apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts` | `40e5a0cac1d7713c58cee677b82482537d4908efe3abd8a1f613c5592a857cff` | 13777 |
+| `apps/vscode/src/sdk/task-work-ledger/session-host.ts` | `12c5443a08452a24bce9ff64cd9b34c08e30eb5728ec6bba5ecca0780456066b` | 24733 |
+| `apps/vscode/src/sdk/task-work-ledger/coordinator.ts` | `cd4f4275410b2c1b6dd04d01609a63195dc63d55036fb5a2c91cfe183a398cb2` | 20141 |
+| `apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts` | `c219170d991e1bbc84c43bd5727cbe56a4e1b9623160817b67df03f986314af2` | 13766 |
 | `apps/vscode/src/sdk/task-work-ledger/host-verification.ts` | `3d37bb9de58e0e6e8ea22ca8a0636929f164d5ae4fcdfb4bad6702ce014ed5c4` | 9692 |
 | `apps/vscode/src/sdk/task-work-ledger/session-binding.ts` | `9384664eb3b823dac537c382f2f075ec7f6d81781821249d178a4061bb74d90c` | 6468 |
 | `apps/vscode/elm/task-work-ledger/scripts/smoke-test.mjs` | `479ffd171784e7b5e621fdfcbb7054125a1de06e579e070d9a5e69f00b5ab9dd` | 5281 |
+
+These are the digests of the files as committed (the repository's pre-commit
+`biome check --write` reformatted four of them; the suites were re-run afterwards and
+remain 36/36). Tested source HEAD: `eaf8b9ef8f11f3fedbef3b89d763e94b1df8d345`.
 
 Elm sources (`Codec.elm`, `Domain.elm`, `Main.elm`, `Transition.elm`, `elm.json`) are
 UNCHANGED; their `.sha256` sidecars were re-verified as still matching, so no digest
