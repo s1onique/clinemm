@@ -55,46 +55,79 @@ export interface TWLHostVerificationDeps {
 	 * A condition such as `exists:/etc/passwd` is a MODEL PROPOSAL about what
 	 * would verify its own work. Without this bound the default verifier would
 	 * happily stat any path the process can reach, which is an unrestricted
-	 * filesystem capability handed to a proposal (V3). When roots are declared,
-	 * every observed path must resolve INSIDE one of them.
+	 * filesystem capability handed to a proposal (V3).
 	 *
-	 * Omitted only by callers that deliberately operate outside a workspace
-	 * scope (tests, in-repo fixtures).
+	 * An ABSENT or EMPTY authority is NOT an unrestricted authority: it authorizes
+	 * nothing. A caller that genuinely needs observation must declare the roots it
+	 * is allowed to observe.
 	 */
 	readonly allowedRoots?: readonly string[]
 }
 
 /**
- * Whether `candidate` resolves inside one of `roots`.
+ * Resolve `candidate` to its REAL path, following symbolic links.
  *
- * A sibling whose name merely shares a prefix (`/ws/app` vs `/ws/app-secret`)
- * is NOT inside: containment is decided on resolved path segments, not on a
- * string prefix.
+ * `path.resolve` is lexical and therefore NOT containment: an in-workspace
+ * symlink pointing outside the workspace still has a lexically-inside name. The
+ * existing host-locking/ownership machinery already relies on real path
+ * identity, so this reuses it rather than inventing a second scheme.
+ *
+ * Non-existent trailing segments are appended to the real path of the nearest
+ * existing ancestor, so a not-yet-created artifact is still classified by the
+ * directory that would contain it.
+ */
+export function resolveRealPath(candidate: string): string | null {
+	let current = path.resolve(candidate)
+	const remainder: string[] = []
+	for (let depth = 0; depth < 64; depth += 1) {
+		try {
+			const real = fs.realpathSync(current)
+			return remainder.length === 0 ? real : path.join(real, ...remainder)
+		} catch {
+			const parent = path.dirname(current)
+			if (parent === current) return null
+			remainder.unshift(path.basename(current))
+			current = parent
+		}
+	}
+	return null
+}
+
+function isStrictDescendant(relative: string): boolean {
+	if (relative.length === 0) return false
+	if (path.isAbsolute(relative)) return false
+	const first = relative.split(path.sep)[0]
+	return first !== ".."
+}
+
+/**
+ * Whether `candidate` REALLY resolves inside one of `roots`.
+ *
+ * A sibling whose name merely shares a prefix (`/ws/app` vs `/ws/app-secret`) is
+ * NOT inside, and neither is a symlink that resolves outside. Containment is
+ * decided on resolved path segments after following links, never on a string
+ * prefix and never on the lexical path alone.
+ *
+ * An empty (or absent) root set authorizes NOTHING.
  */
 export function pathWithinRoots(candidate: string, roots: readonly string[]): boolean {
-	if (roots.length === 0) return true
-	let resolved: string
-	try {
-		resolved = path.resolve(candidate)
-	} catch {
-		return false
-	}
+	if (roots.length === 0) return false
+	const resolved = resolveRealPath(candidate)
+	if (resolved === null) return false
 	for (const root of roots) {
-		const resolvedRoot = path.resolve(root)
+		const resolvedRoot = resolveRealPath(root)
+		if (resolvedRoot === null) continue
 		if (resolved === resolvedRoot) return true
-		const relative = path.relative(resolvedRoot, resolved)
-		if (relative.length > 0 && !relative.startsWith("..") && !path.isAbsolute(relative)) {
-			return true
-		}
+		if (isStrictDescendant(path.relative(resolvedRoot, resolved))) return true
 	}
 	return false
 }
 
 export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHostVerificationDeps {
-	const roots = allowedRoots === undefined ? undefined : Object.freeze([...allowedRoots])
-	const authorized = (candidate: string): boolean => roots === undefined || pathWithinRoots(candidate, roots)
+	const roots = Object.freeze([...(allowedRoots ?? [])])
+	const authorized = (candidate: string): boolean => pathWithinRoots(candidate, roots)
 	return {
-		...(roots === undefined ? {} : { allowedRoots: roots }),
+		allowedRoots: roots,
 		exists: (candidate) => authorized(candidate) && fs.existsSync(candidate),
 		readText: (candidate) => {
 			if (!authorized(candidate)) return null

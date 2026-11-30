@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01-AMENDMENT-01",
+  "kind": "run_receipt",
+  "title": "AMENDMENT-01 receipt: W2 filesystem (real-path containment, no-authority denial) + W2 writer ownership (UNKNOWN owner never unlinked) + W3 exact-candidate reconciliation closed RED-\u003eGREEN; 51/51 TWL, tsc 0, biome clean, smoke 9/9",
+  "relative_path": "factory/acts/ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01-AMENDMENT-01/REPORT.md",
+  "sha256": "965ab6e5cb1717dc25e606fd852aea9eadde80e0fe37e5f2be8432e5c395c7da",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "W2/W3 authority blockers closed with executable negative controls that reproduce RED on the unmodified entry head and GREEN after the production-seam repair",
+  "byte_size": 6997,
+  "source_head": "cf703f6b47f13d055591bf329cde232e05adbbe9",
+  "verified": true
+}

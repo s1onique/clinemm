@@ -94,6 +94,28 @@ function isAlreadyExists(error: unknown): boolean {
 	return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "EEXIST"
 }
 
+function isNotFound(error: unknown): boolean {
+	return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "ENOENT"
+}
+
+/**
+ * What a lock file's payload actually tells us.
+ *
+ *   - `absent`  — there is no lock file (it vanished, or was never created);
+ *   - `owner`   — a COMPLETE, readable owner record;
+ *   - `unknown` — a file exists but its owner cannot be established (empty,
+ *                 truncated, non-JSON, or missing writerId/pid).
+ *
+ * `unknown` is the load-bearing distinction: a contender that has just won
+ * `O_EXCL` holds the file BEFORE it has written its payload, so an incomplete
+ * payload is a LIVE acquisition in progress — not a dead owner. Treating it as
+ * dead lets one contender delete another's lock and lets both write.
+ */
+type TWLLockOwner =
+	| { readonly kind: "absent" }
+	| { readonly kind: "owner"; readonly writerId: string; readonly pid: number }
+	| { readonly kind: "unknown"; readonly cause: string }
+
 /** Host-local liveness probe for a recorded lock owner. */
 function isProcessAlive(pid: number): boolean {
 	if (!Number.isInteger(pid) || pid <= 0) return false
@@ -160,16 +182,19 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		}
 		if (!this.tryCreateLock(lockPath, sessionId)) {
 			const holder = this.readLock(lockPath)
-			if (holder !== null && holder.writerId === this.writerId) {
+			if (holder.kind === "owner" && holder.writerId === this.writerId) {
 				// Idempotent re-claim by the same instance.
 				SidecarTWLSnapshotStore.writers.set(key, this.writerId)
 				this.claimed.add(sessionId)
 				return
 			}
-			throw new TWLSnapshotError(
-				`ledger sidecar for session ${sessionId} is locked by ${holder === null ? "an unreadable holder" : `writer ${holder.writerId} (pid ${holder.pid})`}`,
-				"write_failed",
-			)
+			const detail =
+				holder.kind === "owner"
+					? `writer ${holder.writerId} (pid ${holder.pid})`
+					: holder.kind === "unknown"
+						? `an UNKNOWN owner whose payload is unreadable/incomplete (${holder.cause})`
+						: "a lock that reappeared concurrently"
+			throw new TWLSnapshotError(`ledger sidecar for session ${sessionId} is locked by ${detail}`, "write_failed")
 		}
 		SidecarTWLSnapshotStore.writers.set(key, this.writerId)
 		this.claimed.add(sessionId)
@@ -183,7 +208,9 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		}
 		const lockPath = twlLockPath(this.sessionsDir, sessionId)
 		const holder = this.readLock(lockPath)
-		if (holder !== null && holder.writerId === this.writerId) {
+		// Never unlink a lock whose owner is UNKNOWN: an incomplete payload can be
+		// a live acquisition in progress, not a dead owner.
+		if (holder.kind === "owner" && holder.writerId === this.writerId) {
 			try {
 				unlinkSync(lockPath)
 			} catch {
@@ -210,9 +237,18 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 					)
 				}
 				const holder = this.readLock(lockPath)
-				if (holder !== null && holder.writerId === this.writerId) return true
+				if (holder.kind === "absent") {
+					// The lock vanished between EEXIST and the read: retry the create.
+					continue
+				}
+				if (holder.kind === "unknown") {
+					// Conservative refusal. An unreadable/incomplete owner is UNKNOWN,
+					// and no contender may unlink an UNKNOWN owner's lock.
+					return false
+				}
+				if (holder.writerId === this.writerId) return true
 				// Reclaim only a lock whose owner is demonstrably gone on THIS host.
-				if (holder !== null && isProcessAlive(holder.pid)) return false
+				if (isProcessAlive(holder.pid)) return false
 				try {
 					unlinkSync(lockPath)
 				} catch {
@@ -231,14 +267,31 @@ export class SidecarTWLSnapshotStore implements TWLSnapshotStore {
 		return false
 	}
 
-	private readLock(lockPath: string): { writerId: string; pid: number } | null {
+	private readLock(lockPath: string): TWLLockOwner {
+		let raw: string
 		try {
-			const parsed = JSON.parse(readFileSync(lockPath, "utf8")) as { writerId?: unknown; pid?: unknown }
-			if (typeof parsed.writerId !== "string" || typeof parsed.pid !== "number") return null
-			return { writerId: parsed.writerId, pid: parsed.pid }
-		} catch {
-			return null
+			raw = readFileSync(lockPath, "utf8")
+		} catch (error) {
+			if (isNotFound(error)) return { kind: "absent" }
+			return { kind: "unknown", cause: describe(error) }
 		}
+		let parsed: unknown
+		try {
+			parsed = JSON.parse(raw)
+		} catch {
+			return { kind: "unknown", cause: raw.trim().length === 0 ? "empty payload" : "unparseable payload" }
+		}
+		if (parsed === null || typeof parsed !== "object") {
+			return { kind: "unknown", cause: "lock payload is not an object" }
+		}
+		const { writerId, pid } = parsed as { writerId?: unknown; pid?: unknown }
+		if (typeof writerId !== "string" || writerId.length === 0) {
+			return { kind: "unknown", cause: "lock payload has no writerId" }
+		}
+		if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) {
+			return { kind: "unknown", cause: "lock payload has no valid pid" }
+		}
+		return { kind: "owner", writerId, pid }
 	}
 
 	read(sessionId: string): TWLSnapshotJson | null {

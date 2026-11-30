@@ -72,6 +72,19 @@ export class TaskWorkLedgerCoordinator {
 	private ambiguousCause: string | null = null
 
 	/**
+	 * The EXACT candidate whose persistence acknowledgement was not established.
+	 *
+	 * Reconciliation must be able to recognize that candidate on disk. Revision
+	 * arithmetic alone (`durable.revision === committed.revision + 1`) would
+	 * accept a DIFFERENT durable state that merely happens to occupy the next
+	 * revision, publishing changed canonical state as if it were our write.
+	 */
+	private ambiguousCandidate: TWLSnapshotJson | null = null
+
+	/** Whether the ambiguous candidate was an ENGINEERING (not accounting) transition. */
+	private ambiguousAdvancesEngineering = false
+
+	/**
 	 * The last revision at which the ENGINEERING state (items, selection,
 	 * dispositions) actually changed.
 	 *
@@ -459,21 +472,41 @@ export class TaskWorkLedgerCoordinator {
 		try {
 			const ack = this.store.write(candidate)
 			if (ack.sessionId !== candidate.sessionId || ack.taskId !== candidate.taskId || ack.revision !== candidate.revision) {
-				this.ambiguousCause = `acknowledgement mismatch at revision ${candidate.revision}`
+				this.markAmbiguous(`acknowledgement mismatch at revision ${candidate.revision}`, candidate, advancesEngineering)
 				return false
 			}
 			if (expectedTransitionId !== null && ack.transitionId !== expectedTransitionId) {
-				this.ambiguousCause = `acknowledgement transition mismatch at revision ${candidate.revision}`
+				this.markAmbiguous(
+					`acknowledgement transition mismatch at revision ${candidate.revision}`,
+					candidate,
+					advancesEngineering,
+				)
 				return false
 			}
 		} catch (error) {
-			this.ambiguousCause = error instanceof Error ? error.message : String(error)
+			this.markAmbiguous(error instanceof Error ? error.message : String(error), candidate, advancesEngineering)
 			return false
 		}
 		this.committed = candidate
 		this.projection = step.projection
 		if (advancesEngineering) this.engineeringRevision = candidate.revision
 		return true
+	}
+
+	/**
+	 * Record an ambiguous acknowledgement together with the EXACT candidate that
+	 * may or may not have landed, so reconciliation can recognise it.
+	 */
+	private markAmbiguous(cause: string, candidate: TWLSnapshotJson, advancesEngineering: boolean): void {
+		this.ambiguousCause = cause
+		this.ambiguousCandidate = candidate
+		this.ambiguousAdvancesEngineering = advancesEngineering
+	}
+
+	private clearAmbiguous(): void {
+		this.ambiguousCause = null
+		this.ambiguousCandidate = null
+		this.ambiguousAdvancesEngineering = false
 	}
 
 	/** True while the durable state is ambiguous and further mutation is refused. */
@@ -536,7 +569,7 @@ export class TaskWorkLedgerCoordinator {
 			if (!sameSnapshot(durable, previous)) {
 				return fail(`durable revision ${durable.revision} conflicts with the committed snapshot at that revision`)
 			}
-			this.ambiguousCause = null
+			this.clearAmbiguous()
 			return {
 				kind: "not_persisted",
 				model: previous,
@@ -547,13 +580,24 @@ export class TaskWorkLedgerCoordinator {
 		if (durable.revision !== previous.revision + 1) {
 			return fail(`durable revision ${durable.revision} is not reconcilable from committed revision ${previous.revision}`)
 		}
+		// Revision arithmetic is NOT identity. The durable state must be the EXACT
+		// candidate whose acknowledgement failed; anything else is a conflicting
+		// durable write and mutation stays blocked.
+		if (this.ambiguousCandidate === null || !sameSnapshot(durable, this.ambiguousCandidate)) {
+			return fail(
+				`durable revision ${durable.revision} is not the exact attempted candidate; conflicting durable state, mutation remains blocked`,
+			)
+		}
 		const step = await this.kernel.apply({ tag: "restore_snapshot", snapshot: durable }, null)
 		if (step.effect.kind === "refuse_transition") {
 			return fail(`kernel refused reconciliation restore: ${step.effect.violation}`)
 		}
 		this.committed = step.model
 		this.projection = step.projection
-		this.ambiguousCause = null
+		// Keep the engineering baseline consistent with what was actually adopted:
+		// an accounting-only candidate must not move it.
+		if (this.ambiguousAdvancesEngineering) this.engineeringRevision = step.model.revision
+		this.clearAmbiguous()
 		return {
 			kind: "committed",
 			model: step.model,

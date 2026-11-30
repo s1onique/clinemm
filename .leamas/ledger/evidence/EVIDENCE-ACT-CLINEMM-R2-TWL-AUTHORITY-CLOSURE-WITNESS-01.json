@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-AUTHORITY-CLOSURE-WITNESS-01",
+  "kind": "file",
+  "title": "W2 witness source: task-work-ledger.authority-closure.test.ts (filesystem real-path containment + no-authority denial + symlink escape + cross-process exclusive create / UNKNOWN owner)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.authority-closure.test.ts",
+  "sha256": "c20dec2afe3bafaa52de335b74dfd8b858fc2f26948f5eb4bf0cfd3a066bdf90",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The W2 negative controls exist and are the executed artifact behind the amendment receipt",
+  "byte_size": 7365,
+  "source_head": "cf703f6b47f13d055591bf329cde232e05adbbe9",
+  "verified": true
+}

@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { TaskWorkLedgerCoordinator, TWLIdentityError } from "../task-work-ledger/coordinator"
 import { loadTaskWorkLedgerKernel, TWLKernelUnavailableError, type TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
+import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
 import {
 	applyLedgerSuffix,
 	isTaskWorkLedgerEnabled,
@@ -55,6 +56,9 @@ function openWithStore(store: TWLSnapshotStore, overrides: Partial<Parameters<ty
 		items: [],
 		kernelPath: KERNEL_PATH,
 		store,
+		// The fixture's sessions dir IS the authorized observation boundary: an
+		// absent/empty authority authorizes nothing, so the test declares it.
+		verificationDeps: defaultVerificationDeps([sessionsDir]),
 		...overrides,
 	})
 }
@@ -502,6 +506,8 @@ describe("AMENDMENT-01 discriminators — verification authority", () => {
 			objective: "produce a falsification report",
 			completionCondition: `structure:${report}:| R1 || R2 |`,
 			sessionsDir,
+			// The fixture's sessions dir is the authorized observation boundary.
+			workspaceRoots: [sessionsDir],
 			enabled: true,
 		})
 		expect(binding).not.toBeNull()

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01-AMENDMENT-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "title": "TWL production authority closure AMENDMENT-01: W2 filesystem + writer ownership and W3 exact-candidate reconciliation closed; evidence reclassified SYNTHETIC_REAL",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PARTIAL_TWL_IMPLEMENTATION",
+  "retained_obligation": "pending",
+  "note": "PARTIAL_TWL_IMPLEMENTATION. Closed with RED-\u003eGREEN production-seam negative controls: (1) filesystem authority now denies an absent/empty authorized root set and follows real paths, so an in-workspace symlink cannot escape the workspace; (2) writer ownership treats an unreadable/incomplete/malformed lock payload as UNKNOWN and never unlinks it, reclaiming only a demonstrably dead on-host owner, validated across real processes; (3) reconciliation retains the exact attempted candidate and accepts only the exact previous snapshot or the exact attempted candidate, treating any other snapshot at either revision as conflicting durable state and keeping mutation blocked; snapshotValid additionally validates receipt identity/condition binding, revision ordering, child links and execution ownership. Evidence reclassified: the scripted-model production-runtime witness is SYNTHETIC_REAL, not LIVE; the live_qualification association was withdrawn via native authority and re-bound at class=structural, artifact and history conserved. NOTE: no TASK_WORK_LEDGER_ELM_READY_FOR_DOGFOOD claim is made. Still open: W1 (runtime completion path does not consume the ledger completion hold; evaluateCompletion has no production caller), W4 (yield_to_parent recorded/logged but not consumed at the runtime scheduling boundary), W5 (no production-session-factory compaction/lifecycle witness), W6 (no end-to-end completion-hold -\u003e authorized terminal completion witness). Elm-native NOT_EXECUTED. REC-02/05/06/09/10 acceptance stays pending."
+}

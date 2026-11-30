@@ -119,11 +119,26 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 	if (typeof snapshot.suspended !== "boolean") return false
 
 	const itemIds = new Set<string>()
+	const receiptIds = new Set<string>()
 	for (const item of snapshot.items) {
 		if (!item.itemId || itemIds.has(item.itemId)) return false
 		itemIds.add(item.itemId)
 		if (typeof item.state !== "string") return false
 		if (!Array.isArray(item.evidenceRefs) || !Array.isArray(item.chargedRoundIds)) return false
+		if (!Array.isArray(item.receipts)) return false
+		// Load-bearing: a verification receipt must belong to the item that holds
+		// it, must be bound to that item's AUTHORIZED condition, and must not be
+		// replayed under a second identity.
+		for (const receipt of item.receipts) {
+			if (!receipt.receiptId || receiptIds.has(receipt.receiptId)) return false
+			receiptIds.add(receipt.receiptId)
+			if (receipt.itemId !== item.itemId) return false
+			if (receipt.conditionId !== item.conditionId) return false
+			if (!Number.isInteger(receipt.revision) || receipt.revision > snapshot.revision) return false
+		}
+		if (!Number.isInteger(item.createdRevision) || item.createdRevision < 1) return false
+		if (!Number.isInteger(item.updatedRevision) || item.updatedRevision < item.createdRevision) return false
+		if (item.updatedRevision > snapshot.revision) return false
 	}
 	if (!itemIds.has("root")) return false
 	for (const item of snapshot.items) {
@@ -131,11 +146,18 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 		for (const dependency of item.dependencies) {
 			if (!itemIds.has(dependency)) return false
 		}
+		for (const child of item.childItemIds) {
+			const resolved = snapshot.items.find((candidate) => candidate.itemId === child)
+			if (!resolved || resolved.parentItemId !== item.itemId) return false
+		}
 	}
 	if (snapshot.activeItemId !== null) {
 		const active = snapshot.items.find((item) => item.itemId === snapshot.activeItemId)
 		if (!active) return false
 		if (active.state !== "in_progress" && active.state !== "pending") return false
+		// Execution ownership: an outstanding verification request must be attached
+		// to the item that actually owns the quantum.
+		if (active.pendingRequestRevision !== null) return false
 	}
 	return true
 }
