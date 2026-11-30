@@ -1,0 +1,32 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A / W1.C / W3 / W7)
+RED DISCRIMINATOR
+
+The focused controls were executed against the UNMODIFIED predecessor seam:
+  subject: apps/vscode/src/sdk/task-work-ledger/session-host.ts @ 9cce9a95b
+  command: git show HEAD:apps/vscode/src/sdk/task-work-ledger/session-host.ts > <path>
+           bun x vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.production-lifecycle-closure
+
+     × a required ledger disposed during execution keeps holding completion 48ms
+     ✓ a never-initialized, explicitly disabled session keeps incumbent completion semantics 1ms
+     ✓ an initialized task resumed with the opt-in removed restores instead of re-initializing 43ms
+     ✓ a durable initialization marker without a snapshot fails closed 22ms
+     ✓ a corrupt durable snapshot fails closed 20ms
+     ✓ a terminally completed ledger is not turned into a held one by disposal 31ms
+     × charges genuinely new rounds after a restore instead of treating them as replays 57ms
+     ✓ does not double-charge a replayed round inside one activation 30ms
+     ✓ does not double-charge the exact predecessor round identity after a restore 61ms
+     × names the round that reached the quantum boundary 77ms
+     × advertises the engineering revision the model-callable tool accepts 81ms
+     ✓ is not fabricated after execution is interrupted and restored 78ms
+     × a stale binding cannot mutate the successor binding's durable state 51ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a required ledger disposed during execution keeps holding completion
+ FAIL  src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > charges genuinely new rounds after a restore instead of treating them as replays
+ FAIL  src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > names the round that reached the quantum boundary
+ FAIL  src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > advertises the engineering revision the model-callable tool accepts
+ FAIL  src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A stale runtime authority > a stale binding cannot mutate the successor binding's durable state
+ Test Files  1 failed (1)
+      Tests  5 failed | 8 passed (13)
+
+GREEN after the corrections (same file of controls, corrected seam):
+  Tests 82 passed (82)  -- 7 files (69 predecessor witnesses + 13 new focused controls)

@@ -1,0 +1,17 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W8/W0)
+tested_subject: the ACT working-tree delta applied to 9cce9a95b
+source_head binding: recorded in the ledger AFTER the ACT commit (never guessed)
+
+# Elm kernel actually loaded by the executed suites (gitignored build artifact)
+07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+# production + witness files bound by this ACT
+10472cf48ac225762fda99f643a1e6bab278831bf963a664c8c497521d6bb033  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+09af607044fcb2c20b73a5e0a7de677cc7d0d921cfe80ace2181c88efffc1541  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+1e69049ec3e2d7a22ea49e67387ea56342ec39fc9fa6a03776205a7e4efbacb8  apps/vscode/src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts
+c5a4e8e03ca0f1052b2805a6a770659aa810e188bab61005e8e1492658efcdf3  apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts
+81cf87be9c76910b5f77e933289fb747b69ea942194d3c0dd06051344e884846  apps/vscode/src/sdk/cline-session-factory.ts
+894856f53344446f74a5c7c31060963c2f5f379aa9fb14ac0d0731a902afe9d5  sdk/packages/agents/src/agent-runtime.ts
+12aad624aee1c636e58d7bb0f074121b7e95427208f90d2c6226b8c0733bdb88  apps/vscode/src/sdk/canonical-event-subscription.ts
+
+# Elm sources are UNCHANGED by this ACT (no Elm delta below)

@@ -1,0 +1,47 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W8)
+command: bunx biome check (touched files)
+src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts:588:18 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    586 │ 			// Restoration is a SUSPENSION: execution does not resume implicitly.
+    587 │ 			expect(after?.suspended).toBe(true)
+  > 588 │ 			expect((await restored!.coordinator.resume()).kind).toBe("committed")
+        │ 			              ^^^^^^^^^
+    589 │ 			expect(restored!.coordinator.model().suspended).toBe(false)
+    590 │ 		})
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    586 586 │   			// Restoration is a SUSPENSION: execution does not resume implicitly.
+    587 587 │   			expect(after?.suspended).toBe(true)
+    588     │ - → → → expect((await·restored!.coordinator.resume()).kind).toBe("committed")
+        588 │ + → → → expect((await·restored?.coordinator.resume()).kind).toBe("committed")
+    589 589 │   			expect(restored!.coordinator.model().suspended).toBe(false)
+    590 590 │   		})
+  
+
+src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts:589:11 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    587 │ 			expect(after?.suspended).toBe(true)
+    588 │ 			expect((await restored!.coordinator.resume()).kind).toBe("committed")
+  > 589 │ 			expect(restored!.coordinator.model().suspended).toBe(false)
+        │ 			       ^^^^^^^^^
+    590 │ 		})
+    591 │ 	})
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    587 587 │   			expect(after?.suspended).toBe(true)
+    588 588 │   			expect((await restored!.coordinator.resume()).kind).toBe("committed")
+    589     │ - → → → expect(restored!.coordinator.model().suspended).toBe(false)
+        589 │ + → → → expect(restored?.coordinator.model().suspended).toBe(false)
+    590 590 │   		})
+    591 591 │   	})
+  
+
+Checked 4 files in 48ms. No fixes applied.
+Found 2 infos.
+exit=0

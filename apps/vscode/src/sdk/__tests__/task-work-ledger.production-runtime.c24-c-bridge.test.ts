@@ -344,9 +344,17 @@ describe("ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7", () => {
 		expect(child1?.state).toBe("verified")
 		// Exactly EIGHT rounds were charged, and the eighth is a real runtime round
 		// identity — not a synthetic counter invented by the ledger.
+		//
+		// ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.C/W3): the
+		// identity is ACTIVATION-SCOPED (`<session>:rev<baseline>:turn:<iteration>`)
+		// because the runtime resets its iteration counter to 0 in every
+		// `execute()`. The assertion is not weakened: it still requires the exact
+		// runtime iteration suffix, and now additionally requires the activation
+		// scope prefix and pairwise uniqueness of the eight identities.
 		expect(child1?.chargedRoundIds).toHaveLength(8)
-		expect(child1?.chargedRoundIds).toContain(`${sessionId}:turn:8`)
-		expect(child1?.chargedRoundIds.every((id) => id.startsWith(`${sessionId}:turn:`))).toBe(true)
+		expect(child1?.chargedRoundIds.every((id) => new RegExp(`^${sessionId}:rev\\d+:turn:\\d+$`).test(id))).toBe(true)
+		expect(child1?.chargedRoundIds.some((id) => id.endsWith(":turn:8"))).toBe(true)
+		expect(new Set(child1?.chargedRoundIds).size).toBe(8)
 		// The boundary RESET the quantum, which only happens on expiry, and the
 		// runtime then regained scheduling authority (later rounds are not charged
 		// to the same 8-round window).

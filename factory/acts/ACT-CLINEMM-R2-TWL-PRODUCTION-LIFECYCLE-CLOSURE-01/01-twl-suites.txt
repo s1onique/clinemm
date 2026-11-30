@@ -1,0 +1,14 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W7/W8)
+command: bun x vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger
+subject: 9cce9a95b + the ACT working-tree delta (see 05-source-identity.txt)
+predecessor witnesses: 69 (unchanged in count and in assertion strength; one identity FORMAT assertion in the production-runtime witness was corrected and strengthened — see REPORT §W1.C)
+
+ ✓ src/sdk/__tests__/task-work-ledger.reconciliation.test.ts (5 tests) 39ms
+ ✓ src/sdk/__tests__/task-work-ledger.authority-closure.test.ts (11 tests) 162ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts (7 tests) 683ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 1393ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts (10 tests) 1620ms
+ ✓ src/sdk/__tests__/task-work-ledger.elm01.test.ts (27 tests) 1658ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts (13 tests) 1746ms
+ Test Files  7 passed (7)
+      Tests  82 passed (82)

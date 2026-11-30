@@ -1,0 +1,11 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.C)
+Effective (non-blank, non-comment) line counts after the split:
+    403 effective /   821 raw  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+    328 effective /   392 raw  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+    321 effective /   430 raw  apps/vscode/src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts
+
+session-host.ts was 715 effective before the split (over the 500-line policy, because
+this ACT added attachment/baseline/notice logic). The model surface was split into
+ledger-tool.ts along the existing seam: the tool owns no registry, no attachment
+authority and no lifecycle state, and receives the currency predicate from the
+attachment seam. No behaviour changed: 82/82 witnesses still pass.

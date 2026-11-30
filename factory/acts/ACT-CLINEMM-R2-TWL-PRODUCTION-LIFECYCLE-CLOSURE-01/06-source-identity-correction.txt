@@ -1,0 +1,42 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W0)
+EVIDENCE-IDENTITY CORRECTION — the scheduling ACT was executed against 3ba6be84a
+
+DEFECT: the nine evidence records and the execution receipts of
+ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 recorded
+tested_source_head = 76ac6523f (ENTRY_HEAD). The implementation commit was
+3ba6be84a, and every digest in that ACT artifact set matches 3ba6be84a, not
+ENTRY_HEAD.
+
+VERIFICATION (recomputed from Git objects; no working-tree dependence):
+$ for f in <each artifact in 05-source-identity.txt>; do git show 3ba6be84a:$f | shasum -a 256; done
+
+== 76ac6523f
+a0e356578433f628e80e8b40c4a1a6dc02f887fe7abedfa9c71e5fb4ef514f85  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+9b28785595f4359f16d0150f63c32bc5d63588d85c4f32f16f8775b1d23c6fed  apps/vscode/src/sdk/cline-session-factory.ts
+12aad624aee1c636e58d7bb0f074121b7e95427208f90d2c6226b8c0733bdb88  apps/vscode/src/sdk/canonical-event-subscription.ts
+03f91960e56a875c7b5ec19cd9282bedf6a51e95c0b6e1cbcc6584b80d5b4dee  sdk/packages/agents/src/agent-runtime.ts
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  sdk/packages/agents/src/agent-runtime.completion-authority-composition.test.ts
+
+== 3ba6be84a
+81f7364138ee5ae5c42de3799837d0e7f55e6e40d737dfd98a03eab929702142  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+81cf87be9c76910b5f77e933289fb747b69ea942194d3c0dd06051344e884846  apps/vscode/src/sdk/cline-session-factory.ts
+12aad624aee1c636e58d7bb0f074121b7e95427208f90d2c6226b8c0733bdb88  apps/vscode/src/sdk/canonical-event-subscription.ts
+894856f53344446f74a5c7c31060963c2f5f379aa9fb14ac0d0731a902afe9d5  sdk/packages/agents/src/agent-runtime.ts
+9cf63dda89567a87339b831acf4208f432d1ba24b45a2c23fb11069bc9dd59b0  apps/vscode/src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts
+b6d6c5f4dde90102c5c301ee70030640d5672b7a63752faee62f381ecd114631  sdk/packages/agents/src/agent-runtime.completion-authority-composition.test.ts
+
+RESULT: identity is ESTABLISHED.
+- session-host.ts        expected 81f7364138ee5ae5...  -> matches 3ba6be84a, differs at 76ac6523f
+- cline-session-factory  expected 81cf87be9c76910b...  -> matches 3ba6be84a, differs at 76ac6523f
+- agent-runtime.ts       expected 894856f53344446f...  -> matches 3ba6be84a, differs at 76ac6523f
+- the two witness files do not exist at 76ac6523f at all (empty digest)
+- canonical-event-subscription.ts is identical at both heads
+
+The compiled kernel digest 07f08632... is a gitignored build artifact and is
+verified unchanged in the working tree; no Elm source changed in that ACT.
+
+DISPOSITION: the nine associations are withdrawn and re-bound to 3ba6be84a
+through native ledger authority. The original artifacts are NOT rewritten and
+NOT deleted; this receipt is the conserved correction. No historical commit is
+rewritten.

@@ -1,0 +1,3 @@
+ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W8)
+command: bun x tsc --noEmit   (apps/vscode)
+exit=0

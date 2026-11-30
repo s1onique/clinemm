@@ -20,15 +20,21 @@
  * HOST-ONLY and are not reachable from the model surface.
  */
 
-import { type AgentTool, createTool } from "@cline/shared"
+import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { Logger } from "@/shared/services/Logger"
 import type { TWLOpOutcome } from "./contracts"
-import type { TWLItemSpecInput } from "./coordinator"
-import type { TWLEffectJson, TWLProjectionJson, TWLWorkItemJson } from "./elm-bridge"
+import type { TWLEffectJson, TWLProjectionJson } from "./elm-bridge"
+import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { isTaskWorkLedgerEnabled } from "./projection"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
+
+/**
+ * The model-callable tool's name, re-exported from the model surface module so
+ * call sites keep importing it from the attachment seam.
+ */
+export { TASK_WORK_LEDGER_TOOL_NAME }
 
 const registry = new Map<string, TaskWorkLedgerSessionBinding>()
 
@@ -82,6 +88,29 @@ const requirement = new Map<string, TWLAttachmentRequirement>()
 interface TWLSchedulingState {
 	charge: Promise<TWLRoundDisposition | null> | null
 	notice: TWLSchedulingNotice | null
+	/**
+	 * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W3) — the committed
+	 * revision at which this execution ACTIVATION attached.
+	 *
+	 * `iteration` alone CANNOT identify a round across activations: the runtime
+	 * resets `state.iteration = 0` in every `execute()` (agent-runtime.ts), so
+	 * the first round of a restored session is again `iteration === 1`. A round
+	 * identity of `${sessionId}:turn:${iteration}` therefore makes a genuinely
+	 * NEW round after a restore indistinguishable from a REPLAYED predecessor
+	 * round, and the kernel — correctly, for a replay — refuses to charge it.
+	 *
+	 * The activation baseline is a DURABLE fact (the committed revision at
+	 * attach), not a counter:
+	 *
+	 *   - a round charged during activation A advances the durable revision, so
+	 *     activation B necessarily restores at a HIGHER revision and its
+	 *     identities cannot collide with A's;
+	 *   - if A charged nothing, no round identity of A was ever recorded, so
+	 *     there is nothing to collide with;
+	 *   - inside one activation the baseline is fixed, so a genuine replay of
+	 *     the same round keeps the same identity and is never charged twice.
+	 */
+	baselineRevision: number | null
 }
 
 interface TWLSchedulingNotice {
@@ -99,14 +128,46 @@ const schedulingStates = new Map<string, TWLSchedulingState>()
 function schedulingState(sessionId: string): TWLSchedulingState {
 	const existing = schedulingStates.get(sessionId)
 	if (existing) return existing
-	const created: TWLSchedulingState = { charge: null, notice: null }
+	const created: TWLSchedulingState = { charge: null, notice: null, baselineRevision: null }
 	schedulingStates.set(sessionId, created)
 	return created
 }
 
+/**
+ * Bind the activation baseline ONCE per binding lifetime.
+ *
+ * Called when a binding is attached (opened or restored), before any round of
+ * that activation can be charged.
+ */
+function establishActivationBaseline(sessionId: string, committedRevision: number): void {
+	const state = schedulingState(sessionId)
+	state.baselineRevision = committedRevision
+}
+
+/**
+ * Clear the TRANSIENT scheduling state of a session.
+ *
+ * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A): this deliberately
+ * does NOT erase `requirement`. The attachment requirement is AUTHORITY, not
+ * transient scheduling state: erasing it on disposal made a session that
+ * REQUIRES a ledger look like a session that never had one, which is exactly the
+ * fail-open path the completion gate must not have.
+ */
 function clearSchedulingState(sessionId: string): void {
 	schedulingStates.delete(sessionId)
-	requirement.delete(sessionId)
+}
+
+/**
+ * The exact identity of one chargeable round inside the current activation.
+ *
+ * Derived from committed durable state (see `baselineRevision`) plus the
+ * runtime's own iteration number, so two activations of the same session cannot
+ * produce the same identity for different rounds.
+ */
+function roundIdentity(sessionId: string, iteration: number): string {
+	const baseline = schedulingState(sessionId).baselineRevision
+	const scope = baseline === null ? "unbaselined" : `rev${baseline}`
+	return `${sessionId}:${scope}:turn:${iteration}`
 }
 
 /** The TWL binding attached to a session, or `undefined` when TWL is not active. */
@@ -138,6 +199,10 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 			const binding = await openTaskWorkLedgerForSession(options)
 			if (binding) {
 				registry.set(options.sessionId, binding)
+				// W3: a (re)attached binding starts a NEW execution activation,
+				// whose round identities are scoped to the committed revision it
+				// restored/initialized at.
+				establishActivationBaseline(options.sessionId, binding.coordinator.committedRevision())
 				Logger.log(
 					`[TWL] ledger attached to session ${options.sessionId} (task=${options.taskId}, restored=${binding.restored})`,
 				)
@@ -287,12 +352,45 @@ export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string
 	return taskWorkLedgerCompletionHold(sessionId)
 }
 
+/**
+ * Detach and dispose a session's ledger binding.
+ *
+ * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A). Disposal removes
+ * the in-memory EXECUTION binding; it must not remove the session's attachment
+ * REQUIREMENT. A session whose ledger was required and is now detached is NOT a
+ * session on which TWL was never enabled, and the completion gate must keep
+ * holding rather than silently authorizing incumbent completion.
+ *
+ * The requirement is therefore re-recorded as `required` with the disposal
+ * reason, and only an explicit, positive decision elsewhere (a session that was
+ * never required, or a terminally completed ledger) can let completion proceed.
+ */
 export function disposeTaskWorkLedgerBinding(sessionId: string): void {
-	clearSchedulingState(sessionId)
 	const binding = registry.get(sessionId)
-	if (!binding) return
-	binding.dispose()
-	registry.delete(sessionId)
+	const wasRequired = requirement.get(sessionId)?.required === true
+	clearSchedulingState(sessionId)
+	if (!binding) {
+		if (wasRequired) {
+			requirement.set(sessionId, { required: true, reason: "binding_absent_after_required" })
+		}
+		return
+	}
+	try {
+		// A ledger that already reached a truthful terminal completion has nothing
+		// left to hold: disposal must not turn a completed task into a held one.
+		// The REQUIREMENT is therefore cleared only on positive evidence of a
+		// conserved terminal completion.
+		if (wasRequired) {
+			if (isTerminallyCompleted(binding)) {
+				requirement.delete(sessionId)
+			} else {
+				requirement.set(sessionId, { required: true, reason: "binding_disposed" })
+			}
+		}
+	} finally {
+		binding.dispose()
+		registry.delete(sessionId)
+	}
 }
 
 /** The bounded model-facing suffix for a session, or `null` when TWL is not active. */
@@ -531,8 +629,20 @@ export async function recordTaskWorkLedgerRound(
 				disposition: outcome.effect.disposition,
 				revision: outcome.model.revision,
 				roundId: observation.roundId,
-				roundsUsed: outcome.model.quantum.roundsUsed,
-				roundLimit: outcome.model.quantum.roundLimit,
+				// ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.C).
+				//
+				// The kernel RESETS the quantum to `roundsUsed = 0` in the very
+				// transition that emits `yield_to_parent` (it hands the item back
+				// to the parent with a fresh quantum). Reading the count from the
+				// POST-commit model therefore labelled an exhausted quantum as
+				// `0/8`, i.e. it told the model that NO round had been charged when
+				// in fact the last one had just expired the bound.
+				//
+				// The label is taken from the PRE-charge committed quantum that
+				// this charge was applied to, so it names the round that actually
+				// reached the boundary.
+				roundsUsed: committed.quantum.roundsUsed + 1,
+				roundLimit: committed.quantum.roundLimit,
 			}
 		}
 		return {
@@ -568,7 +678,9 @@ export function feedTaskWorkLedgerRuntimeRound(
 	if (active === null) return { charged: false, reason: "no_active_item" }
 	const state = schedulingState(sessionId)
 	const pending = recordTaskWorkLedgerRound(sessionId, {
-		roundId: `${sessionId}:turn:${iteration}`,
+		// W3: the identity is scoped to this ACTIVATION, because the runtime's
+		// iteration counter restarts at 1 in every `execute()`.
+		roundId: roundIdentity(sessionId, iteration),
 		itemId: active,
 	})
 	state.charge = pending
@@ -657,376 +769,53 @@ export async function consumeTaskWorkLedgerSchedulingNotice(sessionId: string | 
 			"The item was returned to the parent as UNFINISHED work and remains outstanding: " +
 			"expiry is not completion, not abandonment and not cancellation, and no scope was withdrawn." +
 			outstanding +
-			` Active execution item: none. Continue productive engineering work at revision ${model.revision}: ` +
+			// ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.C).
+			//
+			// This number is what the model must send back as `expectedRevision`.
+			// The model-callable tool validates proposals against the ENGINEERING
+			// revision (round charging is an accounting observation that advances
+			// `revision` but not what the task owes), so advertising the committed
+			// `revision` here made a notice-following proposal stale BY
+			// CONSTRUCTION — every mutation was refused as `stale_proposal`.
+			` Active execution item: none. Continue productive engineering work at revision ${binding.coordinator.engineeringRevisionValue()}: ` +
 			"select the next eligible item (the same item may receive another quantum) or report a real blocker " +
 			`with \`${TASK_WORK_LEDGER_TOOL_NAME}\`.`,
 	)
+}
+
+/** Describe an operation outcome for accounting labels (no verdicts). */
+function describeOutcome(outcome: { kind: string; violation?: string; cause?: string }): string {
+	if (outcome.kind === "refused") return `refused:${outcome.violation ?? "unknown"}`
+	if (outcome.kind === "commit_failed") return `commit_failed:${outcome.cause ?? "unknown"}`
+	return outcome.kind
 }
 
 // ---------------------------------------------------------------------------
 // Model-callable tool (bounded proposals only)
 // ---------------------------------------------------------------------------
 
-export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
-
-export interface TaskWorkLedgerToolInput {
-	operation: "inspect" | "propose_breakdown" | "select" | "checkpoint" | "report_blocker" | "request_verification"
-	parentItemId?: string
-	itemId?: string
-	items?: TWLItemSpecInput[]
-	checkpointId?: string
-	summary?: string
-	evidenceRefs?: string[]
-	nextAction?: string | null
-	blockers?: string[]
-}
-
-function readString(record: Record<string, unknown>, key: string): string {
-	const value = record[key]
-	if (typeof value !== "string" || value.trim().length === 0) {
-		throw new Error(`${key} must be a non-empty string`)
-	}
-	return value
-}
-
-function readOptionalString(record: Record<string, unknown>, key: string): string | undefined {
-	const value = record[key]
-	if (value === undefined || value === null) return undefined
-	if (typeof value !== "string") {
-		throw new Error(`${key} must be a string when provided`)
-	}
-	return value
-}
-
-function readStringArray(record: Record<string, unknown>, key: string): string[] {
-	const value = record[key]
-	if (value === undefined) return []
-	if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string")) {
-		throw new Error(`${key} must be an array of strings`)
-	}
-	return value as string[]
-}
-
-function readItemSpecs(record: Record<string, unknown>): TWLItemSpecInput[] {
-	const value = record.items
-	if (!Array.isArray(value)) {
-		throw new Error("items must be an array")
-	}
-	return value.map((entry) => {
-		if (entry === null || typeof entry !== "object") {
-			throw new Error("each item must be an object")
-		}
-		const spec = entry as Record<string, unknown>
-		return {
-			itemId: readString(spec, "itemId"),
-			title: readString(spec, "title"),
-			parentItemId: readOptionalString(spec, "parentItemId") ?? null,
-			dependencies: readStringArray(spec, "dependencies"),
-			verificationCondition: readOptionalString(spec, "verificationCondition") ?? null,
-			nextAction: readOptionalString(spec, "nextAction") ?? null,
-		}
-	})
-}
-
-function readOptionalRevision(record: Record<string, unknown>): number | undefined {
-	const value = record.expectedRevision
-	if (value === undefined || value === null) return undefined
-	if (typeof value !== "number" || !Number.isInteger(value) || value < 1) {
-		throw new Error("expectedRevision must be a positive integer when provided")
-	}
-	return value
-}
-
-/** Hard bound on how many items one inspection may return. */
-const TWL_INSPECT_ITEM_LIMIT = 40
-
-interface TWLInspectedItem {
-	readonly itemId: string
-	readonly title: string
-	readonly state: string
-	readonly parentItemId: string | null
-	/** Prerequisites that are still not dispositioned. */
-	readonly unresolvedPrerequisites: string[]
-	readonly checkpoint: string | null
-	readonly nextAction: string | null
-}
-
 /**
- * Bounded, TARGETED inspection.
+ * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A) — STALE BINDING
+ * GUARD.
  *
- * Enough to choose the next item — identity, title, state, unresolved
- * prerequisites, checkpoint and next action — without dumping the canonical
- * ledger or any internal coordinator state.
+ * A binding object can outlive its registration: the task that created the tool
+ * may still hold it after the session was disposed and a SUCCESSOR binding was
+ * attached to the same session (which means the same durable sidecar). A stale
+ * caller must not mutate the successor's durable state, so every mutation that
+ * originates from a captured binding object is admitted only while that exact
+ * object is still the registered binding for its session.
  */
-function inspectItems(model: { items: TWLWorkItemJson[] }, itemId: string | undefined): TWLInspectedItem[] {
-	const byId = new Map(model.items.map((item) => [item.itemId, item]))
-	const isDispositioned = (id: string): boolean => {
-		const item = byId.get(id)
-		return item !== undefined && (item.state === "verified" || item.state === "withdrawn")
-	}
-	const project = (item: TWLWorkItemJson): TWLInspectedItem => ({
-		itemId: item.itemId,
-		title: truncateText(item.title, 160),
-		state: item.state,
-		parentItemId: item.parentItemId,
-		unresolvedPrerequisites: [...item.dependencies, ...item.blockers].filter(
-			(prerequisite) => prerequisite !== item.itemId && !isDispositioned(prerequisite),
-		),
-		checkpoint: item.checkpoint === null ? null : truncateText(item.checkpoint.summary, 200),
-		nextAction: item.nextAction === null ? null : truncateText(item.nextAction, 200),
-	})
-
-	if (itemId !== undefined) {
-		const requested = byId.get(itemId)
-		if (!requested) return []
-		const children = model.items.filter((item) => item.parentItemId === itemId)
-		return [project(requested), ...children.slice(0, TWL_INSPECT_ITEM_LIMIT - 1).map(project)]
-	}
-	return model.items
-		.filter((item) => item.state !== "verified" && item.state !== "withdrawn")
-		.slice(0, TWL_INSPECT_ITEM_LIMIT)
-		.map(project)
-}
-
-function truncateText(value: string, limit: number): string {
-	const normalized = value.replace(/\s+/g, " ").trim()
-	return normalized.length <= limit ? normalized : `${normalized.slice(0, Math.max(0, limit - 3))}...`
+function isCurrentBinding(binding: TaskWorkLedgerSessionBinding): boolean {
+	const sessionId = binding.coordinator.model().sessionId
+	return registry.get(sessionId) === binding
 }
 
 /**
- * The one stable model-callable work-ledger tool.
+ * The one stable model-callable work-ledger tool for THIS binding.
  *
- * Deliberately NOT registered through the command-policy adapter: every
- * operation is a bounded proposal against durable engineering state, it cannot
- * mutate the workspace and it cannot publish a verdict. Anything that needs
- * approval (edits, commands) continues to go through its own authority.
+ * The tool implementation lives in `ledger-tool.ts` (model surface only); the
+ * attachment seam owns the currency authority, so it is injected here.
  */
 export function createTaskWorkLedgerTool(binding: TaskWorkLedgerSessionBinding): AgentTool {
-	return createTool({
-		name: TASK_WORK_LEDGER_TOOL_NAME,
-		description:
-			"Propose work-ledger operations for this task. The ledger is the durable record of what the task still owes; " +
-			"it is owned by the host, and this tool can only PROPOSE. Operations: " +
-			'"inspect" reads the current outstanding work; ' +
-			'"propose_breakdown" adds child items under a parent item (bounded, acyclic, additive); ' +
-			'"select" makes one eligible item the active execution target; ' +
-			'"checkpoint" records a real checkpoint summary plus the next action (never invent one); ' +
-			'"report_blocker" records explicit prerequisites the item waits on; ' +
-			'"request_verification" asks the HOST to verify the item against its ORIGINAL, authorized condition. ' +
-			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, and cannot " +
-			"substitute evidence for a completion condition.",
-		inputSchema: {
-			type: "object",
-			properties: {
-				operation: {
-					type: "string",
-					enum: ["inspect", "propose_breakdown", "select", "checkpoint", "report_blocker", "request_verification"],
-				},
-				expectedRevision: {
-					type: "number",
-					description:
-						"The committed ledger revision this proposal was formed against. REQUIRED for every mutation; a stale value is refused rather than rebased. `inspect` returns the current revision.",
-				},
-				parentItemId: { type: "string", description: "Parent item for propose_breakdown." },
-				itemId: {
-					type: "string",
-					description: "Target item for select / checkpoint / report_blocker / request_verification.",
-				},
-				items: {
-					type: "array",
-					description: "Child item specs for propose_breakdown.",
-					items: {
-						type: "object",
-						properties: {
-							itemId: { type: "string" },
-							title: { type: "string" },
-							parentItemId: { type: "string" },
-							dependencies: { type: "array", items: { type: "string" } },
-							verificationCondition: {
-								type: "string",
-								description:
-									"Machine-checkable conditions: 'exists:<path>' or 'structure:<path>:<marker>|<marker>'. Any other text is treated as semantic and cannot be machine-verified.",
-							},
-							nextAction: { type: "string" },
-						},
-						required: ["itemId", "title"],
-					},
-				},
-				checkpointId: { type: "string", description: "Stable checkpoint identity for checkpoint." },
-				summary: { type: "string", description: "What was actually established. Required for checkpoint." },
-				evidenceRefs: { type: "array", items: { type: "string" } },
-				nextAction: { type: "string", description: "The real next action; omit when there is none." },
-				blockers: {
-					type: "array",
-					items: { type: "string" },
-					description: "Explicit prerequisites for report_blocker.",
-				},
-			},
-			required: ["operation"],
-		},
-		timeoutMs: 10_000,
-		retryable: false,
-		maxRetries: 0,
-		execute: async (input: unknown) => {
-			if (input === null || typeof input !== "object") {
-				return [{ ok: false, error: "task_work_ledger input must be an object" }]
-			}
-			const record = input as Record<string, unknown>
-			try {
-				return [await runLedgerProposal(binding, record)]
-			} catch (error) {
-				return [{ ok: false, error: error instanceof Error ? error.message : String(error) }]
-			}
-		},
-	})
-}
-
-async function runLedgerProposal(binding: TaskWorkLedgerSessionBinding, record: Record<string, unknown>): Promise<unknown> {
-	const operation = readString(record, "operation")
-	const coordinator = binding.coordinator
-	const committedRevision = coordinator.committedRevision()
-	// Proposals are checked against the ENGINEERING revision: round charging is an
-	// accounting observation that advances the durable revision but does not
-	// change what the task owes, and the model cannot observe a charge that
-	// commits in the same turn before its tool call runs.
-	const engineeringRevision = coordinator.engineeringRevisionValue()
-	const expectedRevision = readOptionalRevision(record)
-
-	// Every MUTATION proposal must carry the revision it was formed against.
-	// A stale proposal is REFUSED, never silently rebased onto current state.
-	if (operation !== "inspect") {
-		if (expectedRevision === undefined) {
-			return {
-				ok: false,
-				operation,
-				disposition: "refused",
-				reason: "expectedRevision is required for mutation proposals",
-				revision: committedRevision,
-				engineeringRevision,
-			}
-		}
-		if (expectedRevision !== engineeringRevision) {
-			return {
-				ok: false,
-				operation,
-				disposition: "stale_proposal",
-				reason: `proposal formed at revision ${expectedRevision}, engineering revision is ${engineeringRevision}`,
-				revision: committedRevision,
-				engineeringRevision,
-			}
-		}
-	}
-
-	const settle = (pending: Promise<TWLOpOutcome>) =>
-		settlement(operation, pending, () => coordinator.engineeringRevisionValue())
-
-	switch (operation) {
-		case "inspect":
-			return {
-				ok: true,
-				operation,
-				revision: committedRevision,
-				engineeringRevision,
-				activeItemId: coordinator.model().activeItemId,
-				projection: binding.projection(),
-				items: inspectItems(coordinator.model(), readOptionalString(record, "itemId")),
-			}
-		case "propose_breakdown": {
-			const parentItemId = readOptionalString(record, "parentItemId") ?? "root"
-			const items = readItemSpecs(record)
-			return await settle(coordinator.proposeBreakdown(parentItemId, items))
-		}
-		case "select": {
-			const itemId = readString(record, "itemId")
-			return await settle(coordinator.selectItem(itemId))
-		}
-		case "checkpoint": {
-			const itemId = readString(record, "itemId")
-			const checkpointId = readString(record, "checkpointId")
-			const summary = readString(record, "summary")
-			const evidenceRefs = readStringArray(record, "evidenceRefs")
-			const nextAction = readOptionalString(record, "nextAction") ?? null
-			return await settle(coordinator.checkpoint(itemId, checkpointId, summary, evidenceRefs, nextAction))
-		}
-		case "report_blocker": {
-			const itemId = readString(record, "itemId")
-			const blockers = readStringArray(record, "blockers")
-			return await settle(coordinator.block(itemId, blockers))
-		}
-		case "request_verification": {
-			const itemId = readString(record, "itemId")
-			return await settle(binding.verifyItem(itemId))
-		}
-		default:
-			return {
-				ok: false,
-				disposition: "refused",
-				reason: `unsupported operation: ${operation}`,
-				revision: committedRevision,
-			}
-	}
-}
-
-/**
- * Report the ACTUAL disposition of a proposal.
- *
- * A refused or failed commit is reported as such — never as an optimistic
- * success — and the authoritative committed revision is always included.
- */
-async function settlement(
-	operation: string,
-	pending: Promise<TWLOpOutcome>,
-	engineeringRevision: () => number,
-): Promise<unknown> {
-	const outcome = await pending
-	const revision = outcome.kind === "commit_failed" ? outcome.committedRevision : outcome.model.revision
-	// The model forms its NEXT proposal against this value.
-	const engineeringRevisionAfter = engineeringRevision()
-	switch (outcome.kind) {
-		case "committed":
-			return {
-				ok: true,
-				operation,
-				disposition: "committed",
-				revision,
-				engineeringRevision: engineeringRevisionAfter,
-				effect: outcome.effect,
-				projection: outcome.projection,
-			}
-		case "not_persisted":
-			return {
-				ok: true,
-				operation,
-				disposition: "no_effect",
-				revision,
-				engineeringRevision: engineeringRevisionAfter,
-				effect: outcome.effect,
-				projection: outcome.projection,
-			}
-		case "refused":
-			return {
-				ok: false,
-				operation,
-				disposition: "refused",
-				reason: outcome.violation,
-				revision,
-				engineeringRevision: engineeringRevisionAfter,
-				projection: outcome.projection,
-			}
-		case "commit_failed":
-			return {
-				ok: false,
-				operation,
-				disposition: "commit_failed",
-				reason: outcome.cause,
-				revision,
-				engineeringRevision: engineeringRevisionAfter,
-			}
-	}
-}
-
-function describeOutcome(outcome: { kind: string; violation?: string; cause?: string }): string {
-	if (outcome.kind === "refused") return `refused:${outcome.violation ?? "unknown"}`
-	if (outcome.kind === "commit_failed") return `commit_failed:${outcome.cause ?? "unknown"}`
-	return outcome.kind
+	return buildTaskWorkLedgerTool(binding, () => isCurrentBinding(binding))
 }
