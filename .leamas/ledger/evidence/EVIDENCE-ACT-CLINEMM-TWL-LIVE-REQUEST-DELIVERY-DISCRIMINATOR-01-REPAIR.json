@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01-REPAIR",
+  "kind": "file",
+  "title": "ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01: real-production-seam RED/GREEN witness, necessity-by-revert and conservation receipts for the effective-hook composition repair",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01/result.json",
+  "sha256": "8de05ebdde0a76614ecc2fe76054fdc5927a47fd4dcc2190f1980fc168ff9469",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3091,
+  "source_head": "fcebc8bac56455ba0073a5242e01799b15d38a64",
+  "verified": true
+}

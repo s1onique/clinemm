@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 109,
+  "revision": 110,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -419,6 +419,11 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime, carries the current mutation token, follows a host-owned owner change, and adds nothing when TWL is disabled (wire delivery remains an open live obligation)"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01-REPAIR",
+      "quality": "verified",
+      "class": "structural"
     }
   ],
   "provenance": {
