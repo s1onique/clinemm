@@ -222,6 +222,20 @@ ran.
   `host-assurance-authority.test.ts` (the root may be attested by one intent; the
   machine-checkable child stays outstanding and the ledger cannot complete).
 
+## Commit identity
+
+| Fact | Value |
+| --- | --- |
+| Correction commit (source, tests, ACT document, this evidence) | `7d3cac852c535f7e17f4de9d039b3fa6421cd3e5` |
+| Tree of that commit | `9e6056ad9a14b1aa243fb38080bbb5339e7f7a0e` |
+| ENTRY HEAD | `41e4fc9aabc1bddee6139b0b28e9eadfcd02d5dd` |
+
+This identity section was added in the FWL handoff commit, which also records the
+ledger evidence binding and the REC-06 checkpoint; the digests in "Source
+identity" are of the files **as committed in the correction commit** and were
+recomputed after the commit hooks (biome `--write --staged`) ran and matched
+exactly.
+
 ## Remaining LIVE obligations (not claimed as discharged)
 
 1. Live-model effectiveness of the repaired protocol — not claimed; only a

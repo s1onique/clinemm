@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-WITNESS-SOURCE",
+  "kind": "file",
+  "title": "Engineering-intent protocol witness source (14 witnesses; 11 fail on the predecessor)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts",
+  "sha256": "772d41f83c8934a70a0c9c6979d3b11655b8808149b83ff609aedca7a5342131",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 36817,
+  "source_head": "7d3cac852c535f7e17f4de9d039b3fa6421cd3e5",
+  "verified": true
+}
