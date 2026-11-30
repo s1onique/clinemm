@@ -118,6 +118,20 @@ function readOptionalRevision(record: Record<string, unknown>): number | undefin
 }
 
 /**
+ * Read an optional boolean flag (currently `complete` on `inspect`).
+ *
+ * A non-boolean value is refused rather than coerced: a flag that silently
+ * becomes `false` would hide the difference between "not requested" and "asked
+ * for the authoritative text and silently did not get it".
+ */
+function readOptionalBoolean(record: Record<string, unknown>, key: string): boolean | undefined {
+	const value = record[key]
+	if (value === undefined || value === null) return undefined
+	if (typeof value !== "boolean") throw new Error(`${key} must be a boolean when provided`)
+	return value
+}
+
+/**
  * Bounded, MODEL-FACING view of the committed projection
  * (ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 W4).
  *
@@ -137,7 +151,14 @@ const TWL_MODEL_OUTSTANDING_LIMIT = 12
 function boundedProjection(projection: TWLProjectionJson): Record<string, unknown> {
 	const objective = projection.activeObjective
 	return {
-		revision: projection.revision,
+		// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W3).
+		//
+		// This nested field used to be called `revision`, which made a SECOND
+		// revision identity visible inside a result whose top-level `revision` is
+		// the mutation token. The durable counter is now named for what it is
+		// (`ledgerRevision`) at every level, so exactly one value can look like the
+		// token a model must send back.
+		ledgerRevision: projection.revision,
 		activeObjective: objective === null ? null : truncateText(objective, TWL_MODEL_OBJECTIVE_MAX_CHARS),
 		activeObjectiveChars: objective === null ? 0 : objective.length,
 		activeObjectiveTruncated: objective !== null && objective.length > TWL_MODEL_OBJECTIVE_MAX_CHARS,
@@ -154,6 +175,32 @@ function boundedProjection(projection: TWLProjectionJson): Record<string, unknow
 			.slice(0, TWL_MODEL_OUTSTANDING_LIMIT)
 			.map((item) => truncateText(item, 120)),
 		mandatoryOutstandingCount: projection.mandatoryOutstanding.length,
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W4) — the
+ * INTENTIONAL retrieval path for everything routine results bound.
+ *
+ * Routine results stay bounded (the objective excerpt, item titles and next
+ * actions are truncated), so a model that read a compacted conversation had no
+ * way to recover an obligation or a completion condition past the cut. That
+ * made the bound safe for byte cost but lossy for OBJECTIVE CONSERVATION:
+ * authority that is not retrievable is not authority the model can honour.
+ *
+ * `inspect` with `complete: true` returns the UNTRUNCATED objective and, per
+ * item, the untruncated title, the authorized verification condition and the
+ * untruncated checkpoint/next action. It is opt-in and scoped to the bounded
+ * item set, so no routine result is amplified.
+ */
+function completeProjection(projection: TWLProjectionJson): Record<string, unknown> {
+	return {
+		...boundedProjection(projection),
+		activeObjective: projection.activeObjective,
+		activeObjectiveTruncated: false,
+		currentItem: projection.currentItem,
+		currentCheckpoint: projection.currentCheckpoint,
+		mandatoryOutstanding: [...projection.mandatoryOutstanding],
 	}
 }
 
@@ -196,6 +243,8 @@ interface TWLInspectedItem {
 	readonly attested: boolean
 	/** True when the effective policy lets an attestation dispose of it. */
 	readonly attestationAvailable: boolean
+	/** The AUTHORIZED completion condition, untruncated (complete inspection only). */
+	readonly verificationCondition?: string | null
 }
 
 /**
@@ -212,6 +261,7 @@ interface TWLInspectedItem {
 function inspectItems(
 	model: { items: TWLWorkItemJson[]; completionPolicy: string },
 	itemId: string | undefined,
+	complete = false,
 ): TWLInspectedItem[] {
 	const byId = new Map(model.items.map((item) => [item.itemId, item]))
 	const isDispositioned = (id: string): boolean => {
@@ -220,18 +270,22 @@ function inspectItems(
 	}
 	const project = (item: TWLWorkItemJson): TWLInspectedItem => ({
 		itemId: item.itemId,
-		title: truncateText(item.title, 160),
+		// Complete inspection returns the AUTHORITATIVE text: an obligation that
+		// cannot be read in full cannot be honoured.
+		title: complete ? item.title : truncateText(item.title, 160),
 		state: item.state,
 		parentItemId: item.parentItemId,
 		unresolvedPrerequisites: [...item.dependencies, ...item.blockers].filter(
 			(prerequisite) => prerequisite !== item.itemId && !isDispositioned(prerequisite),
 		),
-		checkpoint: item.checkpoint === null ? null : truncateText(item.checkpoint.summary, 200),
-		nextAction: item.nextAction === null ? null : truncateText(item.nextAction, 200),
+		checkpoint:
+			item.checkpoint === null ? null : complete ? item.checkpoint.summary : truncateText(item.checkpoint.summary, 200),
+		nextAction: item.nextAction === null ? null : complete ? item.nextAction : truncateText(item.nextAction, 200),
 		assurance: item.assuranceRequirement,
 		attested: item.state === "attested",
 		attestationAvailable:
 			item.assuranceRequirement === "semantic_attestation" && model.completionPolicy === "semantic_attestation_authorized",
+		...(complete ? { verificationCondition: item.verificationCondition } : {}),
 	})
 
 	if (itemId !== undefined) {
@@ -278,10 +332,13 @@ export function buildTaskWorkLedgerTool(
 			'"attest_completion" states a bounded, evidence-backed completion account for an item whose authorized ' +
 			"condition is SEMANTIC (only available when the host policy authorizes semantic attestation and the item " +
 			"is declared semantic — a host-verification obligation can never be attested). " +
-			"ARGUMENTS ARE PER OPERATION — inspect: none; propose_breakdown: parentItemId, items; select: itemId; " +
+			"ARGUMENTS ARE PER OPERATION — inspect: none (optional `itemId` to scope the subtree; optional " +
+			"`complete: true` to retrieve the UNTRUNCATED objective, item titles and authorized completion " +
+			"conditions); propose_breakdown: parentItemId, items; select: itemId; " +
 			"checkpoint: itemId, checkpointId, summary; report_blocker: itemId, blockers; request_verification: itemId; " +
 			"attest_completion: itemId, account, evidenceRefs. Every operation EXCEPT inspect also requires " +
-			"expectedRevision. A missing argument refuses the proposal; it is never defaulted. " +
+			"expectedRevision. An argument listed for an operation is REQUIRED for it; the only defaulted argument " +
+			"is propose_breakdown's parentItemId (the root item). " +
 			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, cannot grant " +
 			"itself completion authority, and cannot substitute evidence for a completion condition.",
 		inputSchema: {
@@ -304,11 +361,20 @@ export function buildTaskWorkLedgerTool(
 					description:
 						"The mutation token: send back the `revision` value from your most recent `inspect` or mutation result. REQUIRED for every operation except inspect; a value that is not the current token is refused as a stale proposal and is never rebased. `ledgerRevision` in results is the informational durable counter (it also advances for round accounting) and must NOT be sent here.",
 				},
-				parentItemId: { type: "string", description: 'Parent item for propose_breakdown (defaults to "root").' },
+				parentItemId: {
+					type: "string",
+					description:
+						"Parent item for propose_breakdown. This is the ONLY defaulted argument: omit it to break down the root item.",
+				},
 				itemId: {
 					type: "string",
 					description:
-						"Target item for select / checkpoint / report_blocker / request_verification / attest_completion.",
+						"Target item for select / checkpoint / report_blocker / request_verification / attest_completion. On inspect, scopes the returned items to this item and its children.",
+				},
+				complete: {
+					type: "boolean",
+					description:
+						"inspect only: retrieve the UNTRUNCATED objective plus, per item, the untruncated title, the authorized verificationCondition and the untruncated checkpoint / next action. Routine results are bounded excerpts; use this when an obligation truncated past its first characters or the objective was lost to compaction.",
 				},
 				items: {
 					type: "array",
@@ -360,7 +426,7 @@ export function buildTaskWorkLedgerTool(
 					type: "array",
 					items: { type: "string" },
 					description:
-						"Evidence references for checkpoint / attest_completion. Each entry NAMES one artifact a read-only tool actually produced — it is a path, not a description: workspace-relative ('src/app.ts'), absolute inside the workspace, or anchored ('src/app.ts#L12-L20'). Prose, tool names and narrative summaries ('git rev-parse HEAD = …; status clean') are NOT resolvable and the attestation is refused with the unusable references named. Obtain evidence with ordinary read-only tools first, then cite the paths they showed.",
+						"Evidence references for checkpoint / attest_completion. Each entry NAMES one artifact a read-only tool actually produced — it is a path, not a description: workspace-relative ('src/app.ts'), absolute inside the workspace, or anchored ('src/app.ts#L12-L20', where the anchor is an UNVERIFIED citation of the lines you looked at, not a claim the host checks). Paths may contain spaces. Prose, tool names and narrative summaries ('git rev-parse HEAD = …; status clean') are NOT paths and the attestation is refused with the unusable references named. A reference that names two different artifacts (ambiguous) is refused too. Obtain evidence with ordinary read-only tools first, then cite the paths they showed.",
 				},
 				nextAction: { type: "string", description: "The real next action; omit when there is none." },
 				blockers: {
@@ -429,7 +495,14 @@ async function runLedgerProposal(
 				disposition: "stale_proposal",
 				reason: `proposal formed at revision ${expectedRevision}, the current mutation token is ${engineeringRevision}`,
 				...mutationToken(engineeringRevision, committedRevision),
-				nextStep: `Re-issue the same proposal with expectedRevision: ${engineeringRevision}.`,
+				// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W3).
+				//
+				// A stale proposal means the ENGINEERING state moved: the mutation it
+				// was formed against may no longer be the right mutation at all. Telling
+				// the model to resend the same payload with a new token would replay a
+				// decision made against superseded state — the model must look first.
+				nextStep:
+					'Inspect the current ledger state (`operation: "inspect"`), reconsider whether this mutation is still the right one for the work that is actually outstanding, and resubmit only if it still is. Do not resend the same proposal unchanged.',
 			}
 		}
 	}
@@ -444,8 +517,15 @@ async function runLedgerProposal(
 				operation,
 				...mutationToken(engineeringRevision, committedRevision),
 				activeItemId: coordinator.model().activeItemId,
-				projection: boundedProjection(binding.projection()),
-				items: inspectItems(coordinator.model(), readOptionalString(record, "itemId")),
+				projection:
+					readOptionalBoolean(record, "complete") === true
+						? completeProjection(binding.projection())
+						: boundedProjection(binding.projection()),
+				items: inspectItems(
+					coordinator.model(),
+					readOptionalString(record, "itemId"),
+					readOptionalBoolean(record, "complete") === true,
+				),
 			}
 		case "propose_breakdown": {
 			const parentItemId = readOptionalString(record, "parentItemId") ?? "root"
@@ -490,7 +570,10 @@ async function runLedgerProposal(
 				ok: false,
 				disposition: "refused",
 				reason: `unsupported operation: ${operation}`,
-				revision: committedRevision,
+				// The mutation token and the durable counter are reported the same way
+				// everywhere, so an unsupported operation cannot leak the durable
+				// counter as if it were the token.
+				...mutationToken(engineeringRevision, committedRevision),
 			}
 	}
 }

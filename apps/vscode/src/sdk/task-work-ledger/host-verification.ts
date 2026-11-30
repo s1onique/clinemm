@@ -129,75 +129,162 @@ export function pathWithinRoots(candidate: string, roots: readonly string[]): bo
 }
 
 /**
- * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (W2) — the EVIDENCE REFERENCE
- * FORM.
+ * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W2) — ARTIFACT
+ * RESOLUTION, SHARED BY MACHINE VERIFICATION AND SEMANTIC EVIDENCE.
  *
- * The accepted form is a PATH that a read-only engineering tool actually
- * produced, optionally carrying a line anchor:
+ * The previous amendment routed `exists`, `readText` AND `resolveEvidenceRef`
+ * through one whitespace-rejecting, anchor-stripping parser. That silently
+ * changed MACHINE-VERIFICATION semantics: an existing absolute artifact whose
+ * path contains a space stopped verifying, and a relative reference that existed
+ * under two authorized roots resolved to whichever root came first.
  *
- *   `src/app.ts`                 workspace-relative (how `read_files` names it)
- *   `/ws/src/app.ts`             absolute, inside an authorized root
- *   `src/app.ts#L12-L20`         the same path plus the observed line range
+ * The repair separates the two questions:
  *
- * Why relative resolution is part of the AUTHORITY BOUNDARY and not a
- * convenience: the ordinary read-only tooling (`read_files`, `run_commands`)
- * names artifacts relative to the workspace root, while `path.resolve` inside
- * the extension host resolves against the HOST process cwd. Resolving evidence
- * references only as absolute paths therefore made every reference an ordinary
- * read-only audit could obtain unresolvable — a missing production connection,
- * not a model error. Resolution stays bounded by the SAME authorized roots, and
- * the real-path containment check is unchanged, so nothing outside the
- * workspace becomes admissible.
+ *   1. WHICH ARTIFACT does this name?  -> `resolveArtifactPath`.
+ *      Shared, because the authority boundary is the same for both: containment
+ *      in an authorized root, decided on the REAL path after following links.
+ *      The name is used as given, so no character is silently removed.
  *
- * What stays INADMISSIBLE:
+ *   2. IS THE NAME A PATH AT ALL?  -> `parseEvidenceReference`, used ONLY for
+ *      semantic evidence references, where an optional trailing line anchor is
+ *      accepted as a CITATION of where the model looked.
  *
- *   - prose ("git rev-parse HEAD = 42de65…; git status empty"),
- *   - tool names, claims and narrative summaries,
- *   - anything resolving outside the authorized roots.
+ * Resolution rules, in order:
  *
- * A reference is NAMED or it is not evidence. Whitespace is the discriminator:
- * a described observation is never a path, so it is refused rather than
- * heuristically interpreted.
+ *   - an absolute name is used verbatim;
+ *   - a relative name is resolved against each authorized root (how the ordinary
+ *     read-only tooling names artifacts), because the extension host's own cwd is
+ *     not the workspace;
+ *   - candidates are REAL-path de-duplicated; when two DISTINCT real artifacts
+ *     answer the same name the reference is AMBIGUOUS and is refused, never
+ *     resolved by picking a root;
+ *   - a name that resolves to no existing artifact resolves to nothing.
+ *
+ * Containment, traversal and symlink escape are unchanged: an empty root set
+ * authorizes nothing, `..` is not a descendant, and a link pointing outside the
+ * roots is outside.
  */
-export function resolveEvidencePath(ref: string, roots: readonly string[]): string | null {
-	if (roots.length === 0) return null
+export type TWLArtifactResolution =
+	| { readonly kind: "resolved"; readonly path: string }
+	| { readonly kind: "ambiguous"; readonly paths: readonly string[] }
+	| { readonly kind: "none" }
+
+/**
+ * A line anchor is a CITATION, never a verified fact.
+ *
+ * Nothing in this module reads the cited range, so an anchor can never
+ * contribute to a verdict. `verified: false` makes that structural rather than a
+ * comment: a caller that displays the range must display it as an unverified
+ * citation annotation.
+ */
+export interface TWLEvidenceAnchor {
+	readonly start: number
+	readonly end: number
+	readonly verified: false
+}
+
+const EVIDENCE_ANCHOR_PATTERN = /#L(\d+)(?:-L?(\d+))?$/
+/**
+ * Split an evidence reference into its artifact name and its optional anchor.
+ *
+ * Returns `null` when the reference is unusable (empty) or the anchor is
+ * structurally impossible (`#L0`, `#L20-L12`). A reference without an anchor is
+ * returned verbatim, so path characters are never dropped.
+ */
+export function parseEvidenceReference(ref: string): { readonly path: string; readonly anchor: TWLEvidenceAnchor | null } | null {
 	const trimmed = ref.trim()
 	if (trimmed.length === 0) return null
-	if (/\s/.test(trimmed)) return null
-	const anchor = /#L\d+(?:-L?\d+)?$/.exec(trimmed)
-	const raw = anchor === null ? trimmed : trimmed.slice(0, anchor.index)
-	if (raw.length === 0) return null
-	if (path.isAbsolute(raw)) {
-		return pathWithinRoots(raw, roots) ? raw : null
+	const match = EVIDENCE_ANCHOR_PATTERN.exec(trimmed)
+	if (match === null) return { path: trimmed, anchor: null }
+	const start = Number.parseInt(match[1], 10)
+	const end = match[2] === undefined ? start : Number.parseInt(match[2], 10)
+	if (!Number.isInteger(start) || !Number.isInteger(end)) return null
+	if (start < 1 || end < start) return null
+	const head = trimmed.slice(0, match.index)
+	if (head.length === 0) return null
+	return { path: head, anchor: { start, end, verified: false } }
+}
+
+function candidateNames(pathPart: string, roots: readonly string[]): string[] {
+	if (path.isAbsolute(pathPart)) {
+		return pathWithinRoots(pathPart, roots) ? [pathPart] : []
 	}
+	const candidates: string[] = []
 	for (const root of roots) {
-		const candidate = path.resolve(root, raw)
-		if (pathWithinRoots(candidate, roots)) return candidate
+		const candidate = path.resolve(root, pathPart)
+		if (pathWithinRoots(candidate, roots)) candidates.push(candidate)
 	}
-	return null
+	return candidates
+}
+
+/** Resolve a NAME to the one existing artifact it identifies, or explain why not. */
+export function resolveArtifactPath(candidate: string, roots: readonly string[]): TWLArtifactResolution {
+	if (roots.length === 0) return { kind: "none" }
+	const trimmed = candidate.trim()
+	if (trimmed.length === 0) return { kind: "none" }
+	const existing: string[] = []
+	const realPaths = new Set<string>()
+	for (const name of candidateNames(trimmed, roots)) {
+		if (!fs.existsSync(name)) continue
+		const real = resolveRealPath(name)
+		if (real === null) continue
+		if (realPaths.has(real)) continue
+		realPaths.add(real)
+		existing.push(name)
+	}
+	if (existing.length === 0) return { kind: "none" }
+	if (existing.length > 1) return { kind: "ambiguous", paths: existing }
+	return { kind: "resolved", path: existing[0] }
+}
+
+/**
+ * The full resolution of an EVIDENCE REFERENCE (artifact plus its unverified
+ * anchor, when present).
+ *
+ * The literal reference is tried FIRST, so an artifact whose name genuinely
+ * contains `#L12` is never reinterpreted. Only when the literal name identifies
+ * nothing is the trailing anchor treated as a citation and the artifact resolved
+ * from its head. An ambiguous name stays ambiguous.
+ */
+export function resolveEvidenceArtifact(
+	ref: string,
+	roots: readonly string[],
+): TWLArtifactResolution & { readonly anchor?: TWLEvidenceAnchor } {
+	const literal = resolveArtifactPath(ref, roots)
+	if (literal.kind !== "none") return literal
+	const parsed = parseEvidenceReference(ref)
+	if (parsed === null || parsed.anchor === null) return literal
+	const anchored = resolveArtifactPath(parsed.path, roots)
+	if (anchored.kind === "resolved") return { ...anchored, anchor: parsed.anchor }
+	return anchored
+}
+
+/** Resolve an EVIDENCE REFERENCE to the one artifact it cites (or `null`). */
+export function resolveEvidencePath(ref: string, roots: readonly string[]): string | null {
+	const resolution = resolveEvidenceArtifact(ref, roots)
+	return resolution.kind === "resolved" ? resolution.path : null
 }
 
 export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHostVerificationDeps {
 	const roots = Object.freeze([...(allowedRoots ?? [])])
 	return {
 		allowedRoots: roots,
-		exists: (candidate) => {
-			const resolved = resolveEvidencePath(candidate, roots)
-			return resolved !== null && fs.existsSync(resolved)
-		},
+		// MACHINE VERIFICATION: the accepted contract is presence of the named
+		// artifact inside an authorized root. The name is used as given (spaces and
+		// `#` survive) and it is never guessed when two artifacts answer to it.
+		exists: (candidate) => resolveArtifactPath(candidate, roots).kind === "resolved",
 		readText: (candidate) => {
-			const resolved = resolveEvidencePath(candidate, roots)
-			if (resolved === null) return null
+			const resolution = resolveArtifactPath(candidate, roots)
+			if (resolution.kind !== "resolved") return null
 			try {
-				return fs.readFileSync(resolved, "utf8")
+				return fs.readFileSync(resolution.path, "utf8")
 			} catch {
 				return null
 			}
 		},
-		resolveEvidenceRef: (ref) => {
-			const resolved = resolveEvidencePath(ref, roots)
-			return resolved !== null && fs.existsSync(resolved)
-		},
+		// SEMANTIC EVIDENCE REFERENCES: the same authority boundary, plus the
+		// optional line anchor treated as an unverified citation.
+		resolveEvidenceRef: (ref) => resolveEvidenceArtifact(ref, roots).kind === "resolved",
 	}
 }
 
@@ -313,7 +400,14 @@ export function verifyItemContract(
 			if (unresolved.length > 0) {
 				return verdict("unverified", `evidence references unresolved: ${unresolved.join(", ")}`)
 			}
-			return verdict("verified", `evidence references resolve (${contract.refs.length})`)
+			// A resolved reference proves the ARTIFACT exists inside an authorized
+			// root. A `#L..` anchor is a citation of where the model looked and is
+			// never checked against the file, so it cannot establish the truth of
+			// the cited range — the cause says so instead of implying it.
+			return verdict(
+				"verified",
+				`evidence references resolve (${contract.refs.length}); line anchors, if any, are unverified citations`,
+			)
 		}
 		case "semantic_claim": {
 			// Structural success must never stand in for semantic correctness.

@@ -210,7 +210,13 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 		})
 		expect(stale.disposition).toBe("stale_proposal")
 		expect(stale.revision).toBe(currentToken)
-		expect(String(stale.nextStep)).toContain(`expectedRevision: ${currentToken}`)
+		// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W3): the
+		// refusal instructs INSPECTION AND RECONSIDERATION, never an unconditional
+		// resubmission of the same payload against superseded state.
+		expect(String(stale.nextStep)).toMatch(/inspect/i)
+		expect(String(stale.nextStep)).toMatch(/reconsider/i)
+		expect(String(stale.nextStep)).not.toMatch(/re-issue the same proposal/i)
+		expect(String(stale.nextStep)).not.toContain(`expectedRevision: ${currentToken}`)
 
 		// The refusal never substitutes the current revision for the stale
 		// proposal: nothing was committed under a rebased revision.

@@ -30,7 +30,7 @@ import {
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "./contracts"
-import type { TWLEffectJson, TWLProjectionJson } from "./elm-bridge"
+import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
@@ -175,6 +175,28 @@ interface TWLSchedulingState {
 	 *     the same round keeps the same identity and is never charged twice.
 	 */
 	baselineRevision: number | null
+	/**
+	 * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W1) — the
+	 * scheduling BOUNDARY currently observed.
+	 *
+	 * A boundary is "no active item while eligible work is outstanding". It begins
+	 * at `ownerlessSince` (a runtime turn ordinal) and ends when an item takes the
+	 * quantum. `continuationAttempted` records that the ONE permitted automatic
+	 * continuation for that boundary has been attempted, so a refusal is never
+	 * retried and automatic continuation cannot become a scheduler.
+	 */
+	ownerlessSince: number | null
+	continuationAttempted: boolean
+	/**
+	 * How many scheduling boundaries this activation has CLOSED.
+	 *
+	 * Only the BOOTSTRAP boundary (ordinal 0) may end its grace early when the
+	 * model has checkpointed the unowned root: that checkpoint is the model
+	 * DEMONSTRATING that the root is the work it is doing, which the incumbent
+	 * bootstrap behaviour honoured. After the first boundary, every boundary gets
+	 * the full grace so the scheduling notice is actually delivered to the model.
+	 */
+	boundaryOrdinal: number
 }
 
 interface TWLSchedulingNotice {
@@ -192,7 +214,14 @@ const schedulingStates = new Map<string, TWLSchedulingState>()
 function schedulingState(sessionId: string): TWLSchedulingState {
 	const existing = schedulingStates.get(sessionId)
 	if (existing) return existing
-	const created: TWLSchedulingState = { charge: null, notice: null, baselineRevision: null }
+	const created: TWLSchedulingState = {
+		charge: null,
+		notice: null,
+		baselineRevision: null,
+		ownerlessSince: null,
+		continuationAttempted: false,
+		boundaryOrdinal: 0,
+	}
 	schedulingStates.set(sessionId, created)
 	return created
 }
@@ -206,6 +235,11 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 function establishActivationBaseline(sessionId: string, committedRevision: number): void {
 	const state = schedulingState(sessionId)
 	state.baselineRevision = committedRevision
+	// A new activation is a new scheduling history: no boundary, no automatic
+	// continuation, and the bootstrap boundary is again the first one.
+	state.ownerlessSince = null
+	state.continuationAttempted = false
+	state.boundaryOrdinal = 0
 }
 
 /**
@@ -685,48 +719,94 @@ export interface TWLRoundDisposition {
 }
 
 /**
- * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (W3) — HOST-OWNED INITIAL
- * SCHEDULING, BOUNDED.
+ * ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W1) —
+ * HOST-OWNED CONTINUATION OF ELIGIBLE WORK, BOUNDED.
  *
- * The observed live state was: a mandatory ROOT obligation outstanding,
+ * The live state was: a mandatory ROOT obligation outstanding,
  * `activeItemId === null`, ordinary model/runtime execution continuing, and ZERO
- * charged rounds across 22 invocations. `feedTaskWorkLedgerRuntimeRound`
- * correctly refuses to charge a round to a fabricated item, so with no
- * scheduling owner the runtime executed entirely OUTSIDE the ledger's
- * accounting. Absent ownership is therefore an ILLEGITIMATE no-active-item state
- * when it can be established.
+ * charged rounds across 22 invocations. The previous repair closed only the
+ * BOOTSTRAP case (an unstarted root, no charged round yet), so its guard
+ * `chargedRoundIds.length > 0` made every state after the FIRST quantum expiry
+ * permanently ownerless: the model could keep issuing ordinary engineering turns
+ * forever and never be charged, simply by never selecting.
  *
  * No-active-item states, classified:
  *
  *   LEGITIMATE (never touched here):
  *     - the ledger is suspended (explicit resume required);
  *     - the ledger is terminal;
- *     - an item owns the obligation but is awaiting verification;
- *     - a quantum expired and the MODEL must choose the next item;
- *     - the MODEL has decomposed the root: selection between its children is a
- *       model decision and is never preempted.
+ *     - an item is awaiting verification (the host owes that verdict);
+ *     - eligible work is blocked on unresolved prerequisites;
+ *     - the bounded scheduling grace after a boundary has not elapsed.
  *
  *   ILLEGITIMATE (repaired here):
- *     - the root obligation was never started AND the model has already had one
- *       ordinary turn to choose, yet no owner exists. Unbounded, this lets the
- *       runtime execute forever unaccounted simply by never selecting.
+ *     - eligible mandatory engineering work is outstanding, no item owns the
+ *       quantum, and the MODEL has had the full grace to choose without doing so.
+ *       Unbounded, this lets the runtime execute forever unaccounted.
  *
- * The repair is BOUNDED CONTINUATION, using the EXISTING kernel transition
- * (`select_item`) — no second scheduler, no new lifecycle state, no second
- * reducer:
+ * The repair is BOUNDED CONTINUATION through the EXISTING kernel transition
+ * (`select_item`) — no second scheduler, no new lifecycle state, no reducer:
  *
- *   - it never fires during the bounded grace (the first three ordinary turns),
- *     so the model's own decomposition + selection always wins the bootstrap
- *     race; a model that checkpoints the ROOT while nothing is active has
- *     demonstrably targeted the root and ends the grace early;
- *   - it never fires once the ledger carries any trace of execution (a charged
- *     round, a checkpoint, a yield) — after a quantum expiry ownership stays the
- *     model's decision;
- *   - it never fires for suspended, terminal, blocked or awaiting-verification
- *     work;
- *   - a refusal is not retried: repeated automatic attempts must not become a
- *     scheduler.
+ *   - it never fires during the grace (`TWL_SCHEDULING_GRACE_TURNS` ordinary
+ *     turns from the moment the boundary was observed), so the model's own
+ *     decomposition and selection always win;
+ *   - it never fires while an item is active, so a valid model choice is never
+ *     preempted;
+ *   - it never resumes suspended, terminal, blocked or awaiting-verification
+ *     work — only items the kernel already considers engineering-eligible;
+ *   - a boundary is acted on AT MOST ONCE: a refused or failed continuation is
+ *     never retried within the same boundary;
+ *   - `select_item` resets the quantum, so continuation is accounting — never
+ *     completion, never abandonment, never withdrawal.
  */
+
+/** Ordinary turns the MODEL keeps scheduling authority after a boundary. */
+const TWL_SCHEDULING_GRACE_TURNS = 3
+
+/** Item states from which the kernel permits a fresh selection. */
+const TWL_CONTINUABLE_STATES: readonly string[] = ["pending", "in_progress"]
+
+/** Dispositions that count as a resolved dependency. */
+const TWL_DISPOSED_STATES: readonly string[] = ["verified", "attested", "withdrawn"]
+/**
+ * The one deterministically chosen item the host may continue.
+ *
+ * Pure and deliberately conservative: an item is a candidate only when the
+ * KERNEL would accept it (`select_item` re-checks every condition, so this is
+ * not a second authority) — continuable state, no blockers, no unresolved
+ * dependency, no outstanding verification request. Candidates are preferred in
+ * the order the MODEL last expressed intent (a checkpoint or a next action),
+ * then the root, then declared order, so continuation follows demonstrated work
+ * instead of an arbitrary host policy.
+ */
+export function selectContinuationTarget(model: TWLSnapshotJson): string | null {
+	const byId = new Map(model.items.map((item) => [item.itemId, item]))
+	const eligible = (item: TWLWorkItemJson): boolean => {
+		if (!TWL_CONTINUABLE_STATES.includes(item.state)) return false
+		if (item.blockers.length > 0) return false
+		if (item.pendingRequestRevision !== null) return false
+		for (const dependency of item.dependencies) {
+			const target = byId.get(dependency)
+			if (target !== undefined && !TWL_DISPOSED_STATES.includes(target.state)) return false
+		}
+		return true
+	}
+	const candidates = model.items.filter(eligible)
+	if (candidates.length === 0) return null
+	// A DECOMPOSED root is a container: its own condition is verifiable only once
+	// its children are dispositioned, so continuing the root while eligible
+	// children are outstanding would charge the container instead of the work the
+	// model decomposed. Children are preferred for exactly that reason — this is
+	// the model's own decomposition being continued, not a host policy choice.
+	const rootEligible = candidates.find((item) => item.itemId === "root")
+	const children = candidates.filter((item) => item.itemId !== "root")
+	const preferred = children.length > 0 ? children : rootEligible === undefined ? [] : [rootEligible]
+	if (preferred.length === 0) return null
+	const intended = preferred.find((item) => item.checkpoint !== null || item.nextAction !== null)
+	if (intended !== undefined) return intended.itemId
+	return preferred[0].itemId
+}
+
 async function ensureInitialSchedulingOwner(
 	sessionId: string,
 	binding: TaskWorkLedgerSessionBinding,
@@ -734,35 +814,57 @@ async function ensureInitialSchedulingOwner(
 	iteration: number,
 ): Promise<void> {
 	if (!Number.isFinite(iteration) || iteration < 1) return
+	const state = schedulingState(sessionId)
 	const model = binding.coordinator.model()
 	if (model.status.kind !== "initialized") return
 	if (model.suspended) return
-	if (model.activeItemId !== null) return
-	const root = model.items.find((item) => item.itemId === "root")
-	if (!root) return
-	// Bounded grace: the first turns stay the model's, so its own decomposition
-	// and selection are never preempted. A model that checkpoints the ROOT while
-	// no item is active has demonstrably targeted the root, which ends the grace.
-	const modelTargetsRoot = root.checkpoint !== null
-	if (!modelTargetsRoot && iteration < 4) return
-	// A decomposed root means the model is driving: which child owns the next
-	// quantum is its decision, not the host's.
-	if (root.childItemIds.length > 0) return
-	// "Never started" is a DURABLE fact, not a state name: the kernel creates the
-	// root already `in_progress`, so the discriminator is the absence of every
-	// trace of execution — no charged round, no yield, no outstanding request.
-	if (root.chargedRoundIds.length > 0) return
-	if (root.yieldCount > 0) return
-	if (root.blockers.length > 0 || root.dependencies.length > 0) return
-	if (root.pendingRequestRevision !== null) return
-	const outcome = await binding.coordinator.selectItem("root")
-	if (outcome.kind === "committed") {
-		Logger.log(`[TWL] host-owned initial scheduling selected the root obligation for session ${sessionId}`)
+	if (model.activeItemId !== null) {
+		// The MODEL owns the quantum: close the boundary and never preempt it.
+		if (state.ownerlessSince !== null) state.boundaryOrdinal += 1
+		state.ownerlessSince = null
+		state.continuationAttempted = false
 		return
 	}
-	// A refused/failed bootstrap selection is not retried here: the model can
-	// still select, and repeated automatic attempts must not become a scheduler.
-	Logger.log(`[TWL] host-owned initial scheduling did not take ownership for session ${sessionId}: ${describeOutcome(outcome)}`)
+	const target = selectContinuationTarget(model)
+	if (target === null) {
+		// Nothing eligible: blocked, awaiting-verification or fully dispositioned
+		// work is NEVER resumed by scheduling.
+		state.ownerlessSince = null
+		return
+	}
+	// A boundary begins when the quantum becomes ownerless and ends when an item
+	// takes it. Assigning it a durable revision was wrong: a checkpoint made
+	// DURING the grace is progress, not a new boundary, and restarting the grace
+	// on every committed transition let a busy model escape accounting forever.
+	if (state.ownerlessSince === null) {
+		state.ownerlessSince = iteration
+		state.continuationAttempted = false
+	}
+	const since = state.ownerlessSince
+	// Bootstrap only: a checkpoint of the unowned root is the model DEMONSTRATING
+	// that the root is its work, so the bootstrap grace ends (the same behaviour
+	// the incumbent bootstrap had). Later boundaries always take the full grace,
+	// which is what lets the scheduling notice reach the model first.
+	const root = model.items.find((item) => item.itemId === "root")
+	const bootstrapIntent = state.boundaryOrdinal === 0 && target === "root" && root !== undefined && root.checkpoint !== null
+	const grace = bootstrapIntent ? 0 : TWL_SCHEDULING_GRACE_TURNS
+	if (iteration - since < grace) return
+	if (state.continuationAttempted) {
+		// NO RETRY inside one boundary: an automatic attempt the kernel or the
+		// commit path refused is reported once and never repeated.
+		return
+	}
+	state.continuationAttempted = true
+	const outcome = await binding.coordinator.selectItem(target)
+	if (outcome.kind === "committed") {
+		Logger.log(
+			`[TWL] host-owned continuation selected "${target}" for session ${sessionId} after ${iteration - since} unaccounted turn(s)`,
+		)
+		return
+	}
+	Logger.log(
+		`[TWL] host-owned continuation of "${target}" did not take ownership for session ${sessionId}: ${describeOutcome(outcome)}`,
+	)
 }
 
 /**
@@ -916,7 +1018,9 @@ function truncateNotice(value: string): string {
  *     it does NOT withdraw engineering scope: the item stays outstanding;
  *   - the notice only INFORMS the model; ownership is not reassigned here and
  *     no work item is invented — the model proposes the next item through the
- *     existing `task_work_ledger` tool;
+ *     existing `task_work_ledger` tool. Ownership IS established after the
+ *     bounded grace, by `ensureInitialSchedulingOwner`, when the model has not
+ *     chosen; the notice states that truthfully;
  *   - the notice is consumed AT MOST ONCE per committed transition, and is
  *     discarded as stale when the ledger state has moved past it (the model has
  *     already re-selected, or the committed revision no longer matches the
@@ -981,7 +1085,17 @@ export async function consumeTaskWorkLedgerSchedulingNotice(sessionId: string | 
 			// CONSTRUCTION — every mutation was refused as `stale_proposal`.
 			` Active execution item: none. Continue productive engineering work at revision ${binding.coordinator.engineeringRevisionValue()}: ` +
 			"select the next eligible item (the same item may receive another quantum) or report a real blocker " +
-			`with \`${TASK_WORK_LEDGER_TOOL_NAME}\`.`,
+			`with \`${TASK_WORK_LEDGER_TOOL_NAME}\`.` +
+			// ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01 (W1).
+			//
+			// The model must be told the truth about the bounded scheduling grace:
+			// if it keeps issuing ordinary turns without choosing, the host
+			// continues the outstanding eligible work under ledger accounting. A
+			// silent host takeover would be exactly the model-facing ambiguity this
+			// amendment removes.
+			` Choosing is the model's decision for the next ${TWL_SCHEDULING_GRACE_TURNS} ordinary turns; ` +
+			"if no eligible item is selected within that bounded grace the HOST continues the outstanding " +
+			"eligible work so ordinary execution cannot proceed unaccounted.",
 	)
 }
 
