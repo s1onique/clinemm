@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01",
+  "kind": "file",
+  "title": "Correction-01 parent assurance conservation and mutation authority witnesses",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01/EVIDENCE.md",
+  "sha256": "f01fe1a14481b97ecbf7a46b77c036d62e0c99e90f9ad53fc40c82761390fc8f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 10684,
+  "source_head": "a44cd861e",
+  "verified": true
+}

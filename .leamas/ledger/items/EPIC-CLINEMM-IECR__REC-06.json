@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 104,
+  "revision": 105,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -394,6 +394,11 @@
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-WITNESS-SOURCE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01",
       "quality": "verified",
       "class": "structural"
     }
