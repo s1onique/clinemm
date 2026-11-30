@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-TWL-SUITES",
+  "kind": "file",
+  "title": "TWL suite sweep: 11 files / 114 tests passed",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01/TWL-suites.txt",
+  "sha256": "42ce10973c97ad2ce61dc9c36be5cefd0facdf61a485e979e9a21230ef962eb3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 37729,
+  "source_head": "9c6ae4f1d0429b2de891ae38bdb8a9f229fb8b1c",
+  "verified": true
+}

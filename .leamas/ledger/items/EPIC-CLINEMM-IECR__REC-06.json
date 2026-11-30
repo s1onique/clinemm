@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "Semantic completion contract established: the Elm ledger separates engineering disposition from evidence assurance (AssuranceRequirement, host-established CompletionPolicy, Attested state) and admits an evidence-backed model attestation for a semantic obligation under the opted-in policy while host-verification requirements stay strict. Schema v3 upgrades v2 deterministically without converting assurance. The model-callable task_work_ledger tool gained attest_completion; no new tool. 94 TWL tests green with the 82 predecessor witnesses preserved; RED on the predecessor kernel, GREEN on the repaired kernel through the production bridge. REC-06 acceptance remains pending: the production session-factory compaction boundary (W5/W6 step 6) is not yet exercised.",
+  "summary": "ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (PASS_PRODUCTION_ACTIVATION_REPAIRED, source 9c6ae4f1d): fresh ACT activation never initialized a durable TWL ledger because the identity boundary received objective=null (buildStartSessionInput deliberately omits the SDK prompt); repaired with a bounded host-only objective handoff at authoritative session-id allocation, consumed take-once by attachTaskWorkLedgerForStartedSession. Red/green + 114 TWL tests + typecheck recorded as evidence. REC-06 acceptance stays pending until installed-extension qualification.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 89,
+  "revision": 96,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -346,6 +346,36 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "shasum -a 256 -c SHA256SUMS verifies 37 entries against actual bytes (EXIT=0); SHA256SUMS.EVIDENCE verifies the manifest plus both verification transcripts (EXIT=0); the negative control appends one line to a copy of a covered artifact and the SAME verification FAILS (EXIT=1) while the pristine copy verifies (EXIT=0)."
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-REPORT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-RED-WITNESS",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-GREEN-WITNESS",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural"
     }
   ],
   "provenance": {

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Source identity, changed-file digests and unchanged Elm kernel digest",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01/source-identity.txt",
+  "sha256": "c689de3d0d92f328a10ff30689daf92758f66bbb240480b027efcce8865e2961",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 958,
+  "source_head": "9c6ae4f1d0429b2de891ae38bdb8a9f229fb8b1c",
+  "verified": true
+}

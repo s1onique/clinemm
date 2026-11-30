@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-TYPECHECK",
+  "kind": "file",
+  "title": "Typecheck: protos + tsc + compat + webview tsc exit 0",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01/typecheck.txt",
+  "sha256": "bcdefa70135044e5cd7447366ae35be5c30b1c4e6e1fe317efaae83eac7fc96c",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1628,
+  "source_head": "9c6ae4f1d0429b2de891ae38bdb8a9f229fb8b1c",
+  "verified": true
+}
