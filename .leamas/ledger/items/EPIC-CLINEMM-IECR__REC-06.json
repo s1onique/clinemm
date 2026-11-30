@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (PASS_ENGINEERING_INTENT_PROTOCOL): one model-visible mutation token (durable counter removed from the model surface; live substitutions 81/97/104 for 77/90/100 reproduced and closed); runtime-owned host continuation no longer consumes the model token and is announced (76-\u003e77, 99-\u003e100 reproduced); select-other-item composes the existing yield_quantum+select_item handoff; attest_completion is one intent composing request+s settlement+attestation; actionable bounded refusals; connected predecessor/repaired witness 14/14 (11 fail on predecessor source). Gates: TWL 15 files/169 tests, bridge 3/3, typecheck clean, biome clean, Elm 20/20, ledger validation PASSED. Correction commit 7d3cac852c535f7e17f4de9d039b3fa6421cd3e5. Acceptance remains PENDING.",
+  "summary": "ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01 (PASS_ENGINEERING_INTENT_PROTOCOL): one model-visible mutation token (durable counter removed from the model surface; live substitutions 81/97/104 for 77/90/100 reproduced and closed); runtime-owned host continuation no longer consumes the model token and is announced (76-\u003e77, 99-\u003e100 reproduced); select-other-item composes the existing yield_quantum+select_item handoff; attest_completion is one intent composing request+s settlement+attestation; actionable bounded refusals; connected predecessor/repaired witness 14/14 (11 fail on predecessor source). Gates: TWL 15 files/169 tests, bridge 3/3, typecheck clean, biome clean, Elm 20/20, ledger validation PASSED. Correction commit 7d3cac852c535f7e17f4de9d039b3fa6421cd3e5. Acceptance remains PENDING. | ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 CORRECTION-01 (commit b2e655e51, bounded correction, acceptance still PENDING): the active-objective instruction is budgeted FIELD-AWARE at the retained 1200-char bound. Reproduced RED against the real renderer: a realistic root objective and every maximum-length field case produced exactly 1200 chars with the sole mutation token and the inspect{complete:true} retrieval path absent (combined case also lost report_blocker); repaired so only variable text shortens, in a fixed order, with an explicit abbreviation note plus retrieval path when the condition is cut. request_verification added - it is the only discharge for a host-verified condition and was absent. Field-aware controls 13/13; ablations 4/13 and 6/13 RED. Provider-bound delivery witnessed on the existing connected runtime (append is last message, token equals the model's latest ledger token, host-owned owner change updates it); TWL-disabled pass-through proven by executing the real factory hook. Evidence wording corrected: eight zero-round children; zero PERSISTED notices do not prove zero provider-delivered notices; cache read/write unmeasured; up to two injected messages at a boundary; inventory reconciled 184 -\u003e 190. Gates on b2e655e51: TWL 17 files/190 tests, bridge 2 files/5 tests, tsc clean, biome clean, ledger validation PASSED.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 106,
+  "revision": 109,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -407,6 +407,18 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and exactly one mutation token, and the production beforeModel seam consumes it"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The rendered active-objective instruction never abbreviates, reorders or removes the mutation token, the five engineering intents or the full-objective retrieval path at the retained 1200-character bound, and every advertised intent conforms to the tool's real per-operation argument requirements"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-DELIVERY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime, carries the current mutation token, follows a host-owned owner change, and adds nothing when TWL is disabled (wire delivery remains an open live obligation)"
     }
   ],
   "provenance": {

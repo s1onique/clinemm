@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-REC-06-ACTIVE-OBJECTIVE-FIELD-AWARE-BUDGET",
+  "title": "Bounded active-objective instruction is budgeted FIELD-AWARE, never by truncating the finished string",
+  "rationale": "The reviewed renderer appended the five intents and the sole mutation token LAST, then sliced the finished string at 1200 characters. Reproduced against the real renderer: a realistic Keycloak-style root objective and every maximum-length field case produced exactly 1200 chars with expectedRevision and the inspect{complete:true} retrieval path absent, and the combined case also lost report_blocker. The bound is retained, but only VARIABLE text (title, root objective excerpt, authorized condition excerpt, next action, sibling identities) may be shortened, in a fixed order, with an explicit abbreviation note plus retrieval path whenever the condition is cut. Mandatory lines (identity, focus, six schema-valid intents, token) are never abbreviated, reordered or dropped. Ablations: restoring final-string truncation alone fails 4/13 controls; removing only the request_verification intent fails 6/13. Commit b2e655e51.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

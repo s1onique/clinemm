@@ -346,11 +346,35 @@ Artifact identities of the corrected subject:
 | `apps/vscode/src/sdk/task-work-ledger/request-instruction.ts` | `d959031aef5f78c351ea4849a5319e4daf5a902f76b5cccec5e77b7a70de936d` |
 | `apps/vscode/src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts` | `ef48b4a3d7afef62d426d45dff6565faab55a28845697c577482c33cde224119` |
 
-Gates on the COMMITTED subject (see the ledger evidence records for the exact
-commands and output): base TWL inventory 17 files / 190 tests; bridge TWL
-inventory 2 files / 5 tests; `tsc --noEmit` clean; Biome clean on all five touched
-files. No unrelated full-repository sweep, no VSIX packaging, REC-06 acceptance
-still **pending**.
+Gates on the COMMITTED subject (`b2e655e517b692c92f6deaf33f48d03f7bf70ce8`, tree
+`e52e1d0b5064b4417c1c0bfe43c41b7decaeaefa`):
+
+| Gate | Result |
+| --- | --- |
+| `vitest --config vitest.config.ts src/sdk/__tests__/task-work-ledger` | **17 files / 190 tests passed** |
+| `vitest --config vitest.config.c2-4-c-bridge.ts` (both `twl-*` bridge suites) | **2 files / 5 tests passed** |
+| `tsc --noEmit -p tsconfig.json` (`apps/vscode`) | **clean, 0 diagnostics** |
+| Biome (errors + formatting, five touched files) | **clean** |
+| `leamas ledger validate` | **PASSED** |
+
+No unrelated full-repository sweep, no VSIX packaging, REC-06 acceptance still
+**pending**.
+
+REMAINING LIVE OBLIGATIONS (not closed by this correction):
+
+1. **Wire delivery.** `AgentModelRequest` is the last observable point before
+   transport serialization. Nothing here observes the HTTP/SSE bytes, so
+   "reaches the provider" is proven and "reaches the wire" is not.
+2. **Cache behaviour.** Whether the append costs cache-read or cache-write was
+   never measured; the earlier "≤~300 tokens" figure is a character-derived
+   estimate, not a provider-visible measurement.
+3. **Historical notice delivery.** Zero persisted notices remain the only frozen
+   fact; whether any notice was ever provider-delivered in the frozen session is
+   unproven and is not claimed either way.
+4. **Live adherence.** REC-06 acceptance still requires a live, comparable
+   engineering task with the W4 measurements (charged rounds per obligation,
+   zero-charge attestations, root-level scope leakage).
+
 
 The predecessor witness evidence record
 (`EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01`, digest

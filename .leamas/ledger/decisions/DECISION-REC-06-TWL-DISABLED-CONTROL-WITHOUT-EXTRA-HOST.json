@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-REC-06-TWL-DISABLED-CONTROL-WITHOUT-EXTRA-HOST",
+  "title": "TWL-disabled delivery control executes the real factory hook without a fourth LocalRuntimeHost",
+  "rationale": "A fourth LocalRuntimeHost in one vitest worker exhausted the worker's memory (measured: worker OOM-killed with 3 tests passing and the 4th host starting). The connected witness therefore exercises the real host ONCE, where host-loop evidence is required (provider-bound request, owner change), and the TWL-disabled/enabled contrast is established by executing the REAL composed beforeModel hook from buildSessionConfig directly: disabled returns the incumbent control untouched; enabled appends exactly one user-role message and leaves the prefix byte-identical. Boundary retained as a live obligation: AgentModelRequest is the last observable point; wire serialization is not observed.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}
