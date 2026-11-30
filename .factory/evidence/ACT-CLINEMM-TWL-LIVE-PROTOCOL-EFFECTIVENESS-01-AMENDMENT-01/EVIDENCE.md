@@ -332,6 +332,17 @@ Sizes: `session-host.ts` 49,348 B, `host-verification.ts` 19,876 B,
 The commit identity and tree of this evidence set are recorded in the FWL
 checkpoint for this ACT and in the terminal handoff.
 
+## Commit identity
+
+| Fact | Value |
+| --- | --- |
+| Correction commit (source + tests + this evidence) | `30e9173a9b0135b0552ec255f449f0b7b3779e5c` |
+| Tree of that commit | `4d6cdf7df33bab5a2db497c8f8e0f770d57ed8d9` |
+| ENTRY_HEAD | `a76270778c652c5d58121ad440b20e1cba23d8d5` |
+
+The digests in the table above are the digests of the files **as committed**;
+they were recomputed after the commit hooks ran and matched exactly.
+
 ## Retained work (not deleted, not weakened)
 
 - The 130-test TWL suite is retained: the affected 13-file run is **145/145**,
