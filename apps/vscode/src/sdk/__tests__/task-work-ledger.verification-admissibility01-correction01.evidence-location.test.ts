@@ -24,8 +24,13 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, describe, expect, test } from "vitest"
-import { openTWLEvidenceLocation } from "../task-work-ledger/evidence-location"
-import { pathWithinRoots, resolveRealPath } from "../task-work-ledger/host-verification"
+import { openTWLEvidenceLocation, removeTWLEvidenceLocation } from "../task-work-ledger/evidence-location"
+import {
+	defaultVerificationDeps,
+	pathWithinRoots,
+	resolveRealPath,
+	verifyItemContract,
+} from "../task-work-ledger/host-verification"
 import { twlSnapshotPath } from "../task-work-ledger/snapshot-store"
 
 const tempRoots: string[] = []
@@ -146,5 +151,273 @@ describe("W2 — session-owned evidence location", () => {
 		expect(pathWithinRoots(os.tmpdir(), roots)).toBe(false)
 		expect(pathWithinRoots(os.homedir(), roots)).toBe(false)
 		expect(pathWithinRoots(sessionsDir, roots)).toBe(false)
+	})
+})
+
+/**
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01 (W1/W3) — SESSION-DIRECTORY
+ * IDENTITY.
+ *
+ * The predecessor suite asked only "is the grant bound to the session id and
+ * outside the repository?". It could not see the four counterexamples that were
+ * independently reproduced against the reviewed head, because containment — "the
+ * resolved path is somewhere under session data" — admits a LINK that points at
+ * another entry, and a frozen root list keeps naming a pathname after the entry
+ * it named is gone.
+ *
+ * These controls pin IDENTITY, and they observe through the ORDINARY verifier
+ * (`defaultVerificationDeps`) rather than inspecting the root array, so a grant
+ * that is merely *shaped* correctly cannot pass.
+ */
+function snapshotTree(root: string): string[] {
+	const entries: string[] = []
+	const walk = (current: string): void => {
+		for (const name of fs.readdirSync(current).sort()) {
+			const entryPath = path.join(current, name)
+			entries.push(path.relative(root, entryPath))
+			const stats = fs.lstatSync(entryPath)
+			if (stats.isDirectory() && !stats.isSymbolicLink()) walk(entryPath)
+		}
+	}
+	walk(root)
+	return entries
+}
+
+function observations(roots: (() => readonly string[]) | undefined) {
+	return defaultVerificationDeps([], roots)
+}
+
+describe("W1/W3 — session-directory identity (ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01)", () => {
+	test("A — refuses a cross-session alias and cannot observe the other session's artifact", () => {
+		const sessionsDir = path.join(tempRoot("identity-a"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		// Session B's LEGITIMATE evidence directory, holding B's controlled artifact.
+		const sessionB = path.join(sessionsDir, "B.evidence")
+		fs.mkdirSync(sessionB)
+		const artifactB = path.join(sessionB, "phase0.txt")
+		fs.writeFileSync(artifactB, "PHASE0-ENTRY\nPHASE0-EXIT\n", "utf8")
+		// Session A's entry is a LINK onto it.
+		fs.symlinkSync(sessionB, path.join(sessionsDir, "A.evidence"))
+
+		const result = openTWLEvidenceLocation({ sessionId: "A", sessionsDir })
+		// RED at the reviewed head: `granted`, A's canonical root === B's.
+		expect(result).toMatchObject({ kind: "refused", cause: "evidence_location_is_symbolic_link" })
+
+		// PROVED BY OBSERVATION, not by the root array: with no grant, naming the
+		// aliased path observes nothing at all.
+		const aliasedArtifact = path.join(sessionsDir, "A.evidence", "phase0.txt")
+		expect(observations(undefined).exists(aliasedArtifact)).toBe(false)
+		expect(
+			verifyItemContract(
+				"A",
+				{ kind: "artifact_structure", path: aliasedArtifact, requiredMarkers: ["PHASE0-ENTRY"] },
+				observations(undefined),
+			).verdict,
+		).toBe("unverified")
+
+		// B's own grant still observes B's artifact: the refusal removed nothing.
+		const grantB = granted(openTWLEvidenceLocation({ sessionId: "B", sessionsDir }))
+		expect(grantB.path).toBe(fs.realpathSync(sessionB))
+		expect(
+			verifyItemContract(
+				"B",
+				{ kind: "artifact_structure", path: artifactB, requiredMarkers: ["PHASE0-ENTRY"] },
+				observations(grantB.roots),
+			).verdict,
+		).toBe("verified")
+	})
+
+	test("B — refuses an alias onto an INTERNAL session directory", () => {
+		const sessionsDir = path.join(tempRoot("identity-b"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		// An ordinary internal session directory: runtime data, never evidence.
+		const internal = path.join(sessionsDir, "internal-runtime")
+		fs.mkdirSync(internal)
+		const internalFile = path.join(internal, "state.json")
+		fs.writeFileSync(internalFile, '{"internal":true}\n', "utf8")
+		fs.symlinkSync(internal, path.join(sessionsDir, "C.evidence"))
+
+		const result = openTWLEvidenceLocation({ sessionId: "C", sessionsDir })
+		// RED at the reviewed head: `granted`, with the runtime dir authorized.
+		expect(result).toMatchObject({ kind: "refused", cause: "evidence_location_is_symbolic_link" })
+		expect(observations(undefined).exists(internalFile)).toBe(false)
+
+		// A REAL session directory still opens, and its grant does NOT reach the
+		// internal runtime files next to it.
+		const grantD = granted(openTWLEvidenceLocation({ sessionId: "D", sessionsDir }))
+		expect(grantD.path).toBe(path.join(fs.realpathSync(sessionsDir), "D.evidence"))
+		expect(observations(grantD.roots).exists(internalFile)).toBe(false)
+	})
+
+	test("C — a removed, replaced or retargeted directory confers no authority", () => {
+		const root = tempRoot("identity-c")
+		const sessionsDir = path.join(root, "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		// A directory OUTSIDE session data that will be pressed into service.
+		const outside = path.join(root, "outside")
+		fs.mkdirSync(outside)
+		const controlled = path.join(outside, "controlled.txt")
+		fs.writeFileSync(controlled, "CONTROLLED\n", "utf8")
+
+		const location = granted(openTWLEvidenceLocation({ sessionId: "D", sessionsDir }))
+		const entry = location.path
+		expect(observations(location.roots).exists(entry)).toBe(true)
+
+		// 1. REMOVED: the grant authorizes nothing at all. RED at the reviewed
+		//    head, where the frozen root list kept naming the pathname.
+		fs.rmSync(entry, { recursive: true, force: true })
+		expect(location.roots()).toEqual([])
+		expect(observations(location.roots).exists(path.join(entry, "anything.txt"))).toBe(false)
+
+		// 2. REPLACED by a LINK onto the controlled directory: still nothing, and
+		//    the ordinary verifier cannot read the controlled artifact through it.
+		fs.symlinkSync(outside, entry)
+		expect(location.roots()).toEqual([])
+		expect(
+			verifyItemContract(
+				"D",
+				{ kind: "artifact_structure", path: path.join(entry, "controlled.txt"), requiredMarkers: ["CONTROLLED"] },
+				observations(location.roots),
+			).verdict,
+		).toBe("unverified")
+
+		// 3. REPLACED by a DIFFERENT real directory: identity, not just type, is
+		//    what the grant conserves.
+		fs.rmSync(entry, { recursive: true, force: true })
+		fs.mkdirSync(entry)
+		fs.writeFileSync(path.join(entry, "controlled.txt"), "CONTROLLED\n", "utf8")
+		expect(location.roots()).toEqual([])
+		expect(
+			verifyItemContract(
+				"D",
+				{ kind: "artifact_structure", path: path.join(entry, "controlled.txt"), requiredMarkers: ["CONTROLLED"] },
+				observations(location.roots),
+			).verdict,
+		).toBe("unverified")
+
+		// The controlled artifact outside session data is untouched.
+		expect(fs.readFileSync(controlled, "utf8")).toBe("CONTROLLED\n")
+	})
+	test("D — a refusal creates nothing in the audited workspace", () => {
+		const workspace = tempRoot("identity-d")
+		fs.writeFileSync(path.join(workspace, "audited.txt"), "AUDITED\n", "utf8")
+		// (i) the session-data directory already exists inside the workspace
+		const existingSessionsDir = path.join(workspace, ".sessions")
+		fs.mkdirSync(existingSessionsDir, { recursive: true })
+		const before = snapshotTree(workspace)
+		const refusedExisting = openTWLEvidenceLocation({
+			sessionId: "session-refused",
+			sessionsDir: existingSessionsDir,
+			workspaceRoots: [workspace],
+		})
+		// RED at the reviewed head: refused, but `session-refused.evidence` existed.
+		expect(refusedExisting).toMatchObject({
+			kind: "refused",
+			cause: "evidence_location_inside_audited_repository",
+		})
+		expect(fs.existsSync(path.join(existingSessionsDir, "session-refused.evidence"))).toBe(false)
+		expect(snapshotTree(workspace)).toEqual(before)
+
+		// (ii) the session-data directory does not exist yet: refusal must not
+		// create it either.
+		const absentSessionsDir = path.join(workspace, "not-yet", "sessions")
+		const refusedAbsent = openTWLEvidenceLocation({
+			sessionId: "session-absent",
+			sessionsDir: absentSessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(refusedAbsent).toMatchObject({ kind: "refused", cause: "evidence_location_inside_audited_repository" })
+		expect(fs.existsSync(path.join(workspace, "not-yet"))).toBe(false)
+		expect(snapshotTree(workspace)).toEqual(before)
+	})
+
+	test("a legitimate platform alias of the session-data path is honoured, not relocated", () => {
+		const parent = tempRoot("identity-alias")
+		const realSessions = path.join(parent, "data", "sessions")
+		fs.mkdirSync(realSessions, { recursive: true })
+		// An alias naming the SAME directory (the `/tmp` → `/private/tmp` shape).
+		const alias = path.join(parent, "alias")
+		fs.symlinkSync(realSessions, alias)
+
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-alias", sessionsDir: alias }))
+		// The evidence lands in the ONE directory the alias names — not beside it.
+		expect(location.path).toBe(path.join(fs.realpathSync(realSessions), "session-alias.evidence"))
+		expect(path.dirname(location.path)).toBe(fs.realpathSync(realSessions))
+		expect(observations(location.roots).exists(location.path)).toBe(true)
+	})
+
+	test("a not-yet-existing session-data directory is created exactly where it was configured", () => {
+		const parent = tempRoot("identity-fresh")
+		const sessionsDir = path.join(parent, "nested", "sessions")
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-fresh", sessionsDir }))
+		expect(location.path).toBe(path.join(parent, "nested", "sessions", "session-fresh.evidence"))
+		expect(fs.statSync(location.path).isDirectory()).toBe(true)
+		// Nothing was created anywhere else under the parent.
+		expect(snapshotTree(parent)).toEqual([
+			"nested",
+			path.join("nested", "sessions"),
+			path.join("nested", "sessions", "session-fresh.evidence"),
+		])
+	})
+
+	test("an ordinary artifact is created and verified through the existing live grant", () => {
+		const sessionsDir = path.join(tempRoot("identity-bridge"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-bridge", sessionsDir }))
+		// The ordinary engineering tools write here; the ordinary verifier reads it.
+		const artifact = path.join(location.path, "phase0.txt")
+		fs.writeFileSync(artifact, "PHASE0-ENTRY\nPHASE0-EXIT\n", "utf8")
+		const deps = observations(location.roots)
+		expect(verifyItemContract("I", { kind: "artifact_exists", path: artifact }, deps).verdict).toBe("verified")
+		expect(
+			verifyItemContract(
+				"I",
+				{ kind: "artifact_structure", path: artifact, requiredMarkers: ["PHASE0-ENTRY", "PHASE0-EXIT"] },
+				deps,
+			).verdict,
+		).toBe("verified")
+		// The grant is one directory: the session-data dir and its siblings are out.
+		expect(deps.exists(path.join(sessionsDir, "session-bridge.work-ledger.json"))).toBe(false)
+		expect(pathWithinRoots(sessionsDir, location.roots())).toBe(false)
+	})
+
+	test("session deletion removes the session-outlived evidence directory and never follows a link", () => {
+		const sessionsDir = path.join(tempRoot("identity-cleanup"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-deleted", sessionsDir }))
+		fs.writeFileSync(path.join(location.path, "phase0.txt"), "PHASE0-ENTRY\n", "utf8")
+
+		expect(removeTWLEvidenceLocation({ sessionId: "session-deleted", sessionsDir })).toBe("removed")
+		expect(fs.existsSync(location.path)).toBe(false)
+		// The grant it held is revoked by the removal, not merely invalidated in name.
+		expect(location.roots()).toEqual([])
+		expect(removeTWLEvidenceLocation({ sessionId: "session-deleted", sessionsDir })).toBe("absent")
+
+		// A LINK occupying the entry is unlinked; its TARGET survives untouched.
+		const target = path.join(tempRoot("identity-cleanup-target"), "keep")
+		fs.mkdirSync(target)
+		fs.writeFileSync(path.join(target, "keep.txt"), "KEEP\n", "utf8")
+		fs.symlinkSync(target, path.join(sessionsDir, "session-linked.evidence"))
+		expect(removeTWLEvidenceLocation({ sessionId: "session-linked", sessionsDir })).toBe("removed")
+		expect(fs.readFileSync(path.join(target, "keep.txt"), "utf8")).toBe("KEEP\n")
+	})
+
+	test("a legitimate restore after cleanup rediscovers a NEW session-bound directory", () => {
+		const sessionsDir = path.join(tempRoot("identity-restore"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const before = granted(openTWLEvidenceLocation({ sessionId: "session-restore", sessionsDir }))
+		expect(removeTWLEvidenceLocation({ sessionId: "session-restore", sessionsDir })).toBe("removed")
+		expect(before.roots()).toEqual([])
+
+		// Restore of the SAME session identity: same path, fresh grant.
+		const after = granted(openTWLEvidenceLocation({ sessionId: "session-restore", sessionsDir }))
+		expect(after.path).toBe(before.path)
+		const artifact = path.join(after.path, "phase0.txt")
+		fs.writeFileSync(artifact, "PHASE0-ENTRY\n", "utf8")
+		expect(verifyItemContract("R", { kind: "artifact_exists", path: artifact }, observations(after.roots)).verdict).toBe(
+			"verified",
+		)
+		// The OLD grant stays revoked: a fresh grant is authority, continuity is not.
+		expect(before.roots()).toEqual([])
 	})
 })

@@ -19,6 +19,7 @@ import {
 import type { MessageIdMinter } from "./message-id-minter"
 import { sdkMessagesToClineMessages } from "./message-translator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
+import { removeTWLEvidenceLocation } from "./task-work-ledger/evidence-location"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 export interface TaskUsage {
@@ -789,6 +790,14 @@ export class SdkTaskHistory {
 		if (legacyTask) {
 			deleteLegacyTask(sessionId, legacyTask.dataDir)
 		}
+		// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01 (W2). The session-owned
+		// evidence directory is a SIBLING of the session directory and is not
+		// referenced by the durable manifest, so the SDK's session deletion leaves it
+		// behind. Removing it here — the seam this host ALREADY runs when a session is
+		// deleted — keeps evidence outliving its session out of reach of a later
+		// session that reuses the identity. It removes only that one session-bound
+		// entry and never follows a link.
+		removeTWLEvidenceLocation({ sessionId, sessionsDir: resolveSessionDataDir() })
 		this.invalidateMetadataHistoryCache()
 	}
 
