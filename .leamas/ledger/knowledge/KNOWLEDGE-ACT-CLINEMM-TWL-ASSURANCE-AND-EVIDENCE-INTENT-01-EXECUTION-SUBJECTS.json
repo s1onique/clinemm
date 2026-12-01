@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-EXECUTION-SUBJECTS",
+  "title": "AAEI01 execution subjects: tested source, working tree, correction commit",
+  "summary": "RED and the uncorrected ablation were executed against the UNMODIFIED production source at ENTRY_HEAD 162a16b2b (achieved by stashing only apps/vscode/src/sdk/task-work-ledger, leaving the test files and the compiled Elm kernel in place). GREEN, the corrected ablation and every qualification gate were executed against the CORRECTED working tree on 162a16b2b, which is published as the bounded correction commit. The compiled Elm kernel was never modified: digest 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209 matches its committed .sha256 in both states. Evidence records therefore carry source-head 162a16b2b (the tested base), not the publication commit.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/11-handoff-report.md",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}
