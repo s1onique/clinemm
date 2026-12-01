@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-03-NECESSITY-ORDERING",
+  "kind": "file",
+  "title": "Necessity of the ORDERING alone: restoring the release to the pre-deletion position (ablation blob cc170d52) REDs exactly the two deletion-ordering witnesses and leaves the success-boundary release witness GREEN",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/03-necessity-ordering-ablation.log",
+  "sha256": "ce26070393c4dda065794b6911775849dcbe304f1f452be3efc3b0abf62806de",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches",
+  "byte_size": 6612,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

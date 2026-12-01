@@ -11,8 +11,10 @@ import { type CloudHistorySource, SdkTaskHistory, sessionHistoryRecordToHistoryI
 import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
+	type EffectiveExecutionPolicy,
 	peekSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	settleSessionExecutionPolicy,
 } from "./task-work-ledger/activation-policy"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
@@ -595,6 +597,87 @@ describe("SdkTaskHistory", () => {
 		}
 	})
 
+	it("conserve the settled decision when local session deletion FAILS", async () => {
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (A).
+		//
+		// Release is only legitimate AFTER the session is actually gone. A settled
+		// decision is an ESTABLISHED execution authority that
+		// `bindSessionExecutionPolicy` promises to conserve, so a deletion that
+		// REJECTS must leave the authority exactly where it was: the session still
+		// exists on disk, so it can still be resumed, and that resumption must not
+		// re-decide.
+		const settled = settledOffPolicy()
+		expect(bindSessionExecutionPolicy("task-1", settled)).toBe(settled)
+		expect(settleSessionExecutionPolicy("task-1")).toBe(settled)
+		try {
+			const { history, deleteSession } = makeHistory([makeSessionRecord("task-1")])
+			deleteSession.mockRejectedValueOnce(new Error("session store is unwritable"))
+
+			await expect(history.deleteTaskFromState("task-1")).rejects.toThrow("session store is unwritable")
+
+			// The authority survives its OWN failed deletion...
+			expect(peekSessionExecutionPolicy("task-1")).toBe(settled)
+			// ...and is still conserving, not re-deciding.
+			expect(bindSessionExecutionPolicy("task-1", minimaxDefaultPolicy())).toBe(settled)
+		} finally {
+			clearSessionExecutionPolicy("task-1")
+		}
+	})
+
+	it("conserve the settled decision when cloud session deletion FAILS", async () => {
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (A): the cloud branch is a
+		// terminal deletion path too, so it must release only on success.
+		const settled = settledOffPolicy()
+		expect(bindSessionExecutionPolicy("ses-cloud", settled)).toBe(settled)
+		expect(settleSessionExecutionPolicy("ses-cloud")).toBe(settled)
+		const cloud = {
+			isCloudSessionId: (id: string) => id.startsWith("ses-"),
+			list: vi.fn(async () => [makeSessionRecord("ses-cloud")]),
+			find: vi.fn(async () => undefined),
+			delete: vi.fn(async () => {
+				throw new Error("control plane unavailable")
+			}),
+		}
+		try {
+			const { history } = makeHistory([makeSessionRecord("ses-cloud")], undefined, undefined, cloud)
+
+			await expect(history.deleteTaskFromState("ses-cloud")).rejects.toThrow("control plane unavailable")
+
+			expect(peekSessionExecutionPolicy("ses-cloud")).toBe(settled)
+		} finally {
+			clearSessionExecutionPolicy("ses-cloud")
+		}
+	})
+
+	it("release the settled decision once deletion actually succeeds", async () => {
+		// The GREEN half of the ordering property: success still releases, and the
+		// release stays scoped to the deleted session (per-session isolation).
+		const settled = settledOffPolicy()
+		const neighbour = "task-2"
+		bindSessionExecutionPolicy("task-1", settled)
+		settleSessionExecutionPolicy("task-1")
+		bindSessionExecutionPolicy(neighbour, settled)
+		settleSessionExecutionPolicy(neighbour)
+		try {
+			const { history, deleteSession } = makeHistory([makeSessionRecord("task-1")])
+
+			await history.deleteTaskFromState("task-1")
+
+			expect(peekSessionExecutionPolicy("task-1")).toBeUndefined()
+			expect(peekSessionExecutionPolicy(neighbour)).toBe(settled)
+
+			// Idempotency: a repeated deletion of an already-gone session is a no-op
+			// for the release and never reaches into the neighbour's decision.
+			deleteSession.mockResolvedValueOnce(undefined as never)
+			await history.deleteTaskFromState("task-1")
+			expect(peekSessionExecutionPolicy("task-1")).toBeUndefined()
+			expect(peekSessionExecutionPolicy(neighbour)).toBe(settled)
+		} finally {
+			clearSessionExecutionPolicy("task-1")
+			clearSessionExecutionPolicy(neighbour)
+		}
+	})
+
 	it("deletes legacy task records when deleting history", async () => {
 		legacyStateReaderMock.taskHistory = [makeHistoryItem("legacy-task", { task: "legacy prompt" })]
 		const { history, deleteSession } = makeHistory([])
@@ -968,6 +1051,21 @@ function makeHistoryItem(id: string, overrides: Partial<HistoryItem> = {}): Hist
 		totalCost: 0,
 		...overrides,
 	}
+}
+
+/** The incumbent policy: both switches explicitly OFF through the environment. */
+function settledOffPolicy(): EffectiveExecutionPolicy {
+	return {
+		taskWorkLedger: { enabled: false, source: "environment" },
+		semanticAttestation: { enabled: false, source: "environment" },
+		providerId: "anthropic",
+		modelId: "claude-sonnet-4-6",
+	}
+}
+
+/** A model-default policy: both switches ON, so it is distinguishable from the incumbent. */
+function minimaxDefaultPolicy(): EffectiveExecutionPolicy {
+	return resolveEffectiveExecutionPolicy({ providerId: "minimax", modelId: "MiniMax-M3.1-Flash" })
 }
 
 function makeSessionRecord(id: string, overrides: Partial<SessionHistoryRecord> = {}): SessionHistoryRecord {

@@ -1,0 +1,10 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-A — LINT (touched files)
+# command: bun x biome lint --config-path ./biome.jsonc --diagnostic-level=error <4 touched files>
+
+Checked 4 files in 61ms. No fixes applied.
+exit=0
+
+# format stability check on the same 4 files (the historical divergence was a format reformat)
+# command: bun x biome format --config-path ./biome.jsonc --diagnostic-level=error --semicolons=as-needed <4 files>
+Checked 4 files in 12ms. No fixes applied.
+exit=0

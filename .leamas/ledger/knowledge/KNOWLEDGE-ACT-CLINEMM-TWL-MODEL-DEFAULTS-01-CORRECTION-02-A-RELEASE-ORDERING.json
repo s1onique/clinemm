@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-RELEASE-ORDERING",
+  "title": "Release is a post-condition of a SUCCESSFUL session deletion, never a pre-condition of an attempted one",
+  "summary": "ADDENDUM A (supersedes the ordering claim of KNOWLEDGE-...-CORRECTION-02-RELEASE-SEAM, whose wire location statement is now the success boundary rather than the method head). clearSessionExecutionPolicy runs after the cloud delete resolves and after the local delete plus legacy cleanup plus evidence disposal completes; it does not run when either deletion rejects. A settled decision is an ESTABLISHED execution authority, so a rejected deletion (the session and its resume path still exist) must leave it untouched; releasing first let the resumption silently re-acquire an authority by re-resolution. Measured through the real deleteTaskFromState seam: FAILED local and FAILED cloud deletion previously destroyed the settled decision, and reverting only the ordering REDs exactly those two witnesses while the success-boundary release witness stays GREEN. Per-session isolation, idempotency and rebuild conservation are unchanged.",
+  "relative_path": "apps/vscode/src/sdk/sdk-task-history.ts",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "revision": 1
+}

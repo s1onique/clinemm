@@ -1,0 +1,30 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-B — EXECUTION-SUBJECT RECONCILIATION
+# entry / reviewed head: 6383d398b76c3a151aac338cc8944804d7cf67d8
+# predecessor receipt: .factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/07-source-identity.log (bytes untouched)
+# method: recorded working-tree digest (predecessor receipt) vs committed blob at the entry head
+
+recorded-digest                            committed-blob                             status    path
+596fb7ca6af4ea1a0bab8bfb329caed87663a12c 596fb7ca6af4ea1a0bab8bfb329caed87663a12c EQUAL     apps/vscode/src/sdk/task-work-ledger/activation-policy.ts
+5d4038c72003a2a1a1b0614f264874989dc1fec9 5d4038c72003a2a1a1b0614f264874989dc1fec9 EQUAL     apps/vscode/src/sdk/sdk-task-history.ts
+aa0b737844f04a6b9a66484b5fc80ebebcb773b4 aa0b737844f04a6b9a66484b5fc80ebebcb773b4 EQUAL     apps/vscode/src/sdk/sdk-task-history.test.ts
+947948ef5be5dd06df8c3deee2d17645498aba87 947948ef5be5dd06df8c3deee2d17645498aba87 EQUAL     apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts
+2150d321d0bad78c61b30bb2cd68018071ffb12c 4fe2bbb3f730289b620a50192ee63846ac106d8a DIVERGES  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts
+
+# reconciliation of the CORRECTION-02 discriminator (2150d321 vs 4fe2bbb3)
+@@ -120,9 +120,9 @@ describe("W0 — pending decision lifetime under unrelated traffic", () => {
+ 		// model it will be rebuilt under resolves ON, so the pending decision is
+ 		// DISTINGUISHABLE from a re-resolution.
+ 		const pending = incumbentOffPolicy()
+-		expect(resolveEffectiveExecutionPolicy({ providerId: INCUMBENT_PROVIDER, modelId: INCUMBENT_MODEL }).taskWorkLedger.enabled).toBe(
+-			false,
+-		)
++		expect(
++			resolveEffectiveExecutionPolicy({ providerId: INCUMBENT_PROVIDER, modelId: INCUMBENT_MODEL }).taskWorkLedger.enabled,
++		).toBe(false)
+ 		expect(bindSessionExecutionPolicy(OWNED_SESSION, pending)).toBe(pending)
+ 
+ 		unrelatedIds = allocateUnrelatedSessions()
+# conclusion: the divergence is a biome format reformat of a single expect(...) call.
+#   Same assertions, same witnesses, same order, NO semantic difference.
+#   Byte equivalence nevertheless FAILS for the discriminator, so the affected GREEN witnesses
+#   were re-executed against the corrected committed source (02-ordering-green.log).

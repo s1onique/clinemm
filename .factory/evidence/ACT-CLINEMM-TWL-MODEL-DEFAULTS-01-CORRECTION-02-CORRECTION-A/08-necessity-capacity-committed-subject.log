@@ -1,0 +1,88 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-B — NECESSITY OF THE CAPACITY REPAIR, MEASURED ON THE CORRECTED COMMITTED DISCRIMINATOR
+# subject class: ABLATION SOURCE — only activation-policy.ts reverted to the reviewed pre-correction module
+# ablation production blob (executed): 832da365ef1095c6eb1738e3db2b90f7ff45e37a  (the reviewed module of 8e0d1d9db)
+# corrected production blob:           be9ab270410e8c5fcad3685c1ff3bb59add27d8d
+# discriminator (executed):            4fe2bbb3f730289b620a50192ee63846ac106d8a  (the COMMITTED blob, not 2150d321)
+# command: bun x vitest run src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts
+# expectation: X and Y RED (capacity eviction destroys the decision), release witnesses unaffected
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts (4 tests | 2 failed) 9ms
+     × X — a PENDING activation decision is retained across 128+ unrelated bindings 5ms
+     × Y — a SETTLED incumbent decision is retained and a later model default cannot replace it 1ms
+     ✓ removes an obsolete decision for its OWN session only 0ms
+     ✓ ordinary sessions do not accumulate unowned handoffs when released 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts > W0 — pending decision lifetime under unrelated traffic > X — a PENDING activation decision is retained across 128+ unrelated bindings
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+
+- Expected:
+{
+  "modelId": "claude-sonnet-4-6",
+  "providerId": "anthropic",
+  "semanticAttestation": {
+    "enabled": false,
+    "source": "environment",
+  },
+  "taskWorkLedger": {
+    "enabled": false,
+    "source": "environment",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts:131:53
+    129|
+    130|   // Retention is asserted BEFORE any rebuild or re-resolution.
+    131|   expect(peekSessionExecutionPolicy(OWNED_SESSION)).toBe(pending)
+       |                                                     ^
+    132|   expect(
+    133|    resolveEffectiveExecutionPolicy({ providerId: MINIMAX_PROVIDER, mod…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts > W0 — settled decision lifetime under unrelated traffic > Y — a SETTLED incumbent decision is retained and a later model default cannot replace it
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+
+- Expected:
+{
+  "modelId": "claude-sonnet-4-6",
+  "providerId": "anthropic",
+  "semanticAttestation": {
+    "enabled": false,
+    "source": "environment",
+  },
+  "taskWorkLedger": {
+    "enabled": false,
+    "source": "environment",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts:154:53
+    152|
+    153|   // Retention is asserted BEFORE the model-default rebind.
+    154|   expect(peekSessionExecutionPolicy(OWNED_SESSION)).toBe(settledOff)
+       |                                                     ^
+    155|
+    156|   // The established authority is conserved: the model-default activat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  13:15:10
+   Duration  1.81s (transform 1.11s, setup 1.74s, import 7ms, tests 9ms, environment 0ms)
+

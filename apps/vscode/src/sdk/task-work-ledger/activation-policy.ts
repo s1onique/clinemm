@@ -352,6 +352,14 @@ export function peekSessionExecutionPolicy(sessionId: string | undefined): Effec
  * terminal session deletion (`SdkTaskHistory.deleteSession`), next to the
  * session-owned evidence cleanup it already performs.
  *
+ * CORRECTION-02 (A) fixed the ORDERING at that seam: the release is a
+ * post-condition of a SUCCESSFUL deletion, never a pre-condition of an attempted
+ * one. A deletion that fails or rejects leaves the session — and therefore its
+ * resumable, established authority — in place, so releasing first would violate
+ * the conservation `bindSessionExecutionPolicy` guarantees. Release is called
+ * only after the cloud `delete` resolves or after the local delete/legacy-cleanup
+ * path completes.
+ *
  * Release is per session id and idempotent; it never touches another session and
  * never re-resolves anything. After release, the next activation of that id is a
  * genuinely new task and binds its own resolution.

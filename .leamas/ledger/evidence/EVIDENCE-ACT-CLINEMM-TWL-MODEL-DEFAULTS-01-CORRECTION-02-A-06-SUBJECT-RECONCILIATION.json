@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-06-SUBJECT-RECONCILIATION",
+  "kind": "file",
+  "title": "Execution-subject reconciliation: four recorded digests are byte-EQUAL to the committed blobs of 6383d398b; the CORRECTION-02 discriminator DIVERGES (2150d321 executed vs 4fe2bbb3 committed) by a format-only reformat, so the affected witnesses were re-executed",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/06-subject-reconciliation.log",
+  "sha256": "72d58f7e4a52f1904cea0da6f1cf34a2b6210614086f5e73cffe35eb0339b729",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
+  "byte_size": 2372,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

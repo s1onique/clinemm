@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-01-ORDERING-RED",
+  "kind": "file",
+  "title": "A.1 defect reproduced at the ENTRY production subject: a settled decision is destroyed by a FAILED local and a FAILED cloud session deletion at the real SdkTaskHistory.deleteTaskFromState seam",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/01-ordering-red.log",
+  "sha256": "73cef1e378b0a6123ed7ae478fbdf51ace7568c3cee7ed8c8163e930b056a4a4",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches",
+  "byte_size": 6579,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

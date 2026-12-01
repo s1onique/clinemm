@@ -1,0 +1,127 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-A — NECESSITY (ABLATION)
+# subject class: ABLATION SOURCE — the corrected file with ONLY the release ordering reverted
+#   (clearSessionExecutionPolicy restored as the first statement of deleteSession; the two success-boundary calls removed)
+# ablation production blob (executed): cc170d52e73ca32fe89aa683a54fdc4af32405b9
+# corrected production blob:           c897d540460ee55f90d671c88bd7c9541e861bce
+# command: bun x vitest run src/sdk/sdk-task-history.test.ts
+# expectation: exactly the two deletion-ordering witnesses RED, the success-boundary release witness GREEN
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/sdk-task-history.test.ts (43 tests | 2 failed) 24ms
+     ✓ maps SDK session history records to legacy history items 2ms
+     ✓ converts SDK persisted conversation messages to Cline messages 2ms
+     ✓ includes persisted SDK message metrics for task header pricing 1ms
+     ✓ renders persisted SDK tool calls as structured tool rows instead of raw tool result JSON 1ms
+     ✓ does NOT retag only the final turn's text (no canonical completion signal in persisted transcripts) 1ms
+     ✓ does NOT retag the final turn's text as plan_completion_result when the last turn ran in plan mode 0ms
+     ✓ hides the plan -> act auto-continuation prompt when rehydrating from history 0ms
+     ✓ hides [TASK RESUMPTION] prompts when rehydrating from history 0ms
+     ✓ does NOT retag the terminal text of a session whose record says it completed (no canonical completion signal in history) 0ms
+     ✓ does not retag the terminal text of a session that did not end cleanly 1ms
+     ✓ does not retag the terminal text when no session record exists (unknown outcome) 0ms
+     ✓ does not retag a transcript that ends on a dangling tool call 0ms
+     ✓ hides subagent sessions from task history 0ms
+     ✓ finds a task from SDK history 1ms
+     ✓ backfills SDK task size from the session artifact directory 1ms
+     ✓ caches zero-byte SDK task size from the session artifact directory 0ms
+     ✓ keeps existing SDK task size metadata without measuring artifacts 0ms
+     ✓ returns undefined when a task is missing from SDK history 0ms
+     ✓ updates SDK session metadata for task history changes 1ms
+     ✓ keeps cached SDK task size when updating history without measuring artifacts 0ms
+     ✓ does not cache unavailable artifact size as zero 0ms
+     ✓ deletes SDK sessions 0ms
+     ✓ releases the session's execution-policy decision at session deletion 0ms
+     × conserve the settled decision when local session deletion FAILS 3ms
+     × conserve the settled decision when cloud session deletion FAILS 0ms
+     ✓ release the settled decision once deletion actually succeeds 0ms
+     ✓ deletes legacy task records when deleting history 0ms
+     ✓ deletes legacy task records when deleting all history 0ms
+     ✓ never deletes cloud sessions when deleting all history 0ms
+     ✓ identifies legacy tasks without migrating them 0ms
+     ✓ reads legacy task UI messages without migrating 0ms
+     ✓ adds a tool warning to legacy initial messages when resuming 0ms
+     ✓ uses pretty legacy UI messages plus resumed SDK messages when both stores exist 0ms
+     ✓ emits backlog telemetry when legacy tasks are still pending migration 0ms
+     ✓ includes legacy tasks from VS Code extension storage 1ms
+     ✓ identifies legacy tasks from VS Code extension storage without migrating them 0ms
+     ✓ updates usage for an existing SDK task 1ms
+     ✓ patches cached history record in place without re-listing from host 0ms
+     ✓ re-sorts cached history after patching so the updated record bubbles up 0ms
+     ✓ patches cache in place on per-turn usage updates 0ms
+     ✓ bumps cached updatedAt to the write time, not a stale HistoryItem.ts 0ms
+     ✓ invalidates cache when updating a session not present in it 0ms
+     ✓ invalidates rather than patches the cache when the underlying write didn't land 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdk-task-history.test.ts > SdkTaskHistory > conserve the settled decision when local session deletion FAILS
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+
+- Expected:
+{
+  "modelId": "claude-sonnet-4-6",
+  "providerId": "anthropic",
+  "semanticAttestation": {
+    "enabled": false,
+    "source": "environment",
+  },
+  "taskWorkLedger": {
+    "enabled": false,
+    "source": "environment",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/sdk-task-history.test.ts:619:49
+    617|
+    618|    // The authority survives its OWN failed deletion...
+    619|    expect(peekSessionExecutionPolicy("task-1")).toBe(settled)
+       |                                                 ^
+    620|    // ...and is still conserving, not re-deciding.
+    621|    expect(bindSessionExecutionPolicy("task-1", minimaxDefaultPolicy())…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/sdk-task-history.test.ts > SdkTaskHistory > conserve the settled decision when cloud session deletion FAILS
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+
+- Expected:
+{
+  "modelId": "claude-sonnet-4-6",
+  "providerId": "anthropic",
+  "semanticAttestation": {
+    "enabled": false,
+    "source": "environment",
+  },
+  "taskWorkLedger": {
+    "enabled": false,
+    "source": "environment",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/sdk-task-history.test.ts:646:52
+    644|    await expect(history.deleteTaskFromState("ses-cloud")).rejects.toTh…
+    645|
+    646|    expect(peekSessionExecutionPolicy("ses-cloud")).toBe(settled)
+       |                                                    ^
+    647|   } finally {
+    648|    clearSessionExecutionPolicy("ses-cloud")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 41 passed (43)
+   Start at  13:13:54
+   Duration  1.87s (transform 1.17s, setup 1.61s, import 185ms, tests 24ms, environment 0ms)
+

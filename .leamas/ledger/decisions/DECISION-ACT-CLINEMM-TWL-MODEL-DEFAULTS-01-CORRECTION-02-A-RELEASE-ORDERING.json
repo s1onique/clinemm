@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-RELEASE-ORDERING",
+  "title": "An explicit release is ordered AFTER the deletion it depends on, in every terminal branch",
+  "rationale": "ADDENDUM A. CORRECTION-02 removed capacity eviction and made release explicit at SdkTaskHistory.deleteSession, but placed the release before the asynchronous deletion was attempted. Because a settled decision is an established execution authority and a rejected deletion leaves the session (and its resume path) intact, releasing first destroyed an authority whose owner still existed and let the resumption silently re-decide. The release is therefore a post-condition of a successful deletion: after the cloud delete resolves, and after the local delete plus legacy cleanup plus evidence disposal completes. The alternative (release on attempt, restore on failure) was rejected because it needs a compensating write and a second source of truth for a value the host already knows; the alternative (never release) was rejected because a deleted session would leave an unowned decision behind. Per-session isolation, idempotency, rebuild conservation and the absence of capacity eviction are unchanged, and no new lifecycle subsystem is introduced.",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "revision": 1
+}

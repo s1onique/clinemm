@@ -1,0 +1,52 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-A — WITNESS GREEN
+# subject class: CORRECTED EXECUTION SOURCE (release at the successful-deletion boundary)
+# executed production blobs:
+#   apps/vscode/src/sdk/sdk-task-history.ts              c897d540460ee55f90d671c88bd7c9541e861bce
+#   apps/vscode/src/sdk/task-work-ledger/activation-policy.ts be9ab270410e8c5fcad3685c1ff3bb59add27d8d
+# executed test blobs:
+#   apps/vscode/src/sdk/sdk-task-history.test.ts         895cb9113c4b32182d8cf4f05b1a56b9863fe4ba
+#   apps/vscode/src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts 4fe2bbb3f730289b620a50192ee63846ac106d8a
+#   apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts 947948ef5be5dd06df8c3deee2d17645498aba87
+#   apps/vscode/src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts 1f8e6a34da62d404e5952ef2ec96c2f629c00f7d
+# command: bun x vitest run src/sdk/sdk-task-history.test.ts src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts (4 tests) 5ms
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > A — a fresh MiniMax M3.1 Flash task attaches the ledger with authorized semantic policy
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > D — an explicit environment enable works for an otherwise unconfigured model
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > E — TWL on with semantic attestation off keeps the host-verification-only policy
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > F — restoring an existing ledger after a model change conserves authority and policy
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > F — restoring an existing ledger after a model change conserves authority and policy
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > I — two sessions on different model defaults do not interfere
+
+stderr | src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts > W3 — production activation witnesses > K — the assigned objective reaches the request instruction without an inference call
+
+ ✓ src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts (15 tests) 36ms
+ ✓ src/sdk/sdk-task-history.test.ts (43 tests) 18ms
+stderr | src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — connected activation authority > B — previously bound TWL OFF, later configuration resolves TWL ON, no durable ledger: ONE architecture
+
+stderr | src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — connected activation authority > C — conflicting semantic-attestation settings before initialization follow the ACT configuration
+
+stderr | src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > D — a pending activation decision survives unrelated bindings at the capacity boundary
+
+stderr | src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > E — PLAN-to-ACT conserves ONE decision with the same model selection
+
+stderr | src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > E' — a fresh ACT activation establishes its own durable authority (control)
+
+ ✓ src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts (8 tests) 49ms
+
+ Test Files  4 passed (4)
+      Tests  70 passed (70)
+   Start at  13:13:46
+   Duration  2.58s (transform 4.77s, setup 6.38s, import 1.28s, tests 108ms, environment 0ms)
+

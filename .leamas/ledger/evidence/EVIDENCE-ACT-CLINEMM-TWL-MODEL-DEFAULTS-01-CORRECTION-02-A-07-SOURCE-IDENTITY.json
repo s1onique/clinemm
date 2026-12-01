@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-07-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Source identity of the addendum with the three subject classes kept distinct: entry production 5d4038c72, corrected execution c897d540/be9ab270/895cb911/4fe2bbb3/947948ef/1f8e6a34, ordering ablation cc170d52, capacity ablation 832da365",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/07-source-identity.log",
+  "sha256": "4312c94396a3738de3e4fac84ce76746f2eba59724c41df5aa27acd241c89b1d",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches",
+  "byte_size": 2248,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

@@ -772,21 +772,29 @@ export class SdkTaskHistory {
 	}
 
 	private async deleteSession(sessionId: string): Promise<void> {
-		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1/W2).
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1/W2, A).
 		//
 		// Session deletion is the TERMINAL lifecycle event for this session id, so
 		// it is where the activation's execution-policy decision is released. The
 		// handoff is bounded by its OWN session's lifecycle rather than by traffic:
 		// no unrelated activation can evict it, and a deleted session never leaves
-		// an unowned decision behind. Placed before the cloud branch because a
-		// deleted cloud session is just as terminal for the local activation that
-		// bound the decision.
+		// an unowned decision behind.
+		//
+		// ORDERING (CORRECTION-02 A): the release happens only AFTER the deletion
+		// actually SUCCEEDS, in every terminal branch, and not before it is
+		// attempted. A settled decision is an ESTABLISHED execution authority that
+		// `bindSessionExecutionPolicy` promises to conserve; a deletion that
+		// rejects leaves the session (and its resume path) intact, so releasing
+		// first would destroy an authority whose owner still exists and let the
+		// resumption silently re-decide. Releasing at the success boundary keeps
+		// the lifetime exactly equal to the session's own lifetime.
 		//
 		// This is NOT a rebuild/replacement seam: a mode / provider / terminal /
-		// MCP rebuild keeps the same session id and must conserve the decision.
-		clearSessionExecutionPolicy(sessionId)
+		// MCP rebuild keeps the same session id and calls neither branch, so it
+		// conserves the decision.
 		if (this.isCloudTask(sessionId)) {
 			await this.options.cloud?.delete(sessionId)
+			clearSessionExecutionPolicy(sessionId)
 			this.invalidateMetadataHistoryCache()
 			return
 		}
@@ -812,6 +820,7 @@ export class SdkTaskHistory {
 		// session that reuses the identity. It removes only that one session-bound
 		// entry and never follows a link.
 		removeTWLEvidenceLocation({ sessionId, sessionsDir: resolveSessionDataDir() })
+		clearSessionExecutionPolicy(sessionId)
 		this.invalidateMetadataHistoryCache()
 	}
 

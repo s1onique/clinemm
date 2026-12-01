@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "TWL-ACTIVATION-AUTHORITY-CORRECTION01",
   "title": "TWL model-default activation authority — conserve ONE execution-activation decision (MODEL-DEFAULTS-01 CORRECTION-01)",
-  "summary": "CORRECTION-02: traffic-driven capacity eviction removed from the activation-decision handoff. Retention is now bounded by the owning session's lifecycle; explicit release runs at SdkTaskHistory.deleteSession. Counterexamples X (pending evicted by 128 unrelated binds) and Y (settled incumbent evicted, then model-default ON silently accepted) reproduced RED against production blob 832da365 and GREEN after the repair; connected witness D asserts retention by identity BEFORE any rebuild and control F now survives intervening capacity pressure; the release witness REDs when only the clear call is ablated. 67 witnesses GREEN, tsc/lint clean, base suite failing set identical to baseline (182/68), no baseline refreshed, no packaging performed.",
+  "summary": "ADDENDUM A (terminal addendum to CORRECTION-02). A: the explicit release was ordered BEFORE the asynchronous session deletion; measured through the real SdkTaskHistory.deleteTaskFromState seam, a rejected local and a rejected cloud deletion each destroyed a settled authority. Release moved to the successful-deletion boundary in both terminal branches; success-boundary release, per-session isolation, idempotency and rebuild conservation preserved; no new lifecycle subsystem. B: execution-subject reconciliation shows four predecessor digests byte-EQUAL to the committed blobs of 6383d398b and the CORRECTION-02 discriminator DIVERGING (2150d321 executed vs 4fe2bbb3 committed) by a format-only reformat, so the affected witnesses were re-executed against the corrected committed source (70/70 GREEN) and the capacity repair was re-measured on the committed discriminator (exactly X/Y RED). The eight unreconcilable associations were withdrawn with the native operation and re-bound under ...-CORRECTION-02-A-*; predecessor receipt bytes untouched. C: affected tests 70, tsc exit 0, touched-file biome lint+format exit 0, ledger validation PASSED, board drift clean. No baseline refresh, no packaging.",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 23,
+  "revision": 40,
   "acceptance_criteria": [
     "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
     "R2 and the Task Work Ledger never coexist for one execution activation, including a TWL completion requirement",
@@ -69,54 +69,54 @@
       "class": "review"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CLOSURE-WITNESSES",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-01-ORDERING-RED",
       "quality": "verified",
       "class": "structural",
-      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-NECESSITY",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-02-ORDERING-GREEN",
       "quality": "verified",
       "class": "structural",
-      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-NECESSITY-RELEASE",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-03-NECESSITY-ORDERING",
       "quality": "verified",
       "class": "structural",
-      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-TYPECHECK",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-04-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-05-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-06-SUBJECT-RECONCILIATION",
       "quality": "verified",
       "class": "structural",
       "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-LINT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-07-SOURCE-IDENTITY",
       "quality": "verified",
       "class": "structural",
-      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-BASE-SUITE-COMPARISON",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-08-NECESSITY-CAPACITY-COMMITTED-SUBJECT",
       "quality": "verified",
       "class": "structural",
-      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-SOURCE-IDENTITY",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-REPORT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+      "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches"
     }
   ],
-  "correction_actor": "ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01",
-  "correction_note": "report revised after the run so that every claim stays within the exercised seams (boundary outcomes asserted instead of inferred holds)"
+  "correction_actor": "operator",
+  "correction_note": "ADDENDUM A/B: the recorded GREEN subject cannot be reconciled byte-exactly with the committed blobs (discriminator executed as 2150d321, committed as 4fe2bbb3). Association withdrawn and re-bound under ...-CORRECTION-02-A-* against the corrected committed source; the artifact bytes are historical and untouched."
 }

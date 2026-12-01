@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-04-TYPECHECK",
+  "kind": "file",
+  "title": "Touched-file typecheck on the corrected execution subject: bun x tsc --noEmit exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/04-typecheck.log",
+  "sha256": "2317ffcff63faeba217398ee7669a32bc1620751d6e3b9939c80fc70b063b570",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches",
+  "byte_size": 281,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

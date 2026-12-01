@@ -1,0 +1,5 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-A — TYPECHECK
+# subject: corrected execution source (sdk-task-history.ts c897d540460ee55f90d671c88bd7c9541e861bce, activation-policy.ts be9ab270410e8c5fcad3685c1ff3bb59add27d8d)
+# command: bun x tsc --noEmit
+
+exit=0

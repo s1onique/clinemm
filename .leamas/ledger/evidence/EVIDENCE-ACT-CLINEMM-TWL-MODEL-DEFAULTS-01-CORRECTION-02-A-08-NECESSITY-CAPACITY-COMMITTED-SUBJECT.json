@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-A-08-NECESSITY-CAPACITY-COMMITTED-SUBJECT",
+  "kind": "file",
+  "title": "The accepted capacity repair MEASURED (not reopened) on the COMMITTED discriminator 4fe2bbb3: reverting only activation-policy.ts to 832da365 REDs exactly X and Y while both release witnesses stay GREEN",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CORRECTION-A/08-necessity-capacity-committed-subject.log",
+  "sha256": "04b22f2e45533fa19f376069188d3337176200c6621f8d934aa35f74d2ff3679",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An established (settled) activation authority and a durable ledger's committed completion policy are conserved across later rebuilds and model switches",
+  "byte_size": 4081,
+  "source_head": "6383d398b76c3a151aac338cc8944804d7cf67d8",
+  "verified": true
+}

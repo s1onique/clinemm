@@ -203,3 +203,114 @@ acceptance `pending`; this correction satisfies its retention criterion).
 **Terminal disposition:** `PASS_ACTIVATION_AUTHORITY_LIFETIME_CONSERVED`.
 
 release witness RED.
+
+---
+
+# ADDENDUM A — terminal addendum (CORRECTION-02)
+
+**Authorization:** operator review of `6383d398b76c3a151aac338cc8944804d7cf67d8`
+(the entry head named by the review). The capacity-eviction repair above is
+**accepted and was not reopened**: this addendum measures it, it does not redesign it.
+No new lifecycle subsystem was introduced.
+
+## A.1 The defect (measured, not inferred)
+
+`clearSessionExecutionPolicy(sessionId)` was placed as the **first statement** of
+`SdkTaskHistory.deleteSession`, i.e. it ran *before* the asynchronous deletion was
+attempted. A settled decision is an ESTABLISHED execution authority that
+`bindSessionExecutionPolicy` promises to conserve; a deletion that **rejects**
+leaves the session — and therefore its resume path — alive, but the authority was
+already gone, so the resumed session silently re-acquired an authority by
+re-resolution.
+
+Reproduced through the real `SdkTaskHistory.deleteTaskFromState` seam (no stand-in):
+bind → settle an incumbent OFF decision → make the underlying deletion reject →
+observe the authority.
+
+| Path | Underlying deletion | At the entry head |
+| --- | --- | --- |
+| local | `host.delete(sessionId)` rejects | settled decision **destroyed** |
+| cloud | `cloud.delete(sessionId)` rejects | settled decision **destroyed** |
+
+Receipts: `01-ordering-red.log` (RED against the entry production blob
+`5d4038c72`), `03-necessity-ordering-ablation.log`.
+
+## A.2 The repair
+
+Release is now a **post-condition of a SUCCESSFUL deletion**, in every terminal
+branch:
+
+```
+cloud branch:  await cloud.delete(id)     → clearSessionExecutionPolicy(id) → invalidate
+local branch:  await host.delete(id)      → legacy cleanup → evidence disposal
+                                          → clearSessionExecutionPolicy(id) → invalidate
+```
+
+No new subsystem: the same single release function, the same seam, the same
+in-memory handoff. Preserved properties:
+
+- **successful deletion still releases** (the GREEN half of the ordering property);
+- **per-session isolation** (release is by session id; a neighbour's decision is untouched);
+- **idempotency** (a repeated deletion of an already-gone session is a no-op for the release);
+- **rebuild conservation** (mode / provider / terminal / MCP rebuilds call neither branch);
+- **no capacity eviction**, no TTL, no background collector, no second registry.
+
+Receipts: `02-ordering-green.log` (4 affected files / 70 witnesses GREEN),
+`03-necessity-ordering-ablation.log` (reverting ONLY the ordering REDs exactly the
+two ordering witnesses and leaves the success-boundary release witness GREEN).
+
+## A.3 B — execution-subject reconciliation
+
+The predecessor GREEN receipts named working-tree digests, not committed blobs.
+Measured file-by-file against the entry head (`06-subject-reconciliation.log`):
+
+| Recorded | Committed at `6383d398b` | Status |
+| --- | --- | --- |
+| `596fb7ca` activation-policy.ts | `596fb7ca` | EQUAL |
+| `5d4038c7` sdk-task-history.ts | `5d4038c7` | EQUAL |
+| `aa0b7378` sdk-task-history.test.ts | `aa0b7378` | EQUAL |
+| `947948ef` activation-authority.correction01.test.ts | `947948ef` | EQUAL |
+| `2150d321` activation-policy.correction02.test.ts | `4fe2bbb3` | **DIVERGES** |
+
+The divergence is a biome format reformat of a single `expect(...)` call — same
+assertions, same witnesses, same order, **no semantic difference** — but byte
+equivalence nevertheless **fails**, so the affected witnesses were re-executed
+against the corrected committed source:
+
+- `02-ordering-green.log` — the committed discriminator blob `4fe2bbb3` plus the
+  corrected production source: 70/70 GREEN;
+- `08-necessity-capacity-committed-subject.log` — with ONLY `activation-policy.ts`
+  reverted to the reviewed module, on the **committed** discriminator: exactly
+  `X` and `Y` RED, both release witnesses GREEN. The accepted capacity repair is
+  *measured*, not reopened.
+
+Subject classes are kept distinct (`07-source-identity.log`): **corrected
+execution** (content digests `c897d540`, `be9ab270`, `895cb911`, `4fe2bbb3`,
+`947948ef`, `1f8e6a34`), **ablation** (`cc170d52` ordering ablation;
+`832da365` capacity ablation) and **publication** (the commit whose tree carries
+exactly the corrected-execution digests).
+
+The predecessor receipts `01..07` of
+`.factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/` were **not**
+rewritten: their bytes are historical. Their incorrect criterion associations were
+withdrawn with the native ledger operation and re-bound under
+`...-CORRECTION-02-A-*` identities.
+
+## A.4 C — gates and handoff
+
+| Gate | Result | Receipt |
+| --- | --- | --- |
+| affected tests (4 files) | 70 passed | `02-ordering-green.log` |
+| ordering necessity | exactly 2 RED, release witness GREEN | `03-necessity-ordering-ablation.log` |
+| capacity necessity on committed subject | exactly X/Y RED | `08-necessity-capacity-committed-subject.log` |
+| `bun x tsc --noEmit` | exit 0 | `04-typecheck.log` |
+| biome lint + format, 4 touched files | exit 0 | `05-lint.log` |
+| subject reconciliation | 4 EQUAL / 1 DIVERGES (format only) | `06-subject-reconciliation.log` |
+| ledger validation | PASSED | terminal handoff |
+| board drift | no drift | terminal handoff |
+
+No baseline refresh. No sandbox packaging. No Elm or scheduling change.
+REC-06 remains CLOSED.
+
+**Terminal disposition (unchanged):** `PASS_ACTIVATION_AUTHORITY_LIFETIME_CONSERVED`.
+

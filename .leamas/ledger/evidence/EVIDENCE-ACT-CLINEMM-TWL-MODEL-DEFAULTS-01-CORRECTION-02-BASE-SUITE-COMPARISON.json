@@ -7,10 +7,10 @@
   "sha256": "7b7721def1400d59a978a6df5794e3b059357f2f5f3d63e815e1bc77e02cebea",
   "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
   "byte_size": 1268,
   "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
 }

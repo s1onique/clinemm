@@ -1,0 +1,29 @@
+# ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 / CORRECTION-A+B — SOURCE IDENTITY OF THE ADDENDUM
+# Subjects are identified by CONTENT DIGEST (git blob), so equivalence to the publication
+# tree is decidable byte-exactly with git ls-tree after the commit.
+
+## ENTRY (RED subject) — RELEASE BEFORE DELETION
+entry head:                    6383d398b76c3a151aac338cc8944804d7cf67d8
+production:                    5d4038c72003a2a1a1b0614f264874989dc1fec9  apps/vscode/src/sdk/sdk-task-history.ts
+discriminator at entry head:   4fe2bbb3f730289b620a50192ee63846ac106d8a  ...activation-policy.correction02.test.ts (NO ordering witness exists there)
+discriminator EXECUTED in RED: 895cb9113c4b32182d8cf4f05b1a56b9863fe4ba  (entry production + this addendum's new witnesses)
+
+## CORRECTED EXECUTION SUBJECT (GREEN subject) — RELEASE AT THE SUCCESSFUL-DELETION BOUNDARY
+c897d540460ee55f90d671c88bd7c9541e861bce  apps/vscode/src/sdk/sdk-task-history.ts
+895cb9113c4b32182d8cf4f05b1a56b9863fe4ba  apps/vscode/src/sdk/sdk-task-history.test.ts
+be9ab270410e8c5fcad3685c1ff3bb59add27d8d  apps/vscode/src/sdk/task-work-ledger/activation-policy.ts
+4fe2bbb3f730289b620a50192ee63846ac106d8a  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts
+947948ef5be5dd06df8c3deee2d17645498aba87  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts
+1f8e6a34da62d404e5952ef2ec96c2f629c00f7d  apps/vscode/src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts
+
+## ABLATION SUBJECT (necessity) — corrected file, ONLY the release ordering reverted
+ablation blob:               cc170d52e73ca32fe89aa683a54fdc4af32405b9
+#   derivation: clearSessionExecutionPolicy(sessionId) restored as the FIRST statement of
+#   deleteSession() and the two success-boundary calls removed. Digests: see the header of
+#   03-necessity-ordering-ablation.log (that header is authoritative for the ablated bytes).
+
+## PUBLICATION SUBJECT
+# The commit that publishes this addendum. Its tree MUST contain exactly the CORRECTED
+# EXECUTION digests above for the six files listed there; verified post-commit with
+#   git ls-tree HEAD -- <paths>
+# The predecessor receipts (01..07 of the parent directory) are NOT rewritten.
