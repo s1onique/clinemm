@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-04-TWL-SUITES",
+  "kind": "file",
+  "title": "CORRECTION-01 04-twl-suites.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/04-twl-suites.txt",
+  "sha256": "d72d0d93fdafcd716f29e0c2765946910843d666678907af083fec0ad00759dd",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Affected TWL TypeScript suites on the corrected source: 30 files / 295 tests passed",
+  "byte_size": 3025,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

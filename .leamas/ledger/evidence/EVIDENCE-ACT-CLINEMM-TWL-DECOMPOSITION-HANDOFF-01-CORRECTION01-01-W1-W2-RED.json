@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-01-W1-W2-RED",
+  "kind": "file",
+  "title": "CORRECTION-01 01-w1-w2-red-against-pre-correction-source.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/01-w1-w2-red-against-pre-correction-source.txt",
+  "sha256": "70139a64f5d147181fce005798ec7c6f9c07e85be77a2fe1b88ebe88a592a5e3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Required RED of the W1 guidance and W2 descendant-eligibility discriminators, executed against the PRE-CORRECTION reviewed source (NOT the corrected source, NOT the publication HEAD)",
+  "byte_size": 5908,
+  "source_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-06-TYPECHECK",
+  "kind": "file",
+  "title": "CORRECTION-01 06-typecheck.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/06-typecheck.txt",
+  "sha256": "d4cd25ec6ebdee1d8eacc065b1e2984f8262094af1e7f4acb1bcbfdea66ee432",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Standard typecheck (protos, tsc, compat, webview) on the corrected source: exit 0",
+  "byte_size": 1835,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

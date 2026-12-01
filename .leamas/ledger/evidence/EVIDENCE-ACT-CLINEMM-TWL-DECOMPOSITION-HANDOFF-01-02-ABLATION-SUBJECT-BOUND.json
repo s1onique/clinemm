@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-02-ABLATION-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 02-w5-ablation-necessity.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/02-w5-ablation-necessity.txt",
+  "sha256": "708bcbbb81f85fd920bb7556a066289771f8d51db25a85288a33727aa52078fe",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Ablation subject: the corrected kernel c87028387-era tree with `if handoff \u0026\u0026 False`; the correction is necessary, not incidental",
+  "byte_size": 2055,
+  "source_head": "6e58b92c2",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

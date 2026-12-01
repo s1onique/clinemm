@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-11-EVIDENCE-AUTHORITY",
+  "kind": "file",
+  "title": "CORRECTION-01 native FWL evidence authority, ledger validation and board drift",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/11-fwl-evidence-authority.txt",
+  "sha256": "128af567550a8a5f4d4c5ec9c223d95454815ae294396dd6abdbc81618cb69be",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Thirteen predecessor associations withdrawn and re-bound with digests, sizes and real execution subjects; ledger validation PASSED; board drift check OK",
+  "byte_size": 2596,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-02-NATIVE-ELM",
+  "kind": "file",
+  "title": "CORRECTION-01 02-native-elm-and-compilation.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/02-native-elm-and-compilation.txt",
+  "sha256": "4efa3b62bc06416efa4e32e5d538d73fe439f6cc30555f9fea86cf5e0f881dd0",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Canonical kernel compilation plus native Elm execution on the corrected source: 27 passed / 0 failed",
+  "byte_size": 3761,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

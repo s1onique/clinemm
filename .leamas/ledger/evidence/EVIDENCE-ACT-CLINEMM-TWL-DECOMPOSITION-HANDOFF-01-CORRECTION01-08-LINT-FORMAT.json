@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-08-LINT-FORMAT",
+  "kind": "file",
+  "title": "CORRECTION-01 08-lint-format.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/08-lint-format.txt",
+  "sha256": "fb47976c073282e0b59252eb9025bcf885697f360dae5211947ed7ee66472e93",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Touched-file lint and format on the corrected source: clean, exit 0",
+  "byte_size": 253,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-01-W1-RED-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 01-w1-red-against-unrepaired-kernel.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/01-w1-red-against-unrepaired-kernel.txt",
+  "sha256": "7b6f58632add4f529f59bdcb916258177ebf5be8ffcf7e2bac0fea3bcffe72dd",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Required RED executed against the UNREPAIRED kernel 9d714565... built from ENTRY_HEAD 5bcd1b756 - NOT the corrected source and NOT the publication HEAD",
+  "byte_size": 2539,
+  "source_head": "5bcd1b756",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

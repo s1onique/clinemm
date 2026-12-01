@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-00-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "CORRECTION-01 00-source-identity.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/00-source-identity.txt",
+  "sha256": "ea1e85331b98f3671a29f6fa08a546ad3d8e10ee40c4dc844de2ff13de460b80",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Entry identity of CORRECTION-01: ENTRY_HEAD discovery, reviewed-source conservation, changed/new paths and the digests of every changed implementation artifact",
+  "byte_size": 3056,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

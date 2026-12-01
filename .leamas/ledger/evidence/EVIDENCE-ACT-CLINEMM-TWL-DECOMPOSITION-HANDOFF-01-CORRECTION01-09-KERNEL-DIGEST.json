@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-09-KERNEL-DIGEST",
+  "kind": "file",
+  "title": "CORRECTION-01 09-kernel-artifact-digests.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/09-kernel-artifact-digests.txt",
+  "sha256": "346118c58348b9ee963f0c8148488a43567ea93d4361e700941f8f3e12d46c38",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Compiled kernel identity 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209 plus all six digest sidecars verified",
+  "byte_size": 1499,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

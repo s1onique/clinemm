@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-10-LINT-FORMAT-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 10-lint-format.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/10-lint-format.txt",
+  "sha256": "f33f50478d60fe61888d0b5bf35255dfd8e022a0083b3179c317d8a8796b8a93",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Touched-file lint and format on the corrected-source GREEN subject: clean, exit 0",
+  "byte_size": 417,
+  "source_head": "6e58b92c2",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 234,
+  "revision": 272,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -831,69 +831,154 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-00-SOURCE-IDENTITY",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-00-SOURCE-IDENTITY-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Tested source identity of the predecessor ACT: ENTRY_HEAD 5bcd1b756 plus the reviewed implementation; publication HEAD recorded separately"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-01-W1-RED",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-01-W1-RED-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Required RED executed against the UNREPAIRED kernel 9d714565... built from ENTRY_HEAD 5bcd1b756 - NOT the corrected source and NOT the publication HEAD"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-02-ABLATION",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-02-ABLATION-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Ablation subject: the corrected kernel c87028387-era tree with `if handoff \u0026\u0026 False`; the correction is necessary, not incidental"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-03-GREEN",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-03-GREEN-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Corrected-source GREEN subject: 26/26 native and 13/13 TypeScript witnesses, kernel 0a6297e4..."
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Native Elm execution on the corrected-source GREEN subject: 26 passed / 0 failed"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-05-KERNEL-DIGEST",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-05-KERNEL-DIGEST-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Compiled kernel artifact identity for the corrected-source GREEN subject (bundle plus all six digest sidecars)"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-06-TWL-SUITES",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-06-TWL-SUITES-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Affected TWL TypeScript suites on the corrected-source GREEN subject: 29 files / 292 tests passed"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-07-BRIDGE-BASELINE",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-07-BRIDGE-BASELINE-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Dedicated bridge suite with its ENTRY_HEAD comparison on the corrected-source GREEN subject"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-08-TYPECHECK",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-08-TYPECHECK-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Standard typecheck on the corrected-source GREEN subject: exit 0"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-09-BRIDGE-TYPECHECK",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-09-BRIDGE-TYPECHECK-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Bridge typecheck against the frozen baseline on the corrected-source GREEN subject: 5 diagnostics, baseline not refreshed"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-10-LINT-FORMAT",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-10-LINT-FORMAT-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Touched-file lint and format on the corrected-source GREEN subject: clean, exit 0"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-11-FWL-BOARD",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-11-FWL-BOARD-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Native FWL ledger validation and board drift check recorded at the predecessor publication boundary"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-REPORT",
-      "quality": "declared",
-      "class": "structural"
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-REPORT-SUBJECT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "ACT document published at 6a21a8a01; it reviews the ENTRY_HEAD 5bcd1b756 implementation and its receipt digests are bound separately"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-00-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Entry identity of CORRECTION-01: ENTRY_HEAD discovery, reviewed-source conservation, changed/new paths and the digests of every changed implementation artifact"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-01-W1-W2-RED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Required RED of the W1 guidance and W2 descendant-eligibility discriminators, executed against the PRE-CORRECTION reviewed source (NOT the corrected source, NOT the publication HEAD)"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-02-NATIVE-ELM",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Canonical kernel compilation plus native Elm execution on the corrected source: 27 passed / 0 failed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-03-GREEN",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Corrected-source GREEN: 3 discriminator files / 16 tests passed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-04-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Affected TWL TypeScript suites on the corrected source: 30 files / 295 tests passed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-05-CONNECTED-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Nine named connected runtime witnesses on the corrected source: 81 tests passed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-06-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Standard typecheck (protos, tsc, compat, webview) on the corrected source: exit 0"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-07-BRIDGE-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Bridge typecheck against the FROZEN baseline on the corrected source: 5 diagnostics, baseline not refreshed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-08-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Touched-file lint and format on the corrected source: clean, exit 0"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-09-KERNEL-DIGEST",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Compiled kernel identity 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209 plus all six digest sidecars verified"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-10-BRIDGE-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Dedicated bridge suite compared against the predecessor baseline: 19/292/44 of 355, 11 failing files all within the baseline set, zero regressions"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-11-EVIDENCE-AUTHORITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Thirteen predecessor associations withdrawn and re-bound with digests, sizes and real execution subjects; ledger validation PASSED; board drift check OK"
     }
   ],
   "provenance": {
@@ -905,6 +990,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01",
-  "correction_note": "placeholder created while probing the evidence CLI; superseded immediately by the real receipts"
+  "correction_actor": "ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01",
+  "correction_note": "Binding recorded only a title and a path: no artifact digest, no byte size and no execution subject, so it cannot distinguish the tested source from the publication HEAD (W4 evidence-authority correction). Artifact bytes and record identity are conserved."
 }

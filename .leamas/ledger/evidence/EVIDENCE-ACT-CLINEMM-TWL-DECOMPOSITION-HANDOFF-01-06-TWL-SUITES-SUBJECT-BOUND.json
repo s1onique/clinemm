@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-06-TWL-SUITES-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 06-twl-suites.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/06-twl-suites.txt",
+  "sha256": "8a1ff25b58c96dcbf4a9cf3133d2906f63030a0580bcb4663dacd8eef980631a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Affected TWL TypeScript suites on the corrected-source GREEN subject: 29 files / 292 tests passed",
+  "byte_size": 2807,
+  "source_head": "6e58b92c2",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-REPORT-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: ACT report",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01.md",
+  "sha256": "b8746e1a3a4fc809a54b750ce28f9d1dddb673c4f89f8d7fab486e8ec6972510",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "ACT document published at 6a21a8a01; it reviews the ENTRY_HEAD 5bcd1b756 implementation and its receipt digests are bound separately",
+  "byte_size": 16089,
+  "source_head": "5bcd1b756",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

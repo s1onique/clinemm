@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-00-SOURCE-IDENTITY-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 00-source-identity.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/00-source-identity.txt",
+  "sha256": "acc119c9c6110145c2e57c257852f10b7d584a4dbc1e8044cc73e474ced8b059",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Tested source identity of the predecessor ACT: ENTRY_HEAD 5bcd1b756 plus the reviewed implementation; publication HEAD recorded separately",
+  "byte_size": 1775,
+  "source_head": "5bcd1b756",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 04-native-elm-tests.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/04-native-elm-tests.txt",
+  "sha256": "316f8b7af92154afad96a923a6833a9a80781dd0d3ea1b5f26233925678280f7",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Native Elm execution on the corrected-source GREEN subject: 26 passed / 0 failed",
+  "byte_size": 354,
+  "source_head": "6e58b92c2",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-07-BRIDGE-BASELINE-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Predecessor artifact re-bound: 07-bridge-suites-vs-entry-head.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/07-bridge-suites-vs-entry-head.txt",
+  "sha256": "836ceac82d7f847170cce8977079f3d7980e1b15f688ecf8a69776cab474bf7b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Dedicated bridge suite with its ENTRY_HEAD comparison on the corrected-source GREEN subject",
+  "byte_size": 2897,
+  "source_head": "6e58b92c2",
+  "publication_head": "6a21a8a01aa68eff2beb4ff708a5b5dddce98274",
+  "verified": true
+}

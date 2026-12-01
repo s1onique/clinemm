@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-10-BRIDGE-SUITES",
+  "kind": "file",
+  "title": "CORRECTION-01 10-bridge-suites-vs-entry-head.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/10-bridge-suites-vs-entry-head.txt",
+  "sha256": "e5307d8683ab8f5a7abeaecaa6631cda0680ba3cace25bf31d0e1ebffb0163f5",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Dedicated bridge suite compared against the predecessor baseline: 19/292/44 of 355, 11 failing files all within the baseline set, zero regressions",
+  "byte_size": 4290,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

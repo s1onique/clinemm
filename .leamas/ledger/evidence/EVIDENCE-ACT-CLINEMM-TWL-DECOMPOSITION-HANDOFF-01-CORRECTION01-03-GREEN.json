@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-03-GREEN",
+  "kind": "file",
+  "title": "CORRECTION-01 03-green-discriminators.txt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/03-green-discriminators.txt",
+  "sha256": "5f2c6469e7d9805f4c03141fc0540851c642c00a45bf17dacaf123f539d212ed",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Corrected-source GREEN: 3 discriminator files / 16 tests passed",
+  "byte_size": 481,
+  "source_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "publication_head": "26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245",
+  "verified": true
+}

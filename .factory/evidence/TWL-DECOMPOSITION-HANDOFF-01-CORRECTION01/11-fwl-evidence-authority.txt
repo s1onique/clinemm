@@ -1,0 +1,51 @@
+# native FWL evidence authority and ledger state — CORRECTION-01
+
+## Evidence-authority correction (W4)
+
+Native binding capabilities inspected: `-sha256`, `-byte-size`, `-source-head`,
+`-publication-head`, `-criterion`, `-class`, `-quality`. The predecessor bound its
+thirteen artifacts with a title and a path only.
+
+Withdrawn predecessor associations (13, native `evidence withdraw`, reason recorded,
+records and artifact bytes conserved):
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-00-SOURCE-IDENTITY  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-01-W1-RED  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-02-ABLATION  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-03-GREEN  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-05-KERNEL-DIGEST  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-06-TWL-SUITES  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-07-BRIDGE-BASELINE  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-08-TYPECHECK  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-09-BRIDGE-TYPECHECK  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-10-LINT-FORMAT  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-11-FWL-BOARD  ->  withdrawn
+  - EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-REPORT  ->  withdrawn
+
+Re-bound with digest + size + execution subject + publication HEAD:
+  - ...-<same>-SUBJECT-BOUND  (13 records)
+    RED receipt subject = ENTRY_HEAD 5bcd1b756 (unrepaired kernel)
+    ablation receipt subject = corrected tree with `if handoff && False` (identified by kernel digests)
+    GREEN receipts subject = 6e58b92c2 (corrected source)
+    publication HEAD = 6a21a8a01 for all thirteen
+
+CORRECTION-01 evidence added (11 records) with measured digests, sizes, execution
+subjects and publication HEAD 26f0c02cb.
+
+## Ledger validation and board drift
+$ leamas ledger validate
+ledger validation PASSED
+
+$ leamas ledger render (board projection)
+wrote /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/generated/ledger-board.md (310 lines, 25261 bytes)
+
+$ bash factory/scripts/fwl/ledger-render-board.sh --check
+OK: generated board matches the canonical ledger
+
+$ leamas ledger show EPIC-CLINEMM-IECR/REC-06 | head
+id: EPIC-CLINEMM-IECR/REC-06
+title: R2 objective freshness and adherence
+kind: task
+lifecycle: in_progress
+acceptance: pending
+priority: P1
