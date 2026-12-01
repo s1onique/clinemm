@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 8,
+  "revision": 10,
   "acceptance_criteria": [
     "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision",
     "Verified, attested, withdrawn, outstanding and blocked obligations remain distinguishable",
@@ -69,6 +69,18 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-WEBVIEW-DUAL-CONSUMER",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Display and closing-report copy/export carry equivalent telemetry through their actual consumers"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT-WEBVIEW",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated publication and rendering do not accumulate or drift telemetry"
     }
   ]
 }

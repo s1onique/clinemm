@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT-WEBVIEW",
+  "kind": "file",
+  "title": "Webview-side Biome lint of the shared footer consumer: 4 files, exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-lint-webview.txt",
+  "sha256": "48e921ced53919e7e80e547e86a8805b49b1b5726193095d56fffe5fb2b46513",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated publication and rendering do not accumulate or drift telemetry",
+  "byte_size": 62,
+  "source_head": "963c17a10",
+  "verified": true
+}

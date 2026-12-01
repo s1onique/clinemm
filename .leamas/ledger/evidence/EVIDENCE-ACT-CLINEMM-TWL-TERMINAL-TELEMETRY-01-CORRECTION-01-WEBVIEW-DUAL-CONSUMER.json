@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-WEBVIEW-DUAL-CONSUMER",
+  "kind": "file",
+  "title": "Shared footer consumer: 27 webview witnesses (display, absence, availability, incomplete statement, copy/export)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-webview-dual-consumer.txt",
+  "sha256": "fa002bead37a67b72e793d474c1279f59d4c6de0cb8cd3bc2909ffae534ca158",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Display and closing-report copy/export carry equivalent telemetry through their actual consumers",
+  "byte_size": 3097,
+  "source_head": "029668f7e",
+  "verified": true
+}
