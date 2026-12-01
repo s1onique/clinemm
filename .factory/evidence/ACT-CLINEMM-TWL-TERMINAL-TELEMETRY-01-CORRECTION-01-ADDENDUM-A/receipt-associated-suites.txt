@@ -1,4 +1,4 @@
-(node:92587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -6,16 +6,16 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
 
-(node:92605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4017) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92609) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
- ✓ src/sdk/SdkController.task-telemetry-wiring.test.ts (6 tests) 9ms
- ❯ src/sdk/sdk-session-event-coordinator.test.ts (29 tests | 2 failed) 17ms
+ ✓ src/sdk/SdkController.task-telemetry-wiring.test.ts (6 tests) 6ms
+ ❯ src/sdk/sdk-session-event-coordinator.test.ts (29 tests | 2 failed) 15ms
      ✓ translates and emits session messages, then posts state 3ms
      ✓ filters late completion messages after cancellation 0ms
      ✓ ignores stale events from inactive sessions 0ms
@@ -42,14 +42,14 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
      ✓ CPL04: done with attempt-completion declared but NO committed terminal response yields awaiting_followup (liveness, symmetric to CPL01) 0ms
      ✓ CPL05: done with error transitions to error (conservation) 0ms
      × OWN01 RED: bare done + no terminal commit + no attempt_completion + no user-yield authority MUST NOT yield to awaiting_followup 1ms
-     ✓ T2-EXT01-A: terminal-push capture records (true, true); new-turn capture records (false, false); first is immutable 2ms
+     ✓ T2-EXT01-A: terminal-push capture records (true, true); new-turn capture records (false, false); first is immutable 1ms
      ✓ T2-EXT01-B: when only attempt_completion is observed (no terminal commit), terminal-push records (true, false) 0ms
      ✓ T2-EXT01-C: a new-turn boundary reset is visible in the NEXT push only (first is immutable) 0ms
 stderr | src/sdk/SdkController.test.ts > SDK remote-config coordination > posts the current remote-config revision to the webview
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/sdk/SdkController.test.ts (44 tests) 25ms
- ✓ src/sdk/sdk-task-control-coordinator.test.ts (24 tests) 120ms
+ ✓ src/sdk/SdkController.test.ts (44 tests) 23ms
+ ✓ src/sdk/sdk-task-control-coordinator.test.ts (24 tests) 122ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -90,6 +90,6 @@ AssertionError: expected true to be false // Object.is equality
 
  Test Files  1 failed | 3 passed (4)
       Tests  2 failed | 101 passed (103)
-   Start at  14:19:59
-   Duration  4.79s (transform 8.57s, setup 8.53s, import 5.80s, tests 171ms, environment 0ms)
+   Start at  14:22:35
+   Duration  6.12s (transform 10.53s, setup 12.82s, import 6.25s, tests 166ms, environment 0ms)
 

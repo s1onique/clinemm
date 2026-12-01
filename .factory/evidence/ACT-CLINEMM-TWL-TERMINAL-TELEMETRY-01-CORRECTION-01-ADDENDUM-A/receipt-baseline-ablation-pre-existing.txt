@@ -1,4 +1,11 @@
-(node:93507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+ABLATION SUBJECT
+  file:   apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-report.ts
+  subject: this ACT production change REVERTED (blob as of bc70a9d05^)
+  sha256: 2e92743c4240acf6bba02da9330547fb0080135d6ae2af521af3fd1400e0657a
+  restored sha256: b8891c0babf537874b747b274785d54f38068beb1ee1c318d5dd137ac5f70a73
+PURPOSE: show that the two failures below are PRE-EXISTING (identical with and without this ACT change).
+
+(node:6192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -6,19 +13,19 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
 
-(node:93526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:6208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
- ❯ src/sdk/sdk-session-event-coordinator.test.ts (29 tests | 2 failed) 15ms
+ ❯ src/sdk/sdk-session-event-coordinator.test.ts (29 tests | 2 failed) 17ms
      ✓ translates and emits session messages, then posts state 3ms
      ✓ filters late completion messages after cancellation 0ms
      ✓ ignores stale events from inactive sessions 0ms
      ✓ marks turns complete through the session lifecycle 0ms
      ✓ posts state on turn end even when the turn-complete event carries NO messages 1ms
      ✓ resolves the turn phase to 'error' when the turn surfaced a provider error 0ms
-     ✓ marks a submitted queued prompt as a new streaming turn 0ms
+     ✓ marks a submitted queued prompt as a new streaming turn 1ms
      ✓ posts state for queued prompt turn start even when no transcript message is emitted 0ms
      ✓ does NOT override the phase on a turn-complete straggler from an already-cancelled session 0ms
-     ✓ resolves the phase when a queued turn completes after its running flag was clobbered 0ms
+     ✓ resolves the phase when a queued turn completes after its running flag was clobbered 1ms
      ✓ updates task usage when the active session has a start result 0ms
      ✓ zeros usage and api request message cost for free Cline models 0ms
      ✓ leaves mistake-limit recovery to the SDK callback instead of mutating tool-error events 0ms
@@ -78,6 +85,6 @@ AssertionError: expected true to be false // Object.is equality
 
  Test Files  1 failed (1)
       Tests  2 failed | 27 passed (29)
-   Start at  14:20:12
-   Duration  2.51s (transform 1.62s, setup 2.04s, import 346ms, tests 15ms, environment 0ms)
+   Start at  14:23:06
+   Duration  2.55s (transform 1.65s, setup 2.05s, import 371ms, tests 17ms, environment 0ms)
 

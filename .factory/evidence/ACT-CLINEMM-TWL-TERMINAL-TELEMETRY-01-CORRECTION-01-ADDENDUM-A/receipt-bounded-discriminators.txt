@@ -1,4 +1,4 @@
-(node:92160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -6,15 +6,15 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
 
-(node:92187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4022) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:92189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4021) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
  ✓ src/sdk/task-work-ledger/terminal-telemetry-projection.test.ts (16 tests) 7ms
  ✓ src/sdk/task-work-ledger/terminal-telemetry-report.test.ts (11 tests) 5ms
@@ -33,11 +33,11 @@ Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize 
 stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry on unsuccessful and restored outcomes > re-derives the identical footer after the binding is restored (restored-report path)
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts (4 tests) 159ms
-stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > A/B — successful publication keeps exactly one footer from the committed revision > states verified/attested/withdrawn/outstanding/blocked as distinct obligations
+ ✓ src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts (4 tests) 163ms
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > publishes the ledger of the session that INITIATED the cancellation, not of the session active later
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
-stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > publishes the ledger of the session that INITIATED the cancellation, not of the session active later
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > A/B — successful publication keeps exactly one footer from the committed revision > states verified/attested/withdrawn/outstanding/blocked as distinct obligations
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
 stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > publishes the ledger of the session that INITIATED the cancellation, not of the session active later
@@ -73,17 +73,17 @@ Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize 
 stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.3 — the persisted reader and the restored report survive a live-ledger advance > preserves the ORIGINAL revision and bytes after the live ledger moves on
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts (14 tests) 296ms
+ ✓ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts (14 tests) 319ms
 stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.5 — only genuinely terminal abnormal outcomes are stamped as failures > does not fabricate a terminal failure from a RECOVERABLE error
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
 stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.5 — only genuinely terminal abnormal outcomes are stamped as failures > publishes ABORTED — never FAILED — for a paused (cancelled) run
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts (10 tests) 368ms
+ ✓ src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts (10 tests) 386ms
 
  Test Files  5 passed (5)
       Tests  55 passed (55)
-   Start at  14:19:53
-   Duration  3.48s (transform 8.59s, setup 11.21s, import 2.02s, tests 834ms, environment 0ms)
+   Start at  14:22:35
+   Duration  4.58s (transform 10.63s, setup 16.04s, import 2.26s, tests 880ms, environment 0ms)
 
