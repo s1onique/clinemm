@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-DOGFOOD-07-PACKAGE",
+  "kind": "file",
+  "title": "Decomposition guidance: W5 Dogfood 07 packaging handoff (VSIX dist/dogfood/clinemm-4.1.26-720c8ae75.vsix, sha256 6ceafa85...)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/09-dogfood-07-package-handoff.txt",
+  "sha256": "92fefe6ae295a4aa724a8198b02564042ae4a99af54b117887150efad26256b9",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3028,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "9ed49dc19",
+  "verified": true
+}

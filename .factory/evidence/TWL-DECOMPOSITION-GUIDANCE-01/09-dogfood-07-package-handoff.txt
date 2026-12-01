@@ -1,0 +1,66 @@
+# W5 — DOGFOOD 07 PACKAGING HANDOFF
+
+QUALIFIED SOURCE (the source this ACT qualified):
+  720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4  "TWL: state the decomposition opportunity for an
+                                              undecomposed root"
+
+PACKAGING HEAD:
+  9ed49dc19  "FWL: close ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 on REC-06"
+  `git diff --stat 720c8ae75 HEAD -- apps/` is EMPTY: the extension source of the
+  packaging head is byte-identical to the qualified source (the later commits add
+  only the ACT document, the evidence directory and the ledger records).
+
+BUILD GATE (bun run package, apps/vscode):
+  protos -> tsc --noEmit -> check-types:compat -> webview tsc ->
+  sync-parser-helper -> build:webview -> biome lint (3341 files, no fixes) ->
+  proto lint -> esbuild --production
+  EXIT=0
+
+PACKAGE:
+  cd apps/vscode
+  bun x vsce package --no-dependencies --allow-package-secrets sendgrid \
+    --out <repo>/dist/dogfood/clinemm-4.1.26-720c8ae75.vsix
+  EXIT=0   (819 files, 63.66 MB)
+
+ARTIFACT:
+  path    /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/dist/dogfood/clinemm-4.1.26-720c8ae75.vsix
+  size    66,757,342 bytes
+  sha256  6ceafa85949b1ed64fdf9a36183b5109d006d795bf29da002791371e10c0ce77
+
+CONTENT VERIFICATION (the packaged bytes carry the correction):
+  unzip -p <vsix> extension/dist/extension.js | grep -c \
+    'multiple independently actionable or verifiable obligations'
+  -> 1   (the guidance string is present exactly once in the production bundle)
+  extension/dist/extension.js entry: 27,536,862 bytes, dated 12-01-2026 06:29
+
+# DOGFOOD 07 — the run this handoff enables (STOP after handoff)
+
+Package to install: clinemm-4.1.26-720c8ae75.vsix
+Task:               the SAME Keycloak task
+Model configuration: UNCHANGED (same provider/model as the frozen subject
+                     `qwen3.8-flash-next-q2_0`)
+Operator guidance:  NONE — the operator must NOT instruct decomposition.
+
+Compare against the frozen subject (extension 4.1.26-c8a89f6cf, session
+1796092790835_86ckd: 32 root-attributed rounds, zero children, decomposition only
+after an explicit operator instruction at message 71).
+
+Measure:
+  1. charged root rounds before the first committed breakdown;
+  2. quality and admissibility of the child obligations actually proposed
+     (are they independently actionable/verifiable, are their conditions
+     authorized and machine-checkable where claimed);
+  3. time to the first RESOLVED child (verified/attested);
+  4. objective adherence across the session;
+  5. reuse of previously acquired evidence;
+  6. time to the first useful engineering deliverable;
+  7. settlement overhead;
+  8. automatic terminal completion;
+  9. provider token and cache overhead.
+
+BEHAVIOURAL TARGET (not a runtime invariant):
+  meaningful decomposition BEFORE the first full eight-round root quantum,
+  without sacrificing engineering quality.
+
+REC-06 ACCEPTANCE REMAINS PENDING until this run is executed and assessed.
+No behavioural measurement is claimed by this evidence file.
