@@ -1,0 +1,40 @@
+W1 — REVIEWER COUNTEREXAMPLES AGAINST THE REVIEWED-HEAD IMPLEMENTATION
+REVIEWED_HEAD: df156c48dc19121625994670132bdb68d0974fc3
+IMPLEMENTATION UNDER TEST: git show REVIEWED_HEAD:apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+OBSERVATION PATH: real openTWLEvidenceLocation() + real defaultVerificationDeps()/verifyItemContract()
+RUNTIME: bun 1.4.4 (Node.js-compatible fs semantics; reproduced independently against Node.js 22.16.0 by the reviewer)
+
+{
+  "A_cross_session_alias": {
+    "open": "granted",
+    "grantedPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MjBJTa/ident-a-a1Fkbx/sessions/B.evidence",
+    "canonicalRootEqualsSessionB": true,
+    "verifierVerdict": "verified"
+  },
+  "B_runtime_directory_alias": {
+    "open": "granted",
+    "grantedPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MjBJTa/ident-b-FPnDjf/sessions/internal-runtime",
+    "authorizedInternalRuntimeData": true,
+    "verifierVerdict": "verified"
+  },
+  "C_removed_and_replaced": {
+    "open": "granted",
+    "rootsAfterRemoval": [
+      "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MjBJTa/ident-c-nIzCDG/sessions/D.evidence"
+    ],
+    "rootsAfterRetarget": [
+      "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MjBJTa/ident-c-nIzCDG/sessions/D.evidence"
+    ],
+    "verifierVerdictOnControlledArtifact": "verified",
+    "verifierCause": "structure present in /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MjBJTa/ident-c-nIzCDG/sessions/D.evidence/controlled.txt: CONTROLLED"
+  },
+  "D_refusal_mutates_workspace": {
+    "open": "refused:evidence_location_inside_audited_repository",
+    "workspaceEntriesAfterRefusal": [
+      ".sessions"
+    ],
+    "sessionDataEntriesAfterRefusal": [
+      "E.evidence"
+    ]
+  }
+}

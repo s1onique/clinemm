@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-ENTRY-HEAD",
+  "kind": "file",
+  "title": "Entry identity: ENTRY_HEAD, REVIEWED_HEAD ancestry, tracked cleanliness and preserved predecessor evidence",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/00-source-identity.txt",
+  "sha256": "e999d097bc5c873c5e66ece9bdace721255cbf6e2eeea38389ede4229df6ed3b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2044,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

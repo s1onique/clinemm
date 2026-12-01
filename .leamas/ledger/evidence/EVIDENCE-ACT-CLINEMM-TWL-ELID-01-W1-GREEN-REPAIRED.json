@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-W1-GREEN-REPAIRED",
+  "kind": "file",
+  "title": "W1/W3: the same probe against the repaired implementation - alias refused, revoked grant authorizes nothing, refusal creates nothing",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/03-w1-green-after-repair.txt",
+  "sha256": "62b007b18e4af201ac48d5c897b7598cc0978525d5c150e48edf1d751f34289f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1272,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

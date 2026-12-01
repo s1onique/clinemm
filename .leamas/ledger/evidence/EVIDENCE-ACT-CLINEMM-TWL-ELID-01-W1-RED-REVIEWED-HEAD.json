@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-W1-RED-REVIEWED-HEAD",
+  "kind": "file",
+  "title": "W1: all four reviewer counterexamples reproduced against the reviewed-head implementation, observed through the real verifier",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/01-w1-red-against-reviewed-head.txt",
+  "sha256": "b998c90ceaa4824ef1f6f28ac06342df7e9ee4f52459fde90806f3199ddc4de3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1887,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

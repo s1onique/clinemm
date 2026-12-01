@@ -1,0 +1,65 @@
+W3 — BOUNDED ABLATION OF THE IDENTITY CORRECTION
+
+Ablated ingredients (each removed from the repaired module, nothing else changed):
+  (1) the entry is inspected with statSync (FOLLOWS links) instead of lstatSync;
+  (2) the symbolic-link refusal is removed at both inspection points;
+  (3) the canonical-entry identity check (canonical === entryPath) is removed;
+  (4) the live entry identity (device+inode) is replaced by a frozen root list `() => [entryPath]`;
+  (5) the audited-repository decision is moved AFTER creation (pre-creation check removed).
+
+--- evidence-location suite against the ablated module ---
+     ✓ is created by the host, inside the EXISTING session data directory, bound to the session id 2ms
+     ✓ is SEPARATE from the internal session/runtime files 1ms
+     ✓ cross-session isolation: one session's grant does not observe another's evidence 1ms
+     ✓ is STABLE across restore: reopening rediscovers the same directory and its artifacts 1ms
+     ✓ is refused when it would land inside the audited repository 1ms
+     ✓ refuses an unusable session identity instead of sanitizing it 0ms
+     ✓ refuses a session data directory that is not an absolute location 0ms
+     ✓ the grant names exactly ONE directory — not the session data dir, /tmp or $HOME 1ms
+     × A — refuses a cross-session alias and cannot observe the other session's artifact 4ms
+     × B — refuses an alias onto an INTERNAL session directory 1ms
+     × C — a removed, replaced or retargeted directory confers no authority 1ms
+     × D — a refusal creates nothing in the audited workspace 1ms
+     ✓ a legitimate platform alias of the session-data path is honoured, not relocated 1ms
+     ✓ a not-yet-existing session-data directory is created exactly where it was configured 0ms
+     ✓ an ordinary artifact is created and verified through the existing live grant 1ms
+     × session deletion removes the session-outlived evidence directory and never follows a link 1ms
+     × a legitimate restore after cleanup rediscovers a NEW session-bound directory 0ms
+ Test Files  1 failed (1)
+      Tests  6 failed | 11 passed (17)
+
+--- W1 counterexample probe against the ablated module ---
+{
+  "A_cross_session_alias": {
+    "open": "granted",
+    "grantedPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-LYQj4Z/ident-a-in7i98/sessions/B.evidence",
+    "canonicalRootEqualsSessionB": true,
+    "verifierVerdict": "verified"
+  },
+  "B_runtime_directory_alias": {
+    "open": "granted",
+    "grantedPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-LYQj4Z/ident-b-UwowMW/sessions/internal-runtime",
+    "authorizedInternalRuntimeData": true,
+    "verifierVerdict": "verified"
+  },
+  "C_removed_and_replaced": {
+    "open": "granted",
+    "rootsAfterRemoval": [
+      "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-LYQj4Z/ident-c-xKUobQ/sessions/D.evidence"
+    ],
+    "rootsAfterRetarget": [
+      "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-LYQj4Z/ident-c-xKUobQ/sessions/D.evidence"
+    ],
+    "verifierVerdictOnControlledArtifact": "verified",
+    "verifierCause": "structure present in /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-LYQj4Z/ident-c-xKUobQ/sessions/D.evidence/controlled.txt: CONTROLLED"
+  },
+  "D_refusal_mutates_workspace": {
+    "open": "refused:evidence_location_inside_audited_repository",
+    "workspaceEntriesAfterRefusal": [
+      ".sessions"
+    ],
+    "sessionDataEntriesAfterRefusal": [
+      "E.evidence"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-CONNECTED-BRIDGE",
+  "kind": "file",
+  "title": "W4: the existing connected evidence-location bridge witness and two TWL bridge suites (9 tests)",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/05-connected-witness-bridge.txt",
+  "sha256": "d0529c4e0dc3cd6037b74ee5ebca5241047b372b14fd8e004c1ef6ac23d993f7",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 479,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

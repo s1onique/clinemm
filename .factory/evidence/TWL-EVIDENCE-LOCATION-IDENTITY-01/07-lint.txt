@@ -1,0 +1,9 @@
+W4 — TOUCHED-FILE LINT + FORMAT (biome, apps/vscode/biome.jsonc)
+
+FILES: src/sdk/task-work-ledger/evidence-location.ts src/sdk/sdk-task-history.ts src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+
+--- biome lint (diagnostic-level=error) ---
+Checked 3 files in 60ms. No fixes applied.
+
+--- biome check (lint + format + organize) ---
+Checked 3 files in 48ms. No fixes applied.

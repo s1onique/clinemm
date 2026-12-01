@@ -1,0 +1,32 @@
+W1/W3 — THE SAME PROBE AGAINST THE REPAIRED IMPLEMENTATION
+SOURCE: apps/vscode/src/sdk/task-work-ledger/evidence-location.ts (working tree)
+OBSERVATION PATH: real openTWLEvidenceLocation() + real defaultVerificationDeps()/verifyItemContract()
+
+{
+  "A_cross_session_alias": {
+    "open": "refused:evidence_location_is_symbolic_link",
+    "grantedPath": null,
+    "canonicalRootEqualsSessionB": false,
+    "verifierVerdict": "unverified"
+  },
+  "B_runtime_directory_alias": {
+    "open": "refused:evidence_location_is_symbolic_link",
+    "grantedPath": null,
+    "authorizedInternalRuntimeData": false,
+    "verifierVerdict": "unverified"
+  },
+  "C_removed_and_replaced": {
+    "open": "granted",
+    "rootsAfterRemoval": [],
+    "rootsAfterRetarget": [],
+    "verifierVerdictOnControlledArtifact": "unverified",
+    "verifierCause": "no host observation authority is configured, so /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2Ej8SJ/ident-c-R6wu21/sessions/D.evidence/controlled.txt cannot be observed by any condition"
+  },
+  "D_refusal_mutates_workspace": {
+    "open": "refused:evidence_location_inside_audited_repository",
+    "workspaceEntriesAfterRefusal": [
+      ".sessions"
+    ],
+    "sessionDataEntriesAfterRefusal": []
+  }
+}

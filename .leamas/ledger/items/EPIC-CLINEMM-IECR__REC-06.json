@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 134,
+  "revision": 145,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -537,6 +537,61 @@
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-REPORT",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-W1-RED-REVIEWED-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-W2-ABLATION-NECESSITY",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-W1-GREEN-REPAIRED",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-CONNECTED-BRIDGE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-SESSION-DELETION-SEAM",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-REPORT",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-ACT",
       "quality": "verified",
       "class": "review"
     }

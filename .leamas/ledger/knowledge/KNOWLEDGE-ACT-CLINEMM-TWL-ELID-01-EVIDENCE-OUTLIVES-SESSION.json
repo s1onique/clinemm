@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-ELID-01-EVIDENCE-OUTLIVES-SESSION",
+  "title": "Session deletion does not remove the sibling \u003csessionId\u003e.evidence directory",
+  "summary": "sdk/packages/core/src/session/services/persistence-service.ts::deleteSession removes the session directory and the manifest-referenced files only; the TWL evidence entry is a sibling that no manifest references, so it outlived the session and a later session reusing the identity would rediscover stale controlled artifacts. The existing host deletion seam (SdkTaskHistory.deleteSession) now removes exactly that entry, unlinking a link instead of following it.",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/08-session-deletion-and-cleanup-seam.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

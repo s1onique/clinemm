@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-ELID-01-ENTRY-IDENTITY-NOT-CONTAINMENT",
+  "title": "TWL evidence-location authority is the session-bound directory ENTRY IDENTITY, not path containment",
+  "rationale": "Containment ('some canonical path sits under the session-data directory') admitted a symbolic link occupying \u003csessionId\u003e.evidence, so session A observed session B's evidence and an internal runtime directory acquired evidence authority; a frozen root list kept authorizing a removed pathname, and canonicalization at read time authorized a retargeted entry; and the directory was created before the refusal decision, mutating an audited workspace. The repair refuses a link instead of resolving it, conserves the exact canonical parent and session-bound entry name, binds the live entry identity (device+inode) re-established at every roots() resolution, and decides the audited-repository refusal before creating anything. Atomic filesystem confinement is NOT claimed: only sequential replacement protection is tested.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

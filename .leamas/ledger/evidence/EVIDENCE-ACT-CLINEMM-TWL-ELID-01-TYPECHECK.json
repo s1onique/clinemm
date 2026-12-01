@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-TYPECHECK",
+  "kind": "file",
+  "title": "W4: check-types domain plus the bridge typecheck drift control at a stashed entry head",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/06-typecheck.txt",
+  "sha256": "b1413e2143b76c9670f64571158fb184f62627dfb5ce886940d36bef3a27d6db",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2872,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

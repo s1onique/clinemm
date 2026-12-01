@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-ACT",
+  "kind": "file",
+  "title": "ACT document: the bounded filesystem-authority repair and its terminal disposition",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01.md",
+  "sha256": "3b618b0fefff57483da05a28fae53587b6db9245453f5a3c69c069cfd0435e3f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 7484,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

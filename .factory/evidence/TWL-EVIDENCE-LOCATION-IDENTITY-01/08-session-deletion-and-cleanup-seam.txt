@@ -1,0 +1,48 @@
+W2 — ACTUAL SESSION DELETION BEHAVIOUR AND THE EXISTING CLEANUP SEAM
+
+--- the durability layer deletes the SESSION directory only ---
+sdk/packages/core/src/session/services/persistence-service.ts, deleteSession():
+637:			this.manifestStore.artifacts.removeSessionDir(id);
+649:				this.manifestStore.artifacts.sessionArtifactsDir(id),
+657:				this.manifestStore.artifacts.removeDir(dir);
+
+readSessionRowFromManifest / sessionManifestPath / messagesPath reference only the session
+directory and its files; the sibling `<sessionId>.evidence` entry is NOT referenced by the
+manifest, so the SDK deletion does not remove it.
+
+--- the host-side deletion seam this extension already runs ---
+apps/vscode/src/sdk/sdk-task-history.ts, SdkTaskHistory.deleteSession():
+13:import { deleteLegacyTask, readApiConversationHistory, readTaskHistory, readUiMessages, taskDirPath } from "./legacy-state-reader"
+22:import { removeTWLEvidenceLocation } from "./task-work-ledger/evidence-location"
+782:				await host.delete(sessionId)
+791:			deleteLegacyTask(sessionId, legacyTask.dataDir)
+800:		removeTWLEvidenceLocation({ sessionId, sessionsDir: resolveSessionDataDir() })
+
+--- the bounded wiring added by this ACT ---
+diff --git a/apps/vscode/src/sdk/sdk-task-history.ts b/apps/vscode/src/sdk/sdk-task-history.ts
+index e517d2312..3ab191c40 100644
+--- a/apps/vscode/src/sdk/sdk-task-history.ts
++++ b/apps/vscode/src/sdk/sdk-task-history.ts
+@@ -19,6 +19,7 @@ import {
+ import type { MessageIdMinter } from "./message-id-minter"
+ import { sdkMessagesToClineMessages } from "./message-translator"
+ import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
++import { removeTWLEvidenceLocation } from "./task-work-ledger/evidence-location"
+ import type { VscodeSessionHost } from "./vscode-session-host"
+ 
+ export interface TaskUsage {
+@@ -789,6 +790,14 @@ export class SdkTaskHistory {
+ 		if (legacyTask) {
+ 			deleteLegacyTask(sessionId, legacyTask.dataDir)
+ 		}
++		// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01 (W2). The session-owned
++		// evidence directory is a SIBLING of the session directory and is not
++		// referenced by the durable manifest, so the SDK's session deletion leaves it
++		// behind. Removing it here — the seam this host ALREADY runs when a session is
++		// deleted — keeps evidence outliving its session out of reach of a later
++		// session that reuses the identity. It removes only that one session-bound
++		// entry and never follows a link.
++		removeTWLEvidenceLocation({ sessionId, sessionsDir: resolveSessionDataDir() })
+ 		this.invalidateMetadataHistoryCache()
+ 	}
+ 

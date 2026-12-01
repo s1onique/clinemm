@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-REPORT",
+  "kind": "file",
+  "title": "ACT report: reproduction, first failing boundary, the identity repair, conservation, necessity and stated limits",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/09-REPORT.md",
+  "sha256": "3613c4821bc94699dfc4cb4deab6f7409bcfee31612627259a38eb21d13eabc2",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 5967,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

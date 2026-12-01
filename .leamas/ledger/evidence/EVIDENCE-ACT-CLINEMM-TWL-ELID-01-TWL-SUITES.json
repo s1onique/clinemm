@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-TWL-SUITES",
+  "kind": "file",
+  "title": "W4: all affected TWL / evidence-location / host-verification base suites (24 files, 244 tests)",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/04-twl-suites.txt",
+  "sha256": "b6ca3beb9723619ba0573505a3b4383287ab375bfbb1ad08e196b3fa96e4aafc",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2658,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

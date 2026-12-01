@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "title": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_EVIDENCE_LOCATION_IDENTITY_REPAIRED",
+  "retained_obligation": "pending",
+  "note": "Reproduced all four reviewer counterexamples against the reviewed head df156c48d with the real openTWLEvidenceLocation() and the real defaultVerificationDeps(): cross-session alias granted with A's canonical root equal to B's and the verifier reporting verified on B's artifact; internal-runtime alias granted; a removed+retargeted directory still authorized and the verifier reporting verified on a controlled artifact outside session data; and a refused configuration that had already created the evidence directory inside the audited workspace. First failing boundary: evidence-location.ts asked a CONTAINMENT question (isStrictlyInside on realpath) instead of conserving the session-bound entry IDENTITY, froze the root list into () =\u003e [canonical], and created the directory before the refusal decision. Bounded repair in evidence-location.ts: canonical session-data dir resolved without creating, exact canonical parent + session-bound entry name, symbolic link occupying the entry REFUSED rather than resolved, audited-repository decision before any creation, and the live entry identity (device+inode, canonical pathname, directory, not a link) re-established at every roots() resolution. Session-outlived evidence now removed by the EXISTING host deletion seam (SdkTaskHistory.deleteSession) via removeTWLEvidenceLocation, which unlinks a link instead of following it. Suite extended 8 to 17 tests: four counterexamples RED at reviewed head and GREEN after repair, plus alias/restore/revocation/no-mutation/bridge-verification/cleanup controls; predecessor tests and classifications unchanged. Bounded ablation reinstates all four counterexamples and turns six controls RED. 244/244 TWL base suite tests, 9/9 connected bridge witnesses, check-types exit 0, touched-file lint and format clean. The check-types:c2-4-c-bridge ONE ADDED diagnostic is pre-existing at the entry head (identical control with all ACT changes stashed) and the baseline was deliberately not refreshed. Only sequential replacement protection is claimed - atomic filesystem confinement is NOT established. REC-06 acceptance remains pending; no VSIX packaged; the failed-verification ownership investigation was not rerun."
+}

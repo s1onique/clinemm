@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-SESSION-DELETION-SEAM",
+  "kind": "file",
+  "title": "W2: actual session deletion behaviour and the existing host lifecycle cleanup seam that now removes the session-outlived evidence entry",
+  "relative_path": ".factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/08-session-deletion-and-cleanup-seam.txt",
+  "sha256": "24d493fa20bf62bbb67bbc86cac7e5e59ae8f75b31f268dff103e1f89b2b906e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2593,
+  "source_head": "70bdaef7377cb1eb1b04fca5457b715cbea03adc",
+  "verified": true
+}

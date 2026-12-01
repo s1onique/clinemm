@@ -1,0 +1,33 @@
+W0 — ENTRY IDENTITY
+ENTRY_HEAD: 70bdaef7377cb1eb1b04fca5457b715cbea03adc
+REVIEWED_HEAD: df156c48dc19121625994670132bdb68d0974fc3
+reviewed head is an ancestor of entry head: yes
+
+--- tracked cleanliness at entry (recorded BEFORE any edit) ---
+(empty)
+
+--- predecessor evidence preserved (unchanged paths) ---
+70bdaef73 FWL: bind ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 evidence to REC-06
+ ...-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01.json | 13 +++++
+ ...-FVOR-01-BOUNDED-THREE-ORDERING-CORRECTION.json |  8 +++
+ ...NCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-GREEN.json | 14 +++++
+ ...DENCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-RED.json | 14 +++++
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/00-source-identity.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/01-w1-red-against-reviewed-head.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/02-w1-green-after-repair.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/03-w4-not-reproduced.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/04-twl-base-suites.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/05-connected-witness-bridge.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/06-typecheck.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/07-lint.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/08-path-authority.txt
+  .factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/09-REPORT.md
+
+--- evidence-location.ts identical at reviewed head and entry head ---
+(empty above = the reviewed-head implementation IS the entry-head implementation)
+
+--- bounded correction: files touched ---
+ M apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+ M apps/vscode/src/sdk/sdk-task-history.ts
+ M apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+?? .factory/evidence/TWL-EVIDENCE-LOCATION-IDENTITY-01/

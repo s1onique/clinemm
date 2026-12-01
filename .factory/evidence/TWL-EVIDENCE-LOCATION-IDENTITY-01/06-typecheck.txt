@@ -1,0 +1,37 @@
+W4 — TYPECHECK DOMAINS
+
+=== bun run check-types (protos + tsc --noEmit + vscode-compat + webview tsc) ===
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+Formatted 343 files in 32ms. Fixed 1 file.
+[0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+result: exit 0 (no diagnostics)
+
+=== bun run check-types:c2-4-c-bridge (bridge project, frozen diagnostic baseline) ===
+[0m[31m[check-types-bridge-with-baseline] FAIL[0m
+[0m[31mObserved: 6 diagnostic(s)[0m
+[0m[31mBaseline: 5 diagnostic(s)[0m
+[0m[31m
+ADDED (not in baseline):[0m
+[0m[31m  ["src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",730,21,2352,"Conversion of type 'readonly AgentMessage[]' to type '{ role: string; content?: { type?: string | undefined; text?: string | undefined; }[] | undefined; }[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."][0m
+[0m[31m
+If the change is intentional, refresh the baseline:[0m
+[0m[31m  BRIDGE_BASELINE_UPDATE=1 bun run check-types-bridge-with-baseline[0m
+[0m[31merror[0m[2m:[0m script [1m"check-types:c2-4-c-bridge"[0m exited with code 1[0m
+
+NOTE: this drift is PRE-EXISTING at the entry head and is NOT caused by this ACT.
+Control captured below: with every ACT change stashed, the SAME single ADDED diagnostic appears.
+
+--- CONTROL: bun run check-types:c2-4-c-bridge with ALL ACT-01 changes stashed (entry head, clean tree) ---
+[0m[31m[check-types-bridge-with-baseline] FAIL[0m
+[0m[31mObserved: 6 diagnostic(s)[0m
+[0m[31mBaseline: 5 diagnostic(s)[0m
+[0m[31m
+ADDED (not in baseline):[0m
+[0m[31m  ["src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",730,21,2352,"Conversion of type 'readonly AgentMessage[]' to type '{ role: string; content?: { type?: string | undefined; text?: string | undefined; }[] | undefined; }[]' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."][0m
+[0m[31m
+If the change is intentional, refresh the baseline:[0m
+[0m[31m  BRIDGE_BASELINE_UPDATE=1 bun run check-types-bridge-with-baseline[0m
+[0m[31merror[0m[2m:[0m script [1m"check-types:c2-4-c-bridge"[0m exited with code 1[0m
