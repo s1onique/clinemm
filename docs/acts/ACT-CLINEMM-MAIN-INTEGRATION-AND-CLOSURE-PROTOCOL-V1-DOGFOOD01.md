@@ -1,5 +1,11 @@
 # ACT-CLINEMM-MAIN-INTEGRATION-AND-CLOSURE-PROTOCOL-V1-DOGFOOD01
 
+> **Operator reference for diagnostics.** The canonical guide to ClineMM's diagnostic
+> surface — how to capture evidence in dogfood mode, what each mechanism records, where the
+> artifacts are written, and how to tell whether evidence was actually collected — is
+> **[`docs/diagnostics.md`](../../diagnostics.md)**. Use it before running any of the
+> diagnostic commands referenced below.
+
 ## Status
 
 **ACCEPTED**
