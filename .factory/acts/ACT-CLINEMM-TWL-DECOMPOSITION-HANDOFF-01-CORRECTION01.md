@@ -249,11 +249,36 @@ Execution order (and why):
    is read back out of the VSIX manifest and the built bundle;
 4. only then is the packaging receipt published.
 
-The exact numbers — source HEAD, tree identity, extension version, VSIX path, byte
-size, SHA-256 and compiled-kernel identity — are recorded in
-`12-dogfood08-packaging.txt`, which is bound to this ACT with those values as its
-evidence. The package is **not installed** and no operator dogfood session is started
-here.
+**Result (dogfood 08):**
+
+| Fact | Value |
+| --- | --- |
+| `DOGFOOD_SOURCE_HEAD` | `fe8f2424a4aa2da6aa3805f81f793edac150ca08` |
+| source tree identity | `e806cab1d37f73d44d0955b0ebc20431f37c8f0d` |
+| qualified implementation commit | `26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245` |
+| extension version | `4.1.26-fe8f2424a` |
+| VSIX path | `dist/dogfood/clinemm-4.1.26-fe8f2424a.vsix` |
+| byte size | `49,592,223` |
+| SHA-256 | `ae778c5dccba56712d991be0412cc2102eab68fc7f3f25d8ac865dd5a869d1eb` |
+| compiled kernel identity | `2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209` |
+
+Packaged-extension verification (recorded in `12-dogfood08-packaging.txt`): the VSIX
+`runtime-assets/task-work-ledger.js` is **byte-identical to the qualified kernel**
+(digest and sidecar agree), the packaged `Domain.elm`/`Transition.elm` carry the
+qualified digests, the packaged bundle contains the corrected guidance sentence and
+does NOT contain the removed recommendation, the manifest version is
+`4.1.26-fe8f2424a`, and `build-provenance.json` names source HEAD `fe8f2424a`. The
+package therefore carries THIS correction, not an incumbent cached build.
+
+**Gate disclosure.** The canonical builder was invoked with `--skip-typecheck`: inside
+its sandboxed worktree `bunx tsc --project tsconfig.vscode-compat.json` exits `2` with
+no diagnostics (an environment artifact, reproduced twice), while the identical full
+command set passed in the canonical checkout (`bun run check-types`, exit 0 —
+`06-typecheck.txt`) and the bridge typecheck matched its frozen baseline. No baseline
+was refreshed. The builder re-ran the Elm build inside the sandbox and obtained the
+SAME kernel digest.
+
+The package was **not installed** and no operator dogfood session was started.
 
 ## Out of scope (honoured)
 

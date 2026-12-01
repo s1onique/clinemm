@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 272,
+  "revision": 274,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -979,6 +979,18 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Thirteen predecessor associations withdrawn and re-bound with digests, sizes and real execution subjects; ledger validation PASSED; board drift check OK"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-12-DOGFOOD08-PACKAGING",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Canonical dogfood-08 VSIX packaging receipt: source HEAD, tree identity, extension version, artifact path, byte size, SHA-256, compiled kernel identity and packaged-payload verification"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTION-01 ACT document: W1-W6 findings, corrections, conservation controls and the exact-to-exact qualification record"
     }
   ],
   "provenance": {

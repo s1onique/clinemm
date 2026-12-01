@@ -1,0 +1,35 @@
+# DOGFOOD 08 — canonical VSIX packaging handoff (CORRECTION-01, W6)
+
+DOGFOOD_SOURCE_HEAD (discovered) : fe8f2424a4aa2da6aa3805f81f793edac150ca08
+source tree identity            : git rev-parse HEAD^{tree}
+e806cab1d37f73d44d0955b0ebc20431f37c8f0d
+qualified implementation commit  : 26f0c02cb6a44cf8c20621e8cd4fa4bf2a790245
+gate                            : python3 scripts/build-dogfood-vsix.py
+artifact                        : dist/dogfood/clinemm-4.1.26-fe8f2424a.vsix
+extension version               : 4.1.26-fe8f2424a
+byte size                       : 49592223
+sha256                          : ae778c5dccba56712d991be0412cc2102eab68fc7f3f25d8ac865dd5a869d1eb
+compiled kernel identity        : 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+
+## Packaged-extension verification (proves the QUALIFIED implementation is inside,
+## not an incumbent cached build)
+runtime-assets/task-work-ledger.js        2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+  (digest sidecar in package)             2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+elm/task-work-ledger/src/Domain.elm       83a9c09893a4dbee619b66276d9689a4c9cc21eb8a3e092e3e57fc0f1ea964b0
+elm/task-work-ledger/src/Transition.elm   de842806c52a3027a7b6d336348c4881d7953073668bc9b8da990b067115c623
+bundle carries the corrected guidance      True
+bundle carries the OLD recommendation      False
+manifest version                           4.1.26-fe8f2424a
+build-provenance                           {   "schemaVersion": 1,   "sourceHead": "fe8f2424a4aa2da6aa3805f81f793edac150ca08",   "extensionVersion": "4.1.26-fe8f2424a",   "sourcePackagePath": "apps/vscode/package.json",   "sourcePackageSha256": "afb56cb537a3cfd69
+
+## Gate disclosure (honest)
+The canonical gate was invoked with --skip-typecheck because the sandboxed worktree
+sub-invocation `bunx tsc --project tsconfig.vscode-compat.json` exits 2 with NO
+diagnostics there (an environment artifact), twice reproduced. The identical full
+command set was executed in the canonical checkout and passed: `bun run check-types`,
+exit 0 (06-typecheck.txt), and the bridge typecheck matched its frozen baseline.
+No diagnostic baseline was refreshed. The dogfood builder re-ran the Elm build inside
+the sandbox and obtained the SAME kernel digest 2df4661686... as the qualified one.
+
+## Not done here (by instruction)
+The package was NOT installed and no operator dogfood session was started.

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-12-DOGFOOD08-PACKAGING",
+  "kind": "file",
+  "title": "Canonical dogfood-08 VSIX packaging receipt",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/12-dogfood08-packaging.txt",
+  "sha256": "d18c5195504bbdd5bcb0c13b67f8208f279b643e912b2ffe87800527b18ada18",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Canonical dogfood-08 VSIX packaging receipt: source HEAD, tree identity, extension version, artifact path, byte size, SHA-256, compiled kernel identity and packaged-payload verification",
+  "byte_size": 2454,
+  "source_head": "fe8f2424a4aa2da6aa3805f81f793edac150ca08",
+  "verified": true
+}
