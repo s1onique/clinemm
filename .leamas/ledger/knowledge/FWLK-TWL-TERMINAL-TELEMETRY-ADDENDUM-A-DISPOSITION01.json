@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWLK-TWL-TERMINAL-TELEMETRY-ADDENDUM-A-DISPOSITION01",
+  "title": "ADDENDUM A terminal disposition and operator packaging handoff",
+  "summary": "TERMINAL DISPOSITION: PASS_TWL_TERMINAL_TELEMETRY_READY_FOR_LIVE. Code/test/evidence subject: bc70a9d05 (bounded correction + evidence reconciliation) and de812d4ed (receipts re-measured against the committed subject); ledger reconciliation: 2d07dff19. Two defects were reproduced and repaired at EXISTING seams only: (1) resolveTerminalTelemetryAvailability now converts a projection failure into unavailable with null counts instead of letting the exception escape the publication boundary; (2) the footer distribution line renders each entry inside one inline-code span so ledger-controlled identifiers cannot become GFM autolinks or Markdown emphasis. Established invariants were confirmed by discriminator and NOT changed: delayed publication keeps the initiating subject and the applicable revision, binding replacement invalidates the captured snapshot, the persisted reader restores the original revision and bytes, recoverable errors never reach the chat and paused runs publish aborted. GATES: 55 terminal telemetry tests, 33 webview consumer tests, both canonical typechecks exit 0, Biome clean at error severity, ledger validate PASSED, board drift gate OK. PRE-EXISTING (ablation-proven, conserved): sdk-session-event-coordinator CPL02 and OWN01 RED. ACCEPTANCE REMAINS PENDING — no installed-extension LIVE qualification was performed; the stale gate-summary schema is known nonblocking residue; REC-06 remains CLOSED. DO NOT PACKAGE IN THE SANDBOX: the canonical operator build is authorised as python3 scripts/build-dogfood-vsix.py --force.",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01.md",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "revision": 1
+}
