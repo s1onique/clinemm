@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-02-ABLATION",
+  "kind": "file",
+  "title": "W5 ablation of the bounded ownership correction",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/02-w5-ablation-necessity.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

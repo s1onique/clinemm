@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "PROBE",
+  "kind": "file",
+  "title": "probe",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/00-source-identity.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 2,
+  "class": "structural"
+}

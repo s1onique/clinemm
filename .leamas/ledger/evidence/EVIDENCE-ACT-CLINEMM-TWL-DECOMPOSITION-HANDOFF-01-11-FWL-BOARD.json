@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-11-FWL-BOARD",
+  "kind": "file",
+  "title": "Native FWL ledger validation and board drift",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/11-fwl-ledger-and-board.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

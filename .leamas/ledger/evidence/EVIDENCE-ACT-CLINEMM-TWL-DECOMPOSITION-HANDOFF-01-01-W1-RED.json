@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-01-W1-RED",
+  "kind": "file",
+  "title": "W1 required RED against the unrepaired kernel",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/01-w1-red-against-unrepaired-kernel.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

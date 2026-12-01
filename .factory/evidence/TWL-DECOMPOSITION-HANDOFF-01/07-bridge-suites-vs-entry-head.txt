@@ -1,0 +1,47 @@
+
+### dedicated bridge suite (bun run test:vitest:c2-4-c-bridge) vs ENTRY_HEAD baseline
+Post-change:
+      Tests  20 failed | 291 passed | 44 skipped (355)
+     × Q8: a CAPTURE FAILURE cannot change the selection, the validation or the parent continuation 40ms
+ FAIL  src/sdk/__tests__/application-ownership-control-coherence.aoc02.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction01.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction02.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction03.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/autonomous-execution-recovery-r2.production-reachability02.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire-03-real-callback.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/continuation-pathological-corpus01.swcm04.c24-c-bridge.test.ts
+ FAIL  src/sdk/__tests__/provider-instance-identity-r-replace-real-lifecycle.piif01.test.ts
+ FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts
+ FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts
+ FAIL  src/sdk/__tests__/runtime-shadow-reactivation.rsr01-correction01.test.ts
+ Test Files  12 failed | 51 passed (63)
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+
+ENTRY_HEAD baseline (captured during this ACT by stashing every tracked change,
+rebuilding the kernel from the UNREPAIRED Transition.elm, and running the SAME
+gate):
+
+  Tests       20 failed | 291 passed | 44 skipped (355)
+  Test Files  12 failed | 51 passed (63)
+
+Failing files (identical set in both runs):
+  application-ownership-control-coherence.aoc02
+  application-ownership-projection-coherence.aopc02-phase-a-correction01
+  application-ownership-projection-coherence.aopc02-phase-a-correction02
+  application-ownership-projection-coherence.aopc02-phase-a-correction03
+  autonomous-execution-recovery-r2.production-reachability02
+  background-command-notify-on-terminal01.bcnt01-wire-03-real-callback
+  completion-continuation-delivery-seam01.ccds01
+  continuation-pathological-corpus01.swcm04
+  provider-instance-identity-r-replace-real-lifecycle.piif01
+  runtime-followup-resume-subscription-parity.frsp01
+  runtime-followup-resume-subscription-parity.frsp01-correction01
+  runtime-shadow-reactivation.rsr01-correction01
+
+CONCLUSION: this ACT causes ZERO bridge regressions — the failing set and the
+counts are byte-identical to ENTRY_HEAD. Neither TWL bridge file
+(twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts,
+twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts) appears in either
+failing set: both PASS.

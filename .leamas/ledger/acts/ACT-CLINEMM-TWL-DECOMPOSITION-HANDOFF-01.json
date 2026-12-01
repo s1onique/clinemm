@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "title": "Decomposition handoff: release execution ownership on a successful decomposition",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_DECOMPOSITION_HANDOFF_REPAIRED",
+  "retained_obligation": "pending",
+  "note": "Bounded kernel correction + full conservation matrix qualified; LIVE dogfood qualification remains outstanding, REC-06 acceptance stays pending."
+}

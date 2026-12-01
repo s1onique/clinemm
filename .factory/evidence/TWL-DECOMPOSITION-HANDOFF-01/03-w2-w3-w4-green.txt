@@ -1,0 +1,15 @@
+# W2/W3/W4 GREEN — corrected kernel restored
+
+Compiled kernel SHA-256:
+0a6297e4a1f5823c86d56178ee4d8f223f4ded44eb76f3db012fe428e07b63b1
+
+Native Elm suite:
+TEST RUN PASSED
+Passed:   26
+Failed:   0
+
+TypeScript discriminator + connected witness:
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts (1 test) 32ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts (12 tests) 65ms
+ Test Files  2 passed (2)
+      Tests  13 passed (13)

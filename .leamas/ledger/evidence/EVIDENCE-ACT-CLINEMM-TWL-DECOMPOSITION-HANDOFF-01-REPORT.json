@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-REPORT",
+  "kind": "file",
+  "title": "ACT report",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01.md",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

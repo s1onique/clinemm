@@ -1,0 +1,20 @@
+# NATIVE FWL LEDGER VALIDATION + BOARD DRIFT
+
+--- leamas ledger validate:
+ledger validation PASSED
+
+--- bootstrap gate (factory/scripts/fwl/ledger-bootstrap.sh):
+ledger validation PASSED
+  bootstrap complete
+
+--- board drift (factory/scripts/fwl/ledger-render-board.sh --check):
+OK: generated board matches the canonical ledger
+
+--- working tree after gates:
+ M apps/vscode/elm/task-work-ledger/src/Transition.elm
+ M apps/vscode/elm/task-work-ledger/src/Transition.elm.sha256
+ M apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm
+ M apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+?? .factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts

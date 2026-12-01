@@ -1,0 +1,9 @@
+# NATIVE ELM TESTS — corrected kernel
+
+command: ELM_BIN=<vendored elm 0.19.2> elm-test@0.19.2-1 tests/TaskWorkLedgerTest.elm
+new witnesses added by this ACT: T26, T26b, T27, T28, T29, T30
+
+Running 26 tests. To reproduce these results, run: elm-test --fuzz 100 --seed 94043976954253 tests/TaskWorkLedgerTest.elm
+TEST RUN PASSED
+Passed:   26
+Failed:   0

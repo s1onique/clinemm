@@ -1,0 +1,26 @@
+# SOURCE IDENTITY — ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01
+
+ENTRY_HEAD (discovered dynamically; tree tracked-clean at entry):
+5bcd1b756047b112dbae01be196ca8303e3a571d
+  "FWL: hand off ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 Dogfood 07 package"
+
+REVIEWED_HEAD required by the ACT: 5bcd1b756
+  git merge-base --is-ancestor 5bcd1b756 HEAD  ->  ANCESTOR_OK
+  git diff --stat 5bcd1b756 HEAD               ->  EMPTY (reviewed implementation
+  is conserved verbatim; the existing branch `main` and checkout were reused and
+  no packaging was performed in this ACT)
+
+Qualified source (sha256 of the files this ACT changes):
+4bbc475a4ca8bc8f5dec71b39d67c06e3691211b7d094b2d873a8478ea354b76  apps/vscode/elm/task-work-ledger/src/Transition.elm
+73548858dadea61cee375570f2826be8e17a97a0f5403c2ba69ff3e7c0953806  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+85f08dc6aa36c1d510cde113ee73801f1cd6c8e3cd5528169e5882119d749b0e  apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm
+722758c55e1ff92426a79a065529d119b54a98fbeceefe8bd467cb1c73d2aed8  apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts
+3f0c4a900d2c4d31b4c258d97db62f08e3dcd5776e018ffbc49e76d2cefbae73  apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts
+
+Also changed by the canonical build (digest sidecar, tracked):
+  apps/vscode/elm/task-work-ledger/src/Transition.elm.sha256
+
+Compiled kernel artifact (gitignored build output, digest bound to the sources
+above by `elm/task-work-ledger/scripts/build-elm.sh`):
+0a6297e4a1f5823c86d56178ee4d8f223f4ded44eb76f3db012fe428e07b63b1  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+  (predecessor kernel at ENTRY_HEAD: 9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5)

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-03-GREEN",
+  "kind": "file",
+  "title": "W2 W3 W4 GREEN on the corrected kernel",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/03-w2-w3-w4-green.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

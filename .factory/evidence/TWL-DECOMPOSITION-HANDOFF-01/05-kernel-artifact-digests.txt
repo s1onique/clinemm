@@ -1,0 +1,8 @@
+
+Digest verification (recorded sidecar vs actual, all six files):
+OK   src/Main.elm  5e97a8c8d835a9cfd86174c96c405b830fb0d70b46e205613c5eacc8c232ed50
+OK   src/Domain.elm  80bbea46b459e65cf40ef1896af47ad763dd4abf1681714d0a0d84aba1f3f20b
+OK   src/Transition.elm  4bbc475a4ca8bc8f5dec71b39d67c06e3691211b7d094b2d873a8478ea354b76
+OK   src/Codec.elm  443d3eed13080da2d26ab19dba66ba82fb05670f92bfff8dc26108fc6e8fdf0c
+OK   elm.json  f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072
+OK   vendor/task-work-ledger.js  0a6297e4a1f5823c86d56178ee4d8f223f4ded44eb76f3db012fe428e07b63b1

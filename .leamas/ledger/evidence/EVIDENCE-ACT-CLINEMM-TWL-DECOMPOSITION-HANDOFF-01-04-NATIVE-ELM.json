@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM",
+  "kind": "file",
+  "title": "Native Elm suite 26 witnesses",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/04-native-elm-tests.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

@@ -1,0 +1,14 @@
+# TOUCHED-FILE LINT + FORMAT
+
+files:
+  src/sdk/task-work-ledger/ledger-tool.ts
+  src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts
+  src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts
+
+--- biome lint (diagnostic-level=error):
+Checked 3 files in 56ms. No fixes applied.
+lint exit=0
+
+--- biome format (check, no write):
+Checked 3 files in 9ms. No fixes applied.
+format exit=0

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-07-BRIDGE-BASELINE",
+  "kind": "file",
+  "title": "Dedicated bridge suite against the ENTRY_HEAD baseline",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-HANDOFF-01/07-bridge-suites-vs-entry-head.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural"
+}

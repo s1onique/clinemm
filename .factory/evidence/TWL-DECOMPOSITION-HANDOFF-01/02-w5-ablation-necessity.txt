@@ -1,0 +1,34 @@
+# W5 ABLATION — the bounded ownership correction disabled in the otherwise-corrected kernel
+
+Patch applied to the corrected Transition.elm: `if handoff then` -> `if handoff && False then`
+(only the release is removed; the eligibility helper and every other line stay identical)
+
+Compiled kernel:
+a628cf9bd92ba79b171f40f190eeacdaed0a39aafb47cd0ecb62f48d2df2cd75  elm/task-work-ledger/vendor/task-work-ledger.js
+
+Native Elm suite:
+✗ T26 active root breakdown releases execution ownership
+✗ T26b the handoff is a persistence prediction, not a scheduling event
+✗ T27 active nested item releases ownership on decomposition
+✗ T28 a non-active breakdown preserves the active owner and quantum
+TEST RUN FAILED
+Passed:   22
+Failed:   4
+
+TypeScript discriminator + connected witness:
+     × releases the root's quantum on a real breakdown, then charges the scoped children to a truthful terminal completion 34ms
+     × A: a committed root breakdown releases the root's execution ownership 15ms
+     × A2: ordinary runtime turns after a root breakdown are not charged to the root 8ms
+     × B: an active nested item releases ownership and keeps its nested state 5ms
+     × C: breakdown of a non-active item preserves the active owner and quantum 4ms
+     ✓ D: a refused breakdown leaves the committed snapshot byte-identical 4ms
+     ✓ E: an empty breakdown does not release ownership 4ms
+     ✓ F: a breakdown whose descendants all wait on an open prerequisite keeps parent ownership 4ms
+     × G/H/I: an undecomposed task keeps direct execution, and children are selectable 5ms
+     × J: the host continuation keeps its grace and its observation identity 4ms
+     ✓ K: a suspended ledger does not hand off, and a terminal one refuses 5ms
+     ✓ L: a failed transition does not publish an uncommitted ownership release 4ms
+     × W3: the committed breakdown result states the handoff and names the scoped work 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  8 failed | 5 passed (13)
