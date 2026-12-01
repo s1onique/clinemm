@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY"
+  ],
+  "title": "TWL terminal telemetry CORRECTION-01 — unsuccessful-outcome publication, availability authority and the footer contract",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_TWL_TERMINAL_TELEMETRY_QUALIFIED",
+  "retained_obligation": "pending",
+  "note": "Telemetry is now published for COMPLETED, ABORTED and FAILED runtime outcomes without a second terminal lifecycle authority: cancellation rides the ask:\"resume_task\" row cancelTask already publishes, failure rides the translator own abnormal terminal row before publication, and success keeps the C10 seam. runtimeOutcome is a first-class field separate from the ledger successfulCompletion. The resolver resolves live binding -\u003e captured last committed snapshot -\u003e retained requirement -\u003e established session policy -\u003e unknown(unavailable), so positive OFF is distinguished from required-but-absent and from unknown authority, and disposal captures the last committed revision before the binding is released. The footer now carries completion policy, root/non-root counts with share, zero-round settled obligations, per-verdict receipts, the bounded distribution it actually renders, and bounded defects; anomalies dedupe by RAW identity before truncation so colliding rendered values keep the true defect total. REC-06 remained CLOSED; the Elm kernel, scheduling, quantum policy, model defaults and activation authority were not touched. Installed-extension LIVE qualification remains an operator obligation. Packaging subject: be99219c1."
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT",
+  "kind": "file",
+  "title": "Touched-file Biome lint: 7 files, exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-lint.txt",
+  "sha256": "5121d6fdc140f9476da083d989d8ec67e172679bc913a7eed6fc35c3dc56b0e9",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated publication and rendering do not accumulate or drift telemetry",
+  "byte_size": 62,
+  "source_head": "be99219c1",
+  "verified": true
+}

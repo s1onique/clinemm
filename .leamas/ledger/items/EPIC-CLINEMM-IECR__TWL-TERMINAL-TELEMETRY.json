@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "TWL-TERMINAL-TELEMETRY",
+  "title": "TWL terminal telemetry — host-generated closing-report telemetry for every terminal runtime outcome",
+  "summary": "TWL closing-report telemetry: a compact host-generated footer carrying ledger revision/disposition, completion policy, obligation classes, round and receipt accounting, the bounded distribution and bounded defects. Must be published for COMPLETED, ABORTED and FAILED runtime outcomes without introducing a second terminal lifecycle authority, and must distinguish positive-OFF from unavailable/unknown availability.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "verified",
+  "revision": 8,
+  "acceptance_criteria": [
+    "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision",
+    "Verified, attested, withdrawn, outstanding and blocked obligations remain distinguishable",
+    "TWL positively disabled produces no telemetry field or footer",
+    "TWL required but binding/snapshot absent produces explicit unavailable telemetry (never fabricated zeros)",
+    "Invalid or unreadable snapshot and projection failure never fabricate zero metrics or change runtime outcome",
+    "Actual cancellation publication carries incomplete telemetry",
+    "Actual terminal failure publication carries incomplete telemetry",
+    "Pause/resume does not fabricate terminal completion",
+    "Session replacement or delayed publication cannot attach another session ledger",
+    "Repeated publication and rendering do not accumulate or drift telemetry",
+    "Actual persisted message-history restoration preserves original telemetry revision and bytes",
+    "Display and closing-report copy/export carry equivalent telemetry through their actual consumers",
+    "Oversized values, hostile presentation strings and colliding truncated anomaly identities preserve accounting and bounded presentation",
+    "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved"
+  ],
+  "requires_live_gate": true,
+  "evidence": [
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Actual cancellation publication carries incomplete telemetry"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-RED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Actual terminal failure publication carries incomplete telemetry"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-TYPECHECK-EXT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-TYPECHECK-WEB",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Display and closing-report copy/export carry equivalent telemetry through their actual consumers"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated publication and rendering do not accumulate or drift telemetry"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "TWL required but binding/snapshot absent produces explicit unavailable telemetry (never fabricated zeros)"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-PREDECESSOR",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision"
+    }
+  ]
+}

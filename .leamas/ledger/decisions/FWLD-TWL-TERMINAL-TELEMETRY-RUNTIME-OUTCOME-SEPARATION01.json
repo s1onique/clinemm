@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWLD-TWL-TERMINAL-TELEMETRY-RUNTIME-OUTCOME-SEPARATION01",
+  "title": "Terminal telemetry publishes a RUNTIME outcome separately from the LEDGER disposition, on the host existing terminal rows",
+  "rationale": "A cancelled runtime may leave a perfectly non-terminal ledger, and a ledger carrying a completed disposition must never make a failed run read as a success. Therefore terminalTelemetryReport.runtimeOutcome (completed|aborted|failed) is a first-class field, distinct from successfulCompletion (the ledger own terminal verdict), and the footer states the incompleteness BEFORE any number for aborted and failed. Publication uses the host EXISTING terminal presentation rather than a second lifecycle authority: aborted rides the ask:resume_task row SdkTaskControlCoordinator.cancelTask already publishes, failed rides the translator own abnormal terminal row (ask:api_req_failed / say:error) stamped before publication, and completed keeps the C10 completion-authorization seam. History reopen never passes through either seam, so pause/resume cannot fabricate a terminal report and a restored transcript keeps its original revision and bytes. Activation availability resolves by AUTHORITY (live binding -\u003e captured last committed snapshot -\u003e retained requirement -\u003e established session policy -\u003e unknown) instead of binding presence, because an absent binding is not a positive OFF.",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "revision": 1
+}

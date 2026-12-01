@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-REPORT",
+  "kind": "file",
+  "title": "CORRECTION-01 ACT report (unsuccessful-outcome publication, availability authority, footer contract)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01.md",
+  "sha256": "0529ab8a388e81cb2c53d55b3c3a46f460403d2d8d5765881853d5049b3cac4a",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "TWL required but binding/snapshot absent produces explicit unavailable telemetry (never fabricated zeros)",
+  "byte_size": 8615,
+  "source_head": "be99219c1",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-RED",
+  "kind": "file",
+  "title": "RED captured: 8 of 14 outcome witnesses fail under pre-repair behaviour",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-red-pre-repair-behaviour.txt",
+  "sha256": "ac894bc4403567122542be9389033d0a114caf9175e4d582a94d184049758fd7",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Actual terminal failure publication carries incomplete telemetry",
+  "byte_size": 10300,
+  "source_head": "be99219c1",
+  "verified": true
+}

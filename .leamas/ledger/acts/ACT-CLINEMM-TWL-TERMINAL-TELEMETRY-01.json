@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY"
+  ],
+  "title": "TWL terminal telemetry — projection, metadata, success-path integration, display/copy and activation architecture",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PARTIAL_TELEMETRY_INTEGRATION",
+  "retained_obligation": "pending",
+  "note": "Registered retroactively (CORRECTION-01 W0) preserving the disposition the execution ACTUALLY reached. Delivered: the pure bounded projection, consumer-boundary snapshot validation, the separate ClineMessage.terminalTelemetryReport metadata, successful-completion publication at the C10 seam, the webview display plus row copy/export, and the model-default activation architecture. NOT integrated: any unsuccessful terminal outcome (cancellation, failure), any availability authority beyond binding presence, and the full footer contract. Carried forward as ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01."
+}

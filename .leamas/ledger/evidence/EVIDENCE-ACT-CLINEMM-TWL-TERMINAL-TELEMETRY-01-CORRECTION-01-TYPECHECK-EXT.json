@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-TYPECHECK-EXT",
+  "kind": "file",
+  "title": "check-types (extension host): PASS, no diagnostics",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-typecheck-extension.txt",
+  "sha256": "a744135dfef40bd5400bffa5f0f85ca8aacacbd9e7f81a8f81f6ae141d7d686f",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved",
+  "byte_size": 58,
+  "source_head": "be99219c1",
+  "verified": true
+}

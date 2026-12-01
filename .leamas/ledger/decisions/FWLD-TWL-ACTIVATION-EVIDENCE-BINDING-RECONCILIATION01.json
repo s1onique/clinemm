@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWLD-TWL-ACTIVATION-EVIDENCE-BINDING-RECONCILIATION01",
+  "title": "TWL activation-authority evidence-binding reconciliation: the withdrawn criterion associations are CORRECT and are not re-established",
+  "rationale": "Reconciled under ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 W0 (metadata-only; no production activation code was reopened and no test was rerun for metadata). MEASURED STATE: the eight CORRECTION-02 evidence records (BASE-SUITE-COMPARISON, CLOSURE-WITNESSES, LINT, NECESSITY, NECESSITY-RELEASE, REPORT, SOURCE-IDENTITY, TYPECHECK) are artifact-verified, quality=verified and already bound to the work item, but each carries withdrawn_criterion instead of criterion, i.e. it supports no acceptance criterion. The withdrawn binding was criterion 1 (ONE resolved activation decision consumed by the five seams). DETERMINATION: re-establishing it would be a FALSE claim — a typecheck, a lint run, a suite comparison, an ACT report and a source-identity digest do not by themselves establish that one activation decision is consumed by five seams, and the CORRECTION-02 behavioural evidence is carried by A-01 ORDERING-RED, A-02 ORDERING-GREEN, A-03 NECESSITY-ORDERING, A-06 SUBJECT-RECONCILIATION and A-08 NECESSITY-CAPACITY-COMMITTED-SUBJECT, which DO remain criterion-bound. The obligation is therefore discharged by CONFIRMING the withdrawal, not by reversing it. No canonical record was deleted; historical associations remain conserved in the withdrawn_criterion field.",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "revision": 1
+}

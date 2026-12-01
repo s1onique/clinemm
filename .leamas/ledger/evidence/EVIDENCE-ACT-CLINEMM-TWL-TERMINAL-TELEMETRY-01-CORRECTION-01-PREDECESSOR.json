@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-PREDECESSOR",
+  "kind": "file",
+  "title": "Predecessor ACT report registered retroactively with its actual PARTIAL_TELEMETRY_INTEGRATION disposition",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01.md",
+  "sha256": "a1f682c0a05a77c7b75036da0cfce80960f356c6178998e6c7a64f2b2ada547e",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision",
+  "byte_size": 3990,
+  "source_head": "562aab12a99c613a49cf1b3d1e51745f56234311",
+  "verified": true
+}
