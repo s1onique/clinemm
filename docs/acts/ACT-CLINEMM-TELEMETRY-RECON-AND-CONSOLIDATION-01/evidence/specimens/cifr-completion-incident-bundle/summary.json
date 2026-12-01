@@ -1,0 +1,17 @@
+{
+  "taskId": "UNOBSERVED",
+  "barrierId": "UNOBSERVED",
+  "epoch": "UNOBSERVED",
+  "status": "CAPTURE_INSUFFICIENT",
+  "lastObservedPhase": "UNOBSERVED",
+  "lastPhaseWriter": "UNOBSERVED",
+  "lastBarrierOutcome": "authorize",
+  "completionCommitted": "UNOBSERVED",
+  "evidenceLoss": false,
+  "lastBarrierIdentity": "UNOBSERVED",
+  "notes": [
+    "This is a bundle-wide OVERVIEW of 2 retained incident(s); it does not assert any single incident's outcome.",
+    "Incident task-tel01-recon (epoch 7): status=CAPTURE_INSUFFICIENT, completionCommitted=UNOBSERVED, lastBarrierOutcome=unresolved_containment_failure.",
+    "Incident task-tel01-foreign (epoch 1): status=CAPTURE_INSUFFICIENT, completionCommitted=UNOBSERVED, lastBarrierOutcome=authorize."
+  ]
+}

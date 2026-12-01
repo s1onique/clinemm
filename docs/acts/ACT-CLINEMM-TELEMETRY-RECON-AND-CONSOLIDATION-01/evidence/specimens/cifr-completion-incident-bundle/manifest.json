@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01T15:51:52.123Z",
+  "extensionVersion": "0.0.0-tel01-recon",
+  "sourceCommit": "2128a66ac45cacf49a2ccdae7a008dbdb748511f",
+  "captureProfiles": [
+    "dogfood"
+  ],
+  "includedSessions": [
+    "session-tel01-foreign",
+    "session-tel01-recon"
+  ],
+  "includedTaskIds": [
+    "task-tel01-recon",
+    "task-tel01-foreign"
+  ],
+  "recorderCoverage": {
+    "flightRecorderEnabled": true,
+    "capsuleCount": 2,
+    "recordCount": 3,
+    "anomalousCapsules": []
+  },
+  "droppedRecords": {
+    "evictedCapsules": 0,
+    "evictedRecords": 0,
+    "capsuleDroppedRecords": 0,
+    "checkpointTruncatedCapsules": 0,
+    "checkpointTruncatedRecords": 0,
+    "failedCheckpoints": 0,
+    "evidenceLoss": false
+  },
+  "sources": [
+    {
+      "file": "barrier-timeline.jsonl",
+      "recorder": "completion-incident-flight-recorder",
+      "status": "available",
+      "recordCount": 3
+    },
+    {
+      "file": "turn-state-writers.jsonl",
+      "recorder": "turn-state-writer-provenance",
+      "status": "available",
+      "recordCount": 1
+    },
+    {
+      "file": "continuation-events.jsonl",
+      "recorder": "continuation-cardinality-authority + bcb-observation-unavailable-capture",
+      "status": "unavailable",
+      "recordCount": 0
+    },
+    {
+      "file": "completion-authority.jsonl",
+      "recorder": "completion-incident-flight-recorder (completion_authority stage)",
+      "status": "available",
+      "recordCount": 2
+    },
+    {
+      "file": "header-selection.jsonl",
+      "recorder": "task-header-selector-input-capture",
+      "status": "available",
+      "recordCount": 1
+    }
+  ]
+}

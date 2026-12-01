@@ -1,0 +1,1 @@
+{"capturedAt":1796140312110,"writerId":"session-event-bcb-hold-resumable","taskId":"task-tel01-recon","epoch":7,"previous":{"phase":"running","seq":3,"anchorTs":1},"requested":{"phase":"resumable","anchorTs":2},"committed":{"phase":"resumable","seq":4,"anchorTs":3}}

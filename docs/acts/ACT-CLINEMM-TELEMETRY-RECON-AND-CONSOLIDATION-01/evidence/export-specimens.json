@@ -1,0 +1,260 @@
+{
+  "actId": "ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01",
+  "itemId": "TEL-01",
+  "entryHead": "2128a66ac45cacf49a2ccdae7a008dbdb748511f",
+  "evidenceClass": "SYNTHETIC_REAL",
+  "stimulus": "SYNTHETIC - records injected directly into the production capture APIs",
+  "subject": {
+    "sessionId": "session-tel01-recon",
+    "taskId": "task-tel01-recon",
+    "epoch": 7,
+    "barrierId": "barrier-tel01-recon",
+    "jobId": "cmd_tel01reconjob",
+    "otherTaskId": "task-tel01-foreign",
+    "otherSessionId": "session-tel01-foreign"
+  },
+  "capturedAt": "2026-12-01T15:51:52.110Z",
+  "exportedAt": "2026-12-01T15:51:52.128Z",
+  "artifacts": {
+    "AICE": {
+      "command": "cline.reportTaskProblem",
+      "outcome": "saved",
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/aice-clinemm-incident.zip",
+      "bytes": 4963,
+      "sha256": "64b5298ad2b194a8d2d9c1cc48292b088067b568fff1660af771c859a43994eb",
+      "schemaVersion": 1,
+      "incidentId": "incident-mx4vkeni-1-l2h888",
+      "members": [
+        "README.txt",
+        "build-identity.json",
+        "completion-timeline.jsonl",
+        "containment-provenance.json",
+        "continuation-summary.json",
+        "coverage.json",
+        "manifest.json",
+        "phase-writers.jsonl",
+        "reconciliation-timeline.jsonl",
+        "summary.json"
+      ],
+      "recordCounts": {
+        "completion-timeline.jsonl": 1,
+        "phase-writers.jsonl": 1,
+        "reconciliation-timeline.jsonl": 0
+      },
+      "correlationCoverage": {
+        "incidentIdMatchesSubject": true,
+        "summaryIncidentIdMatches": true
+      },
+      "evidenceClassification": "CAPTURE_INSUFFICIENT",
+      "observedCount": 3,
+      "notEstablishedCount": 3,
+      "privacyExcluded": [
+        "command bodies",
+        "stdout/stderr",
+        "environment variables",
+        "API keys and secrets",
+        "model prompts and responses",
+        "raw tool-call payloads",
+        "workspace file contents",
+        "absolute filesystem paths",
+        "Git remote URLs",
+        "authentication material"
+      ]
+    },
+    "CIFR": {
+      "command": "cline.debug.dumpCompletionIncidentBundle",
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/cifr-completion-incident-bundle",
+      "bytes": 320,
+      "sha256": "8afec88f4b1deec5c60acf5b6d3d87a51f1c5817c655cb7066e303acbbd3e555",
+      "schemaVersion": 1,
+      "members": [
+        "barrier-timeline.jsonl",
+        "completion-authority.jsonl",
+        "continuation-events.jsonl",
+        "header-selection.jsonl",
+        "incident-summaries.json",
+        "manifest.json",
+        "summary.json",
+        "turn-state-writers.jsonl"
+      ],
+      "recordCounts": {
+        "barrier-timeline.jsonl": 3,
+        "turn-state-writers.jsonl": 1,
+        "continuation-events.jsonl": 0,
+        "header-selection.jsonl": 1,
+        "completion-authority.jsonl": 2
+      },
+      "incidentSummaryCount": 2,
+      "foreignTaskRecordCount": 1,
+      "subjectRecordCount": 2,
+      "sourceAvailability": [
+        {
+          "file": "barrier-timeline.jsonl",
+          "status": "available",
+          "recordCount": 3
+        },
+        {
+          "file": "turn-state-writers.jsonl",
+          "status": "available",
+          "recordCount": 1
+        },
+        {
+          "file": "continuation-events.jsonl",
+          "status": "unavailable",
+          "recordCount": 0
+        },
+        {
+          "file": "completion-authority.jsonl",
+          "status": "available",
+          "recordCount": 2
+        },
+        {
+          "file": "header-selection.jsonl",
+          "status": "available",
+          "recordCount": 1
+        }
+      ],
+      "evidenceLoss": false
+    }
+  },
+  "individualDumps": {
+    "task-header-selector-input.jsonl": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/task-header-selector-input.jsonl",
+      "bytes": 234,
+      "sha256": "be51104ff3064325827963dda852866755ad223fa54e9852bb04ef63b72245d8"
+    },
+    "turn-state-writer-provenance.jsonl": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/turn-state-writer-provenance.jsonl",
+      "bytes": 266,
+      "sha256": "17a352f7b33815a194bf87af6c9c9d23b7fc2a562b1f5c8a7f4896548fad556b"
+    },
+    "bcb-observation-unavailable.jsonl": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/bcb-observation-unavailable.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "continuation-cardinality-authority.jsonl": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/continuation-cardinality-authority.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "continuation-cardinality-authority.counters.json": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence/specimens/continuation-cardinality-authority.counters.json",
+      "bytes": 1002,
+      "sha256": "786c666b300830d6178c43c8f7fb9907f05a4d37cd703078c677d5b5089a9143"
+    }
+  },
+  "domainComparison": {
+    "provider": {
+      "aice": false,
+      "cifr": false,
+      "individual": true,
+      "individualArtifact": "model-behavior-trace (separate command)"
+    },
+    "sdkExecution": {
+      "aice": true,
+      "cifr": true,
+      "individual": true
+    },
+    "taskLifecycle": {
+      "aice": true,
+      "cifr": true,
+      "individual": true,
+      "individualArtifact": "lifecycle-clear (separate command)"
+    },
+    "backgroundExecution": {
+      "aice": true,
+      "cifr": true,
+      "individual": true,
+      "individualArtifact": "bjla / bocor (separate commands)"
+    },
+    "completionBarrier": {
+      "aice": true,
+      "cifr": true,
+      "individual": true
+    },
+    "continuationAuthority": {
+      "aice": true,
+      "cifr": true,
+      "individual": true
+    },
+    "continuationDelivery": {
+      "aice": false,
+      "cifr": false,
+      "individual": true,
+      "individualArtifact": "ccdo (separate command)"
+    },
+    "stateAuthority": {
+      "aice": true,
+      "cifr": true,
+      "individual": true
+    },
+    "stateCommitment": {
+      "aice": true,
+      "cifr": true,
+      "individual": true
+    },
+    "publication": {
+      "aice": false,
+      "cifr": true,
+      "individual": true,
+      "individualArtifact": "thsicap (CIFR only)"
+    },
+    "presentation": {
+      "aice": false,
+      "cifr": true,
+      "individual": true,
+      "individualArtifact": "thsicap (CIFR only)"
+    },
+    "hostOwnership": {
+      "aice": false,
+      "cifr": false,
+      "individual": true,
+      "individualArtifact": "host-ownership (OFF in dogfood)"
+    },
+    "performance": {
+      "aice": false,
+      "cifr": false,
+      "individual": true,
+      "individualArtifact": "roundc-latency (separate command)"
+    }
+  },
+  "verification": {
+    "reverifyCommand": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/telemetry-recon01.export-baseline.test.ts",
+    "aiceSha256": "64b5298ad2b194a8d2d9c1cc48292b088067b568fff1660af771c859a43994eb",
+    "cifrMemberHashes": [
+      {
+        "file": "barrier-timeline.jsonl",
+        "sha256": "aab7522500990bbbe12abd9ac383b651e1c79f1dbd8a4059c07e9b155bbe43e9"
+      },
+      {
+        "file": "completion-authority.jsonl",
+        "sha256": "d441eb96b5623051aef5b50ad636d9d6f61556025c99f739b0dc4859988470d5"
+      },
+      {
+        "file": "continuation-events.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "header-selection.jsonl",
+        "sha256": "be51104ff3064325827963dda852866755ad223fa54e9852bb04ef63b72245d8"
+      },
+      {
+        "file": "incident-summaries.json",
+        "sha256": "360301c4ca34d0f59d478e27e8f15e781778d184b98aba0c2059fc430f6096b7"
+      },
+      {
+        "file": "manifest.json",
+        "sha256": "d3ce81ef4057ee28d32beae78b6233f9f37577575269ed212ed7c9bd58b73f4a"
+      },
+      {
+        "file": "summary.json",
+        "sha256": "4596ff9b10aa76a7cd0775ffa58a3d15154631be6edc5141b1cd2b09633cad8a"
+      },
+      {
+        "file": "turn-state-writers.jsonl",
+        "sha256": "17a352f7b33815a194bf87af6c9c9d23b7fc2a562b1f5c8a7f4896548fad556b"
+      }
+    ]
+  }
+}

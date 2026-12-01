@@ -1,0 +1,32 @@
+[
+  {
+    "taskId": "task-tel01-recon",
+    "barrierId": "barrier-tel01-recon",
+    "epoch": 7,
+    "status": "CAPTURE_INSUFFICIENT",
+    "lastObservedPhase": "UNOBSERVED",
+    "lastPhaseWriter": "UNOBSERVED",
+    "lastBarrierOutcome": "unresolved_containment_failure",
+    "completionCommitted": "UNOBSERVED",
+    "evidenceLoss": false,
+    "lastBarrierIdentity": "UNOBSERVED",
+    "notes": [
+      "No completion commit or withhold was observed in this incident's captured evidence."
+    ]
+  },
+  {
+    "taskId": "task-tel01-foreign",
+    "barrierId": "barrier-foreign",
+    "epoch": 1,
+    "status": "CAPTURE_INSUFFICIENT",
+    "lastObservedPhase": "UNOBSERVED",
+    "lastPhaseWriter": "UNOBSERVED",
+    "lastBarrierOutcome": "authorize",
+    "completionCommitted": "UNOBSERVED",
+    "evidenceLoss": false,
+    "lastBarrierIdentity": "UNOBSERVED",
+    "notes": [
+      "No completion commit or withhold was observed in this incident's captured evidence."
+    ]
+  }
+]
