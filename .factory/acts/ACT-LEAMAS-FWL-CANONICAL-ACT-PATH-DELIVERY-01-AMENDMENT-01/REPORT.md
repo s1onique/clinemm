@@ -423,6 +423,17 @@ git am --3way docfix-w1.patch      # from the published Leamas tip 2b8587f
 | `hardening-w8.txt` | the six conserved source-hardening follow-ups |
 | `hardening-probe-w8.txt` | supplementary path-kind probe P1–P4 |
 
+**One informational whitespace finding, disclosed rather than hidden.**
+`git diff --check 960f614e8..HEAD` reports three findings, all inside
+`docfix-w1.patch` itself (lines 31, 34, 36). They are the patch's own context lines
+for empty document lines: a patch that carries an unchanged blank line necessarily
+contains a line consisting of a single space. Removing those spaces would corrupt the
+patch and destroy its applicability. The patch therefore stays byte-exact
+(sha256 `c8367739…b94a5e`) and is verified with `git apply --check`. The documents it
+corrects are themselves verified clean: `git diff --check 534d140..HEAD` exits 0 in the
+isolated clone that carries the applied correction. No delivered document has trailing
+whitespace or a blank line at EOF.
+
 ## Constraints observed
 
 No repetition of the ClineMM filesystem migration. No production ClineMM source change.
