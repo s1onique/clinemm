@@ -1,0 +1,52 @@
+# W4 - provisioned executable, normal UPSTREAM CLONE path (no LEAMAS_SOURCE_DIR)
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+## Disposable consumer checkout
+checkout        : /tmp/consumer-w4 (fresh git clone of the consumer repository)
+consumer HEAD   : 85c9622a743587a8d5a9a866965512d2bc535506
+committed pin   : LEAMAS_SOURCE_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
+worktree        : clean
+
+## Command (LEAMAS_SOURCE_DIR explicitly unset)
+env -u LEAMAS_SOURCE_DIR factory/scripts/fwl/provision-leamas.sh --install-dir /tmp/w4-bin
+
+## Toolchain
+go              : go version go1.26.6 darwin/arm64
+host GOOS/GOARCH: darwin/arm64
+CI toolchain    : actions/setup-go@v5 go-version 1.25.0, runner ubuntu-latest (linux/amd64)
+
+## Transcript
+LEAMAS_SOURCE_DIR is UNSET (remote-path witness)
+leamas provisioning
+  repository   : https://github.com/s1onique/leamas.git
+  pinned commit: 9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+  version      : 0.1.0
+  target       : /tmp/w4-bin/leamas
+
+cloning https://github.com/s1onique/leamas.git ...
+  checked out  : 9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+  build target : darwin/arm64
+go: writing stat cache: open /Volumes/UserData/Users/chistyakov/go/pkg/mod/cache/download/github.com/s1onique/leamas/@v/v0.1.1-0.20261130231756-9e02797aee4c.info819919278.tmp: operation not permitted
+  version output:
+    version: 0.1.0
+    declared_version: dev
+    commit: 9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+    build_time: 2026-11-30T23:17:56Z
+  sha256       : 2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505
+provisioning OK: /tmp/w4-bin/leamas
+
+## Resulting executable identity
+absolute path   : /tmp/w4-bin/leamas
+sha256          : 2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505
+byte size       : 20292050
+reported version: 0.1.0
+reported commit : 9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+
+## Build identity distinction (the three artifacts are NOT byte-identical)
+campaign-provisioned (this run, upstream clone, darwin/arm64) : 2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505  20292050 bytes
+parent-ACT offline   (LEAMAS_SOURCE_DIR, darwin/arm64)       : 2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505  20292050 bytes
+parent-ACT make install (BINDIR, darwin/arm64)              : 5fc069fbbbd77fd6714cb8d628f954395db7d1150ef418020fc795bbe5429f9b  20292274 bytes
+host-installed /usr/local/bin/leamas (commit 2b8587f)       : 9daee00f8a9af86de110a09d84104ca68d3c0f613fb3b456d6c7de1d86a79ec6  20292274 bytes -- NOT USED for qualification
+
+cmp(upstream-clone, offline-source) : IDENTICAL BYTES
+cmp(upstream-clone, make-install)   : DIFFER

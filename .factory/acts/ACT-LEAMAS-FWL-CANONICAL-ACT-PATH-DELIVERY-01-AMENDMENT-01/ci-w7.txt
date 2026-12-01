@@ -1,0 +1,78 @@
+# W7 - actual remote CI provisioning / ledger-authority disposition
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+## Workflow and job identity
+workflow : .github/workflows/quality-floor.yml  (name: quality-floor)
+job key  : ledger-authority   name: "Factory Work Ledger Authority Gates"
+triggers : push -> main ; pull_request -> main
+runner   : ubuntu-latest (linux/amd64), Go 1.25.0 via actions/setup-go@v5
+pin read : factory/scripts/fwl/leamas-provision.lock (committed) -> factory/scripts/fwl/provision-leamas.sh
+
+## Actual remote execution receipt (most recent run of this workflow)
+run id           : 46534116429
+run url          : https://github.com/s1onique/clinemm/actions/runs/46534116429
+workflow         : quality-floor   event=push   status=completed   conclusion=failure
+consumer commit  : 550fb7d60587c5d414108b71f093846c5659c268  (= origin/main at capture time)
+
+the ledger-authority job in that run:
+    job id        : 142255420198
+    job name      : Factory Work Ledger Authority Gates
+    job conclusion: success
+      - 1 Set up job -> success
+      - 2 Checkout code -> success
+      - 3 Fetch the frozen historical source commit -> success
+      - 4 Setup Go -> success
+      - 5 Provision the qualified Leamas executable from pinned source -> success
+      - 6 Report the provisioned executable identity -> success
+      - 7 Gate 1 - safe bootstrap -> success
+      - 8 Gate 2 - native ledger validation -> success
+      - 9 Gate 3 - generated projection drift check -> success
+      - 10 Gate 4 - historical recoverability -> success
+      - 11 Gate 5 - authority declaration consistency -> success
+      - 21 Post Setup Go -> success
+      - 22 Post Checkout code -> success
+      - 23 Complete job -> success
+
+  unrelated jobs in the same run (NOT this delivery):
+     Validator Unit Tests (Leamas-independent) -> success
+     Coverage Ratchet (Vitest) -> failure
+
+pin that this receipt provisioned:
+  LEAMAS_SOURCE_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
+  LEAMAS_EXPECTED_COMMIT="6af59a597d35a8142103fd4d7da6542c7e8e2875"
+  -> 6af59a5..., the PREVIOUS pin, NOT the qualified source of this delivery
+
+## Why no receipt exists for the qualified pin
+qualified-pin commit : 85c9622a743587a8d5a9a866965512d2bc535506  (consumer HEAD, the pin advancement)
+remote origin/main   : 550fb7d60587c5d414108b71f093846c5659c268  (the pin commit is NOT published)
+push authority       : NOT delegated by this ACT (PUSH_AUTHORITY: NOT IMPLIED)
+credentials          : unavailable from this sandbox -- read-only probes follow
+  $ git ls-remote git@github.com:s1onique/clinemm.git refs/heads/main
+    Load key "/Volumes/UserData/Users/chistyakov/.ssh/id_rsa": Operation not permitted
+    Load key "/Volumes/UserData/Users/chistyakov/.ssh/id_ed25519": Operation not permitted
+    git@github.com: Permission denied (publickey).
+    fatal: Could not read from remote repository.
+
+    Please make sure you have the correct access rights
+    and the repository exists.
+  $ gh auth status
+    github.com
+      X Failed to log in to github.com account alexclear (default)
+      - Active account: true
+      - The token in default is invalid.
+      - To re-authenticate, run: gh auth login -h github.com
+      - To forget about this account, run: gh auth logout -h github.com -u alexclear
+
+## Disposition
+CI_NOT_EXECUTED for the qualified pin.
+A successful local provisioning invocation is NOT a remote CI execution receipt.
+A successful remote clone is NOT a successful CI job.
+No workflow definition was changed to manufacture a passing receipt.
+
+## Bounded non-CI corroboration (explicitly NOT a substitute for the receipt)
+- the same script, trigger and job definition are proven green at 550fb7d (receipt above);
+- the only difference between 550fb7d and the qualified-pin commit is the pin file
+  (git show --stat 85c9622 = 1 file changed, 12 insertions(+), 8 deletions(-), no .leamas/ path);
+- the pinned commit resolves from the same upstream URL the job clones (see W2 witness);
+- the upstream-clone provisioning path was executed at the new pin (see W4) and the resulting
+  executable reports commit 9e02797aee4c2f3d39ac63c318e5c9778024f4f1.

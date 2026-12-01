@@ -1,0 +1,55 @@
+# W2 - authorized upstream publication scope and availability witness
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+## Repository identity
+Leamas  : s1onique/leamas    URL the provisioning script and CI clone: https://github.com/s1onique/leamas.git
+ClineMM : s1onique/clinemm   origin (fetch/push): git@github.com:s1onique/clinemm.git
+
+## Publication was ALREADY DONE by an authorized actor. This delivery pushes nothing.
+Read-only probe against the exact URL the CI clone path uses:
+  $ git ls-remote https://github.com/s1onique/leamas.git refs/heads/main
+    2b8587fa8d6feee28bcbe6223ac9e70102d22acf	refs/heads/main
+No git insteadOf URL rewrite is configured (git config --get-regexp url.*.insteadof -> no match),
+so this is GitHub itself, not a local mirror or a stale remote-tracking ref.
+
+## Genuinely separate remote clone witness (LEAMAS_SOURCE_DIR NOT used)
+  $ git clone --quiet https://github.com/s1onique/leamas.git /tmp/w2-witness-leamas
+  clone_exit          : 0
+  clone origin URL    : https://github.com/s1onique/leamas.git
+  clone HEAD          : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+  newest three commits in the clone:
+    2b8587fa8d6feee28bcbe6223ac9e70102d22acf docs(ledger): record the canonical ACT path delivery close report
+    d7d73580ec4a1110d24ce7cd6cf5d8921499b39b docs(ledger): record the canonical ACT path delivery qualification
+    9e02797aee4c2f3d39ac63c318e5c9778024f4f1 feat(ledger): enforce the canonical ACT document path at the validation boundary
+  qualified source object present : git cat-file -t 9e02797 -> commit
+  qualified source ancestor of origin/main : YES
+  qualified source ancestor of clone HEAD  : YES
+
+=> D03 SATISFIED: the qualified source is retrievable through the actual upstream clone path.
+
+## Outgoing commit inventory of the publication that carried the qualified source
+Relative to the parent ACT entry HEAD 534d1409bf20dbc8d679e8641a516890930e9835:
+  2b8587fa8d6feee28bcbe6223ac9e70102d22acf docs(ledger): record the canonical ACT path delivery close report
+  d7d73580ec4a1110d24ce7cd6cf5d8921499b39b docs(ledger): record the canonical ACT path delivery qualification
+  9e02797aee4c2f3d39ac63c318e5c9778024f4f1 feat(ledger): enforce the canonical ACT document path at the validation boundary
+  count: 3 commits. 9e02797 = the implementation; d7d7358 and 2b8587f = its two ACT records.
+  All three are inside the parent ACT approved publication scope. No unrelated deliverable.
+
+Explicit disclosure of older outgoing commits (NOT published by this delivery):
+  the upstream tip is 41 commits above the SUPERSEDED consumer pin 6af59a5;
+  38 of those belong to earlier, already-published ACTs (FWL adoption, digest ACTs)
+  and were already on the remote before this delivery began. They are disclosed here,
+  not authored, not re-published and not attributable to this amendment.
+
+## Fast-forward eligibility for the one pending documentation commit
+This delivery created no commit in the shared Leamas checkout (it is read-only here).
+The bounded documentation correction exists only as a patch (docfix-w1.patch) whose
+parent is exactly the published tip 2b8587fa8d6feee28bcbe6223ac9e70102d22acf, so it is
+a clean one-commit fast-forward. Verified:
+  $ git apply --check docfix-w1.patch   (in the genuine upstream clone)  ->  OK
+
+## Push authority
+PUSH_AUTHORITY: NOT IMPLIED. This ACT does not delegate push authority, and none was
+exercised. No push, no force-push, no history rewrite, no branch-protection change and no
+authentication-configuration change was attempted. Credentials are also unavailable from
+this sandbox (see ci-w7.txt); no alternative credentials were sought.

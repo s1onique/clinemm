@@ -1,0 +1,76 @@
+# W8 - conserved source-hardening follow-ups (recorded, NOT executed)
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+These are the review findings against the existing Kurchatov authority preflight.
+They are bounded SOURCE QUALIFICATION follow-ups for the Leamas validator upstream of
+this delivery. They are NOT authorization for a new validator architecture, and this
+delivery does NOT expand into general filesystem-security work.
+
+Each item states: what the review found, what is true today, and what remains open.
+Items marked [not probed here] were not executed by this delivery because they need
+native ledger mutations, which this delivery is not authorized to perform.
+
+---
+
+F1 - Knowledge locator containment through symlinks
+  Finding : a knowledge artifact locator is proved to exist, but its containment is not
+            established against a symlink that resolves OUTSIDE the repository.
+  Today   : evidence repointing re-verifies recorded byte size + SHA-256 at the new path;
+            knowledge repointing proves artifact existence only (parent ACT W1 table).
+  Open    : prove the knowledge locator resolves inside the repository root through any
+            symlink chain, or refuse it. [not probed here]
+
+F2 - Current accepted-item authority conservation across byte-identical evidence relocation
+  Finding : a byte-identical relocation passes the evidence digest re-verification, so an
+            ACCEPTED item keeps its acceptance while its evidence locator moves. Whether the
+            acceptance authority must be re-asserted (or the revision advanced) after a
+            relocation is not specified.
+  Today   : the relocation is a recorded, revision-guarded native mutation; the bytes cannot
+            change under it.
+  Open    : decide whether acceptance must survive, or be re-asserted, across a relocation.
+            This is a policy/contract question before it is a code question. [not probed here]
+
+F3 - Explicit stale-revision refusal for repoint operations
+  Finding : repoint operations are guarded by the expected-revision check, but the refusal
+            message for a STALE revision is not asserted by a dedicated witness.
+  Today   : the guard exists (`checkRevision`); it is shared with the other mutations.
+  Open    : a dedicated stale-revision repoint witness, asserting the refusal explicitly
+            rather than inferring it from the shared guard. [not probed here]
+
+F4 - Active forbidden-locator creation through native mutations
+  Finding : `leamas ledger validate` rejects ACTIVE references that target the forbidden
+            root, but the MUTATION path was not shown to refuse CREATING such a reference.
+  Today   : validation refuses an active forbidden locator even when the path does not exist
+            (parent ACT witness set); the mutation boundary is a separate code path.
+  Open    : prove the native mutation boundary refuses to create an active forbidden locator,
+            not only that validation later reports it. [not probed here]
+
+F5 - Repository-root resolution consistency with current authority consumers
+  Finding : repository-root derivation now happens in `cmd/leamas/ledger.go`; other authority
+            consumers (bootstrap, projection drift gate, historical gate) may resolve it
+            independently.
+  Today   : witnessed consistent for the delivery contract - subdirectory invocation sees the
+            repository forbidden path (matrix V04/V05, both directions) and the drift gate is
+            green from a fresh checkout (V06).
+  Open    : a consolidation audit across every consumer, so one resolution rule is provably
+            shared rather than coincidentally equal. [partially probed here]
+
+F6 - Dedicated forbidden regular-file and archived-reference witnesses where missing
+  Finding : the validator handles a forbidden REGULAR FILE and rejects only ACTIVE references
+            (archived locators are conserved verbatim), but dedicated witnesses for those two
+            behaviours are thinner than for the directory and active-reference cases.
+  Today   : the regular-file and dangling-symlink path kinds ARE enforced by the provisioned
+            executable - probed here on a disposable checkout with the recorded binary
+            (see hardening-probe-w8.txt, P1 and P2, both exit 1 with the exact diagnostic),
+            and a lookalike name is correctly accepted (P3).
+  Open    : dedicated TEST witnesses for the regular-file kind and for archived-reference
+            conservation, so the behaviour is pinned by tests rather than by this probe.
+
+---
+
+Disposition of this section
+  No newly reproduced defect invalidates the narrow delivery contract: the path-kind and
+  scope behaviour the delivery depends on is enforced by the provisioned executable
+  (V01-V08 plus P1-P4). No counterexample was found, so no counterexample report is
+  required. The six findings stay OPEN as bounded source qualification follow-ups and are
+  NOT absorbed into this delivery, NOT baselined, and NOT presented as resolved.

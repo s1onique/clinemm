@@ -1,0 +1,65 @@
+# W0 + W3 - recovered delivery state and the durable ClineMM provisioning pin
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+## Repository identities
+ClineMM path      : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ClineMM origin    : git@github.com:s1onique/clinemm.git
+ClineMM upstream  : https://github.com/cline/cline.git (unrelated to this delivery)
+Leamas path       : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/leamas
+Leamas origin     : git@github.com:s1onique/leamas.git
+Leamas clone URL  : https://github.com/s1onique/leamas.git (the CI provisioning path)
+
+## W0 - state observed at entry (not assumed from the previous handoff)
+Leamas HEAD at entry          : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf  (== LEAMAS_REVIEWED_HEAD)
+Leamas branch / worktree      : main ; clean ; no stashes added ; no protected worktree touched
+Leamas access from this sandbox: READ-ONLY (every write denied) -- left byte-identical
+Leamas local HEAD == upstream: YES
+ClineMM HEAD at entry         : 960f614e8040480c98b7ff32a49966bb6805c885
+ClineMM origin/main at entry  : 550fb7d60587c5d414108b71f093846c5659c268
+ClineMM entry delta           : 2 unpushed commits above origin/main, both UNRELATED to this delivery:
+  fcebc8bac fix(twl): compose the active-objective hook onto the EFFECTIVE bag
+  960f614e8 FWL: bind live-request-delivery evidence on REC-06 (acceptance pending)
+ClineMM entry worktree        : one modified file -- factory/scripts/fwl/leamas-provision.lock (the pin, uncommitted)
+ClineMM stashes               : 15 named protected-stash-*/recovery/* branches present; none read, absorbed or modified
+
+## W3 - the pin advancement, recovered and committed
+The advancement already existed in the worktree (pin 6af59a5 -> 9e02797). It was verified against
+the provisioning script contract and then committed as exactly ONE file.
+
+### Lock file contract (provision-leamas.sh sources it and requires all four assignments)
+  LEAMAS_REPO_URL="https://github.com/s1onique/leamas.git"
+  LEAMAS_SOURCE_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
+  LEAMAS_VERSION="0.1.0"
+  LEAMAS_EXPECTED_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
+  required-by-script : LEAMAS_REPO_URL, LEAMAS_SOURCE_COMMIT, LEAMAS_VERSION, LEAMAS_EXPECTED_COMMIT  -> all present
+  cross-check by script: the built executable OWN --version output must contain LEAMAS_EXPECTED_COMMIT
+                      and must contain "version: <LEAMAS_VERSION>"  -> satisfied (see W4/W5)
+
+### The committed change (exactly one file, no broad staging)
+  commit 85c9622a743587a8d5a9a866965512d2bc535506
+  author Cline <cline@cline.local>
+  date   Tue Dec 1 02:58:36 2026 +0300
+
+ factory/scripts/fwl/leamas-provision.lock | 20 ++++++++++++--------
+ 1 file changed, 12 insertions(+), 8 deletions(-)
+
+### Consumer tree identities after the pin
+  consumer HEAD            : 85c9622a743587a8d5a9a866965512d2bc535506
+  consumer HEAD tree       : 30c6b32ff6fa5a4a334426fb79cff0c130cf00d6
+  pin file blob at HEAD    : 9f4c45ea7e58336ff92f8122b9109dc8434feb06
+  pin file sha256 at HEAD  : 73846e388dcde166c2f63166141e28fb9e07b7ccfa5877b2a290efcebbf50935
+  worktree after the pin commit (measured before any evidence was written): clean
+  the only untracked path at capture time is this delivery's own evidence directory,
+  .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/, which is committed next.
+  commits above origin/main: 3  (2 pre-existing unrelated + this pin commit)
+
+### Conservation
+  No production ClineMM source changed. No canonical ledger record changed.
+  No unrelated tracked file staged or committed. No untracked file staged.
+  .leamas/ledger/ is untouched by the pin commit (0 paths under .leamas/).
+
+### Publication status of the consumer pin
+  Consumer publication requires its own authorization and is NOT inferred from Leamas.
+  origin/main is 550fb7d; the pin commit 85c9622 is LOCAL ONLY. Push authority was not
+  delegated and credentials are unavailable (see ci-w7.txt). Durable = committed through
+  the authorized ClineMM writer; it is not published.

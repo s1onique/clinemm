@@ -1,0 +1,26 @@
+# W8 supplementary probe - path kinds beyond the mandatory V01-V08 matrix
+# run with the SAME recorded executable:
+#   /tmp/w4-bin/leamas sha256=2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505
+# disposable checkout: /tmp/probe-w8
+
+P1 - forbidden path as a REGULAR FILE
+    created: -rw-r--r-- (regular file)
+ledger validation FAILED
+  factory/acts: non_canonical_act_directory: forbidden ACT path "factory/acts" is present as a file; canonical ACT path is ".factory/acts": migrate the ACT documents to the canonical directory and remove the forbidden path
+    exit=1 (expected 1)
+
+P2 - forbidden path as a DANGLING SYMLINK
+    created: symlink -> /nonexistent-target (target absent: absent)
+ledger validation FAILED
+  factory/acts: non_canonical_act_directory: forbidden ACT path "factory/acts" is present as a symlink; canonical ACT path is ".factory/acts": migrate the ACT documents to the canonical directory and remove the forbidden path
+    exit=1 (expected 1)
+
+P3 - a lookalike name is NOT the forbidden path
+ledger validation PASSED
+    exit=0 (expected 0)
+
+P4 - valid state restored
+ledger validation PASSED
+    exit=0 (expected 0)
+
+worktree after the probe: clean

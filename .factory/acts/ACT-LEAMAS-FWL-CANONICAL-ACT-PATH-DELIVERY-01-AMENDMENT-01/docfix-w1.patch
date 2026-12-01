@@ -1,0 +1,53 @@
+From d369b6ab59cc1dbfcd39782c05228cc78eb97479 Mon Sep 17 00:00:00 2001
+From: InDeep Factory Agent <factory@in.deep>
+Date: Tue, 1 Dec 2026 02:59:59 +0300
+Subject: [PATCH] docs(ledger): repair the delivery qualification record
+
+ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01 (W1). Bounded
+documentation-only correction of the two records the parent ACT added.
+
+- The ACT document lost the tail of its W2 sentence: "The distributable
+  artifact was built from the clean checkout at the subject" was left
+  dangling and its completion ("commit; see the close report for its
+  recorded identity.") was displaced to the end of the file, after the
+  terminal verdict. Both halves are rejoined in W2.
+- Both records ended with a blank line at EOF, which `git diff --check`
+  reports against the commit that introduced them.
+
+No implementation file, no canonical ledger record and no generated
+projection is touched. The ten recovered implementation files stay
+byte-identical to the predecessor's recorded SHA-256 inventory.
+---
+ docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md   | 5 +----
+ .../ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md         | 1 -
+ 2 files changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md b/docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+index 74437e7..aa3ae5f 100644
+--- a/docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
++++ b/docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+@@ -120,6 +120,7 @@ regressions, zero fixes). They belong to the separate `plancontract`
+ convergence work in `internal/factory/closure`.
+ 
+ The distributable artifact was built from the clean checkout at the subject
++commit; see the close report for its recorded identity.
+ 
+ ## W3 — ClineMM provisioning
+ 
+@@ -192,7 +193,3 @@ outstanding item, and it needs an actor with upstream push authority.
+ qualification passes in full. Provisioning is qualified through the
+ supported mechanism and the pin is advanced, but the upstream push that the
+ CI clone path depends on is outstanding.
+-
+-
+-commit; see the close report for its recorded identity.
+-
+diff --git a/docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md b/docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+index 11b6fd3..57135e9 100644
+--- a/docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
++++ b/docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+@@ -190,4 +190,3 @@ with upstream push authority, and it is the single outstanding item.
+ * The 33 `internal/factory/closure` failures and the macOS-only
+   `TestValidateRetainedPipeTopology` belong to their own work and were NOT
+   baselined by this ACT.
+-

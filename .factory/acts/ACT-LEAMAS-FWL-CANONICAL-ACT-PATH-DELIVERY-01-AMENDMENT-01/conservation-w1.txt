@@ -1,0 +1,61 @@
+# W1 - delivery receipt conservation (Leamas side)
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+
+## Qualification subject vs evidence-publication commit (recorded SEPARATELY)
+QUALIFIED SOURCE (implementation)          : 9e02797aee4c2f3d39ac63c318e5c9778024f4f1
+QUALIFICATION PUBLICATION commit (docs)   : d7d73580ec4a1110d24ce7cd6cf5d8921499b39b
+CLOSE REPORT commit (docs)                : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+LEAMAS HEAD at this delivery entry/review  : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+
+The implementation subject is 9e02797. It is NOT the qualification-evidence commit and NOT the close-report commit; the qualification was executed at d7d7358 with the implementation already committed at 9e02797.
+
+## Ten recovered implementation files, verified at 9e02797 (identical at HEAD)
+56a63fb1cdf8e91f4e91db4c63c28351ce59738a79d42414d68e618dc7bec449  cmd/leamas/ledger.go
+e1a72380d01cf3726c04d8a149453175b7a81d29a602ca27ac99bb099a58bd81  cmd/leamas/ledger_knowledge.go
+961016e8684efac2034e744a561da9d778abd9d35d9c854348f52aaf6caef90d  cmd/leamas/ledger_ops.go
+2dcbb85ed62f7cf8768a35caa4e334abdc43c002f74dfe9bb6d118cbd86455e6  cmd/leamas/ledger_read.go
+78149f6dc49f8cb6ad7a5189abd05ba73c38c0ec7de51ea65eff73a6037bb15f  cmd/leamas/ledger_write2.go
+d414ae9cebea1bf2ee8abf4c8a7ac08839fff30ab7fe6f7102af486991ca7780  internal/ledger/service/relations.go
+81438153e41769605820ee126e351c375eb300d941f0e0b7e551818731e60597  cmd/leamas/ledger_validate_act_path_test.go
+f190a5d5305cc7df620b4fe623fa0fac565becaebecc30793cb79692d4a2d24f  internal/ledger/domain/validate_path_hygiene.go
+42dc5b6b1dd612706d9516e7d30b649ea14e2c76744aefe672211c287d3cb6e4  internal/ledger/domain/validate_path_hygiene_test.go
+5ae346dc545775145b1f59f76ff04d5182e8e273a95ae58620e231f559ebd364  internal/ledger/service/repoint_evidence_test.go
+
+all ten match the predecessor inventory at
+.factory/acts/ACT-CLINEMM-FWL-CANONICAL-ACT-PATH-01/qualification.txt  ->  MATCH (10/10)
+
+implementation unchanged from 9e02797 to HEAD: 0 diff lines (0 = identical)
+
+## Reported documentation findings in the committed range 534d140..2b8587f
+$ git diff --check 534d1409bf20dbc8d679e8641a516890930e9835..2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+    docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md:198: new blank line at EOF.
+    docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md:193: new blank line at EOF.
+  -> 2 findings, both "new blank line at EOF", one per document
+  -> plus the displaced W2 qualification sentence at the end of the ACT document
+
+## Bounded documentation-only correction
+Prepared in an ISOLATED clone (/tmp/leamas-docfix), not in the shared checkout.
+Correction commit there : d369b6ab59cc1dbfcd39782c05228cc78eb97479
+Its parent              : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf  (fast-forwardable on the published tip)
+Files changed           : docs/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+                          docs/close-reports/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01.md
+Stat                    : 1 insertion(+), 5 deletions(-)
+Patch artifact          : docfix-w1.patch  sha256=c8367739e5714b0859da98aa8b6633bf616d1c55cc22f999eccca5a036b94a5e
+Apply with              : git am --3way docfix-w1.patch   (from the published tip)
+
+verified in the isolated clone:
+  $ git diff --check 534d140..HEAD
+  -> exit 0, CLEAN (zero findings)
+  $ git diff --stat 9e02797 HEAD -- cmd/leamas internal/ledger  -> 0 lines (implementation untouched)
+  QUALIFIED_SOURCE is an ancestor of the correction commit: YES
+
+## Conservation constraints observed
+The shared Leamas checkout is READ-ONLY to this process (every write is denied:
+'Operation not permitted' on .git/index.lock and on plain files). It was left byte-identical and clean:
+  HEAD            : 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+  git status      : '' (empty = clean, no stashes added)
+  ACT doc sha256  : 4ae7c8bbcb9697bcc8c56a985424667c44928a1ee543f031f2c3013851b8ea70 == HEAD blob 4ae7c8bbcb9697bcc8c56a985424667c44928a1ee543f031f2c3013851b8ea70
+  report sha256   : 326fe5e9350ba3183c1a2e98fa815fee9d7aaaed87ae860c574f8111bc806772 == HEAD blob 326fe5e9350ba3183c1a2e98fa815fee9d7aaaed87ae860c574f8111bc806772
+
+No repository-wide qualification is claimed. The parent ACT closure and execution
+failures are retained unchanged under FWL-15.
