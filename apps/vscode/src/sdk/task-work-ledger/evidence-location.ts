@@ -119,6 +119,46 @@
  * `refused_not_owned`, and a symbolic link is no longer unlinked (its target
  * survives). Ownership is remembered per process, so evidence created by an
  * earlier process is left in place rather than deleted on a name.
+ *
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W1/W2/W3) — TWO
+ * DESTRUCTIVE-AUTHORITY COUNTEREXAMPLES THE PREVIOUS CORRECTION LEFT OPEN
+ * ---------------------------------------------------------------------------
+ * The previous correction made the grant PIN the entry and made removal require
+ * HOST-ESTABLISHED OWNERSHIP. Both are real repairs, and both stopped short of the
+ * invariant they were meant to conserve, because ownership and incarnation were
+ * still tracked SEPARATELY:
+ *
+ *   D1  the incarnation check in removal was guarded by `record.pin !== null`, so a
+ *       DISPOSED grant skipped it entirely: dispose, remove the granted directory,
+ *       put an unrelated directory at the same pathname, and the retained ownership
+ *       flag deleted a directory the host never created;
+ *   D2  ownership was inherited from the previous record for the same SESSION ID
+ *       (`previous?.owned === true`). A re-grant closes the previous pin and pins
+ *       whatever is at the pathname NOW, so replacing the directory and reopening
+ *       the session identity produced a live pin, a matching identity and inherited
+ *       ownership — three claims that all describe the REPLACEMENT.
+ *
+ * The corrected invariant is one predicate, not two flags:
+ *
+ *     recursive deletion requires host-established ownership
+ *     AND continuous proof of the SAME DIRECTORY INCARNATION
+ *
+ * Concretely:
+ *
+ *   - the ownership claim is valid only with a LIVE PIN. A disposed descriptor
+ *     authorizes nothing, so an unpinned record is RETAINED, not deleted. This is
+ *     the deliberate trade: automatic cleanup applies while the grant is held and
+ *     fail-closed retention applies afterwards (authorized, and far cheaper than a
+ *     long-lived deletion-authority subsystem that would have to outlive disposal);
+ *   - ownership is inherited by a re-grant ONLY while the previous pin is still
+ *     open AND still denotes the same incarnation. A closed or superseded pin
+ *     proves nothing about what is at the pathname now, so it inherits nothing;
+ *   - an unreadable entry is a FAILURE, not an absence. `ENOENT` is the only fact
+ *     that means "there is nothing here"; every other error means the disposition
+ *     is unknown, and an unknown disposition never reports itself as cleaned up;
+ *   - process teardown returns EVERY descriptor. Previously the record map was
+ *     cleared inside the loop that released them, so only the first grant's
+ *     descriptor was ever returned and the rest stayed open and authorized.
  */
 
 import { closeSync, fstatSync, lstatSync, mkdirSync, openSync, realpathSync, rmSync } from "node:fs"
@@ -426,12 +466,23 @@ export function disposeTWLEvidenceLocationGrant(sessionId: string): void {
  * Release every pinned descriptor (process/session teardown).
  *
  * Descriptors are a real resource: this is the seam that returns them.
+ *
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W3). The previous
+ * shape cleared the record map INSIDE the loop that released the descriptors, so
+ * `disposeTWLEvidenceLocationGrant` found no record for every session after the
+ * first: their pins were never closed and those grants kept authorizing
+ * observation (and, with a live pin, deletion) after process teardown had been
+ * declared complete. Teardown now releases each pin from the record it belongs to
+ * and clears the map once, afterwards.
  */
 export function closeTWLEvidenceLocationGrants(): void {
-	for (const sessionId of [...grantRecords.keys()]) {
-		disposeTWLEvidenceLocationGrant(sessionId)
-		grantRecords.clear()
+	for (const record of grantRecords.values()) {
+		if (record.pin) {
+			closePin(record.pin)
+			record.pin = null
+		}
 	}
+	grantRecords.clear()
 }
 
 /**
@@ -490,6 +541,39 @@ function refusesAuditedRepository(candidate: string, workspaceRoots: readonly st
 		if (candidate === canonicalWorkspace || isStrictlyInside(canonicalWorkspace, candidate)) return true
 	}
 	return false
+}
+
+/**
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W1/W2) — does the
+ * PREVIOUS record still hold the incarnation this grant just pinned?
+ *
+ * This is the ONLY way ownership may be inherited by a re-grant, and it is stated
+ * as a question about a HELD OBJECT rather than about remembered numbers:
+ *
+ *   - the previous record must have established ownership (it CREATED the entry);
+ *   - it must be about this exact entry pathname — a different canonical sessions
+ *     directory is a different entry, however alike the names are;
+ *   - its descriptor must still be OPEN. A disposed (or once-disposed and re-taken)
+ *     descriptor proves nothing about what is at the pathname now;
+ *   - and that descriptor must still denote the identity just pinned.
+ *
+ * Because the previous descriptor is still open, the object it pins cannot be
+ * reallocated: "the identities agree" therefore means "this is the same directory",
+ * not "a recycled allocation happens to agree". A directory that replaced the
+ * granted one inherits NOTHING, since its identity differs from the held object's.
+ * Ownership is thus never inherited from a session id, a pathname or numbers alone.
+ */
+function ownsPinnedIncarnation(
+	previous: TWLEvidenceGrantRecord | undefined,
+	entryPath: string,
+	pinned: TWLEvidenceObservedIdentity,
+): boolean {
+	if (previous === undefined) return false
+	if (!previous.owned) return false
+	if (previous.entryPath !== entryPath) return false
+	const heldIdentity = previous.pin === null ? null : fstatIdentity(previous.pin)
+	if (heldIdentity === null) return false
+	return heldIdentity.device === pinned.device && heldIdentity.inode === pinned.inode
 }
 
 /**
@@ -661,9 +745,12 @@ export function openTWLEvidenceLocation(input: {
 		}
 	}
 	const previous = grantRecords.get(sessionId)
-	// Ownership survives a re-grant of the SAME session, and is never inferred
-	// from a pathname alone (W2).
-	const owned = createdByHost || previous?.owned === true
+	// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W1/W2):
+	// ownership survives a re-grant of the SAME session only while the previous
+	// grant still HOLDS the same incarnation. It is never inferred from a session
+	// id, a pathname or remembered numbers, and a disposed descriptor inherits
+	// nothing — which is what closes the re-grant laundering counterexample.
+	const owned = createdByHost || ownsPinnedIncarnation(previous, entryPath, pinned)
 	const record: TWLEvidenceGrantRecord = { entryPath, identity: pinned, owned, pin }
 	rememberGrant(sessionId, record)
 	const identity: TWLEvidenceEntryIdentity = {
@@ -712,9 +799,15 @@ export function openTWLEvidenceLocation(input: {
  *     the authoritative identity boundary);
  *   - the record must say the host CREATED the entry (an adopted pre-existing
  *     directory is not the host's to delete);
+ *   - the record must still HOLD the entry: a live pinned descriptor, whose
+ *     identity is the incarnation being deleted. ACT-CLINEMM-TWL-EVIDENCE-LOCATION-
+ *     IDENTITY-01-CORRECTION-02 (W1): a DISPOSED descriptor authorizes nothing, so
+ *     an unpinned record is RETAINED. The predecessor skipped the incarnation check
+ *     whenever the pin was gone, which deleted whatever had meanwhile been placed
+ *     at the pathname;
  *   - the entry must now be a real directory at the exact canonical pathname
- *     (not a link, `realpath === path`), or ABSENT already;
- *   - while a descriptor is pinned it must still be the same incarnation.
+ *     (not a link, `realpath === path`), and the pathname's identity must still be
+ *     the pinned object's.
  *
  * Everything else is `refused_not_owned` — a refusal, never an inference. A
  * symbolic link is NOT unlinked: a link is a claim about another entry, the grant
@@ -722,10 +815,15 @@ export function openTWLEvidenceLocation(input: {
  * rest of this rule removes. Its target therefore survives, and the disposition
  * is distinguishable from absence.
  *
- * STATED LIMITS. Ownership is remembered per PROCESS: a session created by an
- * earlier process has no record here, so its evidence directory is left in place
- * (fail closed, bounded, session-named). Within one process the ordinary
- * session-deletion lifecycle removes it.
+ * STATED LIMITS. Ownership is remembered per PROCESS, and the authority to delete
+ * is co-extensive with the HELD DESCRIPTOR. A session created by an earlier
+ * process has no record here, and a session whose binding has been disposed no
+ * longer holds its entry: in both cases the evidence directory is RETAINED in
+ * place (fail closed, bounded, session-named). That retention is the deliberate
+ * price of not maintaining a deletion-authority subsystem that outlives the
+ * observation grant; the invariant "ownership AND continuous proof of the same
+ * incarnation" cannot be conserved without a held object, and deleting on the
+ * strength of a remembered name is exactly the defect being removed.
  */
 export type TWLEvidenceLocationRemoval =
 	| "removed"
@@ -734,7 +832,7 @@ export type TWLEvidenceLocationRemoval =
 	| "unusable"
 	/** The host cannot establish that this entry is its own; nothing was deleted. */
 	| "refused_not_owned"
-	/** Ownership was established but the filesystem refused the deletion. */
+	/** Ownership was established but the filesystem refused the inspection or deletion. */
 	| "failed"
 
 export function removeTWLEvidenceLocation(input: {
@@ -752,18 +850,27 @@ export function removeTWLEvidenceLocation(input: {
 	let entry: ReturnType<typeof lstatSync>
 	try {
 		entry = lstatSync(entryPath)
-	} catch {
-		// Absent is absence — but only an OWNED grant can call it cleaned up.
-		return "absent"
+	} catch (error) {
+		// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W3). `ENOENT`
+		// is the one fact that means "there is nothing here". Every other error means
+		// the disposition is UNKNOWN — an unreadable parent, a symlink loop, an I/O
+		// failure — and an unknown disposition must never report itself as already
+		// cleaned up.
+		if (isMissingEntry(error)) return "absent"
+		return "failed"
 	}
 
-	// OWNERSHIP FIRST. No grant record (or a record that did not create the
-	// entry) means this host has no authority over this pathname at all: a
-	// refused admission, an unrelated pre-existing directory, another session's
-	// evidence and the runtime's own files are all left untouched.
+	// OWNERSHIP AND INCARNATION ARE ONE PREDICATE. No grant record (or a record
+	// that did not create the entry) means this host has no authority over this
+	// pathname at all: a refused admission, an unrelated pre-existing directory,
+	// another session's evidence and the runtime's own files are all left untouched.
 	const record = grantRecords.get(input.sessionId)
 	if (!record || record.entryPath !== entryPath) return "refused_not_owned"
 	if (!record.owned) return "refused_not_owned"
+	// A DISPOSED DESCRIPTOR AUTHORIZES NOTHING (W1). Without the held object the
+	// host cannot prove that what is at this pathname is the directory it created,
+	// and a name is not a proof. Retain.
+	if (record.pin === null) return "refused_not_owned"
 	// A link is not the entry the host created, whatever its name.
 	if (entry.isSymbolicLink()) return "refused_not_owned"
 	if (!entry.isDirectory()) return "refused_not_owned"
@@ -774,13 +881,14 @@ export function removeTWLEvidenceLocation(input: {
 		return "failed"
 	}
 	if (canonical !== entryPath) return "refused_not_owned"
-	// While the descriptor is pinned it must still denote this incarnation, so a
-	// replaced directory cannot be deleted under the old grant's authority.
-	if (record.pin !== null) {
-		const inspected: TWLEvidenceObservedIdentity = { device: entry.dev, inode: entry.ino }
-		if (!evidenceEntryIsSameIncarnation(record.identity, inspected, fstatIdentity(record.pin))) {
-			return "refused_not_owned"
-		}
+	// CONTINUOUS INCARNATION. The pinned object must still be the granted one and
+	// the pathname must still denote it, so a directory that replaced the granted
+	// one cannot be deleted under the old grant's authority.
+	const pinnedIdentity = fstatIdentity(record.pin)
+	if (pinnedIdentity === null) return "refused_not_owned"
+	const observedFromPath: TWLEvidenceObservedIdentity = { device: entry.dev, inode: entry.ino }
+	if (!evidenceEntryIsSameIncarnation(record.identity, observedFromPath, pinnedIdentity)) {
+		return "refused_not_owned"
 	}
 	try {
 		rmSync(entryPath, { recursive: true, force: true })

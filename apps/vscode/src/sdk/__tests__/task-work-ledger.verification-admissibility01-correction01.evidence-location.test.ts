@@ -582,24 +582,36 @@ describe("W2 — deletion authority", () => {
 		expect(removeTWLEvidenceLocation({ sessionId: "session-never-granted", sessionsDir })).toBe("absent")
 	})
 
-	test("a host-created entry is cleaned by the session lifecycle and the grant is revoked for ever", () => {
+	test("a host-created entry is cleaned while the grant is HELD and retained once it is disposed", () => {
 		const sessionsDir = path.join(tempRoot("deletion-owned"), "sessions")
 		fs.mkdirSync(sessionsDir, { recursive: true })
 		const location = granted(openTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir }))
 		fs.writeFileSync(path.join(location.path, "phase0.txt"), "PHASE0-ENTRY\n", "utf8")
 
-		// The session-deletion lifecycle disposes the binding (which releases the
-		// pin) BEFORE cleanup runs, and cleanup still establishes ownership.
+		// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 (W1). The
+		// session-deletion lifecycle disposes the binding — which RETURNS the pinned
+		// descriptor — before cleanup runs, and the predecessor asserted that cleanup
+		// then still established ownership from the remembered record. That is the
+		// same name-based authority that deleted a REPLACEMENT at the pathname, and
+		// continuous incarnation proof needs a held object, so a disposed grant now
+		// RETAINS. The directory stays in place, bounded and session-named.
 		location.dispose()
 		expect(location.roots()).toEqual([])
+		expect(removeTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir })).toBe("refused_not_owned")
+		expect(fs.existsSync(location.path)).toBe(true)
 
-		expect(removeTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir })).toBe("removed")
-		expect(fs.existsSync(location.path)).toBe(false)
-		// Revoked grants remain revoked: a directory re-created at the same
-		// pathname is NOT authorized by the deleted grant, and is not deleted either.
-		fs.mkdirSync(location.path)
+		// Cleanup still applies for as long as the grant HOLDS the entry, which is the
+		// ordinary case for a session deleted while its binding is live.
+		const live = granted(openTWLEvidenceLocation({ sessionId: "session-owned-live", sessionsDir }))
+		fs.writeFileSync(path.join(live.path, "phase0.txt"), "PHASE0-ENTRY\n", "utf8")
+		expect(removeTWLEvidenceLocation({ sessionId: "session-owned-live", sessionsDir })).toBe("removed")
+		expect(fs.existsSync(live.path)).toBe(false)
+
+		// Revoked grants remain revoked: the directory that is still at the same
+		// pathname is NOT authorized by the disposed grant, and is not deleted either.
 		expect(location.roots()).toEqual([])
 		expect(removeTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir })).toBe("refused_not_owned")
+		expect(fs.existsSync(location.path)).toBe(true)
 	})
 
 	test("a filesystem refusal is reported as failure, not as absence", () => {
