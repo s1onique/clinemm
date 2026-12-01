@@ -1,0 +1,4 @@
+LINT + FORMAT (touched files)
+command: bunx biome check src/sdk/task-work-ledger/session-host.ts src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+
+Checked 3 files in 46ms. No fixes applied.

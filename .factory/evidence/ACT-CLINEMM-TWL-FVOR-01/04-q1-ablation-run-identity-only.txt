@@ -1,0 +1,13 @@
+Q1 — ABLATION: ONLY THE RUN-IDENTITY CORRECTION REVERTED
+change: roundIdentity() returns the pre-correction identity `${sessionId}:${scope}:turn:${iteration}` again; NOTHING else changed.
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts
+result: exactly one discrimination test RED (Arm D), three arms + the delivery-contract control GREEN
+
+     ✓ per-LISTENER fan-out is the actual contract, so one turn-started is delivered once per subscription 2ms
+     ✓ re-delivering one turn-started cannot elapse the bounded grace 102ms
+     ✓ three distinct ordinary turns stay inside the grace and the fourth continues 48ms
+     ✓ a re-delivered turn-started is accepted as a replay and advances no quantum 33ms
+     × run_alpha turn 1 and run_beta turn 1 are two distinct rounds 36ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 1 to be 2 // Object.is equality
+      Tests  1 failed | 4 passed (5)

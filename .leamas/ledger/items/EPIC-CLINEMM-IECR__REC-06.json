@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01: malformed observation grant repaired (complete-collection validation: string/object/malformed-array/relative refused, valid+revoked preserved); session-owned evidence location \u003csessions\u003e/\u003csessionId\u003e.evidence wired at the identity boundary and exposed via inspect.evidenceLocations; connected production witness (real run_commands + real verifier) passes with ablation, cross-session and restore controls; W6A ownership discriminator NOT_REPRODUCED; verification verdict CAUSE now reaches the model and the initial ROOT condition is subject to the same admission guard. Gates: 226 TWL tests, 4 bridge-witness tests, 71 path-authority tests, typecheck 0, lint 0, ledger validation PASSED. REC-06 remains pending.",
+  "summary": "FVOR-01 addendum: observation identity conserved at the turn-started consumption boundary (per-boundary (runId,iteration) dedup, in-memory, bounded); run-identity defect re-established independently by ablated only-revert; Q2 two-run connected witness (failed verification -\u003e ownerless grace across runs -\u003e host continuation -\u003e objective delivery -\u003e resumed accounting -\u003e verified -\u003e terminal + durable agreement) GREEN; TS2352 corrected with the canonical readonly AgentMessage type, frozen baseline unrefreshed; acceptance pending LIVE dogfood",
   "kind": "task",
   "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 145,
+  "revision": 157,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -594,6 +594,61 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ELID-01-ACT",
       "quality": "verified",
       "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-RED",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT",
+      "quality": "verified",
+      "class": "structural"
     }
   ],
   "provenance": {

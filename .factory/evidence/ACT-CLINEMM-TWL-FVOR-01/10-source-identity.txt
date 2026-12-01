@@ -1,0 +1,29 @@
+SOURCE IDENTITY — the exact qualified source subject
+captured_at_utc: 2026-12-01T01:59:39Z
+ENTRY_HEAD: e32fead29019767d2685e952abcfb0a4782a43a2
+
+--- changed/added files (whole tree) ---
+   M apps/vscode/src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+   M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  ?? .factory/evidence/ACT-CLINEMM-TWL-FVOR-01/
+  ?? apps/vscode/src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts
+
+--- diffstat ---
+   ...-lifecycle.final-closure01.c24-c-bridge.test.ts | 346 ++++++++++++++++++++-
+   .../src/sdk/task-work-ledger/session-host.ts       |  49 ++-
+   2 files changed, 382 insertions(+), 13 deletions(-)
+
+--- sha256 of every touched source file ---
+  19257b4510a77050f3702c1fb59b82deefc5eb3eae22252f7082dba91e75357b  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  c023909bdde28ab86dedb31f3d60639e453c6fe1f30ed217601871f3478101d0  apps/vscode/src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts
+  71be7a2dff3fc09c8dda9432467c209df48b7bdc63adec132f5b828b8fd68672  apps/vscode/src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+
+--- NOT touched (explicitly conserved) ---
+  Elm kernel + elm app: 0
+   (0 = no change: no kernel, no transition, no scheduling architecture change)
+  bridge diagnostic baseline: 0
+   (0 = no baseline refresh)
+  canonical event subscription: 0
+   (0 = the delivery contract itself is unchanged)
+  Elm/TS completion authority: 0
+   (0 = unchanged)

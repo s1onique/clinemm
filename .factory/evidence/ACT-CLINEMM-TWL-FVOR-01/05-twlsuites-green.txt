@@ -1,0 +1,5 @@
+TWL SUITES (base vitest config) — all `task-work-ledger*` files
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger
+
+ Test Files  25 passed (25)
+      Tests  250 passed (250)

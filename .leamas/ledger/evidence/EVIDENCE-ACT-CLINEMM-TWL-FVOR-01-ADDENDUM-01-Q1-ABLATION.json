@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION",
+  "kind": "file",
+  "title": "Q1 ablation: only the run-identity correction reverted, exactly Arm D RED",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/04-q1-ablation-run-identity-only.txt",
+  "sha256": "ea55b74f36efad9f8612b3bd7b618d27b8cdf22b3306b196744c1cb60f655907",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1014,
+  "source_head": "e32fead29019767d2685e952abcfb0a4782a43a2",
+  "verified": true
+}

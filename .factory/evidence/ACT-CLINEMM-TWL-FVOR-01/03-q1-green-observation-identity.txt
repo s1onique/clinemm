@@ -1,0 +1,21 @@
+Q1 — GREEN AFTER THE BOUNDED CORRECTION
+subject: session-host.ts @ working tree (sha256 19257b4510a77050f3702c1fb59b82deefc5eb3eae22252f7082dba91e75357b)
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts
+
+(node:88974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+(node:88994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm A — repeated observation of the same ownerless turn does not consume additional grace > re-delivering one turn-started cannot elapse the bounded grace
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm B — distinct turns across different runs consume grace normally > three distinct ordinary turns stay inside the grace and the fourth continues
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm C — same-run replay does not add a durable charge > a re-delivered turn-started is accepted as a replay and advances no quantum
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm D — the same iteration in two different runs is independently chargeable > run_alpha turn 1 and run_beta turn 1 are two distinct rounds
+ ✓ src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts (5 tests) 232ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  04:58:30
+   Duration  2.41s (transform 1.41s, setup 2.01s, import 68ms, tests 232ms, environment 0ms)

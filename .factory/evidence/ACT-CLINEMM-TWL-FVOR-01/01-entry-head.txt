@@ -1,0 +1,9 @@
+ACT-CLINEMM-TWL-FVOR-01 / W0 ENTRY
+captured_at_utc: 2026-12-01T01:58:38Z
+ENTRY_HEAD: e32fead29019767d2685e952abcfb0a4782a43a2
+branch: main
+tracked_cleanliness_at_entry: (empty - verified before any edit)
+authority_mode: LEDGER_AUTHORITATIVE (AGENTS.md)
+ledger_validate:
+ledger validation PASSED
+reviewed_head_is_ancestor_of_entry_head: yes (e32fead29 is the reviewed head bound to REC-06)

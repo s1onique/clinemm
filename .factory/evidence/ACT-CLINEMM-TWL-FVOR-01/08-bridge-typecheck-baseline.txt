@@ -1,0 +1,14 @@
+BRIDGE TYPECHECK WITH THE FROZEN DIAGNOSTIC BASELINE (Q3)
+command: bun run check-types:c2-4-c-bridge
+
+[check-types-bridge-with-baseline] OK — 5 diagnostic(s) match the frozen baseline.
+
+TS2352 at twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts:730 was CORRECTED in source,
+not baselined: the baseline file was NOT refreshed.
+
+--- baseline file untouched by this ACT ---
+  (empty above = no change)
+
+--- baseline content (5 entries, identical to ENTRY_HEAD) ---
+  (empty above = no diff)
+  baseline entries: 5

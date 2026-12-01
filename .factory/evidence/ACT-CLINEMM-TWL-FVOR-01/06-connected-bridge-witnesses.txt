@@ -1,0 +1,15 @@
+Q2 — CONNECTED AgentRuntime/LocalRuntimeHost WITNESSES (bridge config)
+command: bunx vitest run --config vitest.config.c2-4-c-bridge.ts src/sdk/__tests__/task-work-ledger src/sdk/__tests__/twl-production-lifecycle
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts (4 tests) 1431ms
+ ✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts (5 tests) 1649ms
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+
+--- per-test, including the NEW multi-run recovery witness ---
+✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > runs ONE connected lifecycle over the same durable task: decompose, cross the eight-round quantum, continue, verify, attest and complete 377ms
+✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation 659ms
+✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > delivers the active objective into the provider-bound request and follows the owner across a handoff 109ms
+✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > leaves the request untouched when TWL is disabled and appends when it is enabled 27ms
+✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > recovers ownership across TWO ordinary runtime runs and completes the same durable task 218ms
+Tests  5 passed (5)

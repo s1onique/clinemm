@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT",
+  "kind": "file",
+  "title": "FVOR-01 bounded qualification addendum report (Q1/Q2/Q3)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/11-REPORT.md",
+  "sha256": "b60ba56572f657dba19c7e011e63c0cca755af7588149e7a1b037988c4adb910",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 11017,
+  "source_head": "e32fead29019767d2685e952abcfb0a4782a43a2",
+  "verified": true
+}

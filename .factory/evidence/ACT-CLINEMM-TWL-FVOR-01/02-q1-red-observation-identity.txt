@@ -1,0 +1,47 @@
+Q1 — RED PROBE AGAINST THE ENTRY-HEAD IMPLEMENTATION
+subject: apps/vscode/src/sdk/task-work-ledger/session-host.ts @ ENTRY_HEAD e32fead29 (sha256 1125320cbbaa4f6be78bda57cbc1cc74243026f64a61547be52b902f62bd988e)
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts
+result: 1 failed | 4 passed  (Arm A reproduces the defect; the other four arms are controls)
+
+(node:88094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+(node:88117) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm A — repeated observation of the same ownerless turn does not consume additional grace > re-delivering one turn-started cannot elapse the bounded grace
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm B — distinct turns across different runs consume grace normally > three distinct ordinary turns stay inside the grace and the fourth continues
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm C — same-run replay does not add a durable charge > a re-delivered turn-started is accepted as a replay and advances no quantum
+stderr | src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm D — the same iteration in two different runs is independently chargeable > run_alpha turn 1 and run_beta turn 1 are two distinct rounds
+ ❯ src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts (5 tests | 1 failed) 209ms
+     ✓ per-LISTENER fan-out is the actual contract, so one turn-started is delivered once per subscription 2ms
+     × re-delivering one turn-started cannot elapse the bounded grace 72ms
+     ✓ three distinct ordinary turns stay inside the grace and the fourth continues 55ms
+     ✓ a re-delivered turn-started is accepted as a replay and advances no quantum 32ms
+     ✓ run_alpha turn 1 and run_beta turn 1 are two distinct rounds 47ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts > Q1 Arm A — repeated observation of the same ownerless turn does not consume additional grace > re-delivering one turn-started cannot elapse the bounded grace
+AssertionError: expected [ null, null, null, 'm1' ] to deeply equal [ null, null, null, null ]
+- Expected
++ Received
+  [
+    null,
+    null,
+    null,
+-   null,
++   "m1",
+  ]
+ ❯ src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts:288:67
+    286|    // ONE distinct ordinary observation has elapsed, so the bounded gr…
+    287|    // (three ordinary turns) has NOT elapsed.
+    288|    expect(replays.map((observation) => observation.activeItemId)).toEq…
+       |                                                                   ^
+    289|    // No replay added a durable charge either.
+    290|    expect(replays.every((observation) => observation.roundsUsed === ro…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  04:58:19
+   Duration  2.46s (transform 1.47s, setup 2.07s, import 65ms, tests 209ms, environment 0ms)
