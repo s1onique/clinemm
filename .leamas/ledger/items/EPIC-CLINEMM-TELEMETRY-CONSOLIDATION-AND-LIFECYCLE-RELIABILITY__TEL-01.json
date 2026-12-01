@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY",
+  "item_id": "TEL-01",
+  "title": "Flight Recorder reconnaissance and empirical baseline",
+  "summary": "Reconcile the existing diagnostic surface, establish an executable export baseline, and freeze a bounded successor contract.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "declared",
+  "revision": 11,
+  "exit_criteria": [
+    "T01 Complete diagnostic entry-point inventory derived from ENTRY_HEAD",
+    "T02 Actual collector/handler/exporter call graphs established",
+    "T03 Public and dogfood activation behavior classified",
+    "T04 Retention, eviction and lifecycle boundaries documented",
+    "T05 AICE and CIFR semantics compared at source level",
+    "T06 Actual artifacts produced and compared through production export seams",
+    "T07 Manual reporting without pre-existing incident exercised",
+    "T08 Incident selection and temporal boundaries examined",
+    "T09 Identity and missing-evidence negative controls executed or explicitly classified",
+    "T10 Required lifecycle causal evidence domains mapped",
+    "T11 Every diagnostic command assigned a proposed disposition",
+    "T12 Canonical current-state operator documentation delivered",
+    "T13 Bounded successor consolidation contract delivered",
+    "T14 Relevant executable verification completed and reconciled",
+    "T15 No unauthorized production runtime changes",
+    "T16 Repository conservation and artifact identity verified"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "TEL01-EVID-INVENTORY",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T01 Complete diagnostic entry-point inventory derived from ENTRY_HEAD"
+    },
+    {
+      "evidence_id": "TEL01-EVID-ACTIVATION",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T04 Retention, eviction and lifecycle boundaries documented"
+    },
+    {
+      "evidence_id": "TEL01-EVID-COVERAGE",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T10 Required lifecycle causal evidence domains mapped"
+    },
+    {
+      "evidence_id": "TEL01-EVID-SPECIMENS",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T06 Actual artifacts produced and compared through production export seams"
+    },
+    {
+      "evidence_id": "TEL01-EVID-DISPOSITION",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T11 Every diagnostic command assigned a proposed disposition"
+    },
+    {
+      "evidence_id": "TEL01-EVID-DOCS",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T12 Canonical current-state operator documentation delivered"
+    },
+    {
+      "evidence_id": "TEL01-EVID-CONTRACT",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T13 Bounded successor consolidation contract delivered"
+    },
+    {
+      "evidence_id": "TEL01-EVID-RECEIPT",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T14 Relevant executable verification completed and reconciled"
+    },
+    {
+      "evidence_id": "TEL01-EVID-WITNESS",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T09 Identity and missing-evidence negative controls executed or explicitly classified"
+    },
+    {
+      "evidence_id": "TEL01-EVID-ACTDOC",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T16 Repository conservation and artifact identity verified"
+    }
+  ]
+}

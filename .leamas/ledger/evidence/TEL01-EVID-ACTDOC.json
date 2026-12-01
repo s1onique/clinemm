@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-ACTDOC",
+  "kind": "file",
+  "title": "Canonical ACT record",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01.md",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T16 Repository conservation and artifact identity verified"
+}

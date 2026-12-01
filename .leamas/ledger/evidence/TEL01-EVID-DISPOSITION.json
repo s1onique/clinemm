@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-DISPOSITION",
+  "kind": "file",
+  "title": "Diagnostic command disposition table",
+  "relative_path": "docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/command-disposition.md",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T11 Every diagnostic command assigned a proposed disposition"
+}

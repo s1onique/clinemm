@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-CONTRACT",
+  "kind": "file",
+  "title": "Bounded Flight Recorder successor contract",
+  "relative_path": "docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/SUCCESSOR-CONTRACT.md",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T13 Bounded successor consolidation contract delivered"
+}

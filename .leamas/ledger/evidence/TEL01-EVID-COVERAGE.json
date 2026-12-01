@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-COVERAGE",
+  "kind": "file",
+  "title": "AICE/CIFR comparison and evidence coverage matrix",
+  "relative_path": "docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/evidence-coverage-matrix.md",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T10 Required lifecycle causal evidence domains mapped"
+}

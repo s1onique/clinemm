@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-DOCS",
+  "kind": "file",
+  "title": "Canonical operator documentation",
+  "relative_path": "docs/diagnostics.md",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T12 Canonical current-state operator documentation delivered"
+}

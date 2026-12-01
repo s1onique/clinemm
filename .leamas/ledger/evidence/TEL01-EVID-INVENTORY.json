@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-INVENTORY",
+  "kind": "file",
+  "title": "Machine-readable diagnostic inventory",
+  "relative_path": "docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/diagnostic-inventory.json",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T01 Complete diagnostic entry-point inventory derived from ENTRY_HEAD"
+}

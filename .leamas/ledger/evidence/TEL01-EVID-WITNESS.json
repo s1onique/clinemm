@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL01-EVID-WITNESS",
+  "kind": "file",
+  "title": "Executable reconnaissance witness",
+  "relative_path": "apps/vscode/src/sdk/__tests__/telemetry-recon01.export-baseline.test.ts",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T09 Identity and missing-evidence negative controls executed or explicitly classified"
+}

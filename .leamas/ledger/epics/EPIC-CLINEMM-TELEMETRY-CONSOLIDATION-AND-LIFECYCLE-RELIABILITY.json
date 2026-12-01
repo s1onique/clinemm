@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY",
+  "title": "Telemetry consolidation and lifecycle reliability",
+  "summary": "Unify ClineMM's disconnected diagnostic mechanisms into a coherent, local-first observability contract so the next real lifecycle incident is causally diagnosable.",
+  "priority": "P1",
+  "revision": 1
+}
