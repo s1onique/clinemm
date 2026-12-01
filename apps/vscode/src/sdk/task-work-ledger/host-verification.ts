@@ -67,6 +67,45 @@ export interface TWLHostVerificationDeps {
 	 * is allowed to observe.
 	 */
 	readonly allowedRoots?: readonly string[]
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4) — LIVE, REVOCABLE
+	 * observation grants.
+	 *
+	 * Some host facilities authorize a bounded external location for a LIMITED
+	 * time (the temporary external path authority). Such a grant must never be
+	 * frozen into permanent verifier authority: it is resolved HERE, at each
+	 * observation, so a revoked or expired grant cannot authorize a new
+	 * observation and a grant that is still in force is honoured without the
+	 * verifier being handed a static, immortal root set.
+	 *
+	 * Failures are treated as "no additional authority" — an unreadable or
+	 * throwing resolver never widens observation.
+	 */
+	readonly observationRoots?: () => readonly string[]
+}
+
+/**
+ * The authority in force for ONE observation: the caller-declared roots plus the
+ * live grants resolved right now.
+ *
+ * A throwing or malformed resolver contributes NOTHING (V3: observation never
+ * widens by accident). Duplicates are harmless — containment is a set test.
+ */
+export function effectiveObservationRoots(deps: {
+	readonly allowedRoots?: readonly string[]
+	readonly observationRoots?: () => readonly string[]
+}): readonly string[] {
+	const roots: string[] = [...(deps.allowedRoots ?? [])].filter((root) => typeof root === "string" && root.trim().length > 0)
+	let live: readonly string[] = []
+	try {
+		live = deps.observationRoots?.() ?? []
+	} catch {
+		live = []
+	}
+	for (const root of live) {
+		if (typeof root === "string" && root.trim().length > 0) roots.push(root)
+	}
+	return roots
 }
 
 /**
@@ -265,16 +304,28 @@ export function resolveEvidencePath(ref: string, roots: readonly string[]): stri
 	return resolution.kind === "resolved" ? resolution.path : null
 }
 
-export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHostVerificationDeps {
+export function defaultVerificationDeps(
+	allowedRoots?: readonly string[],
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4): live, revocable
+	 * observation grants. Resolved at EVERY observation, never captured once, so
+	 * expiry and revocation are honoured and no grant becomes permanent verifier
+	 * authority.
+	 */
+	observationRoots?: () => readonly string[],
+): TWLHostVerificationDeps {
 	const roots = Object.freeze([...(allowedRoots ?? [])])
+	const scope = { allowedRoots: roots, ...(observationRoots === undefined ? {} : { observationRoots }) }
+	// The authority in force RIGHT NOW. Every observation re-resolves it.
+	const live = () => effectiveObservationRoots(scope)
 	return {
-		allowedRoots: roots,
+		...scope,
 		// MACHINE VERIFICATION: the accepted contract is presence of the named
 		// artifact inside an authorized root. The name is used as given (spaces and
 		// `#` survive) and it is never guessed when two artifacts answer to it.
-		exists: (candidate) => resolveArtifactPath(candidate, roots).kind === "resolved",
+		exists: (candidate) => resolveArtifactPath(candidate, live()).kind === "resolved",
 		readText: (candidate) => {
-			const resolution = resolveArtifactPath(candidate, roots)
+			const resolution = resolveArtifactPath(candidate, live())
 			if (resolution.kind !== "resolved") return null
 			try {
 				return fs.readFileSync(resolution.path, "utf8")
@@ -284,8 +335,103 @@ export function defaultVerificationDeps(allowedRoots?: readonly string[]): TWLHo
 		},
 		// SEMANTIC EVIDENCE REFERENCES: the same authority boundary, plus the
 		// optional line anchor treated as an unverified citation.
-		resolveEvidenceRef: (ref) => resolveEvidenceArtifact(ref, roots).kind === "resolved",
+		resolveEvidenceRef: (ref) => resolveEvidenceArtifact(ref, live()).kind === "resolved",
 	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3) — CONDITION ADMISSIBILITY.
+ *
+ * A machine-checkable condition is a HOST-VERIFICATION obligation from the
+ * moment it is committed. Committing one whose artifact the host cannot observe
+ * creates an obligation that is unsatisfiable by construction: the model can
+ * keep requesting verification forever and the ledger will keep answering
+ * `unverified`. That is exactly what the frozen live session did with
+ * `structure:/tmp/roundc/phase0.txt:...` while the effective authority was the
+ * configured working directory.
+ *
+ * This classification answers ONE question, using the EXISTING parser and the
+ * EXISTING containment authority (no second grammar, no heuristic):
+ *
+ *   - the artifact exists inside the authority in force  → `admissible` (existing);
+ *   - the artifact does not exist yet, but the canonical directory that WOULD
+ *     contain it is inside the authority → `admissible` (future). Work must be
+ *     allowed to produce what it promises, so existence is NOT required;
+ *   - the name identifies two distinct authorized artifacts → `artifact_ambiguous`
+ *     (refused, never resolved by picking a root);
+ *   - the name resolves outside every authorized root (including `..`, a symlink
+ *     escape, and a `/tmp` alias of a path outside the roots) → outside authority;
+ *   - the host holds NO observation authority at all → `observation_authority_unavailable`,
+ *     which is a different fact from "your artifact is in the wrong place": no
+ *     condition could be verified, so saying "outside the roots" would be a lie.
+ *
+ * Nothing here reads artifact CONTENTS, and nothing here invents an authority.
+ */
+export type TWLArtifactAdmissibilityCause =
+	| "admissible_existing_artifact"
+	| "admissible_future_artifact"
+	| "artifact_outside_observation_authority"
+	| "artifact_ambiguous"
+	| "observation_authority_unavailable"
+
+export type TWLArtifactAdmissibility =
+	| {
+			readonly kind: "admissible"
+			readonly cause: "admissible_existing_artifact" | "admissible_future_artifact"
+			/** The path the verifier would actually observe. */
+			readonly path: string
+			readonly existing: boolean
+	  }
+	| {
+			readonly kind: "inadmissible"
+			readonly cause: Exclude<TWLArtifactAdmissibilityCause, "admissible_existing_artifact" | "admissible_future_artifact">
+			/** The name as proposed (never rewritten). */
+			readonly path: string
+			/** The distinct authorized artifacts an ambiguous name identifies. */
+			readonly paths?: readonly string[]
+	  }
+
+export function classifyArtifactAdmissibility(
+	artifactPath: string,
+	deps: {
+		readonly allowedRoots?: readonly string[]
+		readonly observationRoots?: () => readonly string[]
+	},
+): TWLArtifactAdmissibility {
+	const name = artifactPath.trim()
+	const roots = effectiveObservationRoots(deps)
+	if (roots.length === 0) {
+		return { kind: "inadmissible", cause: "observation_authority_unavailable", path: name }
+	}
+	const resolution = resolveArtifactPath(name, roots)
+	if (resolution.kind === "resolved") {
+		return { kind: "admissible", cause: "admissible_existing_artifact", path: resolution.path, existing: true }
+	}
+	if (resolution.kind === "ambiguous") {
+		return { kind: "inadmissible", cause: "artifact_ambiguous", path: name, paths: resolution.paths }
+	}
+	// Not an existing artifact: classify it by the canonical ancestor that WOULD
+	// contain it. `candidateNames` applies the same containment test the verifier
+	// uses, so a future artifact is admissible exactly when the artifact it will
+	// become would be observable.
+	const candidates = candidateNames(name, roots)
+	if (candidates.length === 0) {
+		return { kind: "inadmissible", cause: "artifact_outside_observation_authority", path: name }
+	}
+	return { kind: "admissible", cause: "admissible_future_artifact", path: candidates[0], existing: false }
+}
+
+/**
+ * A machine-checkable condition that the host REFUSED to admit, named in the
+ * tool result so the model can see exactly which proposal was impossible and why.
+ */
+export interface TWLInadmissibleCondition {
+	readonly itemId: string
+	/** The proposed condition, verbatim (never rewritten). */
+	readonly condition: string
+	readonly cause: Exclude<TWLArtifactAdmissibilityCause, "admissible_existing_artifact" | "admissible_future_artifact">
+	readonly artifactPath: string
+	readonly paths?: readonly string[]
 }
 
 export function contractDigest(contract: TWLVerificationContract): string {
@@ -374,14 +520,14 @@ export function verifyItemContract(
 	switch (contract.kind) {
 		case "artifact_exists": {
 			if (!deps.exists(contract.path)) {
-				return verdict("unverified", `artifact missing: ${contract.path}`)
+				return verdict("unverified", observationRefusal(`artifact missing: ${contract.path}`, contract.path, deps))
 			}
 			return verdict("verified", `artifact present: ${contract.path}`)
 		}
 		case "artifact_structure": {
 			const text = deps.readText(contract.path)
 			if (text === null) {
-				return verdict("unverified", `artifact unreadable: ${contract.path}`)
+				return verdict("unverified", observationRefusal(`artifact unreadable: ${contract.path}`, contract.path, deps))
 			}
 			const required = Math.max(1, contract.minMatchesPerMarker ?? 1)
 			for (const marker of contract.requiredMarkers) {
@@ -419,6 +565,33 @@ export function verifyItemContract(
 		default: {
 			return verdict("unavailable", "unsupported verification contract")
 		}
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4) — ACTIONABLE VERDICT CAUSE.
+ *
+ * The frozen live session received `artifact unreadable: /tmp/roundc/phase0.txt`
+ * while the artifact was present and readable BY THE OPERATOR. That message made
+ * a false implication (the file is broken) and hid the real fact (the host has no
+ * authority to observe that location). A refusal must name the boundary that
+ * actually decided it.
+ *
+ * The classification only ever resolves names INSIDE the authority in force
+ * (`candidateNames` filters by containment first), so this never stats or reads
+ * an unauthorized path to sharpen the message: an out-of-authority name is
+ * refused from its shape and its canonical ancestor alone.
+ */
+function observationRefusal(defaultCause: string, artifactPath: string, deps: TWLHostVerificationDeps): string {
+	const admission = classifyArtifactAdmissibility(artifactPath, deps)
+	if (admission.kind === "admissible") return defaultCause
+	switch (admission.cause) {
+		case "observation_authority_unavailable":
+			return `no host observation authority is configured, so ${artifactPath} cannot be observed by any condition`
+		case "artifact_ambiguous":
+			return `artifact ambiguous: ${artifactPath} identifies ${admission.paths?.join(", ") ?? "more than one artifact"}`
+		default:
+			return `artifact outside host observation authority: ${artifactPath} is not inside any authorized observation root`
 	}
 }
 

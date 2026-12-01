@@ -38,10 +38,15 @@ import {
 	type TWLStepResult,
 } from "./elm-bridge"
 import {
+	classifyArtifactAdmissibility,
 	contractForItem,
 	defaultVerificationDeps,
 	deriveEffectiveAssurance,
+	effectiveObservationRoots,
+	parseMachineCheckableCondition,
+	type TWLArtifactAdmissibility,
 	type TWLHostVerificationDeps,
+	type TWLInadmissibleCondition,
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
@@ -81,6 +86,45 @@ function wireSpecForHost(spec: TWLItemSpecInput, policy: string): Record<string,
 			spec.assuranceRequirement,
 		),
 	})
+}
+
+/**
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3).
+ *
+ * The artifacts a PROPOSAL names that the effective host verification authority
+ * cannot observe. Shared by the initialization path (a host-supplied initial item
+ * must not create an unsatisfiable ledger) and by every later proposal, so there
+ * is exactly one admission rule.
+ *
+ * Only machine-checkable conditions are considered: anything else is a SEMANTIC
+ * claim, whose admissibility is the kernel's policy decision and not an
+ * observation question. The artifact is NOT required to exist.
+ */
+export function findInadmissibleConditions(
+	items: readonly TWLItemSpecInput[],
+	deps: TWLHostVerificationDeps,
+): TWLInadmissibleCondition[] {
+	const inadmissible: TWLInadmissibleCondition[] = []
+	for (const spec of items) {
+		const condition = spec.verificationCondition ?? null
+		if (condition === null) continue
+		const contract = parseMachineCheckableCondition(condition)
+		// Only a machine-checkable condition is a host-observation obligation;
+		// anything else is a SEMANTIC claim, decided by the kernel's policy path,
+		// never by host observation. Admission has no business refusing it here.
+		if (contract === null) continue
+		if (contract.kind !== "artifact_exists" && contract.kind !== "artifact_structure") continue
+		const admission = classifyArtifactAdmissibility(contract.path, deps)
+		if (admission.kind === "admissible") continue
+		inadmissible.push({
+			itemId: spec.itemId,
+			condition,
+			cause: admission.cause,
+			artifactPath: contract.path,
+			...(admission.paths === undefined ? {} : { paths: admission.paths }),
+		})
+	}
+	return inadmissible
 }
 
 export class TaskWorkLedgerCoordinator {
@@ -199,6 +243,19 @@ export class TaskWorkLedgerCoordinator {
 			)
 		}
 
+		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3). A host-supplied
+		// INITIAL item is subject to the same admission rule as a later proposal:
+		// initializing a ledger whose obligation the host cannot observe would
+		// create unsatisfiable work before the model has done anything.
+		const inadmissibleInitial = findInadmissibleConditions(options.items ?? [], deps)
+		if (inadmissibleInitial.length > 0) {
+			throw new TWLIdentityError(
+				`refusing to initialize session ${options.sessionId}: machine-checkable condition(s) outside the host observation authority — ${inadmissibleInitial
+					.map((entry) => `${entry.itemId} (${entry.cause}: ${entry.artifactPath})`)
+					.join("; ")}`,
+			)
+		}
+
 		const step = await kernel.apply(
 			{
 				tag: "initialize",
@@ -255,11 +312,72 @@ export class TaskWorkLedgerCoordinator {
 	// -- operations ---------------------------------------------------------
 
 	proposeBreakdown(parentItemId: string, items: TWLItemSpecInput[]): Promise<TWLOpOutcome> {
+		const refused = this.admissionRefusal(items)
+		if (refused !== null) return Promise.resolve(refused)
 		return this.run({ tag: "propose_breakdown", parentItemId, items: this.wireSpecs(items) })
 	}
 
 	decompose(itemId: string, items: TWLItemSpecInput[]): Promise<TWLOpOutcome> {
+		const refused = this.admissionRefusal(items)
+		if (refused !== null) return Promise.resolve(refused)
 		return this.run({ tag: "decompose_item", itemId, items: this.wireSpecs(items) })
+	}
+
+	// -- verification admission ---------------------------------------------
+
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3) — THE TRUSTED ADMISSION
+	 * BOUNDARY.
+	 *
+	 * Every proposed item is checked BEFORE the kernel sees it, because a
+	 * machine-checkable condition becomes a HOST-VERIFICATION obligation the
+	 * moment it commits and is immutable afterwards. If the effective verification
+	 * authority cannot observe its artifact, the committed obligation is
+	 * unsatisfiable by construction — the defect the frozen live session exhibited
+	 * with `structure:/tmp/roundc/phase0.txt:...` under a workspace-only authority.
+	 *
+	 * Three properties are deliberate:
+	 *
+	 *   - it runs HERE, in the trusted seam, not in the model-facing validator, so
+	 *     a caller that bypasses the tool still cannot commit such a condition;
+	 *   - it is ALL-OR-NOTHING: one inadmissible child refuses the whole proposal,
+	 *     so no sibling is partially committed and no engineering authority
+	 *     advances (the kernel is never invoked);
+	 *   - it never requires the artifact to EXIST — a promised future artifact is
+	 *     admissible exactly when the artifact it will become would be observable.
+	 */
+	private admissionRefusal(items: readonly TWLItemSpecInput[]): TWLOpOutcome | null {
+		const inadmissible = findInadmissibleConditions(items, this.verificationDeps)
+		if (inadmissible.length === 0) return null
+		return {
+			kind: "refused",
+			violation: `inadmissible_verification_condition:${inadmissible.map((entry) => entry.itemId).join(",")}`,
+			model: this.committed,
+			projection: this.projection,
+			inadmissibleConditions: inadmissible,
+		}
+	}
+
+	/**
+	 * Classify one artifact name against the authority in force RIGHT NOW.
+	 *
+	 * Live observation grants are re-resolved per call (see
+	 * `effectiveObservationRoots`), so a revoked or expired grant cannot make an
+	 * artifact admissible later merely because it was admissible earlier.
+	 */
+	classifyArtifact(artifactPath: string): TWLArtifactAdmissibility {
+		return classifyArtifactAdmissibility(artifactPath, this.verificationDeps)
+	}
+
+	/**
+	 * The locations a machine-checkable condition may legitimately point at.
+	 *
+	 * This is the host's OWN authority, reported so the model can discover a
+	 * legitimate evidence location instead of guessing one (W4). It is never a
+	 * model-supplied value and authorizing any of it does not widen authority.
+	 */
+	observationAuthority(): readonly string[] {
+		return effectiveObservationRoots(this.verificationDeps)
 	}
 
 	/** Every proposal is classified by the HOST against the committed policy. */

@@ -8,7 +8,7 @@
  */
 
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson } from "./elm-bridge"
-import type { TWLHostVerificationDeps } from "./host-verification"
+import type { TWLHostVerificationDeps, TWLInadmissibleCondition } from "./host-verification"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export const TWL_ASSURANCE_HOST_VERIFICATION = "host_verification"
@@ -75,6 +75,17 @@ export type TWLOpOutcome =
 			 * refusal name WHICH references were unusable and therefore actionable.
 			 */
 			readonly unresolvedEvidenceRefs?: readonly string[]
+			/**
+			 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3).
+			 *
+			 * Present only when the refusal is
+			 * `inadmissible_verification_condition:<ids>`: the machine-checkable
+			 * condition(s) whose artifact the effective host verification authority
+			 * cannot observe. Nothing was committed — not the item, not its siblings,
+			 * not a durable obligation — and the proposed conditions are reported
+			 * verbatim so the model can re-propose against an authorized location.
+			 */
+			readonly inadmissibleConditions?: readonly TWLInadmissibleCondition[]
 	  }
 	| {
 			readonly kind: "not_persisted"

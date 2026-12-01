@@ -16,6 +16,7 @@ import { type AgentTool, createTool } from "@cline/shared"
 import type { TWLOpOutcome } from "./contracts"
 import type { TWLItemSpecInput } from "./coordinator"
 import type { TWLProjectionJson, TWLWorkItemJson } from "./elm-bridge"
+import { parseMachineCheckableCondition, type TWLArtifactAdmissibility, type TWLInadmissibleCondition } from "./host-verification"
 import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
@@ -319,8 +320,15 @@ interface TWLInspectedItem {
 	readonly attested: boolean
 	/** True when the effective policy lets an attestation dispose of it. */
 	readonly attestationAvailable: boolean
-	/** The AUTHORIZED completion condition, untruncated (complete inspection only). */
+	/** The authorized completion condition, untruncated (complete inspection only). */
 	readonly verificationCondition?: string | null
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4): where THIS item's
+	 * machine-checkable condition may legitimately put its artifact. Only the
+	 * host knows the authority in force, so the model cannot discover it by
+	 * guessing; it is stated here instead (complete inspection only).
+	 */
+	readonly admissibleArtifact?: TWLArtifactAdmissibility
 }
 
 /**
@@ -338,31 +346,54 @@ function inspectItems(
 	model: { items: TWLWorkItemJson[]; completionPolicy: string },
 	itemId: string | undefined,
 	complete = false,
+	/** Host-side artifact authority; absent only when the caller has none. */
+	classifyArtifact?: (artifactPath: string) => TWLArtifactAdmissibility,
 ): TWLInspectedItem[] {
 	const byId = new Map(model.items.map((item) => [item.itemId, item]))
 	const isDispositioned = (id: string): boolean => {
 		const item = byId.get(id)
 		return item !== undefined && (item.state === "verified" || item.state === "attested" || item.state === "withdrawn")
 	}
-	const project = (item: TWLWorkItemJson): TWLInspectedItem => ({
-		itemId: item.itemId,
-		// Complete inspection returns the AUTHORITATIVE text: an obligation that
-		// cannot be read in full cannot be honoured.
-		title: complete ? item.title : truncateText(item.title, 160),
-		state: item.state,
-		parentItemId: item.parentItemId,
-		unresolvedPrerequisites: [...item.dependencies, ...item.blockers].filter(
-			(prerequisite) => prerequisite !== item.itemId && !isDispositioned(prerequisite),
-		),
-		checkpoint:
-			item.checkpoint === null ? null : complete ? item.checkpoint.summary : truncateText(item.checkpoint.summary, 200),
-		nextAction: item.nextAction === null ? null : complete ? item.nextAction : truncateText(item.nextAction, 200),
-		assurance: item.assuranceRequirement,
-		attested: item.state === "attested",
-		attestationAvailable:
-			item.assuranceRequirement === "semantic_attestation" && model.completionPolicy === "semantic_attestation_authorized",
-		...(complete ? { verificationCondition: item.verificationCondition } : {}),
-	})
+	// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4). The condition of a
+	// committed host-verification obligation is immutable, so an item admitted
+	// before this repair keeps its condition. Complete inspection therefore also
+	// reports whether the host can actually observe that artifact — the one fact
+	// the frozen live session was never told.
+	const admissionFor = (item: TWLWorkItemJson): TWLArtifactAdmissibility | null => {
+		if (classifyArtifact === undefined || item.verificationCondition === null) return null
+		const contract = parseMachineCheckableCondition(item.verificationCondition)
+		if (contract === null) return null
+		if (contract.kind !== "artifact_exists" && contract.kind !== "artifact_structure") return null
+		return classifyArtifact(contract.path)
+	}
+	const project = (item: TWLWorkItemJson): TWLInspectedItem => {
+		const admission = admissionFor(item)
+		return {
+			itemId: item.itemId,
+			// Complete inspection returns the AUTHORITATIVE text: an obligation that
+			// cannot be read in full cannot be honoured.
+			title: complete ? item.title : truncateText(item.title, 160),
+			state: item.state,
+			parentItemId: item.parentItemId,
+			unresolvedPrerequisites: [...item.dependencies, ...item.blockers].filter(
+				(prerequisite) => prerequisite !== item.itemId && !isDispositioned(prerequisite),
+			),
+			checkpoint:
+				item.checkpoint === null ? null : complete ? item.checkpoint.summary : truncateText(item.checkpoint.summary, 200),
+			nextAction: item.nextAction === null ? null : complete ? item.nextAction : truncateText(item.nextAction, 200),
+			assurance: item.assuranceRequirement,
+			attested: item.state === "attested",
+			attestationAvailable:
+				item.assuranceRequirement === "semantic_attestation" &&
+				model.completionPolicy === "semantic_attestation_authorized",
+			...(complete
+				? {
+						verificationCondition: item.verificationCondition,
+						...(admission === null ? {} : { admissibleArtifact: admission }),
+					}
+				: {}),
+		}
+	}
 
 	if (itemId !== undefined) {
 		const requested = byId.get(itemId)
@@ -465,7 +496,7 @@ export function buildTaskWorkLedgerTool(
 							verificationCondition: {
 								type: "string",
 								description:
-									"Machine-checkable conditions: 'exists:<path>' or 'structure:<path>:<marker>|<marker>'. The path may be workspace-relative. Any other text is treated as semantic and cannot be machine-verified.",
+									"Machine-checkable conditions: 'exists:<path>' or 'structure:<path>:<marker>|<marker>'. The path may be workspace-relative. A machine-checkable condition is a HOST-VERIFICATION obligation and is ADMITTED ONLY IF the host can observe its artifact: the path must be inside one of the locations reported as `evidenceLocations` by `inspect` (an existing artifact and a not-yet-created one are both admissible). A path outside that authority is refused BEFORE anything is committed — put the artifact where the host can observe it, or state the obligation semantically if no suitable location is observable. Any other text is treated as semantic and cannot be machine-verified.",
 							},
 							assuranceRequirement: {
 								type: "string",
@@ -611,7 +642,12 @@ async function runLedgerProposal(
 	}
 
 	const settle = (pending: Promise<TWLOpOutcome>) =>
-		settlement(operation, pending, () => coordinator.engineeringRevisionValue())
+		settlement(
+			operation,
+			pending,
+			() => coordinator.engineeringRevisionValue(),
+			() => coordinator.observationAuthority(),
+		)
 
 	switch (operation) {
 		case "inspect":
@@ -620,6 +656,12 @@ async function runLedgerProposal(
 				operation,
 				...mutationToken(engineeringRevision),
 				activeItemId: coordinator.model().activeItemId,
+				// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4).
+				// The host's OWN observation authority, stated before the model
+				// proposes any machine-checkable condition. A model cannot discover
+				// this by guessing, and the frozen live session had no way to learn
+				// that the workspace was the entire admissible evidence space.
+				evidenceLocations: [...coordinator.observationAuthority()],
 				projection:
 					readOptionalBoolean(record, "complete") === true
 						? completeProjection(binding.projection())
@@ -628,12 +670,18 @@ async function runLedgerProposal(
 					coordinator.model(),
 					readOptionalString(record, "itemId"),
 					readOptionalBoolean(record, "complete") === true,
+					(artifactPath) => coordinator.classifyArtifact(artifactPath),
 				),
 			}
 		case "propose_breakdown": {
 			const parentItemId = readOptionalString(record, "parentItemId") ?? "root"
 			const items = readItemSpecs(record)
-			return await settle(coordinator.proposeBreakdown(parentItemId, items))
+			return settlementOf(
+				operation,
+				await coordinator.proposeBreakdown(parentItemId, items),
+				() => coordinator.engineeringRevisionValue(),
+				() => coordinator.observationAuthority(),
+			)
 		}
 		case "select": {
 			const itemId = readString(record, "itemId")
@@ -829,6 +877,15 @@ function refusalGuidance(
 	model: TWLSnapshotJsonLike,
 	operation: string,
 	mandatoryOutstanding: readonly string[],
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4): the host's own authority
+	 * and the refused conditions, so the refusal can name the legitimate next
+	 * engineering action instead of asking for another identical attempt.
+	 */
+	extra?: {
+		readonly inadmissibleConditions?: readonly TWLInadmissibleCondition[]
+		readonly evidenceLocations?: readonly string[]
+	},
 ): Record<string, unknown> {
 	const separator = violation.indexOf(":")
 	const code = separator === -1 ? violation : violation.slice(0, separator)
@@ -836,6 +893,28 @@ function refusalGuidance(
 	const active = model.activeItemId
 	const item = model.items.find((entry) => entry.itemId === subject)
 	switch (code) {
+		case "inadmissible_verification_condition": {
+			const refused = extra?.inadmissibleConditions ?? []
+			const locations = extra?.evidenceLocations ?? []
+			const where =
+				locations.length === 0
+					? "the host has NO observation authority for this session, so no machine-checkable condition can be verified at all — report the real state of the work instead of proposing one"
+					: `an authorized evidence location is one of: ${locations.join(", ")}`
+			const causes = refused.map((entry) => `${entry.itemId} -> ${entry.cause} (${entry.artifactPath})`).join("; ")
+			return {
+				refusedConditions: refused.map((entry) => ({
+					itemId: entry.itemId,
+					condition: entry.condition,
+					cause: entry.cause,
+				})),
+				currentItem: active,
+				nextStep:
+					`Nothing was committed. These machine-checkable conditions name an artifact the HOST cannot observe, so they could never be ` +
+					`verified: ${causes}. ${where}. Re-propose the same child items with the artifact produced at an authorized location ` +
+					'(workspace-relative, e.g. "exists:reports/phase0.txt"), or describe the obligation semantically if the host cannot ' +
+					"observe any suitable location. A machine-checkable condition is never converted into an attestable one.",
+			}
+		}
 		case "unresolved_blockers": {
 			const dispositioned = new Set(["verified", "attested", "withdrawn"])
 			const blocking = [...(item?.dependencies ?? []), ...(item?.blockers ?? [])].filter((prerequisite) => {
@@ -1002,8 +1081,10 @@ async function settlement(
 	operation: string,
 	pending: Promise<TWLOpOutcome>,
 	engineeringRevision: () => number,
+	/** ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4): the authority in force. */
+	authority?: () => readonly string[],
 ): Promise<unknown> {
-	return settlementOf(operation, await pending, engineeringRevision)
+	return settlementOf(operation, await pending, engineeringRevision, authority)
 }
 
 /**
@@ -1014,7 +1095,13 @@ async function settlement(
  * included. The durable counter is deliberately NOT included: it is operator
  * metadata (see `mutationToken`).
  */
-function settlementOf(operation: string, outcome: TWLOpOutcome, engineeringRevision: () => number): Record<string, unknown> {
+function settlementOf(
+	operation: string,
+	outcome: TWLOpOutcome,
+	engineeringRevision: () => number,
+	/** ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4): the authority in force. */
+	authority?: () => readonly string[],
+): Record<string, unknown> {
 	// The model forms its NEXT proposal against this value.
 	const token = mutationToken(engineeringRevision())
 	switch (outcome.kind) {
@@ -1037,7 +1124,15 @@ function settlementOf(operation: string, outcome: TWLOpOutcome, engineeringRevis
 				projection: boundedProjection(outcome.projection),
 			}
 		case "refused": {
-			const guidance = refusalGuidance(outcome.violation, outcome.model, operation, outcome.projection.mandatoryOutstanding)
+			const inadmissible = outcome.inadmissibleConditions
+			const evidenceLocations = authority?.() ?? []
+			const guidance = refusalGuidance(
+				outcome.violation,
+				outcome.model,
+				operation,
+				outcome.projection.mandatoryOutstanding,
+				{ ...(inadmissible === undefined ? {} : { inadmissibleConditions: inadmissible }), evidenceLocations },
+			)
 			return {
 				ok: false,
 				operation,
@@ -1045,6 +1140,8 @@ function settlementOf(operation: string, outcome: TWLOpOutcome, engineeringRevis
 				reason: outcome.violation,
 				...token,
 				...guidance,
+				...(inadmissible === undefined ? {} : { inadmissibleConditions: inadmissible }),
+				...(evidenceLocations.length === 0 ? {} : { evidenceLocations: [...evidenceLocations] }),
 				...(outcome.unresolvedEvidenceRefs === undefined
 					? {}
 					: {

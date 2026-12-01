@@ -54,6 +54,19 @@ export interface TWLSessionBindingOptions {
 	readonly store?: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
 	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4).
+	 *
+	 * LIVE, bounded observation grants for host verification — e.g. a
+	 * user-authorized temporary external path directory. Resolved at EVERY
+	 * observation, never captured once, so an expiring or revoked grant cannot
+	 * become permanent verifier authority and an expired grant cannot authorize a
+	 * new observation.
+	 *
+	 * This is an OBSERVATION authority only. It never authorizes command
+	 * execution, and it never widens the workspace roots.
+	 */
+	readonly observationRoots?: () => readonly string[]
+	/**
 	 * Authorized roots for host verification (the workspace). When supplied, a
 	 * model-proposed `exists:`/`structure:` condition can only observe files
 	 * inside them (V3).
@@ -194,7 +207,7 @@ export async function openTaskWorkLedgerForSession(
 		roundLimit: options.roundLimit ?? 8,
 		items: options.items ?? [],
 		store,
-		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(options.workspaceRoots),
+		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(options.workspaceRoots, options.observationRoots),
 		completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
 		rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
 	}
