@@ -1,0 +1,38 @@
+(node:78089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:78110) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > attaches at the ordinary boundary, exposes the evidence location, admits a future artifact, has the REAL tool create it, and has the REAL verifier settle it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > ABLATION: without the production evidence authority the same external condition is REFUSED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > CROSS-SESSION: a second session cannot observe the first session's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > CROSS-SESSION: a second session cannot observe the first session's evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > RESTORE: the same session rediscovers its evidence location and still admits its artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts > W3 — connected production witness > RESTORE: the same session rediscovers its evidence location and still admits its artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts (4 tests) 4721ms
+     ✓ attaches at the ordinary boundary, exposes the evidence location, admits a future artifact, has the REAL tool create it, and has the REAL verifier settle it  3728ms
+     ✓ CROSS-SESSION: a second session cannot observe the first session's evidence  415ms
+     ✓ RESTORE: the same session rediscovers its evidence location and still admits its artifact  357ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:10:06
+   Duration  5.27s (transform 2.38s, setup 0ms, import 328ms, tests 4.72s, environment 0ms)
+

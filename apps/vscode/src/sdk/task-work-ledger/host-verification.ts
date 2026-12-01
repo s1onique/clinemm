@@ -85,26 +85,93 @@ export interface TWLHostVerificationDeps {
 }
 
 /**
+ * Validate ONE root name.
+ *
+ * A root names a LOCATION, so it must be a non-empty string that is ABSOLUTE.
+ * The containment test resolves both sides against the process cwd, so a
+ * RELATIVE root would silently slide the authority to wherever the extension
+ * host happens to be started — a name that does not denote a fixed location is
+ * not a location.
+ */
+function isUsableObservationRoot(value: unknown): value is string {
+	return typeof value === "string" && value.trim().length > 0 && path.isAbsolute(value.trim())
+}
+
+/**
+ * Validate a LIVE observation grant as a WHOLE.
+ *
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W1).
+ *
+ * The resolved value is a GRANT OF AUTHORITY, so it is validated as a
+ * COLLECTION, not element by element:
+ *
+ *   - not an array (a bare string, an object, a number …) → NO authority. A
+ *     string used to be iterated CHARACTER BY CHARACTER, which injected `/`
+ *     into the root set and therefore authorized the entire filesystem;
+ *   - an array with ANY unusable element → NO authority. Silently keeping the
+ *     valid-looking elements of an invalid collection would let a partially
+ *     corrupt grant widen observation by the shape of its corruption;
+ *   - an array of usable roots → exactly those roots.
+ *
+ * All-or-nothing is the only disposition that cannot be widened by accident:
+ * a malformed grant is a defect at the granting seam, and "no authority" is a
+ * refusal the model can see, while a silently repaired root set is authority it
+ * was never given.
+ */
+function validatedObservationGrant(value: unknown): readonly string[] {
+	if (!Array.isArray(value)) return []
+	const roots: string[] = []
+	for (const root of value) {
+		if (!isUsableObservationRoot(root)) return []
+		roots.push(root)
+	}
+	return roots
+}
+
+/**
+ * Validate the STATICALLY declared roots (`allowedRoots`), which the host — not
+ * a live resolver — supplies.
+ *
+ * A non-array is not a root collection, so it authorizes nothing. Individual
+ * unusable entries are dropped (this is host configuration, and dropping a
+ * broken entry cannot invent a location), while a non-array is refused whole
+ * because iterating it is what produced the character-wise grant defect.
+ */
+function validatedDeclaredRoots(value: unknown): readonly string[] {
+	if (!Array.isArray(value)) return []
+	const roots: string[] = []
+	for (const root of value) {
+		if (isUsableObservationRoot(root)) roots.push(root)
+	}
+	return roots
+}
+
+/**
  * The authority in force for ONE observation: the caller-declared roots plus the
  * live grants resolved right now.
  *
  * A throwing or malformed resolver contributes NOTHING (V3: observation never
  * widens by accident). Duplicates are harmless — containment is a set test.
+ *
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W1): the
+ * resolver's return value is validated as a COMPLETE collection and the call is
+ * fully inside the guard, so neither a malformed value nor a non-iterable one
+ * can throw out of this function or contribute a partial authority.
  */
 export function effectiveObservationRoots(deps: {
 	readonly allowedRoots?: readonly string[]
 	readonly observationRoots?: () => readonly string[]
 }): readonly string[] {
-	const roots: string[] = [...(deps.allowedRoots ?? [])].filter((root) => typeof root === "string" && root.trim().length > 0)
-	let live: readonly string[] = []
+	const roots: string[] = [...validatedDeclaredRoots(deps.allowedRoots)]
+	let live: unknown
 	try {
-		live = deps.observationRoots?.() ?? []
+		live = deps.observationRoots?.()
 	} catch {
+		// A throwing resolver grants nothing. It must never widen observation,
+		// and it must never fail the observation with an exception either.
 		live = []
 	}
-	for (const root of live) {
-		if (typeof root === "string" && root.trim().length > 0) roots.push(root)
-	}
+	for (const root of validatedObservationGrant(live)) roots.push(root)
 	return roots
 }
 
@@ -314,7 +381,7 @@ export function defaultVerificationDeps(
 	 */
 	observationRoots?: () => readonly string[],
 ): TWLHostVerificationDeps {
-	const roots = Object.freeze([...(allowedRoots ?? [])])
+	const roots = Object.freeze(validatedDeclaredRoots(allowedRoots))
 	const scope = { allowedRoots: roots, ...(observationRoots === undefined ? {} : { observationRoots }) }
 	// The authority in force RIGHT NOW. Every observation re-resolves it.
 	const live = () => effectiveObservationRoots(scope)

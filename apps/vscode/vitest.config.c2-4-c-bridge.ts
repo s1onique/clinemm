@@ -68,6 +68,13 @@ export default defineConfig({
 			// which the base `@cline/core` stub alias cannot
 			// resolve.
 			"src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W3):
+			// the connected production TWL verification witness. It composes the
+			// REAL `createShellTool` from the `@cline/core` bundle (the engineering
+			// tool that writes the evidence artifact) with the REAL AgentRuntime and
+			// the REAL Task Work Ledger tool, so it must run in this domain rather
+			// than under the base config's `@cline/core` stub alias.
+			"src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts",
 			// ACT-MYC-CLINEMM02-C-CORRECTION02 — RED witness for
 			// the host-sessionId → AgentRuntime identity-join bug.
 			// Real buildAgentHooks + real AgentRuntime + real

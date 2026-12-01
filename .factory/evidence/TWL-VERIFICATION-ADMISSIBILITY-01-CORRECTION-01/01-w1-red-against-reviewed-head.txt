@@ -1,0 +1,243 @@
+(node:24787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:24810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts (9 tests | 5 failed) 17ms
+     × a STRING grant is not iterated character by character 6ms
+     × a malformed string grant cannot observe a controlled artifact outside the workspace 2ms
+     × an OBJECT grant does not throw and grants nothing 2ms
+     × a MALFORMED ARRAY contributes nothing — no partially valid collection 1ms
+     × RELATIVE roots are outside the trusted contract 1ms
+     ✓ a THROWING resolver grants nothing and fails nothing 1ms
+     ✓ a VALID grant is honoured and verifies the obligation 1ms
+     ✓ a REVOKED grant stops authorizing, and a re-granted one authorizes again 1ms
+     ✓ an ABSENT or EMPTY grant leaves only the declared workspace authority 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts > W1 — a malformed observation grant contributes NO authority > a STRING grant is not iterated character by character
+AssertionError: expected [ …(115) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-0XW4tY/twl-eor-c01-string-ws-FiRWxB",
++   "/",
++   "p",
++   "r",
++   "i",
++   "v",
++   "a",
++   "t",
++   "e",
++   "/",
++   "v",
++   "a",
++   "r",
++   "/",
++   "f",
++   "o",
++   "l",
++   "d",
++   "e",
++   "r",
++   "s",
++   "/",
++   "0",
++   "g",
++   "/",
++   "m",
++   "p",
++   "t",
++   "_",
++   "5",
++   "5",
++   "f",
++   "5",
++   "2",
++   "4",
++   "n",
++   "d",
++   "z",
++   "x",
++   "y",
++   "m",
++   "k",
++   "p",
++   "2",
++   "0",
++   "w",
++   "j",
++   "f",
++   "c",
++   "0",
++   "0",
++   "0",
++   "0",
++   "g",
++   "n",
++   "/",
++   "T",
++   "/",
++   "c",
++   "l",
++   "i",
++   "n",
++   "e",
++   "m",
++   "m",
++   "-",
++   "s",
++   "a",
++   "n",
++   "d",
++   "b",
++   "o",
++   "x",
++   "-",
++   "t",
++   "e",
++   "m",
++   "p",
++   "-",
++   "0",
++   "X",
++   "W",
++   "4",
++   "t",
++   "Y",
++   "/",
++   "t",
++   "w",
++   "l",
++   "-",
++   "e",
++   "o",
++   "r",
++   "-",
++   "c",
++   "0",
++   "1",
++   "-",
++   "s",
++   "t",
++   "r",
++   "i",
++   "n",
++   "g",
++   "-",
++   "e",
++   "x",
++   "t",
++   "-",
++   "N",
++   "y",
++   "8",
++   "Q",
++   "R",
++   "W",
+  ]
+
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts:127:24
+    125|   // RED at the reviewed head: `["/", "t", "m", "p", …]` were injected…
+    126|   // roots, which made `/` — and therefore every absolute path — obser…
+    127|   expect(result.roots).toEqual([fx.workspace])
+       |                        ^
+    128|   expect(result.roots).not.toContain("/")
+    129|   expect(result.observesArtifact).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts > W1 — a malformed observation grant contributes NO authority > a malformed string grant cannot observe a controlled artifact outside the workspace
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts:147:47
+    145|   // The injected `/` root used to authorize the entire filesystem, an…
+    146|   // it this controlled artifact.
+    147|   expect(pathWithinRoots(os.tmpdir(), roots)).toBe(false)
+       |                                               ^
+    148|   expect(pathWithinRoots(controlled, roots)).toBe(false)
+    149|   expect(verifyItemContract("c", { kind: "artifact_exists", path: cont…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts > W1 — a malformed observation grant contributes NO authority > an OBJECT grant does not throw and grants nothing
+AssertionError: expected [Function] to not throw an error but 'TypeError: live is not iterable' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"TypeError: live is not iterable"
+
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts:157:53
+    155|
+    156|   // RED at the reviewed head: `{} is not iterable` escaped the guarde…
+    157|   expect(() => effectiveObservationRoots(deps)).not.toThrow()
+       |                                                     ^
+    158|   expect(effectiveObservationRoots(deps)).toEqual([fx.workspace])
+    159|   expect(verifyItemContract("phase0", fx.contract, deps).verdict).toBe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts > W1 — a malformed observation grant contributes NO authority > a MALFORMED ARRAY contributes nothing — no partially valid collection
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-0XW4tY/twl-eor-c01-malformed-array-ws-IHsEBA",
++   "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-0XW4tY/twl-eor-c01-malformed-array-ext-xuRqRb",
+  ]
+
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts:174:44
+    172|   for (const malformed of collections) {
+    173|    const deps = defaultVerificationDeps([fx.workspace], malformedGrant…
+    174|    expect(effectiveObservationRoots(deps)).toEqual([fx.workspace])
+       |                                            ^
+    175|    expect(verifyItemContract("phase0", fx.contract, deps).verdict).toB…
+    176|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts > W1 — a malformed observation grant contributes NO authority > RELATIVE roots are outside the trusted contract
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-0XW4tY/twl-eor-c01-relative-ws-YwssF9",
++   "twl-eor-c01-relative-ext-9Pfydw",
+  ]
+
+ ❯ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts:192:44
+    190|    // workspace: it does not denote a fixed location, so it cannot be
+    191|    // authority.
+    192|    expect(effectiveObservationRoots(deps)).toEqual([fx.workspace])
+       |                                            ^
+    193|    expect(verifyItemContract("phase0", fx.contract, deps).verdict).toB…
+    194|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 4 passed (9)
+   Start at  03:57:33
+   Duration  2.32s (transform 1.47s, setup 2.17s, import 14ms, tests 17ms, environment 0ms)
+

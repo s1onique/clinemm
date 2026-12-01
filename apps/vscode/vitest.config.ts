@@ -86,6 +86,11 @@ export default defineConfig({
 		// must be excluded from this base config to keep the two test
 		// streams isolated.
 		exclude: [
+			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W3): the
+			// connected production TWL verification witness imports the REAL
+			// `createShellTool` from `@cline/core`, which this base config aliases to
+			// the vitest stub. It runs under `vitest.config.c2-4-c-bridge.ts`.
+			"src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts",
 			"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
 			// ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01 (TCRR01):
 			// the RED-ONLY witness. This file ASSERTS THE DEFECT (the

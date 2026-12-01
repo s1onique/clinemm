@@ -31,6 +31,7 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
+import { openTWLEvidenceLocation } from "./evidence-location"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
@@ -689,6 +690,22 @@ export async function attachTaskWorkLedgerForStartedSession(
 		const completionPolicy = isSemanticAttestationAuthorized()
 			? TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
 			: TWL_POLICY_HOST_VERIFICATION_ONLY
+		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W2): the
+		// session-owned evidence location is established BEFORE the ledger opens,
+		// so the very first observation already sees the real production
+		// authority. A refusal is reported and grants nothing.
+		const evidence = openTWLEvidenceLocation({
+			sessionId,
+			sessionsDir,
+			...(input.workspaceRoots === undefined ? {} : { workspaceRoots: input.workspaceRoots }),
+		})
+		if (evidence.kind === "refused") {
+			Logger.log(
+				`[TWL] session ${sessionId} has NO evidence location (${evidence.cause}: ${evidence.detail}); observation authority stays at the declared workspace roots`,
+			)
+		} else {
+			Logger.log(`[TWL] session ${sessionId} evidence location: ${evidence.location.path}`)
+		}
 		const rootAssurance =
 			completionPolicy === TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED &&
 			contractForItem({ itemId: "root", verificationCondition: input.completionCondition ?? null }).kind ===
@@ -702,6 +719,22 @@ export async function attachTaskWorkLedgerForStartedSession(
 			completionCondition: input.completionCondition ?? null,
 			sessionsDir,
 			workspaceRoots: input.workspaceRoots,
+			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W2).
+			//
+			// The ordinary VS Code path previously supplied WORKSPACE authority
+			// only, so the sole admissible evidence location was the audited
+			// repository itself. This bounded, session-owned directory is the
+			// smallest capability that makes production verification possible
+			// without touching the repository:
+			//
+			//   - created here, at the authoritative identity boundary, from the
+			//     existing session-data directory and the authoritative session id;
+			//   - a live grant, re-resolved per observation, so cleanup removes the
+			//     authority with the directory;
+			//   - a REFUSAL contributes nothing, which leaves the pre-existing
+			//     workspace-only authority exactly as it was. It never widens
+			//     authority and never turns a command path into verifier authority.
+			...(evidence.kind === "granted" ? { observationRoots: evidence.location.roots } : {}),
 			enabled: true,
 			completionPolicy,
 			rootAssurance,

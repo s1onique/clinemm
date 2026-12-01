@@ -1,0 +1,20 @@
+(node:83055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:83075) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/shared/storage/__tests__/temporaryExternalPathAuthorities.test.ts (58 tests) 7ms
+ ✓ src/core/storage/__tests__/temporaryExternalPathAuthorityCrossInstance.test.ts (13 tests) 13ms
+
+ Test Files  2 passed (2)
+      Tests  71 passed (71)
+   Start at  04:11:17
+   Duration  4.96s (transform 4.70s, setup 4.17s, import 2.77s, tests 20ms, environment 0ms)
+

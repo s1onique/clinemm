@@ -145,6 +145,30 @@ export class TaskWorkLedgerCoordinator {
 	private ambiguousCause: string | null = null
 
 	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W5): the LAST
+	 * host observation this coordinator performed, so the model-facing result can
+	 * name what actually happened instead of only "committed".
+	 *
+	 * This is bounded (one entry), in-memory and non-durable on purpose: it is
+	 * FEEDBACK about an observation the host just made, not engineering state, so
+	 * it can never become an alternative record of what was verified.
+	 */
+	private lastObservation: {
+		readonly itemId: string
+		readonly verdict: string
+		readonly cause: string
+		readonly receiptId: string
+	} | null = null
+
+	/** The last host observation, or `null` when none has been performed yet. */
+	lastItemObservation(itemId: string): { verdict: string; cause: string; receiptId: string } | null {
+		if (this.lastObservation === null) return null
+		if (this.lastObservation.itemId !== itemId) return null
+		const { verdict, cause, receiptId } = this.lastObservation
+		return { verdict, cause, receiptId }
+	}
+
+	/**
 	 * The EXACT candidate whose persistence acknowledgement was not established.
 	 *
 	 * Reconciliation must be able to recognize that candidate on disk. Revision
@@ -247,7 +271,28 @@ export class TaskWorkLedgerCoordinator {
 		// INITIAL item is subject to the same admission rule as a later proposal:
 		// initializing a ledger whose obligation the host cannot observe would
 		// create unsatisfiable work before the model has done anything.
-		const inadmissibleInitial = findInadmissibleConditions(options.items ?? [], deps)
+		//
+		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W5). The
+		// ROOT obligation was exempt from that rule, and the exemption was a real
+		// bypass: a session initialized with
+		// `structure:/outside/phase0.txt:<markers>` committed a host-verification
+		// root whose artifact the host could never observe, which is the same
+		// unsatisfiable-by-construction shape the rule exists to prevent — and the
+		// root condition is just as immutable as a child's. The root is therefore
+		// checked through the SAME single admission function, not a second one.
+		const initialConditions: TWLItemSpecInput[] = [
+			...(options.items ?? []),
+			...(options.completionCondition === null
+				? []
+				: [
+						{
+							itemId: "root",
+							title: "the session's own completion condition",
+							verificationCondition: options.completionCondition,
+						},
+					]),
+		]
+		const inadmissibleInitial = findInadmissibleConditions(initialConditions, deps)
 		if (inadmissibleInitial.length > 0) {
 			throw new TWLIdentityError(
 				`refusing to initialize session ${options.sessionId}: machine-checkable condition(s) outside the host observation authority — ${inadmissibleInitial
@@ -523,6 +568,24 @@ export class TaskWorkLedgerCoordinator {
 			}
 		}
 		const verdict = verifyItemContract(itemId, contract, this.verificationDeps, attempt)
+		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W5).
+		//
+		// The verdict and its CAUSE were computed here and then discarded: the
+		// kernel only receives `verdict`, so the model was told that a request was
+		// "committed" and never learned whether the artifact was missing, lacked a
+		// required marker, was ambiguous or was outside the host's authority. That
+		// made every refusal look the same and pointed the model at the wrong
+		// repair — the same false implication the predecessor repaired for the
+		// `unreadable` message.
+		//
+		// This retention is FEEDBACK, not authority: the kernel still decides, and
+		// what is remembered is only the observation the host just performed.
+		this.lastObservation = {
+			itemId,
+			verdict: verdict.verdict,
+			cause: verdict.cause,
+			receiptId: verdict.receiptId,
+		}
 		return this.consumeVerification(
 			itemId,
 			verdict.receiptId,

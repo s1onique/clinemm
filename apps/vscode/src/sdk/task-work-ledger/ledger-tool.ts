@@ -740,7 +740,20 @@ async function runLedgerProposal(
 		}
 		case "request_verification": {
 			const itemId = readString(record, "itemId")
-			return await settle(binding.verifyItem(itemId))
+			const outcome = await binding.verifyItem(itemId)
+			const settled = settlementOf(
+				operation,
+				outcome,
+				() => coordinator.engineeringRevisionValue(),
+				() => coordinator.observationAuthority(),
+			)
+			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W5).
+			// The host's ACTUAL observation — verdict AND cause — so the model can
+			// tell a missing artifact from a missing marker, an ambiguous reference,
+			// an unreadable authorized artifact and a location outside the host's
+			// authority. Reported alongside the settlement; it never changes it.
+			const observation = coordinator.lastItemObservation(itemId)
+			return observation === null ? settled : { ...settled, verification: observation }
 		}
 		case "attest_completion": {
 			const itemId = readString(record, "itemId")

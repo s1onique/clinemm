@@ -84,6 +84,14 @@
 		"src/sdk/session-listing-diagnostic-runtime.ts",
 		"src/sdk/__tests__/session-listing-allocation-causality01.slac01.test.ts",
 		"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
+		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W3): the
+		// connected production TWL verification witness imports the REAL
+		// `createShellTool` from the `@cline/core` bundle and runs under
+		// `vitest.config.c2-4-c-bridge.ts`; excluded here to keep the base tsc
+		// project and the base vitest domain aligned with that bridge domain
+		// (the RBE01 invariant: keep the vitest exclude and the tsconfig exclude
+		// in sync).
+		"src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-EXTENSION-HOST-WEBVIEW-STATE-SESSION-LISTING-REENUMERATION-REPAIR01-CORRECTION02:
 		// real production-class event bus (RuntimeHostEventBus)
 		// composition witness. The deep-relative import

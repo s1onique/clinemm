@@ -1,0 +1,734 @@
+(node:78090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:78116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78117) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78119) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78122) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78125) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78115) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78118) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T22 loads the compiled kernel and drives a transition sequence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — host-owned assurance classification > W1.A: a recognized machine-verifiable child is committed as host_verification even when the model asks for semantic attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.RED/GREEN: a `structure:` condition outside the observation authority is refused before commitment
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the committed v3 snapshot satisfies every invariant and is adoptable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W6 primary witness > completes an ordinary SEMANTIC engineering task through evidence-backed attestation, not operator withdrawal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts > W5 — an already-committed obligation whose observation grant is revoked > W5: the grant is not frozen, the obligation is conserved, and the EXISTING lifecycle recovers it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > round accounting advances the durable revision without invalidating the token
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a required ledger disposed during execution keeps holding completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / W5 primary witness > holds a premature completion, continues, authorizes the real one, and conserves the terminal disposition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > re-establishes accounting within a bounded grace after the first quantum expiry
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W1 — the durable counter is not a model-facing identity > a result carries exactly one revision identity, top level and nested
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 — the active objective reaches the model-visible request > carries all seven actionable facts for the SELECTED child
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.A: one inadmissible child refuses the WHOLE proposal (no partial breakdown)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T1 eight-round quantum expiry conserves the unfinished item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W6 primary runtime scheduling witness > consumes quantum expiry at the next model turn and continues productively to a truthful terminal completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > executes decomposition -> dispatch -> Elm -> sidecar -> 8-round boundary -> continuation -> verification -> completion authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 — the active objective reaches the model-visible request > emits no bytes when no scoped item is active
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W1 — the durable counter is not a model-facing identity > the durable counter is still refused as a mutation token and the refusal names the one token
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.B: a not-yet-created artifact under an authorized future path is ADMITTED and verifies once produced
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — host-owned assurance classification > W1.A: a machine condition the host verified stays verified — never reclassified as attested
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > each malformed explicitly supplied v3 field is rejected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > an initialized task resumed with the opt-in removed restores instead of re-initializing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > a genuinely stale proposal is still refused and never silently rebased
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T2/T8 restores the committed snapshot and conserves progress across a restart
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts > W5 — an already-committed obligation whose observation grant is revoked > W5.control: a stale mutation token is still refused (mutation authority preserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W2 — the production beforeModel composition appends it > appends ONE user-role injected message and preserves the cached prefix
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.authority-closure.test.ts (11 tests) 813ms
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > an initialized task resumed with the opt-in removed restores instead of re-initializing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > an unauthorized semantic attestation is refused and completion stays held
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — host-owned assurance classification > W1.C control: assurance injection cannot widen the semantic surface under host_verification_only
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > another session's token cannot mutate this session's ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / focused controls > W2 RED discriminator: WITHOUT the gate the incumbent authority terminates despite outstanding mandatory work
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.C: an authorized artifact with a missing marker is admitted, then genuinely UNVERIFIED (no fallback)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > a v2 snapshot has no attestation fields and stays adoptable without widening authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > crosses a second scheduling boundary without any voluntary model selection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W2 — host scheduling never invalidates a proposal formed against visible state > bounded host continuation does not consume the model's token, and is notified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T2/T8 restores the committed snapshot and conserves progress across a restart
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts > W6 — connected conservation witness: a read-only engineering task > W6: decompose → authorized evidence → future artifact → verify → semantic child → parent completion, repository byte-identical
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a durable initialization marker without a snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > another session's token cannot mutate this session's ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W2 — the production beforeModel composition appends it > follows the quantum owner across selection, expiry and host continuation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a durable initialization marker without a snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T19 the production host binding produces an admissible positive verification
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a host-verification requirement cannot be downgraded to an attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1.C — conservation controls > failed structure predicate cannot be disposed of by unrelated evidence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a corrupt durable snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > operation-specific arguments are visible in the provider-facing schema
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.D: a missing artifact under an authorized FUTURE path stays distinguishable from an inadmissible path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / focused controls > an active ledger with outstanding work holds completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — v3 attestation record authority > the durable sidecar is what a successor activation actually reads
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a corrupt durable snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > adversarial negative: apparent tool success does not satisfy the completion condition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > W2 — evidence references an ordinary read-only audit can actually obtain > a workspace-relative path from a real read tool resolves and the attestation commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A attachment lifetime > a terminally completed ledger is not turned into a held one by disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / focused controls > an explicit scope withdrawal is NOT completion (no privileged withdrawal masquerading as success)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > an unresolved mandatory child REFUSES root attestation and keeps the child outstanding
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.E: a symlink escape out of an authorized root is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts > W2 — mutation authority under concurrent dispatch > two ordinary intents formed at the SAME token: only one holds the authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > semantic claims are UNAVAILABLE, never structurally verified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts > W2 — proposal authority at the serialized mutation boundary > a proposal formed against a superseded engineering revision is refused, not rebased
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1.C — conservation controls > a legitimate semantic obligation is attestable under an authorized policy
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / focused controls > cancellation is a truthful terminal disposition and never authorizes successful completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W3 RED discriminator > with NO consumer the committed scheduling effect never reaches the runtime and the conserved work cannot be resumed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts (3 tests) 1896ms
+     ✓ W5: the grant is not frozen, the obligation is conserved, and the EXISTING lifecycle recovers it  613ms
+     ✓ W6: decompose → authorized evidence → future artifact → verify → semantic child → parent completion, repository byte-identical  1072ms
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.F: a `/tmp` alias does not change authority (real-path identity)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts > W2 — mutation authority under concurrent dispatch > a composed intent cannot commit after another intent consumed its authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > charges genuinely new rounds after a restore instead of treating them as replays
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W2 — host scheduling never invalidates a proposal formed against visible state > genuine engineering movement still refuses a stale proposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > W2 — evidence references an ordinary read-only audit can actually obtain > prose is refused, names the unusable references, and explains the recovery path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78501) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T18 a model-authored completion claim cannot manufacture a host receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.F: a `/tmp` alias does not change authority (real-path identity)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a stale revision is refused instead of being silently rebased
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts > ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01 / focused controls > an AMBIGUOUS durable state cannot authorize successful completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > decomposed work keeps an outstanding eligible child continued, never lost
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1.C — conservation controls > an explicitly strict semantic item remains strict and cannot be attested
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C2 an initialized TWL task cannot execute after durable-state loss
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts (7 tests) 2168ms
+     ✓ holds a premature completion, continues, authorizes the real one, and conserves the terminal disposition  805ms
+     ✓ W2 RED discriminator: WITHOUT the gate the incumbent authority terminates despite outstanding mandatory work  331ms
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T16 a failed persistence write never publishes the candidate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T16 a failed persistence write never publishes the candidate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts > W2 — mutation authority under concurrent dispatch > renewed authority: the same intent succeeds once re-formed against the advanced token
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a failed persistence acknowledgement cannot publish the resolution
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T17 a delayed or mismatched acknowledgement cannot advance the wrong revision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests) 2235ms
+     ✓ the committed v3 snapshot satisfies every invariant and is adoptable  448ms
+     ✓ each malformed explicitly supplied v3 field is rejected  388ms
+     ✓ a v2 snapshot has no attestation fields and stays adoptable without widening authority  421ms
+     ✓ the durable sidecar is what a successor activation actually reads  497ms
+     ✓ a proposal formed against a superseded engineering revision is refused, not rebased  480ms
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T15 a durable ledger bound to another session is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.G: an explicitly authorized external artifact verifies while the grant is in force
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > charges genuinely new rounds after a restore instead of treating them as replays
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C2 an initialized TWL task cannot execute after durable-state loss
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W2 — host scheduling never invalidates a proposal formed against visible state > selecting another item hands ownership over through the existing transitions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T15 a durable ledger bound to another session is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > W2 — evidence references an ordinary read-only audit can actually obtain > ONE completion intent composes the verification request, settlement and attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C3 concurrent activation cannot create competing writers
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts (3 tests) 727ms
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > missing or unresolvable evidence references cannot satisfy the attestation contract
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T11 TWL stays opt-in and the durable carrier is task-local
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1.C — conservation controls > ledger-wide attestation is unavailable when the host policy does not authorize it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > keeps the token, every intent and the retrieval path under a realistic long root objective
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C4 a conflicting durable snapshot at the same revision cannot reconcile
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — compiled Elm kernel through the production bridge > T21 the ledger projection only appends — the preceding prefix is untouched
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W5 exact quantum accounting controls > the eighth chargeable round reaches the scheduling boundary, and expiry is not completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.H: an ambiguous relative name across two authorized roots is refused, never guessed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > does not double-charge a replayed round inside one activation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > W2 — evidence references an ordinary read-only audit can actually obtain > a completion intent without evidence is refused before anything commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > the model cannot fabricate host or operator authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1.C — conservation controls > policy and verdict injection through the tool surface changes nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > Task Work Ledger — session seam > T9/T19 the session binding verifies through real host observations only
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C5-C7 verification cannot be redirected, downgraded, or escape the workspace
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W3 — completion is one engineering intent, not a lifecycle sequence > one attest_completion composes the request, the settlement and the attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.I: NO observation authority is its own cause, never a wrong-path cause
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > survives a long item title, a long authorized condition and a long next action
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > does not double-charge the exact predecessor round identity after a restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W1 — one unambiguous model-facing mutation token > W2 — evidence references an ordinary read-only audit can actually obtain > evidence outside the authorized roots is not admissible
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > never preempts a valid model scheduling choice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — parent assurance conservation matrix > arm 1 — parent in_progress with an unresolved mandatory child: the parent attestation is REFUSED and nothing opens
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.J: a semantic condition is untouched by admission (host-owned policy preserved)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.feedback.test.ts > W5 — model-facing verification feedback distinguishes the six facts > names missing artifact, missing marker, outside authority, ambiguity and unreadable differently
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C8-C10 stale proposals are refused; duplicate and mis-targeted rounds never double-charge
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a predecessor v2 snapshot is upgraded without converting host verification into attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > survives four or more siblings and still names the active item
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts > W3 — bounded admission of machine-checkable conditions > W3.K: initialization with an inadmissible initial condition fails closed (no ledger created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — parent assurance conservation matrix > arm 2 — non-root parent decomposed with an unresolved grandchild: refused, and the child obligation stays mandatory
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W5 exact quantum accounting controls > the same round identity is never charged twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — verification authority > D1/W8-1 an unmet SEMANTIC completion condition cannot be downgraded by attaching an unrelated artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W3 — completion is one engineering intent, not a lifecycle sequence > a machine-checkable obligation can never be dispositioned by attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W3 — host-owned initial scheduling closes the accounting bypass > bounded grace, then host-owned scheduling charges the root
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts (13 tests) 3117ms
+     ✓ W3.B: a not-yet-created artifact under an authorized future path is ADMITTED and verifies once produced  469ms
+     ✓ W3.C: an authorized artifact with a missing marker is admitted, then genuinely UNVERIFIED (no fallback)  379ms
+     ✓ W3.D: a missing artifact under an authorized FUTURE path stays distinguishable from an inadmissible path  404ms
+     ✓ W3.F: a `/tmp` alias does not change authority (real-path identity)  356ms
+     ✓ W3.G: an explicitly authorized external artifact verifies while the grant is in force  329ms
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W3 durable round identity > does not double-charge the exact predecessor round identity after a restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.w6a-ownership.test.ts > W4 — failed verification ownership discriminator (W6A) > an unsuccessful verification keeps ownership, instruction delivery and round charging
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C13 an ordinary semantic engineering task completes truthfully without a deterministic proof
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > never resumes awaiting-verification work
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a predecessor v2 snapshot is upgraded without converting host verification into attestation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > holds the bound with every field at its maximum length simultaneously
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > names the round that reached the quantum boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — parent assurance conservation matrix > arm 3 — an ALREADY-OPEN parent verification request does not launder an unresolved child
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W3 — host-owned initial scheduling closes the accounting bypass > quantum expiry is a scheduling boundary, never a resumption and never completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W5 exact quantum accounting controls > a round belonging to one item cannot be charged to another
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — verification authority > D1/W8-2 a machine-checkable AUTHORIZED condition is what positive verification satisfies
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C12 disposal and restore conserve unfinished work
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > interruption conserves outstanding scope and the resumed model sees it without a fabricated notice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > preserves a valid identifier at the accepted contract boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > does not turn quantum expiry into completion or withdrawal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > missing required argument: one bounded refusal, no thrown message
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W5 exact quantum accounting controls > a stale scheduling effect cannot change current ownership
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W1 — parent assurance conservation matrix > arm 4 — every mandatory child truthfully resolved: the parent completes and the machine child stays host-verified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > interruption conserves outstanding scope and the resumed model sees it without a fabricated notice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.feedback.test.ts > W5 — model-facing verification feedback distinguishes the six facts > reports unavailable observation authority, and refuses an unobservable INITIAL ROOT condition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7 > ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / focused controls > C12 disposal and restore conserve unfinished work
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — verification authority > W8-3 wrong-condition and wrong-request receipts are refused by the kernel
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.w6a-ownership.test.ts (1 test) 657ms
+     ✓ an unsuccessful verification keeps ownership, instruction delivery and round charging  656ms
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > D2/W8-4 a failed persistence does not poison the next transition, and a successful retry preserves state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts (9 tests) 578ms
+stderr | src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.feedback.test.ts > W5 — model-facing verification feedback distinguishes the six facts > reports unavailable observation authority, and refuses an unobservable INITIAL ROOT condition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > D2/W8-5 concurrent operations are serialized and cannot overwrite each other
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a stale binding cannot mutate or authorize completion for its successor
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 3497ms
+     ✓ executes decomposition -> dispatch -> Elm -> sidecar -> 8-round boundary -> continuation -> verification -> completion authority  1819ms
+       ✓ C13 an ordinary semantic engineering task completes truthfully without a deterministic proof  318ms
+       ✓ C12 disposal and restore conserve unfinished work  306ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts (8 tests) 470ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.feedback.test.ts (2 tests) 881ms
+     ✓ names missing artifact, missing marker, outside authority, ambiguity and unreadable differently  687ms
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > D4/W8-7 a deleted sidecar for an initialized ledger fails closed instead of re-initializing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts > W1 CORRECTION-01 — field-aware instruction budget > advertises only real operations, and every advertised intent is dispatchable with the advertised arguments
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a stale binding cannot mutate or authorize completion for its successor
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:78630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > missing revision names the token and the operation's required set
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > D4/W8-7 a deleted sidecar for an initialized ledger fails closed instead of re-initializing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W3 — host-owned initial scheduling closes the accounting bypass > a terminal ledger is never re-opened by scheduling
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > advertises the engineering revision the model-callable tool accepts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > W8-8 a corrupt but structurally decodable snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts > ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01 / W7 adversarial controls > a truthful incomplete terminal disposition is reachable and is never completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — commit semantics > W8-8 a corrupt but structurally decodable snapshot fails closed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — lifecycle and quantum > D5/W8-11 a yield for an inactive item is refused and does not disturb the active one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > stale proposal names both revisions without rebasing or resending
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — lifecycle and quantum > D6/W8-12 eight actual recorded rounds produce a conserved quantum expiry
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 4013ms
+     ✓ completes an ordinary SEMANTIC engineering task through evidence-backed attestation, not operator withdrawal  765ms
+     ✓ a host-verification requirement cannot be downgraded to an attestation  416ms
+     ✓ an unresolved mandatory child REFUSES root attestation and keeps the child outstanding  456ms
+     ✓ the model cannot fabricate host or operator authority  309ms
+     ✓ a predecessor v2 snapshot is upgraded without converting host verification into attestation  522ms
+stderr | src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts > W3 — blocked-item attestation refusal > names the actual blocker instead of prescribing an identical retry
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — lifecycle and quantum > D13/W8-13 a duplicated round observation does not double-charge
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.elm01.test.ts > AMENDMENT-01 discriminators — lifecycle and quantum > D3/W8-9 a decomposed non-root parent reaches legitimate verification of its ORIGINAL condition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W3 — host-owned initial scheduling closes the accounting bypass > a model that checkpoints the unowned root ends the grace, not the accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.reconciliation.test.ts > W3 reconciliation — exact candidate identity, not revision arithmetic > the EXACT previous snapshot conserves the previous state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.elm01.test.ts (27 tests) 4066ms
+     ✓ T1 eight-round quantum expiry conserves the unfinished item  367ms
+     ✓ T2/T8 restores the committed snapshot and conserves progress across a restart  445ms
+     ✓ T19 the production host binding produces an admissible positive verification  377ms
+     ✓ adversarial negative: apparent tool success does not satisfy the completion condition  314ms
+     ✓ T9/T19 the session binding verifies through real host observations only  375ms
+     ✓ D1/W8-1 an unmet SEMANTIC completion condition cannot be downgraded by attaching an unrelated artifact  388ms
+stderr | src/sdk/__tests__/task-work-ledger.reconciliation.test.ts > W3 reconciliation — exact candidate identity, not revision arithmetic > the EXACT attempted candidate is adopted as committed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts (13 tests) 4071ms
+     ✓ carries all seven actionable facts for the SELECTED child  303ms
+     ✓ follows the quantum owner across selection, expiry and host continuation  1497ms
+     ✓ survives four or more siblings and still names the active item  300ms
+     ✓ advertises only real operations, and every advertised intent is dispatchable with the advertised arguments  318ms
+stderr | src/sdk/__tests__/task-work-ledger.reconciliation.test.ts > W3 reconciliation — exact candidate identity, not revision arithmetic > a DIFFERENT snapshot at the NEXT revision leaves mutation blocked
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.reconciliation.test.ts > W3 reconciliation — exact candidate identity, not revision arithmetic > W4.A: reconciliation adopts the COMPLETE durable candidate, not the load-time restore projection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.reconciliation.test.ts > W3 reconciliation — exact candidate identity, not revision arithmetic > a DIFFERENT snapshot at the SAME revision leaves mutation blocked
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.reconciliation.test.ts (5 tests) 49ms
+stderr | src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts > W5 exact quantum accounting controls > failed persistence never publishes a scheduling transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 4139ms
+     ✓ W1.A: a recognized machine-verifiable child is committed as host_verification even when the model asks for semantic attestation  407ms
+     ✓ W1.A: a machine condition the host verified stays verified — never reclassified as attested  398ms
+     ✓ W1.C control: assurance injection cannot widen the semantic surface under host_verification_only  314ms
+     ✓ failed structure predicate cannot be disposed of by unrelated evidence  656ms
+     ✓ a legitimate semantic obligation is attestable under an authorized policy  352ms
+     ✓ an explicitly strict semantic item remains strict and cannot be attested  314ms
+     ✓ arm 4 — every mandatory child truthfully resolved: the parent completes and the machine child stays host-verified  410ms
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > unresolved blockers name the outstanding prerequisites and what to do next
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W4 — bounded model-facing projection > the routine result carries an objective excerpt while the durable objective stays complete
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > is not fabricated after execution is interrupted and restored
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > attestation without an open request names the composition that resolves it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts > W5 — one connected read-only engineering task > initializes, acquires evidence, crosses two quantum boundaries, attests and completes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts (10 tests) 4069ms
+     ✓ consumes quantum expiry at the next model turn and continues productively to a truthful terminal completion  1495ms
+     ✓ with NO consumer the committed scheduling effect never reaches the runtime and the conserved work cannot be resumed  756ms
+     ✓ the eighth chargeable round reaches the scheduling boundary, and expiry is not completion  502ms
+     ✓ a stale scheduling effect cannot change current ownership  509ms
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W1 — ordinary execution cannot indefinitely bypass TWL accounting > the durable sidecar records every continuation charge
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W4 — every recoverable refusal names the blocker and the next valid action > routine refusals stay bounded
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.C scheduling notice labels > is not fabricated after execution is interrupted and restored
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A stale runtime authority > a stale binding cannot mutate the successor binding's durable state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W5 — connected read-only engineering task, predecessor vs repaired > the repaired protocol completes the same work with no stale, ownership or completion refusals
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts > W1.A stale runtime authority > a stale binding cannot mutate the successor binding's durable state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts (13 tests) 4624ms
+     ✓ a required ledger disposed during execution keeps holding completion  376ms
+     ✓ an initialized task resumed with the opt-in removed restores instead of re-initializing  443ms
+     ✓ a corrupt durable snapshot fails closed  307ms
+     ✓ a terminally completed ledger is not turned into a held one by disposal  431ms
+     ✓ charges genuinely new rounds after a restore instead of treating them as replays  668ms
+     ✓ does not double-charge the exact predecessor round identity after a restore  487ms
+     ✓ names the round that reached the quantum boundary  589ms
+     ✓ advertises the engineering revision the model-callable tool accepts  371ms
+ ✓ src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts (15 tests) 4765ms
+     ✓ round accounting advances the durable revision without invalidating the token  561ms
+     ✓ another session's token cannot mutate this session's ledger  365ms
+       ✓ a workspace-relative path from a real read tool resolves and the attestation commits  503ms
+       ✓ prose is refused, names the unusable references, and explains the recovery path  357ms
+       ✓ ONE completion intent composes the verification request, settlement and attestation  351ms
+     ✓ quantum expiry is a scheduling boundary, never a resumption and never completion  544ms
+     ✓ initializes, acquires evidence, crosses two quantum boundaries, attests and completes  495ms
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W3 — one bounded protocol correction > a stale proposal instructs inspection and reconsideration, not blind resubmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W3 — one bounded protocol correction > the nested projection does not expose a competing revision identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W3 — one bounded protocol correction > the provider-visible schema does not contradict its own required-argument rule
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W4 — objective and obligation conservation > routine results stay bounded while the durable objective stays complete
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W4 — objective and obligation conservation > the complete objective is recoverable on an explicit request
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W4 — objective and obligation conservation > obligations and completion conditions beyond character 320 stay recoverable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W5 — connected read-only engineering task, predecessor vs repaired > the repaired protocol completes the same work with no stale, ownership or completion refusals
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts > W5 — connected witness across two scheduling boundaries > ordinary engineering turns keep being charged across two boundaries
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts (24 tests) 5373ms
+     ✓ re-establishes accounting within a bounded grace after the first quantum expiry  833ms
+     ✓ crosses a second scheduling boundary without any voluntary model selection  1259ms
+     ✓ decomposed work keeps an outstanding eligible child continued, never lost  693ms
+     ✓ never preempts a valid model scheduling choice  410ms
+     ✓ does not turn quantum expiry into completion or withdrawal  849ms
+     ✓ the durable sidecar records every continuation charge  495ms
+stdout | src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts > W5 — connected read-only engineering task, predecessor vs repaired > the repaired protocol completes the same work with no stale, ownership or completion refusals
+W5-COMPARISON {"repaired":{"interactions":35,"accepted":10,"committed":10,"stale":0,"ownership":0,"completionRefusals":0,"argumentRefusals":0,"bytes":54360,"chargedRounds":26,"expiries":2,"continuations":2,"durableRevision":48,"items":{"root":"attested","r1-r5-evidence":"attested","r6-r10-evidence":"attested","verdict-matrix":"attested"}},"predecessor":{"interactions":43,"accepted":13,"committed":13,"stale":1,"ownership":0,"completionRefusals":0,"argumentRefusals":0,"bytes":65670,"chargedRounds":28,"expiries":2,"continuations":2,"durableRevision":50,"items":{"root":"attested","r1-r5-evidence":"attested","r6-r10-evidence":"attested","verdict-matrix":"attested"}}}
+
+ ✓ src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts (14 tests) 5520ms
+     ✓ the durable counter is still refused as a mutation token and the refusal names the one token  530ms
+     ✓ bounded host continuation does not consume the model's token, and is notified  1089ms
+     ✓ selecting another item hands ownership over through the existing transitions  462ms
+     ✓ one attest_completion composes the request, the settlement and the attestation  355ms
+     ✓ a machine-checkable obligation can never be dispositioned by attestation  483ms
+     ✓ the repaired protocol completes the same work with no stale, ownership or completion refusals  1045ms
+stderr | src/sdk/__tests__/task-work-ledger.producer-consumer-handoff.test.ts > TWL fresh ACT producer → consumer handoff > delivers the real task objective to the correct session and initializes durable authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.producer-consumer-handoff.test.ts > TWL fresh ACT producer → consumer handoff > consumes the handoff once and never leaks it to another session
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.producer-consumer-handoff.test.ts > TWL fresh ACT producer → consumer handoff > consumes the handoff once and never leaks it to another session
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.producer-consumer-handoff.test.ts (2 tests) 65ms
+stderr | src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > initializes a durable ledger, registers the tool and does not hold completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts > TWL fresh ACT production activation > keeps the strict host-only policy when semantic attestation is not authorized
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts (6 tests) 54ms
+
+ Test Files  23 passed (23)
+      Tests  226 passed (226)
+   Start at  04:10:06
+   Duration  11.11s (transform 27.99s, setup 51.59s, import 7.70s, tests 57.85s, environment 1ms)
+

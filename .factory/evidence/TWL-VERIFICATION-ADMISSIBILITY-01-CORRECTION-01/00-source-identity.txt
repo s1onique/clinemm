@@ -1,0 +1,5 @@
+ENTRY_HEAD: d8cf47bd738b17826f43fa42ed56440cef57597b
+REVIEWED_HEAD: d8cf47bd738b17826f43fa42ed56440cef57597b
+--- git status --short at entry (empty = clean) ---
+(recorded before any edit)
+--- predecessor evidence preserved (unchanged files under .factory/evidence) ---
