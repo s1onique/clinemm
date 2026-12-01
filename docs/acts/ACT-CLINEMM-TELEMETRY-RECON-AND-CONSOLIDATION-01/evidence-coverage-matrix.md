@@ -67,8 +67,8 @@ From `evidence/export-specimens.json` (subject: task `task-tel01-recon`, epoch 7
 
 | Property | AICE | CIFR |
 |---|---|---|
-| Bytes | **4969** | **320** (sum of the 8 member files) |
-| SHA-256 | `1d5cf7a194986553e08bac5e11d61a68b1767cf45809204197ffeabd0607aada` | per-member hashes recorded in `verification.cifrMemberHashes` |
+| Bytes | **4963** | **320** (sum of the 8 member files) |
+| SHA-256 | `64b5298ad2b194a8d2d9c1cc48292b088067b568fff1660af771c859a43994eb` | per-member hashes recorded in `verification.cifrMemberHashes` |
 | Members | 10 | 8 |
 | Schema version | 1 | 1 |
 | Subject scoping | exactly one `incidentId`, consistent across `manifest.json` and `summary.json` (`incidentIdMatchesSubject: true`) | **no task filter**: `subjectRecordCount: 2`, `foreignTaskRecordCount: 1`, `incidentSummaryCount: 2` |

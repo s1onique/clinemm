@@ -149,7 +149,15 @@ All artifacts are under
 
 | Artifact | Bytes | SHA-256 |
 |---|---|---|
-| `aice-clinemm-incident.zip` | 4969 | `1d5cf7a194986553e08bac5e11d61a68b1767cf45809204197ffeabd0607aada` |
+| `aice-clinemm-incident.zip` | 4963 | `64b5298ad2b194a8d2d9c1cc48292b088067b568fff1660af771c859a43994eb` |
+
+> **Note on hash stability.** The AICE ZIP embeds a **randomly generated `incidentId`**,
+> so re-running the witness produces a **different** ZIP hash and byte count. The values
+> above are the hash and size of the **committed** specimen in
+> `evidence/specimens/aice-clinemm-incident.zip`, and they match
+> `evidence/export-specimens.json` exactly. The *record counts*, *member set*, *schema
+> version* and *correlation coverage* are stable across runs; only the incident identity
+> and therefore the archive digest vary.
 
 The CIFR bundle is a directory; its per-member SHA-256 values are recorded in
 `evidence/export-specimens.json` under `verification.cifrMemberHashes`, so the whole
