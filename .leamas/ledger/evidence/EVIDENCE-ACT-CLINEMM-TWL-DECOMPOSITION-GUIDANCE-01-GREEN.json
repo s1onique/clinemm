@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-GREEN",
+  "kind": "file",
+  "title": "Decomposition guidance: W2/W3 GREEN 33/33 after the correction",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/03-w2-w3-green-after-correction.txt",
+  "sha256": "82941cd324b66c0de6a4ccb05eda090549745c199257c34a76eda8b37955b50e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 588,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

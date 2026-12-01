@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-ABLATION",
+  "kind": "file",
+  "title": "Decomposition guidance: W3 bounded ablation (only the decomposition block disabled -\u003e exactly 6 witnesses fail, 27 pass)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/02-w2-ablation-necessity.txt",
+  "sha256": "6227acaba9a6cd9d420bdde0c10549723ed3e0d361a676bea6f24aaf9b31768c",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3424,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

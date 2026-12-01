@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-BRIDGE-SUITES",
+  "kind": "file",
+  "title": "Decomposition guidance: dedicated bridge suite diffed against ENTRY_HEAD (no failure attributable to this ACT)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/05-bridge-suites.txt",
+  "sha256": "b62676fcf7cff529a57b0985ac536f42e3249cf362c4aa1ae6229d69d96d2897",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1332,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

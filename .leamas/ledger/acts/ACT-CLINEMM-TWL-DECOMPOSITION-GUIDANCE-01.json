@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "title": "Decomposition guidance for a compound objective: state the opportunity and the schema-valid intent to an undecomposed root",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_DECOMPOSITION_GUIDANCE_DELIVERED",
+  "retained_obligation": "pending",
+  "note": "W0: ENTRY_HEAD c8a89f6cf; frozen live subject 1796092790835_86ckd (extension 4.1.26-c8a89f6cf, qwen3.8-flash-next-q2_0) charged 32 root-attributed rounds with zero children and required an explicit operator instruction (msg 71 propose_breakdown at expectedRevision 39, msg 73 select r2-carrier-timeouts; revision 47 twelve children). Classification OPERATOR_ASSISTED_LIVE - the guidance hypothesis is supported, deterministic causality and autonomous qualification are NOT claimed. W1: against the real renderer an undecomposed root received generic leaf-oriented focus guidance (1,108 chars) and the repeated mandatory instruction advertised every discharge intent except propose_breakdown, which existed in the schema. W2: bounded correction from committed state only (parent identity + open children): undecomposed root gets the opportunity verbatim, propose_breakdown {operation, parentItemId, items, expectedRevision} and the existing evidence-location rule; scoped child keeps its focus instruction plus a permitted-further-breakdown clause; decomposed parent unchanged. No gate, obligation, planner, scheduler, verification/completion authority, mutation-token change, extra model invocation or Elm change. W3: existing witnesses extended (13-\u003e23, 8-\u003e10), RED 7 fail/26 pass at ENTRY_HEAD, GREEN 33/33, bounded ablation 6 fail/27 pass with the source restored byte-identically; affected TWL suites 289/289 (bridge files 6/6 under their own config); check-types exit 0; touched-file lint/format clean; leamas ledger validate PASSED. REC-06 acceptance remains PENDING: it requires the LIVE Dogfood 07 run without operator decomposition guidance."
+}

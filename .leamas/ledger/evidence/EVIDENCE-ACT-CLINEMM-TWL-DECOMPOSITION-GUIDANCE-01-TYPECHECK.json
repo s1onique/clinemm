@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-TYPECHECK",
+  "kind": "file",
+  "title": "Decomposition guidance: check-types exit 0 (protos + tsc + compat + webview)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/06-typecheck.txt",
+  "sha256": "a6f8dbcc29ffd68722b11296c94aab9bf23eed7452246aee43629e35a81a502d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 506,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Decomposition guidance: source identity (ENTRY_HEAD c8a89f6cf, qualified 720c8ae75)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/00-source-identity.txt",
+  "sha256": "77d86ba4dc6fce39b5002457afcd6d16f4bd5681bd3da153bf0a9ba38f199f7e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 852,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

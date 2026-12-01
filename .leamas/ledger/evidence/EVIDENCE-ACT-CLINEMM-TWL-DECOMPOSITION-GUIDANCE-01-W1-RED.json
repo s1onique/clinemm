@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-W1-RED",
+  "kind": "file",
+  "title": "Decomposition guidance: W1 RED against the unrepaired renderer (7 witnesses fail, 26 pass)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/01-w1-defect-against-entry-head.txt",
+  "sha256": "e5415fa07d0b8225ffd0c2271943a30b074d9862dad14741c69528ad74b6c871",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4132,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

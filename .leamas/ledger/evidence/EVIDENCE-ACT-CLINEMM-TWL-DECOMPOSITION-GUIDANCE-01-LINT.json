@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-LINT",
+  "kind": "file",
+  "title": "Decomposition guidance: touched-file biome lint and format clean",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/07-lint.txt",
+  "sha256": "ae8c4e90287c5028a1909a8789c853d96888af0b236593801ce72af10daa4ef2",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 873,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01-TWL-SUITES",
+  "kind": "file",
+  "title": "Decomposition guidance: affected TWL renderer/protocol/connected suites 289/289 (bridge files qualified by their own config 6/6)",
+  "relative_path": ".factory/evidence/TWL-DECOMPOSITION-GUIDANCE-01/04-twl-suites.txt",
+  "sha256": "a6e01408b20d1b941a4f38578cc912e18d83a258c3b98deca9e71d74e686d874",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1267,
+  "source_head": "720c8ae75cf37cab0b6a92b93ca0ddb756ac44e4",
+  "publication_head": "3c0694a6a",
+  "verified": true
+}
