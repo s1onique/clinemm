@@ -22,6 +22,7 @@
 
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
+import type { ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
 import { resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
 import type { TWLOpOutcome } from "./contracts"
@@ -38,6 +39,7 @@ import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-to
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
+import { buildTerminalTelemetryReport, resolveTerminalTelemetryAvailabilitySafely } from "./terminal-telemetry-report"
 
 /**
  * The model-callable tool's name, re-exported from the model surface module so
@@ -341,6 +343,30 @@ function roundIdentity(sessionId: string, iteration: number, runId?: string): st
 /** The TWL binding attached to a session, or `undefined` when TWL is not active. */
 export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessionBinding | undefined {
 	return registry.get(sessionId)
+}
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the production source of the
+ * terminal telemetry footer.
+ *
+ * This is the DEFAULT resolver the completion-authorization seam uses, and it is
+ * deliberately placed here because the binding registry lives here: the presence
+ * of a binding IS the resolved runtime answer to "is TWL in use for this
+ * session?". Using the binding rather than re-deriving the policy means the
+ * footer can never disagree with the ledger that actually ran.
+ *
+ *   - no binding            → `undefined` (TWL positively not in use → no footer);
+ *   - binding, model throws  → an explicit `unavailable` report (never zeros);
+ *   - binding, model present → validated and projected through
+ *     `resolveTerminalTelemetryAvailability`, which requires `snapshotValid`.
+ *
+ * It never throws. W3: telemetry must not be able to change a task's outcome.
+ */
+export function resolveTerminalTelemetryReportForSession(sessionId: string): ClineTerminalTelemetryReport | undefined {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) return undefined
+	const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
+	return buildTerminalTelemetryReport(availability)
 }
 
 /**

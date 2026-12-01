@@ -1,3 +1,4 @@
+import type { ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { GitCompareIcon } from "lucide-react"
 import { memo, useEffect, useState } from "react"
@@ -37,6 +38,22 @@ interface CompletionOutputRowProps {
 	 * resumable, idle, partial content, plan mode, etc.).
 	 */
 	framing?: TerminalReportFraming
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2/W3):
+	 *
+	 * The HOST-GENERATED ledger telemetry attached to this closing report. It is
+	 * rendered as a visually distinct footer BELOW the model's report and is
+	 * included in this row's copy action, so the displayed report and its export
+	 * carry equivalent telemetry.
+	 *
+	 * It is NEVER merged into `text`: the model-authored bytes stay exactly as
+	 * the model produced them.
+	 *
+	 * ABSENT means no telemetry was attached (TWL positively disabled, or this
+	 * row is not a closing report). An unavailable source is NOT absence — it
+	 * arrives here with `availability: "unavailable"` and explicitly says so.
+	 */
+	telemetryReport?: ClineTerminalTelemetryReport
 }
 
 /**
@@ -55,7 +72,7 @@ interface CompletionOutputRowProps {
  * behalf of states that are not terminal-completed.
  */
 export const CompletionOutputRow = memo(
-	({ text, quoteButtonState, handleQuoteClick, showViewChanges, framing }: CompletionOutputRowProps) => {
+	({ text, quoteButtonState, handleQuoteClick, showViewChanges, framing, telemetryReport }: CompletionOutputRowProps) => {
 		const [viewChangesPending, setViewChangesPending] = useState(false)
 		// undefined = still checking; the button stays hidden until the host
 		// confirms the latest run actually changed files. A count of 0 also
@@ -90,6 +107,12 @@ export const CompletionOutputRow = memo(
 			}
 		}, [showViewChanges])
 
+		// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the copy action exports the
+		// DISPLAYED report, so it must carry the same telemetry the operator sees.
+		// The host footer is appended to the COPIED text only — the rendered model
+		// report (`text`) is untouched.
+		const textToCopy = telemetryReport?.markdown ? `${text}\n\n${telemetryReport.markdown}` : text
+
 		return (
 			<div className="rounded-sm border border-success/20 overflow-visible bg-success/10">
 				<div className="flex items-center justify-between gap-2 pl-2 pr-1 pt-1 -mb-1.5">
@@ -103,7 +126,7 @@ export const CompletionOutputRow = memo(
 							✓ {framing.label}
 						</span>
 					) : null}
-					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={text} />
+					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopy} />
 				</div>
 				<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
 					<MarkdownRow markdown={text} />
@@ -111,6 +134,15 @@ export const CompletionOutputRow = memo(
 						<QuoteButton left={quoteButtonState.left} onClick={handleQuoteClick} top={quoteButtonState.top} />
 					)}
 				</div>
+				{telemetryReport?.markdown ? (
+					<div
+						aria-label="Ledger telemetry (host-generated)"
+						className="border-t border-success/20 px-2 pb-2 pt-1 opacity-80 [&_hr]:opacity-20 [&_p:last-child]:mb-0"
+						data-telemetry-availability={telemetryReport.availability}
+						data-testid="terminal-telemetry-footer">
+						<MarkdownRow markdown={telemetryReport.markdown} />
+					</div>
+				) : null}
 				{showViewChanges && hasChanges === true && (
 					<div className="px-2 pb-2">
 						<SuccessButton

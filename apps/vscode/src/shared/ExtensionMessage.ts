@@ -1440,6 +1440,40 @@ export interface QueuedPrompt {
 	attachmentCount: number
 }
 
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the host-generated telemetry
+ * footer attached to a terminal closing report.
+ *
+ * PROVENANCE. `markdown` is produced by the HOST from a validated committed
+ * ledger snapshot. It is never model-authored and never round-tripped to the
+ * provider. `availability: "unavailable"` means TWL was required but no
+ * validated committed snapshot existed — the counts are then `null` on purpose,
+ * so a consumer CANNOT render them as zeros.
+ */
+export interface ClineTerminalTelemetryReport {
+	/** Host-generated, bounded Markdown footer. Never model-authored. */
+	readonly markdown: string
+	/** Whether authoritative telemetry could be established at all. */
+	readonly availability: "available" | "unavailable"
+	/** Committed ledger revision the footer was projected from (`available` only). */
+	readonly ledgerRevision: number | null
+	readonly sessionId: string | null
+	/** The LEDGER's own successful-completion verdict, not the runtime's. */
+	readonly successfulCompletion: boolean | null
+	/** The conserved counts, so a consumer need not re-parse the Markdown. */
+	readonly counts: {
+		readonly obligationsTotal: number
+		readonly settled: number
+		readonly verified: number
+		readonly attested: number
+		readonly withdrawn: number
+		readonly outstanding: number
+		readonly blocked: number
+		readonly chargedRounds: number
+		readonly anomaliesTotal: number
+	} | null
+}
+
 export interface ClineMessage {
 	ts: number
 	type: "ask" | "say"
@@ -1508,6 +1542,26 @@ export interface ClineMessage {
 	 * text; new rows without the marker must NOT be framed).
 	 */
 	isAuthoritativelyCompletedResult?: boolean
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the HOST-GENERATED terminal
+	 * telemetry footer for this closing report.
+	 *
+	 * This is deliberately a SEPARATE field rather than text appended to `text`:
+	 *
+	 *   - `text` is the model-authored report. Its bytes are preserved exactly, so
+	 *     the persisted transcript and the provider-bound conversation are
+	 *     unaffected by this feature.
+	 *   - the webview renders this footer adjacent to (not inside) the model's
+	 *     report, and includes it in the row's copy action, so the displayed report
+	 *     and its export carry equivalent telemetry.
+	 *
+	 * ABSENT means no telemetry was attached: either TWL was positively disabled
+	 * for the session, or this row is not a closing report. Absence is NOT "zero
+	 * telemetry" — an unavailable source is represented explicitly, with
+	 * `availability: "unavailable"`, so a consumer can never confuse "no ledger"
+	 * with "a ledger that measured nothing".
+	 */
+	terminalTelemetryReport?: ClineTerminalTelemetryReport
 	lastCheckpointHash?: string
 	isCheckpointCheckedOut?: boolean
 	isOperationOutsideWorkspace?: boolean

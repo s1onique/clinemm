@@ -24,6 +24,7 @@ import { CLINE_RECOMMENDED_MODELS_FALLBACK } from "@/shared/cline/recommended-mo
 import type {
 	ClineApiReqInfo,
 	ClineMessage,
+	ClineTerminalTelemetryReport,
 	RuntimeErrorIncident,
 	RuntimeErrorSource,
 	TurnPhase,
@@ -136,6 +137,7 @@ import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import type { TaskProxy } from "./task-proxy"
+import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 
 function normalizeModelId(modelId: string): string {
 	return modelId.trim().toLowerCase()
@@ -810,6 +812,24 @@ export interface SdkSessionEventCoordinatorOptions {
 	 * is OFF, the helper is a no-op regardless of records.
 	 */
 	flushElmAuthorityForSession?: (sessionId: string) => Promise<void>
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the source of the
+	 * host-generated telemetry footer attached to an AUTHORIZED completion
+	 * report.
+	 *
+	 * Called exactly at the completion-authorization publication seam
+	 * (`promoteCompletionAuthorityMarker`), i.e. AFTER the C10 commit, so the
+	 * footer always describes the ledger state the completion was authorized
+	 * against rather than a pre-commit guess.
+	 *
+	 * Optional so a test can supply a deterministic snapshot; the production
+	 * default reads the live TWL binding through
+	 * `resolveTerminalTelemetryReportForSession`, which validates the committed
+	 * snapshot before any number is rendered. Returning `undefined` means "attach
+	 * no footer" (TWL positively not in use). The call is wrapped so a telemetry
+	 * failure can never affect the task outcome.
+	 */
+	resolveTerminalTelemetryReport?: (sessionId: string) => ClineTerminalTelemetryReport | undefined
 }
 
 /**
@@ -1885,6 +1905,35 @@ export class SdkSessionEventCoordinator {
 			...published,
 			isAuthoritativelyCompletedResult: true,
 		}
+		// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2).
+		//
+		// The telemetry footer is attached HERE — at the completion
+		// AUTHORIZATION publication seam — and nowhere else, because this is the
+		// only point at which BOTH of the following are true:
+		//
+		//   1. the completion was actually authorized (the C10 commit happened);
+		//   2. the committed ledger snapshot exists that the authorization was
+		//      evaluated against, so `revision` and the conserved counts describe
+		//      the same ledger state the decision used.
+		//
+		// THREE properties this placement guarantees, and each is the reason the
+		// obvious alternatives are wrong:
+		//
+		//   - PRESERVES THE MODEL'S BYTES. The footer lands on
+		//     `terminalTelemetryReport`, never on `text`, so the model-authored
+		//     report and every provider-bound conversation message stay
+		//     byte-identical.
+		//   - NOT DUPLICATED. The row is replaced in place by `ts` (the store
+		//     upserts, the webview reducer merges), and `pendingCompletionAuthorityRow`
+		//     is cleared before this point, so repeated promotion of the same row
+		//     is impossible and a re-render or a restored transcript simply shows
+		//     the single field that was persisted of that row.
+		//   - NEVER CHANGES THE OUTCOME. A throwing/absent telemetry source is
+		//     swallowed and simply yields no footer.
+		const telemetryReport = this.resolveTerminalTelemetryReportForPromotion()
+		if (telemetryReport !== undefined) {
+			promoted.terminalTelemetryReport = telemetryReport
+		}
 		try {
 			// The established "update a message" channel
 			// (`emitHookMessage`: store-append + direct webview push),
@@ -1917,6 +1966,36 @@ export class SdkSessionEventCoordinator {
 			)
 		} catch (err) {
 			Logger.error("[SdkController] Failed to publish the completion-authority marker:", err)
+		}
+	}
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2/W3): resolve the footer for the
+	 * row being promoted.
+	 *
+	 * Contract, and why each clause exists:
+	 *
+	 *   - It NEVER throws. A telemetry failure must not be able to change the
+	 *     task's outcome (W3), and this runs inside the completion authorization
+	 *     seam, where a throw would be visible as a completion failure.
+	 *   - It returns `undefined` when TWL is positively not in use, so no footer
+	 *     and no metadata field is attached at all.
+	 *   - When TWL IS in use but the committed snapshot cannot be established,
+	 *     the production resolver returns an explicit `availability:
+	 *     "unavailable"` report — never zeros (W1 CORRECTION-02, W3).
+	 */
+	private resolveTerminalTelemetryReportForPromotion(): ClineTerminalTelemetryReport | undefined {
+		try {
+			const sessionId = this.options.sessions.getActiveSession()?.sessionId ?? ""
+			const provided = this.options.resolveTerminalTelemetryReport
+			if (provided) return provided(sessionId)
+			return resolveTerminalTelemetryReportForSession(sessionId)
+		} catch (err) {
+			Logger.warn(
+				`[SdkController] Terminal telemetry report unavailable at the completion seam; the completion is unaffected: ${
+					err instanceof Error ? err.message : String(err)
+				}`,
+			)
+			return undefined
 		}
 	}
 

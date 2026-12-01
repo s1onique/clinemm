@@ -1,4 +1,4 @@
-import type { ClineMessage, TurnState } from "@shared/ExtensionMessage"
+import type { ClineMessage, ClineTerminalTelemetryReport, TurnState } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
@@ -420,5 +420,117 @@ describe("ACT-CLINEMM-TERMINAL-REPORT-COMPLETION-FRAMING01-CORRECTION01 — two-
 
 		const rowA = screen.getByTestId("row-1")
 		expect(rowA.querySelector('[data-testid="terminal-completion-framing"]')).toBeNull()
+	})
+})
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2) — the DISPLAY and COPY/EXPORT
+ * consumer witnesses.
+ *
+ * The requirement is equivalence: what the operator READS and what the copy
+ * action EXPORTS must carry the same telemetry, while the model-authored report
+ * stays byte-identical. These are the real `CompletionOutputRow` consumers, not a
+ * projection of them.
+ */
+describe("CompletionOutputRow terminal telemetry footer", () => {
+	const writeText = vi.fn(() => Promise.resolve())
+
+	beforeEach(() => {
+		writeText.mockClear()
+		Object.assign(navigator, { clipboard: { writeText } })
+	})
+
+	const AVAILABLE_REPORT: ClineTerminalTelemetryReport = {
+		markdown: "---\n**Ledger telemetry** (host-generated — not part of the model's report)\n- ledger revision 12",
+		availability: "available",
+		ledgerRevision: 12,
+		sessionId: "ses-terminal-telemetry",
+		successfulCompletion: true,
+		counts: {
+			obligationsTotal: 3,
+			settled: 2,
+			verified: 2,
+			attested: 0,
+			withdrawn: 1,
+			outstanding: 0,
+			blocked: 0,
+			chargedRounds: 3,
+			anomaliesTotal: 0,
+		},
+	}
+
+	it("renders the host footer below the report and OUTSIDE the model's text", () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={AVAILABLE_REPORT}
+				text="All done!"
+			/>,
+		)
+
+		const footer = screen.getByTestId("terminal-telemetry-footer")
+		expect(footer).toHaveAttribute("data-telemetry-availability", "available")
+		expect(footer).toHaveTextContent("ledger revision 12")
+
+		// The model's report renders exactly once and WITHOUT the footer inside it.
+		const content = document.querySelector(".completion-output-content") as HTMLElement
+		expect(content).toHaveTextContent("All done!")
+		expect(content.textContent).not.toContain("Ledger telemetry")
+	})
+
+	it("exports telemetry through the existing copy action", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={AVAILABLE_REPORT}
+				text="All done!"
+			/>,
+		)
+
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+
+		await waitFor(() => expect(writeText).toHaveBeenCalledWith(`All done!\n\n${AVAILABLE_REPORT.markdown}`))
+		// The exported bytes BEGIN with the model's report, unmodified.
+		const exported = writeText.mock.calls[0][0] as string
+		expect(exported.startsWith("All done!")).toBe(true)
+	})
+
+	it("renders an explicitly UNAVAILABLE footer rather than silently omitting it", () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				telemetryReport={{
+					markdown: "---\n**Ledger telemetry**\n- unavailable: no committed ledger snapshot",
+					availability: "unavailable",
+					ledgerRevision: null,
+					sessionId: null,
+					successfulCompletion: null,
+					counts: null,
+				}}
+				text="All done!"
+			/>,
+		)
+
+		expect(screen.getByTestId("terminal-telemetry-footer")).toHaveAttribute("data-telemetry-availability", "unavailable")
+	})
+
+	it("renders NO footer and copies only the report when TWL is positively disabled", async () => {
+		render(
+			<CompletionOutputRow
+				framing={COMPLETED_FRAMING}
+				handleQuoteClick={vi.fn()}
+				quoteButtonState={hiddenQuoteButton}
+				text="All done!"
+			/>,
+		)
+
+		expect(screen.queryByTestId("terminal-telemetry-footer")).toBeNull()
+		fireEvent.click(screen.getByRole("button", { name: "Copy response" }))
+		await waitFor(() => expect(writeText).toHaveBeenCalledWith("All done!"))
 	})
 })

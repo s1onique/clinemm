@@ -1137,6 +1137,7 @@ export const ChatRowContent = memo(
 								handleQuoteClick={handleQuoteClick}
 								quoteButtonState={quoteButtonState}
 								showViewChanges={isLast && message.partial !== true && enableCheckpointsSetting}
+								telemetryReport={message.terminalTelemetryReport}
 								text={text || ""}
 							/>
 						)
