@@ -1,0 +1,45 @@
+# W9 final-state verification of the delivered consumer tree
+# ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01
+# executable: /tmp/w4-bin/leamas sha256=2f2ec7cd9a6da1e94a96d50e2f520b065e49fed288531c1c36912ebc8c47b505
+
+delivered consumer HEAD : 87bcf532ff7fc2ed38b204427670b0c529365c4b
+delivered consumer tree : b65691fd549419a0c61e686c179bc2fa0101b788
+committed pin           : LEAMAS_SOURCE_COMMIT="9e02797aee4c2f3d39ac63c318e5c9778024f4f1"
+forbidden factory/acts  : ABSENT
+canonical .factory/acts : PRESENT
+
+V01 (re-run on the delivered tree)
+ledger validation PASSED
+  exit=0
+
+V06 (re-run on the delivered tree)
+OK: generated board matches the canonical ledger
+  exit=0
+
+V07 canonical digest    : 8e9dca9f2f8281819bb47db1046479c43e7ab17458afe5a55621ead9e890bde6
+   (identical to the digest recorded in matrix-w5.txt)
+
+Effect of this delivery on the consumer, path by path:
+    87bcf532f FWL: record the canonical ACT path delivery amendment-01 receipt
+    85c9622a7 FWL: advance the provisioning pin to the canonical ACT path source
+    960f614e8 FWL: bind live-request-delivery evidence on REC-06 (acceptance pending)
+    fcebc8bac fix(twl): compose the active-objective hook onto the EFFECTIVE bag
+  -- this delivery changed exactly:
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/REPORT.md
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/ci-w7.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/conservation-w1.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/consumer-w3.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/docfix-w1.patch
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/hardening-probe-w8.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/hardening-w8.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/manifest-w6.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/matrix-w5.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/provisioning-w4.txt
+     .factory/acts/ACT-LEAMAS-FWL-CANONICAL-ACT-PATH-DELIVERY-01-AMENDMENT-01/publication-w2.txt
+     factory/scripts/fwl/leamas-provision.lock
+  -- paths changed under .leamas/ BY THIS DELIVERY (85c9622 + 87bcf): 0
+  -- the 2 .leamas/ paths inside the same range belong to the PRE-EXISTING,
+     unrelated commit 960f614e8 (REC-06 evidence binding), not to this delivery:
+       .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01-REPAIR.json
+       .leamas/ledger/items/EPIC-CLINEMM-IECR__REC-06.json
+worktree after verification: clean
