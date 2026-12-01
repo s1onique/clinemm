@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "FWLD-TWL-TERMINAL-TELEMETRY-EVIDENCE-CRITERION-RECONCILIATION01",
+  "title": "Evidence is bound to the criterion it EXERCISES: RED receipts establish reproduction, hygiene gates are unbound, and ledger validation is not evidence integrity",
+  "rationale": "ADDENDUM A measured that leamas ledger validate never opens an evidence artifact: a throwaway ledger copy with a tampered sha256/byte_size and a repointed MISSING path still reported 'ledger validation PASSED'. The CORRECTION-01 report was therefore bound to a stale identity (8615 bytes / 0529ab8a; it had been legitimately edited in 029668f7e to 9057 bytes / 6db2703...). The incorrect association was withdrawn natively and the artifact re-bound AFTER finalisation to 21239 bytes / e9e6a49f... at blob 6e500e427. Twelve associations were reconciled: lint/typecheck receipts are hygiene GATES and support no behavioural criterion (kept as unbound records); a RED receipt establishes reproduction, not repair, so the GREEN G witness was bound instead; a predecessor ACT report and the ACT report itself are claims, not execution evidence. Each remaining criterion is bound to the witness that exercises it, at the measured artifact identity. Acceptance stays PENDING: a passing validate is not acceptance and installed-extension LIVE qualification was not performed.",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "revision": 1
+}

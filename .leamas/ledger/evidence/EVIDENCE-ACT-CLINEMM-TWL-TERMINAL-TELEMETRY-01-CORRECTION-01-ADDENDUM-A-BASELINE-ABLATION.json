@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-BASELINE-ABLATION",
+  "kind": "file",
+  "title": "Ablation: the two sdk-session-event-coordinator failures reproduce identically with this ACT's production change reverted (pre-existing, conserved)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-baseline-ablation-pre-existing.txt",
+  "sha256": "4f0cc06894a2351980491078cccfe72e8df1d6f1862a9300518bffea416ab5d0",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved",
+  "byte_size": 5811,
+  "source_head": "de812d4ed",
+  "verified": true
+}

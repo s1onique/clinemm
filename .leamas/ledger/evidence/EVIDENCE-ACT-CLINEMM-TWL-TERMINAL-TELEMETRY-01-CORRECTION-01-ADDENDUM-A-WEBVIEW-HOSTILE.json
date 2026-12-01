@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-WEBVIEW-HOSTILE",
+  "kind": "file",
+  "title": "Hostile ledger identifiers through the REAL MarkdownRow (6 witnesses, MarkdownRow not mocked)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-webview-hostile-rendering.txt",
+  "sha256": "a212d32b2c58b04f3da1dcff1d86ba331d29cbdfa263cb2b2264fb75739b5201",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Oversized values, hostile presentation strings and colliding truncated anomaly identities preserve accounting and bounded presentation",
+  "byte_size": 5575,
+  "source_head": "de812d4ed",
+  "verified": true
+}

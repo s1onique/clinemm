@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-REPEAT-PUBLICATION",
+  "kind": "file",
+  "title": "J witness: repeated publication re-renders byte-identical footers and never stacks them",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/../ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01/receipt-terminal-telemetry-suites.txt",
+  "sha256": "29283aa2b0991f1b1fd587da024ff28c6e88e42f7420ac8962579413db0eb2f2",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated publication and rendering do not accumulate or drift telemetry",
+  "byte_size": 5674,
+  "source_head": "029668f7e",
+  "verified": true
+}

@@ -7,10 +7,10 @@
   "sha256": "a1f682c0a05a77c7b75036da0cfce80960f356c6178998e6c7a64f2b2ada547e",
   "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision",
   "byte_size": 3990,
   "source_head": "562aab12a99c613a49cf1b3d1e51745f56234311",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision"
 }

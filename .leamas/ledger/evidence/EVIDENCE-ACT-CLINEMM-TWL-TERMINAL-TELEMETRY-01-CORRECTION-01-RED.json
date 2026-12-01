@@ -7,10 +7,10 @@
   "sha256": "ac894bc4403567122542be9389033d0a114caf9175e4d582a94d184049758fd7",
   "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "Actual terminal failure publication carries incomplete telemetry",
   "byte_size": 10300,
   "source_head": "be99219c1",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "Actual terminal failure publication carries incomplete telemetry"
 }

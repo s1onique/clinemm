@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-ASSOCIATED",
+  "kind": "file",
+  "title": "Associated suites: cancel/event/controller paths (103 tests, 2 pre-existing baseline failures preserved)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-associated-suites.txt",
+  "sha256": "8df1aeaede73f1b2600830bcc1410ba8e4aa6e26e72f9788fa60dd5277a24ca4",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved",
+  "byte_size": 6330,
+  "source_head": "de812d4ed",
+  "verified": true
+}

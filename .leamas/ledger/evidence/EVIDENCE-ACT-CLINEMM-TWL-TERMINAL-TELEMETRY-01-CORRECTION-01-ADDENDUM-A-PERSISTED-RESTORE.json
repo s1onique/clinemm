@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-PERSISTED-RESTORE",
+  "kind": "file",
+  "title": "W2.3 witness: readUiMessages restores the original revision and bytes after the live ledger advances",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-bounded-discriminators.txt",
+  "sha256": "ec5e345287b4b1c5104459cc763d6473c35a055d67e20dd1dddfdc9d636e95c6",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Actual persisted message-history restoration preserves original telemetry revision and bytes",
+  "byte_size": 9365,
+  "source_head": "de812d4ed",
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-LINT",
+  "kind": "file",
+  "title": "GATE (not criterion evidence): Biome lint of the four touched files, exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-lint.txt",
+  "sha256": "d58a2b92c669bb521a2a3d93bcbf3ba1c00d4eb4c7adac8a59bdd1fbefad9ed8",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 61,
+  "source_head": "de812d4ed",
+  "verified": true
+}

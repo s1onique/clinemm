@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWLK-TWL-TERMINAL-TELEMETRY-LEDGER-VALIDATE-SCOPE01",
+  "title": "leamas ledger validate does not verify evidence artifact content or existence",
+  "summary": "MEASURED (ADDENDUM A / W0, Leamas NOT modified): with a throwaway copy of .leamas/ledger, replacing an evidence record's sha256 with f...f and byte_size with 1 still printed 'ledger validation PASSED'; repointing relative_path at a file that does not exist ALSO printed 'ledger validation PASSED'. validate checks canonical record STRUCTURE (schema, identity, lifecycle, reference grammar, non-canonical ACT paths) and never opens the artifact. CONSEQUENCE: an evidence binding can silently drift whenever an already-bound artifact is edited afterwards, and a green validate is not an integrity claim. DISCIPLINE: re-measure byte_size and sha256 at binding time, bind only AFTER the artifact is final, and independently verify every active evidence artifact against the committed tree. This is why the CORRECTION-01 report drifted (8615/0529ab8a at be99219c1 -\u003e 9057/6db27035 after the legitimate 029668f7e edit).",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01.md",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "revision": 1
+}

@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 10,
+  "revision": 36,
   "acceptance_criteria": [
     "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision",
     "Verified, attested, withdrawn, outstanding and blocked obligations remain distinguishable",
@@ -35,52 +35,116 @@
       "criterion": "Actual cancellation publication carries incomplete telemetry"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-RED",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Actual terminal failure publication carries incomplete telemetry"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-TYPECHECK-EXT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-TYPECHECK-WEB",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Display and closing-report copy/export carry equivalent telemetry through their actual consumers"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Repeated publication and rendering do not accumulate or drift telemetry"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-REPORT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "TWL required but binding/snapshot absent produces explicit unavailable telemetry (never fabricated zeros)"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-PREDECESSOR",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-WEBVIEW-DUAL-CONSUMER",
       "quality": "verified",
       "class": "structural",
       "criterion": "Display and closing-report copy/export carry equivalent telemetry through their actual consumers"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-LINT-WEBVIEW",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-DISCRIMINATORS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Session replacement or delayed publication cannot attach another session ledger"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-WEBVIEW-HOSTILE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Oversized values, hostile presentation strings and colliding truncated anomaly identities preserve accounting and bounded presentation"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-ASSOCIATED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-BASELINE-ABLATION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Model-authored text, provider-bound conversation, ledger state, scheduling and completion semantics are conserved"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-REPORT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-PROJECTION-FAILURE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Invalid or unreadable snapshot and projection failure never fabricate zero metrics or change runtime outcome"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-PAUSE-RESUME",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Pause/resume does not fabricate terminal completion"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-PERSISTED-RESTORE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Actual persisted message-history restoration preserves original telemetry revision and bytes"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-DELAYED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Session replacement or delayed publication cannot attach another session ledger"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-EXACTLY-ONE-FOOTER",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Successful terminal publication attaches exactly one footer from the applicable committed ledger revision"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-OBLIGATION-CLASSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Verified, attested, withdrawn, outstanding and blocked obligations remain distinguishable"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-POSITIVE-OFF",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "TWL positively disabled produces no telemetry field or footer"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-UNAVAILABLE-NOT-ZERO",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "TWL required but binding/snapshot absent produces explicit unavailable telemetry (never fabricated zeros)"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-FAILURE-ROW",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Actual terminal failure publication carries incomplete telemetry"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-REPEAT-PUBLICATION",
       "quality": "verified",
       "class": "structural",
       "criterion": "Repeated publication and rendering do not accumulate or drift telemetry"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-TYPECHECK-EXT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-TYPECHECK-WEB",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-LINT",
+      "quality": "verified",
+      "class": "structural"
     }
-  ]
+  ],
+  "correction_actor": "ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A",
+  "correction_note": "ADDENDUM A: evidence reconciled against the criterion each receipt actually exercises (hygiene gates unbound, RED = reproduction only, GREEN witnesses for repair, all 20 active artifacts independently re-measured). All 14 criteria are bound to executed evidence, but acceptance REMAINS PENDING: this is not an acceptance claim and installed-extension LIVE qualification was not performed. Two defects reproduced and repaired at existing seams (projection failure -\u003e unavailable with null counts; ledger-controlled distribution identifiers -\u003e literal inline-code context). REC-06 remains CLOSED."
 }

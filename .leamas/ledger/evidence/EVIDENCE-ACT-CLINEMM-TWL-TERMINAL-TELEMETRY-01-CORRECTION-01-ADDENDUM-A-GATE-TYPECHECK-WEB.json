@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-TYPECHECK-WEB",
+  "kind": "file",
+  "title": "GATE (not criterion evidence): check-types webview, exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-typecheck-webview.txt",
+  "sha256": "c53be045da05efd38f468b4e831a30d2bf709ebce1f500f9788501783e198bff",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 30,
+  "source_head": "de812d4ed",
+  "verified": true
+}

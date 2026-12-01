@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A-GATE-TYPECHECK-EXT",
+  "kind": "file",
+  "title": "GATE (not criterion evidence): check-types extension host, exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01-ADDENDUM-A/receipt-typecheck-extension.txt",
+  "sha256": "a086d78a06e2398da41bf7d515d02d66dc908c43e65a530dd858eb641fd3d707",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 37,
+  "source_head": "de812d4ed",
+  "verified": true
+}
