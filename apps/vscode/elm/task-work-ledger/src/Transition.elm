@@ -216,6 +216,39 @@ clearActive itemId model =
             model
 
 
+{-| Release the EXECUTION OWNERSHIP held by `itemId`, if it holds it.
+
+This is the one pure ownership-release helper: it clears the active slot and
+resets the scheduling quantum, and it does nothing at all when `itemId` is not
+the owner (so a caller can never clear somebody else's execution).
+
+What it deliberately does NOT do:
+
+  - it never touches the item's engineering state, so the item stays
+    outstanding exactly as it was;
+  - it never bumps `yieldCount`, because this is not a quantum yield — no
+    expiry, no block and no refine was recorded, and inventing one would corrupt
+    the meaning of the count;
+  - it reassigns nothing: every `chargedRoundIds` entry stays where it was;
+  - it produces no `YieldToParent` effect, so no scheduling event is fabricated
+    merely to satisfy accounting.
+-}
+releaseExecutionOwnership : String -> Model -> Model
+releaseExecutionOwnership itemId model =
+    let
+        released =
+            clearActive itemId model
+    in
+    if released.activeItemId == model.activeItemId then
+        -- `itemId` did not hold the quantum: there is no ownership to release.
+        model
+
+    else
+        { released
+            | quantum = { roundsUsed = 0, roundLimit = model.quantum.roundLimit }
+        }
+
+
 {-| The only states from which a work item may be engineered further.
 -}
 isOpen : WorkState -> Bool
@@ -230,6 +263,54 @@ identically everywhere.
 isDisposed : WorkState -> Bool
 isDisposed state =
     hasTerminalDisposition state
+
+
+{-| Why an item may not take the execution quantum right now.
+
+The constructors exist so the two consumers can report the SAME decision in
+their own vocabulary without either one re-deriving it.
+-}
+type EligibilityRefusal
+    = RefusedSuspended
+    | RefusedClosedState
+    | RefusedBlocked
+    | RefusedDependency
+
+
+{-| THE eligibility predicate over committed state.
+
+`selectItem` and the decomposition ownership handoff both consult exactly this
+function, so "immediately eligible" cannot mean one thing when an item is
+selected and something else when a decomposition decides whether scoped work can
+take over. There is deliberately no second eligibility authority — in this
+kernel or in the TypeScript host.
+
+It answers the question "could this item take the quantum", NOT "is this item
+the current owner": the active-slot conflict is a separate, later check in
+`selectItem`, because a release is exactly the act that removes it.
+-}
+eligibilityRefusal : Model -> WorkItem -> Maybe EligibilityRefusal
+eligibilityRefusal m item =
+    if m.suspended then
+        Just RefusedSuspended
+
+    else if not (isOpen item.state) then
+        Just RefusedClosedState
+
+    else if item.state == Blocked && not (List.isEmpty item.blockers) then
+        Just RefusedBlocked
+
+    else if not (List.isEmpty (unresolvedDependencies m item.dependencies)) then
+        Just RefusedDependency
+
+    else
+        Nothing
+
+
+{-| True when `item` could take the execution quantum in `m`. -}
+isEligible : Model -> WorkItem -> Bool
+isEligible m item =
+    eligibilityRefusal m item == Nothing
 
 
 
@@ -547,6 +628,40 @@ upgradeSnapshot snapshot =
 
 Creating children NEVER satisfies the parent. A decomposed parent stays
 outstanding and keeps its own completion condition.
+
+DECOMPOSITION HANDOFF (ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01, W2).
+
+Succeeding at a decomposition is the parent discharging its own COORDINATION
+role: the work it just scoped is what the objective now owes, and continuing to
+hold the execution quantum would charge the container instead of the work the
+model decomposed (the frozen dogfood 07 session charged the root after its
+committed breakdown).
+
+So a successful, NON-EMPTY breakdown of the CURRENTLY ACTIVE parent releases its
+execution ownership — atomically, inside this one transition — when at least one
+descendant of that parent is immediately eligible to take the quantum. The
+release is exactly `releaseExecutionOwnership`:
+
+  - the parent stays OUTSTANDING and keeps its completion condition, condition
+    identity, assurance policy, evidence, checkpoint, next action, children,
+    dependencies, blockers and every charged round identity;
+  - the quantum is reset, so the next owner starts from zero;
+  - NO round is reassigned, and no yield, expiry, checkpoint or evidence event
+    is fabricated: `yieldCount` is untouched because this is not a yield, and the
+    predicted effect stays `PersistSnapshot`.
+
+Three deliberate bounds:
+
+  - a non-active parent is untouched, so an unrelated active owner and its
+    quantum survive a breakdown of somebody else's item exactly as they were;
+  - an empty breakdown changes nothing about ownership (there is no scoped work
+    for it to hand off to), and a refused breakdown changes nothing at all;
+  - when no descendant is immediately eligible, ownership is PRESERVED, because
+    releasing it would leave the ledger ownerless with nothing legitimately able
+    to take it — legitimate parent coordination stays possible.
+
+Eligibility is `isEligible`, the same pure predicate `selectItem` uses, so there
+is no second authority deciding what "immediately eligible" means.
 -}
 breakdown : String -> String -> List ItemSpec -> Int -> Model -> Result Violation ( Model, Effect )
 breakdown opName parentItemId specs expectRevision model =
@@ -601,8 +716,41 @@ breakdown opName parentItemId specs expectRevision model =
                                                             withParent.items
                                                                 ++ List.map (buildChild revision parentItemId) specs
                                                     }
+
+                                                {- The parent's committed descendants, read back from the
+                                                   candidate so pre-existing children and the new ones are
+                                                   considered identically.
+                                                -}
+                                                descendants =
+                                                    case findItem parentItemId withChildren of
+                                                        Just committedParent ->
+                                                            committedParent.childItemIds
+
+                                                        Nothing ->
+                                                            []
+
+                                                handoff =
+                                                    not (List.isEmpty specs)
+                                                        && m.activeItemId
+                                                        == Just parentItemId
+                                                        && List.any
+                                                            (\childId ->
+                                                                case findItem childId withChildren of
+                                                                    Just child ->
+                                                                        isEligible withChildren child
+
+                                                                    Nothing ->
+                                                                        False
+                                                            )
+                                                            descendants
                                             in
-                                            advance opName withChildren
+                                            advance opName
+                                                (if handoff then
+                                                    releaseExecutionOwnership parentItemId withChildren
+
+                                                 else
+                                                    withChildren
+                                                )
                                         )
             )
 
@@ -630,21 +778,17 @@ selectItem payload model =
                         Err (UnknownItem payload.itemId)
 
                     Just item ->
-                        if m.suspended then
-                            Err (ItemNotEligible payload.itemId)
+                        case eligibilityRefusal m item of
+                            Just RefusedBlocked ->
+                                Err (UnresolvedBlockers payload.itemId)
 
-                        else if not (isOpen item.state) then
-                            Err (ItemNotEligible payload.itemId)
+                            Just RefusedDependency ->
+                                Err (UnresolvedBlockers payload.itemId)
 
-                        else if item.state == Blocked && not (List.isEmpty item.blockers) then
-                            Err (UnresolvedBlockers payload.itemId)
+                            Just _ ->
+                                Err (ItemNotEligible payload.itemId)
 
-                        else
-                            case unresolvedDependencies m item.dependencies of
-                                _ :: _ ->
-                                    Err (UnresolvedBlockers payload.itemId)
-
-                                [] ->
+                            Nothing ->
                                     case m.activeItemId of
                                         Just active ->
                                             if active == payload.itemId then

@@ -15,7 +15,7 @@
 import { type AgentTool, createTool } from "@cline/shared"
 import type { TWLOpOutcome } from "./contracts"
 import type { TWLItemSpecInput } from "./coordinator"
-import type { TWLProjectionJson, TWLWorkItemJson } from "./elm-bridge"
+import type { TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { parseMachineCheckableCondition, type TWLArtifactAdmissibility, type TWLInadmissibleCondition } from "./host-verification"
 import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 
@@ -676,12 +676,17 @@ async function runLedgerProposal(
 		case "propose_breakdown": {
 			const parentItemId = readOptionalString(record, "parentItemId") ?? "root"
 			const items = readItemSpecs(record)
-			return settlementOf(
+			const activeBefore = coordinator.model().activeItemId
+			const outcome = await coordinator.proposeBreakdown(parentItemId, items)
+			const settled = settlementOf(
 				operation,
-				await coordinator.proposeBreakdown(parentItemId, items),
+				outcome,
 				() => coordinator.engineeringRevisionValue(),
 				() => coordinator.observationAuthority(),
 			)
+			return outcome.kind === "committed"
+				? breakdownHandoffGuidance(settled, outcome.projection, outcome.model, activeBefore, parentItemId)
+				: settled
 		}
 		case "select": {
 			const itemId = readString(record, "itemId")
@@ -1082,6 +1087,54 @@ function composedSettlement(
 		}))
 	}
 	return { ...base, ...(override ?? {}) }
+}
+
+/**
+ * ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 (W3) — state a committed handoff.
+ *
+ * A successful breakdown of the ACTIVE parent releases that parent's execution
+ * ownership inside the Elm kernel (atomically, in the same transition). The
+ * kernel remains the only authority that decides that; this function only makes
+ * the committed result say so, so the model cannot read its own successful
+ * decomposition as "the parent still owns the quantum, keep working it" — the
+ * reading the frozen dogfood 07 session acted on for the rest of the root's
+ * quantum.
+ *
+ * The descendants it names come from the kernel's own committed projection
+ * (`mandatoryOutstanding`) intersected with the parent's committed children:
+ * no eligibility is re-derived here, so there is no second eligibility
+ * authority. Nothing is added when the kernel did not release ownership, when
+ * the parent was not the owner, or when no descendant obligation is named.
+ *
+ * The addition is a `nextStep` sentence — the key this tool already uses for
+ * guidance — never a new persistent or protocol field.
+ */
+function breakdownHandoffGuidance(
+	settled: Record<string, unknown>,
+	projection: TWLProjectionJson,
+	model: TWLSnapshotJson,
+	activeBefore: string | null,
+	parentItemId: string,
+): Record<string, unknown> {
+	// Ownership was released exactly when the parent owned it before the commit
+	// and nothing owns it after it.
+	if (activeBefore === null || activeBefore !== parentItemId) return settled
+	if (model.activeItemId !== null) return settled
+	const outstanding = new Set(projection.mandatoryOutstanding)
+	const named = model.items
+		.filter((item) => item.parentItemId === parentItemId && outstanding.has(item.itemId))
+		.map((item) => item.itemId)
+		.slice(0, 4)
+	if (named.length === 0) return settled
+	return {
+		...settled,
+		nextStep:
+			`"${parentItemId}" released the execution quantum, so it no longer owns the runtime turns. It stays ` +
+			`outstanding as the coordinating parent with its original completion condition, and the objective is now ` +
+			`owed by the work it scoped: ${named.join(", ")}. Select the next item explicitly (\`select\` with ` +
+			`itemId = ${named[0]}), or the host continues one automatically. Rounds already charged to ` +
+			`"${parentItemId}" stay charged to it, and any of these items stays verifiable only through its own condition.`,
+	}
 }
 
 /**

@@ -222,6 +222,87 @@ childSpec itemId parentItemId =
     }
 
 
+{-| ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 — the model-facing breakdown
+operation (`ProposeBreakdown`), revision derived from the current model.
+-}
+breakdownStep : String -> List ItemSpec -> Model -> Model
+breakdownStep parentItemId specs =
+    step (\revision -> ProposeBreakdown { expectRevision = revision, parentItemId = parentItemId, items = specs })
+
+
+{-| Small projections used by the decomposition-handoff witnesses so a conserved
+fact can be compared before/after without restating the record shape.
+-}
+conditionIdOf : String -> Model -> String
+conditionIdOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            item.conditionId
+
+        Nothing ->
+            ""
+
+
+assuranceOf : String -> Model -> String
+assuranceOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            assuranceRequirementName item.assuranceRequirement
+
+        Nothing ->
+            ""
+
+
+chargedOf : String -> Model -> List String
+chargedOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            item.chargedRoundIds
+
+        Nothing ->
+            []
+
+
+yieldCountOf : String -> Model -> Int
+yieldCountOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            item.yieldCount
+
+        Nothing ->
+            -1
+
+
+stateOf : String -> Model -> String
+stateOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            workStateName item.state
+
+        Nothing ->
+            "missing"
+
+
+childIdsOf : String -> Model -> List String
+childIdsOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            item.childItemIds
+
+        Nothing ->
+            []
+
+
+childParentOf : String -> Model -> Maybe String
+childParentOf itemId model =
+    case findItem itemId model of
+        Just item ->
+            item.parentItemId
+
+        Nothing ->
+            Nothing
+
+
 suite : Test
 suite =
     describe "Task Work Ledger transition kernel"
@@ -245,6 +326,12 @@ suite =
         , t23_eightRoundsDriveSchedulingBoundary
         , t24_roundReplayIsNotDoubleCharged
         , t25_receiptMustAnswerTheAuthorizedCondition
+        , t26_decompositionHandoffReleasesOwnership
+        , t26b_handoffProducesNoSchedulingEvent
+        , t27_nestedDecompositionHandoff
+        , t28_breakdownOfInactiveItemPreservesOwner
+        , t29_emptyAndIneligibleBreakdownPreserveOwnership
+        , t30_refusedBreakdownIsInert
         ]
 
 
@@ -1046,5 +1133,283 @@ t25_receiptMustAnswerTheAuthorizedCondition =
 
                         other ->
                             Expect.fail ("expected a request mismatch refusal, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+
+-- ---------------------------------------------------------------------------
+-- ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 (W2 / W4) — ownership handoff
+-- ---------------------------------------------------------------------------
+
+
+{-| T26 (W4-A) — a successful breakdown of the CURRENTLY ACTIVE root establishes
+the decomposition handoff: the root stops owning the execution quantum and the
+quantum is reset, while the parent obligation, its condition identity, its
+assurance class, its state and every charged round identity are conserved.
+-}
+t26_decompositionHandoffReleasesOwnership : Test
+t26_decompositionHandoffReleasesOwnership =
+    test "T26 active root breakdown releases execution ownership" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> recordRoundStep "root" "r-1"
+                        |> recordRoundStep "root" "r-2"
+                        |> recordRoundStep "root" "r-3"
+
+                after =
+                    before
+                        |> breakdownStep "root" [ childSpec "c1" "root", childSpec "c2" "root" ]
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Just "root") before.activeItemId
+                , \_ -> Expect.equal 3 before.quantum.roundsUsed
+                -- THE HANDOFF: ownership released, quantum reset.
+                , \_ -> Expect.equal Nothing after.activeItemId
+                , \_ -> Expect.equal 0 after.quantum.roundsUsed
+                , \_ -> Expect.equal before.quantum.roundLimit after.quantum.roundLimit
+                -- The parent still owes everything it owed.
+                , \_ -> Expect.equal "in_progress" (stateOf "root" after)
+                , \_ -> Expect.equal (conditionIdOf "root" before) (conditionIdOf "root" after)
+                , \_ -> Expect.equal (assuranceOf "root" before) (assuranceOf "root" after)
+                , \_ -> Expect.equal [ "r-1", "r-2", "r-3" ] (chargedOf "root" after)
+                , \_ -> Expect.equal (chargedOf "root" before) (chargedOf "root" after)
+                -- No fabricated quantum event: a release is not a yield.
+                , \_ -> Expect.equal (yieldCountOf "root" before) (yieldCountOf "root" after)
+                , \_ -> Expect.equal 0 (yieldCountOf "root" after)
+                -- The children were committed under the released parent.
+                , \_ -> Expect.equal [ "c1", "c2" ] (childIdsOf "root" after)
+                , \_ -> Expect.equal [ "root", "i1", "c1", "c2" ] (mandatoryOutstanding after)
+                -- A release is not completion.
+                , \_ ->
+                    case effectOf EvaluateCompletion after of
+                        HoldParentCompletion _ (UnfinishedMandatoryItems _) ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected a completion hold, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T26b — the committed effect of the handoff is an ordinary persistence
+prediction (NOT a scheduling event), the released parent can no longer be
+charged, and the scoped child can take the quantum starting from zero.
+-}
+t26b_handoffProducesNoSchedulingEvent : Test
+t26b_handoffProducesNoSchedulingEvent =
+    test "T26b the handoff is a persistence prediction, not a scheduling event" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> recordRoundStep "root" "r-1"
+
+                after =
+                    before |> breakdownStep "root" [ childSpec "c1" "root" ]
+
+                selected =
+                    after |> selectStep "c1"
+            in
+            Expect.all
+                [ \_ ->
+                    case
+                        effectOf
+                            (ProposeBreakdown
+                                { expectRevision = before.revision
+                                , parentItemId = "root"
+                                , items = [ childSpec "c1" "root" ]
+                                }
+                            )
+                            before
+                    of
+                        PersistSnapshot revision _ ->
+                            Expect.equal (before.revision + 1) revision
+
+                        other ->
+                            Expect.fail ("expected a persist prediction, got " ++ Debug.toString other)
+                , \_ ->
+                    case
+                        effectOf
+                            (RecordRound { expectRevision = after.revision, itemId = "root", roundId = "r-2" })
+                            after
+                    of
+                        RefuseTransition (InactiveItemExecution "root") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected an inactive-execution refusal, got " ++ Debug.toString other)
+                , \_ -> Expect.equal (Just "c1") selected.activeItemId
+                , \_ -> Expect.equal "in_progress" (stateOf "c1" selected)
+                , \_ -> Expect.equal 0 selected.quantum.roundsUsed
+                , \_ -> Expect.equal [ "r-1" ] (chargedOf "root" selected)
+                ]
+                ()
+
+
+{-| T27 (W4-B) — the same principle for an ACTIVE NESTED item, whose nested
+decomposition state is preserved.
+-}
+t27_nestedDecompositionHandoff : Test
+t27_nestedDecompositionHandoff =
+    test "T27 active nested item releases ownership on decomposition" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> breakdownStep "root" [ childSpec "c1" "root" ]
+                        |> selectStep "c1"
+                        |> recordRoundStep "c1" "n-1"
+                        |> recordRoundStep "c1" "n-2"
+
+                after =
+                    before |> breakdownStep "c1" [ childSpec "c1a" "c1", childSpec "c1b" "c1" ]
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Just "c1") before.activeItemId
+                -- Same release principle, and the nested state is preserved.
+                , \_ -> Expect.equal Nothing after.activeItemId
+                , \_ -> Expect.equal 0 after.quantum.roundsUsed
+                , \_ -> Expect.equal "decomposed" (stateOf "c1" after)
+                , \_ -> Expect.equal [ "c1a", "c1b" ] (childIdsOf "c1" after)
+                , \_ -> Expect.equal (conditionIdOf "c1" before) (conditionIdOf "c1" after)
+                , \_ -> Expect.equal [ "n-1", "n-2" ] (chargedOf "c1" after)
+                , \_ -> Expect.equal (yieldCountOf "c1" before) (yieldCountOf "c1" after)
+                , \_ -> Expect.equal (Just "root") (childParentOf "c1" after)
+                , \_ -> Expect.equal (Just "c1") (childParentOf "c1a" after)
+                ]
+                ()
+
+
+{-| T28 (W4-C) — decomposing a NON-ACTIVE item leaves the unrelated active owner
+and its quantum exactly as they were.
+-}
+t28_breakdownOfInactiveItemPreservesOwner : Test
+t28_breakdownOfInactiveItemPreservesOwner =
+    test "T28 a non-active breakdown preserves the active owner and quantum" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> breakdownStep "root" [ childSpec "c1" "root", childSpec "c2" "root" ]
+                        |> selectStep "c1"
+                        |> recordRoundStep "c1" "c-1"
+
+                after =
+                    before |> breakdownStep "c2" [ childSpec "c2a" "c2" ]
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Just "c1") before.activeItemId
+                , \_ -> Expect.equal (Just "c1") after.activeItemId
+                , \_ -> Expect.equal before.quantum.roundsUsed after.quantum.roundsUsed
+                , \_ -> Expect.equal 1 after.quantum.roundsUsed
+                , \_ -> Expect.equal before.quantum.roundLimit after.quantum.roundLimit
+                , \_ -> Expect.equal [ "c-1" ] (chargedOf "c1" after)
+                , \_ -> Expect.equal "decomposed" (stateOf "c2" after)
+                ]
+                ()
+
+
+{-| T29 (W4-E / W4-F) — two controls that must NOT release ownership:
+
+  - an EMPTY breakdown has no scoped work to hand off to;
+  - a breakdown whose every descendant waits on an undispositioned prerequisite
+    has nothing that could take the quantum, so releasing it would leave the
+    ledger permanently ownerless. Legitimate parent coordination is preserved.
+-}
+t29_emptyAndIneligibleBreakdownPreserveOwnership : Test
+t29_emptyAndIneligibleBreakdownPreserveOwnership =
+    test "T29 empty and ineligible breakdowns preserve parent ownership" <|
+        \_ ->
+            let
+                beforeEmpty =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> recordRoundStep "root" "e-1"
+
+                afterEmpty =
+                    beforeEmpty |> breakdownStep "root" []
+
+                beforeIneligible =
+                    startWith [ itemSpec "g" [] ]
+                        |> selectStep "root"
+                        |> recordRoundStep "root" "f-1"
+
+                afterIneligible =
+                    beforeIneligible
+                        |> breakdownStep "root" [ itemSpec "q1" [ "g" ], itemSpec "q2" [ "g" ] ]
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Just "root") afterEmpty.activeItemId
+                , \_ -> Expect.equal 1 afterEmpty.quantum.roundsUsed
+                , \_ -> Expect.equal [] (childIdsOf "root" afterEmpty)
+                , \_ -> Expect.equal (Just "root") afterIneligible.activeItemId
+                , \_ -> Expect.equal 1 afterIneligible.quantum.roundsUsed
+                , \_ -> Expect.equal [ "q1", "q2" ] (childIdsOf "root" afterIneligible)
+                -- The kernel itself refuses both children: none was eligible.
+                , \_ ->
+                    case
+                        effectOf
+                            (SelectItem { expectRevision = afterIneligible.revision, itemId = "q1" })
+                            afterIneligible
+                    of
+                        RefuseTransition (UnresolvedBlockers "q1") ->
+                            Expect.pass
+
+                        other ->
+                            Expect.fail ("expected unresolved blockers, got " ++ Debug.toString other)
+                ]
+                ()
+
+
+{-| T30 (W4-D) — a REFUSED breakdown changes nothing at all: the committed model
+is the input model and no ownership release is invented.
+-}
+t30_refusedBreakdownIsInert : Test
+t30_refusedBreakdownIsInert =
+    test "T30 a refused breakdown leaves the model byte-identical" <|
+        \_ ->
+            let
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> recordRoundStep "root" "x-1"
+
+                attempt parentId specs =
+                    firstModel
+                        (apply
+                            (ProposeBreakdown
+                                { expectRevision = before.revision
+                                , parentItemId = parentId
+                                , items = specs
+                                }
+                            )
+                            before
+                        )
+
+                unknownParent =
+                    attempt "nope" [ childSpec "z1" "nope" ]
+
+                cyclic =
+                    attempt "root" [ itemSpec "z1" [ "z2" ], itemSpec "z2" [ "z1" ] ]
+
+                oversized =
+                    attempt "root"
+                        (List.map (\n -> childSpec ("b" ++ String.fromInt n) "root") (List.range 1 13))
+            in
+            Expect.all
+                [ \_ -> Expect.equal before unknownParent
+                , \_ -> Expect.equal before cyclic
+                , \_ -> Expect.equal before oversized
+                , \_ -> Expect.equal (Just "root") unknownParent.activeItemId
+                , \_ -> Expect.equal (Just "root") cyclic.activeItemId
+                , \_ -> Expect.equal (Just "root") oversized.activeItemId
+                , \_ -> Expect.equal [ "x-1" ] (chargedOf "root" unknownParent)
                 ]
                 ()
