@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-TYPECHECK",
+  "kind": "file",
+  "title": "apps/vscode typecheck (tsc --noEmit) exit 0",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/06-typecheck.txt",
+  "sha256": "cc8a7fda226bb5da06de15e4cc12b2670add5b6120e6584547678350c7cdd2ea",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 17,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

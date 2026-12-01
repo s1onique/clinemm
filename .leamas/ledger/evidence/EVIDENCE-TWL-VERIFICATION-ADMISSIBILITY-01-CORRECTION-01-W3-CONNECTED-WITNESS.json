@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-W3-CONNECTED-WITNESS",
+  "kind": "file",
+  "title": "W3 connected production witness: real boundary, evidence location, future artifact admitted, real run_commands creates it, real verifier verifies; plus ablation, cross-session and restore (4 tests)",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/05-connected-witness-bridge.txt",
+  "sha256": "b87893e08a7bed9368150432a7afa84377ee1da36861544d922b5ae2fa2812ea",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3797,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-W1-RED-GREEN",
+  "kind": "file",
+  "title": "W1 malformed observation authority RED (5 failed at reviewed head) / GREEN (9 passed after repair)",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/02-w1-green-after-repair.txt",
+  "sha256": "a88eec9f41d87a152bca9a4ca8d1b88c5d7ab601b43830129bdbfe4567c2e36d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1063,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

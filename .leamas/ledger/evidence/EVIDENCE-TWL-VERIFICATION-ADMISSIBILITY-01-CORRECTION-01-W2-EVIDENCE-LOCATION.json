@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-W2-EVIDENCE-LOCATION",
+  "kind": "file",
+  "title": "W2/W1/W5 TWL base suites: 23 files / 226 tests pass",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/04-twl-base-suites.txt",
+  "sha256": "022153280f07f5fdc15646accf7649e3a39b504c9ea8a053b30277e4343a9156",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 80647,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

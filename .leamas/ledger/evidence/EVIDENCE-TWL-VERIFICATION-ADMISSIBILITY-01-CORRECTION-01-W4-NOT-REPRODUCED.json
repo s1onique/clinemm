@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-W4-NOT-REPRODUCED",
+  "kind": "file",
+  "title": "W4 (W6A) failed-verification ownership discriminator: NOT_REPRODUCED (bounded 3-turn ownerless grace, same-item re-ownership, instruction delivered, rounds resumed)",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/03-w4-not-reproduced.txt",
+  "sha256": "249249b2bf7d8ebe34fa75035398bbc6eb755bacb36c2524a6041290ede62b87",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 145,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "ENTRY_HEAD equals REVIEWED_HEAD d8cf47bd and tracked tree clean at entry",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/00-source-identity.txt",
+  "sha256": "0cef74d242e433b508633b5e90d8ff15388a052495b7eabd8b4fb304473d6bdb",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 269,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

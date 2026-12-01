@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-PATH-AUTHORITY",
+  "kind": "file",
+  "title": "Relevant path-authority suites: temporaryExternalPathAuthorities 58 tests + cross-instance 13 tests pass",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/08-path-authority.txt",
+  "sha256": "cd35da3cbf130dff80b8c8b9e699a1caa095ba2dffe8e97bcdfa3e0a41d4414d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1315,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

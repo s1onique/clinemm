@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-W1-RED-ON-REVIEWED-HEAD",
+  "kind": "file",
+  "title": "W1 RED: 5 of 9 controls fail against the reviewed head d8cf47bd (string-grant character iteration, object grant throwing, partial array acceptance, relative roots)",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/01-w1-red-against-reviewed-head.txt",
+  "sha256": "0ed1f78d2214679ab740bdc9f773b0d9530b5a7b0a2dc60a6e4a20ddd1f6a35f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 7803,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}

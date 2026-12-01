@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-REPORT",
+  "kind": "file",
+  "title": "Correction report: W0-W6 executed vs skipped controls and terminal disposition PASS_PRODUCTION_VERIFICATION_AUTHORITY_REPAIRED",
+  "relative_path": ".factory/evidence/TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01/09-REPORT.md",
+  "sha256": "c7dd5f9fc404e81a822aad3a27e16d688daf47f008d4f7b1f7213bab64891699",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 11764,
+  "source_head": "97d657f788e7462a22a75d0ddf9ee5e42d968312",
+  "verified": true
+}
