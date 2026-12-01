@@ -1,0 +1,47 @@
+W3 — EVIDENCE SUBJECT CORRECTION (native FWL operations only)
+captured_at_utc: 2026-12-01T02:14:06Z
+
+FINDING
+  Every FVOR-01 addendum receipt was recorded with -source-head <ENTRY_HEAD>,
+  including the GREEN receipts that were executed against the CORRECTED working tree.
+  ENTRY_HEAD is therefore not the execution subject of nine of the eleven receipts:
+  the corrected source is commit ed62cfc16 (verified: its committed blob of
+  session-host.ts is 19257b45..., the sha256 the GREEN receipt itself records).
+
+CORRECTION (withdraw + re-add; bytes and artifact paths preserved)
+
+  correct as recorded (subject IS the entry head):
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-ENTRY-HEAD          -> e32fead29
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-RED              -> e32fead29  (RED probe ran against the entry implementation)
+
+  withdrawn and re-bound to the corrected commit:
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TWL-SUITES  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TYPECHECK  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-LINT-FORMAT  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY  -> withdrawn
+    EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT  -> withdrawn
+
+  re-added as *-SOURCE-BOUND, same artifact path and byte size, source-head = the
+  corrected commit, publication-head = the commit that published the artifact:
+
+    Q1-GREEN               source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/03-q1-green-observation-identity.txt
+    Q1-ABLATION            source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/04-q1-ablation-run-identity-only.txt
+    TWL-SUITES             source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/05-twlsuites-green.txt
+    CONNECTED-BRIDGE       source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/06-connected-bridge-witnesses.txt
+    TYPECHECK              source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/07-typecheck.txt
+    BRIDGE-BASELINE        source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/08-bridge-typecheck-baseline.txt
+    LINT-FORMAT            source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/09-lint-format.txt
+    SOURCE-IDENTITY        source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/10-source-identity.txt
+    REPORT                 source_head=ed62cfc1626ab3d4eee0c591597addd94bc20648 publication_head=8b66e616a33338fad29252fe15f4d71d4534a3d8 path=.factory/evidence/ACT-CLINEMM-TWL-FVOR-01/11-REPORT.md
+
+CONSERVATION
+  - the withdrawn records are retained (withdrawn, not deleted): their bytes, ids,
+    sha256 and paths are unchanged - see the M (modified) records under
+    .leamas/ledger/evidence/;
+  - no artifact file was rewritten: every re-added record uses the SAME path, sha256
+    and byte size as the withdrawn one;
+  - nothing was hand-edited: the mutations are leamas ledger evidence withdraw/add.

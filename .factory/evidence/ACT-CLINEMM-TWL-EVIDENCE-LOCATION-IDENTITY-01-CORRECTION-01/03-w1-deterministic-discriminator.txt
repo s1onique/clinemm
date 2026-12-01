@@ -1,0 +1,24 @@
+W1 — DETERMINISTIC IDENTITY-PROVIDER DISCRIMINATOR
+subject: apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts
+
+The differential applies the REVIEWED-HEAD rule and the CORRECTED rule to the SAME
+fabricated recycled identity, so no allocator behaviour is required:
+
+	test("DIFFERENTIAL: a recycled identity satisfies the reviewed-head rule and is refused by the corrected rule", () => {
+		// Fabricated: grant A pinned {7,42}; its directory was removed; a DIFFERENT
+		// directory was created at the same pathname and the allocator handed it the
+		// same {device, inode}.
+		const recorded = { device: 7, inode: 42 }
+		const recycled = { device: 7, inode: 42 }
+		// The head rule has nothing else to look at, so it authorizes the replacement.
+		expect(reviewedHeadRuleAuthorizes(recorded, recycled)).toBe(true)
+		// The corrected rule refuses: no pinned descriptor is that object any more.
+		expect(evidenceEntryIsSameIncarnation(recorded, recycled, null)).toBe(false)
+		// And when a descriptor IS held, it must still BE that object.
+		expect(evidenceEntryIsSameIncarnation(recorded, recycled, { device: 7, inode: 99 })).toBe(false)
+	})
+
+--- execution ---
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts (4 tests) 5ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts (24 tests) 24ms
+      Tests  28 passed (28)

@@ -1,0 +1,47 @@
+W1/W2 — RED AT THE REVIEWED HEAD IMPLEMENTATION
+subject: apps/vscode/src/sdk/task-work-ledger/evidence-location.ts restored from REVIEWED_HEAD e32fead29 (sha256 026421a0...)
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+result: 5 failed | 19 passed  (every predecessor control A/B/C/D still GREEN)
+
+     ✓ is created by the host, inside the EXISTING session data directory, bound to the session id 3ms
+     ✓ is SEPARATE from the internal session/runtime files 1ms
+     ✓ cross-session isolation: one session's grant does not observe another's evidence 2ms
+     ✓ is STABLE across restore: reopening rediscovers the same directory and its artifacts 1ms
+     ✓ is refused when it would land inside the audited repository 1ms
+     ✓ refuses an unusable session identity instead of sanitizing it 1ms
+     ✓ refuses a session data directory that is not an absolute location 0ms
+     ✓ the grant names exactly ONE directory — not the session data dir, /tmp or $HOME 1ms
+     ✓ A — refuses a cross-session alias and cannot observe the other session's artifact 2ms
+     ✓ B — refuses an alias onto an INTERNAL session directory 1ms
+     ✓ C — a removed, replaced or retargeted directory confers no authority 2ms
+     ✓ D — a refusal creates nothing in the audited workspace 1ms
+     ✓ a legitimate platform alias of the session-data path is honoured, not relocated 1ms
+     ✓ a not-yet-existing session-data directory is created exactly where it was configured 1ms
+     ✓ an ordinary artifact is created and verified through the existing live grant 1ms
+     × session deletion removes the session-outlived evidence directory and never follows a link 5ms
+     ✓ a legitimate restore after cleanup rediscovers a NEW session-bound directory 1ms
+     ✓ deletion and recreation BETWEEN two observations cannot resurrect the grant 1ms
+     ✓ deletion OBSERVED before the recreation also ends the authority permanently 1ms
+     × a refused admission cannot authorize deleting pre-existing contents 1ms
+     × an adopted pre-existing directory is observed but never deleted 2ms
+     ✓ another session's evidence and this session's runtime data survive 1ms
+     × a host-created entry is cleaned by the session lifecycle and the grant is revoked for ever 1ms
+     × a filesystem refusal is reported as failure, not as absence 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 19 passed (24)
+
+--- failures in detail ---
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts > W1/W3 — session-directory identity (ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01) > session deletion removes the session-outlived evidence directory and never follows a link
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+Received: "removed"
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts > W2 — deletion authority > a refused admission cannot authorize deleting pre-existing contents
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+Received: "removed"
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts > W2 — deletion authority > an adopted pre-existing directory is observed but never deleted
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+Received: "removed"
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts > W2 — deletion authority > a host-created entry is cleaned by the session lifecycle and the grant is revoked for ever
+TypeError: location.dispose is not a function
+ FAIL  src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts > W2 — deletion authority > a filesystem refusal is reported as failure, not as absence
+AssertionError: expected 'absent' to be 'failed' // Object.is equality
+Received: "absent"

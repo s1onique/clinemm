@@ -1,0 +1,7 @@
+BRIDGE TYPECHECK WITH THE FROZEN DIAGNOSTIC BASELINE
+command: bun run check-types:c2-4-c-bridge
+
+[check-types-bridge-with-baseline] OK — 5 diagnostic(s) match the frozen baseline.
+
+--- baseline file untouched ---
+  (empty = no change)

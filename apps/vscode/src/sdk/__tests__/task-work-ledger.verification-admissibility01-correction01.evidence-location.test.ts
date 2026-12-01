@@ -24,7 +24,12 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, describe, expect, test } from "vitest"
-import { openTWLEvidenceLocation, removeTWLEvidenceLocation } from "../task-work-ledger/evidence-location"
+import * as evidenceLocationModule from "../task-work-ledger/evidence-location"
+
+// The two functions that exist at the REVIEWED head as well, so this suite can be
+// executed against that implementation for a RED/GREEN differential.
+const { openTWLEvidenceLocation, removeTWLEvidenceLocation } = evidenceLocationModule
+
 import {
 	defaultVerificationDeps,
 	pathWithinRoots,
@@ -43,6 +48,10 @@ function tempRoot(label: string): string {
 }
 
 afterEach(() => {
+	// Descriptors are a real resource: return every pin the suite opened. Absent
+	// at the reviewed head, where the module held none, so this suite still runs
+	// against that implementation for the differential.
+	;(evidenceLocationModule as { closeTWLEvidenceLocationGrants?: () => void }).closeTWLEvidenceLocationGrants?.()
 	while (tempRoots.length > 0) {
 		fs.rmSync(tempRoots.pop() as string, { recursive: true, force: true })
 	}
@@ -393,12 +402,17 @@ describe("W1/W3 — session-directory identity (ACT-CLINEMM-TWL-EVIDENCE-LOCATIO
 		expect(location.roots()).toEqual([])
 		expect(removeTWLEvidenceLocation({ sessionId: "session-deleted", sessionsDir })).toBe("absent")
 
-		// A LINK occupying the entry is unlinked; its TARGET survives untouched.
+		// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W2): a LINK
+		// occupying the entry is NOT ours — the grant refuses it — so cleanup
+		// REFUSES rather than unlinking somebody else's entry. The target survives
+		// and the disposition is distinguishable from absence.
 		const target = path.join(tempRoot("identity-cleanup-target"), "keep")
 		fs.mkdirSync(target)
 		fs.writeFileSync(path.join(target, "keep.txt"), "KEEP\n", "utf8")
-		fs.symlinkSync(target, path.join(sessionsDir, "session-linked.evidence"))
-		expect(removeTWLEvidenceLocation({ sessionId: "session-linked", sessionsDir })).toBe("removed")
+		const linkPath = path.join(sessionsDir, "session-linked.evidence")
+		fs.symlinkSync(target, linkPath)
+		expect(removeTWLEvidenceLocation({ sessionId: "session-linked", sessionsDir })).toBe("refused_not_owned")
+		expect(fs.lstatSync(linkPath).isSymbolicLink()).toBe(true)
 		expect(fs.readFileSync(path.join(target, "keep.txt"), "utf8")).toBe("KEEP\n")
 	})
 
@@ -419,5 +433,191 @@ describe("W1/W3 — session-directory identity (ACT-CLINEMM-TWL-EVIDENCE-LOCATIO
 		)
 		// The OLD grant stays revoked: a fresh grant is authority, continuity is not.
 		expect(before.roots()).toEqual([])
+	})
+})
+
+/**
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W1) —
+ * SEQUENTIAL GRANT INCARNATION CONSERVATION.
+ *
+ * The predecessor repair compared the pathname's `(device, inode)` with numbers
+ * recorded at grant time. Numbers are not an incarnation: delete the directory,
+ * create a DIFFERENT one at the same pathname, and the recorded numbers describe
+ * the replacement.
+ *
+ * The local allocator recycles 0/300 times (measured on this checkout), so the
+ * counterexample cannot be constructed from the real filesystem at all. The
+ * invariant is therefore also expressed as the PURE predicate the production
+ * grant uses, and driven deterministically here: a path identity that presents
+ * the granted numbers still authorizes nothing unless the grant's own pinned
+ * descriptor is that same object.
+ */
+describe("W1 — sequential grant incarnation conservation (real filesystem controls)", () => {
+	test("deletion and recreation BETWEEN two observations cannot resurrect the grant", () => {
+		const sessionsDir = path.join(tempRoot("incarnation-recreate"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-recreate", sessionsDir }))
+		const entry = location.path
+		// Control: the grant observes the directory it pinned.
+		expect(location.roots()).toEqual([entry])
+
+		// ONE deletion+recreation, with NO observation in between.
+		fs.rmSync(entry, { recursive: true, force: true })
+		fs.mkdirSync(entry)
+		const controlled = path.join(entry, "controlled.txt")
+		fs.writeFileSync(controlled, "CONTROLLED\n", "utf8")
+
+		// The incarnation authority did not carry over to the replacement...
+		expect(location.roots()).toEqual([])
+		// ... so the ordinary verifier reads nothing through it, even though the
+		// pathname, the type and the name are all unchanged.
+		expect(verifyItemContract("X", { kind: "artifact_exists", path: controlled }, observations(location.roots)).verdict).toBe(
+			"unverified",
+		)
+		expect(
+			verifyItemContract(
+				"X",
+				{ kind: "artifact_structure", path: controlled, requiredMarkers: ["CONTROLLED"] },
+				observations(location.roots),
+			).verdict,
+		).toBe("unverified")
+	})
+
+	test("deletion OBSERVED before the recreation also ends the authority permanently", () => {
+		const sessionsDir = path.join(tempRoot("incarnation-observed"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-observed", sessionsDir }))
+		const entry = location.path
+		expect(location.roots()).toEqual([entry])
+
+		fs.rmSync(entry, { recursive: true, force: true })
+		// Observed deletion: nothing is authorized from here on.
+		expect(location.roots()).toEqual([])
+		fs.mkdirSync(entry)
+		// Recreating it afterwards changes nothing.
+		expect(location.roots()).toEqual([])
+	})
+})
+
+/**
+ * ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W2) — DELETION
+ * AUTHORITY.
+ *
+ * The predecessor cleanup derived the entry from
+ * `(canonical pathname, session id)` and deleted it recursively. These controls
+ * pin the narrower rule: an entry may be removed only when THIS host created it
+ * and it is still that incarnation. Everything else is a refusal, and every
+ * refusal is distinguishable from both success and absence.
+ */
+describe("W2 — deletion authority", () => {
+	test("a refused admission cannot authorize deleting pre-existing contents", () => {
+		const workspace = tempRoot("deletion-refused")
+		const sessionsDir = path.join(workspace, ".sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		// Pre-existing content at the exact entry name — the host never created it.
+		const preexisting = path.join(sessionsDir, "session-refused.evidence")
+		fs.mkdirSync(preexisting)
+		const userFile = path.join(preexisting, "user-data.txt")
+		fs.writeFileSync(userFile, "USER\n", "utf8")
+
+		// The ADMISSION is refused (evidence would land inside the audited repo).
+		const refused = openTWLEvidenceLocation({
+			sessionId: "session-refused",
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(refused).toMatchObject({ kind: "refused", cause: "evidence_location_inside_audited_repository" })
+
+		// Deletion must not infer ownership from the pathname.
+		expect(removeTWLEvidenceLocation({ sessionId: "session-refused", sessionsDir })).toBe("refused_not_owned")
+		expect(fs.readFileSync(userFile, "utf8")).toBe("USER\n")
+	})
+
+	test("an adopted pre-existing directory is observed but never deleted", () => {
+		const sessionsDir = path.join(tempRoot("deletion-adopted"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const entry = path.join(sessionsDir, "session-adopted.evidence")
+		fs.mkdirSync(entry)
+		const userFile = path.join(entry, "user.txt")
+		fs.writeFileSync(userFile, "USER\n", "utf8")
+
+		// Observation authority over a REAL session-bound directory.
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-adopted", sessionsDir }))
+		expect(location.path).toBe(fs.realpathSync(entry))
+		expect(location.roots()).toEqual([fs.realpathSync(entry)])
+
+		// But the host did not CREATE it, so it is not the host's to delete.
+		expect(removeTWLEvidenceLocation({ sessionId: "session-adopted", sessionsDir })).toBe("refused_not_owned")
+		expect(fs.readFileSync(userFile, "utf8")).toBe("USER\n")
+	})
+
+	test("another session's evidence and this session's runtime data survive", () => {
+		const sessionsDir = path.join(tempRoot("deletion-isolation"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const sessionA = granted(openTWLEvidenceLocation({ sessionId: "session-A", sessionsDir }))
+		const sessionB = granted(openTWLEvidenceLocation({ sessionId: "session-B", sessionsDir }))
+		fs.writeFileSync(path.join(sessionA.path, "a.txt"), "A\n", "utf8")
+		const artifactB = path.join(sessionB.path, "b.txt")
+		fs.writeFileSync(artifactB, "B\n", "utf8")
+
+		// The session's own runtime data, next to the evidence entry.
+		const internalSessionDir = path.join(sessionsDir, "session-A")
+		fs.mkdirSync(internalSessionDir)
+		const internalFile = path.join(internalSessionDir, "state.json")
+		fs.writeFileSync(internalFile, '{"internal":true}\n', "utf8")
+		const sidecar = twlSnapshotPath(fs.realpathSync(sessionsDir), "session-A")
+		fs.writeFileSync(sidecar, '{"status":"initialized"}\n', "utf8")
+
+		expect(removeTWLEvidenceLocation({ sessionId: "session-A", sessionsDir })).toBe("removed")
+		expect(fs.existsSync(sessionA.path)).toBe(false)
+		// Another session's evidence is untouched...
+		expect(fs.readFileSync(artifactB, "utf8")).toBe("B\n")
+		expect(sessionB.roots()).toEqual([sessionB.path])
+		// ... as is this session's runtime data.
+		expect(fs.readFileSync(internalFile, "utf8")).toBe('{"internal":true}\n')
+		expect(fs.readFileSync(sidecar, "utf8")).toBe('{"status":"initialized"}\n')
+
+		// Idempotent, and the dispositions stay distinguishable.
+		expect(removeTWLEvidenceLocation({ sessionId: "session-A", sessionsDir })).toBe("absent")
+		expect(removeTWLEvidenceLocation({ sessionId: "session-never-granted", sessionsDir })).toBe("absent")
+	})
+
+	test("a host-created entry is cleaned by the session lifecycle and the grant is revoked for ever", () => {
+		const sessionsDir = path.join(tempRoot("deletion-owned"), "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir }))
+		fs.writeFileSync(path.join(location.path, "phase0.txt"), "PHASE0-ENTRY\n", "utf8")
+
+		// The session-deletion lifecycle disposes the binding (which releases the
+		// pin) BEFORE cleanup runs, and cleanup still establishes ownership.
+		location.dispose()
+		expect(location.roots()).toEqual([])
+
+		expect(removeTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir })).toBe("removed")
+		expect(fs.existsSync(location.path)).toBe(false)
+		// Revoked grants remain revoked: a directory re-created at the same
+		// pathname is NOT authorized by the deleted grant, and is not deleted either.
+		fs.mkdirSync(location.path)
+		expect(location.roots()).toEqual([])
+		expect(removeTWLEvidenceLocation({ sessionId: "session-owned", sessionsDir })).toBe("refused_not_owned")
+	})
+
+	test("a filesystem refusal is reported as failure, not as absence", () => {
+		if (process.platform === "win32") return
+		const parent = tempRoot("deletion-failure")
+		const sessionsDir = path.join(parent, "sessions")
+		fs.mkdirSync(sessionsDir, { recursive: true })
+		const location = granted(openTWLEvidenceLocation({ sessionId: "session-failure", sessionsDir }))
+		// The pin is still live: deletion works from the grant RECORD, exactly as
+		// the session lifecycle needs it to.
+		// Make the PARENT read-only: the entry still is what the grant created, but
+		// the deletion itself must fail and must say so.
+		fs.chmodSync(sessionsDir, 0o500)
+		try {
+			expect(removeTWLEvidenceLocation({ sessionId: "session-failure", sessionsDir })).toBe("failed")
+		} finally {
+			fs.chmodSync(sessionsDir, 0o700)
+		}
+		expect(fs.statSync(location.path).isDirectory()).toBe(true)
 	})
 })

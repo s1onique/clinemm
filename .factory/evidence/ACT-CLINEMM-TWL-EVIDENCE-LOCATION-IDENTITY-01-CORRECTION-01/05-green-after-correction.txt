@@ -1,0 +1,8 @@
+GREEN AFTER THE BOUNDED CORRECTION
+command: bunx vitest run --config vitest.config.ts <evidence-location suite> <incarnation discriminator>
+
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts (4 tests) 5ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts (24 tests) 26ms
+      Tests  28 passed (28)
+
+controls in the evidence-location suite: 24

@@ -1,0 +1,6 @@
+LINT + FORMAT (touched files)
+command: bunx biome check src/sdk/task-work-ledger/evidence-location.ts src/sdk/task-work-ledger/session-host.ts src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+
+  × Some errors were emitted while running checks.
+  
+

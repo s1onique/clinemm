@@ -1,0 +1,40 @@
+SOURCE IDENTITY — the exact qualified source subject
+captured_at_utc: 2026-12-01T02:13:58Z
+ENTRY_HEAD: 8b66e616a33338fad29252fe15f4d71d4534a3d8
+
+--- changed/added files (whole tree) ---
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-LINT-FORMAT.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TWL-SUITES.json
+   M .leamas/ledger/evidence/EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TYPECHECK.json
+   M .leamas/ledger/items/EPIC-CLINEMM-IECR__REC-06.json
+   M apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+   M apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+   M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  ?? .factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/
+  ?? apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts
+
+--- diffstat (source only) ---
+   ...bility01-correction01.evidence-location.test.ts | 208 +++++++++-
+   .../src/sdk/task-work-ledger/evidence-location.ts  | 423 ++++++++++++++++++---
+   .../src/sdk/task-work-ledger/session-host.ts       |   8 +-
+   3 files changed, 583 insertions(+), 56 deletions(-)
+
+--- sha256 of every touched source file ---
+  7d0efb09082a5c35b5b37938beedede474107f8a85be11fb707ef4fa4fa3918d  apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+  7de9a6a7742b1899b56b1fa64bca4579275ba8bdaf44e7998ec0896c30ad8c87  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  51231f928fd969c3d30b978447456eeaca6a703b5b570386d1a7aa11c27d69aa  apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts
+  75f643c43eb1d655a4aae402ee9d6c87d9f5572d4ebc8245b3ffff552f0be66d  apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+
+--- NOT touched (explicitly conserved) ---
+  Elm kernel + elm app:             0
+   (0 = no kernel/transition change)
+  bridge diagnostic baseline:       0
+   (0 = no baseline refresh)
+  sdk-task-history deletion seam:   0
+   (0 = the EXISTING lifecycle call site is unchanged; the rule inside it narrowed)

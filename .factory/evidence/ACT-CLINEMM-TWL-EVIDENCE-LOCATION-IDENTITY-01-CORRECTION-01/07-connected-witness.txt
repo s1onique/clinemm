@@ -1,0 +1,9 @@
+CONNECTED LIFECYCLE WITNESS (real AgentRuntime + LocalRuntimeHost, bridge config)
+command: bunx vitest run --config vitest.config.c2-4-c-bridge.ts src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+
+ ✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts (5 tests) 1343ms
+      Tests  5 passed (5)
+
+The witness attaches TWL for every act session, so it exercises the PINNED grant end
+to end: open at the identity boundary, observation during host verification, and
+disposal on binding disposal.

@@ -31,7 +31,7 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
-import { openTWLEvidenceLocation } from "./evidence-location"
+import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
@@ -568,6 +568,12 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	const binding = registry.get(sessionId)
 	const wasRequired = requirement.get(sessionId)?.required === true
 	clearSchedulingState(sessionId)
+	// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W1): the
+	// evidence grant pins a directory descriptor, so disposal is where that
+	// descriptor is returned. The grant record (identity + ownership) is retained:
+	// revocation ends observation authority, it does not erase what the host
+	// created, which the session-deletion lifecycle still needs.
+	disposeTWLEvidenceLocationGrant(sessionId)
 	if (!binding) {
 		if (wasRequired) {
 			requirement.set(sessionId, { required: true, reason: "binding_absent_after_required" })

@@ -1,0 +1,20 @@
+ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 / W0 ENTRY
+captured_at_utc: 2026-12-01T02:13:20Z
+ENTRY_HEAD: 8b66e616a33338fad29252fe15f4d71d4534a3d8
+REVIEWED_HEAD: e32fead29019767d2685e952abcfb0a4782a43a2
+reviewed head is an ancestor of entry head: yes
+tracked_cleanliness_at_entry: (empty - verified before any edit)
+authority_mode: LEDGER_AUTHORITATIVE (AGENTS.md)
+ledger_validate:
+ledger validation PASSED
+
+--- the reviewed implementation IS the entry implementation ---
+apps/vscode/src/sdk/task-work-ledger/evidence-location.ts @ reviewed head: 026421a03015611884e96dca4b070012f16eb4c797754a7e7d159f1f741a3d5a
+apps/vscode/src/sdk/task-work-ledger/evidence-location.ts @ entry head:    026421a03015611884e96dca4b070012f16eb4c797754a7e7d159f1f741a3d5a
+  (identical above = the reviewed implementation is exactly what this ACT corrects)
+
+--- predecessor counterexamples A/B/C/D: witnesses PRESERVED ---
+  test( occurrences at entry head: 17
+  test( occurrences now:            24
+  removed predecessor tests:
+    (nothing listed = no predecessor control was removed)

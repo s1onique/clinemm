@@ -1,0 +1,19 @@
+W1 — ALLOCATOR PROBE: the counterexample is not constructible on this filesystem
+subject: node probe (/tmp/evloc-probe.mjs), no production code involved
+
+A) allocator recycling WITHOUT a pin: 0/300 recreated directories kept the old inode
+B) descriptor opened: path ino 498586593 == fstat ino 498586593 -> true
+C) after removing the directory the descriptor is still valid: fstat ino 498586593
+D) recreated directory ino 498586594; identical to the recycled predecessor? false; identical to the PINNED object? false
+platform: darwin 23.6.0  node: v26.0.0
+
+INTERPRETATION
+  (A) the reviewed-head check compares NUMBERS, so its correctness depends on the
+      allocator never recycling a directory inode. Measured: it never does here,
+      which means a real-filesystem test cannot demonstrate the defect at all.
+  (B) an open directory descriptor reports the pinned identity.
+  (C) the descriptor SURVIVES removal of the entry — the object is still allocated.
+  (D) a directory re-created at the same pathname CANNOT obtain the pinned
+      identity: the pinned inode is still allocated to the held descriptor.
+  => the pin is an allocator-independent discriminator, and the pure predicate
+     (03) is the deterministic supplement the ACT requires.
