@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-REPORT",
+  "kind": "file",
+  "title": "ACT report: destructive authority conserved; disposition PASS_DESTRUCTIVE_AUTHORITY_CONSERVED",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/12-REPORT.md",
+  "sha256": "d5de554bcef36b089037da4927394b62a0a93e338dc898d9be456125a4622cc0",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 6509,
+  "source_head": "7ce51bf26ae346ffc004fd3a80404ee669bf0400",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

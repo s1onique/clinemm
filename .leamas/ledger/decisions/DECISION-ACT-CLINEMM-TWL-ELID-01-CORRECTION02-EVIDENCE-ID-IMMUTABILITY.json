@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-ELID-01-CORRECTION02-EVIDENCE-ID-IMMUTABILITY",
+  "title": "Evidence ids are immutable: an execution-subject correction is a withdraw plus a distinctly identified re-add",
+  "rationale": "The ledger refuses to re-create an evidence id after it is withdrawn ('record already exists'), so a binding cannot be repaired in place. The conserved procedure, used for the two mis-bound CORRECTION-01 records, is: withdraw the wrong association with an operator note, then add a NEW record whose identity carries a distinguishing suffix and whose artifact path, sha256, byte size and publication_head are IDENTICAL to the withdrawn one; only source_head changes. Withdrawn records are retained with their bytes, ids and digests intact, so the history of the mistake stays visible and nothing is rewritten. Corollary for artifacts: an evidence artifact must be byte-identical to the commit named as its publication_head, so a receipt that needs re-wording is either re-published (with its own publication identity) or superseded by a ledger decision - it must never be silently edited after publication. That is why the superseding lint receipt is a NEW artifact (CORRECTION-02 09-lint-format.txt) while the contradictory CORRECTION-01 receipt is preserved byte-for-byte.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

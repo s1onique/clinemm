@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 188,
+  "revision": 208,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -651,22 +651,12 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-ENTRY-HEAD",
-      "quality": "verified",
-      "class": "structural"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W1-ALLOCATOR-PROBE",
       "quality": "verified",
       "class": "structural"
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W1-DISCRIMINATOR",
-      "quality": "verified",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-RED",
       "quality": "verified",
       "class": "structural"
     },
@@ -714,6 +704,76 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-REPORT",
       "quality": "verified",
       "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-RED",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-GREEN",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-ABLATION",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-CONNECTED-BRIDGE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-BRIDGE-BASELINE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-LINT-FORMAT-SUPERSEDING",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-REPORT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-RED-SOURCE-BOUND",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-ENTRY-HEAD-SOURCE-BOUND",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-SUBJECT-BINDINGS-SOURCE-BOUND",
+      "quality": "verified",
+      "class": "structural"
     }
   ],
   "provenance": {
@@ -725,6 +785,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01",
-  "correction_note": "source-subject correction (W3): this receipt was executed against the CORRECTED working tree, which is commit ed62cfc16; its ENTRY_HEAD binding was wrong"
+  "correction_actor": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02",
+  "correction_note": "the corrected bytes were never published: the artifact is kept byte-identical to the publication commit, so this association is withdrawn and the published artifact is bound instead"
 }

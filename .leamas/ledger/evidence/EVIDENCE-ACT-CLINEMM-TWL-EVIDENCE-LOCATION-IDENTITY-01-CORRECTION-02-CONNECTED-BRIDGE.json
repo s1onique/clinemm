@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-CONNECTED-BRIDGE",
+  "kind": "file",
+  "title": "Both connected TWL bridge suites green (9/9 and 4/4)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/06-connected-bridge.txt",
+  "sha256": "16a6d05e3762822bc8f1a648c59b39e2b3bf23d72eff5dc8da5a175df68d9c31",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 646,
+  "source_head": "7ce51bf26ae346ffc004fd3a80404ee669bf0400",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

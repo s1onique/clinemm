@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-BRIDGE-BASELINE",
+  "kind": "file",
+  "title": "Bridge typecheck against the unchanged frozen baseline (5 diagnostics, not refreshed)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/08-bridge-baseline.txt",
+  "sha256": "6d452bc82d4f0d7b2abcb66bddc9df886973e1503664e5bb2fb085b3356e487f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 562,
+  "source_head": "7ce51bf26ae346ffc004fd3a80404ee669bf0400",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

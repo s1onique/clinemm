@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-SUBJECT-BINDINGS",
+  "kind": "file",
+  "title": "Execution-subject bindings: RED, GREEN, ablation and publication distinct; two predecessor bindings corrected",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/11-evidence-subject-bindings.txt",
+  "sha256": "96851f31f9e510b88db63778c0da7e37747c2d3f57c8074a4ab89e0cbab6803b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 3291,
+  "source_head": "7ce51bf26ae346ffc004fd3a80404ee669bf0400",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

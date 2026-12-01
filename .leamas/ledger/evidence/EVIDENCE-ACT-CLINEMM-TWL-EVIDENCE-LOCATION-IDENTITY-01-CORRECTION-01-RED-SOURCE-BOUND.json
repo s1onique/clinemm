@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-RED-SOURCE-BOUND",
+  "kind": "file",
+  "title": "W1/W2 RED at the reviewed head (source-bound): 5 failed, every predecessor control GREEN",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/04-red-at-reviewed-head.txt",
+  "sha256": "7c85ab2d4793e66cac2d128ed6c1338a63f4637905a0648e7df251b6f72b215b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4180,
+  "source_head": "e32fead29019767d2685e952abcfb0a4782a43a2",
+  "publication_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "verified": true
+}

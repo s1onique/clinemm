@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Source identity: 3 files +411/-35; Elm, baseline, session-host and sdk-task-history untouched",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/10-source-identity.txt",
+  "sha256": "ebd1eef22637e019195bb21950f389cc8ac22259c1493adc41813e4bea219844",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1931,
+  "source_head": "7ce51bf26ae346ffc004fd3a80404ee669bf0400",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

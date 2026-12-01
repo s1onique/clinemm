@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-ENTRY-HEAD",
+  "kind": "file",
+  "title": "W0 entry: ENTRY_HEAD == REVIEWED_HEAD, predecessor controls preserved",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/01-entry-head.txt",
+  "sha256": "cca0f2cc21919db4e2694b10208544c3fb27733eeaec2167eac1814f194ec4d3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1353,
+  "source_head": "db26ba20ff914017286e323370756cdbd470bcdd",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

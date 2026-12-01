@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02-RED",
+  "kind": "file",
+  "title": "W1 RED at ENTRY_HEAD: D1 deletion-after-disposal and D2 re-grant laundering reproduced (5 failed / 3 passed)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02/02-w1-red-at-entry-head.txt",
+  "sha256": "9ce66a8ace88e0ec324f4247d1f4aebfce9e2b7bcf504ac1cc0f835cab439728",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 6260,
+  "source_head": "db26ba20ff914017286e323370756cdbd470bcdd",
+  "publication_head": "d3ab4cb34b0850932d72e8a188628b8d99a77c11",
+  "verified": true
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "title": "Evidence-location destructive-authority correction: a held incarnation is required to delete",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_DESTRUCTIVE_AUTHORITY_CONSERVED",
+  "retained_obligation": "pending",
+  "note": "W1/D1: removal checked the incarnation inside 'if (record.pin !== null)', so a DISPOSED grant skipped the check while the retained ownership flag survived - dispose, replace the directory, remove, and an unrelated directory was deleted recursively. W1/D2: ownership was inherited from the previous record for the same session id while the re-grant closed the previous pin and pinned whatever was at the pathname now, so a replaced directory inherited ownership. The corrected invariant is ONE predicate: recursive deletion requires host-established ownership AND continuous proof of the same directory incarnation. A disposed descriptor authorizes nothing (an unpinned record is RETAINED, fail closed and authorized); ownership is inherited only while the previous pin is still OPEN and still denotes the incarnation just pinned; an unreadable entry is 'failed', never 'absent'; teardown releases EVERY descriptor (the map was cleared inside the loop, leaking all but the first). No retention service, durable ownership protocol, storage root or confinement architecture was introduced. RED at ENTRY_HEAD db26ba20: 5 failed / 3 passed; GREEN 36/36; ablation reverting only the production file: the same 5 failures; TWL 269/269; both connected bridge suites 9/9 and 4/4; check-types exit 0; bridge baseline matched and unrefreshed. Two predecessor execution-subject bindings corrected (CORRECTION-01 RED -\u003e e32fead29, ENTRY-HEAD -\u003e 8b66e616a) by withdraw + distinctly identified re-add; the contradictory CORRECTION-01 lint receipt is preserved byte-for-byte and superseded by a new receipt. REC-06 acceptance remains pending (LIVE dogfood)."
+}
