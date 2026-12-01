@@ -7,11 +7,11 @@
   "sha256": "636ce9aa12db0ad2babf4f7234548f43af5bbb32a6f3c7d38efead0a5c12687c",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "All eight touched files are byte-identical to the committed blobs of c92ec5479, so the corrected receipts execution subject IS c92ec5479; equivalence established by hashes and no gate was rerun to correct metadata",
   "byte_size": 3494,
   "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
   "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "All eight touched files are byte-identical to the committed blobs of c92ec5479, so the corrected receipts execution subject IS c92ec5479; equivalence established by hashes and no gate was rerun to correct metadata"
 }

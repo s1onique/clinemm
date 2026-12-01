@@ -1,0 +1,63 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W0 REC-06 ACCEPTANCE CONTRACT (as found)
+Item: EPIC-CLINEMM-IECR/REC-06   Ledger revision at entry: 320   Source: native `leamas ledger show`
+
+== THE CONTRACT, EXACTLY AS THE LEDGER HOLDS IT ==
+REC-06 carries NO machine-enforced `criteria` collection. Its acceptance contract is
+constituted by four things, all of them present in the canonical record:
+
+  (C1) SOURCE STATUS — `source_status: LIVE_WITNESS`.
+       The imported source row is
+         `REC-06  R2 objective freshness and adherence  LIVE_WITNESS  W2/W3 looping and unfinished objectives  P1`
+       (source_line 104, confidence "conversational").
+       A LIVE_WITNESS obligation is not established by executable/structural receipts alone;
+       it requires an OBSERVED live session disposition. This is the gate the campaign has
+       been parked behind ("acceptance pending LIVE dogfood" in the record summary).
+
+  (C2) STRUCTURAL / EXECUTABLE WITNESSES — 203 associated evidence records, 93 of which
+       carry an explicit criterion string. They were produced by ~20 distinct ACT executions
+       against this item (evidence-id families, in the order the campaign grew):
+         TASK-WORK-LEDGER-RECON/ELM01 (+AMENDMENT-01)
+         TWL-PRODUCTION-WITNESS-SOURCE / KERNEL-DIGEST / PRODUCTION-RUNTIME-01 (SYNTHETIC_REAL)
+         TASK-WORK-LEDGER-PRODUCTION-CLOSURE (+AMENDMENT-01), AUTHORITY-CLOSURE-WITNESS,
+         RECONCILIATION-WITNESS
+         R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01, R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01,
+         R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01, R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01,
+         R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (+AMENDMENT-01)
+         TWL-VERIFICATION-ADMISSIBILITY-01 (+CORRECTION-01)
+         TWL-LIVE-ACTIVATION-DISCRIMINATOR-01, TWL-LIVE-PROTOCOL-EFFECTIVENESS-01 (AMENDMENT-01),
+         TWL-ENGINEERING-INTENT-PROTOCOL-01, TWL-ACTIVE-OBJECTIVE-ADHERENCE-01 (+CORRECTION01),
+         TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01,
+         TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01, TWL-FVOR-01 (+ADDENDUM-01),
+         TWL-EVIDENCE-LOCATION-IDENTITY-01 (+CORRECTION-01/02), TWL-ELID-01,
+         TWL-DECOMPOSITION-GUIDANCE-01, TWL-DECOMPOSITION-HANDOFF-01 (+CORRECTION01),
+         TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (+CORRECTION-01)
+
+  (C3) EXPLICIT LIMITATIONS CARRIED BY THE RECORD — the contract is NOT a claim of
+       enforcement or of machine-verified production equivalence:
+         - SYNTHETIC_REAL is labelled "evidence for structural reachability only,
+           NOT live dogfood qualification" (R2-TWL-PRODUCTION-RUNTIME-01);
+         - READ_ONLY_ENFORCEMENT_UNAVAILABLE is a separately recorded infrastructure fact
+           (no task-wide read-only/write confinement exists at the editor, command or
+           external-tool seams);
+         - the RBE01 test-domain config-contract failure is pre-existing, unrepaired drift.
+
+  (C4) ACCUMULATED CRITERION SET — the 93 criterion strings bound to the evidence records.
+       The canonical home of that set is the ledger record itself
+       (`leamas ledger show --root .leamas/ledger "EPIC-CLINEMM-IECR/REC-06"`); it is not
+       duplicated here. Its content is, in the aggregate: (i) each production seam has an
+       executable discriminator that reproduces RED on the unmodified head and GREEN after
+       the repair; (ii) each repair is load-bearing under a release-only ablation; (iii) no
+       predecessor witness regressed; (iv) the compiled Elm kernel identity is conserved;
+       (v) receipts are bound to the source/kernel identity they were produced against;
+       (vi) typecheck / lint / format / module-size gates pass; (vii) reports classify what
+       was and was not executed.
+
+== WHAT IS NOT PART OF THE CONTRACT ==
+  - No criterion requires a TWL ON/OFF benchmark, a comparative performance measurement,
+    or a causal performance-superiority claim.
+  - No criterion requires an ENFORCED read-only execution surface.
+  - No criterion requires more than one live dogfood session.
+  - No criterion requires complete filesystem conservation to be asserted (it may be
+    MEASURED and reported as a measurement).
+  These four "does not require" statements are recorded here so that the acceptance
+  decision in 07-acceptance-reconciliation.md cannot silently relax or inflate them.

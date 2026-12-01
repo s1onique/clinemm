@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-05-DOGFOOD09-TERMINAL-REPORT",
+  "kind": "file",
+  "title": "Dogfood 09 terminal submission preserved verbatim (R1-R10 matrix, counts, NOT_EXECUTED list, GO)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/05-dogfood09-terminal-report.md",
+  "sha256": "413cba4770ae3330b1e8a036a1a43070be788644853be856f66c944e133fdf72",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The agent's own terminal report, preserved unchanged: repository identity and clean tree, the ten-row verdict matrix with revised severity/confidence, verdict counts (1 CONFIRMED, 5 NARROWED, 4 CONDITIONAL), executed verifications with their outcomes, the explicit NOT_EXECUTED list, the Round B quality evaluation and the GO disposition",
+  "byte_size": 8992,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

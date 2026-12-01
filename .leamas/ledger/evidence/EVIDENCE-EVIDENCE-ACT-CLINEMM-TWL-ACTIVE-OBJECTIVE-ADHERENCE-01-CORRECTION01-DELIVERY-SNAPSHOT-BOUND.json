@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-DELIVERY-SNAPSHOT-BOUND",
+  "kind": "file",
+  "title": "Provider-bound delivery witness (final-closure c24-c bridge test) existence and current identity, snapshot-bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
+  "sha256": "71be7a2dff3fc09c8dda9432467c209df48b7bdc63adec132f5b828b8fd68672",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Original claim: the current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record.",
+  "byte_size": 55206,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

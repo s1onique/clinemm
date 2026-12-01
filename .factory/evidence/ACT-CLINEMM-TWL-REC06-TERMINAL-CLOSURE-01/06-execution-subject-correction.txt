@@ -1,0 +1,103 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W2 EXECUTION-SUBJECT CORRECTION
+Scope: the CORRECTION-01 records of ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01.
+No gate was re-run. Equivalence and INEQUIVALENCE were established by measurement, and the
+corrections were applied with native FWL semantics only.
+
+== THE RESIDUAL DEFECT ==
+AAEI01 CORRECTION-01 correctly diagnosed that the PREDECESSOR's twelve receipts all carried
+`source_head = 162a16b2b` (its entry head) although the corrected-source receipts had been
+produced against the corrected production source; it re-bound nine of them to c92ec5479 on
+measured hash equivalence. It then REPRODUCED the same defect for its OWN receipts: eight
+records were registered with `source_head = cac86d818`, which is CORRECTION-01's entry head,
+although every one of those gates was executed against the CORRECTED working tree — which is
+the tree published as 4b2da5c48. A source head that was never executed cannot be an
+execution subject.
+
+== METHOD (no expensive gate was re-run) ==
+(A) SOURCE DELTA IDENTITY
+    git diff --name-status cac86d818 4b2da5c48 -- apps/
+      M apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+      A apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.legacy-settlement.correction01.test.ts
+      M apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts
+      M apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+      M apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+      M apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+    …which is EXACTLY the set of files the receipt 07-lint-format.txt declares as touched
+    ("Checked 6 files"). 4b2da5c48's parent is cac86d818, so the production/test delta between
+    the entry head and the published correction is precisely the executed correction.
+
+(B) NEGATIVE DISCRIMINATOR — the entry head CANNOT be the subject
+    The substantive code the receipts assert does not exist at cac86d818:
+      'malformed_machine_condition_not_attestable'
+          coordinator.ts @ cac86d818 : 0 occurrences
+          coordinator.ts @ 4b2da5c48 : 1 occurrence
+      'candidatePath.length === 0'   (the non-empty normalized path requirement)
+          host-verification.ts @ cac86d818 : 0 occurrences
+          host-verification.ts @ 4b2da5c48 : 2 occurrences
+    A receipt that observes those refusals cannot have executed at cac86d818. This is a
+    measurement of NON-equivalence, not an argument.
+
+(C) POSITIVE CONTENT CORRESPONDENCE — the published tree IS the subject
+      committed test counts at 4b2da5c48 vs the receipts' observed counts
+        legacy-settlement.correction01.test.ts     8 tests  vs  8   MATCH
+        assurance-admission-intent01.test.ts      23 tests  vs  23  MATCH
+        …intent01.ablation.red-only.test.ts        1 test   vs  1   MATCH
+        connected-witness.c24-c-bridge.test.ts     4 tests  vs  4   MATCH
+      base-config suite file set
+        TWL test files present at 4b2da5c48            34
+        file names listed in the receipt                32
+        receipt names missing at 4b2da5c48               0
+        present-but-not-listed                           2 — and they are exactly the two the
+          base config EXCLUDES by name (the ablation subject and the connected-witness bridge
+          test), each of which has its own dedicated-config receipt
+
+== CLASSIFICATION APPLIED (three distinct kinds of subject) ==
+  A. CORRECTED EXECUTION SUBJECT = 4b2da5c48
+     ...-CORRECTION01-02-W2-W3-GREEN-CORRECTED-SUBJECT
+     ...-CORRECTION01-04-TWL-SUITES-CORRECTED-SUBJECT
+     ...-CORRECTION01-05-CONNECTED-WITNESSES-CORRECTED-SUBJECT
+     ...-CORRECTION01-06-TYPECHECK-CORRECTED-SUBJECT
+     ...-CORRECTION01-07-LINT-FORMAT-CORRECTED-SUBJECT
+  B. ABLATION SUBJECT = 4b2da5c48 with ONE guard removed (release-only ablation)
+     ...-CORRECTION01-01-W2-LEGACY-RED-ABLATION-SUBJECT
+         settlement guard removed from coordinator.ts and ledger-tool.ts
+     ...-CORRECTION01-03-W3-PARSER-RED-ABLATION-SUBJECT
+         non-empty normalized path requirement removed from the parser
+     These are NOT 4b2da5c48 verbatim and NOT the entry head; the removal is recorded in the
+     artifact itself and named in the criterion.
+  C. PUBLICATION IDENTITIES
+     ...-CORRECTION01-00-PUBLICATION-IDENTITY   the equivalence measurement itself, published
+                                                at 4b2da5c48; no source was executed to make it
+     ...-CORRECTION01-08-FWL-GATES-FINAL        ledger/board state at 4b2da5c48 (already bound;
+                                                no source executed)
+     ...-CORRECTION01-09-REPORT-FINAL           the handoff document published at 4b2da5c48
+                                                (already bound; no source executed)
+     08-FINAL and 09-FINAL already carried source_head = 4b2da5c48 and were NOT touched.
+
+== NATIVE OPERATIONS PERFORMED (conservation, not deletion) ==
+Eight `leamas ledger evidence withdraw` operations on EPIC-CLINEMM-IECR/REC-06, actor
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01, item revisions 320..327, each with a recorded
+reason:
+  00-EXECUTION-SUBJECT (rev 320)   01-W2-LEGACY-RED (321)   02-W2-W3-GREEN (322)
+  03-W3-PARSER-RED (323)           04-TWL-SUITES (324)      05-CONNECTED-WITNESSES (325)
+  06-TYPECHECK (326)               07-LINT-FORMAT (327)
+Each withdrawal CONSERVED the evidence identity, the artifact bytes, the digest, byte size,
+the historical `source_head` and the historical `criterion` text; the record gained a
+`withdrawn_criterion` naming the binding that was withdrawn, and the association left the
+item. Eight additive replacements were then registered (item revisions 328..335) with the
+measured subject, the publication head and a criterion that names the subject KIND.
+The artifacts themselves were NOT modified: each replacement re-verified the same digest and
+byte size that `evidence add` recomputes, e.g.
+  02-w2-w3-green.txt  832ba8481031726992adfbbfe6113af4533fa7acc81da8e2a05e5c649fbc1562 / 603 B
+  04-twl-suites.txt   56121a14b38a2c822d45be0572ad5dc114fee29d4e92ec1d451a9729a6cb7ebd / 3314 B
+
+== WHAT WAS NOT DONE, DELIBERATELY ==
+  - No TWL/typecheck/lint suite was re-executed. Subject equivalence for (A) and subject
+    NON-equivalence for the entry head are both established by measurement; re-running them
+    would produce no additional information about which subject produced the receipts.
+  - The eleven remaining predecessor records were NOT re-touched: 01-W1-RED and CAUSAL-CHAIN
+    were genuinely executed against the uncorrected implementation at 162a16b2b,
+    SOURCE-IDENTITY records the discovery of that entry head, and the nine -SUBJECT-BOUND
+    records are bound to c92ec5479 on measured hash equivalence.
+  - No production source, and no ledger record other than the eight withdrawn associations and
+    their eight replacements, was modified.

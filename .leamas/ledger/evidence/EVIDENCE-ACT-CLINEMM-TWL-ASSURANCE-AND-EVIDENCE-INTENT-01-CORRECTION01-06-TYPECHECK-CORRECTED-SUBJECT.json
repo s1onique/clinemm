@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-06-TYPECHECK-CORRECTED-SUBJECT",
+  "kind": "file",
+  "title": "Standard and frozen-baseline bridge typechecks on the corrected source",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/06-typecheck.txt",
+  "sha256": "bbf3d2bef039087a7366be6055da9530549adc68501e3ac812f74619d820a0be",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48: both typechecks ran against the source carrying both corrections, which at the entry head cac86d818 did not exist, so the entry head cannot be the subject of this receipt",
+  "byte_size": 354,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-SNAPSHOT-BOUND",
+  "kind": "file",
+  "title": "Active-objective delivery witness existence and current identity, snapshot-bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses/active-objective-delivery.test.ts",
+  "sha256": "9cb9bf4cc369eb18643c60106076743854dcb1292f1990c2c87ba3d2477c365a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Original claim: the final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and the exact delivery. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record.",
+  "byte_size": 40873,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S2-DOGFOOD09-SESSION-METADATA",
+  "kind": "file",
+  "title": "Dogfood 09 session metadata snapshot preserved byte-identically (identity, version, model, envelope)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/dogfood09.session.json",
+  "sha256": "5e9f6f4dd53688cad50b6e0aff5c1fce514d3b8529d649fae7e891a1e9745d4d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The session metadata artifact, preserved byte-identically: session id, extension version 4.1.26-cf3311805, model qwen3.8-flash-next-q2_0, provider, started_at/ended_at, exit code and the task checkpoint ref 42de653b",
+  "byte_size": 2348,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

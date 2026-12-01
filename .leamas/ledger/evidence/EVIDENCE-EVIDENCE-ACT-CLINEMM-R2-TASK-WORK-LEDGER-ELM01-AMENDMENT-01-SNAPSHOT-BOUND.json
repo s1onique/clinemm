@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01-SNAPSHOT-BOUND",
+  "kind": "file",
+  "title": "ELM01 witness (elm01.test.ts) existence and current identity, snapshot-bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses/elm01.test.ts",
+  "sha256": "cfc4b9a15a3b045d1273dc95fc20d39fce36cc576a9a83c5791f9ed16bdfc805",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Original claim: executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record.",
+  "byte_size": 30383,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

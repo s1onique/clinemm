@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-02-DOGFOOD09-SESSION-BINDING",
+  "kind": "file",
+  "title": "Dogfood 09 (session 1796107356156_9gddj): session identity, terminal ledger receipt and honesty boundaries",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/02-dogfood09-session-binding.txt",
+  "sha256": "7ad0ef87f9c3139b499f9ebade9a687ee847fe982037d77548262b202ef523ff",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "LIVE OBSERVATION of an autonomous terminal completion: revision 123, kind=terminal, disposition=completed, reason=parent_completion_authorized, activeItemId null, 12/12 obligations attested, 59 charged rounds (root 1 + child 58), 12 semantic attestations, 0 zero-round attestations, 12 host receipts unavailable, session evidence directory empty, and the audited HEAD unchanged with a clean tree. Operator-provided duration and intervention count are attributed to the operator; no independent machine verification, filesystem conservation or enforcement is claimed",
+  "byte_size": 7075,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

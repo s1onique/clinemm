@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-02-W2-W3-GREEN-CORRECTED-SUBJECT",
+  "kind": "file",
+  "title": "W2/W3 GREEN on the corrected source: 8 legacy-settlement tests and 23 parser/admission tests",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/02-w2-w3-green.txt",
+  "sha256": "832ba8481031726992adfbbfe6113af4533fa7acc81da8e2a05e5c649fbc1562",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "CORRECTED EXECUTION SUBJECT: the corrected source published as 4b2da5c48. Content correspondence measured without re-running gates: the committed legacy-settlement test file carries exactly 8 tests and the admission test file exactly 23 at 4b2da5c48, matching the receipt",
+  "byte_size": 603,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

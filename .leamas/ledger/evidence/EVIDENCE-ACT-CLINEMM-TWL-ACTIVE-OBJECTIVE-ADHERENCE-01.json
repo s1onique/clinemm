@@ -7,10 +7,10 @@
   "sha256": "126027ab15e9f6705a340d637faba3cdcd9519c97531cbb4d57e43d257a744ec",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and exactly one mutation token, and the production beforeModel seam consumes it",
   "byte_size": 11303,
   "source_head": "72a4a9cada2ce63d6221859c1fb0f6476ed1e060",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and exactly one mutation token, and the production beforeModel seam consumes it"
 }

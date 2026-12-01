@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S1-DOGFOOD09-TERMINAL-LEDGER",
+  "kind": "file",
+  "title": "Dogfood 09 terminal work-ledger snapshot preserved byte-identically (terminal ledger receipt)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/dogfood09.work-ledger.json",
+  "sha256": "b1ebac04fd1bd6ca2ac8dfb1f6637f4169a40fc73072d5910439082ff2b87396",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The durable terminal ledger artifact itself, preserved byte-identically from the session directory (75384 B, sha256 b1ebac04): every count in the session binding is derived from this artifact, so the terminal receipt is auditable without trusting a summary",
+  "byte_size": 75384,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

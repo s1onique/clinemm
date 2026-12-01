@@ -7,10 +7,10 @@
   "sha256": "66b14d63336914714bcdcda9c120c1ca6a1aaf16d479d3f0b8678adf4ea7b98b",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime, carries the current mutation token, follows a host-owned owner change, and adds nothing when TWL is disabled (wire delivery remains an open live obligation)",
   "byte_size": 40917,
   "source_head": "b2e655e517b692c92f6deaf33f48d03f7bf70ce8",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime, carries the current mutation token, follows a host-owned owner change, and adds nothing when TWL is disabled (wire delivery remains an open live obligation)"
 }

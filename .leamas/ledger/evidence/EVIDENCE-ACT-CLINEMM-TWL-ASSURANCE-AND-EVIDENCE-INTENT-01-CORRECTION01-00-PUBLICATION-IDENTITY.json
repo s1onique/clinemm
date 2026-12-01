@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-00-PUBLICATION-IDENTITY",
+  "kind": "file",
+  "title": "PUBLICATION-STATE measurement: recorded per-file inventory vs committed blobs of c92ec5479",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/00-execution-subject-equivalence.txt",
+  "sha256": "636ce9aa12db0ad2babf4f7234548f43af5bbb32a6f3c7d38efead0a5c12687c",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PUBLICATION STATE, not a source-execution subject: the artifact compares the predecessor recorded per-file SHA-256 inventory against committed blobs and was authored during the ACT; it names no executed implementation, was published at 4b2da5c48, and is therefore bound to the publication identity rather than to any entry head",
+  "byte_size": 3494,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

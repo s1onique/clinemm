@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-04-TWL-SUITES-CORRECTED-SUBJECT",
+  "kind": "file",
+  "title": "Base-config TWL suites on the corrected source: 32 files / 326 tests",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/04-twl-suites.txt",
+  "sha256": "56121a14b38a2c822d45be0572ad5dc114fee29d4e92ec1d451a9729a6cb7ebd",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48. Measured file-set correspondence without re-running: 32 of the 34 TWL test files present at 4b2da5c48 appear in the receipt, and the two absent are exactly the two the base vitest config excludes (the ablation subject and the connected-witness bridge test), each of which has its own dedicated-config receipt",
+  "byte_size": 3314,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

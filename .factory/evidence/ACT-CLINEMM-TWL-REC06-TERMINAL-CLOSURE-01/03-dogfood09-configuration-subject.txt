@@ -1,0 +1,68 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W1 DOGFOOD 09 CONFIGURATION SUBJECT
+Operator correction incorporated: the qualified architecture is R1 + TWL, NOT R2 + TWL.
+
+== THE CORRECTION (attribution, not result) ==
+The closure brief originally framed the campaign as an "R2 + TWL convergence". That is
+architecturally wrong and is corrected here. R2 and TWL are ALTERNATIVE recovery
+architectures, not stacked layers:
+
+  R1                     existing execution and stagnation-detection foundation
+  R1 + R2                bounded-objective recovery: temporary auxiliary objectives,
+                         bounded execution, return to parent, limited obligation continuity
+  R1 + TWL               durable engineering obligations, scoped execution, checkpoint and
+                         reschedule, conserved obligations, scheduling and assurance
+  R2 + TWL               INVALID combination
+
+Historical lineage: R1 -> R2 (temporary recovery objectives) -> TWL (durable, conserved
+obligations). TWL exists to overcome R2's limits on UNFINISHED-OBLIGATION CONTINUITY.
+Attributing the successful terminal convergence to R2 would misrepresent the architecture
+that dogfood 09 actually qualified. No result changes; only the attribution.
+
+== THE CONFIGURATION IS PART OF THE EXPERIMENTAL SUBJECT ==
+Extension version and model identity are NOT sufficient to identify this run. The three
+governing switches are now bound:
+
+  CLINEMM_TASK_WORK_LEDGER=1
+  CLINEMM_TWL_SEMANTIC_ATTESTATION=1
+  CLINE_BOUNDED_OBJECTIVE_DOGFOOD=0
+
+  (operator-declared values; the runtime environment was not captured in the session
+   artifacts, so these are OPERATOR EVIDENCE. What CAN be derived from artifacts and
+   source is set out below, and it independently fixes two of the three switches.)
+
+== SWITCH SEMANTICS AT ENTRY_HEAD cf3311805 (source-verified) ==
+  CLINEMM_TASK_WORK_LEDGER      apps/vscode/src/sdk/task-work-ledger/projection.ts:26-29
+    `isTaskWorkLedgerEnabled()` — true only for "1"/"true". TWL is OFF by default; the
+    operator must opt in.
+  CLINEMM_TWL_SEMANTIC_ATTESTATION
+                                apps/vscode/src/sdk/task-work-ledger/projection.ts:44-47
+    `isSemanticAttestationAuthorized()` — a SEPARATE switch from the ledger opt-in
+    (enabling the ledger must not silently authorize the model to dispose of semantic
+    obligations). When OFF the ledger is `host_verification_only` and a semantic
+    obligation stays truthfully outstanding.
+  CLINE_BOUNDED_OBJECTIVE_DOGFOOD
+                                apps/vscode/src/sdk/cline-session-factory.ts:307-310
+    `isBoundedObjectiveDogfoodEnabled()` — R2, OFF by default, environment opt-in.
+
+== MUTUAL EXCLUSION IS ENFORCED IN SOURCE, NOT MERELY BY CONVENTION ==
+  apps/vscode/src/sdk/cline-session-factory.ts:1842-1855
+    the `boundedObjectivePolicy` key is contributed only when
+      `isBoundedObjectiveDogfoodEnabled() && allowsBoundedObjectiveRecovery(twlAttachment)`
+    with the in-source comment "MUTUAL EXCLUSION. The Task Work Ledger and the predecessor
+    R2 bounded-objective recovery are two competing recovery architectures. With TWL opted
+    in the R2 policy key is ABSENT, so no selection inference, no objective projection and
+    no second planning request exist for that activation."
+  apps/vscode/src/sdk/task-work-ledger/session-binding.ts:120-125
+    `allowsBoundedObjectiveRecovery()` returns FALSE when the TWL binding is attached,
+    pending, or expected-and-failed-to-load — so R2 may be suppressed only when a TWL
+    binding was ACTUALLY opened (a flag alone is not enough, or a failed TWL init would
+    leave the activation with no recovery architecture at all).
+
+CONSEQUENCE (measured, not assumed): TWL was attached for dogfood 09 (M3 in
+02-dogfood09-session-binding.txt: durable ledger initialized and terminal at revision 123),
+therefore `allowsBoundedObjectiveRecovery` was FALSE, therefore the `boundedObjectivePolicy`
+key was ABSENT for that activation — no R2 selection inference, no objective projection and
+no second planning request could exist. The R1 + TWL attribution is thus supported by the
+SESSION ARTIFACTS plus the reviewed source, independently of the operator's declared
+CLINE_BOUNDED_OBJECTIVE_DOGFOOD value. The operator's declared "0" is consistent with it
+and is recorded as operator evidence.

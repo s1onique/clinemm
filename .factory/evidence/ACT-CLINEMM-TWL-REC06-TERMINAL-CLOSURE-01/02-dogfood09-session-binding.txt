@@ -1,0 +1,113 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W1 DOGFOOD 09 BINDING
+Session: 1796107356156_9gddj. Evidence class: live_qualification (see the honesty
+section at the end — this is an OBSERVED live disposition, not an independently
+machine-verified benchmark).
+
+== WHERE THE NUMBERS COME FROM ==
+Every count below is DERIVED BY MEASUREMENT from the retained terminal work-ledger
+artifact, not copied from the mission statement:
+  source path (outside the repo)
+    /Volumes/UserData/Users/chistyakov/.vscodium-roz/cline-data/sessions/1796107356156_9gddj.work-ledger.json
+  byte size 75384   sha256 b1ebac04fd1bd6ca2ac8dfb1f6637f4169a40fc73072d5910439082ff2b87396
+  preserved in-repo, byte-identical
+    snapshots/dogfood09.work-ledger.json   (same sha256 and byte size)
+    snapshots/dogfood09.session.json       (session metadata; sha256 5e9f6f4dd53688cad5…
+                                            == the original session metadata file)
+  derivation: jq over `.items[]`, `.status`, `.revision`, etc. (see snapshots/)
+
+== SESSION IDENTITY ==
+  session id           : 1796107356156_9gddj
+  source / agent       : vscode / lead
+  interactive          : true
+  provider / model     : openai-compatible / qwen3.8-flash-next-q2_0
+  extension version    : 4.1.26-cf3311805   (session history origin metadata)
+  audited repository   : /Volumes/UserData/Users/chistyakov/Projects/Znanie/keycloak
+                         branch optimize-ftls
+  task checkpoint ref  : 42de653b59708e712d694aeb9732f822b7f8fe5b
+  process envelope     : started_at 2026-12-01T06:42:36.294Z
+                         ended_at   2026-12-01T07:17:02.282Z
+                         exit_code 0, status "completed"
+  tokens               : in 432773 / out 27108 (cache reads 3954705)
+
+== TERMINAL LEDGER RECEIPT (measured from the artifact) ==
+  schemaVersion            3
+  revision                 123
+  activeItemId             null
+  suspended                false
+  lastTransitionId         1796107356156_9gddj:123:evaluate_completion
+  completionPolicy         semantic_attestation_authorized
+  status                   kind=terminal, disposition=completed,
+                           reason=parent_completion_authorized
+  obligations              12 items, states { attested: 12 }
+                           -> resolved 12/12, outstanding 0, blocked 0
+  charged rounds           total 59 = root 1 + child 58
+                           distinct charged round ids 59 (no round charged twice)
+                           per item: root 1; r1 8; r2 9; r3 3; r4 9; r5 4; r6 3;
+                                     r7 3; r8 5; r9 4; r10 4; report 6
+  semantic attestations    12 (one per item; root attested at revision 122)
+  zero-round attestations  0
+  host receipts            12, verdict "unavailable" for all 12
+  yields                   yieldCount 0 on every item (no yield/requeue events)
+  assurance                every item assuranceRequirement = semantic_attestation
+                           every item verificationCondition = null (semantic obligations)
+  root quantum             roundsUsed 6 / roundLimit 8
+
+== THE FINAL REPORT (preserved verbatim) ==
+  05-dogfood09-terminal-report.md — the agent's terminal submission, copied unchanged
+  (trailing summary of 9056 bytes: identity, the R1-R10 verdict matrix, counts, executed
+  verifications, explicit NOT_EXECUTED items, and the GO disposition).
+
+== OPERATOR-PROVIDED EVIDENCE, RECORDED HONESTLY ==
+Two items in the closure brief are OPERATOR STATEMENTS not reconstructible from the
+retained local artifacts. They are recorded as operator evidence, never as measurements:
+
+  (E1) DURATION 31m31s.
+       Measured process envelope is 34m25.988s (started_at -> ended_at). The 31m31s
+       figure is consistent with the interval from session start to the LAST LEDGER
+       WRITE (session dir inode times: start 09:42 local, final ledger/messages write
+       10:14 local, i.e. ~31m31s), not with the process exit. Both numbers are recorded;
+       the operator's figure is attributed to the operator, the envelope is measured.
+
+  (E2) OPERATOR INTERVENTIONS 0.
+       Not derivable from the artifacts: the session is `interactive: true`, and a user
+       turn that only re-invokes the agent is indistinguishable, in the persisted
+       transcript shape, from an intervention. Recorded as operator evidence.
+
+== MEASURED / MEASURABLE FACTS ==
+  (M1) Session evidence directory     : EMPTY. Measured now: 0 entries in
+       `1796107356156_9gddj.evidence/`. The substrate allocated the directory; the
+       session produced no host-verified artifacts in it, which is consistent with all
+       12 host receipts being "unavailable" and with every obligation being discharged
+       by model attestation with cited repository evidence references instead.
+  (M2) FINAL REPOSITORY HEAD UNCHANGED and WORKING TREE CLEAN:
+       - in-session: the closing identity command
+         `git rev-parse HEAD && git status --porcelain | wc -l`
+         returned `42de653b59708e712d694aeb9732f822b7f8fe5b` and `0`
+         (snapshots/dogfood09.terminal-operations.txt);
+       - observed again by this ACT, independently and AFTER the session:
+         HEAD 42de653b59708e712d694aeb9732f822b7f8fe5b, branch optimize-ftls,
+         `git status --porcelain` 0 lines.
+       The repository was therefore at the expected identity and unmodified at the
+       session's own final check, and it is still unmodified now. This is a
+       WORKING-TREE and HEAD observation; it is NOT a byte-level filesystem
+       conservation proof (see the limitations below).
+  (M3) TWL WAS ACTIVE for the session: the durable ledger exists
+       (`.work-ledger.init.json` schemaVersion 3 written at session start, terminal
+       ledger at revision 123) and the `task_work_ledger` tool appears in the transcript
+       (89 occurrences). A TWL ledger cannot exist for a session that did not attach TWL.
+  (M4) SEMANTIC ATTESTATION WAS AUTHORIZED: completionPolicy in the durable ledger is
+       `semantic_attestation_authorized` and 12 attestations were recorded. When the
+       switch is off the ledger is `host_verification_only`; it cannot record attestations.
+
+== WHAT THIS BINDING DOES NOT CLAIM ==
+  - It does not claim independent machine verification of the agent's findings. The
+    R1-R10 verdicts are the agent's own adjudications; no second adjudicator re-derived
+    them, and the underlying Keycloak repository was never re-audited by this ACT.
+  - It does not claim complete filesystem conservation of the audited checkout. What is
+    measured is `git status --porcelain` = 0 lines and HEAD unchanged; untracked-file
+    absence and byte-level tree identity were not measured.
+  - It does not claim ENFORCED read-only execution. READ_ONLY_ENFORCEMENT_UNAVAILABLE
+    remains an infrastructure fact; the read-only constraint was honoured by the model,
+    not enforced by the host.
+  - It does not claim causal performance superiority of TWL over any alternative. One
+    session completed; no comparison was run and none is required by the contract.

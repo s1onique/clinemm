@@ -1,0 +1,54 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W0 ENTRY
+PRIMARY_ITEM : EPIC-CLINEMM-IECR/REC-06
+TASK         : close the TWL behavioral qualification campaign (metadata/evidence only;
+               no production implementation change is authorized)
+
+== repository entry state (discovered, not assumed) ==
+ENTRY_HEAD (discovered)          : cf33118052b0ae880b853bd35b6ddddf54c742e0
+ENTRY_HEAD (short)               : cf3311805
+branch (reused, not created)      : main
+tracked-tree cleanliness at entry : clean (git status --porcelain=v1 produced no output)
+working directory                 : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+
+== ledger identity at entry ==
+leamas                            : /usr/local/bin/leamas
+leamas version                    : 0.1.0+dev.2b8587fa8d6f.20261130T235101Z
+                                    commit 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+authority mode                    : LEDGER_AUTHORITATIVE (AGENTS.md declaration)
+bootstrap                         : factory/scripts/fwl/ledger-bootstrap.sh
+                                    -> frozen installation baseline CONSISTENT (437 digests)
+                                    -> ledger validation PASSED
+ledger statistics at entry        : epics 22 | work items 103 (live 103, archived 0)
+                                    act records 341 | evidence references 353
+                                    unfinished obligations 96 | ready 46 | blocked 18
+
+== REC-06 record AS FOUND (native `leamas ledger show`) ==
+id                 : EPIC-CLINEMM-IECR/REC-06
+title              : R2 objective freshness and adherence
+kind / priority    : task / P1
+lifecycle          : in_progress
+acceptance         : pending
+evidence_quality   : verified
+revision           : 320
+workstream         : REC
+source_status      : LIVE_WITNESS
+source_detail      : "W2/W3 looping and unfinished objectives"
+evidence records   : 203 associated (93 of them carry a criterion string)
+correction_actor   : ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01
+blockers/dependencies : none recorded on the item
+
+NOTE ON THE TITLE. The item was imported with the R2-era title "R2 objective freshness
+and adherence". The behavior that this ACT qualifies under LIVE observation is the
+TWL composition (R1 + TWL), which the operator has explicitly corrected: R2 and TWL are
+ALTERNATIVE mechanisms, not stacked layers (see 03-dogfood09-configuration-subject.txt).
+The imported title and `source_*` provenance are NOT rewritten here — they are the
+historical source record. The corrected architectural attribution is carried by the
+evidence, the decision/knowledge records and the acceptance note.
+
+== predecessor evidence preservation ==
+No predecessor evidence artifact was deleted, rewritten or superseded by this ACT:
+  - 341 historical ACT records and 353 evidence references remain in the canonical ledger;
+  - all predecessor ACT evidence directories under `.factory/evidence/` are untouched;
+  - every correction performed here is a NATIVE `evidence withdraw` of an ASSOCIATION
+    (identity, artifact bytes and digest conserved) plus an additive replacement under a
+    new identity, so the historical association stays discoverable.

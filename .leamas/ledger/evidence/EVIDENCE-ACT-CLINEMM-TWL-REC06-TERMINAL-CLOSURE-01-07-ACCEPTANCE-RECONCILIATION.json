@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-07-ACCEPTANCE-RECONCILIATION",
+  "kind": "file",
+  "title": "W3: REC-06 acceptance reconciliation, historical live observations, retained limitations and decision",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/07-acceptance-reconciliation.md",
+  "sha256": "2043176c4a6dfb2708f81ce64b9cfe7ca7af286daf183b77612f8628fa1afc10",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Every contract element is reconciled: the LIVE_WITNESS element is met by dogfood 09, the executable witnesses remain qualified with their residual subject defect corrected, and all eight retained limitations are restated rather than waived. The historical unsuccessful baseline is recorded as operator evidence, the TWL ON/OFF benchmark and further Round C dogfoods are NOT_REQUIRED, no mandatory criterion remains unsatisfied, and the surviving obligations are enumerated",
+  "byte_size": 11972,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

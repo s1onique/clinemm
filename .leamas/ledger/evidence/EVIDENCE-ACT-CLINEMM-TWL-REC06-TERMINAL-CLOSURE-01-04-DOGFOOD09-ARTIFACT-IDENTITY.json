@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-04-DOGFOOD09-ARTIFACT-IDENTITY",
+  "kind": "file",
+  "title": "Dogfood 09 installed artifact identity measured from the packaging receipt and re-measured digests",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/04-dogfood09-artifact-identity.txt",
+  "sha256": "0743a005577d3d9478428fcd8eea72912bd46f50615625165aa454555c252c22",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The installed extension 4.1.26-cf3311805 carries its own build-provenance receipt naming sourceHead cf3311805 and bundledExtensionSha256 dd92bf38, both re-measured and matching; the vsix clinemm-4.1.26-cf3311805.vsix (50206833 B, sha256 11724547) carries the identical provenance and kernel; the Elm kernel digest 2df46616 is conserved; and the installed bundle contains the corrected guidance and settlement refusal while the retracted sentence is absent",
+  "byte_size": 6904,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

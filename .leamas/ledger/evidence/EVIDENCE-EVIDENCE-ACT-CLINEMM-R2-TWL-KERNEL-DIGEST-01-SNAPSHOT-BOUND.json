@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-KERNEL-DIGEST-01-SNAPSHOT-BOUND",
+  "kind": "file",
+  "title": "Compiled Elm kernel bundle at the committed sidecar identity, snapshot-bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses/task-work-ledger.kernel.js",
+  "sha256": "2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Original claim: compiled-kernel qualification ran through the production bridge against this exact bundle (the stale record named an older build, 07f08632/170414B). The snapshot preserves the CURRENT bundle, whose digest equals the committed task-work-ledger.js.sha256 sidecar (2df46616/192647B), so this record establishes the committed kernel identity as a preserved artifact. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record.",
+  "byte_size": 192647,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-01-W2-LEGACY-RED-ABLATION-SUBJECT",
+  "kind": "file",
+  "title": "W2 legacy settlement RED: release-only ablation of the settlement guard on the corrected source",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/01-w2-legacy-settlement-red.txt",
+  "sha256": "cef362a5289be8bba5e3149ccc8143c6a8a8ab424c8d6f28b6f716a6f1ebaaf5",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "ABLATION SUBJECT: the corrected source at 4b2da5c48 with ONLY the settlement guard removed from coordinator.ts and ledger-tool.ts. Not the entry head: malformed_machine_condition_not_attestable occurs 0 times in coordinator.ts at cac86d818 and 1 time at 4b2da5c48, so the refusal this receipt exercises cannot exist at cac86d818",
+  "byte_size": 2184,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

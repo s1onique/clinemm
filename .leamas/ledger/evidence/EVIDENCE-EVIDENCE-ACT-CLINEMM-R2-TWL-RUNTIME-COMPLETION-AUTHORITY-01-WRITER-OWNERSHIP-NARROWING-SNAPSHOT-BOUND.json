@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-WRITER-OWNERSHIP-NARROWING-SNAPSHOT-BOUND",
+  "kind": "file",
+  "title": "Snapshot-store writer-ownership narrowing source existence and current identity, snapshot-bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses/snapshot-store.ts",
+  "sha256": "297c583bb66f8415ee8196481ba939d1f358efd7c12f8ce7aeba435fce31ab2f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Original claim: an existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid, with live-owner and UNKNOWN-owner refusal controls preserved. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record.",
+  "byte_size": 17484,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

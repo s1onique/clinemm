@@ -1,0 +1,64 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W4 TERMINAL GATES
+Metadata-only closure: NO production test, build or packaging was executed for this ACT.
+
+== GATE 1 — EVIDENCE DIGEST VERIFICATION (recomputed from bytes, not trusted) ==
+Every evidence record associated with EPIC-CLINEMM-IECR/REC-06 was re-verified by recomputing
+sha256 and byte size of its artifact and comparing with the recorded values
+(read-only; script logic described below).
+
+  BEFORE this ACT's cleanup
+    associated records        214
+    digest+size VERIFIED      191
+    digest/size MISMATCH       11   <- bound to mutable working files that later evolved
+    ledger-only declarations   12   <- kind=file with no path/digest/size/criterion
+    RESULT                    FAIL
+
+  AFTER the native cleanup (see 09-evidence-admissibility-cleanup.txt)
+    associated records        203
+    digest+size VERIFIED      203
+    digest/size MISMATCH        0
+    artifact MISSING            0
+    ledger-only declarations    0
+    RESULT                    PASS
+
+== GATE 2 — NATIVE LEDGER VALIDATION ==
+  $ leamas ledger validate --root .leamas/ledger
+  ledger validation PASSED
+  exit: 0
+
+== GATE 3 — GENERATED BOARD DRIFT ==
+  $ factory/scripts/fwl/ledger-render-board.sh --check
+  BEFORE regeneration: exit 1, "DRIFT: generated board does not match the canonical ledger"
+  — expected: this ACT had mutated canonical records (withdrawals, replacements, bindings,
+  acceptance) and the projection had not yet been regenerated. The gate working is the point.
+  The projection is regenerated and re-checked as the last step before the closure commit; the
+  post-regeneration result is recorded in the closure commit message (a bound artifact cannot
+  contain the verdict on its own publication).
+
+== GATE 4 — GIT CLEANLINESS AND EXECUTABLE-SOURCE CONSERVATION ==
+  $ git status --porcelain | wc -l
+  67 changed paths, EVERY one of them under `.leamas/ledger/` or `.factory/` —
+  the canonical ledger and this ACT's evidence. Zero paths outside those two families.
+
+  $ git status --porcelain -- apps sdk proto scripts webview-ui
+  (no output)          <- no executable source is touched by this ACT
+
+  $ git rev-parse HEAD
+  cf33118052b0ae880b853bd35b6ddddf54c742e0   (unchanged from ENTRY_HEAD)
+
+  Executable-source conservation for the qualified behavior is therefore established the same
+  way it was for the campaign: the qualified artifact identity is unchanged and re-measured —
+    installed + packaged Elm kernel  2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+    committed kernel sidecar         2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209  MATCH
+    dogfood 09 vsix payload          dd92bf38… bundled extension; sourceHead cf3311805
+    installed extension              dd92bf38… bundled extension              MATCH
+  and no source byte was modified by this ACT.
+
+== WHAT THESE GATES DO NOT ESTABLISH ==
+  - They do not re-run any behavioral gate. No TWL suite, typecheck, lint or packaging step was
+    executed: nothing in this ACT changed executable source, so no gate could regress.
+  - They do not verify the artifacts of evidence records belonging to OTHER work items. The
+    digest gate was scoped to REC-06's associations, which is the item this ACT closes.
+  - They do not establish complete filesystem conservation of the audited Keycloak checkout;
+    the measured facts there are the session's own HEAD/`git status` output and the post-session
+    re-observation recorded in 02-dogfood09-session-binding.txt.

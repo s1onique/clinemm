@@ -7,10 +7,10 @@
   "sha256": "15ce3e75b445219e3decad071e3be0d818569ec79c7edffc5cb1c1a07000c124",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The W3 exact-candidate reconciliation controls exist and are the executed artifact behind the amendment receipt",
   "byte_size": 8188,
   "source_head": "cf703f6b47f13d055591bf329cde232e05adbbe9",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The W3 exact-candidate reconciliation controls exist and are the executed artifact behind the amendment receipt"
 }

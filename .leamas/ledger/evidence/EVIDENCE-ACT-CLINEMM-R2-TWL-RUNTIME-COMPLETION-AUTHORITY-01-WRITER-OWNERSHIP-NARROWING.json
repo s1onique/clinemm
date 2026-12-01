@@ -7,10 +7,10 @@
   "sha256": "5a6b6798b219bec9fc5fe56811d5b5b64d1d459c53b4af2bbd83a2349ecbb501",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "An existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid; live-owner and UNKNOWN-owner refusal controls are preserved",
   "byte_size": 16995,
   "source_head": "dc85f9470e1f5d3e779ecda6c798b44d9b1b16b5",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "An existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid; live-owner and UNKNOWN-owner refusal controls are preserved"
 }

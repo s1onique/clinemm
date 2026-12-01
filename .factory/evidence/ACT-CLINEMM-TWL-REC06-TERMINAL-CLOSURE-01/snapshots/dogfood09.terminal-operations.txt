@@ -1,0 +1,74 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — DOGFOOD 09 TERMINAL OPERATIONS (extract)
+Preserved extract of the terminal ledger operations and the closing identity commands of
+session 1796107356156_9gddj, transcribed from
+  <session dir>/1796107356156_9gddj/1796107356156_9gddj.messages.json
+  sha256 5cea343bd2e8d28a3d77f918ea4ad53a54a4ecbbbe5656e9abe9dadc8f7691fa
+Message ordinals are 0-based indexes into `.messages`.
+
+--------------------------------------------------------------------------------
+[m180] assistant -> task_work_ledger  attest_completion  itemId = "report"
+  evidenceRefs: .gitlab-ci.yml#L258-L268, .helm/roz/values.yaml#L185-L192,
+                .helm/do/values.yaml#L116-L117,
+                .helm/roz/templates/profiler-watcher.yaml#L189-L210,
+                pg-index-diff-20260624T070800Z/index_delta_db1_to_db2.sql#L1-L40,
+                startup.sh#L1-L6, .helm/roz/values-dev.yaml#L54-L76
+[m181] tool_result
+  {"ok":true,"disposition":"committed","revision":121,"attested":11,"outstanding":1}
+  (the `report` obligation committed; the root was still outstanding)
+
+[m185] assistant -> task_work_ledger  inspect   (no itemId)
+[m186] tool_result — the ledger projection plus the LIVE evidence-location notice. This is
+  a LIVE observation of the CORRECTED evidence-intent guidance delivered to the model:
+    "these are OBSERVATION roots: locations the host verifier can READ to decide a
+     machine-checkable condition. Observation authority is not mutation authority: it never
+     grants permission to create or modify anything, and it does not confine where you may
+     write — observing a location says nothing about whether you are allowed to change it.
+     Your task's own constraints (including any read-only or write restriction) remain
+     binding, so check them yourself before producing anything. Existing evidence inside
+     these roots may be cited directly. If NEW evidence is genuinely required, put it in a
+     permitted destination — prefer the existing session-owned evidence directory when one
+     is listed — and only where the task's actual mutation permission allows writing.
+     Existing evidence may suffice: when legitimate existing observations already establish
+     the obligation, cite them instead of producing new artifacts."
+  The observation roots listed were the audited Keycloak checkout and
+  <session>.evidence (the session-owned evidence directory that stayed EMPTY).
+
+[m187] assistant -> task_work_ledger  attest_completion  itemId = "root"
+  evidenceRefs: the seven above plus Dockerfile.roz#L35-L53
+[m188] tool_result
+  {"ok":true,"disposition":"committed","revision":122,"engineeringRevision":122,
+   "effect":{"kind":"persist_snapshot","revision":122,
+             "transitionId":"1796107356156_9gddj:122:attest_completion"}}
+
+[m189] assistant -> run_commands
+  cd /Volumes/UserData/Users/chistyakov/Projects/Znanie/keycloak && \
+      git rev-parse HEAD && git status --porcelain | wc -l
+[m190] tool_result
+  42de653b59708e712d694aeb9732f822b7f8fe5b
+  0
+  (i.e. HEAD == the expected audited revision, and the tracked working tree was clean at
+   the session's own final check)
+
+[m191] assistant -> run_commands
+  cd .../keycloak && git ls-files | grep -i 'MtsOmni' | head -3
+  grep -rn 'connect|timeout' phone-providers/*/src/main/java \
+      --include='*SenderServiceProvider.java' -i | grep -i 'timeout' | head -8
+[m192] tool_result
+  phone-providers/keycloak-sms-provider-mts-omni/.../MtsOmniMessageSenderServiceProviderFactory.java
+  phone-providers/keycloak-sms-provider-mts-omni/.../MtsOmniSmsSenderServiceProvider.java
+  MegafonSmsSenderServiceProvider.java:107 .connectTimeoutMillis(3_000)
+  MegafonSmsSenderServiceProvider.java:108 .socketTimeOutMillis(10_000)
+  MtsOmniSmsSenderServiceProvider.java:96  .connectTimeoutMillis(3_000)
+  MtsOmniSmsSenderServiceProvider.java:97  .socketTimeOutMillis(10_000)
+  NotificationServiceMessageSenderServiceProvider.java:35-44 (env-configurable timeouts)
+
+[m193] assistant -> submit_and_exit  — the terminal submission; the summary text is
+  preserved verbatim in 05-dogfood09-terminal-report.md.
+
+--------------------------------------------------------------------------------
+DERIVED TERMINAL STATE (from the durable ledger, not from the transcript)
+  revision 123, status {kind: terminal, disposition: completed,
+  reason: parent_completion_authorized}, activeItemId null, lastTransitionId
+  <sid>:123:evaluate_completion, completionPolicy semantic_attestation_authorized,
+  12/12 attested, 59 charged rounds (root 1 + child 58), 12 attestations,
+  12 host receipts all "unavailable", 0 zero-round attestations, 0 yields.

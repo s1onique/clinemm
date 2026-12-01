@@ -1,0 +1,114 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W2(b) EVIDENCE ADMISSIBILITY CLEANUP
+Why this work exists: the fail-closed `accept` gate refused REC-06 twice, naming the actual
+blocking records. Both refusals exposed real evidence-binding defects of two distinct classes.
+Neither refusal was about a REC-06 acceptance CRITERION — no criterion was unmet — and neither
+was worked around. Each was repaired with the native withdrawal/replacement path.
+
+  refusal 1: evidence "...FINAL-PRODUCTION-CLOSURE-01-W1-RED-GREEN" is not verified
+  refusal 2: evidence "...R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01" is stale:
+             apps/vscode/src/sdk/__tests__/task-work-ledger.elm01.test.ts:
+             expected 29636 bytes, found 30383
+
+==========================================================================================
+CLASS A — 12 ARTIFACT-LESS DECLARATIONS (withdrawn, no replacement needed)
+==========================================================================================
+The twelve EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 records carry
+`kind: file` but NO relative_path, NO sha256, NO byte_size and NO criterion. They are
+declarations, not evidence: nothing about them can be recomputed or re-verified, so the gate
+correctly refused them. Withdrawn at item revisions 347..358.
+
+Coverage of each claim family by a VERIFIED, ARTIFACT-BOUND record that remains on the item:
+  W1-RED-GREEN            -> AAEI01-CORRECTION01-01-W2-LEGACY-RED-ABLATION-SUBJECT,
+                             AAEI01-CORRECTION01-02-W2-W3-GREEN-CORRECTED-SUBJECT,
+                             R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-02-RED-DISCRIMINATOR
+  W2-SNAPSHOT-AUTHORITY   -> R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-EXACT-CANDIDATE-CONSERVATION,
+                             TWL-DECOMPOSITION-HANDOFF-01-04-NATIVE-ELM-SUBJECT-BOUND
+  PRIMARY-WITNESS         -> R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-PRIMARY-WITNESS,
+                             R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS
+  TWL-SUITES              -> AAEI01-CORRECTION01-04-TWL-SUITES-CORRECTED-SUBJECT,
+                             R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-01-TWL-SUITES
+  TYPECHECK               -> AAEI01-CORRECTION01-06-TYPECHECK-CORRECTED-SUBJECT,
+                             R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-03-TYPECHECK
+  LINT                    -> AAEI01-CORRECTION01-07-LINT-FORMAT-CORRECTED-SUBJECT,
+                             R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-04-LINT
+  FORMAT                  -> R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-FORMAT,
+                             AAEI01-CORRECTION01-07-LINT-FORMAT-CORRECTED-SUBJECT
+  KERNEL-DIGEST           -> TWL-DECOMPOSITION-HANDOFF-01-05-KERNEL-DIGEST-SUBJECT-BOUND,
+                             R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-KERNEL-DIGEST
+  ELM-TEST-UNAVAILABLE    -> R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-ELM-TEST-UNAVAILABLE,
+                             TWL-LIVE-ACTIVATION-DISCRIMINATOR-01-ELM-TEST-UNAVAILABLE
+  MODULE-SIZE             -> R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01-07-MODULE-SIZE
+  EVIDENCE-IDENTITIES     -> FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01-EVIDENCE-INTEGRITY
+  REPORT                  -> AAEI01-CORRECTION01-09-REPORT-FINAL, TWL-FVOR-01-REPORT
+No claim left the item with this cleanup, and no replacement record was fabricated for a claim
+that was never artifact-backed.
+
+==========================================================================================
+CLASS B — 11 STALE RECORDS (withdrawn; re-bound to IMMUTABLE SNAPSHOTS)
+==========================================================================================
+Measured by the W4 evidence-digest gate: 11 of 214 associated records no longer matched their
+own recorded digest/byte size, because they were bound to MUTABLE LIVE FILES — production
+source or test files that later commits legitimately evolved, and one EVIDENCE.md that was
+amended, and one compiled kernel bundle that was later rebuilt to its committed identity.
+That is the documented FWL hazard ("bind evidence to an immutable artifact"), not a false
+claim: each record was true of the bytes it named at binding time.
+
+REPAIR POLICY (conservative, information-preserving):
+  - the stale association is WITHDRAWN; its identity, its historical digest, its byte size and
+    its historical criterion are conserved in the record;
+  - a replacement is registered under a distinct `-SNAPSHOT-BOUND` identity whose artifact is
+    an IMMUTABLE SNAPSHOT of the CURRENT bytes of the same witness, preserved in
+    snapshots/witnesses/ (copied byte-for-byte, so the replacement is verifiable forever);
+  - the replacement criterion states exactly what it does and does not establish: it
+    re-establishes EXISTENCE and the CURRENT identity of the witness, and it explicitly does
+    NOT re-establish that the original run receipt executed against those bytes. The original
+    subject is conserved in the withdrawn record and is NOT asserted again.
+
+  withdrawn id (stale)                                                    snapshot / current subject
+  ...ELM01-AMENDMENT-01                                                   elm01.test.ts
+  ...TWL-PRODUCTION-WITNESS-SOURCE-01                                     production-runtime.c24-c-bridge.test.ts
+  ...TWL-KERNEL-DIGEST-01                                                 task-work-ledger.kernel.js
+  ...TWL-AUTHORITY-CLOSURE-WITNESS-01                                     authority-closure.test.ts
+  ...TWL-RECONCILIATION-WITNESS-01                                        reconciliation.test.ts
+  ...RUNTIME-COMPLETION-AUTHORITY-01-WRITER-OWNERSHIP-NARROWING           snapshot-store.ts
+  ...SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS                 semantic-completion.test.ts
+  ...TWL-ENGINEERING-INTENT-PROTOCOL-01-REPORT                            engineering-intent-protocol.EVIDENCE.md
+  ...TWL-ACTIVE-OBJECTIVE-ADHERENCE-01                                    active-objective-delivery.test.ts
+  ...TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01                       active-objective-delivery.test.ts
+  ...TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-DELIVERY              twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+
+  Note on the kernel: the stale record named 07f08632…/170414 B; the current bundle is
+  2df46616…/192647 B, which IS the identity in the committed `task-work-ledger.js.sha256`
+  sidecar. The snapshot therefore preserves the COMMITTED kernel identity, and the stale
+  record's older build remains discoverable in the withdrawn record.
+
+==========================================================================================
+WHAT THIS CLEANUP DOES AND DOES NOT DO
+==========================================================================================
+  - It removes NO acceptance criterion and NO unique claim: Class A claims are each carried by
+    a verified artifact-bound record (mapping above); Class B witnesses are preserved as
+    snapshots and their original digests stay discoverable.
+  - It does not re-execute anything. The subject defects were established by measurement
+    (digest recomputation and source-content discriminators), so no gate needed re-running.
+  - It does not make the acceptance stronger than the evidence: the closure does not rest on
+    any of these records. It rests on dogfood 09's live terminal disposition and on the
+    immutable per-ACT receipts bound in 00-07 and S1-S3.
+  - It does not touch the 191 records that already verified, nor the two AMENDMENT-01 records,
+    nor any record belonging to another work item.
+
+  NAMING NOTE: the replacements are named `EVIDENCE-EVIDENCE-…-SNAPSHOT-BOUND` because the
+  repair script prefixed the original identity, which already carried the `EVIDENCE-` prefix.
+  The doubled prefix is cosmetic and was NOT corrected by a second round of withdrawals:
+  churning eleven fresh records to remove a prefix would add twenty-two more mutations to the
+  canonical history and would obscure the audit trail far more than the prefix does.
+
+==========================================================================================
+MEASURED RESULT (evidence digest gate, after the cleanup)
+==========================================================================================
+  associated records          : 202
+  digest+size VERIFIED        : 202
+  digest/size MISMATCH        : 0
+  artifact or record MISSING  : 0
+  no artifact (ledger-only)   : 0
+  RESULT: PASS
+  (before the cleanup: 214 associated, 191 verified, 11 mismatched, 12 ledger-only declarations)

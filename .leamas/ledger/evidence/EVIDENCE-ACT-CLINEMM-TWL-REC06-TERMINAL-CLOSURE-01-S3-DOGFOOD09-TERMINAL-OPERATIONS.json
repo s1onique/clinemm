@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S3-DOGFOOD09-TERMINAL-OPERATIONS",
+  "kind": "file",
+  "title": "Dogfood 09 terminal operations extract: root attestation, ledger inspection guidance and closing identity commands",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/dogfood09.terminal-operations.txt",
+  "sha256": "4fc7d32908b0f909cfcb85fd9944027a917f693b6bbe63356269afdd1ecacc9e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Transcript extract of the terminal sequence: the report attestation, the ledger inspection that delivered the CORRECTED evidence-intent guidance live (Observation authority is not mutation authority), the root attestation at revision 122, and the closing git identity command returning 42de653b with a clean tree",
+  "byte_size": 4666,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

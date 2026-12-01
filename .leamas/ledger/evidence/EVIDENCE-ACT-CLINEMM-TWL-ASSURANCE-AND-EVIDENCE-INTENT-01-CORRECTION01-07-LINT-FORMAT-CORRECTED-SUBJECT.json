@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-07-LINT-FORMAT-CORRECTED-SUBJECT",
+  "kind": "file",
+  "title": "Biome check and format on the six touched files of the corrected source",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/07-lint-format.txt",
+  "sha256": "417a141f8b2902c8ef3c4d70f2085426456bf83c846c471900380f63ce5d9acf",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48: the six linted paths are exactly the paths changed by 4b2da5c48 under apps/ (measured by git diff --name-status cac86d818 4b2da5c48 -- apps/), so the subject is the corrected source, not the entry head",
+  "byte_size": 742,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

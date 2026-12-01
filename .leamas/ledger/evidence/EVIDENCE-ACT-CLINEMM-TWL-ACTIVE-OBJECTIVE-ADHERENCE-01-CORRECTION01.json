@@ -7,10 +7,10 @@
   "sha256": "ef48b4a3d7afef62d426d45dff6565faab55a28845697c577482c33cde224119",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The rendered active-objective instruction never abbreviates, reorders or removes the mutation token, the five engineering intents or the full-objective retrieval path at the retained 1200-character bound, and every advertised intent conforms to the tool's real per-operation argument requirements",
   "byte_size": 25954,
   "source_head": "b2e655e517b692c92f6deaf33f48d03f7bf70ce8",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "The rendered active-objective instruction never abbreviates, reorders or removes the mutation token, the five engineering intents or the full-objective retrieval path at the retained 1200-character bound, and every advertised intent conforms to the tool's real per-operation argument requirements"
 }

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-10-REPORT",
+  "kind": "file",
+  "title": "Terminal report: W0-W4 closure, R1 + TWL attribution, what is and is not claimed, ledger operation inventory",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/10-report.md",
+  "sha256": "11fd0a813c28e36ae9c25a781e21b7aa03d638f3f55befc531218abd8a1ac515",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "The report states the entry identity, what each wave did, the corrected R1 + TWL attribution, the explicit non-claims (no independent machine verification, no enforcement, no complete filesystem conservation, no causal superiority, no gate re-execution, no repair of retained defects), the complete inventory of native ledger operations with the conservation property of every withdrawal, and the artifact index of this ACT",
+  "byte_size": 6452,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-R1-PLUS-TWL",
+  "title": "Dogfood 09 qualifies R1 + TWL, not R2 + TWL: configuration is part of the experimental subject",
+  "summary": "Operator correction, mechanically supported. R2 and TWL are ALTERNATIVE recovery architectures, not stacked layers: R1 is the foundation, R1+R2 is bounded-objective recovery with temporary auxiliary objectives, R1+TWL is durable conserved obligations with checkpointing and assurance, and R2+TWL is an invalid combination. Lineage R1 -\u003e R2 -\u003e TWL is architectural, not a measured progression. The governing switches are part of the experimental subject together with the extension version and model identity: CLINEMM_TASK_WORK_LEDGER=1, CLINEMM_TWL_SEMANTIC_ATTESTATION=1, CLINE_BOUNDED_OBJECTIVE_DOGFOOD=0 for dogfood 09 (session 1796107356156_9gddj). Two of the three are fixed by the retained artifacts: TWL-on by the existence of the durable ledger, semantic-attestation-on by completionPolicy semantic_attestation_authorized. The third is fixed by source: apps/vscode/src/sdk/task-work-ledger/session-binding.ts allowsBoundedObjectiveRecovery returns false whenever a TWL binding is attached, pending or expected, and apps/vscode/src/sdk/cline-session-factory.ts contributes the boundedObjectivePolicy key only when that predicate allows it, so R2 selection inference, objective projection and the second planning request CANNOT exist for an activation that attached TWL. The literal environment values remain operator evidence because no environment capture exists in the session artifacts. No environment switch, and no result, is changed by this correction: only the architectural attribution.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/03-dogfood09-configuration-subject.txt",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

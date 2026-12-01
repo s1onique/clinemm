@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-09-EVIDENCE-ADMISSIBILITY-CLEANUP",
+  "kind": "file",
+  "title": "W2(b): evidence admissibility cleanup — 12 artifact-less declarations and 11 stale bindings repaired natively",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/09-evidence-admissibility-cleanup.txt",
+  "sha256": "67d86c9fb3a7b716dce26d3fb23157388c7f838f186e080461ae91322efd2913",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The fail-closed acceptance gate refused REC-06 twice on named records; both defects were repaired with the native path instead of being worked around. Twelve artifact-less declarations (kind=file with no path, digest, size or criterion) were withdrawn, each claim family remaining carried by a named verified record. Eleven stale bindings (evidence bound to mutable working files that later evolved) were withdrawn and re-bound to immutable byte-identical snapshots under -SNAPSHOT-BOUND identities that establish existence and current identity ONLY and do not re-assert the original execution subject. Measured result: 202 associated records, 202 verified, 0 mismatch, 0 missing, 0 ledger-only.",
+  "byte_size": 8634,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

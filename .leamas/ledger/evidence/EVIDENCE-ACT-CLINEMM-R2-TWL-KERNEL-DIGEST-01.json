@@ -7,10 +7,10 @@
   "sha256": "07f08632a9ed206b965c77063c3d3fea5b004ecfd72df8b4312756d84f7e73c0",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "Compiled-kernel qualification ran through the production bridge against this exact bundle",
   "byte_size": 170414,
   "source_head": "eaf8b9ef8f11f3fedbef3b89d763e94b1df8d345",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "Compiled-kernel qualification ran through the production bridge against this exact bundle"
 }

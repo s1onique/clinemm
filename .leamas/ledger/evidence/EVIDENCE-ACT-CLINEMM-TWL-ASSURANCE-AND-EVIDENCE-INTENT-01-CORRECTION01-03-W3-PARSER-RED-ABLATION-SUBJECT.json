@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-03-W3-PARSER-RED-ABLATION-SUBJECT",
+  "kind": "file",
+  "title": "W3 parser-edge RED: release-only ablation of the non-empty normalized path requirement",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/03-w3-parser-edge-red.txt",
+  "sha256": "aad51add4872f77e10fcea46f262f6720238d80342d0237c78fae6ea26653817",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "ABLATION SUBJECT: the corrected source at 4b2da5c48 with ONLY the non-empty normalized path requirement removed. Not the entry head: candidatePath.length === 0 occurs 0 times in host-verification.ts at cac86d818 and 2 times at 4b2da5c48, so the guard this receipt ablates does not exist at cac86d818",
+  "byte_size": 1903,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

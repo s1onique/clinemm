@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-PREDECESSOR-SUMMARY",
+  "title": "REC-06 predecessor summary conserved verbatim before the closure checkpoint replaced it",
+  "summary": "Conserved verbatim (the item summary at revision 384, written by ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01, before this ACT replaced it with the closure summary): \"FVOR-01 addendum: observation identity conserved at the turn-started consumption boundary (per-boundary (runId,iteration) dedup, in-memory, bounded); run-identity defect re-established independently by ablated only-revert; Q2 two-run connected witness (failed verification -\u003e ownerless grace across runs -\u003e host continuation -\u003e objective delivery -\u003e resumed accounting -\u003e verified -\u003e terminal + durable agreement) GREEN; TS2352 corrected with the canonical readonly AgentMessage type, frozen baseline unrefreshed; acceptance pending LIVE dogfood\". Its final clause is the gate this ACT discharged; its substantive content is unaffected by the closure and remains recorded by the FVOR-01 evidence bindings. Git history also conserves the pre-closure item record.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

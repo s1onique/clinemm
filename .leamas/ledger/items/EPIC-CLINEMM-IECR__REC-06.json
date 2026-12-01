@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "REC-06",
   "title": "R2 objective freshness and adherence",
-  "summary": "FVOR-01 addendum: observation identity conserved at the turn-started consumption boundary (per-boundary (runId,iteration) dedup, in-memory, bounded); run-identity defect re-established independently by ablated only-revert; Q2 two-run connected witness (failed verification -\u003e ownerless grace across runs -\u003e host continuation -\u003e objective delivery -\u003e resumed accounting -\u003e verified -\u003e terminal + durable agreement) GREEN; TS2352 corrected with the canonical readonly AgentMessage type, frozen baseline unrefreshed; acceptance pending LIVE dogfood",
+  "summary": "CLOSED_TWL_BEHAVIORAL_QUALIFICATION (ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01). Dogfood 09 (session 1796107356156_9gddj, extension 4.1.26-cf3311805, model qwen3.8-flash-next-q2_0, Keycloak HEAD 42de653b, R1 + TWL configuration: CLINEMM_TASK_WORK_LEDGER=1 CLINEMM_TWL_SEMANTIC_ATTESTATION=1 CLINE_BOUNDED_OBJECTIVE_DOGFOOD=0) completed autonomously: durable ledger terminal at revision 123, disposition completed, reason parent_completion_authorized, activeItemId null, 12/12 obligations attested, 0 outstanding, 59 charged rounds (root 1 + child 58), 12 semantic attestations, 0 zero-round attestations, 12 host receipts unavailable, evidence directory empty, audited HEAD unchanged and clean. Composed with the previously qualified executable witnesses and the historical LIVE observations (86ckd pre-guidance subject; v08bu the unsuccessful baseline that committed the two malformed conditions). Execution-subject defects corrected by measurement (8 AAEI01-CORRECTION-01 associations re-bound from the entry head to 4b2da5c48, distinguishing corrected subjects, ablation subjects and publication identities) and evidence admissibility repaired natively (12 artifact-less declarations withdrawn, 11 stale mutable-file bindings re-bound to immutable snapshots; 203/203 records now verify). RETAINED, NOT WAIVED: READ_ONLY_ENFORCEMENT_UNAVAILABLE, no independent machine verification, no complete filesystem-conservation proof, host receipts unavailable, no causal performance claim, pre-existing RBE01 drift, and the two conserved malformed dogfood 08 obligations. TWL ON/OFF benchmark and further Round C dogfoods NOT_REQUIRED. Reopen on a live TWL regression.",
   "kind": "task",
-  "lifecycle": "in_progress",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 320,
+  "revision": 387,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -24,24 +24,6 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-WITNESS-SOURCE-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The primary witness exists and is the executed artifact behind the run receipt"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-KERNEL-DIGEST-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Compiled-kernel qualification ran through the production bridge against this exact bundle"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-RUNTIME-01-SYNTHETIC-REAL",
       "quality": "verified",
       "class": "structural",
@@ -52,18 +34,6 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "W2/W3 authority blockers closed with executable negative controls that reproduce RED on the unmodified entry head and GREEN after the production-seam repair"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-AUTHORITY-CLOSURE-WITNESS-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The W2 negative controls exist and are the executed artifact behind the amendment receipt"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RECONCILIATION-WITNESS-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The W3 exact-candidate reconciliation controls exist and are the executed artifact behind the amendment receipt"
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-PRIMARY-WITNESS",
@@ -94,12 +64,6 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "After a lost acknowledgement and successful reconciliation the committed snapshot equals the complete durable candidate including activeItemId, suspended, lastTransitionId and all item state"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-WRITER-OWNERSHIP-NARROWING",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "An existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid; live-owner and UNKNOWN-owner refusal controls are preserved"
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-SOURCE-IDENTITY",
@@ -222,12 +186,6 @@
       "criterion": "The reported corrections, RED discriminator, unexecuted gates and retained obligations are recorded truthfully"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The real runtime holds a premature completion, resolves semantic obligations by evidence-backed model attestation and completes without operator scope withdrawal"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-RED-GREEN",
       "quality": "verified",
       "class": "structural",
@@ -274,66 +232,6 @@
       "quality": "verified",
       "class": "review",
       "criterion": "The reported amendment, discriminator, witnesses, unexecuted gates and retained compaction obligation are recorded truthfully"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-W1-RED-GREEN",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-W2-SNAPSHOT-AUTHORITY",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-PRIMARY-WITNESS",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-TWL-SUITES",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-TYPECHECK",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-LINT",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-FORMAT",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-KERNEL-DIGEST",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-ELM-TEST-UNAVAILABLE",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-MODULE-SIZE",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-EVIDENCE-IDENTITIES",
-      "quality": "declared",
-      "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-REPORT",
-      "quality": "declared",
-      "class": "structural"
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01-CONNECTED-LIFECYCLE",
@@ -388,11 +286,6 @@
       "class": "review"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-REPORT",
-      "quality": "verified",
-      "class": "review"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-WITNESS-SOURCE",
       "quality": "verified",
       "class": "structural"
@@ -401,24 +294,6 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION01",
       "quality": "verified",
       "class": "structural"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and exactly one mutation token, and the production beforeModel seam consumes it"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The rendered active-objective instruction never abbreviates, reorders or removes the mutation token, the five engineering intents or the full-objective retrieval path at the retained 1200-character bound, and every advertised intent conforms to the tool's real per-operation argument requirements"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-DELIVERY",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime, carries the current mutation token, follows a host-owned owner change, and adds nothing when TWL is disabled (wire delivery remains an open live obligation)"
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-LIVE-REQUEST-DELIVERY-DISCRIMINATOR-01-REPAIR",
@@ -1062,54 +937,6 @@
       "criterion": "PUBLICATION STATE: the predecessor handoff document, AMENDED by CORRECTION-01 (bridge failing-file sets 14 vs 15 and the ablation witness's dedicated-config invocation); produced by no production source execution"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-00-EXECUTION-SUBJECT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "All eight touched files are byte-identical to the committed blobs of c92ec5479, so the corrected receipts execution subject IS c92ec5479; equivalence established by hashes and no gate was rerun to correct metadata"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-01-W2-LEGACY-RED",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Release-only ablation of the settlement boundary: exactly W2.3 (attest_completion commits), W2.3b and W2.4 (premature parent attestation commits) fail; the W3 controls stay green"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-02-W2-W3-GREEN",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Both corrections present: the committed malformed obligation cannot be discharged by attestation, its parent cannot be prematurely attested, conservation and the withdraw/replace lifecycle hold, and a whitespace-only path is malformed reserved syntax"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-03-W3-PARSER-RED",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Release-only ablation of the parser edge: exactly W3.1, W3.2 and W3.3 fail; the layer controls (documented grammar preserved, downstream classifier measurement) stay green in both states"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-04-TWL-SUITES",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "No predecessor TWL witness regressed; the two new discriminator files are included"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-05-CONNECTED-WITNESSES",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "The real createShellTool connected witness still attaches, admits a future artifact and is settled by the real verifier"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-06-TYPECHECK",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "No diagnostic baseline was refreshed; the five frozen bridge diagnostics are unchanged"
-    },
-    {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-07-LINT-FORMAT",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Touched-file lint and format exit 0"
-    },
-    {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-09-REPORT-FINAL",
       "quality": "verified",
       "class": "structural",
@@ -1120,6 +947,204 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Ledger validation passes and the generated board projection matches the canonical ledger after nine native withdrawals, nine subject-bound replacements, the knowledge correction and the ten CORRECTION-01 evidence bindings"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-00-PUBLICATION-IDENTITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "PUBLICATION STATE, not a source-execution subject: the artifact compares the predecessor recorded per-file SHA-256 inventory against committed blobs and was authored during the ACT; it names no executed implementation, was published at 4b2da5c48, and is therefore bound to the publication identity rather than to any entry head"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-01-W2-LEGACY-RED-ABLATION-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "ABLATION SUBJECT: the corrected source at 4b2da5c48 with ONLY the settlement guard removed from coordinator.ts and ledger-tool.ts. Not the entry head: malformed_machine_condition_not_attestable occurs 0 times in coordinator.ts at cac86d818 and 1 time at 4b2da5c48, so the refusal this receipt exercises cannot exist at cac86d818"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-02-W2-W3-GREEN-CORRECTED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTED EXECUTION SUBJECT: the corrected source published as 4b2da5c48. Content correspondence measured without re-running gates: the committed legacy-settlement test file carries exactly 8 tests and the admission test file exactly 23 at 4b2da5c48, matching the receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-03-W3-PARSER-RED-ABLATION-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "ABLATION SUBJECT: the corrected source at 4b2da5c48 with ONLY the non-empty normalized path requirement removed. Not the entry head: candidatePath.length === 0 occurs 0 times in host-verification.ts at cac86d818 and 2 times at 4b2da5c48, so the guard this receipt ablates does not exist at cac86d818"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-04-TWL-SUITES-CORRECTED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48. Measured file-set correspondence without re-running: 32 of the 34 TWL test files present at 4b2da5c48 appear in the receipt, and the two absent are exactly the two the base vitest config excludes (the ablation subject and the connected-witness bridge test), each of which has its own dedicated-config receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-05-CONNECTED-WITNESSES-CORRECTED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48. Measured without re-running: the connected-witness bridge test file at 4b2da5c48 declares exactly 4 tests, matching the receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-06-TYPECHECK-CORRECTED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48: both typechecks ran against the source carrying both corrections, which at the entry head cac86d818 did not exist, so the entry head cannot be the subject of this receipt"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-07-LINT-FORMAT-CORRECTED-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "CORRECTED EXECUTION SUBJECT 4b2da5c48: the six linted paths are exactly the paths changed by 4b2da5c48 under apps/ (measured by git diff --name-status cac86d818 4b2da5c48 -- apps/), so the subject is the corrected source, not the entry head"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-00-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "ENTRY-STATE receipt: the ACT entered at the dynamically discovered HEAD cf3311805 with a clean tracked tree, the ledger identity was bootstrapped non-destructively with validation PASSED, and REC-06 was found in_progress / acceptance pending at revision 320 with no machine-enforced criteria collection"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-01-REC06-ACCEPTANCE-CONTRACT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The contract is reconstructed from the canonical record itself: source_status LIVE_WITNESS, the accumulated executable/structural witness families, the explicitly carried limitations, and the accumulated criterion set; the four non-requirements are stated so the acceptance decision cannot relax or inflate the contract"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-02-DOGFOOD09-SESSION-BINDING",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "LIVE OBSERVATION of an autonomous terminal completion: revision 123, kind=terminal, disposition=completed, reason=parent_completion_authorized, activeItemId null, 12/12 obligations attested, 59 charged rounds (root 1 + child 58), 12 semantic attestations, 0 zero-round attestations, 12 host receipts unavailable, session evidence directory empty, and the audited HEAD unchanged with a clean tree. Operator-provided duration and intervention count are attributed to the operator; no independent machine verification, filesystem conservation or enforcement is claimed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-03-DOGFOOD09-CONFIGURATION-SUBJECT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "ARCHITECTURAL ATTRIBUTION corrected to R1 + TWL: R2 and TWL are alternative recovery architectures. The three switches CLINEMM_TASK_WORK_LEDGER=1, CLINEMM_TWL_SEMANTIC_ATTESTATION=1 and CLINE_BOUNDED_OBJECTIVE_DOGFOOD=0 are part of the experimental subject; two are fixed by the retained ledger and the third by source-enforced mutual exclusion (allowsBoundedObjectiveRecovery returns false for an attached TWL binding), so the R2 policy key was absent for that activation"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-04-DOGFOOD09-ARTIFACT-IDENTITY",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The installed extension 4.1.26-cf3311805 carries its own build-provenance receipt naming sourceHead cf3311805 and bundledExtensionSha256 dd92bf38, both re-measured and matching; the vsix clinemm-4.1.26-cf3311805.vsix (50206833 B, sha256 11724547) carries the identical provenance and kernel; the Elm kernel digest 2df46616 is conserved; and the installed bundle contains the corrected guidance and settlement refusal while the retracted sentence is absent"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-05-DOGFOOD09-TERMINAL-REPORT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The agent's own terminal report, preserved unchanged: repository identity and clean tree, the ten-row verdict matrix with revised severity/confidence, verdict counts (1 CONFIRMED, 5 NARROWED, 4 CONDITIONAL), executed verifications with their outcomes, the explicit NOT_EXECUTED list, the Round B quality evaluation and the GO disposition"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-06-EXECUTION-SUBJECT-CORRECTION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Eight associations bound to the entry head cac86d818 were withdrawn and replaced on MEASURED grounds: the entry head lacks the code the receipts observe (not_attestable 0 vs 1, candidatePath.length===0 0 vs 2) and the published tree carries the receipts' exact test inventories (8/23/1/4 tests; 32 of 34 suite files with the two absent being exactly the two the base config excludes). Corrected subjects, ablation subjects and publication identities are distinguished; no gate was re-executed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-07-ACCEPTANCE-RECONCILIATION",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "Every contract element is reconciled: the LIVE_WITNESS element is met by dogfood 09, the executable witnesses remain qualified with their residual subject defect corrected, and all eight retained limitations are restated rather than waived. The historical unsuccessful baseline is recorded as operator evidence, the TWL ON/OFF benchmark and further Round C dogfoods are NOT_REQUIRED, no mandatory criterion remains unsatisfied, and the surviving obligations are enumerated"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S1-DOGFOOD09-TERMINAL-LEDGER",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The durable terminal ledger artifact itself, preserved byte-identically from the session directory (75384 B, sha256 b1ebac04): every count in the session binding is derived from this artifact, so the terminal receipt is auditable without trusting a summary"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S2-DOGFOOD09-SESSION-METADATA",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The session metadata artifact, preserved byte-identically: session id, extension version 4.1.26-cf3311805, model qwen3.8-flash-next-q2_0, provider, started_at/ended_at, exit code and the task checkpoint ref 42de653b"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-S3-DOGFOOD09-TERMINAL-OPERATIONS",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "Transcript extract of the terminal sequence: the report attestation, the ledger inspection that delivered the CORRECTED evidence-intent guidance live (Observation authority is not mutation authority), the root attestation at revision 122, and the closing git identity command returning 42de653b with a clean tree"
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01-AMENDMENT-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: executable discriminators reproduce and close D1-D7 against the unchanged-then-repaired compiled kernel. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-PRODUCTION-WITNESS-SOURCE-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the primary witness exists and is the executed artifact behind the run receipt. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-KERNEL-DIGEST-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: compiled-kernel qualification ran through the production bridge against this exact bundle (the stale record named an older build, 07f08632/170414B). The snapshot preserves the CURRENT bundle, whose digest equals the committed task-work-ledger.js.sha256 sidecar (2df46616/192647B), so this record establishes the committed kernel identity as a preserved artifact. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-AUTHORITY-CLOSURE-WITNESS-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the W2 negative controls exist and are the executed artifact behind the amendment receipt. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-RECONCILIATION-WITNESS-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the W3 exact-candidate reconciliation controls exist and are the executed artifact behind the amendment receipt. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-RUNTIME-COMPLETION-AUTHORITY-01-WRITER-OWNERSHIP-NARROWING-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: an existing foreign lock causes conservative refusal, including a demonstrably dead on-host pid, with live-owner and UNKNOWN-owner refusal controls preserved. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-R2-TWL-SEMANTIC-COMPLETION-AND-LIFECYCLE-01-PRIMARY-WITNESS-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the real runtime holds a premature completion, resolves semantic obligations by evidence-backed model attestation and completes without operator scope. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-REPORT-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the engineering-intent-protocol ACT report document, which was later AMENDED in place (that amendment is why the recorded digest went stale). RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the final model-visible request states the assigned scoped objective, its authorized completion condition, its next action, an explicit focus and the exact delivery. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the rendered active-objective instruction never abbreviates, reorders or removes the mutation token, the five engineering intents or the full-objective repetition. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-EVIDENCE-ACT-CLINEMM-TWL-ACTIVE-OBJECTIVE-ADHERENCE-01-CORRECTION01-DELIVERY-SNAPSHOT-BOUND",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Original claim: the current objective instruction reaches the PROVIDER-BOUND request of the real production session on the existing connected runtime. RE-BOUND TO AN IMMUTABLE SNAPSHOT: the original record named a mutable working file whose bytes legitimately evolved, so this record binds the byte-identical snapshot at .factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/snapshots/witnesses (bytes as of ENTRY_HEAD cf3311805). It re-establishes the EXISTENCE and CURRENT identity of this witness ONLY; it does NOT re-establish that the original run receipt executed against these bytes, and the original digest and size remain conserved in the withdrawn record."
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-09-EVIDENCE-ADMISSIBILITY-CLEANUP",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The fail-closed acceptance gate refused REC-06 twice on named records; both defects were repaired with the native path instead of being worked around. Twelve artifact-less declarations (kind=file with no path, digest, size or criterion) were withdrawn, each claim family remaining carried by a named verified record. Eleven stale bindings (evidence bound to mutable working files that later evolved) were withdrawn and re-bound to immutable byte-identical snapshots under -SNAPSHOT-BOUND identities that establish existence and current identity ONLY and do not re-assert the original execution subject. Measured result: 202 associated records, 202 verified, 0 mismatch, 0 missing, 0 ledger-only."
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-08-FWL-GATES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Metadata-only closure gates measured and reported honestly: evidence digest verification moved from 191/214 verified with 11 mismatches and 12 ledger-only declarations (FAIL) to 203/203 verified, 0 mismatches (PASS); native ledger validation PASSED; the board drift gate correctly reported DRIFT before regeneration with the projection regenerated and re-checked immediately before the commit; 67 changed paths all under .leamas/ledger or .factory with zero executable-source paths; HEAD unchanged at cf3311805 and the Elm kernel identity re-measured equal to its committed sidecar. No behavioral gate was re-run and none could regress."
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-10-REPORT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The report states the entry identity, what each wave did, the corrected R1 + TWL attribution, the explicit non-claims (no independent machine verification, no enforcement, no complete filesystem conservation, no causal superiority, no gate re-execution, no repair of retained defects), the complete inventory of native ledger operations with the conservation property of every withdrawal, and the artifact index of this ACT"
     }
   ],
   "provenance": {
@@ -1131,6 +1156,9 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01",
-  "correction_note": "Digest superseded: the gate artifact was re-executed after the CORRECTION-01 evidence bindings landed, so the recorded digest named an earlier run. Re-bound under a distinct replacement identity with the final measured digest."
+  "accepted_by": "ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01",
+  "acceptance_basis": "CLOSED_TWL_BEHAVIORAL_QUALIFICATION: LIVE_WITNESS satisfied by the dogfood 09 autonomous terminal completion (R1 + TWL configuration); executable witnesses remain qualified and their residual execution-subject defect was corrected by measurement; all retained limitations recorded and not waived; TWL ON/OFF benchmark and further Round C dogfoods NOT_REQUIRED",
+  "acceptance_source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "correction_actor": "ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01",
+  "correction_note": "STALE DIGEST, not a false claim. The record was bound to a MUTABLE working file; that file legitimately evolved in later commits, so the recorded digest/size no longer matches and the fail-closed acceptance gate correctly refused it. Withdrawn: identity, historical digest, historical size and historical criterion are conserved. Replacement registered as -SNAPSHOT-BOUND against an immutable snapshot of the CURRENT bytes; the repair policy and its scope are recorded in 09-evidence-admissibility-cleanup.txt."
 }

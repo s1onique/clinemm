@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-08-FWL-GATES",
+  "kind": "file",
+  "title": "W4 terminal gates: evidence digests, native ledger validation, board drift, git cleanliness and source conservation",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/08-fwl-gates.txt",
+  "sha256": "fbd6cec1fa0c843defdfd0bb4d2e57b83effa68221d575cd050ac946e301da81",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Metadata-only closure gates measured and reported honestly: evidence digest verification moved from 191/214 verified with 11 mismatches and 12 ledger-only declarations (FAIL) to 203/203 verified, 0 mismatches (PASS); native ledger validation PASSED; the board drift gate correctly reported DRIFT before regeneration with the projection regenerated and re-checked immediately before the commit; 67 changed paths all under .leamas/ledger or .factory with zero executable-source paths; HEAD unchanged at cf3311805 and the Elm kernel identity re-measured equal to its committed sidecar. No behavioral gate was re-run and none could regress.",
+  "byte_size": 3558,
+  "source_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

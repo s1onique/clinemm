@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-00-ENTRY-HEAD",
+  "kind": "file",
+  "title": "Entry state: ENTRY_HEAD cf3311805, clean tracked tree, ledger identity and the REC-06 record as found",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/00-entry-head.txt",
+  "sha256": "ff182c7f07653072be50be9fbf48d6d3276a3ce461274ed3f16562d465570a5b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "ENTRY-STATE receipt: the ACT entered at the dynamically discovered HEAD cf3311805 with a clean tracked tree, the ledger identity was bootstrapped non-destructively with validation PASSED, and REC-06 was found in_progress / acceptance pending at revision 320 with no machine-enforced criteria collection",
+  "byte_size": 3234,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

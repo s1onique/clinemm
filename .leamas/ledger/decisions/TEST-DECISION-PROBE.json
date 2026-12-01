@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "TEST-DECISION-PROBE",
+  "title": "CLI probe residue (self-describing): leamas ledger decision add rejects an over-long rationale by printing usage with no diagnostic",
+  "rationale": "This record is a tooling probe, not engineering state. It was created while determining the argument bound of leamas ledger decision add (the installed build 0.1.0+dev.2b8587fa8d6f silently falls back to printing usage instead of reporting a rejected rationale length). The ledger offers no decision deletion and hand-editing canonical records is forbidden, so the probe is conserved here and made self-describing rather than left unexplained. Its title is the tooling observation; it carries no acceptance weight and should be ignored by any acceptance reasoning.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "session_id": "1796107356156_9gddj",
+  "source": "vscode",
+  "pid": 50614,
+  "started_at": "2026-12-01T06:42:36.294Z",
+  "ended_at": "2026-12-01T07:17:02.282Z",
+  "exit_code": 0,
+  "status": "completed",
+  "interactive": true,
+  "provider": "openai-compatible",
+  "model": "qwen3.8-flash-next-q2_0",
+  "cwd": "/Volumes/UserData/Users/chistyakov/Projects/Znanie/keycloak",
+  "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/Znanie/keycloak",
+  "enable_tools": true,
+  "enable_spawn": false,
+  "enable_teams": false,
+  "prompt": "# ACT-QWEN-IQ3S-KEYCLOAK-ROUND-C-01\n## Adversarial falsification of Round B production risks\n\n### Mission\n\nIndependently",
+  "metadata": {
+    "sessionHistoryOrigin": {
+      "mode": "user",
+      "version": "4.1.26-cf3311805"
+    },
+    "git": {
+      "url": "git@gitlab.roznanie.ru:backend/keycloak.git",
+      "branch": "optimize-ftls"
+    },
+    "checkpoint": {
+      "latest": {
+        "ref": "42de653b59708e712d694aeb9732f822b7f8fe5b",
+        "createdAt": 1796107356497,
+        "runCount": 1,
+        "kind": "commit"
+      },
+      "history": [
+        {
+          "ref": "42de653b59708e712d694aeb9732f822b7f8fe5b",
+          "createdAt": 1796107356497,
+          "runCount": 1,
+          "kind": "commit"
+        }
+      ]
+    },
+    "size": 28641,
+    "title": "# ACT-QWEN-IQ3S-KEYCLOAK-ROUND-C-01\n## Adversarial falsification of Round B production risks\n\n### Mission\n\nIndependently",
+    "isFavorited": false,
+    "totalCost": 0,
+    "tokensIn": 432773,
+    "tokensOut": 27108,
+    "cacheWrites": 0,
+    "cacheReads": 3954705,
+    "modelId": "qwen3.8-flash-next-q2_0",
+    "legacyTask": false,
+    "aggregatedAgentsCost": 0,
+    "usage": {
+      "inputTokens": 4387478,
+      "outputTokens": 27108,
+      "cacheReadTokens": 3954705,
+      "cacheWriteTokens": 0,
+      "totalCost": 0
+    },
+    "aggregateUsage": {
+      "inputTokens": 4387478,
+      "outputTokens": 27108,
+      "cacheReadTokens": 3954705,
+      "cacheWriteTokens": 0,
+      "totalCost": 0
+    }
+  },
+  "messages_path": "/Volumes/UserData/Users/chistyakov/.vscodium-roz/cline-data/sessions/1796107356156_9gddj/1796107356156_9gddj.messages.json",
+  "compaction_path": "/Volumes/UserData/Users/chistyakov/.vscodium-roz/cline-data/sessions/1796107356156_9gddj/1796107356156_9gddj.compaction.json"
+}

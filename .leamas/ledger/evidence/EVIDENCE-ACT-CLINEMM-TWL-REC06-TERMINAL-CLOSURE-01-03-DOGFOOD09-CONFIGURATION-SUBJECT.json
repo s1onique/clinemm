@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-03-DOGFOOD09-CONFIGURATION-SUBJECT",
+  "kind": "file",
+  "title": "Dogfood 09 configuration subject: R1 + TWL (not R2 + TWL), with the three governing switches bound",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/03-dogfood09-configuration-subject.txt",
+  "sha256": "504faf0d5843964b67dde78b2582eeaef7f76d69f50a25bd7449fd9d91ceb4c0",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "ARCHITECTURAL ATTRIBUTION corrected to R1 + TWL: R2 and TWL are alternative recovery architectures. The three switches CLINEMM_TASK_WORK_LEDGER=1, CLINEMM_TWL_SEMANTIC_ATTESTATION=1 and CLINE_BOUNDED_OBJECTIVE_DOGFOOD=0 are part of the experimental subject; two are fixed by the retained ledger and the third by source-enforced mutual exclusion (allowsBoundedObjectiveRecovery returns false for an attached TWL binding), so the R2 policy key was absent for that activation",
+  "byte_size": 4343,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

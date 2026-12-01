@@ -1,0 +1,97 @@
+ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01 — W1 INSTALLED ARTIFACT IDENTITY (dogfood 09)
+Bound from the EXISTING PACKAGING RECEIPT shipped inside the installed extension, then
+re-measured independently. This is the artifact identity that the LIVE observation was
+produced with — the dogfood build, not the source tree.
+
+== INSTALLED EXTENSION ==
+  install path : ~/.vscodium-roz/extensions/s1onique.clinemm-4.1.26-cf3311805
+  identity     : publisher s1onique, name clinemm, version 4.1.26-cf3311805
+                 (.vsixmanifest Identity Id="clinemm" Version="4.1.26-cf3311805")
+  installed at : 2026-12-01 09:41 local (session started 09:42 local — the build that ran)
+
+== PACKAGING RECEIPT (build-provenance.json, shipped in the artifact) ==
+  schemaVersion                   1
+  sourceHead                      cf33118052b0ae880b853bd35b6ddddf54c742e0
+  extensionVersion                4.1.26-cf3311805
+  sourcePackagePath              apps/vscode/package.json
+  sourcePackageSha256            afb56cb537a3cfd6964bf68a516abf82eaa971e757daef1aa706795b34d615d0
+  sourcePackageBytes             24729
+  bundledExtensionSha256         dd92bf38a1d3261941ae6a1a3139897a84d69c7eb428c3380ce7193e744c8c74
+
+== INDEPENDENT RE-MEASUREMENT OF THE INSTALLED FILES ==
+  sha256(installed dist/extension.js) = dd92bf38a1d3261941ae6a1a3139897a84d69c7eb428c3380ce7193e744c8c74
+                                             == receipt bundledExtensionSha256  MATCH
+  sha256(installed package.json)      = f6c93c64a173f22800d5762972c1bf4d6a1c159808a021614c7d54bdb41077ee
+                                             (the INSTALLED copy; the receipt names the SOURCE
+                                              package at sourcePackageSha256/24729 bytes — the
+                                              installed copy is the vsce-normalized artifact, so
+                                              the digests are not expected to be equal)
+  installed elm kernel digest (sidecar) = 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+  sha256(installed elm vendor bundle)   = 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+                                             == the committed .sha256 sidecar  MATCH
+                                             == the kernel identity every predecessor receipt
+                                                records                      CONSERVED
+
+== CONTENT CHECKS ON THE INSTALLED BUNDLE (what the LIVE run actually executed) ==
+The predecessor handoff (AAEI01 CORRECTION-01, W6) required the packaged implementation to
+CONTAIN the corrections and to EXCLUDE the retracted sentence. Measured in the installed
+dist/extension.js:
+
+  corrected guidance present   "Observation authority is not mutation authority"
+                               occurrences: 1                                    PRESENT
+  removed sentence absent      "enforced by the tools that perform those operations"
+                               occurrences: 0                                    ABSENT
+  corrected settlement boundary "malformed_machine_condition_not_attestable"
+                               occurrences: 2                                    PRESENT
+  admission parser edge        the installed bundle is built from sourceHead
+                               cf3311805, which contains 4b2da5c48 (the commit carrying
+                               the non-empty-normalized-path requirement); see the
+                               negative discriminator in 06-execution-subject-correction.txt
+                               (0 occurrences of the guard at cac86d818, 2 at 4b2da5c48).
+
+== WHAT THIS ESTABLISHES, AND WHAT IT DOES NOT ==
+  ESTABLISHED: the LIVE observation ran on an artifact whose own build receipt names
+  sourceHead cf3311805, and whose bundle demonstrably contains the corrected guidance, the
+  corrected settlement boundary and the conserved Elm kernel. The artifact identity is not
+  inferred from a version string; it is the receipt plus re-measured digests.
+  NOT ESTABLISHED: that the installed bytes are bit-identical to a `.vsix` produced by the
+  canonical packaging pipeline — no `.vsix` was retained locally and none was produced by
+  this ACT (packaging was operator-performed; see the AAEI01 CORRECTION-01 handoff W6).
+  The identity bound here is the INSTALLED artifact, not a redistributable package digest.
+
+== THE DOGFOOD 09 PACKAGE ARTIFACT (measured, present, NOT produced by this ACT) ==
+The packaging artifact for the session exists on this machine and was measured directly, so
+the artifact identity does not rest on the installed copy alone:
+
+  path        dist/dogfood/clinemm-4.1.26-cf3311805.vsix   (git-ignored build output — the
+                                                           ARTIFACT, not a ledger record)
+  byte size   50206833
+  sha256      11724547c945e865ce0c938a82e2efd527a6c759e124c29d7afda85ce1ba5186
+  mtime       2026-12-01 09:39 local  (installed 09:41, session started 09:42)
+
+  payload identity (read from INSIDE the vsix)
+    extension/build-provenance.json  IDENTICAL to the installed copy: sourceHead
+                                     cf3311805…, bundledExtensionSha256 dd92bf38…
+    extension/elm/…/vendor/task-work-ledger.js
+                                     sha256 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+                                     == the committed kernel sidecar and the installed kernel
+
+  The package, the installed extension and the receipt inside them therefore name ONE
+  identity: sourceHead cf3311805, extensionVersion 4.1.26-cf3311805, bundled extension
+  dd92bf38…, Elm kernel 2df46616… .
+  This CORRECTS the narrower statement above: a packaging artifact for dogfood 09 does exist
+  (it was not produced by this ACT and it is git-ignored, but it is measurable and it matches
+  the installed extension bit-for-bit on the identity fields that matter).
+
+==========================================================================================
+APPENDIX — SUMMARY TABLE OF MEASURED IDENTITIES
+==========================================================================================
+  ENTRY_HEAD / publication HEAD        cf33118052b0ae880b853bd35b6ddddf54c742e0
+  extension version staged from it     4.1.26-cf3311805
+  dogfood package (vsix)               clinemm-4.1.26-cf3311805.vsix  50206833 B
+                                       sha256 11724547c945e865ce0c938a82e2efd527a6c759e124c29d7afda85ce1ba5186
+  bundled extension (installed+payload) dd92bf38a1d3261941ae6a1a3139897a84d69c7eb428c3380ce7193e744c8c74
+  source package (named by receipt)    apps/vscode/package.json  24729 B
+                                       sha256 afb56cb537a3cfd6964bf68a516abf82eaa971e757daef1aa706795b34d615d0
+  Elm kernel                           2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+

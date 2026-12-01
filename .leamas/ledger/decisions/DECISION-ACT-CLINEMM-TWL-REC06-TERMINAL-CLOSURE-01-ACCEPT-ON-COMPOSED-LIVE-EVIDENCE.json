@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-ACCEPT-ON-COMPOSED-LIVE-EVIDENCE",
+  "title": "REC-06 accepted on composed evidence: executable witnesses + live observations + dogfood 09 autonomous terminal completion",
+  "rationale": "Only unsatisfied contract element was source_status LIVE_WITNESS, which needs an observed live disposition. Dogfood 09 supplies it: durable ledger terminal at revision 123, disposition completed, reason parent_completion_authorized, activeItemId null, 12/12 attested, 0 outstanding, 59 charged rounds (root 1 + child 58), 12 attestations, 0 zero-round attestations, 12 host receipts unavailable; artifact receipt names sourceHead cf3311805 and the bundle carries the corrected admission, settlement and evidence-intent wording; audited checkout HEAD unchanged and clean. Executable witnesses remain bound and their residual execution-subject defect was corrected by measurement, not re-execution. Nothing relaxed: READ_ONLY_ENFORCEMENT_UNAVAILABLE, no independent machine verification, no complete filesystem-conservation proof, host receipts unavailable, no causal performance claim, pre-existing RBE01 drift, two conserved malformed dogfood 08 obligations. TWL ON/OFF benchmark and further Round C dogfoods NOT_REQUIRED (no comparative criterion; one qualifying live observation satisfies LIVE_WITNESS). Disposition CLOSED_TWL_BEHAVIORAL_QUALIFICATION; reopen on a live TWL regression.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

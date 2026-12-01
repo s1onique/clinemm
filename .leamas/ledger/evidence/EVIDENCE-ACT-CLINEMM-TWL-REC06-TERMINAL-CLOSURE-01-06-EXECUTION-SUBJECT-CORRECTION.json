@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-06-EXECUTION-SUBJECT-CORRECTION",
+  "kind": "file",
+  "title": "W2: measured correction of the residual incorrect execution-subject associations from AAEI01 CORRECTION-01",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/06-execution-subject-correction.txt",
+  "sha256": "e440613d31c984a02423f5e4b16ba88de5c68233ddba20455a9af273bf522a5a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Eight associations bound to the entry head cac86d818 were withdrawn and replaced on MEASURED grounds: the entry head lacks the code the receipts observe (not_attestable 0 vs 1, candidatePath.length===0 0 vs 2) and the published tree carries the receipts' exact test inventories (8/23/1/4 tests; 32 of 34 suite files with the two absent being exactly the two the base config excludes). Corrected subjects, ablation subjects and publication identities are distinguished; no gate was re-executed",
+  "byte_size": 6994,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}

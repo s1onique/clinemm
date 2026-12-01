@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "CLOSED_TWL_BEHAVIORAL_QUALIFICATION",
+  "note": "TWL behavioral qualification campaign closed on composed evidence: previously qualified executable witnesses (subject-corrected by measurement) + historical positive LIVE observations + dogfood 09 (session 1796107356156_9gddj) autonomous terminal completion under the R1 + TWL configuration. Retained and NOT waived: READ_ONLY_ENFORCEMENT_UNAVAILABLE, absence of independent machine verification, absence of a complete filesystem-conservation proof, 12/12 host receipts unavailable, no causal performance claim, pre-existing RBE01 drift, and the two conserved malformed dogfood 08 obligations. TWL ON/OFF benchmark NOT_REQUIRED; further Keycloak Round C dogfoods NOT_REQUIRED unless a regression appears."
+}

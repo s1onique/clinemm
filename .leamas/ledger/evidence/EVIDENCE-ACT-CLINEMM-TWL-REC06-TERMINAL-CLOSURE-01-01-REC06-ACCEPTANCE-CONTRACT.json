@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01-01-REC06-ACCEPTANCE-CONTRACT",
+  "kind": "file",
+  "title": "REC-06 acceptance contract as the canonical record holds it, including the explicit non-requirements",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-REC06-TERMINAL-CLOSURE-01/01-rec06-acceptance-contract.txt",
+  "sha256": "fc4e4189d172e69ff1f50efed8cfa3f49187bf00010987f0e8b82220cbe1dad0",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The contract is reconstructed from the canonical record itself: source_status LIVE_WITNESS, the accumulated executable/structural witness families, the explicitly carried limitations, and the accumulated criterion set; the four non-requirements are stated so the acceptance decision cannot relax or inflate the contract",
+  "byte_size": 4364,
+  "publication_head": "cf33118052b0ae880b853bd35b6ddddf54c742e0",
+  "verified": true
+}
