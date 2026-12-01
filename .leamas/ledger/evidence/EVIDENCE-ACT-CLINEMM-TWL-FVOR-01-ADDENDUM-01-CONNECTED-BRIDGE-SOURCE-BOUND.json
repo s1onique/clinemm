@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE-SOURCE-BOUND",
+  "kind": "file",
+  "title": "Q2 connected witnesses 9/9 (source-bound)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/06-connected-bridge-witnesses.txt",
+  "sha256": "51671b74e14f75931db8cf5286f4df86f4f92edc1086463b18af798dbcdc6ac6",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1852,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}

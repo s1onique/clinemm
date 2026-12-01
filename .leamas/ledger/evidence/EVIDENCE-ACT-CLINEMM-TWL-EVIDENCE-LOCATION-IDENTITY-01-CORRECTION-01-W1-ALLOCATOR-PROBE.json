@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W1-ALLOCATOR-PROBE",
+  "kind": "file",
+  "title": "W1 allocator probe: recycling 0/300 without a pin; a held descriptor cannot be recycled",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/02-w1-allocator-probe.txt",
+  "sha256": "c0331f6a49b92851f16182e9c2b6502aab05668a840a338f369276c7336dd1c0",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1255,
+  "source_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "publication_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "verified": true
+}

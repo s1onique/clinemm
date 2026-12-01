@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 157,
+  "revision": 188,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -606,47 +606,112 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TWL-SUITES",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TWL-SUITES-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-CONNECTED-BRIDGE-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TYPECHECK",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-TYPECHECK-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-LINT-FORMAT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-LINT-FORMAT-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY-SOURCE-BOUND",
       "quality": "verified",
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT-SOURCE-BOUND",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W1-ALLOCATOR-PROBE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W1-DISCRIMINATOR",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-RED",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-GREEN",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-CONNECTED-WITNESS",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-BRIDGE-BASELINE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W3-SUBJECT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-REPORT",
       "quality": "verified",
       "class": "structural"
     }
@@ -660,6 +725,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-TWL-LIVE-PROTOCOL-EFFECTIVENESS-01-AMENDMENT-01",
-  "correction_note": "withdrawing to re-bind the artifact digest after the evidence manifest was corrected; the artifact identity is unchanged"
+  "correction_actor": "ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01",
+  "correction_note": "source-subject correction (W3): this receipt was executed against the CORRECTED working tree, which is commit ed62cfc16; its ENTRY_HEAD binding was wrong"
 }

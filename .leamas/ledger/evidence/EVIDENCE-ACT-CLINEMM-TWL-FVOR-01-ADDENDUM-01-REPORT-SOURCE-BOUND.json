@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-REPORT-SOURCE-BOUND",
+  "kind": "file",
+  "title": "FVOR-01 addendum report (source-bound)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/11-REPORT.md",
+  "sha256": "b60ba56572f657dba19c7e011e63c0cca755af7588149e7a1b037988c4adb910",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 11017,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-BRIDGE-BASELINE-SOURCE-BOUND",
+  "kind": "file",
+  "title": "Q3 TS2352 corrected in source, frozen baseline unchanged (source-bound)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/08-bridge-typecheck-baseline.txt",
+  "sha256": "2eb7caeb42cdec35c9a337d14236e99e097faa8b289cfc57580bee24be26b067",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 525,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}

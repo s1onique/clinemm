@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-ABLATION-SOURCE-BOUND",
+  "kind": "file",
+  "title": "Q1 ablation (source-bound: the run-identity-only revert was applied to the corrected commit)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/04-q1-ablation-run-identity-only.txt",
+  "sha256": "ea55b74f36efad9f8612b3bd7b618d27b8cdf22b3306b196744c1cb60f655907",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1014,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-SOURCE-IDENTITY-SOURCE-BOUND",
+  "kind": "file",
+  "title": "source identity of the corrected commit (source-bound)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/10-source-identity.txt",
+  "sha256": "f7e11807a6823cff7471031143ad7bd8241d9e95f6b76d31f02aa9172dbdeb21",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1523,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}

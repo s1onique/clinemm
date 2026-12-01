@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-TWL-SUITES",
+  "kind": "file",
+  "title": "TWL suites 261/261 with the pinned evidence grant",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/06-twlsuites-green.txt",
+  "sha256": "4d74636fba22c608d9cf98fa64166b26cf477560dd538b2eb37376fd93f97b7e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 207,
+  "source_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "publication_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "verified": true
+}

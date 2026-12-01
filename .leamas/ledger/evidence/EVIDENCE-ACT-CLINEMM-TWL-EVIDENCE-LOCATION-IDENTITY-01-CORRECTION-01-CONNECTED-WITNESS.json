@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-CONNECTED-WITNESS",
+  "kind": "file",
+  "title": "connected lifecycle witness 5/5 over the pinned grant",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/07-connected-witness.txt",
+  "sha256": "1e77050dae5a2de1c8cd852075175fba1ae2e31919a2d4bd8a02ef7694aa235f",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 553,
+  "source_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "publication_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "verified": true
+}

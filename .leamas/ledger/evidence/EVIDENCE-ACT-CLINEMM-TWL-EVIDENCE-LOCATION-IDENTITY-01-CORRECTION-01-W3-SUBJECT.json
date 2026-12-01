@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01-W3-SUBJECT",
+  "kind": "file",
+  "title": "W3 evidence subject correction: nine receipts re-bound to the corrected commit, bytes preserved",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/12-evidence-subject-correction.txt",
+  "sha256": "80fb4c60796999d4034c930d33e911305e620bbefb817f0f9b6942cf65b89e5e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4049,
+  "source_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "publication_head": "41a5a1e98a9476842493f8e9bc602b82e5da5ee4",
+  "verified": true
+}

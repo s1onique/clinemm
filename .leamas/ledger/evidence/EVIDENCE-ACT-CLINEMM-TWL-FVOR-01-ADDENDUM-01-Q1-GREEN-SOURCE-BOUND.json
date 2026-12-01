@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ADDENDUM-01-Q1-GREEN-SOURCE-BOUND",
+  "kind": "file",
+  "title": "Q1 GREEN (source-bound to the commit that contains the correction)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FVOR-01/03-q1-green-observation-identity.txt",
+  "sha256": "ff1451bf7f8b7d5942666c4ae421274ffc5ae87abfc2972f543a19eeb56a5b9b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2248,
+  "source_head": "ed62cfc1626ab3d4eee0c591597addd94bc20648",
+  "publication_head": "8b66e616a33338fad29252fe15f4d71d4534a3d8",
+  "verified": true
+}
