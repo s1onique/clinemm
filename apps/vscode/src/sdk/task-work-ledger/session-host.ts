@@ -23,7 +23,7 @@
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { Logger } from "@/shared/services/Logger"
-import { resolveSessionExecutionPolicy } from "./activation-policy"
+import { resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
 import type { TWLOpOutcome } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
@@ -706,32 +706,47 @@ export async function attachTaskWorkLedgerForStartedSession(
 ): Promise<TaskWorkLedgerSessionBinding | null> {
 	const sessionId = input.sessionId.trim()
 	if (sessionId.length === 0) return null
-	// The identity boundary is the ONLY consumer of the host objective handoff.
-	// Take it at ENTRY so no early return below can leave a stale entry behind
-	// (a stale handoff would initialize a LATER activation from a task text that
-	// does not belong to it).
-	const handedOffObjective = takeTaskWorkLedgerObjective(sessionId)
 	const existing = registry.get(sessionId)
 	if (existing) {
+		// The ledger is already attached: this activation will not initialize from
+		// the host objective, so the handoff is consumed here (it must not
+		// initialize a LATER activation from a task text that does not belong to
+		// it).
+		takeTaskWorkLedgerObjective(sessionId)
 		requirement.set(sessionId, { required: true, reason: "attached" })
 		return existing
 	}
 	if (input.mode !== "act") {
-		// Positive evidence of "no execution quantum owns this session": PLAN
-		// mode never charges rounds, so the completion authority is the
-		// incumbent one.
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2).
+		//
+		// PLAN mode has no execution quantum to own, so it resolves NO execution
+		// authority — which means it must not CONSUME the activation decision or
+		// the objective handoff either. Both are RETAINED for the ACT activation
+		// that will actually own the quantum on this session id (the production
+		// PLAN-to-ACT transition rebuilds the same id). Consuming them here is what
+		// made a PLAN-to-ACT switch unable to initialize the ledger its own
+		// configuration asks for.
+		//
+		// Positive evidence of "no execution quantum owns this session": PLAN mode
+		// never charges rounds, so the completion authority is the incumbent one.
 		requirement.set(sessionId, { required: false, reason: "plan_mode_no_execution_quantum" })
 		return null
 	}
 
-	// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W1/W2): the EFFECTIVE execution policy for
-	// this activation. BOTH settings come from the ONE resolution authority, using
-	// the SAME effective provider/model identity the session config builder used —
-	// so the factory's R2 decision and this attachment can never disagree.
-	const policy = resolveSessionExecutionPolicy(sessionId, {
-		providerId: input.providerId,
-		modelId: input.modelId,
-	})
+	// The identity boundary is the ONLY consumer of the host objective handoff.
+	// Take it at ENTRY of the ACT path so no early return below can leave a stale
+	// entry behind.
+	const handedOffObjective = takeTaskWorkLedgerObjective(sessionId)
+	// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): CONSUME the activation
+	// decision the config build / session-id allocation resolved for THIS
+	// activation, and establish it for the session. The boundary never
+	// re-resolves a decision that already exists: a decision bound to the session
+	// is the one this activation's own configuration produced (or the established
+	// authority of an incumbent activation, which must not be replaced), and
+	// BOTH settings — TWL enablement and semantic attestation — come from it.
+	const policy =
+		settleSessionExecutionPolicy(sessionId) ??
+		resolveEffectiveExecutionPolicy({ providerId: input.providerId, modelId: input.modelId })
 	const requested = policy.taskWorkLedger.enabled
 	const sessionsDir = input.sessionsDir ?? resolveSessionDataDir()
 	const inspector = new SidecarTWLSnapshotStore(sessionsDir)

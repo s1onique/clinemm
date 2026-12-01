@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-CONNECTED-WITNESS-SOURCE",
+  "kind": "file",
+  "title": "Connected activation-authority witness source (real builder, coordinator and identity boundary)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts",
+  "sha256": "9bf062d50f8b06d6d74e7334732988cd165bea787a5cc3cac80dd7ba4d9a6197",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 26075,
+  "verified": true
+}

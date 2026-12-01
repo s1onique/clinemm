@@ -38,7 +38,9 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	findModelExecutionDefault,
+	peekSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	settleSessionExecutionPolicy,
 } from "../task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import {
@@ -220,15 +222,28 @@ describe("W1 — typed resolution authority", () => {
 		}
 	})
 
-	it("first binding wins, so a later resolution cannot replace an activation's policy", () => {
-		const first = resolveEffectiveExecutionPolicy({ providerId: MINIMAX_PROVIDER, modelId: MINIMAX_MODEL })
-		const bound = bindSessionExecutionPolicy(SESSION_J, first)
-		expect(bound).toBe(first)
-		const second = resolveEffectiveExecutionPolicy({
+	it("a settled authority is conserved; an unestablished pending decision is replaced", () => {
+		const minimax = resolveEffectiveExecutionPolicy({ providerId: MINIMAX_PROVIDER, modelId: MINIMAX_MODEL })
+		const incumbent = resolveEffectiveExecutionPolicy({
 			providerId: UNCONFIGURED_PROVIDER,
 			modelId: UNCONFIGURED_MODEL,
 		})
-		expect(bindSessionExecutionPolicy(SESSION_J, second)).toBe(first)
+
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2).
+		//
+		// A decision that never reached the identity boundary is NOT execution
+		// authority: the next activation's own resolution replaces it, so an
+		// activation cannot be outvoted by a decision that established nothing.
+		expect(bindSessionExecutionPolicy(SESSION_J, minimax)).toBe(minimax)
+		expect(bindSessionExecutionPolicy(SESSION_J, incumbent)).toBe(incumbent)
+
+		// Once an ACT activation's identity boundary CONSUMES the decision, the
+		// session's execution authority is established and a later rebuild can no
+		// longer replace it (the status quo the pre-correction "first binding wins"
+		// rule was reaching for, now scoped to established authority).
+		expect(settleSessionExecutionPolicy(SESSION_J)).toBe(incumbent)
+		expect(bindSessionExecutionPolicy(SESSION_J, minimax)).toBe(incumbent)
+		expect(peekSessionExecutionPolicy(SESSION_J)).toBe(incumbent)
 	})
 })
 

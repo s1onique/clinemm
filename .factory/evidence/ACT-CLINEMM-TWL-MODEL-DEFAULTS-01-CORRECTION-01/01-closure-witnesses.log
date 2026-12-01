@@ -1,0 +1,53 @@
+# subject: correction witnesses + affected TWL/config suites (WITH the correction, restored source)
+# executed: 2026-12-01T09:31:01Z  head: fe133f52835e3c34e7bb23a399a1ae9a10f1de42
+# command: vitest run src/sdk/__tests__/task-work-ledger. src/sdk/cline-session-factory.test.ts src/sdk/sdk-task-start-coordinator.test.ts src/sdk/SdkController.test.ts src/sdk/model-catalog
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts (23 tests) 152ms
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 156ms
+ ✓ src/sdk/__tests__/task-work-ledger.elm01.test.ts (27 tests) 193ms
+ ✓ src/sdk/model-catalog/reasoning-default-none-persistence01.test.ts (7 tests) 243ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-lifecycle-closure.test.ts (13 tests) 210ms
+ ✓ src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness.test.ts (15 tests) 245ms
+ ✓ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts (10 tests) 269ms
+ ✓ src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts (23 tests) 266ms
+ ✓ src/sdk/__tests__/task-work-ledger.live-protocol-effectiveness-amendment01.test.ts (24 tests) 282ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts (10 tests) 243ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 253ms
+ ✓ src/sdk/__tests__/task-work-ledger.engineering-intent-protocol.test.ts (14 tests) 380ms
+ ✓ src/sdk/model-catalog/store.test.ts (51 tests) 780ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts (12 tests) 132ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts (1 test) 88ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts (3 tests) 93ms
+ ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 180ms
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.legacy-settlement.correction01.test.ts (8 tests) 105ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts (7 tests) 123ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts (13 tests) 132ms
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts (8 tests) 167ms
+ ✓ src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts (5 tests) 106ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.feedback.test.ts (2 tests) 45ms
+ ✓ src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts (15 tests) 38ms
+ ✓ src/sdk/__tests__/task-work-ledger.authority-closure.test.ts (11 tests) 56ms
+ ✓ src/sdk/cline-session-factory.test.ts (95 tests) 756ms
+ ✓ src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts (8 tests) 88ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts (24 tests) 39ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.w6a-ownership.test.ts (1 test) 33ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts (3 tests) 47ms
+ ✓ src/sdk/__tests__/task-work-ledger.reconciliation.test.ts (5 tests) 29ms
+ ✓ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests) 67ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts (9 tests) 13ms
+ ✓ src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts (3 tests) 29ms
+ ✓ src/sdk/model-catalog/effective-config.test.ts (11 tests) 9ms
+ ✓ src/sdk/model-catalog/shape-adapter.test.ts (32 tests) 10ms
+ ✓ src/sdk/model-catalog/fingerprint.test.ts (20 tests) 8ms
+ ✓ src/sdk/__tests__/task-work-ledger.producer-consumer-handoff.test.ts (2 tests) 29ms
+ ✓ src/sdk/model-catalog/test-stub-isolation.test.ts (2 tests) 3ms
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-location-incarnation01.test.ts (4 tests) 5ms
+ ✓ src/sdk/model-catalog/provider-id.test.ts (9 tests) 5ms
+ ✓ src/sdk/model-catalog/chat-models.test.ts (3 tests) 3ms
+ ✓ src/sdk/model-catalog/sdk-provider-id.test.ts (3 tests) 3ms
+ ✓ src/sdk/model-catalog/custom-model-ids.test.ts (2 tests) 3ms
+ ✓ src/sdk/model-catalog/catalog.test.ts (30 tests) 4426ms
+ ✓ src/sdk/sdk-task-start-coordinator.test.ts (22 tests) 14ms
+ ✓ src/sdk/__tests__/task-work-ledger.fresh-activation-discriminator.test.ts (6 tests) 18ms
+ ✓ src/sdk/SdkController.test.ts (44 tests) 21ms
+ Test Files  48 passed (48)
+      Tests  680 passed (680)

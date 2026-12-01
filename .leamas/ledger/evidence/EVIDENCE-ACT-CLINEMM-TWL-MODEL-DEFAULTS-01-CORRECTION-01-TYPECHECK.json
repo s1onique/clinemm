@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-TYPECHECK",
+  "kind": "file",
+  "title": "Canonical typecheck: tsc --noEmit exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/02-typecheck.log",
+  "sha256": "f872006610dbb8eee95af83b709bf3b4bf7ba4221c4d99114f0f70d55a11e905",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 126,
+  "verified": true
+}

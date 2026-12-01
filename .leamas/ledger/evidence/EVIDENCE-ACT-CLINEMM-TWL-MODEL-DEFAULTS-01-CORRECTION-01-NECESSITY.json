@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-NECESSITY",
+  "kind": "file",
+  "title": "Necessity: only the bounded correction reverted (5 divergence witnesses RED, 36 pre-existing files green)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/04-necessity-reverted.log",
+  "sha256": "43c69d3735aeb7dab167cded49eca7be4aded8cf36f65bbdb1571dfcf9021455",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2601,
+  "verified": true
+}

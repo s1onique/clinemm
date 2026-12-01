@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Source identity of the tested tree (diff stat + sha256 of the touched files)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/06-source-identity.log",
+  "sha256": "871d54a6ea12db532fa267641250da3e49bfe28a5cbfa3ad62b6c9284abf19f9",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1408,
+  "verified": true
+}

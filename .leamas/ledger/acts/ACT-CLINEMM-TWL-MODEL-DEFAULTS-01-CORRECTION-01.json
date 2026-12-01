@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "PASS_MODEL_DEFAULT_ACTIVATION_AUTHORITY_CONSERVED. REC-06 stays CLOSED. One resolved activation decision (pending|settled lifecycle) is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy. RED discriminator at REVIEWED_HEAD fe133f528: witnesses A (R2 + TWL coexistence via the real PLAN-to-ACT rebuild), B, C, D, E fail; post-correction 8/8 green. Necessity proven by reverting only the four production files (5 divergence witnesses RED, 36 pre-existing files green). Connected-lifecycle bridge domain identical WITH and WITHOUT the correction (14 failed / 49 passed files; no regression). Typecheck and touched-file lint clean; no baseline refreshed; no credential-bearing debug profile created or left behind. LIVE operator qualification remains one short fresh MiniMax M3.1 Flash task with both TWL switches unset."
+}

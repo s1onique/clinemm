@@ -239,53 +239,122 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
  * session id. Both seams must consume the SAME effective policy, so the resolved
  * value is bound to the session id and read back there.
  *
- * FIRST BINDING WINS. A later build for the same session (e.g. a resume with a
- * different model selected) must not silently replace the engineering authority of
- * an activation that already carries one: the divergence is reported by the caller
- * and the original policy is conserved.
+ * ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2). The handoff carries a
+ * LIFECYCLE STATE, because a resolved policy is not execution authority until the
+ * identity boundary of an ACT activation consumes it:
  *
- * The map is in-memory only, bounded, and never persisted: the durable ledger
- * snapshot remains the authority for a restored session.
+ *   - `pending` — resolved by the activation that is starting (config build or
+ *     session-id allocation) and NOT yet consumed. A PLAN activation resolves a
+ *     decision but owns no execution quantum, so its decision stays pending; a
+ *     start that never reaches the identity boundary leaves it pending too.
+ *     A PENDING decision is REPLACED by the next activation's resolution: an
+ *     activation that never established authority must not silently outvote the
+ *     activation that actually runs.
+ *   - `settled` — an ACT activation's identity boundary consumed the decision, so
+ *     this session id HAS an established execution authority. A later rebuild of
+ *     the same session (mode / provider / terminal / MCP change) CONSERVES it:
+ *     exactly like a durable ledger, an established authority is never
+ *     retro-actively re-decided mid-session. `bindSessionExecutionPolicy` returns
+ *     that established policy, so no caller can act on a different one.
+ *
+ * ONE record per session id — this is not a second registry: it is the same
+ * bounded, in-memory handoff the objective and model-behavior-config bindings
+ * already use, with the activation lifecycle made explicit. The durable ledger
+ * snapshot remains the authority for a RESTORED session, and its persisted
+ * completion policy still wins.
  */
 const PENDING_POLICY_LIMIT = 128
 
-const sessionPolicies = new Map<string, EffectiveExecutionPolicy>()
+interface SessionExecutionDecision {
+	readonly policy: EffectiveExecutionPolicy
+	readonly state: "pending" | "settled"
+}
 
-/** Bind the resolved policy to a session id. Returns the policy in force. */
+const sessionDecisions = new Map<string, SessionExecutionDecision>()
+
+/**
+ * Keep the handoff bounded without discarding a PENDING activation decision.
+ *
+ * A pending decision is the activation's own unresolved authority; losing it to
+ * unrelated traffic would let a later activation silently re-decide this session.
+ * Only an ESTABLISHED (`settled`) record may be evicted for capacity, and the
+ * oldest one is chosen. If every record is pending (a pathological case), the
+ * oldest pending record is evicted, which is exactly the pre-existing bound.
+ */
+function evictForCapacity(): void {
+	if (sessionDecisions.size < PENDING_POLICY_LIMIT) return
+	for (const [id, decision] of sessionDecisions) {
+		if (decision.state === "settled") {
+			sessionDecisions.delete(id)
+			return
+		}
+	}
+	const oldest = sessionDecisions.keys().next()
+	if (!oldest.done) sessionDecisions.delete(oldest.value)
+}
+
+/**
+ * Bind the resolved policy to a session id. Returns the policy in force.
+ *
+ * - no record      → the decision becomes pending; it is returned;
+ * - pending record → the NEWEST activation decision replaces the un-established
+ *                    one; the new decision is returned;
+ * - settled record → the established authority is CONSERVED and returned, so the
+ *                    caller's R2/attachment/objective decision is made from the
+ *                    SAME policy the boundary will consume.
+ */
 export function bindSessionExecutionPolicy(sessionId: string, policy: EffectiveExecutionPolicy): EffectiveExecutionPolicy {
 	const id = sessionId.trim()
 	if (id.length === 0) return policy
-	const existing = sessionPolicies.get(id)
-	if (existing) {
-		// Refresh insertion order so a live handoff can never be evicted while the
-		// conserved value is what a later attachment will read.
-		sessionPolicies.delete(id)
-		sessionPolicies.set(id, existing)
-		return existing
+	const existing = sessionDecisions.get(id)
+	if (existing?.state === "settled") {
+		// Refresh insertion order so a live established authority is the last
+		// candidate for capacity eviction.
+		sessionDecisions.delete(id)
+		sessionDecisions.set(id, existing)
+		return existing.policy
 	}
-	if (sessionPolicies.size >= PENDING_POLICY_LIMIT) {
-		const oldest = sessionPolicies.keys().next()
-		if (!oldest.done) sessionPolicies.delete(oldest.value)
-	}
-	sessionPolicies.set(id, policy)
+	sessionDecisions.delete(id)
+	evictForCapacity()
+	sessionDecisions.set(id, { policy, state: "pending" })
 	return policy
 }
 
 /**
- * The policy bound to a session, if any.
+ * Consume the PENDING decision at the authoritative identity boundary of an ACT
+ * activation and mark the session's execution authority ESTABLISHED.
  *
- * Peek, not take: an attachment may legitimately run more than once for one
- * session (a disposed binding can be re-attached), and the policy is an immutable
- * decision — there is nothing to consume.
+ * Returns `undefined` when no record exists (a direct/legacy caller with no
+ * activation decision: it resolves from its own identity). A record that is
+ * already `settled` is returned unchanged — the established authority is
+ * conserved and nothing is re-decided.
+ */
+export function settleSessionExecutionPolicy(sessionId: string | undefined): EffectiveExecutionPolicy | undefined {
+	if (!sessionId) return undefined
+	const id = sessionId.trim()
+	const existing = sessionDecisions.get(id)
+	if (!existing) return undefined
+	if (existing.state === "pending") {
+		sessionDecisions.delete(id)
+		sessionDecisions.set(id, { policy: existing.policy, state: "settled" })
+	}
+	return existing.policy
+}
+
+/**
+ * The decision bound to a session, in any state.
+ *
+ * Peek, not take: callers use it to OBSERVE the decision in force (logging), and
+ * the PLAN-mode read path uses it because no execution quantum exists to settle.
  */
 export function peekSessionExecutionPolicy(sessionId: string | undefined): EffectiveExecutionPolicy | undefined {
 	if (!sessionId) return undefined
-	return sessionPolicies.get(sessionId.trim())
+	return sessionDecisions.get(sessionId.trim())?.policy
 }
 
-/** Drop a session's bound policy (teardown / tests). */
+/** Drop a session's bound decision (teardown / tests). */
 export function clearSessionExecutionPolicy(sessionId: string): void {
-	sessionPolicies.delete(sessionId.trim())
+	sessionDecisions.delete(sessionId.trim())
 }
 
 /**

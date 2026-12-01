@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-REPORT",
+  "kind": "file",
+  "title": "ACT report: ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01.md",
+  "sha256": "3574d5a66bea9c768d0e5828ca717e132fe86bacc3781a3098910fa8a6de8ceb",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "review",
+  "byte_size": 10933,
+  "verified": true
+}

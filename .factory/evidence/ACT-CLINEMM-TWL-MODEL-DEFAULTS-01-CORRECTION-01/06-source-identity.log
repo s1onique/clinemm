@@ -1,0 +1,18 @@
+# subject: source identity of the tested tree (REVIEWED_HEAD + bounded correction)
+# executed: 2026-12-01T09:30:40Z
+# reviewed head: fe133f52835e3c34e7bb23a399a1ae9a10f1de42
+# working-tree diff vs reviewed head:
+ .../task-work-ledger.model-defaults01.test.ts      |  27 ++++-
+ apps/vscode/src/sdk/cline-session-factory.ts       |  65 +++++++----
+ apps/vscode/src/sdk/sdk-task-start-coordinator.ts  |  47 ++++++--
+ .../src/sdk/task-work-ledger/activation-policy.ts  | 123 ++++++++++++++++-----
+ .../src/sdk/task-work-ledger/session-host.ts       |  49 +++++---
+ 5 files changed, 230 insertions(+), 81 deletions(-)
+
+# sha256 of the touched files:
+a592a79123ea8e3d773982cfaf558ed2729d99eff9676efbdd9b880f876c8ecc  apps/vscode/src/sdk/task-work-ledger/activation-policy.ts
+f69cd52311370d597ae7747e2e6cec55e96682b04770952483852aa9e46b11c5  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+a46b3e8e9020b625140544f27c8f492b2cb80f9b921bdca76d2595a84ef97571  apps/vscode/src/sdk/cline-session-factory.ts
+1272762f122196941e5eb545778f4aacc6333808c6978028cad1f61341fc0a3e  apps/vscode/src/sdk/sdk-task-start-coordinator.ts
+9bf062d50f8b06d6d74e7334732988cd165bea787a5cc3cac80dd7ba4d9a6197  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts
+86cfd2d39d7a4bbcc71c4903d32e3059946e1a21535c4e864119d19b03ea5e95  apps/vscode/src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts

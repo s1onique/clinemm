@@ -1,0 +1,23 @@
+# subject: NECESSITY — only the bounded correction reverted (test files kept)
+# executed: 2026-12-01T09:29:34Z  head: fe133f52835e3c34e7bb23a399a1ae9a10f1de42
+# command: vitest run src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts
+     × A — previously bound TWL ON, later configuration resolves TWL OFF, no durable ledger: ONE architecture 28ms
+     × B — previously bound TWL OFF, later configuration resolves TWL ON, no durable ledger: ONE architecture 1ms
+     × C — conflicting semantic-attestation settings before initialization follow the ACT configuration 1ms
+     × D — a pending activation decision survives unrelated bindings at the capacity boundary 1ms
+     × E — PLAN-to-ACT conserves ONE decision with the same model selection 1ms
+     ✓ E' — a fresh ACT activation establishes its own durable authority (control) 4ms
+     ✓ F — an established incumbent ACT session is not given a replacement authority by a later rebuild 1ms
+     ✓ activates every configured MiniMax routing and leaves other models unchanged 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 3 passed (8)
+
+# command: vitest run src/sdk/__tests__/task-work-ledger. src/sdk/cline-session-factory.test.ts src/sdk/sdk-task-start-coordinator.test.ts src/sdk/SdkController.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — connected activation authority > A — previously bound TWL ON, later configuration resolves TWL OFF, no durable ledger: ONE architecture
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — connected activation authority > B — previously bound TWL OFF, later configuration resolves TWL ON, no durable ledger: ONE architecture
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — connected activation authority > C — conflicting semantic-attestation settings before initialization follow the ACT configuration
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > D — a pending activation decision survives unrelated bindings at the capacity boundary
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > E — PLAN-to-ACT conserves ONE decision with the same model selection
+ Test Files  1 failed | 36 passed (37)
+      Tests  5 failed | 505 passed (510)

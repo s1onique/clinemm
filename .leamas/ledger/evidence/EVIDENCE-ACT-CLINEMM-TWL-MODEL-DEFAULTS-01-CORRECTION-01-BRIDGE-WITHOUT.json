@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-BRIDGE-WITHOUT",
+  "kind": "file",
+  "title": "Connected-lifecycle bridge domain WITHOUT the correction (identical result: no regression)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/05-bridge-without.log",
+  "sha256": "a5fe420a963102e0d155f9f375cbf31af01f6f4b0de6392f61eb3122a4311a06",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 332,
+  "verified": true
+}

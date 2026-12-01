@@ -1,0 +1,5 @@
+# subject: connected-lifecycle bridge domain WITHOUT the correction (only the correction reverted)
+# executed: 2026-12-01T09:29:47Z  head: fe133f52835e3c34e7bb23a399a1ae9a10f1de42
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  14 failed | 49 passed (63)
+      Tests  24 failed | 287 passed | 44 skipped (355)

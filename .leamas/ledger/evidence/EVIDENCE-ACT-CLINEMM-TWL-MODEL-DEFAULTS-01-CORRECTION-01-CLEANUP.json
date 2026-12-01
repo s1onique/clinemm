@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-CLEANUP",
+  "kind": "file",
+  "title": "Cleanup evidence: no credential-bearing temporary profile, witness temp dirs removed",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/07-cleanup.log",
+  "sha256": "cb4804d15711db5bfbfea4563dac609055d7bae98d3f902d6b9d0f0f1c6fa6ae",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 792,
+  "verified": true
+}

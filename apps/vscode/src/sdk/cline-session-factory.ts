@@ -1278,8 +1278,22 @@ async function resolveTaskWorkLedgerAttachment(input: {
 
 	const objective = (input.prompt ?? "").trim()
 	if (!expected && objective.length === 0) {
-		// Nothing to initialize from and nothing to restore.
-		return null
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2).
+		//
+		// The activation's decision says the ledger owns this activation, and this
+		// seam is not the only source of an objective: a rebuild carries no prompt,
+		// while the identity boundary can still initialize from the objective
+		// handed off by the activation that allocated the session id. Returning
+		// `null` here (indistinguishable from "TWL not requested") let the
+		// predecessor R2 architecture run in the meantime — and then both
+		// architectures owned the activation as soon as the boundary initialized
+		// from the handoff.
+		//
+		// `pending` keeps R2 out of an activation whose decision already assigned
+		// it to the ledger. If the ledger genuinely cannot initialize, the boundary
+		// records a REQUIRED-without-objective hold, so the activation fails closed
+		// instead of silently falling back to a different engineering authority.
+		return { attached: false, pending: true }
 	}
 
 	try {
@@ -1548,12 +1562,12 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	//
 	// Resolution only READS the environment, never writes it, so two sessions on
 	// different models cannot interfere through shared process state.
-	const executionPolicy = resolveEffectiveExecutionPolicy({ providerId: sdkProviderId, modelId })
-	if (executionPolicy.taskWorkLedger.enabled) {
+	const resolvedExecutionPolicy = resolveEffectiveExecutionPolicy({ providerId: sdkProviderId, modelId })
+	if (resolvedExecutionPolicy.taskWorkLedger.enabled) {
 		Logger.log(
 			`[SessionFactory] TWL execution policy for provider=${sdkProviderId} model=${modelId}: ` +
-				`taskWorkLedger=${executionPolicy.taskWorkLedger.source} ` +
-				`semanticAttestation=${executionPolicy.semanticAttestation.source}`,
+				`taskWorkLedger=${resolvedExecutionPolicy.taskWorkLedger.source} ` +
+				`semanticAttestation=${resolvedExecutionPolicy.semanticAttestation.source}`,
 		)
 	}
 	const client = await resolveClineRequestClientContext()
@@ -1707,6 +1721,32 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	// A session that already carries a durable TWL sidecar (`expected`) must
 	// NEVER silently fall back to R2: its engineering authority is the ledger,
 	// so a failed load fails closed instead of substituting a different model.
+	// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): BIND the activation
+	// decision BEFORE it is consumed, and consume the policy IN FORCE.
+	//
+	// A rebuild of an existing session (`sdk-mode-coordinator` and the other
+	// replace-active-session rebuilds) passes the session id, so this build IS an
+	// activation of that session and its decision must be the one every later seam
+	// reads:
+	//
+	//   - `bindSessionExecutionPolicy` returns the policy in force: the NEW
+	//     decision when the session has no established authority yet, or the
+	//     ESTABLISHED policy of an incumbent activation (which is never
+	//     retro-actively re-decided mid-session);
+	//   - consuming `resolvedExecutionPolicy` here while binding a DIFFERENT value
+	//     is exactly the divergence this correction removes: the R2 mutual-
+	//     exclusion decision would be made from a policy the identity boundary
+	//     does not use.
+	const requestedSessionId = input.sessionId?.trim()
+	const executionPolicy = requestedSessionId
+		? bindSessionExecutionPolicy(requestedSessionId, resolvedExecutionPolicy)
+		: resolvedExecutionPolicy
+	if (requestedSessionId && executionPolicy !== resolvedExecutionPolicy) {
+		Logger.log(
+			`[SessionFactory] TWL policy for session ${requestedSessionId} is already established ` +
+				`(taskWorkLedger=${executionPolicy.taskWorkLedger.source}); the established decision is conserved`,
+		)
+	}
 	const twlAttachment = await resolveTaskWorkLedgerAttachment({
 		sessionId: input.sessionId,
 		prompt: input.prompt,
@@ -1714,19 +1754,6 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		cwd,
 		policy: executionPolicy,
 	})
-	// A RESUME/rebuild brings its own session identity. Bind the resolved policy to
-	// it so the identity boundary consumes this EXACT decision. First binding wins,
-	// so an activation that already carries engineering authority is never
-	// re-decided by a later config build.
-	if (input.sessionId?.trim()) {
-		const inForce = bindSessionExecutionPolicy(input.sessionId, executionPolicy)
-		if (inForce !== executionPolicy) {
-			Logger.log(
-				`[SessionFactory] TWL policy for session ${input.sessionId} already bound ` +
-					`(taskWorkLedger=${inForce.taskWorkLedger.source}); the existing decision is conserved`,
-			)
-		}
-	}
 
 	// ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W4) — CONSUME THE
 	// COMMITTED SCHEDULING EFFECT AT THE NEXT ORDINARY MODEL TURN.

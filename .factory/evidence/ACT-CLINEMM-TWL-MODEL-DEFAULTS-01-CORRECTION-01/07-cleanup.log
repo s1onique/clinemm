@@ -1,0 +1,21 @@
+# subject: cleanup evidence (temporary credential-bearing debug profile)
+# executed: 2026-12-01T09:30:40Z
+
+## no credential-bearing temporary profile under /tmp (secrets.json):
+(end)
+
+## no credential payload left in /tmp json artifacts:
+(end)
+
+## witness temp dirs removed by afterEach (twl-activation-authority-*):
+(none)
+
+## pre-existing debug-harness profile untouched (mtimes, no values read):
+total 8
+drwxr-xr-x 8 chistyakov staff 256 Aug 24 12:06 .
+drwxr-xr-x 3 chistyakov staff  96 Aug 20 08:26 ..
+drwxr-xr-x 5 chistyakov staff 160 Aug 24 12:05 db
+-rw-r--r-- 1 chistyakov staff 827 Aug 24 12:06 globalState.json
+-rw------- 1 chistyakov staff 101 Aug 24 11:59 secrets.json
+drwxr-xr-x 3 chistyakov staff  96 Aug 24 12:06 sessions
+drwxr-xr-x 5 chistyakov staff 160 Aug 24 12:05 settings

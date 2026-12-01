@@ -282,17 +282,30 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
-				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2): the gate below is the
-				// EFFECTIVE execution policy for this session's provider/model
-				// identity (the same identity the config was built for), and the
-				// resolved policy is BOUND to the allocated session id so the
-				// identity boundary consumes exactly this decision instead of
-				// resolving a second, potentially divergent one.
-				const executionPolicy = resolveEffectiveExecutionPolicy({
+				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): bind the
+				// activation decision to the ALLOCATED session id and consume the
+				// policy IN FORCE — the value the binding operation returns.
+				//
+				// Resolving here and then discarding the binding result (as the
+				// previous revision did) let this gate act on a policy the identity
+				// boundary would not use: a session with no established authority
+				// gets THIS activation's decision, while an incumbent activation
+				// returns its established one. Either way the handoff below must
+				// follow the decision in force, never a second resolution.
+				const resolvedExecutionPolicy = resolveEffectiveExecutionPolicy({
 					providerId: config.providerId,
 					modelId: config.modelId,
 				})
-				bindSessionExecutionPolicy(taskSessionId, executionPolicy)
+				const executionPolicy = bindSessionExecutionPolicy(taskSessionId, resolvedExecutionPolicy)
+				if (executionPolicy !== resolvedExecutionPolicy) {
+					// The session already carries an ESTABLISHED decision (an
+					// incumbent activation); it is conserved and no seam below may
+					// act on a different one.
+					Logger.log(
+						`[SdkController] TWL policy for session ${taskSessionId} is already established ` +
+							`(taskWorkLedger=${executionPolicy.taskWorkLedger.source}); the established decision is conserved`,
+					)
+				}
 
 				// ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (W5):
 				// Hand the task text to the ledger module now that the
@@ -300,10 +313,20 @@ export class SdkTaskStartCoordinator {
 				// `VscodeSessionHost.prepareStartSessionInput` consumes it
 				// exactly once; without it a fresh ACT activation reaches the
 				// ledger with no objective and cannot initialize (the durable
-				// ledger never appears and completion is held). Only registered
-				// when the operator opted in, so ordinary sessions carry no
-				// ledger state at all.
-				if (executionPolicy.taskWorkLedger.enabled && prompt?.trim()) {
+				// ledger never appears and completion is held).
+				//
+				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01 (W2): the handoff
+				// is registered for EVERY activation, not only for one whose
+				// decision already asks for the ledger. The task text is an
+				// ACTIVATION fact, while the decision may change between
+				// activations of the same session id (PLAN-to-ACT with a different
+				// configured model): gating the handoff on one activation's policy
+				// is what left the ACT activation unable to initialize the ledger
+				// its own configuration asks for. The boundary consumes it — and
+				// drops it when the activation does not run a ledger — so an
+				// ordinary session still carries no ledger state after the
+				// boundary.
+				if (prompt?.trim()) {
 					registerTaskWorkLedgerObjective(taskSessionId, prompt)
 				}
 				// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: CONSUME the

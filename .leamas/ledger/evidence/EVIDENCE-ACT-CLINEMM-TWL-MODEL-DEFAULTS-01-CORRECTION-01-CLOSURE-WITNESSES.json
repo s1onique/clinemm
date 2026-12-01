@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-CLOSURE-WITNESSES",
+  "kind": "file",
+  "title": "Affected TWL/config suites + correction witnesses WITH the correction (48 files / 680 tests green)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01/01-closure-witnesses.log",
+  "sha256": "459829e78b5cb3434d18eb1fbd6e6abcebdfd14742f8caba9f7ce135e2580efe",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4574,
+  "verified": true
+}
