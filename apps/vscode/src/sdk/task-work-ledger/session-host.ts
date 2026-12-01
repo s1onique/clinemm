@@ -22,9 +22,9 @@
 
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
-import type { ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
+import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import { Logger } from "@/shared/services/Logger"
-import { resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
+import { peekSessionExecutionPolicy, resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
 import type { TWLOpOutcome } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
@@ -39,7 +39,14 @@ import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-to
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
-import { buildTerminalTelemetryReport, resolveTerminalTelemetryAvailabilitySafely } from "./terminal-telemetry-report"
+import {
+	buildTerminalTelemetryReport,
+	resolveTerminalTelemetryAvailability,
+	resolveTerminalTelemetryAvailabilitySafely,
+	TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN,
+	TWL_TELEMETRY_REASON_BINDING_ABSENT,
+	TWL_TELEMETRY_REASON_SNAPSHOT_MISSING,
+} from "./terminal-telemetry-report"
 
 /**
  * The model-callable tool's name, re-exported from the model surface module so
@@ -139,6 +146,63 @@ type TWLAttachmentRequirement = {
 }
 
 const requirement = new Map<string, TWLAttachmentRequirement>()
+
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/W2) — the LAST
+ * COMMITTED SNAPSHOT observed for a session whose binding has since been
+ * disposed.
+ *
+ * WHY THIS EXISTS. A cancelled or failed run publishes its terminal report
+ * AFTER the session is torn down, i.e. after `disposeTaskWorkLedgerBinding`. At
+ * publication time the coordinator is gone, so the truthful revision the host
+ * had already observed would be lost and the footer would degrade to
+ * `unavailable` — throwing away evidence the host held seconds earlier.
+ *
+ * So disposal CAPTURES the snapshot before the binding is released, and the
+ * publication resolver projects the captured value. This is a capture, not a
+ * second authority:
+ *
+ *   - it never re-resolves a policy, never re-reads `process.env` and never
+ *     re-asks the kernel;
+ *   - it is invalidated the moment a NEW binding for the same session opens
+ *     (`openTaskWorkLedgerBinding` clears the entry), so it can never shadow a
+ *     live ledger;
+ *   - the captured value is still validated by `snapshotValid` at the consumer
+ *     boundary, exactly like a live read.
+ *
+ * The map is BOUNDED (insertion-eviction at `TWL_LAST_COMMITTED_SNAPSHOT_LIMIT`)
+ * so a long-lived host cannot accumulate snapshots without limit.
+ */
+const lastCommittedSnapshots = new Map<string, TWLSnapshotJson>()
+
+/** Hard bound on retained captured snapshots (one small JSON object each). */
+export const TWL_LAST_COMMITTED_SNAPSHOT_LIMIT = 64
+
+/** Capture (or evict) the retained snapshot for a session, bounded. */
+function retainLastCommittedSnapshot(sessionId: string, snapshot: TWLSnapshotJson | undefined): void {
+	if (snapshot === undefined) {
+		lastCommittedSnapshots.delete(sessionId)
+		return
+	}
+	// Re-insert so the map's insertion order is a recency order.
+	lastCommittedSnapshots.delete(sessionId)
+	lastCommittedSnapshots.set(sessionId, snapshot)
+	while (lastCommittedSnapshots.size > TWL_LAST_COMMITTED_SNAPSHOT_LIMIT) {
+		const oldest = lastCommittedSnapshots.keys().next()
+		if (oldest.done === true) break
+		lastCommittedSnapshots.delete(oldest.value)
+	}
+}
+
+/** Testing/diagnostics: the retained revision for a session, if any. */
+export function retainedTerminalTelemetryRevisionForTesting(sessionId: string): number | undefined {
+	return lastCommittedSnapshots.get(sessionId)?.revision
+}
+
+/** Drop every retained captured snapshot (session deletion / test isolation). */
+export function forgetRetainedTerminalTelemetrySnapshots(): void {
+	lastCommittedSnapshots.clear()
+}
 
 /**
  * ACT-CLINEMM-R2-TWL-RUNTIME-SCHEDULING-AUTHORITY-01 (W2/W3/W4) — the
@@ -349,24 +413,71 @@ export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessi
  * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the production source of the
  * terminal telemetry footer.
  *
- * This is the DEFAULT resolver the completion-authorization seam uses, and it is
- * deliberately placed here because the binding registry lives here: the presence
- * of a binding IS the resolved runtime answer to "is TWL in use for this
- * session?". Using the binding rather than re-deriving the policy means the
- * footer can never disagree with the ledger that actually ran.
+ * ACT-…-CORRECTION-01 (W1/W2): the resolver no longer infers "TWL is off" from
+ * "there is no binding". Those are different facts, and conflating them meant a
+ * required-but-unbound session published NO footer instead of the honest
+ * `unavailable` one. The order below is the authority order, strongest first:
  *
- *   - no binding            → `undefined` (TWL positively not in use → no footer);
- *   - binding, model throws  → an explicit `unavailable` report (never zeros);
- *   - binding, model present → validated and projected through
- *     `resolveTerminalTelemetryAvailability`, which requires `snapshotValid`.
+ *   1. a LIVE binding                        → project its committed snapshot;
+ *   2. the LAST COMMITTED SNAPSHOT captured at disposal → project THAT (see
+ *      below), because it is the ledger state the run actually reached;
+ *   3. a retained REQUIREMENT                → `unavailable` (required, absent);
+ *   4. the session's ESTABLISHED EXECUTION POLICY → positive OFF ⇒ no footer at
+ *      all, positive ON ⇒ `unavailable` (required, no snapshot yet);
+ *   5. none of the above                     → `unavailable` (authority unknown),
+ *      never "off".
+ *
+ * WHY (2) EXISTS — "capture the last applicable committed revision before its
+ * binding is disposed": a cancelled or failed run frequently publishes its
+ * terminal report AFTER the session's binding has been disposed. Re-reading a
+ * disposed coordinator is impossible, and falling back to `unavailable` would
+ * throw away a revision the host had already observed. So disposal copies the
+ * last committed snapshot into a bounded, session-keyed cache, and publication
+ * projects that captured value. Nothing is re-resolved, nothing is re-read from
+ * the environment, and no second activation registry is created.
  *
  * It never throws. W3: telemetry must not be able to change a task's outcome.
  */
-export function resolveTerminalTelemetryReportForSession(sessionId: string): ClineTerminalTelemetryReport | undefined {
-	const binding = getTaskWorkLedgerBinding(sessionId)
-	if (!binding) return undefined
-	const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
-	return buildTerminalTelemetryReport(availability)
+export function resolveTerminalTelemetryReportForSession(
+	sessionId: string,
+	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+): ClineTerminalTelemetryReport | undefined {
+	// A blank subject identity is not an authority claim. There is no session to
+	// attribute telemetry to, so no footer is published — that is an ABSENCE of
+	// subject, not a positive OFF.
+	const subject = typeof sessionId === "string" ? sessionId.trim() : ""
+	if (subject.length === 0) return undefined
+
+	const binding = getTaskWorkLedgerBinding(subject)
+	if (binding) {
+		const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
+		return buildTerminalTelemetryReport(availability, runtimeOutcome)
+	}
+
+	const captured = lastCommittedSnapshots.get(subject)
+	if (captured !== undefined) {
+		// `resolveTerminalTelemetryAvailability` still validates it: a captured
+		// snapshot is not trusted merely because it was captured.
+		const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot: captured })
+		return buildTerminalTelemetryReport(availability, runtimeOutcome)
+	}
+
+	if (requirement.get(subject)?.required === true) {
+		return buildTerminalTelemetryReport({ kind: "unavailable", reason: TWL_TELEMETRY_REASON_BINDING_ABSENT }, runtimeOutcome)
+	}
+
+	const policy = peekSessionExecutionPolicy(subject)
+	if (policy === undefined) {
+		return buildTerminalTelemetryReport(
+			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN },
+			runtimeOutcome,
+		)
+	}
+	if (!policy.taskWorkLedger.enabled) {
+		// POSITIVE OFF: an established, session-bound execution decision.
+		return undefined
+	}
+	return buildTerminalTelemetryReport({ kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_MISSING }, runtimeOutcome)
 }
 
 /**
@@ -393,6 +504,12 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 			const binding = await openTaskWorkLedgerForSession(options)
 			if (binding) {
 				registry.set(options.sessionId, binding)
+				// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2): a NEW
+				// binding supersedes any snapshot captured when an older binding for
+				// this session was disposed. Dropping the retained entry here is what
+				// guarantees the capture can never shadow, or be mistaken for, live
+				// ledger state.
+				retainLastCommittedSnapshot(options.sessionId, undefined)
 				// W3: a (re)attached binding starts a NEW execution activation,
 				// whose round identities are scoped to the committed revision it
 				// restored/initialized at.
@@ -605,6 +722,26 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 			requirement.set(sessionId, { required: true, reason: "binding_absent_after_required" })
 		}
 		return
+	}
+	// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/W2): CAPTURE THE
+	// LAST APPLICABLE COMMITTED REVISION *BEFORE* THE BINDING IS DISPOSED.
+	//
+	// This is the only moment the committed snapshot is still reachable. A
+	// cancelled or failed run publishes its terminal report after this call, so
+	// without the capture the truthful revision the host had already observed
+	// would be unrecoverable and the footer would have to say `unavailable`.
+	//
+	// A read that throws (malformed sidecar) captures nothing, which is the
+	// fail-closed direction: no snapshot means `unavailable`, never zeros.
+	try {
+		retainLastCommittedSnapshot(sessionId, binding.coordinator.model())
+	} catch (error) {
+		retainLastCommittedSnapshot(sessionId, undefined)
+		Logger.warn(
+			`[TWL] could not capture the terminal telemetry snapshot before disposal for ${sessionId}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
 	}
 	try {
 		// A ledger that already reached a truthful terminal completion has nothing

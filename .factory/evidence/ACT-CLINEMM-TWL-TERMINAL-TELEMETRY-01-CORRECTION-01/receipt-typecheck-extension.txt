@@ -1,0 +1,1 @@
+check-types (extension host): exit=0 PASS, no diagnostics

@@ -1,0 +1,1 @@
+check-types (webview): exit=0 PASS, no diagnostics

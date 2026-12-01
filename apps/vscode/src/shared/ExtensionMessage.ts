@@ -1441,6 +1441,19 @@ export interface QueuedPrompt {
 }
 
 /**
+ * The RUNTIME outcome a terminal telemetry footer was published for
+ * (ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 W1/W3).
+ *
+ *   - `completed` — the run reached an authorized completion. The existing
+ *     success seam; unchanged.
+ *   - `aborted`   — the run was CANCELLED. The ledger is reported separately and
+ *     is very often non-terminal; the telemetry is explicitly incomplete.
+ *   - `failed`    — the run ended in a terminal failure. A ledger disposition
+ *     that exists must never be presented as a successful completion here.
+ */
+export type ClineTerminalTelemetryRuntimeOutcome = "completed" | "aborted" | "failed"
+
+/**
  * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the host-generated telemetry
  * footer attached to a terminal closing report.
  *
@@ -1449,10 +1462,27 @@ export interface QueuedPrompt {
  * provider. `availability: "unavailable"` means TWL was required but no
  * validated committed snapshot existed — the counts are then `null` on purpose,
  * so a consumer CANNOT render them as zeros.
+ *
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1): a footer is now
+ * published for UNSUCCESSFUL terminal outcomes too, so the RUNTIME outcome is a
+ * first-class, separately-read field. It is deliberately NOT the same fact as
+ * `successfulCompletion`:
+ *
+ *   - `successfulCompletion` is the LEDGER's own terminal disposition;
+ *   - `runtimeOutcome` is what THIS RUN did.
+ *
+ * A cancelled run may leave a perfectly non-terminal ledger, and a ledger that
+ * carries a `completed` disposition must never make a failed run read as a
+ * success. Keeping them in separate fields is what prevents either confusion.
  */
 export interface ClineTerminalTelemetryReport {
 	/** Host-generated, bounded Markdown footer. Never model-authored. */
 	readonly markdown: string
+	/**
+	 * The runtime outcome this footer was published for. Reported separately
+	 * from `successfulCompletion` (the ledger's own verdict).
+	 */
+	readonly runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome
 	/** Whether authoritative telemetry could be established at all. */
 	readonly availability: "available" | "unavailable"
 	/** Committed ledger revision the footer was projected from (`available` only). */

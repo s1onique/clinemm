@@ -32,7 +32,7 @@
  * operator must not read "cancelled" as a ledger disposition.
  */
 
-import type { ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
+import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import { snapshotValid } from "./contracts"
 import type { TWLSnapshotJson } from "./elm-bridge"
 import {
@@ -49,6 +49,35 @@ export const TWL_TERMINAL_TELEMETRY_FOOTER_HEADING = "Ledger telemetry"
 export const TWL_TELEMETRY_REASON_SNAPSHOT_MISSING = "no committed ledger snapshot for this session"
 export const TWL_TELEMETRY_REASON_SNAPSHOT_INVALID = "the ledger snapshot for this session is not valid committed ledger state"
 export const TWL_TELEMETRY_REASON_SNAPSHOT_UNREADABLE = "the ledger snapshot for this session could not be read"
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2/D): TWL is KNOWN to be
+ * required for this session, but no binding (and therefore no snapshot) is
+ * present. This is a positive "required and absent", NOT a disabled feature.
+ */
+export const TWL_TELEMETRY_REASON_BINDING_ABSENT = "TWL is required for this session but no live ledger binding exists"
+/**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2): the activation
+ * authority for this session could not be established at all. It is deliberately
+ * NOT collapsed into "off": an unknown authority must never be presented as a
+ * known OFF.
+ */
+export const TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN = "TWL activation authority for this session is unknown"
+
+/**
+ * The explicit statement that an unsuccessful runtime carries INCOMPLETE
+ * telemetry (ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 W1/W3).
+ *
+ * A cancelled or failed run does not resolve the ledger, so the footer must say
+ * so on its own line: the counts below describe the ledger AS IT WAS, not a
+ * terminal settlement this run achieved. Without this line an operator could
+ * read "0 outstanding" from a cancelled run as "the work was finished".
+ */
+const TWL_INCOMPLETE_TELEMETRY_STATEMENT: Record<ClineTerminalTelemetryRuntimeOutcome, string | null> = {
+	completed: null,
+	aborted:
+		"incomplete telemetry — the run was CANCELLED; the counts below are the ledger state this run reached and are NOT a terminal settlement",
+	failed: "incomplete telemetry — the run FAILED; the counts below are the ledger state this run reached and are NOT a terminal settlement",
+}
 
 /** What the consumer boundary decided about telemetry for one closing report. */
 export type TWLTerminalTelemetryAvailability =
@@ -131,10 +160,19 @@ function plural(count: number, singular: string, pluralForm: string): string {
  * Every model-controlled value it reproduces is already escaped and bounded by
  * the projection.
  */
-export function renderTerminalTelemetryFooter(projection: TWLTerminalTelemetry): string {
+export function renderTerminalTelemetryFooter(
+	projection: TWLTerminalTelemetry,
+	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+): string {
 	const lines: string[] = []
 	lines.push(`---`)
 	lines.push(`**${TWL_TERMINAL_TELEMETRY_FOOTER_HEADING}** (host-generated — not part of the model's report)`)
+	const incomplete = TWL_INCOMPLETE_TELEMETRY_STATEMENT[runtimeOutcome]
+	if (incomplete !== null) {
+		// Stated FIRST, before any number, so the counts cannot be read as a
+		// settlement this run achieved.
+		lines.push(`- runtime outcome: \`${runtimeOutcome}\` — ${incomplete}`)
+	}
 	const disposition =
 		projection.terminal.disposition === null
 			? " (ledger not terminal)"
@@ -142,20 +180,42 @@ export function renderTerminalTelemetryFooter(projection: TWLTerminalTelemetry):
 	lines.push(
 		`- ledger revision ${projection.ledgerRevision} (schema v${projection.schemaVersion}), status \`${projection.terminal.statusKind}\`${disposition}`,
 	)
+	lines.push(`- completion policy \`${projection.completionPolicy}\``)
+	if (projection.terminal.reason !== null) {
+		// Bounded terminal reason, only when the ledger actually carries one.
+		lines.push(`- ledger terminal reason: \`${projection.terminal.reason}\``)
+	}
 	lines.push(
 		`- obligations: ${projection.obligations.total} total — ${projection.obligations.settled} settled (${projection.obligations.verified} verified, ${projection.obligations.attested} attested), ${projection.obligations.withdrawn} withdrawn, ${projection.obligations.outstanding} outstanding (${projection.obligations.blocked} blocked)`,
 	)
+	const split =
+		projection.chargedRounds.root === null || projection.chargedRounds.nonRoot === null
+			? "root/non-root split unavailable"
+			: `${projection.chargedRounds.root} root / ${projection.chargedRounds.nonRoot} non-root`
 	const rootShare =
 		projection.chargedRounds.rootPercent === null
 			? "root share unavailable"
-			: `${projection.chargedRounds.rootPercent}% on the root obligation`
-	lines.push(`- ${plural(projection.chargedRounds.total, "charged round", "charged rounds")} — ${rootShare}`)
+			: `${projection.chargedRounds.rootPercent}% root share`
+	lines.push(`- ${plural(projection.chargedRounds.total, "charged round", "charged rounds")} — ${split}, ${rootShare}`)
 	lines.push(
-		`- ${plural(projection.yields, "recorded yield", "recorded yields")}, ${plural(projection.receiptsByVerdict.total, "verification receipt", "verification receipts")}`,
+		`- ${projection.zeroRoundSettledObligations} settled ${projection.zeroRoundSettledObligations === 1 ? "obligation" : "obligations"} charged no round`,
 	)
-	if (projection.roundDistribution.aggregatedItemCount > 0) {
+	lines.push(`- ${plural(projection.yields, "recorded yield", "recorded yields")}`)
+	// Receipts are OBSERVATIONS, counted by verdict in their own namespace so a
+	// receipt count can never be mistaken for an obligation count.
+	lines.push(
+		`- verification receipts: ${projection.receiptsByVerdict.total} total — ${projection.receiptsByVerdict.verified} verified, ${projection.receiptsByVerdict.unverified} unverified, ${projection.receiptsByVerdict.unavailable} unavailable, ${projection.receiptsByVerdict.unknown} unknown (observations, separate from obligations)`,
+	)
+	const distribution = projection.roundDistribution
+	if (distribution.entries.length > 0) {
+		// The entries are actually RENDERED — the statement below only claims what
+		// is really shown (W3: never say a distribution is shown when it is not).
+		const shown = distribution.entries.map((entry) => `${entry.itemId} [${entry.state}] ${entry.chargedRounds}`).join("; ")
+		lines.push(`- round distribution (most expensive first): ${shown}`)
+	}
+	if (distribution.aggregatedItemCount > 0) {
 		lines.push(
-			`- round distribution: showing the ${projection.roundDistribution.displayed} most expensive of ${projection.roundDistribution.totalItems} obligations; ${projection.roundDistribution.aggregatedItemCount} more account for ${plural(projection.roundDistribution.aggregatedChargedRounds, "round", "rounds")}`,
+			`- ${plural(distribution.aggregatedItemCount, "further obligation", "further obligations")} with charged rounds are NOT listed above; together they account for ${plural(distribution.aggregatedChargedRounds, "round", "rounds")} (of ${distribution.totalItems} obligations in all)`,
 		)
 	}
 	if (projection.anomaliesTotal > 0) {
@@ -167,14 +227,19 @@ export function renderTerminalTelemetryFooter(projection: TWLTerminalTelemetry):
 }
 
 /** Render the honest footer for a TWL-required-but-unavailable outcome. */
-export function renderUnavailableTerminalTelemetryFooter(reason: string): string {
+export function renderUnavailableTerminalTelemetryFooter(
+	reason: string,
+	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+): string {
 	const bounded = boundTelemetryText(reason)
-	return [
-		`---`,
-		`**${TWL_TERMINAL_TELEMETRY_FOOTER_HEADING}** (host-generated — not part of the model's report)`,
-		`- unavailable: ${bounded}`,
-		`- no counts are reported, because no committed ledger snapshot could be established; this is NOT zero`,
-	].join("\n")
+	const lines = [`---`, `**${TWL_TERMINAL_TELEMETRY_FOOTER_HEADING}** (host-generated — not part of the model's report)`]
+	const incomplete = TWL_INCOMPLETE_TELEMETRY_STATEMENT[runtimeOutcome]
+	if (incomplete !== null) {
+		lines.push(`- runtime outcome: \`${runtimeOutcome}\` — ${incomplete}`)
+	}
+	lines.push(`- unavailable: ${bounded}`)
+	lines.push(`- no counts are reported, because no committed ledger snapshot could be established; this is NOT zero`)
+	return lines.join("\n")
 }
 
 /**
@@ -184,11 +249,13 @@ export function renderUnavailableTerminalTelemetryFooter(reason: string): string
  */
 export function buildTerminalTelemetryReport(
 	availability: TWLTerminalTelemetryAvailability,
+	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
 ): ClineTerminalTelemetryReport | undefined {
 	if (availability.kind === "disabled") return undefined
 	if (availability.kind === "unavailable") {
 		return {
-			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason),
+			markdown: renderUnavailableTerminalTelemetryFooter(availability.reason, runtimeOutcome),
+			runtimeOutcome,
 			availability: "unavailable",
 			ledgerRevision: null,
 			sessionId: null,
@@ -198,7 +265,8 @@ export function buildTerminalTelemetryReport(
 	}
 	const projection = availability.projection
 	return {
-		markdown: renderTerminalTelemetryFooter(projection),
+		markdown: renderTerminalTelemetryFooter(projection, runtimeOutcome),
+		runtimeOutcome,
 		availability: "available",
 		ledgerRevision: projection.ledgerRevision,
 		sessionId: projection.sessionId,

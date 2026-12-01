@@ -1,0 +1,155 @@
+(node:78322) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:78345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > A/B — successful publication keeps exactly one footer from the committed revision > states verified/attested/withdrawn/outstanding/blocked as distinct obligations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > F — actual cancellation publication carries incomplete telemetry > stamps the cancel row from the committed ledger and preserves the captured revision after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > G — actual terminal failure publication carries incomplete telemetry > stamps the host's own api_req_failed row through the real event path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > H/K — pause/resume and message-history restoration > reopening a task appends a resume ask with NO fabricated terminal telemetry
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > I — session identity is bound to the actual subject > cannot attach another session's ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > J — repeated publication does not accumulate or drift > re-renders byte-identical footers and never stacks them
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts (14 tests | 8 failed) 231ms
+     ✓ states verified/attested/withdrawn/outstanding/blocked as distinct obligations 47ms
+     ✓ C: TWL positively OFF publishes NO telemetry field and NO footer 0ms
+     × D: TWL positively ON without any snapshot produces explicit unavailable telemetry 2ms
+     × E: unknown authority is never presented as a known OFF 0ms
+     × E: an absent snapshot never fabricates zero metrics 0ms
+     × stamps the cancel row from the committed ledger and preserves the captured revision after disposal 42ms
+     × stamps the host's own api_req_failed row through the real event path 36ms
+     × reopening a task appends a resume ask with NO fabricated terminal telemetry 27ms
+     × cannot attach another session's ledger 29ms
+     ✓ a blank subject publishes nothing at all 1ms
+     ✓ keeps the DISTINCT defect total when truncated display values collide 1ms
+     ✓ neutralises hostile ledger strings so the Markdown consumer cannot see injected structure 0ms
+     ✓ carries every required W3 element, including the distribution it says it shows 4ms
+     × re-renders byte-identical footers and never stacks them 39ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > C/D/E — activation authority and snapshot availability > D: TWL positively ON without any snapshot produces explicit unavailable telemetry
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:256:18
+    254|   })
+    255|   const report = resolveTerminalTelemetryReportForSession(SESSION_ID)
+    256|   expect(report).toBeDefined()
+       |                  ^
+    257|   expect(report!.availability).toBe("unavailable")
+    258|   // NOT zeros: an absent snapshot has no counts at all.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > C/D/E — activation authority and snapshot availability > E: unknown authority is never presented as a known OFF
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:268:18
+    266|   // No binding, no capture, no requirement, no bound policy.
+    267|   const report = resolveTerminalTelemetryReportForSession(SESSION_ID)
+    268|   expect(report).toBeDefined()
+       |                  ^
+    269|   expect(report!.availability).toBe("unavailable")
+    270|   expect(report!.counts).toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > C/D/E — activation authority and snapshot availability > E: an absent snapshot never fabricates zero metrics
+TypeError: Cannot read properties of undefined (reading 'markdown')
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:281:18
+    279|   })
+    280|   const report = resolveTerminalTelemetryReportForSession(SESSION_ID)
+    281|   expect(report!.markdown).not.toContain("obligations:")
+       |                  ^
+    282|   expect(report!.counts).toBeNull()
+    283|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > F — actual cancellation publication carries incomplete telemetry > stamps the cancel row from the committed ledger and preserves the captured revision after disposal
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:300:18
+    298|   expect(cancelRow).toBeDefined()
+    299|   const report = cancelRow!.terminalTelemetryReport
+    300|   expect(report).toBeDefined()
+       |                  ^
+    301|   expect(report!.runtimeOutcome).toBe("aborted")
+    302|   expect(report!.availability).toBe("available")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > G — actual terminal failure publication carries incomplete telemetry > stamps the host's own api_req_failed row through the real event path
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:340:18
+    338|   expect(failureRow).toBeDefined()
+    339|   const report = failureRow!.terminalTelemetryReport
+    340|   expect(report).toBeDefined()
+       |                  ^
+    341|   expect(report!.runtimeOutcome).toBe("failed")
+    342|   expect(report!.availability).toBe("available")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > H/K — pause/resume and message-history restoration > reopening a task appends a resume ask with NO fabricated terminal telemetry
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:376:45
+    374|   await control.cancelTask()
+    375|   const cancelled = sink.emitted.find((message) => message.ask === "re…
+    376|   expect(cancelled.terminalTelemetryReport).toBeDefined()
+       |                                             ^
+    377|
+    378|   // K: the persisted row is what restoration reads back. Round-trip it
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > I — session identity is bound to the actual subject > cannot attach another session's ledger
+AssertionError: expected undefined to be 'unavailable' // Object.is equality
+
+- Expected:
+"unavailable"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:418:31
+    416|   })
+    417|   const other = resolveTerminalTelemetryReportForSession(OTHER_SESSION…
+    418|   expect(other?.availability).toBe("unavailable")
+       |                               ^
+    419|   expect(other?.ledgerRevision).toBeNull()
+    420|   expect(other?.counts).toBeNull()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > J — repeated publication does not accumulate or drift > re-renders byte-identical footers and never stacks them
+TypeError: Cannot read properties of undefined (reading 'terminalTelemetryReport')
+ ❯ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts:553:75
+    551|   } as never)
+    552|
+    553|   const firstFooter = first.emitted.find((m) => m.terminalTelemetryRep…
+       |                                                                           ^
+    554|   const secondFooter = second.emitted.find((m) => m.terminalTelemetryR…
+    555|   expect(countFooters(firstFooter.markdown)).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 6 passed (14)
+   Start at  13:54:48
+   Duration  3.42s (transform 2.04s, setup 2.32s, import 738ms, tests 231ms, environment 0ms)
+

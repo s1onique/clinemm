@@ -208,8 +208,16 @@ export interface TWLTerminalTelemetryOptions {
  *
  *   - introduce a new line (and therefore a fake footer/header line),
  *   - close out of an inline-code span (backtick),
- *   - open an HTML tag or a Markdown table cell (`<`, `>`, `|`), or
+ *   - open an HTML tag or a Markdown table cell (`<`, `>`, `|`),
+ *   - form an INTERACTIVE Markdown link or image (`[` / `]` — `![x](y)` and
+ *     `[x](y)` both die without brackets), or
  *   - smuggle a raw control character into the UI.
+ *
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W3/N): brackets are
+ * escaped because the footer renders some model-controlled values OUTSIDE an
+ * inline-code span (the per-item round distribution), where a rendered link
+ * would be clickable. The real Markdown consumer must never interpret ledger
+ * data as report structure.
  *
  * Escaping is intentionally NARROW and reversible: only the characters listed
  * above are rewritten. Underscores, colons and commas are left alone because
@@ -229,6 +237,11 @@ export function sanitizeTelemetryText(value: string): string {
 			.replace(/</g, "&lt;")
 			.replace(/>/g, "&gt;")
 			.replace(/\|/g, "&vert;")
+			// W3/N: brackets would otherwise let ledger data render as a live
+			// Markdown link/image in the distribution line (which is NOT inside an
+			// inline-code span).
+			.replace(/\[/g, "&#91;")
+			.replace(/\]/g, "&#93;")
 	)
 }
 
@@ -313,11 +326,11 @@ export function projectTerminalTelemetry(
 		const ownRoundIds = new Set<string>()
 		for (const roundId of charged) {
 			if (typeof roundId !== "string" || roundId.trim().length === 0) {
-				anomalies.push(boundTelemetryText(`empty_round_identity:${item.itemId}`))
+				anomalies.push(`empty_round_identity:${item.itemId}`)
 				continue
 			}
 			if (ownRoundIds.has(roundId)) {
-				anomalies.push(boundTelemetryText(`duplicate_round_identity:${item.itemId}:${roundId}`))
+				anomalies.push(`duplicate_round_identity:${item.itemId}:${roundId}`)
 			}
 			ownRoundIds.add(roundId)
 			const owners = roundOwners.get(roundId)
@@ -374,7 +387,7 @@ export function projectTerminalTelemetry(
 	for (const roundId of [...roundOwners.keys()].sort()) {
 		const owners = roundOwners.get(roundId) ?? []
 		if (owners.length > 1) {
-			anomalies.push(boundTelemetryText(`round_identity_shared_across_items:${roundId}:${[...owners].sort().join(",")}`))
+			anomalies.push(`round_identity_shared_across_items:${roundId}:${[...owners].sort().join(",")}`)
 		}
 	}
 
@@ -382,7 +395,7 @@ export function projectTerminalTelemetry(
 	if (rootItem === undefined) {
 		// No root obligation means the root/non-root split cannot be stated.
 		// Reporting `0` would fabricate an accounting fact.
-		anomalies.push(boundTelemetryText(`root_obligation_missing:${TWL_ROOT_ITEM_ID}`))
+		anomalies.push(`root_obligation_missing:${TWL_ROOT_ITEM_ID}`)
 	}
 
 	const rootRounds = rootItem === undefined ? null : roundIdsOf(rootItem).length
@@ -396,12 +409,19 @@ export function projectTerminalTelemetry(
 	// RAW disposition. Only the rendered value is escaped/bounded.
 	const successfulCompletion = snapshot.status?.kind === TWL_STATUS_TERMINAL && rawDisposition === TWL_DISPOSITION_COMPLETED
 
-	// BOUNDED anomaly collection: the distinct defects are deduplicated and
-	// sorted first (so the bound is deterministic), then cut. The withheld
-	// count is reported, never dropped.
+	// BOUNDED anomaly collection: the distinct defects are deduplicated by their
+	// RAW structured identity and sorted first (so the bound is deterministic),
+	// then cut and ONLY THEN escaped/bounded for presentation.
+	//
+	// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W3/M): deduplicating
+	// AFTER escaping would be wrong — two genuinely DIFFERENT defects whose
+	// identity strings collide once truncated to the same prefix would be merged
+	// into one, and `anomaliesTotal` would then under-report the defects that
+	// actually exist. `anomaliesTotal` counts the RAW distinct identities;
+	// escaping/bounding applies to the rendered slice only.
 	const distinctAnomalies = [...new Set(anomalies)].sort()
 	const anomalyLimit = boundedAnomalyLimit(options.maxAnomalies)
-	const renderedAnomalies = distinctAnomalies.slice(0, anomalyLimit)
+	const renderedAnomalies = distinctAnomalies.slice(0, anomalyLimit).map((anomaly) => boundTelemetryText(anomaly))
 
 	// BOUNDED per-item distribution: most expensive first, item id as the
 	// determinism tie-break, and the remainder aggregated so the display can

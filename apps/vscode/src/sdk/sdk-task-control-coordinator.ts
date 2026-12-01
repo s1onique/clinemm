@@ -1,4 +1,4 @@
-import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
+import type { ClineMessage, ClineTerminalTelemetryReport, TurnPhase } from "@shared/ExtensionMessage"
 import type { HistoryItem } from "@shared/HistoryItem"
 import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import { Logger } from "@/shared/services/Logger"
@@ -16,6 +16,7 @@ import type { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler
 import type { SdkTaskHistory } from "./sdk-task-history"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
+import { resolveTerminalTelemetryReportForSession } from "./task-work-ledger/session-host"
 
 export interface SdkTaskControlCoordinatorOptions {
 	sessions: SdkSessionLifecycle
@@ -73,6 +74,16 @@ export interface SdkTaskControlCoordinatorOptions {
 	 * suppresses its remaining DISPLAY output (usage is still accounted).
 	 */
 	raiseCancelFence?: () => void
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/F): the host-generated
+	 * telemetry footer for the CANCELLED (aborted) runtime outcome.
+	 *
+	 * Optional: the default is the production resolver, bound to the session that
+	 * was actually cancelled. Returning `undefined` attaches no footer (TWL is
+	 * positively not in use for that session). The call is wrapped so a telemetry
+	 * failure can never affect cancellation.
+	 */
+	resolveCancelledTerminalTelemetryReport?: (sessionId: string) => ClineTerminalTelemetryReport | undefined
 }
 
 export class SdkTaskControlCoordinator {
@@ -85,6 +96,29 @@ export class SdkTaskControlCoordinator {
 	private taskViewGeneration = 0
 
 	constructor(private readonly options: SdkTaskControlCoordinatorOptions) {}
+
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/F/W3): resolve the
+	 * CANCELLED-outcome telemetry footer for a specific session.
+	 *
+	 * It never throws — a telemetry failure must not be able to break (or change
+	 * the outcome of) a cancellation — and it defaults to the PRODUCTION resolver
+	 * bound to the session that was actually cancelled.
+	 */
+	private resolveCancelledTerminalTelemetryReport(sessionId: string): ClineTerminalTelemetryReport | undefined {
+		try {
+			const provided = this.options.resolveCancelledTerminalTelemetryReport
+			if (provided) return provided(sessionId)
+			return resolveTerminalTelemetryReportForSession(sessionId, "aborted")
+		} catch (error) {
+			Logger.warn(
+				`[SdkController] Terminal telemetry report unavailable at the cancel publication seam; the cancellation is unaffected: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+			return undefined
+		}
+	}
 
 	/**
 	 * Capture a fence check function for an external operation that
@@ -243,6 +277,27 @@ export class SdkTaskControlCoordinator {
 			ask: "resume_task",
 			text: "",
 			partial: false,
+		}
+		// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/F).
+		//
+		// This row IS the cancellation's terminal presentation — the same
+		// `resume_task` ask the task view has always published on cancel — so the
+		// incomplete telemetry is stamped onto it here rather than on a new row.
+		//
+		// THREE deliberate properties:
+		//
+		//   - The footer is INCOMPLETE by construction: the ledger is almost always
+		//     non-terminal for a cancelled run, and the footer says so separately
+		//     from the runtime outcome. Nothing is mutated to look terminal.
+		//   - It is bound to `sessionId` — the session actually cancelled — not to
+		//     "the active session" at some later publication.
+		//   - A resume ask synthesized when REOPENING history
+		//     (`appendFreshResumeMessage` / `appendLegacyTaskWarningAndResumeMessage`)
+		//     never passes through here, so restoring a task cannot fabricate
+		//     terminal telemetry or rewrite the footer a prior run persisted.
+		const cancelledTelemetry = this.resolveCancelledTerminalTelemetryReport(sessionId)
+		if (cancelledTelemetry !== undefined) {
+			resumeMessage.terminalTelemetryReport = cancelledTelemetry
 		}
 		this.options.messages.appendAndEmit([resumeMessage], { type: "status", payload: { sessionId, status: "cancelled" } })
 

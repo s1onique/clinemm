@@ -25,6 +25,7 @@ import type {
 	ClineApiReqInfo,
 	ClineMessage,
 	ClineTerminalTelemetryReport,
+	ClineTerminalTelemetryRuntimeOutcome,
 	RuntimeErrorIncident,
 	RuntimeErrorSource,
 	TurnPhase,
@@ -829,7 +830,10 @@ export interface SdkSessionEventCoordinatorOptions {
 	 * no footer" (TWL positively not in use). The call is wrapped so a telemetry
 	 * failure can never affect the task outcome.
 	 */
-	resolveTerminalTelemetryReport?: (sessionId: string) => ClineTerminalTelemetryReport | undefined
+	resolveTerminalTelemetryReport?: (
+		sessionId: string,
+		runtimeOutcome?: ClineTerminalTelemetryRuntimeOutcome,
+	) => ClineTerminalTelemetryReport | undefined
 }
 
 /**
@@ -1983,19 +1987,78 @@ export class SdkSessionEventCoordinator {
 	 *     the production resolver returns an explicit `availability:
 	 *     "unavailable"` report — never zeros (W1 CORRECTION-02, W3).
 	 */
-	private resolveTerminalTelemetryReportForPromotion(): ClineTerminalTelemetryReport | undefined {
+	private resolveTerminalTelemetryReportForPromotion(
+		runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+		subjectSessionId?: string,
+	): ClineTerminalTelemetryReport | undefined {
 		try {
-			const sessionId = this.options.sessions.getActiveSession()?.sessionId ?? ""
+			// ACT-…-CORRECTION-01 (W2): bind the publication to the SUBJECT session —
+			// the one this terminal report belongs to — never to "whichever session
+			// happens to be active later". Callers that already hold the subject
+			// (the event batch's active session, or the cancelling session) pass it
+			// explicitly; only the completion seam falls back to the active session,
+			// which at the C10 commit IS the subject by construction.
+			const sessionId = subjectSessionId ?? this.options.sessions.getActiveSession()?.sessionId ?? ""
 			const provided = this.options.resolveTerminalTelemetryReport
-			if (provided) return provided(sessionId)
-			return resolveTerminalTelemetryReportForSession(sessionId)
+			if (provided) return provided(sessionId, runtimeOutcome)
+			return resolveTerminalTelemetryReportForSession(sessionId, runtimeOutcome)
 		} catch (err) {
 			Logger.warn(
-				`[SdkController] Terminal telemetry report unavailable at the completion seam; the completion is unaffected: ${
+				`[SdkController] Terminal telemetry report unavailable at the ${runtimeOutcome} publication seam; the outcome is unaffected: ${
 					err instanceof Error ? err.message : String(err)
 				}`,
 			)
 			return undefined
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/G) — attach the
+	 * unsuccessful-outcome telemetry to the host's EXISTING abnormal terminal
+	 * report.
+	 *
+	 * WHY THIS SEAM AND NOT A NEW ONE. The host already publishes exactly one
+	 * canonical abnormal terminal row per failed turn: the
+	 * `ask:"api_req_failed"` row produced by `pushTurnErrorRows` (with the
+	 * translator's own `say:"error"` companion). That row IS the unsuccessful
+	 * terminal presentation surface — `api_req_failed` is documented as "the
+	 * canonical ABNORMAL terminal response surface" (message-translator
+	 * `case "error"`). Introducing a separate failure-report lifecycle would be
+	 * a second terminal authority, so instead the footer is stamped onto that
+	 * existing row.
+	 *
+	 * WHAT IT DELIBERATELY DOES NOT DO:
+	 *
+	 *   - it never calls successful-completion promotion, and never sets
+	 *     `isAuthoritativelyCompletedResult`, so a failed run cannot be read as
+	 *     a completed one;
+	 *   - it never mutates the TWL ledger, so the footer describes the state the
+	 *     run actually reached;
+	 *   - it stamps at most ONE row per batch and skips a row that already
+	 *     carries a footer, so repeated publication cannot accumulate;
+	 *   - it does nothing when the batch contains an authoritative completion
+	 *     row: success telemetry belongs to the C10 seam.
+	 */
+	private stampTerminalTelemetryOnAbnormalRows(messages: readonly ClineMessage[], subjectSessionId: string): void {
+		if (messages.length === 0) return
+		const hasAuthoritativeCompletion = messages.some((m) => m.say === "completion_result" && m.partial !== true)
+		if (hasAuthoritativeCompletion) return
+		let target: ClineMessage | undefined
+		for (let index = messages.length - 1; index >= 0; index -= 1) {
+			const candidate = messages[index]
+			const isAbnormalTerminal =
+				(candidate.type === "ask" && candidate.ask === "api_req_failed") ||
+				(candidate.type === "say" && candidate.say === "error")
+			if (isAbnormalTerminal) {
+				target = candidate
+				break
+			}
+		}
+		if (target === undefined) return
+		if (target.terminalTelemetryReport !== undefined) return
+		const report = this.resolveTerminalTelemetryReportForPromotion("failed", subjectSessionId)
+		if (report !== undefined) {
+			target.terminalTelemetryReport = report
 		}
 	}
 
@@ -4743,6 +4806,12 @@ export class SdkSessionEventCoordinator {
 				if (publishedCompletion) {
 					this.pendingCompletionAuthorityRow = publishedCompletion
 				}
+				// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/G):
+				// unsuccessful terminal telemetry rides the host's OWN abnormal
+				// terminal row (`ask:"api_req_failed"` / `say:"error"`). Stamped
+				// BEFORE publication so the persisted row carries it — history
+				// restoration then shows the original bytes with no re-resolution.
+				this.stampTerminalTelemetryOnAbnormalRows(result.messages, activeSession?.sessionId ?? "")
 				this.options.messages.appendAndEmit(result.messages, event)
 			}
 
