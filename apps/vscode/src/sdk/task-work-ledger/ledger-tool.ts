@@ -16,7 +16,13 @@ import { type AgentTool, createTool } from "@cline/shared"
 import type { TWLOpOutcome } from "./contracts"
 import type { TWLItemSpecInput } from "./coordinator"
 import type { TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
-import { parseMachineCheckableCondition, type TWLArtifactAdmissibility, type TWLInadmissibleCondition } from "./host-verification"
+import {
+	classifyVerificationCondition,
+	TWL_MACHINE_CONDITION_SYNTAX,
+	type TWLArtifactAdmissibility,
+	type TWLInadmissibleCondition,
+	type TWLMalformedCondition,
+} from "./host-verification"
 import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
@@ -221,6 +227,35 @@ function withMutationAuthority<T>(binding: TaskWorkLedgerSessionBinding, task: (
 const TWL_MODEL_OBJECTIVE_MAX_CHARS = 320
 const TWL_MODEL_OUTSTANDING_LIMIT = 12
 
+/**
+ * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W4) — EVIDENCE INTENT.
+ *
+ * `evidenceLocations` is the set of roots the VERIFIER can OBSERVE. It is not a
+ * grant to write, create or modify anything, and it is not a task policy. Dogfood
+ * 08 treated such a grant as permission to produce an artifact inside the audited
+ * repository, which crossed a read-only task boundary.
+ *
+ * The wording therefore states four things the model has to be able to tell apart:
+ *
+ *   1. observation authority only — never a write permission;
+ *   2. existing evidence may be CITED inside these roots;
+ *   3. NEW evidence should preferentially go to the existing session-owned evidence
+ *      directory, and only if the task's actual mutation permission allows writing;
+ *   4. read-only task constraints stay binding, and evidence artifacts are not
+ *      mandatory when legitimate existing observations already suffice.
+ *
+ * This is BOUNDED GUIDANCE, not enforcement: it describes what the host can
+ * observe and what the task permits, and it explicitly does not claim that writes
+ * are confined (the host enforces no write confinement here).
+ */
+export const TWL_EVIDENCE_LOCATION_NOTICE =
+	"These are OBSERVATION roots: locations the host verifier can READ to decide a machine-checkable condition. " +
+	"Observation authority is NOT permission to create or modify anything, and it is not a task policy — the task's own " +
+	"read-only/write constraints remain binding and are enforced by the tools that perform those operations, not by this list. " +
+	"Existing evidence inside these roots may be cited directly. If NEW evidence is genuinely required, prefer the existing " +
+	"session-owned evidence directory when one is listed, and only when the task's actual mutation permission allows writing there. " +
+	"Evidence artifacts are not mandatory: when legitimate existing observations already establish the obligation, cite them instead of producing new artifacts."
+
 function boundedProjection(projection: TWLProjectionJson): Record<string, unknown> {
 	const objective = projection.activeObjective
 	return {
@@ -361,8 +396,12 @@ function inspectItems(
 	// the frozen live session was never told.
 	const admissionFor = (item: TWLWorkItemJson): TWLArtifactAdmissibility | null => {
 		if (classifyArtifact === undefined || item.verificationCondition === null) return null
-		const contract = parseMachineCheckableCondition(item.verificationCondition)
-		if (contract === null) return null
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2): use the ONE
+		// authoritative classifier, so an obligation committed in malformed reserved
+		// syntax is never reported as though it were a machine-checkable artifact.
+		const classification = classifyVerificationCondition(item.verificationCondition)
+		if (classification.kind !== "machine_checkable") return null
+		const contract = classification.contract
 		if (contract.kind !== "artifact_exists" && contract.kind !== "artifact_structure") return null
 		return classifyArtifact(contract.path)
 	}
@@ -496,7 +535,12 @@ export function buildTaskWorkLedgerTool(
 							verificationCondition: {
 								type: "string",
 								description:
-									"Machine-checkable conditions: 'exists:<path>' or 'structure:<path>:<marker>|<marker>'. The path may be workspace-relative. A machine-checkable condition is a HOST-VERIFICATION obligation and is ADMITTED ONLY IF the host can observe its artifact: the path must be inside one of the locations reported as `evidenceLocations` by `inspect` (an existing artifact and a not-yet-created one are both admissible). A path outside that authority is refused BEFORE anything is committed — put the artifact where the host can observe it, or state the obligation semantically if no suitable location is observable. Any other text is treated as semantic and cannot be machine-verified.",
+									"MACHINE-CHECKABLE conditions (reserved syntax — the path/marker separator is a COLON and PIPES separate markers): " +
+									"'exists:<path>' or 'structure:<path>:<marker>|<marker>' (e.g. 'structure:/authorized/path/evidence.txt:HEAD|expected-sha'). " +
+									"The path may be workspace-relative. A machine-checkable condition is a HOST-VERIFICATION obligation and is ADMITTED ONLY IF the host can observe its artifact: the path must be inside one of the locations reported as `evidenceLocations` by `inspect` (an existing artifact and a not-yet-created one are both admissible). Those locations are OBSERVATION roots only — they never grant permission to create or modify files, and the task's read-only/write constraints still bind. " +
+									"A path outside that authority is refused BEFORE anything is committed — put the artifact where the host can observe it, or state the obligation semantically if no suitable location is observable. " +
+									"A condition that STARTS with 'exists:' or 'structure:' but does not satisfy the grammar is MALFORMED RESERVED SYNTAX and is refused before anything is committed; correct the syntax and keep the prefix rather than removing it. " +
+									"Any text that does not open with 'exists:' or 'structure:' is SEMANTIC and cannot be machine-verified.",
 							},
 							assuranceRequirement: {
 								type: "string",
@@ -661,7 +705,16 @@ async function runLedgerProposal(
 				// proposes any machine-checkable condition. A model cannot discover
 				// this by guessing, and the frozen live session had no way to learn
 				// that the workspace was the entire admissible evidence space.
+				//
+				// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W4). This is
+				// OBSERVATION authority and NOTHING ELSE. Dogfood 08 read such a
+				// grant as permission to CREATE an artifact and wrote
+				// `docs/round-c/repo-identity.md` inside the audited repository.
+				// Observation of a location is not authority to modify it, so the
+				// accompanying notice states the distinction explicitly rather than
+				// leaving the model to infer a write permission that does not exist.
 				evidenceLocations: [...coordinator.observationAuthority()],
+				evidenceLocationsNote: TWL_EVIDENCE_LOCATION_NOTICE,
 				projection:
 					readOptionalBoolean(record, "complete") === true
 						? completeProjection(binding.projection())
@@ -902,6 +955,7 @@ function refusalGuidance(
 	 */
 	extra?: {
 		readonly inadmissibleConditions?: readonly TWLInadmissibleCondition[]
+		readonly malformedConditions?: readonly TWLMalformedCondition[]
 		readonly evidenceLocations?: readonly string[]
 	},
 ): Record<string, unknown> {
@@ -911,6 +965,34 @@ function refusalGuidance(
 	const active = model.activeItemId
 	const item = model.items.find((entry) => entry.itemId === subject)
 	switch (code) {
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W3).
+		//
+		// The refusal names the offending item, quotes the malformed condition
+		// verbatim, states the accepted syntax with concrete examples and says the
+		// separator out loud. It deliberately does NOT suggest dropping the
+		// machine-condition prefix: doing so would trade a host-verification
+		// obligation for an attestable one, which is the defect this ACT repairs.
+		case "malformed_machine_verification_condition": {
+			const malformed = extra?.malformedConditions ?? []
+			const listed = malformed
+				.map((entry) => `${entry.itemId} -> ${JSON.stringify(entry.condition)} (reserved prefix ${entry.reservedPrefix})`)
+				.join("; ")
+			return {
+				malformedConditions: malformed.map((entry) => ({
+					itemId: entry.itemId,
+					condition: entry.condition,
+					reservedPrefix: entry.reservedPrefix,
+				})),
+				currentItem: active,
+				nextStep:
+					"Nothing was committed — no item, no sibling, no ownership change and no revision advancement. " +
+					`These conditions OPEN with reserved machine-verification syntax but do not satisfy its grammar: ${listed}. ` +
+					`${TWL_MACHINE_CONDITION_SYNTAX} ` +
+					"Resend the SAME child items with the condition written in the accepted form. A condition that starts with " +
+					"'exists:' or 'structure:' is a HOST-VERIFICATION obligation: keep the prefix and fix the syntax rather than " +
+					"removing it to obtain an attestable semantic condition.",
+			}
+		}
 		case "inadmissible_verification_condition": {
 			const refused = extra?.inadmissibleConditions ?? []
 			const locations = extra?.evidenceLocations ?? []
@@ -1202,13 +1284,18 @@ function settlementOf(
 			}
 		case "refused": {
 			const inadmissible = outcome.inadmissibleConditions
+			const malformed = outcome.malformedConditions
 			const evidenceLocations = authority?.() ?? []
 			const guidance = refusalGuidance(
 				outcome.violation,
 				outcome.model,
 				operation,
 				outcome.projection.mandatoryOutstanding,
-				{ ...(inadmissible === undefined ? {} : { inadmissibleConditions: inadmissible }), evidenceLocations },
+				{
+					...(inadmissible === undefined ? {} : { inadmissibleConditions: inadmissible }),
+					...(malformed === undefined ? {} : { malformedConditions: malformed }),
+					evidenceLocations,
+				},
 			)
 			return {
 				ok: false,
@@ -1218,6 +1305,7 @@ function settlementOf(
 				...token,
 				...guidance,
 				...(inadmissible === undefined ? {} : { inadmissibleConditions: inadmissible }),
+				...(malformed === undefined ? {} : { malformedConditions: malformed }),
 				...(evidenceLocations.length === 0 ? {} : { evidenceLocations: [...evidenceLocations] }),
 				...(outcome.unresolvedEvidenceRefs === undefined
 					? {}

@@ -1,0 +1,10 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — W6 ABLATION (corrected source)
+
+The ablation witness ASSERTS the defect, so on the CORRECTED tree it MUST FAIL.
+It PASSES on the uncorrected tree (see 01-w1-red-against-uncorrected-source.txt part b).
+Those two executions together are the release-only ablation of the correction.
+
+     × ABLATION: a malformed reserved condition COMMITS as semantic_attestation and is attestation-dischargeable 15ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected false to be true // Object.is equality
+      Tests  1 failed (1)

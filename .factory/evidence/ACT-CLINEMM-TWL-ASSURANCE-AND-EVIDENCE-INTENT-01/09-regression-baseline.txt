@@ -1,0 +1,71 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — REGRESSION BASELINE (pre-existing, unchanged)
+
+Two gates already fail at ENTRY_HEAD 162a16b2b, before this correction. Neither is
+caused by it. No diagnostic baseline was refreshed.
+
+== (1) RBE01 test-domain config contract ==
+Fails IDENTICALLY with this change and with apps/vscode/vitest.config.ts reverted
+to ENTRY_HEAD (both runs executed in this session):
+  x every bridge vitest include is excluded from the BASE vitest config
+  x every bridge vitest include is excluded from the BASE tsconfig
+  x every bridge vitest include is in the BRIDGE tsconfig include
+  => PRE-EXISTING config drift at ENTRY_HEAD. Out of scope for this ACT; not repaired.
+
+== (2) bridge vitest suite: failing-FILE set before vs after ==
+
+Failing files at ENTRY_HEAD production source (14 files):
+  FAIL  src/sdk/__tests__/application-ownership-control-coherence.aoc02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction01.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction03.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/autonomous-execution-recovery-r2.production-reachability02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire-03-real-callback.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/continuation-pathological-corpus01.swcm04.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/myc-prime-automation.identity-join.red.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/provider-instance-identity-r-replace-real-lifecycle.piif01.test.ts
+  FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts
+  FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts
+  FAIL  src/sdk/__tests__/runtime-shadow-reactivation.rsr01-correction01.test.ts
+
+Failing files with the correction (15 files):
+  FAIL  src/sdk/__tests__/application-ownership-control-coherence.aoc02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction01.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction03.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/autonomous-execution-recovery-r2.production-reachability02.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire-03-real-callback.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/continuation-pathological-corpus01.swcm04.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/myc-prime-automation.identity-join.red.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts
+  FAIL  src/sdk/__tests__/provider-instance-identity-r-replace-real-lifecycle.piif01.test.ts
+  FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts
+  FAIL  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts
+  FAIL  src/sdk/__tests__/runtime-shadow-reactivation.rsr01-correction01.test.ts
+
+The single extra file (pending-prompt-lifecycle-discriminator01.ocrrd01) is a
+timing-sensitive pending-prompt test: it appeared and disappeared across two runs of
+the SAME corrected tree, so it is flaky rather than a regression.
+
+STRUCTURAL NON-INVOLVEMENT
+The correction touches ONLY apps/vscode/src/sdk/task-work-ledger/*. No file in the
+failing set references task-work-ledger at all:
+
+  task-work-ledger references: 0  src/sdk/__tests__/application-ownership-control-coherence.aoc02.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction01.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction02.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction03.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/autonomous-execution-recovery-r2.production-reachability02.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire-03-real-callback.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/continuation-pathological-corpus01.swcm04.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/myc-prime-automation.identity-join.red.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/myc-prime-automation.model-visible.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/provider-instance-identity-r-replace-real-lifecycle.piif01.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts
+  task-work-ledger references: 0  src/sdk/__tests__/runtime-shadow-reactivation.rsr01-correction01.test.ts

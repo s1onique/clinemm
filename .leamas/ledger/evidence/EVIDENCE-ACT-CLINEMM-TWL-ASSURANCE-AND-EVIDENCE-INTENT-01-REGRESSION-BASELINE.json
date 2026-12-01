@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REGRESSION-BASELINE",
+  "kind": "file",
+  "title": "Pre-existing RBE01 and bridge failures identical before/after; no failing file references the ledger",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/09-regression-baseline.txt",
+  "sha256": "4a7e315a4c9604828449668d4cf8c505d6685c799ecf9ff375e9edded6d4b9a3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 5980,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

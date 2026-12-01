@@ -1,0 +1,46 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — W1 REQUIRED RED
+
+EXECUTION SUBJECT: the REVIEWED implementation (production source at ENTRY_HEAD 162a16b2b),
+achieved by stashing ONLY apps/vscode/src/sdk/task-work-ledger (the correction).
+The test files and the compiled Elm kernel are NOT reverted, so this is a release-only
+ablation of the admission correction alone.
+
+== (a) the W1/W5 contract file against the UNCORRECTED production path ==
+
+     ✓ A: valid machine-checkable conditions are admitted and stay host-verification obligations 14ms
+     × B: every malformed reserved form is refused, never reclassified as semantic 7ms
+     ✓ C: genuine prose and an absent condition retain their existing policy semantics 3ms
+     ✓ F: a valid FUTURE artifact inside the observation authority stays admissible 3ms
+     ✓ G: a foreign observation root is still refused and no grant is widened 3ms
+     × H: a mixed valid/malformed breakdown refuses ATOMICALLY 3ms
+     × I: rollout initialization cannot bypass admission (root condition and initial children) 5ms
+     × L: an alternative mutation operation cannot admit a malformed condition 3ms
+     ✓ M: disabled TWL behavior is unchanged 0ms
+     × W1.RED: both malformed reserved conditions are refused before any kernel mutation 3ms
+     × W1.RED: effective assurance never becomes semantic_attestation for malformed reserved syntax 3ms
+     × W1.RED: the refused proposal is NOT persisted in the durable store 3ms
+     × N: cooperative scripted read-only task — repository byte-identical (NOT enforcement) 3ms
+     ✓ O: an authorized write-capable task is unaffected by the guidance correction 4ms
+     × P: refusal adds no inference call and no scheduling transition 3ms
+     × W5.legacy: a committed malformed condition keeps its verbatim condition and can never be host-verified 0ms
+     ✓ W5.legacy: the EXISTING withdrawal + replacement lifecycle safely addresses an outstanding malformed obligation 4ms
+     × W5.legacy: reconciliation cannot launder a malformed condition into an admission 3ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: condition "structure:docs/round-c/repo-identity.md|HEAD 42de653b59708e712d694aeb9732f822b7f8fe5b" must be refused: expected true to be false // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+AssertionError: promise resolved "TaskWorkLedgerSessionBinding{ …(2) }" instead of rejecting
+AssertionError: expected 'committed' to be 'refused' // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 'semantic_claim' to be 'malformed_machine_condition' // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+      Tests  11 failed | 7 passed (18)
+
+== (b) the ablation witness against the UNCORRECTED production path ==
+(it ASSERTS the defect, so it must PASS here)
+
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts (1 test) 18ms
+      Tests  1 passed (1)

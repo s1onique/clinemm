@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-GREEN",
+  "kind": "file",
+  "title": "W1/W5 GREEN: 18/18 primary contract file and 313/313 across all 31 TWL suites",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/03-green-corrected-source.txt",
+  "sha256": "4ed64bfd82ee9f6e5a9ff1561226fb474284634ded74277d9e91e62ded7fc9c1",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3507,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

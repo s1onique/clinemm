@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-FWL-GATES",
+  "kind": "file",
+  "title": "Native leamas ledger validation PASSED and generated board drift check OK",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/07-fwl-gates.txt",
+  "sha256": "582f8bd9a2e76e249364f7af456ffdb9fe0631ca06313734befe02daa285b3fa",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 246,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

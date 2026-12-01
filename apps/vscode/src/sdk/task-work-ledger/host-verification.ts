@@ -40,6 +40,21 @@ export type TWLVerificationContract =
 	| { kind: "artifact_structure"; path: string; requiredMarkers: string[]; minMatchesPerMarker?: number }
 	| { kind: "evidence_refs_resolve"; refs: string[] }
 	| { kind: "semantic_claim"; claim: string }
+	/**
+	 * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2).
+	 *
+	 * A condition that OPENS with reserved machine-verification syntax but does
+	 * not satisfy the grammar. This is NOT a semantic claim: the model declared
+	 * machine intent, so treating the string as prose would silently downgrade a
+	 * host-verification obligation into an attestable one.
+	 *
+	 * New proposals carrying this shape are refused at admission and never
+	 * commit. The variant exists so an ALREADY-COMMITTED obligation of this shape
+	 * (dogfood 08) is conserved rather than rewritten: its immutable condition
+	 * stays exactly as committed, and its verdict is `unavailable` — never
+	 * `verified`, and never attestable.
+	 */
+	| { kind: "malformed_machine_condition"; condition: string }
 
 export type TWLVerificationVerdict = "verified" | "unverified" | "unavailable"
 
@@ -501,8 +516,112 @@ export interface TWLInadmissibleCondition {
 	readonly paths?: readonly string[]
 }
 
+/**
+ * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2/W3).
+ *
+ * A condition that OPENS with reserved machine syntax but does not satisfy the
+ * grammar, named in the tool result so the model can see exactly which proposal
+ * was malformed, why, and what the accepted syntax is.
+ *
+ * This is a REFUSAL, not a repair: nothing here guesses the intended artifact,
+ * the intended markers, or the intended separator.
+ */
+export interface TWLMalformedCondition {
+	readonly itemId: string
+	/** The proposed condition, verbatim (never rewritten). */
+	readonly condition: string
+	/** The reserved prefix that declared machine intent (`exists:` / `structure:`). */
+	readonly reservedPrefix: string
+}
+
+/**
+ * The ONE admission scan, shared by every path that can commit an obligation:
+ * root initialization, host-supplied initial children, `propose_breakdown`,
+ * `decompose_item` and any direct coordinator caller.
+ *
+ * The two refusal classes are kept DISTINCT because they call for different
+ * repairs: `malformed` is a syntax error in a reserved string, `inadmissible` is
+ * a well-formed condition whose artifact the host cannot observe.
+ */
+export interface TWLAdmissionScan {
+	readonly malformed: readonly TWLMalformedCondition[]
+	readonly inadmissible: readonly TWLInadmissibleCondition[]
+}
+
 export function contractDigest(contract: TWLVerificationContract): string {
 	return createHash("sha256").update(JSON.stringify(contract)).digest("hex").slice(0, 24)
+}
+
+/**
+ * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2) — RESERVED SYNTAX.
+ *
+ * The machine-verification grammar is RESERVED, not merely "recognized when
+ * perfect". A condition that OPENS with one of the reserved prefixes has declared
+ * MACHINE intent, so a string that opens with one and fails the grammar is
+ * MALFORMED RESERVED SYNTAX — never prose.
+ *
+ * The token and its case handling are taken from the parser itself: the parser
+ * trims the condition and matches `^exists:` / `^structure:` case-insensitively,
+ * so this recognizes the same tokens the same way. Whitespace between the token
+ * and its separator is tolerated HERE because it is the one deviation that still
+ * reads as reserved syntax (`exists : x`) while the parser rejects it — which is
+ * exactly the malformed case, not prose.
+ *
+ * This is ANCHORED at the start. Arbitrary prose that merely CONTAINS a reserved
+ * word ("the audit records which files exist: all of them") is not reserved
+ * syntax and keeps its semantic policy semantics.
+ */
+export const TWL_RESERVED_MACHINE_CONDITION_PREFIX = /^(exists|structure)\s*:/i
+
+/**
+ * The accepted machine-verification syntax, stated ONCE.
+ *
+ * Shared by the tool schema and by the refusal guidance so the model is never
+ * given two different accounts of the same grammar.
+ */
+export const TWL_MACHINE_CONDITION_SYNTAX =
+	"Accepted machine-checkable syntax (the PATH/MARKER separator is a COLON; PIPES separate MARKERS): " +
+	"'exists:/authorized/path/evidence.txt' — the artifact is present; " +
+	"'structure:/authorized/path/evidence.txt:HEAD|expected-sha' — the artifact contains each marker at least once. " +
+	"A path may be workspace-relative ('exists:reports/phase0.txt') or absolute. " +
+	"Any text that does NOT open with 'exists:' or 'structure:' is a SEMANTIC condition."
+
+/**
+ * The ONE authoritative condition classification (W2).
+ *
+ * A. `machine_checkable`            — reserved syntax that satisfies the grammar;
+ * B. `malformed_machine_condition`  — reserved syntax that does NOT;
+ * C. `semantic_claim`              — genuine semantic prose (no reserved prefix);
+ *    `absent`                      — no condition at all.
+ *
+ * B exists because the previous fallback (`null` → `semantic_claim`) collapsed
+ * A-failure into C, which let a malformed obligation bypass machine-artifact
+ * admission and become attestable. There is deliberately no fourth branch and no
+ * heuristic: this is built from the existing grammar and nothing else.
+ */
+export type TWLConditionClassification =
+	| { readonly kind: "machine_checkable"; readonly contract: TWLVerificationContract }
+	| { readonly kind: "malformed_machine_condition"; readonly condition: string; readonly reservedPrefix: string }
+	| { readonly kind: "semantic_claim"; readonly condition: string }
+	| { readonly kind: "absent" }
+
+export function classifyVerificationCondition(condition: string | null): TWLConditionClassification {
+	if (condition === null) return { kind: "absent" }
+	const trimmed = condition.trim()
+	if (trimmed.length === 0) return { kind: "absent" }
+	const reserved = TWL_RESERVED_MACHINE_CONDITION_PREFIX.exec(trimmed)
+	if (reserved) {
+		const parsed = parseMachineCheckableCondition(trimmed)
+		if (parsed === null) {
+			return {
+				kind: "malformed_machine_condition",
+				condition,
+				reservedPrefix: `${reserved[1].toLowerCase()}:`,
+			}
+		}
+		return { kind: "machine_checkable", contract: parsed }
+	}
+	return { kind: "semantic_claim", condition }
 }
 
 /**
@@ -519,9 +638,12 @@ export function contractDigest(contract: TWLVerificationContract): string {
  *
  *   1. a machine-checkable authorized condition (`exists:<path>`,
  *      `structure:<path>:<markers>`) is evaluated against exactly that condition;
- *   2. any other authorized condition is a SEMANTIC claim, answered
+ *   2. reserved syntax that FAILS the grammar is `malformed_machine_condition`,
+ *      answered `unavailable` — it is never reinterpreted as a semantic claim
+ *      (ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 W2);
+ *   3. any other authorized condition is a SEMANTIC claim, answered
  *      `unavailable` — never `verified`;
- *   3. an item with NO authorized condition is also `unavailable`. Evidence
+ *   4. an item with NO authorized condition is also `unavailable`. Evidence
  *      references are an observation of what the item mentions, NOT a completion
  *      condition, so attaching an unrelated existing artifact can never turn an
  *      undeclared condition into a passing verification (V1).
@@ -530,12 +652,17 @@ export function contractForItem(item: {
 	readonly itemId: string
 	readonly verificationCondition: string | null
 }): TWLVerificationContract {
-	const condition = item.verificationCondition
-	if (condition === null) {
-		return { kind: "semantic_claim", claim: `no authorized completion condition for ${item.itemId}` }
+	const classification = classifyVerificationCondition(item.verificationCondition)
+	switch (classification.kind) {
+		case "machine_checkable":
+			return classification.contract
+		case "malformed_machine_condition":
+			return { kind: "malformed_machine_condition", condition: classification.condition }
+		case "semantic_claim":
+			return { kind: "semantic_claim", claim: classification.condition }
+		case "absent":
+			return { kind: "semantic_claim", claim: `no authorized completion condition for ${item.itemId}` }
 	}
-	const parsed = parseMachineCheckableCondition(condition)
-	return parsed ?? { kind: "semantic_claim", claim: condition }
 }
 
 /**
@@ -622,6 +749,19 @@ export function verifyItemContract(
 				`evidence references resolve (${contract.refs.length}); line anchors, if any, are unverified citations`,
 			)
 		}
+		case "malformed_machine_condition": {
+			// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2).
+			//
+			// Reserved syntax that does not satisfy the grammar states MACHINE
+			// intent. The host can establish NOTHING about it — not presence, not
+			// structure — so the honest answer is `unavailable`. It is deliberately
+			// not `unverified` (which would imply "the artifact is missing") and
+			// never `verified`.
+			return verdict(
+				"unavailable",
+				`malformed machine-verification condition: ${JSON.stringify(contract.condition)} does not satisfy the accepted grammar, so no host observation can decide it`,
+			)
+		}
 		case "semantic_claim": {
 			// Structural success must never stand in for semantic correctness.
 			return verdict(
@@ -700,10 +840,16 @@ export function unavailableVerdict(itemId: string, cause: string): TWLHostVerdic
  *   1. a machine-checkable authorized condition (`exists:` / `structure:` with at
  *      least one marker) is ALWAYS `host_verification` — the host can decide it,
  *      so nothing else may decide it;
- *   2. a semantic claim (prose, a malformed machine-looking condition, or no
- *      condition at all) is attestation-ELIGIBLE, but only the host policy can
- *      grant that eligibility: under `host_verification_only` it stays strict;
- *   3. under an authorizing policy, an explicit request for host verification is
+ *   2. reserved machine syntax that FAILS the grammar is ALSO `host_verification`.
+ *      The model declared machine intent, so the obligation stays a
+ *      host-verification obligation — it is never made attestable
+ *      (ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 W2). Such a proposal is
+ *      refused at admission before it can commit, so this branch is what conserves
+ *      an obligation already committed in that shape;
+ *   3. a semantic claim (genuine prose with no reserved prefix, or no condition at
+ *      all) is attestation-ELIGIBLE, but only the host policy can grant that
+ *      eligibility: under `host_verification_only` it stays strict;
+ *   4. under an authorizing policy, an explicit request for host verification is
  *      honoured, so an item the model wants to keep strict remains strict.
  *
  * An item with no authorized condition is `semantic_claim` and therefore never

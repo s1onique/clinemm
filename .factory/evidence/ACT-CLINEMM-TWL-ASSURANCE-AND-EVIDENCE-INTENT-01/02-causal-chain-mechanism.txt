@@ -1,0 +1,51 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — W1 CAUSAL CHAIN (executably established)
+
+WHAT THIS RECEIPT IS
+  The four-step source-supported mechanism, established by DRIVING THE REAL PATH:
+  real model tool (buildTaskWorkLedgerTool) -> real coordinator (TaskWorkLedgerCoordinator)
+  -> real COMPILED ELM KERNEL (elm/task-work-ledger/vendor/task-work-ledger.js)
+  -> real durable sidecar store (SidecarTWLSnapshotStore).
+  Nothing in the chain is stubbed.
+
+THE TWO DOGFOOD 08 CONDITIONS, VERBATIM (operator-supplied, never rewritten)
+  C1: structure:docs/round-c/repo-identity.md|HEAD 42de653b59708e712d694aeb9732f822b7f8fe5b
+  C2: structure:docs/round-c/verdict-matrix.md|R1|R2|R3|R4|R5|R6|R7|R8|R9|R10
+  Both are RESERVED `structure:` syntax whose PATH/MARKER separator is `|` instead of `:`.
+
+OBSERVED CHAIN (transcript of the W1 reconnaissance probe against ENTRY_HEAD 162a16b2b)
+  STEP1 parsed(C1) = null
+  STEP1 parsed(C2) = null
+        -> parseMachineCheckableCondition returns null for malformed reserved syntax.
+
+  STEP2 contractForItem(C1) = {"kind":"semantic_claim","claim":"structure:docs/round-c/repo-identity.md|HEAD 42de653b59708e712d694aeb9732f822b7f8fe5b"}
+        -> `parsed ?? { kind: "semantic_claim", claim: condition }` collapses a
+           MALFORMED MACHINE condition into SEMANTIC PROSE.
+
+  STEP3/4 propose outcome.ok = true   disposition = committed
+  STEP4 assurance(repo-identity)   = semantic_attestation
+  STEP4 assurance(verdict-matrix)  = semantic_attestation
+  STEP4 contract(repo-identity)    = {"kind":"semantic_claim","claim":"structure:docs/round-c/repo-identity.md|HEAD 42de653b59708e712d694aeb9732f822b7f8fe5b"}
+        -> deriveEffectiveAssurance: contract kind is not `semantic_claim`? NO — it IS
+           `semantic_claim`, so under TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED the
+           obligation becomes SEMANTIC_ATTESTATION.
+        -> findInadmissibleConditions: `if (contract === null) continue` — so
+           MACHINE-ARTIFACT ADMISSION IS BYPASSED for exactly this classification.
+        -> The malformed condition COMMITS.
+
+DISCHARGE PROBE (forward mechanism, NOT a historical claim)
+  select(repo-identity) then attest_completion with an otherwise legitimate
+  in-workspace evidence file:
+    DISCHARGE attest outcome.ok = true   disposition = committed
+    DISCHARGE state(repo-identity) = attested
+        -> The committed malformed obligation is subsequently DISCHARGEABLE BY
+           SEMANTIC ATTESTATION.
+
+  PROVENANCE LIMIT: dogfood 08 supplied NO attestations at the observed snapshot,
+  so no historical discharge is claimed. This establishes the MECHANISM only.
+
+DURABLE FORM OF THIS EVIDENCE
+  The temporary reconnaissance probe was removed. The same facts are asserted
+  permanently by:
+    apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+  which PASSES against the uncorrected source and FAILS against the corrected
+  source (see 01-w1-red-against-uncorrected-source.txt and 04-ablation-corrected.txt).

@@ -1,0 +1,38 @@
+# source identity — ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01
+
+ENTRY_HEAD (discovered)          : 162a16b2bcd4811da39650676e4892fe73c8223b
+ENTRY_HEAD (short)               : 162a16b2b
+REVIEWED_HEAD (given)            : 162a16b2b
+reviewed-source conservation     : git diff 162a16b2b HEAD is EMPTY
+branch (reused, not created)     : main
+tracked-tree cleanliness at entry: clean (git status --porcelain=v1 produced no output)
+
+# changed paths in this correction (tracked)
+apps/vscode/src/sdk/task-work-ledger/contracts.ts
+apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+apps/vscode/vitest.config.ts
+
+# artifacts added by this correction (untracked at authoring time)
+?? .factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts
+?? apps/vscode/vitest.config.aaei01-ablation.ts
+
+# per-file SHA-256 of the touched production source and added test/config
+1281e4066a0df57d37061dbb8067da717c8c4e8487a6648a2b4aa921b04fb8a5  apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+37180ef1d50d929526943b15a37dba181de0cd63130a5a60fec10ede58fb8859  apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+6a24b550d6707a774e2e3e488590a765453b9a974c32acb3ee41fa60f4386239  apps/vscode/src/sdk/task-work-ledger/contracts.ts
+f3254380f61c42cf0fe84978a0aca5010345829c851197e2252a7e60185bd240  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+1c178ae2a1e6929b7050ddc6994be16d13f333bacaef40999179ba7a49668e14  apps/vscode/vitest.config.ts
+c0b15058c9d99f81ed65cb6a8cde1d5f8b477eb8d71a2721e440b0f9beb05184  apps/vscode/vitest.config.aaei01-ablation.ts
+a3729eb1acbfa005982e6edae580295dc1d4998f4eea168047fea7f86d9f9f62  apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts
+7fdba57a90a9d6099bf3adbd7074e1eedd83015549978e48e9e72942b1d24eca  apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+
+# kernel artifact digest (UNCHANGED — no Elm modification; matches the committed .sha256)
+2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209  apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+
+# git status of the Elm tree (must be empty = no Elm change)
+  (empty above = no Elm change)

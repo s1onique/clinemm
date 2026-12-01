@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-W1-RED",
+  "kind": "file",
+  "title": "W1 REQUIRED RED: exact dogfood 08 malformed conditions commit; release-only ablation of the correction",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/01-w1-red-against-uncorrected-source.txt",
+  "sha256": "97b00e482f7ac7839ed61e9c1c198017b21fcfa721f350c8b5a369584c7f0154",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3465,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

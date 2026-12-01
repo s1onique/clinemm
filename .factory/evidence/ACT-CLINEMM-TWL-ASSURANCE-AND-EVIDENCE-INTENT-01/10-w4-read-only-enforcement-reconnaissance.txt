@@ -1,0 +1,90 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — W4 EVIDENCE-INTENT AND PERMISSION RECONNAISSANCE
+
+DISPOSITION: READ_ONLY_ENFORCEMENT_UNAVAILABLE
+
+No authoritative read-only execution mode exists at any boundary inspected below. The
+guidance corrected by this ACT is therefore BOUNDED ADVISORY GUIDANCE, and this ACT does
+NOT claim enforced write confinement, nor that an unchanged audited tree proves confinement.
+
+------------------------------------------------------------------------------------------------
+1. WHICH ROOTS ARE OBSERVABLE BY THE VERIFIER
+------------------------------------------------------------------------------------------------
+  effectiveObservationRoots()  (apps/vscode/src/sdk/task-work-ledger/host-verification.ts)
+    = validatedDeclaredRoots(deps.allowedRoots)  ++  validatedObservationGrant(deps.observationRoots())
+  - `allowedRoots`       : host-supplied static roots (the workspace roots the session binding
+                           passes as `workspaceRoots`).
+  - `observationRoots()` : a LIVE resolver, re-evaluated on EVERY observation, so a
+                           revoked/expired grant cannot authorize a new observation.
+  - An ABSENT or EMPTY root set authorizes NOTHING (not "everything").
+  - Containment is decided on the REAL path after following symlinks (resolveRealPath /
+    pathWithinRoots), never on a string prefix.
+  Reported to the model as `evidenceLocations` by the `inspect` operation and consumed by
+  classifyArtifactAdmissibility() for admission.
+
+2. WHICH SESSION-OWNED EVIDENCE LOCATION IS CURRENTLY GRANTED
+------------------------------------------------------------------------------------------------
+  TWL evidence-location facility: apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+    openTWLEvidenceLocation / removeTWLEvidenceLocation / disposeTWLEvidenceLocationGrant /
+    closeTWLEvidenceLocationGrants / evidenceEntryIsSameIncarnation.
+  This is the existing session-owned evidence directory (incarnation-identified, with its own
+  identity and deletion authority). It is surfaced to the model through `evidenceLocations`
+  when a grant for it is in force. This ACT reuses it as-is: no new lifecycle was added.
+
+3. WHETHER EXISTING TOOLS CAN LEGITIMATELY PRODUCE ARTIFACTS THERE
+------------------------------------------------------------------------------------------------
+  Yes — but ONLY through the ordinary write-capable tool set (the same tools that write
+  anywhere else the task is permitted to write): the editor write tools and the shell
+  command tool (sdk/packages/core/src/extensions/tools/definitions.ts: createShellTool).
+  There is NO tool scoped to the evidence location. "Can produce an artifact there" and
+  "is confined to there" are different facts, and only the first one holds.
+
+4. WHETHER AN AUTHORITATIVE READ-ONLY EXECUTION MODE EXISTS
+------------------------------------------------------------------------------------------------
+  NO. Evidence:
+    - grep 'readOnly|read-only|READ_ONLY' over apps/vscode/src/sdk/task-work-ledger/ returns
+      only documentation prose (5 pre-existing + 2 introduced by this ACT's guidance text);
+      no predicate, no gate, no refusal path.
+    - The only `readOnly` identifier in the SDK command layer is
+      sdk/packages/core/src/extensions/tools/command-guard.ts:438, and it classifies a SINGLE
+      command (`wget`) as a downloader for the risk table. It is not a task-wide read-only mode
+      and it does not consult any TWL grant.
+    - grep -rln 'isReadOnly|READ_ONLY_ENFORCEMENT' over sdk/packages/core/src and
+      sdk/packages/agents/src finds no such concept.
+  => READ_ONLY_ENFORCEMENT_UNAVAILABLE.
+
+5. WHICH EDITOR / COMMAND / EXTERNAL-TOOL SEAMS WOULD HAVE TO ENFORCE IT
+------------------------------------------------------------------------------------------------
+    - EDITOR seam   : the file write/edit tool implementations (write_to_file / replace_in_file
+                      family in the SDK tool set). They do not consult `evidenceLocations`.
+    - COMMAND seam  : createShellTool (sdk/packages/core/src/extensions/tools/definitions.ts:811).
+                      It does not consult `evidenceLocations`.
+    - EXTERNAL seam : any MCP server / external tool with filesystem access. It does not consult
+                      `evidenceLocations`.
+  None of these read the TWL observation grant, so the grant cannot confine anything.
+
+6. WHETHER WORKSPACE AND EVIDENCE-DIRECTORY PERMISSIONS CAN BE EXPRESSED INDEPENDENTLY
+------------------------------------------------------------------------------------------------
+  NO, not as PERMISSIONS. They can be expressed independently as OBSERVATION scopes
+  (`allowedRoots` vs the live `observationRoots()` grant), and that is what `evidenceLocations`
+  reports. But there is no separate MUTATION permission for the evidence directory: writing
+  there is exactly as permitted as writing anywhere else the task may write. Consequently a
+  read-only task cannot "write only to the evidence directory" under any existing facility.
+
+------------------------------------------------------------------------------------------------
+WHAT WAS CORRECTED INSTEAD (guidance only — no widening, no new subsystem)
+------------------------------------------------------------------------------------------------
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts — TWL_EVIDENCE_LOCATION_NOTICE, returned
+as `evidenceLocationsNote` beside `evidenceLocations` on `inspect`, and the matching
+`verificationCondition` schema wording, now state:
+  - evidenceLocations describes OBSERVATION authority only;
+  - observation authority never implies permission to create or modify files;
+  - existing evidence inside those roots may be CITED;
+  - NEW evidence should preferentially use the existing session-owned evidence directory,
+    subject to the task's ACTUAL mutation permission;
+  - read-only task constraints remain binding;
+  - evidence artifacts are NOT mandatory when legitimate existing observations suffice.
+
+No filesystem permission was widened. No permission manager, filesystem sandbox,
+natural-language permission classifier or persistent task-policy subsystem was added.
+See control N in 03-green-corrected-source.txt: a COOPERATIVE SCRIPTED model leaves the
+audited tree byte-identical — which demonstrates scripted-model cooperation, NOT confinement.

@@ -8,7 +8,7 @@
  */
 
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson } from "./elm-bridge"
-import type { TWLHostVerificationDeps, TWLInadmissibleCondition } from "./host-verification"
+import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export const TWL_ASSURANCE_HOST_VERIFICATION = "host_verification"
@@ -86,6 +86,19 @@ export type TWLOpOutcome =
 			 * verbatim so the model can re-propose against an authorized location.
 			 */
 			readonly inadmissibleConditions?: readonly TWLInadmissibleCondition[]
+			/**
+			 * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2/W3).
+			 *
+			 * Present only when the refusal is
+			 * `malformed_machine_verification_condition:<ids>`: the proposed
+			 * condition(s) that OPENED with reserved machine-verification syntax
+			 * and did not satisfy the grammar. Nothing was committed — not the
+			 * item, not its siblings, no ownership change, no mutation-token
+			 * advancement and no durable write — and no receipt is fabricated. The
+			 * proposed conditions are reported verbatim, so the model can correct
+			 * the SYNTAX instead of downgrading the obligation to prose.
+			 */
+			readonly malformedConditions?: readonly TWLMalformedCondition[]
 	  }
 	| {
 			readonly kind: "not_persisted"

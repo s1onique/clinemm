@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CAUSAL-CHAIN",
+  "kind": "file",
+  "title": "W1 causal chain established executably: parser null -\u003e semantic_claim -\u003e semantic_attestation -\u003e attestation-dischargeable",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/02-causal-chain-mechanism.txt",
+  "sha256": "0b11913378911a109f05e930289b427d391e436e6cb99f4b94eadc1b25c73286",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 3043,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

@@ -39,14 +39,17 @@ import {
 } from "./elm-bridge"
 import {
 	classifyArtifactAdmissibility,
+	classifyVerificationCondition,
 	contractForItem,
 	defaultVerificationDeps,
 	deriveEffectiveAssurance,
 	effectiveObservationRoots,
-	parseMachineCheckableCondition,
+	TWL_MACHINE_CONDITION_SYNTAX,
+	type TWLAdmissionScan,
 	type TWLArtifactAdmissibility,
 	type TWLHostVerificationDeps,
 	type TWLInadmissibleCondition,
+	type TWLMalformedCondition,
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
@@ -89,42 +92,51 @@ function wireSpecForHost(spec: TWLItemSpecInput, policy: string): Record<string,
 }
 
 /**
- * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3).
+ * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3) — THE ONE ADMISSION SCAN.
  *
- * The artifacts a PROPOSAL names that the effective host verification authority
- * cannot observe. Shared by the initialization path (a host-supplied initial item
- * must not create an unsatisfiable ledger) and by every later proposal, so there
- * is exactly one admission rule.
+ * Two distinct refusal classes are computed from the SAME authoritative
+ * classifier (`classifyVerificationCondition`), so no path can apply one rule and
+ * not the other:
  *
- * Only machine-checkable conditions are considered: anything else is a SEMANTIC
- * claim, whose admissibility is the kernel's policy decision and not an
- * observation question. The artifact is NOT required to exist.
+ *   - `malformed`     — the condition OPENS with reserved machine syntax and does
+ *                       not satisfy the grammar (ACT-CLINEMM-TWL-ASSURANCE-AND-
+ *                       EVIDENCE-INTENT-01 W2). It declared machine intent, so it
+ *                       can NEVER fall back to semantic attestation;
+ *   - `inadmissible`  — a WELL-FORMED machine-checkable condition whose artifact
+ *                       the effective host verification authority cannot observe.
+ *
+ * Genuine semantic prose and an absent condition produce neither: their
+ * admissibility is the kernel's policy decision, not an observation question. The
+ * artifact is NOT required to exist for a well-formed condition.
  */
-export function findInadmissibleConditions(
-	items: readonly TWLItemSpecInput[],
-	deps: TWLHostVerificationDeps,
-): TWLInadmissibleCondition[] {
+export function findInadmissibleConditions(items: readonly TWLItemSpecInput[], deps: TWLHostVerificationDeps): TWLAdmissionScan {
+	const malformed: TWLMalformedCondition[] = []
 	const inadmissible: TWLInadmissibleCondition[] = []
 	for (const spec of items) {
 		const condition = spec.verificationCondition ?? null
-		if (condition === null) continue
-		const contract = parseMachineCheckableCondition(condition)
-		// Only a machine-checkable condition is a host-observation obligation;
-		// anything else is a SEMANTIC claim, decided by the kernel's policy path,
-		// never by host observation. Admission has no business refusing it here.
-		if (contract === null) continue
+		const classification = classifyVerificationCondition(condition)
+		if (classification.kind === "malformed_machine_condition") {
+			malformed.push({
+				itemId: spec.itemId,
+				condition: classification.condition,
+				reservedPrefix: classification.reservedPrefix,
+			})
+			continue
+		}
+		if (classification.kind !== "machine_checkable") continue
+		const contract = classification.contract
 		if (contract.kind !== "artifact_exists" && contract.kind !== "artifact_structure") continue
 		const admission = classifyArtifactAdmissibility(contract.path, deps)
 		if (admission.kind === "admissible") continue
 		inadmissible.push({
 			itemId: spec.itemId,
-			condition,
+			condition: condition as string,
 			cause: admission.cause,
 			artifactPath: contract.path,
 			...(admission.paths === undefined ? {} : { paths: admission.paths }),
 		})
 	}
-	return inadmissible
+	return { malformed, inadmissible }
 }
 
 export class TaskWorkLedgerCoordinator {
@@ -292,10 +304,23 @@ export class TaskWorkLedgerCoordinator {
 						},
 					]),
 		]
-		const inadmissibleInitial = findInadmissibleConditions(initialConditions, deps)
-		if (inadmissibleInitial.length > 0) {
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W2). The root
+		// obligation is checked through the SAME scan as every later proposal, and
+		// the scan now ALSO refuses reserved syntax that does not satisfy the
+		// grammar — a root condition is just as immutable as a child's, and a
+		// malformed root would otherwise initialize the whole ledger on an
+		// obligation no host observation can ever decide.
+		const initialScan = findInadmissibleConditions(initialConditions, deps)
+		if (initialScan.malformed.length > 0) {
 			throw new TWLIdentityError(
-				`refusing to initialize session ${options.sessionId}: machine-checkable condition(s) outside the host observation authority — ${inadmissibleInitial
+				`refusing to initialize session ${options.sessionId}: malformed machine-verification condition(s) — ${initialScan.malformed
+					.map((entry) => `${entry.itemId} (${entry.condition})`)
+					.join("; ")}. ${TWL_MACHINE_CONDITION_SYNTAX}`,
+			)
+		}
+		if (initialScan.inadmissible.length > 0) {
+			throw new TWLIdentityError(
+				`refusing to initialize session ${options.sessionId}: machine-checkable condition(s) outside the host observation authority — ${initialScan.inadmissible
 					.map((entry) => `${entry.itemId} (${entry.cause}: ${entry.artifactPath})`)
 					.join("; ")}`,
 			)
@@ -372,34 +397,49 @@ export class TaskWorkLedgerCoordinator {
 
 	/**
 	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W3) — THE TRUSTED ADMISSION
-	 * BOUNDARY.
+	 * BOUNDARY (extended by ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 W2).
 	 *
 	 * Every proposed item is checked BEFORE the kernel sees it, because a
 	 * machine-checkable condition becomes a HOST-VERIFICATION obligation the
-	 * moment it commits and is immutable afterwards. If the effective verification
-	 * authority cannot observe its artifact, the committed obligation is
-	 * unsatisfiable by construction — the defect the frozen live session exhibited
-	 * with `structure:/tmp/roundc/phase0.txt:...` under a workspace-only authority.
+	 * moment it commits and is immutable afterwards. Two refusals live here:
+	 *
+	 *   - MALFORMED reserved syntax: it declared machine intent and cannot be
+	 *     decided by any host observation, and it must never be downgraded into a
+	 *     semantic claim that an attestation could discharge (W2);
+	 *   - a well-formed condition whose artifact the effective verification
+	 *     authority cannot observe, which is unsatisfiable by construction.
 	 *
 	 * Three properties are deliberate:
 	 *
 	 *   - it runs HERE, in the trusted seam, not in the model-facing validator, so
 	 *     a caller that bypasses the tool still cannot commit such a condition;
-	 *   - it is ALL-OR-NOTHING: one inadmissible child refuses the whole proposal,
-	 *     so no sibling is partially committed and no engineering authority
-	 *     advances (the kernel is never invoked);
+	 *   - it is ALL-OR-NOTHING: one bad child refuses the whole proposal, so no
+	 *     sibling is partially committed and no engineering authority advances
+	 *     (the kernel is never invoked and the mutation token never moves);
 	 *   - it never requires the artifact to EXIST — a promised future artifact is
 	 *     admissible exactly when the artifact it will become would be observable.
 	 */
 	private admissionRefusal(items: readonly TWLItemSpecInput[]): TWLOpOutcome | null {
-		const inadmissible = findInadmissibleConditions(items, this.verificationDeps)
-		if (inadmissible.length === 0) return null
+		const scan = findInadmissibleConditions(items, this.verificationDeps)
+		// Malformed syntax is reported FIRST: it is a defect in the proposal the
+		// model can fix directly, and reporting an observation failure for a
+		// condition that was never parseable would point at the wrong repair.
+		if (scan.malformed.length > 0) {
+			return {
+				kind: "refused",
+				violation: `malformed_machine_verification_condition:${scan.malformed.map((entry) => entry.itemId).join(",")}`,
+				model: this.committed,
+				projection: this.projection,
+				malformedConditions: scan.malformed,
+			}
+		}
+		if (scan.inadmissible.length === 0) return null
 		return {
 			kind: "refused",
-			violation: `inadmissible_verification_condition:${inadmissible.map((entry) => entry.itemId).join(",")}`,
+			violation: `inadmissible_verification_condition:${scan.inadmissible.map((entry) => entry.itemId).join(",")}`,
 			model: this.committed,
 			projection: this.projection,
-			inadmissibleConditions: inadmissible,
+			inadmissibleConditions: scan.inadmissible,
 		}
 	}
 

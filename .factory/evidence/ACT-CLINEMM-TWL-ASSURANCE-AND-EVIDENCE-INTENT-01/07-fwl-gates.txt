@@ -1,0 +1,9 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — NATIVE FWL GATES
+
+== leamas ledger validate ==
+ledger validation PASSED
+validate exit: 0
+
+== generated board drift check ==
+OK: generated board matches the canonical ledger
+board check exit: 0

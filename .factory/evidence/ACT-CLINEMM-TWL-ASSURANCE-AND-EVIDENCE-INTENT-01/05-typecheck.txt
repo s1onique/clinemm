@@ -1,0 +1,9 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — STANDARD + BRIDGE TYPECHECK
+
+== standard typecheck (bun run check-types) ==
+standard check-types exit: 0
+  (no error TS lines above = clean)
+
+== bridge typecheck (frozen baseline wrapper — NOT refreshed) ==
+[0m[2m[35m$[0m [2m[1mbun scripts/check-types-bridge-with-baseline.ts[0m
+[check-types-bridge-with-baseline] OK — 5 diagnostic(s) match the frozen baseline.

@@ -1,0 +1,14 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 — LINT / FORMAT (touched files)
+
+== biome check on every touched production and test file ==
+  
+  i any disables many type checking rules. Its use should be avoided.
+  
+
+Checked 17 files in 220ms. No fixes applied.
+Found 1 info.
+biome exit: 0
+
+== biome format --check on the same set (no writes) ==
+Checked 17 files in 31ms. No fixes applied.
+biome format exit: 0

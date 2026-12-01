@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-SOURCE-IDENTITY",
+  "kind": "file",
+  "title": "Source identity: ENTRY_HEAD 162a16b2b, tree identity, kernel digest unchanged, no Elm change",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/00-source-identity.txt",
+  "sha256": "3f74a862585ec625f4181fb55f7e646419c9a0f98cd3ae6bc4f62b1ecb323b2a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2553,
+  "source_head": "162a16b2bcd4811da39650676e4892fe73c8223b",
+  "verified": true
+}

@@ -103,6 +103,18 @@ export default defineConfig({
 			// the executable RED witness and can be run explicitly
 			// against a reverted production tree (see the file's header).
 			"src/sdk/__tests__/transient-containment-reconciliation-repair01.red-only.tcrr01.test.ts",
+			// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W6):
+			// RELEASE-ONLY ABLATION WITNESS. This file ASSERTS THE DEFECT (a
+			// malformed reserved machine-verification condition commits as a
+			// semantic_attestation obligation and is then attestation-dischargeable).
+			// It is EXPECTED TO PASS against the UNMODIFIED ENTRY_HEAD production
+			// code and EXPECTED TO FAIL once the admission correction is applied,
+			// because that correction closes the very defect it asserts. It is
+			// therefore NOT part of the post-correction GREEN gate; it is retained as
+			// the executable ablation subject and is run explicitly against a
+			// reverted production tree (see the file's header for the exact commands).
+			// Same disposition as the TCRR01 red-only witness above.
+			"src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts",
 			// ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01 BOUNDED CORRECTION:
 			// real LocalRuntimeHost + real PendingPromptsController +
 			// real drain + real runTurn re-entry for the queue-mechanics
