@@ -552,3 +552,294 @@ describe("W1 CORRECTION-01 — field-aware instruction budget", () => {
 		}
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 — W1 (reproduce), W2 (bounded
+// correction), W3 (conservation).
+//
+// THE DEFECT THIS SUITE HOLDS DOWN (classification OPERATOR_ASSISTED_LIVE)
+// -----------------------------------------------------------------------
+// Extension `4.1.26-c8a89f6cf`, session `1796092790835_86ckd`, model
+// `qwen3.8-flash-next-q2_0`: 32 root-attributed rounds and ZERO children.
+// `propose_breakdown` existed in the tool schema, but the repeated mandatory
+// instruction omitted it and an undecomposed root was told, every round, to
+// "work this item now, and finish it before starting anything else" — generic
+// LEAF-oriented focus guidance. Decomposition was therefore discoverable only
+// from the schema, and the operator had to instruct it explicitly (message 71:
+// `propose_breakdown` at expectedRevision 39; message 73: select
+// `r2-carrier-timeouts`; revision 47: twelve children, three child rounds).
+//
+// This witness exercises the REAL renderer and the REAL tool. It does NOT claim
+// deterministic causality and it does NOT claim autonomous qualification: the
+// live subject was operator-ASSISTED.
+// ---------------------------------------------------------------------------
+
+/** The opportunity sentence the ACT requires, asserted VERBATIM. */
+const DECOMPOSITION_OPPORTUNITY_VERBATIM =
+	"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before continuing broad execution. Preserve the original objective, constraints and acquired evidence. For an atomic task, direct execution is appropriate."
+
+/** The schema-valid intent the ACT requires, asserted VERBATIM. */
+const DECOMPOSITION_INTENT_VERBATIM = "propose_breakdown {operation, parentItemId, items, expectedRevision}"
+
+/** The clause a SCOPED CHILD receives on top of its existing focus instruction. */
+const SCOPED_CHILD_CLAUSE = "A breakdown of this item is still permitted if it genuinely contains independent obligations."
+
+/** Parse the intents an instruction ADVERTISES out of its rendered bytes. */
+function parseAdvertisedIntents(text: string): Map<string, string[]> {
+	const advertised = new Map<string, string[]>()
+	for (const match of text.matchAll(/\b([a-z_]+) \{([^}]*)\}/g)) {
+		advertised.set(
+			match[1],
+			match[2]
+				.split(",")
+				.map((part) => part.trim())
+				.filter(Boolean),
+		)
+	}
+	return advertised
+}
+
+/** Make the durable ROOT own the quantum - exactly what the live session did. */
+async function selectRoot(attached: Attached): Promise<void> {
+	await attached.call({
+		operation: "select",
+		itemId: "root",
+		expectedRevision: token(await attached.call({ operation: "inspect" })),
+	})
+}
+
+describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity", () => {
+	it("states the opportunity, the schema-valid intent and the evidence-location rule", async () => {
+		const attached = await attach(SESSION)
+		// The ledger really is undecomposed: the root is the ONLY item.
+		expect(attached.binding.coordinator.model().items.filter((item) => item.parentItemId !== null)).toEqual([])
+		await selectRoot(attached)
+
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+
+		// (1) The opportunity is stated verbatim, as required.
+		expect(text).toContain(`Decomposition: ${DECOMPOSITION_OPPORTUNITY_VERBATIM}`)
+		// (2) The schema-valid intent is advertised with the tool's REAL argument names.
+		expect(text).toContain(DECOMPOSITION_INTENT_VERBATIM)
+		// (3) Machine-verifiable conditions must cite AUTHORIZED evidence locations,
+		//     discoverable through `inspect` (the existing authority, restated).
+		expect(text).toMatch(/machine-verifiable artifact conditions must cite authorized evidence locations/)
+		expect(text).toContain("inspect")
+		// (4) The leaf-oriented instruction is NOT what an undecomposed root is told.
+		expect(text).not.toContain("finish it before starting anything else")
+
+		// The schema really does define the advertised operation.
+		const operationEnum = attached.tool.inputSchema.properties.operation.enum as string[]
+		expect(operationEnum).toContain("propose_breakdown")
+		// Bounded, as before.
+		expect(text.length).toBeLessThanOrEqual(1200)
+	})
+
+	it("advertises only operations and argument names the REAL schema defines", async () => {
+		const attached = await attach(SESSION)
+		await selectRoot(attached)
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+
+		const advertised = parseAdvertisedIntents(text)
+		// The undecomposed root is told about decomposition PLUS every existing
+		// discharge intent; nothing else may be invented.
+		expect([...advertised.keys()].sort()).toEqual([
+			"attest_completion",
+			"checkpoint",
+			"inspect",
+			"propose_breakdown",
+			"report_blocker",
+			"request_verification",
+			"select",
+		])
+		expect(advertised.get("propose_breakdown")).toEqual(["operation", "parentItemId", "items", "expectedRevision"])
+
+		// Every advertised operation exists in the schema's enum, and every
+		// advertised argument name exists in the schema's properties.
+		const schema = attached.tool.inputSchema as {
+			properties: { operation: { enum: string[] } } & Record<string, unknown>
+		}
+		for (const operation of advertised.keys()) {
+			expect(schema.properties.operation.enum).toContain(operation)
+		}
+		for (const argumentsAdvertised of advertised.values()) {
+			for (const argument of argumentsAdvertised) {
+				// An advertised argument may carry an inline value hint
+				// (`itemId:<other>`); the NAME is what must exist in the schema.
+				expect(Object.keys(schema.properties)).toContain(argument.split(":")[0])
+			}
+		}
+	})
+
+	it("the advertised breakdown intent is exactly what the tool accepts", async () => {
+		const attached = await attach(SESSION)
+		await selectRoot(attached)
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+		const advertised = parseAdvertisedIntents(text).get("propose_breakdown") ?? []
+
+		// Dispatch ONLY the advertised arguments (plus the sole mutation token).
+		const input: Record<string, unknown> = { operation: "propose_breakdown" }
+		for (const argument of advertised) {
+			if (argument === "operation") continue
+			if (argument === "parentItemId") input.parentItemId = "root"
+			else if (argument === "items")
+				input.items = [{ itemId: "r1-image-pin", title: "Adjudicate R1", parentItemId: "root" }]
+			else if (argument === "expectedRevision")
+				input.expectedRevision = token(await attached.call({ operation: "inspect" }))
+		}
+		const result = await attached.call(input)
+		expect(result.disposition).toBe("committed")
+		// The proposal really created a child: the advertisement is sufficient.
+		const children = attached.binding.coordinator.model().items.filter((item) => item.parentItemId === "root")
+		expect(children.map((item) => item.itemId)).toContain("r1-image-pin")
+	})
+
+	it("survives the 1,200-character budget with a maximal root objective", async () => {
+		const attached = await attach(SESSION, LONG_OBJECTIVE)
+		await selectRoot(attached)
+		// A long recorded next action as well: the pressure is on the VARIABLE text.
+		await attached.call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "c-scope",
+			summary: "Scoped the review against the deployment topology",
+			nextAction: LONG_NEXT_ACTION,
+			expectedRevision: token(await attached.call({ operation: "inspect" })),
+		})
+
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+		const revision = attached.binding.coordinator.engineeringRevisionValue()
+		expect(text.length).toBeLessThanOrEqual(1200)
+		// Decomposition guidance is MANDATORY: it survives the bound.
+		expect(text).toContain(`Decomposition: ${DECOMPOSITION_OPPORTUNITY_VERBATIM}`)
+		expect(text).toContain(DECOMPOSITION_INTENT_VERBATIM)
+		// The mutation token and every completion intent survive too.
+		expect(text).toContain(`Mutation token: expectedRevision = ${revision}`)
+		expect(text).toContain("checkpoint {operation, checkpointId, summary}")
+		expect(text).toContain("request_verification {operation}")
+		expect(text).toContain("attest_completion {operation, account, evidenceRefs}")
+		expect(text).toContain("report_blocker {operation, blockers}")
+		expect(text).toContain("inspect {operation, complete:true}")
+		// The mandatory tail is still last: nothing was sliced off the end.
+		expect(text.endsWith("(the only revision to send).")).toBe(true)
+
+		// The ORIGINAL objective and its constraints remain recoverable from the
+		// same committed state, through the retrieval path the instruction names.
+		const complete = await attached.call({ operation: "inspect", complete: true })
+		const projection = complete.projection as { activeObjective?: string; activeObjectiveTruncated?: boolean }
+		expect(projection.activeObjectiveTruncated).toBe(false)
+		expect(projection.activeObjective).toBe(LONG_OBJECTIVE)
+	})
+
+	it("keeps an ATOMIC task directly executable: no decomposition gate", async () => {
+		const attached = await attach(SESSION)
+		await selectRoot(attached)
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+		// The guidance is CONDITIONAL and says so.
+		expect(text).toContain("For an atomic task, direct execution is appropriate.")
+		expect(text).not.toMatch(/must (?:first )?(?:decompose|propose a breakdown)/i)
+
+		// And the ledger really does allow direct progress and disposal of the
+		// root without any breakdown having been proposed.
+		const checkpoint = await attached.call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "c-atomic",
+			summary: "Completed the atomic objective directly",
+			expectedRevision: token(await attached.call({ operation: "inspect" })),
+		})
+		expect(checkpoint.disposition).toBe("committed")
+		const attestation = await attached.call({
+			operation: "attest_completion",
+			itemId: "root",
+			account: "The single atomic obligation was discharged directly",
+			evidenceRefs: [workspace],
+			expectedRevision: token(await attached.call({ operation: "inspect" })),
+		})
+		expect(String(attestation.reason ?? "")).not.toContain("decomposition")
+		expect(attached.binding.coordinator.model().items).toHaveLength(1)
+	})
+
+	it("preserves FOCUSED execution for a SCOPED CHILD and still permits a further breakdown", async () => {
+		const attached = await attach(SESSION)
+		await decompose(attached)
+		await selectChild(attached, "r2-carrier-timeouts")
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+
+		// The child keeps its existing focus instruction, unchanged, and the
+		// out-of-scope sibling is still named.
+		expect(text).toContain("Focus: work this item now.")
+		expect(text).toContain("NOT your current assignment")
+		expect(text).toContain("r1-image-pin")
+		// Further decomposition stays permitted, and is not pushed.
+		expect(text).toContain(SCOPED_CHILD_CLAUSE)
+		// A scoped child is NOT given the root-level opportunity block.
+		expect(text).not.toContain("Decomposition: If this objective")
+		expect(text.length).toBeLessThanOrEqual(1200)
+	})
+
+	it("preserves the EXISTING coordination semantics for a DECOMPOSED PARENT", async () => {
+		const attached = await attach(SESSION)
+		await decompose(attached)
+		// The root already owns open children, so it is a coordination parent.
+		await selectRoot(attached)
+		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+
+		expect(text).not.toContain("Decomposition: If this objective")
+		expect(text).not.toContain(SCOPED_CHILD_CLAUSE)
+		expect(text).toContain("Focus: work this item now")
+		expect(text).toContain("checkpoint {operation, checkpointId, summary}")
+		expect(text.length).toBeLessThanOrEqual(1200)
+	})
+
+	it("preserves the canonical message prefix when the root instruction is appended", async () => {
+		const attached = await attach(SESSION)
+		await selectRoot(attached)
+		const instruction = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
+		const prefix = [
+			{ id: "system", role: "system" as const, content: [{ type: "text" as const, text: "SYSTEM" }] },
+			{ id: "u1", role: "user" as const, content: [{ type: "text" as const, text: "TASK" }] },
+		]
+		const snapshotOfPrefix = JSON.stringify(prefix)
+		const composed = buildTWLInjectedMessages(SESSION, [{ kind: "active-objective", text: instruction }], 2_000)
+		const messages = [...prefix, ...composed]
+
+		expect(JSON.stringify(messages.slice(0, prefix.length))).toBe(snapshotOfPrefix)
+		expect(composed).toHaveLength(1)
+		expect(composed[0].metadata).toMatchObject({ userRunSpan: 0, taskWorkLedgerActiveObjective: true })
+	})
+
+	it("adds no model invocation and mutates no committed state", async () => {
+		const attached = await attach(SESSION)
+		await selectRoot(attached)
+		const revisionBefore = attached.binding.coordinator.engineeringRevisionValue()
+		const modelBefore = JSON.stringify(attached.binding.coordinator.model())
+
+		const first = taskWorkLedgerActiveObjectiveInstruction(SESSION)
+		const second = taskWorkLedgerActiveObjectiveInstruction(SESSION)
+
+		// A projection is pure: identical bytes, no commit, no round charge.
+		expect(first).toBe(second)
+		expect(attached.binding.coordinator.engineeringRevisionValue()).toBe(revisionBefore)
+		expect(JSON.stringify(attached.binding.coordinator.model())).toBe(modelBefore)
+
+		// And it cannot invoke a model: the renderer has no model API at all.
+		const source = readFileSync(fileURLToPath(new URL("../task-work-ledger/request-instruction.ts", import.meta.url)), "utf8")
+		expect(source).not.toMatch(/@cline\/llms|@cline\/core|createModel|generateText|streamText/)
+	})
+
+	it("leaves TWL-DISABLED behaviour unchanged", async () => {
+		delete process.env.CLINEMM_TASK_WORK_LEDGER
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId: "SESSION-TWL-DISABLED",
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(binding).toBeNull()
+		expect(taskWorkLedgerActiveObjectiveInstruction("SESSION-TWL-DISABLED")).toBeNull()
+		expect(buildTWLInjectedMessages("SESSION-TWL-DISABLED", [], 3_000)).toEqual([])
+	})
+})

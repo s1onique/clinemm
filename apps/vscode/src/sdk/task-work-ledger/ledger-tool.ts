@@ -466,7 +466,7 @@ export function buildTaskWorkLedgerTool(
 				expectedRevision: {
 					type: "number",
 					description:
-						"The mutation token: send back the `revision` value from your most recent `inspect` or mutation result. REQUIRED for every operation except inspect; a value that is not the current token is refused as a stale proposal and is never rebased. `ledgerRevision` in results is the informational durable counter (it also advances for round accounting) and must NOT be sent here.",
+						"The mutation token: send back the `revision` value from your most recent `inspect` or mutation result. REQUIRED for every operation except inspect; a value that is not the current token is refused as a stale proposal and is never rebased. `revision` is the only revision identity a result carries; no durable ledger counter is exposed and none is accepted here.",
 				},
 				parentItemId: {
 					type: "string",

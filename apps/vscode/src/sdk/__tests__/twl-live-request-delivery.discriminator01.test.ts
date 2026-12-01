@@ -105,6 +105,7 @@ import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	getTaskWorkLedgerBinding,
 } from "../task-work-ledger/session-host"
 
 const SESSION_ID = "1796080848682_2jbcm"
@@ -271,7 +272,36 @@ async function attachLedgerWithActiveChild(sessionId: string, opts: { select?: b
 	}
 }
 
-/** Drive the runtime's turn-finished events so the checkpoint reaches a milestone. */
+/**
+ * Attach a REAL host-owned ledger and make the UNBROKEN ROOT own the quantum -
+ * the exact shape the frozen session `1796092790835_86ckd` ran for 32 rounds
+ * with zero children. No breakdown is proposed: the ledger stays undecomposed.
+ */
+async function attachLedgerWithActiveRoot(sessionId: string): Promise<void> {
+	const binding = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: OBJECTIVE,
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [workspace],
+	})
+	if (!binding) throw new Error("witness requires an attached TWL binding")
+	// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+	const tool = createTaskWorkLedgerTool(binding) as any
+	const call = async (input: Record<string, unknown>): Promise<Record<string, unknown>> => {
+		const output = (await tool.execute(input)) as Array<Record<string, unknown>>
+		return output[0]
+	}
+	await call({ operation: "select", itemId: "root", expectedRevision: (await call({ operation: "inspect" })).revision })
+	if (binding.coordinator.model().items.some((item) => item.parentItemId !== null)) {
+		throw new Error("witness requires an UNDECOMPOSED ledger")
+	}
+}
+
+/**
+ * Drive the runtime's turn-finished events so the checkpoint reaches a milestone.
+ */
 function advanceCompletedTurns(hooks: Hooks, turns: number): void {
 	const onEvent = (hooks as unknown as { onEvent?: (event: unknown) => void }).onEvent
 	for (let index = 0; index < turns; index += 1) {
@@ -436,5 +466,78 @@ describe("W1 - effective hook ownership at the ordinary fresh-task seam", () => 
 		const steps = deliveries.slice(1).map((delivery, index) => delivery.iteration - deliveries[index].iteration)
 		expect(new Set(steps)).toEqual(new Set([CHECKPOINT_INTERVAL]))
 		expect(new Set(deliveries.map((delivery) => delivery.text)).size).toBe(1)
+	})
+
+	it("LIVE-RD-09: the EFFECTIVE bag tells an UNDECOMPOSED ROOT how to decompose (ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01)", async () => {
+		// The frozen live shape: the root owns the quantum and no child exists.
+		await attachLedgerWithActiveRoot(SESSION_ID)
+		const hooks = await buildEffectiveHooksViaOrdinarySeam()
+
+		const fetchSpy = vi.spyOn(globalThis, "fetch")
+		const context = makeContext(SESSION_ID)
+		const originalMessages = JSON.stringify(context.request.messages)
+		const result = await hooks.beforeModel?.(context)
+		// No extra model invocation: the seam is a pure message-list transform.
+		expect(fetchSpy).not.toHaveBeenCalled()
+		fetchSpy.mockRestore()
+
+		const messages = (result as { messages?: readonly AgentMessage[] } | undefined)?.messages ?? []
+		// The cached prefix is preserved byte-for-byte: the instruction is an APPEND.
+		expect(JSON.stringify(messages.slice(0, context.request.messages.length))).toBe(originalMessages)
+		// Nothing produced here is assistant content: no completion was generated.
+		expect(messages.filter((message) => message.role === "assistant")).toHaveLength(0)
+
+		const instructionTexts = textsOf(result).filter((text) => text.includes(ACTIVE_OBJECTIVE_MARKER))
+		expect(instructionTexts).toHaveLength(1)
+		const instruction = instructionTexts[0]
+
+		// The defect the ACT eliminates: the instruction used to carry only
+		// leaf-oriented focus guidance and never named `propose_breakdown`.
+		expect(instruction).toContain(
+			"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before continuing broad execution.",
+		)
+		expect(instruction).toContain("propose_breakdown {operation, parentItemId, items, expectedRevision}")
+		expect(instruction).toContain("machine-verifiable artifact conditions must cite authorized evidence locations")
+		expect(instruction).not.toContain("finish it before starting anything else")
+		expect(instruction.length).toBeLessThanOrEqual(1200)
+	})
+
+	it("LIVE-RD-10: the existing evidence authority is unchanged by the decomposition guidance", async () => {
+		await attachLedgerWithActiveRoot(SESSION_ID)
+		const hooks = await buildEffectiveHooksViaOrdinarySeam()
+		// The model was just told to cite authorized evidence locations. That
+		// statement grants NO new authority: a condition naming an artifact
+		// outside the authorized roots is still refused at admission.
+		const outside = path.join(os.tmpdir(), `twl-outside-${Date.now()}`, "artifact.txt")
+		fs.mkdirSync(path.dirname(outside), { recursive: true })
+		fs.writeFileSync(outside, "NEEDLE\n", "utf8")
+
+		const binding = getTaskWorkLedgerBinding(SESSION_ID)
+		if (!binding) throw new Error("witness requires the registered binding")
+		// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+		const tool = createTaskWorkLedgerTool(binding) as any
+		const call = async (input: Record<string, unknown>): Promise<Record<string, unknown>> => {
+			const output = (await tool.execute(input)) as Array<Record<string, unknown>>
+			return output[0]
+		}
+		const proposal = await call({
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			items: [
+				{
+					itemId: "outside-authority",
+					title: "Artifact outside the host's observation authority",
+					parentItemId: "root",
+					verificationCondition: `exists:${outside}`,
+				},
+			],
+			expectedRevision: binding.coordinator.engineeringRevisionValue(),
+		})
+		expect(proposal.ok).toBe(false)
+		expect(JSON.stringify(proposal)).toContain("artifact_outside_observation_authority")
+		expect(binding.coordinator.model().items.some((item) => item.itemId === "outside-authority")).toBe(false)
+
+		// And the request path is untouched by that refusal.
+		await hooks.beforeModel?.(makeContext(SESSION_ID))
 	})
 })

@@ -42,6 +42,17 @@
  * When no scoped item owns the execution quantum it returns `null`, so the
  * ownerless boundary keeps being described by the existing scheduling notice
  * and an ordinary request is unchanged byte-for-byte.
+ *
+ * ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 keeps that architecture and adds
+ * CONTEXT-SENSITIVE engineering guidance derived from the SAME committed state:
+ * an undecomposed root is told that a breakdown is the appropriate action when
+ * the objective contains multiple independently actionable or verifiable
+ * obligations (and that direct execution is appropriate for an atomic task),
+ * and is told the schema-valid `propose_breakdown` intent; a scoped child keeps
+ * its existing focus instruction and only learns that a further breakdown
+ * remains permitted; a decomposed parent keeps the existing coordination
+ * semantics. The host still decides NOTHING: no gate, no planner, no
+ * scheduler, no extra model invocation.
  */
 
 import type { TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
@@ -85,6 +96,61 @@ const FIELD_FLOOR = {
 	condition: 120,
 	nextAction: 64,
 } as const
+
+/**
+ * ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 (W2) — the DECOMPOSITION
+ * OPPORTUNITY, stated for an UNDECOMPOSED ROOT and for nothing else.
+ *
+ * WHY (frozen live evidence, session `1796092790835_86ckd`, model
+ * `qwen3.8-flash-next-q2_0`): the extension `4.1.26-c8a89f6cf` charged 32
+ * root-attributed rounds with ZERO child items. The root owned the quantum the
+ * whole time and the model-visible instruction told it, every round, to
+ * "work this item now, and finish it before starting anything else" — a
+ * LEAF-oriented instruction — while the tool schema offered `propose_breakdown`
+ * and the mandatory instruction line never named it. Decomposition was
+ * discoverable only from the tool schema, never from the repeated instruction.
+ * The operator had to instruct decomposition explicitly; messages 71/73
+ * (`propose_breakdown` at expectedRevision 39, then select `r2-carrier-timeouts`)
+ * produced twelve children at revision 47.
+ *
+ * CLASSIFICATION: OPERATOR_ASSISTED_LIVE. This guidance is the hypothesis that
+ * the missing statement is the defect; it is NOT a claim of deterministic
+ * causality and NOT an autonomous qualification.
+ *
+ * WHAT IT IS NOT: a decomposition gate, an obligation to decompose, a planner, a
+ * heuristic estimate of task size, or an extra model invocation. The MODEL
+ * decides; the host only states the opportunity and the schema-valid intent.
+ */
+const DECOMPOSITION_OPPORTUNITY =
+	"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before " +
+	"continuing broad execution. Preserve the original objective, constraints and acquired evidence. For an atomic task, " +
+	"direct execution is appropriate."
+
+/**
+ * The schema-valid intent, and the evidence-location rule that applies to the
+ * children a breakdown would create.
+ *
+ * Argument names are the tool's real ones (`TWL_OPERATION_ARGUMENTS`:
+ * `propose_breakdown` requires `items`, plus `expectedRevision` like every
+ * other mutation); `parentItemId` is the one defaulted argument and defaults to
+ * the root item. The evidence sentence is the EXISTING authority, restated: a
+ * machine-verifiable condition may only cite locations the host has authorized,
+ * and `inspect` is how those locations are discovered. No new authority is
+ * introduced by it.
+ */
+const DECOMPOSITION_INTENT =
+	"Breakdown intent: propose_breakdown {operation, parentItemId, items, expectedRevision}; machine-verifiable " +
+	"artifact conditions must cite authorized evidence locations, which inspect lists."
+
+/**
+ * The SCOPED-CHILD clause (W2): a selected child keeps FOCUSED execution — the
+ * existing focus sentence is unchanged and still leads — while further
+ * decomposition stays permitted when the child genuinely turns out to contain
+ * independent obligations. It is appended to the focus sentence so the child
+ * path keeps exactly one focus statement.
+ */
+const SCOPED_CHILD_DECOMPOSITION =
+	" A breakdown of this item is still permitted if it genuinely contains independent obligations."
 
 /** How many sibling item identities are named as out of scope. */
 const SIBLING_LIMIT = 4
@@ -148,14 +214,17 @@ function nextActionLine(fitted: Fitted, dropped: boolean): string {
 	return `Next action: ${fitted.text}`
 }
 
-function focusLine(named: readonly string[], outOfScopeCount: number): string {
-	if (outOfScopeCount === 0) return "Focus: work this item now, and finish it before starting anything else."
+function focusLine(named: readonly string[], outOfScopeCount: number, allowFurtherDecomposition: boolean): string {
+	const suffix = allowFurtherDecomposition ? SCOPED_CHILD_DECOMPOSITION : ""
+	if (outOfScopeCount === 0) {
+		return `Focus: work this item now, and finish it before starting anything else.${suffix}`
+	}
 	const plural = outOfScopeCount === 1 ? "is" : "are"
 	if (named.length === 0) {
 		return (
 			`Focus: work this item now. ${outOfScopeCount} other ${outOfScopeCount === 1 ? "item" : "items"} ${plural} ` +
 			`NOT your current assignment; do not work ${outOfScopeCount === 1 ? "it" : "them"} until this item is ` +
-			"checkpointed, attested or blocked."
+			`checkpointed, attested or blocked.${suffix}`
 		)
 	}
 	const extra = outOfScopeCount > named.length ? ` (+${outOfScopeCount - named.length} more)` : ""
@@ -163,8 +232,37 @@ function focusLine(named: readonly string[], outOfScopeCount: number): string {
 		`Focus: work this item now. ${named.join(", ")}${extra} ` +
 		`${named.length === 1 ? "is a different item and is" : "are different items and are"} ` +
 		`NOT your current assignment; do not work ${named.length === 1 ? "it" : "them"} until this item is ` +
-		"checkpointed, attested or blocked."
+		`checkpointed, attested or blocked.${suffix}`
 	)
+}
+
+/**
+ * How the active item stands with respect to decomposition.
+ *
+ * ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 (W2). The classification is read
+ * from COMMITTED state only — the item's parent identity and its open children —
+ * so it is a projection of what the ledger already recorded, never an estimate
+ * of task size and never a decision:
+ *
+ *   - `undecomposed-root`: the durable root, with no open children. This is the
+ *     shape that charged 32 root rounds with zero children in the frozen
+ *     session, and it is the ONLY shape that receives the decomposition
+ *     opportunity (a root whose children are all dispositioned is back in this
+ *     shape, because the remaining obligations are then unrepresented);
+ *   - `scoped-child`: a selected child with no open children of its own. It keeps
+ *     the existing focus instruction and only learns that a further breakdown
+ *     remains permitted;
+ *   - `decomposed-parent`: an item that already owns open children, so the
+ *     existing coordination and completion semantics are preserved unchanged.
+ */
+type TWLDecompositionStanding = "undecomposed-root" | "scoped-child" | "decomposed-parent"
+
+function decompositionStanding(snapshot: TWLSnapshotJson, item: TWLWorkItemJson): TWLDecompositionStanding {
+	const openChildren = snapshot.items.some(
+		(candidate) => candidate.parentItemId === item.itemId && !DISPOSITIONED_STATES.has(candidate.state),
+	)
+	if (openChildren) return "decomposed-parent"
+	return item.parentItemId === null ? "undecomposed-root" : "scoped-child"
 }
 
 /**
@@ -216,6 +314,16 @@ const INTENTS_LINE =
  * the mandatory core is rendered intact and the variable text is omitted
  * entirely: authority information is never removed to meet a size bound.
  *
+ * DECOMPOSITION (ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01). The decomposition
+ * opportunity and its schema-valid intent are MANDATORY for an undecomposed
+ * root, so they are part of the core and are never shortened or dropped. The
+ * cost is paid by VARIABLE text: at the bound, a long root objective excerpt is
+ * dropped and remains recoverable through `inspect {complete:true}`, whose
+ * retrieval path stays advertised in the mandatory intents line. For an
+ * undecomposed root with no recorded next action the generic "establish the next
+ * concrete step" sentence is omitted, because the decomposition decision IS the
+ * next step for that shape.
+ *
  * Never throws: this runs inside `beforeModel`, where a thrown hook would break
  * an ordinary model request.
  */
@@ -247,6 +355,8 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 					: `continue from checkpoint "${item.checkpoint.checkpointId}" (${oneLine(item.checkpoint.summary)})`
 		const rawObjective = snapshot.parent === null ? "" : snapshot.parent.objective
 
+		const standing = decompositionStanding(snapshot, item)
+
 		const plan = {
 			title: fit(item.title, FIELD_CAP.title),
 			objective: fit(rawObjective, FIELD_CAP.objective),
@@ -266,8 +376,24 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 				lines.push(`Task goal (complete text: inspect complete:true): ${plan.objective.text}`)
 			}
 			lines.push(conditionLine(item, plan.condition, hasCondition))
-			lines.push(nextActionLine(plan.next, plan.dropNext))
-			lines.push(focusLine(plan.namedSiblings, outOfScope.length))
+			// ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 (W2). An undecomposed root
+			// with nothing recorded gets the decomposition decision INSTEAD of the
+			// generic "establish the next concrete step" sentence: for that shape
+			// the truthful next step IS the breakdown-or-direct-execution decision,
+			// and the two statements would contradict each other by repetition.
+			const rootWithoutNextAction = standing === "undecomposed-root" && (plan.dropNext || plan.next.text.length === 0)
+			if (!rootWithoutNextAction) {
+				lines.push(nextActionLine(plan.next, plan.dropNext))
+			}
+			if (standing === "undecomposed-root") {
+				// The DECOMPOSITION OPPORTUNITY replaces the leaf-oriented focus
+				// instruction, which is the exact statement that told a compound
+				// root to "finish it before starting anything else" for 32 rounds.
+				lines.push(`Decomposition: ${DECOMPOSITION_OPPORTUNITY}`)
+				lines.push(DECOMPOSITION_INTENT)
+			} else {
+				lines.push(focusLine(plan.namedSiblings, outOfScope.length, standing === "scoped-child"))
+			}
 			lines.push(INTENTS_LINE)
 			lines.push(`Mutation token: expectedRevision = ${engineeringRevision} (the only revision to send).`)
 			return lines.join(SEP)
