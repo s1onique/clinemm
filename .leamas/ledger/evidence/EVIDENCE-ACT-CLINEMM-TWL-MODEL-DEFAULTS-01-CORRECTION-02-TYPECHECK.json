@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-TYPECHECK",
+  "kind": "file",
+  "title": "apps/vscode tsc --noEmit exit 0 WITH the correction",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/04-typecheck.log",
+  "sha256": "06a7d90b1f8cc1cf7cfd6782132ec0059fee3fc883a2e3a85e6db1ff984db7f4",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
+  "byte_size": 118,
+  "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
+  "verified": true
+}

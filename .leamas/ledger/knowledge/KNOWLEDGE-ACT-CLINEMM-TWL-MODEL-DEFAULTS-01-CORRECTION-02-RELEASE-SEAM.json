@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-RELEASE-SEAM",
+  "title": "The activation decision is released by SdkTaskHistory.deleteSession, not by session replacement",
+  "summary": "clearSessionExecutionPolicy is wired into SdkTaskHistory.deleteSession (before the cloud branch), the same method that already removes the session-owned TWL evidence directory. SdkSessionLifecycle.endActiveSession / replaceActiveSession are NOT release seams: mode, provider, terminal-mode and MCP rebuilds reuse the same session id and must conserve the decision (CORRECTION-01 conservation, witnesses E' and F). The witness that proves the wiring deletes a session through the real deleteTaskFromState and asserts the decision is released for that id only; ablating the single clear call turns exactly that witness RED.",
+  "relative_path": "apps/vscode/src/sdk/sdk-task-history.ts",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "revision": 1
+}

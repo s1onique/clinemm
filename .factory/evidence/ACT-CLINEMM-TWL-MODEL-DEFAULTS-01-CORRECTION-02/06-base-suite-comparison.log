@@ -1,0 +1,25 @@
+# subject: apps/vscode base vitest suite, WITH the correction vs the SAME tree at REVIEWED_HEAD 8e0d1d9db
+# note: the correction was stashed (-u) for the baseline run; nothing else differed.
+
+## WITH the correction (src/sdk/task-work-ledger/activation-policy.ts patched, new witnesses present)
+ Test Files  68 failed | 519 passed | 6 skipped (593)
+      Tests  182 failed | 6479 passed | 60 skipped (6721)
+     Errors  8 errors
+   Duration  120.89s (transform 53.56s, setup 961.81s, import 235.31s, tests 488.11s, environment 60ms)
+
+## BASELINE (correction stashed; same machine, same env)
+ Test Files  68 failed | 518 passed | 6 skipped (592)
+      Tests  182 failed | 6474 passed | 60 skipped (6716)
+     Errors  8 errors
+   Duration  297.64s (transform 89.24s, setup 2876.63s, import 643.04s, tests 524.01s, environment 216ms)
+
+## Delta
+failing TEST count:        182 -> 182   (identical)
+failing TEST-FILE count:    68 ->  68   (identical)
+test-file count: 592 -> 593 (+1 = the new correction02 witness file)
+test count:     6716 -> 6721 (+5 = 4 new correction02 witnesses + 1 lifecycle-release witness)
+
+## Failing-file sets are identical (diff of the sorted sets):
+SAME_FAILING_FILE_SET
+
+### pre-existing baseline failures (unchanged, environment/machine class)

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-NECESSITY",
+  "kind": "file",
+  "title": "the same witnesses with ONLY the production module reverted: exactly X/Y/D/F RED",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/02-necessity-reverted.log",
+  "sha256": "01a0afe9d2d7321cf478a5b1e83863f01d44ae2169997e6d979764633b4fba7d",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum",
+  "byte_size": 2570,
+  "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
+  "verified": true
+}

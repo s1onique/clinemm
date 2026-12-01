@@ -19,6 +19,7 @@ import {
 import type { MessageIdMinter } from "./message-id-minter"
 import { sdkMessagesToClineMessages } from "./message-translator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
+import { clearSessionExecutionPolicy } from "./task-work-ledger/activation-policy"
 import { removeTWLEvidenceLocation } from "./task-work-ledger/evidence-location"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
@@ -771,6 +772,19 @@ export class SdkTaskHistory {
 	}
 
 	private async deleteSession(sessionId: string): Promise<void> {
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1/W2).
+		//
+		// Session deletion is the TERMINAL lifecycle event for this session id, so
+		// it is where the activation's execution-policy decision is released. The
+		// handoff is bounded by its OWN session's lifecycle rather than by traffic:
+		// no unrelated activation can evict it, and a deleted session never leaves
+		// an unowned decision behind. Placed before the cloud branch because a
+		// deleted cloud session is just as terminal for the local activation that
+		// bound the decision.
+		//
+		// This is NOT a rebuild/replacement seam: a mode / provider / terminal /
+		// MCP rebuild keeps the same session id and must conserve the decision.
+		clearSessionExecutionPolicy(sessionId)
 		if (this.isCloudTask(sessionId)) {
 			await this.options.cloud?.delete(sessionId)
 			this.invalidateMetadataHistoryCache()

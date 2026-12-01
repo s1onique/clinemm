@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-LINT",
+  "kind": "file",
+  "title": "biome lint on the touched files exit 0",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/05-lint.log",
+  "sha256": "03680577e600bda5de5fbeba3ac9f7cd38a66038bfe6ae5aeeb5a0f330691367",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
+  "byte_size": 98,
+  "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
+  "verified": true
+}

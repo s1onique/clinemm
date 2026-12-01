@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-REPORT",
+  "kind": "file",
+  "title": "CORRECTION-02 ACT report (capacity eviction removed; lifetime tied to the owning session; explicit release)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02.md",
+  "sha256": "2e91a3b550483f3cac78c606000cf4d0fdc1d8ef87c47a555324ece5acaacf6d",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum",
+  "byte_size": 11561,
+  "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
+  "verified": true
+}

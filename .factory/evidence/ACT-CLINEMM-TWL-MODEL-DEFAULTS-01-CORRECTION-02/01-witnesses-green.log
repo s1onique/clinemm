@@ -1,0 +1,10 @@
+# subject: correction02 + correction01 + model-defaults01 + sdk-task-history (WITH the correction)
+# head: 8e0d1d9db30d80c7317fbabd598b045dbc9576fa
+# node: v26.0.0  bun: 1.4.4
+ ✓ src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts (4 tests) 6ms
+ ✓ src/sdk/__tests__/task-work-ledger.model-defaults01.test.ts (15 tests) 160ms
+ ✓ src/sdk/sdk-task-history.test.ts (40 tests) 17ms
+ ✓ src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts (8 tests) 125ms
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+   Duration  3.55s (transform 6.79s, setup 9.22s, import 1.58s, tests 308ms, environment 0ms)

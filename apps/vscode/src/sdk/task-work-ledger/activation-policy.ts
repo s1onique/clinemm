@@ -262,36 +262,34 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
  * already use, with the activation lifecycle made explicit. The durable ledger
  * snapshot remains the authority for a RESTORED session, and its persisted
  * completion policy still wins.
+ *
+ * ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1): the lifetime of a
+ * decision is the lifetime of ITS OWN session, never the traffic around it.
+ *
+ * CORRECTION-01 bounded this handoff by CAPACITY (128 entries) and chose the
+ * victim by insertion order, preferring a settled record. Allocating 128
+ * unrelated sessions was therefore enough to destroy an authoritative decision:
+ * a pending activation lost its own unresolved authority, and an established
+ * incumbent lost an execution authority that `bindSessionExecutionPolicy` had
+ * promised to conserve — after which the session silently accepted a NEW
+ * re-resolution. Capacity is not a lifecycle: unrelated sessions have no claim
+ * on this one.
+ *
+ * The bound is now the session's OWN lifecycle, and release is EXPLICIT
+ * (`clearSessionExecutionPolicy`), driven by the host's existing terminal
+ * session-deletion seam (`SdkTaskHistory.deleteSession`) alongside the existing
+ * session-owned evidence cleanup. There is no eviction, no TTL, no background
+ * collector, and no second registry: an activation's decision survives exactly
+ * as long as the session that owns it, and disappears when that session is
+ * deleted. An ordinary activation that ends without deleting its session leaves
+ * one record behind — which is the point: that session may be rebuilt.
  */
-const PENDING_POLICY_LIMIT = 128
-
 interface SessionExecutionDecision {
 	readonly policy: EffectiveExecutionPolicy
 	readonly state: "pending" | "settled"
 }
 
 const sessionDecisions = new Map<string, SessionExecutionDecision>()
-
-/**
- * Keep the handoff bounded without discarding a PENDING activation decision.
- *
- * A pending decision is the activation's own unresolved authority; losing it to
- * unrelated traffic would let a later activation silently re-decide this session.
- * Only an ESTABLISHED (`settled`) record may be evicted for capacity, and the
- * oldest one is chosen. If every record is pending (a pathological case), the
- * oldest pending record is evicted, which is exactly the pre-existing bound.
- */
-function evictForCapacity(): void {
-	if (sessionDecisions.size < PENDING_POLICY_LIMIT) return
-	for (const [id, decision] of sessionDecisions) {
-		if (decision.state === "settled") {
-			sessionDecisions.delete(id)
-			return
-		}
-	}
-	const oldest = sessionDecisions.keys().next()
-	if (!oldest.done) sessionDecisions.delete(oldest.value)
-}
 
 /**
  * Bind the resolved policy to a session id. Returns the policy in force.
@@ -307,15 +305,7 @@ export function bindSessionExecutionPolicy(sessionId: string, policy: EffectiveE
 	const id = sessionId.trim()
 	if (id.length === 0) return policy
 	const existing = sessionDecisions.get(id)
-	if (existing?.state === "settled") {
-		// Refresh insertion order so a live established authority is the last
-		// candidate for capacity eviction.
-		sessionDecisions.delete(id)
-		sessionDecisions.set(id, existing)
-		return existing.policy
-	}
-	sessionDecisions.delete(id)
-	evictForCapacity()
+	if (existing?.state === "settled") return existing.policy
 	sessionDecisions.set(id, { policy, state: "pending" })
 	return policy
 }
@@ -352,7 +342,24 @@ export function peekSessionExecutionPolicy(sessionId: string | undefined): Effec
 	return sessionDecisions.get(sessionId.trim())?.policy
 }
 
-/** Drop a session's bound decision (teardown / tests). */
+/**
+ * RELEASE a session's bound decision.
+ *
+ * ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1/W2): this is the ONLY
+ * bounded-lifetime mechanism for the handoff. Because there is no capacity
+ * eviction, the host must release a decision when the session that OWNS it
+ * reaches a terminal lifecycle event. The production seam is the existing
+ * terminal session deletion (`SdkTaskHistory.deleteSession`), next to the
+ * session-owned evidence cleanup it already performs.
+ *
+ * Release is per session id and idempotent; it never touches another session and
+ * never re-resolves anything. After release, the next activation of that id is a
+ * genuinely new task and binds its own resolution.
+ *
+ * Not a replacement/rebuild seam: a mode, provider, terminal-mode or MCP rebuild
+ * of the SAME session id must NOT release (that is exactly the conservation
+ * CORRECTION-01 established).
+ */
 export function clearSessionExecutionPolicy(sessionId: string): void {
 	sessionDecisions.delete(sessionId.trim())
 }

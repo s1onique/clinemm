@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CLOSURE-WITNESSES",
+  "kind": "file",
+  "title": "correction02 + correction01 + model-defaults01 + sdk-task-history WITH the correction (67 passed)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02/01-witnesses-green.log",
+  "sha256": "6948d320ef141d8834c53c428116a4eeedd11cea2a5605b44983ad1344b7b889",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum",
+  "byte_size": 651,
+  "source_head": "8e0d1d9db30d80c7317fbabd598b045dbc9576fa",
+  "verified": true
+}

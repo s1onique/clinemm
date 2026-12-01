@@ -3,12 +3,13 @@
   "epic_id": "EPIC-CLINEMM-IECR",
   "item_id": "TWL-ACTIVATION-AUTHORITY-CORRECTION01",
   "title": "TWL model-default activation authority — conserve ONE execution-activation decision (MODEL-DEFAULTS-01 CORRECTION-01)",
+  "summary": "CORRECTION-02: traffic-driven capacity eviction removed from the activation-decision handoff. Retention is now bounded by the owning session's lifecycle; explicit release runs at SdkTaskHistory.deleteSession. Counterexamples X (pending evicted by 128 unrelated binds) and Y (settled incumbent evicted, then model-default ON silently accepted) reproduced RED against production blob 832da365 and GREEN after the repair; connected witness D asserts retention by identity BEFORE any rebuild and control F now survives intervening capacity pressure; the release witness REDs when only the clear call is ablated. 67 witnesses GREEN, tsc/lint clean, base suite failing set identical to baseline (182/68), no baseline refreshed, no packaging performed.",
   "kind": "task",
-  "lifecycle": "open",
+  "lifecycle": "in_progress",
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 14,
+  "revision": 23,
   "acceptance_criteria": [
     "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy",
     "R2 and the Task Work Ledger never coexist for one execution activation, including a TWL completion requirement",
@@ -66,6 +67,54 @@
       "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01-REPORT-CORRECTED",
       "quality": "verified",
       "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-CLOSURE-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-NECESSITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-NECESSITY-RELEASE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-BASE-SUITE-COMPARISON",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "One resolved activation decision is consumed by the factory attachment decision, the R2 mutual exclusion, the objective handoff, the started-session identity boundary and the initial completion policy"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "PLAN configuration is not treated as an established ACT execution authority; a pending decision is retained for the ACT activation that owns the quantum"
     }
   ],
   "correction_actor": "ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-01",

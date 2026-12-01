@@ -138,7 +138,7 @@
 - `EPIC-CLINEMM-IECR/RC-06` [task] Redacted reasoning compatibility — open
 - `EPIC-CLINEMM-IECR/RC-07` [task] MiniMax native tool-protocol leakage — open
 - `EPIC-CLINEMM-IECR/REC-01` [task] R1 instruction delivery and retention — closed
-- `EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01` [task] TWL model-default activation authority — conserve ONE execution-activation decision (MODEL-DEFAULTS-01 CORRECTION-01) — open
+- `EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01` [task] TWL model-default activation authority — conserve ONE execution-activation decision (MODEL-DEFAULTS-01 CORRECTION-01) — in_progress
 
 ## EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING — Product config / branding
 

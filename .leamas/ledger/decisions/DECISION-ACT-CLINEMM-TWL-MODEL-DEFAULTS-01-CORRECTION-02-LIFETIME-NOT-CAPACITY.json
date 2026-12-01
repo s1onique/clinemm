@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02-LIFETIME-NOT-CAPACITY",
+  "title": "Activation-decision retention is bounded by the owning session lifecycle, never by capacity",
+  "rationale": "CORRECTION-01 bounded the execution-policy handoff by capacity (128 records) and evicted by insertion order, preferring a settled record. Unrelated session allocation could therefore destroy an authoritative decision: a pending decision lost its own unresolved authority, and an established incumbent OFF decision disappeared mid-session so a later model-default ON rebuild was silently accepted. Capacity is not a lifecycle: unrelated sessions have no claim on this one. The eviction is removed and release is explicit at the host's existing terminal session-deletion seam (SdkTaskHistory.deleteSession), next to the session-owned evidence cleanup. No second registry, TTL, background collector or scheduling authority is introduced; replacement/rebuild seams deliberately do NOT release.",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "revision": 1
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01"
+  ],
+  "title": "TWL activation-decision lifetime (MODEL-DEFAULTS-01 CORRECTION-02)",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PASS_ACTIVATION_AUTHORITY_LIFETIME_CONSERVED",
+  "retained_obligation": "pending",
+  "note": "REC-06 stays CLOSED; CORRECTION-01 repairs and the pending/settled lifecycle preserved. Arbitrary capacity eviction (PENDING_POLICY_LIMIT=128, settled-first insertion-order victim) is removed: neither a pending nor a settled decision can disappear because unrelated sessions were allocated. Release is explicit at the host's existing terminal session-deletion seam (SdkTaskHistory.deleteSession); replacement/rebuild seams deliberately do not release. RED at REVIEWED_HEAD 8e0d1d9db (blob 832da365): X pending destroyed by 128 unrelated binds, Y settled incumbent OFF destroyed and then a model-default ON rebuild silently accepted; connected witness D corrected to assert retention by identity before any rebuild; control F extended with intervening capacity pressure. GREEN after: 4 files / 67 tests. Necessity: reverting only the production module REDs exactly X/Y/D/F; ablating only the release call REDs exactly the release witness. tsc --noEmit exit 0, biome lint exit 0, base suite failing set identical to baseline (182 tests / 68 files), no baseline refreshed, no ad hoc packaging (canonical operator command python3 scripts/build-dogfood-vsix.py --force), no Elm or scheduling change."
+}

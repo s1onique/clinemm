@@ -1,0 +1,3 @@
+# subject: apps/vscode tsc --noEmit (WITH the correction)
+# head: 8e0d1d9db30d80c7317fbabd598b045dbc9576fa
+TSC_EXIT=0

@@ -1,0 +1,21 @@
+# subject: the SAME witnesses with ONLY the production module reverted to REVIEWED_HEAD 8e0d1d9db (bounded necessity)
+# reverted module: apps/vscode/src/sdk/task-work-ledger/activation-policy.ts -> 832da365ef1095c6eb1738e3db2b90f7ff45e37a
+     × X — a PENDING activation decision is retained across 128+ unrelated bindings 6ms
+     × Y — a SETTLED incumbent decision is retained and a later model default cannot replace it 1ms
+     ✓ A — previously bound TWL ON, later configuration resolves TWL OFF, no durable ledger: ONE architecture 17ms
+     ✓ B — previously bound TWL OFF, later configuration resolves TWL ON, no durable ledger: ONE architecture 38ms
+     ✓ C — conflicting semantic-attestation settings before initialization follow the ACT configuration 21ms
+     × D — a pending activation decision survives unrelated bindings at the capacity boundary 6ms
+     ✓ E — PLAN-to-ACT conserves ONE decision with the same model selection 21ms
+     ✓ E' — a fresh ACT activation establishes its own durable authority (control) 25ms
+     × F — an established incumbent ACT session is not given a replacement authority by a later rebuild 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W1 — capacity boundary and model selection > D — a pending activation decision survives unrelated bindings at the capacity boundary
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts > W3 — conservation controls > F — an established incumbent ACT session is not given a replacement authority by a later rebuild
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts > W0 — pending decision lifetime under unrelated traffic > X — a PENDING activation decision is retained across 128+ unrelated bindings
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+ FAIL  src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts > W0 — settled decision lifetime under unrelated traffic > Y — a SETTLED incumbent decision is retained and a later model default cannot replace it
+AssertionError: expected undefined to be { taskWorkLedger: { …(2) }, …(3) } // Object.is equality
+      Tests  4 failed | 8 passed (12)

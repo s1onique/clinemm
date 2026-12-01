@@ -542,8 +542,13 @@ describe("W1 — capacity boundary and model selection", () => {
 			prompt: PLAN_PROMPT,
 		})
 
-		// More unrelated activations allocate session ids than the bounded handoff
-		// capacity while this session's decision is still pending.
+		// The decision this activation actually owns, captured by IDENTITY.
+		const pendingBeforePressure = peekSessionExecutionPolicy(plan.sessionId)
+		expect(pendingBeforePressure).toBeDefined()
+		expect(pendingBeforePressure?.taskWorkLedger.enabled).toBe(true)
+
+		// More unrelated activations allocate session ids than the handoff held
+		// while this session's decision was still pending.
 		const minimaxPolicy = resolveEffectiveExecutionPolicy({
 			providerId: MINIMAX_PROVIDER,
 			modelId: MINIMAX_MODEL,
@@ -555,6 +560,12 @@ describe("W1 — capacity boundary and model selection", () => {
 			bindSessionExecutionPolicy(id, minimaxPolicy)
 		}
 		try {
+			// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W0): retention is
+			// asserted BEFORE rebuilding or re-resolving anything. Asserting only the
+			// post-rebuild outcome cannot discriminate, because the ACT activation
+			// resolves the SAME model default and would silently re-decide it.
+			expect(peekSessionExecutionPolicy(plan.sessionId)).toBe(pendingBeforePressure)
+
 			// The ACT activation still consumes ITS OWN decision: the objective handed
 			// off by the PLAN activation is retained for the activation that actually
 			// owns the execution quantum.
@@ -646,21 +657,45 @@ describe("W3 — conservation controls", () => {
 		expect(fresh.record.r2PolicyPresent).toBe(true)
 		expect(fresh.record.durableLedger).toBe(false)
 
-		// A later rebuild of the SAME session under a TWL-default model (the
-		// production provider-change / mode-change path) must CONSERVE that
-		// established authority: the session must not silently acquire the ledger
-		// mid-session.
-		const rebuilt = await rebuildActivation({
-			label: "F/rebuild (minimax default ON)",
-			sessionId: fresh.sessionId,
-			mode: "act",
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W0): the established
+		// incumbent authority must survive INTERVENING capacity pressure. Allocating
+		// unrelated sessions is not a lifecycle event for this session, so it must
+		// not be able to evict the decision that governs it.
+		const establishedBeforePressure = peekSessionExecutionPolicy(fresh.sessionId)
+		expect(establishedBeforePressure).toBeDefined()
+		expect(establishedBeforePressure?.taskWorkLedger.enabled).toBe(false)
+		const unrelatedPolicy = resolveEffectiveExecutionPolicy({
 			providerId: MINIMAX_PROVIDER,
 			modelId: MINIMAX_MODEL,
 		})
-		expect(rebuilt.attached).toBe(false)
-		expect(rebuilt.durableLedger).toBe(false)
-		expect(rebuilt.r2PolicyPresent).toBe(true)
-		expectOneRecoveryArchitecture(rebuilt)
+		const unrelated: string[] = []
+		for (let index = 0; index < 300; index += 1) {
+			const id = `activation-authority-f-unrelated-${index}`
+			unrelated.push(id)
+			bindSessionExecutionPolicy(id, unrelatedPolicy)
+		}
+		try {
+			// Retention is asserted BEFORE the model-default rebuild.
+			expect(peekSessionExecutionPolicy(fresh.sessionId)).toBe(establishedBeforePressure)
+
+			// A later rebuild of the SAME session under a TWL-default model (the
+			// production provider-change / mode-change path) must CONSERVE that
+			// established authority: the session must not silently acquire the ledger
+			// mid-session.
+			const rebuilt = await rebuildActivation({
+				label: "F/rebuild (minimax default ON)",
+				sessionId: fresh.sessionId,
+				mode: "act",
+				providerId: MINIMAX_PROVIDER,
+				modelId: MINIMAX_MODEL,
+			})
+			expect(rebuilt.attached).toBe(false)
+			expect(rebuilt.durableLedger).toBe(false)
+			expect(rebuilt.r2PolicyPresent).toBe(true)
+			expectOneRecoveryArchitecture(rebuilt)
+		} finally {
+			for (const id of unrelated) clearSessionExecutionPolicy(id)
+		}
 	})
 
 	it("activates every configured MiniMax routing and leaves other models unchanged", () => {

@@ -1,0 +1,6 @@
+# subject: sdk-task-history lifecycle-release witness with ONLY the release call ablated
+     × releases the session's execution-policy decision at session deletion 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { taskWorkLedger: { …(2) }, …(3) } to be undefined
+      Tests  1 failed | 39 skipped (40)
+RESTORED

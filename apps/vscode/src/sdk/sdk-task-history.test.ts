@@ -8,6 +8,12 @@ import { deleteLegacyTask, readApiConversationHistory, readTaskHistory, readUiMe
 import { sdkMessagesToClineMessages } from "./message-translator"
 import type { SdkSessionLifecycle } from "./sdk-session-lifecycle"
 import { type CloudHistorySource, SdkTaskHistory, sessionHistoryRecordToHistoryItem } from "./sdk-task-history"
+import {
+	bindSessionExecutionPolicy,
+	clearSessionExecutionPolicy,
+	peekSessionExecutionPolicy,
+	resolveEffectiveExecutionPolicy,
+} from "./task-work-ledger/activation-policy"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 vi.mock("@/core/storage/disk", () => ({
@@ -564,6 +570,29 @@ describe("SdkTaskHistory", () => {
 
 		expect(deleteSession).toHaveBeenCalledWith("task-1")
 		expect(deleteLegacyTask).not.toHaveBeenCalled()
+	})
+
+	it("releases the session's execution-policy decision at session deletion", async () => {
+		// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01-CORRECTION-02 (W1/W2): session deletion is
+		// the terminal lifecycle event that OWNS an activation's execution-policy
+		// decision, so it is the seam that releases it. There is no capacity
+		// eviction to fall back on.
+		const policy = resolveEffectiveExecutionPolicy({ providerId: "minimax", modelId: "MiniMax-M3.1-Flash" })
+		const otherSessionId = "task-2"
+		bindSessionExecutionPolicy("task-1", policy)
+		bindSessionExecutionPolicy(otherSessionId, policy)
+		try {
+			const { history } = makeHistory([makeSessionRecord("task-1")])
+
+			await history.deleteTaskFromState("task-1")
+
+			expect(peekSessionExecutionPolicy("task-1")).toBeUndefined()
+			// Release is scoped to the deleted session.
+			expect(peekSessionExecutionPolicy(otherSessionId)).toBe(policy)
+		} finally {
+			clearSessionExecutionPolicy("task-1")
+			clearSessionExecutionPolicy(otherSessionId)
+		}
 	})
 
 	it("deletes legacy task records when deleting history", async () => {

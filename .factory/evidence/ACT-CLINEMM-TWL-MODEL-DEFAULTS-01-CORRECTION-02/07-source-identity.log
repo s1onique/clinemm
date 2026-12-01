@@ -1,0 +1,17 @@
+# subject: source identity of the correction
+REVIEWED_HEAD: 8e0d1d9db30d80c7317fbabd598b045dbc9576fa
+reviewed production blob (activation-policy.ts): 832da365ef1095c6eb1738e3db2b90f7ff45e37a
+
+## working-tree digests (git hash-object)
+596fb7ca6af4ea1a0bab8bfb329caed87663a12c  apps/vscode/src/sdk/task-work-ledger/activation-policy.ts
+5d4038c72003a2a1a1b0614f264874989dc1fec9  apps/vscode/src/sdk/sdk-task-history.ts
+aa0b737844f04a6b9a66484b5fc80ebebcb773b4  apps/vscode/src/sdk/sdk-task-history.test.ts
+947948ef5be5dd06df8c3deee2d17645498aba87  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-authority.correction01.test.ts
+2150d321d0bad78c61b30bb2cd68018071ffb12c  apps/vscode/src/sdk/__tests__/task-work-ledger.activation-policy.correction02.test.ts
+
+## diffstat
+ ...edger.activation-authority.correction01.test.ts | 63 ++++++++++++++-----
+ apps/vscode/src/sdk/sdk-task-history.test.ts       | 29 +++++++++
+ apps/vscode/src/sdk/sdk-task-history.ts            | 14 +++++
+ .../src/sdk/task-work-ledger/activation-policy.ts  | 73 ++++++++++++----------
+ 4 files changed, 132 insertions(+), 47 deletions(-)
