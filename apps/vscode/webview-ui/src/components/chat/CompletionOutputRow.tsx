@@ -8,6 +8,7 @@ import SuccessButton from "../common/SuccessButton"
 import { QuoteButtonState } from "./ChatRow"
 import { MarkdownRow } from "./MarkdownRow"
 import QuoteButton from "./QuoteButton"
+import { TerminalTelemetryFooter } from "./TerminalTelemetryFooter"
 import { TerminalReportFraming } from "./terminalReportFraming"
 
 interface CompletionOutputRowProps {
@@ -134,15 +135,9 @@ export const CompletionOutputRow = memo(
 						<QuoteButton left={quoteButtonState.left} onClick={handleQuoteClick} top={quoteButtonState.top} />
 					)}
 				</div>
-				{telemetryReport?.markdown ? (
-					<div
-						aria-label="Ledger telemetry (host-generated)"
-						className="border-t border-success/20 px-2 pb-2 pt-1 opacity-80 [&_hr]:opacity-20 [&_p:last-child]:mb-0"
-						data-telemetry-availability={telemetryReport.availability}
-						data-testid="terminal-telemetry-footer">
-						<MarkdownRow markdown={telemetryReport.markdown} />
-					</div>
-				) : null}
+				{/* ACT-…-CORRECTION-01 (W3/L): the shared consumer, so the displayed and
+				    copied footer are the same bytes. */}
+				<TerminalTelemetryFooter report={telemetryReport} />
 				{showViewChanges && hasChanges === true && (
 					<div className="px-2 pb-2">
 						<SuccessButton

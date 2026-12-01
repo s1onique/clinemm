@@ -127,7 +127,7 @@ history-reopen seam. The telemetry resolver is never injected.
 | I | a second session cannot borrow the subject's ledger; blank subject publishes nothing |
 | J | repeated publication: one footer each, byte-identical |
 | K | captured revision + bytes preserved after disposal and after JSON round-trip |
-| L | `CompletionOutputRow` renders `markdown` and includes it in the copy text (23 witnesses) |
+| L | `TerminalTelemetryFooter` — ONE shared consumer, 4 witnesses: it renders exactly one footer through the sanitizing `MarkdownRow`, exposes availability, and renders the incomplete-telemetry statement; `CompletionOutputRow` (23 witnesses) renders it and includes it in the copy text; `ChatRow` renders it for the non-`completion_result` rows, so the aborted/failed footers are DISPLAYED rather than merely persisted |
 | M | colliding truncated anomaly identities keep `anomaliesTotal`; hostile strings escaped |
 | N | model-authored text, provider-bound conversation, ledger state and completion semantics unchanged |
 
@@ -147,6 +147,7 @@ with the new failure seam disabled, so they are preserved, not refreshed.
 | `receipt-terminal-telemetry-suites.txt` | 4 files / 45 tests passed (16 projection + 11 report + 4 success integration + 14 outcome integration) |
 | `receipt-typecheck-extension.txt` | `check-types (extension host): PASS` |
 | `receipt-typecheck-webview.txt` | `check-types (webview): PASS` |
+| `receipt-webview-dual-consumer.txt` | 2 files / 27 tests passed (shared footer consumer 4 + closing report 23) |
 
 Also green: `sdk-task-control-coordinator.test.ts` (24), `SdkController.test.ts`
 (44), `SdkController.task-telemetry-wiring.test.ts` (6),

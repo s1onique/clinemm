@@ -62,6 +62,7 @@ import ReportBugPreview from "./ReportBugPreview"
 import { RequestStartRow } from "./RequestStartRow"
 import SearchResultsDisplay from "./SearchResultsDisplay"
 import SubagentStatusRow from "./SubagentStatusRow"
+import { TerminalTelemetryFooter } from "./TerminalTelemetryFooter"
 import { ThinkingRow } from "./ThinkingRow"
 import { resolveTerminalReportFraming } from "./terminalReportFraming"
 import UserMessage from "./UserMessage"
@@ -137,9 +138,26 @@ const ChatRow = memo(
 		// This allows us to detect changes without causing re-renders
 		const prevHeightRef = useRef(0)
 
+		// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W3 L/F/G).
+		//
+		// Telemetry is published for THREE runtime outcomes, and only the
+		// COMPLETED one lands on a `completion_result` row (which renders its own
+		// footer inside `CompletionOutputRow`). The other two ride ordinary rows:
+		//
+		//   aborted -> the `ask:"resume_task"` row published by cancelTask
+		//   failed  -> the `ask:"api_req_failed"` / `say:"error"` row
+		//
+		// Without this branch those footers would be published and persisted but
+		// NEVER displayed, so display and copy/export would disagree. The row is
+		// only excluded for `completion_result`, where rendering it here would show
+		// the same footer twice.
+		const isCompletionReportRow = message.ask === "completion_result" || message.say === "completion_result"
+		const standaloneTelemetryReport = isCompletionReportRow ? undefined : message.terminalTelemetryReport
+
 		const [chatrow, { height }] = useSize(
 			<div className="relative pt-2.5 px-4">
 				<ChatRowContent {...props} />
+				<TerminalTelemetryFooter report={standaloneTelemetryReport} />
 			</div>,
 		)
 
