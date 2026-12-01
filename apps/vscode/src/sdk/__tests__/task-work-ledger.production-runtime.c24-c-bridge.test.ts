@@ -351,10 +351,26 @@ describe("ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 / W7", () => {
 		// `execute()`. The assertion is not weakened: it still requires the exact
 		// runtime iteration suffix, and now additionally requires the activation
 		// scope prefix and pairwise uniqueness of the eight identities.
+		//
+		// ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4): the
+		// runtime also restarts `iteration` at 1 for EVERY RUN inside one
+		// activation, so the activation scope alone did not make identities unique
+		// — the second run's turn 1 collided with the first run's turn 1 and the
+		// kernel, correctly for a replay, refused to charge it. The identity is
+		// therefore also RUN-SCOPED, using the runtime's OWN `runId` carried by
+		// `turn-started`. This pin is not weakened: it still requires the exact
+		// iteration suffix and pairwise uniqueness, and it now additionally
+		// requires the run scope to be the runtime's own `run_` identity and to be
+		// IDENTICAL across all eight rounds — the fact that they are eight rounds
+		// of ONE run.
 		expect(child1?.chargedRoundIds).toHaveLength(8)
-		expect(child1?.chargedRoundIds.every((id) => new RegExp(`^${sessionId}:rev\\d+:turn:\\d+$`).test(id))).toBe(true)
+		expect(
+			child1?.chargedRoundIds.every((id) => new RegExp(`^${sessionId}:rev\\d+:run:run_[A-Za-z0-9_-]+:turn:\\d+$`).test(id)),
+			JSON.stringify(child1?.chargedRoundIds),
+		).toBe(true)
 		expect(child1?.chargedRoundIds.some((id) => id.endsWith(":turn:8"))).toBe(true)
 		expect(new Set(child1?.chargedRoundIds).size).toBe(8)
+		expect(new Set(child1?.chargedRoundIds.map((id) => id.replace(/:turn:\d+$/, ""))).size).toBe(1)
 		// The boundary RESET the quantum, which only happens on expiry, and the
 		// runtime then regained scheduling authority (later rounds are not charged
 		// to the same 8-round window).

@@ -1,0 +1,6 @@
+id: EPIC-CLINEMM-IECR/REC-06
+title: R2 objective freshness and adherence
+kind: task
+lifecycle: in_progress
+acceptance: pending
+priority: P1

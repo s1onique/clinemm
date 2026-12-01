@@ -1,0 +1,17 @@
+CHANGED SOURCE IDENTITY
+ENTRY_HEAD: df156c48dc19121625994670132bdb68d0974fc3
+
+diff --stat (tracked):
+ ...-ledger.production-runtime.c24-c-bridge.test.ts |  18 +++-
+ .../vscode/src/sdk/canonical-event-subscription.ts |   9 +-
+ .../src/sdk/task-work-ledger/session-host.ts       | 116 ++++++++++++++++-----
+ 3 files changed, 115 insertions(+), 28 deletions(-)
+
+sha256 of post-change files:
+1125320cbbaa4f6be78bda57cbc1cc74243026f64a61547be52b902f62bd988e  apps/vscode/src/sdk/task-work-ledger/session-host.ts
+4bce04c0f1394f51587421c8c1b2964aad73d1f7e04863f89a23aea9b55cab60  apps/vscode/src/sdk/canonical-event-subscription.ts
+393cca7d2122288ceb5119e0baa30d979bbad86f084c0432f25f52cde0d895ad  apps/vscode/src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts
+22e0ef81cc7e203e95833ec39ff0ac453bf9ef2d8a145e3a0d1ba7d6713e4ae5  apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts
+
+Elm kernel UNCHANGED (no .elm file modified):
+  (empty above = kernel untouched)

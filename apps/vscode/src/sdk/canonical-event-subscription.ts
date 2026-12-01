@@ -132,7 +132,14 @@ export function subscribeCanonicalRuntimeEventsToShadow(
 		// authority while the unfinished objective stays conserved.
 		if (event.type === "turn-started" && typeof event.iteration === "number") {
 			const iteration = event.iteration
-			void Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, iteration))
+			// ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4): the
+			// runtime restarts `iteration` at 1 for every run, so the round identity
+			// needs the runtime's own run boundary. `run-started` already retains it
+			// per session; `turn-started` carries it on the snapshot. Passing it is
+			// what keeps a NEW run's first round chargeable while a re-delivered
+			// event of the same run keeps its identity and stays refused.
+			const turnRunId = typeof event.snapshot?.runId === "string" ? event.snapshot.runId : runIdBySessionId.get(sessionId)
+			void Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, iteration, turnRunId))
 				.then((disposition) => {
 					if (disposition === null) return
 					if (!disposition.charged) {

@@ -182,12 +182,26 @@ interface TWLSchedulingState {
 	 * scheduling BOUNDARY currently observed.
 	 *
 	 * A boundary is "no active item while eligible work is outstanding". It begins
-	 * at `ownerlessSince` (a runtime turn ordinal) and ends when an item takes the
-	 * quantum. `continuationAttempted` records that the ONE permitted automatic
+	 * when the quantum becomes ownerless and ends when an item takes it.
+	 * `continuationAttempted` records that the ONE permitted automatic
 	 * continuation for that boundary has been attempted, so a refusal is never
 	 * retried and automatic continuation cannot become a scheduler.
+	 *
+	 * ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4): the grace
+	 * is measured in `ownerlessTurns` — a COUNT of ordinary turns observed with
+	 * the boundary open — and NOT in the runtime's raw turn ordinal.
+	 *
+	 * `AgentRuntime.execute()` resets its `iteration` to 0 at the start of EVERY
+	 * run, so `turn-started` numbers each ordinary provider request from 1 again,
+	 * while this bookkeeping lives for the whole SESSION. Comparing a stored
+	 * ordinal from one run against the current run's ordinal is therefore
+	 * meaningless: a boundary first observed at ordinal 4 of an earlier run could
+	 * only ever be continued by a LATER run reaching ordinal 7 of its own, so a
+	 * session that issues ordinary requests of three or four turns each would stay
+	 * ownerless for ever. A count has no run in it, so the bounded grace elapses
+	 * after exactly the documented number of ordinary turns.
 	 */
-	ownerlessSince: number | null
+	ownerlessTurns: number
 	continuationAttempted: boolean
 	/**
 	 * How many scheduling boundaries this activation has CLOSED.
@@ -238,7 +252,7 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		charge: null,
 		notice: null,
 		baselineRevision: null,
-		ownerlessSince: null,
+		ownerlessTurns: 0,
 		continuationAttempted: false,
 		boundaryOrdinal: 0,
 	}
@@ -257,7 +271,7 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 	state.baselineRevision = committedRevision
 	// A new activation is a new scheduling history: no boundary, no automatic
 	// continuation, and the bootstrap boundary is again the first one.
-	state.ownerlessSince = null
+	state.ownerlessTurns = 0
 	state.continuationAttempted = false
 	state.boundaryOrdinal = 0
 }
@@ -279,13 +293,26 @@ function clearSchedulingState(sessionId: string): void {
  * The exact identity of one chargeable round inside the current activation.
  *
  * Derived from committed durable state (see `baselineRevision`) plus the
- * runtime's own iteration number, so two activations of the same session cannot
- * produce the same identity for different rounds.
+ * runtime's own run and iteration numbers, so two activations of the same
+ * session cannot produce the same identity for different rounds.
+ *
+ * ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4): the runtime
+ * also restarts `iteration` at 1 for EVERY RUN inside one activation, so the
+ * activation baseline alone does not make identities unique — the second run's
+ * turn 1 collided with the first run's turn 1 and the kernel, correctly for a
+ * replay, refused to charge it. Accounting therefore stopped after the first run
+ * of an activation. The runtime's own `runId` (carried by `turn-started`) is the
+ * discriminator, because it is stable across the events of ONE run and different
+ * for the next: a re-delivered event keeps its identity (still refused as a
+ * replay, so nothing is double-charged) and a genuinely new run gets its own.
  */
-function roundIdentity(sessionId: string, iteration: number): string {
+function roundIdentity(sessionId: string, iteration: number, runId?: string): string {
 	const baseline = schedulingState(sessionId).baselineRevision
 	const scope = baseline === null ? "unbaselined" : `rev${baseline}`
-	return `${sessionId}:${scope}:turn:${iteration}`
+	// Without a run identity the identity is exactly the previous format, so a
+	// caller that cannot supply one keeps the existing contract.
+	if (runId === undefined || runId === "") return `${sessionId}:${scope}:turn:${iteration}`
+	return `${sessionId}:${scope}:run:${runId}:turn:${iteration}`
 }
 
 /** The TWL binding attached to a session, or `undefined` when TWL is not active. */
@@ -884,6 +911,32 @@ export function selectContinuationTarget(model: TWLSnapshotJson): string | null 
 	return preferred[0].itemId
 }
 
+/**
+ * Record the COMMITTED ownership observed at this boundary.
+ *
+ * ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4). A boundary is
+ * closed by the FACT that an item took the quantum, and that fact must be
+ * recorded wherever it is observed — not only at the next `ensure` call.
+ *
+ * The distinction is load-bearing. A host continuation commits INSIDE the turn
+ * (at `ensure`), and the same turn's model tool call can immediately release the
+ * quantum again — `request_verification` clears the active slot by contract. If
+ * closing the boundary were only derived from a LATER turn's observation, that
+ * sequence would leave `continuationAttempted` set for the rest of the session,
+ * and every subsequent boundary would be silently denied its one permitted
+ * continuation: permanent ownerlessness produced by a CORRECT model action.
+ *
+ * Observing the committed ownership cannot become a scheduler: it only records
+ * that ownership exists, and the attempt flag is still attempted at most once
+ * per ownerless period.
+ */
+function observeCommittedOwnership(sessionId: string): void {
+	const state = schedulingState(sessionId)
+	if (state.ownerlessTurns > 0) state.boundaryOrdinal += 1
+	state.ownerlessTurns = 0
+	state.continuationAttempted = false
+}
+
 async function ensureInitialSchedulingOwner(
 	sessionId: string,
 	binding: TaskWorkLedgerSessionBinding,
@@ -897,27 +950,26 @@ async function ensureInitialSchedulingOwner(
 	if (model.suspended) return
 	if (model.activeItemId !== null) {
 		// The MODEL owns the quantum: close the boundary and never preempt it.
-		if (state.ownerlessSince !== null) state.boundaryOrdinal += 1
-		state.ownerlessSince = null
-		state.continuationAttempted = false
+		observeCommittedOwnership(sessionId)
 		return
 	}
 	const target = selectContinuationTarget(model)
 	if (target === null) {
 		// Nothing eligible: blocked, awaiting-verification or fully dispositioned
 		// work is NEVER resumed by scheduling.
-		state.ownerlessSince = null
+		state.ownerlessTurns = 0
 		return
 	}
 	// A boundary begins when the quantum becomes ownerless and ends when an item
-	// takes it. Assigning it a durable revision was wrong: a checkpoint made
-	// DURING the grace is progress, not a new boundary, and restarting the grace
-	// on every committed transition let a busy model escape accounting forever.
-	if (state.ownerlessSince === null) {
-		state.ownerlessSince = iteration
-		state.continuationAttempted = false
-	}
-	const since = state.ownerlessSince
+	// takes it. The elapsed grace is a COUNT of ordinary turns observed with the
+	// boundary open (W4): assigning it a durable revision was wrong — a checkpoint
+	// made DURING the grace is progress, not a new boundary — and measuring it in
+	// the runtime's raw `iteration` was also wrong, because that ordinal restarts
+	// at 1 for every `execute()`, so a boundary observed in an earlier run could
+	// never elapse again. A count is run-independent and cannot be escaped by
+	// staying busy, because only an owner stops it.
+	if (state.ownerlessTurns === 0) state.continuationAttempted = false
+	state.ownerlessTurns += 1
 	// Bootstrap only: a checkpoint of the unowned root is the model DEMONSTRATING
 	// that the root is its work, so the bootstrap grace ends (the same behaviour
 	// the incumbent bootstrap had). Later boundaries always take the full grace,
@@ -925,7 +977,7 @@ async function ensureInitialSchedulingOwner(
 	const root = model.items.find((item) => item.itemId === "root")
 	const bootstrapIntent = state.boundaryOrdinal === 0 && target === "root" && root !== undefined && root.checkpoint !== null
 	const grace = bootstrapIntent ? 0 : TWL_SCHEDULING_GRACE_TURNS
-	if (iteration - since < grace) return
+	if (state.ownerlessTurns <= grace) return
 	if (state.continuationAttempted) {
 		// NO RETRY inside one boundary: an automatic attempt the kernel or the
 		// commit path refused is reported once and never repeated.
@@ -946,7 +998,7 @@ async function ensureInitialSchedulingOwner(
 			engineeringRevision: binding.coordinator.engineeringRevisionValue(),
 		}
 		Logger.log(
-			`[TWL] host-owned continuation selected "${target}" for session ${sessionId} after ${iteration - since} unaccounted turn(s)`,
+			`[TWL] host-owned continuation selected "${target}" for session ${sessionId} after ${state.ownerlessTurns} unaccounted turn(s)`,
 		)
 		return
 	}
@@ -1059,6 +1111,15 @@ export async function recordTaskWorkLedgerRound(
 export function feedTaskWorkLedgerRuntimeRound(
 	sessionId: string,
 	iteration: number,
+	/**
+	 * The runtime's own run identity (`turn-started`'s `snapshot.runId`).
+	 *
+	 * `iteration` restarts at 1 for every run, so it cannot distinguish a new
+	 * run's first round from a re-delivered event of the previous run's first
+	 * round. The run identity can, and it is the only thing that can: it is the
+	 * runtime's own boundary, not a host counter.
+	 */
+	runId?: string,
 ): TWLRoundDisposition | null | Promise<TWLRoundDisposition | null> {
 	const binding = registry.get(sessionId)
 	if (!binding) return null
@@ -1069,11 +1130,14 @@ export function feedTaskWorkLedgerRuntimeRound(
 		// could bypass execution accounting simply by never selecting.
 		await ensureInitialSchedulingOwner(sessionId, binding, iteration)
 		const active = binding.coordinator.model().activeItemId
+		// Same-turn observation: a continuation committed by `ensure` above is
+		// ownership NOW, even if the rest of this turn releases it again.
+		if (active !== null) observeCommittedOwnership(sessionId)
 		if (active === null) return { charged: false, reason: "no_active_item" }
 		return await recordTaskWorkLedgerRound(sessionId, {
-			// W3: the identity is scoped to this ACTIVATION, because the runtime's
-			// iteration counter restarts at 1 in every `execute()`.
-			roundId: roundIdentity(sessionId, iteration),
+			// W3: the identity is scoped to this ACTIVATION and this RUN, because
+			// the runtime's iteration counter restarts at 1 in every `execute()`.
+			roundId: roundIdentity(sessionId, iteration, runId),
 			itemId: active,
 		})
 	})()

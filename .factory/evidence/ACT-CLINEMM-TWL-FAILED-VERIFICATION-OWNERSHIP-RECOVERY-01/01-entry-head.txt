@@ -1,0 +1,13 @@
+ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 / W0 ENTRY
+captured_at_utc: 2026-12-01T01:28:10Z
+ENTRY_HEAD: df156c48dc19121625994670132bdb68d0974fc3
+branch: main
+tracked_cleanliness:
+ M apps/vscode/src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts
+ M apps/vscode/src/sdk/canonical-event-subscription.ts
+ M apps/vscode/src/sdk/task-work-ledger/session-host.ts
+?? .factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/
+?? apps/vscode/src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts
+authority_mode: LEDGER_AUTHORITATIVE (AGENTS.md)
+ledger_validate:
+ledger validation PASSED

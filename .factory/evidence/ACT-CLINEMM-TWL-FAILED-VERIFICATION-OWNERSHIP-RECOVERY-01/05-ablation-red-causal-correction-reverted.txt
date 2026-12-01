@@ -1,0 +1,98 @@
+(node:57587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W2 RED — the continuation grace must be measured in ordinary turns, not a per-run ordinal > a failed verification in an earlier run must not leave later runs permanently ownerless
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W2 baseline — a single long run recovers (control) > RED/GREEN: after an unsuccessful receipt the host recovers an owner, its objective and its accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm A — verification failure before quantum exhaustion > residual quantum state does not suppress recovery
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm B — verification failure after an earlier quantum boundary > previous continuation bookkeeping does not suppress a new recovery
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm C — the positive verification control > a satisfied condition settles to verified and schedules the now-eligible dependent work
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm D — failed verification with no eligible sibling > the returned item is itself continuable, and it is retried rather than abandoned
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm E — explicit model-directed recovery > explicit selection still succeeds, so automatic recovery is not the only path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm G — legitimately ownerless states are never resumed > blocked work is never continued, and a terminal ledger is never scheduled
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm G — legitimately ownerless states are never resumed > blocked work is never continued, and a terminal ledger is never scheduled
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm F — repeated unsuccessful verification > each distinct settlement boundary receives its own recovery opportunity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W5 — conservation beyond recovery > an unsuccessful receipt is conserved, a genuine verified receipt is added, and the runtime completion gate still holds
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts (10 tests | 3 failed) 84ms
+     × a failed verification in an earlier run must not leave later runs permanently ownerless 18ms
+     ✓ RED/GREEN: after an unsuccessful receipt the host recovers an owner, its objective and its accounting 10ms
+     ✓ residual quantum state does not suppress recovery 6ms
+     × previous continuation bookkeeping does not suppress a new recovery 8ms
+     ✓ a satisfied condition settles to verified and schedules the now-eligible dependent work 5ms
+     ✓ the returned item is itself continuable, and it is retried rather than abandoned 5ms
+     ✓ explicit selection still succeeds, so automatic recovery is not the only path 5ms
+     ✓ blocked work is never continued, and a terminal ledger is never scheduled 9ms
+     × each distinct settlement boundary receives its own recovery opportunity 6ms
+     ✓ an unsuccessful receipt is conserved, a genuine verified receipt is added, and the runtime completion gate still holds 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W2 RED — the continuation grace must be measured in ordinary turns, not a per-run ordinal > a failed verification in an earlier run must not leave later runs permanently ownerless
+AssertionError: no ownership in 12 later ordinary turns: 1:- 2:- 3:- 4:- 1:- 2:- 3:- 4:- 1:- 2:- 3:- 4:-: expected -1 to be greater than or equal to 0
+ ❯ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts:323:6
+    321|      .map((o) => `${o.iteration}:${o.activeItemId ?? "-"}`)
+    322|      .join(" ")}`,
+    323|    ).toBeGreaterThanOrEqual(0)
+       |      ^
+    324|    expect(firstOwned).toBeLessThan(GRACE)
+    325|    // ... and execution accounting must resume for the recovered owner.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm B — verification failure after an earlier quantum boundary > previous continuation bookkeeping does not suppress a new recovery
+AssertionError: target=m1 suspended=false items=[["root","in_progress",null,[],[]],["m1","in_progress",null,[],[]],["s1","pending",null,[],[]]]: expected null not to be null
+ ❯ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts:548:10
+    546|      ]),
+    547|     )}`,
+    548|    ).not.toBeNull()
+       |          ^
+    549|    expect(context.binding.coordinator.model().quantum.roundsUsed).toBe…
+    550|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts > W3 Arm F — repeated unsuccessful verification > each distinct settlement boundary receives its own recovery opportunity
+AssertionError: expected null not to be null
+ ❯ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts:875:27
+    873|    }
+    874|    // The second settlement boundary got its OWN recovery opportunity.
+    875|    expect(ownedAgain).not.toBeNull()
+       |                           ^
+    876|    // No retry loop, no substituted receipt: two distinct durable fact…
+    877|    expect(itemOf(context.binding, String(owned)).receipts).toHaveLengt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 passed (10)
+   Start at  04:28:30
+   Duration  1.71s (transform 1.04s, setup 1.54s, import 49ms, tests 84ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m "[1mvitest[0m" exited with code 1
