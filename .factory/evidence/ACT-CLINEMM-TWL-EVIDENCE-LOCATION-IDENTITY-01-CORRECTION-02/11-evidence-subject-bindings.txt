@@ -1,0 +1,51 @@
+EVIDENCE SUBJECT BINDINGS — RED, GREEN, ABLATION and PUBLICATION kept distinct
+
+ENTRY_HEAD      db26ba20ff914017286e323370756cdbd470bcdd   (== REVIEWED_HEAD)
+SOURCE_HEAD     7ce51bf26ae346ffc004fd3a80404ee669bf0400   (the bounded correction)
+
+01 ENTRY-HEAD            source_head = ENTRY_HEAD  db26ba20  (the receipt's subject IS the entry source)
+02 RED                   source_head = ENTRY_HEAD  db26ba20  (production restored from the entry head)
+03 GREEN                 source_head = SOURCE_HEAD 7ce51bf2  (the corrected production)
+04 ABLATION              source_head = ENTRY_HEAD  db26ba20  (the PRODUCTION under test is the entry head;
+                                                            the discriminator is the corrected test file —
+                                                            the receipt states both)
+05..10 (suites, typecheck, baseline, lint, source identity)
+                         source_head = SOURCE_HEAD 7ce51bf2  (executed against the corrected tree)
+11 THIS RECEIPT         source_head = SOURCE_HEAD 7ce51bf2
+12 REPORT               source_head = SOURCE_HEAD 7ce51bf2
+
+PUBLICATION       the artifact set in this directory is published by the commit that adds it
+                  (immediately after 7ce51bf26). An artifact cannot assert its own publication
+                  identity without being rewritten afterwards, so that identity lives in the
+                  ledger evidence records as `publication_head`, not in the artifact bytes.
+
+RED is therefore NOT bound to the corrected commit, and GREEN is NOT bound to the entry
+commit: the two receipts describe two different source subjects.
+
+--- EXECUTION-SUBJECT BINDINGS CORRECTED IN THE PREDECESSOR ACT ---
+
+ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 bound all thirteen of its
+records to 41a5a1e98. Two of them are bound to a source subject they were not executed
+against, provable from their own receipts:
+
+  EVIDENCE-...-CORRECTION-01-RED
+     receipt 04-red-at-reviewed-head.txt states its subject is
+     "evidence-location.ts restored from REVIEWED_HEAD e32fead29 (sha256 026421a0...)"
+     recorded source_head: 41a5a1e98  ->  CORRECTED to e32fead29019767d2685e952abcfb0a4782a43a2 (withdraw + re-add)
+
+  EVIDENCE-...-CORRECTION-01-ENTRY-HEAD
+     receipt 01-entry-head.txt states "ENTRY_HEAD: 8b66e616a33338fad29252fe15f4d71d4534a3d8"
+     recorded source_head: 41a5a1e98  ->  CORRECTED to 8b66e616a33338fad29252fe15f4d71d4534a3d8 (withdraw + re-add)
+
+Method: `leamas ledger evidence withdraw` then `evidence add` with the SAME id, path,
+sha256 and byte size, and the SAME publication_head (41a5a1e98 published those artifacts).
+The withdrawn records are retained, not deleted; no artifact file was rewritten.
+
+--- CONTRADICTORY LINT RECEIPT: PRESERVED AND SUPERSEDED ---
+
+  .factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/10-lint-format.txt
+  is left byte-for-byte as committed: it records "Some errors were emitted while running
+  checks" with no exit status, inside an ACT closed PASS. It is NOT edited and NOT withdrawn
+  (it truthfully records what that command emitted).
+  Receipt 09-lint-format.txt in THIS directory supersedes it for the current touched-file set
+  and states the exit status explicitly (exit status: 0).

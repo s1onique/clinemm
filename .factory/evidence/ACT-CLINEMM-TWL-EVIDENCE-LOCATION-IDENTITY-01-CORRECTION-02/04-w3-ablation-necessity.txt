@@ -1,0 +1,22 @@
+W3 — ABLATION: the correction is NECESSARY, not incidental
+captured_at_utc: 2026-12-01T02:29:17Z
+treatment: ONLY the production file is reverted to ENTRY_HEAD; the NEW discriminator is unchanged.
+subject under test: apps/vscode/src/sdk/task-work-ledger/evidence-location.ts @ ENTRY_HEAD db26ba20 (sha256 7d0efb09...)
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts
+result: 5 failed | 3 passed (8)   vitest exit status: 1  (identical shape to the RED receipt)
+
+     × removal refuses a replacement directory at the granted pathname and conserves its sentinel 5ms
+     × a replacement after disposal is not deleted even when it carries nested contents 1ms
+     × re-granting the same session id over unrelated contents does not confer deletion authority 1ms
+     ✓ a different canonical sessions directory confers no deletion authority over another entry 1ms
+     × process teardown does not leave later grants pinned 2ms
+     ✓ a grant evicted from the bounded record set authorizes neither observation nor deletion 36ms
+     ✓ a re-grant revokes the superseded grant instead of adding a second authority 1ms
+     × a non-ENOENT failure to inspect the entry is not reported as absence 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+
+the same 8 controls against the corrected production: 8 passed (see 03-w1-green-after-correction.txt)
+=> every one of the five discriminators depends on the correction; none of them passes by accident.

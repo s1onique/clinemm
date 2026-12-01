@@ -1,0 +1,6 @@
+FULL EXTENSION TYPECHECK
+captured_at_utc: 2026-12-01T02:29:23Z
+command: bun run check-types   (apps/vscode)
+  = bun run protos && bunx tsc --noEmit && bun run check-types:compat && cd webview-ui && bunx tsc --noEmit
+TYPECHECK_EXIT=0
+diagnostics: (none emitted)

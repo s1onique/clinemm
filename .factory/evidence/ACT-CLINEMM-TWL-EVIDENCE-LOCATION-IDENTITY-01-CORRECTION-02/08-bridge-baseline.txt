@@ -1,0 +1,9 @@
+BRIDGE TYPECHECK AGAINST THE UNCHANGED FROZEN BASELINE
+captured_at_utc: 2026-12-01T02:29:23Z
+command: bun run check-types:c2-4-c-bridge
+$ bun scripts/check-types-bridge-with-baseline.ts
+[check-types-bridge-with-baseline] OK — 5 diagnostic(s) match the frozen baseline.
+exit status: 0
+baseline refreshed: NO (BRIDGE_BASELINE_UPDATE was not set; the baseline file is unchanged)
+baseline file sha256: a1468bb201990a2950082fd1c06c72719513e5c8ca1239ab290c8d5fbed5a10b
+baseline file committed sha256: a1468bb201990a2950082fd1c06c72719513e5c8ca1239ab290c8d5fbed5a10b

@@ -1,0 +1,18 @@
+TOUCHED-FILE LINT + FORMAT — SUPERSEDING RECEIPT
+captured_at_utc: 2026-12-01T02:29:23Z
+
+WHY THIS RECEIPT EXISTS (the contradictory historical receipt is PRESERVED, not edited):
+  .factory/evidence/ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01/10-lint-format.txt
+  records a biome run that FAILED —"Some errors were emitted while running checks"— with no
+  exit status, in an ACT whose terminal disposition was PASS. The artifact bytes are left exactly
+  as they are; this receipt supersedes it for the CURRENT touched-file set and states the exit
+  status explicitly.
+
+FILES: src/sdk/task-work-ledger/evidence-location.ts
+       src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts
+       src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+command: bunx biome check --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error --semicolons=as-needed <the three files above>
+exit status: 0
+
+--- complete output ---
+Checked 3 files in 25ms. No fixes applied.

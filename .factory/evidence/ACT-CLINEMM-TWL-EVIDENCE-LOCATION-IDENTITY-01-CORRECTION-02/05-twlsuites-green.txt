@@ -1,0 +1,6 @@
+TWL SUITES (base config) with the corrected evidence location
+captured_at_utc: 2026-12-01T02:29:17Z
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger
+ Test Files  27 passed (27)
+      Tests  269 passed (269)
+vitest exit status: 0

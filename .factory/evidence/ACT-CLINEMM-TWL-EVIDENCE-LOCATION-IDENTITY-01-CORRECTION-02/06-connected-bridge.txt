@@ -1,0 +1,14 @@
+BOTH CONNECTED BRIDGE SUITES
+captured_at_utc: 2026-12-01T02:29:17Z
+
+--- (1) task-work-ledger.production-runtime.c24-c-bridge.test.ts (base config) ---
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 161ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+exit status: 0
+
+--- (2) task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts (bridge config) ---
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts (4 tests) 1479ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit status: 0

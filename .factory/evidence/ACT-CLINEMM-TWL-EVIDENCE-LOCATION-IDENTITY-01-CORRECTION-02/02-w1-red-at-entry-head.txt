@@ -1,0 +1,110 @@
+W1 — RED AGAINST ENTRY_HEAD (BOTH P0 COUNTEREXAMPLES REPRODUCED)
+captured_at_utc: 2026-12-01T02:29:11Z
+subject: apps/vscode/src/sdk/task-work-ledger/evidence-location.ts restored from ENTRY_HEAD db26ba20 (sha256 7d0efb09...)
+test subject: apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts (NEW, unmodified by the revert)
+command: bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts
+result: 5 failed | 3 passed (8)   vitest exit status: 1
+
+--- per-test dispositions at ENTRY_HEAD ---
+     × removal refuses a replacement directory at the granted pathname and conserves its sentinel 5ms
+     × a replacement after disposal is not deleted even when it carries nested contents 1ms
+     × re-granting the same session id over unrelated contents does not confer deletion authority 1ms
+     ✓ a different canonical sessions directory confers no deletion authority over another entry 1ms
+     × process teardown does not leave later grants pinned 2ms
+     ✓ a grant evicted from the bounded record set authorizes neither observation nor deletion 38ms
+     ✓ a re-grant revokes the superseded grant instead of adding a second authority 1ms
+     × a non-ENOENT failure to inspect the entry is not reported as absence 1ms
+
+--- the three controls that ALREADY fail closed at the entry head (preserved) ---
+  * a different canonical sessions directory confers no deletion authority over another entry  (record.entryPath mismatch)
+  * a grant evicted from the bounded record set authorizes neither observation nor deletion  (record dropped by eviction)
+  * a re-grant revokes the superseded grant instead of adding a second authority  (forgetGrant closes the old pin)
+
+--- failures in detail (verbatim from the vitest run) ---
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts > W1/D1 — a disposed descriptor does not authorize deletion > removal refuses a replacement directory at the granted pathname and conserves its sentinel
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+
+Expected: "refused_not_owned"
+Received: "removed"
+
+ ❯ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts:104:23
+    102|   // directory must survive intact.
+    103|   const disposition = removeTWLEvidenceLocation({ sessionId: "session-…
+    104|   expect(disposition).toBe("refused_not_owned")
+       |                       ^
+    105|   expect(fs.existsSync(sentinel)).toBe(true)
+    106|   expect(fs.existsSync(entry)).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts > W1/D1 — a disposed descriptor does not authorize deletion > a replacement after disposal is not deleted even when it carries nested contents
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+
+Expected: "refused_not_owned"
+Received: "removed"
+
+ ❯ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts:124:86
+    122|   fs.writeFileSync(replacementSentinel, "unrelated\n", "utf8")
+    123|
+    124|   expect(removeTWLEvidenceLocation({ sessionId: "session-d1-nested", s…
+       |                                                                                      ^
+    125|   expect(fs.existsSync(replacementSentinel)).toBe(true)
+    126|   expect(fs.existsSync(ownEvidence)).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts > W1/D2 — ownership is not inherited across a replaced incarnation > re-granting the same session id over unrelated contents does not confer deletion authority
+AssertionError: expected 'removed' to be 'refused_not_owned' // Object.is equality
+
+Expected: "refused_not_owned"
+Received: "removed"
+
+ ❯ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts:153:23
+    151|   // at this pathname.
+    152|   const disposition = removeTWLEvidenceLocation({ sessionId: "session-…
+    153|   expect(disposition).toBe("refused_not_owned")
+       |                       ^
+    154|   expect(fs.existsSync(sentinel)).toBe(true)
+    155|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts > W3 — descriptor teardown revokes EVERY outstanding grant > process teardown does not leave later grants pinned
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-tJOInM/twl-disposal-authority-teardown-LVfaps/sessions/teardown-b.evidence",
++ ]
+
+ ❯ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts:194:53
+    192|
+    193|   // Every descriptor is returned, so no grant authorizes anything aft…
+    194|   for (const grant of grants) expect(grant.roots()).toEqual([])
+       |                                                     ^
+    195|  })
+    196|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts > W3 — absence is not inferred from an unknown filesystem failure > a non-ENOENT failure to inspect the entry is not reported as absence
+AssertionError: expected 'absent' not to be 'absent' // Object.is equality
+ ❯ src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts:253:27
+    251|   // failed. A disposition that claims absence from an unreadable entr…
+    252|   // fail-open shape this discriminates.
+    253|   expect(disposition).not.toBe("absent")
+       |                           ^
+    254|   expect(fs.existsSync(entry)).toBe(true)
+    255|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+

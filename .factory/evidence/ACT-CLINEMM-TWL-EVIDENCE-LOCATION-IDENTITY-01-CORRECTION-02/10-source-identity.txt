@@ -1,0 +1,31 @@
+SOURCE IDENTITY — the exact qualified source subject
+captured_at_utc: 2026-12-01T02:30:17Z
+ENTRY_HEAD:   db26ba20ff914017286e323370756cdbd470bcdd
+SOURCE_HEAD:  7ce51bf26ae346ffc004fd3a80404ee669bf0400   (the bounded correction)
+
+--- changed/added files (whole tree) vs ENTRY_HEAD ---
+A	apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts
+M	apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+M	apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+
+--- diffstat (source only) ---
+ ....evidence-location-disposal-authority02.test.ts | 256 +++++++++++++++++++++
+ ...bility01-correction01.evidence-location.test.ts |  28 ++-
+ .../src/sdk/task-work-ledger/evidence-location.ts  | 162 ++++++++++---
+ 3 files changed, 411 insertions(+), 35 deletions(-)
+
+--- sha256 of every touched source file (committed blob == bytes tested) ---
+  547f4c0a16d903ace87df6da806263df4999d41b88fc8b7b4abe61258de3d65d  apps/vscode/src/sdk/task-work-ledger/evidence-location.ts
+  e11780cb2e944137bd703407aa326b10aab8cf92f14b5ad80b2c93e7b2c97404  apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.evidence-location.test.ts
+  b28c4160652d64fb736ab82f8d1e4bd0c61b4c8e3973e8bc46adce5f42c92a45  apps/vscode/src/sdk/__tests__/task-work-ledger.evidence-location-disposal-authority02.test.ts
+
+--- NOT touched (explicitly conserved) ---
+  Elm kernel + elm app files:            0
+  bridge diagnostic baseline:            0
+  sdk-task-history deletion seam:        0
+  session-host / binding disposal seam:  0
+  Elm scheduler / completion / prompt / mutation-token: 0
+  (all zero = the correction is confined to the evidence-location boundary)
+
+  evidence-location suite controls: 24 at ENTRY_HEAD -> 24 now (count preserved; one disposition corrected)
+  incarnation01 discriminator controls: 4 at ENTRY_HEAD -> 4 now
