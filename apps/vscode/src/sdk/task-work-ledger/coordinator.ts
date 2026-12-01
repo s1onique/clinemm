@@ -669,6 +669,35 @@ export class TaskWorkLedgerCoordinator {
 				projection: this.projection,
 			}
 		}
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W2).
+		//
+		// THE TRUSTED SETTLEMENT BOUNDARY FOR AN ALREADY-COMMITTED MALFORMED
+		// RESERVED CONDITION.
+		//
+		// The admission correction stops NEW proposals of this shape from
+		// committing. A snapshot committed BEFORE that correction (dogfood 08)
+		// still carries `assuranceRequirement = semantic_attestation` for the
+		// malformed condition, because the durable record is conserved verbatim
+		// and is never rewritten. Adopting the committed assurance on restore is
+		// correct, but it left the obligation SETTLEABLE: the kernel admits an
+		// attestation for it, so a model attestation could discharge a
+		// host-verification obligation that the host can never decide, and the
+		// resulting `attested` child then satisfied the parent's outstanding-child
+		// contract, letting a premature parent attestation COMMIT.
+		//
+		// The commitment stays exactly as committed; what is refused here is a NEW
+		// SEMANTIC DISCHARGE of it. Nothing about the durable record is rewritten,
+		// nothing is migrated, and the historical disposition is preserved. The
+		// safe disposition of such an obligation is the EXISTING authorized
+		// withdraw + additive replacement lifecycle.
+		if (contractForItem(current).kind === "malformed_machine_condition") {
+			return {
+				kind: "refused",
+				violation: `malformed_machine_condition_not_attestable:${input.itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
 		const resolved: string[] = []
 		const unresolved: string[] = []
 		for (const ref of input.evidenceRefs) {

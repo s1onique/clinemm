@@ -36,9 +36,13 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "../task-work-ledger/contracts"
 import {
+	classifyArtifactAdmissibility,
+	classifyVerificationCondition,
 	contractForItem,
 	defaultVerificationDeps,
 	deriveEffectiveAssurance,
+	parseMachineCheckableCondition,
+	type TWLVerificationContract,
 	verifyItemContract,
 } from "../task-work-ledger/host-verification"
 import { buildTaskWorkLedgerTool } from "../task-work-ledger/ledger-tool"
@@ -428,7 +432,22 @@ describe("W5.N/O/P — evidence intent, write-capable tasks and scheduling are u
 		const inspection = await invokeTool(binding, { operation: "inspect", complete: true })
 		expect(inspection.evidenceLocations).toContain(repo)
 		expect(inspection.evidenceLocationsNote).toContain("OBSERVATION roots")
-		expect(inspection.evidenceLocationsNote).toContain("NOT permission to create or modify")
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W4): the
+		// five statements the model must be able to tell apart, asserted verbatim.
+		const note: string = inspection.evidenceLocationsNote
+		expect(note).toContain("Observation authority is not mutation authority") // 1
+		expect(note).toContain("never grants permission to create or modify anything") // 1
+		expect(note).toContain("remain binding") // 2 task constraints stay binding
+		expect(note).toContain("does not confine where you may write") // 3 no write confinement
+		expect(note).toContain("put it in a permitted destination") // 4 permitted destination
+		expect(note).toContain("Existing evidence may suffice") // 5 existing evidence may suffice
+		// W4: the UNSUPPORTED assertion is gone. Nothing may claim that the
+		// execution tools enforce the task's constraints — no task-wide read-only
+		// mode exists (READ_ONLY_ENFORCEMENT_UNAVAILABLE, recorded separately), so
+		// such a claim would be a false statement about the execution surface.
+		expect(note).not.toContain("enforced by the tools")
+		expect(note).not.toContain("are enforced")
+		expect(note.toLowerCase()).not.toContain("read-only mode is enforced")
 
 		// The machine obligation cites EXISTING evidence inside the observation
 		// authority — no new artifact is produced in the audited tree.
@@ -584,5 +603,142 @@ describe("W5.legacy — an already-committed malformed obligation is CONSERVED, 
 		expect(reconciled.kind).toBe("commit_failed")
 		expect(item(binding, "m")).toBeUndefined()
 		expect(token(binding)).toBe(before)
+	})
+})
+
+/**
+ * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W3) — THE
+ * NORMALIZED PATH MUST NAME AN ARTIFACT.
+ *
+ * The structure grammar is `/^structure:\s*(.+?)\s*:\s*(.+)$/is`. In
+ * `structure:   :HEAD` the lazy `(.+?)` is satisfied by a SINGLE SPACE (the
+ * parser backtracks `\s*` by one character), and `structure[1].trim()` then
+ * yields the EMPTY path. That name is not a name, yet it committed as a
+ * machine-checkable obligation, so this block pins the edge:
+ *
+ *   - the PARSER (the authoritative grammar) must refuse it;
+ *   - the TRUSTED ADMISSION PATH must refuse it before any kernel mutation;
+ *   - the DOWNSTREAM artifact-admission classifier is a DIFFERENT layer and is
+ *     measured here rather than conflated with the grammar: it answers by
+ *     containment, and for an empty name `path.resolve(root, "")` IS the root, so
+ *     it classified the empty path as an admissible "future artifact" pointing at
+ *     the observation ROOT DIRECTORY. That is why the refusal belongs to the
+ *     grammar and not to containment.
+ *
+ * The documented valid grammar is NOT narrowed: filesystem characters that were
+ * legal before (spaces in a path, spaces inside a marker, `|` between markers,
+ * relative and absolute paths) stay legal, and marker normalization is unchanged.
+ */
+describe("W3 — a whitespace-only path is malformed reserved syntax, not a machine condition", () => {
+	/** `structure:` + whitespace + `:markers` — every form that trimmed to `""`. */
+	const WHITESPACE_ONLY_PATH_FORMS = [
+		"structure:   :HEAD",
+		"structure: :HEAD",
+		"structure:\t:HEAD",
+		"structure:   :R1|R2",
+		"structure:    :HEAD 42de653b",
+	]
+
+	test("W3.1: the parser refuses the empty normalized path; the classifier calls it MALFORMED, never prose", () => {
+		for (const condition of WHITESPACE_ONLY_PATH_FORMS) {
+			// The grammar layer.
+			expect(parseMachineCheckableCondition(condition), JSON.stringify(condition)).toBeNull()
+			// The classification layer: reserved prefix + grammar failure.
+			const classification = classifyVerificationCondition(condition)
+			expect(classification.kind, JSON.stringify(condition)).toBe("malformed_machine_condition")
+			expect(contractForItem({ itemId: "w3", verificationCondition: condition }).kind).toBe("malformed_machine_condition")
+			// It is never silently downgraded to an attestable semantic claim.
+			expect(
+				deriveEffectiveAssurance(
+					{ itemId: "w3", verificationCondition: condition },
+					TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+				),
+			).toBe("host_verification")
+		}
+	})
+
+	test("W3.1b: the documented valid grammar is preserved (no character is newly prohibited)", () => {
+		const stillValid: Array<[string, string]> = [
+			["exists:reports/phase0.txt", "artifact_exists"],
+			["exists:/abs/path/evidence.txt", "artifact_exists"],
+			["structure:reports/phase0.txt:PHASE0-ENTRY|PHASE0-EXIT", "artifact_structure"],
+			// A space INSIDE the path survives verbatim.
+			["structure:/tmp/round c/phase0.txt:HEAD", "artifact_structure"],
+			// A space INSIDE a marker survives verbatim.
+			["structure:/tmp/round-c/repo-identity.md:HEAD 42de653b", "artifact_structure"],
+			// A pipe is legal inside the path when a later colon separates the markers.
+			["structure:/tmp/round-c/a|b.txt:HEAD", "artifact_structure"],
+			// The token keeps its case-insensitive handling and tolerates outer whitespace.
+			["  STRUCTURE:/tmp/round-c/x.txt:HEAD  ", "artifact_structure"],
+		]
+		for (const [condition, kind] of stillValid) {
+			expect(parseMachineCheckableCondition(condition)?.kind, JSON.stringify(condition)).toBe(kind)
+			expect(classifyVerificationCondition(condition).kind).toBe("machine_checkable")
+		}
+		// Non-empty marker semantics are UNCHANGED (existing behaviour, restated).
+		expect(parseMachineCheckableCondition("structure:/tmp/round-c/x.txt:")).toBeNull()
+		expect(parseMachineCheckableCondition("structure:/tmp/round-c/x.txt:|")).toBeNull()
+		expect(parseMachineCheckableCondition("structure:/tmp/round-c/x.txt: | A | ")).toStrictEqual({
+			kind: "artifact_structure",
+			path: "/tmp/round-c/x.txt",
+			requiredMarkers: ["A"],
+		})
+	})
+
+	test("W3.2: the TRUSTED ADMISSION PATH refuses it atomically (no item, no token, no ownership)", async () => {
+		const ws = workspace("w3-admission")
+		const { binding } = await openLedger({ label: "w3-admission", workspaceRoots: [ws], attestationAuthorized: true })
+		const before = token(binding)
+		const outcome = await propose(binding, [
+			{ itemId: "empty-path", title: "empty path", verificationCondition: "structure:   :HEAD" },
+		])
+		expect(outcome.ok).toBe(false)
+		// MALFORMED — a syntax refusal, distinct from `inadmissible_verification_condition`
+		// (a WELL-FORMED condition whose artifact the host cannot observe).
+		expect(outcome.reason).toContain("malformed_machine_verification_condition")
+		expect(outcome.reason).not.toContain("inadmissible_verification_condition")
+		expect(item(binding, "empty-path")).toBeUndefined()
+		expect(token(binding)).toBe(before)
+		expect(binding.coordinator.model().activeItemId).toBeNull()
+
+		// The same shape through the direct coordinator path cannot bypass it.
+		const direct = await binding.coordinator.proposeBreakdown("root", [
+			{ itemId: "empty-path-direct", title: "direct", verificationCondition: "structure:  :HEAD" },
+		])
+		expect(direct.kind).toBe("refused")
+		expect(item(binding, "empty-path-direct")).toBeUndefined()
+		expect(token(binding)).toBe(before)
+	})
+
+	test("W3.2b: the DOWNSTREAM classifier is a different layer — measured, not conflated with the grammar", () => {
+		const ws = fs.realpathSync(workspace("w3-layers"))
+		// Containment alone cannot refuse an empty name: `path.resolve(root, "")` IS
+		// the root, so it classified the empty path as an admissible FUTURE artifact
+		// located at the observation ROOT DIRECTORY. Recorded so the refusal is
+		// correctly attributed to the grammar rather than to artifact admission.
+		const admission = classifyArtifactAdmissibility("", { allowedRoots: [ws] })
+		expect(admission.kind).toBe("admissible")
+		expect(admission.kind === "admissible" && admission.cause).toBe("admissible_future_artifact")
+		expect(admission.kind === "admissible" && admission.path).toBe(ws)
+		// An empty name is not an artifact the verifier can resolve either, so
+		// artifact admission alone would have created an obligation that can NEVER
+		// settle: the verifier answers `unverified` forever.
+		const legacyContract: TWLVerificationContract = { kind: "artifact_structure", path: "", requiredMarkers: ["HEAD"] }
+		expect(verifyItemContract("legacy-empty", legacyContract, defaultVerificationDeps([ws]), 1).verdict).toBe("unverified")
+	})
+
+	test("W3.3: an ALREADY-COMMITTED empty-path obligation is conserved and can never be host-verified", () => {
+		// Only the uncorrected code could commit this shape; the durable record is
+		// conserved verbatim and is NOT rewritten by this correction.
+		const committed = { itemId: "legacy-empty", verificationCondition: "structure:   :HEAD" }
+		const contract = contractForItem(committed)
+		expect(contract.kind).toBe("malformed_machine_condition")
+		expect(contract.kind === "malformed_machine_condition" && contract.condition).toBe("structure:   :HEAD")
+		const verdict = verifyItemContract("legacy-empty", contract, defaultVerificationDeps([]), 1)
+		expect(verdict.verdict).toBe("unavailable")
+		expect(verdict.verdict).not.toBe("verified")
+		// Its assurance was host_verification before the correction and stays so.
+		expect(deriveEffectiveAssurance(committed, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED)).toBe("host_verification")
+		expect(deriveEffectiveAssurance(committed, TWL_POLICY_HOST_VERIFICATION_ONLY)).toBe("host_verification")
 	})
 })

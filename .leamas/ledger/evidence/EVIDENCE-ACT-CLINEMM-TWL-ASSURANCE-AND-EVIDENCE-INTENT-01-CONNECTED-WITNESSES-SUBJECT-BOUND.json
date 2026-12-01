@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CONNECTED-WITNESSES-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Connected witnesses, execution subject corrected to c92ec5479",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/08-connected-witnesses.txt",
+  "sha256": "814d09ca4b4b7eae67d9897fadb80da52c1da4035928f330ad5708d13f1e5ec6",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Connected verification witnesses executed against the CORRECTED production implementation on c92ec5479",
+  "byte_size": 1409,
+  "source_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "publication_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}

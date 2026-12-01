@@ -1,0 +1,28 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — W3 PARSER EDGE RED
+
+THE DEFECT (reproduced on the pre-correction grammar):
+  parseMachineCheckableCondition("structure:   :HEAD")
+    => { kind: "artifact_structure", path: "", requiredMarkers: ["HEAD"] }
+  The lazy (.+?) is satisfied by ONE SPACE and the path trims to the EMPTY string.
+  The condition was therefore classified machine_checkable and committed.
+
+EXECUTION SUBJECT: the corrected production source with ONLY the non-empty
+normalized path requirement removed (release-only ablation of the parser edge).
+
+ablation applied: non-empty normalized path requirement removed from the parser
+
+== the parser controls against the ABLATED grammar ==
+     × W3.1: the parser refuses the empty normalized path; the classifier calls it MALFORMED, never prose 3ms
+     ✓ W3.1b: the documented valid grammar is preserved (no character is newly prohibited) 0ms
+     × W3.2: the TRUSTED ADMISSION PATH refuses it atomically (no item, no token, no ownership) 4ms
+     ✓ W3.2b: the DOWNSTREAM classifier is a different layer — measured, not conflated with the grammar 0ms
+     × W3.3: an ALREADY-COMMITTED empty-path obligation is conserved and can never be host-verified 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: "structure:   :HEAD": expected { kind: 'artifact_structure', …(2) } to be null
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 'artifact_structure' to be 'malformed_machine_condition' // Object.is equality
+      Tests  3 failed | 20 passed (23)
+
+== the DOWNSTREAM layer measurement holds in BOTH states (it is a layer fact, not the control) ==
+      Tests  1 passed | 22 skipped (23)
+restore: a317b15ea721ea97a31d46d5c436c2773efa7d630a857bdfcd4327e2cd30ceff -> a317b15ea721ea97a31d46d5c436c2773efa7d630a857bdfcd4327e2cd30ceff (equal=YES)

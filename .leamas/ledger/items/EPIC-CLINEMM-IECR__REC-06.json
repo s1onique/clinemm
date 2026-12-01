@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 288,
+  "revision": 306,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -1008,49 +1008,58 @@
       "class": "structural"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-GREEN",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-GREEN-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "GREEN gate subject is the CORRECTED production implementation: the recorded per-file SHA-256 inventory matches the committed blobs of c92ec5479 exactly"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-ABLATION",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-ABLATION-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "Corrected-source ablation subject: the defect-asserting witness FAILS on the corrected implementation, so the correction is load-bearing"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-TYPECHECK",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-TYPECHECK-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "Standard and bridge typechecks executed against the CORRECTED production implementation on c92ec5479"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-LINT-FORMAT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-LINT-FORMAT-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "Biome check and format executed against the CORRECTED production implementation on c92ec5479"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-FWL-GATES",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CONNECTED-WITNESSES-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "Connected verification witnesses executed against the CORRECTED production implementation on c92ec5479"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CONNECTED-WITNESSES",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-W4-READONLY-RECON-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "Reconnaissance of the CORRECTED seams (corrected notice text and admission functions observed); establishes READ_ONLY_ENFORCEMENT_UNAVAILABLE"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REGRESSION-BASELINE",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REGRESSION-BASELINE-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "MIXED COMPARISON: BEFORE subject is the uncorrected implementation at 162a16b2b, AFTER subject is the corrected implementation at c92ec5479; failing-FILE sets were 14 versus 15, the extra failure intermittent, so intermittency alone does not establish causal independence"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-W4-READONLY-RECON",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-FWL-GATES-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "PUBLICATION/LEDGER STATE, not a source-execution subject: native ledger validation and generated-board drift over the ledger state published at c92ec5479; no production source was executed"
     },
     {
-      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REPORT",
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REPORT-SUBJECT-BOUND",
       "quality": "verified",
-      "class": "structural"
+      "class": "structural",
+      "criterion": "PUBLICATION STATE: the predecessor handoff document, AMENDED by CORRECTION-01 (bridge failing-file sets 14 vs 15 and the ablation witness's dedicated-config invocation); produced by no production source execution"
     }
   ],
   "provenance": {
@@ -1062,6 +1071,6 @@
   "source_row": "REC-06\tR2 objective freshness and adherence LIVE_WITNESS W2/W3 looping and unfinished objectives\tP1",
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
-  "correction_actor": "ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01",
-  "correction_note": "Withdrawn and re-bound after a documented ACT-document correction: the ablation row now cites the ablated kernel digest a628cf9b... recorded by the receipt itself, instead of the corrected kernel digest."
+  "correction_actor": "ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01",
+  "correction_note": "Execution-subject mis-binding: this record carried source_head 162a16b2b, but the artifact was produced against the CORRECTED production source, whose committed blobs at c92ec5479 are byte-identical to the per-file SHA-256 inventory recorded in 00-source-identity.txt. Re-bound under a distinct replacement identity; original artifact, byte size and digest conserved."
 }

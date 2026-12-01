@@ -1,0 +1,23 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — NATIVE FWL GATES
+
+== leamas ledger validate ==
+ledger validation PASSED
+exit: 0
+
+== generated board drift check ==
+OK: generated board matches the canonical ledger
+exit: 0
+
+== ledger state ==
+# Ledger Statistics
+
+- epics: 22
+- work items: 103
+- live work items: 103
+- archived work items: 0
+- act records: 341
+- evidence references: 341
+- unfinished obligations: 96
+- superseded work items: 1
+- ready work items: 46
+- blocked work items: 18

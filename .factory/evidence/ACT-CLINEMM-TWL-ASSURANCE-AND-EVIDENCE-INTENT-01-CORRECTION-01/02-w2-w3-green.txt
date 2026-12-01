@@ -1,0 +1,12 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — W2/W3 GREEN (corrected production source)
+
+EXECUTION SUBJECT: the CORRECTED tree carrying both corrections (admission parser edge +
+trusted settlement boundary), with the durable predecessor fixtures unchanged.
+
+== W2 legacy settlement discriminator (8 tests) ==
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.legacy-settlement.correction01.test.ts (8 tests) 35ms
+      Tests  8 passed (8)
+
+== W3 parser edge + all predecessor admission controls (23 tests) ==
+ Test Files  1 passed (1)
+      Tests  23 passed (23)

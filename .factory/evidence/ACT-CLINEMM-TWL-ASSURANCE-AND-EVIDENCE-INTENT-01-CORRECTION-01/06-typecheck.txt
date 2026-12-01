@@ -1,0 +1,10 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — TYPECHECKS
+
+EXECUTION SUBJECT: the CORRECTED production source.
+
+== standard typecheck (bunx tsc --noEmit) ==
+exit: 0
+
+== bridge typecheck with the FROZEN diagnostic baseline (NOT refreshed) ==
+[check-types-bridge-with-baseline] OK — 5 diagnostic(s) match the frozen baseline.
+exit: 0

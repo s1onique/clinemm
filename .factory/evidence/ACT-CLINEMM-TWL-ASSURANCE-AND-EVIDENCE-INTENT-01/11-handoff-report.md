@@ -119,7 +119,8 @@ RECORDED SEPARATELY : READ_ONLY_ENFORCEMENT_UNAVAILABLE
   Generated board drift check      : OK (matches canonical ledger) [07-...]
   Regression baseline              : RBE01 config-contract fails IDENTICALLY before and after
                                      (pre-existing drift, not repaired); bridge failing-FILE
-                                     set unchanged, and NO failing file references
+                                     sets were NOT identical (14 at the uncorrected head vs 15
+                                     with the correction), and NO failing file references
                                      task-work-ledger  [09-...]
 
   W5 CONTROL MATRIX — all executed in 03-... (primary file, 18 tests):
@@ -141,6 +142,26 @@ RECORDED SEPARATELY : READ_ONLY_ENFORCEMENT_UNAVAILABLE
       (COOPERATIVE, not enforcement) ................. W5-N
     O write-capable tasks unaffected .................. W5-O
     P no extra inference call / scheduling transition . W5-P
+
+  CORRECTION-01 (W5) — TWO CORRECTIONS TO THIS SECTION:
+    1. The regression-baseline row above said the bridge failing-FILE set was
+       "unchanged". That is FALSE and is corrected here: it was 14 files at the
+       uncorrected production source and 15 with the correction. The ONE extra file
+       (pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts) is a
+       timing-sensitive pending-prompt test that appeared AND disappeared across two
+       runs of the SAME corrected tree, so it is INTERMITTENT. Intermittency alone
+       does not establish causal independence from this change; the basis for the
+       non-attribution is that the correction touches only
+       apps/vscode/src/sdk/task-work-ledger/*, that no failing file references
+       task-work-ledger at all, and that the file is not reached by anything this
+       change modifies (see 09-regression-baseline.txt for the per-file reference
+       count).
+    2. The ablation witness's invocation documentation pointed at the BASE config
+       (`--config vitest.config.ts <file>`). That invocation cannot run the witness:
+       Vitest applies `exclude` even with a positional filter, so the base config
+       finds no test files. The documented command is corrected to the witness's
+       dedicated config `vitest.config.aaei01-ablation.ts`, which includes exactly
+       that file and excludes nothing.
 
 ================================================================================================
 8. REMAINING LIVE OBLIGATIONS

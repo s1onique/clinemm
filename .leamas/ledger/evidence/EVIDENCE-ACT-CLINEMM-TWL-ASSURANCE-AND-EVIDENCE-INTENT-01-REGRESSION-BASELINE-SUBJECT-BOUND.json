@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REGRESSION-BASELINE-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Regression baseline classified as a MIXED COMPARISON across both heads",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/09-regression-baseline.txt",
+  "sha256": "4a7e315a4c9604828449668d4cf8c505d6685c799ecf9ff375e9edded6d4b9a3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "MIXED COMPARISON: BEFORE subject is the uncorrected implementation at 162a16b2b, AFTER subject is the corrected implementation at c92ec5479; failing-FILE sets were 14 versus 15, the extra failure intermittent, so intermittency alone does not establish causal independence",
+  "byte_size": 5980,
+  "source_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "publication_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}

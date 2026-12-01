@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-REPORT-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Handoff document classified as PUBLICATION STATE and amended by CORRECTION-01",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/11-handoff-report.md",
+  "sha256": "c4a7b2b6dad68eb9e6fe75b7fa84dfa88772174de24172928662956c62f56a7c",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PUBLICATION STATE: the predecessor handoff document, AMENDED by CORRECTION-01 (bridge failing-file sets 14 vs 15 and the ablation witness's dedicated-config invocation); produced by no production source execution",
+  "byte_size": 12774,
+  "source_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}

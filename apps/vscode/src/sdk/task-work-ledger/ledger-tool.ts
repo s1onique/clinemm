@@ -230,31 +230,46 @@ const TWL_MODEL_OUTSTANDING_LIMIT = 12
 /**
  * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W4) — EVIDENCE INTENT.
  *
+ * ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W4).
+ *
  * `evidenceLocations` is the set of roots the VERIFIER can OBSERVE. It is not a
- * grant to write, create or modify anything, and it is not a task policy. Dogfood
- * 08 treated such a grant as permission to produce an artifact inside the audited
- * repository, which crossed a read-only task boundary.
+ * grant to write, create or modify anything, it does not confine writes, and it
+ * is not a task policy.
  *
- * The wording therefore states four things the model has to be able to tell apart:
+ * HISTORICAL ATTRIBUTION, CORRECTED. The predecessor comment stated that dogfood
+ * 08 "read such a grant as permission to CREATE an artifact ... which crossed a
+ * read-only task boundary". That attribution is NOT established: the observation
+ * grant is a plausible contribution to the model's decision, but no transcript,
+ * ablation or controlled replay established deterministic causation, and the
+ * grant is not the only wording present in that session. It is recorded here as
+ * PLAUSIBLE, not as an established cause.
  *
- *   1. observation authority only — never a write permission;
- *   2. existing evidence may be CITED inside these roots;
- *   3. NEW evidence should preferentially go to the existing session-owned evidence
- *      directory, and only if the task's actual mutation permission allows writing;
- *   4. read-only task constraints stay binding, and evidence artifacts are not
- *      mandatory when legitimate existing observations already suffice.
+ * The wording therefore states five things the model has to be able to tell apart:
  *
- * This is BOUNDED GUIDANCE, not enforcement: it describes what the host can
- * observe and what the task permits, and it explicitly does not claim that writes
- * are confined (the host enforces no write confinement here).
+ *   1. observation authority is not mutation authority — never a write permission;
+ *   2. the task's read-only/write constraints remain binding;
+ *   3. observation roots do NOT enforce write confinement (they are not a
+ *      mechanism; READ_ONLY_ENFORCEMENT_UNAVAILABLE is recorded separately — no
+ *      task-wide read-only mode exists at the editor, command or external-tool
+ *      seams, so no enforcement may be claimed or implied);
+ *   4. NEW evidence belongs in a PERMITTED DESTINATION, and only where the task's
+ *      actual mutation permission allows writing;
+ *   5. existing evidence may suffice — artifacts are not mandatory.
+ *
+ * This is BOUNDED GUIDANCE, not enforcement. It deliberately does NOT tell the
+ * model that the tools enforce the task's constraints: that would be an
+ * unsupported claim about the execution surface, and a model that relied on it
+ * could treat any unenforced path as permitted.
  */
 export const TWL_EVIDENCE_LOCATION_NOTICE =
 	"These are OBSERVATION roots: locations the host verifier can READ to decide a machine-checkable condition. " +
-	"Observation authority is NOT permission to create or modify anything, and it is not a task policy — the task's own " +
-	"read-only/write constraints remain binding and are enforced by the tools that perform those operations, not by this list. " +
-	"Existing evidence inside these roots may be cited directly. If NEW evidence is genuinely required, prefer the existing " +
-	"session-owned evidence directory when one is listed, and only when the task's actual mutation permission allows writing there. " +
-	"Evidence artifacts are not mandatory: when legitimate existing observations already establish the obligation, cite them instead of producing new artifacts."
+	"Observation authority is not mutation authority: it never grants permission to create or modify anything, and it does not " +
+	"confine where you may write — observing a location says nothing about whether you are allowed to change it. " +
+	"Your task's own constraints (including any read-only or write restriction) remain binding, so check them yourself before " +
+	"producing anything. Existing evidence inside these roots may be cited directly. If NEW evidence is genuinely required, put it " +
+	"in a permitted destination — prefer the existing session-owned evidence directory when one is listed — and only where the " +
+	"task's actual mutation permission allows writing. " +
+	"Existing evidence may suffice: when legitimate existing observations already establish the obligation, cite them instead of producing new artifacts."
 
 function boundedProjection(projection: TWLProjectionJson): Record<string, unknown> {
 	const objective = projection.activeObjective
@@ -707,12 +722,21 @@ async function runLedgerProposal(
 				// that the workspace was the entire admissible evidence space.
 				//
 				// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W4). This is
-				// OBSERVATION authority and NOTHING ELSE. Dogfood 08 read such a
-				// grant as permission to CREATE an artifact and wrote
-				// `docs/round-c/repo-identity.md` inside the audited repository.
-				// Observation of a location is not authority to modify it, so the
-				// accompanying notice states the distinction explicitly rather than
-				// leaving the model to infer a write permission that does not exist.
+				// OBSERVATION authority and NOTHING ELSE, so the accompanying
+				// notice states the distinction explicitly rather than leaving
+				// the model to infer a write permission that does not exist.
+				//
+				// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01
+				// (W4): the predecessor comment asserted as fact that dogfood 08
+				// "read such a grant as permission to CREATE an artifact and wrote
+				// `docs/round-c/repo-identity.md` inside the audited repository".
+				// The write is observable in that session; the CAUSAL claim is not.
+				// The observation grant is a PLAUSIBLE CONTRIBUTION to that
+				// behaviour, and deterministic causation is NOT established (no
+				// transcript, ablation or controlled replay isolates it, and the
+				// grant is not the only wording in that session). The guidance is
+				// corrected because it was unsupported, NOT because causation was
+				// proven.
 				evidenceLocations: [...coordinator.observationAuthority()],
 				evidenceLocationsNote: TWL_EVIDENCE_LOCATION_NOTICE,
 				projection:
@@ -837,6 +861,34 @@ async function runLedgerProposal(
 			// explicit path uses, and the kernel still decides admissibility.
 			const steps: ComposedStep[] = []
 			const item = coordinator.model().items.find((entry) => entry.itemId === itemId)
+			// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W2).
+			//
+			// AN ALREADY-COMMITTED MALFORMED RESERVED CONDITION IS NOT SETTLEABLE.
+			//
+			// The check runs BEFORE the parent-completion prerequisite and before
+			// any verification request is composed: opening a request would leave
+			// the item `awaiting_verification` even though no attestation of it can
+			// ever be admissible, which is a half-applied completion intent. The
+			// committed condition itself is conserved and stays binding; only a NEW
+			// semantic discharge is refused. The coordinator enforces the same
+			// boundary for direct callers.
+			const settlementContract = item === undefined ? null : binding.verificationContractFor(itemId)
+			if (settlementContract !== null && settlementContract.kind === "malformed_machine_condition") {
+				return {
+					ok: false,
+					operation,
+					disposition: "refused",
+					reason: `malformed_machine_condition_not_attestable:${itemId}`,
+					malformedConditions: [{ itemId, condition: settlementContract.condition, reservedPrefix: "structure:" }],
+					currentItem: coordinator.model().activeItemId,
+					...mutationToken(engineeringRevision),
+					nextStep:
+						`"${itemId}" declares machine-verification intent in a condition the host can never decide, so an attestation cannot ` +
+						`discharge it and no state was changed. The condition is conserved exactly as committed and stays binding. ` +
+						`Disposition it through the existing withdraw + replacement lifecycle: withdraw this obligation, then propose the ` +
+						`sanctioned child again with the condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
+				}
+			}
 			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W1).
 			//
 			// PARENT-COMPLETION PREREQUISITE, at the completion boundary.
@@ -1015,6 +1067,29 @@ function refusalGuidance(
 					"observe any suitable location. A machine-checkable condition is never converted into an attestable one.",
 			}
 		}
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W2).
+		//
+		// An ALREADY-COMMITTED malformed reserved condition cannot be discharged by
+		// attestation. The refusal quotes the conserved condition verbatim, states
+		// that nothing was rewritten, and names the ONE sanctioned disposition: the
+		// existing withdraw + additive replacement lifecycle. It does not offer
+		// "retry the attestation", because no attestation of this obligation can
+		// ever be admissible.
+		case "malformed_machine_condition_not_attestable": {
+			const conserved = item?.verificationCondition ?? null
+			return {
+				refusedItem: subject,
+				conservedCondition: conserved,
+				currentItem: active,
+				nextStep:
+					`"${subject}" was committed with a condition that OPENS with reserved machine-verification syntax and does not satisfy ` +
+					`its grammar, so the host can never decide it and an attestation cannot discharge it: ${
+						conserved === null ? "(no condition)" : JSON.stringify(conserved)
+					}. Nothing was committed, nothing was rewritten and no revision advanced — the condition stays exactly as committed and ` +
+					"remains binding. Withdraw it through the existing withdraw lifecycle, then propose the replacement obligation with the " +
+					`condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
+			}
+		}
 		case "unresolved_blockers": {
 			const dispositioned = new Set(["verified", "attested", "withdrawn"])
 			const blocking = [...(item?.dependencies ?? []), ...(item?.blockers ?? [])].filter((prerequisite) => {
@@ -1099,6 +1174,8 @@ interface TWLSnapshotJsonLike {
 	readonly items: readonly {
 		readonly itemId: string
 		readonly state: string
+		/** The IMMUTABLE committed condition, quoted verbatim in refusals. */
+		readonly verificationCondition: string | null
 		readonly dependencies: readonly string[]
 		readonly blockers: readonly string[]
 		readonly childItemIds: readonly string[]

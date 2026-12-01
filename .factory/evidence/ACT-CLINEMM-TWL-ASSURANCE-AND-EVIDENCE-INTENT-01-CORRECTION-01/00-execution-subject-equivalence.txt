@@ -1,0 +1,34 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — W1 EXECUTION-SUBJECT EQUIVALENCE
+
+Established from the recorded per-file SHA-256 inventory of 00-source-identity.txt
+against the COMMITTED BLOBS of c92ec5479. No gate was rerun to correct metadata:
+where equivalence is established by hashes, the record is re-bound on that basis.
+
+file                                                                     inventory_sha256                                                 c92ec5479_blob_sha256                                            match
+apps/vscode/src/sdk/task-work-ledger/host-verification.ts                1281e4066a0df57d37061dbb8067da717c8c4e8487a6648a2b4aa921b04fb8a5 1281e4066a0df57d37061dbb8067da717c8c4e8487a6648a2b4aa921b04fb8a5 YES
+apps/vscode/src/sdk/task-work-ledger/coordinator.ts                      37180ef1d50d929526943b15a37dba181de0cd63130a5a60fec10ede58fb8859 37180ef1d50d929526943b15a37dba181de0cd63130a5a60fec10ede58fb8859 YES
+apps/vscode/src/sdk/task-work-ledger/contracts.ts                        6a24b550d6707a774e2e3e488590a765453b9a974c32acb3ee41fa60f4386239 6a24b550d6707a774e2e3e488590a765453b9a974c32acb3ee41fa60f4386239 YES
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts                      f3254380f61c42cf0fe84978a0aca5010345829c851197e2252a7e60185bd240 f3254380f61c42cf0fe84978a0aca5010345829c851197e2252a7e60185bd240 YES
+apps/vscode/vitest.config.ts                                             1c178ae2a1e6929b7050ddc6994be16d13f333bacaef40999179ba7a49668e14 1c178ae2a1e6929b7050ddc6994be16d13f333bacaef40999179ba7a49668e14 YES
+apps/vscode/vitest.config.aaei01-ablation.ts                             c0b15058c9d99f81ed65cb6a8cde1d5f8b477eb8d71a2721e440b0f9beb05184 c0b15058c9d99f81ed65cb6a8cde1d5f8b477eb8d71a2721e440b0f9beb05184 YES
+apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts a3729eb1acbfa005982e6edae580295dc1d4998f4eea168047fea7f86d9f9f62 a3729eb1acbfa005982e6edae580295dc1d4998f4eea168047fea7f86d9f9f62 YES
+apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts 7fdba57a90a9d6099bf3adbd7074e1eedd83015549978e48e9e72942b1d24eca 7fdba57a90a9d6099bf3adbd7074e1eedd83015549978e48e9e72942b1d24eca YES
+
+compiled Elm kernel (UNTRACKED bundle: no blob in any commit; its committed .sha256
+sidecar records the same digest, so the kernel is IDENTICAL in both states):
+apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js              2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js.sha256       2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+
+tree delta 162a16b2b..c92ec5479 restricted to production/test/config (exactly the
+eight files above, so the corrected receipts executed against precisely this tree):
+apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts
+apps/vscode/src/sdk/task-work-ledger/contracts.ts
+apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+apps/vscode/vitest.config.aaei01-ablation.ts
+apps/vscode/vitest.config.ts
+
+CONCLUSION: all eight files match exactly. The corrected receipts therefore executed
+against the PRODUCTION SOURCE IDENTIFIED BY c92ec5479, not against 162a16b2b.

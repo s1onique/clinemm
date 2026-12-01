@@ -675,18 +675,34 @@ export function parseMachineCheckableCondition(condition: string): TWLVerificati
 	const trimmed = condition.trim()
 	const exists = /^exists:\s*(.+)$/i.exec(trimmed)
 	if (exists) {
-		return { kind: "artifact_exists", path: exists[1].trim() }
+		const candidatePath = exists[1].trim()
+		// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 (W3).
+		// A condition must name an ARTIFACT. The `(.+)` group is satisfied by a
+		// whitespace-only remainder, and trimming that remainder produced the
+		// EMPTY path — a name that is not a name. `candidateNames("")` resolves
+		// the empty name against every authorized root (`path.resolve(root, "")`
+		// IS the root), so an empty path was even ADMISSIBLE as a "future
+		// artifact" pointing at the observation ROOT DIRECTORY, while
+		// `resolveArtifactPath("")` refuses it — an obligation that can never be
+		// observed and can never be discharged. Non-empty normalized paths are
+		// therefore required; the refusal is a grammar failure, so the
+		// classifier reports malformed reserved syntax rather than prose.
+		if (candidatePath.length === 0) return null
+		return { kind: "artifact_exists", path: candidatePath }
 	}
 	const structure = /^structure:\s*(.+?)\s*:\s*(.+)$/is.exec(trimmed)
 	if (structure) {
+		const candidatePath = structure[1].trim()
 		const markers = structure[2]
 			.split("|")
 			.map((marker) => marker.trim())
 			.filter((marker) => marker.length > 0)
-		if (markers.length === 0) {
+		// Non-empty markers are the EXISTING semantics (unchanged here); a
+		// non-empty normalized path is the same requirement stated above.
+		if (candidatePath.length === 0 || markers.length === 0) {
 			return null
 		}
-		return { kind: "artifact_structure", path: structure[1].trim(), requiredMarkers: markers }
+		return { kind: "artifact_structure", path: candidatePath, requiredMarkers: markers }
 	}
 	return null
 }

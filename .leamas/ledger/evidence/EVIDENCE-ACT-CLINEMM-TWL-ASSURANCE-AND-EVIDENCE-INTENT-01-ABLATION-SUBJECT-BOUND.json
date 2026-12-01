@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-ABLATION-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Corrected-source ablation, execution subject corrected to c92ec5479",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/04-ablation-corrected-source.txt",
+  "sha256": "1c9dfef5783e7acac1bba2f1317c1caef2f1bab8404662126c88feb57e9693b3",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Corrected-source ablation subject: the defect-asserting witness FAILS on the corrected implementation, so the correction is load-bearing",
+  "byte_size": 602,
+  "source_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "publication_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}

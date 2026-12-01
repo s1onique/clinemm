@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-GREEN-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "GREEN gate, execution subject corrected to the CORRECTED production implementation (c92ec5479)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/03-green-corrected-source.txt",
+  "sha256": "4ed64bfd82ee9f6e5a9ff1561226fb474284634ded74277d9e91e62ded7fc9c1",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "GREEN gate subject is the CORRECTED production implementation: the recorded per-file SHA-256 inventory matches the committed blobs of c92ec5479 exactly",
+  "byte_size": 3507,
+  "source_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "publication_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}

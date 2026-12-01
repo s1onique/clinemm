@@ -15,13 +15,20 @@
  * It is therefore NOT part of the post-correction GREEN gate. It is excluded from
  * the base `vitest.config.ts` (same disposition as
  * `transient-containment-reconciliation-repair01.red-only.tcrr01.test.ts`) and is
- * run EXPLICITLY against a reverted production tree:
+ * run EXPLICITLY against a reverted production tree, through its DEDICATED config:
  *
  *     # revert only the admission correction
  *     git stash -- apps/vscode/src/sdk/task-work-ledger
- *     bunx vitest run --config vitest.config.ts \
- *         src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+ *     bunx vitest run --config vitest.config.aaei01-ablation.ts
  *     git stash pop
+ *
+ * CORRECTION-01 (W5): this header previously documented
+ * `--config vitest.config.ts <this file>`. That invocation cannot work: Vitest
+ * applies the config's `exclude` list even when a positional file filter is
+ * supplied, so the base config finds NO test files and the ablation silently
+ * reports "no tests" instead of executing. `vitest.config.aaei01-ablation.ts`
+ * includes exactly this file and excludes nothing, so it is the only config that
+ * makes the witness an executable subject.
  *
  * A PASS in that execution is the ablation result: removing the correction
  * restores the defect. A FAIL on the corrected tree is the expected release

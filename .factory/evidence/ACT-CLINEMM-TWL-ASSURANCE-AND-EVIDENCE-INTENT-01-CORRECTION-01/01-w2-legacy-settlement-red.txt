@@ -1,0 +1,32 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — W2 LEGACY SETTLEMENT RED
+
+EXECUTION SUBJECT: the CORRECTED production source with ONLY the new settlement
+guard removed (the coordinator refusal for an already-committed malformed reserved
+condition and the tool-side pre-mutation refusal). Everything else — admission,
+classification, restoration — is the corrected implementation. This is a
+RELEASE-ONLY ABLATION of the settlement boundary alone.
+
+DRIVEN FROM THE PRESERVED DURABLE PREDECESSOR SNAPSHOT (a genuinely committed
+malformed obligation), not from a hand-built one.
+
+ablation applied: settlement guard removed from coordinator.ts and ledger-tool.ts
+
+== the legacy settlement discriminator against the UNGUARDED settlement boundary ==
+     ✓ W2.0: the preserved durable snapshots are byte-identical to their recorded digests 2ms
+     ✓ W2.1: the durable snapshot restores and the committed condition and assurance are byte-identical 9ms
+     ✓ W2.2: host verification cannot return verified for the committed condition 8ms
+     × W2.3: a NEW attest_completion CANNOT settle the malformed obligation 8ms
+     × W2.3b: the refusal happens BEFORE any mutation, for a direct coordinator caller too 5ms
+     × W2.4: premature parent completion cannot be authorized through that settlement 6ms
+     ✓ W2.5: the EXISTING authorized withdrawal + additive replacement lifecycle recovers it 7ms
+     ✓ W2.6: a HISTORICAL terminal disposition is conserved, not reopened or rewritten 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected 'attestation_without_request:repo-iden…' to be 'malformed_machine_condition_not_attes…' // Object.is equality
+AssertionError: expected true to be false // Object.is equality
+      Tests  3 failed | 5 passed (8)
+
+== the W3 parser controls stay GREEN (the ablation touches the SETTLEMENT boundary only) ==
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+restore: a317b15ea721ea97a31d46d5c436c2773efa7d630a857bdfcd4327e2cd30ceff -> a317b15ea721ea97a31d46d5c436c2773efa7d630a857bdfcd4327e2cd30ceff (equal=YES)

@@ -1,0 +1,9 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — CONNECTED VERIFICATION WITNESS (dedicated bridge config)
+
+EXECUTION SUBJECT: the CORRECTED production source, REAL createShellTool through the
+c2-4-c bridge alias surface.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.connected-witness.c24-c-bridge.test.ts (4 tests) 2609ms
+     ✓ attaches at the ordinary boundary, exposes the evidence location, admits a future artifact, has the REAL tool create it, and has the REAL verifier settle it  2582ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

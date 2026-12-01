@@ -1,0 +1,19 @@
+ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01 — LINT / FORMAT (touched files)
+
+EXECUTION SUBJECT: the CORRECTED production source and the touched test files.
+
+touched:
+  src/sdk/task-work-ledger/host-verification.ts
+  src/sdk/task-work-ledger/coordinator.ts
+  src/sdk/task-work-ledger/ledger-tool.ts
+  src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts
+  src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.legacy-settlement.correction01.test.ts
+  src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts
+
+== biome check ==
+Checked 6 files in 63ms. No fixes applied.
+exit: 0
+
+== biome format (no write) ==
+Checked 6 files in 10ms. No fixes applied.
+exit: 0

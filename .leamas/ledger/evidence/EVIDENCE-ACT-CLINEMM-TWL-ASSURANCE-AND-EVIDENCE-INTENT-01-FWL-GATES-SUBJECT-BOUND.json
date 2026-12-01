@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-FWL-GATES-SUBJECT-BOUND",
+  "kind": "file",
+  "title": "Ledger validation and board drift classified as PUBLICATION/LEDGER STATE",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01/07-fwl-gates.txt",
+  "sha256": "582f8bd9a2e76e249364f7af456ffdb9fe0631ca06313734befe02daa285b3fa",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "PUBLICATION/LEDGER STATE, not a source-execution subject: native ledger validation and generated-board drift over the ledger state published at c92ec5479; no production source was executed",
+  "byte_size": 246,
+  "publication_head": "c92ec5479e1d5d41fec9c029a5f08c507bdca11f",
+  "verified": true
+}
