@@ -36,7 +36,7 @@ import { MessageTranslatorState, translateSessionEvent } from "../message-transl
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { SdkTaskControlCoordinator, type SdkTaskControlCoordinatorOptions } from "../sdk-task-control-coordinator"
 import { TaskOperationFence } from "../task-operation-fence"
-import { bindSessionExecutionPolicy } from "../task-work-ledger/activation-policy"
+import { bindSessionExecutionPolicy, clearSessionExecutionPolicy } from "../task-work-ledger/activation-policy"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 import {
 	disposeTaskWorkLedgerBinding,
@@ -68,6 +68,13 @@ vi.mock("@services/telemetry", () => ({
 
 const SESSION_ID = "SESSION-TERMINAL-OUTCOME"
 const OTHER_SESSION_ID = "SESSION-TERMINAL-OUTCOME-OTHER"
+/**
+ * ADDENDUM A / W2.6: a session id that NO other witness in this file binds a policy
+ * for. The unknown-authority witness used `SESSION_ID`, which earlier witnesses
+ * positively enable — so it could pass by inheriting THEIR decision instead of by
+ * distinguishing an unestablished authority.
+ */
+const UNKNOWN_AUTHORITY_SESSION_ID = "SESSION-TERMINAL-OUTCOME-UNKNOWN-AUTHORITY"
 const TASK_ID = "TASK-TERMINAL-OUTCOME"
 
 let sessionsDir = ""
@@ -75,11 +82,20 @@ let sessionsDir = ""
 beforeEach(() => {
 	sessionsDir = mkdtempSync(join(tmpdir(), "twl-terminal-outcome-"))
 	forgetRetainedTerminalTelemetrySnapshots()
+	// Policy decisions are session-keyed process state: start every witness from NO
+	// established authority.
+	for (const sessionId of [SESSION_ID, OTHER_SESSION_ID, UNKNOWN_AUTHORITY_SESSION_ID]) {
+		clearSessionExecutionPolicy(sessionId)
+	}
 })
 
 afterEach(() => {
 	disposeTaskWorkLedgerBinding(SESSION_ID)
 	disposeTaskWorkLedgerBinding(OTHER_SESSION_ID)
+	disposeTaskWorkLedgerBinding(UNKNOWN_AUTHORITY_SESSION_ID)
+	for (const sessionId of [SESSION_ID, OTHER_SESSION_ID, UNKNOWN_AUTHORITY_SESSION_ID]) {
+		clearSessionExecutionPolicy(sessionId)
+	}
 	forgetRetainedTerminalTelemetrySnapshots()
 	rmSync(sessionsDir, { recursive: true, force: true })
 	delete process.env.CLINEMM_TASK_WORK_LEDGER
@@ -263,11 +279,15 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 	})
 
 	it("E: unknown authority is never presented as a known OFF", () => {
-		// No binding, no capture, no requirement, no bound policy.
-		const report = resolveTerminalTelemetryReportForSession(SESSION_ID)
+		// No binding, no capture, no requirement, no bound policy — for a session
+		// that no other witness in this file has bound a policy for.
+		const report = resolveTerminalTelemetryReportForSession(UNKNOWN_AUTHORITY_SESSION_ID)
 		expect(report).toBeDefined()
 		expect(report!.availability).toBe("unavailable")
 		expect(report!.counts).toBeNull()
+		// The REASON is asserted, so the witness cannot pass by inheriting a
+		// positive-ON decision bound for another session.
+		expect(report!.markdown).toContain("TWL activation authority for this session is unknown")
 	})
 
 	it("E: an absent snapshot never fabricates zero metrics", () => {
@@ -528,8 +548,10 @@ describe("M/N — bounded presentation, collision conservation and injected stru
 		// Receipt verdicts in their own namespace.
 		expect(markdown).toContain("verification receipts: 0 total — 0 verified, 0 unverified, 0 unavailable, 0 unknown")
 		expect(markdown).toContain("separate from obligations")
-		// The distribution is ACTUALLY shown when the footer refers to it.
-		expect(markdown).toContain("round distribution (most expensive first): root [verified] 3")
+		// The distribution is ACTUALLY shown when the footer refers to it — inside the
+		// literal (inline-code) context that keeps ledger-controlled identifiers from
+		// becoming Markdown structure (ADDENDUM A / W2.4).
+		expect(markdown).toContain("round distribution (most expensive first): `root [verified] 3`")
 		expect(markdown).toContain("not provider requests")
 	})
 })

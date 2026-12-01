@@ -1,0 +1,95 @@
+(node:92587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:92605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92609) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/SdkController.task-telemetry-wiring.test.ts (6 tests) 9ms
+ ❯ src/sdk/sdk-session-event-coordinator.test.ts (29 tests | 2 failed) 17ms
+     ✓ translates and emits session messages, then posts state 3ms
+     ✓ filters late completion messages after cancellation 0ms
+     ✓ ignores stale events from inactive sessions 0ms
+     ✓ marks turns complete through the session lifecycle 0ms
+     ✓ posts state on turn end even when the turn-complete event carries NO messages 1ms
+     ✓ resolves the turn phase to 'error' when the turn surfaced a provider error 0ms
+     ✓ marks a submitted queued prompt as a new streaming turn 0ms
+     ✓ posts state for queued prompt turn start even when no transcript message is emitted 0ms
+     ✓ does NOT override the phase on a turn-complete straggler from an already-cancelled session 0ms
+     ✓ resolves the phase when a queued turn completes after its running flag was clobbered 0ms
+     ✓ updates task usage when the active session has a start result 0ms
+     ✓ zeros usage and api request message cost for free Cline models 0ms
+     ✓ leaves mistake-limit recovery to the SDK callback instead of mutating tool-error events 0ms
+     ✓ captures provider failure telemetry for SDK agent errors 0ms
+     ✓ does not capture provider failure telemetry for SDK agent errors without an error payload 0ms
+     ✓ does not capture provider failure telemetry for recoverable error events (mistake notices) 0ms
+     ✓ captures provider failure telemetry when the SDK finishes a turn with reason error 0ms
+     ✓ CRA02-coord: done with no committed terminal response DOES promote to awaiting_followup (liveness-corrected) 0ms
+     ✓ CRA02-coord-translator-committed: DOES promote to awaiting_followup when the translator committed a terminal completion_result 0ms
+     ✓ CRA03-coord: attemptCompletionSeen but no committed terminal response yields awaiting_followup (liveness-corrected, post-CPL04) 0ms
+     ✓ CPL01: done with no terminal response / no attempt-completion / no error transitions to awaiting_followup (liveness) 0ms
+     × CPL02: done with committed terminal response AND attempt-completion transitions to completed (control: completion-tool path) 3ms
+     ✓ CPL03: done with committed terminal response but NO attempt-completion transitions to awaiting_followup (structural/synthetic control) 0ms
+     ✓ CPL04: done with attempt-completion declared but NO committed terminal response yields awaiting_followup (liveness, symmetric to CPL01) 0ms
+     ✓ CPL05: done with error transitions to error (conservation) 0ms
+     × OWN01 RED: bare done + no terminal commit + no attempt_completion + no user-yield authority MUST NOT yield to awaiting_followup 1ms
+     ✓ T2-EXT01-A: terminal-push capture records (true, true); new-turn capture records (false, false); first is immutable 2ms
+     ✓ T2-EXT01-B: when only attempt_completion is observed (no terminal commit), terminal-push records (true, false) 0ms
+     ✓ T2-EXT01-C: a new-turn boundary reset is visible in the NEXT push only (first is immutable) 0ms
+stderr | src/sdk/SdkController.test.ts > SDK remote-config coordination > posts the current remote-config revision to the webview
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/SdkController.test.ts (44 tests) 25ms
+ ✓ src/sdk/sdk-task-control-coordinator.test.ts (24 tests) 120ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdk-session-event-coordinator.test.ts > SdkSessionEventCoordinator > CPL02: done with committed terminal response AND attempt-completion transitions to completed (control: completion-tool path)
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'completed', undefined, Any<String> ]
+
+Number of calls: 0
+
+ ❯ src/sdk/sdk-session-event-coordinator.test.ts:640:32
+    638|   await coordinator.handleSessionEvent(event)
+    639|
+    640|   expect(options.setTurnPhase).toHaveBeenCalledWith("completed", undef…
+       |                                ^
+    641|  })
+    642|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/sdk-session-event-coordinator.test.ts > SdkSessionEventCoordinator > OWN01 RED: bare done + no terminal commit + no attempt_completion + no user-yield authority MUST NOT yield to awaiting_followup
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/sdk-session-event-coordinator.test.ts:825:5
+    823|   expect(
+    824|    (options.setTurnPhase as ReturnType<typeof vi.fn>)!.mock.calls.some…
+    825|   ).toBe(false)
+       |     ^
+    826|  })
+    827| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 101 passed (103)
+   Start at  14:19:59
+   Duration  4.79s (transform 8.57s, setup 8.53s, import 5.80s, tests 171ms, environment 0ms)
+

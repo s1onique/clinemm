@@ -50,6 +50,18 @@ export const TWL_TELEMETRY_REASON_SNAPSHOT_MISSING = "no committed ledger snapsh
 export const TWL_TELEMETRY_REASON_SNAPSHOT_INVALID = "the ledger snapshot for this session is not valid committed ledger state"
 export const TWL_TELEMETRY_REASON_SNAPSHOT_UNREADABLE = "the ledger snapshot for this session could not be read"
 /**
+ * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (ADDENDUM A / W2.2): the
+ * snapshot passed the committed-state predicate but the PROJECTION of it failed.
+ *
+ * This is a distinct failure from an unreadable snapshot, and it is deliberately
+ * still `unavailable`: a snapshot the consumer cannot project yields NO
+ * accounting facts, so the footer must say so rather than disappear (a lost
+ * footer is indistinguishable from a positively disabled TWL) or degrade to
+ * zeros. The projection is not repaired here — a projection that cannot state
+ * the contract must not state a partial one.
+ */
+export const TWL_TELEMETRY_REASON_PROJECTION_FAILED = "the ledger snapshot for this session could not be projected"
+/**
  * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2/D): TWL is KNOWN to be
  * required for this session, but no binding (and therefore no snapshot) is
  * present. This is a positive "required and absent", NOT a disabled feature.
@@ -123,7 +135,17 @@ export function resolveTerminalTelemetryAvailability(request: TWLTerminalTelemet
 	if (!valid) {
 		return { kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_INVALID }
 	}
-	return { kind: "available", projection: projectTerminalTelemetry(snapshot) }
+	// ADDENDUM A / W2.2: validity does NOT imply projectability. A v2 payload that
+	// predates a field the projection states (e.g. `completionPolicy`) is valid
+	// committed state that the projection cannot render. Letting that exception
+	// escape would lose the footer entirely and, on the publication path, could
+	// change the task's outcome — so the boundary converts it into the honest
+	// `unavailable` answer instead. Nothing is fabricated and nothing is repaired.
+	try {
+		return { kind: "available", projection: projectTerminalTelemetry(snapshot) }
+	} catch {
+		return { kind: "unavailable", reason: TWL_TELEMETRY_REASON_PROJECTION_FAILED }
+	}
 }
 
 /**
@@ -210,7 +232,19 @@ export function renderTerminalTelemetryFooter(
 	if (distribution.entries.length > 0) {
 		// The entries are actually RENDERED — the statement below only claims what
 		// is really shown (W3: never say a distribution is shown when it is not).
-		const shown = distribution.entries.map((entry) => `${entry.itemId} [${entry.state}] ${entry.chargedRounds}`).join("; ")
+		//
+		// ADDENDUM A / W2.4: every entry is rendered inside ONE inline-code span.
+		// This is the LITERAL rendering context: a ledger-controlled item id cannot
+		// become a live GFM autolink, Markdown emphasis, an image or a link, because
+		// a code span's content is not parsed. `sanitizeTelemetryText` already
+		// rewrites the backtick, so the span cannot be closed from inside, and the
+		// remaining escapes it introduces are the only visible consequence — a
+		// hostile identifier shows its escaped form rather than becoming interactive.
+		// A literal context is preferred over teaching the escaping layer to defeat
+		// every Markdown construct one at a time.
+		const shown = distribution.entries
+			.map((entry) => `\`${entry.itemId} [${entry.state}] ${entry.chargedRounds}\``)
+			.join("; ")
 		lines.push(`- round distribution (most expensive first): ${shown}`)
 	}
 	if (distribution.aggregatedItemCount > 0) {

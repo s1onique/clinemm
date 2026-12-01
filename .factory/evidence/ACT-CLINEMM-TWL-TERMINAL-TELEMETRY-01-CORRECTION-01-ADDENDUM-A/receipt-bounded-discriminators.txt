@@ -1,0 +1,89 @@
+(node:92160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:92187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92190) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/task-work-ledger/terminal-telemetry-projection.test.ts (16 tests) 7ms
+ ✓ src/sdk/task-work-ledger/terminal-telemetry-report.test.ts (11 tests) 5ms
+stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry at the real completion-authorization seam > attaches exactly one footer whose revision and counts match the committed snapshot
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry at the real completion-authorization seam > never publishes a second footer when the same row is promoted again or the history is restored
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry on unsuccessful and restored outcomes > attaches explicitly incomplete telemetry to a real non-terminal ledger without mutating it (W3)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry on unsuccessful and restored outcomes > re-derives the identical footer after the binding is restored (restored-report path)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts > terminal telemetry on unsuccessful and restored outcomes > re-derives the identical footer after the binding is restored (restored-report path)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-telemetry-completion-report.integration.test.ts (4 tests) 159ms
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > A/B — successful publication keeps exactly one footer from the committed revision > states verified/attested/withdrawn/outstanding/blocked as distinct obligations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > publishes the ledger of the session that INITIATED the cancellation, not of the session active later
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > publishes the ledger of the session that INITIATED the cancellation, not of the session active later
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > F — actual cancellation publication carries incomplete telemetry > stamps the cancel row from the committed ledger and preserves the captured revision after disposal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > invalidates the captured snapshot when a NEW binding replaces it under the SAME session id
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > G — actual terminal failure publication carries incomplete telemetry > stamps the host's own api_req_failed row through the real event path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.1 — delayed publication conserves the SUBJECT and the APPLICABLE revision > invalidates the captured snapshot when a NEW binding replaces it under the SAME session id
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > H/K — pause/resume and message-history restoration > reopening a task appends a resume ask with NO fabricated terminal telemetry
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.2 — a snapshot failure at the publication boundary never loses the footer > publishes UNAVAILABLE telemetry with NULL counts and preserves the runtime outcome
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > I — session identity is bound to the actual subject > cannot attach another session's ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.2 — a snapshot failure at the publication boundary never loses the footer > keeps the runtime outcome intact when the failure happens on the real publication path
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts > J — repeated publication does not accumulate or drift > re-renders byte-identical footers and never stacks them
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.3 — the persisted reader and the restored report survive a live-ledger advance > preserves the ORIGINAL revision and bytes after the live ledger moves on
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-telemetry-terminal-outcome.integration.test.ts (14 tests) 296ms
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.5 — only genuinely terminal abnormal outcomes are stamped as failures > does not fabricate a terminal failure from a RECOVERABLE error
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts > W2.5 — only genuinely terminal abnormal outcomes are stamped as failures > publishes ABORTED — never FAILED — for a paused (cancelled) run
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-telemetry-bounded-discriminators.correction01.test.ts (10 tests) 368ms
+
+ Test Files  5 passed (5)
+      Tests  55 passed (55)
+   Start at  14:19:53
+   Duration  3.48s (transform 8.59s, setup 11.21s, import 2.02s, tests 834ms, environment 0ms)
+
