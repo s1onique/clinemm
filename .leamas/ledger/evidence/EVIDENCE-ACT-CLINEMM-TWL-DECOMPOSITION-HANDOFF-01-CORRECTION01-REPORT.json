@@ -7,10 +7,10 @@
   "sha256": "f21859a51f2cbae425970c9a6940f2c9f70cdc03f8073cded30310877be5dee4",
   "item_id": "EPIC-CLINEMM-IECR/REC-06",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "CORRECTION-01 ACT document: W1-W6 findings, corrections, conservation controls and the exact-to-exact qualification record",
   "byte_size": 17454,
   "source_head": "fe8f2424a4aa2da6aa3805f81f793edac150ca08",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "CORRECTION-01 ACT document: W1-W6 findings, corrections, conservation controls and the exact-to-exact qualification record"
 }

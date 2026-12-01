@@ -186,7 +186,7 @@ title and a path only, with no digest, no size and no execution subject.
   | Artifact | Execution subject (`source_head`) |
   | --- | --- |
   | `01-w1-red-against-unrepaired-kernel.txt` | ENTRY_HEAD `5bcd1b756` — the **unrepaired** kernel `9d714565…`; NOT the corrected source, NOT the publication HEAD |
-  | `02-w5-ablation-necessity.txt` | the corrected-source **ablation** subject (kernel `0a6297e4…`, `if handoff && False`) |
+  | `02-w5-ablation-necessity.txt` | the corrected-source **ablation** subject (`if handoff && False`), kernel `a628cf9b…`; it has no commit of its own and is identified by that digest |
   | `03-w2-w3-w4-green.txt` | the corrected-source **GREEN** subject (kernel `0a6297e4…`) |
   | `04` … `11` | the corrected-source GREEN subject each was executed against |
   | `00-source-identity.txt`, ACT report | review/publication metadata; `publication_head` recorded separately |

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01-REPORT-FINAL",
+  "kind": "file",
+  "title": "CORRECTION-01 ACT document (final)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01.md",
+  "sha256": "70f930194e0f75268bd4516c808a1165012a2cc540ee442137dbe96f4e97889a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Final CORRECTION-01 ACT document: W1-W6 findings, corrections, conservation controls, exact qualification record and the dogfood-08 packaging handoff",
+  "byte_size": 17516,
+  "source_head": "fe8f2424a4aa2da6aa3805f81f793edac150ca08",
+  "verified": true
+}
