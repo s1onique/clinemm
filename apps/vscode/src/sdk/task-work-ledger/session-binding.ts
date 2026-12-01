@@ -188,11 +188,16 @@ export class TaskWorkLedgerSessionBinding {
 }
 
 /**
- * Open the ledger for a session, or return `null` when TWL is not opted in.
+ * Open the ledger for a session, or return `null` when TWL is not requested.
  */
 export async function openTaskWorkLedgerForSession(
 	options: TWLSessionBindingOptions,
 ): Promise<TaskWorkLedgerSessionBinding | null> {
+	// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01: callers that own the activation decision
+	// (the identity boundary and the session config builder) pass `enabled` from the
+	// EFFECTIVE execution policy. The fallback is the pure ENVIRONMENT answer, which
+	// is only correct for a caller with no model identity — a model default is never
+	// guessed here.
 	const enabled = options.enabled ?? isTaskWorkLedgerEnabled()
 	if (!enabled) {
 		return null

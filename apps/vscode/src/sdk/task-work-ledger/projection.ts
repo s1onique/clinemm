@@ -13,19 +13,27 @@
  *     provider's cached prefix merely to change the active objective.
  */
 
+import { readSemanticAttestationEnvironmentOverride, readTaskWorkLedgerEnvironmentOverride } from "./activation-policy"
 import type { TWLProjectionJson } from "./elm-bridge"
 
 /** Hard bound on the derived projection (characters). */
 export const TWL_PROJECTION_MAX_CHARS = 1200
 
 /**
- * The explicit operator opt-in (same composition as the existing experimental
- * conventions, e.g. `CLINE_BOUNDED_OBJECTIVE_DOGFOOD`). TWL is OFF unless the
- * operator asks for it, so ordinary sessions keep the existing behaviour.
+ * The explicit operator opt-in for TWL.
+ *
+ * ACT-CLINEMM-TWL-MODEL-DEFAULTS-01: this is the ENVIRONMENT-level answer only —
+ * it is NOT the effective execution policy. A model-specific activation default
+ * can enable TWL without this switch, so any decision about whether an activation
+ * actually runs the ledger must go through `resolveEffectiveExecutionPolicy` /
+ * `resolveSessionExecutionPolicy` in `./activation-policy`.
+ *
+ * Kept (and kept compatible) because existing callers and dogfood tooling ask the
+ * pure environment question, and because a caller with no model identity resolves
+ * to exactly this answer.
  */
 export function isTaskWorkLedgerEnabled(): boolean {
-	const raw = process.env.CLINEMM_TASK_WORK_LEDGER
-	return typeof raw === "string" && (raw.trim() === "1" || raw.trim().toLowerCase() === "true")
+	return readTaskWorkLedgerEnvironmentOverride() === true
 }
 
 /**
@@ -42,8 +50,7 @@ export function isTaskWorkLedgerEnabled(): boolean {
  * stays outstanding — truthfully incomplete — instead of being attested.
  */
 export function isSemanticAttestationAuthorized(): boolean {
-	const raw = process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION
-	return typeof raw === "string" && (raw.trim() === "1" || raw.trim().toLowerCase() === "true")
+	return readSemanticAttestationEnvironmentOverride() === true
 }
 
 function truncate(value: string, limit: number): string {

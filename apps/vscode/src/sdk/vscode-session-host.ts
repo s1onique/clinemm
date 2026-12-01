@@ -434,6 +434,14 @@ export class VscodeSessionHost implements SdkSessionHost {
 					objective: inputWithRemoteConfig.prompt ?? null,
 					mode: currentMode === "plan" ? "plan" : "act",
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+					// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2): the EFFECTIVE
+					// provider/model identity this started session runs under —
+					// the SAME identity the session config builder resolved its
+					// execution policy from. Attachment therefore consumes the
+					// same effective policy (TWL enablement AND semantic
+					// attestation) the factory's R2 exclusion decision used.
+					providerId: inputWithRemoteConfig.config.providerId,
+					modelId: inputWithRemoteConfig.config.modelId,
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

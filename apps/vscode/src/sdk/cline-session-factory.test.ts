@@ -1785,3 +1785,73 @@ describe("updateHistoryItem", () => {
 		expect(result[1].id).toBe("task-old")
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2/W3-G/C) — model-specific execution
+// defaults at the PRODUCTION config seam.
+//
+// The R2 bounded-objective recovery and the Task Work Ledger are two competing
+// recovery architectures; exactly one may be attached to an activation. These
+// tests hold the REAL `buildSessionConfig` to that exclusion when the ledger is
+// activated by a MODEL DEFAULT rather than by an environment switch.
+// ---------------------------------------------------------------------------
+
+describe("buildSessionConfig — model-specific execution defaults (TWL)", () => {
+	const envKeys = ["CLINEMM_TASK_WORK_LEDGER", "CLINEMM_TWL_SEMANTIC_ATTESTATION", "CLINE_BOUNDED_OBJECTIVE_DOGFOOD"] as const
+	const previous: Record<string, string | undefined> = {}
+
+	beforeEach(() => {
+		for (const key of envKeys) {
+			previous[key] = process.env[key]
+			delete process.env[key]
+		}
+		// The predecessor R2 architecture is explicitly requested in every case.
+		process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD = "1"
+	})
+
+	afterEach(() => {
+		for (const key of envKeys) {
+			const value = previous[key]
+			if (value === undefined) delete process.env[key]
+			else process.env[key] = value
+		}
+	})
+
+	it("G — a model-default TWL activation keeps R2 excluded for a fresh task", async () => {
+		mocks.stateManager.getApiConfiguration.mockReturnValue({
+			actModeApiProvider: "minimax",
+			actModeApiModelId: "MiniMax-M3.1-Flash",
+			minimaxApiKey: "minimax-test-key",
+		} as any)
+
+		const config = await buildSessionConfig({ cwd: "/tmp/workspace", prompt: "Add the amount parser" })
+
+		expect(config.providerId).toBe("minimax")
+		expect(config.modelId).toBe("MiniMax-M3.1-Flash")
+		// ONE recovery architecture: the R2 key is ABSENT because TWL owns this
+		// activation's engineering authority.
+		expect(config.boundedObjectivePolicy).toBeUndefined()
+		// The ledger's request-instruction composition is still installed.
+		expect(config.hooks?.beforeModel).toBeTypeOf("function")
+	})
+
+	it("keeps R2 available when the selected model has no execution defaults", async () => {
+		const config = await buildSessionConfig({ cwd: "/tmp/workspace", prompt: "Add the amount parser" })
+
+		expect(config.providerId).toBe("anthropic")
+		expect(config.boundedObjectivePolicy).toBeDefined()
+	})
+
+	it("C — an explicit environment disable restores R2 for the same model", async () => {
+		process.env.CLINEMM_TASK_WORK_LEDGER = "0"
+		mocks.stateManager.getApiConfiguration.mockReturnValue({
+			actModeApiProvider: "minimax",
+			actModeApiModelId: "MiniMax-M3.1-Flash",
+			minimaxApiKey: "minimax-test-key",
+		} as any)
+
+		const config = await buildSessionConfig({ cwd: "/tmp/workspace", prompt: "Add the amount parser" })
+
+		expect(config.boundedObjectivePolicy).toBeDefined()
+	})
+})

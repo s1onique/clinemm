@@ -695,6 +695,16 @@ export async function loginOpenAICodex(): Promise<OAuthCredentials> {
 	return {}
 }
 
+// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W3): the REAL host execution-progress
+// classifier, re-exported from the sdk source.
+//
+// `buildSessionConfig` installs `executionStagnationPolicy.classifyToolCall` for
+// every ACT-mode session, so the stub alias must expose this symbol or EVERY
+// `buildSessionConfig` suite fails with "createHostExecutionProgressClassifier is
+// not a function" — which made the production config seam unqualifiable from
+// vitest. Re-exporting the real implementation (the same pattern as the other
+// trusted-internal aliases above) keeps the tested policy identical to production.
+export { createHostExecutionProgressClassifier } from "../../../../sdk/packages/core/src/extensions/tools/execution-progress-classifier"
 // ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
 // Re-export the real DefaultRuntimeBuilder so the load-bearing integration
 // test at apps/vscode/src/sdk/__tests__/seatbelt-yolo-completion-authority-integration01.red.test.ts
@@ -705,7 +715,6 @@ export async function loginOpenAICodex(): Promise<OAuthCredentials> {
 // re-export is the minimum additional surface to unlock the runtime
 // registration assertions (submit_and_exit tool + completionPolicy.requireCompletionTool).
 export { DefaultRuntimeBuilder } from "../../../../sdk/packages/core/src/runtime/orchestration/runtime-builder"
-
 // ACT-CLINEMM-EXTENSION-HOST-SESSION-LISTING-ALLOCATION-CAUSALITY01:
 // Re-export the session-listing causal-diagnostic sink surface
 // from the live source so the focused vitest suite

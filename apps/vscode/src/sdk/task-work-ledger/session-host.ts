@@ -23,6 +23,7 @@
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { Logger } from "@/shared/services/Logger"
+import { resolveSessionExecutionPolicy } from "./activation-policy"
 import type { TWLOpOutcome } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
@@ -34,7 +35,6 @@ import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
-import { isSemanticAttestationAuthorized, isTaskWorkLedgerEnabled } from "./projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
@@ -674,6 +674,18 @@ export interface TWLStartedSessionAttachInput {
 	readonly sessionsDir?: string
 	/** Authorized roots for host verification (the workspace). */
 	readonly workspaceRoots?: readonly string[]
+	/**
+	 * ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2): the EFFECTIVE provider/model identity
+	 * this activation runs under.
+	 *
+	 * These are the same values the session config builder resolved its execution
+	 * policy from, so both seams resolve the SAME effective policy for the same
+	 * activation without sharing mutable state. Omitted means "no model identity":
+	 * the policy then resolves from the environment alone, preserving the
+	 * pre-existing contract for direct/non-config callers.
+	 */
+	readonly providerId?: string | null
+	readonly modelId?: string | null
 }
 
 /**
@@ -712,7 +724,15 @@ export async function attachTaskWorkLedgerForStartedSession(
 		return null
 	}
 
-	const requested = isTaskWorkLedgerEnabled()
+	// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W1/W2): the EFFECTIVE execution policy for
+	// this activation. BOTH settings come from the ONE resolution authority, using
+	// the SAME effective provider/model identity the session config builder used —
+	// so the factory's R2 decision and this attachment can never disagree.
+	const policy = resolveSessionExecutionPolicy(sessionId, {
+		providerId: input.providerId,
+		modelId: input.modelId,
+	})
+	const requested = policy.taskWorkLedger.enabled
 	const sessionsDir = input.sessionsDir ?? resolveSessionDataDir()
 	const inspector = new SidecarTWLSnapshotStore(sessionsDir)
 	let expected = false
@@ -743,7 +763,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// execution. A semantic root objective (no machine-checkable condition) is
 		// only attestation-eligible when the dogfood policy authorizes it; a
 		// machine-checkable condition always requires host verification.
-		const completionPolicy = isSemanticAttestationAuthorized()
+		const completionPolicy = policy.semanticAttestation.enabled
 			? TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
 			: TWL_POLICY_HOST_VERIFICATION_ONLY
 		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W2): the
@@ -797,7 +817,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 		})
 		requirement.set(sessionId, {
 			required: true,
-			reason: expected ? "durable_ledger_present" : "operator_opt_in",
+			reason: expected
+				? "durable_ledger_present"
+				: policy.taskWorkLedger.source === "environment"
+					? "operator_opt_in"
+					: "execution_policy_default",
 		})
 		return binding
 	} catch (error) {

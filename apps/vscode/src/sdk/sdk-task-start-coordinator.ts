@@ -29,7 +29,11 @@ import { createTaskProxy, type TaskProxy } from "./task-proxy"
 // registered for the ledger at the authoritative session-id allocation point.
 // `start()` never carries the prompt (the first turn is sent by `send()`), so
 // this is the first seam at which the identity and the objective are both known.
-import { isTaskWorkLedgerEnabled } from "./task-work-ledger/projection"
+// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2): the decision uses the EFFECTIVE
+// execution policy for this session's provider/model identity (not the raw
+// environment switch), and the SAME policy is bound to the allocated session id
+// so the identity boundary consumes exactly this decision.
+import { bindSessionExecutionPolicy, resolveEffectiveExecutionPolicy } from "./task-work-ledger/activation-policy"
 import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
@@ -278,6 +282,18 @@ export class SdkTaskStartCoordinator {
 				)
 
 				taskSessionId = config.sessionId?.trim() || createSessionId()
+				// ACT-CLINEMM-TWL-MODEL-DEFAULTS-01 (W2): the gate below is the
+				// EFFECTIVE execution policy for this session's provider/model
+				// identity (the same identity the config was built for), and the
+				// resolved policy is BOUND to the allocated session id so the
+				// identity boundary consumes exactly this decision instead of
+				// resolving a second, potentially divergent one.
+				const executionPolicy = resolveEffectiveExecutionPolicy({
+					providerId: config.providerId,
+					modelId: config.modelId,
+				})
+				bindSessionExecutionPolicy(taskSessionId, executionPolicy)
+
 				// ACT-CLINEMM-TWL-LIVE-ACTIVATION-DISCRIMINATOR-01 (W5):
 				// Hand the task text to the ledger module now that the
 				// authoritative identity exists. The identity boundary inside
@@ -287,7 +303,7 @@ export class SdkTaskStartCoordinator {
 				// ledger never appears and completion is held). Only registered
 				// when the operator opted in, so ordinary sessions carry no
 				// ledger state at all.
-				if (isTaskWorkLedgerEnabled() && prompt?.trim()) {
+				if (executionPolicy.taskWorkLedger.enabled && prompt?.trim()) {
 					registerTaskWorkLedgerObjective(taskSessionId, prompt)
 				}
 				// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: CONSUME the
