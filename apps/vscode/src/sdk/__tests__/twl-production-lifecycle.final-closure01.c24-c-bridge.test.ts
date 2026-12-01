@@ -35,7 +35,7 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
+import type { AgentMessage, AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -252,6 +252,7 @@ import {
 	disposeTaskWorkLedgerBinding,
 	feedTaskWorkLedgerRuntimeRound,
 	getTaskWorkLedgerBinding,
+	selectContinuationTarget,
 	TASK_WORK_LEDGER_TOOL_NAME,
 } from "../task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "../task-work-ledger/snapshot-store"
@@ -279,11 +280,22 @@ export function parseAmount(raw: string): number {
 interface Harness {
 	readonly host: LocalRuntimeHost
 	readonly model: ScriptedModel
-	readonly events: Array<{ sessionId: string; event: { type: string; iteration?: number } }>
+	readonly events: Array<{
+		sessionId: string
+		event: { type: string; iteration?: number; snapshot?: { runId?: string } }
+	}>
 	readonly roundPromises: Array<Promise<unknown>>
 	readonly workspace: string
 	readonly sessionsDir: string
 	readonly hookTrace: Array<{ sessionId?: string; hasControl: boolean }>
+}
+
+/** One canonical `turn-started`, observed before the ledger consumes it. */
+interface TurnStartedObservation {
+	readonly sessionId: string
+	readonly iteration: number
+	/** The runtime's OWN run identity (`snapshot.runId`). */
+	readonly runId: string | undefined
 }
 
 const envSnapshot = {
@@ -304,7 +316,11 @@ async function settle(promises: Array<Promise<unknown>>): Promise<void> {
 
 async function buildHarness(
 	decide: (request: AgentModelRequest, call: number) => AgentModelEvent[],
-	options: { readonly ledger?: boolean } = {},
+	options: {
+		readonly ledger?: boolean
+		/** Observe each canonical `turn-started` BEFORE the ledger consumes it. */
+		readonly onTurnStarted?: (observation: TurnStartedObservation) => void
+	} = {},
 ): Promise<Harness> {
 	const withLedger = options.ledger ?? true
 	const workspace = path.join(isolationDir, "workspace")
@@ -391,10 +407,16 @@ async function buildHarness(
 	const events: Harness["events"] = []
 	const roundPromises: Array<Promise<unknown>> = []
 	created.subscribeRuntimeEvents((sessionId, event) => {
-		const typed = event as { type: string; iteration?: number }
+		const typed = event as { type: string; iteration?: number; snapshot?: { runId?: string } }
 		events.push({ sessionId, event: typed })
 		if (typed.type === "turn-started" && typeof typed.iteration === "number") {
-			roundPromises.push(Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, typed.iteration)))
+			// ACT-CLINEMM-TWL-FVOR-01 (Q2): the runtime's OWN run identity, exactly
+			// as the production subscription passes it
+			// (`canonical-event-subscription.ts` -> `event.snapshot?.runId`). Turn
+			// ordinals are the runtime's own; nothing here supplies one.
+			const runId = typeof typed.snapshot?.runId === "string" ? typed.snapshot.runId : undefined
+			options.onTurnStarted?.({ sessionId, iteration: typed.iteration, runId })
+			roundPromises.push(Promise.resolve(feedTaskWorkLedgerRuntimeRound(sessionId, typed.iteration, runId)))
 		}
 	})
 	host = created
@@ -727,14 +749,15 @@ describe("ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4", () => {
 		// so the cached prefix is untouched and the cost is cache-read, not a
 		// displaced prefix.
 		for (const request of requests) {
-			const messages = request.messages as Array<{
-				role: string
-				content?: Array<{ type?: string; text?: string }>
-			}>
+			// ACT-CLINEMM-TWL-FVOR-01 (Q3): `AgentModelRequest.messages` is the
+			// canonical `readonly AgentMessage[]`. The previous structural cast
+			// was unsound (TS2352: neither type sufficiently overlaps) and a cast
+			// cannot conserve the readonly contract. The canonical type is used
+			// directly and each part is narrowed by its discriminant, so the
+			// read is exactly as wide as the producer's declaration.
+			const messages: readonly AgentMessage[] = request.messages
 			const lastMessage = messages[messages.length - 1]
-			const lastText = (lastMessage?.content ?? [])
-				.map((part) => (part?.type === "text" ? String(part.text ?? "") : ""))
-				.join("\n")
+			const lastText = (lastMessage?.content ?? []).map((part) => (part.type === "text" ? part.text : "")).join("\n")
 			const anywhere = textOf[requests.indexOf(request)]
 			if (anywhere.includes("[TWL ACTIVE OBJECTIVE]")) {
 				expect(lastText).toContain("[TWL ACTIVE OBJECTIVE]")
@@ -854,7 +877,154 @@ describe("ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4", () => {
 		// The prefix is untouched: the append never displaces the cached prefix.
 		expect(JSON.stringify(appended.slice(0, request.messages.length))).toBe(JSON.stringify(request.messages))
 	}, 120_000)
+
+	// ACT-CLINEMM-TWL-FVOR-01 (Q2) — ACTUAL CONNECTED MULTI-RUN RECOVERY.
+	//
+	// Extends THIS witness (real `buildSessionConfig` -> real `SessionRuntime` ->
+	// real `AgentRuntime` -> real `LocalRuntimeHost`) with the shape the live
+	// dogfood session recorded, and with the run identities the RUNTIME
+	// generates. Nothing here supplies a turn ordinal by hand: every
+	// `turn-started` the ledger consumes comes from an ordinary `runTurn`, and the
+	// round identity / grace observation uses the runtime's own
+	// `(snapshot.runId, snapshot.iteration)`.
+	//
+	// run 1: decompose, produce a real artifact that does NOT satisfy the
+	//        machine-checkable condition, ask the host, get `unverified`, and stop
+	//        selecting. The boundary is now OPEN. Run 1 is interrupted after TWO
+	//        ordinary ownerless turns — deliberately not enough to elapse the
+	//        three-turn grace.
+	// run 2: the grace elapses ACROSS the run boundary, the host continues the
+	//        outstanding eligible item, the ACTIVE OBJECTIVE reaches the
+	//        provider-bound request, accounting resumes on the recovered quantum,
+	//        the corrected artifact is really verified and the same durable task
+	//        reaches terminal completion.
+	it("recovers ownership across TWO ordinary runtime runs and completes the same durable task", async () => {
+		let hostRef: LocalRuntimeHost | undefined
+		const workspace = path.join(isolationDir, "workspace")
+		const policy = makeRecoveryPolicy(workspace)
+
+		let ownerlessInRun1 = 0
+		let interrupted = false
+		const harness = await buildHarness((request, call) => policy.decide(request, call), {
+			onTurnStarted: ({ sessionId }) => {
+				if (interrupted) return
+				const binding = getTaskWorkLedgerBinding(sessionId)
+				if (!binding) return
+				const model = binding.coordinator.model()
+				if (model.status.kind !== "initialized") return
+				// Only the boundary the UNSUCCESSFUL RECEIPT produced is of interest:
+				// the bootstrap window before the breakdown is a different boundary.
+				const impl = model.items.find((item) => item.itemId === "impl")
+				if (!impl || impl.receipts.length === 0) return
+				if (model.activeItemId !== null) {
+					ownerlessInRun1 = 0
+					return
+				}
+				ownerlessInRun1 += 1
+				if (ownerlessInRun1 === 2) {
+					interrupted = true
+					void hostRef?.abort(sessionId, "fvor01_run1_boundary_hold")
+				}
+			},
+		})
+		hostRef = harness.host
+
+		// ---- RUN 1: the unsuccessful verification, then an open boundary ----
+		const run1WallClock = setTimeout(() => {
+			void hostRef?.abort(SESSION_ID, "fvor01_run1_wall_clock")
+		}, 20_000)
+		try {
+			await harness.host.runTurn({ sessionId: SESSION_ID, prompt: OBJECTIVE }).catch(() => undefined)
+			await settle(harness.roundPromises)
+		} finally {
+			clearTimeout(run1WallClock)
+		}
+		expect(interrupted, "run 1 never reached an ownerless boundary").toBe(true)
+
+		const binding = getTaskWorkLedgerBinding(SESSION_ID)
+		expect(binding).not.toBeNull()
+		const bound = binding as NonNullable<typeof binding>
+		const afterRun1 = bound.coordinator.model()
+		const implAfterRun1 = afterRun1.items.find((item) => item.itemId === "impl")
+		// The verification really failed and the obligation is conserved.
+		expect(implAfterRun1?.receipts.map((receipt) => receipt.verdict)).toEqual(["unverified"])
+		expect(implAfterRun1?.state).not.toBe("verified")
+		expect(afterRun1.activeItemId).toBeNull()
+		expect(selectContinuationTarget(afterRun1)).not.toBeNull()
+		const chargedAfterRun1 = implAfterRun1?.chargedRoundIds.length ?? 0
+		expect(chargedAfterRun1).toBeGreaterThan(0)
+		const turnStartsAfterRun1 = harness.events.filter((entry) => entry.event.type === "turn-started").length
+
+		// ---- RUN 2: an ordinary follow-up request, its OWN run identity ----
+		const run2WallClock = setTimeout(() => {
+			void hostRef?.abort(SESSION_ID, "fvor01_run2_wall_clock")
+		}, 60_000)
+		let result: unknown
+		try {
+			result = await harness.host.runTurn({
+				sessionId: SESSION_ID,
+				prompt: "Continue the outstanding work.",
+			})
+			await settle(harness.roundPromises)
+		} finally {
+			clearTimeout(run2WallClock)
+		}
+
+		// The ACTUAL runtime terminal result.
+		expect((result as { finishReason?: string }).finishReason).toBe("completed")
+
+		const ledger = bound.coordinator.model()
+		const impl = ledger.items.find((item) => item.itemId === "impl")
+		const docs = ledger.items.find((item) => item.itemId === "docs")
+		const root = ledger.items.find((item) => item.itemId === "root")
+
+		// 1. The host's bounded continuation really happened, and the model was
+		// told about it and about the objective it is now executing.
+		expect(policy.state.sawContinuationNotice).toBe(true)
+		expect(policy.state.recoveredObjective).toBe(true)
+		const providerText = harness.model.requests.map((request) => requestText(request))
+		expect(
+			providerText.some((text) => /\[TWL ACTIVE OBJECTIVE\][\s\S]*Active item: impl/.test(text)),
+			"the recovered objective never reached a provider-bound request",
+		).toBe(true)
+
+		// 2. Resumed accounting, keyed by the RUNTIME'S OWN second-run identity.
+		const run2RunIds = new Set(
+			harness.events
+				.filter((entry) => entry.event.type === "turn-started")
+				.slice(turnStartsAfterRun1)
+				.map((entry) => entry.event.snapshot?.runId)
+				.filter((runId): runId is string => typeof runId === "string" && runId.length > 0),
+		)
+		expect(run2RunIds.size).toBeGreaterThan(0)
+		const chargedIds = impl?.chargedRoundIds ?? []
+		expect(chargedIds.length).toBeGreaterThan(chargedAfterRun1)
+		expect(
+			chargedIds.some((roundId) => [...run2RunIds].some((runId) => roundId.includes(`:run:${runId}:`))),
+			`no round was charged with a second-run identity: rounds=${chargedIds.join(",")} runs=${[...run2RunIds].join(",")}`,
+		).toBe(true)
+		expect(new Set(chargedIds).size).toBe(chargedIds.length)
+
+		// 3. The unsuccessful receipt is CONSERVED and the success is a DISTINCT
+		// receipt: no substitution and no duplicate settlement.
+		expect(impl?.receipts.map((receipt) => receipt.verdict)).toEqual(["unverified", "verified"])
+		expect(impl?.state).toBe("verified")
+		expect(docs?.state).toBe("attested")
+		expect(root?.state).toBe("attested")
+
+		// 4. The ledger reached its OWN terminal disposition.
+		expect(ledger.status.kind).toBe("terminal")
+		expect(ledger.status.disposition).toBe("completed")
+
+		// 5. Runtime, committed ledger and the durable sidecar agree.
+		const durable = new SidecarTWLSnapshotStore(harness.sessionsDir).read(SESSION_ID)
+		expect(durable?.revision).toBe(ledger.revision)
+		expect(durable?.status.kind).toBe("terminal")
+		expect(durable?.status.disposition).toBe("completed")
+		expect(durable?.items.find((item) => item.itemId === "impl")?.state).toBe("verified")
+	}, 120_000)
 })
+
 function makePolicy(workspace: string) {
 	const modulePath = path.join(workspace, MODULE_NAME)
 	const state = { checkpoints: 0, sawYieldNotice: false, artifactRequested: false }
@@ -945,6 +1115,158 @@ function makePolicy(workspace: string) {
 				return twl({ operation: "request_verification", itemId: "root", expectedRevision: revision })
 			}
 			return stopWith("implementation and documentation obligations resolved")
+		},
+	}
+	return policy
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TWL-FVOR-01 (Q2) — the multi-run recovery policy.
+// ---------------------------------------------------------------------------
+
+const RECOVERY_MODULE_NAME = "amount-parser-recovery.ts"
+
+/**
+ * A REAL artifact that does NOT satisfy the machine-checkable condition: the
+ * required `throw new RangeError` marker is absent, so the host verifier can
+ * observe it and must answer `unverified`. No fallback, no substitution.
+ */
+const RECOVERY_INCOMPLETE_SOURCE = `export function parseAmount(raw: string): number {
+	return Number(raw)
+}
+`
+
+/**
+ * The scripted engineering policy for the two-run recovery witness.
+ *
+ * Like `makePolicy`, it decides ONLY from the ordinary information in the model
+ * request: the last ledger tool result, and the injected ledger contributions
+ * (the scheduling notice and the ACTIVE OBJECTIVE instruction). It never reads
+ * the coordinator, so "the objective was delivered" is proven by the request
+ * text, not by a mirror.
+ *
+ * Between the unsuccessful verification and the host's continuation it
+ * deliberately does NOT select: the question is whether the HOST recovers an
+ * owner across the run boundary.
+ */
+function makeRecoveryPolicy(workspace: string) {
+	const modulePath = path.join(workspace, RECOVERY_MODULE_NAME)
+	const state = {
+		wroteIncomplete: false,
+		wroteComplete: false,
+		requestedFirstVerification: false,
+		requestedSecondVerification: false,
+		sawContinuationNotice: false,
+		/** The objective reached the request AFTER the first failed attempt. */
+		recoveredObjective: false,
+		idleTurns: 0,
+	}
+	const policy = {
+		state,
+		modulePath,
+		decide(request: AgentModelRequest, _call: number): AgentModelEvent[] {
+			const text = requestText(request)
+			if (/bounded scheduling grace elapsed/i.test(text)) state.sawContinuationNotice = true
+			const objectivePresent = /\[TWL ACTIVE OBJECTIVE\][\s\S]*Active item: impl/.test(text)
+			// Only an objective delivered AFTER the unsuccessful attempt can be the
+			// host's recovery of ownership; the earlier owned turns delivered one
+			// too, and that must not be mistaken for recovery.
+			if (state.requestedFirstVerification && objectivePresent) state.recoveredObjective = true
+
+			// A REAL artifact first, so the machine-checkable condition has
+			// something to observe — and it does not satisfy it yet.
+			if (!state.wroteIncomplete) {
+				state.wroteIncomplete = true
+				return callTool("editor", { path: modulePath, new_text: RECOVERY_INCOMPLETE_SOURCE })
+			}
+			const view = readLedgerView(request)
+			if (!view) return callTool(TASK_WORK_LEDGER_TOOL_NAME, { operation: "inspect", itemId: "root" })
+			const revision = view.revision
+			const twl = (input: Record<string, unknown>) => callTool(TASK_WORK_LEDGER_TOOL_NAME, input)
+
+			if (!view.items.impl || !view.items.docs) {
+				return twl({
+					operation: "propose_breakdown",
+					expectedRevision: revision,
+					parentItemId: "root",
+					items: [
+						{
+							itemId: "impl",
+							title: "deliver the parser implementation with the documented range contract",
+							verificationCondition: `structure:${modulePath}:export function parseAmount|throw new RangeError`,
+						},
+						{
+							itemId: "docs",
+							title: "explain the parser's rounding contract",
+							verificationCondition: SEMANTIC_DOCS_CONDITION,
+						},
+					],
+				})
+			}
+
+			// ---- the first attempt: select, then ask the host ----
+			if (!state.requestedFirstVerification) {
+				if (view.activeItemId === null) {
+					return twl({ operation: "select", itemId: "impl", expectedRevision: revision })
+				}
+				state.requestedFirstVerification = true
+				return twl({ operation: "request_verification", itemId: "impl", expectedRevision: revision })
+			}
+
+			const implResolved = view.items.impl.state === "verified" || view.items.impl.state === "attested"
+			if (!implResolved) {
+				// The model deliberately does NOT select during the recovery window.
+				state.idleTurns += 1
+				// Bounded: a witness must fail loudly, never loop for ever.
+				if (state.idleTurns > 40) return stopWith("recovery did not establish a usable execution owner")
+				if (!state.recoveredObjective) return twl({ operation: "inspect", itemId: "root" })
+				// The objective was delivered: the missing marker is produced through
+				// the REAL editor tool, then the host is asked again.
+				if (!state.wroteComplete) {
+					state.wroteComplete = true
+					// A REAL edit through the REAL editor tool: the incomplete body is
+					// replaced by the complete module.
+					return callTool("editor", {
+						path: modulePath,
+						old_text: RECOVERY_INCOMPLETE_SOURCE,
+						new_text: MODULE_SOURCE,
+					})
+				}
+				if (!state.requestedSecondVerification) {
+					state.requestedSecondVerification = true
+					return twl({ operation: "request_verification", itemId: "impl", expectedRevision: revision })
+				}
+				return twl({ operation: "inspect", itemId: "impl" })
+			}
+
+			// ---- the semantic child and the semantic root ----
+			if (view.items.docs.state !== "attested") {
+				if (view.items.docs.state === "awaiting_verification") {
+					return twl({
+						operation: "attest_completion",
+						itemId: "docs",
+						account:
+							"The module documentation states that minor units require exactly two decimal places and shows the padding rule.",
+						evidenceRefs: [modulePath],
+						expectedRevision: revision,
+					})
+				}
+				return twl({ operation: "request_verification", itemId: "docs", expectedRevision: revision })
+			}
+			if (view.items.root.state !== "attested") {
+				if (view.items.root.state === "awaiting_verification") {
+					return twl({
+						operation: "attest_completion",
+						itemId: "root",
+						account:
+							"Both mandatory children are dispositioned: the parser implementation is host-verified and the documentation obligation is attested against the module.",
+						evidenceRefs: [modulePath],
+						expectedRevision: revision,
+					})
+				}
+				return twl({ operation: "request_verification", itemId: "root", expectedRevision: revision })
+			}
+			return stopWith("obligations resolved after the host recovered execution ownership")
 		},
 	}
 	return policy

@@ -202,6 +202,27 @@ interface TWLSchedulingState {
 	 * after exactly the documented number of ordinary turns.
 	 */
 	ownerlessTurns: number
+	/**
+	 * ACT-CLINEMM-TWL-FVOR-01 (Q1) — OBSERVATION IDENTITY of the ordinary turns
+	 * already counted into the CURRENT ownerless boundary.
+	 *
+	 * `ownerlessTurns` is a count of ordinary turns, and a turn is identified by
+	 * the runtime's own observation identity — `(runId, iteration)`, exactly the
+	 * pair `roundIdentity` already uses to identify a chargeable round. Counting
+	 * DELIVERIES instead of OBSERVATIONS was wrong, because the delivery contract
+	 * is per-LISTENER, not per-observation: `AgentRuntime.emit()` fans out to
+	 * every entry of `this.listeners` (a `Set`) and
+	 * `LocalRuntimeHost.subscribeRuntimeEvents()` attaches one listener per
+	 * active session per subscription, so two live subscriptions for one session
+	 * deliver the SAME `turn-started` twice. Both deliveries reach this
+	 * session-keyed bookkeeping, so a re-delivered turn would have consumed grace
+	 * that no ordinary turn elapsed.
+	 *
+	 * The set is a per-boundary dedup, NOT a new ledger: bounded by construction
+	 * (`grace + 1` distinct identities, then the one automatic attempt clears it),
+	 * in memory only, never persisted, and never consulted by the kernel.
+	 */
+	ownerlessObservations: Set<string>
 	continuationAttempted: boolean
 	/**
 	 * How many scheduling boundaries this activation has CLOSED.
@@ -253,6 +274,7 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		notice: null,
 		baselineRevision: null,
 		ownerlessTurns: 0,
+		ownerlessObservations: new Set<string>(),
 		continuationAttempted: false,
 		boundaryOrdinal: 0,
 	}
@@ -272,6 +294,7 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 	// A new activation is a new scheduling history: no boundary, no automatic
 	// continuation, and the bootstrap boundary is again the first one.
 	state.ownerlessTurns = 0
+	state.ownerlessObservations.clear()
 	state.continuationAttempted = false
 	state.boundaryOrdinal = 0
 }
@@ -934,6 +957,7 @@ function observeCommittedOwnership(sessionId: string): void {
 	const state = schedulingState(sessionId)
 	if (state.ownerlessTurns > 0) state.boundaryOrdinal += 1
 	state.ownerlessTurns = 0
+	state.ownerlessObservations.clear()
 	state.continuationAttempted = false
 }
 
@@ -942,6 +966,8 @@ async function ensureInitialSchedulingOwner(
 	binding: TaskWorkLedgerSessionBinding,
 	/** The runtime's own turn ordinal; 1 is the first ordinary model turn. */
 	iteration: number,
+	/** The runtime's own run identity; `iteration` restarts at 1 in every run. */
+	runId?: string,
 ): Promise<void> {
 	if (!Number.isFinite(iteration) || iteration < 1) return
 	const state = schedulingState(sessionId)
@@ -958,6 +984,7 @@ async function ensureInitialSchedulingOwner(
 		// Nothing eligible: blocked, awaiting-verification or fully dispositioned
 		// work is NEVER resumed by scheduling.
 		state.ownerlessTurns = 0
+		state.ownerlessObservations.clear()
 		return
 	}
 	// A boundary begins when the quantum becomes ownerless and ends when an item
@@ -968,6 +995,22 @@ async function ensureInitialSchedulingOwner(
 	// at 1 for every `execute()`, so a boundary observed in an earlier run could
 	// never elapse again. A count is run-independent and cannot be escaped by
 	// staying busy, because only an owner stops it.
+	//
+	// ACT-CLINEMM-TWL-FVOR-01 (Q1): the count must advance once per OBSERVATION,
+	// not once per DELIVERY. A turn's identity is the runtime's own
+	// `(runId, iteration)` pair — the same pair that identifies a chargeable
+	// round — and the delivery contract is per-LISTENER, so the same event really
+	// can arrive twice (two live subscriptions over one local runtime). A repeat
+	// of an identity already counted by THIS boundary is therefore not a second
+	// ordinary turn: it grants no additional grace and triggers no attempt, and
+	// the previous delivery already evaluated this exact observation. Without a
+	// run identity there is no identity to conserve, so behaviour is unchanged
+	// for callers that cannot supply one.
+	const observationId = typeof runId === "string" && runId.length > 0 ? `${runId}#${iteration}` : null
+	if (observationId !== null && !state.continuationAttempted) {
+		if (state.ownerlessObservations.has(observationId)) return
+		state.ownerlessObservations.add(observationId)
+	}
 	if (state.ownerlessTurns === 0) state.continuationAttempted = false
 	state.ownerlessTurns += 1
 	// Bootstrap only: a checkpoint of the unowned root is the model DEMONSTRATING
@@ -984,6 +1027,10 @@ async function ensureInitialSchedulingOwner(
 		return
 	}
 	state.continuationAttempted = true
+	// Bounded by construction: once the ONE permitted attempt for this boundary
+	// has been made, no scheduling decision depends on the count any more, so the
+	// identity set is dropped rather than grown for the life of the boundary.
+	state.ownerlessObservations.clear()
 	const outcome = await binding.coordinator.selectItem(target, { runtimeOwnedScheduling: true })
 	if (outcome.kind === "committed") {
 		// The host now owns the quantum. Publish the fact AND the token: the
@@ -1128,7 +1175,7 @@ export function feedTaskWorkLedgerRuntimeRound(
 		// W3: establish an owner BEFORE charging. A turn that starts with no
 		// scheduling owner would otherwise be accounted to nobody, and the model
 		// could bypass execution accounting simply by never selecting.
-		await ensureInitialSchedulingOwner(sessionId, binding, iteration)
+		await ensureInitialSchedulingOwner(sessionId, binding, iteration, runId)
 		const active = binding.coordinator.model().activeItemId
 		// Same-turn observation: a continuation committed by `ensure` above is
 		// ownership NOW, even if the rest of this turn releases it again.
