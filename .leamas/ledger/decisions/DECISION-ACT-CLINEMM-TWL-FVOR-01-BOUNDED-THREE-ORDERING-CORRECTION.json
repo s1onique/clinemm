@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-TWL-FVOR-01-BOUNDED-THREE-ORDERING-CORRECTION",
+  "title": "Repair failed-verification ownership loss by three host orderings; Elm kernel unchanged",
+  "rationale": "The Elm consume_verification transition correctly returns the item to InProgress and clears the pending request, so the kernel is not defective. The defect is host transient bookkeeping in session-host.ts: (1) the continuation grace compared a per-session stored turn ordinal against the current run ordinal although execute() resets iteration every run; (2) continuationAttempted was cleared only from a later turn boundary, so ownership established and released inside one turn suppressed every later boundary; (3) roundIdentity was activation-scoped only, so a second run turn 1 collided with the first run turn 1 and the kernel refused it as a replay. Repair: a run-independent turn count, same-turn committed-ownership observation, and run-scoped round identity via turn-started snapshot.runId, byte-compatible when no runId is supplied. No new scheduler, reducer, lifecycle state, quantum change, assurance relaxation or prompt substitute.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

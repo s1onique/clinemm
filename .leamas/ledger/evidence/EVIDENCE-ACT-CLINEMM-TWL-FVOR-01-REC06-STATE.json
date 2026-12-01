@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-REC06-STATE",
+  "kind": "file",
+  "title": "REC-06 lifecycle in_progress acceptance pending at entry",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/02-rec06-state.txt",
+  "sha256": "222035b863b42287440435193b80a3dfc09f9fc450c34345c419cdae2c7445bb",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 140,
+  "verified": true
+}

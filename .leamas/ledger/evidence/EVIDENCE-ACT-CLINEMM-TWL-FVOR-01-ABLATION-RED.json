@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-RED",
+  "kind": "file",
+  "title": "Ablation receipt correction reverted reproduces exactly 3 RED and 7 controls pass",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/05-ablation-red-causal-correction-reverted.txt",
+  "sha256": "65fae3f5463b63e4d526d51fe2c14b0757551db39bdc48225632e0fe74efcf34",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 8359,
+  "verified": true
+}

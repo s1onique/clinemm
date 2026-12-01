@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-CONNECTED-BRIDGE",
+  "kind": "file",
+  "title": "9/9 connected real-host bridge witnesses GREEN",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/07-connected-bridge-witnesses.txt",
+  "sha256": "32bbe4ff1a4898c41d09caaee3707828f096ada2d3f2b7fb399515495c801270",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 7281,
+  "verified": true
+}

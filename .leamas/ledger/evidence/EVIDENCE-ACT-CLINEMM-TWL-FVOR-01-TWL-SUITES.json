@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-TWL-SUITES",
+  "kind": "file",
+  "title": "236/236 TWL suites GREEN after the correction",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/04-twlsuites-green.txt",
+  "sha256": "51c95e4bcda42b71e5b6742cfd6eac545c55848eb1deceb8b5c8e70d53c99e3e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 74116,
+  "verified": true
+}

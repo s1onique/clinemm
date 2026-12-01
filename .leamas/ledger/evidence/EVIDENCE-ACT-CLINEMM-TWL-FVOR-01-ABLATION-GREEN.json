@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-GREEN",
+  "kind": "file",
+  "title": "Correction restored 10/10 GREEN",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/06-ablation-green-correction-restored.txt",
+  "sha256": "d01419373958c882ba272cd487de54ccfed4afe95dca7afc61006ace03e35177",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 4831,
+  "verified": true
+}

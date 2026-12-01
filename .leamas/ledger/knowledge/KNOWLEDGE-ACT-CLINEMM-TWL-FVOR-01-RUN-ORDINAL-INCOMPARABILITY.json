@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNOWLEDGE-ACT-CLINEMM-TWL-FVOR-01-RUN-ORDINAL-INCOMPARABILITY",
+  "title": "TWL bounded-continuation grace must be a turn COUNT",
+  "summary": "AgentRuntime.execute() resets iteration to 0 on every run while TWL scheduling bookkeeping is per session, so comparing a stored ownerless turn ordinal against the current run ordinal can never reach the grace. Measure the grace as a count of ordinary turns; scope round identities with the runtime runId.",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01.md",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "revision": 1
+}

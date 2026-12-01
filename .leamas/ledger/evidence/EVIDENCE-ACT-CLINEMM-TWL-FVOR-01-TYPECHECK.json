@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-TYPECHECK",
+  "kind": "file",
+  "title": "check-types exit 0 including regenerated protos",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01/08-typecheck.txt",
+  "sha256": "aff3262f2dc72d53f4ede8b0150ec40e85597e6ea0a90632b64b7cc863ff4c44",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 1621,
+  "verified": true
+}

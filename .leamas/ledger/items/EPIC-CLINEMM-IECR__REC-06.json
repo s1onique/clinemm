@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 121,
+  "revision": 134,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -474,6 +474,71 @@
       "evidence_id": "EVIDENCE-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01-REPORT",
       "quality": "verified",
       "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-W2-W5-GREEN-DISCRIMINATOR",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-REC06-STATE",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-RED",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-ABLATION-GREEN",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-CONNECTED-BRIDGE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-TYPECHECK",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-BRIDGE-TYPECHECK-WITH-CORRECTION",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-BRIDGE-TYPECHECK-AT-ENTRY-HEAD",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-SOURCE-IDENTITY",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-REPORT",
+      "quality": "verified",
+      "class": "review"
     }
   ],
   "provenance": {

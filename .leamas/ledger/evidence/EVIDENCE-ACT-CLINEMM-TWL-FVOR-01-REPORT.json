@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-FVOR-01-REPORT",
+  "kind": "file",
+  "title": "ACT report: reproduction classification, first failing boundary, three bounded orderings, conservation and limits",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01.md",
+  "sha256": "fee5ac0e13b881bb314ca930ecccbf177d1afe741d83aa1344b2e09e5919ca0b",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 9468,
+  "verified": true
+}

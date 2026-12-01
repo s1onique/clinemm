@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/REC-06"
+  ],
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "closed",
+  "retained_obligation": "pending",
+  "note": "PASS_FAILED_VERIFICATION_OWNERSHIP_RECOVERY_REPAIRED. Reproduced the permanent ownerlessness after an unsuccessful host-verification receipt at ENTRY_HEAD df156c48d. First failing boundary: ensureInitialSchedulingOwner measured its bounded grace as a difference of two runtime iteration ordinals drawn from different runs. Two further layers of the same family: sticky continuationAttempted when ownership was established and released inside one turn, and round identities colliding across runs within one activation. Bounded three-ordering correction in session-host.ts plus the runId at the canonical turn-started feed; Elm kernel unchanged. RED-GREEN-ablation-RED-GREEN receipts, 236/236 TWL suites, 9/9 connected bridge witnesses, typecheck and touched-file lint/format clean. REC-06 acceptance remains pending; no VSIX, no live-model adherence claim."
+}
