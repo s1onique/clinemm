@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-09-REPORT",
+  "kind": "file",
+  "title": "CORRECTION-01 handoff: execution-subject classification, legacy settlement RED and correction, parser edge, evidence-intent wording, qualification and remaining obligations",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/09-report.md",
+  "sha256": "48bc0572a82139359fd8319fe9fb98628a3e405098341e8bf189993e95690e08",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 16037,
+  "source_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true,
+  "withdrawn_criterion": "The report states the measured execution subjects, the reproduced legacy-settlement RED and its correction, the corrected claims about the bridge failing-file sets and the ablation invocation, and that packaging is delegated to the operator"
+}

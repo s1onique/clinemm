@@ -9,7 +9,9 @@ ARCHITECTURE: NOT reopened. The accepted assurance-admission architecture, the T
               boundary (W2) and ONE grammar edge was closed (W3); the model-facing
               guidance was corrected (W4).
 
-TERMINAL DISPOSITION: PASS_ASSURANCE_ADMISSION_QUALIFIED_AND_PACKAGED
+TERMINAL DISPOSITION: PASS_ASSURANCE_ADMISSION_QUALIFIED
+                      (packaging is NOT claimed: by operator instruction it is
+                       performed manually after this handoff — see W6)
 RECORDED SEPARATELY : READ_ONLY_ENFORCEMENT_UNAVAILABLE
                       (unchanged by this correction; no write confinement is claimed)
 
@@ -219,11 +221,54 @@ RECORDED SEPARATELY : READ_ONLY_ENFORCEMENT_UNAVAILABLE
   witness at all, because Vitest applies `exclude` even with a positional filter.
 
 ================================================================================================
-6. W6 — PACKAGING AND DOGFOOD 09 HANDOFF
+6. W6 — PACKAGING AND DOGFOOD 09 HANDOFF (DELEGATED TO THE OPERATOR)
 ================================================================================================
-  See 10-packaging-and-dogfood09.txt for the packaged artifact identity, the
-  unchanged compiled-kernel identity, the corrected-admission/guidance presence
-  checks, and the dogfood-09 setup.
+  The bounded correction was COMMITTED, and packaging is performed MANUALLY by the
+  operator. Nothing was left half-built, and no substitute artifact was produced or
+  claimed.
+
+  CORRECTION COMMIT (the packaging source): 4b2da5c48de9dc363f49b797a34cbbf98c814d2f
+  source tree identity                  : ab588ec58027e0d4f40da38eb985e8b3e9043250
+  tracked tree at commit                : clean
+
+  WHAT THE OPERATOR MUST BIND when packaging (the identity facts are already fixed
+  by this correction, so no re-derivation is needed):
+    - source HEAD  4b2da5c48de9dc363f49b797a34cbbf98c814d2f, tree ab588ec58…
+    - the packaged implementation must CONTAIN the corrected admission (the
+      non-empty-normalized-path requirement in `parseMachineCheckableCondition`) and
+      the corrected settlement boundary (no
+      `malformed_machine_condition_not_attestable`-eligible attestation path);
+    - it must contain the CORRECTED evidence-intent wording: the bundle must NOT
+      contain the removed sentence "read-only/write constraints remain binding and
+      are enforced by the tools that perform those operations", and must contain
+      "Observation authority is not mutation authority";
+    - the compiled Elm kernel identity MUST be unchanged:
+      2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+      (matching `vendor/task-work-ledger.js.sha256`). No Elm source was touched.
+    - do NOT install a build whose identity differs from the above; if a different
+      build is produced, its identity must be established before use.
+
+  CANONICAL PIPELINE (unchanged, for reference):
+      python3 scripts/build-dogfood-vsix.py --force
+    It requires a CLEAN tracked tree and stamps the artifact with the HEAD it builds.
+    In THIS authoring sandbox that pipeline cannot complete its first step: the
+    fresh-worktree `bun install --frozen-lockfile` fails with
+    "EPERM accessing temporary directory" because the sandbox denies writes to
+    `$HOME/.bun/install/cache` (8.4 GB, not writable here) and to any new directory
+    under `$HOME`. That is an ENVIRONMENT limitation of the authoring sandbox, NOT a
+    property of the commit; it was reproduced with three temp-dir configurations and
+    is why packaging was left to the operator.
+
+  DOGFOOD 09 SETUP (for the operator, unchanged requirements):
+    - The same task and model configuration as the previous dogfood sessions, with
+      NO operator decomposition guidance (the model must discover the admission
+      syntax from the tool's own refusal guidance).
+    - A DISPOSABLE, CLEAN Keycloak checkout at the expected source revision.
+    - Do NOT claim enforced read-only execution: task-wide read-only enforcement is
+      unavailable (READ_ONLY_ENFORCEMENT_UNAVAILABLE), so filesystem conservation of
+      the audited checkout must be MEASURED INDEPENDENTLY (byte-level tree digest
+      before/after) and reported as a measurement, never as enforcement.
+    - REC-06 stays in_progress / acceptance pending until LIVE qualification.
 
 ================================================================================================
 7. REMAINING LIVE OBLIGATIONS

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-03-W3-PARSER-RED",
+  "kind": "file",
+  "title": "W3 RED: with only the non-empty-normalized-path requirement ablated a whitespace-only path parses as a machine condition and commits",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/03-w3-parser-edge-red.txt",
+  "sha256": "aad51add4872f77e10fcea46f262f6720238d80342d0237c78fae6ea26653817",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Release-only ablation of the parser edge: exactly W3.1, W3.2 and W3.3 fail; the layer controls (documented grammar preserved, downstream classifier measurement) stay green in both states",
+  "byte_size": 1903,
+  "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

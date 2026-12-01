@@ -16,8 +16,6 @@ exit: 0
 - live work items: 103
 - archived work items: 0
 - act records: 341
-- evidence references: 341
+- evidence references: 352
 - unfinished obligations: 96
 - superseded work items: 1
-- ready work items: 46
-- blocked work items: 18

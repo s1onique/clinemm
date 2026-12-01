@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-07-LINT-FORMAT",
+  "kind": "file",
+  "title": "Biome check and format clean on the six touched files",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/07-lint-format.txt",
+  "sha256": "417a141f8b2902c8ef3c4d70f2085426456bf83c846c471900380f63ce5d9acf",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Touched-file lint and format exit 0",
+  "byte_size": 742,
+  "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-08-FWL-GATES",
+  "kind": "file",
+  "title": "Native ledger validation PASSED and generated-board drift check OK after the evidence-authority correction",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/08-fwl-gates.txt",
+  "sha256": "e609a14c20fdd36d533fb09a3397be9ddad95d1e587c745c300a6f6c4204c90a",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 508,
+  "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true,
+  "withdrawn_criterion": "Ledger state after nine native withdrawals, nine subject-bound replacements and the knowledge correction; board projection regenerated and drift-checked"
+}

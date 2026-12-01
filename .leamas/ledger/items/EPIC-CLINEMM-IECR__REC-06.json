@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 306,
+  "revision": 320,
   "workstream": "REC",
   "source_fingerprint": "d4de8d3ec9d4787312c036438191c20c982f0bce369323e374bad83788209086",
   "evidence": [
@@ -1060,6 +1060,66 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "PUBLICATION STATE: the predecessor handoff document, AMENDED by CORRECTION-01 (bridge failing-file sets 14 vs 15 and the ablation witness's dedicated-config invocation); produced by no production source execution"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-00-EXECUTION-SUBJECT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "All eight touched files are byte-identical to the committed blobs of c92ec5479, so the corrected receipts execution subject IS c92ec5479; equivalence established by hashes and no gate was rerun to correct metadata"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-01-W2-LEGACY-RED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Release-only ablation of the settlement boundary: exactly W2.3 (attest_completion commits), W2.3b and W2.4 (premature parent attestation commits) fail; the W3 controls stay green"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-02-W2-W3-GREEN",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Both corrections present: the committed malformed obligation cannot be discharged by attestation, its parent cannot be prematurely attested, conservation and the withdraw/replace lifecycle hold, and a whitespace-only path is malformed reserved syntax"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-03-W3-PARSER-RED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Release-only ablation of the parser edge: exactly W3.1, W3.2 and W3.3 fail; the layer controls (documented grammar preserved, downstream classifier measurement) stay green in both states"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-04-TWL-SUITES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "No predecessor TWL witness regressed; the two new discriminator files are included"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-05-CONNECTED-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The real createShellTool connected witness still attaches, admits a future artifact and is settled by the real verifier"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-06-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "No diagnostic baseline was refreshed; the five frozen bridge diagnostics are unchanged"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-07-LINT-FORMAT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Touched-file lint and format exit 0"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-09-REPORT-FINAL",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The report states the measured execution subjects, the reproduced legacy-settlement RED and its correction, the corrected claims about the bridge failing-file sets and the ablation invocation, that packaging is delegated to the operator, and that no packaged disposition is claimed"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-08-FWL-GATES-FINAL",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Ledger validation passes and the generated board projection matches the canonical ledger after nine native withdrawals, nine subject-bound replacements, the knowledge correction and the ten CORRECTION-01 evidence bindings"
     }
   ],
   "provenance": {
@@ -1072,5 +1132,5 @@
   "source_line": 104,
   "source_detail": "W2/W3 looping and unfinished objectives",
   "correction_actor": "ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01",
-  "correction_note": "Execution-subject mis-binding: this record carried source_head 162a16b2b, but the artifact was produced against the CORRECTED production source, whose committed blobs at c92ec5479 are byte-identical to the per-file SHA-256 inventory recorded in 00-source-identity.txt. Re-bound under a distinct replacement identity; original artifact, byte size and digest conserved."
+  "correction_note": "Digest superseded: the gate artifact was re-executed after the CORRECTION-01 evidence bindings landed, so the recorded digest named an earlier run. Re-bound under a distinct replacement identity with the final measured digest."
 }

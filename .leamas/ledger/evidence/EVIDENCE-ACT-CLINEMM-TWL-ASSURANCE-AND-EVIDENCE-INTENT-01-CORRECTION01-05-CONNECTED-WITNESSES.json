@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-05-CONNECTED-WITNESSES",
+  "kind": "file",
+  "title": "Connected verification witness green on the corrected source under its dedicated bridge config (4/4)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/05-connected-witnesses.txt",
+  "sha256": "38c68a0606fa93708d8b97a8be5a88b5ea5b2e0d98d9ab2397584c19e4bc1849",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The real createShellTool connected witness still attaches, admits a future artifact and is settled by the real verifier",
+  "byte_size": 604,
+  "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}

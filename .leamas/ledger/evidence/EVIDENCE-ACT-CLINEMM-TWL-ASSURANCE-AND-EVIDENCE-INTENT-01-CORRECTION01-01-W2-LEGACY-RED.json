@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION01-01-W2-LEGACY-RED",
+  "kind": "file",
+  "title": "W2 RED: the preserved durable predecessor snapshot is still semantically dischargeable when ONLY the settlement guard is ablated",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01-CORRECTION-01/01-w2-legacy-settlement-red.txt",
+  "sha256": "cef362a5289be8bba5e3149ccc8143c6a8a8ab424c8d6f28b6f716a6f1ebaaf5",
+  "item_id": "EPIC-CLINEMM-IECR/REC-06",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Release-only ablation of the settlement boundary: exactly W2.3 (attest_completion commits), W2.3b and W2.4 (premature parent attestation commits) fail; the W3 controls stay green",
+  "byte_size": 2184,
+  "source_head": "cac86d818353a28b5e5bd038ce62dd0f7684b5df",
+  "publication_head": "4b2da5c48de9dc363f49b797a34cbbf98c814d2f",
+  "verified": true
+}
