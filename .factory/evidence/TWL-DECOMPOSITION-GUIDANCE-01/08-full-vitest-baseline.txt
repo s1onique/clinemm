@@ -1,0 +1,20 @@
+# FULL BASE SUITE — baseline context (not a gate for this ACT)
+
+command: cd apps/vscode && bun x vitest run --config vitest.config.ts
+result:  Test Files  77 failed | 502 passed | 6 skipped (585)
+         Tests       271 failed | 6312 passed | 60 skipped (6643)
+
+This repository's base suite carries substantial pre-existing/environmental failure
+load (spawn failures such as `NETWORK_OPEN_FAILED ... state=spawn_failed`, unrelated
+runtime-shadow/reactivation suites). It is NOT used as this ACT's gate.
+
+What matters for causality: of the 77 failing files, a filename-scoped scan shows ZERO
+of them reference the surfaces this ACT touches:
+
+  grep -E '^ FAIL ' full.log | sed ... | sort -u   -> 77 files
+  for each file: grep -lE 'task-work-ledger/(request-instruction|ledger-tool|before-model-composition)'
+  -> (no matches)
+
+The only TWL-named failures in the base run are the two dedicated bridge suites whose
+base-config alias limitation is documented in 04-twl-suites.txt; both pass under their
+dedicated config. Every other TWL suite passes in the base run.

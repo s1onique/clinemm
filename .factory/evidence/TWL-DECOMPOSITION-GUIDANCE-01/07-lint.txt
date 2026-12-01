@@ -1,0 +1,18 @@
+# TOUCHED-FILE LINT AND FORMAT (biome)
+
+command:
+  cd apps/vscode && bun x biome lint --config-path ./biome.jsonc \
+    --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error \
+    src/sdk/task-work-ledger/request-instruction.ts \
+    src/sdk/task-work-ledger/ledger-tool.ts \
+    src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts \
+    src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts
+result: Checked 4 files in 145ms. No fixes applied.
+
+command:
+  cd apps/vscode && bun x biome format --config-path ./biome.jsonc --semicolons=as-needed \
+    --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error \
+    <the same 4 files>
+result: after one formatting fix, `Formatted 4 files ... Fixed 1 file`; re-check clean.
+
+request-instruction.ts was NOT reformatted (sha256 unchanged: 88c9b7d4...).

@@ -1,0 +1,26 @@
+# AFFECTED SUITES — renderer, protocol and connected delivery
+
+command: cd apps/vscode && bun x vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger src/sdk/__tests__/twl
+
+result (with the correction):
+  Test Files  2 failed | 28 passed (30)
+  Tests       289 passed (289)
+
+The two failing FILES are the dedicated bridge suites, which the BASE config cannot
+resolve (they import `@cline-internal/core/...` through the bridge alias):
+
+  FAIL src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts
+  FAIL src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts
+  Error: Cannot find package '@cline-internal/core/runtime/host/local-runtime-host'
+
+They are qualified by their dedicated config, where they pass:
+
+command: cd apps/vscode && bun x vitest run --config vitest.config.c2-4-c-bridge.ts \
+  src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts \
+  src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts
+result:  Test Files  2 passed (2) | Tests  6 passed (6)
+
+No test in the affected set regressed: every predecessor witness in both edited files
+(active-objective delivery 13 -> 23 tests, connected live delivery 8 -> 10 tests) passes
+unchanged.

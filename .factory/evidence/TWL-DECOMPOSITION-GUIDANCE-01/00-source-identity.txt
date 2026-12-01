@@ -1,0 +1,11 @@
+# SOURCE IDENTITY — ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01
+
+ENTRY_HEAD (discovered dynamically, tree tracked-clean at entry):
+c8a89f6cf2f10697164325d4f3549a8aff988257
+  "FWL: close ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-02 on REC-06"
+
+Qualified source (sha256 of the files this ACT changes):
+88c9b7d47ed907371d57c847454641747517a50531c23e8d9144b9d84cd5ef75  apps/vscode/src/sdk/task-work-ledger/request-instruction.ts
+cf609beef84d65f51a934738b0903d82627e772a360873c338a1242a187d9541  apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+9cb9bf4cc369eb18643c60106076743854dcb1292f1990c2c87ba3d2477c365a  apps/vscode/src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts
+98c1075f33d62163d985d102dde0479c1d631299ea891d3a40666046dc8155a6  apps/vscode/src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts

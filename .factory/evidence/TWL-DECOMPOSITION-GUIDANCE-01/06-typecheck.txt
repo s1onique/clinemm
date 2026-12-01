@@ -1,0 +1,14 @@
+# TYPECHECK — `bun run check-types` (protos + tsc + vscode-compat + webview tsc)
+
+command: cd apps/vscode && bun run check-types
+
+stages observed:
+  bun run protos                      -> 25 proto files, generated output regenerated
+  bunx tsc --noEmit                   -> pass
+  bun run check-types:compat          -> pass
+  cd webview-ui && bunx tsc --noEmit  -> pass
+
+exit=0
+
+(No generated/proto file changed in the committed tree: the regenerated output was
+byte-identical to the committed output.)

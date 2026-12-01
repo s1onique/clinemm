@@ -1,0 +1,47 @@
+# W1 RED - the preserved witness against the UNREPAIRED renderer
+# ENTRY_HEAD c8a89f6cf2f10697164325d4f3549a8aff988257 (request-instruction.ts only stashed; tests unchanged)
+# command: cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts
+
+     ✓ carries all seven actionable facts for the SELECTED child 16ms
+     ✓ emits no bytes when no scoped item is active 3ms
+     ✓ emits no bytes for a session with no ledger 0ms
+     ✓ appends ONE user-role injected message and preserves the cached prefix 5ms
+     ✓ returns nothing to append when there is no instruction 0ms
+     ✓ follows the quantum owner across selection, expiry and host continuation 18ms
+     ✓ is consumed by the REAL configuration seam's beforeModel hook 1ms
+     ✓ keeps the token, every intent and the retrieval path under a realistic long root objective 4ms
+     ✓ survives a long item title, a long authorized condition and a long next action 4ms
+     ✓ survives four or more siblings and still names the active item 4ms
+     ✓ holds the bound with every field at its maximum length simultaneously 4ms
+     ✓ preserves a valid identifier at the accepted contract boundary 4ms
+     ✓ advertises only real operations, and every advertised intent is dispatchable with the advertised arguments 8ms
+     × states the opportunity, the schema-valid intent and the evidence-location rule 11ms
+     × advertises only operations and argument names the REAL schema defines 5ms
+     × the advertised breakdown intent is exactly what the tool accepts 4ms
+     × survives the 1,200-character budget with a maximal root objective 9ms
+     × keeps an ATOMIC task directly executable: no decomposition gate 4ms
+     × preserves FOCUSED execution for a SCOPED CHILD and still permits a further breakdown 5ms
+     ✓ preserves the EXISTING coordination semantics for a DECOMPOSED PARENT 4ms
+     ✓ preserves the canonical message prefix when the root instruction is appended 3ms
+     ✓ adds no model invocation and mutates no committed state 4ms
+     ✓ leaves TWL-DISABLED behaviour unchanged 1ms
+     ✓ LIVE-RD-01: the EFFECTIVE hook bag delivers the active-objective instruction 28ms
+     ✓ LIVE-RD-02: BOTH configuration seams deliver, exactly once each 5ms
+     ✓ LIVE-RD-03: the INCUMBENT checkpoint is delivered by the same bag (control) 1ms
+     ✓ LIVE-RD-04: checkpoint and active objective coexist without replacement 4ms
+     ✓ LIVE-RD-05: composition is idempotent - a second application never duplicates the instruction 4ms
+     ✓ LIVE-RD-06: a non-matching runtime identity yields no instruction (no cross-session leakage) 4ms
+     ✓ LIVE-RD-07: an OWNERLESS ledger states nothing (existing semantics retained) 3ms
+     ✓ LIVE-RD-08: the incumbent checkpoint's signature is ONE byte-identical user message per interval 1ms
+     × LIVE-RD-09: the EFFECTIVE bag tells an UNDECOMPOSED ROOT how to decompose (ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01) 9ms
+     ✓ LIVE-RD-10: the existing evidence authority is unchanged by the decomposition guidance 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '[TWL ACTIVE OBJECTIVE]\nActive item: …' to contain 'If this objective contains multiple i…'
+AssertionError: expected '[TWL ACTIVE OBJECTIVE]\nActive item: …' to contain 'Decomposition: If this objective cont…'
+AssertionError: expected [ 'attest_completion', …(5) ] to deeply equal [ 'attest_completion', …(6) ]
+AssertionError: expected 'refused' to be 'committed' // Object.is equality
+AssertionError: expected '[TWL ACTIVE OBJECTIVE]\nActive item: …' to contain 'Decomposition: If this objective cont…'
+AssertionError: expected '[TWL ACTIVE OBJECTIVE]\nActive item: …' to contain 'For an atomic task, direct execution …'
+AssertionError: expected '[TWL ACTIVE OBJECTIVE]\nActive item: …' to contain 'A breakdown of this item is still per…'
+ Test Files  2 failed (2)
+      Tests  7 failed | 26 passed (33)

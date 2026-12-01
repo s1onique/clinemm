@@ -1,0 +1,29 @@
+# DEDICATED BRIDGE SUITE — bounded comparison against ENTRY_HEAD
+
+command (both runs):
+  cd apps/vscode && bun x vitest run --config vitest.config.c2-4-c-bridge.ts
+
+ENTRY_HEAD c8a89f6cf (this ACT's 4 files stashed):
+  Test Files  12 failed | 51 passed (63)
+  Tests       20 failed | 291 passed | 44 skipped (355)
+
+With the correction applied:
+  Test Files  13 failed | 50 passed (63)
+  Tests       22 failed | 289 passed | 44 skipped (355)
+
+The failure sets were diffed test-by-test. NOTHING in the baseline-only set; the two extra
+failures in the corrected run are both from ONE unrelated suite:
+
+  pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts
+    PPLC-02 real onAgentTurnDone transitions Elm pending_prompt hold to absent
+    PPLC-04 conservation — J remains held but prompt legitimately settles
+
+That suite does not touch the TWL renderer, the ledger tool or its schema. It passes in
+isolation WITH the correction applied:
+
+command: bun x vitest run --config vitest.config.c2-4-c-bridge.ts \
+  src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts
+result:  Test Files  1 passed (1) | Tests  8 passed (8)
+
+=> the two extra failures are cross-suite parallelism artifacts, not a consequence of this
+ACT. No bridge failure is attributable to the decomposition guidance.

@@ -1,0 +1,8 @@
+# W2/W3 GREEN - the corrected renderer
+# source: request-instruction.ts sha256 88c9b7d47ed907371d57c847454641747517a50531c23e8d9144b9d84cd5ef75
+# command: cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts
+
+ ✓ src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts (23 tests) 108ms
+ ✓ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts (10 tests) 70ms
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
