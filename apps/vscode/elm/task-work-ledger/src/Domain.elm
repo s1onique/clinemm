@@ -65,6 +65,7 @@ module Domain exposing
     , unresolvedDependencies
     , wouldCreateCycle
     , reachableFrom
+    , descendantIds
     , conditionIdFor
     , childrenResolved
     , chargeableRoundsUsed
@@ -900,6 +901,51 @@ wouldCreateCycle model itemId dependencyId =
 
     else
         List.member itemId (reachableFrom model [ dependencyId ])
+
+
+{-| Every committed DESCENDANT of `itemId` — the transitive closure over the
+`childItemIds` edges the breakdown transition itself maintains.
+
+This is the decomposition graph, walked with the same bounded frontier algorithm
+`reachableFrom` uses for the dependency graph: a visit list guards termination on
+any graph, including one a restored snapshot made inconsistent.
+
+The distinction matters. `itemId`'s DIRECT children are only the first level of
+the decomposition it committed, and a level is not an ownership boundary: a
+direct child that is itself a decomposed container cannot take the quantum,
+while a grandchild of that same decomposition can. Reading only direct children
+therefore asks "can my immediate children execute?" when the question is "can
+any of the work I scoped execute?".
+-}
+descendantIds : String -> Model -> List String
+descendantIds itemId model =
+    let
+        childrenOf next =
+            case findItem next model of
+                Just item ->
+                    item.childItemIds
+
+                Nothing ->
+                    []
+
+        step acc frontier =
+            case frontier of
+                [] ->
+                    acc
+
+                next :: rest ->
+                    if List.member next acc then
+                        step acc rest
+
+                    else
+                        step (acc ++ [ next ])
+                            (rest
+                                ++ List.filter
+                                    (\childId -> not (List.member childId acc))
+                                    (childrenOf next)
+                            )
+    in
+    step [] (childrenOf itemId)
 
 
 {-| The STABLE identity of an item's authorized verification condition.

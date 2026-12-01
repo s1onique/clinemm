@@ -1,0 +1,13 @@
+# existing connected runtime witnesses named by the ACT
+$ bunx vitest run runtime-scheduling-authority runtime-completion-authority production-runtime.c24-c-bridge twl-connected-lifecycle.amendment01 fvor01 mutation-authority semantic-completion host-assurance-authority verification-admissibility01
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01-correction01.test.ts (9 tests) 13ms
+ ✓ src/sdk/__tests__/task-work-ledger.mutation-authority.test.ts (3 tests) 439ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-completion-authority.test.ts (7 tests) 1080ms
+ ✓ src/sdk/__tests__/task-work-ledger.fvor01.observation-identity.test.ts (5 tests) 1131ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts (13 tests) 1668ms
+ ✓ src/sdk/__tests__/task-work-ledger.production-runtime.c24-c-bridge.test.ts (9 tests) 1747ms
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 1933ms
+ ✓ src/sdk/__tests__/task-work-ledger.runtime-scheduling-authority.test.ts (10 tests) 1971ms
+ ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 1986ms
+ Test Files  9 passed (9)
+      Tests  81 passed (81)

@@ -1,0 +1,61 @@
+# canonical kernel compilation (Elm 0.19.2 via the repo's single toolchain)
+$ bash elm/task-work-ledger/scripts/build-elm.sh
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
+Compiling ...             Success!
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm
+   task-work-ledger.js    -> 2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+
+# native Elm tests
+$ elm-test tests/TaskWorkLedgerTest.elm
+CompilingCompiling > Starting tests
+(node:71427) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+elm-test 0.19.2-0
+-----------------
+
+Running 27 tests. To reproduce these results, run: elm-test --fuzz 100 --seed 9471408296215 tests/TaskWorkLedgerTest.elm
+
+(node:71431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71430) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71441) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71435) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71429) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+TEST RUN PASSED
+
+Duration: 142 ms
+Passed:   27
+Failed:   0
+
+DONE1

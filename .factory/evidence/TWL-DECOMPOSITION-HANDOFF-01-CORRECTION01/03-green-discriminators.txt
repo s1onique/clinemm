@@ -1,0 +1,7 @@
+# affected discriminators (RED/GREEN pair + connected witness)
+$ bunx vitest run src/sdk/__tests__/task-work-ledger.decomposition-handoff01
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts (1 test) 273ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts (3 tests) 330ms
+ ✓ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts (12 tests) 743ms
+ Test Files  3 passed (3)
+      Tests  16 passed (16)

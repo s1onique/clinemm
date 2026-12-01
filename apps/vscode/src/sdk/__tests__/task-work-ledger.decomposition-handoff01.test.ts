@@ -265,6 +265,9 @@ describe("ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 W4: the conservation matrix",
 		const before = binding.coordinator.model()
 		expect(before.activeItemId).toBe("x1")
 		expect(before.quantum.roundsUsed).toBe(2)
+		// The PRE-TRANSITION charged identities, captured before the commit.
+		const x1ChargedBefore = [...chargedRounds(binding, "x1")]
+		expect(x1ChargedBefore).toHaveLength(2)
 
 		expect((await binding.coordinator.proposeBreakdown("x2", [child("x2a")])).kind).toBe("committed")
 
@@ -272,7 +275,14 @@ describe("ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 W4: the conservation matrix",
 		expect(after.activeItemId).toBe("x1")
 		expect(after.quantum.roundsUsed).toBe(2)
 		expect(after.quantum.roundLimit).toBe(before.quantum.roundLimit)
-		expect(itemOf(binding, "x1").chargedRoundIds).toEqual(itemOf(binding, "x1").chargedRoundIds)
+		// Every charged identity is CONSERVED byte for byte: the pre-transition
+		// capture is compared against the committed post-transition identities of
+		// the same item, so a release of an unrelated item can neither drop nor
+		// re-create a charge.
+		expect([...chargedRounds(binding, "x1")]).toEqual(x1ChargedBefore)
+		expect([...chargedRounds(binding, "x1")]).toHaveLength(2)
+		// The decomposed item was charged nothing by this transition.
+		expect(chargedRounds(binding, "x2")).toHaveLength(0)
 	})
 
 	/** D. A REFUSED breakdown publishes nothing at all. */

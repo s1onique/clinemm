@@ -1096,15 +1096,24 @@ function composedSettlement(
  * ownership inside the Elm kernel (atomically, in the same transition). The
  * kernel remains the only authority that decides that; this function only makes
  * the committed result say so, so the model cannot read its own successful
- * decomposition as "the parent still owns the quantum, keep working it" — the
- * reading the frozen dogfood 07 session acted on for the rest of the root's
- * quantum.
+ * decomposition as "the parent still owns the quantum, keep working it". In the
+ * frozen dogfood 07 correlation the root was still being charged runtime turns
+ * after its committed breakdown; the correlation does not establish how many
+ * turns it absorbed afterwards, and nothing here rests on that count.
  *
- * The descendants it names come from the kernel's own committed projection
- * (`mandatoryOutstanding`) intersected with the parent's committed children:
- * no eligibility is re-derived here, so there is no second eligibility
- * authority. Nothing is added when the kernel did not release ownership, when
- * the parent was not the owner, or when no descendant obligation is named.
+ * OBLIGATIONS ARE NOT EXECUTION TARGETS (CORRECTION-01, W1). The items named
+ * here come from the kernel's own committed projection (`mandatoryOutstanding`),
+ * which says what the objective still OWES — not what may take the quantum right
+ * now. Those are different sets: a child that waits on a sibling, or on an open
+ * prerequisite, is outstanding and ineligible at the same time. Guidance
+ * therefore names the obligations and never recommends one specific item,
+ * because any specific item chosen from this projection can be exactly the item
+ * `select_item` refuses. Eligibility is decided by the kernel at `select` time
+ * and is deliberately not re-derived here — there is no second eligibility
+ * authority, and this function does not become one.
+ *
+ * Nothing is added when the kernel did not release ownership, when the parent was
+ * not the owner, or when no descendant obligation is named.
  *
  * The addition is a `nextStep` sentence — the key this tool already uses for
  * guidance — never a new persistent or protocol field.
@@ -1131,8 +1140,10 @@ function breakdownHandoffGuidance(
 		nextStep:
 			`"${parentItemId}" released the execution quantum, so it no longer owns the runtime turns. It stays ` +
 			`outstanding as the coordinating parent with its original completion condition, and the objective is now ` +
-			`owed by the work it scoped: ${named.join(", ")}. Select the next item explicitly (\`select\` with ` +
-			`itemId = ${named[0]}), or the host continues one automatically. Rounds already charged to ` +
+			`owed by the work it scoped: ${named.join(", ")}. Being owed is not the same as being able to run: the ` +
+			`kernel alone decides which of them may take the quantum, and it refuses an item whose state, blockers or ` +
+			`dependencies do not allow it, so name the item you intend to execute in \`select\` and act on the kernel's ` +
+			`answer. If no item is selected, the host continues one that the kernel accepts. Rounds already charged to ` +
 			`"${parentItemId}" stay charged to it, and any of these items stays verifiable only through its own condition.`,
 	}
 }

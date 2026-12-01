@@ -1,0 +1,8 @@
+# touched-file lint (biome, diagnostic-level=error)
+$ bunx biome lint --diagnostic-level=error <4 touched TS files>
+Checked 4 files in 46ms. No fixes applied.
+EXIT=0
+
+# touched-file format (biome format)
+Checked 4 files in 9ms. No fixes applied.
+EXIT=0

@@ -1,0 +1,42 @@
+# dedicated bridge suite (NOT a qualification gate; baseline comparison only)
+$ bun run test:vitest:c2-4-c-bridge
+
+CORRECTION-01 run:
+ Test Files  11 failed | 52 passed (63)
+      Tests  19 failed | 292 passed | 44 skipped (355)
+
+Predecessor run (ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01, receipt 07):
+      Tests  20 failed | 291 passed | 44 skipped (355)
+ Test Files  12 failed | 51 passed (63)
+
+CORRECTION-01 failing files (11):
+  src/sdk/__tests__/application-ownership-control-coherence.aoc02.c24-c-bridge.test.ts
+  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction01.c24-c-bridge.test.ts
+  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction02.c24-c-bridge.test.ts
+  src/sdk/__tests__/application-ownership-projection-coherence.aopc02-phase-a-correction03.c24-c-bridge.test.ts
+  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire-03-real-callback.c24-c-bridge.test.ts
+  src/sdk/__tests__/completion-continuation-delivery-seam01.ccds01.c24-c-bridge.test.ts
+  src/sdk/__tests__/continuation-pathological-corpus01.swcm04.c24-c-bridge.test.ts
+  src/sdk/__tests__/provider-instance-identity-r-replace-real-lifecycle.piif01.test.ts
+  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01-correction01.test.ts
+  src/sdk/__tests__/runtime-followup-resume-subscription-parity.frsp01.test.ts
+  src/sdk/__tests__/runtime-shadow-reactivation.rsr01-correction01.test.ts
+
+Every CORRECTION-01 failing file is a SUBSET of the predecessor baseline set; the one
+baseline file that passes here (autonomous-execution-recovery-r2.production-reachability02)
+is a known parallel-load flake and is NOT newly introduced. No NEW failing file, no new
+failing test class: ZERO bridge regressions from this correction.
+
+TWL bridge files (both PASS, neither appears above):
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > runs ONE connected lifecycle over the same durable task: decompose, cross the eight-round quantum, continue, verify, attest and complete
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation
+stderr | src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 / W1 > crosses every boundary of ONE durable task: start, artifact, decompose, quantum, scheduling, compaction, interrupt, dispose, restore, post-restore run, refusal, resolution, completion
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > conserves committed ledger authority across real compaction, interruption, disposal and a restore in a new host activation
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > delivers the active objective into the provider-bound request and follows the owner across a handoff
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > leaves the request untouched when TWL is disabled and appends when it is enabled
+stderr | src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 / W4 > recovers ownership across TWO ordinary runtime runs and completes the same durable task
+stderr | src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts > ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 / W1 > crosses every boundary of ONE durable task: start, artifact, decompose, quantum, scheduling, compaction, interrupt, dispose, restore, post-restore run, refusal, resolution, completion
+ ✓ src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts (5 tests) 1591ms
+ ✓ src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts (1 test) 1109ms
+
+No diagnostic baseline was refreshed.

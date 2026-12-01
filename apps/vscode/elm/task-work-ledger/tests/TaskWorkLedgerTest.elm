@@ -222,6 +222,19 @@ childSpec itemId parentItemId =
     }
 
 
+{-| ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01 (W2) — a child spec
+that depends on an existing obligation, so it is NOT immediately eligible until
+that obligation is dispositioned.
+-}
+dependentChildSpec : String -> String -> String -> ItemSpec
+dependentChildSpec itemId parentItemId dependencyId =
+    let
+        base =
+            childSpec itemId parentItemId
+    in
+    { base | dependencies = [ dependencyId ] }
+
+
 {-| ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 — the model-facing breakdown
 operation (`ProposeBreakdown`), revision derived from the current model.
 -}
@@ -328,6 +341,7 @@ suite =
         , t25_receiptMustAnswerTheAuthorizedCondition
         , t26_decompositionHandoffReleasesOwnership
         , t26b_handoffProducesNoSchedulingEvent
+        , t26c_handoffConsidersEligibleDescendants
         , t27_nestedDecompositionHandoff
         , t28_breakdownOfInactiveItemPreservesOwner
         , t29_emptyAndIneligibleBreakdownPreserveOwnership
@@ -1247,6 +1261,75 @@ t26b_handoffProducesNoSchedulingEvent =
                 , \_ -> Expect.equal "in_progress" (stateOf "c1" selected)
                 , \_ -> Expect.equal 0 selected.quantum.roundsUsed
                 , \_ -> Expect.equal [ "r-1" ] (chargedOf "root" selected)
+                ]
+                ()
+
+
+{-| T26c (CORRECTION-01, W2) — the handoff consults the DESCENDANT closure, not
+only the direct children of the decomposition.
+
+An ADDITIVE breakdown of the root can commit children that are ALL ineligible —
+a pre-existing child that is itself a decomposed container, and new children
+that wait on an undispositioned prerequisite — while a DEEPER descendant of the
+same decomposition is immediately eligible. The contract asks whether any
+descendant of the decomposition can take the quantum, so the container must hand
+it off: otherwise it keeps absorbing rounds that eligible scoped work could do,
+which is exactly the shape dogfood 07 exhibited.
+
+T26c also proves the walk is transitive (the eligible item is a grandchild) and
+that no direct child was eligible, so the release cannot be explained by a
+first-level reading.
+-}
+t26c_handoffConsidersEligibleDescendants : Test
+t26c_handoffConsidersEligibleDescendants =
+    test "T26c an eligible deeper descendant carries the handoff" <|
+        \_ ->
+            let
+                -- root -> c1 -> c1a, then the root is re-taken as the active owner.
+                before =
+                    startWith [ itemSpec "i1" [] ]
+                        |> selectStep "root"
+                        |> breakdownStep "root" [ childSpec "c1" "root" ]
+                        |> breakdownStep "c1" [ childSpec "c1a" "c1" ]
+                        |> selectStep "root"
+
+                after =
+                    before
+                        |> breakdownStep "root"
+                            [ dependentChildSpec "d1" "root" "i1"
+                            , dependentChildSpec "d2" "root" "i1"
+                            ]
+
+                -- c1a is the only descendant that could take the quantum; the
+                -- kernel agrees, so the release is legitimate.
+                selected =
+                    after |> selectStep "c1a"
+
+                -- No DIRECT child of the root was eligible at handoff time.
+                directChildSelection =
+                    after |> selectStep "d1"
+            in
+            Expect.all
+                [ \_ -> Expect.equal (Just "root") before.activeItemId
+                , \_ -> Expect.equal "decomposed" (stateOf "c1" before)
+                , \_ -> Expect.equal "pending" (stateOf "c1a" before)
+                -- THE HANDOFF: released on a DEEPER descendant's eligibility.
+                , \_ -> Expect.equal Nothing after.activeItemId
+                , \_ -> Expect.equal 0 after.quantum.roundsUsed
+                -- Additive conservation: the pre-existing child is kept.
+                , \_ -> Expect.equal [ "c1", "d1", "d2" ] (childIdsOf "root" after)
+                , \_ -> Expect.equal "in_progress" (stateOf "root" after)
+                , \_ ->
+                    Expect.equal
+                        (conditionIdOf "root" before)
+                        (conditionIdOf "root" after)
+                -- A release is not a yield.
+                , \_ -> Expect.equal (yieldCountOf "root" before) (yieldCountOf "root" after)
+                -- The eligible deeper descendant really can take it ...
+                , \_ -> Expect.equal (Just "c1a") selected.activeItemId
+                , \_ -> Expect.equal "in_progress" (stateOf "c1a" selected)
+                -- ... while a single-level reading would have found nothing.
+                , \_ -> Expect.equal Nothing directChildSelection.activeItemId
                 ]
                 ()
 

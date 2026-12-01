@@ -1,32 +1,40 @@
 /**
  * ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 — W4-M connected runtime witness.
  *
- * WHAT IS REAL
- * ------------
+ * WHAT IS REAL, AND WHAT IS NOT
+ * ----------------------------
+ * REAL:
  *   attachTaskWorkLedgerForStartedSession()      <-- production identity boundary
  *     -> SidecarTWLSnapshotStore                 <-- durable sidecar
  *        -> TaskWorkLedgerCoordinator            <-- real commit engine
  *           -> compiled Elm kernel               <-- SOLE transition authority
- *   AgentRuntime (REAL) + real SDK tool dispatch
- *     -> `editor`               (REAL production engineering tool)
+ *   AgentRuntime (`@cline/agents`)             <-- the real runtime loop, real
+ *                                                  turn lifecycle, real event
+ *                                                  emission and real tool dispatch
+ *     -> `editor`               (REAL production engineering tool, writes the
+ *                                 real workspace artifacts asserted below)
  *     -> `task_work_ledger`     (the one model tool)
  *   subscribeCanonicalRuntimeEventsToShadow      <-- the ACTUAL production
  *                                                    `turn-started` round feed
- *   beforeModel hook                             <-- the SAME request-shaping seam
- *                                                    production installs, consuming
- *                                                    the committed scheduling notice
- *                                                    AND the active-objective
- *                                                    instruction
  *
- * The ONLY replaced boundary is model transport: a deterministic scripted model
- * returns canned events.
+ * NOT REAL — and this witness does not claim otherwise:
+ *   - MODEL TRANSPORT is scripted: a deterministic model returns canned events,
+ *     so no inference and no provider behaviour is exercised;
+ *   - the `beforeModel` hooks are COMPOSED BY THIS HARNESS around the real
+ *     `consumeTaskWorkLedgerSchedulingNotice` and
+ *     `taskWorkLedgerActiveObjectiveInstruction` seams, which is the same
+ *     request-shaping contract production installs, but it is NOT the effective
+ *     production session-builder composition: the concrete AgentRuntime is
+ *     constructed here rather than by the production session builder, so this
+ *     witness cannot stand as evidence about that composition.
  *
- * The witness covers the whole connected handoff: a real root breakdown, the
- * committed ownership release, child selection through the bounded host
- * continuation, child-attributed rounds, active-objective delivery, incremental
- * settlement, parent completion and durable/runtime agreement.
+ * The witness covers the connected handoff: a real root breakdown, the committed
+ * ownership release, child selection through the bounded host continuation,
+ * child-attributed rounds, active-objective delivery, incremental settlement,
+ * parent completion and durable/runtime agreement.
  *
- * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE inference).
+ * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE inference, and
+ * not a production-session-builder composition witness).
  */
 
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs"
@@ -49,8 +57,6 @@ import { SidecarTWLSnapshotStore } from "../task-work-ledger/snapshot-store"
 
 const SESSION = "SESSION-TWL-DECOMPOSITION-HANDOFF-CONNECTED"
 const OBJECTIVE = "Ship the handoff demo"
-/** The unchanged global scheduling grace. */
-const SCHEDULING_GRACE = 3
 
 let root = ""
 let sessionsDir = ""
@@ -328,7 +334,10 @@ describe("W4-M connected decomposition handoff", () => {
 		expect(durable?.status.disposition).toBe("completed")
 		expect(durable?.items.find((item) => item.itemId === "root")?.childItemIds).toEqual(["impl", "docs"])
 		expect(durable?.items.find((item) => item.itemId === "root")?.chargedRoundIds).toEqual(itemOf("root").chargedRoundIds)
-		// `SCHEDULING_GRACE` is the unchanged global grace, still in force.
-		expect(SCHEDULING_GRACE).toBe(3)
+		// The unchanged global scheduling grace is still OBSERVABLE behaviour, not
+		// a re-declared constant: turns 4-6 above stayed ownerless (the root kept
+		// exactly its two pre-handoff charges and no item took a turn of its own)
+		// and the bounded continuation fired on turn 7. A constant compared
+		// against itself would prove nothing about the kernel.
 	})
 })

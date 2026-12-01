@@ -1,0 +1,92 @@
+ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 — CORRECTION-01, W1 + W2 REQUIRED RED
+
+EXECUTION SUBJECT (what this receipt is evidence about)
+  source tree   : the REVIEWED implementation, i.e. predecessor HEAD 6a21a8a01
+                  (= 6e58b92c2 implementation + 6a21a8a01 ACT/evidence/ledger)
+                  BEFORE any CORRECTION-01 source edit was applied
+  compiled kernel: 0a6297e4a1f5823c86d56178ee4d8f223f4ded44eb76f3db012fe428e07b63b1
+                  (the predecessor's corrected kernel: direct-children handoff)
+  discriminator : apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts
+  command       : bunx vitest run <the discriminator above>
+  result        : 2 failed / 0 passed
+
+This is NOT evidence about the CORRECTION-01 source (it is the state that
+CORRECTION-01 then repaired), and NOT evidence about the packaging publication
+HEAD. The receipt is published later than the execution subject only because
+repository commits are made after execution; the execution subject is the
+pre-edit reviewed tree.
+
+SCOPE NOTE (honest): the receipt was captured while the discriminator carried
+two controls (N1, N2). N1b — the ordinary-independent-children preservation
+control — was authored AFTER the correction and therefore has no captured RED
+phase of its own; against the pre-correction guidance it would also have failed
+(`itemId = c1` was recommended). It is a GREEN-only preservation control and is
+not counted as reproduction evidence.
+
+--- RAW RUN ---
+(node:59554) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:59586) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts > ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01 W1: guidance vs eligibility > N1: the committed breakdown result does not recommend an item the kernel refuses
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts > ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01 W2: nested eligibility > N2: an eligible deeper descendant is enough to hand off, even when no direct child is eligible
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts (2 tests | 2 failed) 182ms
+     × N1: the committed breakdown result does not recommend an item the kernel refuses 133ms
+     × N2: an eligible deeper descendant is enough to hand off, even when no direct child is eligible 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts > ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01 W1: guidance vs eligibility > N1: the committed breakdown result does not recommend an item the kernel refuses
+AssertionError: expected '"root" released the execution quantum…' not to match /itemId\s*=\s*a1/
+
+- Expected:
+/itemId\s*=\s*a1/
+
++ Received:
+"\"root\" released the execution quantum, so it no longer owns the runtime turns. It stays outstanding as the coordinating parent with its original completion condition, and the objective is now owed by the work it scoped: a1, a2. Select the next item explicitly (`select` with itemId = a1), or the host continues one automatically. Rounds already charged to \"root\" stay charged to it, and any of these items stays verifiable only through its own condition."
+
+ ❯ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts:183:24
+    181|
+    182|   // So the guidance may not single `a1` out as the item to select.
+    183|   expect(nextStep).not.toMatch(/itemId\s*=\s*a1/)
+       |                        ^
+    184|
+    185|   // And the guidance still has to be actionable: the eligible child c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts > ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01 W2: nested eligibility > N2: an eligible deeper descendant is enough to hand off, even when no direct child is eligible
+AssertionError: expected 'root' to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+"root"
+
+ ❯ src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts:241:52
+    239|   // THE CONTRACT: an eligible descendant of this decomposition exists
+    240|   // (`n1a`), so the container must hand the quantum off.
+    241|   expect(binding.coordinator.model().activeItemId).toBe(null)
+       |                                                    ^
+    242|   expect(binding.coordinator.model().quantum.roundsUsed).toBe(0)
+    243|   expect([...chargedRounds(binding, "root")]).toEqual(rootChargesBefor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  07:55:47
+   Duration  2.43s (transform 1.45s, setup 2.07s, import 66ms, tests 182ms, environment 0ms)
+

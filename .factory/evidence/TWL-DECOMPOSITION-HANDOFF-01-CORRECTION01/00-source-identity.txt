@@ -1,0 +1,40 @@
+# source identity — ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 CORRECTION-01
+
+ENTRY_HEAD (discovered)          : 6a21a8a01aa68eff2beb4ff708a5b5dddce98274
+REVIEWED_HEAD (given)            : 6a21a8a01aa68eff2beb4ff708a5b5dddce98274
+reviewed-source conservation     : git diff 6a21a8a01 HEAD is EMPTY (reviewed implementation conserved)
+branch (reused, not created)     : main
+tracked-tree cleanliness at entry: clean (git status --short produced no output)
+predecessor ENTRY_HEAD           : 5bcd1b756047b112dbae01be196ca8303e3a571d
+predecessor implementation commit: 6e58b92c2
+predecessor evidence/ACT commit  : 6a21a8a01aa68eff2beb4ff708a5b5dddce98274
+
+# changed paths in this correction (tracked)
+apps/vscode/elm/task-work-ledger/src/Domain.elm
+apps/vscode/elm/task-work-ledger/src/Domain.elm.sha256
+apps/vscode/elm/task-work-ledger/src/Transition.elm
+apps/vscode/elm/task-work-ledger/src/Transition.elm.sha256
+apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+
+# new (untracked) paths in this correction
+.factory/evidence/TWL-DECOMPOSITION-HANDOFF-01-CORRECTION01/
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts
+
+# digests of the changed implementation artifacts
+apps/vscode/elm/task-work-ledger/src/Domain.elm                                              83a9c09893a4dbee619b66276d9689a4c9cc21eb8a3e092e3e57fc0f1ea964b0
+apps/vscode/elm/task-work-ledger/src/Transition.elm                                          de842806c52a3027a7b6d336348c4881d7953073668bc9b8da990b067115c623
+apps/vscode/elm/task-work-ledger/tests/TaskWorkLedgerTest.elm                                7d72b9104dfc9f4ba1f7716d844f4b2ea8dcf59f90617799ecf610b6db5e9e17
+apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js                                  2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209
+apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts                                          4db70582f769c65dd4ba74f10d1f59cdd49ace8d3591553ffa6d357eb22bfff4
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.test.ts               8ea78d003a61433f38b12c07595d409143a4ec64f579fe2eda861cb08c5f3011
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.connected.test.ts     5e6ebf80917b0c06270cf69411fd3a593a23e95cbef8c4b46d2eb54217f17ba7
+apps/vscode/src/sdk/__tests__/task-work-ledger.decomposition-handoff01.correction01.test.ts  e5f6417d4e45bf3c369c2afefab01f6b2327192f5abd278db344ddabad0ef317
+
+# git describe of the reviewed scope
+6a21a8a01 FWL: publish ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01 evidence
+6e58b92c2 TWL: release execution ownership on a successful decomposition handoff
+5bcd1b756 FWL: hand off ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 Dogfood 07 package
+9ed49dc19 FWL: close ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 on REC-06

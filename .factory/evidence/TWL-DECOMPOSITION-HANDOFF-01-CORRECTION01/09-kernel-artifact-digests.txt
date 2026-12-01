@@ -1,0 +1,15 @@
+# compiled kernel artifact and its Elm source, with tracked digest sidecars
+$ shasum -a 256 <artifact>; cat <artifact>.sha256
+vendor/task-work-ledger.js   2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209  sidecar=2df46616867d5962f1acc6bfecd7a74f676c1ef350191997682d6ec5bb45e209  OK
+src/Main.elm                 5e97a8c8d835a9cfd86174c96c405b830fb0d70b46e205613c5eacc8c232ed50  sidecar=5e97a8c8d835a9cfd86174c96c405b830fb0d70b46e205613c5eacc8c232ed50  OK
+src/Domain.elm               83a9c09893a4dbee619b66276d9689a4c9cc21eb8a3e092e3e57fc0f1ea964b0  sidecar=83a9c09893a4dbee619b66276d9689a4c9cc21eb8a3e092e3e57fc0f1ea964b0  OK
+src/Transition.elm           de842806c52a3027a7b6d336348c4881d7953073668bc9b8da990b067115c623  sidecar=de842806c52a3027a7b6d336348c4881d7953073668bc9b8da990b067115c623  OK
+src/Codec.elm                443d3eed13080da2d26ab19dba66ba82fb05670f92bfff8dc26108fc6e8fdf0c  sidecar=443d3eed13080da2d26ab19dba66ba82fb05670f92bfff8dc26108fc6e8fdf0c  OK
+elm.json                     f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072  sidecar=f303f85edc8cfd945a540270936bf212640a022ac4471a89fa814de8972bb072  OK
+
+# predecessor (ENTRY_HEAD 5bcd1b756) kernel digest for comparison
+9d714565b104ca982842152f548e45851778e4d1ecb070ca108b54de850688b5  (unrepaired kernel, ACT-CLINEMM-TWL-DECOMPOSITION-HANDOFF-01)
+0a6297e4a1f5823c86d56178ee4d8f223f4ded44eb76f3db012fe428e07b63b1  (predecessor corrected kernel, direct-children handoff)
+
+# elm toolchain
+0.19.2

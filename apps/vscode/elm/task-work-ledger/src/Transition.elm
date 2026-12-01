@@ -639,7 +639,7 @@ committed breakdown).
 
 So a successful, NON-EMPTY breakdown of the CURRENTLY ACTIVE parent releases its
 execution ownership — atomically, inside this one transition — when at least one
-descendant of that parent is immediately eligible to take the quantum. The
+DESCENDANT of that parent is immediately eligible to take the quantum. The
 release is exactly `releaseExecutionOwnership`:
 
   - the parent stays OUTSTANDING and keeps its completion condition, condition
@@ -717,17 +717,16 @@ breakdown opName parentItemId specs expectRevision model =
                                                                 ++ List.map (buildChild revision parentItemId) specs
                                                     }
 
-                                                {- The parent's committed descendants, read back from the
+                                                {- The parent's committed DESCENDANTS, read back from the
                                                    candidate so pre-existing children and the new ones are
-                                                   considered identically.
+                                                   considered identically. This is the transitive closure over
+                                                   the decomposition graph (`descendantIds`), not only the first
+                                                   level: a direct child that is itself a container cannot take
+                                                   the quantum, while a deeper descendant of the same
+                                                   decomposition can.
                                                 -}
                                                 descendants =
-                                                    case findItem parentItemId withChildren of
-                                                        Just committedParent ->
-                                                            committedParent.childItemIds
-
-                                                        Nothing ->
-                                                            []
+                                                    descendantIds parentItemId withChildren
 
                                                 handoff =
                                                     not (List.isEmpty specs)
