@@ -70,24 +70,37 @@ and no second general diagnostic inventory is conducted.
 | W5 | The **two primary diagnostic commands** exist and are visible: `ClineMM: Capture Task Incident` and `ClineMM: Open Diagnostics`. The 28 legacy diagnostic ids remain contributed and registered (programmatically callable) and are only hidden from the palette. The task-header bug button now **captures** (no export, no save dialog) and acknowledges truthfully. The Open Diagnostics Quick Pick exposes every required action with the destructive deletion separate and explicitly confirmed. A compact, data-only recording status is surfaced on the existing task-header surface. |
 | W6 | `docs/diagnostics.md` updated **in place**: the compact quick start comes first, the comprehensive collector catalog stays below it, and the command visibility, capture-vs-export, subject binding, frozen evidence, exact-vs-contextual evidence, privacy, retention and the remaining unobservable boundaries are reconciled with the shipped behaviour. An executable guard fails if the document drifts. The TEL-01 material is preserved unchanged and labelled historical. |
 | W7 | All 21 adversarial controls (Q01..Q21) are executed against the real production seams. The dogfood diagnostic profile suite was executed at its **real discovered path**. The typecheck (extension and webview), lint, build and ledger-validation gates all pass, and the full Vitest sweep was compared **name-by-name against the pristine baseline**: the branch introduces **no new deterministic failure** and adds 33 passing tests. Performance was measured and recorded, not thresholded. |
-| W8 | **BLOCKED BY OPERATOR INSTRUCTION** - the dogfood VSIX build was explicitly skipped ("I will do that manually"), so no artifact exists and the native UI click-through could not be executed. The qualified source subject is complete and green. The remaining step is the packaging plus the UI qualification (procedure below). |
+| W8 | The exact-head dogfood VSIX was **BUILT** from the qualified source subject: source HEAD `017642d0a22648b2344ae9a625edab16ae647ca8` (branch `main`, clean tree), extension version `4.1.26`, production build profile, packaged with the lockfile-pinned `vsce package --no-dependencies`. Artifact `dist/clinemm-tel02.vsix`, **65,972,250 bytes**, **SHA-256 `7bcd78151b7ba9729d8a8481f9361842249c2458852c2b7dc327326c3b01befe`**. The package was inspected after extraction: both primary command contributions are present, the 32-entry `commandPalette` menu set is present, and the packaged bundle carries the capture/export implementation markers. **Native dogfood UI qualification is NOT possible on this substrate** (the branded VS Code dies with SIGSEGV and `kill EPERM` under the debug harness, the same limitation recorded by TCRR01), so the two-entry workflow was **not** clicked through and the status is honestly `LIVE_UI_PENDING`. A live-equivalent qualification harness against the packaged bytes was added instead. |
 | W9 | Closure: the evidence is registered in the canonical ledger (`TEL02-EVID-*`), the source and artifact identities are recorded, the TEL-01 live-UI obligation stays **OPEN**, and TEL-03 / TEL-04 / TEL-05 remain visible. |
 
 ## Terminal disposition
 
 `FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING`
 
-The production source subject is complete and qualified. The VSIX packaging and the
-native dogfood UI click-through were **deferred to the operator**, so live UI
-qualification is NOT claimed.
+The production source subject is complete and qualified, and the exact-head dogfood
+VSIX has been BUILT and inspected. The native dogfood UI click-through could **not**
+be executed on this substrate (the branded VS Code dies with SIGSEGV and `kill EPERM`
+under the debug harness - the same limitation already recorded by
+ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01), so live UI qualification
+is NOT claimed.
+
+## Artifact identity
+
+| Field | Value |
+|---|---|
+| Source HEAD | `017642d0a22648b2344ae9a625edab16ae647ca8` (branch `main`, clean tree) |
+| Extension version | `4.1.26` |
+| Build profile | production (`bun run package` -> check-types + webview + lint + esbuild `--production`) |
+| Packaging | lockfile-pinned `apps/vscode/node_modules/.bin/vsce package --no-dependencies` |
+| Artifact path | `dist/clinemm-tel02.vsix` |
+| Byte size | `65,972,250` |
+| SHA-256 | `7bcd78151b7ba9729d8a8481f9361842249c2458852c2b7dc327326c3b01befe` |
 
 ## What the operator still has to do (the shortest procedure)
 
-1. **Package** the qualified source:
-   `mkdir -p dist && cd apps/vscode && bunx @vscode/vsce package --out ../../dist/clinemm-tel02.vsix`
-   (the repository's `dist/` must exist before `vsce package`).
-2. **Install** it into an isolated VS Code profile (do NOT replace an active dogfood
-   installation), then exercise the two-entry workflow:
+1. **Install** `dist/clinemm-tel02.vsix` into an isolated VS Code profile (do NOT
+   replace an active dogfood installation).
+2. Exercise the two-entry workflow:
    - open a task, press the **bug icon** -> the acknowledgement must read
      `Capture retained (<incidentId>)` with **no** preview and **no** Save dialog;
    - run `ClineMM: Open Diagnostics` -> **Latest retained incident** must list it, and
@@ -96,7 +109,8 @@ qualification is NOT claimed.
      disposition, an availability and an identity scope;
    - open the Command Palette -> exactly **two** diagnostic entries must be visible,
      while the legacy ids must still be callable programmatically.
-3. **Record** the artifact path, byte size and SHA-256 of the installed VSIX.
+3. **Record** the installed artifact's path, byte size and SHA-256, and close the
+   remaining live-UI obligation (TEL-01's retained live-UI item and TEL-02's T16).
 
 ## Remaining epic items (still open)
 

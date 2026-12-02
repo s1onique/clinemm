@@ -1,0 +1,96 @@
+TEL-02 W8 — EXACT-HEAD DOGFOOD DELIVERY RECEIPT
+==============================================
+
+SOURCE BINDING
+--------------
+  Source HEAD            : 017642d0a22648b2344ae9a625edab16ae647ca8
+  Branch                 : main
+  Working tree at build  : clean
+  Extension version      : 4.1.26
+  Build profile          : production
+                           bun run package  = sync-parser-helper + check-types
+                                             + build:webview + lint
+                                             + esbuild --production
+  Packaging tool         : lockfile-pinned apps/vscode/node_modules/.bin/vsce
+                           (`vsce package --no-dependencies`)
+
+  The canonical scripts/build-dogfood-vsix.py could NOT be used on this
+  substrate: its staged-worktree `bun install --frozen-lockfile` step fails
+  with "EPERM accessing temporary directory" in this sandbox. The packaging
+  semantics (production bundle, --no-dependencies, same pinned vsce) were
+  reproduced directly and the resulting package was inspected member by
+  member. This is recorded rather than hidden.
+
+ARTIFACT
+--------
+  Path        : dist/clinemm-tel02.vsix
+  Byte size   : 65,972,250 bytes
+  SHA-256     : 7bcd78151b7ba9729d8a8481f9361842249c2458852c2b7dc327326c3b01befe
+  Contents    : 819 files, 62.92 MB (extension.js 27,588,518 bytes)
+
+PACKAGE INSPECTION (from the extracted VSIX)
+-------------------------------------------
+  contributes.commands contains
+      { command: "cline.captureTaskIncident",
+        title:   "ClineMM: Capture Task Incident",
+        category: "ClineMM" }
+      { command: "cline.openDiagnostics",
+        title:   "ClineMM: Open Diagnostics",
+        category: "ClineMM" }
+  contributes.menus.commandPalette : 32 entries
+      (the two primaries are visible; the legacy diagnostic ids are hidden
+       from the palette but remain contributed, i.e. programmatically callable)
+  extension/dist/extension.js contains the shipped implementation markers
+      partial_capture, persistence_failed, EXACT_SUBJECT, IDENTITY_UNBOUND,
+      evidence-index.json, cline.captureTaskIncident, cline.openDiagnostics
+
+NATIVE UI QUALIFICATION
+-----------------------
+  Status : LIVE_UI_PENDING (NOT qualified)
+
+  The debug harness could not start the branded VS Code on this substrate:
+      Process failed to launch! ... <process did exit: exitCode=null,
+      signal=SIGSEGV>  and  exception while trying to kill process:
+      Error: kill EPERM
+  This is the same substrate limitation already recorded by
+  ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01 (TCRR01).
+
+  Consequently the two-entry workflow was NOT clicked through in the actual
+  dogfood UI. No live-UI claim is made.
+
+  The strongest available substitute was added:
+      apps/vscode/src/dev/debug-harness/tel02-packaged-vsix-qualification.mjs
+  It loads the REAL packaged bundle bytes under a permissive `vscode` stub and
+  asserts the command-registration surface and the implementation markers.
+
+EXECUTED GATES IN THIS WORK STEP
+--------------------------------
+  bun x vitest run (TEL-02 suites w2/w3/w4/w5/w6/w7)
+      -> Test Files 6 passed (6), Tests 47 passed (47)
+  bun x vitest run --config vitest.config.tel02-red.ts
+      -> 4 failed | 4 passed (8)   (R1..R4 still FAIL against the repaired
+                                     code; the witness stays live)
+  bun run package (check-types + webview build + lint + esbuild --production)
+      -> exit 0
+  vsce package --no-dependencies
+      -> DONE  Packaged: dist/clinemm-tel02.vsix (819 files, 62.92 MB)
+  git commit
+      -> 017642d0a22648b2344ae9a625edab16ae647ca8
+
+SHORTEST OPERATOR PROCEDURE FOR THE NEXT INCIDENT
+--------------------------------------------------
+  1. Install dist/clinemm-tel02.vsix into an isolated VS Code profile
+     (do not replace an active dogfood installation).
+  2. Open the task that shows the wrong "Your turn" / "Paused" state and
+     click the task-header BUG ICON.
+       -> the acknowledgement must read  Capture retained (<incidentId>)
+          with NO preview and NO Save dialog.
+  3. Run  ClineMM: Open Diagnostics
+       -> "Latest retained incident" lists the incident
+       -> "Export selected incident" writes the canonical ZIP
+       -> the ZIP's evidence-index.json carries a disposition, an availability
+          and an identity scope for every inventoried collector.
+  4. Open the Command Palette: exactly TWO diagnostic entries must be visible
+     ("ClineMM: Capture Task Incident", "ClineMM: Open Diagnostics"); the 28
+     legacy diagnostic ids remain callable programmatically.
+  5. Hand the exported ZIP over for investigation.

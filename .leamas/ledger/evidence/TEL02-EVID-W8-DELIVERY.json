@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W8-DELIVERY",
+  "kind": "file",
+  "title": "Exact-head dogfood VSIX delivery: path, byte size, SHA-256 and native UI status",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w8-exact-head-delivery-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T15 Exact-head dogfood VSIX built with recorded path, size and SHA-256",
+  "source_head": "017642d0a22648b2344ae9a625edab16ae647ca8"
+}

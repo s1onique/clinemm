@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W9-LIVE-UI-STATUS",
+  "kind": "file",
+  "title": "Native dogfood UI qualification status: LIVE_UI_PENDING (substrate SIGSEGV / kill EPERM), with the shortest operator procedure",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w8-exact-head-delivery-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T16 Native UI qualification status honestly recorded (DOGFOOD_QUALIFIED or LIVE_UI_PENDING)",
+  "source_head": "017642d0a22648b2344ae9a625edab16ae647ca8"
+}

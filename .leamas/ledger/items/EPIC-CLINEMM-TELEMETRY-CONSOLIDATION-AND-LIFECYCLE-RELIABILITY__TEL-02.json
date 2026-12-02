@@ -3,13 +3,13 @@
   "epic_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY",
   "item_id": "TEL-02",
   "title": "Unified incident capture and export",
-  "summary": "Repair the demonstrated observability defects (manual capture without a prior incident, persisted-store recovery, subject mutation across dialogs, frozen evidence) and deliver the canonical AICE incident artifact plus the two-entry dogfood operator workflow.",
+  "summary": "W8 exact-head delivery COMPLETE: dogfood VSIX built from HEAD 017642d0a22648b2344ae9a625edab16ae647ca8 (version 4.1.26, production profile, pinned vsce --no-dependencies) -\u003e dist/clinemm-tel02.vsix, 65,972,250 bytes, SHA-256 7bcd78151b7ba9729d8a8481f9361842249c2458852c2b7dc327326c3b01befe; package inspected (both primary commands, 32 commandPalette entries, capture/export markers present). Native dogfood UI qualification NOT possible on this substrate (branded VS Code SIGSEGV + kill EPERM under the debug harness, same as TCRR01) so T16 is recorded as LIVE_UI_PENDING, not DOGFOOD_QUALIFIED. Evidence TEL02-EVID-W8-DELIVERY and TEL02-EVID-W9-LIVE-UI-STATUS registered. Terminal disposition: FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING. TEL-01 live-UI obligation stays OPEN; TEL-03/TEL-04/TEL-05 stay visible.",
   "kind": "task",
-  "lifecycle": "open",
+  "lifecycle": "in_progress",
   "acceptance": "deferred",
   "priority": "P1",
   "evidence_quality": "declared",
-  "revision": 11,
+  "revision": 14,
   "acceptance_criteria": [
     "T01 RED witnesses R1..R8 obtained against the real production seams",
     "T02 Manual capture persists a retained incident without a prior automatic incident",
@@ -71,6 +71,18 @@
       "quality": "declared",
       "class": "structural",
       "criterion": "T10 Exactly two primary diagnostic Command Palette entries; legacy IDs remain callable"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W8-DELIVERY",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T15 Exact-head dogfood VSIX built with recorded path, size and SHA-256"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W9-LIVE-UI-STATUS",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T16 Native UI qualification status honestly recorded (DOGFOOD_QUALIFIED or LIVE_UI_PENDING)"
     }
   ],
   "correction_actor": "TEL-02 agent (final correction)",
