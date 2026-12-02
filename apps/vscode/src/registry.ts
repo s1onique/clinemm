@@ -81,6 +81,25 @@ const ClineCommands = {
 	// The two existing developer dump commands below are NOT replaced:
 	// they remain operational and keep their output contracts.
 	ReportTaskProblem: `${prefix}.reportTaskProblem`,
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5):
+	// the TWO PRIMARY diagnostic commands.
+	//
+	// `CaptureTaskIncident` captures (and persists) a MANUAL incident
+	// for the active task. It never opens a destination dialog: the
+	// single click preserves the evidence.
+	//
+	// `OpenDiagnostics` opens the native Quick Pick that exposes the
+	// retained incidents, the export, the evidence availability, the
+	// specialized traces, the activation settings and the explicit
+	// deletion.
+	//
+	// The legacy diagnostic command IDs below are NOT removed: they
+	// remain registered and programmatically callable. They are only
+	// HIDDEN from the Command Palette (package.json
+	// `menus.commandPalette`), so the palette shows exactly these two
+	// primary entries.
+	CaptureTaskIncident: `${prefix}.captureTaskIncident`,
+	OpenDiagnostics: `${prefix}.openDiagnostics`,
 	// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	// the user-facing CONSENT and RETENTION controls.
 	//

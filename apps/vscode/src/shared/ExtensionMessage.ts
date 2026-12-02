@@ -83,6 +83,39 @@ export const DEFAULT_PLATFORM = "unknown"
 
 export const COMMAND_CANCEL_TOKEN = "__cline_command_cancel__"
 
+/**
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2).
+ *
+ * The COMPACT, TRUTHFUL diagnostic status of the recording surface.
+ *
+ * It carries NO content, NO command output and NO user text: it is a
+ * data projection of the recording state only.
+ */
+export interface DiagnosticStatus {
+	/** The local incident capture is armed and recording. */
+	readonly recordingActive: boolean
+	/**
+	 * Only SOME of the applicable diagnostic sources are armed.
+	 *
+	 * In a public build the base capture is armed and the optional
+	 * lifecycle collectors are not, so the state is PARTIAL; in the
+	 * dogfood profile the optional collectors are armed too, so it is
+	 * FULL.
+	 */
+	readonly partialAvailability: boolean
+	/** How many of the applicable diagnostic sources are armed. */
+	readonly armedSourceCount: number
+	/** How many diagnostic sources are applicable in total. */
+	readonly applicableSourceCount: number
+	/** The outcome of the most recent manual capture, when there was one. */
+	readonly lastCapture?: {
+		readonly outcome: "capture_in_progress" | "persisted" | "partial_capture" | "persistence_failed"
+		readonly incidentId: string
+		readonly message: string
+		readonly at: number
+	}
+}
+
 export interface ExtensionState {
 	/**
 	 * ACT-CLINEMM-SESSION-AUTONOMY01:
@@ -403,6 +436,14 @@ export interface ExtensionState {
 	 */
 	_ptadPushId?: number
 	currentTaskItem?: HistoryItem
+	/**
+	 * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2):
+	 * the COMPACT, TRUTHFUL diagnostic status of the recording surface.
+	 *
+	 * It carries NO content, NO command output and NO user text: it is
+	 * a data projection of the recording state only.
+	 */
+	diagnosticStatus?: DiagnosticStatus
 	/**
 	 * ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 	 * (nineteenth-pass, twenty-first-pass):

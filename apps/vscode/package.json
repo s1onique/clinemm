@@ -247,6 +247,16 @@
 				"category": "ClineMM"
 			},
 			{
+				"command": "cline.captureTaskIncident",
+				"title": "ClineMM: Capture Task Incident",
+				"category": "ClineMM"
+			},
+			{
+				"command": "cline.openDiagnostics",
+				"title": "ClineMM: Open Diagnostics",
+				"category": "ClineMM"
+			},
+			{
 				"command": "cline.toggleDetailedLocalDiagnostics",
 				"title": "ClineMM: Toggle Detailed Local Diagnostics",
 				"category": "ClineMM"
@@ -466,12 +476,132 @@
 			],
 			"commandPalette": [
 				{
+					"command": "cline.captureTaskIncident",
+					"when": "true"
+				},
+				{
+					"command": "cline.openDiagnostics",
+					"when": "true"
+				},
+				{
 					"command": "cline.generateGitCommitMessage",
 					"when": "config.git.enabled && !cline.isGeneratingCommit"
 				},
 				{
 					"command": "cline.abortGitCommitMessage",
 					"when": "config.git.enabled && cline.isGeneratingCommit"
+				},
+				{
+					"command": "cline.debug.togglePostTerminalAuthorityDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.toggleModelBehaviorTrace",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpModelBehaviorTrace",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpRoundcLatencyTrace",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpPostTerminalAuthorityDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.toggleTurnStateWriterProvenanceDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpTurnStateWriterProvenanceDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.toggleBcbObservationUnavailableCapture",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpBcbObservationUnavailableCapture",
+					"when": "false"
+				},
+				{
+					"command": "cline.reportTaskProblem",
+					"when": "false"
+				},
+				{
+					"command": "cline.toggleDetailedLocalDiagnostics",
+					"when": "false"
+				},
+				{
+					"command": "cline.deleteRetainedIncidents",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpCompletionIncidentBundle",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpWCarrierTrace",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.toggleHostOwnershipDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpHostOwnershipDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpTaskHeaderSelectorInputDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.clearTaskHeaderSelectorInputDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpBackgroundOwnerCorrelation",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpBackgroundJobLivenessAuthority",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpContinuationCardinalityAuthority",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpCompletionAuthorityElmAuthority",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpCompletionContinuationDelivery",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpCompletionContinuationUpstream",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpExtensionHostHotloopDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpCancelLivenessDiagnostic",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpLifecycleClear",
+					"when": "false"
+				},
+				{
+					"command": "cline.debug.dumpMycPrimeLiveDiagnostic",
+					"when": "false"
 				}
 			]
 		},
@@ -526,7 +656,7 @@
 		"test:bun": "bun scripts/run-bun-tests.ts",
 		"test:bun:unit": "bun scripts/run-bun-unit-tests.ts",
 		"test:coverage": "bun run compile-tests && vscode-test --coverage",
-		"test:coverage:note": "DEPRECATED — measures Mocha/vscode-test only. Use test:vitest:coverage for the canonical Vitest baseline.",
+		"test:coverage:note": "DEPRECATED \u2014 measures Mocha/vscode-test only. Use test:vitest:coverage for the canonical Vitest baseline.",
 		"test:sca-server": "bun --watch scripts/test-standalone-core-api-server.ts",
 		"test:tp-orchestrator": "bun scripts/testing-platform-orchestrator.ts",
 		"dev:mcp-oauth-test-server": "bun src/dev/mcp-oauth-test-server/server.ts",

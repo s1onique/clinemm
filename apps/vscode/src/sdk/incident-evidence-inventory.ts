@@ -1,0 +1,931 @@
+/**
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) — W3.
+ *
+ * The EVIDENCE INVENTORY of the canonical incident export.
+ *
+ * Every diagnostic collector that exists in this extension gets an
+ * EXPLICIT disposition here: `canonical` (its evidence belongs in the
+ * canonical incident ZIP) or `excluded` (deliberately not in it, with a
+ * stated reason). No collector silently appears, and none silently
+ * disappears.
+ *
+ * AVAILABILITY AND IDENTITY SCOPE ARE INDEPENDENT
+ * -----------------------------------------------
+ *
+ * A source can be AVAILABLE and still be only TASK_SCOPED; it can be
+ * DISABLED and still be HOST_SCOPED. The two axes are reported
+ * separately and are never collapsed:
+ *
+ *   availability  : AVAILABLE | ENABLED_NO_EVENTS | DISABLED | EVICTED
+ *                   | NOT_APPLICABLE | CAPTURE_FAILED | LIVE_UNOBSERVABLE
+ *   identityScope : EXACT_SUBJECT | TASK_SCOPED | SESSION_SCOPED
+ *                   | HOST_SCOPED | IDENTITY_UNBOUND
+ *
+ * A counter-only collector is CONTEXTUAL unless its own source
+ * contract establishes a narrower scope. No per-task attribution is
+ * MANUFACTURED for a collector that does not carry one.
+ *
+ * UNKNOWN STAYS UNKNOWN
+ * ----------------------
+ *
+ * The arming state observed at EXPORT time is never retro-fitted onto
+ * the incident: a collector that is enabled NOW is not claimed to have
+ * been enabled throughout the incident.
+ *
+ * PRIVACY
+ * -------
+ *
+ * Every record that leaves the extension host is produced by an
+ * EXPLICIT field selection. Raw prompts, model responses, private
+ * reasoning, provider payloads, tool-call arguments, command bodies,
+ * stdout/stderr, environment variables, authentication material,
+ * workspace contents and sensitive filesystem paths are NEVER included.
+ */
+
+/**
+ * The availability of one evidence source.
+ */
+export type EvidenceAvailability =
+	| "AVAILABLE"
+	| "ENABLED_NO_EVENTS"
+	| "DISABLED"
+	| "EVICTED"
+	| "NOT_APPLICABLE"
+	| "CAPTURE_FAILED"
+	| "LIVE_UNOBSERVABLE"
+
+/**
+ * The identity scope of one evidence source.
+ */
+export type EvidenceIdentityScope = "EXACT_SUBJECT" | "TASK_SCOPED" | "SESSION_SCOPED" | "HOST_SCOPED" | "IDENTITY_UNBOUND"
+
+/**
+ * The membership disposition of one inventoried collector.
+ */
+export type EvidenceMembership = "canonical" | "excluded"
+
+/**
+ * The subject the evidence is scoped against.
+ */
+export interface EvidenceSubject {
+	readonly taskId?: string | undefined
+	readonly sessionId?: string | undefined
+	readonly epoch?: number | undefined
+}
+
+/**
+ * One inventoried collector's disposition and classification.
+ */
+export interface EvidenceInventoryEntry {
+	/** The stable source id. */
+	readonly sourceId: string
+	/** Whether the collector belongs in the canonical ZIP. */
+	readonly membership: EvidenceMembership
+	/** Why the collector is excluded (present only when excluded). */
+	readonly exclusionReason?: string
+	/** The availability at the observation boundary. */
+	readonly availability: EvidenceAvailability
+	/** The identity scope of the included evidence. */
+	readonly identityScope: EvidenceIdentityScope
+	/** The acquisition time of the included evidence. */
+	readonly acquiredAt: string
+	/** The number of records the collector holds within the subject scope. */
+	readonly recordCount: number
+	/** The number of records actually included. */
+	readonly selectedRecordCount: number
+	/** The number of records excluded by the selection boundary. */
+	readonly excludedRecordCount: number
+	/** Whether the collector reported known loss or eviction. */
+	readonly loss: boolean
+	/** The reason for the availability. */
+	readonly reason?: string
+	/** The archive member this source's records are written to. */
+	readonly memberPath?: string
+	/** The privacy-safe records included for this source. */
+	readonly records?: readonly unknown[]
+}
+
+/**
+ * The full inventory: every inventoried collector, with its
+ * disposition and classification.
+ */
+export interface EvidenceInventory {
+	readonly schemaVersion: number
+	/** The acquisition time of the inventory itself. */
+	readonly acquiredAt: string
+	/** The subject the inventory was scoped against. */
+	readonly subject: EvidenceSubject
+	/** Every inventoried collector. */
+	readonly entries: readonly EvidenceInventoryEntry[]
+}
+
+/**
+ * The archive member that carries the inventory itself.
+ */
+export const EVIDENCE_INDEX_MEMBER = "evidence-index.json"
+
+/**
+ * The inventory schema version.
+ */
+export const EVIDENCE_INVENTORY_SCHEMA_VERSION = 1
+
+import {
+	getBcbObservationUnavailableCaptureRecords,
+	isBcbObservationUnavailableCaptureEnabled,
+} from "@shared/bcb-observation-unavailable-capture"
+import {
+	getCompletionIncidentRecords,
+	isCompletionIncidentFlightRecorderEnabled,
+} from "@shared/completion-incident-flight-recorder"
+import { getHostOwnershipDiagnostic, isHostOwnershipDiagnosticEnabled } from "@shared/host-ownership-diagnostic"
+import {
+	getPostTerminalAuthorityDiagnosticRecords,
+	isPostTerminalAuthorityDiagnosticEnabled,
+} from "@shared/post-terminal-authority-diagnostic"
+import {
+	getTurnStateWriterProvenanceRecords,
+	isTurnStateWriterProvenanceDiagnosticEnabled,
+} from "@shared/turn-state-writer-provenance"
+import {
+	getBackgroundJobLivenessAuthorityCaptureRecords,
+	isBackgroundJobLivenessAuthorityCaptureEnabled,
+} from "./background-job-liveness-authority"
+import {
+	getBackgroundOwnerCorrelationCaptureRecords,
+	isBackgroundOwnerCorrelationCaptureEnabled,
+} from "./background-owner-correlation"
+import { getCancelLivenessDiagnosticSnapshot, isCancelLivenessDiagnosticEnabled } from "./cancel-liveness-diagnostic"
+import { getElmAuthorityCounters } from "./completion-authority-elm-authority-runtime"
+import { getCompletionContinuationDeliveryCounters } from "./completion-continuation-delivery-runtime"
+import { getCompletionContinuationUpstreamCounters } from "./completion-continuation-upstream-runtime"
+import {
+	getContinuationCardinalityAuthorityCaptureRecords,
+	getContinuationCardinalityAuthorityCounters,
+	isContinuationCardinalityAuthorityCaptureEnabled,
+} from "./continuation-cardinality-authority"
+import {
+	getExtensionHostHotloopDiagnosticSnapshot,
+	isExtensionHostHotloopDiagnosticEnabled,
+} from "./extension-host-hotloop-diagnostic"
+import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
+import { getLifecycleClearSnapshot } from "./lifecycle-clear-recorder"
+import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./model-behavior-trace-runtime"
+import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
+import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
+
+/**
+ * The privacy-safe projection of one record-bearing source.
+ *
+ * The projection is an EXPLICIT field selection: a key that is not
+ * listed here never reaches the archive.
+ */
+/**
+ * The availability of a source given its arming state and its record
+ * count.
+ *
+ * A DISARMED collector is `DISABLED` — it could not have produced a
+ * record, and that is NOT an evidence gap. An ARMED collector with no
+ * record is `ENABLED_NO_EVENTS`.
+ */
+function availabilityFor(armed: boolean, recordCount: number): EvidenceAvailability {
+	if (!armed) {
+		return "DISABLED"
+	}
+	return recordCount > 0 ? "AVAILABLE" : "ENABLED_NO_EVENTS"
+}
+
+/**
+ * Build one inventory entry.
+ */
+function entry(input: {
+	readonly sourceId: string
+	readonly membership: EvidenceMembership
+	readonly armed: boolean
+	readonly recordCount: number
+	readonly selected: readonly unknown[]
+	readonly excludedCount: number
+	readonly identityScope: EvidenceIdentityScope
+	readonly acquiredAt: string
+	readonly loss?: boolean
+	readonly reason?: string
+	readonly exclusionReason?: string
+	readonly memberPath?: string
+}): EvidenceInventoryEntry {
+	const availability = availabilityFor(input.armed, input.recordCount)
+	// A DISARMED source always states WHY it is empty: it could not have
+	// produced a record. The reason is never left undefined, so the
+	// evidence gap is always explicit.
+	const reason =
+		input.reason ??
+		(availability === "DISABLED" ? "not_armed" : availability === "ENABLED_NO_EVENTS" ? "no_matching_records" : undefined)
+	return {
+		sourceId: input.sourceId,
+		membership: input.membership,
+		...(input.exclusionReason ? { exclusionReason: input.exclusionReason } : {}),
+		availability,
+		identityScope: input.identityScope,
+		acquiredAt: input.acquiredAt,
+		recordCount: input.recordCount,
+		selectedRecordCount: input.selected.length,
+		excludedRecordCount: input.excludedCount,
+		loss: input.loss ?? false,
+		...(reason ? { reason } : {}),
+		...(input.memberPath ? { memberPath: input.memberPath } : {}),
+		...(input.selected.length > 0 ? { records: input.selected } : {}),
+	}
+}
+
+/**
+ * Select ONLY the listed keys from a record.
+ *
+ * This is the field-selection privacy gate: a key that is not listed
+ * for a source never reaches the archive, whatever the record holds.
+ */
+function pick(record: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
+	const out: Record<string, unknown> = {}
+	for (const key of keys) {
+		const value = record[key]
+		if (value === undefined || value === null) {
+			continue
+		}
+		if (typeof value === "string") {
+			if (value.length > 512) {
+				continue
+			}
+			out[key] = value
+			continue
+		}
+		if (typeof value === "number" || typeof value === "boolean") {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+/**
+ * The numeric and boolean facts of a payload map.
+ *
+ * A STRING value is excluded: it is the only payload shape that could
+ * carry free-form content, so it is never forwarded.
+ */
+function numericFacts(payload: unknown): Record<string, unknown> {
+	if (!payload || typeof payload !== "object") {
+		return {}
+	}
+	const out: Record<string, unknown> = {}
+	for (const [key, value] of Object.entries(payload as Record<string, unknown>)) {
+		if (typeof value === "number" || typeof value === "boolean") {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+/**
+ * The identity keys every source is matched against.
+ *
+ * A source that carries NO identity is `IDENTITY_UNBOUND`: it cannot
+ * satisfy exact-subject coverage and it is never attributed to the
+ * subject.
+ */
+/**
+ * The identity keys every source is matched against.
+ *
+ * A source that carries NO identity is `IDENTITY_UNBOUND`: it cannot
+ * satisfy exact-subject coverage and it is never attributed to the
+ * subject.
+ */
+/**
+ * The sealed status of one source, when the seal carries one.
+ */
+function sealedMemberStatus(sealed: AutomaticIncidentSealedEvidence, sourceId: string) {
+	return sealed.sources.members?.find((m) => m.sourceId === sourceId)?.status
+}
+
+/**
+ * The armed state of a sealed source.
+ */
+function sealedMemberArmed(sealed: AutomaticIncidentSealedEvidence, sourceId: string): boolean | undefined {
+	return sealedMemberStatus(sealed, sourceId)?.armed
+}
+
+/**
+ * The record count of a sealed source.
+ */
+function sealedMemberRecordCount(sealed: AutomaticIncidentSealedEvidence, sourceId: string): number | undefined {
+	return sealedMemberStatus(sealed, sourceId)?.recordCount
+}
+
+/**
+ * The excluded-record count of a sealed source.
+ */
+function sealedMemberExcludedCount(sealed: AutomaticIncidentSealedEvidence, sourceId: string): number | undefined {
+	return sealedMemberStatus(sealed, sourceId)?.excludedCount
+}
+
+/**
+ * Whether a record belongs to the subject.
+ *
+ * The rule is EXACT and per-source: a source that carries an epoch
+ * must match the epoch; a source that carries only a task id matches
+ * on the task id; a source that carries NO identity NEVER matches.
+ */
+function matchesSubject(record: Record<string, unknown>, subject: EvidenceSubject, requireEpoch: boolean): boolean {
+	const taskId = record.taskId
+	if (typeof taskId !== "string" || taskId !== subject.taskId) {
+		return false
+	}
+	if (requireEpoch) {
+		const epoch = record.epoch
+		return typeof epoch === "number" && epoch === subject.epoch
+	}
+	return true
+}
+
+/**
+ * The CLOSED set of legitimate turn phases.
+ *
+ * A phase slot is a VALUE-bearing field: a caller can put an arbitrary
+ * string in it. The legacy export validated the value against this
+ * closed set at runtime and DROPPED anything outside it. The evidence
+ * inventory applies the SAME validation, so no phase slot can become a
+ * covert channel for free-form text.
+ */
+const LEGITIMATE_TURN_PHASES: ReadonlySet<string> = new Set<string>([
+	"idle",
+	"streaming",
+	"awaiting_approval",
+	"awaiting_followup",
+	"compacting",
+	"completed",
+	"error",
+	"resumable",
+])
+
+/**
+ * Export a phase value ONLY when it is a legitimate turn phase.
+ *
+ * A value outside the closed set is DROPPED.
+ */
+function safePhase(value: unknown): string | undefined {
+	if (typeof value !== "string") {
+		return undefined
+	}
+	return LEGITIMATE_TURN_PHASES.has(value) ? value : undefined
+}
+
+/**
+ * The privacy-safe projection of one turn-state-writer record.
+ *
+ * The projection is FLAT: the nested phase triples are flattened to
+ * their scalar facts, so no nested object ever reaches the archive.
+ */
+function projectTswpd(record: Record<string, unknown>): Record<string, unknown> {
+	const previous = record.previous as Record<string, unknown> | undefined
+	const requested = record.requested as Record<string, unknown> | undefined
+	const committed = record.committed as Record<string, unknown> | undefined
+	return {
+		writerId: record.writerId,
+		taskId: record.taskId,
+		epoch: record.epoch,
+		previousPhase: safePhase(previous?.phase),
+		requestedPhase: safePhase(requested?.phase),
+		committedPhase: safePhase(committed?.phase),
+		previousSeq: previous?.seq,
+		committedSeq: committed?.seq,
+		capturedAt: record.capturedAt,
+	}
+}
+
+/**
+ * The privacy-safe projection of one CIFR record.
+ */
+const CIFR_KEYS = [
+	"eventSeq",
+	"timestamp",
+	"stage",
+	"outcome",
+	"taskId",
+	"sessionId",
+	"epoch",
+	"barrierId",
+	"coordinatorInstanceId",
+	"phaseWriter",
+	"phase",
+] as const
+
+/**
+ * The privacy-safe projection of one BCAPT record.
+ */
+const BCAPT_KEYS = [
+	"capturedAt",
+	"sessionId",
+	"taskId",
+	"epoch",
+	"writerId",
+	"requestedPhase",
+	"committedPhase",
+	"eligibleForCoalescedContinuation",
+	"unconsumedOwnedTerminalResultsForC10",
+	"ownerStillRunningForC10",
+	"heldObligationForC10",
+	"outstandingAutonomousWork",
+	"liveToolsAvailable",
+	"liveToolsCount",
+	"canObserveHeldResults",
+] as const
+
+/**
+ * The privacy-safe projection of one CCARD record.
+ */
+const CCARD_KEYS = ["seq", "at", "stage", "origin", "sessionId", "taskId", "jobId"] as const
+
+/**
+ * The privacy-safe projection of one task-header selector record.
+ */
+const THSI_KEYS = [
+	"capturedAt",
+	"stateVersion",
+	"publicationShadowBinding",
+	"canonicalShadowPhase",
+	"localShadowTurnSeq",
+	"currentLegacyPhase",
+	"seq",
+	"selectedPhase",
+	"selectedSource",
+] as const
+
+/**
+ * The privacy-safe projection of one host-ownership record.
+ *
+ * The `sessionStatus` and `lastInteractiveTurnFinishReason` slots are
+ * VALUE-bearing: a caller could put an arbitrary string in them. They
+ * are validated against their CLOSED sets and an out-of-set value is
+ * DROPPED, exactly as the phase slots are.
+ */
+const HOST_OWNERSHIP_KEYS = [
+	"stateVersion",
+	"_ptadPushId",
+	"sessionId",
+	"taskId",
+	"epoch",
+	"observationAvailable",
+	"lastInteractiveTurnFinishReason",
+	"sessionStatus",
+	"sessionIsRunning",
+] as const
+
+/**
+ * The closed set of legitimate session statuses.
+ */
+const LEGITIMATE_SESSION_STATUSES: ReadonlySet<string> = new Set<string>([
+	"idle",
+	"running",
+	"pending",
+	"completed",
+	"failed",
+	"cancelled",
+])
+
+/**
+ * The closed set of legitimate agent finish reasons.
+ */
+const LEGITIMATE_FINISH_REASONS: ReadonlySet<string> = new Set<string>([
+	"completed",
+	"max_iterations",
+	"aborted",
+	"mistake_limit",
+	"error",
+])
+
+/**
+ * The closed set of legitimate post-terminal-authority capture kinds.
+ */
+const LEGITIMATE_CAPTURE_KINDS: ReadonlySet<string> = new Set<string>(["extension-push", "webview-raw-incoming"])
+
+/**
+ * The privacy-safe projection of one post-terminal-authority record.
+ *
+ * The `captureKind` and `origin` slots are VALUE-bearing and are
+ * validated against their CLOSED sets.
+ */
+const PTAD_KEYS = ["stateVersion", "_ptadPushId", "captureKind", "capturedAt", "origin", "sessionId", "taskId", "epoch"] as const
+
+/**
+ * Project one host-ownership record with its value-bearing slots
+ * validated.
+ */
+function projectHostOwnership(record: Record<string, unknown>): Record<string, unknown> {
+	const projected = pick(record, HOST_OWNERSHIP_KEYS)
+	const status = projected.sessionStatus
+	if (typeof status === "string" && !LEGITIMATE_SESSION_STATUSES.has(status)) {
+		delete projected.sessionStatus
+	}
+	const reason = projected.lastInteractiveTurnFinishReason
+	if (typeof reason === "string" && !LEGITIMATE_FINISH_REASONS.has(reason)) {
+		delete projected.lastInteractiveTurnFinishReason
+	}
+	return projected
+}
+
+/**
+ * Project one post-terminal-authority record with its value-bearing
+ * slots validated.
+ */
+function projectPtad(record: Record<string, unknown>): Record<string, unknown> {
+	const projected = pick(record, PTAD_KEYS)
+	const kind = projected.captureKind
+	if (typeof kind === "string" && !LEGITIMATE_CAPTURE_KINDS.has(kind)) {
+		delete projected.captureKind
+	}
+	const origin = projected.origin
+	if (typeof origin === "string" && origin !== "extension" && origin !== "webview") {
+		delete projected.origin
+	}
+	return projected
+}
+
+/**
+ * The privacy-safe projection of one model-behavior-trace record.
+ */
+const MBT_KEYS = ["seq", "timestamp", "event", "evidenceBoundary", "sessionId", "taskId", "runId"] as const
+
+/**
+ * The privacy-safe projection of one background-owner-correlation record.
+ */
+const BOCOR_KEYS = [
+	"event",
+	"capturedAt",
+	"taskId",
+	"sessionEventSessionId",
+	"activeSessionId",
+	"currentPhase",
+	"candidatePhase",
+	"guardAvailable",
+] as const
+
+/**
+ * The privacy-safe projection of one background-job-liveness record.
+ */
+const BJLA_KEYS = ["event", "capturedAt", "jobId", "managerInstance", "hostInstance"] as const
+
+/**
+ * Collect the EVIDENCE INVENTORY for a subject.
+ *
+ * Every inventoried collector is read, classified and given an explicit
+ * disposition. The records included are the privacy-safe projections
+ * selected against the subject's exact identity.
+ *
+ * The counter-only collectors are CONTEXTUAL: their own source
+ * contract does not establish a per-task scope, so they are reported
+ * as SESSION_SCOPED / HOST_SCOPED and no per-task attribution is
+ * manufactured for them.
+ */
+export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
+	const acquiredAt = new Date().toISOString()
+	const entries: EvidenceInventoryEntry[] = []
+
+	// Whether the subject's EPOCH is known.
+	//
+	// An incident whose epoch is UNOBSERVED (the MANUAL operator report
+	// has no authoritative execution epoch) can only be scoped by its
+	// TASK. Its evidence is then TASK_SCOPED, never EXACT_SUBJECT: the
+	// export must not claim an epoch attribution it does not have.
+	const epochRequired = typeof subject.epoch === "number"
+	const exactScope: EvidenceIdentityScope = epochRequired ? "EXACT_SUBJECT" : "TASK_SCOPED"
+
+	// --- EXACT-SUBJECT, RECORD-BEARING SOURCES ------------------------
+	const cifrAll = getCompletionIncidentRecords() as unknown as readonly Record<string, unknown>[]
+	const cifrSelected = cifrAll.filter((r) => matchesSubject(r, subject, true)).map((r) => pick(r, CIFR_KEYS))
+	entries.push(
+		entry({
+			sourceId: "completion_incident_flight_recorder",
+			membership: "canonical",
+			armed: isCompletionIncidentFlightRecorderEnabled(),
+			recordCount: cifrAll.length,
+			selected: cifrSelected,
+			excludedCount: cifrAll.length - cifrSelected.length,
+			identityScope: exactScope,
+			acquiredAt,
+			memberPath: "evidence-completion-flight-recorder.jsonl",
+		}),
+	)
+
+	const tswpdAll = getTurnStateWriterProvenanceRecords() as unknown as readonly Record<string, unknown>[]
+	const sealedTswpd = sealed?.sources.phaseWriters as unknown as readonly Record<string, unknown>[] | undefined
+	// The seal is scoped by TASK, not by epoch: the seal is taken at the
+	// capture boundary, when the epoch may not be authoritative yet. The
+	// EXACT-subject selection is applied HERE, on the sealed copy, so a
+	// record from a DIFFERENT epoch of the same task is excluded from the
+	// exact-subject evidence even though it survived the seal.
+	const tswpdSelected = (sealedTswpd ?? tswpdAll.filter((r) => matchesSubject(r, subject, epochRequired)))
+		.filter((r) => matchesSubject(r, subject, epochRequired))
+		.map((r) => projectTswpd(r))
+	entries.push(
+		entry({
+			sourceId: "turn_state_writer_provenance",
+			membership: "canonical",
+			armed: sealed ? (sealed.sources.phaseWriterStatus.armed ?? true) : isTurnStateWriterProvenanceDiagnosticEnabled(),
+			recordCount: sealed ? (sealed.sources.phaseWriterStatus.recordCount ?? tswpdSelected.length) : tswpdAll.length,
+			selected: tswpdSelected,
+			// The EXCLUDED count is always derived from the SAME
+			// selection that produced the included records, so the
+			// accounting stays honest for a SEALED incident too: a
+			// record that the seal copied but the exact-subject
+			// selection rejected is EXCLUDED, not silently dropped.
+			excludedCount: Math.max(
+				0,
+				(sealed ? (sealed.sources.phaseWriterStatus.recordCount ?? tswpdSelected.length) : tswpdAll.length) -
+					tswpdSelected.length,
+			),
+			identityScope: exactScope,
+			acquiredAt,
+			memberPath: "evidence-turn-state-writers.jsonl",
+		}),
+	)
+
+	const bcaptAll = getBcbObservationUnavailableCaptureRecords() as unknown as readonly Record<string, unknown>[]
+	const sealedContinuation = sealed?.sources.continuationSummary as
+		| { bcaptRecords?: readonly Record<string, unknown>[]; ccardRecords?: readonly Record<string, unknown>[] }
+		| undefined
+	const sealedBcapt = sealedContinuation?.bcaptRecords
+	const bcaptSelected = (sealedBcapt ?? bcaptAll.filter((r) => matchesSubject(r, subject, epochRequired)))
+		.filter((r) => matchesSubject(r, subject, epochRequired))
+		.map((r) => pick(r, BCAPT_KEYS))
+	entries.push(
+		entry({
+			sourceId: "bcb_observation_unavailable_capture",
+			membership: "canonical",
+			armed: sealed
+				? (sealedMemberArmed(sealed, "bcb_observation_unavailable_capture") ?? true)
+				: isBcbObservationUnavailableCaptureEnabled(),
+			recordCount: sealed
+				? (sealedMemberRecordCount(sealed, "bcb_observation_unavailable_capture") ?? bcaptSelected.length)
+				: bcaptAll.length,
+			selected: bcaptSelected,
+			excludedCount: sealed
+				? (sealedMemberExcludedCount(sealed, "bcb_observation_unavailable_capture") ?? 0)
+				: bcaptAll.length - bcaptSelected.length,
+			identityScope: exactScope,
+			acquiredAt,
+			memberPath: "evidence-bcb-observation-unavailable.jsonl",
+		}),
+	)
+
+	const hostOwnershipAll = getHostOwnershipDiagnostic() as unknown as readonly Record<string, unknown>[]
+	const hostOwnershipSelected = hostOwnershipAll
+		.filter((r) => matchesSubject(r, subject, true))
+		.map((r) => projectHostOwnership(r))
+	entries.push(
+		entry({
+			sourceId: "host_ownership_diagnostic",
+			membership: "canonical",
+			armed: isHostOwnershipDiagnosticEnabled(),
+			recordCount: hostOwnershipAll.length,
+			selected: hostOwnershipSelected,
+			excludedCount: hostOwnershipAll.length - hostOwnershipSelected.length,
+			identityScope: exactScope,
+			acquiredAt,
+			memberPath: "evidence-host-ownership.jsonl",
+		}),
+	)
+
+	const ptadAll = getPostTerminalAuthorityDiagnosticRecords("extension") as unknown as readonly Record<string, unknown>[]
+	const ptadSelected = ptadAll.filter((r) => matchesSubject(r, subject, true)).map((r) => projectPtad(r))
+	entries.push(
+		entry({
+			sourceId: "post_terminal_authority_diagnostic",
+			membership: "canonical",
+			armed: isPostTerminalAuthorityDiagnosticEnabled("extension"),
+			recordCount: ptadAll.length,
+			selected: ptadSelected,
+			excludedCount: ptadAll.length - ptadSelected.length,
+			identityScope: exactScope,
+			acquiredAt,
+			memberPath: "evidence-post-terminal-authority.jsonl",
+		}),
+	)
+
+	// --- TASK-SCOPED, RECORD-BEARING SOURCES --------------------------
+	// CCARD carries NO epoch, so a joined record is a TASK-LEVEL
+	// observation: it is never reported as incident-exact.
+	const ccardAll = getContinuationCardinalityAuthorityCaptureRecords() as unknown as readonly Record<string, unknown>[]
+	const sealedCcard = sealedContinuation?.ccardRecords
+	const ccardSelected = (sealedCcard ?? ccardAll.filter((r) => matchesSubject(r, subject, false)))
+		.filter((r) => matchesSubject(r, subject, false))
+		.map((r) => pick(r, CCARD_KEYS))
+	entries.push(
+		entry({
+			sourceId: "continuation_cardinality_authority",
+			membership: "canonical",
+			armed: sealed
+				? (sealedMemberArmed(sealed, "continuation_cardinality_authority") ?? true)
+				: isContinuationCardinalityAuthorityCaptureEnabled(),
+			recordCount: sealed
+				? (sealedMemberRecordCount(sealed, "continuation_cardinality_authority") ?? ccardSelected.length)
+				: ccardAll.length,
+			selected: ccardSelected,
+			excludedCount: sealed
+				? (sealedMemberExcludedCount(sealed, "continuation_cardinality_authority") ?? 0)
+				: ccardAll.length - ccardSelected.length,
+			identityScope: "TASK_SCOPED",
+			acquiredAt,
+			reason: "CCARD carries no epoch, so its records are task-level observations and are never incident-exact",
+			memberPath: "evidence-continuation-cardinality.jsonl",
+		}),
+	)
+
+	const mbtAll = getModelBehaviorTraceRecords() as unknown as readonly Record<string, unknown>[]
+	const mbtSelected = mbtAll
+		.filter((r) => matchesSubject(r, subject, false))
+		.map((r) => ({ ...pick(r, MBT_KEYS), payload: numericFacts(r.payload) }))
+	entries.push(
+		entry({
+			sourceId: "model_behavior_trace",
+			membership: "canonical",
+			armed: isModelBehaviorTraceEnabled(),
+			recordCount: mbtAll.length,
+			selected: mbtSelected,
+			excludedCount: mbtAll.length - mbtSelected.length,
+			identityScope: "TASK_SCOPED",
+			acquiredAt,
+			reason: "the trace carries no epoch, so its records are task-level observations",
+			memberPath: "evidence-model-behavior-trace.jsonl",
+		}),
+	)
+
+	const bocorAll = getBackgroundOwnerCorrelationCaptureRecords() as unknown as readonly Record<string, unknown>[]
+	const bocorSelected = bocorAll.filter((r) => matchesSubject(r, subject, false)).map((r) => pick(r, BOCOR_KEYS))
+	entries.push(
+		entry({
+			sourceId: "background_owner_correlation",
+			membership: "canonical",
+			armed: isBackgroundOwnerCorrelationCaptureEnabled(),
+			recordCount: bocorAll.length,
+			selected: bocorSelected,
+			excludedCount: bocorAll.length - bocorSelected.length,
+			identityScope: "TASK_SCOPED",
+			acquiredAt,
+			reason: "the correlation records carry no epoch, so they are task-level observations",
+			memberPath: "evidence-background-owner-correlation.jsonl",
+		}),
+	)
+
+	const bjlaAll = getBackgroundJobLivenessAuthorityCaptureRecords() as unknown as readonly Record<string, unknown>[]
+	const bjlaSelected = bjlaAll
+		.filter((r) => {
+			const taskId = r.taskId
+			return typeof taskId === "string" && taskId === subject.taskId
+		})
+		.map((r) => pick(r, BJLA_KEYS))
+	entries.push(
+		entry({
+			sourceId: "background_job_liveness_authority",
+			membership: "canonical",
+			armed: isBackgroundJobLivenessAuthorityCaptureEnabled(),
+			recordCount: bjlaAll.length,
+			selected: bjlaSelected,
+			excludedCount: bjlaAll.length - bjlaSelected.length,
+			identityScope: "TASK_SCOPED",
+			acquiredAt,
+			reason: "the liveness records carry no epoch, so they are task-level observations",
+			memberPath: "evidence-background-job-liveness.jsonl",
+		}),
+	)
+
+	// --- IDENTITY-UNBOUND SOURCE -------------------------------------
+	// The task-header selector input carries NO task identity at all.
+	// Its records therefore CANNOT satisfy exact-subject coverage and
+	// they are never attributed to the subject. They are included as
+	// contextual presentation evidence with an explicit scope.
+	const thsiAll = getTaskHeaderSelectorInputRecords() as unknown as readonly Record<string, unknown>[]
+	const thsiSelected = thsiAll.map((r) => pick(r, THSI_KEYS))
+	entries.push(
+		entry({
+			sourceId: "task_header_selector_input",
+			membership: "canonical",
+			armed: isTaskHeaderSelectorInputCaptureEnabled(),
+			recordCount: thsiAll.length,
+			selected: thsiSelected,
+			excludedCount: 0,
+			identityScope: "IDENTITY_UNBOUND",
+			acquiredAt,
+			reason: "the selector input carries no task identity, so its records are contextual presentation evidence and cannot satisfy exact-subject coverage",
+			memberPath: "evidence-task-header-selector-input.jsonl",
+		}),
+	)
+
+	// --- CONTEXTUAL, COUNTER-ONLY SOURCES -----------------------------
+	// These collectors carry counters only. Their own source contract
+	// does NOT establish a per-task scope, so they stay CONTEXTUAL and
+	// no per-task attribution is manufactured for them.
+	const counterSources: Array<{
+		readonly sourceId: string
+		readonly armed: boolean
+		readonly snapshot: unknown
+		readonly scope: EvidenceIdentityScope
+		readonly reason: string
+	}> = [
+		{
+			sourceId: "completion_authority_elm_counters",
+			armed: true,
+			snapshot: getElmAuthorityCounters(),
+			scope: "SESSION_SCOPED",
+			reason: "the Elm counters carry no task identity, so they are session-scoped contextual evidence",
+		},
+		{
+			sourceId: "completion_continuation_delivery_counters",
+			armed: true,
+			snapshot: getCompletionContinuationDeliveryCounters(),
+			scope: "SESSION_SCOPED",
+			reason: "the delivery counters carry no task identity, so they are session-scoped contextual evidence",
+		},
+		{
+			sourceId: "completion_continuation_upstream_counters",
+			armed: true,
+			snapshot: getCompletionContinuationUpstreamCounters(),
+			scope: "SESSION_SCOPED",
+			reason: "the upstream counters carry no task identity, so they are session-scoped contextual evidence",
+		},
+		{
+			sourceId: "continuation_cardinality_counters",
+			armed: isContinuationCardinalityAuthorityCaptureEnabled(),
+			snapshot: getContinuationCardinalityAuthorityCounters(),
+			scope: "SESSION_SCOPED",
+			reason: "the CCARD counters carry no task identity, so they are session-scoped contextual evidence",
+		},
+		{
+			sourceId: "lifecycle_clear_recorder",
+			armed: true,
+			snapshot: getLifecycleClearSnapshot(),
+			scope: "HOST_SCOPED",
+			reason: "the lifecycle-clear recorder is host-scoped and carries no task identity",
+		},
+		{
+			sourceId: "cancel_liveness_diagnostic",
+			armed: isCancelLivenessDiagnosticEnabled(),
+			snapshot: getCancelLivenessDiagnosticSnapshot(),
+			scope: "SESSION_SCOPED",
+			reason: "the cancel-liveness counters carry no task identity, so they are session-scoped contextual evidence",
+		},
+		{
+			sourceId: "extension_host_hotloop_diagnostic",
+			armed: isExtensionHostHotloopDiagnosticEnabled(),
+			snapshot: getExtensionHostHotloopDiagnosticSnapshot(),
+			scope: "HOST_SCOPED",
+			reason: "the hotloop counters are host-scoped and carry no task identity",
+		},
+		{
+			sourceId: "roundc_latency_trace",
+			armed: isRoundcLatencyTraceEnabled(),
+			snapshot: getRoundcLatencyTraceSnapshot(),
+			scope: "SESSION_SCOPED",
+			reason: "the RoundC latency trace carries a session id but no task identity",
+		},
+	]
+
+	for (const source of counterSources) {
+		const snapshot = source.snapshot
+		const hasSnapshot = snapshot !== undefined && snapshot !== null
+		entries.push(
+			entry({
+				sourceId: source.sourceId,
+				membership: "canonical",
+				armed: source.armed,
+				recordCount: hasSnapshot ? 1 : 0,
+				selected: hasSnapshot ? [{ sourceId: source.sourceId, ...numericFacts(snapshot) }] : [],
+				excludedCount: 0,
+				identityScope: source.scope,
+				acquiredAt,
+				reason: source.reason,
+				memberPath: "evidence-contextual-counters.jsonl",
+			}),
+		)
+	}
+
+	// --- EXPLICITLY EXCLUDED SOURCE ----------------------------------
+	// The raw Provider Request Capture carries the provider payloads.
+	// They are NEVER merged into the canonical incident ZIP, even though
+	// an existing collector retains them.
+	entries.push({
+		sourceId: "provider_request_capture",
+		membership: "excluded",
+		exclusionReason:
+			"the raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract",
+		availability: "NOT_APPLICABLE",
+		identityScope: "IDENTITY_UNBOUND",
+		acquiredAt,
+		recordCount: 0,
+		selectedRecordCount: 0,
+		excludedRecordCount: 0,
+		loss: false,
+		reason: "excluded by the privacy contract",
+	})
+
+	return {
+		schemaVersion: EVIDENCE_INVENTORY_SCHEMA_VERSION,
+		acquiredAt,
+		subject,
+		entries,
+	}
+}

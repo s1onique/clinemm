@@ -860,8 +860,27 @@ describe("TCRR01 -- structural invariants", () => {
 		expect(changedProtoFiles).toEqual(["apps/vscode/proto/cline/ui.proto"])
 		// The single authorized addition is the UI export request, and
 		// it carries NO parameters beyond the shared empty request.
+		//
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.1):
+		// this expectation is SUPERSEDED. The `EmptyRequest` binding was
+		// demonstrated INSUFFICIENT by the TEL-02 R4 counterexample: the
+		// request carried no subject, so the host silently substituted
+		// whatever task happened to be active when the request was
+		// processed. The authorized diagnostic-only request now carries
+		// the OPERATOR-OBSERVED subject. The reconciliation still
+		// introduced NO protocol surface of its own, and the request
+		// still carries NO incident id and NO filesystem path.
 		const protoSource = readFileSync(join(process.cwd(), "proto/cline/ui.proto"), "utf-8")
-		expect(protoSource).toContain("rpc reportTaskProblem(EmptyRequest) returns (Empty);")
+		expect(protoSource).toContain("rpc reportTaskProblem(ReportTaskProblemRequest) returns (ReportTaskProblemResponse);")
+		expect(protoSource).toContain("message ReportTaskProblemRequest {")
+		// The request carries the observed subject and NOTHING else.
+		const requestMessage = protoSource.slice(
+			protoSource.indexOf("message ReportTaskProblemRequest {"),
+			protoSource.indexOf("message ReportTaskProblemResponse {"),
+		)
+		expect(requestMessage).toContain("string observed_task_id = 1;")
+		expect(requestMessage).not.toContain("incident_id")
+		expect(requestMessage).not.toContain("path")
 		// The reconciliation introduced NO protocol surface of its own.
 		expect(protoSource).not.toContain("containment_reconcil")
 		expect(protoSource).not.toContain("reconciliation_")

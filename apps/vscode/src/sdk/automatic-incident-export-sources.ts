@@ -129,6 +129,7 @@ import type { TurnPhase } from "@shared/ExtensionMessage"
 import { getTurnStateWriterProvenanceRecords, type TurnStateWriterProvenanceRecord } from "@shared/turn-state-writer-provenance"
 import type { AutomaticIncident } from "./automatic-incident-capture"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
+import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
 import { isReconciliationDiagnosticCaptureEnabled } from "./reconciliation-diagnostic-capture"
 
 /**
@@ -370,7 +371,10 @@ function usableIdentity(incident: AutomaticIncident): boolean {
  * The rule is now EXACT: a record joins ONLY when its `epoch` EQUALS the
  * incident's epoch. A record with no epoch never joins.
  */
-function joinPhaseWriters(incident: AutomaticIncident): {
+function joinPhaseWriters(
+	incident: AutomaticIncident,
+	provider: AutomaticIncidentExportSourceProvider,
+): {
 	records: AutomaticIncidentExportPhaseWriter[]
 	status: AutomaticIncidentExportSourceStatus
 } {
@@ -384,7 +388,7 @@ function joinPhaseWriters(incident: AutomaticIncident): {
 		}
 	}
 	const joined: AutomaticIncidentExportPhaseWriter[] = []
-	for (const record of getTurnStateWriterProvenanceRecords()) {
+	for (const record of provider.phaseWriters) {
 		if (record.taskId !== taskId) {
 			// A DIFFERENT task (or an unscoped record) never joins.
 			continue
@@ -398,12 +402,12 @@ function joinPhaseWriters(incident: AutomaticIncident): {
 		}
 		joined.push({
 			phaseWriter: record.writerId,
-			commitOrigin: exportSafePhase(record.committed.phase),
+			commitOrigin: exportSafePhase(record.committedPhase),
 			taskId: record.taskId,
 			epoch: record.epoch,
-			previousPhase: exportSafePhase(record.previous.phase),
-			requestedPhase: exportSafePhase(record.requested.phase),
-			committedPhase: exportSafePhase(record.committed.phase),
+			previousPhase: exportSafePhase(record.previousPhase),
+			requestedPhase: exportSafePhase(record.requestedPhase),
+			committedPhase: exportSafePhase(record.committedPhase),
 			capturedAt: record.capturedAt,
 		})
 	}
@@ -508,7 +512,10 @@ function incidentOpenedAtMs(incident: AutomaticIncident): number | undefined {
  * `unavailable` with the reason. An arbitrary first-match event is
  * NEVER presented as the incident's outcome.
  */
-function joinContinuation(incident: AutomaticIncident): AutomaticIncidentExportContinuationSummary {
+function joinContinuation(
+	incident: AutomaticIncident,
+	provider: AutomaticIncidentExportSourceProvider,
+): AutomaticIncidentExportContinuationSummary {
 	const identity = incident.identity
 	const sessionId =
 		typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED" ? identity.sessionId : undefined
@@ -565,7 +572,7 @@ function joinContinuation(incident: AutomaticIncident): AutomaticIncidentExportC
 				readonly at: number
 		  }
 		| undefined
-	for (const record of getContinuationCardinalityAuthorityCaptureRecords()) {
+	for (const record of provider.ccard) {
 		if (record.sessionId !== sessionId || record.taskId !== taskId) {
 			continue
 		}
@@ -624,7 +631,7 @@ function joinContinuation(incident: AutomaticIncident): AutomaticIncidentExportC
 		  }
 		| undefined
 	let bestBcaptPosition = -1
-	const bcaptRecords = getBcbObservationUnavailableCaptureRecords()
+	const bcaptRecords = provider.bcapt
 	for (let position = 0; position < bcaptRecords.length; position++) {
 		const record = bcaptRecords[position]!
 		if (record.sessionId !== sessionId || record.taskId !== taskId) {
@@ -709,17 +716,139 @@ function readExportTimeArming(): AutomaticIncidentExportArmingState {
 }
 
 /**
+ * ONE phase-writer record, in the flat shape the join needs.
+ *
+ * The flat shape lets the SAME join consume either the LIVE ring or the
+ * SEALED copy of that ring.
+ */
+export interface AutomaticIncidentExportPhaseWriterSource {
+	readonly writerId: string
+	readonly taskId?: string
+	readonly epoch?: number
+	readonly previousPhase?: string
+	readonly requestedPhase?: string
+	readonly committedPhase?: string
+	readonly capturedAt?: number
+}
+
+/**
+ * ONE BCB observation-unavailable record, in the flat join shape.
+ */
+export interface AutomaticIncidentExportBcaptSource {
+	readonly writerId: string
+	readonly sessionId: string
+	readonly taskId: string | undefined
+	readonly epoch: number
+	readonly committedPhase: string | undefined
+	readonly capturedAt: number
+}
+
+/**
+ * ONE continuation-cardinality record, in the flat join shape.
+ */
+export interface AutomaticIncidentExportCcardSource {
+	readonly stage: string
+	readonly origin: string
+	readonly sessionId?: string
+	readonly taskId?: string
+	readonly at: number
+	readonly seq: number
+}
+
+/**
+ * WHERE the join reads its records from.
+ *
+ * The default provider reads the LIVE host rings. The sealed provider
+ * reads the incident's FROZEN copy of those rings, so a later mutation
+ * or eviction of a live recorder cannot change the exported artifact.
+ */
+export interface AutomaticIncidentExportSourceProvider {
+	readonly phaseWriters: readonly AutomaticIncidentExportPhaseWriterSource[]
+	readonly bcapt: readonly AutomaticIncidentExportBcaptSource[]
+	readonly ccard: readonly AutomaticIncidentExportCcardSource[]
+}
+
+/**
+ * The LIVE host rings, flattened into the join shape.
+ */
+function liveExportSourceProvider(): AutomaticIncidentExportSourceProvider {
+	return {
+		phaseWriters: getTurnStateWriterProvenanceRecords().map((record) => ({
+			writerId: record.writerId,
+			taskId: record.taskId,
+			epoch: record.epoch,
+			previousPhase: record.previous.phase,
+			requestedPhase: record.requested.phase,
+			committedPhase: record.committed.phase,
+			capturedAt: record.capturedAt,
+		})),
+		bcapt: getBcbObservationUnavailableCaptureRecords().map((record) => ({
+			writerId: record.writerId,
+			sessionId: record.sessionId,
+			taskId: record.taskId,
+			epoch: record.epoch,
+			committedPhase: record.committedPhase,
+			capturedAt: record.capturedAt,
+		})),
+		ccard: getContinuationCardinalityAuthorityCaptureRecords().map((record) => ({
+			stage: record.stage,
+			origin: record.origin,
+			sessionId: record.sessionId,
+			taskId: record.taskId,
+			at: record.at,
+			seq: record.seq,
+		})),
+	}
+}
+
+/**
+ * The SEALED copy of the host rings, flattened into the join shape.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.2, W3.5):
+ *
+ * The seal is the incident's OWN frozen copy of the rings, taken at the
+ * capture boundary. Reading the join from the seal - rather than from
+ * the live rings - is what makes the exported EVIDENCE stable: a
+ * record written after the capture cannot appear in the artifact, and a
+ * record evicted after the capture cannot disappear from it.
+ *
+ * A seal that carries no continuation records yields an empty
+ * continuation source, which the join reports as `no_matching_records`
+ * or `not_armed` rather than silently falling back to the live rings.
+ */
+export function sealedExportSourceProvider(sealed: AutomaticIncidentSealedEvidence): AutomaticIncidentExportSourceProvider {
+	const continuation = sealed.sources.continuationSummary as
+		| {
+				readonly bcaptRecords?: readonly AutomaticIncidentExportBcaptSource[]
+				readonly ccardRecords?: readonly AutomaticIncidentExportCcardSource[]
+		  }
+		| undefined
+	return {
+		phaseWriters: (sealed.sources.phaseWriters as readonly AutomaticIncidentExportPhaseWriterSource[] | undefined) ?? [],
+		bcapt: continuation?.bcaptRecords ?? [],
+		ccard: continuation?.ccardRecords ?? [],
+	}
+}
+
+/**
  * Join every export source to the incident.
  *
  * This is the ONLY join the production export path needs. It reads
  * EXISTING host rings; it creates no recorder and no protocol.
+ *
+ * When the incident carries a SEAL, the join reads the seal instead of
+ * the live rings, so the exported evidence is the evidence that was
+ * captured - not whatever the rings happen to hold at export time.
  */
-export function joinAutomaticIncidentExportSources(incident: AutomaticIncident): AutomaticIncidentExportSources {
-	const phase = joinPhaseWriters(incident)
+export function joinAutomaticIncidentExportSources(
+	incident: AutomaticIncident,
+	provider: AutomaticIncidentExportSourceProvider = liveExportSourceProvider(),
+): AutomaticIncidentExportSources {
+	const phase = joinPhaseWriters(incident, provider)
 	return {
 		phaseWriters: phase.records,
 		phaseWriterStatus: phase.status,
-		continuationSummary: joinContinuation(incident),
+		continuationSummary: joinContinuation(incident, provider),
 		reconciliationAvailability: classifyReconciliation(incident),
 		reconciliationExportTimeArming: readExportTimeArming(),
 	}

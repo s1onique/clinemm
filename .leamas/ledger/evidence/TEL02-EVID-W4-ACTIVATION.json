@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W4-ACTIVATION",
+  "kind": "file",
+  "title": "O-1..O-5 activation decisions with measured overhead and privacy check.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w4-activation-decisions-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "source_head": "e83541289b0ad72f35decbe92d97107655aa4d6f"
+}

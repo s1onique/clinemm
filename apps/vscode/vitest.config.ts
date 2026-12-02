@@ -103,6 +103,21 @@ export default defineConfig({
 			// the executable RED witness and can be run explicitly
 			// against a reverted production tree (see the file's header).
 			"src/sdk/__tests__/transient-containment-reconciliation-repair01.red-only.tcrr01.test.ts",
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W1):
+			// the RED-ONLY COUNTEREXAMPLE witness for R1..R8. This file
+			// ASSERTS THE DEFECTS (an empty incident store yields
+			// `no_incident`; a persisted incident is not resolvable through
+			// the operator path; the request carries no observed subject;
+			// the export joins the LIVE ring). It is EXPECTED TO PASS
+			// against the UNMODIFIED ENTRY_HEAD production code and
+			// EXPECTED TO FAIL once the repair is applied - because the
+			// repair closes the very defects it asserts. It is therefore
+			// NOT part of the post-repair GREEN gate; it is retained as
+			// the executable RED witness and can be run explicitly
+			// against a reverted production tree (see the file's header).
+			// The GREEN counterpart is
+			// `flight-recorder-consolidation01.w2-capture.test.ts`.
+			"src/sdk/__tests__/flight-recorder-consolidation01.w1-red.tel02.red-only.test.ts",
 			// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W6):
 			// RELEASE-ONLY ABLATION WITNESS. This file ASSERTS THE DEFECT (a
 			// malformed reserved machine-verification condition commits as a

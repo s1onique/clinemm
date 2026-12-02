@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W3-EXPORT",
+  "kind": "file",
+  "title": "Canonical AICE export: evidence inventory, availability and identity scope, privacy, integrity, per-member hashes.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w3-canonical-export-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "source_head": "e83541289b0ad72f35decbe92d97107655aa4d6f"
+}

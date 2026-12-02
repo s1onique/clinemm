@@ -1,0 +1,94 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W6 OPERATOR DOCUMENTATION
+===============================================================================
+
+CANONICAL DOCUMENT
+  docs/diagnostics.md - UPDATED IN PLACE. No competing documentation hierarchy was
+  created and no new documentation tree was introduced. The TEL-01 reconnaissance
+  material stays exactly where it is and is now explicitly labelled HISTORICAL
+  evidence, with a note that its "the bug button cannot capture" statements
+  described the PRE-consolidation behaviour.
+
+THE COMPACT QUICK START (at the top of the document)
+    See a wrong Your turn / Paused state
+      -> click the bug icon
+      -> verify incident retained
+      -> open or export the incident
+      -> provide the artifact for investigation
+
+  The quick start states that the click CAPTURES AND PERSISTS with no preview
+  dialog and no Save dialog, and it names the three truthful acknowledgements
+  (Capture retained / Capture retained with gaps / Capture failed).
+
+RECONCILIATION AGAINST THE ACTUAL SHIPPED BEHAVIOUR
+  Command visibility    The two primary entries are documented as the ONLY visible
+                         diagnostic commands; the 28 legacy ids are documented as
+                         hidden from the palette but still registered and callable.
+  Capture vs export     The stale claim "Does clicking the bug button capture? No"
+                         is replaced with the shipped behaviour, and the bug-button
+                         chain is redrawn: capture -> seal -> retain -> persist ->
+                         truthful acknowledgement, with export as a separate action.
+  Subject binding       The document states that the subject is the click-time one,
+                         that a mismatch with the host's active task is preserved
+                         and reported, and that the host never silently substitutes
+                         its task for the operator's.
+  Frozen evidence       The document states that the evidence is sealed before any
+                         dialog and that the seal is a per-collector copy in the
+                         extension-host realm, not a cross-realm atomic snapshot.
+  Exact vs contextual   A new section states the two INDEPENDENT axes per source:
+                         identity scope (EXACT_SUBJECT / TASK_SCOPED /
+                         SESSION_SCOPED / HOST_SCOPED / IDENTITY_UNBOUND) and
+                         availability (AVAILABLE / ENABLED_NO_EVENTS / DISABLED /
+                         EVICTED / NOT_APPLICABLE / CAPTURE_FAILED /
+                         LIVE_UNOBSERVABLE), with the source lists and the rule that
+                         no per-task attribution is manufactured for a counter-only
+                         collector.
+  Privacy               The redaction section now covers the SEALED snapshot too
+                         (explicit per-source field allowlist, closed-set
+                         validation of value-bearing slots, no less-protected
+                         intermediate artifact). A new "Excluded evidence" table
+                         states the provider-request-capture exclusion and its
+                         reason, and that the safe model-behaviour metadata IS
+                         included.
+  Retention             The existing bounds (4 incidents / 2 MiB per incident /
+                         12 MiB aggregate / 8 MiB export archive) are preserved and
+                         still asserted.
+  Storage locations     The incident store row is unchanged and remains accurate:
+                         the manual incidents live in the same bounded store.
+  Unobservable bounds   A new "Remaining unobservable boundaries" section states
+                         the provider-domain gap, the opt-in host-ownership and
+                         post-terminal-authority gap (with WHY they stay opt-in),
+                         the derived-epoch caveat, the cross-realm snapshot property
+                         and the lifecycle-cause limitation.
+  Catalog preserved     The comprehensive collector catalog remains BELOW the quick
+                         start, with every individual dump mechanism still
+                         documented.
+
+EXECUTABLE GUARD
+  NEW  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w6-docs.test.ts
+    bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w6-docs.test.ts
+    Test Files 1 passed (1) / Tests 5 passed (5)
+
+    - the quick start is the FIRST section and carries the four steps;
+    - the full collector catalog is still BELOW the quick start and still
+      documents every individual dump mechanism;
+    - the command visibility matches the shipped contribution, and the stale
+      "the bug button cannot capture" claims are gone;
+    - the capture-versus-export, exact-versus-contextual, privacy and retention
+      statements match the shipped behaviour;
+    - the remaining unobservable boundaries are stated and the TEL-01 material is
+      preserved as historical evidence.
+
+TWO REAL MISMATCHES FOUND BY THIS GUARD (both fixed)
+  - The guard expected the command title "Dump Roundc Latency Trace" while the
+    SHIPPED contribution is "Cline Debug: Dump Latency Trace" (the command id is
+    cline.debug.dumpRoundcLatencyTrace). The document was right and the
+    assertion was wrong; the assertion was corrected rather than the document
+    being made to match a wrong title.
+  - The guard expected the lowercase phrase "provider request capture" while the
+    document states the disposition table row "Provider request capture (raw
+    payloads)". The assertion was corrected to the document's actual wording.
+
+EVIDENCE CLASSIFICATION
+  The guard is a STATIC contract check of the canonical document against the
+  shipped contribution and vocabulary. It is not a live UI qualification: the
+  native dogfood click-through remains a W8 obligation.

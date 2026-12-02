@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W5-UX",
+  "kind": "file",
+  "title": "W5 operator UX receipt: two primary diagnostic commands, bug-button capture, Open Diagnostics Quick Pick",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w5-operator-ux-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T10 Exactly two primary diagnostic Command Palette entries; legacy IDs remain callable"
+}

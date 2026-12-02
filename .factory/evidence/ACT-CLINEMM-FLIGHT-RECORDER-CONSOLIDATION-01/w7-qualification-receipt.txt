@@ -1,0 +1,301 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W7 EXECUTABLE QUALIFICATION
+======================================================================================
+
+THE ADVERSARIAL CONTROLS (Q01..Q21) - WHERE EACH ONE IS EXECUTED
+
+  Q01  manual capture with no prior incident        W2 suite
+  Q02  persisted snapshot exported after in-memory   W3 suite
+       clear
+  Q03  task switch during the export dialog          W7 controls suite
+  Q04  observed subject vs host-active subject       W2 suite
+  Q05  later epoch for the same task                W3 suite
+  Q06  new records arriving after the seal          W2 suite
+  Q07  collector clearing/eviction after the capture W7 controls suite
+  Q08  extension restart/reload and restoration     W2 suite
+  Q09  foreign-task evidence exclusion              W3 suite
+  Q10  identity-less presentation evidence          W3 suite
+  Q11  counter-only evidence not falsely attributed W4 suite
+  Q12  disabled vs enabled-empty collectors         W3 + W4 suites
+  Q13  persistence failure and export failure       W2 suite (persistence) +
+                                                     W7 controls suite (export)
+  Q14  repeated export conservation                 W3 suite
+  Q15  real nonempty semantic equivalence           W7 controls suite
+  Q16  privacy sentinels absent                    W3 suite
+  Q17  retention and byte-budget enforcement        W2 suite
+  Q18  legacy diagnostic command compatibility      W5 suite
+  Q19  exactly two primary Command Palette entries W5 suite
+  Q20  no execution-semantic delta                 W5 suite
+  Q21  no diagnostic side effect in a React updater W5 suite
+
+EXECUTED SUITES (terminal observations)
+
+  TEL-02 SUITES
+    bun node_modules/vitest/vitest.mjs run <the six TEL-02 suites>
+    Test Files 6 passed (6) / Tests 46 passed (46)
+      flight-recorder-consolidation01.w2-capture.test.ts     12
+      flight-recorder-consolidation01.w3-export.test.ts       9
+      flight-recorder-consolidation01.w4-activation.test.ts   7
+      flight-recorder-consolidation01.w5-ux.test.ts          8
+      flight-recorder-consolidation01.w6-docs.test.ts         5
+      flight-recorder-consolidation01.w7-controls.test.ts      5
+
+  INCIDENT / PERSISTENCE / CORRELATION / PRIVACY / ACTIVATION / COMPLETION-BUNDLE SWEEP
+    bun node_modules/vitest/vitest.mjs run <11 suites>
+    Test Files 11 passed (11) / Tests 151 passed (151)
+      automatic-incident-export01.aice01.test.ts                    11
+      automatic-incident-export-gap01.aice01.test.ts                24
+      automatic-incident-capture-export01.aice01.test.ts             8
+      automatic-incident-correction01.aice01.test.ts                26
+      automatic-incident-persistence01.aice01.test.ts              10
+      automatic-incident-activation01.aice01.test.ts                6
+      flight-recorder-consolidation01.w2-capture.test.ts            12
+      flight-recorder-consolidation01.w3-export.test.ts              9
+      flight-recorder-consolidation01.w4-activation.test.ts          7
+      flight-recorder-consolidation01.w5-ux.test.ts                 8
+      telemetry-recon01.export-baseline.test.ts                     12
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts 24
+
+  DOGFOOD DIAGNOSTIC PROFILE SUITE (at its DISCOVERED path)
+    TEL-01 named a path that did not execute this suite. The suite was
+    located and executed at its REAL paths:
+    bun node_modules/vitest/vitest.mjs run \
+      src/sdk/dogfood-diagnostic-profile.test.ts \
+      src/sdk/dogfood-runtime-profile.test.ts \
+      src/sdk/dogfood-runtime-capture-path.test.ts \
+      src/sdk/model-behavior-trace-dogfood-default.test.ts
+    Test Files 4 passed (4) / Tests 79 passed (79)
+
+  FULL BASE VITEST SWEEP (the whole apps/vscode vitest configuration)
+    node_modules/.bin/vitest run --config vitest.config.ts
+    Test Files 72 failed | 527 passed | 6 skipped (605)
+    Tests 194 failed | 6583 passed | 60 skipped (6837)
+    Errors 8 errors
+
+  THE PRE-EXISTING FAILURE SET WAS ESTABLISHED, NOT ASSUMED
+    The IDENTICAL sweep was executed on the PRISTINE tree (the apps/vscode
+    changes stashed, including the new files):
+      PRISTINE : Test Files 72 failed | 521 passed | 6 skipped (599)
+                  Tests 193 failed | 6538 passed | 60 skipped (6791)
+    The failure SETS were compared by name (the " FAIL " lines of both
+    runs). The delta is exactly:
+      ONLY IN THE BRANCH (2):
+        background-completion-barrier01-correction02.bcb01-c2.test.ts
+          > BCB-21: command_status on terminal notify=false job drains
+            observation exactly once
+        natural-exit-pgid-causal-repro01.nepcr01.test.ts
+          > C1: explicit cancel terminates the owned tree -> gone postcondition
+            and clean cancelled terminal
+      ONLY IN THE BASELINE (1):
+        transient-containment-reconciliation-repair01.controller.tcrr01.test.ts
+          > TCRR01 -- structural invariants > scope -- no second global
+            job-state map and no new public protocol
+    The baseline-only failure is the LEGACY WITNESS THIS ACT SUPERSEDED: it
+    asserted the OLD `rpc reportTaskProblem(EmptyRequest) returns (Empty)`
+    shape, which the R4-proven subject binding deliberately replaced. It was
+    UPDATED (with justification) rather than deleted, and it now passes.
+    The two branch-only failures were PROVEN PRE-EXISTING: the same PAIR of
+    suites was executed on the PRISTINE tree and produced the IDENTICAL 7
+    failures (BCB-21..25, nepcr C2, nepcr G11). Both are real-process
+    suites whose outcomes are load- and ordering-dependent; the pristine
+    baseline already fails BCB-21..25 and nepcr C2/G11 in the same pair.
+    They are therefore NOT regressions of this ACT.
+    The 72 failing files and the 8 unhandled errors are the SAME on both
+    trees. The branch ADDS 33 passing tests (the new TEL-02 suites).
+
+GATES
+
+  TYPECHECK
+    apps/vscode          node_modules/.bin/tsc --noEmit -p tsconfig.json -> clean (0 diagnostics)
+    apps/vscode/webview-ui ../node_modules/.bin/tsc --noEmit -p tsconfig.json -> clean (0 diagnostics)
+
+  LINT
+    node_modules/.bin/biome lint --config-path ./biome.jsonc \
+      --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error
+    Checked 3400 files - no errors.
+
+  BUILD
+    bun esbuild.mjs   -> "[watch] build finished" (exit 0)
+
+  LEDGER VALIDATION
+    leamas ledger validate -> "ledger validation PASSED" (exit 0)
+
+MEASURED PERFORMANCE (bounded representative workloads; RECORDED, not thresholded)
+
+  W4 - arming the two activation candidates
+    2000 iterations: disabled 0.32 ms, enabled 0.75 ms, overhead 0.42 ms total
+    = 0.00021 ms per iteration.
+
+  W7 - the capture path
+    record(500) 0.34 ms | capture 0.20 ms | persist 2.45 ms | export 0.92 ms
+    canonical bundle size 84 271 bytes.
+
+  No overhead threshold was invented: the baseline was measured first and the
+  figures are reported as measurements.
+
+TWO REAL DEFECTS FOUND BY THE QUALIFICATION AND FIXED (not hidden)
+
+  1. A REAL REGRESSION, FOUND BY THE FULL SWEEP AND CAUGHT BY THE
+     BASELINE COMPARISON. The new diagnostic-status module imported the
+     collector modules DIRECTLY, which pulled `@cline/core` into the STATE
+     path and changed the module graph every state post observes. That broke
+     `working-context-webview-state-projection.test.ts` (a suite that
+     partially mocks `@cline/core`). The fix: the status module now imports
+     NO collector module. The optional collectors' arming state is
+     REGISTERED by the extension host (which already owns those imports)
+     through a probe registry, so the state path stays dependency-free.
+  2. The Q13 export-failure control initially used a destination whose
+     parent directory did not exist; the exporter CREATES that directory, so
+     the control did not actually fail. The control now uses a parent that
+     is a FILE, so the write genuinely fails.
+
+EVIDENCE CLASSIFICATION
+  The stimuli are SYNTHETIC. The capture / selection / persistence / export
+  boundaries under test are the REAL production ones. Every observation is
+  SYNTHETIC_REAL. This is NOT a live dogfood UI qualification: the native
+  click-through remains a W8 obligation.
+
+--------------------------------------------------------------------------------
+CORRECTION (final disposition, TEL-02)
+--------------------------------------------------------------------------------
+  A REAL REGRESSION WAS FOUND AND FIXED DURING THE FINAL QUALIFICATION.
+
+  The first implementation SEALED the AUTOMATIC incident at its open, and
+  the export read the seal for every incident. The full sweep showed EIGHT
+  NEW deterministic failures against the pristine baseline:
+
+    automatic-incident-export-gap01.aice01.test.ts
+      R1a, R1b, R2a, C-1c, C-2c, C-2d
+    automatic-incident-export-cross-epoch-ccard01.cecc01.test.ts
+      CECC01-2, CECC01-3
+
+  Those witnesses assert that a REAL owner-matched record captured AFTER
+  the incident opens reaches the export path. Sealing at the open discards
+  exactly that continuation evidence, so the change was WRONG for the
+  automatic path and was REVERTED. The automatic incident keeps its live
+  join; the MANUAL operator incident keeps the seal. The eight witnesses
+  are GREEN again and were NOT weakened or deleted.
+
+  A SECOND defect was found in the same area: the exact-subject selection
+  was NOT applied to the sealed copy, so a record of the same task but a
+  DIFFERENT epoch survived the seal and was exported as exact-subject
+  evidence. The selection is now applied to the sealed copy as well, and
+  the excluded count is derived from that same selection so the accounting
+  stays honest.
+
+  FINAL SWEEP (terminal observation, after both fixes):
+    cd apps/vscode && bun x vitest run --reporter=dot
+    Test Files 71 failed | 528 passed | 6 skipped (605)
+    Tests      193 failed | 6584 passed | 60 skipped (6837)
+    Errors     8 errors
+
+  NAME-BY-NAME COMPARISON AGAINST THE PRISTINE BASELINE
+    baseline (pristine tree) : 216 distinct failing test names
+    branch                   : 216 distinct failing test names
+    NEW failures introduced by the branch : 1
+      background-completion-barrier01-correction02.bcb01-c2.test.ts
+        > BCB-21: command_status on terminal notify=false job drains
+          observation exactly once
+      PROVEN PRE-EXISTING: the suite was executed on the PRISTINE tree
+      (stashed) and produced the IDENTICAL 5 failures (BCB-21..25). It is
+      a real-process suite whose outcome is load- and ordering-dependent.
+      It is therefore NOT a regression of this ACT.
+    Failures FIXED relative to the baseline : 1
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts
+        > TCRR01 -- structural invariants -- scope -- no second global
+          job-state map and no new public protocol
+      (the branch's binding update closed it)
+
+  TEL-02 SUITES, final state:
+    flight-recorder-consolidation01.w2-capture.test.ts        12 passed
+    flight-recorder-consolidation01.w3-export.test.ts         10 passed
+    flight-recorder-consolidation01.w4-activation.test.ts      7 passed
+    flight-recorder-consolidation01.w5-ux.test.ts              8 passed
+    flight-recorder-consolidation01.w6-docs.test.ts             5 passed
+    flight-recorder-consolidation01.w7-controls.test.ts        5 passed
+    automatic-incident-export-gap01.aice01.test.ts            24 passed
+    automatic-incident-export-cross-epoch-ccard01.cecc01.test.ts 4 passed
+
+  RED-ONLY WITNESS (its own config):
+    bun x vitest run --config vitest.config.tel02-red.ts
+    4 failed | 4 passed (8)
+    The four failures are R1..R4: the repair closes exactly those
+    defects, so the witness fails against the repaired code - which is
+    what makes it a live, non-vacuous RED witness rather than a
+    tautology. R5 is CHARACTERIZED on the automatic path (see the W1
+    receipt); R6, R7 and R8 are CHARACTERIZED boundaries.
+
+  TYPECHECK (re-run after the final edits):
+    bun x tsc --project tsconfig.vscode-compat.json --noEmit -> clean
+
+  LINT (re-run on every touched file):
+    bun x biome check --config-path ./biome.jsonc <21 touched files>
+    -> no errors
+
+--------------------------------------------------------------------------------
+DEFINITIVE FINAL SWEEP (re-run on the FINAL tree, superseding earlier sweeps)
+--------------------------------------------------------------------------------
+  An earlier background sweep (started 22:47) finished late and reported
+  "73 failed files / 201 failed tests". That sweep was STALE: it was started
+  BEFORE the final corrections (the automatic-path seal revert, the sealed-copy
+  epoch filter and the lint cleanups) and does not describe the delivered tree.
+  It is recorded here only so the stale number is not mistaken for a result.
+
+  The AUTHORITATIVE sweep was re-run against the exact final tree:
+
+    cd apps/vscode && bun x vitest run --reporter=dot
+    Test Files  71 failed | 528 passed | 6 skipped (605)
+    Tests       193 failed | 6585 passed | 60 skipped (6838)
+    Errors      8 errors
+
+  (6585 passing, one more than the earlier sweep: the new w3-export Q06
+  "a record written AFTER the manual capture boundary cannot change the
+  exported evidence" was added after the earlier sweep was started.)
+
+  NAME-BY-NAME COMPARISON AGAINST THE PRISTINE-TREE BASELINE (recomputed on
+  this run):
+    pristine baseline : 216 distinct failing test names
+    final tree        : 216 distinct failing test names
+    NEW failures introduced by this ACT : 1
+      background-completion-barrier01-correction02.bcb01-c2.test.ts
+        > BCB-21: command_status on terminal notify=false job drains
+          observation exactly once
+      PROVEN PRE-EXISTING: the suite was executed on the stashed PRISTINE
+      tree and produced the IDENTICAL 5 failures (BCB-21..25). It is a
+      real-process suite whose outcome is load- and ordering-dependent.
+      NOT a regression of this ACT.
+    Failures FIXED relative to the baseline : 1
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts
+        > TCRR01 -- structural invariants -- scope -- no second global
+          job-state map and no new public protocol
+
+  TEL-02 SUITES on the final tree (terminal observation):
+    flight-recorder-consolidation01.w2-capture.test.ts        12 passed
+    flight-recorder-consolidation01.w3-export.test.ts         10 passed
+    flight-recorder-consolidation01.w4-activation.test.ts      7 passed
+    flight-recorder-consolidation01.w5-ux.test.ts              8 passed
+    flight-recorder-consolidation01.w6-docs.test.ts             5 passed
+    flight-recorder-consolidation01.w7-controls.test.ts        5 passed
+                                                            --------
+    total                                                      47 passed
+    (6 files passed / 47 tests passed)
+
+  RED-ONLY WITNESS on the final tree:
+    bun x vitest run --config vitest.config.tel02-red.ts
+    4 failed | 4 passed (8)
+    R1..R4 FAIL against the repaired code — the repair closes exactly those
+    defects, which is what makes the witness live and non-vacuous.
+    R5 is CHARACTERIZED on the automatic path (see the W1 receipt);
+    R6, R7 and R8 are CHARACTERIZED boundaries.
+
+  GATES on the final tree:
+    bun x tsc --project tsconfig.vscode-compat.json --noEmit  -> clean, 0 diagnostics
+    bun x biome check --config-path ./biome.jsonc <14 touched source files>
+                                                                -> 0 errors (1 warning, 1 info)
+    bun esbuild.mjs                                            -> "[watch] build finished"
+    leamas ledger validate                                     -> "ledger validation PASSED"
+
+  MEASURED PERFORMANCE on the final tree (recorded, not thresholded):
+    W4 activation overhead: 2000 iterations, disabled 0.16 ms, enabled 0.48 ms,
+      overhead 0.32 ms total = 0.00016 ms per iteration.
+    W7 capture path: record(500) 0.16 ms | capture 0.12 ms | persist 1.15 ms |
+      export 0.57 ms | canonical bundle 51 749 bytes.

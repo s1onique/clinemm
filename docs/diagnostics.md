@@ -1,16 +1,15 @@
 # ClineMM Diagnostics — Operator Reference
 
-**Status:** describes the **actual current behaviour** of ClineMM's diagnostic surface as of
-source commit `2128a66ac45cacf49a2ccdae7a008dbdb748511f`.
+**Status:** describes the **actual current behaviour** of ClineMM's diagnostic surface after
+the TEL-02 flight-recorder consolidation.
 
 This document is the canonical operator reference for capturing diagnostic evidence from
-ClineMM. It does **not** describe the intended Flight Recorder behaviour — that is a
-successor design, not a shipped feature.
+ClineMM.
 
-> **Read this first.** The single most important fact on this page: **the bug button does
-> not capture anything, and it cannot capture anything.** It exports an incident that the
-> automatic capture already retained — and if no incident was retained, it exports nothing
-> and tells you so. See [Quick start](#quick-start) and
+> **Read this first.** One click captures and preserves an incident; one further action
+> exposes or exports it. The bug button **does** capture: it seals the applicable
+> observations, persists them, and tells you truthfully what happened. See
+> [Quick start](#quick-start) and
 > [What the bug button actually does](#what-the-bug-button-actually-does).
 
 ---
@@ -25,26 +24,33 @@ successor design, not a shipped feature.
 - [Symptom-oriented guide](#symptom-oriented-guide)
 - [Privacy and retention](#privacy-and-retention)
 - [Where everything is written](#where-everything-is-written)
+- [Remaining unobservable boundaries](#remaining-unobservable-boundaries)
 
 ---
 
 ## Quick start
 
-### Reporting a broken task today
+### Reporting a broken task
 
 1. **Press the bug button** in the task header (the bug icon), or run
-   `ClineMM: Report Task Problem` from the Command Palette.
-2. You get a **preview dialog** describing what will be in the report, then a **native Save
-   dialog**. Choose a path; a single **ZIP** is written.
-3. **If the task has no retained incident, you get an error and no file.** The message is
-   either:
-   - `"No retained incident is available for this task."` — nothing was ever retained, or
-   - `"No retained incident matches the current task. Select one of the retained incidents."`
-     — incidents exist, but none for this task.
+   `ClineMM: Capture Task Incident` from the Command Palette.
+2. **The incident is captured and persisted.** There is **no preview dialog and no Save
+   dialog** on this path — the click preserves the evidence. The button then tells you
+   truthfully what happened:
+   - `Capture retained (<incidentId>)` — the incident is durable on disk.
+   - `Capture retained with gaps (<incidentId>)` — durable, but some diagnostic sources had
+     no records for this subject.
+   - `Capture failed: <reason>` — the evidence is **not** durable. Nothing is claimed that
+     did not happen.
+3. **Verify it was retained.** Run `ClineMM: Open Diagnostics` and pick **Latest retained
+   incident**. The entry shows the incident id, the subject, the trigger and the phase.
+4. **Export it.** In the same Quick Pick, pick **Export selected incident** and choose a
+   destination. A single canonical **ZIP** is written.
+5. **Provide the artifact** for investigation.
 
-   In both cases **no artifact is produced**. Retained incidents are created by the
-   automatic capture when the extension detects a completion hold or an equivalent
-   lifecycle event — **not** by your click. A manual report can never bootstrap evidence.
+**A manual report never depends on a prior automatic incident.** You do not need the
+extension to have detected a completion hold first: your click seals whatever evidence the
+armed collectors hold for the subject you were looking at.
 
 ### What to capture BEFORE you resume, cancel or reload
 
@@ -61,11 +67,12 @@ commands:**
 | 5 | `Cline Debug: Dump Completion Continuation Upstream` | The upstream discriminator counters (U0..U11). Not in any bundle. |
 | 6 | `Cline Debug: Dump Model Behavior Trace` | The only provider-side evidence reachable by an operator. Not in any bundle. |
 | 7 | `Cline Debug: Dump Lifecycle Clear` | Whether and why the task lifecycle was cleared. Not in any bundle. |
-| 8 | `ClineMM: Report Task Problem` | The incident ZIP — **if** an incident was retained. Do it **last**, because it is the only step that can fail for lack of evidence. |
+| 8 | `ClineMM: Capture Task Incident` | Captures and persists the incident for the subject you were looking at. **Do it FIRST** — it is the one step that preserves the incident itself. |
+| 9 | `ClineMM: Open Diagnostics` → *Export selected incident* | The canonical incident ZIP. Do it **last**, because it is the only step that can fail for lack of evidence. |
 
-> **There is no single command that produces all of this.** The reconciliation of these
-> artifacts is currently manual. This is the central limitation of the current diagnostic
-> surface.
+> **The incident is now one command; the full reconstruction is still several.** The
+> reconciliation of the bundle and the individual dumps remains manual. That is the central
+> limitation of the current diagnostic surface.
 
 ### Where to find the resulting artifacts
 
@@ -83,8 +90,9 @@ This matters, because **an empty file is not proof of a successful capture**.
 |---|---|
 | CIFR bundle | Open `manifest.json`. It carries `recorderCoverage.flightRecorderEnabled` and, for every source, a `status` of `available` or `unavailable` plus a `recordCount`. An `unavailable` source with `recordCount: 0` means **enabled but empty** — a real, honest distinction. |
 | AICE ZIP | Open `summary.json`. It carries `observed` and `notEstablished` lists and an `evidence.classification`. A classification of `CAPTURE_INSUFFICIENT` means the incident was captured but **could not establish** the causal question. |
+| AICE ZIP — per source | Open `evidence-index.json`. It carries, for **every** inventoried collector, the availability, the identity scope, the record / selected / excluded counts and the reason. A source marked `DISABLED` could not have produced a record; `ENABLED_NO_EVENTS` was armed and produced none. |
 | BCB observation-unavailable dump | The extension logs `enabled=` and `recordsAtDump=` before writing the file. |
-| Most other individual dumps | **No annotation.** An empty JSONL is indistinguishable from a disabled collector. Do not read emptiness as a finding. |
+| Most other individual dumps | **No annotation.** An empty JSONL is indistinguishable from a disabled collector. Do not read emptiness as a finding — read `evidence-index.json` instead. |
 | Counter-only dumps | **No annotation.** A counter of `0` is indistinguishable from a collector that was never armed. |
 
 ---
@@ -93,48 +101,54 @@ This matters, because **an empty file is not proof of a successful capture**.
 
 The bug button in the task header is `ReportTaskProblemButton`
 (`apps/vscode/webview-ui/src/components/chat/task-header/buttons/ReportTaskProblemButton.tsx`).
-It sends a **narrow request with no parameters** to the extension host.
+It sends a **narrow, diagnostic-only request** to the extension host carrying the subject the
+operator was looking at **at click time**.
 
 **The full chain:**
 
 ```
 bug button (webview)
-  -> UiServiceClient.reportTaskProblem(EmptyRequest)     [no incident id, no task id, no path]
-  -> reportTaskProblem(controller)                        [src/core/controller/ui/reportTaskProblem.ts]
-  -> runAutomaticIncidentExport({ activeTaskId: controller.task?.taskId, ... })
-  -> resolveAutomaticIncidentForExport({ activeTaskId })
-       -> getAutomaticIncidentForTask(activeTaskId)       [the MUTABLE active-task reference]
-  -> readPersistedAutomaticIncident(...)                  [the persisted snapshot, if newer]
-  -> joinAutomaticIncidentExportSources(incident)         [joins the host-realm diagnostic rings]
-  -> buildAutomaticIncidentExportBundle(...)
-  -> confirm dialog  ->  Save dialog  ->  writeAutomaticIncidentZip(...)
+  -> UiServiceClient.reportTaskProblem({ observedTaskId })   [the CLICK-TIME subject; no path]
+  -> reportTaskProblem(controller)                            [src/core/controller/ui/reportTaskProblem.ts]
+  -> captureManualIncident({ operatorObservedTaskId, hostResolvedTaskId, persist })
+       -> sealManualEvidence(subject)                         [COPIES the applicable observations NOW]
+       -> captureManualIncident -> retain in memory
+       -> persistAutomaticIncident(...)                       [bounded local store]
+  -> ReportTaskProblemResponse { status, incidentId, message }
 ```
 
 **Four facts an operator must know:**
 
-1. **It exports; it does not capture.** The capture is done by the automatic incident
-   capture seam, independently, when the extension detects a lifecycle event. Your click
-   cannot create an incident.
-2. **The subject is the *active* task, not the task you were looking at.** The resolution
-   reads `controller.task?.taskId` — a mutable reference. If the active task changes
-   between your click and the resolution, the exported subject changes with it.
-3. **The subject is read *after* the dialogs.** The confirm and Save dialogs open before
-   the artifact is written, so a task switch during that window can change what is
-   exported.
-4. **The export resolves through the in-memory incident store.** If that store has been
-   cleared (for example by a task lifecycle change) while the on-disk artifact still
-   exists, the export reports `no_incident` even though evidence was retained on disk.
+1. **It captures; it does not export.** The click seals a **copy** of the applicable
+   observations, retains the incident and persists it. The export is a **separate, later**
+   action (`ClineMM: Open Diagnostics` → *Export selected incident*).
+2. **The subject is the one you were looking at.** The request carries the click-time
+   subject. The host resolves its own active task independently; if the two **disagree** the
+   mismatch is **preserved and reported** — the evidence is scoped against the subject you
+   observed and the incident records `subjectMismatch`. The host never silently substitutes
+   its current task for yours.
+3. **The evidence is frozen at the capture boundary.** The sealed copy is taken **before**
+   any dialog. A later recorder mutation, eviction or reload cannot change what the retained
+   incident contains. The seal is a per-collector copy in the extension-host realm, **not** a
+   cross-realm atomic snapshot, and it says so.
+4. **The acknowledgement is truthful.** `persisted`, `partial_capture` and
+   `persistence_failed` are distinct. Durable capture is acknowledged **only after**
+   persistence succeeds; a failure says the capture is **not** durable and keeps the
+   in-memory evidence without claiming otherwise.
+
+A manual report is an **operator observation**. It does not assert that a completion hold
+happened, it does not fabricate a barrier id or a blocking-job identity, and it never
+depends on a prior automatic incident.
 
 **What the ZIP contains:** `manifest.json`, `summary.json`, `coverage.json`,
 `build-identity.json`, `containment-provenance.json`, `completion-timeline.jsonl`,
 `phase-writers.jsonl`, `continuation-summary.json`, `reconciliation-timeline.jsonl`,
-`README.txt`.
+`evidence-index.json`, eleven per-source `evidence-*.jsonl` members, and `README.txt`.
 
-**What it does NOT contain:** any presentation-layer evidence (the task-header selector
-input), the provider trace, the continuation-delivery or continuation-upstream counters,
-the background-owner or background-liveness verdicts, the host-ownership observation, the
-hotloop counters, the cancel-liveness counters, the lifecycle-clear reason, or the
-latency trace.
+**What it does NOT contain:** the raw provider request payloads. The provider-domain
+evidence is **explicitly excluded**, with the reason stated in `evidence-index.json`. The
+safe model-behaviour metadata **is** included. See
+[Privacy and retention](#privacy-and-retention).
 
 ---
 
@@ -145,9 +159,20 @@ collector records anything.
 
 ### Command Palette — diagnostic commands
 
+**Exactly TWO primary diagnostic commands are visible in the Command Palette:**
+
+| Command | What it does |
+|---|---|
+| `ClineMM: Capture Task Incident` | Captures and persists a manual incident for the active task. **No dialog.** |
+| `ClineMM: Open Diagnostics` | Opens the native Quick Pick: latest retained incident, browse, export, reveal location, copy a privacy-safe summary, inspect evidence availability, specialized traces, activation settings, and the explicit deletion. |
+
+Every other diagnostic command below is **hidden from the Command Palette but still
+registered and programmatically callable** with its original id, artifact semantics and
+return value. Nothing was deleted, and no unrelated command was hidden.
+
 | Mechanism | Captures | Activation | Access | Output | Limitations |
 |---|---|---|---|---|---|
-| `ClineMM: Report Task Problem` | the retained incident + joined source rings | always (capture is always armed) | palette + task-header bug button | ZIP at a chosen path | **Exports only**; cannot create an incident; subject is the mutable active task; no presentation evidence |
+| `ClineMM: Report Task Problem` | the retained incident + joined source rings | always (capture is always armed) | programmatic only (palette-hidden); the task-header bug button now **captures** | ZIP at a chosen path | Exports an existing retained incident; the bug button itself performs the capture |
 | `ClineMM: Toggle Detailed Local Diagnostics` | raises the capture depth to `detailed` | always armed; depth varies | palette | notification | Applies to **future** captures only |
 | `ClineMM: Delete Retained Incident Reports` | deletes every retained incident (memory + disk) | always | palette | notification | **Irreversible**; the export never deletes, this is the only deletion |
 | `Cline Debug: Dump Completion Incident Bundle` | the causal timeline, state writers, continuation events, presentation records | always reachable; content depends on the collectors | palette | directory `<globalStorage>/completion-incident-<ts>/` | **No task filter** — it contains other tasks' records too |
@@ -188,7 +213,8 @@ recording.
 
 | Trigger | What it captures |
 |---|---|
-| The automatic incident capture seam | An incident is created when the extension detects a completion hold or an equivalent lifecycle event. This is the **only** way a retained incident comes into existence. |
+| The automatic incident capture seam | An incident is created when the extension detects a completion hold or an equivalent lifecycle event. It is **live-joined** at export time: its causal continuation evidence is captured *after* the incident opens, so the export reflects the current state of the owner-matched recorders. |
+| The manual operator capture | An incident is created by your click on the bug button / `ClineMM: Capture Task Incident`, with **no** prior automatic incident. Its evidence is **sealed (frozen) at the capture boundary**: a later recorder mutation, eviction or reload cannot change what the retained incident contains. |
 | The reconciliation diagnostic capture | Registration, per-attempt verdicts and exhaustion for a contained background process's owned process group. Developer-grade (carries the original PGID). |
 
 ### Other diagnostic surfaces
@@ -268,13 +294,13 @@ they cover **different** evidence.
 
 | | |
 |---|---|
-| **What it is** | A single **ZIP** built from one retained incident plus joined source rings. |
-| **When it is created** | The incident is created **automatically** by the capture seam. The export is a separate, later operation. |
-| **Does clicking the bug button capture?** | **No.** |
-| **Subject** | The **active** task's most recent incident. |
-| **Evidence** | The incident's own causal identity, stage/outcome verdicts, blocking-set identity, per-job coverage verdicts, the reconciliation timeline (detailed mode), the joined state-writer records, the containment provenance and the build identity. |
+| **What it is** | A single **ZIP** built from one retained incident plus the selected source evidence. A **manual** incident contributes its **sealed** (frozen) copy; an **automatic** incident contributes the live, owner-matched join. |
+| **When it is created** | The incident is created by a **capture** — automatically by the capture seam, or by your click on the bug button / `ClineMM: Capture Task Incident`. The export is a separate, later operation. |
+| **Does clicking the bug button capture?** | **Yes.** It captures and persists; it does not export. |
+| **Subject** | The subject you were looking at at click time. A disagreement with the host's active task is **preserved and reported** in the incident. |
+| **Evidence** | The incident's own causal identity, stage/outcome verdicts, blocking-set identity, per-job coverage verdicts, the reconciliation timeline (detailed mode), the selected source evidence (`evidence-*.jsonl` plus `evidence-index.json`), the containment provenance and the build identity. |
 | **Output** | A ZIP at a path the operator chooses. |
-| **Privacy** | An explicit 10-item exclusion list is published in `manifest.json`: command bodies, stdout/stderr, environment variables, API keys and secrets, model prompts and responses, raw tool-call payloads, workspace file contents, absolute filesystem paths, Git remote URLs, authentication material. |
+| **Privacy** | An explicit 10-item exclusion list is published in `manifest.json`: command bodies, stdout/stderr, environment variables, API keys and secrets, model prompts and responses, raw tool-call payloads, workspace file contents, absolute filesystem paths, Git remote URLs, authentication material. The raw provider request payloads are additionally **excluded by disposition** in `evidence-index.json`. |
 | **Network** | **None.** There is no network call on this path. |
 
 ### CIFR — the completion incident bundle
@@ -314,33 +340,38 @@ procedure exists, it says so.
 
 ### Erroneous `Your turn`
 
-**Sufficient procedure exists, but it is not one command.**
+**Sufficient procedure exists, and it now starts with one click.**
 
-1. `Cline Debug: Dump Completion Incident Bundle` — the causal timeline (was completion
+1. **Click the bug button** (or `ClineMM: Capture Task Incident`) — the incident is captured and
+   persisted, with the subject you were looking at.
+2. `ClineMM: Open Diagnostics` → **Export selected incident** — the canonical ZIP, including
+   the sealed evidence and `evidence-index.json`.
+3. `Cline Debug: Dump Completion Incident Bundle` — the causal timeline (was completion
    authorised or held?), the state writers (who committed the phase?), and
    `header-selection.jsonl` (**what the header actually selected**).
-2. `Cline Debug: Dump Background Job Liveness Authority` — were the blocking jobs still
+4. `Cline Debug: Dump Background Job Liveness Authority` — were the blocking jobs still
    alive? (Not in any bundle.)
-3. `Cline Debug: Dump Completion Continuation Upstream` and
+5. `Cline Debug: Dump Completion Continuation Upstream` and
    `Cline Debug: Dump Completion Continuation Delivery` — was a continuation scheduled,
-   dispatched and accepted? (Not in any bundle; counter-only.)
-4. `ClineMM: Report Task Problem` — the incident ZIP, if an incident was retained.
+   dispatched and accepted? (Counter-only; contextual in the ZIP.)
 
 **What this can distinguish:** legitimate handoff vs premature terminal authority;
 outstanding blocking work; a lost or failed continuation *if* you also ran the two
 continuation commands.
 
-**What it cannot distinguish:** provider termination (no provider evidence in any bundle)
-and a stale presentation (no publication-revision recorder exists).
+**What it cannot distinguish:** provider termination (the raw provider payloads are
+excluded by the privacy contract) and a stale presentation (no publication-revision
+recorder exists).
 
 ### Erroneous `Paused`
 
-1. `Cline Debug: Dump Completion Incident Bundle` — the `completion_held` stage, the BCB
+1. **Click the bug button** (or `ClineMM: Capture Task Incident`) — captured and persisted.
+2. `ClineMM: Open Diagnostics` → **Export selected incident** — the canonical ZIP.
+3. `Cline Debug: Dump Completion Incident Bundle` — the `completion_held` stage, the BCB
    decision predicates, the state writers' committed phase, and `header-selection.jsonl`.
-2. `Cline Debug: Dump Lifecycle Clear` — was the task lifecycle cleared, and for what
+4. `Cline Debug: Dump Lifecycle Clear` — was the task lifecycle cleared, and for what
    reason? (Counter-only; keeps only the **last** reason and carries **no task identity**.)
-3. `Cline Debug: Dump Background Job Liveness Authority` — is background work still running?
-4. `ClineMM: Report Task Problem` — if an incident was retained.
+5. `Cline Debug: Dump Background Job Liveness Authority` — is background work still running?
 
 **What this can distinguish:** explicit pause vs legitimate resumable state vs premature
 resumability authorization vs completion-barrier blockage, and whether the header selected
@@ -461,6 +492,37 @@ which fields become part of the artifact; the excluded values are never serialis
 first place. The published exclusion list is in the ZIP's `manifest.json` under
 `privacy.excluded`.
 
+The **sealed** snapshot taken at capture time obeys the same contract: it is produced by an
+explicit per-source field allowlist, and a value-bearing slot (a phase, a session status, a
+capture kind, an origin) is validated against its **closed set** and dropped when it is
+outside it. A sealed snapshot is never a less-protected intermediate artifact.
+
+### Exact subject versus contextual evidence
+
+The canonical ZIP reports **availability** and **identity scope** **independently**, per
+source, in `evidence-index.json`:
+
+| Identity scope | Meaning | Sources |
+|---|---|---|
+| `EXACT_SUBJECT` | Bound to this incident by session + task + **epoch** (the epoch must match exactly). | completion incident flight recorder, turn-state writer provenance, BCB observation-unavailable capture, host-ownership diagnostic, post-terminal authority diagnostic |
+| `TASK_SCOPED` | Bound to the same task, but the source carries **no epoch**, so it is a task-level observation and never incident-exact. | continuation-cardinality authority, model behavior trace, background-owner correlation, background-job liveness authority |
+| `SESSION_SCOPED` / `HOST_SCOPED` | Counters that carry no task identity at all. **Contextual only** — no per-task attribution is manufactured for them. | Elm authority counters, completion-continuation delivery and upstream counters, CCARD counters, cancel-liveness, RoundC latency trace, lifecycle-clear, extension-host hotloop |
+| `IDENTITY_UNBOUND` | The source carries **no identity**, so its records cannot satisfy exact-subject coverage. | task-header selector input |
+
+**Availability** is reported the same way: `AVAILABLE`, `ENABLED_NO_EVENTS`, `DISABLED`
+(the collector was not armed, so it could not have produced a record), `EVICTED`,
+`NOT_APPLICABLE`, `CAPTURE_FAILED`, `LIVE_UNOBSERVABLE`. A source that was **disabled** is
+**not** an evidence gap — but the gap is still **visible**, because the index states the
+availability and the reason. Unknown values stay unknown: a collector that is enabled at
+export time is never claimed to have been enabled throughout the incident.
+
+### Excluded evidence
+
+| Source | Disposition | Reason |
+|---|---|---|
+| Provider request capture (raw payloads) | **excluded** | The raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract. The **safe model-behaviour metadata is included**. |
+| Host-ownership and post-terminal-authority **records** | included, but only when those collectors are **armed** | They stay opt-in; see [Remaining unobservable boundaries](#remaining-unobservable-boundaries). |
+
 ### Retention and eviction
 
 | Store | Bound | Eviction |
@@ -541,9 +603,25 @@ above.
 
 ---
 
+## Remaining unobservable boundaries
+
+These are **real gaps in what the current surface can show**. They are stated here rather
+than papered over, and the canonical ZIP states each of them in `evidence-index.json`.
+
+| Boundary | Why it is still a gap | What closes it |
+|---|---|---|
+| **Provider-domain termination** | The raw provider request payloads are excluded from the canonical incident ZIP by the privacy contract. The **safe** model-behaviour metadata (events, evidence boundaries, numeric facts) **is** included, but it cannot carry the provider's own prompt or response. | An opt-in, explicitly-confirmed provider-domain capture — outside the standard ZIP. |
+| **Host-ownership and post-terminal-authority records** | Both collectors stay **opt-in**. Their arming is re-derived from the workspace toggle (and, for post-terminal authority, the `CLINEMM_PTAD` opt-in) on every state post, so a default arming would override the operator's own toggle. When they are not armed, the ZIP reports them `DISABLED` with the reason. | Arm the collector (its toggle) before the incident. The gap is then visible as `AVAILABLE` instead of `DISABLED`. |
+| **The captured epoch of a manual report** | A manual click seals the evidence that exists **now**. It does not assert which execution epoch produced it, so the sealed identity is reported as derived rather than authoritative. | An automatic lifecycle incident, which carries the authoritative epoch. |
+| **A cross-realm atomic snapshot** | The seal copies each collector ring independently in the extension-host realm. Two rings can therefore disagree by a few milliseconds. The boundary is stated in the sealed payload itself. | Nothing in the current architecture; it is a stated property, not a defect. |
+| **The lifecycle cause itself** | The capture preserves **what was observed**. It does not establish *why* a lifecycle invariant was violated, and no capture of any kind can. | The causal qualification work (TEL-03), which is a separate investigation. |
+
+---
+
 ## Related documents
 
-- The reconnaissance evidence behind this document:
+- **Historical evidence (TEL-01).** The reconnaissance evidence behind this document is
+  preserved as historical evidence, unchanged:
   `docs/acts/ACT-CLINEMM-TELEMETRY-RECON-AND-CONSOLIDATION-01/`
   - `diagnostic-inventory.json` — the machine-readable inventory of every command and
     collector.
@@ -552,5 +630,9 @@ above.
   - `evidence-coverage-matrix.md` — the AICE-versus-CIFR comparison and the thirteen-domain
     evidence coverage matrix.
   - `command-disposition.md` — the proposed consolidation of the Command Palette surface.
+
+  Its statements about the bug button (that it could not capture) described the
+  **pre-consolidation** behaviour and are **historical**, not current. This page is the
+  current behaviour.
 - The dogfood integration protocol:
   `docs/acts/ACT-CLINEMM-MAIN-INTEGRATION-AND-CLOSURE-PROTOCOL-V1-DOGFOOD01.md`.

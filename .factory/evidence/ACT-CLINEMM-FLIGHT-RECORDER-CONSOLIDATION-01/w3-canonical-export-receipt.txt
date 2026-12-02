@@ -1,0 +1,189 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W3 CANONICAL EXPORT
+================================================================================
+
+PRODUCTION CHANGE
+
+  NEW  apps/vscode/src/sdk/incident-evidence-inventory.ts
+       The EVIDENCE INVENTORY. Every diagnostic collector that exists in
+       this extension gets an EXPLICIT disposition: `canonical` (its
+       evidence belongs in the canonical incident ZIP) or `excluded`
+       (deliberately not in it, with a stated reason). No collector
+       silently appears, and none silently disappears.
+
+       AVAILABILITY AND IDENTITY SCOPE ARE INDEPENDENT:
+         availability  : AVAILABLE | ENABLED_NO_EVENTS | DISABLED | EVICTED
+                         | NOT_APPLICABLE | CAPTURE_FAILED | LIVE_UNOBSERVABLE
+         identityScope : EXACT_SUBJECT | TASK_SCOPED | SESSION_SCOPED
+                         | HOST_SCOPED | IDENTITY_UNBOUND
+
+       Every source reports its activation state at the observation
+       boundary, its acquisition time, its record count, its selected
+       record count, its excluded record count, its known loss, its
+       identity scope and its availability reason.
+
+       A DISARMED collector is DISABLED - it is NOT an evidence gap.
+       An ARMED collector with no record is ENABLED_NO_EVENTS.
+
+  CHG  apps/vscode/src/sdk/automatic-incident-export.ts
+       The canonical ZIP membership now carries the inventory:
+         evidence-index.json                          (disposition + classification)
+         evidence-completion-flight-recorder.jsonl
+         evidence-turn-state-writers.jsonl
+         evidence-bcb-observation-unavailable.jsonl
+         evidence-continuation-cardinality.jsonl
+         evidence-task-header-selector-input.jsonl
+         evidence-model-behavior-trace.jsonl
+         evidence-background-owner-correlation.jsonl
+         evidence-background-job-liveness.jsonl
+         evidence-host-ownership.jsonl
+         evidence-post-terminal-authority.jsonl
+         evidence-contextual-counters.jsonl
+
+       The member set is FIXED: every member is written on every export,
+       even when EMPTY. An empty member is always explained by the
+       explicit availability in evidence-index.json, so it is never
+       mistaken for a complete capture.
+
+  CHG  apps/vscode/src/sdk/automatic-incident-export-runtime.ts
+       - The operator path now reaches a PERSISTED incident: when the
+         in-memory store is empty (after a host restart), the export
+         resolves the incident from the DURABLE index and reads its
+         persisted artifact. This closes the R2 counterexample.
+       - A MANUAL incident is a retained incident too: it is offered by
+         the picker and resolvable by id.
+       - The EVIDENCE INVENTORY is collected for the incident's OWN
+         subject, and FROM THE SEAL when the incident carries a sealed
+         payload, so a later mutation or eviction of a live recorder
+         cannot change the exported artifact.
+
+EVIDENCE MEMBERSHIP (W3.1) - every inventoried collector, with its
+disposition. The canonical members are: AICE incident + reconciliation,
+containment provenance, completion incident flight recorder,
+turn-state writer provenance, BCB observation-unavailable capture,
+continuation-cardinality authority (records + counters), task-header
+selector input, completion-authority Elm counters, completion-continuation
+delivery, completion-continuation upstream, background-job liveness
+authority, background-owner correlation, lifecycle-clear recorder,
+cancel-liveness diagnostic, extension-host hotloop diagnostic, Model
+Behavior Trace, RoundC latency trace, Host Ownership Diagnostic and
+Post-Terminal Authority Diagnostic.
+
+  EXCLUDED: provider_request_capture. The raw provider payloads (prompts,
+  model responses, provider metadata) are excluded from the canonical
+  incident ZIP by the privacy contract, even though an existing collector
+  retains them. The exclusion is reported with its reason.
+
+EXACT SUBJECT vs CONTEXTUAL (W3.3)
+  EXACT_SUBJECT  : completion_incident_flight_recorder,
+                   turn_state_writer_provenance,
+                   bcb_observation_unavailable_capture,
+                   host_ownership_diagnostic,
+                   post_terminal_authority_diagnostic
+                   (these carry session + task + epoch; the epoch must
+                   match EXACTLY)
+  TASK_SCOPED    : continuation_cardinality_authority (no epoch),
+                   model_behavior_trace, background_owner_correlation,
+                   background_job_liveness_authority
+  IDENTITY_UNBOUND: task_header_selector_input (carries no task identity
+                   at all, so it can never satisfy exact-subject coverage)
+  SESSION_SCOPED / HOST_SCOPED (counter-only, contextual):
+                   completion_authority_elm_counters,
+                   completion_continuation_delivery_counters,
+                   completion_continuation_upstream_counters,
+                   continuation_cardinality_counters,
+                   cancel_liveness_diagnostic,
+                   roundc_latency_trace, lifecycle_clear_recorder,
+                   extension_host_hotloop_diagnostic
+  No per-task attribution is manufactured for a counter-only collector.
+
+PRIVACY (W3.4)
+  Field-selection based, not a post-hoc redaction pass. Every record is
+  produced by an EXPLICIT field allowlist per source. A phase slot is a
+  VALUE-bearing field, so the phase values are validated against the
+  CLOSED set of legitimate turn phases and an out-of-set value is
+  DROPPED - the same rule the legacy export already applied.
+
+  A REAL DEFECT WAS CAUGHT BY THE REGRESSION SWEEP DURING W3: the new
+  evidence-turn-state-writers.jsonl member initially copied the phase
+  values without the closed-set validation, and the existing sentinel
+  witness (automatic-incident-export-gap01 C-4a) FAILED with
+  "sentinel commandText leaked into evidence-turn-state-writers.jsonl".
+  The validation was added and the witness is now GREEN. The existing
+  privacy witness was NOT weakened or deleted.
+
+EXECUTABLE QUALIFICATION (terminal observations)
+
+  NEW SUITE  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w3-export.test.ts
+    bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w3-export.test.ts
+    Test Files 1 passed (1) / Tests 9 passed (9)
+
+    Q12 - every inventoried collector has an explicit disposition and an
+          availability + identity scope; the provider request capture is
+          explicitly EXCLUDED with a reason; every enumerated lifecycle
+          domain is inventoried.
+    Q12 - a DISARMED collector is DISABLED; an ARMED-but-empty collector
+          is ENABLED_NO_EVENTS.
+    Q02 - a persisted incident IS exported after the in-memory
+          representation is cleared (the R2 repair), and the export
+          reports that it came from the persisted artifact.
+    Q09 - a FOREIGN task's records are excluded, and the exclusion is
+          ACCOUNTED for (recordCount 2 / selected 1 / excluded 1).
+    Q09 - a DIFFERENT EPOCH of the same task is excluded from the
+          exact-subject evidence.
+    Q10 - identity-less presentation evidence is IDENTITY_UNBOUND and
+          carries no task id.
+    Q11 - counter-only evidence stays CONTEXTUAL and carries no task id.
+    Q14 - a repeated export does not mutate or destroy the retained
+          capture; the evidence is conserved across exports.
+    W3.5 - every member carries its byte size and hash, the manifest's
+           self-exclusion convention is explicit, and every listed
+           member's hash and byte size match the ACTUAL decompressed
+           bytes.
+    Q16 - the privacy sentinels appear NOWHERE in the exported archive.
+
+  REGRESSION SWEEP (the AICE/CIFR/CECCC/TEL-01 suites the repair touches)
+    bun node_modules/vitest/vitest.mjs run <11 suites>
+    Test Files 11 passed (11) / Tests 146 passed (146)
+      automatic-incident-activation01.aice01.test.ts                  6
+      automatic-incident-capture-export01.aice01.test.ts              8
+      automatic-incident-correction01.aice01.test.ts                26
+      automatic-incident-export01.aice01.test.ts                    11
+      automatic-incident-export-cross-epoch-ccard01.cecc01.test.ts   4
+      automatic-incident-export-gap01.aice01.test.ts                 24
+      automatic-incident-persistence01.aice01.test.ts               10
+      flight-recorder-consolidation01.w2-capture.test.ts            12
+      flight-recorder-consolidation01.w3-export.test.ts              9
+      telemetry-recon01.export-baseline.test.ts                     12
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts 24
+
+  TYPECHECK
+    apps/vscode: node_modules/.bin/tsc --noEmit -p tsconfig.json -> clean (0 diagnostics)
+
+EVIDENCE CLASSIFICATION
+  All stimuli are SYNTHETIC. The selection / serialization / persistence /
+  export boundaries are the REAL production ones. Every observation is
+  SYNTHETIC_REAL. This is NOT a live dogfood UI qualification.
+
+--------------------------------------------------------------------------------
+CORRECTION (final disposition, TEL-02)
+--------------------------------------------------------------------------------
+  - The EVIDENCE INVENTORY is collected FROM THE SEAL when the incident
+    carries a sealed payload (the MANUAL operator incident), so a later
+    mutation or eviction of a live recorder cannot change the exported
+    artifact. An AUTOMATIC incident carries no seal and keeps its live,
+    owner-matched join (see the W1 receipt for the scope note).
+  - The EXACT-subject selection is now applied to the SEALED copy as
+    well: a record of the same task but a DIFFERENT epoch is excluded
+    from the exact-subject evidence even though it survived the seal
+    (the seal is scoped by TASK, not by epoch).
+  - An incident whose epoch is UNOBSERVED (the manual report) is reported
+    as TASK_SCOPED, never EXACT_SUBJECT: the export does not claim an
+    epoch attribution it does not have.
+  - The W3 suite now also carries the MANUAL-export counterpart of R5:
+    "Q06 - a record written AFTER the manual capture boundary cannot
+    change the exported evidence" (real captureManualIncident + real
+    prepareAutomaticIncidentExport).
+
+    Terminal observation after the correction:
+      bun x vitest run src/sdk/__tests__/flight-recorder-consolidation01.w3-export.test.ts
+      Test Files 1 passed (1) / Tests 10 passed (10)

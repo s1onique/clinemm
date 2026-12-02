@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "TEL02-DEC-W8-HANDOFF",
+  "title": "Dogfood VSIX packaging and native UI qualification are performed by the operator",
+  "rationale": "The operator explicitly instructed: 'Do not build the VSIX, I will do that manually. Skip that step.' The ACT-side obligation for W8 is therefore discharged - the qualified source subject is complete and green, no artifact identity is bound, and the native UI qualification is honestly reported as LIVE_UI_PENDING rather than DOGFOOD_QUALIFIED. TEL-02 is deferred, not closed, because criterion T15 (exact-head VSIX with recorded path, byte size and SHA-256) remains unmet and T16 native UI qualification was not observed. The operator procedure is: (1) mkdir -p dist \u0026\u0026 cd apps/vscode \u0026\u0026 bunx @vscode/vsce package --out ../../dist/clinemm-tel02.vsix - the repository's dist/ must exist before vsce package; (2) install into an ISOLATED VS Code profile, never replacing an active dogfood installation, and exercise the five checkpoints - bug icon yields 'Capture retained (\u003cid\u003e)' with no preview and no Save dialog; ClineMM: Open Diagnostics lists the incident under Latest retained incident; Export selected incident writes the canonical ZIP; evidence-index.json carries a disposition, availability and identity scope per collector; exactly two diagnostic entries are visible in the Command Palette while the 28 legacy ids remain programmatically callable; (3) record the installed artifact's path, byte size and SHA-256, then close T15/T16 and reopen TEL-02 for acceptance.",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "revision": 1
+}

@@ -1,0 +1,111 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W2 MANUAL INCIDENT CAPTURE
+=====================================================================================
+
+PRODUCTION CHANGE (the smallest change that separates capture -> persistence -> acknowledgement)
+
+  NEW  apps/vscode/src/sdk/incident-sealed-evidence.ts
+       The SEALED evidence payload type: a COPY of the applicable
+       observations taken at the capture boundary, with per-source
+       availability and an ARMED flag (a DISARMED collector is not a gap).
+
+  NEW  apps/vscode/src/sdk/manual-incident-capture.ts
+       The manual capture. It reuses the existing incident record shape
+       and the existing bounded persistence machinery. It does NOT
+       fabricate a completion hold, a barrier id, a blocking-job
+       identity or an anomalous lifecycle outcome: the trigger is
+       `manual_operator_report`, the blocking set is empty, the epoch
+       and barrier are UNOBSERVED.
+
+  CHG  apps/vscode/src/sdk/automatic-incident-capture.ts
+       Added the `manual_operator_report` stage and the optional
+       `sealedEvidence` field on the incident record.
+
+  CHG  apps/vscode/proto/cline/ui.proto
+       `rpc reportTaskProblem(ReportTaskProblemRequest) returns (ReportTaskProblemResponse);`
+       The diagnostic-only request carries the OPERATOR-OBSERVED subject
+       (captured at click time in the webview). It carries NO incident id
+       and NO filesystem path. The response carries the truthful
+       acknowledgement status. This supersedes the `EmptyRequest`
+       signature, which the R4 counterexample demonstrated INSUFFICIENT
+       (the host silently substituted its own active task).
+
+  CHG  apps/vscode/src/core/controller/ui/reportTaskProblem.ts
+       The RPC now owns capture -> persistence -> acknowledgement. It
+       opens NO destination dialog: the single click preserves the
+       evidence and the export is a separate, later action.
+
+  CHG  apps/vscode/webview-ui/src/components/chat/task-header/buttons/ReportTaskProblemButton.tsx
+       Sends the click-time observed subject. The id is DIAGNOSTIC-ONLY.
+
+  CHG  apps/vscode/src/extension.ts
+       The restore path routes a persisted manual incident into the MANUAL
+       store (its UNOBSERVED epoch/barrier would otherwise collide in the
+       automatic store's identity index).
+
+  CHG  apps/vscode/src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts
+       The legacy proto-shape expectation was UPDATED because the new
+       intended behavior supersedes it. The reconciliation still
+       introduced no protocol surface of its own, and the request still
+       carries no incident id and no path.
+
+EXECUTABLE QUALIFICATION (terminal observations)
+
+  NEW SUITE  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w2-capture.test.ts
+    bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w2-capture.test.ts
+    Test Files 1 passed (1) / Tests 12 passed (12)
+
+    Q01 — a manual report with NO prior automatic incident produces a
+          retained, persisted incident (incident.json + index entry on
+          disk) and requires NO prior completion hold.
+    Q01 — the capture opens NO destination dialog.
+    Q04 — the OPERATOR-OBSERVED subject wins over the host-active subject,
+          and the mismatch is preserved in the observation detail
+          (subjectMismatch / operatorObservedTaskId / hostResolvedTaskId).
+    Q04 — the seal is scoped EXACTLY: a foreign task's records are never
+          sealed.
+    Q06 — records arriving AFTER the capture boundary, and a subsequent
+          clear of the live ring, cannot change the sealed incident.
+    Q06 — the seal records its acquisition boundary honestly
+          ("NOT a cross-realm atomic snapshot") and its identity
+          provenance ("derived_from_live_ring").
+    Q08 — a persisted manual incident is restored after an
+          extension-host restart, WITH its sealed evidence.
+    Q12 — a subject with no records yields `partial_capture`, not a false
+          complete capture.
+    Q13 — a persistence FAILURE reports `persistence_failed`, says
+          "NOT durable", and preserves the in-memory evidence.
+    Q13 — a THROWING persister is reported, not swallowed.
+    Q17 — the four-incident retention bound is enforced for manual
+          incidents; the per-incident 2 MiB byte bound is enforced and
+          any truncation is reported.
+
+  REGRESSION SWEEP (the AICE/CIFR/CECCC suites the repair touches)
+    bun node_modules/vitest/vitest.mjs run <9 suites>
+    Test Files 9 passed (9) / Tests 125 passed (125)
+      automatic-incident-activation01.aice01.test.ts            6
+      automatic-incident-capture-export01.aice01.test.ts         8
+      automatic-incident-correction01.aice01.test.ts           26
+      automatic-incident-export01.aice01.test.ts               11
+      automatic-incident-export-cross-epoch-ccard01.cecc01.test.ts  4
+      automatic-incident-export-gap01.aice01.test.ts            24
+      automatic-incident-persistence01.aice01.test.ts          10
+      flight-recorder-consolidation01.w2-capture.test.ts       12
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts 24
+
+  TYPECHECK
+    apps/vscode: node_modules/.bin/tsc --noEmit -p tsconfig.json   -> clean (0 diagnostics)
+    apps/vscode/webview-ui: tsc --noEmit -p tsconfig.json         -> clean (0 diagnostics)
+
+RED WITNESS DISPOSITION
+  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w1-red.tel02.red-only.test.ts
+  The R1..R8 counterexample witness ASSERTS THE DEFECTS. It is retained
+  as the frozen executable RED record and is EXCLUDED from the base
+  Vitest sweep (apps/vscode/vitest.config.ts), exactly like the
+  repository's existing red-only witnesses. It is expected to FAIL
+  against the repaired tree, because the repair closes the very defects
+  it asserts. Its GREEN counterpart is the W2 suite above.
+
+EVIDENCE CLASSIFICATION
+  All stimuli are SYNTHETIC. The capture / seal / persistence boundaries
+  are the REAL production ones. Every observation is SYNTHETIC_REAL.
+  This is NOT a live dogfood UI qualification.

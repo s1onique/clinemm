@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W2-CAPTURE",
+  "kind": "file",
+  "title": "Manual capture: retained, persisted, sealed, truthful acknowledgement; subject binding; retention bounds.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w2-manual-capture-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "source_head": "e83541289b0ad72f35decbe92d97107655aa4d6f"
+}

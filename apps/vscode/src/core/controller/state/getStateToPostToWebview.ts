@@ -9,6 +9,7 @@ import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { ClineEnv } from "@/config"
 import { ExtensionRegistryInfo, HostRegistryInfo } from "@/registry"
+import { getDiagnosticStatus } from "@/sdk/diagnostic-status"
 // ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 // (twenty-sixth-pass): optional Q1..Q4 W-carrier trace observer.
 // Default OFF. See apps/vscode/src/sdk/w-carrier-trace-runtime.ts.
@@ -309,6 +310,11 @@ export async function getStateToPostToWebview(controller: {
 		terminalReuseEnabled,
 		vscodeTerminalExecutionMode,
 		defaultTerminalProfile,
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2):
+		// the compact, truthful diagnostic status of the recording
+		// surface. It is a DATA projection only: no content, no command
+		// output and no user text.
+		diagnosticStatus: getDiagnosticStatus(),
 		isNewUser,
 		welcomeViewCompleted,
 		onboardingModels,

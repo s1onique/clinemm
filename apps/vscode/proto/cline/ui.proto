@@ -308,10 +308,45 @@ service UiService {
   rpc trackIntent(IntentEvent) returns (Empty);
 
   // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
-  // Report a task problem. The webview sends NO parameters and NO
-  // filesystem path: the extension host resolves the ACTIVE task's
-  // retained incident through its own authority, shows the privacy-safe
-  // preview, opens the native Save dialog and writes the diagnostic
-  // ZIP. Nothing is uploaded.
-  rpc reportTaskProblem(EmptyRequest) returns (Empty);
+  // Report a task problem. The webview sends NO filesystem path: the
+  // extension host resolves the subject through its own authority.
+  // Nothing is uploaded.
+  //
+  // ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02): the request
+  // now carries the OPERATOR-OBSERVED subject. The predecessor
+  // `EmptyRequest` carried no identity at all, so the host silently
+  // substituted whatever task happened to be active when the request
+  // was processed. The observed id is DIAGNOSTIC-ONLY: it never
+  // influences execution authority.
+  rpc reportTaskProblem(ReportTaskProblemRequest) returns (ReportTaskProblemResponse);
+}
+
+// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02)
+//
+// The diagnostic-only request for a manual incident capture.
+//
+// The `observed_task_id` is the subject the operator was LOOKING AT
+// when they clicked the bug button. It is captured at CLICK time in
+// the webview, so it establishes the operator's identity even when the
+// host's active task changes before the request is processed.
+message ReportTaskProblemRequest {
+  // The subject the operator observed at click time. Empty when the
+  // webview cannot determine it (the host then falls back to its own
+  // resolution and the report says so).
+  string observed_task_id = 1;
+}
+
+// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02)
+//
+// The truthful acknowledgement of a manual incident capture.
+//
+// The status NEVER claims more than happened:
+//   - "persisted"         — the incident is durable on disk.
+//   - "partial_capture"   — durable, but some diagnostic sources had
+//                           no records for this subject.
+//   - "persistence_failed" — the evidence is retained IN MEMORY ONLY.
+message ReportTaskProblemResponse {
+  string status = 1;
+  string incident_id = 2;
+  string message = 3;
 }

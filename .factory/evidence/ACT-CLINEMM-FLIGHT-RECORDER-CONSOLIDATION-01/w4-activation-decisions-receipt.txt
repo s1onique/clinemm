@@ -1,0 +1,127 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W4 ACTIVATION DECISIONS
+=============================================================================
+
+THE FIVE DECISIONS (O-1 .. O-5)
+
+O-1  HOST OWNERSHIP DIAGNOSTIC -> RETAIN OPT-IN ACTIVATION + EXPOSE THE EVIDENCE GAP
+O-2  POST-TERMINAL AUTHORITY DIAGNOSTIC -> RETAIN OPT-IN ACTIVATION + EXPOSE THE EVIDENCE GAP
+O-3  PROVIDER REQUEST CAPTURE -> STAYS OUT OF THE CANONICAL ZIP (DONE in W3)
+O-4/O-5 COUNTER-ONLY SNAPSHOTS -> INCLUDED AS CONTEXTUAL EVIDENCE (DONE in W3)
+
+O-1 / O-2 - THE CONDITIONS, EVALUATED ONE BY ONE
+
+  CONDITION                                  HOST OWNERSHIP        PTAD
+  -----------------------------------------  ---------------------  ----------------------
+  The collector remains OBSERVATIONAL         YES                    YES
+  Its retention is BOUNDED                   YES (64-record FIFO)   YES (64-record FIFO)
+  Existing toggle precedence is preserved     NO (see below)        NO (see below)
+  Public defaults remain unchanged           YES (default OFF)      YES (default OFF)
+  Its additional overhead is measured         YES (below)            YES (below)
+  Its output passes the privacy contract     YES (after hardening)  YES (after hardening)
+
+  WHY THE TOGGLE PRECEDENCE CANNOT BE PRESERVED UNDER A DOGFOOD DEFAULT
+
+  Both collectors are armed by the SdkController's getStateToPostToWebview sync, which
+  RE-DERIVES the arming state on EVERY state post:
+    - Host Ownership: isHostOwnershipDiagnosticWorkspaceEnabled(context) -> the
+      WORKSPACE TOGGLE is the ONLY arming source.
+    - PTAD: isPostTerminalAuthorityDiagnosticEffectivelyEnabled(context) = the workspace
+      toggle OR the CLINEMM_PTAD env opt-in.
+  A dogfood-profile default would have to be an ADDITIONAL OR-term in those predicates.
+  An OR-term means the operator's workspace toggle could no longer turn the collector OFF:
+  the toggle would stop being authoritative in dogfood builds. That is exactly the
+  precedence the ACT requires to be preserved, so activation was NOT authorized.
+  The existing opt-in paths (the workspace toggle for Host Ownership; the workspace toggle or
+  CLINEMM_PTAD for PTAD) are preserved unchanged.
+
+  THE EVIDENCE GAP IS EXPOSED, NOT HIDDEN
+  When a candidate is not armed, the canonical export reports it as DISABLED with the
+  reason "not_armed" in evidence-index.json. The operator can therefore SEE that the
+  exact-subject host-ownership / PTAD evidence is absent because the collector is opt-in,
+  and can arm it with the documented one-step opt-in.
+
+  MEASURED OVERHEAD (bounded representative workload, 2000 iterations, both collectors)
+    disabled = 0.97 ms   enabled = 4.27 ms   overhead = 3.30 ms total
+    per-iteration overhead = 0.00165 ms
+    The measurement is RECORDED, not thresholded: no overhead threshold was invented
+    before the baseline existed. The armed ring stays bounded at 64 records, so the
+    overhead cannot grow the retained evidence without bound.
+
+  PRIVACY CHECK
+  The two candidates carry VALUE-BEARING string slots. They were hardened so an
+  out-of-set value is DROPPED, exactly as the phase slots are:
+    - Host Ownership: sessionStatus (closed set of session statuses),
+      lastInteractiveTurnFinishReason (closed set of agent finish reasons).
+    - PTAD: captureKind (closed set of capture kinds), origin (extension | webview).
+  A sentinel injected into each slot is absent from the produced inventory, and the
+  legitimate values still survive.
+
+O-3 - THE RAW PROVIDER REQUEST CAPTURE
+  It is EXCLUDED from the canonical incident ZIP, with the reason stated in
+  evidence-index.json ("excluded by the privacy contract"). The SAFE model-behavior
+  metadata IS included as a canonical source (model_behavior_trace). The remaining
+  provider-domain limitation is exposed honestly as an exclusion rather than being
+  closed. NO new top-level dump command was introduced for it.
+
+O-4 / O-5 - THE COUNTER-ONLY SNAPSHOTS
+  They are included in the canonical export as CONTEXTUAL evidence with an explicit
+  SESSION_SCOPED / HOST_SCOPED identity scope, and NONE of them carries a task id:
+  no per-task attribution is manufactured for a collector that does not carry one.
+  Their collectors were NOT redesigned.
+
+PRODUCTION CHANGES MADE IN W4
+
+  CHG apps/vscode/src/sdk/incident-evidence-inventory.ts
+       (1) The two O-1/O-2 candidates' value-bearing string slots are validated
+           against their CLOSED sets and an out-of-set value is DROPPED.
+       (2) A DISABLED or ENABLED_NO_EVENTS source now ALWAYS states a reason, so the
+           evidence gap is never silent.
+
+EXECUTABLE QUALIFICATION (terminal observations)
+
+  NEW SUITE  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w4-activation.test.ts
+    bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w4-activation.test.ts
+    Test Files 1 passed (1) / Tests 7 passed (7)
+
+    O-1/O-2 - both collectors stay observational and bounded (the armed ring never
+              exceeds 64 records).
+    O-1/O-2 - the PUBLIC DEFAULT stays OFF: neither collector is armed without an
+              explicit opt-in.
+    O-1/O-2 - the overhead is measured on a bounded workload and RECORDED.
+    O-1/O-2 - the collectors' output passes the privacy contract (the sentinels in the
+              value-bearing slots are absent; the legitimate values survive).
+    O-1/O-2 - a DISARMED candidate is reported DISABLED with reason "not_armed", so
+              the evidence gap is exposed.
+    O-3    - the provider request capture is EXCLUDED with a reason; the safe
+              model-behavior metadata IS included.
+    O-4/O-5 - the counter-only sources are contextual and carry NO per-task attribution.
+
+  REGRESSION SWEEP
+    bun node_modules/vitest/vitest.mjs run <10 suites>
+    Test Files 10 passed (10) / Tests 136 passed (136)
+      flight-recorder-consolidation01.w2-capture.test.ts              12
+      flight-recorder-consolidation01.w3-export.test.ts                9
+      flight-recorder-consolidation01.w4-activation.test.ts            7
+      automatic-incident-export01.aice01.test.ts                     11
+      automatic-incident-export-gap01.aice01.test.ts                 24
+      automatic-incident-correction01.aice01.test.ts                 26
+      automatic-incident-capture-export01.aice01.test.ts              8
+      telemetry-recon01.export-baseline.test.ts                      12
+      host-ownership-diagnostic.live-capture01.test.ts               15
+      post-terminal-authority-diagnostic-aoc02-live-capture01.test.ts 12
+
+  TYPECHECK
+    apps/vscode: node_modules/.bin/tsc --noEmit -p tsconfig.json -> clean (0 diagnostics)
+
+TWO REAL DEFECTS FOUND BY THIS SUITE (both fixed, neither hidden)
+  - The overhead arithmetic subtracted a TIMESTAMP instead of the baseline DURATION,
+    producing a negative overhead. The measurement is now correct and asserts that the
+    armed path is the slower one.
+  - A DISABLED source carried NO reason, so the evidence gap was silent. The reason is
+    now always stated.
+
+EVIDENCE CLASSIFICATION
+  All stimuli are SYNTHETIC. The capture / export boundaries under test are the REAL
+  production ones. Every observation is SYNTHETIC_REAL. This is NOT a live dogfood UI
+  qualification. The overhead measurement is a REAL micro-benchmark of the REAL
+  production recorders.

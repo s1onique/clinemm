@@ -1,0 +1,139 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W5 OPERATOR UX
+=============================================================
+
+THE TWO PRIMARY COMMANDS (Q19)
+  cline.captureTaskIncident  "ClineMM: Capture Task Incident"  (category ClineMM)
+  cline.openDiagnostics      "ClineMM: Open Diagnostics"      (category ClineMM)
+
+  Both are contributed in package.json and are declared EXPLICITLY in
+  menus.commandPalette with when:true, so their visibility is stated
+  rather than implied.
+
+THE 28 LEGACY DIAGNOSTIC COMMANDS (Q18)
+  The TEL-01 baseline of 28 was re-derived from the implementation and
+  confirmed EXACTLY: the 25 cline.debug.* commands plus
+  cline.reportTaskProblem, cline.toggleDetailedLocalDiagnostics and
+  cline.deleteRetainedIncidents.
+
+  They are HIDDEN from the Command Palette (menus.commandPalette,
+  when:false) and are NOT removed: every id is still contributed and
+  still registered in ExtensionRegistryInfo.commands, so every one
+  remains programmatically callable with its original artifact
+  semantics. No collector was deleted and no legacy return value
+  changed.
+
+  The hidden set is EXACTLY the legacy diagnostic set: no unrelated
+  command is hidden, and the two new primary entries are the only
+  diagnostic commands left visible.
+
+PRODUCTION CHANGES
+  CHG apps/vscode/package.json
+       The two primary command contributions + the explicit palette
+       visibility of the 28 legacy diagnostic commands.
+  CHG apps/vscode/src/registry.ts
+       CaptureTaskIncident and OpenDiagnostics command ids.
+  CHG apps/vscode/src/extension.ts
+       Registered BOTH commands. Capture Task Incident captures and
+       PERSISTS a manual incident for the active task and opens NO
+       destination dialog; Open Diagnostics opens the native Quick Pick.
+  NEW apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts
+       The Open Diagnostics Quick Pick (W5.3).
+  NEW apps/vscode/src/sdk/diagnostic-status.ts
+       The compact, truthful diagnostic status (W5.2).
+  CHG apps/vscode/src/shared/ExtensionMessage.ts
+       The DiagnosticStatus type + the optional ExtensionState field.
+  CHG apps/vscode/src/core/controller/state/getStateToPostToWebview.ts
+       Publishes diagnosticStatus through the EXISTING state surface.
+       No new protocol surface was introduced: the state transport is
+       already JSON.
+  CHG apps/vscode/src/core/controller/ui/reportTaskProblem.ts
+       Records the capture outcome as HOST state, so the acknowledgement
+       survives a webview reload.
+  CHG apps/vscode/webview-ui/src/components/chat/task-header/buttons/ReportTaskProblemButton.tsx
+       The bug button CAPTURES (it never exports and never opens a save
+       dialog), sends the click-time observed subject, and renders the
+       host's truthful acknowledgement.
+
+W5.1 THE BUG BUTTON
+  It calls the capture RPC and NOTHING else: no export, no save dialog.
+  It sends the observed subject (captured at click time), and it renders
+  the host's truthful status: "Capture in progress" while the request
+  is in flight, "Capture retained (<id>)" when the incident is durable,
+  "Capture retained with gaps (<id>)" for a partial capture, and
+  "Capture failed: <reason>" when it is not durable.
+
+W5.2 THE RECORDING VISIBILITY
+  A compact, DATA-ONLY status on the existing task-header surface:
+    recordingActive      - the local capture is armed and recording
+    partialAvailability  - only SOME applicable sources are armed
+    armedSourceCount / applicableSourceCount
+    lastCapture          - the outcome of the most recent manual capture
+  It carries NO content, NO command output and NO user text. No parallel
+  webview application was built.
+
+W5.3 THE OPEN DIAGNOSTICS QUICK PICK
+  Every entry the ACT enumerates is present: latest retained incident,
+  browse retained incidents, export selected incident, reveal/open the
+  incident location, copy a privacy-safe incident summary, inspect the
+  evidence availability, the specialized traces, the activation
+  settings, and the EXPLICIT deletion. The deletion is a SEPARATE,
+  modally confirmed action that only acts on the "Delete" answer; the
+  default workflow never clears evidence. Nothing is transmitted.
+
+EXECUTABLE QUALIFICATION (terminal observations)
+
+  NEW SUITE  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts
+    bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w5-ux.test.ts
+    Test Files 1 passed (1) / Tests 8 passed (8)
+
+    Q19 - exactly TWO primary diagnostic commands are visible; the hidden
+          set is EXACTLY the 28 legacy ones; the legacy set is 28.
+    Q18 - every legacy diagnostic command id is still contributed AND
+          still registered.
+    W5.2 - the status distinguishes recording active from partial
+           availability and carries no content.
+    W5.2 - the last capture outcome is reported truthfully and never
+           omitted while known.
+    W5.3 - every Quick Pick entry the ACT enumerates is present, and the
+           DELETION is separate and explicitly confirmed.
+    W5.1 - the bug button performs NO export and opens NO save dialog.
+    Q20 - reading the diagnostic status has NO side effect on the incident
+          store.
+    Q21 - the diagnostic surface performs NO capture inside a React
+          functional updater.
+
+  REGRESSION SWEEP
+    bun node_modules/vitest/vitest.mjs run <11 suites>
+    Test Files 11 passed (11) / Tests 151 passed (151)
+      flight-recorder-consolidation01.w2-capture.test.ts            12
+      flight-recorder-consolidation01.w3-export.test.ts              9
+      flight-recorder-consolidation01.w4-activation.test.ts          7
+      flight-recorder-consolidation01.w5-ux.test.ts                 8
+      automatic-incident-export01.aice01.test.ts                    11
+      automatic-incident-export-gap01.aice01.test.ts                24
+      automatic-incident-capture-export01.aice01.test.ts             8
+      automatic-incident-correction01.aice01.test.ts                26
+      automatic-incident-persistence01.aice01.test.ts              10
+      telemetry-recon01.export-baseline.test.ts                     12
+      transient-containment-reconciliation-repair01.controller.tcrr01.test.ts 24
+
+  TYPECHECK
+    apps/vscode:        node_modules/.bin/tsc --noEmit -p tsconfig.json -> clean (0 diagnostics)
+    apps/vscode/webview-ui: tsc --noEmit -p tsconfig.json           -> clean (0 diagnostics)
+
+TWO REAL GAPS FOUND BY THIS SUITE (both fixed)
+  - The two primary commands were contributed but had NO explicit palette
+    entry, so their visibility was implied rather than stated. They now
+    have explicit when:true entries.
+  - The armed-source-count assertion wrongly demanded a non-zero armed
+    count in a default test environment (where no collector is armed).
+    The assertion now states the truthful fact: the armed count is a
+    subset of the applicable set, and zero armed IS the partial state.
+
+EVIDENCE CLASSIFICATION
+  The command-contribution and source-level assertions are STATIC
+  contract checks against the real package.json / registry / sources.
+  The status and incident-store assertions drive the REAL production
+  status and capture modules. All stimuli are SYNTHETIC. This is NOT a
+  live dogfood UI qualification: the native UI click-through remains a
+  W8 obligation.

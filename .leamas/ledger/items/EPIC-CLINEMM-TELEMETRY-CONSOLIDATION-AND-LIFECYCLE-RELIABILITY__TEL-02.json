@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY",
+  "item_id": "TEL-02",
+  "title": "Unified incident capture and export",
+  "summary": "Repair the demonstrated observability defects (manual capture without a prior incident, persisted-store recovery, subject mutation across dialogs, frozen evidence) and deliver the canonical AICE incident artifact plus the two-entry dogfood operator workflow.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "deferred",
+  "priority": "P1",
+  "evidence_quality": "declared",
+  "revision": 11,
+  "acceptance_criteria": [
+    "T01 RED witnesses R1..R8 obtained against the real production seams",
+    "T02 Manual capture persists a retained incident without a prior automatic incident",
+    "T03 Export resolves a persisted incident after the in-memory store is cleared",
+    "T04 Exported subject is the operator-observed subject, not the mutable active task",
+    "T05 Captured evidence is frozen at capture and unaffected by later recorder mutation",
+    "T06 Canonical AICE ZIP carries every applicable evidence domain with explicit availability and identity scope",
+    "T07 Foreign-task and identity-less evidence is excluded and reported as excluded",
+    "T08 Privacy sentinels absent from persisted captures and exported archives",
+    "T09 Retention and byte budgets preserved",
+    "T10 Exactly two primary diagnostic Command Palette entries; legacy IDs remain callable",
+    "T11 Task-header bug button captures without a prior incident and without a mandatory destination dialog",
+    "T12 Open Diagnostics exposes retained incidents, export, reveal, summary, availability, traces, activation and deletion",
+    "T13 Canonical docs/diagnostics.md updated with the quick start and reconciled inventory",
+    "T14 Adversarial controls Q01..Q21 executed plus typecheck, lint and build gates",
+    "T15 Exact-head dogfood VSIX built with recorded path, size and SHA-256",
+    "T16 Native UI qualification status honestly recorded (DOGFOOD_QUALIFIED or LIVE_UI_PENDING)",
+    "T17 TEL-03/TEL-04/TEL-05 remain visible in the epic"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "TEL02-EVID-ACTDOC",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T01 RED witnesses R1..R8 obtained against the real production seams"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W1-RED",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W2-CAPTURE",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W3-EXPORT",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W4-ACTIVATION",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W6-DOCS",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W7-QUALIFICATION",
+      "quality": "declared",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "TEL02-EVID-W5-UX",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T10 Exactly two primary diagnostic Command Palette entries; legacy IDs remain callable"
+    }
+  ],
+  "correction_actor": "TEL-02 agent (final correction)",
+  "correction_note": "TEL-02 final correction after the W7 regression sweep. (1) SCOPE: the R5 frozen-evidence repair applies to the MANUAL operator capture (the real captureManualIncident seam, sealed at its capture boundary, asserted GREEN by w2-capture Q06 and w3-export Q06 through the real export). The AUTOMATIC lifecycle incident deliberately KEEPS its live owner-matched join, because its causal continuation evidence is captured AFTER the incident opens and the AICE01 contract requires that a real owner-matched record reaches the export path; sealing the automatic incident at its open was implemented, demonstrated to break eight AICE01/CECC01 witnesses, and was REVERTED. No witness was weakened or deleted. (2) A SECOND defect was found and fixed: the exact-subject selection was not applied to the sealed copy, so a same-task DIFFERENT-epoch record survived the seal and was exported as exact-subject evidence; the selection is now applied to the sealed copy and the excluded count is derived from that same selection. An incident whose epoch is UNOBSERVED is reported TASK_SCOPED, never EXACT_SUBJECT. (3) FINAL SWEEP: 71 failed files / 193 failed tests / 6584 passed; name-by-name comparison against the pristine baseline shows 216 distinct failing names on both trees, the single delta being background-completion-barrier01-correction02 BCB-21, which was PROVEN PRE-EXISTING by executing the suite on the stashed pristine tree (identical 5 failures BCB-21..25). One baseline failure was fixed. Typecheck clean; biome clean on all touched files; ledger validation PASSED. Terminal disposition unchanged: FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING - the operator explicitly instructed that the VSIX build be skipped and performed manually, so T15 and the native UI observation remain open."
+}

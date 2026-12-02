@@ -62,6 +62,7 @@ import { mkdir } from "node:fs/promises"
 import { dirname, normalize, sep } from "node:path"
 import archiver from "archiver"
 import { type AutomaticIncident, buildAutomaticIncidentSummary, utf8ByteLength } from "./automatic-incident-capture"
+import { type EvidenceInventory } from "./incident-evidence-inventory"
 
 /**
  * The export schema version.
@@ -98,6 +99,30 @@ export const EXPORT_ARCHIVE_PATHS = [
 	"phase-writers.jsonl",
 	"continuation-summary.json",
 	"README.txt",
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+	// the EVIDENCE INVENTORY members.
+	//
+	// `evidence-index.json` carries the DISPOSITION and the
+	// AVAILABILITY / IDENTITY-SCOPE classification of every inventoried
+	// collector. The remaining members carry the privacy-safe records
+	// selected for the subject.
+	//
+	// The member set is FIXED: every member is always present, even
+	// when the collector produced no record for the subject. An empty
+	// member plus an explicit availability in the index is never
+	// presented as a complete capture.
+	"evidence-index.json",
+	"evidence-completion-flight-recorder.jsonl",
+	"evidence-turn-state-writers.jsonl",
+	"evidence-bcb-observation-unavailable.jsonl",
+	"evidence-continuation-cardinality.jsonl",
+	"evidence-task-header-selector-input.jsonl",
+	"evidence-model-behavior-trace.jsonl",
+	"evidence-background-owner-correlation.jsonl",
+	"evidence-background-job-liveness.jsonl",
+	"evidence-host-ownership.jsonl",
+	"evidence-post-terminal-authority.jsonl",
+	"evidence-contextual-counters.jsonl",
 ] as const
 
 /**
@@ -435,6 +460,20 @@ export function buildAutomaticIncidentExportBundle(input: {
 	 * block uses this instead of guessing from the file's byte length.
 	 */
 	readonly sourceAvailability?: Readonly<Record<string, AutomaticIncidentExportSourceAvailabilityEntry>>
+	/**
+	 * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+	 * the EVIDENCE INVENTORY.
+	 *
+	 * It carries the explicit DISPOSITION and the AVAILABILITY /
+	 * IDENTITY-SCOPE classification of every inventoried collector, and
+	 * the privacy-safe records selected for the subject.
+	 *
+	 * When it is absent the inventory members are still written (so the
+	 * member set stays fixed) but they are EMPTY and the index reports
+	 * every source as NOT_APPLICABLE. An absent inventory is never
+	 * presented as a complete capture.
+	 */
+	readonly evidenceInventory?: EvidenceInventory
 }): AutomaticIncidentExportBundle {
 	const { incident } = input
 	const omissions: string[] = []
@@ -487,6 +526,62 @@ export function buildAutomaticIncidentExportBundle(input: {
 			: "",
 	)
 	add("continuation-summary.json", `${JSON.stringify(continuationSummary, null, 2)}\n`)
+
+	// --- THE EVIDENCE INVENTORY MEMBERS (TEL-02 / W3) ------------------
+	//
+	// The member set is FIXED: every inventoried member is written on
+	// every export, even when it is EMPTY. An empty member is always
+	// explained by the explicit availability in `evidence-index.json`,
+	// so it is never mistaken for a complete capture.
+	const inventory = input.evidenceInventory
+	const inventoryEntries = inventory?.entries ?? []
+	const memberRecords = new Map<string, unknown[]>()
+	for (const source of inventoryEntries) {
+		if (source.membership !== "canonical" || !source.memberPath) {
+			continue
+		}
+		const existing = memberRecords.get(source.memberPath) ?? []
+		existing.push(...(source.records ?? []))
+		memberRecords.set(source.memberPath, existing)
+	}
+	for (const memberPath of EXPORT_ARCHIVE_PATHS) {
+		if (!memberPath.startsWith("evidence-") || memberPath === "evidence-index.json") {
+			continue
+		}
+		const records = memberRecords.get(memberPath) ?? []
+		add(memberPath, records.length > 0 ? `${records.map((r) => JSON.stringify(r)).join("\n")}\n` : "")
+	}
+	// The index carries the DISPOSITION and the CLASSIFICATION of every
+	// inventoried collector. The records themselves live in the members
+	// above, so they are NOT duplicated into the index.
+	add(
+		"evidence-index.json",
+		`${JSON.stringify(
+			{
+				schemaVersion: AUTOMATIC_INCIDENT_EXPORT_SCHEMA_VERSION,
+				acquiredAt: inventory?.acquiredAt,
+				subject: inventory?.subject,
+				present: inventory !== undefined,
+				entries: inventoryEntries.map((source) => ({
+					sourceId: source.sourceId,
+					membership: source.membership,
+					...(source.exclusionReason ? { exclusionReason: source.exclusionReason } : {}),
+					availability: source.availability,
+					identityScope: source.identityScope,
+					acquiredAt: source.acquiredAt,
+					recordCount: source.recordCount,
+					selectedRecordCount: source.selectedRecordCount,
+					excludedRecordCount: source.excludedRecordCount,
+					loss: source.loss,
+					...(source.reason ? { reason: source.reason } : {}),
+					...(source.memberPath ? { memberPath: source.memberPath } : {}),
+				})),
+			},
+			null,
+			2,
+		)}\n`,
+	)
+
 	add("README.txt", README_TEXT)
 
 	// The manifest is built LAST so it can carry the hashes of every

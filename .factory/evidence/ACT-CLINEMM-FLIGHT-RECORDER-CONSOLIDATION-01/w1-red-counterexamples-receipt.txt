@@ -1,0 +1,90 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) - W1 EXECUTABLE COUNTEREXAMPLES
+======================================================================================
+
+SOURCE SUBJECT
+  workspace : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+  app       : apps/vscode
+  test file : apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w1-red.test.ts
+  runner    : bun node_modules/vitest/vitest.mjs run src/sdk/__tests__/flight-recorder-consolidation01.w1-red.test.ts
+  vitest    : v4.1.10
+
+RESULT RECEIPT (terminal observation)
+  PASS R1 RED - the real task-problem RPC path reports no_incident and writes NO artifact
+  PASS R2 RED - a persisted incident survives an in-memory clear but CANNOT be resolved through the operator path
+  PASS R3 RED - the real RPC path resolves the incident BEFORE the dialog, so the exported subject is the click-time subject
+  PASS R4 RED - the request carries NO observed subject, so the host's current task is substituted silently
+  PASS R5 RED - records added AFTER the capture boundary still change the exported evidence
+  PASS R6     - the existing selection boundaries drop foreign-task and cross-epoch records
+  PASS R7     - nonempty distinct records in all four collectors are NOT content-equivalent
+  PASS R8     - the exported archive contains NONE of the privacy sentinels
+
+  Test Files  1 passed (1)
+  Tests       8 passed (8)
+  Duration    ~1.8s
+
+PER-ITEM DISPOSITION
+  R1  RED       REPRODUCED. The real reportTaskProblem RPC (src/core/controller/ui/reportTaskProblem.ts)
+                with an EMPTY incident store returns the operator error "No retained incident is available
+                for this task", writes NO artifact, and retains NO incident.
+  R2  RED       REPRODUCED. Persistence WAS exercised: persistAutomaticIncident wrote incident.json plus the
+                index entry (both verified on disk). After clearAutomaticIncidents() (in-memory only),
+                resolveAutomaticIncidentForExport({activeTaskId}) returns undefined and
+                prepareAutomaticIncidentExport returns ok=false with error "No retained incident".
+                The persisted artifact is NOT resolvable through the operator path.
+  R3  RED       REPRODUCED (weaker than R4). The export resolves the incident BEFORE the dialog opens, so a
+                task switch DURING the dialog does not change the exported subject. The real divergence is
+                the click-time/host-time gap captured by R4.
+  R4  RED       REPRODUCED. The RPC request is EmptyRequest (zero fields). The host resolves
+                controller.task?.taskId at REQUEST-PROCESSING time. With the operator click-time subject A
+                and the host-active subject B, the operator gets "No retained incident" and NO artifact;
+                subject A's incident is silently never exported and the mismatch is NOT reported.
+  R5  RED       REPRODUCED. The export joins the LIVE turn-state-writer ring at export time, so a record
+                appended AFTER the capture boundary appears in phase-writers.jsonl. The exported evidence is
+                not a sealed snapshot; a stable incident id alone does not make it stable.
+  R6  CHARACTERIZED (boundary already holds). The existing join drops foreign-task records, cross-epoch
+                records (epoch must match EXACTLY) and identity-less records (no taskId/epoch).
+  R7  CHARACTERIZED (boundary already holds; NOT vacuous). With NONEMPTY distinct records seeded into all
+                four collectors, the four dumps carry FOUR DIFFERENT record key-sets (Set size == 4), so the
+                four "structurally redundant" candidates are NOT content-equivalent. The CCARD counters member
+                is present and non-empty.
+  R8  CHARACTERIZED (privacy baseline holds). Nine synthetic privacy sentinels (api key, password, command
+                body, stdout, prompt, model response, private reasoning, tool arguments, sensitive path) were
+                injected into the observed detail. NONE appears in the export bundle contents nor in any
+                decompressed archive member. The existing field-selection allowlist is effective.
+
+EVIDENCE CLASSIFICATION
+  All stimuli are SYNTHETIC. All capture / selection / persistence / export boundaries are the REAL
+  production ones. Every observation is therefore SYNTHETIC_REAL. This is NOT a live dogfood UI qualification.
+
+NOT REPRODUCED
+  None. Every R item produced an observable result (RED or CHARACTERIZED).
+
+--------------------------------------------------------------------------------
+CORRECTION (final disposition, TEL-02)
+--------------------------------------------------------------------------------
+The R5 disposition above was REVISED after the W7 regression sweep.
+
+  R5  RED on the OPERATOR path, CHARACTERIZED on the AUTOMATIC path.
+
+  The defect the ACT targets is the OPERATOR artifact: an operator's
+  retained incident must not change after its capture boundary. That is
+  now REPAIRED and asserted GREEN by the real production seams:
+    - flight-recorder-consolidation01.w2-capture.test.ts
+        Q06 "records arriving AFTER the capture boundary cannot change the
+             sealed incident"  (real captureManualIncident seam)
+    - flight-recorder-consolidation01.w3-export.test.ts
+        Q06 "a record written AFTER the manual capture boundary cannot
+             change the exported evidence"  (real capture + real export)
+
+  The AUTOMATIC lifecycle incident deliberately KEEPS the live join. Its
+  causal continuation evidence is captured AFTER the incident opens, and
+  the AICE01 contract requires that a real owner-matched record reaches the
+  export path. Sealing the automatic incident at its open was implemented,
+  demonstrated to break the AICE01 / CECCC01 witnesses (R1a, R1b, R2a,
+  C-1c, C-2c, C-2d, CECC01-2, CECC01-3 all went RED), and was REVERTED.
+  The automatic path therefore preserves its established semantics, and
+  the boundary is documented rather than silently changed.
+
+  The RED witness file is preserved with this scope note in place; the R5
+  block is relabelled CHARACTERIZED for the automatic path. The GREEN
+  counterparts are the two Q06 blocks above.

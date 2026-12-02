@@ -6,9 +6,17 @@ import { disableCurrentDirectoryExecutableSearch } from "@cline/shared"
 import {
 	isBcbObservationUnavailableCaptureEnabled as _isBcbObservationUnavailableCaptureEnabledForDump,
 	getBcbObservationUnavailableCaptureRecords,
+	isBcbObservationUnavailableCaptureEnabled,
 } from "@shared/bcb-observation-unavailable-capture"
-import { getPostTerminalAuthorityDiagnosticRecords } from "@shared/post-terminal-authority-diagnostic"
+import { isCompletionIncidentFlightRecorderEnabled } from "@shared/completion-incident-flight-recorder"
+import { isHostOwnershipDiagnosticEnabled } from "@shared/host-ownership-diagnostic"
+import {
+	getPostTerminalAuthorityDiagnosticRecords,
+	isPostTerminalAuthorityDiagnosticEnabled,
+} from "@shared/post-terminal-authority-diagnostic"
+import { isTurnStateWriterProvenanceDiagnosticEnabled } from "@shared/turn-state-writer-provenance"
 import * as vscode from "vscode"
+import { openDiagnosticsQuickPick } from "@/hosts/vscode/diagnostics-quick-pick"
 import {
 	buildBuildRuntimeIdentity,
 	readBuildProvenance,
@@ -32,13 +40,16 @@ import {
 } from "@/sdk/automatic-incident-consent"
 import { runAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import { persistAutomaticIncident, restoreAutomaticIncidents } from "@/sdk/automatic-incident-persistence"
+import { isBackgroundJobLivenessAuthorityCaptureEnabled } from "@/sdk/background-job-liveness-authority"
 import { dumpExtensionSideBackgroundJobLivenessAuthorityDiagnostic } from "@/sdk/background-job-liveness-authority-runtime"
 import { setBackgroundNotifyAuthorityElmProductionKernelPath } from "@/sdk/background-notify-authority-elm"
+import { isBackgroundOwnerCorrelationCaptureEnabled } from "@/sdk/background-owner-correlation"
 import { dumpExtensionSideBackgroundOwnerCorrelationDiagnostic } from "@/sdk/background-owner-correlation-runtime"
 import {
 	dumpExtensionSideBcbObservationUnavailableCapture,
 	toggleBcbObservationUnavailableCaptureWorkspaceEnabled,
 } from "@/sdk/bcb-observation-unavailable-capture-runtime"
+import { isCancelLivenessDiagnosticEnabled } from "@/sdk/cancel-liveness-diagnostic"
 import { dumpExtensionSideCancelLivenessDiagnostic } from "@/sdk/cancel-liveness-diagnostic-runtime"
 import { dumpExtensionSideElmAuthorityCounters } from "@/sdk/completion-authority-elm-authority-runtime-host"
 import { setCompletionContinuationControlElmProductionKernelPath } from "@/sdk/completion-continuation-control-elm"
@@ -49,8 +60,10 @@ import {
 	checkpointCompletionIncidentCapsules,
 	restoreCompletionIncidentCapsules,
 } from "@/sdk/completion-incident-checkpoint-runtime"
+import { isContinuationCardinalityAuthorityCaptureEnabled } from "@/sdk/continuation-cardinality-authority"
 import { dumpExtensionSideContinuationCardinalityAuthorityDiagnostic } from "@/sdk/continuation-cardinality-authority-runtime"
 import { setDeferredCompletionBarrierElmProductionKernelPath } from "@/sdk/deferred-completion-barrier-elm"
+import { recordManualCaptureOutcome, registerDiagnosticArmingProbes } from "@/sdk/diagnostic-status"
 import {
 	applyAutomaticIncidentCaptureDiagnosticProfile,
 	applyBackgroundJobLivenessAuthorityDiagnosticProfile,
@@ -83,6 +96,7 @@ import { getAllocationProfilerState } from "@/sdk/extension-host-allocation-prof
 import { installExtensionHostAllocationProfilerRuntime } from "@/sdk/extension-host-allocation-profiler-runtime"
 import { getCpuProfilerState } from "@/sdk/extension-host-cpu-profiler"
 import { installExtensionHostCpuProfilerRuntime } from "@/sdk/extension-host-cpu-profiler-runtime"
+import { isExtensionHostHotloopDiagnosticEnabled } from "@/sdk/extension-host-hotloop-diagnostic"
 import { dumpExtensionSideExtensionHostHotloopDiagnostic } from "@/sdk/extension-host-hotloop-diagnostic-runtime"
 import { getTerminationAuthorityState } from "@/sdk/extension-host-termination-authority"
 import { installExtensionHostTerminationAuthorityRuntime } from "@/sdk/extension-host-termination-authority-runtime"
@@ -91,6 +105,7 @@ import {
 	toggleHostOwnershipDiagnosticWorkspaceEnabled,
 } from "@/sdk/host-ownership-diagnostic-runtime"
 import { dumpExtensionSideLifecycleClearSnapshot } from "@/sdk/lifecycle-clear-recorder-runtime-host"
+import { adoptManualIncident, captureManualIncident } from "@/sdk/manual-incident-capture"
 import {
 	dumpModelBehaviorTrace,
 	// ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01: the abnormal-terminal
@@ -112,8 +127,9 @@ import {
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace dump
 // adapter. It serializes the bounded, session-correlated trace to
 // <globalStorageUri>/roundc-latency-trace.json.
-import { dumpRoundcLatencyTrace } from "@/sdk/roundc-latency-trace-runtime"
+import { dumpRoundcLatencyTrace, isRoundcLatencyTraceEnabled } from "@/sdk/roundc-latency-trace-runtime"
 import { setTaskHeaderElmProductionKernelPath } from "@/sdk/task-header-elm-shadow"
+import { isTaskHeaderSelectorInputCaptureEnabled } from "@/sdk/task-header-selector-input-capture"
 import {
 	clearExtensionSideTaskHeaderSelectorInputDiagnostic,
 	dumpExtensionSideTaskHeaderSelectorInputDiagnostic,
@@ -261,6 +277,30 @@ function persistRetainedAutomaticIncidents(context: { globalStorageUri: { fsPath
 
 export async function activate(context: vscode.ExtensionContext) {
 	const activationStartTime = performance.now()
+
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2):
+	// publish the arming probes of the OPTIONAL collectors.
+	//
+	// The probes are registered HERE, at the extension host, because the
+	// host already owns the collector imports. The status module stays
+	// dependency-free, so the state path never pulls a collector's
+	// dependencies (including `@cline/core`) into the module graph it
+	// observes on every state post.
+	registerDiagnosticArmingProbes([
+		{ sourceId: "completion_incident_flight_recorder", isArmed: isCompletionIncidentFlightRecorderEnabled },
+		{ sourceId: "turn_state_writer_provenance", isArmed: isTurnStateWriterProvenanceDiagnosticEnabled },
+		{ sourceId: "bcb_observation_unavailable_capture", isArmed: isBcbObservationUnavailableCaptureEnabled },
+		{ sourceId: "continuation_cardinality_authority", isArmed: isContinuationCardinalityAuthorityCaptureEnabled },
+		{ sourceId: "task_header_selector_input", isArmed: isTaskHeaderSelectorInputCaptureEnabled },
+		{ sourceId: "model_behavior_trace", isArmed: isModelBehaviorTraceEnabled },
+		{ sourceId: "roundc_latency_trace", isArmed: isRoundcLatencyTraceEnabled },
+		{ sourceId: "host_ownership_diagnostic", isArmed: isHostOwnershipDiagnosticEnabled },
+		{ sourceId: "post_terminal_authority_diagnostic", isArmed: () => isPostTerminalAuthorityDiagnosticEnabled("extension") },
+		{ sourceId: "background_job_liveness_authority", isArmed: isBackgroundJobLivenessAuthorityCaptureEnabled },
+		{ sourceId: "background_owner_correlation", isArmed: isBackgroundOwnerCorrelationCaptureEnabled },
+		{ sourceId: "cancel_liveness_diagnostic", isArmed: isCancelLivenessDiagnosticEnabled },
+		{ sourceId: "extension_host_hotloop_diagnostic", isArmed: isExtensionHostHotloopDiagnosticEnabled },
+	])
 
 	// ACT-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE-AND-APPROVAL-LIVE-CAPTURE01
 	// (CORRECTION02): bind the extension-owned storage root for the
@@ -647,12 +687,23 @@ export async function activate(context: vscode.ExtensionContext) {
 			})
 	})
 	void restoreAutomaticIncidents(context).then(({ incidents, corruptIncidentIds }) => {
+		let manualCount = 0
 		for (const incident of incidents) {
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02): a
+			// MANUAL incident is restored into the MANUAL store. Its
+			// identity is deliberately UNOBSERVED on the epoch and the
+			// barrier, so two manual incidents for the same task would
+			// COLLIDE in the automatic store's identity index.
+			if (incident.trigger === "manual_operator_report") {
+				adoptManualIncident(incident)
+				manualCount += 1
+				continue
+			}
 			adoptPersistedIncident(incident)
 		}
 		if (incidents.length > 0 || corruptIncidentIds.length > 0) {
 			Logger.log(
-				`[AICE01] restored ${incidents.length} retained incident(s); ${corruptIncidentIds.length} corrupt artifact(s) were skipped`,
+				`[AICE01] restored ${incidents.length} retained incident(s) (${manualCount} manual); ${corruptIncidentIds.length} corrupt artifact(s) were skipped`,
 			)
 		}
 	})
@@ -1523,6 +1574,67 @@ ${ctx.cellJson || "{}"}
 		//
 		// NOTHING is transmitted. The command NEVER claims success
 		// unless the ZIP write actually succeeded.
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5):
+		// the TWO PRIMARY diagnostic commands.
+		//
+		// `ClineMM: Capture Task Incident` captures and PERSISTS a
+		// manual incident for the active task. It opens NO destination
+		// dialog: the single click preserves the evidence, and the
+		// export is a separate, later action.
+		vscode.commands.registerCommand(commands.CaptureTaskIncident, async () => {
+			try {
+				const activeTaskId = await resolveActiveTaskIdForIncidentExport()
+				const result = await captureManualIncident({
+					operatorObservedTaskId: activeTaskId,
+					hostResolvedTaskId: activeTaskId,
+					persist: async (incident) => {
+						const persisted = await persistAutomaticIncident(context, incident)
+						return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }
+					},
+				})
+				recordManualCaptureOutcome({
+					outcome:
+						result.stage === "partial_capture"
+							? "partial_capture"
+							: result.stage === "persistence_failed"
+								? "persistence_failed"
+								: "persisted",
+					incidentId: result.incident?.incidentId ?? "",
+					message: result.message,
+				})
+				Logger.log(`[TEL02] capture task incident: ${result.stage}`)
+				if (result.stage === "persistence_failed") {
+					void vscode.window.showErrorMessage(`ClineMM: ${result.message}`)
+					return
+				}
+				void vscode.window.showInformationMessage(`ClineMM: ${result.message}`)
+			} catch (err) {
+				Logger.error("[TEL02] capture task incident failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the incident could not be captured: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
+		// `ClineMM: Open Diagnostics` opens the native Quick Pick that
+		// exposes the retained incidents, the export, the evidence
+		// availability, the specialized traces, the activation settings
+		// and the EXPLICIT deletion.
+		vscode.commands.registerCommand(commands.OpenDiagnostics, async () => {
+			try {
+				await openDiagnosticsQuickPick(
+					context,
+					() =>
+						resolveBuildIdentityForIncidentExport(context.extensionPath) as unknown as Promise<
+							Record<string, unknown>
+						>,
+				)
+			} catch (err) {
+				Logger.error("[TEL02] open diagnostics failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the diagnostics panel could not be opened: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
 		vscode.commands.registerCommand(commands.ReportTaskProblem, async () => {
 			try {
 				const activeTaskId = await resolveActiveTaskIdForIncidentExport()

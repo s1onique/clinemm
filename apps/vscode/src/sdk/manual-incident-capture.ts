@@ -1,0 +1,467 @@
+/**
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02)
+ *
+ * The MANUAL incident capture.
+ *
+ * WHAT THIS FIXES
+ * ---------------
+ *
+ * The predecessor capture (`captureAutomaticIncident`) can only open an
+ * incident from a LIFECYCLE boundary: it requires a causal identity
+ * carrying a barrier id and it is triggered by a completion hold. An
+ * operator who observes a WRONG `Your turn` / `Paused` state therefore
+ * has no way to preserve evidence: the reporting path resolved an
+ * incident that does not exist and reported `no_incident`.
+ *
+ * THE SEPARATION
+ * --------------
+ *
+ *   capture  ->  persistence  ->  acknowledgement  ->  later inspection
+ *
+ * This module owns the FIRST TWO stages. It NEVER opens a dialog and
+ * NEVER writes an export artifact: it produces a RETAINED, DURABLE
+ * incident that the operator can inspect or export afterwards.
+ *
+ * HONESTY CONTRACT
+ * ----------------
+ *
+ *   1. A manual report is an OPERATOR OBSERVATION. It is NOT proof
+ *      that a lifecycle invariant was violated. No completion hold, no
+ *      blocking-job identity and no anomalous outcome is fabricated to
+ *      satisfy the automatic incident schema.
+ *   2. The manual report NEVER depends on a prior automatic incident.
+ *   3. The captured EVIDENCE is frozen at the capture boundary: a
+ *      later mutation or eviction of a live recorder cannot change the
+ *      sealed incident.
+ *   4. The SUBJECT BINDING distinguishes the operator-observed
+ *      subject from the host-resolved subject. A mismatch is
+ *      PRESERVED, never silently resolved.
+ *   5. Durable capture is acknowledged ONLY after persistence
+ *      SUCCEEDS. A persistence failure is reported as a failure and
+ *      the in-memory evidence is preserved WITHOUT claiming durability.
+ */
+
+import {
+	type AutomaticIncident,
+	type AutomaticIncidentIdentity,
+	automaticIncidentByteLength,
+	MAX_INCIDENT_BYTES,
+	MAX_RETAINED_ANOMALOUS_INCIDENTS,
+} from "./automatic-incident-capture"
+import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
+import { type AutomaticIncidentSealedEvidence, type SealedIdentityProvenance } from "./incident-sealed-evidence"
+
+/**
+ * The subject a manual report is bound to.
+ *
+ * The identities are DISTINCT on purpose:
+ *
+ * - `operatorObservedTaskId` — the subject the operator was looking at
+ *   when they clicked. It comes from the WEBVIEW and is therefore the
+ *   click-time identity.
+ * - `hostResolvedTaskId` — the subject the HOST considered active when
+ *   the request was processed.
+ * - `capturedTaskId` — the subject the SEALED EVIDENCE was scoped
+ *   against.
+ *
+ * When the operator-observed and host-resolved subjects disagree, the
+ * MISMATCH is preserved explicitly: the evidence is scoped against the
+ * OBSERVED subject and the disagreement is reported.
+ */
+export interface ManualIncidentSubject {
+	readonly operatorObservedTaskId: string | undefined
+	readonly operatorObservedSessionId: string | undefined
+	readonly hostResolvedTaskId: string | undefined
+	readonly hostResolvedSessionId: string | undefined
+	readonly capturedTaskId: string | undefined
+	readonly capturedSessionId: string | undefined
+	/** True when the observed and host-resolved subjects disagree. */
+	readonly subjectMismatch: boolean
+	/** How the captured identity was established. */
+	readonly identityProvenance: SealedIdentityProvenance
+}
+
+/**
+ * The acknowledgement of a manual capture.
+ *
+ * The stages are DISTINCT so the caller never claims more than
+ * happened:
+ *
+ * - `capture_initiated` — the capture was requested.
+ * - `snapshot_acquired` — the evidence was sealed.
+ * - `persisted` — the incident is DURABLE on disk.
+ * - `partial_capture` — evidence was sealed but some sources were
+ *   unavailable; the incident is retained but the gap is real.
+ * - `persistence_failed` — the evidence is retained IN MEMORY ONLY.
+ */
+export type ManualCaptureStage =
+	| "capture_initiated"
+	| "snapshot_acquired"
+	| "persisted"
+	| "partial_capture"
+	| "persistence_failed"
+
+/**
+ * The result of a manual capture.
+ */
+export interface ManualCaptureResult {
+	readonly stage: ManualCaptureStage
+	/** The retained incident, when one was produced. */
+	readonly incident?: AutomaticIncident
+	/** The subject binding that was actually used. */
+	readonly subject: ManualIncidentSubject
+	/** The number of sources that produced a sealed record. */
+	readonly sealedSourceCount: number
+	/** The number of sources that produced NO sealed record. */
+	readonly unavailableSourceCount: number
+	/** The persistence outcome, when persistence was attempted. */
+	readonly persistence?: { readonly succeeded: boolean; readonly bytes: number; readonly error?: string }
+	/** A truthful, operator-facing description. */
+	readonly message: string
+}
+
+/**
+ * The input of a manual capture.
+ */
+export interface ManualCaptureInput {
+	/** The subject the operator observed at click time. */
+	readonly operatorObservedTaskId?: string
+	/** The session the operator observed at click time. */
+	readonly operatorObservedSessionId?: string
+	/** The subject the host resolved when the request was processed. */
+	readonly hostResolvedTaskId?: string
+	/** The session the host resolved when the request was processed. */
+	readonly hostResolvedSessionId?: string
+	/**
+	 * The persister. When absent the incident is retained in memory
+	 * only and the acknowledgement says so.
+	 */
+	readonly persist?: (
+		incident: AutomaticIncident,
+	) => Promise<{ readonly succeeded: boolean; readonly bytes: number; readonly error?: string }>
+}
+
+/**
+ * The manual incidents, retained in memory.
+ *
+ * A manual incident is stored in its OWN map so it can never be
+ * coalesced into (or overwrite) an automatic lifecycle incident: the
+ * two have different evidence semantics.
+ */
+const manualIncidents = new Map<string, AutomaticIncident>()
+const manualIncidentOrder: string[] = []
+
+/**
+ * The retained manual incidents, oldest first.
+ */
+export function getManualIncidents(): readonly AutomaticIncident[] {
+	return manualIncidentOrder.map((id) => manualIncidents.get(id)).filter((i): i is AutomaticIncident => i !== undefined)
+}
+
+/**
+ * The manual incident with the given id.
+ */
+export function getManualIncidentById(incidentId: string): AutomaticIncident | undefined {
+	return manualIncidents.get(incidentId)
+}
+
+/**
+ * The most recent manual incident for a subject.
+ */
+export function getManualIncidentForTask(taskId: string | undefined): AutomaticIncident | undefined {
+	if (taskId === undefined) {
+		return undefined
+	}
+	const matches = getManualIncidents().filter((i) => i.identity.taskId === taskId)
+	return matches.length > 0 ? matches[matches.length - 1] : undefined
+}
+
+/**
+ * Adopt a PERSISTED manual incident into the in-memory manual store.
+ *
+ * A manual incident is restored into the MANUAL store, never into the
+ * automatic lifecycle store: the two have different evidence semantics
+ * and must not be coalesced into one another.
+ */
+export function adoptManualIncident(incident: AutomaticIncident): boolean {
+	const existing = manualIncidents.get(incident.incidentId)
+	if (existing && existing.revision > incident.revision) {
+		return false
+	}
+	manualIncidents.set(incident.incidentId, incident)
+	if (!manualIncidentOrder.includes(incident.incidentId)) {
+		manualIncidentOrder.push(incident.incidentId)
+	}
+	enforceManualRetentionBounds()
+	return true
+}
+
+/**
+ * Clear every retained manual incident (tests only).
+ */
+export function clearManualIncidents(): void {
+	manualIncidents.clear()
+	manualIncidentOrder.length = 0
+}
+
+/**
+ * Enforce the retention bound for manual incidents.
+ *
+ * The SAME documented bound applies as for the automatic incidents:
+ * four retained incidents. The manual and automatic stores are bounded
+ * SEPARATELY so a manual report can never evict an automatic incident
+ * and vice versa.
+ */
+function enforceManualRetentionBounds(): void {
+	while (manualIncidentOrder.length > MAX_RETAINED_ANOMALOUS_INCIDENTS) {
+		const oldest = manualIncidentOrder.shift()
+		if (oldest) {
+			manualIncidents.delete(oldest)
+		}
+	}
+}
+
+/**
+ * The subject the sealed evidence is scoped against.
+ *
+ * The OPERATOR-OBSERVED subject wins when it is known: the operator
+ * clicked on that subject, and the host's active task may have changed
+ * between the click and the processing of the request. The mismatch is
+ * reported, never silently resolved.
+ */
+function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
+	const observedTaskId = input.operatorObservedTaskId
+	const hostTaskId = input.hostResolvedTaskId
+	const mismatch = observedTaskId !== undefined && hostTaskId !== undefined && observedTaskId !== hostTaskId
+	const capturedTaskId = observedTaskId ?? hostTaskId
+	const capturedSessionId = input.operatorObservedSessionId ?? input.hostResolvedSessionId
+	return {
+		operatorObservedTaskId: observedTaskId,
+		operatorObservedSessionId: input.operatorObservedSessionId,
+		hostResolvedTaskId: hostTaskId,
+		hostResolvedSessionId: input.hostResolvedSessionId,
+		capturedTaskId,
+		capturedSessionId,
+		subjectMismatch: mismatch,
+		identityProvenance: capturedTaskId === undefined ? "UNOBSERVED" : "derived_from_live_ring",
+	}
+}
+
+/**
+ * Seal the applicable observations for a subject.
+ *
+ * The seal is a COPY taken from the live bounded rings. It is scoped
+ * EXACTLY: a record joins only when its task id matches the captured
+ * subject. A record for a foreign task is NEVER copied.
+ *
+ * The seal is NOT a cross-realm atomic snapshot: each ring is read
+ * independently and the acquisition boundary says so.
+ */
+export function sealManualEvidence(subject: ManualIncidentSubject): AutomaticIncidentSealedEvidence {
+	return sealIncidentEvidence({
+		taskId: subject.capturedTaskId,
+		sessionId: subject.capturedSessionId,
+		identityProvenance: subject.identityProvenance,
+	})
+}
+
+/**
+ * The manual incident id counter.
+ */
+let manualIncidentSeq = 0
+
+/**
+ * Mint a manual incident id.
+ *
+ * The id is internally generated and SAFE: it never embeds raw
+ * user-supplied text, so it can be used directly as a directory name.
+ */
+function mintManualIncidentId(): string {
+	manualIncidentSeq += 1
+	return `manual-incident-${Date.now().toString(36)}-${manualIncidentSeq.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+/**
+ * Enforce the per-incident byte bound on a manual incident.
+ *
+ * The sealed evidence is part of the incident, so it MUST be accounted
+ * for in the 2 MiB per-incident bound. When the bound is exceeded, the
+ * OLDEST sealed records are dropped FIRST and the number of dropped
+ * records is reported explicitly: an array is NEVER silently truncated.
+ */
+function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident {
+	if (automaticIncidentByteLength(incident) <= MAX_INCIDENT_BYTES) {
+		return incident
+	}
+	let working = incident
+	let truncations = 0
+	while (automaticIncidentByteLength(working) > MAX_INCIDENT_BYTES) {
+		const sealed = working.sealedEvidence
+		if (!sealed) {
+			break
+		}
+		const phaseWriters = sealed.sources.phaseWriters as readonly unknown[]
+		if (phaseWriters.length === 0) {
+			// Nothing left to drop: the observation itself is the
+			// remainder. The persistence layer refuses an oversized
+			// artifact, and the capture is reported as failed.
+			break
+		}
+		working = {
+			...working,
+			sealedEvidence: {
+				...sealed,
+				sources: { ...sealed.sources, phaseWriters: phaseWriters.slice(1) },
+			},
+		}
+		truncations += 1
+	}
+	return {
+		...working,
+		loss: {
+			...working.loss,
+			incidentSnapshotTruncations: working.loss.incidentSnapshotTruncations + truncations,
+			loss: true,
+		},
+	}
+}
+
+/**
+ * Capture a MANUAL incident.
+ *
+ * The capture:
+ *
+ *   1. resolves the subject binding (observed vs host-resolved),
+ *   2. SEALS the applicable evidence (a copy, taken NOW),
+ *   3. retains the incident in memory, and
+ *   4. persists it when a persister is supplied.
+ *
+ * The acknowledgement states exactly which of those happened.
+ */
+export async function captureManualIncident(input: ManualCaptureInput): Promise<ManualCaptureResult> {
+	const subject = resolveSubject(input)
+	const sealed = sealManualEvidence(subject)
+	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
+
+	const identity: AutomaticIncidentIdentity = {
+		sessionId: subject.capturedSessionId ?? "UNOBSERVED",
+		taskId: subject.capturedTaskId,
+		epoch: "UNOBSERVED",
+		// A manual report has NO barrier: a barrier id is minted by the
+		// completion barrier and MUST NOT be fabricated here.
+		barrierId: "UNOBSERVED",
+		coordinatorInstanceId: "UNOBSERVED",
+		extensionHostInstanceId: "UNOBSERVED",
+	}
+
+	const now = new Date().toISOString()
+	const incident: AutomaticIncident = {
+		schemaVersion: 1,
+		incidentId: mintManualIncidentId(),
+		identity,
+		openedAt: now,
+		updatedAt: now,
+		trigger: "manual_operator_report",
+		revision: 1,
+		observations: [
+			{
+				schemaVersion: 1,
+				stage: "manual_operator_report",
+				outcome: "operator_observed",
+				timestamp: now,
+				observationCount: 1,
+				firstSeenAt: now,
+				lastSeenAt: now,
+				dedupKey: `manual|${identity.taskId ?? "(none)"}|${sealed.sealedAt}`,
+				detail: {
+					holdReason: "operator_reported",
+					subjectMismatch: subject.subjectMismatch,
+					operatorObservedTaskId: subject.operatorObservedTaskId,
+					hostResolvedTaskId: subject.hostResolvedTaskId,
+				},
+			},
+		],
+		// No blocking job is fabricated: a manual report does not
+		// assert that a background job blocked the completion.
+		blockingJobIds: [],
+		coverage: [],
+		loss: {
+			cifrEvictedCapsules: 0,
+			cifrEvictedRecords: 0,
+			cifrCapsuleDroppedRecords: 0,
+			cifrCheckpointTruncatedCapsules: 0,
+			cifrCheckpointTruncatedRecords: 0,
+			bjlaProtectedProvenanceEvictions: 0,
+			incidentSnapshotTruncations: 0,
+			persistenceFailures: 0,
+			exportOmissions: unavailableCount,
+			loss: unavailableCount > 0,
+		},
+		observedPhase: "UNOBSERVED",
+		completionCommitted: false,
+		reconciliationTimeline: [],
+		sealedEvidence: sealed,
+	}
+
+	// The sealed evidence is part of the incident, so it is accounted
+	// for in the per-incident byte bound BEFORE the incident is
+	// retained. Any dropped record is reported explicitly.
+	const bounded = enforceManualByteBound(incident)
+
+	manualIncidents.set(bounded.incidentId, bounded)
+	manualIncidentOrder.push(bounded.incidentId)
+	enforceManualRetentionBounds()
+
+	if (!input.persist) {
+		return {
+			stage: "snapshot_acquired",
+			incident,
+			subject,
+			sealedSourceCount: sealedCount,
+			unavailableSourceCount: unavailableCount,
+			message:
+				"Evidence sealed in memory. It is NOT durable yet: no persister was supplied, so a host restart would lose it.",
+		}
+	}
+
+	let persistence: ManualCaptureResult["persistence"]
+	try {
+		const result = await input.persist(incident)
+		persistence = result
+		if (!result.succeeded) {
+			return {
+				stage: "persistence_failed",
+				incident,
+				subject,
+				sealedSourceCount: sealedCount,
+				unavailableSourceCount: unavailableCount,
+				persistence: result,
+				message: `Evidence sealed and retained in memory, but persisting it FAILED: ${result.error ?? "unknown error"}. The capture is NOT durable.`,
+			}
+		}
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error)
+		return {
+			stage: "persistence_failed",
+			incident,
+			subject,
+			sealedSourceCount: sealedCount,
+			unavailableSourceCount: unavailableCount,
+			persistence: { succeeded: false, bytes: 0, error: message },
+			message: `Evidence sealed and retained in memory, but persisting it FAILED: ${message}. The capture is NOT durable.`,
+		}
+	}
+
+	return {
+		stage: unavailableCount > 0 ? "partial_capture" : "persisted",
+		incident,
+		subject,
+		sealedSourceCount: sealedCount,
+		unavailableSourceCount: unavailableCount,
+		persistence,
+		message:
+			unavailableCount > 0
+				? `Incident captured and persisted (${persistence.bytes} bytes), but ${unavailableCount} diagnostic source(s) had no records for this subject.`
+				: `Incident captured and persisted (${persistence.bytes} bytes).`,
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W1-RED",
+  "kind": "file",
+  "title": "Executable R1..R8 counterexample witness and receipt (the frozen RED record).",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w1-red-counterexamples-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "source_head": "e83541289b0ad72f35decbe92d97107655aa4d6f"
+}

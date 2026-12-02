@@ -41,12 +41,14 @@ import {
 	buildAutomaticIncidentExportBundle,
 	writeAutomaticIncidentZip,
 } from "./automatic-incident-export"
-import { joinAutomaticIncidentExportSources } from "./automatic-incident-export-sources"
+import { joinAutomaticIncidentExportSources, sealedExportSourceProvider } from "./automatic-incident-export-sources"
 import {
 	type AutomaticIncidentPersistenceContext,
 	automaticIncidentDirectory,
 	readAutomaticIncidentIndex,
 } from "./automatic-incident-persistence"
+import { collectEvidenceInventory } from "./incident-evidence-inventory"
+import { getManualIncidentById, getManualIncidentForTask, getManualIncidents } from "./manual-incident-capture"
 
 /**
  * The result of preparing an export.
@@ -84,8 +86,50 @@ export function resolveAutomaticIncidentForExport(input: {
 		if (byId) {
 			return byId
 		}
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+		// a MANUAL incident is a retained incident too, so the picker
+		// must be able to select it.
+		const manualById = getManualIncidentById(input.requestedIncidentId)
+		if (manualById) {
+			return manualById
+		}
 	}
-	return getAutomaticIncidentForTask(input.activeTaskId)
+	return getAutomaticIncidentForTask(input.activeTaskId) ?? getManualIncidentForTask(input.activeTaskId)
+}
+
+/**
+ * Read a persisted incident BY ID from the durable store.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+ *
+ * The in-memory store is empty after an extension-host restart, but the
+ * retained incident is still on disk. An incident that was durably
+ * persisted is NOT lost merely because the in-memory representation was
+ * cleared, so the operator path must be able to reach it.
+ *
+ * The newest index entry wins: it carries the highest revision.
+ */
+export async function readPersistedAutomaticIncidentById(
+	context: AutomaticIncidentPersistenceContext,
+	requestedIncidentId?: string,
+): Promise<AutomaticIncident | undefined> {
+	try {
+		const { index } = await readAutomaticIncidentIndex(context)
+		const entries = [...index.entries].sort((a, b) => b.revision - a.revision)
+		for (const entry of entries) {
+			if (requestedIncidentId !== undefined && entry.incidentId !== requestedIncidentId) {
+				continue
+			}
+			const raw = await readFile(join(automaticIncidentDirectory(context, entry.incidentId), "incident.json"), "utf8")
+			const parsed = JSON.parse(raw) as AutomaticIncident
+			if (parsed && typeof parsed.incidentId === "string" && Array.isArray(parsed.observations)) {
+				return parsed
+			}
+		}
+	} catch {
+		// No usable persisted artifact. The caller reports the gap.
+	}
+	return undefined
 }
 
 /**
@@ -137,12 +181,29 @@ export async function prepareAutomaticIncidentExport(input: {
 	readonly requestedIncidentId?: string
 	readonly buildIdentity: AutomaticIncidentBuildIdentity
 }): Promise<AutomaticIncidentExportPreparation> {
-	const candidates = getAutomaticIncidents()
+	const candidates = [...getAutomaticIncidents(), ...getManualIncidents()]
 	const resolved = resolveAutomaticIncidentForExport({
 		activeTaskId: input.activeTaskId,
 		requestedIncidentId: input.requestedIncidentId,
 	})
-	if (!resolved) {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+	// the PERSISTED-STORE fallback.
+	//
+	// The in-memory store is empty after an extension-host restart or
+	// a process restart, but the retained incident is still on disk.
+	// The operator path MUST be able to reach it: an incident that was
+	// durably persisted is not lost merely because the in-memory
+	// representation was cleared.
+	let incident = resolved
+	let persisted = false
+	if (!incident) {
+		const fromDisk = await readPersistedAutomaticIncidentById(input.context, input.requestedIncidentId)
+		if (fromDisk) {
+			incident = fromDisk
+			persisted = true
+		}
+	}
+	if (!incident) {
 		return {
 			ok: false,
 			candidates,
@@ -153,7 +214,9 @@ export async function prepareAutomaticIncidentExport(input: {
 		}
 	}
 	try {
-		const { incident, persisted } = await readPersistedAutomaticIncident(input.context, resolved)
+		const snapshot = persisted ? { incident, persisted: true } : await readPersistedAutomaticIncident(input.context, incident)
+		incident = snapshot.incident
+		persisted = snapshot.persisted
 		// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01-CORRECTION01
 		// (P0-3 — SOURCE-BOUND EXPORT): the containment-provenance block
 		// is built from the REAL protected CFPR01 records, joined on the
@@ -187,13 +250,49 @@ export async function prepareAutomaticIncidentExport(input: {
 		//
 		// Every source reports an EXPLICIT availability with a reason:
 		// an empty collection is NEVER presented as a complete capture.
-		const sources = joinAutomaticIncidentExportSources(incident)
+		const sources = joinAutomaticIncidentExportSources(
+			incident,
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.2,
+			// W3.5): the join reads the incident's SEALED copy of the
+			// collector rings when the incident carries one, and the LIVE
+			// rings otherwise.
+			//
+			// The export is the operator's artifact, so it must show the
+			// evidence that was CAPTURED. Reading the live rings made a
+			// post-capture record change the exported artifact: the
+			// incident id was stable while the evidence was not. The W1 R5
+			// counterexample demonstrates that defect on the automatic
+			// path, and the manual path already carried a seal.
+			incident.sealedEvidence ? sealedExportSourceProvider(incident.sealedEvidence) : undefined,
+		)
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
+		// the EVIDENCE INVENTORY.
+		//
+		// The inventory is collected for the incident's OWN subject, so
+		// a foreign task's records can never be selected. Every
+		// inventoried collector gets an explicit disposition and an
+		// explicit availability / identity-scope classification.
+		//
+		// When the incident carries a SEALED evidence payload, the
+		// inventory is built FROM THE SEAL — not from the live rings —
+		// so a later mutation or eviction of a live recorder cannot
+		// change the exported artifact. That is the difference between
+		// a stable incident id and stable EVIDENCE.
+		const identity = incident.identity
+		const subject = {
+			taskId: typeof identity.taskId === "string" && identity.taskId !== "UNOBSERVED" ? identity.taskId : undefined,
+			sessionId:
+				typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED" ? identity.sessionId : undefined,
+			epoch: typeof identity.epoch === "number" ? identity.epoch : undefined,
+		}
+		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence)
 		const bundle = buildAutomaticIncidentExportBundle({
 			incident,
 			buildIdentity: input.buildIdentity,
 			containmentProvenance,
 			phaseWriters: sources.phaseWriters,
 			continuationSummary: sources.continuationSummary,
+			evidenceInventory: inventory,
 			sourceAvailability: {
 				"phase-writers.jsonl": sources.phaseWriterStatus,
 				"continuation-summary.json": {

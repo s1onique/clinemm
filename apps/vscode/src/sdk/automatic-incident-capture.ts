@@ -100,6 +100,11 @@ export type AutomaticIncidentStage =
 	| "controller_reconciliation_published"
 	| "c10_reevaluated"
 	| "completion_committed"
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02): the
+	// OPERATOR-INITIATED manual report. It is an observation, NOT a
+	// lifecycle verdict: no completion hold was proven and no blocking
+	// job identity is asserted.
+	| "manual_operator_report"
 
 /**
  * The causal identity of an incident.
@@ -257,6 +262,16 @@ export interface AutomaticIncident {
 	readonly completionCommitted: boolean
 	/** The retained reconciliation timeline (bounded). */
 	readonly reconciliationTimeline: readonly unknown[]
+	/**
+	 * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02): the SEALED
+	 * evidence copy taken at the capture boundary.
+	 *
+	 * When present, it is a COPY of the applicable observations: a
+	 * later mutation or eviction of a live recorder cannot change the
+	 * retained incident. It is absent for the legacy automatic
+	 * incidents, which joined their sources at EXPORT time.
+	 */
+	readonly sealedEvidence?: import("./incident-sealed-evidence").AutomaticIncidentSealedEvidence
 }
 
 /**
@@ -503,6 +518,18 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 		observedPhase: input.phase ?? "UNOBSERVED",
 		completionCommitted: input.stage === "completion_committed",
 		reconciliationTimeline: [],
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.2,
+		// W3.5): the OPERATOR (manual) incident is SEALED at its
+		// capture boundary, and its export reads that seal.
+		//
+		// The AUTOMATIC incident is deliberately NOT sealed here. Its
+		// causal continuation evidence is captured AFTER the incident
+		// opens (the completion/hold happens later), and the AICE01
+		// contract requires that a REAL owner-matched record reaches the
+		// export path. Sealing the automatic incident at its open would
+		// discard exactly the continuation evidence that repair was
+		// built to capture, so the automatic path keeps its LIVE join
+		// and its established semantics.
 	}
 	incidentsByIdentity.set(identityKey, incident)
 	incidentIdToIdentity.set(incidentId, identityKey)

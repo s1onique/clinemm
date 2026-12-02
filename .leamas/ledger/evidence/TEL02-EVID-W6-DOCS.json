@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-EVID-W6-DOCS",
+  "kind": "file",
+  "title": "Canonical docs/diagnostics.md quick start and reconciliation, with an executable drift guard.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w6-operator-documentation-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "source_head": "e83541289b0ad72f35decbe92d97107655aa4d6f"
+}
