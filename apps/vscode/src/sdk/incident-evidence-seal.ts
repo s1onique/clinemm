@@ -101,12 +101,18 @@ function statusOf(entry: {
  * The seal is NOT a cross-realm atomic snapshot: each collector is
  * read independently and the acquisition boundary says so.
  */
-export function sealIncidentEvidence(subject: IncidentSealSubject): AutomaticIncidentSealedEvidence {
+export function sealIncidentEvidence(
+	subject: IncidentSealSubject,
+	twlAllocation?: import("./task-work-ledger/allocation-evidence").TwlAllocationEvidence | undefined,
+): AutomaticIncidentSealedEvidence {
 	const capturedAt = new Date().toISOString()
-	const inventory = captureEvidenceInventory({
-		taskId: subject.taskId,
-		sessionId: subject.sessionId,
-	})
+	const inventory = captureEvidenceInventory(
+		{
+			taskId: subject.taskId,
+			sessionId: subject.sessionId,
+		},
+		twlAllocation,
+	)
 	return sealFromInventory(inventory, subject.identityProvenance, capturedAt)
 }
 

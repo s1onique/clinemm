@@ -49,6 +49,11 @@ import {
 	TWL_TELEMETRY_REASON_BINDING_ABSENT,
 	TWL_TELEMETRY_REASON_SNAPSHOT_MISSING,
 } from "./terminal-telemetry-report"
+import {
+	buildTwlAllocationEvidence,
+	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
+	type TwlAllocationEvidence,
+} from "./allocation-evidence"
 
 /**
  * The model-callable tool's name, re-exported from the model surface module so
@@ -194,6 +199,55 @@ function retainLastCommittedSnapshot(sessionId: string, snapshot: TWLSnapshotJso
 		if (oldest.done === true) break
 		lastCommittedSnapshots.delete(oldest.value)
 	}
+}
+
+/**
+ * ACT-CLINEMM-TEL-03 — the LAST RUNTIME OBSERVATIONS observed for a session
+ * whose binding has since been disposed.
+ *
+ * WHY THIS EXISTS. The runtime observations live in the host's scheduling
+ * state, and disposal clears that state. So an evidence capture that happens
+ * AFTER the binding was disposed would find no observation window at all —
+ * even though the host HAD observed one.
+ *
+ * This is the EXACT same pattern the committed snapshot already uses: the
+ * disposal captures the last observation BEFORE the binding is released, and
+ * the capture seam publishes that captured value. It is a capture, not a
+ * second authority: it never re-asks the kernel and never fabricates a
+ * count.
+ *
+ * It is BOUNDED (the same limit as the retained snapshots) and it is
+ * invalidated when a NEW binding opens for the same session, so it can never
+ * shadow a live binding's own observations.
+ */
+const lastRuntimeObservations = new Map<string, TWLTaskWorkLedgerRuntimeObservations>()
+
+/** Capture (or evict) the retained runtime observations for a session, bounded. */
+function retainLastRuntimeObservations(
+	sessionId: string,
+	observations: TWLTaskWorkLedgerRuntimeObservations | undefined,
+): void {
+	if (observations === undefined) {
+		lastRuntimeObservations.delete(sessionId)
+		return
+	}
+	lastRuntimeObservations.delete(sessionId)
+	lastRuntimeObservations.set(sessionId, observations)
+	while (lastRuntimeObservations.size > TWL_LAST_COMMITTED_SNAPSHOT_LIMIT) {
+		const oldest = lastRuntimeObservations.keys().next()
+		if (oldest.done === true) break
+		lastRuntimeObservations.delete(oldest.value)
+	}
+}
+
+/**
+ * The retained runtime observations for a session, when the binding is gone.
+ *
+ * `undefined` means the host never observed an observation window for this
+ * session: an unknown observation is never reported as a zero.
+ */
+export function retainedRuntimeObservationsForTesting(sessionId: string): TWLTaskWorkLedgerRuntimeObservations | undefined {
+	return lastRuntimeObservations.get(sessionId)
 }
 
 /** Testing/diagnostics: the retained revision for a session, if any. */
@@ -657,6 +711,129 @@ export function resolveTerminalTelemetryReportForSession(
 }
 
 /**
+ * ACT-CLINEMM-TEL-03 — capture the CANONICAL TWL allocation evidence for a
+ * session.
+ *
+ * This is the ONE seam the Flight Recorder reads the ledger's allocation
+ * telemetry from. It reuses the canonical projection (through the existing
+ * availability resolver), so the recorder never re-aggregates a counter and
+ * can never disagree with the ledger.
+ *
+ * IDENTITY BINDING. The evidence is bound to the session AND the task it was
+ * captured for. The caller states the scope it holds the capture at, and the
+ * evidence carries that scope verbatim — the recorder never widens it.
+ *
+ * UNAVAILABILITY IS EXPLICIT. When no committed snapshot can be established,
+ * the committed block is `null` and the terminal telemetry says
+ * `unavailable`; when no runtime observation window exists, the reason is
+ * stated. Neither is ever reported as a zero.
+ *
+ * It never throws: a diagnostic capture must not be able to change a task's
+ * outcome.
+ */
+export function captureTwlAllocationEvidenceForSession(input: {
+	readonly sessionId: string
+	readonly taskId: string
+	readonly capturedAt?: string
+}): TwlAllocationEvidence {
+	const sessionId = input.sessionId.trim()
+	const capturedAt = input.capturedAt ?? new Date().toISOString()
+	// The COMMITTED snapshot: the live binding's own committed model, or the
+	// snapshot the disposal captured for a session whose binding is gone.
+	let snapshot: TWLSnapshotJson | undefined
+	let runtimeObservations: TWLTaskWorkLedgerRuntimeObservations | null = null
+	try {
+		const binding = registry.get(sessionId)
+		snapshot = binding ? binding.coordinator.model() : lastCommittedSnapshots.get(sessionId)
+	} catch {
+		// A malformed sidecar captures nothing. That is the fail-closed
+		// direction: no snapshot means `unavailable`, never zeros.
+		snapshot = undefined
+	}
+	try {
+		runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? lastRuntimeObservations.get(sessionId) ?? null
+	} catch {
+		runtimeObservations = null
+	}
+	const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot })
+	const report = buildTerminalTelemetryReport(availability)
+	// The IDENTITY is the LEDGER's own: it is taken from the committed
+	// snapshot when there is one, so a consumer can compare it against its
+	// subject and detect a mismatch. It is never taken from the caller's
+	// claim.
+	const projection = availability.kind === "available" ? availability.projection : null
+	return buildTwlAllocationEvidence({
+		capturedAt,
+		sessionId: projection?.sessionId ?? snapshot?.sessionId ?? sessionId,
+		taskId: projection?.taskId ?? snapshot?.taskId ?? input.taskId,
+		projection,
+		...(availability.kind === "unavailable" ? { committedUnavailableReason: availability.reason } : {}),
+		terminalTelemetry: {
+			markdown: report?.markdown ?? "",
+			runtimeOutcome: report?.runtimeOutcome ?? "completed",
+			availability: report?.availability ?? "unavailable",
+		},
+		runtimeObservations:
+			runtimeObservations === null
+				? null
+				: {
+						ownerlessRounds: runtimeObservations.ownerlessRounds,
+						ownerlessRoundObservations: runtimeObservations.ownerlessRoundObservations,
+						window: runtimeObservations.window,
+					},
+		...(runtimeObservations === null
+			? { runtimeObservationsUnavailableReason: TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING }
+			: {}),
+	})
+}
+
+/**
+ * ACT-CLINEMM-TEL-03 — capture the TWL allocation evidence for a TASK.
+ *
+ * The Flight Recorder's subject is a task (and, when known, a session). The
+ * canonical task identity pipeline makes the task id and the session id the
+ * SAME string, so the task id resolves the ledger directly. The scan below is
+ * the fallback for the case where they differ: it looks for a ledger whose
+ * OWN recorded task id matches.
+ *
+ * It returns `undefined` when NO ledger exists for the task at all. That is
+ * the "TWL is not enabled for this task" case, and it is DISTINCT from a
+ * ledger whose committed state could not be read: the caller reports the
+ * difference rather than collapsing it.
+ */
+export function captureTwlAllocationEvidenceForTask(input: {
+	readonly taskId: string
+	readonly sessionId?: string | undefined
+	readonly capturedAt?: string
+}): TwlAllocationEvidence | undefined {
+	const taskId = input.taskId.trim()
+	if (taskId.length === 0) return undefined
+	const candidates: string[] = []
+	if (input.sessionId !== undefined && input.sessionId.trim().length > 0) {
+		candidates.push(input.sessionId.trim())
+	}
+	candidates.push(taskId)
+	for (const [sessionId, binding] of registry.entries()) {
+		if (binding.taskId === taskId) candidates.push(sessionId)
+	}
+	for (const snapshot of lastCommittedSnapshots.values()) {
+		if (snapshot.taskId === taskId) candidates.push(snapshot.sessionId)
+	}
+	for (const candidate of candidates) {
+		if (candidate.length === 0) continue
+		const binding = registry.get(candidate)
+		const retained = lastCommittedSnapshots.get(candidate)
+		if (binding === undefined && retained === undefined) continue
+		return captureTwlAllocationEvidenceForSession({
+			sessionId: candidate,
+			taskId,
+			...(input.capturedAt !== undefined ? { capturedAt: input.capturedAt } : {}),
+		})
+	}
+	return undefined
+}
+
+/**
  * Open and attach exactly one TWL binding for a session.
  *
  * Returns `null` when the operator has not opted in AND `options.enabled` does
@@ -686,6 +863,12 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 				// guarantees the capture can never shadow, or be mistaken for, live
 				// ledger state.
 				retainLastCommittedSnapshot(options.sessionId, undefined)
+				// ACT-CLINEMM-TEL-03: a NEW binding also supersedes any runtime
+				// observations retained when an older binding for this session was
+				// disposed. Dropping them here is what guarantees the retained
+				// window can never shadow, or be mistaken for, the live binding's
+				// own observations.
+				retainLastRuntimeObservations(options.sessionId, undefined)
 				// W3: a (re)attached binding starts a NEW execution activation,
 				// whose round identities are scoped to the committed revision it
 				// restored/initialized at.
@@ -886,6 +1069,19 @@ export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string
 export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	const binding = registry.get(sessionId)
 	const wasRequired = requirement.get(sessionId)?.required === true
+	// ACT-CLINEMM-TEL-03: capture the RUNTIME OBSERVATIONS BEFORE the
+	// scheduling state is cleared.
+	//
+	// The observations live in the scheduling state, and
+	// `clearSchedulingState` deletes it immediately below. So this is the
+	// ONLY moment the observation window is still reachable — the same
+	// reason the committed snapshot is captured below.
+	//
+	// The capture is a capture, not a second authority: it never re-asks
+	// the kernel and never fabricates a count. A session with no observed
+	// window captures `undefined`, which is an UNKNOWN observation and
+	// never a zero.
+	const runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? undefined
 	clearSchedulingState(sessionId)
 	// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W1): the
 	// evidence grant pins a directory descriptor, so disposal is where that
@@ -919,6 +1115,13 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 			}`,
 		)
 	}
+	// ACT-CLINEMM-TEL-03: retain the RUNTIME OBSERVATIONS captured above,
+	// for the same reason the committed snapshot is retained here.
+	//
+	// The value is the OBSERVED window, never a reconstruction: a session
+	// with no observed window retains nothing, and the capture seam then
+	// reports an explicit unavailability rather than a zero.
+	retainLastRuntimeObservations(sessionId, runtimeObservations)
 	try {
 		// A ledger that already reached a truthful terminal completion has nothing
 		// left to hold: disposal must not turn a completed task into a held one.

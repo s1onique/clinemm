@@ -107,6 +107,49 @@ export interface TWLTerminalTelemetryDistribution {
 }
 
 /**
+ * ACT-CLINEMM-TEL-03 — one item's ALLOCATION accounting.
+ *
+ * This is the PER-ITEM view of the same committed counters the aggregate
+ * allocation carries. It is produced by the canonical projection (never by
+ * a consumer), so a consumer can never aggregate the counters a second
+ * time and disagree with the ledger.
+ */
+export interface TWLTerminalTelemetryAllocationItem {
+	readonly itemId: string
+	readonly state: string
+	/** The committed rounds charged to this item. */
+	readonly chargedRounds: number
+	/**
+	 * The COMMITTED quantum expirations of this item, or `null` when the
+	 * counter is UNKNOWN (a ledger that does not track allocation
+	 * boundaries). `null` is never rendered as zero.
+	 */
+	readonly expiries: number | null
+	/** The COMMITTED same-item renewals, or `null` when unknown. */
+	readonly renewals: number | null
+	/** The EXPLICIT yields of this item (a different namespace from expiries). */
+	readonly yields: number
+}
+
+/**
+ * The bounded per-item allocation breakdown.
+ *
+ * The omission is REPORTED, never silent: `omittedItemCount` says how many
+ * items did not fit, so a truncated list can never be read as a complete
+ * ledger.
+ */
+export interface TWLTerminalTelemetryAllocationBreakdown {
+	/** The displayed items, most allocation activity first. */
+	readonly items: readonly TWLTerminalTelemetryAllocationItem[]
+	/** How many items were displayed (== `items.length`). */
+	readonly displayed: number
+	/** How many items did NOT fit in the display. */
+	readonly omittedItemCount: number
+	/** How many items the ledger holds in all. */
+	readonly totalItems: number
+}
+
+/**
  * Verification receipts by verdict — a SEPARATE namespace from obligations.
  *
  * `unknown` exists so a verdict this host does not recognize is reported rather
@@ -176,6 +219,13 @@ export interface TWLTerminalTelemetry {
 	 * accounting: committed expiries and committed same-item renewals.
 	 */
 	readonly allocation: TWLTerminalTelemetryAllocation
+	/**
+	 * ACT-CLINEMM-TEL-03 — the PER-ITEM allocation breakdown.
+	 *
+	 * It is produced HERE, from the same committed counters the aggregate
+	 * carries, so a consumer never re-aggregates them.
+	 */
+	readonly allocationBreakdown: TWLTerminalTelemetryAllocationBreakdown
 	readonly receiptsByVerdict: TWLTerminalTelemetryReceipts
 	readonly roundDistribution: TWLTerminalTelemetryDistribution
 	/** Deterministic, sorted, BOUNDED accounting defects actually rendered. */
@@ -458,6 +508,55 @@ export function projectTerminalTelemetry(
 		coverage: allocationCoverage,
 	}
 
+	// ACT-CLINEMM-TEL-03: the PER-ITEM allocation breakdown.
+	//
+	// It is computed HERE, from the SAME committed per-item counters the
+	// aggregate above sums, so a consumer never re-aggregates them and can
+	// never disagree with the ledger.
+	//
+	// The counters are UNKNOWN (never zero) when the coverage says the
+	// ledger does not track them: `allocationCoverage === "unavailable"`
+	// means the history is unknown, and an unknown history is never
+	// rendered as "no expiries".
+	//
+	// The ordering is deterministic: most allocation activity first
+	// (charged rounds, then expiries, then renewals), then the item id.
+	const allocationItems: TWLTerminalTelemetryAllocationItem[] = items.map((item) => ({
+		itemId: boundTelemetryText(item.itemId),
+		state: boundTelemetryText(item.state),
+		chargedRounds: chargedByItem.get(item.itemId) ?? 0,
+		expiries:
+			allocationCoverage === "unavailable"
+				? null
+				: typeof item.expiryCount === "number" && Number.isFinite(item.expiryCount)
+					? item.expiryCount
+					: 0,
+		renewals:
+			allocationCoverage === "unavailable"
+				? null
+				: typeof item.renewalCount === "number" && Number.isFinite(item.renewalCount)
+					? item.renewalCount
+					: 0,
+		yields: typeof item.yieldCount === "number" && Number.isFinite(item.yieldCount) ? item.yieldCount : 0,
+	}))
+	allocationItems.sort((left, right) => {
+		const byRounds = right.chargedRounds - left.chargedRounds
+		if (byRounds !== 0) return byRounds
+		const byExpiries = (right.expiries ?? 0) - (left.expiries ?? 0)
+		if (byExpiries !== 0) return byExpiries
+		const byRenewals = (right.renewals ?? 0) - (left.renewals ?? 0)
+		if (byRenewals !== 0) return byRenewals
+		return left.itemId < right.itemId ? -1 : left.itemId > right.itemId ? 1 : 0
+	})
+	const allocationItemLimit = boundedEntryLimit(options.maxDistributionEntries)
+	const allocationItemsShown = allocationItems.slice(0, allocationItemLimit)
+	const allocationBreakdown: TWLTerminalTelemetryAllocationBreakdown = {
+		items: allocationItemsShown,
+		displayed: allocationItemsShown.length,
+		omittedItemCount: allocationItems.length - allocationItemsShown.length,
+		totalItems: items.length,
+	}
+
 	const rootItem = items.find((item) => item.itemId === TWL_ROOT_ITEM_ID)
 	if (rootItem === undefined) {
 		// No root obligation means the root/non-root split cannot be stated.
@@ -539,6 +638,7 @@ export function projectTerminalTelemetry(
 		zeroRoundSettledObligations,
 		yields,
 		allocation,
+		allocationBreakdown,
 		receiptsByVerdict: receipts,
 		roundDistribution: {
 			entries: displayed,

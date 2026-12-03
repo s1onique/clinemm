@@ -123,6 +123,14 @@ export const EXPORT_ARCHIVE_PATHS = [
 	"evidence-host-ownership.jsonl",
 	"evidence-post-terminal-authority.jsonl",
 	"evidence-contextual-counters.jsonl",
+	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence.
+	//
+	// It is the canonical carrier of the ledger's committed allocation
+	// accounting: the per-item charged rounds, expiries, renewals and
+	// explicit yields, the allocation coverage, the existing terminal
+	// telemetry projection, and the runtime ownerless-round observations
+	// with their observation window.
+	"evidence-twl-allocation.jsonl",
 ] as const
 
 /**

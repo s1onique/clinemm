@@ -165,7 +165,7 @@ depends on a prior automatic incident.
 **What the ZIP contains:** `manifest.json`, `summary.json`, `coverage.json`,
 `build-identity.json`, `containment-provenance.json`, `completion-timeline.jsonl`,
 `phase-writers.jsonl`, `continuation-summary.json`, `reconciliation-timeline.jsonl`,
-`evidence-index.json`, eleven per-source `evidence-*.jsonl` members, and `README.txt`.
+`evidence-index.json`, twelve per-source `evidence-*.jsonl` members, and `README.txt`.
 
 **What it does NOT contain:** the raw provider request payloads. The provider-domain
 evidence is **explicitly excluded**, with the reason stated in `evidence-index.json`. The
@@ -206,6 +206,35 @@ export reflects the current state of the owner-matched recorders. That is the ex
 automatic semantics and this correction does not change it: **the manual path is sealed,
 the automatic path is live-joined.** The two are different evidence contracts and the
 documentation states which is which.
+
+### The TWL allocation telemetry member
+
+`evidence-twl-allocation.jsonl` carries the **Task Work Ledger's** allocation accounting
+for the incident's task. It is the authoritative statement of what the ledger's committed
+state was at the **capture boundary**.
+
+| Element | What it is |
+|---|---|
+| Committed ledger revision and schema | The exact committed state the record was projected from. The record is bound to it. |
+| Allocation coverage | `tracked`, `partial` or `unavailable` — **never** a silent default. |
+| Committed expiries and renewals | The committed quantum boundaries. A **committed expiry is not an explicit yield**: the two are separate namespaces, and both are reported. |
+| Explicit yields | The EXPLICIT yields, in their own namespace. |
+| Per-item breakdown | Per item: the charged rounds, the expiries, the renewals and the explicit yields. |
+| Terminal telemetry projection | The **existing** ledger telemetry footer, carried verbatim. |
+| Runtime ownerless rounds and delivery observations | The **unique** ownerless rounds and the **deliveries** the host saw, as separate numbers. |
+| Runtime observation window | `binding_lifetime` — these are host-local counters over the binding's lifetime, never a task-lifetime count. |
+| Ownerless-round classification caveat | The known caveat travels with the record. |
+
+**Unavailable is never zero.** A ledger whose durable state predates the allocation
+counters has an **unknown** allocation history: its counters are reported as `null` with
+the coverage `unavailable`, and a ledger restored from a pre-counter state reports
+`partial` — exact from the restore onward, with the earlier history unknown. An unknown
+history is never rendered as a measured zero.
+
+**The export never re-acquires it.** The record is captured with the incident and carried
+in the durable artifact, so a later export shows the accounting that was **captured**, not
+the ledger's state at export time. A ledger belonging to a **different** task or session is
+never presented as the subject's evidence: the index reports the exclusion and says why.
 
 ---
 

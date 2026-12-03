@@ -1,0 +1,220 @@
+/**
+ * ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01.
+ *
+ * The CANONICAL, privacy-safe TWL allocation evidence.
+ *
+ * WHAT THIS IS
+ * ------------
+ * One bounded, self-describing record that states what the ledger's
+ * allocation accounting was at a capture boundary:
+ *
+ *   - the COMMITTED ledger revision the record was projected from,
+ *   - the per-item charged rounds, expiries, renewals and explicit yields,
+ *   - the allocation COVERAGE (tracked / partial / unavailable),
+ *   - the existing terminal telemetry projection,
+ *   - the RUNTIME ownerless rounds and delivery observations, and
+ *   - the runtime observation WINDOW.
+ *
+ * WHY IT LIVES HERE
+ * ------------------
+ * Every counter in this record comes from the CANONICAL TWL projection
+ * (`projectTerminalTelemetry`). Nothing here re-aggregates a counter: a
+ * consumer of this record can never disagree with the ledger about how
+ * many rounds were charged or how many quanta expired.
+ *
+ * UNAVAILABLE IS NOT ZERO
+ * -----------------------
+ * A ledger whose durable state predates the allocation counters has an
+ * UNKNOWN allocation history. That history is reported as `null` with the
+ * coverage `unavailable` — never as a zero.
+ *
+ * The runtime observations are a DIFFERENT namespace from the committed
+ * accounting: they are host-side execution observations, not ledger state,
+ * and they are never folded into the committed counters.
+ */
+
+import type {
+	TWLTerminalTelemetry,
+	TWLTerminalTelemetryAllocationBreakdown,
+} from "./terminal-telemetry-projection"
+
+/**
+ * The RUNTIME observations of one binding lifetime.
+ *
+ * These are deliberately kept distinct from the committed accounting: an
+ * ownerless round is charged to nobody and accounted to nobody.
+ */
+export interface TwlAllocationEvidenceRuntimeObservations {
+	/** The UNIQUE ownerless rounds observed while no item owned the quantum. */
+	readonly ownerlessRounds: number
+	/** The DELIVERIES the host saw, including a repeated delivery. */
+	readonly ownerlessRoundObservations: number
+	/**
+	 * The SCOPE of both numbers: this BINDING's lifetime.
+	 *
+	 * They are host-local, in-memory counters. They are not a task-lifetime
+	 * count and must never be presented as one.
+	 */
+	readonly window: "binding_lifetime"
+}
+
+/**
+ * The COMMITTED ledger accounting bound to a capture boundary.
+ */
+export interface TwlAllocationEvidenceCommitted {
+	/** The committed ledger revision this record was projected from. */
+	readonly ledgerRevision: number
+	/** The committed ledger schema version. */
+	readonly ledgerSchemaVersion: number
+	/** The allocation COVERAGE: tracked / partial / unavailable. */
+	readonly coverage: "tracked" | "partial" | "unavailable"
+	/** The committed expiries, or `null` when the coverage is unknown. */
+	readonly expiries: number | null
+	/** The committed same-item renewals, or `null` when the coverage is unknown. */
+	readonly renewals: number | null
+	/** The EXPLICIT yields (a different namespace from the expiries). */
+	readonly yields: number
+	/** The total committed charged rounds. */
+	readonly chargedRounds: number
+	/** The per-item allocation breakdown. */
+	readonly breakdown: TWLTerminalTelemetryAllocationBreakdown
+	/** Whether the ledger reached a truthful terminal completion. */
+	readonly successfulCompletion: boolean
+}
+
+/**
+ * The terminal telemetry projection, as the operator-facing footer.
+ *
+ * It is the EXISTING diagnostic representation of the ledger, carried
+ * verbatim: the evidence never re-renders it.
+ */
+export interface TwlAllocationEvidenceTerminalTelemetry {
+	readonly markdown: string
+	readonly runtimeOutcome: string
+	readonly availability: "available" | "unavailable"
+}
+
+/**
+ * The identity the evidence is bound to.
+ *
+ * It is the LEDGER's OWN identity, taken from the committed snapshot. The
+ * consumer compares it against its subject and computes the scope itself: the
+ * recorder never widens a scope, and a mismatch is reported rather than
+ * resolved.
+ */
+export interface TwlAllocationEvidenceIdentity {
+	/** The TWL session the ledger belongs to. */
+	readonly sessionId: string
+	/** The task the ledger records. */
+	readonly taskId: string
+}
+
+/**
+ * ONE TWL allocation evidence record.
+ *
+ * It is the value the Flight Recorder inventory carries as the
+ * `twl_allocation_telemetry` source.
+ */
+export interface TwlAllocationEvidence {
+	readonly schemaVersion: number
+	/** The capture boundary the record was taken at. */
+	readonly capturedAt: string
+	readonly identity: TwlAllocationEvidenceIdentity
+	/** The committed accounting, or `null` when it could not be established. */
+	readonly committed: TwlAllocationEvidenceCommitted | null
+	/**
+	 * WHY the committed accounting could not be established, when it could
+	 * not.
+	 *
+	 * An explicit reason is always present when `committed` is `null`: an
+	 * unknown allocation history is never reported as a zero.
+	 */
+	readonly committedUnavailableReason?: string
+	/** The existing terminal telemetry projection. */
+	readonly terminalTelemetry: TwlAllocationEvidenceTerminalTelemetry
+	/** The runtime observations, or `null` when they are unavailable. */
+	readonly runtimeObservations: TwlAllocationEvidenceRuntimeObservations | null
+	/**
+	 * Why the runtime observations are unavailable, when they are.
+	 *
+	 * An explicit reason is always present when the observations are
+	 * absent: an unknown observation window is never reported as zero.
+	 */
+	readonly runtimeObservationsUnavailableReason?: string
+	/**
+	 * The known caveat of the ownerless-round classification, carried
+	 * forward with the evidence.
+	 *
+	 * A round that was charged to an item is NEVER ownerless, even when it
+	 * is replayed after the quantum it charged expired: ownership is a
+	 * property of the round's ORIGINAL execution. The counts are host-side
+	 * observations over the binding's lifetime, never committed accounting.
+	 */
+	readonly ownerlessRoundClassificationCaveat: string
+}
+
+/**
+ * The evidence schema version.
+ */
+export const TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION = 1
+
+/**
+ * The ownerless-round classification caveat, stated once.
+ */
+export const TWL_ALLOCATION_EVIDENCE_OWNERLESS_CAVEAT =
+	"ownerless rounds are HOST-SIDE execution observations over the binding lifetime, not committed ledger accounting: a round that was charged to an item is never ownerless even when replayed after its quantum expired"
+
+/**
+ * The reason recorded when no live binding exists for the session.
+ */
+export const TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING =
+	"the TWL binding for this session was not live at the capture boundary, so no runtime observation window exists"
+
+/**
+ * Build ONE TWL allocation evidence record.
+ *
+ * The function is PURE: it takes an already-canonical projection and an
+ * already-observed runtime window, and it never reads state itself.
+ */
+export function buildTwlAllocationEvidence(input: {
+	readonly capturedAt: string
+	readonly sessionId: string
+	readonly taskId: string
+	readonly projection: TWLTerminalTelemetry | null
+	readonly terminalTelemetry: TwlAllocationEvidenceTerminalTelemetry
+	readonly runtimeObservations: TwlAllocationEvidenceRuntimeObservations | null
+	readonly runtimeObservationsUnavailableReason?: string
+	readonly committedUnavailableReason?: string
+}): TwlAllocationEvidence {
+	const projection = input.projection
+	const committed: TwlAllocationEvidenceCommitted | null =
+		projection === null
+			? null
+			: {
+					ledgerRevision: projection.ledgerRevision,
+					ledgerSchemaVersion: projection.schemaVersion,
+					coverage: projection.allocation.coverage,
+					expiries: projection.allocation.expiries,
+					renewals: projection.allocation.renewals,
+					yields: projection.yields,
+					chargedRounds: projection.chargedRounds.total,
+					breakdown: projection.allocationBreakdown,
+					successfulCompletion: projection.terminal.successfulCompletion,
+				}
+	return {
+		schemaVersion: TWL_ALLOCATION_EVIDENCE_SCHEMA_VERSION,
+		capturedAt: input.capturedAt,
+		identity: {
+			sessionId: input.sessionId,
+			taskId: input.taskId,
+		},
+		committed,
+		...(input.committedUnavailableReason ? { committedUnavailableReason: input.committedUnavailableReason } : {}),
+		terminalTelemetry: input.terminalTelemetry,
+		runtimeObservations: input.runtimeObservations,
+		...(input.runtimeObservationsUnavailableReason
+			? { runtimeObservationsUnavailableReason: input.runtimeObservationsUnavailableReason }
+			: {}),
+		ownerlessRoundClassificationCaveat: TWL_ALLOCATION_EVIDENCE_OWNERLESS_CAVEAT,
+	}
+}

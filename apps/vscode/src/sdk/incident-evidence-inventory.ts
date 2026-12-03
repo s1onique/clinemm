@@ -185,6 +185,93 @@ import { getLifecycleClearSnapshot } from "./lifecycle-clear-recorder"
 import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./model-behavior-trace-runtime"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
+import type { TwlAllocationEvidence } from "./task-work-ledger/allocation-evidence"
+
+/**
+ * ACT-CLINEMM-TEL-03 — the canonical source id of the TWL allocation
+ * telemetry evidence.
+ */
+export const TWL_ALLOCATION_TEVIDENCE_SOURCE_ID = "twl_allocation_telemetry"
+
+/**
+ * The archive member the TWL allocation telemetry evidence is written to.
+ */
+export const TWL_ALLOCATION_TEVIDENCE_MEMBER = "evidence-twl-allocation.jsonl"
+
+/**
+ * ACT-CLINEMM-TEL-03 — build the inventory entry for the TWL allocation
+ * telemetry evidence.
+ *
+ * THE EVIDENCE IS NEVER RE-ACQUIRED AT EXPORT TIME. The record handed in
+ * here is the one captured at the incident's capture boundary, so a later
+ * export of a historical incident carries the evidence that was CAPTURED,
+ * never the ledger's state at export time.
+ *
+ * IDENTITY CONSERVATION. The record carries the LEDGER's own identity. It is
+ * selected only when that identity MATCHES the subject: an evidence record
+ * for a foreign task is never presented as this subject's evidence. The
+ * mismatch is reported as an explicit absence, not resolved.
+ *
+ * The ledger carries no execution epoch, so the scope is never widened to
+ * `EXACT_SUBJECT`.
+ */
+function twlAllocationEntry(
+	subject: EvidenceSubject,
+	captured: TwlAllocationEvidence | undefined,
+	acquiredAt: string,
+): EvidenceInventoryEntry {
+	if (captured === undefined) {
+		return {
+			sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+			armed: false,
+			membership: "canonical",
+			availability: "DISABLED",
+			identityScope: "IDENTITY_UNBOUND",
+			acquiredAt,
+			recordCount: 0,
+			selectedRecordCount: 0,
+			excludedRecordCount: 0,
+			loss: false,
+			reason: "no TWL ledger exists for this subject, so no allocation telemetry was captured",
+			memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
+		}
+	}
+	const taskMatches = subject.taskId === undefined || captured.identity.taskId === subject.taskId
+	const sessionMatches = subject.sessionId === undefined || captured.identity.sessionId === subject.sessionId
+	if (!taskMatches || !sessionMatches) {
+		return {
+			sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+			armed: true,
+			membership: "canonical",
+			availability: "ENABLED_NO_EVENTS",
+			identityScope: "IDENTITY_UNBOUND",
+			acquiredAt,
+			recordCount: 1,
+			selectedRecordCount: 0,
+			excludedRecordCount: 1,
+			loss: false,
+			reason:
+				"the captured allocation telemetry belongs to a different task or session than the incident subject, so it is not presented as this subject's evidence",
+			memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
+		}
+	}
+	return {
+		sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+		armed: true,
+		membership: "canonical",
+		availability: "AVAILABLE",
+		// The ledger carries no execution epoch, so the evidence is never
+		// attributed to one.
+		identityScope: "TASK_SCOPED",
+		acquiredAt: captured.capturedAt,
+		recordCount: 1,
+		selectedRecordCount: 1,
+		excludedRecordCount: 0,
+		loss: false,
+		memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
+		records: [captured],
+	}
+}
 
 /**
  * The privacy-safe projection of one record-bearing source.
@@ -710,8 +797,11 @@ export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedE
  * EXPLICIT unavailability, so it can never be silently reconstructed
  * from a live recorder at export time.
  */
-export function captureEvidenceInventory(subject: EvidenceSubject): SealedEvidenceInventory {
-	return toSealedEvidenceInventory(collectEvidenceInventory(subject))
+export function captureEvidenceInventory(
+	subject: EvidenceSubject,
+	twlAllocation?: TwlAllocationEvidence | undefined,
+): SealedEvidenceInventory {
+	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlAllocation))
 }
 
 /**
@@ -777,6 +867,10 @@ const CANONICAL_SOURCE_CATALOGUE: readonly {
 	{ sourceId: "cancel_liveness_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
 	{ sourceId: "extension_host_hotloop_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
 	{ sourceId: "roundc_latency_trace", memberPath: "evidence-contextual-counters.jsonl" },
+	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence. A legacy
+	// partial seal never acquired it, so its historical evidence REMAINS
+	// UNAVAILABLE and is never reconstructed from a live ledger.
+	{ sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID, memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER },
 ]
 
 /**
@@ -883,7 +977,11 @@ function inventoryFromLegacyPartialSeal(sealed: AutomaticIncidentSealedEvidence,
 	}
 }
 
-export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
+export function collectEvidenceInventory(
+	subject: EvidenceSubject,
+	sealed?: AutomaticIncidentSealedEvidence,
+	twlAllocation?: TwlAllocationEvidence | undefined,
+): EvidenceInventory {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
 	// the RETAINED SNAPSHOT is authoritative.
 	//
@@ -922,7 +1020,7 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 	if (sealed) {
 		return inventoryFromLegacyPartialSeal(sealed, subject)
 	}
-	return collectLiveEvidenceInventory(subject, sealed)
+	return collectLiveEvidenceInventory(subject, sealed, twlAllocation)
 }
 
 /**
@@ -932,9 +1030,20 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
  * seal, so the evidence is joined from the LIVE collector rings at
  * export time. Its established semantics are unchanged.
  */
-function collectLiveEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
+function collectLiveEvidenceInventory(
+	subject: EvidenceSubject,
+	sealed?: AutomaticIncidentSealedEvidence,
+	twlAllocation?: TwlAllocationEvidence | undefined,
+): EvidenceInventory {
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
+
+	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry.
+	//
+	// It is placed FIRST so the index reads the allocation evidence before
+	// the contextual counters. The record is the one CAPTURED at the
+	// incident's capture boundary: it is never re-acquired here.
+	entries.push(twlAllocationEntry(subject, twlAllocation, acquiredAt))
 
 	// Whether the subject's EPOCH is known.
 	//

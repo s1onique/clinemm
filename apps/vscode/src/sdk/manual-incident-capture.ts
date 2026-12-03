@@ -55,6 +55,7 @@ import {
 } from "./automatic-incident-capture"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
 import { type AutomaticIncidentSealedEvidence, type SealedIdentityProvenance } from "./incident-sealed-evidence"
+import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
 
 /**
  * The subject a manual report is bound to.
@@ -293,12 +294,18 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
  * The seal is NOT a cross-realm atomic snapshot: each ring is read
  * independently and the acquisition boundary says so.
  */
-export function sealManualEvidence(subject: ManualIncidentSubject): AutomaticIncidentSealedEvidence {
-	return sealIncidentEvidence({
-		taskId: subject.capturedTaskId,
-		sessionId: subject.capturedSessionId,
-		identityProvenance: subject.identityProvenance,
-	})
+export function sealManualEvidence(
+	subject: ManualIncidentSubject,
+	twlAllocation?: import("./task-work-ledger/allocation-evidence").TwlAllocationEvidence | undefined,
+): AutomaticIncidentSealedEvidence {
+	return sealIncidentEvidence(
+		{
+			taskId: subject.capturedTaskId,
+			sessionId: subject.capturedSessionId,
+			identityProvenance: subject.identityProvenance,
+		},
+		twlAllocation,
+	)
 }
 
 /**
@@ -459,7 +466,16 @@ function trimSealedEvidenceOldestFirst(
  */
 export async function captureManualIncident(input: ManualCaptureInput): Promise<ManualCaptureResult> {
 	const subject = resolveSubject(input)
-	const sealed = sealManualEvidence(subject)
+	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry is captured HERE, at
+	// the manual capture boundary, and SEALED with the rest of the evidence.
+	//
+	// It is a COPY, so a later export carries the evidence that was
+	// CAPTURED and never the ledger's state at export time.
+	const twlAllocation = captureIncidentTwlAllocation({
+		taskId: subject.capturedTaskId,
+		sessionId: subject.capturedSessionId,
+	})
+	const sealed = sealManualEvidence(subject, twlAllocation)
 	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
 
 	const identity: AutomaticIncidentIdentity = {
