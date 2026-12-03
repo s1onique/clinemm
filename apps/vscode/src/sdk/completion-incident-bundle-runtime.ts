@@ -576,12 +576,14 @@ export async function dumpCompletionIncidentBundle(
 	// coordinator the state is explicitly reported as unavailable.
 	//
 	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1 residue):
-	// there is NO historical fallback. A snapshot published by an earlier
-	// (possibly already disposed) coordinator describes a state that is no
-	// longer authoritative, so reporting it as if it were current would
-	// misreport capacity and recovery state to the operator. When the live
-	// coordinator is gone the export reports `unavailable`, exactly as the
-	// documented fallback semantics require.
+	// there is NO historical fallback. The historical accessor
+	// `getLatestObservationCapacityDiagnosticSnapshot()` is deliberately
+	// NOT consulted here: a snapshot published by an earlier (possibly
+	// already disposed) coordinator describes a state that is no longer
+	// authoritative, so reporting it as if it were current would misreport
+	// capacity and recovery state to the operator. When the live coordinator
+	// is gone the export reports `unavailable`, exactly as the documented
+	// fallback semantics require.
 	const capacitySnapshot = getLiveObservationCapacityDiagnosticSnapshot()
 	const capacityFile = "observation-capacity.json"
 	await writeFile(
