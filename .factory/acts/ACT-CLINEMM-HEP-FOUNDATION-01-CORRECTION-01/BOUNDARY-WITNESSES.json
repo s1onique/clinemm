@@ -11,14 +11,14 @@
       "property": "A valid policy returns the expected decision",
       "status": "PASS",
       "boundary": "child_process_worker",
-      "evidence": "the valid policy was admitted and evaluated to the expected decision \"COMPACT\"; evaluator time 1.170624999999994ms, host-visible latency 78.8ms",
+      "evidence": "the valid policy was admitted and evaluated to the expected decision \"COMPACT\"; evaluator time 2.6380000000000052ms, host-visible latency 166.9ms",
       "detail": {
         "decision": "COMPACT",
         "expected": "COMPACT",
-        "evaluatorMs": 1.170624999999994,
-        "hostVisibleMs": 78.75595899999999,
+        "evaluatorMs": 2.6380000000000052,
+        "hostVisibleMs": 166.902334,
         "child": {
-          "pid": 9090,
+          "pid": 58301,
           "requestBytes": 829,
           "stdoutBytes": 0,
           "stderrBytes": 0,
@@ -27,9 +27,9 @@
           "exited": true,
           "runtime": "/opt/homebrew/bin/node",
           "heapCapMb": 256,
-          "lifetimeMs": 78.749042,
-          "evaluatorMs": 1.170624999999994,
-          "rssBytes": 58195968,
+          "lifetimeMs": 166.873875,
+          "evaluatorMs": 2.6380000000000052,
+          "rssBytes": 58867712,
           "heapLimitBytes": 369098752
         }
       }
@@ -39,12 +39,12 @@
       "property": "Pathological compilation is terminated by an enforced limit",
       "status": "PASS",
       "boundary": "admission",
-      "evidence": "the 10004-byte pathological source (inside the 65536-byte source limit) was refused at admission in 77.2ms with reason \"type_check_failed\"",
+      "evidence": "the 10004-byte pathological source (inside the 65536-byte source limit) was refused at admission in 147.5ms with reason \"type_check_failed\"",
       "detail": {
         "sourceBytes": 10004,
         "sourceLimitBytes": 65536,
         "compileBudgetMs": 2000,
-        "elapsedMs": 77.230208,
+        "elapsedMs": 147.50925,
         "refused": true,
         "reason": "type_check_failed",
         "refusalDetail": "Exceeded maxDepth (250)\n\n>    1 | (((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((("
@@ -55,13 +55,13 @@
       "property": "Pathological evaluation is terminated by an enforced budget",
       "status": "PASS",
       "boundary": "child_process_worker",
-      "evidence": "the evaluation BEGAN and the budget was ENFORCED against it: reason=evaluation_budget_exhausted, evaluationStarted=true, budgetEnforced=true, host-visible latency 203.0ms",
+      "evidence": "the evaluation BEGAN and the budget was ENFORCED against it: reason=evaluation_budget_exhausted, evaluationStarted=true, budgetEnforced=true, host-visible latency 203.5ms",
       "detail": {
         "inputBytes": 125,
         "evaluatorMs": null,
-        "hostVisibleMs": 202.96641599999998,
+        "hostVisibleMs": 203.510083,
         "child": {
-          "pid": 9118,
+          "pid": 58337,
           "requestBytes": 215,
           "stdoutBytes": 0,
           "stderrBytes": 0,
@@ -70,9 +70,9 @@
           "exited": true,
           "runtime": "/opt/homebrew/bin/node",
           "heapCapMb": 256,
-          "lifetimeMs": 202.96249999999998,
+          "lifetimeMs": 203.50537499999996,
           "evaluatorMs": null,
-          "rssBytes": 57950208,
+          "rssBytes": 58245120,
           "heapLimitBytes": 369098752
         }
       }
@@ -82,12 +82,12 @@
       "property": "The host remains responsive during evaluator exhaustion",
       "status": "PASS",
       "boundary": "child_process_worker",
-      "evidence": "while the evaluator child exhausted its budget the host's event loop kept turning: 36 timer ticks, largest stall 5.7ms, against an evaluation budget of 200ms (total wall time 202.3ms)",
+      "evidence": "while the evaluator child exhausted its budget the host's event loop kept turning: 36 timer ticks, largest stall 7.5ms, against an evaluation budget of 200ms (total wall time 204.1ms)",
       "detail": {
         "ticks": 36,
-        "maxGapMs": 5.650792000000024,
+        "maxGapMs": 7.549709000000007,
         "evaluationBudgetMs": 200,
-        "wallMs": 202.31975
+        "wallMs": 204.11808300000007
       }
     },
     {
@@ -144,43 +144,88 @@
       "detail": {
         "children": [
           {
-            "pid": 9080,
+            "pid": 58289,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 82,
+            "lifetimeMs": 130,
             "requestBytes": 740,
             "stdoutBytes": 190
           },
           {
-            "pid": 9090,
+            "pid": 58301,
             "exited": true,
             "exitCode": 0,
             "signal": null,
-            "lifetimeMs": 79,
+            "lifetimeMs": 167,
             "requestBytes": 829,
             "stdoutBytes": 0
           },
           {
-            "pid": 9099,
+            "pid": 58309,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 77,
+            "lifetimeMs": 147,
             "requestBytes": 10060,
             "stdoutBytes": 587
           },
           {
-            "pid": 9105,
+            "pid": 58324,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 87,
+            "lifetimeMs": 127,
             "requestBytes": 98,
-            "stdoutBytes": 193
+            "stdoutBytes": 194
           },
           {
-            "pid": 9118,
+            "pid": 58337,
+            "exited": true,
+            "exitCode": null,
+            "signal": "SIGKILL",
+            "lifetimeMs": 204,
+            "requestBytes": 215,
+            "stdoutBytes": 0
+          },
+          {
+            "pid": 58352,
+            "exited": true,
+            "exitCode": null,
+            "signal": null,
+            "lifetimeMs": 118,
+            "requestBytes": 98,
+            "stdoutBytes": 194
+          },
+          {
+            "pid": 58357,
+            "exited": true,
+            "exitCode": null,
+            "signal": "SIGKILL",
+            "lifetimeMs": 204,
+            "requestBytes": 215,
+            "stdoutBytes": 0
+          },
+          {
+            "pid": 58372,
+            "exited": true,
+            "exitCode": null,
+            "signal": null,
+            "lifetimeMs": 210,
+            "requestBytes": 98,
+            "stdoutBytes": 194
+          },
+          {
+            "pid": 58389,
+            "exited": true,
+            "exitCode": null,
+            "signal": "SIGKILL",
+            "lifetimeMs": 204,
+            "requestBytes": 215,
+            "stdoutBytes": 0
+          },
+          {
+            "pid": 58390,
             "exited": true,
             "exitCode": null,
             "signal": "SIGKILL",
@@ -189,101 +234,56 @@
             "stdoutBytes": 0
           },
           {
-            "pid": 9139,
+            "pid": 58405,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 74,
-            "requestBytes": 98,
-            "stdoutBytes": 194
-          },
-          {
-            "pid": 9146,
-            "exited": true,
-            "exitCode": null,
-            "signal": "SIGKILL",
-            "lifetimeMs": 202,
-            "requestBytes": 215,
-            "stdoutBytes": 0
-          },
-          {
-            "pid": 9164,
-            "exited": true,
-            "exitCode": null,
-            "signal": null,
-            "lifetimeMs": 78,
-            "requestBytes": 98,
-            "stdoutBytes": 194
-          },
-          {
-            "pid": 9171,
-            "exited": true,
-            "exitCode": null,
-            "signal": "SIGKILL",
-            "lifetimeMs": 203,
-            "requestBytes": 215,
-            "stdoutBytes": 0
-          },
-          {
-            "pid": 9172,
-            "exited": true,
-            "exitCode": null,
-            "signal": "SIGKILL",
-            "lifetimeMs": 202,
-            "requestBytes": 215,
-            "stdoutBytes": 0
-          },
-          {
-            "pid": 9187,
-            "exited": true,
-            "exitCode": null,
-            "signal": null,
-            "lifetimeMs": 81,
+            "lifetimeMs": 125,
             "requestBytes": 61,
             "stdoutBytes": 187
           },
           {
-            "pid": 9199,
+            "pid": 58417,
             "exited": true,
             "exitCode": 3,
             "signal": null,
-            "lifetimeMs": 93,
+            "lifetimeMs": 121,
             "requestBytes": 150,
             "stdoutBytes": 0
           },
           {
-            "pid": 9206,
+            "pid": 58425,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 84,
+            "lifetimeMs": 126,
             "requestBytes": 61,
             "stdoutBytes": 187
           },
           {
-            "pid": 9215,
+            "pid": 58437,
             "exited": true,
             "exitCode": 3,
             "signal": null,
-            "lifetimeMs": 104,
+            "lifetimeMs": 115,
             "requestBytes": 150,
             "stdoutBytes": 0
           },
           {
-            "pid": 9221,
+            "pid": 58443,
             "exited": true,
             "exitCode": null,
             "signal": null,
-            "lifetimeMs": 103,
+            "lifetimeMs": 149,
             "requestBytes": 740,
             "stdoutBytes": 189
           },
           {
-            "pid": 9232,
+            "pid": 58453,
             "exited": true,
             "exitCode": 0,
             "signal": null,
-            "lifetimeMs": 90,
+            "lifetimeMs": 143,
             "requestBytes": 829,
             "stdoutBytes": 0
           }
@@ -306,7 +306,7 @@
           190,
           0,
           587,
-          193,
+          194,
           0,
           194,
           0,
@@ -332,10 +332,10 @@
       "property": "Memory limitations are measured and honestly classified",
       "status": "PASS",
       "boundary": "child_process_worker",
-      "evidence": "the evaluator ran in a separate process under an enforced V8 heap cap (requested 256MiB; measured heap limit 352MiB inside the child, against a 4192MiB uncapped default), with an observed RSS of 55.1MiB; a control child with the same cap ABORTED when it allocated past it (exit 1), so the cap is ENFORCED rather than merely requested",
+      "evidence": "the evaluator ran in a separate process under an enforced V8 heap cap (requested 256MiB; measured heap limit 352MiB inside the child, against a 4192MiB uncapped default), with an observed RSS of 55.4MiB; a control child with the same cap ABORTED when it allocated past it (exit 1), so the cap is ENFORCED rather than merely requested",
       "detail": {
         "heapLimitBytes": 369098752,
-        "rssBytes": 57737216,
+        "rssBytes": 58097664,
         "requestedHeapCapMb": 256,
         "heapCapEnforced": true,
         "capEnforcement": {

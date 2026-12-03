@@ -95,6 +95,14 @@ interface WorkerEvent {
 	digest?: string
 	/** EVALUATOR-side duration of the expression, in milliseconds. */
 	evalMs?: number
+	/** Compile-mode verdict: TRUE when the static type check passed. */
+	valid?: boolean
+	/** Compile-mode verdict: the statically inferred output type. */
+	type?: string | null
+	/** Memory report: the evaluator process's resident set size, in bytes. */
+	rss?: number
+	/** Memory report: the V8 heap limit in force in the evaluator process. */
+	heapLimit?: number
 }
 
 /**
