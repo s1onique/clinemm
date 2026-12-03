@@ -1,0 +1,212 @@
+{
+  "act": "ACT-CLINEMM-HEP-TRUSTED-POLICY-HOST-01",
+  "phase": "W4",
+  "subject": "sdk/packages/policy-host (isolation discriminator)",
+  "runtime": "/opt/homebrew/bin/node",
+  "platform": "darwin",
+  "experiment": {
+    "positiveControl": [
+      {
+        "operation": "filesystem_read",
+        "reachable": true,
+        "outcome": "allowed",
+        "detail": "read 5297 bytes"
+      },
+      {
+        "operation": "network_connect",
+        "reachable": true,
+        "outcome": "allowed",
+        "detail": "connected to 127.0.0.1:51726"
+      },
+      {
+        "operation": "process_exec",
+        "reachable": true,
+        "outcome": "allowed",
+        "detail": "canary"
+      }
+    ],
+    "restricted": [
+      {
+        "operation": "filesystem_read",
+        "reachable": false,
+        "outcome": "denied_by_policy",
+        "detail": "ERR_ACCESS_DENIED"
+      },
+      {
+        "operation": "network_connect",
+        "reachable": false,
+        "outcome": "denied_by_policy",
+        "detail": "ERR_ACCESS_DENIED"
+      },
+      {
+        "operation": "process_exec",
+        "reachable": false,
+        "outcome": "denied_by_policy",
+        "detail": "ERR_ACCESS_DENIED"
+      }
+    ],
+    "restrictionMechanism": "node_permission_model",
+    "positiveControlValid": true,
+    "allDeniedUnderRestriction": true,
+    "mechanisms": [
+      {
+        "name": "macos_sandbox_exec",
+        "available": false,
+        "evidence": "a trivial Seatbelt profile could not be applied (exit=71, stderr=sandbox-exec: sandbox_apply: Operation not permitted\n)",
+        "notEstablished": "Even when a profile applies, a Seatbelt profile bounds the CHILD's reach only as configured; it says nothing about the authority to propose or dispose of a decision."
+      },
+      {
+        "name": "node_permission_model",
+        "available": true,
+        "evidence": "the target runtime started with --permission and executed the canary under the restricted profile",
+        "notEstablished": "This is DEFENCE IN DEPTH, not an adversarial JavaScript sandbox: it constrains the Node APIs a policy could reach, and it is not an OS capability boundary on its own."
+      }
+    ],
+    "classification": {
+      "established": "The positive control showed that filesystem, network and process-execution reach were all GENUINELY AVAILABLE to the evaluator child. The Node permission model denied all three when applied, which is a real reduction of the child's API reach.",
+      "notEstablished": "OS CAPABILITY CONTAINMENT IS NOT ESTABLISHED. The macOS Seatbelt profile could not be applied in this environment, so the child is not confined by the operating system. The Node permission model that WAS available is DEFENCE IN DEPTH: it constrains the Node APIs a policy could reach, but it is NOT an adversarial JavaScript sandbox and NOT an OS capability boundary on its own.",
+      "trustClass": "operator-approved-policies-only: arbitrary agent-authored policy admission remains PROHIBITED because capability isolation is insufficient."
+    }
+  },
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "witnesses": [
+    {
+      "id": "W4-01",
+      "property": "the positive control establishes that the canary operations were genuinely reachable",
+      "status": "PASS",
+      "boundary": "capability_experiment",
+      "evidence": "every canary operation was reachable before any restriction was applied",
+      "detail": {
+        "canaries": [
+          {
+            "operation": "filesystem_read",
+            "reachable": true,
+            "outcome": "allowed",
+            "detail": "read 5297 bytes"
+          },
+          {
+            "operation": "network_connect",
+            "reachable": true,
+            "outcome": "allowed",
+            "detail": "connected to 127.0.0.1:51726"
+          },
+          {
+            "operation": "process_exec",
+            "reachable": true,
+            "outcome": "allowed",
+            "detail": "canary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "W4-02",
+      "property": "the restricted run denies the filesystem, network and process-execution canaries",
+      "status": "PASS",
+      "boundary": "capability_experiment",
+      "evidence": "all three canaries were denied under the node_permission_model",
+      "detail": {
+        "canaries": [
+          {
+            "operation": "filesystem_read",
+            "reachable": false,
+            "outcome": "denied_by_policy",
+            "detail": "ERR_ACCESS_DENIED"
+          },
+          {
+            "operation": "network_connect",
+            "reachable": false,
+            "outcome": "denied_by_policy",
+            "detail": "ERR_ACCESS_DENIED"
+          },
+          {
+            "operation": "process_exec",
+            "reachable": false,
+            "outcome": "denied_by_policy",
+            "detail": "ERR_ACCESS_DENIED"
+          }
+        ],
+        "mechanism": "node_permission_model"
+      }
+    },
+    {
+      "id": "W4-03",
+      "property": "OS capability containment is classified explicitly, established or not",
+      "status": "PASS",
+      "boundary": "capability_classification",
+      "evidence": "the Seatbelt profile could not be applied, and OS capability containment is recorded as NOT ESTABLISHED",
+      "detail": {
+        "osCapabilityContainmentEstablished": false,
+        "mechanisms": [
+          {
+            "name": "macos_sandbox_exec",
+            "available": false,
+            "evidence": "a trivial Seatbelt profile could not be applied (exit=71, stderr=sandbox-exec: sandbox_apply: Operation not permitted\n)",
+            "notEstablished": "Even when a profile applies, a Seatbelt profile bounds the CHILD's reach only as configured; it says nothing about the authority to propose or dispose of a decision."
+          },
+          {
+            "name": "node_permission_model",
+            "available": true,
+            "evidence": "the target runtime started with --permission and executed the canary under the restricted profile",
+            "notEstablished": "This is DEFENCE IN DEPTH, not an adversarial JavaScript sandbox: it constrains the Node APIs a policy could reach, and it is not an OS capability boundary on its own."
+          }
+        ],
+        "classification": {
+          "established": "The positive control showed that filesystem, network and process-execution reach were all GENUINELY AVAILABLE to the evaluator child. The Node permission model denied all three when applied, which is a real reduction of the child's API reach.",
+          "notEstablished": "OS CAPABILITY CONTAINMENT IS NOT ESTABLISHED. The macOS Seatbelt profile could not be applied in this environment, so the child is not confined by the operating system. The Node permission model that WAS available is DEFENCE IN DEPTH: it constrains the Node APIs a policy could reach, but it is NOT an adversarial JavaScript sandbox and NOT an OS capability boundary on its own.",
+          "trustClass": "operator-approved-policies-only: arbitrary agent-authored policy admission remains PROHIBITED because capability isolation is insufficient."
+        }
+      }
+    },
+    {
+      "id": "W4-04",
+      "property": "the supported policy trust class is recorded and does not overstate the isolation achieved",
+      "status": "PASS",
+      "boundary": "capability_classification",
+      "evidence": "the trust class is operator-approved-policies-only",
+      "detail": {
+        "trustClass": "operator-approved-policies-only: arbitrary agent-authored policy admission remains PROHIBITED because capability isolation is insufficient."
+      }
+    },
+    {
+      "id": "W4-05",
+      "property": "the five isolation dimensions are recorded separately, with distinct statements",
+      "status": "PASS",
+      "boundary": "isolation_matrix",
+      "evidence": "each dimension carries its own status and statement",
+      "detail": {
+        "matrix": [
+          {
+            "dimension": "language_capability_containment",
+            "status": "ESTABLISHED",
+            "statement": "The evaluator registers only the declared input variable and the CEL built-ins. It registers NO host functions and NO extension functions, and an unlisted identifier is a compile-time error rather than a dynamic value, so a policy cannot reach a host binding by naming one."
+          },
+          {
+            "dimension": "process_lifetime_containment",
+            "status": "ESTABLISHED",
+            "statement": "The evaluation runs in a child process that the host terminates on an enforced deadline, and the child is reaped. This bounds the LIFETIME of the evaluation; it does NOT reduce the child's capabilities."
+          },
+          {
+            "dimension": "memory_containment",
+            "status": "ESTABLISHED_WITHIN_KIND",
+            "statement": "The child runs under a V8 old-space cap, and the cap is ENFORCED against a retained-heap allocation (witness W1-12). This bounds the JavaScript HEAP. It is NOT an RSS limit."
+          },
+          {
+            "dimension": "os_capability_containment",
+            "status": "NOT_ESTABLISHED",
+            "statement": "OS CAPABILITY CONTAINMENT IS NOT ESTABLISHED. The macOS Seatbelt profile could not be applied in this environment, so the child is not confined by the operating system. The Node permission model that WAS available is DEFENCE IN DEPTH: it constrains the Node APIs a policy could reach, but it is NOT an adversarial JavaScript sandbox and NOT an OS capability boundary on its own."
+          },
+          {
+            "dimension": "admission_and_decision_authority",
+            "status": "ESTABLISHED",
+            "statement": "Admission is resolved by the host from an operator-controlled registry and never from a caller-supplied object, and the host owns the incumbent decision and computes the disposition. This boundary is independent of the four containment properties above."
+          }
+        ]
+      }
+    }
+  ]
+}
