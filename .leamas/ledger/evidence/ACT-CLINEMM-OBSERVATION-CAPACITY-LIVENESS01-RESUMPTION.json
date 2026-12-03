@@ -7,10 +7,10 @@
   "sha256": "cb161799c57009e325626fa9ef8a1f08036fb1f33a1f73a7331730abef8b6d17",
   "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "A legitimate release of capacity makes subsequent admission available",
   "byte_size": 6486,
   "source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "A legitimate release of capacity makes subsequent admission available"
 }

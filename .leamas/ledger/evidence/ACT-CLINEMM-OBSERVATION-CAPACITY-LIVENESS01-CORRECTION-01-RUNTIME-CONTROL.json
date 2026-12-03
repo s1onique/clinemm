@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-RUNTIME-CONTROL",
+  "kind": "file",
+  "title": "Runtime-control witnesses: the typed condition reaches the runtime control authority and stops the autonomous loop",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.runtime.test.ts",
+  "sha256": "c684cb7b864d9ca6d10a98b33dafd34333e679408afd6e27df5a8311ac0a5875",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping",
+  "byte_size": 26957,
+  "source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "publication_head": "332855e3d1204db89969cbc2cc73b421e0620360",
+  "verified": true
+}

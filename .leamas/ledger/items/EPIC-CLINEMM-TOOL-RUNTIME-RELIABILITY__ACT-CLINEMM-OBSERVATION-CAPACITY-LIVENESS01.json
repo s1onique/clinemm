@@ -9,7 +9,7 @@
   "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 17,
+  "revision": 27,
   "acceptance_criteria": [
     "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
     "Every authoritatively settled obligation releases its observation credit exactly once",
@@ -29,18 +29,6 @@
       "criterion": "A credit cannot disappear during reservation-to-obligation ownership transfer"
     },
     {
-      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-RECOVERY-LIVENESS",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
-    },
-    {
-      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-RESUMPTION",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "A legitimate release of capacity makes subsequent admission available"
-    },
-    {
       "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CAPACITY-BOUND-WITNESSES",
       "quality": "verified",
       "class": "structural",
@@ -57,11 +45,47 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Every authoritatively settled obligation releases its observation credit exactly once"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-RUNTIME-CONTROL",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-DISCRIMINATORS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Every authoritatively settled obligation releases its observation credit exactly once"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SETTLEMENT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Every authoritatively settled obligation releases its observation credit exactly once"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-P1",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A legitimate release of capacity makes subsequent admission available"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-RECOVERY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-RESUMPTION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A legitimate release of capacity makes subsequent admission available"
     }
   ],
-  "accepted_by": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 execution",
-  "acceptance_basis": "Source qualification PASSED at ENTRY_HEAD 80af6f886d0bdd69f9112c5379141bc0d68766b1: two production-seam defects proven by executable RED (UNACCOUNTED_TRANSFER, SETTLED_RECEIPT_LEAK) and repaired; 24/24 ACT witnesses GREEN; 1,024-lifecycle stress and adversarial non-consumption scenarios pass with zero capacity violations, zero cross-owner consumptions and zero lost terminal facts; typecheck exits 0; scoped lint 0 errors; full-suite regression shows ZERO new failing files versus the ENTRY_HEAD baseline. Live qualification (W7.1/W7.2) remains outstanding with the operator and blocks a LIVE verdict.",
-  "acceptance_source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
-  "correction_actor": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 execution",
-  "correction_note": "Re-registration with content digest so the entry carries verified quality (declared entries are inadmissible for acceptance); the same artifact and criterion are preserved."
+  "accepted_by": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 execution",
+  "acceptance_basis": "CORRECTION-01: the premature predecessor acceptance is corrected. The typed observation-capacity condition now reaches the runtime control authority (typed cross-package contract, unflattened across the SDK shell-tool boundary, one bounded recovery episode, truthful blocked disposition at the existing controlled-stop seam), and the canonical observation now releases the credit it consumed (one authoritative settlement path; the progress revision advances exactly once per genuine release). Executable evidence: 83 observation-capacity witnesses GREEN (runtime 20, settlement 12, p1 7, discriminators 20, conservation/recovery/stress 24) against source HEAD 5798e1e260491782428ac75dfe8a8d1d3e01fdf1 (tree b0450e466cc39441886bcd8ad06a5755e37c4edb); canonical typecheck 0 errors; scoped lint 0 errors; SDK agents and apps/vscode notification/BCB/command regressions classified against ENTRY_HEAD with an IDENTICAL failing-test set (pre-existing; no new failing files). Live/native qualification remains outstanding with the operator and blocks a LIVE verdict.",
+  "acceptance_source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "correction_actor": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 execution",
+  "correction_note": "The witness artifact changed under CORRECTION-01 (the recovery plan now reports an outstanding obligation instead of asserting a running process). The evidence is withdrawn and re-registered under a CORRECTION-01 identity with the current artifact digest; the historical record is conserved."
 }

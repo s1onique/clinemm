@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "item_ids": [
+    "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01"
+  ],
+  "title": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 - runtime control authority and terminal-evidence conservation correction",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "PARTIAL_CAUSAL_REPAIR",
+  "note": "CORRECTION of ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01, whose accepted disposition was premature: its own RED witnesses were failing at acceptance. Two load-bearing defects closed: (1) the typed observation-capacity condition never reached the runtime control authority (the SDK shell-tool handling flattened it and the agent looped) - it is now a typed cross-package contract that crosses the boundary unflattened and drives a bounded recovery episode that stops the autonomous loop at the existing controlled-stop seam; (2) the canonical receipt-fallback observation stranded the credit it consumed - every representation of an obligation is now released together through one authoritative settlement path and the progress revision advances exactly once per genuine release. Executable evidence: 83 observation-capacity witnesses GREEN against source HEAD 5798e1e260491782428ac75dfe8a8d1d3e01fdf1 (tree b0450e466cc39441886bcd8ad06a5755e37c4edb), including the mandatory discriminators Q01..Q14, an ablation proving the stop is produced only by the typed condition, a real-process witness, the RED-A/RED-C2 reconciliation and the vacuous-counter removal in the 1,024-lifecycle stress witness. Typecheck 0 errors; scoped lint 0 errors; SDK agents and apps/vscode notification/BCB/command regressions classified against ENTRY_HEAD with an IDENTICAL failing-test set (pre-existing, no new failing files). Live/native qualification (VSIX packaging, installation, dogfood) remains OUTSTANDING with the operator and blocks a LIVE verdict."
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SETTLEMENT",
+  "kind": "file",
+  "title": "Settlement witnesses: the acknowledgement is the authorized settlement boundary and the credit is released exactly once",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.settlement.test.ts",
+  "sha256": "24d4c9f574b0061f90db4a36e136fa974edcccb4eab2d4c8d81d0dbaf6487271",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every authoritatively settled obligation releases its observation credit exactly once",
+  "byte_size": 11636,
+  "source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "publication_head": "332855e3d1204db89969cbc2cc73b421e0620360",
+  "verified": true
+}

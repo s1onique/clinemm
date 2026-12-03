@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-DISCRIMINATORS",
+  "kind": "file",
+  "title": "Mandatory discriminators Q01-Q14, ablation, RED-A/RED-C2 reconciliation, interleaved saturation and real-process witnesses",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts",
+  "sha256": "4e434dd37ce5a3d2402ee2ad4e530466449ab324acd9978a85ebcbaedff1f4f6",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every authoritatively settled obligation releases its observation credit exactly once",
+  "byte_size": 33390,
+  "source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "publication_head": "332855e3d1204db89969cbc2cc73b421e0620360",
+  "verified": true
+}

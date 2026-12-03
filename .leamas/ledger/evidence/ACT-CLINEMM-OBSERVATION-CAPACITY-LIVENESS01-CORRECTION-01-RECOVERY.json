@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-RECOVERY",
+  "kind": "file",
+  "title": "Recovery witnesses (CORRECTION-01): the unchanged exhausted state escalates to the blocked disposition instead of looping",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-recovery01.test.ts",
+  "sha256": "01d30f39d00ae9957c005ab915adfbfb88a46f71531c05c1cae77ad67443eccc",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping",
+  "byte_size": 6790,
+  "source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "publication_head": "332855e3d1204db89969cbc2cc73b421e0620360",
+  "verified": true
+}
