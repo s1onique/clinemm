@@ -1,0 +1,44 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W6 exact-head dogfood VSIX packaging and artifact identity",
+  "DOGFOOD_SOURCE_HEAD": "25c2da8d9056dd1cc379bdb3111f4a7707be73a1",
+  "version": "4.1.26",
+  "dogfoodVersion": "4.1.26-25c2da8d9",
+  "artifact": "dist/dogfood/clinemm-4.1.26-25c2da8d9.vsix",
+  "bytes": 50328748,
+  "sha256": "4eba115b821c579766b48f25e5860ab7c1fd521f4cc6c737a2deb9ee3329c370",
+  "build": {
+    "builder": "scripts/build-dogfood-vsix.py (canonical dogfood builder)",
+    "skipTypecheck": false,
+    "isolatedBuild": "detached worktree at exact HEAD",
+    "elmVersion": "0.19.2",
+    "published": false
+  },
+  "packagedShadowAssets": {
+    "location": "extension/dist/runtime-assets/hep-compaction-shadow/",
+    "fileCount": 28,
+    "contents": [
+      "worker.mjs",
+      "schemas.json",
+      "policies/compaction-shadow-v1.cel",
+      "policies/compaction-shadow-v1.admission.json",
+      "registry/compaction-shadow-v1.admission.json",
+      "node_modules/@marcbachmann/cel-js/**"
+    ],
+    "note": "The CEL implementation ships beside the worker because the evaluator child imports it as a bare specifier and a VSIX carries no node_modules of its own. The whole package is copied verbatim, because the evaluator artefact closure digest covers every file of the package."
+  },
+  "extractedArtifactWitnesses": {
+    "source": ".factory/acts/ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01/PACKAGED-ARTIFACT-WITNESSES.json",
+    "summary": { "total": 5, "pass": 5, "fail": 0 },
+    "note": "The five witnesses were run against the EXTRACTED dogfood VSIX, not against the source tree."
+  },
+  "runtimeSelection": {
+    "packagedHostRuntime": "the extension host's own executable, run as Node via ELECTRON_RUN_AS_NODE=1",
+    "note": "The packaged extension does not depend on a Node binary that happens to be installed on the machine, nor on a development node_modules directory, nor on an accidental Homebrew Node executable."
+  },
+  "limitations": [
+    "This artifact is qualified by EXTRACTED-ARTEFACT execution only. No live installed-extension observation exists yet; that is the subject of the live shadow qualification work item.",
+    "The exact-head dogfood build required the sandbox bun temp workaround (BUN_INSTALL/BUN_TMPDIR/TMPDIR under /tmp) because the default bun temporary directory is not writable in this environment. This is an environment property, not a property of the artifact.",
+    "The bun.lock change in this work item is a single added workspace edge (apps/vscode -> @cline/policy-host). A full `bun install` also proposed unrelated hoisting churn from a newer bun version, which was deliberately NOT committed."
+  ]
+}
