@@ -1,0 +1,120 @@
+{
+  "persistedIncumbentEffort": "low",
+  "persistedIncumbentEnabled": true,
+  "commonMaxOutputTokens": 32768,
+  "repetitions": 3,
+  "armRepetitionOverrides": {
+    "C": 1
+  },
+  "totalProviderRequests": 12,
+  "summary": [
+    {
+      "arm": "A",
+      "label": "incumbent",
+      "runs": 3,
+      "accepted": 3,
+      "medianReasoningBytes": 0,
+      "medianProviderThinkingBytes": 0,
+      "medianProviderThinkingTokens": 20,
+      "medianReasoningTokens": 20,
+      "medianFirstValidToolCallMs": 3045,
+      "medianDurationMs": 7026,
+      "medianOutputTokens": 136,
+      "providerRequests": 6
+    },
+    {
+      "arm": "E",
+      "label": "explicit max",
+      "runs": 3,
+      "accepted": 3,
+      "medianReasoningBytes": 286,
+      "medianProviderThinkingBytes": 286,
+      "medianProviderThinkingTokens": 60,
+      "medianReasoningTokens": 60,
+      "medianFirstValidToolCallMs": 5693,
+      "medianDurationMs": 7974,
+      "medianOutputTokens": 251,
+      "providerRequests": 6
+    }
+  ],
+  "runs": [
+    {
+      "arm": "A",
+      "fixture": "F2",
+      "repetition": 1,
+      "correct": true,
+      "reasoningBytes": 93,
+      "providerThinkingBytes": 93,
+      "providerThinkingTokens": 20,
+      "firstValidToolCallMs": 14804,
+      "durationMs": 18895,
+      "outputTokens": 137,
+      "providerRequests": 2
+    },
+    {
+      "arm": "E",
+      "fixture": "F2",
+      "repetition": 1,
+      "correct": true,
+      "reasoningBytes": 385,
+      "providerThinkingBytes": 385,
+      "providerThinkingTokens": 73,
+      "firstValidToolCallMs": 6010,
+      "durationMs": 7481,
+      "outputTokens": 304,
+      "providerRequests": 2
+    },
+    {
+      "arm": "A",
+      "fixture": "F2",
+      "repetition": 2,
+      "correct": true,
+      "reasoningBytes": 0,
+      "providerThinkingBytes": 0,
+      "providerThinkingTokens": null,
+      "firstValidToolCallMs": 3024,
+      "durationMs": 7026,
+      "outputTokens": 111,
+      "providerRequests": 2
+    },
+    {
+      "arm": "E",
+      "fixture": "F2",
+      "repetition": 2,
+      "correct": true,
+      "reasoningBytes": 159,
+      "providerThinkingBytes": 159,
+      "providerThinkingTokens": 30,
+      "firstValidToolCallMs": 5693,
+      "durationMs": 9685,
+      "outputTokens": 205,
+      "providerRequests": 2
+    },
+    {
+      "arm": "A",
+      "fixture": "F2",
+      "repetition": 3,
+      "correct": true,
+      "reasoningBytes": 0,
+      "providerThinkingBytes": 0,
+      "providerThinkingTokens": null,
+      "firstValidToolCallMs": 3045,
+      "durationMs": 4334,
+      "outputTokens": 136,
+      "providerRequests": 2
+    },
+    {
+      "arm": "E",
+      "fixture": "F2",
+      "repetition": 3,
+      "correct": true,
+      "reasoningBytes": 286,
+      "providerThinkingBytes": 286,
+      "providerThinkingTokens": 60,
+      "firstValidToolCallMs": 4614,
+      "durationMs": 7974,
+      "outputTokens": 251,
+      "providerRequests": 2
+    }
+  ]
+}
