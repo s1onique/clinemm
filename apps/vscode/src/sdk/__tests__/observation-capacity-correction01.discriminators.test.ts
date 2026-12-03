@@ -42,7 +42,12 @@ import { join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { describe, expect, it, vi } from "vitest"
 import { AgentRuntime } from "../../../../../sdk/packages/agents/src/agent-runtime"
-import { BackgroundNotifyCoordinator, recordTerminalReceiptFromLifecycle } from "../background-notify-coordinator"
+import {
+	BackgroundNotifyCoordinator,
+	MAX_OBSERVATION_CAPACITY,
+	MAX_TERMINAL_RECEIPTS,
+	recordTerminalReceiptFromLifecycle,
+} from "../background-notify-coordinator"
 import { dumpCompletionIncidentBundle } from "../completion-incident-bundle-runtime"
 import { createVscodeRunCommandsTool } from "../vscode-run-commands-tool"
 
@@ -83,6 +88,8 @@ interface Harness {
 	dispatchCount: () => number
 	/** Release a pending authority evaluation (the `holdAuthority` case). */
 	releaseAuthority: () => void
+	/** Change the terminal-authority verdict for subsequent terminal events. */
+	setPolicy: (policy: "drained" | "held" | "held_then_drained") => void
 }
 
 /**
@@ -108,6 +115,7 @@ function newCoordinator(opts?: {
 }): Harness {
 	const dispatches: { jobId: string | undefined; sessionId: string }[] = []
 	let authorityCalls = 0
+	let policy: "drained" | "held" | "held_then_drained" = opts?.policy ?? "drained"
 	const pending: ((outcome: WakeOutcome) => void)[] = []
 	let releaseAuthority: (() => void) | undefined
 	const authorityGate = new Promise<void>((resolve) => {
@@ -128,7 +136,6 @@ function newCoordinator(opts?: {
 				await authorityGate
 			}
 			authorityCalls += 1
-			const policy = opts?.policy ?? "drained"
 			const verdict = policy === "held_then_drained" ? (authorityCalls === 1 ? "held" : "drained") : policy
 			return {
 				kind: "directive" as const,
@@ -151,6 +158,9 @@ function newCoordinator(opts?: {
 		},
 		dispatchCount: () => dispatches.length,
 		releaseAuthority: () => releaseAuthority?.(),
+		setPolicy: (next) => {
+			policy = next
+		},
 	}
 }
 
@@ -416,22 +426,87 @@ describe("Q07: a duplicate terminal event allocates no SECOND physical receipt s
 
 describe("Q08: at full receipt-store saturation every admitted terminal fact is recoverable", () => {
 	it("Q08: every admitted obligation is still drainable through the fallback", async () => {
-		const h = newCoordinator({ maxObservationCapacity: 300 })
+		// The PRODUCTION observation capacity is 256 (128 primary receipts
+		// + 128 secondary capacity-drop receipts). The witness saturates
+		// the REAL capacity, not a scaled-down stand-in.
+		const h = newCoordinator({ maxObservationCapacity: MAX_OBSERVATION_CAPACITY, policy: "held" })
 		const c = h.coordinator
-		for (let i = 0; i < 129; i += 1) admitNotify(c, `J-${i}`)
-		for (let i = 0; i < 129; i += 1) await terminalize(c, `J-${i}`)
-		await new Promise((r) => setImmediate(r))
+		const TOTAL = MAX_OBSERVATION_CAPACITY
+		const PRIMARY = MAX_TERMINAL_RECEIPTS
 
-		const missing: string[] = []
-		for (let i = 0; i < 129; i += 1) {
-			const fallback = c.consumeTerminalReceipt({
+		// Baseline: nothing is outstanding.
+		const baseline = c.diagnosticObservationCapacitySnapshot()
+		expect(baseline.capacity.limit).toBe(256)
+		expect(baseline.capacity.used).toBe(0)
+		expect(baseline.representations.primaryReceipts).toBe(0)
+		expect(baseline.representations.secondaryReceipts).toBe(0)
+		expect(baseline.representations.reservedMarkers).toBe(0)
+		expect(baseline.reservations.attached).toBe(0)
+
+		// Admit 256 distinct owner-scoped obligations.
+		for (let i = 0; i < TOTAL; i += 1) admitNotify(c, `J-${i}`)
+		expect(c.computeObservationUsed()).toBe(TOTAL)
+
+		// The next admission is refused — the budget is really saturated.
+		expect(c.tryReserveObservationCapacity({ owner: OWNER }).kind).toBe("at_capacity")
+
+		// Terminalize every obligation WITHOUT a successful wake delivery
+		// (the `held` verdict never dispatches a wake): the terminal fact
+		// is known and recoverable, the credit stays outstanding.
+		for (let i = 0; i < TOTAL; i += 1) await terminalize(c, `J-${i}`)
+		await new Promise((r) => setImmediate(r))
+		expect(h.dispatchCount()).toBe(0)
+		expect(c.diagnosticTerminalReceiptCount()).toBe(PRIMARY)
+		expect(c.diagnosticCapacityDroppedReceiptCount()).toBe(TOTAL - PRIMARY)
+		expect(c.computeObservationUsed()).toBe(TOTAL)
+
+		// Consume all 256 facts through the canonical fallback.
+		const progressBefore = c.diagnosticObservationCapacitySnapshot().recovery.progressRevision
+		for (let i = 0; i < TOTAL; i += 1) {
+			const before = c.computeObservationUsed()
+			const result = c.consumeTerminalReceipt({
 				jobId: `J-${i}`,
 				sessionId: OWNER.sessionId,
 				taskId: OWNER.taskId,
 			})
-			if (fallback.kind === "not_present") missing.push(`J-${i}`)
+			// The EXACT expected result classification: the first
+			// `PRIMARY` facts are backed by the primary store, the rest
+			// by the secondary (capacity-drop) store.
+			const secondary = i >= PRIMARY
+			expect(result.kind).toBe(secondary ? "capacity_drop" : "resolved")
+			if (result.kind === "resolved" || result.kind === "capacity_drop") {
+				expect(result.receipt.jobId).toBe(`J-${i}`)
+				expect(result.receipt.terminalState).toBe("exited")
+				expect(result.receipt.exitCode).toBe(0)
+			}
+			// Occupancy decreases by EXACTLY one per authorized settlement.
+			expect(c.computeObservationUsed()).toBe(before - 1)
 		}
-		expect(missing).toEqual([])
+
+		// Every representation returns to baseline.
+		const after = c.diagnosticObservationCapacitySnapshot()
+		expect(after.capacity.used).toBe(0)
+		expect(after.representations.primaryReceipts).toBe(0)
+		expect(after.representations.secondaryReceipts).toBe(0)
+		expect(after.representations.reservedMarkers).toBe(0)
+		expect(after.representations.heldTerminalResults).toBe(0)
+		expect(after.reservations.attached).toBe(0)
+		expect(after.reservations.unattached).toBe(0)
+		// The progress revision advanced EXACTLY 256 times.
+		expect(after.recovery.progressRevision - progressBefore).toBe(TOTAL)
+
+		// A settled held notification must NOT recreate an obligation nor
+		// dispatch a redundant wake when the owner's held batch is flushed.
+		h.setPolicy("drained")
+		admitNotify(c, "J-AFTER")
+		await terminalize(c, "J-AFTER")
+		await new Promise((r) => setImmediate(r))
+		expect(h.dispatchCount()).toBe(1)
+		expect(h.dispatches[0]?.jobId).toBe("J-AFTER")
+		expect(c.computeObservationUsed()).toBe(1)
+
+		// Subsequent admission succeeds.
+		expect(c.tryReserveObservationCapacity({ owner: OWNER }).kind).toBe("reserved")
 	})
 })
 

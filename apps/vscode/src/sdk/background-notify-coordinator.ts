@@ -2045,6 +2045,35 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P0):
+	 *
+	 * Drop the HELD notification of a settled obligation.
+	 *
+	 * A `held` terminal verdict parks the terminal notification in
+	 * `heldTerminalResults` until the owner's next drain flushes the
+	 * batch. If the obligation was already SETTLED (the owner observed
+	 * the terminal fact through the canonical `command_status` path),
+	 * that parked notification is stale: flushing it later would
+	 * dispatch a REDUNDANT wake for a job whose fact the owner has
+	 * already observed, and would re-create an obligation that no
+	 * longer exists.
+	 *
+	 * The removal is scoped to the settled job identity and never
+	 * touches a sibling's notification.
+	 */
+	private releaseSettledHeldNotification(jobId: string): void {
+		for (const [ownerK, list] of this.heldTerminalResults) {
+			const filtered = list.filter((held) => held.jobId !== jobId)
+			if (filtered.length === list.length) continue
+			if (filtered.length === 0) {
+				this.heldTerminalResults.delete(ownerK)
+			} else {
+				this.heldTerminalResults.set(ownerK, filtered)
+			}
+		}
+	}
+
+	/**
 	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
 	 *
 	 * The SINGLE authoritative credit-release path.
@@ -2072,6 +2101,7 @@ export class BackgroundNotifyCoordinator {
 		this.notificationMarkers.delete(jobId)
 		this.nonNotifyTerminalObservations.delete(jobId)
 		this.releaseSettledObligationRepresentations(jobId)
+		this.releaseSettledHeldNotification(jobId)
 		if (this.outstandingObligationIdentities().size < before) {
 			this.capacityProgressRevision += 1
 		}
@@ -3000,7 +3030,25 @@ export class BackgroundNotifyCoordinator {
 					taskId: input.taskId,
 				})
 			}
-			this.capacityDroppedReceipts.delete(input.jobId)
+			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+			// (P0 — SECONDARY_RECEIPT_SETTLEMENT_CONSERVATION_UNPROVEN):
+			// the secondary (capacity-drop) receipt is the SAME kind of
+			// backing slot as the primary one — the owner observed the
+			// terminal fact through this canonical path, so the
+			// obligation is settled and its credit MUST be released.
+			//
+			// The predecessor only deleted the receipt here. The reserved
+			// (in-decision) marker and the attached reservation permit
+			// survived, so the credit stayed outstanding FOREVER: the
+			// budget stayed saturated and a previously refused admission
+			// could never succeed again.
+			//
+			// The secondary branch therefore routes through the SAME
+			// authoritative settlement path as the primary branch
+			// (`settleObligationCredit`), which removes every
+			// representation of the obligation together and advances the
+			// progress revision exactly once per genuine release.
+			this.settleObligationCredit(input.jobId)
 			return { kind: "capacity_drop", receipt: capacityDrop.receipt }
 		}
 		const receipt = this.terminalReceipts.get(input.jobId)
