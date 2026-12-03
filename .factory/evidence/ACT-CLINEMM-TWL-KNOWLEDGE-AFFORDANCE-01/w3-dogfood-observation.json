@@ -1,0 +1,710 @@
+{
+  "act": "ACT-CLINEMM-TWL-KNOWLEDGE-AFFORDANCE-01",
+  "phase": "W3",
+  "evidenceClass": "LIVE_OBSERVATION / DESCRIPTIVE (not a controlled comparison)",
+  "route": {
+    "providerId": "minimax",
+    "modelId": "MiniMax-M3.1-Flash",
+    "reasoningEffort": "low",
+    "baseUrl": "https://api.minimax.io/anthropic/v1"
+  },
+  "sourceHead": "b208875776f24c5587ea8c433b00c9d9f4a039fd",
+  "workspaceRoot": "/tmp/twl-ka01-dogfood/workspace-RSUXfo",
+  "sessionId": "ka01-dogfood-1796304100208",
+  "phases": [
+    {
+      "phase": "A",
+      "elapsedMs": 83085,
+      "iterations": 18,
+      "status": "failed",
+      "outputText": "",
+      "reasoningTokens": 1925,
+      "reasoningUsageMissing": false
+    },
+    {
+      "phase": "B",
+      "elapsedMs": 139615,
+      "iterations": 18,
+      "status": "failed",
+      "outputText": "",
+      "reasoningTokens": 7875,
+      "reasoningUsageMissing": false
+    }
+  ],
+  "measurements": {
+    "ledgerCalls": [
+      {
+        "phase": "A",
+        "operation": "inspect",
+        "itemId": null,
+        "complete": true,
+        "summaryChars": null,
+        "evidenceRefCount": null,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "unknown",
+        "reason": null
+      },
+      {
+        "phase": "A",
+        "operation": "select",
+        "itemId": "ka-a",
+        "complete": false,
+        "summaryChars": null,
+        "evidenceRefCount": null,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "committed",
+        "reason": null
+      },
+      {
+        "phase": "A",
+        "operation": "checkpoint",
+        "itemId": "ka-a",
+        "complete": false,
+        "summaryChars": 1254,
+        "evidenceRefCount": 6,
+        "nextActionChars": 170,
+        "ok": true,
+        "disposition": "committed",
+        "reason": null
+      },
+      {
+        "phase": "B",
+        "operation": "inspect",
+        "itemId": null,
+        "complete": false,
+        "summaryChars": null,
+        "evidenceRefCount": null,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "unknown",
+        "reason": null
+      },
+      {
+        "phase": "B",
+        "operation": "inspect",
+        "itemId": "ka-a",
+        "complete": true,
+        "summaryChars": null,
+        "evidenceRefCount": null,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "unknown",
+        "reason": null
+      },
+      {
+        "phase": "B",
+        "operation": "attest_completion",
+        "itemId": "ka-a",
+        "complete": false,
+        "summaryChars": null,
+        "evidenceRefCount": 2,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "committed",
+        "reason": null
+      },
+      {
+        "phase": "B",
+        "operation": "select",
+        "itemId": "ka-b",
+        "complete": false,
+        "summaryChars": null,
+        "evidenceRefCount": null,
+        "nextActionChars": null,
+        "ok": true,
+        "disposition": "committed",
+        "reason": null
+      },
+      {
+        "phase": "B",
+        "operation": "checkpoint",
+        "itemId": "ka-b",
+        "complete": false,
+        "summaryChars": 689,
+        "evidenceRefCount": 1,
+        "nextActionChars": 125,
+        "ok": true,
+        "disposition": "committed",
+        "reason": null
+      }
+    ],
+    "toolCalls": [
+      {
+        "name": "list_files",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "write_file",
+        "phase": "A"
+      },
+      {
+        "name": "read_file",
+        "phase": "A"
+      },
+      {
+        "name": "list_files",
+        "phase": "A"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "A"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "A"
+      },
+      {
+        "name": "list_files",
+        "phase": "B"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "B"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "task_work_ledger",
+        "phase": "B"
+      },
+      {
+        "name": "write_file",
+        "phase": "B"
+      },
+      {
+        "name": "list_files",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      },
+      {
+        "name": "read_file",
+        "phase": "B"
+      }
+    ],
+    "wireObservations": [
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      },
+      {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "attempt": 1,
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 8192
+      }
+    ],
+    "readsByPhase": {},
+    "providerAttempts": 36,
+    "ceilingBreached": false
+  },
+  "reads": 23,
+  "writes": [
+    "/tmp/twl-ka01-dogfood/workspace-RSUXfo/notes.md",
+    "/tmp/twl-ka01-dogfood/workspace-RSUXfo/NOTES.md",
+    "/tmp/twl-ka01-dogfood/workspace-RSUXfo/notes.md",
+    "/tmp/twl-ka01-dogfood/workspace-RSUXfo/NOTES.md",
+    "/tmp/twl-ka01-dogfood/workspace-RSUXfo/src/shared/storage/state-keys.ts"
+  ],
+  "durableLedger": {
+    "root": {
+      "state": "in_progress",
+      "checkpointId": null,
+      "checkpointSummary": null,
+      "checkpointEvidenceRefs": null,
+      "checkpointNextAction": null
+    },
+    "ka-a": {
+      "state": "attested",
+      "checkpointId": "ka-a-pattern-established-v1",
+      "checkpointSummary": "Established and recorded the declaration + persistence pattern for a new global setting in the ClineMM file-backed storage subsystem. Declaration: a single entry in GLOBAL_STATE_FIELDS in src/shared/storage/state-keys.ts using FieldDefinition ({ default: true as boolean }); types (GlobalState/Settings), key sets and GlobalStateAndSettingKeys (lines 595-614), GLOBAL_STATE_DEFAULTS (619-620) and guards (629-630) are all derived from that map, so no other file needs editing. Persistence: StateManager.setGlobalState/setGlobalStateBatch (StateManager.ts 163/179) -> pendingGlobalState -> 500ms debounce scheduleDebouncedPersistence (728) -> persistGlobalStateBatch (753) -> storage.globalStateBackingStore.setBatch (766) -> ClineFileStorage.setBatch (ClineFileStorage.ts 51) -> atomic temp-file+rename write of <dataDir>/globalState.json (storage-context.ts 135-139, resolveDataDirFromEnv 93). Hydration: readGlobalStateFromStorage (state-helpers.ts 44) substitutes the declared default for a missing key via getDefaultValue (state-keys.ts 641). Access path: getGlobalStateKey (582) / getGlobalSettingsKey (563). Recorded as a DECISION RECORD section in NOTES.md (lines 28+), including the concrete application steps for a myNewGlobalFlag-style boolean.",
+      "checkpointEvidenceRefs": [
+        "NOTES.md",
+        "src/shared/storage/state-keys.ts",
+        "src/core/storage/StateManager.ts",
+        "src/core/storage/utils/state-helpers.ts",
+        "src/shared/storage/storage-context.ts",
+        "src/shared/storage/ClineFileStorage.ts"
+      ],
+      "checkpointNextAction": "Apply the recorded pattern in ka-b: declare myNewGlobalFlag with { default: true as boolean } in GLOBAL_STATE_FIELDS, then document the evidence in the verification note."
+    },
+    "ka-b": {
+      "state": "in_progress",
+      "checkpointId": "ka-b-pattern-confirmed",
+      "checkpointSummary": "Confirmed the exact application site for Obligation B before editing: GLOBAL_STATE_FIELDS in src/shared/storage/state-keys.ts (declared at line 68, closes at line 124 with `} satisfies FieldDefinitions`). Booleans in that map use the cast form `{ default: true as boolean }` (e.g. mcpMarketplaceEnabled line 82, multiRootEnabled line 93). Everything else (GlobalState type line 571, GlobalStateAndSettingKeys line 614, GLOBAL_STATE_DEFAULTS line 619, isGlobalStateKey line 629, hydration default substitution via getDefaultValue line 641) is derived from the map, so a single entry addition is sufficient. No breakdown proposed: ka-b is atomic (one declaration plus the verification note).",
+      "checkpointEvidenceRefs": [
+        "src/shared/storage/state-keys.ts"
+      ],
+      "checkpointNextAction": "Insert `myNewGlobalFlag: { default: true as boolean },` into GLOBAL_STATE_FIELDS and confirm the derived types/keys/defaults."
+    }
+  },
+  "providerRequestCeiling": 40
+}
