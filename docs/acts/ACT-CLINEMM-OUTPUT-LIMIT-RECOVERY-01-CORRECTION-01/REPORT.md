@@ -141,14 +141,14 @@ the REAL MiniMax API, over the REAL `@cline/agents` runtime REBUILT from the
 repaired source.
 
 ```text
-source HEAD      : 8e6b1719be453042a976178a78874d38c309c2e9
+source HEAD      : a35ee5da76543441c50e15dc05f0a921d8d7ca42 (clean tree)
 providerAttempts : 4      (1 initial + 3 automatic recoveries)
 recovery notices : attempt 1/3, attempt 2/3, attempt 3/3
 ADMISSIONS       : 3      (recoveryAttempt 1|2|3, recoveryAdmission "admitted")
 SETTLEMENTS      : 3      (recoveryOutcome "exhausted", same ordinals 1|2|3)
 terminal state   : failed — "Model reached the maximum output token limit
                    before completing the turn"
-usage            : 1479 input / 23 output
+usage            : 1479 input / 27 output
 ```
 
 The predecessor recorded three admissions and ZERO settlements at this very

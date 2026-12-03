@@ -1,8 +1,8 @@
 {
   "act": "ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01",
-  "sourceHead": "8e6b1719be453042a976178a78874d38c309c2e9",
-  "sourceHeadShort": "8e6b1719b",
-  "workingTree": "the W0 repair (sdk/packages/agents/src/agent-runtime.ts) and the two new witness files are uncommitted on top of this HEAD",
+  "sourceHead": "a35ee5da76543441c50e15dc05f0a921d8d7ca42",
+  "sourceHeadShort": "a35ee5da7",
+  "workingTree": "clean \u2014 the W0 repair, both new witness files and this ACT directory are committed at this HEAD",
   "producedBy": "apps/vscode/src/dev/preflight/live-output-limit-recovery-probe.ts against the REAL MiniMax API, with the REAL @cline/agents runtime rebuilt from the repaired source",
   "liveProviderObservation": {
     "providerId": "minimax",
@@ -18,7 +18,7 @@
     "terminalError": "Model reached the maximum output token limit before completing the turn",
     "usage": {
       "inputTokens": 1479,
-      "outputTokens": 23,
+      "outputTokens": 27,
       "totalCost": 0
     }
   },
@@ -47,9 +47,9 @@
   },
   "recoveryReports": [
     {
-      "modelRequestId": "model_request_cjdvMY01LP2S2ysrSPr6N",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request_x29QkrDH3ycTTvWvRhnrP",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 1,
       "phase": "started",
       "recoveryAttempt": 1,
@@ -57,13 +57,13 @@
       "recoveryAdmission": "admitted",
       "terminationReason": "max-tokens",
       "inputTokens": 222,
-      "outputTokens": 20,
+      "outputTokens": 24,
       "totalCost": 0
     },
     {
-      "modelRequestId": "model_request_cT2m33GDHf6CBresyRwZn",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request__-Y3npoNgNlAwwaJePxJH",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 2,
       "phase": "exhausted",
       "recoveryAttempt": 1,
@@ -72,13 +72,13 @@
       "recoveryOutcome": "exhausted",
       "terminationReason": "max-tokens",
       "inputTokens": 565,
-      "outputTokens": 21,
+      "outputTokens": 25,
       "totalCost": 0
     },
     {
-      "modelRequestId": "model_request_cT2m33GDHf6CBresyRwZn",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request__-Y3npoNgNlAwwaJePxJH",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 2,
       "phase": "started",
       "recoveryAttempt": 2,
@@ -86,13 +86,13 @@
       "recoveryAdmission": "admitted",
       "terminationReason": "max-tokens",
       "inputTokens": 565,
-      "outputTokens": 21,
+      "outputTokens": 25,
       "totalCost": 0
     },
     {
-      "modelRequestId": "model_request_bZ5mKdYEReCRajAF1VDt_",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request_WQhDjEodMG9q_5B1lQ4MQ",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 3,
       "phase": "exhausted",
       "recoveryAttempt": 2,
@@ -101,13 +101,13 @@
       "recoveryOutcome": "exhausted",
       "terminationReason": "max-tokens",
       "inputTokens": 984,
-      "outputTokens": 22,
+      "outputTokens": 26,
       "totalCost": 0
     },
     {
-      "modelRequestId": "model_request_bZ5mKdYEReCRajAF1VDt_",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request_WQhDjEodMG9q_5B1lQ4MQ",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 3,
       "phase": "started",
       "recoveryAttempt": 3,
@@ -115,13 +115,13 @@
       "recoveryAdmission": "admitted",
       "terminationReason": "max-tokens",
       "inputTokens": 984,
-      "outputTokens": 22,
+      "outputTokens": 26,
       "totalCost": 0
     },
     {
-      "modelRequestId": "model_request_HJiCXOGkhdaYRF3jQ6ieX",
-      "agentId": "agent_dOZsSfM0",
-      "runId": "run_HMDp4IsQ",
+      "modelRequestId": "model_request_LghUekSZ-IP86s_vCXiY6",
+      "agentId": "agent_aja1c-kS",
+      "runId": "run_P0nXP3uY",
       "iteration": 4,
       "phase": "exhausted",
       "recoveryAttempt": 3,
@@ -130,7 +130,7 @@
       "recoveryOutcome": "exhausted",
       "terminationReason": "max-tokens",
       "inputTokens": 1479,
-      "outputTokens": 23,
+      "outputTokens": 27,
       "totalCost": 0
     }
   ]
