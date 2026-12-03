@@ -267,5 +267,8 @@ Cross-task cache reuse: the SAME approved roots served both task identities;
 - The ACT-owned temporary instrumentation (`evidence/recon-probe.ts`,
   `evidence/live-dogfood.ts`) is REMOVED at closure; the captured evidence
   (the JSON receipts and the run log) is retained.
-- The Factory ledger records this ACT as a closed work item with its evidence;
-  the epic board was regenerated once at closure.
+- The Factory ledger records this ACT as a closed, accepted work item with
+  five digest-verified evidence artifacts; the generated epic board was
+  regenerated to match the ledger and its drift check is clean
+  (`OK: generated board matches the canonical ledger`), and
+  `leamas ledger validate` PASSES.
