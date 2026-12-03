@@ -1,0 +1,48 @@
+(node:3539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:3592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3593) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3591) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3597) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3590) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/observation-capacity-conservation01.red.test.ts (6 tests) 10ms
+ ✓ src/sdk/__tests__/observation-capacity-conservation01.test.ts (11 tests) 10ms
+ ✓ src/sdk/__tests__/observation-capacity-recovery01.test.ts (5 tests) 13ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.settlement.test.ts (12 tests) 38ms
+ ✓ src/sdk/__tests__/observation-capacity-stress01.test.ts (2 tests) 20ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.p1.test.ts (13 tests) 20ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.runtime.test.ts (20 tests) 143ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts (20 tests) 342ms
+stderr | src/sdk/__tests__/background-completion-barrier01-correction01.bcb01-c.test.ts > BCB01-C — CORRECTION01 — second-conjunct enforcement > notify=true consumption barrier > BCB-13: 4 notify=true terminals + 0 consumed → HELD (second conjunct)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/background-completion-barrier01-correction01.bcb01-c.test.ts (8 tests) 24ms
+ ✓ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts (5 tests) 710ms
+       ✓ BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit  437ms
+
+ Test Files  10 passed (10)
+      Tests  102 passed (102)
+   Start at  19:41:14
+   Duration  7.60s (transform 31.59s, setup 54.50s, import 5.24s, tests 1.33s, environment 2ms)
+

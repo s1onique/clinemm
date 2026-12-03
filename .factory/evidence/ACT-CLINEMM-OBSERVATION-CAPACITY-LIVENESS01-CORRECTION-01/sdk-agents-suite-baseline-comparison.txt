@@ -1,0 +1,85 @@
+COMMAND: cd sdk/packages/agents && bun run test
+BASELINE: predecessor subject 5798e1e260491782428ac75dfe8a8d1d3e01fdf1 (sdk/packages/agents/src/agent-runtime.ts + sdk/packages/shared/src/agents/recovery/types.ts restored, dist rebuilt, suite re-run)
+CURRENT:  subject 862d17c3fbdfa143f2ee0bfb51e0a28937355e0e
+RESULT: 39 failing test names at baseline and 39 at current; the sorted failing-test-name sets are IDENTICAL (diff empty).
+BASELINE FAILING TEST NAMES:
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R1: a provider exception retains the error identity and the request correlation
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R2: a controlled runtime stop is distinguishable from an explicit cancellation
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R3: an explicit cancellation retains its ORIGIN and is not misclassified as a provider failure
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R5: a mid-stream failure is a stream error and fabricates no finish reason
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E10: a DENIED approval records the attempt with executionInvoked=false
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E10b: an AUTHORIZED edit reports exactly ONE attempt
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E11: a shell-command edit produces NO native-editor attribution
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E12: the same filename in different sessions stays isolated
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E13b: with NO sink attached the tool still runs and nothing is recorded
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E14: the recorded attempt never exposes the path or the text
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E14b: a sink that echoes the path back cannot leak it
+src/agent-runtime.hub-trace-cardinality-discriminator.c2-4-fork-upstream-corr01.test.ts > C2 D3: trace coverage, identity, ordering and cardinality under the upstream hub filter > records every boundary exactly once, in order, with intact identity
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C07: with tracing OFF the tool-start boundary and the tool execution are NOT separated by a microtask suspension
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C08: with tracing OFF the tool execution is the FIRST observable event, exactly as with NO sink at all
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C09: with tracing ON the fingerprint IS requested and IS recorded on the boundary
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C10: a sink WITHOUT the enablement signal keeps the original (awaited) behavior
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > T03: a real model request produces a correctly correlated trace record
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > T04: tool start and finish match by tool-call identity
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.1: the first event is observed EXACTLY ONCE per request
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.2: an empty / no-token response produces NO first-token observation
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.3: a TOOL-CALL-ONLY response produces NO first-token observation
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.6: concurrent requests with DIFFERENT identities do not cross-attribute
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.8: the streamed output is CONSERVED — the observation changes nothing
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.1: the first-text boundary is named for what it MEASURES
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.2: a REASONING-first request produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.3: a TOOL-CALL-ONLY request produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.4: an EMPTY text delta produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.5: the server-side TTFT is recorded as explicitly UNAVAILABLE
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.6: the first-text observation remains metadata-only
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > derives messageModelInfo from providerId/modelId so assistant messages carry model tags
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > forwards abort() to the active AgentRuntime
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > prefers an explicit messageModelInfo over the derived provider/model
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > rebinds existing subscribers when restore() replaces the runtime
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T2: the provider dispatch and the provider usage join to the SAME preparation identity
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T4: the preparation identity is bound to the PREPARED REQUEST, never to an attempt
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T5: a beforeModel mutation changes the final projection fingerprint
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T6: the actual provider usage joins to the CORRECT attempt, not the nearest timestamp
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T7: missing provider usage stays UNAVAILABLE — never zero
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T8: cache token accounting does not double-count
+
+CURRENT FAILING TEST NAMES:
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R1: a provider exception retains the error identity and the request correlation
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R2: a controlled runtime stop is distinguishable from an explicit cancellation
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R3: an explicit cancellation retains its ORIGIN and is not misclassified as a provider failure
+src/agent-runtime.abort-cause-retention.red01.test.ts > ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01 — RED > R5: a mid-stream failure is a stream error and fabricates no finish reason
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E10: a DENIED approval records the attempt with executionInvoked=false
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E10b: an AUTHORIZED edit reports exactly ONE attempt
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E11: a shell-command edit produces NO native-editor attribution
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E12: the same filename in different sessions stays isolated
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E13b: with NO sink attached the tool still runs and nothing is recorded
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E14: the recorded attempt never exposes the path or the text
+src/agent-runtime.edit-efficiency-trace01.test.ts > AgentRuntime edit-efficiency trace > E14b: a sink that echoes the path back cannot leak it
+src/agent-runtime.hub-trace-cardinality-discriminator.c2-4-fork-upstream-corr01.test.ts > C2 D3: trace coverage, identity, ordering and cardinality under the upstream hub filter > records every boundary exactly once, in order, with intact identity
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C07: with tracing OFF the tool-start boundary and the tool execution are NOT separated by a microtask suspension
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C08: with tracing OFF the tool execution is the FIRST observable event, exactly as with NO sink at all
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C09: with tracing ON the fingerprint IS requested and IS recorded on the boundary
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > C10: a sink WITHOUT the enablement signal keeps the original (awaited) behavior
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > T03: a real model request produces a correctly correlated trace record
+src/agent-runtime.model-behavior-trace.test.ts > AgentRuntime model behavior trace > T04: tool start and finish match by tool-call identity
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.1: the first event is observed EXACTLY ONCE per request
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.2: an empty / no-token response produces NO first-token observation
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.3: a TOOL-CALL-ONLY response produces NO first-token observation
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.6: concurrent requests with DIFFERENT identities do not cross-attribute
+src/agent-runtime.provider-first-event.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / provider event availability > C3.8: the streamed output is CONSERVED — the observation changes nothing
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.1: the first-text boundary is named for what it MEASURES
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.2: a REASONING-first request produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.3: a TOOL-CALL-ONLY request produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.4: an EMPTY text delta produces NO first-text observation
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.5: the server-side TTFT is recorded as explicitly UNAVAILABLE
+src/agent-runtime.provider-first-text-classification.correction01.test.ts > ACT-CLINEMM-ROUND-C-TRACE-QUAL01 CORRECTION01 / timing classification > C3C.6: the first-text observation remains metadata-only
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > derives messageModelInfo from providerId/modelId so assistant messages carry model tags
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > forwards abort() to the active AgentRuntime
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > prefers an explicit messageModelInfo over the derived provider/model
+src/agent-runtime.provider-form.test.ts > AgentRuntime (provider-form config + Agent alias) > rebinds existing subscribers when restore() replaces the runtime
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T2: the provider dispatch and the provider usage join to the SAME preparation identity
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T4: the preparation identity is bound to the PREPARED REQUEST, never to an attempt
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T5: a beforeModel mutation changes the final projection fingerprint
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T6: the actual provider usage joins to the CORRECT attempt, not the nearest timestamp
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T7: missing provider usage stays UNAVAILABLE — never zero
+src/agent-runtime.token-evidence-capture01.test.ts > ACT-CLINEMM-COMPACTION-TOKEN-EVIDENCE-CAPTURE01 — runtime correlation > T8: cache token accounting does not double-count

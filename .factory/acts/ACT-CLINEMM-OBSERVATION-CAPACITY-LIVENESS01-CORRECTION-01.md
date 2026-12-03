@@ -180,8 +180,8 @@ No assertion-level regression was introduced by this ACT's production changes.
 
 | Field | Value |
 |---|---|
-| SUBJECT_HEAD | `5798e1e260491782428ac75dfe8a8d1d3e01fdf1` (the commit that carries this ACT's production and witness delta) |
-| SUBJECT_TREE | `b0450e466cc39441886bcd8ad06a5755e37c4edb` |
+| SUBJECT_HEAD | `862d17c3fbdfa143f2ee0bfb51e0a28937355e0e` (the commit that carries this ACT's production and witness delta, INCLUDING the CORRECTION-01 residual repair — see §10) |
+| SUBJECT_TREE | `453213386b66a51d17a7c0fc1e2e32593ff6d07f` |
 | PRODUCTION FILES | `sdk/packages/shared/src/agents/recovery/types.ts`, `sdk/packages/core/src/extensions/tools/definitions.ts`, `sdk/packages/agents/src/agent-runtime.ts`, `apps/vscode/src/sdk/background-notify-coordinator.ts`, `apps/vscode/src/sdk/vscode-run-commands-tool.ts`, `apps/vscode/src/sdk/completion-incident-bundle-runtime.ts` |
 | WITNESS FILES | `apps/vscode/src/sdk/__tests__/observation-capacity-correction01.{runtime,settlement,p1,discriminators}.test.ts`, `apps/vscode/src/sdk/__tests__/observation-capacity-{conservation01,conservation01.red,recovery01,stress01}.test.ts` |
 | CONFIG | `apps/vscode/tsconfig.json` (excludes the two SDK-source-importing witnesses from the base typecheck, the established pattern) |
@@ -205,17 +205,24 @@ disposition.
 
 ## 8. Terminal disposition
 
-**`PARTIAL_CAUSAL_REPAIR`** — selected because the load-bearing P0 is closed at
-the source level, but the ACT's own qualification bar is not fully met:
+**`OBSERVATION_CAPACITY_SOURCE_QUALIFIED_LIVE_PENDING`** — the load-bearing P0
+is closed at the source level AND the CORRECTION-01 residual P0
+(`SECONDARY_RECEIPT_SETTLEMENT_CONSERVATION_UNPROVEN`) is closed by executable
+evidence; native live qualification (VSIX packaging, installation, dogfood)
+remains operator-owned and outstanding (see §10).
 
 - The load-bearing P0 is closed by executable evidence: the typed
   observation-capacity condition now reaches the runtime control authority
   (R1.1/R1.2/R1.3 GREEN), the unchanged-state guard escalates an actionable
   state to blocked (R2.2 GREEN), and the canonical observation now releases the
   credit it consumed (Q03 GREEN).
-- `OBSERVATION_CAPACITY_SOURCE_QUALIFIED_LIVE_PENDING` is NOT claimed: native
-  live qualification (VSIX packaging, installation, dogfood) is delegated to the
-  operator and was NOT executed by this ACT.
+- The CORRECTION-01 residual P0 is closed by executable evidence: the SECONDARY
+  (capacity-drop) receipt is now reclaimed through the SAME authoritative
+  settlement path as the primary receipt (Q08 at the PRODUCTION capacity of
+  256, GREEN), and the bounded P1 corrections are witnessed (P1.8..P1.13).
+- Native live qualification (VSIX packaging, installation, dogfood) is NOT
+  claimed by this ACT: it is delegated to the operator and was NOT executed
+  here.
 - The original incident's complete causal identity is still not claimed.
 
 ### Limitations and reopen conditions
@@ -254,3 +261,73 @@ operator's step.
    terminal facts, (c) the observation budget recovers after the owner observes
    its facts, and (d) the exported incident bundle carries
    `observation-capacity.json` with the real capacity and recovery state.
+
+---
+
+## 10. CORRECTION-01 — residual correction and qualification receipts
+
+**Authorization:** C1: GO for the residual correction only. The predecessor
+subject `5798e1e260491782428ac75dfe8a8d1d3e01fdf1` is preserved; the qualified
+runtime-control repair, the acknowledgement-based settlement, the source
+identity and every existing useful witness are preserved verbatim.
+
+**Blocker closed:** `SECONDARY_RECEIPT_SETTLEMENT_CONSERVATION_UNPROVEN`.
+
+### 10.1 The residual defect (RED, then repaired)
+
+The strengthened Q08 witness saturates the REAL production observation capacity
+(256 = 128 primary + 128 secondary receipts) instead of a scaled-down
+stand-in. Against the corrected subject it failed at the FIRST secondary
+settlement with `expected 128 to be 127` — the secondary `capacityDroppedReceipts`
+branch of `consumeTerminalReceipt()` deleted its receipt directly, so the
+reserved (in-decision) marker and the attached reservation permit survived: the
+credit stayed outstanding FOREVER, the budget stayed saturated and a previously
+refused admission could never succeed again.
+
+**Repair:** the secondary branch now routes through the SAME authoritative
+settlement path (`settleObligationCredit`) as the primary branch, and a new
+`releaseSettledHeldNotification()` drops the settled job's parked held
+notification so a later drain cannot recreate an obligation or dispatch a
+redundant wake. The owner guard and the terminal-evidence conservation
+invariants are unchanged.
+
+### 10.2 The bounded P1 corrections
+
+| Correction | Witness |
+|---|---|
+| The recovery-availability revision is propagated consistently across the runtime control boundary (`AgentRuntimeControlCondition.recoveryRevision`; the runtime control authority compares it, so a changed recovery revision is progress and is NOT escalated to blocked; the run-commands tool's unchanged-refusal check now requires BOTH revisions to be unchanged) | P1.11 |
+| The availability revision advances only on GENUINE availability changes — including the FIRST secondary receipt, and NOT on a repeated terminal event or a duplicate settlement | P1.8, P1.9, P1.10 |
+| The existing consolidated diagnostic export obtains FRESH state from the live coordinator (and explicitly reports unavailable when there is none) instead of relying on a hand-published snapshot | P1.13 (discriminator: live state 7/2 vs the previously published 4/1) |
+| The foreign OWNER count is distinguished from the foreign OBLIGATION occupancy | P1.12 |
+
+No new scheduler, telemetry subsystem, public tool or generalized ledger was
+introduced.
+
+### 10.3 Qualification gates (executed against the qualified subject)
+
+| Gate | Command | Result | Receipt |
+|---|---|---|---|
+| Strengthened saturation + settlement + runtime-control + P1 + conservation/recovery/stress + HTEC/BCB witnesses | `bunx vitest run <the 10 files>` in `apps/vscode` | **102 passed / 10 files** | `.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses.txt` |
+| Canonical typecheck | `bun run check-types` in `apps/vscode` | **exit 0** (0 `error TS` lines) | `.../canonical-typecheck.txt` |
+| Scoped lint | `bun run lint` in `apps/vscode` | **exit 0** (3499 files checked, no findings) | `.../scoped-lint.txt` |
+| SDK agents suite | `bun run test` in `sdk/packages/agents` | 39 failed / 712 passed — the failing-test-name set is **IDENTICAL** to the predecessor subject `5798e1e26…` (verified by restoring that subject's `agent-runtime.ts` + `recovery/types.ts`, rebuilding the dist, re-running and diffing the sorted failing-test-name sets). Pre-existing; in tracing/provider/token-evidence suites unrelated to observation capacity. | `.../sdk-agents-suite-baseline-comparison.txt` |
+
+The `@cline/shared` and `@cline/agents` dist bundles were rebuilt so the
+cross-package contract change is effective for the extension build.
+
+### 10.4 Qualified subject (CORRECTION-01)
+
+| Field | Value |
+|---|---|
+| SUBJECT_HEAD | `862d17c3fbdfa143f2ee0bfb51e0a28937355e0e` |
+| SUBJECT_TREE | `453213386b66a51d17a7c0fc1e2e32593ff6d07f` |
+| P0 commit | `ecc788a6ea0970d7e2bfe3f7fdfea77d25acb91f` (secondary receipt reclamation) |
+| P1 commit | `862d17c3fbdfa143f2ee0bfb51e0a28937355e0e` (revision propagation, availability revision, export freshness, foreign-occupancy distinction) |
+| PRODUCTION FILES | `apps/vscode/src/sdk/background-notify-coordinator.ts`, `apps/vscode/src/sdk/vscode-run-commands-tool.ts`, `apps/vscode/src/sdk/completion-incident-bundle-runtime.ts`, `sdk/packages/shared/src/agents/recovery/types.ts`, `sdk/packages/agents/src/agent-runtime.ts` |
+| WITNESS FILES | `apps/vscode/src/sdk/__tests__/observation-capacity-correction01.{discriminators,settlement,runtime,p1}.test.ts` |
+
+### 10.5 Remaining limitations
+
+Packaging and native live qualification (VSIX packaging, installation, dogfood)
+remain **operator-owned** and outstanding; they block a LIVE verdict, not this
+source qualification.
