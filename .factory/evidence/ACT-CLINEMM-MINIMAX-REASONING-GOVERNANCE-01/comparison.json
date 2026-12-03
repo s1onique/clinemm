@@ -1,0 +1,231 @@
+{
+  "act": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01",
+  "entry_head": "31c1b59a614464e8951fe3f48c8f05a29cb791a1",
+  "subject_head": "2b416aa1dae48a342d5cd2215eb9405d9bcb1a10",
+  "production_delta": "NONE (no tracked source file changed)",
+  "evidence_labels": {
+    "wire_matrix": "REAL_PRODUCTION_SEAM (SYNTHETIC input)",
+    "arm_experiment": "LIVE (SYNTHETIC input)",
+    "context_probe": "LIVE (SYNTHETIC input)",
+    "provider_reasoning_tokens": "provider-reported usage",
+    "provider_reasoning_bytes": "observed reasoning bytes (primary reasoning-volume metric)"
+  },
+  "primary_metric": "total elapsed time / executable accepted fixture",
+  "arms": {
+    "A": {
+      "label": "incumbent",
+      "runs": 6,
+      "accepted": 6,
+      "medianReasoningBytes": 0,
+      "medianProviderThinkingBytes": 0,
+      "medianProviderThinkingTokens": 65.5,
+      "medianFirstValidToolCallMs": 2287.5,
+      "medianDurationMs": 4351,
+      "medianOutputTokens": 141,
+      "providerRequests": 12
+    },
+    "B": {
+      "label": "omitted",
+      "runs": 6,
+      "accepted": 5,
+      "medianReasoningBytes": 0,
+      "medianProviderThinkingBytes": 0,
+      "medianProviderThinkingTokens": 55,
+      "medianFirstValidToolCallMs": 1732.5,
+      "medianDurationMs": 4020.5,
+      "medianOutputTokens": 131.5,
+      "providerRequests": 12
+    },
+    "C": {
+      "label": "explicit low",
+      "runs": 2,
+      "accepted": 2,
+      "medianReasoningBytes": 96.5,
+      "medianProviderThinkingBytes": 96.5,
+      "medianProviderThinkingTokens": 39,
+      "medianFirstValidToolCallMs": 1734,
+      "medianDurationMs": 3329,
+      "medianOutputTokens": 153,
+      "providerRequests": 4
+    },
+    "D": {
+      "label": "explicit medium",
+      "runs": 6,
+      "accepted": 6,
+      "medianReasoningBytes": 204.5,
+      "medianProviderThinkingBytes": 204.5,
+      "medianProviderThinkingTokens": 88,
+      "medianFirstValidToolCallMs": 1836,
+      "medianDurationMs": 3076,
+      "medianOutputTokens": 115,
+      "providerRequests": 12
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 6,
+      "accepted": 6,
+      "medianReasoningBytes": 546.5,
+      "medianProviderThinkingBytes": 546.5,
+      "medianProviderThinkingTokens": 246,
+      "medianFirstValidToolCallMs": 2996,
+      "medianDurationMs": 4902,
+      "medianOutputTokens": 133,
+      "providerRequests": 12
+    }
+  },
+  "f2_only": {
+    "A": {
+      "runs": 13,
+      "accepted": 12,
+      "medianProviderThinkingTokens": 82.5,
+      "medianReasoningBytes": 409,
+      "medianDurationMs": 4540,
+      "medianFirstValidToolCallMs": 2402
+    },
+    "B": {
+      "runs": 13,
+      "accepted": 12,
+      "medianProviderThinkingTokens": 82.5,
+      "medianReasoningBytes": 409,
+      "medianDurationMs": 4540,
+      "medianFirstValidToolCallMs": 2402
+    },
+    "C": {
+      "runs": 13,
+      "accepted": 12,
+      "medianProviderThinkingTokens": 82.5,
+      "medianReasoningBytes": 409,
+      "medianDurationMs": 4540,
+      "medianFirstValidToolCallMs": 2402
+    },
+    "D": {
+      "runs": 13,
+      "accepted": 12,
+      "medianProviderThinkingTokens": 82.5,
+      "medianReasoningBytes": 409,
+      "medianDurationMs": 4540,
+      "medianFirstValidToolCallMs": 2402
+    },
+    "E": {
+      "runs": 13,
+      "accepted": 12,
+      "medianProviderThinkingTokens": 82.5,
+      "medianReasoningBytes": 409,
+      "medianDurationMs": 4540,
+      "medianFirstValidToolCallMs": 2402
+    }
+  },
+  "f2_only_context_scale": {
+    "A": {
+      "runs": 6,
+      "accepted": 6,
+      "medianProviderThinkingTokens": 45.0,
+      "medianReasoningBytes": 126.0,
+      "medianDurationMs": 7727.5,
+      "medianFirstValidToolCallMs": 5153.5
+    },
+    "E": {
+      "runs": 6,
+      "accepted": 6,
+      "medianProviderThinkingTokens": 45.0,
+      "medianReasoningBytes": 126.0,
+      "medianDurationMs": 7727.5,
+      "medianFirstValidToolCallMs": 5153.5
+    }
+  },
+  "wire_equivalence": {
+    "A_vs_C": "arm A (persisted effort=low) and arm C (explicit low) serialize IDENTICAL bodies: {wireThinkingMode:adaptive, wireOutputConfigEffort:low, wireOutputTokenLimit:32768}; verified once, observations reused per the ACT"
+  },
+  "primary_metric_value": {
+    "A": 725.17,
+    "B": 804.1,
+    "C": 1664.5,
+    "D": 512.67,
+    "E": 817.0
+  },
+  "comparisons": [
+    {
+      "comparison": "incumbent(A) -> explicit low(C)",
+      "from_arm": "A",
+      "to_arm": "C",
+      "metric": "medianProviderThinkingTokens",
+      "from_value": 65.5,
+      "to_value": 39,
+      "reduction_pct": 40.46
+    },
+    {
+      "comparison": "omitted(B) -> explicit low(C)",
+      "from_arm": "B",
+      "to_arm": "C",
+      "metric": "medianProviderThinkingTokens",
+      "from_value": 55,
+      "to_value": 39,
+      "reduction_pct": 29.09
+    },
+    {
+      "comparison": "low(C) -> medium(D)",
+      "from_arm": "C",
+      "to_arm": "D",
+      "metric": "medianProviderThinkingTokens",
+      "from_value": 39,
+      "to_value": 88,
+      "reduction_pct": -125.64
+    },
+    {
+      "comparison": "low(C) -> max(E)",
+      "from_arm": "C",
+      "to_arm": "E",
+      "metric": "medianProviderThinkingTokens",
+      "from_value": 39,
+      "to_value": 246,
+      "reduction_pct": -530.77
+    },
+    {
+      "comparison": "low(C) -> max(E) reasoning bytes",
+      "from_arm": "C",
+      "to_arm": "E",
+      "metric": "medianReasoningBytes",
+      "from_value": 96.5,
+      "to_value": 546.5,
+      "reduction_pct": -466.32
+    },
+    {
+      "comparison": "low(C) -> max(E) latency",
+      "from_arm": "C",
+      "to_arm": "E",
+      "metric": "medianDurationMs",
+      "from_value": 3329,
+      "to_value": 4902,
+      "reduction_pct": -47.25
+    },
+    {
+      "comparison": "low(C) -> max(E) time-to-first-valid-tool-call",
+      "from_arm": "C",
+      "to_arm": "E",
+      "metric": "medianFirstValidToolCallMs",
+      "from_value": 1734,
+      "to_value": 2996,
+      "reduction_pct": -72.78
+    }
+  ],
+  "totalProviderRequests": {
+    "primary_matrix": 52,
+    "context_scale_probe": 12,
+    "total": 64,
+    "cap": 96,
+    "withinCap": true
+  },
+  "failed_and_exhausted_runs_reported_separately": [
+    {
+      "arm": "B",
+      "fixture": "F2",
+      "repetition": 3,
+      "outcome": "FAILED the executable architectural conservation check",
+      "note": "reported separately, not silently excluded"
+    }
+  ],
+  "output_exhaustion": {
+    "observed": false,
+    "evidence": "no run reached its output ceiling; median output tokens 136 (low) and 251 (max) against max_tokens=32768; no stop_reason indicated exhaustion"
+  }
+}

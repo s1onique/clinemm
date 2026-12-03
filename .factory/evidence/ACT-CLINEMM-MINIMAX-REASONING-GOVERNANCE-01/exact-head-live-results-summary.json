@@ -1,0 +1,68 @@
+{
+  "persistedIncumbentEffort": "low",
+  "persistedIncumbentEnabled": true,
+  "commonMaxOutputTokens": 32768,
+  "repetitions": 1,
+  "armRepetitionOverrides": {
+    "C": 1
+  },
+  "totalProviderRequests": 4,
+  "summary": [
+    {
+      "arm": "A",
+      "label": "incumbent",
+      "runs": 1,
+      "accepted": 1,
+      "medianReasoningBytes": 110,
+      "medianProviderThinkingBytes": 110,
+      "medianProviderThinkingTokens": 23,
+      "medianReasoningTokens": 23,
+      "medianFirstValidToolCallMs": 2725,
+      "medianDurationMs": 4503,
+      "medianOutputTokens": 185,
+      "providerRequests": 2
+    },
+    {
+      "arm": "E",
+      "label": "explicit max",
+      "runs": 1,
+      "accepted": 1,
+      "medianReasoningBytes": 0,
+      "medianProviderThinkingBytes": 0,
+      "medianProviderThinkingTokens": null,
+      "medianReasoningTokens": null,
+      "medianFirstValidToolCallMs": 2550,
+      "medianDurationMs": 4897,
+      "medianOutputTokens": 223,
+      "providerRequests": 2
+    }
+  ],
+  "runs": [
+    {
+      "arm": "A",
+      "fixture": "F2",
+      "repetition": 1,
+      "correct": true,
+      "reasoningBytes": 110,
+      "providerThinkingBytes": 110,
+      "providerThinkingTokens": 23,
+      "firstValidToolCallMs": 2725,
+      "durationMs": 4503,
+      "outputTokens": 185,
+      "providerRequests": 2
+    },
+    {
+      "arm": "E",
+      "fixture": "F2",
+      "repetition": 1,
+      "correct": true,
+      "reasoningBytes": 0,
+      "providerThinkingBytes": 0,
+      "providerThinkingTokens": null,
+      "firstValidToolCallMs": 2550,
+      "durationMs": 4897,
+      "outputTokens": 223,
+      "providerRequests": 2
+    }
+  ]
+}
