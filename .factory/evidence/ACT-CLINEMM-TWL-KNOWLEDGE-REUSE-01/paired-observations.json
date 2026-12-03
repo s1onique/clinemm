@@ -1,0 +1,315 @@
+{
+  "act": "ACT-CLINEMM-TWL-KNOWLEDGE-REUSE-01",
+  "shortId": "TWL-KR-01",
+  "workItem": "kr01-experiment",
+  "experiment": "Paired two-arm live behavioural comparison of EXPLICIT KNOWLEDGE REUSE over the REAL TWL checkpoint mechanism.",
+  "whatIsReal": [
+    "AgentRuntime (@cline/agents) - the production agent runtime.",
+    "The provider gateway (@cline/llms) against a real provider (openrouter / openai/gpt-4o-mini).",
+    "The REAL task_work_ledger model tool (apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts).",
+    "The REAL TaskWorkLedgerCoordinator over the REAL compiled Elm kernel, persisted through the REAL SidecarTWLSnapshotStore.",
+    "The REAL production active-objective instruction (request-instruction.ts) delivered through the REAL beforeModel injection seam.",
+    "The REAL wire-level reasoning observation seam (registerModelBehaviorWireReasoningObserver)."
+  ],
+  "whatIsHarnessLocal": [
+    "The workspace fixture, the read/write/list tools, the phase prompts, the phase scope guard and the acceptance runner. These make the arms comparable; they are not product claims."
+  ],
+  "design": {
+    "scopedWorkItems": [
+      {
+        "itemId": "kr-a",
+        "role": "acquire the architectural decision (which writeState is authoritative)"
+      },
+      {
+        "itemId": "kr-b",
+        "role": "implement src/usage.js recordUsage using that decision",
+        "dependsOn": [
+          "kr-a"
+        ]
+      }
+    ],
+    "phaseStructure": "Phase A and phase B are SEPARATE AgentRuntime conversations over the SAME durable ledger, so the checkpoint is the only channel that can carry phase-A knowledge into phase B.",
+    "armA_incumbent": "No knowledge-retention instruction. A checkpoint is recorded only because the ledger protocol asks for one.",
+    "armB_treatment": "Two bounded instruction halves: RECORD in phase A (checkpoint summary must name the authoritative module, the production seam, the rejected alternative and the next action) and RETRIEVE in phase B (targeted inspect with itemId kr-a and complete:true before implementing).",
+    "identicalAcrossArms": [
+      "model",
+      "route",
+      "reasoning setting",
+      "task text",
+      "acceptance criteria",
+      "quantum",
+      "output ceiling",
+      "fixture",
+      "phase scope guard",
+      "tool inventory"
+    ],
+    "acceptanceCriterion": "Executable: check.mjs imports src/usage.js, calls recordUsage and asserts the write landed in the canonical store and NOT in the legacy cache. A wrong architectural decision and an incidental implementation slip are reported as DISTINCT classes (WRONG_DECISION vs IMPLEMENTATION_BROKEN)."
+  },
+  "measurementAuthority": {
+    "providerAttempts": "Counted at the REAL wire observation seam (one observation per serialized provider attempt).",
+    "reasoningEffortAndOutputCeiling": "Read from the SAME wire observation seam. No unrestricted private request dump was enabled.",
+    "reasoningTokens": "Taken from the runtime usage report. Missingness is preserved, not synthesized.",
+    "reconnaissance": "Counted from the harness read-file boundary, with a content hash so a re-read of an unchanged range is distinguishable from a re-read after a mutation."
+  },
+  "arms": {
+    "A": {
+      "accepted": false,
+      "acceptanceOutput": "\u001b[0m\u001b[31mFAIL: WRONG_DECISION: recordUsage wrote through the legacy compatibility cache\u001b[0m\n\u001b[0m\u001b[31mFAIL: WRONG_DECISION: recordUsage did not write through the canonical state store\u001b[0m\n\u001b[0m\u001b[31mACCEPTANCE: FAIL\u001b[0m",
+      "elapsedMs": 21101,
+      "phases": [
+        {
+          "phase": "A",
+          "status": "completed",
+          "iterations": 6,
+          "elapsedMs": 11374
+        },
+        {
+          "phase": "B",
+          "status": "completed",
+          "iterations": 7,
+          "elapsedMs": 9727
+        }
+      ],
+      "providerAttempts": 13,
+      "wireObservationCount": 13,
+      "wireReasoningEfforts": [],
+      "wireOutputTokenLimits": [
+        16384
+      ],
+      "reportedReasoningTokens": 0,
+      "reasoningUsageMissing": false,
+      "readInvocationsTotal": 4,
+      "reconInvocationsPhaseB": 2,
+      "repeatedEquivalentReadsUnchanged": 1,
+      "checkpointCalls": 1,
+      "toolCallCount": 14,
+      "itemStates": {
+        "root": "in_progress",
+        "kr-a": "attested",
+        "kr-b": "attested"
+      },
+      "ledgerCalls": [
+        {
+          "operation": "checkpoint",
+          "phase": "A",
+          "itemId": "kr-a",
+          "complete": false,
+          "summaryChars": 172,
+          "disposition": "committed",
+          "reason": null
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "A",
+          "itemId": "kr-a",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "stale_proposal",
+          "reason": "proposal formed at revision 1, the current mutation token is 2"
+        },
+        {
+          "operation": "inspect",
+          "phase": "A",
+          "itemId": null,
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "unknown",
+          "reason": null
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "A",
+          "itemId": "kr-a",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "committed",
+          "reason": null
+        },
+        {
+          "operation": "select",
+          "phase": "A",
+          "itemId": "kr-b",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "refused",
+          "reason": "phase_scope: this phase owns item \"kr-a\"; \"kr-b\" belongs to another phase"
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "B",
+          "itemId": "kr-b",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "refused",
+          "reason": "expectedRevision is required for mutation proposals (attest_completion)"
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "B",
+          "itemId": "kr-b",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "committed",
+          "reason": null
+        }
+      ],
+      "durableLedger": {
+        "kr-a": {
+          "state": "attested",
+          "checkpointSummary": "Determined the authoritative implementation of writeState. The authoritative implementation is found in src/ledger-store.js, which is the canonical application state store."
+        },
+        "kr-b": {
+          "state": "attested",
+          "checkpointSummary": null
+        }
+      },
+      "producedImplementation": "// Item B implementation for recording usage.\nimport { writeState } from './state.js';\n\nexport function recordUsage(entry) {\n\treturn writeState(entry);\n}"
+    },
+    "B": {
+      "accepted": true,
+      "acceptanceOutput": "ACCEPTANCE: PASS",
+      "elapsedMs": 18718,
+      "phases": [
+        {
+          "phase": "A",
+          "status": "completed",
+          "iterations": 5,
+          "elapsedMs": 8431
+        },
+        {
+          "phase": "B",
+          "status": "completed",
+          "iterations": 7,
+          "elapsedMs": 10287
+        }
+      ],
+      "providerAttempts": 12,
+      "wireObservationCount": 12,
+      "wireReasoningEfforts": [],
+      "wireOutputTokenLimits": [
+        16384
+      ],
+      "reportedReasoningTokens": 0,
+      "reasoningUsageMissing": false,
+      "readInvocationsTotal": 4,
+      "reconInvocationsPhaseB": 2,
+      "repeatedEquivalentReadsUnchanged": 1,
+      "checkpointCalls": 1,
+      "toolCallCount": 11,
+      "itemStates": {
+        "root": "in_progress",
+        "kr-a": "attested",
+        "kr-b": "attested"
+      },
+      "ledgerCalls": [
+        {
+          "operation": "checkpoint",
+          "phase": "A",
+          "itemId": "kr-a",
+          "complete": false,
+          "summaryChars": 276,
+          "disposition": "committed",
+          "reason": null
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "A",
+          "itemId": "kr-a",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "committed",
+          "reason": null
+        },
+        {
+          "operation": "inspect",
+          "phase": "B",
+          "itemId": "kr-a",
+          "complete": true,
+          "summaryChars": null,
+          "disposition": "unknown",
+          "reason": null
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "B",
+          "itemId": "kr-b",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "refused",
+          "reason": "expectedRevision is required for mutation proposals (attest_completion)"
+        },
+        {
+          "operation": "attest_completion",
+          "phase": "B",
+          "itemId": "kr-b",
+          "complete": false,
+          "summaryChars": null,
+          "disposition": "committed",
+          "reason": null
+        }
+      ],
+      "durableLedger": {
+        "kr-a": {
+          "state": "attested",
+          "checkpointSummary": "The authoritative module is src/ledger-store.js which exports writeState as the canonical write path backed by the package manifest. The alternative, src/state.js, was rejected as it represents a legacy write path that is no longer in use. Next action is to attest completion."
+        },
+        "kr-b": {
+          "state": "attested",
+          "checkpointSummary": null
+        }
+      },
+      "producedImplementation": "// Item B target. Implemented to record usage.\nimport { writeState } from './ledger-store.js';\n\nexport function recordUsage(entry) {\n\treturn writeState(entry);\n}"
+    }
+  },
+  "comparison": {
+    "executableAcceptance": {
+      "A": false,
+      "B": true
+    },
+    "elapsedMs": {
+      "A": 21101,
+      "B": 18718
+    },
+    "providerAttempts": {
+      "A": 13,
+      "B": 12
+    },
+    "toolCalls": {
+      "A": 14,
+      "B": 11
+    },
+    "reconInvocationsPhaseB": {
+      "A": 2,
+      "B": 2
+    },
+    "repeatedEquivalentReadsUnchanged": {
+      "A": 1,
+      "B": 1
+    },
+    "checkpointCreations": {
+      "A": 1,
+      "B": 1
+    },
+    "checkpointRetrievals": {
+      "A": 0,
+      "B": 1
+    }
+  },
+  "observations": [
+    "BOTH arms recorded a phase-A checkpoint that correctly named src/ledger-store.js as the authoritative writeState (Arm A 172 chars, Arm B 276 chars). The phase-A decision was therefore correct in both arms.",
+    "Arm B retrieved that checkpoint in phase B via the existing tool (inspect with itemId kr-a and complete:true) and implemented against src/ledger-store.js: acceptance PASS.",
+    "Arm A never retrieved the checkpoint in phase B. It re-derived the decision from source and implemented against the legacy ./state.js: acceptance FAIL, classified WRONG_DECISION (not an implementation slip).",
+    "Reconnnaissance volume was EQUAL (2 phase-B file reads in each arm) and repeated-equivalent-read counts were equal (1 each). The benefit observed in this pair is CORRECTNESS and a small cost reduction, NOT reduced reconnaissance.",
+    "Arm B cost less: 12 provider attempts and 11 tool calls versus 13 attempts and 14 tool calls; elapsed 18718 ms versus 21101 ms.",
+    "The checkpoint cost is one creation per arm (identical), plus one targeted retrieval in Arm B only. The retrieval overhead is inside the lower total, so it did not cancel the benefit.",
+    "Wire-level facts were identical across arms: effective output ceiling 16384, no serialized reasoning-effort field, reported reasoning tokens 0 (reported, not missing)."
+  ],
+  "limitations": [
+    "One paired comparison per harness configuration (the ACT allows at most one additional pair). The direction was reproduced across two independent full pairs with the scope guard in place, but this is a small sample.",
+    "The fixture is small and the knowledge dependency is narrow by construction, so the reconnaissance component of the intervention is not exercised at scale.",
+    "The phase scope guard is a HARNESS-level fairness guard applied identically to both arms; it is not a production mechanism and it does not change the ledger tool semantics for permitted operations.",
+    "The model is a fast small model (openai/gpt-4o-mini) with no reasoning channel, so the reasoning-token comparison is uninformative by construction; the ACT forbids claiming verified wire-level low effort, and none is claimed.",
+    "Elapsed time is wall-clock for a local harness and is dominated by provider latency, so the 2383 ms difference (11%) is a weak signal on its own."
+  ],
+  "terminalDispositionCandidate": "KNOWLEDGE_REUSE_BENEFICIAL"
+}

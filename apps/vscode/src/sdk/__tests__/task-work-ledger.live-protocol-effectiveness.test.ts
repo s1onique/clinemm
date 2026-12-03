@@ -34,11 +34,13 @@
  * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM.
  */
 
+import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { renderActiveObjectiveInstruction } from "../task-work-ledger/request-instruction"
 import type { TaskWorkLedgerSessionBinding } from "../task-work-ledger/session-binding"
 import {
 	attachTaskWorkLedgerForStartedSession,
@@ -384,6 +386,308 @@ describe("W1 — one unambiguous model-facing mutation token", () => {
 			expect(refused.reason).toBe("attestation_evidence_unresolved:root")
 			expect(refused.unresolvedEvidenceRefs).toEqual([outside])
 		})
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TWL-KNOWLEDGE-AFFORDANCE-01 (W2) — the KNOWLEDGE AFFORDANCE.
+//
+// The predecessor (TWL-KR-01) showed a positive correctness differential for
+// knowledge REUSE on a synthetic fixture. What was missing was DISCOVERY: the
+// model-visible advertisement of the `checkpoint` operation named only
+// `itemId, checkpointId, summary`, so the two fields that make a checkpoint
+// worth keeping — `evidenceRefs` and `nextAction` — were supported by the
+// production tool and persisted by the kernel, but were never advertised.
+//
+// These are PRODUCTION-SEAM tests: the description is read from the REAL tool
+// object built by the REAL binding, and the retention/retrieval behaviour is
+// observed through the REAL tool and the REAL durable sidecar. Nothing here
+// restates the description as a local constant.
+// ---------------------------------------------------------------------------
+
+describe("KA-01 — knowledge affordance is discoverable and remains optional", () => {
+	/** The REAL model-visible description, built from the REAL binding. */
+	function realDescription(binding: TaskWorkLedgerSessionBinding): string {
+		return String(createTaskWorkLedgerTool(binding).description ?? "")
+	}
+
+	it("W2-1/2 the model-visible advertisement names every checkpoint field the tool actually accepts", async () => {
+		const { binding } = await attach(SESSION_A)
+		const description = realDescription(binding)
+
+		// The REQUIRED arguments were already advertised before the correction.
+		expect(description).toContain("checkpoint: itemId, checkpointId, summary")
+		// The SUPPORTED-but-UNADVERTISED fields are now discoverable.
+		expect(description).toContain("evidenceRefs")
+		expect(description).toContain("nextAction")
+
+		// The correction must not have disturbed the expectedRevision contract
+		// that every mutation depends on.
+		expect(description).toContain("Every operation EXCEPT inspect also requires expectedRevision")
+		expect(description).toContain(
+			"Every argument listed as required for an operation is REQUIRED for it; the only defaulted argument",
+		)
+	})
+
+	it("W2-2 the affordance guidance is stated once, at the tool-description boundary", async () => {
+		const { binding } = await attach(SESSION_A)
+		const description = realDescription(binding)
+
+		// The RETENTION affordance: when a checkpoint is worth keeping.
+		expect(description).toContain("Use checkpoints to retain established decisions")
+		expect(description).toContain("inspect that item by itemId with complete:true")
+		// The QUALIFICATION: a checkpoint is knowledge, not proof.
+		expect(description).toContain("Checkpoints are recorded knowledge, not verification")
+		expect(description).toContain("Revalidate assumptions when relevant source or conditions have changed")
+
+		// It must NOT be duplicated into the active-objective instruction: the
+		// same guidance in two surfaces is guidance that can drift.
+		const { binding: instructionBinding, call: instructionCall } = await attach(SESSION_B)
+		// The instruction is rendered only while an item owns the quantum.
+		const selected = await instructionCall({
+			operation: "select",
+			itemId: "root",
+			expectedRevision: token(await instructionCall({ operation: "inspect" })),
+		})
+		expect(selected.disposition).toBe("committed")
+		const snapshot = instructionBinding.coordinator.model()
+		const instruction = renderActiveObjectiveInstruction({
+			snapshot,
+			engineeringRevision: instructionBinding.coordinator.engineeringRevisionValue(),
+		})
+		expect(instruction).not.toBeNull()
+		expect(String(instruction)).not.toContain("Checkpoints are recorded knowledge, not verification")
+		expect(String(instruction)).not.toContain("Use checkpoints to retain established decisions")
+	})
+
+	/** The checkpoint clause of the REAL model-visible description. */
+	function advertisedCheckpointArgs(description: string): string {
+		const match = /checkpoint: ([^;]+)/.exec(description)
+		if (!match) throw new Error("the description advertises no checkpoint clause")
+		return match[1]
+	}
+
+	it("W2-1/2 the checkpoint clause advertises every checkpoint field the production operation accepts", async () => {
+		const { binding } = await attach(SESSION_A)
+		const description = realDescription(binding)
+		const clause = advertisedCheckpointArgs(description)
+
+		// These are the fields the production `checkpoint` case actually READS
+		// (`readString(record, "itemId")`, `readString(record, "checkpointId")`,
+		// `readString(record, "summary")`, `readStringArray(record,
+		// "evidenceRefs")`, `readOptionalString(record, "nextAction")`).
+		for (const field of ["itemId", "checkpointId", "summary", "evidenceRefs", "nextAction"]) {
+			expect(clause).toContain(field)
+		}
+	})
+
+	it("W2-3 a COMPLETED item still returns its retained checkpoint under TARGETED inspection", async () => {
+		const notes = join(workspace, "parser-contract.md")
+		writeFileSync(notes, "# Parser contract\n\nMinor units require exactly two decimal places.\n", "utf8")
+
+		const { binding, call } = await attach(SESSION_A)
+		// Retain a decision, with the evidence and the concrete next action.
+		const checkpoint = await call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "cp-ka-01",
+			summary: "minor units require exactly two decimal places, per parser-contract.md",
+			evidenceRefs: ["parser-contract.md"],
+			nextAction: "state the rounding rule in the final report",
+			expectedRevision: token(await call({ operation: "inspect" })),
+		})
+		expect(checkpoint.disposition).toBe("committed")
+
+		// Complete the item, so it is no longer outstanding.
+		const completed = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			account: "parser-contract.md states that minor units require exactly two decimal places.",
+			evidenceRefs: ["parser-contract.md"],
+			expectedRevision: token(checkpoint),
+		})
+		expect(completed.disposition).toBe("committed")
+		expect(binding.coordinator.model().items.find((item) => item.itemId === "root")?.state).toBe("attested")
+
+		// TARGETED inspection of the completed item returns its retained checkpoint.
+		const targeted = await call({ operation: "inspect", itemId: "root", complete: true })
+		const items = targeted.items as Array<Record<string, unknown>>
+		expect(items).toHaveLength(1)
+		expect(items[0].itemId).toBe("root")
+		expect(items[0].state).toBe("attested")
+		expect(String(items[0].checkpoint)).toContain("minor units require exactly two decimal places")
+		expect(String(items[0].nextAction)).toBe("state the rounding rule in the final report")
+	})
+
+	it("W2-4 UNSCOPED inspection stays bounded while targeted inspection is exact", async () => {
+		const { call } = await attach(SESSION_A)
+		// Build more items than one unscoped inspection may return. The kernel
+		// caps a breakdown at 12 children, so several breakdowns are used.
+		let current = token(await call({ operation: "inspect" }))
+		for (let batch = 0; batch < 4; batch += 1) {
+			const children = Array.from({ length: 12 }, (_, index) => ({
+				itemId: `child-${batch}-${index}`,
+				title: `work item ${batch}-${index}`,
+			}))
+			const outcome = await call({
+				operation: "propose_breakdown",
+				parentItemId: "root",
+				items: children,
+				expectedRevision: current,
+			})
+			expect(outcome.disposition).toBe("committed")
+			current = token(outcome)
+		}
+
+		const unscoped = await call({ operation: "inspect" })
+		const items = unscoped.items as Array<Record<string, unknown>>
+		// BOUNDED: one inspection never returns the whole ledger.
+		expect(items.length).toBeLessThanOrEqual(40)
+		expect(items.length).toBeGreaterThan(0)
+		expect(items.length).toBeLessThan(49)
+
+		// TARGETED inspection is exact, and the bound does not hide an item.
+		const targeted = await call({ operation: "inspect", itemId: "child-3-11" })
+		const targetedItems = targeted.items as Array<Record<string, unknown>>
+		expect(targetedItems[0].itemId).toBe("child-3-11")
+	})
+
+	/**
+	 * The PRE-CORRECTION production source, by its immutable content-addressed
+	 * git blob id. A blob id names its content, so this reference can never
+	 * drift: it is the exact `ledger-tool.ts` the predecessor shipped.
+	 */
+	const PRE_CORRECTION_BLOB = "7624a3faf6762f88f36e50865ed64fe2d744c07f"
+	const REPO_ROOT = join(dirname(new URL(import.meta.url).pathname), "../../../../..")
+
+	function preCorrectionSource(): string | null {
+		try {
+			return execFileSync("git", ["cat-file", "-p", PRE_CORRECTION_BLOB], {
+				cwd: REPO_ROOT,
+				encoding: "utf8",
+				stdio: ["ignore", "pipe", "ignore"],
+			})
+		} catch {
+			// A checkout without the historical object cannot establish the
+			// differential; the live assertions still hold.
+			return null
+		}
+	}
+
+	it("W2-1 the PRE-CORRECTION advertisement omitted the supported checkpoint fields", () => {
+		const source = preCorrectionSource()
+		if (source === null) return
+		// The original clause named ONLY the three required arguments.
+		expect(source).toContain(
+			'"checkpoint: itemId, checkpointId, summary; report_blocker: itemId, blockers; request_verification: itemId; " +',
+		)
+		// The fields the production `checkpoint` case actually READS were
+		// therefore NOT discoverable from the model-visible description.
+		const clause = /checkpoint: itemId, checkpointId, summary([^;]*);/.exec(source)?.[1] ?? ""
+		expect(clause).not.toContain("evidenceRefs")
+		expect(clause).not.toContain("nextAction")
+	})
+
+	it("W2-7 no model-visible schema property was added or removed", async () => {
+		const { binding } = await attach(SESSION_A)
+		const properties = (
+			createTaskWorkLedgerTool(binding).inputSchema as {
+				properties: Record<string, unknown>
+				required: string[]
+			}
+		).properties
+		// The property SET is unchanged: the correction advertised EXISTING
+		// fields, it did not introduce a new one.
+		expect(Object.keys(properties).sort()).toEqual(
+			[
+				"account",
+				"attestationId",
+				"blockers",
+				"checkpointId",
+				"complete",
+				"evidenceRefs",
+				"expectedRevision",
+				"itemId",
+				"items",
+				"limitations",
+				"nextAction",
+				"operation",
+				"parentItemId",
+				"summary",
+			].sort(),
+		)
+		expect((createTaskWorkLedgerTool(binding).inputSchema as { required: string[] }).required).toEqual(["operation"])
+	})
+
+	it("W2-5 checkpointing remains OPTIONAL: a task completes with no checkpoint at all", async () => {
+		writeFileSync(join(workspace, "notes.md"), "# Notes\n\none finding.\n", "utf8")
+		const { binding, call } = await attach(SESSION_A)
+
+		// No checkpoint was ever proposed.
+		const completed = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			account: "notes.md records one finding.",
+			evidenceRefs: ["notes.md"],
+			expectedRevision: token(await call({ operation: "inspect" })),
+		})
+		expect(completed.disposition).toBe("committed")
+		const item = binding.coordinator.model().items.find((entry) => entry.itemId === "root")
+		expect(item?.state).toBe("attested")
+		// Nothing was invented on the model's behalf.
+		expect(item?.checkpoint).toBeNull()
+
+		// And the advertisement does not DEMAND a checkpoint.
+		const description = realDescription(binding)
+		expect(description).not.toMatch(/must checkpoint/i)
+		expect(description).not.toMatch(/always checkpoint/i)
+		expect(description).not.toMatch(/before every/i)
+	})
+
+	it("W2-6 mutation, verification and revision semantics are unchanged", async () => {
+		const { call } = await attach(SESSION_A)
+		const start = token(await call({ operation: "inspect" }))
+
+		// A mutation without the token is still refused.
+		const noToken = await call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "cp-no-token",
+			summary: "a checkpoint formed without the mutation token",
+		})
+		expect(noToken.disposition).toBe("refused")
+		expect(noToken.missingArgument).toBe("expectedRevision")
+
+		// A stale mutation is still refused, never rebased.
+		const selected = await call({ operation: "select", itemId: "root", expectedRevision: start })
+		expect(selected.disposition).toBe("committed")
+		const stale = await call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "cp-stale",
+			summary: "a checkpoint formed against superseded state",
+			expectedRevision: start,
+		})
+		expect(stale.disposition).toBe("stale_proposal")
+
+		// The optional fields are OPTIONAL: the required set is unchanged.
+		const missing = await call({
+			operation: "checkpoint",
+			itemId: "root",
+			expectedRevision: token(selected),
+		})
+		expect(missing.disposition).toBe("refused")
+		expect(missing.missingArgument).toBe("checkpointId")
+
+		// A checkpoint WITHOUT the optional fields still commits.
+		const minimal = await call({
+			operation: "checkpoint",
+			itemId: "root",
+			checkpointId: "cp-minimal",
+			summary: "a checkpoint carrying only the required fields",
+			expectedRevision: token(selected),
+		})
+		expect(minimal.disposition).toBe("committed")
 	})
 })
 

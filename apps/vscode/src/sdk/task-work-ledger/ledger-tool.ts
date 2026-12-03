@@ -496,12 +496,25 @@ export function buildTaskWorkLedgerTool(
 			"ARGUMENTS ARE PER OPERATION — inspect: none (optional `itemId` to scope the subtree; optional " +
 			"`complete: true` to retrieve the UNTRUNCATED objective, item titles and authorized completion " +
 			"conditions); propose_breakdown: parentItemId, items; select: itemId; " +
-			"checkpoint: itemId, checkpointId, summary; report_blocker: itemId, blockers; request_verification: itemId; " +
+			"checkpoint: itemId, checkpointId, summary (evidenceRefs and nextAction may ALSO be supplied where applicable); report_blocker: itemId, blockers; request_verification: itemId; " +
 			"attest_completion: itemId, account, evidenceRefs. Every operation EXCEPT inspect also requires " +
-			"expectedRevision. An argument listed for an operation is REQUIRED for it; the only defaulted argument " +
+			"expectedRevision. Every argument listed as required for an operation is REQUIRED for it; the only defaulted argument " +
 			"is propose_breakdown's parentItemId (the root item). " +
 			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, cannot grant " +
-			"itself completion authority, and cannot substitute evidence for a completion condition.",
+			"itself completion authority, and cannot substitute evidence for a completion condition. " +
+			// ACT-CLINEMM-TWL-KNOWLEDGE-AFFORDANCE-01 (W1): the KNOWLEDGE-REUSE
+			// GUIDANCE lives HERE, at the ONE existing tool-description boundary.
+			// It is deliberately NOT restated in the active-objective instruction
+			// (see `request-instruction.ts`), so the guidance is stated once and
+			// cannot drift between two surfaces. It states WHEN a checkpoint is
+			// useful and HOW a retained decision is retrieved; it never requires a
+			// checkpoint at a quantum or item transition, and the host never
+			// generates one.
+			"Use checkpoints to retain established decisions, relevant evidence and concrete next actions when later work " +
+			"may need them. To reuse a decision from another item, inspect that item by itemId with complete:true, " +
+			"including completed items. " +
+			"Checkpoints are recorded knowledge, not verification. Revalidate assumptions when relevant source or " +
+			"conditions have changed.",
 		inputSchema: {
 			type: "object",
 			properties: {
