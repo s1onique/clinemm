@@ -176,42 +176,47 @@ own manifest still verifies 6/6.
   implementation, the subject's witness suites and the subject's evidence
   records. Nothing unrelated.
 
-### The one stale manifest entry, stated rather than hidden
+### The manifest entries that moved, stated rather than hidden
 
-The historical predecessor's `SHA256SUMS` lists the witness suite
-`task-work-ledger.quantum-enforcement-recon01.test.ts` with the hash
-`b63a02ba…`. That entry no longer verifies, and the cause is established:
+Three witness suites are listed in the subject ACT's `SHA256SUMS`, and their
+recorded hashes no longer matched the bytes on disk. Both causes are
+established, not guessed:
 
-- when the file was FIRST committed (in `3c569eb08`) it was still untracked,
-  so the repo's own commit hook (`lint-staged` → `biome check --write
-  --staged`) applied the repository's canonical formatting to it for the first
-  time. The hook collapsed surplus blank lines and re-indented one comment
-  block. That changed the file's bytes from `b63a02ba…` to `ebaa14c4…`.
-- The change is FORMATTING ONLY. Verified: the two byte streams are
-  **identical after removing all whitespace**
-  (`diff <(tr -d '[:space:]' orig) <(tr -d '[:space:]' current)` is empty),
-  and the suite still passes in the 39/39 run.
-- The original bytes are RECOVERABLE and were recovered: the `lint-staged`
-  backup stash object `d9194f3d5` still exists, and its blob for that path
-  hashes to exactly `b63a02ba…`, i.e. the predecessor's recorded value.
+1. **The A4 correction.** This correction deliberately EDITED
+   `task-work-ledger.allocation-telemetry01.adversarial.test.ts` — that is
+   W2's whole point. Its bytes necessarily changed.
+2. **The commit hook's first-time formatting.** The three witness suites were
+   still UNTRACKED at entry, so when they were first committed (in
+   `3c569eb08`) the repository's own commit hook (`lint-staged` →
+   `biome check --write --staged`) applied the canonical formatting to them
+   for the first time. That collapsed surplus blank lines and re-indented one
+   comment block. The change is FORMATTING ONLY: for the quantum suite the
+   two byte streams are **identical after removing all whitespace**
+   (`diff <(tr -d '[:space:]' orig) <(tr -d '[:space:]' current)` is empty),
+   and all three suites still pass in the 39/39 run. The original bytes are
+   RECOVERABLE and were recovered: the `lint-staged` backup stash object
+   `d9194f3d5` still exists, and its blob for the quantum suite hashes to
+   exactly `b63a02ba…`, the predecessor's recorded value.
 
 The resolution chosen:
 
-- the **historical predecessor's manifest is NOT rewritten** — that is an
+- the **subject ACT's own manifest** is refreshed to the true current hashes
+  of all three witness suites, because a manifest that does not describe the
+  bytes on disk is not a truthful record, and because this correction
+  already maintains that manifest;
+- the **HISTORICAL predecessor's manifest is NOT rewritten** — that is an
   explicit constraint of this ACT, and a historical checksum is not this
-  correction's to move;
-- the **subject ACT's own manifest** (this ACT's predecessor's record, which
-  this correction already maintains) is updated to the true current hash
-  `ebaa14c4…`, because a manifest that does not describe the bytes on disk is
-  not a truthful record;
+  correction's to move. One entry in it (the quantum suite) is therefore
+  stale, for the mechanical and fully documented reason above, with the
+  original bytes recoverable from `d9194f3d5`;
 - the repository keeps the canonical, formatter-clean bytes, because the
   repository's own formatter is the authority on file formatting and the
-  suite's semantics are identical either way.
+  suites' semantics are identical either way.
 
-So: one entry in the HISTORICAL predecessor's manifest is stale, for a
-mechanical and fully documented reason, with the original bytes recoverable;
-every other entry in that manifest (all five of the predecessor's own
-evidence files) still verifies OK.
+So: every entry of the subject manifest verifies OK (7/7); in the HISTORICAL
+predecessor's manifest, all five of the predecessor's own evidence files still
+verify OK and exactly one witness-suite entry is stale for the documented
+reason.
 
 ## 7. Handoff to the operator
 
