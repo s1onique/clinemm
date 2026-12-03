@@ -374,6 +374,7 @@
         "@cline/agents": "workspace:*",
         "@cline/core": "workspace:*",
         "@cline/llms": "workspace:*",
+        "@cline/policy-host": "workspace:*",
         "@cline/shared": "workspace:*",
         "@google/genai": "^1.30.0",
         "@grpc/grpc-js": "^1.9.15",
