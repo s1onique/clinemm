@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TWL-EC-01-RECON",
+  "kind": "file",
+  "title": "TWL-EC-01 W0: repository authority, predecessor evidence preserved byte-for-byte, and the corrected interpretations recorded additively",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EXECUTION-CONTINUITY-01/recon.md",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-EXECUTION-CONTINUITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged).",
+  "byte_size": 8360
+}

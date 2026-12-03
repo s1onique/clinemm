@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TWL-EC-01-W2-SEAM",
+  "kind": "file",
+  "title": "TWL-EC-01 W2: the six production execution-control seams, the measured cause of the nine-revision cadence, and the model-visible instruction per re-entry event",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EXECUTION-CONTINUITY-01/w2-production-seam.md",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-EXECUTION-CONTINUITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged).",
+  "byte_size": 9625
+}

@@ -121,6 +121,7 @@
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget — in_progress
 - `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression — open
 - `EPIC-CLINEMM-IECR/REC-11` [task] Adaptive runtime reasoning allocation — open
+- `EPIC-CLINEMM-IECR/TWL-EXECUTION-CONTINUITY-01` [task] TWL-EC-01: determine whether execution-quantum re-entry causes repeated planning and reasoning — open
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV26-DEADLINE-LIKE-FAILURE-01` [task] The November 26 deadline-like PCK failure — recorded, NOT claimed repaired — open
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV29-COMPACTION-LATENCY-PENALTY-01` [task] The November 29 compaction span and the subsequent cache-recovery penalty — recorded as a performance finding — open
 - `EPIC-CLINEMM-IECR/CMP-01` [task] CMP-09 integrated authority and accounting — closed
@@ -231,6 +232,7 @@
 - `EPIC-CLINEMM-IECR/REC-08` [task] Bounded automatic output-exhaustion retry
 - `EPIC-CLINEMM-IECR/REC-09` [task] Progress-aware R2 round budget
 - `EPIC-CLINEMM-IECR/REC-10` [task] Repeated recovery episode suppression
+- `EPIC-CLINEMM-IECR/TWL-EXECUTION-CONTINUITY-01` [task] TWL-EC-01: determine whether execution-quantum re-entry causes repeated planning and reasoning
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV26-DEADLINE-LIKE-FAILURE-01` [task] The November 26 deadline-like PCK failure — recorded, NOT claimed repaired
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-NOV29-COMPACTION-LATENCY-PENALTY-01` [task] The November 29 compaction span and the subsequent cache-recovery penalty — recorded as a performance finding
 - `EPIC-CLINEMM-IECR/CMP-04` [task] Historical W1 PCK attribution

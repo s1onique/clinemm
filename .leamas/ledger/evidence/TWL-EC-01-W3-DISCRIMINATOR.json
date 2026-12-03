@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TWL-EC-01-W3-DISCRIMINATOR",
+  "kind": "file",
+  "title": "TWL-EC-01 W3: the nine discrimination tests and the H1-H6 dispositions establishing TWL re-entry as a non-amplifier",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-EXECUTION-CONTINUITY-01/w3-causal-discriminator.md",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-EXECUTION-CONTINUITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged).",
+  "byte_size": 9942
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "TWL-EXECUTION-CONTINUITY-01",
+  "title": "TWL-EC-01: determine whether execution-quantum re-entry causes repeated planning and reasoning",
+  "summary": "Successor to MM-INC-01: discriminate TWL quantum re-entry against reconnaissance, transcript repetition and necessary engineering work; repair only if a specific execution-continuity defect is reproduced.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "verified",
+  "revision": 7,
+  "acceptance_criteria": [
+    "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged).",
+    "The quantum contract, revision authority, round charging, verification and settlement requirements, dependency constraints, checkpoint/restore behaviour and Qwen PCK compatibility are all conserved."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "TWL-EC-01-RECON",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    },
+    {
+      "evidence_id": "TWL-EC-01-W1-EPISODES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    },
+    {
+      "evidence_id": "TWL-EC-01-W2-SEAM",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    },
+    {
+      "evidence_id": "TWL-EC-01-W3-DISCRIMINATOR",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    },
+    {
+      "evidence_id": "TWL-EC-01-W4-REPAIR",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    },
+    {
+      "evidence_id": "TWL-EC-01-EXIT-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The TWL execution-quantum re-entry is either shown to cause repeated planning and reasoning (and repaired) or shown not to (and the quantum contract preserved unchanged)."
+    }
+  ]
+}
