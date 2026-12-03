@@ -1,0 +1,41 @@
+{
+  "A.compaction": {
+    "types": {},
+    "variable": {
+      "measurementAvailable": "bool",
+      "pressureHigh": "bool",
+      "experimentActive": "bool",
+      "atWorkBoundary": "bool"
+    },
+    "outputType": "string"
+  },
+  "B.knowledge": {
+    "types": {
+      "KnowledgeRecord": {
+        "id": "string",
+        "relevant": "bool",
+        "verified": "bool",
+        "applicable": "bool",
+        "notes": "list<string>"
+      }
+    },
+    "variable": {
+      "records": "list<KnowledgeRecord>"
+    },
+    "outputType": "list<string>"
+  },
+  "C.scheduling": {
+    "types": {
+      "WorkItem": {
+        "id": "string",
+        "completed": "bool",
+        "blocked": "bool",
+        "prerequisitesMet": "bool"
+      }
+    },
+    "variable": {
+      "items": "list<WorkItem>"
+    },
+    "outputType": "map<string, string>"
+  }
+}

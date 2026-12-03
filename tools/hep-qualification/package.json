@@ -7,5 +7,8 @@
     "cel-js": "0.8.2",
     "cue-lang": "0.4.1",
     "dhall-cli": "1.38.1"
+  },
+  "devDependencies": {
+    "@marcbachmann/cel-js": "8.0.0"
   }
 }
