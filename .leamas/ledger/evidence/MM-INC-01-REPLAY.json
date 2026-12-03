@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-INC-01-REPLAY",
+  "kind": "file",
+  "title": "MM-INC-01 W4: why the conditional live replay was NOT executed",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-ORIGINAL-INCIDENT-01/replay.md",
+  "sha256": "861453dd5929226b549a281459068d93dd15a9a58aefd79f8d02e3bdddd86b6e",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields.",
+  "byte_size": 6825,
+  "source_head": "c8923d8dee683e7a7b6b4a110312319384b855b7",
+  "publication_head": "fed8b29cb1e6f67f307cbae7bbad82457c34159d",
+  "verified": true
+}

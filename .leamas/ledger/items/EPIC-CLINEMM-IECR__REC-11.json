@@ -8,10 +8,48 @@
   "lifecycle": "open",
   "acceptance": "deferred",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 5,
+  "evidence_quality": "verified",
+  "revision": 11,
   "workstream": "REC",
   "source_fingerprint": "813c48c454f052436a7bcdb12c573df97f23d90ca969bc35e24ec1b7030ac42b",
+  "evidence": [
+    {
+      "evidence_id": "MM-INC-01-RECON",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    },
+    {
+      "evidence_id": "MM-INC-01-RECEIPTS",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    },
+    {
+      "evidence_id": "MM-INC-01-CLASSIFICATION",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    },
+    {
+      "evidence_id": "MM-INC-01-OBSERVABILITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    },
+    {
+      "evidence_id": "MM-INC-01-REPLAY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    },
+    {
+      "evidence_id": "MM-INC-01-EXIT-REPORT",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields."
+    }
+  ],
   "provenance": {
     "source": "Pasted text(20261126-195716).txt",
     "source_id": "REC-11",

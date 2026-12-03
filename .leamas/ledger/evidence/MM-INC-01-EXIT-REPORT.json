@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-INC-01-EXIT-REPORT",
+  "kind": "file",
+  "title": "MM-INC-01 W5/W6: the terminal report (ORIGINAL_INCIDENT_CLASSIFIED) and the MM-RG-02 successor decision",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-ORIGINAL-INCIDENT-01/exit-report.md",
+  "sha256": "e11b49bc515d6577e54061c9807183f599652a992efb84efaa1eba086144872d",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields.",
+  "byte_size": 13389,
+  "source_head": "c8923d8dee683e7a7b6b4a110312319384b855b7",
+  "publication_head": "fed8b29cb1e6f67f307cbae7bbad82457c34159d",
+  "verified": true
+}

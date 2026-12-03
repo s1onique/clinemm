@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-INC-01-CLASSIFICATION",
+  "kind": "file",
+  "title": "MM-INC-01 W2: the C1-C8 classification with the evidence and remaining uncertainty for each hypothesis",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-ORIGINAL-INCIDENT-01/classification.md",
+  "sha256": "d1a411fc40a41c5af307db8526c613dc90cd39f610c74c46385422f5025013c4",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields.",
+  "byte_size": 9245,
+  "source_head": "c8923d8dee683e7a7b6b4a110312319384b855b7",
+  "publication_head": "fed8b29cb1e6f67f307cbae7bbad82457c34159d",
+  "verified": true
+}

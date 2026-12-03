@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-INC-01-OBSERVABILITY",
+  "kind": "file",
+  "title": "MM-INC-01 W3: the bounded test-only observability correction (RED 4 failed to GREEN 4 passed) and the root-cause determination",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-ORIGINAL-INCIDENT-01/observability.md",
+  "sha256": "2f04fb45026bf7b5ebbbca0d7b01ae331acca5737b802a9894d514dfb6772bd7",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The 2026-12-03 MiniMax M3.1 Flash TWL progress-bar incident is acquired and classified from the original task's own production diagnostics, with the C1-C8 dispositions established on evidence and unavailable fields distinguished from zero-valued fields.",
+  "byte_size": 8540,
+  "source_head": "c8923d8dee683e7a7b6b4a110312319384b855b7",
+  "publication_head": "fed8b29cb1e6f67f307cbae7bbad82457c34159d",
+  "verified": true
+}
