@@ -1,0 +1,95 @@
+ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 — W4 EXACT-HEAD DELIVERY RECEIPT
+================================================================================
+
+SOURCE BINDING
+--------------
+  Source HEAD            : 43082ba8de50fd2f9253449304edb2622aa4f477
+  Short HEAD             : 43082ba8d
+  Branch                 : main
+  Working tree at build  : clean
+  Extension version      : 4.1.26
+  Build profile          : production
+                           bun run package = sync-parser-helper + check-types
+                                             + build:webview + lint
+                                             + esbuild --production
+  Packaging tool         : lockfile-pinned apps/vscode/node_modules/@vscode/vsce
+                           (`vsce package --no-dependencies`)
+  Elm kernel             : rebuilt from the modified sources
+                           (elm 0.19.2, elm/task-work-ledger/scripts/build-elm.sh);
+                           the tracked source .sha256 sidecars were regenerated
+                           by that build and are part of the commit.
+
+  ENVIRONMENT NOTE (recorded rather than hidden): this substrate has no `node`
+  binary and the local `bunx` shim is not executable, so the build and the
+  packaging were driven through `bun` / `bun x` with a writable bunx shim on
+  PATH. The packaging semantics (production bundle, --no-dependencies, the
+  same pinned vsce) are unchanged.
+
+ARTIFACT
+--------
+  Path        : dist/clinemm-twl-header-progress-correction01.vsix
+  Byte size   : 49,491,078 bytes
+  SHA-256     : edb58a921c8a7e107e4cb6e3795e90603a4d6499fc46f51a68bd64c739c2dc2f
+  Contents    : 273 files, 47.2 MB
+
+PACKAGE INSPECTION (from the extracted VSIX)
+--------------------------------------------
+  extension/dist/extension.js contains the shipped host implementation
+      twlProgress, ledger_projection_unreadable, settlement_exceeds_total
+  extension/webview-ui/build/assets/index.js contains the shipped renderer
+      twl-progress-segment-, twl-progress-track, twl-progress-details,
+      twl-progress-quantum, charts-purple, editorWidget-background
+
+EXECUTABLE QUALIFICATION
+------------------------
+  Host typecheck (apps/vscode, tsc --noEmit)      : PASS (exit 0)
+  Webview typecheck (webview-ui, tsc --noEmit)     : PASS (exit 0)
+  Lint (biome lint, 2186 files + proto lint)       : PASS (exit 0)
+  Production build (bun run package)               : PASS (exit 0)
+  Elm kernel rebuild                               : PASS (elm 0.19.2)
+
+  Host task-work-ledger suites                    : 50 tests / 5 files PASS
+    - progress-projection.test.ts            (10, real Elm kernel)
+    - progress-projection.malformed.test.ts   (6, malformed-input regressions)
+    - progress-publication.test.ts            (7, real publication seam)
+  Webview task-header + state-application suites: 237 tests / 17 files PASS
+    - TaskHeaderTwlProgress.test.tsx         (12, renderer)
+    - twl-progress-publication-boundary01.test.tsx (3, real webview seam)
+
+  PRE-EXISTING FAILURE (classified, NOT repaired, outside this ACT's scope):
+    webview-ui/src/components/chat/chat-view/__tests__/
+      application-ownership-control-coherence.aoc01.test.tsx
+      application-ownership-control-coherence.aoc02.section6.test.tsx
+    Both fail at MODULE LOAD with `TypeError: undefined is not an object
+    (evaluating 'z.object')` and collect 0 tests. They fail IDENTICALLY
+    against the pristine HEAD copy of ExtensionStateContext.tsx, and this
+    ACT's edit to that file adds no imports, so the module graph is
+    unchanged. Classified as pre-existing and left unrepaired.
+
+NATIVE UI QUALIFICATION
+-----------------------
+  Status : LIVE_UI_PENDING (NOT qualified)
+
+  This substrate has no graphical display (DISPLAY is unset) and no VS Code
+  binary (`/usr/bin/code` is absent), so a native live observation of the
+  progress row could NOT be performed here. The terminal disposition for this
+  delivery is therefore SOURCE_READY_LIVE_UI_PENDING: the executable source
+  qualification is complete and the exact-head artifact is recorded above,
+  while the native live observation remains pending an environment that
+  provides a GUI host.
+
+ARCHITECTURE CONSERVATION GATE
+------------------------------
+  New persisted state fields        : 0
+  New progress reducers             : 0
+  New progress state machines       : 0
+  New synchronization effects       : 0
+  New polling mechanisms            : 0
+  New scheduler transitions         : 0
+  New provider requests             : 0
+  New domain settlement authorities : 0
+
+  The one production correction (the webview stale-publication fence for the
+  task-scoped progress field) extends an EXISTING fence to an EXISTING
+  publication boundary. It adds no state, no reducer, no machine, no effect
+  and no channel.
