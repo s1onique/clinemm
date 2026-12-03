@@ -1,0 +1,62 @@
+{
+  "providerId": "minimax",
+  "modelId": "minimax-m3.1-flash",
+  "reducedMaxTokens": 40,
+  "providerAttempts": 4,
+  "recoveryNotices": [
+    "output-token limit reached before a tool call — nudging for a more concise response (attempt 1/3)",
+    "output-token limit reached before a tool call — nudging for a more concise response (attempt 2/3)",
+    "output-token limit reached before a tool call — nudging for a more concise response (attempt 3/3)"
+  ],
+  "recoveryReports": [
+    {
+      "modelRequestId": "model_request_k7LUK5PZAbAmMq1xWV1mm",
+      "agentId": "agent_JkVrhhWy",
+      "runId": "run_MYWTs8RU",
+      "iteration": 1,
+      "phase": "started",
+      "recoveryAttempt": 1,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 222,
+      "outputTokens": 16,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_dIeB-lkulBTMCi9N4wGJa",
+      "agentId": "agent_JkVrhhWy",
+      "runId": "run_MYWTs8RU",
+      "iteration": 2,
+      "phase": "started",
+      "recoveryAttempt": 2,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 565,
+      "outputTokens": 17,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_QYuAOPcmA6JkMQ-UtmLFI",
+      "agentId": "agent_JkVrhhWy",
+      "runId": "run_MYWTs8RU",
+      "iteration": 3,
+      "phase": "started",
+      "recoveryAttempt": 3,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 984,
+      "outputTokens": 18,
+      "totalCost": 0
+    }
+  ],
+  "terminalStatus": "failed",
+  "terminalError": "Model reached the maximum output token limit before completing the turn",
+  "usage": {
+    "inputTokens": 1479,
+    "outputTokens": 19,
+    "totalCost": 0
+  }
+}
