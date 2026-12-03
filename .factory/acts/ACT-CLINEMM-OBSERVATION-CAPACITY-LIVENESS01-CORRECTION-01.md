@@ -331,3 +331,94 @@ cross-package contract change is effective for the extension build.
 Packaging and native live qualification (VSIX packaging, installation, dogfood)
 remain **operator-owned** and outstanding; they block a LIVE verdict, not this
 source qualification.
+
+---
+
+## 11. Post-review residue closure (source-level, non-blocking)
+
+The C1 review accepted the engineering disposition with two non-blocking
+residues. Both are closed here at source level; the ACT is NOT reopened and no
+new corrective ACT is opened.
+
+### 11.1 P1 — the diagnostic export no longer falls back to a stale snapshot
+
+The consolidated export previously read the LAST PUBLISHED capacity snapshot as
+a fallback:
+
+```ts
+const capacitySnapshot =
+    getLiveObservationCapacityDiagnosticSnapshot() ??
+    getLatestObservationCapacityDiagnosticSnapshot()
+```
+
+If the live coordinator had been disposed, the second operand could still
+return a HISTORICAL snapshot, which the export would present as if it were the
+current capacity and recovery state. That contradicts the documented fallback
+semantics ("when there is no live coordinator the state is explicitly reported
+as unavailable").
+
+The historical fallback is removed. The export consults ONLY the live
+coordinator, and reports `status: "unavailable"`,
+`reason: "no_live_observation_capacity_coordinator"` when there is none. The
+excluded accessor is named explicitly in the code comment so the exclusion is
+self-documenting.
+
+| Field | Value |
+|---|---|
+| SUBJECT_HEAD | `bd15017f11af9b2d6742efa68ebc137562d624ab` |
+| SUBJECT_TREE | `7417eedae90ca1ea72c82dc41865aa99c101f8bc` |
+| Production commit | `f323abcf5fd0ede2fc78b3046340bc4a795f3897` (the fix) |
+| Documentation commit | `bd15017f11af9b2d6742efa68ebc137562d624ab` |
+| Production file | `apps/vscode/src/sdk/completion-incident-bundle-runtime.ts` |
+| Witness | `apps/vscode/src/sdk/__tests__/observation-capacity-correction01.p1.test.ts` — **P1.14** |
+| Witness result | the export reports `unavailable` with the documented reason and carries NO `capacity` block, even though a snapshot WAS published before the coordinator was disposed |
+
+### 11.2 P2 — the ledger acceptance is re-bound to the corrected subject
+
+The predecessor ledger item still carried `acceptance_source_head =
+5798e1e26…` and acceptance prose describing the 83-test qualification, so the
+claim that the acceptance itself was re-bound was unsupported by the diff.
+
+The acceptance is now bound to the corrected subject, and the prose describes
+the qualification actually executed:
+
+| Field | Value |
+|---|---|
+| `acceptance_source_head` | `f323abcf5fd0ede2fc78b3046340bc4a795f3897` (the commit carrying the P1 residue fix) |
+| Acceptance prose | 103 load-bearing witnesses across 10 files at the successor head; canonical typecheck exit 0; scoped lint exit 0 (3499 files); the P1 residue fix and its P1.14 witness; live/native qualification still outstanding with the operator |
+
+The stale evidence records were NOT rewritten. The superseded
+`CORRECTION-01-P1-BOUNDED-CORRECTIONS` record was WITHDRAWN (criterion
+association released, history conserved) because its artifact digest no longer
+matched the extended witness file; the current artifact is re-registered under
+`CORRECTION-01-P1-RESIDUE`, and the successor receipts are registered as
+`CORRECTION-01-FINAL-QUALIFICATION-GATES`, `-FINAL-TYPECHECK` and
+`-FINAL-SCOPED-LINT`. `leamas ledger validate` PASSES.
+
+### 11.3 Qualification receipts at the successor head
+
+| Gate | Command (in `apps/vscode`) | Result | Receipt |
+|---|---|---|---|
+| Load-bearing witnesses | `bun node_modules/vitest/vitest.mjs run --config vitest.config.ts <the 10 files>` | **103 tests: 98 passed / 5 failed** — every observation-capacity witness GREEN; the 5 failures are in `background-completion-barrier01-correction02.bcb01-c2.test.ts` and were reproduced IDENTICALLY with the P1 residue change STASHED (pristine predecessor head `d9f9ce4cc`), so they are PRE-EXISTING and environment-specific, not introduced by this ACT | `.../load-bearing-witnesses-successor.txt` |
+| Canonical typecheck | `bun run check-types` | **exit 0** (0 `error TS` lines) | `.../canonical-typecheck-successor.txt` |
+| Scoped lint | `bun run lint` | **exit 0** (3499 files checked, no findings) | `.../scoped-lint-successor.txt` |
+
+### 11.4 Legacy metadata residue (recorded, deliberately NOT mutated)
+
+| Residue | Disposition |
+|---|---|
+| `.factory/gate-summary.json` carries `schema_version: 1` while the current producer (`factory/scripts/gate-summary.helpers.ts`) requires `schema_version: 2`, and it is bound to a DIFFERENT ACT (`ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01`, subject `ff96ea8fe…`) | **NOT MODIFIED — out of this ACT's scope.** The file is the canonical artifact of another ACT, it is explicitly non-authoritative for this ACT's gates, and the repository's established precedent is to LEAVE IT ALONE (see `ACT-CLINEMM-PCK-EXACT-HEAD-PACKAGING-01`, `ACT-CLINEMM-MYC-CLINEMM02-C-CORRECTION02`, `ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01`). The authoritative evidence for every gate in THIS ACT is the COMMAND EXIT CODE of the command that produced it, recorded in the receipts above. |
+| Trailing blank line at the end of `.../load-bearing-witnesses.txt` | **CORRECTED.** The transcript now ends with a single newline; its CONTENT is unchanged. The affected evidence record was withdrawn and re-registered under `CORRECTION-01-QUALIFICATION-GATES-V2` with the current digest (history conserved, not rewritten). |
+
+### 11.5 Status after this section
+
+```
+SOURCE_REPAIR       = PASS
+P0_REMAINING        = NONE_FOUND
+P1_RESIDUE          = CLOSED_AT_SOURCE
+P2_RESIDUE          = CLOSED_AT_SOURCE
+LEGACY_METADATA     = RECORDED (gate-summary left alone, by scope and precedent)
+PACKAGING           = AUTHORIZED
+LIVE_QUALIFICATION  = PENDING (operator-owned)
+FURTHER_REVIEW      = NOT_REQUIRED
+```

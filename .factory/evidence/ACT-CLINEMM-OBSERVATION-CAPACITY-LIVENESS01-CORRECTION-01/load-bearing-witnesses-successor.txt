@@ -1,0 +1,113 @@
+COMMAND: cd apps/vscode && bun node_modules/vitest/vitest.mjs run --config vitest.config.ts <the 10 load-bearing observation-capacity / BCB files>
+SUBJECT_HEAD: bd15017f11af9b2d6742efa68ebc137562d624ab
+SUBJECT_TREE: 7417eedae90ca1ea72c82dc41865aa99c101f8bc
+SUBJECT_DELTA: the P1 residue fix (the consolidated capacity export reports unavailable instead of a stale published snapshot) plus the naming of the deliberately excluded historical accessor.
+
+--- transcript ---
+(node:11036) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/observation-capacity-recovery01.test.ts (5 tests) 7ms
+ ✓ src/sdk/__tests__/observation-capacity-conservation01.red.test.ts (6 tests) 4ms
+ ✓ src/sdk/__tests__/observation-capacity-conservation01.test.ts (11 tests) 5ms
+ ✓ src/sdk/__tests__/observation-capacity-stress01.test.ts (2 tests) 10ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.settlement.test.ts (12 tests) 17ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.p1.test.ts (14 tests) 16ms
+(node:11084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:11089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/observation-capacity-correction01.runtime.test.ts (20 tests) 28ms
+ ✓ src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts (20 tests) 71ms
+stderr | src/sdk/__tests__/background-completion-barrier01-correction01.bcb01-c.test.ts > BCB01-C — CORRECTION01 — second-conjunct enforcement > notify=true consumption barrier > BCB-13: 4 notify=true terminals + 0 consumed → HELD (second conjunct)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/background-completion-barrier01-correction01.bcb01-c.test.ts (8 tests) 20ms
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts (5 tests | 5 failed) 13ms
+       × BCB-21: command_status on terminal notify=false job drains observation exactly once 9ms
+       × BCB-22: command_status does NOT drain when state=running (no terminal fact delivered) 1ms
+       × BCB-23: command_status idempotency — second call on already-drained observation is a no-op 1ms
+       × BCB-24: command_status owner-mismatch — stale session cannot drain observation 1ms
+       × BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-21: command_status on terminal notify=false job drains observation exactly once
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:276:23
+    274|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    275|    )) as Array<{ result?: string }>
+    276|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    277|    expect(jobId).toBeTruthy()
+    278|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-22: command_status does NOT drain when state=running (no terminal fact delivered)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:352:23
+    350|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    351|    )) as Array<{ result?: string }>
+    352|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    353|    expect(jobId).toBeTruthy()
+    354|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-23: command_status idempotency — second call on already-drained observation is a no-op
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:420:23
+    418|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    419|    )) as Array<{ result?: string }>
+    420|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    421|    expect(jobId).toBeTruthy()
+    422|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-24: command_status owner-mismatch — stale session cannot drain observation
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:483:23
+    481|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    482|    )) as Array<{ result?: string }>
+    483|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    484|    expect(jobId).toBeTruthy()
+    485|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:573:24
+    571|      { sessionId: h.activeSessionId, agentId: "test-agent", iteration:…
+    572|     )) as Array<{ result?: string }>
+    573|     const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as st…
+       |                        ^
+    574|     jobIds.push(jobId)
+    575|     h.ownedJobs.push({ jobId, notify: false })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  5 failed | 98 passed (103)
+   Start at  20:00:17
+   Duration  5.17s (transform 28.42s, setup 34.41s, import 11.75s, tests 191ms, environment 2ms)
+
+
+NOTE: the 5 failing tests in background-completion-barrier01-correction02.bcb01-c2.test.ts are PRE-EXISTING and environment-specific.
+
+VERIFICATION: the identical 5 failing test names were reproduced with the P1 residue change STASHED (pristine predecessor head d9f9ce4cc),
+
+so the failures are NOT caused by the P1 residue fix. Every observation-capacity witness file is GREEN (103 tests total, 98 passed + 5 pre-existing BCB failures).
+
+WITNESS_EXIT=1 (exit 1 is caused solely by the 5 pre-existing BCB failures described above).

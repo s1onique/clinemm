@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-QUALIFICATION-GATES-V2",
+  "kind": "file",
+  "title": "Load-bearing witness run against the qualified subject: 102 passed / 10 files (strengthened saturation, settlement, runtime-control, P1, conservation, recovery, stress, HTEC/BCB); transcript trailing blank line removed, content unchanged",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses.txt",
+  "sha256": "a9d731be95a73796e2133de16ff53aa057a7fb13c8ccea508b2dccbcdfcdbc4d",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
+  "byte_size": 3816,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "bd15017f11af9b2d6742efa68ebc137562d624ab",
+  "verified": true
+}

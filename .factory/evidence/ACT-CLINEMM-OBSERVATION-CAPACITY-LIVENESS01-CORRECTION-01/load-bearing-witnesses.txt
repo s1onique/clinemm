@@ -45,4 +45,3 @@ Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize 
       Tests  102 passed (102)
    Start at  19:41:14
    Duration  7.60s (transform 31.59s, setup 54.50s, import 5.24s, tests 1.33s, environment 2ms)
-

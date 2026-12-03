@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SUCCESSOR-QUALIFICATION-GATES",
+  "kind": "file",
+  "title": "Load-bearing witness run at the successor head f323abcf5: 103 tests, every observation-capacity witness GREEN, the 5 BCB-01-C2 failures reproduced identically with the change stashed (pre-existing, environment-specific)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt",
+  "sha256": "f89eb577a8e7534026795f7715f65757c913ce25090403458e777218357687f3",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 7973,
+  "source_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "publication_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "verified": true,
+  "withdrawn_criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SUCCESSOR-TYPECHECK",
+  "kind": "file",
+  "title": "Canonical typecheck receipt at the successor head f323abcf5: apps/vscode bun run check-types exit 0 (0 error TS lines)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt",
+  "sha256": "c0ac061e54aefd4786e173cf33c30b8458d95d50cbacba30fd05e5567e321089",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 1846,
+  "source_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "publication_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "verified": true,
+  "withdrawn_criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
+}

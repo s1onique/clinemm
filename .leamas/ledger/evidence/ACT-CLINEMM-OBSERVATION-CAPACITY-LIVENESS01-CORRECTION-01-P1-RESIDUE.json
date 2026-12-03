@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-P1-RESIDUE",
+  "kind": "file",
+  "title": "Bounded P1 residue witnesses P1.8-P1.14: availability-revision discipline, runtime-control-boundary revision propagation, export freshness, export unavailability without a live coordinator, foreign owner vs foreign obligation occupancy",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.p1.test.ts",
+  "sha256": "d9eef0280546acaa489cf86c220f5c60abec07644117a94f63f3a5b06ca0eca7",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A legitimate release of capacity makes subsequent admission available",
+  "byte_size": 16962,
+  "source_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "publication_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
+  "verified": true
+}

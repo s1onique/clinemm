@@ -7,11 +7,11 @@
   "sha256": "737c0d3e8ac2bc694f373fb536805f0409471b4adfc1db16796c05420703e620",
   "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
   "byte_size": 3817,
   "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
   "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
 }

@@ -1,0 +1,6 @@
+COMMAND: cd apps/vscode && bun run lint
+SUBJECT_HEAD: bd15017f11af9b2d6742efa68ebc137562d624ab
+EXIT_CODE: 0
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+Checked 3499 files in 5s. No fixes applied.
+[0m[2m[35m$[0m [2m[1mbash ./scripts/proto-lint.sh[0m

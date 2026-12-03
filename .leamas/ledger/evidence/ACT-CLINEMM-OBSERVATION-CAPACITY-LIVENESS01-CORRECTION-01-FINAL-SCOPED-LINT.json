@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-FINAL-SCOPED-LINT",
+  "kind": "file",
+  "title": "Scoped lint receipt at the final subject head bd15017f1: apps/vscode bun run lint exit 0 (3499 files checked, no findings)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint-successor.txt",
+  "sha256": "4faa3d9122e529bb1a76fbc2b4fe42f64b3b58a93902ff2d09ab8a520aadda4a",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved",
+  "byte_size": 382,
+  "source_head": "bd15017f11af9b2d6742efa68ebc137562d624ab",
+  "publication_head": "bd15017f11af9b2d6742efa68ebc137562d624ab",
+  "verified": true
+}

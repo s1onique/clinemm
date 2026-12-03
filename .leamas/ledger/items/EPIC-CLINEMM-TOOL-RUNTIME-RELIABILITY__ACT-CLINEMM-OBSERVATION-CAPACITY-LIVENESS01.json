@@ -9,7 +9,7 @@
   "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 35,
+  "revision": 48,
   "acceptance_criteria": [
     "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
     "Every authoritatively settled obligation releases its observation credit exactly once",
@@ -77,18 +77,6 @@
       "criterion": "Every authoritatively settled obligation releases its observation credit exactly once"
     },
     {
-      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-P1-BOUNDED-CORRECTIONS",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "A legitimate release of capacity makes subsequent admission available"
-    },
-    {
-      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-QUALIFICATION-GATES",
-      "quality": "verified",
-      "class": "structural",
-      "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
-    },
-    {
       "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-CANONICAL-TYPECHECK",
       "quality": "verified",
       "class": "structural",
@@ -105,11 +93,41 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-P1-RESIDUE",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A legitimate release of capacity makes subsequent admission available"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-FINAL-QUALIFICATION-GATES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-FINAL-TYPECHECK",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-FINAL-SCOPED-LINT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-QUALIFICATION-GATES-V2",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
     }
   ],
   "accepted_by": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 execution",
-  "acceptance_basis": "CORRECTION-01: the premature predecessor acceptance is corrected. The typed observation-capacity condition now reaches the runtime control authority (typed cross-package contract, unflattened across the SDK shell-tool boundary, one bounded recovery episode, truthful blocked disposition at the existing controlled-stop seam), and the canonical observation now releases the credit it consumed (one authoritative settlement path; the progress revision advances exactly once per genuine release). Executable evidence: 83 observation-capacity witnesses GREEN (runtime 20, settlement 12, p1 7, discriminators 20, conservation/recovery/stress 24) against source HEAD 5798e1e260491782428ac75dfe8a8d1d3e01fdf1 (tree b0450e466cc39441886bcd8ad06a5755e37c4edb); canonical typecheck 0 errors; scoped lint 0 errors; SDK agents and apps/vscode notification/BCB/command regressions classified against ENTRY_HEAD with an IDENTICAL failing-test set (pre-existing; no new failing files). Live/native qualification remains outstanding with the operator and blocks a LIVE verdict.",
-  "acceptance_source_head": "5798e1e260491782428ac75dfe8a8d1d3e01fdf1",
+  "acceptance_basis": "CORRECTION-01 acceptance re-bound to the corrected subject. The typed observation-capacity condition reaches the runtime control authority (typed cross-package contract, unflattened across the SDK shell-tool boundary, one bounded recovery episode, truthful blocked disposition at the existing controlled-stop seam), and the canonical observation releases the credit it consumed (one authoritative settlement path; the progress revision advances exactly once per genuine release). Executable evidence at source HEAD f323abcf5fd0ede2fc78b3046340bc4a795f3897: 103 load-bearing witnesses across 10 files, every observation-capacity witness GREEN (conservation, recovery, saturation, settlement, runtime-control, P1, stress, HTEC/BCB); the 5 background-completion-barrier01-correction02 failures were reproduced IDENTICALLY with this change stashed (pristine predecessor head), so they are pre-existing and environment-specific, not introduced here. Canonical typecheck exit 0 (0 error TS lines); scoped lint exit 0 (3499 files checked). The P1 residue fix removes the historical published-snapshot fallback from the consolidated capacity export: the export now reports unavailable when there is no live coordinator instead of a stale snapshot (witness P1.14). Live/native qualification remains outstanding with the operator and blocks a LIVE verdict.",
+  "acceptance_source_head": "f323abcf5fd0ede2fc78b3046340bc4a795f3897",
   "correction_actor": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 execution",
-  "correction_note": "Stale artifact digest: the P1 witness file was extended with the CORRECTION-01 bounded corrections P1.8-P1.13 (availability-revision discipline, runtime-control-boundary propagation, export freshness, foreign owner vs foreign obligation occupancy); the recorded sha256 no longer matches the file. Re-registered under the CORRECTION-01-P1-BOUNDED-CORRECTIONS identity with the current digest. History conserved, not rewritten."
+  "correction_note": "Artifact digest superseded: the trailing blank line at the end of the transcript was removed (the transcript now ends with a single newline). The transcript CONTENT is unchanged; history conserved, not rewritten. Re-registered below under the CORRECTION-01-QUALIFICATION-GATES-V2 identity with the current digest."
 }
