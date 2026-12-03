@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-03",
+  "item_ids": [
+    "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-03"
+  ],
+  "title": "TWL allocation telemetry integration into the Flight Recorder - bounded C1 closure",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "TWL_FLIGHT_RECORDER_SOURCE_READY_LIVE_PENDING",
+  "retained_obligation": "pending",
+  "note": "Bounded C1 closure of the TWL allocation telemetry integration. F1: the canonical evidence inventory no longer publishes DISABLED for a ledger that was never observed - the capture boundary returns either the captured evidence or a classified absence, and DISABLED is published only where the disablement is POSITIVELY established through the bound session execution policy; an unobserved ledger is LIVE_UNOBSERVABLE and an established-enablement-with-nothing-observed is ENABLED_NO_EVENTS. No new persistence or discovery subsystem was introduced. F2: an executable witness drives the REAL automatic incident-opening seam (captureAutomaticIncident), commits a real expiry, advances the ledger past the capture boundary, and exports the ORIGINAL incident, asserting the captured ledger revision, the allocation counts, the task identity and the archive/index parity. F3: W3 is classified SYNTHETIC_REAL / REAL_PRODUCTION_SEAM with installed-kernel execution and structural bundle verification; the Electron SIGSEGV and the dogfood-builder limitations are preserved. The scoped gates pass (Flight Recorder 18 files / 132 tests; scoped regression 66 files / 622 tests) and the combined implementation is committed and packaged with the repo own dogfood builder as dist/dogfood/clinemm-4.1.26-2673a7d3d.vsix (49628695 B, sha256 69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0) bound to source HEAD 2673a7d3d6c1e069cee694185d377ea6fdb2b9b4. The LIVE GUI qualification is deliberately PENDING and belongs to ordinary operator dogfood."
+}

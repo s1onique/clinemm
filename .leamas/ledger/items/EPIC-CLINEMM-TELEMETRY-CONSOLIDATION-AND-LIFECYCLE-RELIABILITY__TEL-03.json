@@ -8,10 +8,18 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1,
+  "evidence_quality": "verified",
+  "revision": 2,
   "acceptance_criteria": [
     "Obtained through its own RED and causal discriminator",
     "Closed with evidence, not by assertion"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "TEL03-EVID-ARTIFACT-IDENTITY",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "The combined implementation is committed and packaged with the existing dogfood builder, and the artifact is bound to source HEAD 2673a7d3d6c1e069cee694185d377ea6fdb2b9b4, version 4.1.26 (dogfood 4.1.26-2673a7d3d), path dist/dogfood/clinemm-4.1.26-2673a7d3d.vsix, byte size 49628695 and SHA-256 69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0, with the byte size and digest re-measured independently of the builder report"
+    }
   ]
 }

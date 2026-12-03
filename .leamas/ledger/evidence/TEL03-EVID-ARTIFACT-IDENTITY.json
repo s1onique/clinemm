@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL03-EVID-ARTIFACT-IDENTITY",
+  "kind": "file",
+  "title": "TEL-03 bounded C1 closure: dogfood artifact 4.1.26-2673a7d3d (49628695 B, sha256 69e36bf4...) bound to source HEAD 2673a7d3d, built by the repo own dogfood builder from a detached worktree at that exact HEAD",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01/01-dogfood-artifact-identity.txt",
+  "sha256": "cadf925ce66f5a608f8003fbee1bb862e666654f7538ec0540c06b3a06a1fb55",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The combined implementation is committed and packaged with the existing dogfood builder, and the artifact is bound to source HEAD 2673a7d3d6c1e069cee694185d377ea6fdb2b9b4, version 4.1.26 (dogfood 4.1.26-2673a7d3d), path dist/dogfood/clinemm-4.1.26-2673a7d3d.vsix, byte size 49628695 and SHA-256 69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0, with the byte size and digest re-measured independently of the builder report",
+  "byte_size": 4536,
+  "source_head": "2673a7d3d6c1e069cee694185d377ea6fdb2b9b4",
+  "publication_head": "e01783594f0ffa803585248553a31b0925f6a7e9",
+  "verified": true
+}
