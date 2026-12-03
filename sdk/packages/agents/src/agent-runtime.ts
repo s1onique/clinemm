@@ -1828,6 +1828,7 @@ export class AgentRuntime {
 	private observationCapacityControl:
 		| {
 				progressRevision: number;
+				recoveryRevision: number | undefined;
 				disposition: "actionable" | "blocked";
 				episodeOffered: boolean;
 		  }
@@ -10469,15 +10470,31 @@ export class AgentRuntime {
 		condition: AgentRuntimeControlCondition,
 	): void {
 		const previous = this.observationCapacityControl;
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+		// the recovery-availability revision is part of the relevant
+		// state. A refusal that observes an unchanged CAPACITY revision
+		// but a CHANGED recovery revision has made genuine progress
+		// (a new terminal fact became recoverable without releasing a
+		// credit) and must NOT be escalated to the blocked disposition.
+		//
+		// When the recovery revision is absent on BOTH sides the
+		// comparison falls back to the capacity revision alone.
+		const recoveryRevisionChanged =
+			previous !== undefined &&
+			previous.recoveryRevision !== undefined &&
+			condition.recoveryRevision !== undefined &&
+			previous.recoveryRevision !== condition.recoveryRevision;
 		const sameRevision =
 			previous !== undefined &&
-			previous.progressRevision === condition.progressRevision;
+			previous.progressRevision === condition.progressRevision &&
+			!recoveryRevisionChanged;
 		const episodeAlreadyOffered =
 			sameRevision && previous.episodeOffered === true;
 		const escalate =
 			condition.disposition === "blocked" || episodeAlreadyOffered;
 		this.observationCapacityControl = {
 			progressRevision: condition.progressRevision,
+			recoveryRevision: condition.recoveryRevision,
 			disposition: condition.disposition,
 			episodeOffered: true,
 		};

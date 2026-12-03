@@ -1286,6 +1286,42 @@ export function getLatestObservationCapacityDiagnosticSnapshot(): ObservationCap
 }
 
 /**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+ *
+ * The LIVE observation-capacity coordinator.
+ *
+ * The consolidated diagnostic export must carry the ACTUAL capacity
+ * and recovery state. The predecessor exported the last PUBLISHED
+ * snapshot — a value that only exists once somebody happened to call
+ * `diagnosticObservationCapacitySnapshot()`. In production nobody does
+ * that on demand, so the export carried `unavailable` (or, worse, a
+ * STALE snapshot from an earlier moment) even though the coordinator
+ * was alive and holding the authoritative state.
+ *
+ * This pointer lets the export obtain FRESH state from the live
+ * coordinator. It is set when the coordinator is constructed and
+ * cleared when it is disposed (only when it is still the registered
+ * one), so the export never reports a disposed coordinator's state.
+ */
+let liveObservationCapacityCoordinator: BackgroundNotifyCoordinator | undefined
+
+/**
+ * Obtain a FRESH observation-capacity diagnostic snapshot from the
+ * live coordinator.
+ *
+ * `undefined` means the state is UNAVAILABLE — there is no live
+ * coordinator (never constructed, or already disposed). It never means
+ * "zero".
+ */
+export function getLiveObservationCapacityDiagnosticSnapshot(): ObservationCapacityDiagnosticSnapshot | undefined {
+	const coordinator = liveObservationCapacityCoordinator
+	if (!coordinator || coordinator.diagnosticDisposed()) {
+		return undefined
+	}
+	return coordinator.diagnosticObservationCapacitySnapshot()
+}
+
+/**
  * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.1):
  *
  * The typed runtime condition for an exhausted observation budget.
@@ -1315,6 +1351,12 @@ export class ObservationCapacityExhaustedError extends Error {
 			kind: "observation_capacity_exhausted",
 			disposition: plan.disposition === "actionable" ? "actionable" : "blocked",
 			progressRevision: plan.progressRevision,
+			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+			// (P1): the recovery-availability revision crosses the runtime
+			// control boundary so the runtime control authority can tell
+			// "nothing changed" from "a new terminal fact became
+			// recoverable" — the latter is genuine progress.
+			recoveryRevision: plan.recoveryRevision,
 			reason: plan.reason,
 		}
 	}
@@ -1362,6 +1404,19 @@ export type ObservationCapacityRecoveryPlan = {
 	unobservedJobIds: string[]
 	/** Foreign / obsolete owner occupancy (count only — never content). */
 	foreignOwnerOccupancy: number
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+	 * The number of DISTINCT FOREIGN OBLIGATION IDENTITIES occupying the
+	 * observation budget.
+	 *
+	 * This is a DIFFERENT measurement from `foreignOwnerOccupancy`:
+	 * one foreign owner may hold several obligations. The owner count
+	 * answers "how many other owners are involved"; this count answers
+	 * "how many foreign obligations are consuming the budget". The
+	 * predecessor conflated the two, so the operator could not tell a
+	 * single busy foreign owner from several foreign owners.
+	 */
+	foreignObligationOccupancy: number
 	/** Pending (unattached) reservations held by the runtime. */
 	pendingReservations: number
 	/** The capacity/obligation-state revision the plan was computed at. */
@@ -1792,6 +1847,12 @@ export class BackgroundNotifyCoordinator {
 			)
 		}
 		this.maxObservationCapacity = cap
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+		// register as the LIVE coordinator so the EXISTING consolidated
+		// diagnostic export can obtain FRESH state from it (instead of
+		// exporting a snapshot that only exists when somebody published
+		// one by hand).
+		liveObservationCapacityCoordinator = this
 	}
 
 	// ========================================================================
@@ -2098,6 +2159,16 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private settleObligationCredit(jobId: string): void {
 		const before = this.outstandingObligationIdentities().size
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+		// a GENUINE availability change is the loss of a RECOVERABLE
+		// terminal fact (the owner observed it). A settlement that
+		// released nothing — a duplicate callback, or the settlement of
+		// an obligation whose terminal fact was never known — does NOT
+		// change what is recoverable and must not advance the revision.
+		const hadRecoverableFact =
+			this.terminalReceipts.has(jobId) ||
+			this.capacityDroppedReceipts.has(jobId) ||
+			this.nonNotifyTerminalObservations.has(jobId)
 		this.notificationMarkers.delete(jobId)
 		this.nonNotifyTerminalObservations.delete(jobId)
 		this.releaseSettledObligationRepresentations(jobId)
@@ -2108,7 +2179,9 @@ export class BackgroundNotifyCoordinator {
 		// The known terminal fact is no longer recoverable (it was
 		// observed). Recovery availability changed — the owner can no
 		// longer recover that fact through `command_status`.
-		this.recoveryAvailabilityRevision += 1
+		if (hadRecoverableFact) {
+			this.recoveryAvailabilityRevision += 1
+		}
 	}
 
 	/**
@@ -2217,6 +2290,12 @@ export class BackgroundNotifyCoordinator {
 		// several owners. The count is derived from the authoritative
 		// owner triples stored with each representation.
 		const foreignOwnerKeys = new Set<string>()
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+		// The foreign OBLIGATION identities are counted separately from
+		// the foreign OWNERS. One foreign owner may hold several
+		// obligations; the operator needs to see both numbers to tell
+		// "one busy foreign owner" from "several foreign owners".
+		const foreignObligationKeys = new Set<string>()
 
 		// Terminal facts that are KNOWN but not yet observed are
 		// recoverable through the existing `command_status` /
@@ -2226,6 +2305,7 @@ export class BackgroundNotifyCoordinator {
 				if (actionableJobIds.length < MAX_RECOVERY_JOB_IDS) actionableJobIds.push(jobId)
 			} else {
 				foreignOwnerKeys.add(ownerKey(receipt.sessionId, receipt.taskId))
+				foreignObligationKeys.add(jobId)
 			}
 		}
 		for (const [jobId, drop] of this.capacityDroppedReceipts) {
@@ -2233,6 +2313,7 @@ export class BackgroundNotifyCoordinator {
 				if (actionableJobIds.length < MAX_RECOVERY_JOB_IDS) actionableJobIds.push(jobId)
 			} else {
 				foreignOwnerKeys.add(ownerKey(drop.sessionId, drop.taskId))
+				foreignObligationKeys.add(jobId)
 			}
 		}
 		// Live notify markers are owner obligations that have NOT
@@ -2241,6 +2322,7 @@ export class BackgroundNotifyCoordinator {
 			const mine = ownerK !== undefined && ownerKey(marker.sessionId, marker.taskId) === ownerK
 			if (!mine) {
 				foreignOwnerKeys.add(ownerKey(marker.sessionId, marker.taskId))
+				foreignObligationKeys.add(marker.jobId)
 				continue
 			}
 			if (outstandingOwnerJobIds.length < MAX_RECOVERY_JOB_IDS) {
@@ -2253,6 +2335,7 @@ export class BackgroundNotifyCoordinator {
 			const mine = ownerK !== undefined && ownerKey(marker.sessionId, marker.taskId) === ownerK
 			if (!mine) {
 				foreignOwnerKeys.add(ownerKey(marker.sessionId, marker.taskId))
+				foreignObligationKeys.add(marker.jobId)
 				continue
 			}
 			if (unobservedJobIds.length < MAX_RECOVERY_JOB_IDS) unobservedJobIds.push(marker.jobId)
@@ -2262,12 +2345,14 @@ export class BackgroundNotifyCoordinator {
 			const mine = ownerK !== undefined && ownerKey(obs.sessionId, obs.taskId) === ownerK
 			if (!mine) {
 				foreignOwnerKeys.add(ownerKey(obs.sessionId, obs.taskId))
+				foreignObligationKeys.add(jobId)
 				continue
 			}
 			if (unobservedJobIds.length < MAX_RECOVERY_JOB_IDS) unobservedJobIds.push(jobId)
 		}
 
 		const foreignOwnerOccupancy = foreignOwnerKeys.size
+		const foreignObligationOccupancy = foreignObligationKeys.size
 
 		let disposition: ObservationCapacityRecoveryPlan["disposition"]
 		let reason: string
@@ -2279,7 +2364,7 @@ export class BackgroundNotifyCoordinator {
 			reason = `owner_obligations_outstanding=${outstandingOwnerJobIds.length}:used=${used}`
 		} else {
 			disposition = "blocked"
-			reason = `no_recoverable_owner_obligation:foreign_owner_occupancy=${foreignOwnerOccupancy}:used=${used}`
+			reason = `no_recoverable_owner_obligation:foreign_owner_count=${foreignOwnerOccupancy}:foreign_obligation_occupancy=${foreignObligationOccupancy}:used=${used}`
 		}
 
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3 / R2):
@@ -2322,6 +2407,7 @@ export class BackgroundNotifyCoordinator {
 			outstandingOwnerJobIds,
 			unobservedJobIds,
 			foreignOwnerOccupancy,
+			foreignObligationOccupancy,
 			pendingReservations: this.diagnosticPendingReservationCount(),
 			progressRevision: this.capacityProgressRevision,
 			recoveryRevision: this.recoveryAvailabilityRevision,
@@ -2916,6 +3002,23 @@ export class BackgroundNotifyCoordinator {
 				taskId: resolvedTaskId,
 				receipt: droppedReceipt,
 			})
+			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+			// (P1 — availability revision on genuine availability
+			// changes): the FIRST secondary receipt makes a terminal
+			// fact KNOWN and recoverable through the canonical
+			// `command_status` path — exactly like the first primary
+			// receipt. The predecessor did not advance the recovery
+			// availability revision here, so a state in which the
+			// owner's only recoverable fact lived in the SECONDARY
+			// store was misread as "nothing changed" by the
+			// unchanged-state guard.
+			//
+			// A REPEATED terminal event for an already-recorded
+			// secondary-backed obligation never reaches this point
+			// (the mutual-exclusion branch above refreshes the slot
+			// in place), so only a genuinely NEW recoverable fact
+			// advances the revision.
+			this.recoveryAvailabilityRevision += 1
 			this.options.recordNotifyDecision?.({
 				jobId: input.jobId,
 				sessionId: resolvedSessionId,
@@ -2940,13 +3043,23 @@ export class BackgroundNotifyCoordinator {
 			outputRetained: false,
 			recordedAtMs: this.options.now(),
 		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		// (P1 — availability revision on genuine availability changes):
+		// a REPEATED terminal event for an already-recorded primary
+		// fact REPLACES the receipt in place. The fact was already
+		// known and recoverable, so recovery availability did NOT
+		// change — advancing the revision here manufactured progress
+		// out of a duplicate terminal event.
+		const wasAlreadyKnown = this.terminalReceipts.has(input.jobId)
 		this.terminalReceipts.set(input.jobId, receipt)
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
 		// a terminal fact BECAME KNOWN and is now recoverable through
 		// `command_status`. Recovery availability changed WITHOUT a
 		// credit being released — the credit stays outstanding until the
 		// fact is observed. The recovery authority must see this.
-		this.recoveryAvailabilityRevision += 1
+		if (!wasAlreadyKnown) {
+			this.recoveryAvailabilityRevision += 1
+		}
 		return { kind: "recorded" }
 	}
 
@@ -4015,6 +4128,11 @@ export class BackgroundNotifyCoordinator {
 			return
 		}
 		this.disposed = true
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+		// a disposed coordinator is not a live source of capacity state.
+		if (liveObservationCapacityCoordinator === this) {
+			liveObservationCapacityCoordinator = undefined
+		}
 		// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
 		// pending reservations are process-ephemeral too. The
 		// dispose() teardown returns every outstanding permit's

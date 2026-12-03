@@ -851,6 +851,11 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 	// progress and escalates to the explicit blocked disposition
 	// instead of starting another autonomous recovery episode.
 	let lastCapacityRecoveryRevision: number | undefined
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+	// the recovery-availability revision observed at the last refusal.
+	// It is part of the relevant state: a refusal that observed a
+	// CHANGED recovery revision has made genuine progress.
+	let lastCapacityRecoveryAvailabilityRevision: number | undefined
 
 	return async (command, commandCwd, context): Promise<string> => {
 		Logger.log(`[VscodeRunCommands] Executing command in ${executionMode} mode`)
@@ -1001,17 +1006,26 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				const plan = options.backgroundNotifyCoordinator?.planObservationCapacityRecovery({
 					owner: ownerResolution,
 				})
+				// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+				// (P1): the refusal is "unchanged" only when NEITHER the
+				// capacity revision NOR the recovery-availability revision
+				// moved. A refusal that observed a changed recovery
+				// revision (a new terminal fact became recoverable)
+				// HAS made progress and must not be escalated to the
+				// blocked disposition.
 				const blocked =
 					plan !== undefined &&
 					plan.disposition === "blocked" &&
-					plan.progressRevision === (lastCapacityRecoveryRevision ?? -1)
+					plan.progressRevision === (lastCapacityRecoveryRevision ?? -1) &&
+					plan.recoveryRevision === (lastCapacityRecoveryAvailabilityRevision ?? -1)
 				const actionable = plan?.actionableJobIds ?? []
 				const detail =
 					plan === undefined
 						? `used=${admissionResult.capacity.used}/total=${admissionResult.capacity.total}`
-						: `used=${plan.capacity.used}/total=${plan.capacity.total}:disposition=${plan.disposition}:progress_revision=${plan.progressRevision}:actionable_job_ids=${actionable.length}:outstanding=${plan.outstandingOwnerJobIds.length}:foreign_owner_occupancy=${plan.foreignOwnerOccupancy}:pending_reservations=${plan.pendingReservations}`
+						: `used=${plan.capacity.used}/total=${plan.capacity.total}:disposition=${plan.disposition}:progress_revision=${plan.progressRevision}:recovery_revision=${plan.recoveryRevision}:actionable_job_ids=${actionable.length}:outstanding=${plan.outstandingOwnerJobIds.length}:foreign_owner_count=${plan.foreignOwnerOccupancy}:foreign_obligation_occupancy=${plan.foreignObligationOccupancy}:pending_reservations=${plan.pendingReservations}`
 				if (plan !== undefined) {
 					lastCapacityRecoveryRevision = plan.progressRevision
+					lastCapacityRecoveryAvailabilityRevision = plan.recoveryRevision
 				}
 				const message = blocked
 					? `[Observation-capacity admission refused: at_capacity (${detail}). The runtime cannot guarantee a terminal-observation backing slot for a new background command, and the observation-capacity state has not changed since the last refusal (progress_revision=${plan?.progressRevision}). This is an EXPLICIT BLOCKED state: autonomous retries of the same command are stopped, existing obligations and terminal evidence are preserved, and unrelated safe observation and operator recovery remain usable. Operator action required: observe the outstanding owner obligations (e.g. via command_status) or cancel the owning task to release its credits.]`

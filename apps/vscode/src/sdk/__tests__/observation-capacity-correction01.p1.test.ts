@@ -26,8 +26,16 @@
  * here: every expectation is observed on the production object.
  */
 
+import { mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { BackgroundNotifyCoordinator, getLatestObservationCapacityDiagnosticSnapshot } from "../background-notify-coordinator"
+import {
+	BackgroundNotifyCoordinator,
+	getLatestObservationCapacityDiagnosticSnapshot,
+	ObservationCapacityExhaustedError,
+} from "../background-notify-coordinator"
+import { dumpCompletionIncidentBundle } from "../completion-incident-bundle-runtime"
 
 const OWNER = { sessionId: "sess-1", taskId: "task-1" }
 const FOREIGN_OWNER = { sessionId: "sess-2", taskId: "task-2" }
@@ -211,5 +219,161 @@ describe("ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 / W4 P1", ()
 		expect(published?.representations.notificationMarkers).toBe(1)
 		expect(typeof published?.recovery.progressRevision).toBe("number")
 		expect(typeof published?.recovery.recoveryRevision).toBe("number")
+	})
+
+	it("P1.8: the FIRST secondary receipt advances the recovery-availability revision", async () => {
+		// The secondary (capacity-drop) store is the SECOND place a
+		// terminal fact can become recoverable. The predecessor advanced
+		// the recovery-availability revision for the first PRIMARY
+		// receipt only, so a state in which the owner's only recoverable
+		// fact lived in the secondary store was misread as "nothing
+		// changed" by the unchanged-state guard.
+		const c = newCoordinator({ maxObservationCapacity: 300, policy: "held" })
+		for (let i = 0; i < 129; i += 1) {
+			admitNotify(c, `J-${i}`)
+		}
+		for (let i = 0; i < 128; i += 1) {
+			await c.consumeTerminal({
+				jobId: `J-${i}`,
+				terminalState: "exited",
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
+			})
+		}
+		const afterPrimary = c.diagnosticObservationCapacitySnapshot().recovery.recoveryRevision
+		expect(afterPrimary).toBeGreaterThan(0)
+
+		// The 129th obligation lands in the SECONDARY store: its fact
+		// becomes recoverable there, which IS an availability change.
+		await c.consumeTerminal({
+			jobId: "J-128",
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		const afterSecondary = c.diagnosticObservationCapacitySnapshot().recovery.recoveryRevision
+		expect(afterSecondary).toBe(afterPrimary + 1)
+		expect(c.diagnosticCapacityDroppedReceiptCount()).toBe(1)
+	})
+
+	it("P1.9: a DUPLICATE terminal event does not manufacture availability progress", async () => {
+		const c = newCoordinator({ maxObservationCapacity: 8, policy: "held" })
+		admitNotify(c, "J-1")
+		await c.consumeTerminal({
+			jobId: "J-1",
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		const afterFirst = c.diagnosticObservationCapacitySnapshot().recovery
+		expect(afterFirst.recoveryRevision).toBeGreaterThan(0)
+
+		// A REPEATED terminal event for the SAME obligation replaces its
+		// receipt in place. The fact was already known and recoverable, so
+		// recovery availability did NOT change.
+		await c.consumeTerminal({
+			jobId: "J-1",
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		const afterDuplicate = c.diagnosticObservationCapacitySnapshot().recovery
+		expect(afterDuplicate.recoveryRevision).toBe(afterFirst.recoveryRevision)
+		expect(afterDuplicate.progressRevision).toBe(afterFirst.progressRevision)
+	})
+
+	it("P1.10: a DUPLICATE settlement does not manufacture availability progress", () => {
+		const c = newCoordinator({ maxObservationCapacity: 8 })
+		admitNotify(c, "J-1")
+		const before = c.diagnosticObservationCapacitySnapshot().recovery
+
+		c.resolveObligation({
+			jobId: "J-1",
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+			resolution: "canonical_status_observed",
+		})
+		const afterFirst = c.diagnosticObservationCapacitySnapshot().recovery
+		// The obligation is settled — but its terminal fact was NEVER
+		// known (no receipt), so nothing about recoverability changed.
+		expect(afterFirst.progressRevision).toBe(before.progressRevision + 1)
+		expect(afterFirst.recoveryRevision).toBe(before.recoveryRevision)
+
+		// A duplicate settlement finds nothing to settle.
+		const duplicate = c.resolveObligation({
+			jobId: "J-1",
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+			resolution: "canonical_status_observed",
+		})
+		expect(duplicate.kind).toBe("no_marker")
+		const afterDuplicate = c.diagnosticObservationCapacitySnapshot().recovery
+		expect(afterDuplicate.progressRevision).toBe(afterFirst.progressRevision)
+		expect(afterDuplicate.recoveryRevision).toBe(afterFirst.recoveryRevision)
+	})
+
+	it("P1.11: the recovery-availability revision crosses the runtime control boundary", () => {
+		// The typed control condition must carry the recovery-availability
+		// revision, so the runtime control authority can tell "nothing
+		// changed" from "a new terminal fact became recoverable".
+		const c = newCoordinator({ maxObservationCapacity: 1, policy: "held" })
+		admitNotify(c, "J-1")
+		const plan = c.planObservationCapacityRecovery({ owner: OWNER })
+		const error = new ObservationCapacityExhaustedError(plan, "[Observation-capacity admission refused: at_capacity (test).]")
+		expect(error.controlCondition.kind).toBe("observation_capacity_exhausted")
+		expect(error.controlCondition.progressRevision).toBe(plan.progressRevision)
+		expect(error.controlCondition.recoveryRevision).toBe(plan.recoveryRevision)
+	})
+
+	it("P1.12: the foreign OWNER count is distinguished from the foreign OBLIGATION occupancy", () => {
+		const c = newCoordinator({ maxObservationCapacity: 8 })
+		// ONE foreign owner holding TWO obligations.
+		admitNotify(c, "J-f1", FOREIGN_OWNER)
+		admitNotify(c, "J-f2", FOREIGN_OWNER)
+
+		const plan = c.planObservationCapacityRecovery({ owner: OWNER })
+		// ONE distinct foreign owner...
+		expect(plan.foreignOwnerOccupancy).toBe(1)
+		// ...but TWO foreign obligations occupying the budget.
+		expect(plan.foreignObligationOccupancy).toBe(2)
+		// The reason names BOTH measurements distinctly.
+		expect(plan.reason).toContain("foreign_owner_count=1")
+		expect(plan.reason).toContain("foreign_obligation_occupancy=2")
+	})
+
+	it("P1.13: the consolidated export obtains FRESH state from the live coordinator", async () => {
+		// The export must NOT depend on a snapshot somebody published by
+		// hand before the export. It obtains the state from the LIVE
+		// coordinator at export time.
+		//
+		// DISCRIMINATOR: this coordinator's capacity (7) and occupancy (2)
+		// differ from the previously PUBLISHED snapshot's (4 / 1). An
+		// export that read the published snapshot would report 4 / 1.
+		const c = newCoordinator({ maxObservationCapacity: 7 })
+		admitNotify(c, "J-1")
+		admitNotify(c, "J-2")
+
+		const root = mkdtempSync(join(tmpdir(), "capacity-export-fresh-"))
+		const bundleDir = await dumpCompletionIncidentBundle(
+			{ globalStorageUri: { fsPath: root } },
+			{ extensionVersion: "test", sourceCommit: undefined, captureProfiles: ["test"] },
+		)
+		const exported = JSON.parse(readFileSync(join(bundleDir, "observation-capacity.json"), "utf8")) as {
+			status?: string
+			capacity?: { limit?: number; used?: number }
+			recovery?: { progressRevision?: number; recoveryRevision?: number }
+		}
+		// The export carried the ACTUAL live state — not `unavailable`
+		// and not the previously published snapshot.
+		expect(exported.status).toBeUndefined()
+		expect(exported.capacity?.limit).toBe(7)
+		expect(exported.capacity?.used).toBe(2)
+		const live = c.diagnosticObservationCapacitySnapshot()
+		expect(exported.recovery?.progressRevision).toBe(live.recovery.progressRevision)
+		expect(exported.recovery?.recoveryRevision).toBe(live.recovery.recoveryRevision)
 	})
 })

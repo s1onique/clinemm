@@ -67,7 +67,10 @@ import {
 	isCompletionIncidentFlightRecorderEnabled,
 } from "@shared/completion-incident-flight-recorder"
 import { getTurnStateWriterProvenanceRecords } from "@shared/turn-state-writer-provenance"
-import { getLatestObservationCapacityDiagnosticSnapshot } from "./background-notify-coordinator"
+import {
+	getLatestObservationCapacityDiagnosticSnapshot,
+	getLiveObservationCapacityDiagnosticSnapshot,
+} from "./background-notify-coordinator"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
 import { getTaskHeaderSelectorInputRecords } from "./task-header-selector-input-capture"
 
@@ -567,11 +570,22 @@ export async function dumpCompletionIncidentBundle(
 	// consolidated export. This adds no new dump command and no new
 	// telemetry subsystem — it is one more bounded file in the bundle
 	// the operator already dumps.
-	const capacitySnapshot = getLatestObservationCapacityDiagnosticSnapshot()
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+	// obtain the state FRESH from the live coordinator. The predecessor
+	// exported the last PUBLISHED snapshot, which only existed because a
+	// test happened to publish one by hand before the export — in
+	// production the file carried `unavailable` even though the
+	// coordinator held the authoritative state. When there is no live
+	// coordinator the state is explicitly reported as unavailable.
+	const capacitySnapshot = getLiveObservationCapacityDiagnosticSnapshot() ?? getLatestObservationCapacityDiagnosticSnapshot()
 	const capacityFile = "observation-capacity.json"
 	await writeFile(
 		join(bundleDir, capacityFile),
-		JSON.stringify(capacitySnapshot ?? { status: "unavailable", reason: "no_capacity_snapshot_published" }, null, 2),
+		JSON.stringify(
+			capacitySnapshot ?? { status: "unavailable", reason: "no_live_observation_capacity_coordinator" },
+			null,
+			2,
+		),
 		"utf8",
 	)
 

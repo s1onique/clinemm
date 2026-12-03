@@ -87,6 +87,25 @@ export type AgentRuntimeControlCondition = {
 	 * not progress.
 	 */
 	readonly progressRevision: number;
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
+	 * The revision of the owner's RECOVERY AVAILABILITY — which
+	 * terminal facts are KNOWN and recoverable — at the moment the
+	 * condition was computed.
+	 *
+	 * A terminalization can change recovery availability WITHOUT
+	 * releasing a credit (the fact becomes recoverable, the credit
+	 * stays outstanding). That is genuine progress, so the runtime
+	 * control authority MUST observe it: a refusal that observes an
+	 * unchanged capacity revision but a CHANGED recovery revision has
+	 * made progress and must not be escalated to the blocked
+	 * disposition.
+	 *
+	 * Optional for backward compatibility with producers that predate
+	 * the propagation. When it is absent on BOTH sides, the runtime
+	 * falls back to the capacity revision alone.
+	 */
+	readonly recoveryRevision?: number;
 	/** Truthful, bounded reason string (never command content). */
 	readonly reason: string;
 };
