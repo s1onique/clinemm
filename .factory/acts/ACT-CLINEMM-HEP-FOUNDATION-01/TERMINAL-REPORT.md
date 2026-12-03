@@ -207,3 +207,21 @@ language-level type safety (P5).
 `SHA256SUMS` in this directory is the manifest of every evidence artefact. It
 is generated from the artefacts themselves and excludes itself. The
 `SHA256SUMS` file name is the manifest referenced throughout this report.
+
+## 17. Terminal observation reconciliation
+
+Every terminal observation initiated during this ACT is classified here, as W8
+requires. None of them contributes a result to the recorded evidence unless it
+is explicitly named as the source.
+
+| Observation | Classification | Disposition |
+|---|---|---|
+| The standalone witness run that hung and was terminated with SIGTERM | **CANCELLED — cause diagnosed, result superseded** | It hung because the loopback canary server was spawned DETACHED and therefore kept the parent process alive. The probe now kills the server and does not detach it. The recorded witness result comes from the later isolated run of `run-witnesses.ts` (80 witnesses, 78 PASS, 2 FAIL) and is the only witness evidence relied on. **No result derives from the cancelled run**, and nothing it would have produced was needed to reach the selection. |
+| An early scratch command whose receipt was evicted | **UNAVAILABLE — superseded** | Its output was superseded by the deliberate, reproducible probes that produced `SHADOW-WITNESS.jsonl` and `POLICY-IDENTITY.json`. The evicted receipt carries no evidence. |
+| An early one-shot command whose job record is no longer retrievable | **UNAVAILABLE — superseded** | Superseded by the loopback canary probe that produced the recorded S10 network leak. Nothing in this report depends on it. |
+| Scratch and temporary instrumentation | **REMOVED** | A leftover scratch file was deleted before closure; the worktree is clean at the closure commit. |
+
+No cancelled, unavailable or unexecuted observation contributes to any recorded
+result. Where an observation was cancelled, its cause was diagnosed with
+executable evidence and the defect was fixed, rather than the observation
+being silently dropped.
