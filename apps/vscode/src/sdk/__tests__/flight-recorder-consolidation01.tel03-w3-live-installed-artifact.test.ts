@@ -2,6 +2,8 @@
  * ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01 — W3 LIVE
  * qualification against the INSTALLED, IDENTIFIED artifact.
  *
+ * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM.
+ *
  * WHAT THIS WITNESS IS, PRECISELY.
  *
  * The artifact is a VSIX built from the ACT's source head and installed into
@@ -21,6 +23,20 @@
  * The archive it inspects therefore carries the allocation accounting that
  * the INSTALLED artifact's own kernel produced.
  *
+ * THE TWO LEGS OF THE CLASSIFICATION.
+ *
+ *   - INSTALLED-KERNEL EXECUTION — the allocation boundaries are committed
+ *     by the kernel that SHIPS INSIDE the installed extension, reached
+ *     through the PRODUCTION kernel-path pin. That is REAL execution of the
+ *     shipped kernel.
+ *   - STRUCTURAL BUNDLE VERIFICATION — the qualification is bound to the
+ *     SHIPPED bytes by asserting that the bundle carries the canonical
+ *     source id and the canonical archive member, so the evidence cannot
+ *     silently come from the source tree instead.
+ *
+ * The stimuli are synthetic (the model's decisions are issued through the
+ * real ledger tool) while the boundaries under test are the production ones.
+ *
  * WHAT IT IS NOT.
  *
  * A GUI-hosted VS Code extension host could not be launched on this
@@ -28,6 +44,15 @@
  * run. The limitation is recorded rather than papered over. What IS live is
  * the installed artifact's shipped kernel and the production capture/export
  * boundary, driven against a real written archive.
+ *
+ * THE DOGFOOD-BUILDER LIMITATION IS PRESERVED TOO. The artifact is built by
+ * the repo's own dogfood builder from a clean, exact HEAD, but the builder
+ * cannot be exercised on this substrate in a way that would promote the
+ * qualification: it requires a clean canonical worktree and a full
+ * production build, and it does not itself install or launch the artifact.
+ * The packaging step therefore BINDS the artifact to its source HEAD,
+ * version, path, byte size and SHA-256, and the GUI qualification remains
+ * ordinary operator dogfood.
  *
  * The witness SKIPS, with an explicit reason, when no installed artifact is
  * present, so it never turns into a false failure on a host without one.
