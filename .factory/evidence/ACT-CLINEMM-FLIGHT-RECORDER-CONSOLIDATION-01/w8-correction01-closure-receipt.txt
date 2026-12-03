@@ -51,6 +51,27 @@ COMMIT SCOPE
   `Generated:` line alone); its provenance is established and it is deliberately LEFT
   OUTSIDE this commit.
 
+THE ACTUAL QUALIFIED SOURCE IDENTITY
+
+  The qualified source is the two commits below, on this branch:
+
+    4f35a953a985a6106a081fd1feaf4fa63aaca9d4
+      fix(diagnostics): complete the manual seal, strict incident identity,
+      functional operator path
+      - the production correction: the complete manual seal, the strict
+        incident resolution, the evidence authority and privacy conservation,
+        the retention and deletion conservation, and the functional operator
+        path; the GREEN witnesses; the measurement script.
+
+    943b59dfbc72c7608e6277562693046e73ce833e
+      test(diagnostics): restore the persistence imports in the W3 GREEN witness
+      - the correction of an over-eager unused-import trim that had removed
+        two imports the W3 GREEN witness still uses.
+
+  The gates were run against this source: the targeted suites 70/70, the
+  AICE01 and CECC01 suites 89/89, the extension and webview typechecks clean,
+  `bun run lint` clean, and `bun esbuild.mjs` successful.
+
 NO VSIX
 
   No VSIX was built, packaged or installed. Packaging and the native UI qualification
