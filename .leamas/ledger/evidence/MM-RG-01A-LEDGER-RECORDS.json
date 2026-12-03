@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-LEDGER-RECORDS",
+  "kind": "file",
+  "title": "MM-RG-01A canonical ledger records and the whitespace batching decision",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/w4-ledger-records.md",
+  "sha256": "22d202377d80e8288e946fd7403473eba1d6a8001dec7fd8bdffbbd284d4a453",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 6186,
+  "verified": true
+}

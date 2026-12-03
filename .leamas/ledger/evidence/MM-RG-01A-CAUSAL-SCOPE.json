@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-CAUSAL-SCOPE",
+  "kind": "file",
+  "title": "MM-RG-01A corrected causal scope: the retraction list and the UNRESOLVED_FOR_ORIGINAL_INCIDENT disposition of H5",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/causal-scope-correction.md",
+  "sha256": "bc9ae4b370b12c8f7d68c794bf22a58f939fee9d9f5ce9c966e89f32d0621037",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 11899,
+  "verified": true
+}

@@ -8,7 +8,7 @@
   "acceptance": "accepted",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 10,
+  "revision": 17,
   "acceptance_criteria": [
     "The native MiniMax M3.1 Flash reasoning effort is serialized at the FINAL outbound HTTP body for every supported effort (low, medium, high, xhigh, max) as the native output_config.effort control, with no competing reasoning_effort, effort or reasoning field.",
     "The requested effort is neither lost nor altered on the successor invocation after a tool result, nor on the existing retry path (every attempt re-serializes the same effort).",
@@ -19,12 +19,6 @@
   "workstream": "DOG",
   "source_fingerprint": "f10fcb0650d1822c5135d464e933fd6249d479b2f5391c5b88cb876b732475a1",
   "evidence": [
-    {
-      "evidence_id": "MM-RG-01-LIVE-ARM-QUALIFICATION",
-      "quality": "verified",
-      "class": "live_qualification",
-      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
-    },
     {
       "evidence_id": "MM-RG-01-NATIVE-SERIALIZATION",
       "quality": "verified",
@@ -48,6 +42,42 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "No production source is changed unless a request-contract defect is reproduced and a RED test fails first; neighbouring provider behaviour (Qwen, DeepSeek, non-M3.1 MiniMax) is conserved."
+    },
+    {
+      "evidence_id": "MM-RG-01A-CORRECTED-COMPARISON",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
+    },
+    {
+      "evidence_id": "MM-RG-01A-CAUSAL-SCOPE",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
+    },
+    {
+      "evidence_id": "MM-RG-01A-MEASUREMENT-AUTHORITY",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
+    },
+    {
+      "evidence_id": "MM-RG-01A-REQUEST-ACCOUNTING",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
+    },
+    {
+      "evidence_id": "MM-RG-01A-LEDGER-RECORDS",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
+    },
+    {
+      "evidence_id": "MM-RG-01A-VERIFICATION",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
     }
   ],
   "provenance": {
@@ -62,6 +92,6 @@
   "accepted_by": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01",
   "acceptance_basis": "Controlled comparative qualification completed. The native MiniMax M3.1 Flash reasoning effort is correctly serialized at the FINAL wire for every supported effort (REAL_PRODUCTION_SEAM matrix, MM-RG-01-NATIVE-SERIALIZATION); an explicit None is rejected before transport and an unspecified effort omits the control (MM-RG-01-NONE-AND-OMISSION); the effort survives the successor-after-tool-result and the retry path, every attempt re-serializing the same effort (MM-RG-01-PATH-CONSERVATION). The endpoint honours the ladder live and monotonically (provider-reported reasoning tokens low 39-74, medium 77-160, max 118-332) across 68 live provider requests, within the 96 cap, with executable acceptance low 8/8 (MM-RG-01-LIVE-ARM-QUALIFICATION). The reported excessive-reasoning performance symptom was NOT reproduced on either fixture at any context scale. No production source was changed; C01-C15 conserved with zero ACT-owned diagnostic failures (MM-RG-01-CONSERVATION). The persisted low-effort configuration is recommended and was already in place; the persisted default was not changed. MM-RG-02 is NOT justified by this evidence; the residual uncertainty is addressed by a bounded original-incident evidence continuation.",
   "acceptance_source_head": "6a446d3c951de7a16b934327fb55c9247f83dcd9",
-  "correction_actor": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01",
-  "correction_note": "Correcting the publication head to the commit that actually published the exit-report artifact, and binding the evidence to a declared acceptance criterion."
+  "correction_actor": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A",
+  "correction_note": "The predecessor terminal report's QUANTITATIVE content for the live-comparison criterion (the reasoning-volume ranges, the wall-time metric, the executable-acceptance counts and the request total) is superseded by MM-RG-01A: the corrected aggregation sums the reported reasoning-token observations instead of taking the first non-zero value, preserves missing usage instead of collapsing it to zero, computes the primary metric as SUM(elapsed over ALL runs)/accepted instead of median/accepted, and separates the 88 observed requests from the 68 qualified subtotal; the F2 verdicts are STRUCTURAL_FIXTURE_ACCEPTANCE and the stream-timing offsets are BUFFERED_STREAM_OBSERVATION. The artifact's identity, bytes and digest are conserved and the historical association is kept in the item history; the criterion is re-established by the verified corrected evidence MM-RG-01A-CORRECTED-COMPARISON, MM-RG-01A-CAUSAL-SCOPE, MM-RG-01A-MEASUREMENT-AUTHORITY, MM-RG-01A-REQUEST-ACCOUNTING and MM-RG-01A-LEDGER-RECORDS."
 }

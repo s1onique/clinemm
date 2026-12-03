@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-CORRECTED-COMPARISON",
+  "kind": "file",
+  "title": "MM-RG-01A corrected arm comparison: the corrected aggregation of the MiniMax reasoning-effort arms",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/corrected-comparison.json",
+  "sha256": "a806fa90da55bc60ed95bff8816598d8b053741c996e3ddd24bac1409514a3bd",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 8795,
+  "verified": true
+}

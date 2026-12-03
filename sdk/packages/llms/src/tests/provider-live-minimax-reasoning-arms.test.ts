@@ -53,15 +53,26 @@ import type {
 	ReasoningEffort,
 } from "@cline/shared";
 import { describe, expect, it } from "vitest";
-import { summarizeWireReasoning } from "../providers/provider-request-capture";
 import { createGateway } from "../providers/gateway";
+import { summarizeWireReasoning } from "../providers/provider-request-capture";
+import {
+	aggregateProviderUsage,
+	createRequestBudget,
+	mergeRequestTimeout,
+	observeResponseStream,
+	validateToolCall,
+} from "./minimax-live-harness-boundaries";
+import {
+	aggregateArm,
+	groupRuns,
+	roundAggregate,
+} from "./minimax-reasoning-arms-aggregation";
 
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
 
-const LIVE_TEST_ENABLED =
-	process.env.LLMS_LIVE_MINIMAX_REASONING_ARMS === "1";
+const LIVE_TEST_ENABLED = process.env.LLMS_LIVE_MINIMAX_REASONING_ARMS === "1";
 
 const MINIMAX_BASE_URL = "https://api.minimax.io/anthropic/v1";
 const EXACT_M31_MODEL_ID = "MiniMax-M3.1-Flash";
@@ -80,6 +91,17 @@ const COMMON_MAX_OUTPUT_TOKENS = 32_768;
 
 /** The per-request wall-clock ceiling (ACT limit: 180 seconds). */
 const REQUEST_TIMEOUT_MS = 180_000;
+
+/**
+ * The ENFORCED provider-request ceiling of one harness run.
+ *
+ * The predecessor harness declared a 96-request budget but had no
+ * mechanism that enforced it. The budget is now enforced at the request
+ * boundary: the request that would cross the ceiling is refused.
+ */
+const MAX_PROVIDER_REQUESTS = Number(
+	process.env.MMR01_MAX_PROVIDER_REQUESTS ?? "96",
+);
 
 /** Repetitions per fixture per arm (ACT: three). */
 const REPETITIONS = Number(process.env.MMR01_REPETITIONS ?? "3");
@@ -154,11 +176,24 @@ interface InvocationMetrics {
 	stopReason: string | null;
 	toolCallValid: boolean | null;
 	toolCallsObserved: number;
+	/**
+	 * The recorded REASONS a tool call was rejected, so an invalid call is
+	 * distinguishable from an absent one.
+	 */
+	toolCallRejections: string[];
 	providerRequests: number;
 	retryCount: number;
 	durationMs: number;
 	/** The EXECUTABLE acceptance of the fixture run. */
 	correct: boolean;
+	/**
+	 * The class of the fixture's acceptance verdict:
+	 * `EXECUTABLE_FIXTURE_ACCEPTANCE` (observed behaviour) or
+	 * `STRUCTURAL_FIXTURE_ACCEPTANCE` (a regex conservation checker over
+	 * the written source, which does NOT establish compiled behavioural
+	 * correctness).
+	 */
+	acceptanceClass: FixtureAcceptanceClass;
 	error?: string;
 }
 
@@ -182,6 +217,21 @@ interface FixtureTool {
 	) => { output: string; isError?: boolean };
 }
 
+/**
+ * The class of a fixture's acceptance verdict.
+ *
+ * - `EXECUTABLE_FIXTURE_ACCEPTANCE`: the verdict is established by the
+ *   OBSERVED behaviour of the run — the tool call that was actually
+ *   executed and the answer that was actually produced.
+ * - `STRUCTURAL_FIXTURE_ACCEPTANCE`: the verdict is established by a
+ *   REGEX/SOURCE conservation checker over the artefact the model wrote.
+ *   It does NOT establish compiled behavioural correctness: the written
+ *   source is never compiled or executed.
+ */
+export type FixtureAcceptanceClass =
+	| "EXECUTABLE_FIXTURE_ACCEPTANCE"
+	| "STRUCTURAL_FIXTURE_ACCEPTANCE";
+
 interface Fixture {
 	id: "F1" | "F2";
 	label: string;
@@ -190,7 +240,15 @@ interface Fixture {
 	tools: FixtureTool[];
 	/** Whether the fixture requires a second (tool-result) invocation. */
 	hasSuccessorInvocation: boolean;
-	/** The EXECUTABLE acceptance of a completed fixture run. */
+	/**
+	 * The class of the fixture's acceptance verdict.
+	 *
+	 * F2's verdict comes from a REGEX conservation checker over the written
+	 * source, so it is STRUCTURAL_FIXTURE_ACCEPTANCE: it does not establish
+	 * compiled behavioural correctness.
+	 */
+	acceptanceClass: FixtureAcceptanceClass;
+	/** The acceptance of a completed fixture run. */
 	accept: (state: FixtureState) => boolean;
 }
 
@@ -245,6 +303,10 @@ const F1: Fixture = {
 	// The model must SEE the tool result before it can report the value, so
 	// F1 also exercises the successor (tool-result) invocation.
 	hasSuccessorInvocation: true,
+	// The verdict is established by the OBSERVED behaviour of the run: the
+	// tool call that was actually executed and the answer that was actually
+	// produced.
+	acceptanceClass: "EXECUTABLE_FIXTURE_ACCEPTANCE",
 	accept: (state) => {
 		// The CORRECT action: exactly one read_config call with the exact path.
 		const reads = state.toolCalls.filter((c) => c.name === "read_config");
@@ -422,6 +484,11 @@ const F2: Fixture = {
 		},
 	],
 	hasSuccessorInvocation: true,
+	// STRUCTURAL acceptance: the verdict comes from a REGEX conservation
+	// checker over the source the model wrote. The written source is NEVER
+	// compiled or executed, so this verdict does NOT establish compiled
+	// behavioural correctness.
+	acceptanceClass: "STRUCTURAL_FIXTURE_ACCEPTANCE",
 	accept: (state) => {
 		const source = state.written.get("src/update.ts");
 		if (!source) {
@@ -477,7 +544,8 @@ function buildContextPadding(targetTokens: number): string {
 	let length = 0;
 	let index = 0;
 	while (length < targetChars) {
-		const line = `- [session-note ${index}] reviewed module boundary ${index % 97}; ` +
+		const line =
+			`- [session-note ${index}] reviewed module boundary ${index % 97}; ` +
 			`constraint set ${index % 31} re-verified; no change recorded.`;
 		lines.push(line);
 		length += line.length + 1;
@@ -607,9 +675,8 @@ function validateToolInput(
 			return false;
 		}
 	}
-	const properties = (schema.properties as
-		| Record<string, { type?: string }>
-		| undefined) ?? {};
+	const properties =
+		(schema.properties as Record<string, { type?: string }> | undefined) ?? {};
 	for (const [key, definition] of Object.entries(properties)) {
 		if (!(key in input)) {
 			continue;
@@ -680,9 +747,7 @@ function inspectRawAnthropicStream(raw: string): RawProviderInspection {
 		}
 		const type = event.type;
 		if (type === "content_block_start") {
-			const block = event.content_block as
-				| Record<string, unknown>
-				| undefined;
+			const block = event.content_block as Record<string, unknown> | undefined;
 			if (block?.type === "thinking") {
 				inspection.thinkingBlocks += 1;
 			}
@@ -732,7 +797,6 @@ function inspectRawAnthropicStream(raw: string): RawProviderInspection {
 					inspection.thinkingTokens = details.thinking_tokens;
 				}
 			}
-			continue;
 		}
 	}
 	return inspection;
@@ -744,7 +808,6 @@ interface FixtureRunResult {
 	wire: WireReceipt[];
 	raw: RawProviderInspection[];
 }
-
 
 /**
  * Run ONE fixture arm repetition against the LIVE endpoint.
@@ -765,7 +828,31 @@ async function runFixtureRun(options: {
 	const raw: RawProviderInspection[] = [];
 	let providerRequests = 0;
 
+	/**
+	 * The ENFORCED provider-request ceiling of this harness run.
+	 *
+	 * The predecessor harness declared a 96-request budget but had NO
+	 * mechanism that enforced it. The budget below refuses the request
+	 * that would cross the ceiling.
+	 */
+	const requestBudget = createRequestBudget(MAX_PROVIDER_REQUESTS);
+
+	/**
+	 * The pending stream observations of this run.
+	 *
+	 * Each entry resolves to the provider's OWN accounting, read from the
+	 * raw SSE bytes as they ARRIVED. The observation is taken by a
+	 * NON-BLOCKING, PASS-THROUGH observer: the predecessor harness
+	 * consumed `response.clone().text()` BEFORE returning the original
+	 * response, which drained the provider's body first and turned every
+	 * recorded offset into a BUFFER-drain offset rather than an
+	 * incremental stream latency.
+	 */
+	const pendingObservations: Promise<RawProviderInspection>[] = [];
+
 	const captureFetch: typeof fetch = async (input, init) => {
+		// ENFORCED ceiling: refuses the request that would cross it.
+		requestBudget.admit();
 		providerRequests += 1;
 		const rawBody = init?.body;
 		const bodyText =
@@ -795,24 +882,39 @@ async function runFixtureRun(options: {
 			// so the raw text is handed over unchanged.
 			control: summarizeWireReasoning(bodyText),
 		});
-		const response = await fetch(input, init);
-		// The provider's OWN accounting, read from the raw SSE bytes. The
-		// reasoning TEXT is counted and discarded, never retained.
-		try {
-			const clone = response.clone();
-			const text = await clone.text();
-			raw.push(inspectRawAnthropicStream(text));
-		} catch {
-			raw.push({
-				thinkingBlocks: 0,
-				thinkingBytes: 0,
-				thinkingTokens: null,
-				outputTokens: null,
-				inputTokens: null,
-				stopReason: null,
-			});
-		}
-		return response;
+		// ENFORCED per-request timeout: the predecessor harness declared
+		// REQUEST_TIMEOUT_MS but never applied it to a request, so a hung
+		// provider request was not bounded by the harness itself.
+		const timeoutSignal = mergeRequestTimeout(
+			REQUEST_TIMEOUT_MS,
+			init?.signal ?? null,
+		);
+		const response = await fetch(input, { ...init, signal: timeoutSignal });
+		// The provider's OWN accounting, read from the raw SSE bytes AS THEY
+		// ARRIVE. The reasoning TEXT is counted and discarded, never
+		// retained.
+		//
+		// The observer is NON-BLOCKING and PASS-THROUGH: the consumer reads
+		// the very same bytes the provider sent, so the recorded offsets
+		// are genuine incremental stream offsets. (The predecessor harness
+		// consumed `response.clone().text()` BEFORE returning the original
+		// response, which drained the provider's body first and turned
+		// every offset into a BUFFER-drain offset.)
+		const { response: observed, observation } = observeResponseStream(response);
+		pendingObservations.push(
+			observation.then(
+				(observed) => inspectRawAnthropicStream(observed.bodyText),
+				() => ({
+					thinkingBlocks: 0,
+					thinkingBytes: 0,
+					thinkingTokens: null,
+					outputTokens: null,
+					inputTokens: null,
+					stopReason: null,
+				}),
+			),
+		);
+		return observed;
 	};
 
 	const gateway = createGateway({
@@ -869,10 +971,12 @@ async function runFixtureRun(options: {
 			stopReason: null,
 			toolCallValid: null,
 			toolCallsObserved: 0,
+			toolCallRejections: [],
 			providerRequests: 0,
 			retryCount: 0,
 			durationMs: 0,
 			correct: false,
+			acceptanceClass: fixture.acceptanceClass,
 		};
 		const requestsBefore = providerRequests;
 		const pending = new Map<string, PendingToolCall>();
@@ -898,10 +1002,7 @@ async function runFixtureRun(options: {
 					if (metrics.firstReasoningEventMs === null) {
 						metrics.firstReasoningEventMs = Date.now() - startedAt;
 					}
-					metrics.reasoningBytes += Buffer.byteLength(
-						event.text ?? "",
-						"utf8",
-					);
+					metrics.reasoningBytes += Buffer.byteLength(event.text ?? "", "utf8");
 					continue;
 				}
 				if (event.type === "text-delta") {
@@ -920,10 +1021,7 @@ async function runFixtureRun(options: {
 						input = event.input as Record<string, unknown>;
 					} else if (typeof event.inputText === "string") {
 						try {
-							input = JSON.parse(event.inputText) as Record<
-								string,
-								unknown
-							>;
+							input = JSON.parse(event.inputText) as Record<string, unknown>;
 						} catch {
 							input = {};
 						}
@@ -939,6 +1037,24 @@ async function runFixtureRun(options: {
 					const tool = fixture.tools.find(
 						(candidate) => candidate.name === record.toolName,
 					);
+					if (tool === undefined) {
+						metrics.toolCallRejections.push(
+							`unknown tool '${record.toolName}'`,
+						);
+					} else {
+						// The validation REASONS are recorded, so an invalid
+						// call is distinguishable from an absent one.
+						// (The predecessor harness silently ignored an
+						// invalid call.)
+						const validation = validateToolCall(tool.inputSchema, record.input);
+						if (!validation.valid) {
+							metrics.toolCallRejections.push(
+								...validation.reasons.map(
+									(reason) => `${record.toolName}: ${reason}`,
+								),
+							);
+						}
+					}
 					if (
 						tool !== undefined &&
 						validateToolInput(tool.inputSchema, record.input) &&
@@ -963,8 +1079,7 @@ async function runFixtureRun(options: {
 						metrics.inputTokens = event.usage.inputTokens;
 					}
 					if (typeof event.usage.reasoningTokenCount === "number") {
-						metrics.reasoningTokenCount =
-							event.usage.reasoningTokenCount;
+						metrics.reasoningTokenCount = event.usage.reasoningTokenCount;
 					}
 					continue;
 				}
@@ -973,7 +1088,6 @@ async function runFixtureRun(options: {
 					if (event.error) {
 						metrics.error = event.error;
 					}
-					continue;
 				}
 			}
 		} catch (error) {
@@ -985,19 +1099,41 @@ async function runFixtureRun(options: {
 		metrics.retryCount = Math.max(0, metrics.providerRequests - 1);
 		state.finalText = text;
 
-		// The provider's OWN accounting for THIS turn: the LAST raw response
-		// observed during the turn is the final attempt's response.
-		const turnRaw = raw[raw.length - 1];
-		if (turnRaw) {
-			metrics.providerThinkingBlocks = turnRaw.thinkingBlocks;
-			metrics.providerThinkingBytes = turnRaw.thinkingBytes;
-			metrics.providerThinkingTokens = turnRaw.thinkingTokens;
-			metrics.providerStopReason = turnRaw.stopReason;
+		// The provider's OWN accounting for THIS turn.
+		//
+		// COMPLETE accounting: EVERY response observed during the turn is
+		// aggregated, not only the last one. The predecessor harness read
+		// only the LAST raw response of the turn, so a turn whose final
+		// response carried no usage block lost its reported reasoning
+		// tokens entirely.
+		const turnObservations = await Promise.all(
+			pendingObservations.splice(0, pendingObservations.length),
+		);
+		raw.push(...turnObservations);
+		if (turnObservations.length > 0) {
+			const usage = aggregateProviderUsage(
+				turnObservations.map((inspection) => ({
+					thinkingTokens: inspection.thinkingTokens,
+					outputTokens: inspection.outputTokens,
+					inputTokens: inspection.inputTokens,
+				})),
+			);
+			metrics.providerThinkingBlocks = turnObservations.reduce(
+				(total, inspection) => total + inspection.thinkingBlocks,
+				0,
+			);
+			metrics.providerThinkingBytes = turnObservations.reduce(
+				(total, inspection) => total + inspection.thinkingBytes,
+				0,
+			);
+			metrics.providerThinkingTokens = usage.thinkingTokens;
+			metrics.providerStopReason =
+				turnObservations[turnObservations.length - 1].stopReason;
 			if (metrics.outputTokens === null) {
-				metrics.outputTokens = turnRaw.outputTokens;
+				metrics.outputTokens = usage.outputTokens;
 			}
 			if (metrics.inputTokens === null) {
-				metrics.inputTokens = turnRaw.inputTokens;
+				metrics.inputTokens = usage.inputTokens;
 			}
 		}
 		turns.push(metrics);
@@ -1161,67 +1297,55 @@ describe("live MiniMax M3.1 Flash reasoning-effort arms", () => {
 				).toBe(expected);
 			}
 
+			// The CORRECTED aggregation (Amendment A, W1).
+			//
 			// A RUN is (arm, fixture, repetition). The acceptance and the
-			// aggregate reasoning volume are RUN-level: the final turn carries
-			// the acceptance verdict, and the reasoning volume is the sum over
-			// the run's invocations.
-			const runKey = (turn: InvocationMetrics) =>
-				`${turn.arm}|${turn.fixture}|${turn.repetition}`;
-			const runTurns = new Map<string, InvocationMetrics[]>();
-			for (const turn of allTurns) {
-				const key = runKey(turn);
-				const list = runTurns.get(key) ?? [];
-				list.push(turn);
-				runTurns.set(key, list);
-			}
-			const runs = [...runTurns.values()].map((turnsOfRun) => {
-				const sorted = [...turnsOfRun].sort((a, b) => a.turn - b.turn);
-				const last = sorted[sorted.length - 1];
-				return {
-					arm: last.arm,
-					fixture: last.fixture,
-					repetition: last.repetition,
-					correct: last.correct,
-					reasoningBytes: sorted.reduce(
-						(total, turn) => total + turn.reasoningBytes,
-						0,
-					),
-					providerThinkingBytes: sorted.reduce(
-						(total, turn) => total + (turn.providerThinkingBytes ?? 0),
-						0,
-					),
-					providerThinkingTokens:
-						sorted.find(
-							(turn) => (turn.providerThinkingTokens ?? 0) > 0,
-						)?.providerThinkingTokens ?? null,
-					firstValidToolCallMs:
-						sorted.find(
-							(turn) => turn.firstValidToolCallMs !== null,
-						)?.firstValidToolCallMs ?? null,
-					durationMs: sorted.reduce(
-						(total, turn) => total + turn.durationMs,
-						0,
-					),
-					outputTokens: sorted.reduce(
-						(total, turn) => total + (turn.outputTokens ?? 0),
-						0,
-					),
-					providerRequests: sorted.reduce(
-						(total, turn) => total + turn.providerRequests,
-						0,
-					),
-				};
-			});
+			// aggregate reasoning volume are RUN-level, and the reported
+			// reasoning-token observations are SUMMED across the run's
+			// invocations. A run whose invocations did not all report usage
+			// is a PARTIAL reported sum; a run with no reported usage has NO
+			// total (the missing information is preserved, never collapsed
+			// into zero).
+			const correctedRuns = groupRuns(allTurns, "primary");
+			const runs = correctedRuns.map((run) => ({
+				arm: run.arm,
+				fixture: run.fixture,
+				repetition: run.repetition,
+				correct: run.accepted,
+				reasoningBytes: run.reasoningBytes,
+				providerThinkingBytes: run.providerThinkingBytes ?? 0,
+				providerThinkingTokens: run.providerThinkingTokens,
+				usageCoverage: run.usageCoverage,
+				firstValidToolCallMs: run.firstValidToolCallMs,
+				durationMs: run.elapsedMs,
+				outputTokens: run.outputTokens ?? 0,
+				providerRequests: run.providerRequests,
+			}));
 
 			// A summary that is also machine-checkable.
 			const summary = arms.map((arm) => {
 				const armRuns = runs.filter((run) => run.arm === arm.id);
 				const accepted = armRuns.filter((run) => run.correct);
+				// The CORRECTED primary metric: the total elapsed time across
+				// ALL runs (INCLUDING the failed runs' elapsed time) divided
+				// by the accepted runs.
+				const aggregate = roundAggregate(
+					aggregateArm(correctedRuns, {
+						experiment: "primary",
+						arms: [arm.id],
+					}),
+				);
 				return {
 					arm: arm.id,
 					label: arm.label,
 					runs: armRuns.length,
 					accepted: accepted.length,
+					totalElapsedMs: aggregate.totalElapsedMs,
+					msPerAcceptedFixture: aggregate.msPerAcceptedFixture,
+					runsWithCompleteUsage: aggregate.runsWithCompleteUsage,
+					runsWithPartialUsage: aggregate.runsWithPartialUsage,
+					runsWithMissingUsage: aggregate.runsWithMissingUsage,
+					usageCoverage: aggregate.usageCoverage,
 					medianReasoningBytes: median(
 						armRuns.map((run) => run.reasoningBytes),
 					),
@@ -1243,12 +1367,8 @@ describe("live MiniMax M3.1 Flash reasoning-effort arms", () => {
 							.map((run) => run.firstValidToolCallMs)
 							.filter((value): value is number => value !== null),
 					),
-					medianDurationMs: median(
-						armRuns.map((run) => run.durationMs),
-					),
-					medianOutputTokens: median(
-						armRuns.map((run) => run.outputTokens),
-					),
+					medianDurationMs: median(armRuns.map((run) => run.durationMs)),
+					medianOutputTokens: median(armRuns.map((run) => run.outputTokens)),
 					providerRequests: armRuns.reduce(
 						(total, run) => total + run.providerRequests,
 						0,
@@ -1288,9 +1408,3 @@ describe("live MiniMax M3.1 Flash reasoning-effort arms", () => {
 		REQUEST_TIMEOUT_MS * FIXTURES.length * buildArms().length * REPETITIONS,
 	);
 });
-
-
-
-
-
-

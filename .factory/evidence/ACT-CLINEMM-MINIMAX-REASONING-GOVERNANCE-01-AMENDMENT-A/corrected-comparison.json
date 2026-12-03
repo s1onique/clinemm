@@ -1,0 +1,317 @@
+{
+  "act": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01",
+  "amendment": "A",
+  "supersedes": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01/comparison.json (quantitative claims only; the artifact itself is preserved byte-for-byte)",
+  "entry_head": "d69a756347f2589cbb4fc10fbd614c5c68fc1139",
+  "production_delta": "NONE (no tracked source file changed)",
+  "additional_provider_requests": 0,
+  "primary_metric": "SUM(elapsed across ALL runs, including failed runs) / accepted runs",
+  "primary_metric_correction": "The predecessor published median(durationMs)/accepted, which is not a per-fixture elapsed metric. The corrected metric preserves the elapsed time of failed runs in the numerator.",
+  "reasoning_token_rule": "SUM of the provider-reported reasoning-token observations across the invocations of a run; a run with no reported usage has NO total (missing information is preserved, not collapsed into zero); a run whose invocations did not all report usage is a PARTIAL reported sum.",
+  "pooling_rule": "Arms are pooled ONLY under a documented wire equivalence. A/C only.",
+  "wire_equivalence": {
+    "A_vs_C": {
+      "control": {
+        "wireThinkingMode": "adaptive",
+        "wireOutputConfigEffort": "low",
+        "wireOutputTokenLimit": 32768
+      },
+      "documentedIn": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01/comparison.json#wire_equivalence.A_vs_C"
+    }
+  },
+  "primaryMatrix": {
+    "A": {
+      "label": "incumbent",
+      "runs": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "totalElapsedMs": 28126,
+      "msPerAcceptedFixture": 4687.67,
+      "providerThinkingTokensAllRuns": 161,
+      "providerThinkingTokensAcceptedRuns": 161,
+      "runsWithCompleteUsage": 1,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 4,
+      "usageCoverage": {
+        "invocations": 12,
+        "invocationsWithReportedUsage": 3,
+        "ratio": 0.25
+      },
+      "providerRequests": 12
+    },
+    "B": {
+      "label": "omitted",
+      "runs": 6,
+      "accepted": 5,
+      "rejected": 1,
+      "totalElapsedMs": 21290,
+      "msPerAcceptedFixture": 4258,
+      "providerThinkingTokensAllRuns": 55,
+      "providerThinkingTokensAcceptedRuns": 0,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 5,
+      "usageCoverage": {
+        "invocations": 12,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.08
+      },
+      "providerRequests": 12
+    },
+    "C": {
+      "label": "explicit low",
+      "runs": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "totalElapsedMs": 6658,
+      "msPerAcceptedFixture": 3329,
+      "providerThinkingTokensAllRuns": 39,
+      "providerThinkingTokensAcceptedRuns": 39,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 1,
+      "usageCoverage": {
+        "invocations": 4,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.25
+      },
+      "providerRequests": 4
+    },
+    "D": {
+      "label": "explicit medium",
+      "runs": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "totalElapsedMs": 19229,
+      "msPerAcceptedFixture": 3204.83,
+      "providerThinkingTokensAllRuns": 325,
+      "providerThinkingTokensAcceptedRuns": 325,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 3,
+      "runsWithMissingUsage": 3,
+      "usageCoverage": {
+        "invocations": 12,
+        "invocationsWithReportedUsage": 3,
+        "ratio": 0.25
+      },
+      "providerRequests": 12
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "totalElapsedMs": 28717,
+      "msPerAcceptedFixture": 4786.17,
+      "providerThinkingTokensAllRuns": 820,
+      "providerThinkingTokensAcceptedRuns": 820,
+      "runsWithCompleteUsage": 1,
+      "runsWithPartialUsage": 2,
+      "runsWithMissingUsage": 3,
+      "usageCoverage": {
+        "invocations": 12,
+        "invocationsWithReportedUsage": 4,
+        "ratio": 0.33
+      },
+      "providerRequests": 12
+    }
+  },
+  "f2Only": {
+    "A": {
+      "label": "incumbent",
+      "runs": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "totalElapsedMs": 14894,
+      "msPerAcceptedFixture": 4964.67,
+      "providerThinkingTokensAllRuns": 161,
+      "runsWithCompleteUsage": 1,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 1,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 3,
+        "ratio": 0.5
+      }
+    },
+    "B": {
+      "label": "omitted",
+      "runs": 3,
+      "accepted": 2,
+      "rejected": 1,
+      "totalElapsedMs": 12631,
+      "msPerAcceptedFixture": 6315.5,
+      "providerThinkingTokensAllRuns": 55,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 2,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.17
+      }
+    },
+    "C": {
+      "label": "explicit low",
+      "runs": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "totalElapsedMs": 4436,
+      "msPerAcceptedFixture": 4436,
+      "providerThinkingTokensAllRuns": 39,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 0,
+      "usageCoverage": {
+        "invocations": 2,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.5
+      }
+    },
+    "D": {
+      "label": "explicit medium",
+      "runs": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "totalElapsedMs": 12126,
+      "msPerAcceptedFixture": 4042,
+      "providerThinkingTokensAllRuns": 325,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 3,
+      "runsWithMissingUsage": 0,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 3,
+        "ratio": 0.5
+      }
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "totalElapsedMs": 16048,
+      "msPerAcceptedFixture": 5349.33,
+      "providerThinkingTokensAllRuns": 820,
+      "runsWithCompleteUsage": 1,
+      "runsWithPartialUsage": 2,
+      "runsWithMissingUsage": 0,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 4,
+        "ratio": 0.67
+      }
+    }
+  },
+  "contextScale": {
+    "A": {
+      "label": "incumbent",
+      "runs": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "totalElapsedMs": 30255,
+      "msPerAcceptedFixture": 10085,
+      "providerThinkingTokensAllRuns": 20,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 1,
+      "runsWithMissingUsage": 2,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.17
+      }
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "totalElapsedMs": 25140,
+      "msPerAcceptedFixture": 8380,
+      "providerThinkingTokensAllRuns": 163,
+      "runsWithCompleteUsage": 0,
+      "runsWithPartialUsage": 3,
+      "runsWithMissingUsage": 0,
+      "usageCoverage": {
+        "invocations": 6,
+        "invocationsWithReportedUsage": 3,
+        "ratio": 0.5
+      }
+    }
+  },
+  "exactHead": {
+    "A": {
+      "label": "incumbent",
+      "runs": 1,
+      "accepted": 1,
+      "totalElapsedMs": 4503,
+      "msPerAcceptedFixture": 4503,
+      "providerThinkingTokensAllRuns": 23,
+      "usageCoverage": {
+        "invocations": 2,
+        "invocationsWithReportedUsage": 1,
+        "ratio": 0.5
+      }
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 1,
+      "accepted": 1,
+      "totalElapsedMs": 4897,
+      "msPerAcceptedFixture": 4897,
+      "providerThinkingTokensAllRuns": null,
+      "usageCoverage": {
+        "invocations": 2,
+        "invocationsWithReportedUsage": 0,
+        "ratio": 0
+      }
+    }
+  },
+  "pilot": {
+    "A": {
+      "label": "incumbent",
+      "runs": 2,
+      "accepted": 2,
+      "totalElapsedMs": 7092,
+      "msPerAcceptedFixture": 3546
+    },
+    "B": {
+      "label": "omitted",
+      "runs": 2,
+      "accepted": 2,
+      "totalElapsedMs": 7193,
+      "msPerAcceptedFixture": 3596.5
+    },
+    "C": {
+      "label": "explicit low",
+      "runs": 2,
+      "accepted": 2,
+      "totalElapsedMs": 7422,
+      "msPerAcceptedFixture": 3711
+    },
+    "D": {
+      "label": "explicit medium",
+      "runs": 2,
+      "accepted": 2,
+      "totalElapsedMs": 7679,
+      "msPerAcceptedFixture": 3839.5
+    },
+    "E": {
+      "label": "explicit max",
+      "runs": 2,
+      "accepted": 2,
+      "totalElapsedMs": 21637,
+      "msPerAcceptedFixture": 10818.5
+    }
+  },
+  "pooledA_C": {
+    "arms": [
+      "A",
+      "C"
+    ],
+    "runs": 8,
+    "accepted": 8,
+    "totalElapsedMs": 34784,
+    "msPerAcceptedFixture": 4348
+  }
+}

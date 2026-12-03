@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-REQUEST-ACCOUNTING",
+  "kind": "file",
+  "title": "MM-RG-01A request accounting: 88 observed requests with the 68 qualified subtotal preserved separately",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/request-accounting.md",
+  "sha256": "c668aa6eb8d268e257bfdc7722999f4d847f37779203e8915bad21aaeb666654",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 6157,
+  "verified": true
+}

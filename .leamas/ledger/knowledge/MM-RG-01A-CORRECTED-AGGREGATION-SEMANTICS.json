@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "MM-RG-01A-CORRECTED-AGGREGATION-SEMANTICS",
+  "title": "MM-RG-01A corrected aggregation semantics for the MiniMax reasoning-effort arm comparison",
+  "summary": "The corrected aggregation is a pure, deterministic, offline function of the raw JSONL receipts (sdk/packages/llms/src/tests/minimax-reasoning-arms-aggregation.ts), qualified by 17 deterministic tests over the FROZEN receipts. Rules: (1) observations are grouped by (experiment, arm, fixture, repetition); (2) a run's provider-reported reasoning tokens are the SUM of the reported observations across the run's invocations; a run whose invocations did not all report usage is a PARTIAL reported sum, and a run with NO reported usage has NO total (missing information is preserved, never collapsed into zero); (3) the primary metric is SUM(elapsed across ALL runs, INCLUDING failed runs) / accepted runs; (4) every aggregate reports its observation coverage (invocations, invocationsWithReportedUsage, ratio) and the per-arm counts of complete/partial/missing runs; (5) arms are pooled ONLY under a documented wire equivalence - A/C only - and pooling any other pair throws. Reference values: A 28126/6 = 4687.67, B 21290/5 = 4258.00, C 6658/2 = 3329.00, D 19229/6 = 3204.83, E 28717/6 = 4786.17, A/C pooled 34784/8 = 4348.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/corrected-comparison.json",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "revision": 1
+}

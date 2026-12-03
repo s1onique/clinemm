@@ -1,0 +1,37 @@
+# W1 — Deterministic RED/GREEN transcript
+
+Command: cd sdk/packages/llms && bun x vitest run src/tests/minimax-reasoning-arms-aggregation.test.ts --reporter=verbose
+
+```text
+(node:65675) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/sdk/packages/llms
+
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 RED — the legacy aggregation reproduces each demonstrated defect > D1: arm A / F2 / repetition 2 loses the second reported observation (74 instead of 104) 2ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 RED — the legacy aggregation reproduces each demonstrated defect > D1: arm E / F2 / repetition 2 loses the second reported observation (118 instead of 242) 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 RED — the legacy aggregation reproduces each demonstrated defect > D3: the legacy primary metric divides a MEDIAN by a COUNT (512.67 for arm D) 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 RED — the legacy aggregation reproduces each demonstrated defect > D4: the frozen F2-only arm summaries are POOLED (every arm carries the same numbers) 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 RED — the legacy aggregation reproduces each demonstrated defect > D5: the frozen context-scale per-arm summaries are POOLED 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > primary matrix: total elapsed ms, accepted runs and ms/accepted per arm 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the failed arm-B run's elapsed time is preserved in the numerator 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > A/C pooled only under the documented wire equivalence: 34784 ms / 8 = 4348 ms 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > pooling arms WITHOUT a documented wire equivalence is refused 1ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > missing usage information is preserved, not collapsed into zero 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > a partial reported sum is distinguished from a complete reported total 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > observation coverage is reported for every arm 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the F2-only summaries are PER ARM, not pooled 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the context-scale per-arm summaries are PER ARM, not pooled 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the exact-head and pilot receipts aggregate deterministically 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the aggregation is deterministic: repeated evaluation is identical 0ms
+ ✓ src/tests/minimax-reasoning-arms-aggregation.test.ts > W1 GREEN — the corrected aggregation produces the required reference values > the published corrected comparison artifact agrees with the corrected aggregation 0ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  13:10:35
+   Duration  96ms (transform 24ms, setup 0ms, import 33ms, tests 7ms, environment 0ms)
+
+```
+
+No provider request was made. No credential was read. The suite is a pure
+function of the frozen JSONL receipts.

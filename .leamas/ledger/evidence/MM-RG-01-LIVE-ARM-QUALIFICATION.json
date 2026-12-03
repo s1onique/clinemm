@@ -7,11 +7,11 @@
   "sha256": "4f72ec0cb5fe53cb7c7e1b7d14acf9b85a33cfe70a6ca0984b3a81a901539805",
   "item_id": "EPIC-CLINEMM-IECR/DOG-03",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "live_qualification",
-  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
   "byte_size": 14146,
   "source_head": "31c1b59a614464e8951fe3f48c8f05a29cb791a1",
   "publication_head": "6a446d3c951de7a16b934327fb55c9247f83dcd9",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget."
 }

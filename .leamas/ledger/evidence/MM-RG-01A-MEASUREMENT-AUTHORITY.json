@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-MEASUREMENT-AUTHORITY",
+  "kind": "file",
+  "title": "MM-RG-01A measurement authority: BUFFERED_STREAM_OBSERVATION and STRUCTURAL_FIXTURE_ACCEPTANCE",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/measurement-authority.md",
+  "sha256": "eec5e28ee21a2421b81a7c4686346ee73baa7f3882e0d96c8dfe9d916622163f",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 7809,
+  "verified": true
+}

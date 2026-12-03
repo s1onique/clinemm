@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "MM-RG-01A-MM-RG-02-NOT-AUTHORIZED",
+  "title": "MM-RG-02 remains NOT_AUTHORIZED after the MM-RG-01A evidence-computation and claim-scope correction",
+  "rationale": "Amendment A corrects the evidence computation and the causal scope of MM-RG-01 without repeating the experiment. The correction does NOT strengthen the case for a reasoning governor: at the incumbent's persisted low effort the qualified path still shows no material residual reasoning overhead. MM-RG-02 therefore REMAINS NOT_AUTHORIZED. The native-effort qualification REMAINS ACCEPTED, and the original performance symptom REMAINS NOT_REPRODUCED. The one remaining way to settle H4/H5 against the real transcript is the bounded original-incident evidence continuation, which remains GO and must use the corrected harness boundaries (non-blocking observer, enforced per-request timeout, enforced provider-request ceiling, complete reasoning-token accounting, recorded tool-call validation) before any timing-sensitive measurement is taken from it.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "revision": 1
+}

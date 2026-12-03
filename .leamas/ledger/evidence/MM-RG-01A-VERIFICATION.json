@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01A-VERIFICATION",
+  "kind": "file",
+  "title": "MM-RG-01A verification gates: offline tests, typecheck, ledger validation and evidence checksum verification",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01-AMENDMENT-A/w4-verification.md",
+  "sha256": "5650fd7b12853a12d57d9f8fac032362570af87865f9368243b03e452e6427a5",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "A live comparison against the configured MiniMax endpoint with the authorized credential establishes the observed effect of the effort ladder on provider-reported reasoning volume, wall time and executable fixture correctness, within the ACT request budget.",
+  "byte_size": 4265,
+  "verified": true
+}
