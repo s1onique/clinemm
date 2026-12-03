@@ -9,7 +9,7 @@
   "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 48,
+  "revision": 49,
   "acceptance_criteria": [
     "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
     "Every authoritatively settled obligation releases its observation credit exactly once",
