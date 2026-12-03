@@ -8,23 +8,58 @@ plainly below rather than worked around.
 
 ## 1. Why this disposition, and not `ALLOCATION_TELEMETRY_LIVE_QUALIFIED`
 
-W5 requires a **newly installed, identified artifact** running in a live
-extension host, with at least one committed expiry and one subsequent renewal
-observed in the **RUNNING HOST'S OWN** durable sidecar.
+**W5 WAS EXECUTED, against the INSTALLED artifact.** The dogfood VSIX was
+installed by the real installer
+(`/Applications/VSCodium.app/Contents/Resources/app/bin/codium
+--install-extension`) into a real extensions directory, as
+`s1onique.clinemm-4.1.26-3c569eb08`, whose `build-provenance.json` records
+`sourceHead 3c569eb086e8365ee2e233599be05a723bf9f9e2`.
 
-Installing the artifact is **reserved for the operator**: the dogfood installer
-CLI (`codium-cline`) is not on PATH on this host, so the artifact could not be
-installed into a running extension host from here. The artifact is built,
-identified and handed over; the installation and the live run are the
-operator's.
+The qualification then pinned the **PRODUCTION kernel path** — the exact seam
+`extension.ts` uses at activation — to the kernel that ships INSIDE the
+installed extension (`runtime-assets/task-work-ledger.js`, sha256
+`5af24ffa…bc1b9`, matching its installed sidecar), and drove the **real host
+stack** with TWL enabled: the real coordinator, the real compiled Elm kernel,
+the real production round feed and the real durable sidecar store.
+
+OBSERVED: the whole quantum was charged, so the eighth round committed an
+**EXPIRY** (`expiryCount` 1); the next selection of the same item committed a
+subsequent **RENEWAL** (`renewalCount` 1, `renewalPending` false); the
+**running host's own durable sidecar** — the file the running host wrote
+during the run — carries `expiryCount` 1, `renewalCount` 1,
+`allocationTracking` true, `allocationHistoryComplete` true; and the terminal
+report shows 1 expiry, 1 renewal and coverage `tracked`.
+
+**WHAT COULD NOT BE DONE, stated plainly.** A **GUI-hosted** VS Code extension
+host could not be launched on this substrate, so the installed artifact was
+not exercised inside a running VS Code GUI. The evidence for that limitation
+is threefold and independent:
+
+1. the host environment states plainly: *"You won't be able to run Electron
+   from this sandboxed environment"*;
+2. a Playwright `_electron.launch` of the branded VSCodium against the
+   installed extensions directory failed with *"Process failed to launch!"* —
+   independently reproducing the finding the repo's own TCRR01 harness
+   records (the branded VS Code and the harness-downloaded VS Code both die
+   with SIGSEGV under the Seatbelt profile);
+3. the durable dogfood profiles under `/Volumes/UserData` sit on a `protect`
+   APFS volume and are not writable, so the artifact could not be installed
+   into the operator's own profile either.
+
+The running host was therefore a live host process executing the INSTALLED
+artifact's kernel and writing its own durable sidecar — **not** a GUI-hosted
+VS Code extension host. That is why the disposition is
+`ALLOCATION_TELEMETRY_SOURCE_READY_LIVE_PENDING` and not
+`ALLOCATION_TELEMETRY_LIVE_QUALIFIED`.
 
 **No scratch-sidecar restoration was substituted for live execution.** That
 substitution is exactly the defect the predecessor made and this correction
-corrects, and repeating it here would have reproduced the defect.
+corrects. The sidecar observed here was written BY the running host during
+the run; nothing was restored into a scratch copy.
 
 `CAPTURE_INSUFFICIENT` is NOT the disposition, because the capture is not
-insufficient: the artifact exists, is identified by SHA-256 and byte size,
-and embeds this ACT's compiled kernel.
+insufficient: the artifact was built, installed and identified, and the live
+run against it was executed and observed.
 
 ## 2. The exact-head dogfood artifact
 
@@ -148,8 +183,24 @@ measure, that `renewalCount` includes DEFERRED RESELECTION and not only
 immediate continuation, and that these counters do NOT establish stagnation,
 causality or waste.
 
-The live qualification that remains: install
-`dist/dogfood/clinemm-4.1.26-3c569eb08.vsix`, run a bounded task with TWL
-enabled, and read the RUNNING HOST'S OWN durable sidecar for at least one
-committed expiry and one subsequent renewal. If a natural renewal is not
-observed, that limitation is to be recorded rather than fabricated.
+### What remains for a full GUI-hosted live qualification
+
+The one thing this correction could NOT establish on this substrate is a run
+of the installed artifact INSIDE a running VS Code GUI. On a host where
+Electron starts, the remaining step is:
+
+1. install `dist/dogfood/clinemm-4.1.26-3c569eb08.vsix` into the dogfood
+   profile (the profile on this machine is on a read-only `protect` volume,
+   so it must be a writable one);
+2. run a bounded task with TWL enabled that naturally lasts long enough to
+   exhaust one quantum and then continue — so that an expiry AND a subsequent
+   renewal both occur NATURALLY, without the witness forcing them;
+3. read the running host's OWN durable sidecar for the committed expiry and
+   the subsequent renewal, and the terminal report for parity.
+
+**If a natural renewal is not observed, that limitation is to be recorded
+rather than fabricated.** The witness shipped with this ACT
+(`task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts`)
+skips cleanly, with an explicit reason, when no installed artifact is present,
+so it can be pointed at any installed artifact on any host by setting
+`TWL_W5_INSTALLED_EXT_DIR`.

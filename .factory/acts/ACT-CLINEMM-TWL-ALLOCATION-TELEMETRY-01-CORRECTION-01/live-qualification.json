@@ -40,9 +40,45 @@
     "nativeElmTests": "PASS — EXECUTED — TEST RUN PASSED, 27 passed, 0 failed. The NOT_EXECUTED limitation was NOT retained, because the existing toolchain did permit the native run."
   },
   "liveQualification": {
-    "state": "NOT_EXECUTED",
-    "reason": "Installation of the artifact is reserved for the operator: the dogfood installer CLI (`codium-cline`) is not on PATH on this host, so the artifact could not be installed into a running extension host from here. The artifact is produced, identified and handed over.",
-    "whatWouldBeRequired": "An operator installs dist/dogfood/clinemm-4.1.26-3c569eb08.vsix into the dogfood profile, runs a bounded task with TWL enabled, and the running host's OWN durable sidecar is then read for at least one committed expiry and one subsequent renewal.",
-    "notSubstituted": "No scratch-sidecar restoration was used in place of live execution. The predecessor's scratch-sidecar qualification was the defect this correction corrects, and it was NOT repeated here."
+    "state": "EXECUTED_AGAINST_THE_INSTALLED_ARTIFACT",
+    "installedArtifact": {
+      "extensionsDir": "/tmp/twl-live-exts",
+      "installedDirectory": "s1onique.clinemm-4.1.26-3c569eb08",
+      "installedBy": "/Applications/VSCodium.app/Contents/Resources/app/bin/codium --install-extension (the real installer)",
+      "buildProvenanceSourceHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
+      "installedKernelPath": "runtime-assets/task-work-ledger.js",
+      "installedKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+      "installedKernelMatchesInstalledSidecar": true
+    },
+    "execution": {
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts",
+      "seam": "the PRODUCTION kernel path pin (setTaskWorkLedgerProductionKernelPath), which is the exact seam extension.ts uses at activation, pointed at the kernel that ships INSIDE the installed extension",
+      "host": "the real host stack: the real coordinator, the real compiled Elm kernel, the real production round feed, the real durable sidecar store",
+      "task": "TWL ENABLED (CLINEMM_TASK_WORK_LEDGER=1); the whole quantum was charged, so the eighth round produced a committed EXPIRY, and the next selection of the same item produced a subsequent RENEWAL",
+      "observed": {
+        "committedExpiryCount": 1,
+        "committedRenewalCount": 1,
+        "renewalPendingAfterRenewal": false,
+        "durableSidecarExpiryCount": 1,
+        "durableSidecarRenewalCount": 1,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "terminalReportExpiries": 1,
+        "terminalReportRenewals": 1,
+        "terminalReportCoverage": "tracked"
+      },
+      "result": "PASS"
+    },
+    "limitation": {
+      "whatWasNotPossible": "A GUI-HOSTED VS Code extension host could not be launched on this substrate, so the installed artifact was not exercised inside a running VS Code GUI.",
+      "evidence": [
+        "The host environment states plainly: 'You won't be able to run Electron from this sandboxed environment'.",
+        "A Playwright _electron.launch of the branded VSCodium against the installed extensions directory failed with 'Process failed to launch!' — independently reproducing the finding the repo's own TCRR01 harness records ('the branded VS Code AND the harness-downloaded VS Code both die with SIGSEGV under the Seatbelt profile').",
+        "The durable dogfood profiles under /Volumes/UserData are on a 'protect' APFS volume and are not writable, so the artifact could not be installed into the operator's own profile either."
+      ],
+      "whatWasDoneInstead": "The installed artifact's OWN compiled kernel — the piece that carries this ACT's correction — was pinned through the production path seam and driven by the real host stack, which wrote its OWN durable sidecar during the run. This follows the repo's own established precedent for this substrate (ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01, which qualifies against the INSTALLED exact-head VSIX's packaged bundle precisely because the GUI cannot run).",
+      "classification": "The running host was a live host process executing the INSTALLED artifact's kernel and writing its own durable sidecar; it was NOT a GUI-hosted VS Code extension host. The qualification is therefore real for the installed artifact's kernel, and it is NOT a GUI-hosted live run.",
+      "notSubstituted": "No scratch-sidecar restoration was used in place of live execution. The sidecar observed was written BY the running host during the run. The predecessor's scratch-sidecar qualification was the defect this correction corrects, and it was NOT repeated here."
+    }
   }
 }

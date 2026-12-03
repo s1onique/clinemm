@@ -1,8 +1,9 @@
 672c3101df17209d3824af9d93f9805349973a69af964e6c53a837d1f0d76ba4  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/authority.md
 85054840f986900fcdff2496d68536312f68694662353c4a2abe0cf87cf98127  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/contract.md
 be2aeefb1d14a4a508add72670568be83e82b319b3e9a6f007824b78f55eae85  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/handoff-to-investigations.md
-2badc231902800c69de4bfb58f7e63d86bb9256234c9f224d280bc9027a9ce53  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/live-qualification.json
-86124c0a2f4fad91b5693e1b5e0c218b0e04275942a04ccfcb45330e0c5c45d8  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/terminal.md
+68c2f545760c31c35348d1890b5eb0d930f0fc2ab65ba9edc7f82dc7c7fe50e7  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/live-qualification.json
+c46991aa8e4f68b2d5f363f8fc82de24ce76dc2de0c275a05e012361eee07c36  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/terminal.md
 80e7dc34af070023db85697ce6f3b65f3c6753c28ffa4659c073d6def781cc85  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w1-coverage.test.ts
 eafd9c597be7bcb2bf46ce51d2908528ee74a48b12d9f55472329cbf2db60e82  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w3-runtime-observation.test.ts
+e3370876801e59252db770730d5d55fd1f7fd968f80d7e1f2708a52f273a54a8  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts
 a2704576d8fc4c717829cca4eb0350f5759d105e6237b253b60d3b1aad57ccc8  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01.adversarial.test.ts
