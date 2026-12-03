@@ -29,13 +29,13 @@
           "property": "Pathological but source-size-admissible compilation is bounded",
           "status": "FAIL",
           "boundary": "admission",
-          "evidence": "the pathological source escaped admission as an exception after 21.6ms (Maximum call stack size exceeded.); a stack exhaustion is not an enforced termination bound",
+          "evidence": "the pathological source escaped admission as an exception after 14.3ms (Maximum call stack size exceeded.); a stack exhaustion is not an enforced termination bound",
           "detail": {
             "sourceBytes": 10004,
             "sourceLimitBytes": 65536,
-            "successfulCompileMs": 0.42858300000000327,
+            "successfulCompileMs": 0.24175000000001035,
             "refusalMs": null,
-            "exceptionMs": 21.606291999999996,
+            "exceptionMs": 14.285624999999996,
             "exceptionRaised": "Maximum call stack size exceeded.",
             "refusalReason": null,
             "refusalDetail": null,
@@ -47,14 +47,14 @@
           "property": "Evaluation budget is enforced against a running evaluation",
           "status": "FAIL",
           "boundary": "in_process",
-          "evidence": "the evaluation was not bounded as required: reason=evaluator_error, evaluationStarted=false, budgetEnforced=false, elapsed=0.8ms",
+          "evidence": "the evaluation was not bounded as required: reason=evaluator_error, evaluationStarted=false, budgetEnforced=false, elapsed=0.5ms",
           "detail": {
             "inputBytes": 125,
             "inputLimitBytes": 262144,
             "evaluationStarted": false,
             "budgetEnforced": false,
             "reason": "evaluator_error",
-            "elapsedMs": 0.8194160000000181,
+            "elapsedMs": 0.46983400000000586,
             "boundary": "in_process"
           }
         },
@@ -73,7 +73,7 @@
             "reason": "output_too_large",
             "evaluationStarted": false,
             "budgetEnforced": false,
-            "elapsedMs": 5.733625000000018,
+            "elapsedMs": 3.2763339999999914,
             "boundary": "in_process"
           }
         },
@@ -121,7 +121,7 @@
             "currentIdentity": "A.compaction@legacy",
             "reason": null,
             "evaluationStarted": null,
-            "elapsedMs": 0.06562499999998295,
+            "elapsedMs": 0.0995410000000021,
             "boundary": "in_process"
           }
         }
@@ -159,12 +159,12 @@
           "property": "Pathological but source-size-admissible compilation is bounded",
           "status": "PASS",
           "boundary": "admission",
-          "evidence": "admission refused the 10004-byte pathological source in 0.9ms with reason \"type_check_failed\" (enforced structural limit); a valid policy compiled in 0.7ms",
+          "evidence": "admission refused the 10004-byte pathological source in 0.5ms with reason \"type_check_failed\" (enforced structural limit); a valid policy compiled in 0.3ms",
           "detail": {
             "sourceBytes": 10004,
             "sourceLimitBytes": 65536,
-            "successfulCompileMs": 0.6972499999999968,
-            "refusalMs": 0.8760830000000226,
+            "successfulCompileMs": 0.30441600000000335,
+            "refusalMs": 0.4689170000000047,
             "exceptionMs": null,
             "exceptionRaised": null,
             "refusalReason": "type_check_failed",
@@ -177,14 +177,14 @@
           "property": "Evaluation budget is enforced against a running evaluation",
           "status": "PASS",
           "boundary": "child_process_worker",
-          "evidence": "the budget was ENFORCED against a running evaluation: reason=evaluation_budget_exhausted, evaluationStarted=true, budgetEnforced=true, elapsed=208.0ms",
+          "evidence": "the budget was ENFORCED against a running evaluation: reason=evaluation_budget_exhausted, evaluationStarted=true, budgetEnforced=true, elapsed=205.4ms",
           "detail": {
             "inputBytes": 125,
             "inputLimitBytes": 262144,
             "evaluationStarted": true,
             "budgetEnforced": true,
             "reason": "evaluation_budget_exhausted",
-            "elapsedMs": 207.964625,
+            "elapsedMs": 205.414333,
             "boundary": "child_process_worker"
           }
         },
@@ -203,7 +203,7 @@
             "reason": "output_too_large",
             "evaluationStarted": true,
             "budgetEnforced": false,
-            "elapsedMs": 36.29529199999996,
+            "elapsedMs": 30.84508299999999,
             "boundary": "child_process_worker"
           }
         },
@@ -251,7 +251,7 @@
             "currentIdentity": "A.compaction@hep-input-contract-v1#d161e9ed720c503ba2435aead7c2c70dc01549acdf53d7a26cf2dd3000a9ec59",
             "reason": "contract_identity_mismatch",
             "evaluationStarted": false,
-            "elapsedMs": 0.007541999999943982,
+            "elapsedMs": 0.006291999999973541,
             "boundary": "child_process_worker"
           }
         }

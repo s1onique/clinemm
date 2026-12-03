@@ -75,6 +75,8 @@ interface WorkerEvent {
 	event?: string
 	value?: unknown
 	message?: string
+	/** Schema digest, reported by the "schema" event. */
+	digest?: string
 }
 
 /**
@@ -222,7 +224,8 @@ export class TypedCelBoundary implements CelBoundary {
 		const state: {
 			settled: "result" | "error" | "timeout" | "spawn_error"
 			lastEvent: WorkerEvent | undefined
-		} = { settled: "timeout", lastEvent: undefined }
+			workerSchemaDigest: string | undefined
+		} = { settled: "timeout", lastEvent: undefined, workerSchemaDigest: undefined }
 
 		const timer = setTimeout(() => {
 			budgetEnforced = true
@@ -246,6 +249,7 @@ export class TypedCelBoundary implements CelBoundary {
 						continue
 					}
 					state.lastEvent = event
+					if (event.event === "schema") state.workerSchemaDigest = event.digest
 					if (event.event === "eval-start") evaluationStarted = true
 					if (event.event === "result") state.settled = "result"
 					if (event.event === "error") state.settled = "error"
@@ -267,6 +271,25 @@ export class TypedCelBoundary implements CelBoundary {
 		clearTimeout(timer)
 
 		const elapsedMs = performance.now() - started
+
+		// CHECKER / EVALUATOR EQUIVALENCE.
+		//
+		// The admission check ran in THIS process against the schema loaded
+		// here; the evaluation ran in the child against the schema loaded
+		// there. If those two schemas differ, the checker and the evaluator
+		// implement DIFFERENT contracts and no equivalence can be claimed.
+		// The child reports the digest it actually loaded, and it is compared.
+		if (state.workerSchemaDigest !== undefined && state.workerSchemaDigest !== schemaDigest()) {
+			return {
+				kind: "FAILURE",
+				reason: "evaluator_error",
+				detail: `checker/evaluator contract mismatch: parent schema ${schemaDigest().slice(0, 12)} vs worker schema ${state.workerSchemaDigest.slice(0, 12)}`,
+				elapsedMs,
+				boundary,
+				evaluationStarted,
+				budgetEnforced,
+			}
+		}
 
 		// A late result from a superseded evaluation must never become
 		// authoritative.

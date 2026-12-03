@@ -20,6 +20,7 @@
  * The worker registers NO host functions and NO extension functions. The
  * environment contains only the CEL built-ins and the declared input schema.
  */
+import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -27,6 +28,15 @@ import { Environment } from "@marcbachmann/cel-js"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const schemas = JSON.parse(readFileSync(join(here, "schemas.json"), "utf8"))
+
+/**
+ * Digest of the schema this worker actually loaded.
+ *
+ * The parent reports the digest of the schema it checked the policy against.
+ * If the two differ, the checker and the evaluator are looking at DIFFERENT
+ * contracts, and no equivalence can be claimed. The parent compares them.
+ */
+const schemaDigest = createHash("sha256").update(JSON.stringify(schemas)).digest("hex")
 
 /**
  * Build a CLOSED environment for one workload.
@@ -71,6 +81,9 @@ process.stdin.on("end", () => {
     emit({ event: "error", message: String(error?.message ?? error) })
     process.exit(2)
   }
+  // The schema digest the evaluator is bound to, so the parent can prove the
+  // checker and the evaluator share one contract.
+  emit({ event: "schema", digest: schemaDigest })
   // Proof that evaluation BEGAN, emitted before the expression runs.
   emit({ event: "eval-start" })
   let value

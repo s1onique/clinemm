@@ -1,0 +1,396 @@
+{
+  "act": "ACT-CLINEMM-HEP-FOUNDATION-01-CORRECTION-01",
+  "property": "checker/evaluator equivalence over the admitted subset",
+  "implementation": "@marcbachmann/cel-js@8.0.0",
+  "contractIdentity": "A.compaction@hep-input-contract-v1#d161e9ed720c503ba2435aead7c2c70dc01549acdf53d7a26cf2dd3000a9ec59",
+  "schemaDigest": "d161e9ed720c503ba2435aead7c2c70dc01549acdf53d7a26cf2dd3000a9ec59",
+  "fixtureCount": 22,
+  "admittedCount": 22,
+  "failures": 0,
+  "rows": [
+    {
+      "fixture": "A1.no-measurement",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "failure": null
+    },
+    {
+      "fixture": "A2.high-pressure-idle",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "COMPACT",
+      "expected": "COMPACT",
+      "failure": null
+    },
+    {
+      "fixture": "A3.high-pressure-experiment-at-boundary",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "COMPACT",
+      "expected": "COMPACT",
+      "failure": null
+    },
+    {
+      "fixture": "A4.high-pressure-experiment-mid-boundary",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "DEFER",
+      "expected": "DEFER",
+      "failure": null
+    },
+    {
+      "fixture": "A5.low-pressure",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "failure": null
+    },
+    {
+      "fixture": "A6.low-pressure-experiment",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "failure": null
+    },
+    {
+      "fixture": "A7.high-pressure-idle-off-boundary",
+      "workload": "A.compaction",
+      "admitted": true,
+      "staticOutputType": "string",
+      "declaredOutputType": "string",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": "COMPACT",
+      "expected": "COMPACT",
+      "failure": null
+    },
+    {
+      "fixture": "B1.empty",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": []
+      },
+      "expected": {
+        "identities": []
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B2.single-qualifying",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": [
+          "k1"
+        ]
+      },
+      "expected": {
+        "identities": [
+          "k1"
+        ]
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B3.inapplicable-only",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": []
+      },
+      "expected": {
+        "identities": []
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B4.unverified-only",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": []
+      },
+      "expected": {
+        "identities": []
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B5.irrelevant-only",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": []
+      },
+      "expected": {
+        "identities": []
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B6.mixed-stable-order",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": [
+          "k1",
+          "k3"
+        ]
+      },
+      "expected": {
+        "identities": [
+          "k1",
+          "k3"
+        ]
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B7.duplicate-identities",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": [
+          "k1",
+          "k1"
+        ]
+      },
+      "expected": {
+        "identities": [
+          "k1",
+          "k1"
+        ]
+      },
+      "failure": null
+    },
+    {
+      "fixture": "B8.missing-optional-metadata",
+      "workload": "B.knowledge",
+      "admitted": true,
+      "staticOutputType": "list<string>",
+      "declaredOutputType": "list<string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "identities": [
+          "k1",
+          "k2"
+        ]
+      },
+      "expected": {
+        "identities": [
+          "k1",
+          "k2"
+        ]
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C1.no-items",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "expected": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C2.single-eligible",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "RECOMMEND",
+        "id": "w1"
+      },
+      "expected": {
+        "status": "RECOMMEND",
+        "id": "w1"
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C3.completed-only",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "expected": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C4.blocked-only",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "expected": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C5.missing-prerequisites",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "expected": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C6.first-eligible-wins",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "RECOMMEND",
+        "id": "w2"
+      },
+      "expected": {
+        "status": "RECOMMEND",
+        "id": "w2"
+      },
+      "failure": null
+    },
+    {
+      "fixture": "C7.all-ineligible",
+      "workload": "C.scheduling",
+      "admitted": true,
+      "staticOutputType": "map<string, string>",
+      "declaredOutputType": "map<string, string>",
+      "staticTypeMatches": true,
+      "runtimeConforms": true,
+      "decisionMatchesExpectation": true,
+      "observed": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "expected": {
+        "status": "ABSTAIN",
+        "id": null
+      },
+      "failure": null
+    }
+  ]
+}
+
+equivalence: 22/22 fixtures agree with the independently authored expectations
