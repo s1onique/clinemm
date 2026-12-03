@@ -1,0 +1,89 @@
+{
+  "act": "ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01",
+  "terminalDisposition": "TWL_FLIGHT_RECORDER_SOURCE_READY_LIVE_PENDING",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "classification": {
+    "installedKernelExecution": "REAL — the allocation boundaries are committed by the kernel that ships inside the installed extension, reached through the production kernel-path pin",
+    "structuralBundleVerification": "REAL — the shipped bundle is asserted to carry the canonical source id and the canonical archive member",
+    "stimuli": "SYNTHETIC — the model's decisions are issued through the real task_work_ledger tool"
+  },
+  "sourceHead": "2673a7d3d6c1e069cee694185d377ea6fdb2b9b4",
+  "sourceHeadDiscovery": "discovered dynamically: `git rev-parse HEAD` after the bounded commit, and independently re-read from the dogfood builder's own report",
+  "extensionVersion": "4.1.26",
+  "dogfoodVersion": "4.1.26-2673a7d3d",
+  "artifact": {
+    "path": "dist/dogfood/clinemm-4.1.26-2673a7d3d.vsix",
+    "bytes": 49628695,
+    "sha256": "69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0"
+  },
+  "artifactVerification": {
+    "builderReportedSha256": "69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0",
+    "independentlyMeasuredSha256": "69e36bf46ba842574a7624d8a28875ff4ecff2e13ea7fca56ee2eb9b847029f0",
+    "independentlyMeasuredBytes": 49628695,
+    "method": "shasum -a 256 and ls -l on the emitted artifact, independently of the builder's own report; the two agree"
+  },
+  "commits": {
+    "preserved": [
+      "9131ac030 — feat(tel03): include TWL allocation telemetry in the Flight Recorder pack",
+      "b226341d5 — test(tel03): qualify the TWL allocation telemetry against the installed artifact"
+    ],
+    "thisClosure": [
+      "778c9bcd8 — fix(tel03): never publish a DISABLED ledger that was never observed (F1)",
+      "4ba1ea92e — test(tel03): witness the automatic incident-opening seam end to end (F2)",
+      "2673a7d3d — docs(tel03): classify the W3 installed-artifact witness explicitly (F3)"
+    ]
+  },
+  "build": {
+    "builder": "scripts/build-dogfood-vsix.py",
+    "exitCode": 0,
+    "skipTypecheck": false,
+    "builtFromDetachedWorktree": true,
+    "sourceTreeCleanCheck": "passed — the builder refuses a dirty source tree, and the canonical tree was clean at the build head",
+    "elmVersion": "0.19.2",
+    "elmBin": "/opt/homebrew/bin/elm",
+    "elmBinSha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "elmToolchainResolverReason": "homebrew slot /opt/homebrew/bin/elm"
+  },
+  "gates": {
+    "focusedFlightRecorderSuite": "PASS — 18 files, 132 tests",
+    "scopedRegression": "PASS — 66 files, 622 tests (Flight Recorder + automatic-incident + task-work-ledger)",
+    "typecheck": "PASS for this work — tsc --noEmit reports no diagnostic from any changed file. One PRE-EXISTING unrelated diagnostic remains (background-notify-coordinator.ts: AgentRuntimeControlCondition is not exported by @cline/shared); it reproduces with these changes STASHED.",
+    "lint": "PASS — biome reports no new findings; one pre-existing warning (LEGITIMATE_TURN_PHASES) is untouched and present in the predecessor",
+    "elmCompilation": "PASS — Elm 0.19.2 through the repo's own build-elm.sh resolver",
+    "dogfoodPackaging": "PASS — exit 0, typecheck gate enabled"
+  },
+
+  "corrections": {
+    "F1": {
+      "finding": "The canonical evidence inventory published the twl_allocation_telemetry source as DISABLED whenever no ledger snapshot was captured, asserting a disablement the evidence never established.",
+      "fix": "The capture boundary returns EITHER the captured evidence OR a classified absence, and the availability follows the classification: DISABLED only for a positively established disablement, ENABLED_NO_EVENTS for an established enablement with nothing observed, LIVE_UNOBSERVABLE for an unobserved ledger.",
+      "authority": "the same authority order the terminal telemetry resolver already uses — the bound, session-scoped execution policy — so the two surfaces cannot disagree",
+      "newSubsystem": "none — no new persistence or discovery subsystem was introduced",
+      "commit": "778c9bcd8"
+    },
+    "F2": {
+      "finding": "Every earlier TEL-03 witness opened its incident through the MANUAL capture, so the automatic incident-opening seam was never witnessed.",
+      "fix": "A witness drives captureAutomaticIncident — the production seam the completion/hold boundary itself uses — commits a real expiry, advances the ledger past the capture boundary, and exports the ORIGINAL incident by its explicit id.",
+      "asserts": "the captured ledger revision (asserted NOT to be the advanced revision), the allocation counts, the task identity, the archive/index parity, and the exported incident id read back from the archive",
+      "commit": "4ba1ea92e"
+    },
+    "F3": {
+      "finding": "The W3 witness described what it did but never stated its EVIDENCE CLASS in the terms the ACT records use.",
+      "fix": "The witness states EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM and names the two legs that justify it — installed-kernel execution and structural bundle verification.",
+      "commit": "2673a7d3d"
+    }
+  },
+  "limitations": {
+    "electronSigsegv": {
+      "whatWasNotPossible": "A GUI-hosted VS Code extension host could not be launched on this substrate — Electron dies with SIGSEGV — so this is NOT a GUI-hosted live run.",
+      "whatWasDoneInstead": "the installed artifact's own shipped kernel, reached through the production kernel-path pin, driven by the real host stack against a real written archive.",
+      "preserved": true
+    },
+    "dogfoodBuilder": {
+      "whatWasNotPossible": "The builder requires a clean canonical worktree and a full production build, and it does NOT itself install or launch the artifact.",
+      "whatWasDoneInstead": "Packaging BINDS the artifact to its source HEAD, version, path, byte size and SHA-256; it does not qualify it.",
+      "preserved": true
+    },
+    "guiQualification": "remains ordinary operator dogfood; the W3 witness SKIPS with an explicit reason when no installed artifact is present, and can be pointed at any installed artifact through TEL03_LIVE_EXT_DIR"
+  }
+}

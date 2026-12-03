@@ -1,0 +1,10 @@
+cfac5bed7f84646621b7721b74059e6752ab2ba00008c42d734e221feed8c3c5  .factory/acts/ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01/terminal.md
+a3b82e60882e6a24211f41db8cf65e98715a90472261c88a3417b826faba8181  .factory/acts/ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01/live-qualification.json
+cadf925ce66f5a608f8003fbee1bb862e666654f7538ec0540c06b3a06a1fb55  .factory/evidence/ACT-CLINEMM-TEL-03-TWL-ALLOCATION-INTEGRATION-01/01-dogfood-artifact-identity.txt
+e6e264613fe73f094017487cb40bc19ddf7793860d4afa6d61540e8d6fe09093  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.tel03-f1-availability-integrity.test.ts
+d295944c9ca6f2839ed495187c859eedad1788e86325c2d80bdc7d8d87fbf816  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.tel03-f2-automatic-incident-witness.test.ts
+46d2e3a32ca975ea89a3bb4a52b9bba62e86eb0865c3a28975545e701046f2ed  apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.tel03-w3-live-installed-artifact.test.ts
+5f3291893ce5bdbcac38e06ac5e2690997f8a7ad6892325c2d8c34aed067a5a6  apps/vscode/src/sdk/incident-evidence-inventory.ts
+c1d865d7c6daa705612886bb311f453fc24efd9d0cc306b512abf0c925ef91f6  apps/vscode/src/sdk/incident-twl-allocation.ts
+7f946e3d0828f81fdf363daab2540852fedb20f02e50a11a2f3dcf81111faa11  apps/vscode/src/sdk/task-work-ledger/allocation-evidence.ts
+8be865c6edc3f432d917b25d90be6202e8f6f9f86da07020afe356a5b6f52bac  apps/vscode/src/sdk/task-work-ledger/session-host.ts
