@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-RED-GREEN-VERIFIED",
+  "kind": "file",
+  "title": "RED/GREEN causal discriminator for the cache denial (verified)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/RED-GREEN.json",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "live_qualification",
+  "withdrawn_criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+}

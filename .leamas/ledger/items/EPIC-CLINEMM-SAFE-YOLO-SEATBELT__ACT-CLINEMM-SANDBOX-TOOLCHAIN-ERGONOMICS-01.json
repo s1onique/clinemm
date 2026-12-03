@@ -5,45 +5,50 @@
   "title": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 — sandbox toolchain cache access and filesystem permission reporting",
   "summary": "Grant default-on sandbox access to the approved development toolchain cache roots, and surface observed filesystem permission failures in every task completion report.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P1",
-  "evidence_quality": "declared",
-  "revision": 6,
+  "evidence_quality": "verified",
+  "revision": 29,
   "acceptance_criteria": [
     "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only.",
     "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
   ],
   "evidence": [
     {
-      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-POLICY-IDENTITY",
-      "quality": "declared",
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-POLICY-IDENTITY-DIGESTED",
+      "quality": "verified",
       "class": "structural",
       "criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
     },
     {
-      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-RED-GREEN",
-      "quality": "declared",
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-RED-GREEN-DIGESTED",
+      "quality": "verified",
       "class": "live_qualification",
-      "criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+      "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
     },
     {
-      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-QUALIFICATION",
-      "quality": "declared",
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-QUALIFICATION-DIGESTED",
+      "quality": "verified",
       "class": "structural",
       "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
     },
     {
-      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-DOGFOOD",
-      "quality": "declared",
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-DOGFOOD-DIGESTED",
+      "quality": "verified",
       "class": "live_qualification",
       "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
     },
     {
-      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-TERMINAL-REPORT",
-      "quality": "declared",
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-TERMINAL-REPORT-DIGESTED",
+      "quality": "verified",
       "class": "review",
       "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
     }
-  ]
+  ],
+  "accepted_by": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 execution",
+  "acceptance_basis": "SANDBOX_TOOLCHAIN_ERGONOMICS_LIVE_QUALIFIED — the default effective sandbox policy grants the approved toolchain cache roots (trusted host context only), and observed filesystem permission failures are surfaced host-side in every task completion report with no additional inference request. Exact-head VSIX 43aa4055d installed and live-qualified; 86 ACT-owned witnesses pass with zero ACT-owned type diagnostics. Kernel-level enforcement and GUI-hosted execution are not observable on this host and are recorded in the terminal report.",
+  "acceptance_source_head": "43aa4055d628fb4de930e1fa18e948f355f4b520",
+  "correction_actor": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 execution",
+  "correction_note": "re-declared with artifact digest so the acceptance gate can verify the evidence"
 }

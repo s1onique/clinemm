@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-DOGFOOD-DIGESTED",
+  "kind": "file",
+  "title": "Exact-head installed-artifact dogfood receipt",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/DOGFOOD-RECEIPT.json",
+  "sha256": "f5df9f775f035b4ad15a1c3d3d0aeafe51e77a5b9932d639d7587648c5c55d2b",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request.",
+  "byte_size": 6293,
+  "source_head": "43aa4055d628fb4de930e1fa18e948f355f4b520",
+  "verified": true
+}

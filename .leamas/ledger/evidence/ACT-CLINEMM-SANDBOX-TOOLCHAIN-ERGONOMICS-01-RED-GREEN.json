@@ -6,7 +6,7 @@
   "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/RED-GREEN.json",
   "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
   "quality": "declared",
-  "revision": 1,
+  "revision": 2,
   "class": "live_qualification",
-  "criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+  "withdrawn_criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
 }

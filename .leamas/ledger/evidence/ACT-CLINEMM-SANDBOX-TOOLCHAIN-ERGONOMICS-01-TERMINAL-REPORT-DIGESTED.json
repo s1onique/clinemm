@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-TERMINAL-REPORT-DIGESTED",
+  "kind": "file",
+  "title": "Terminal report and evidence bundle",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/TERMINAL-REPORT.md",
+  "sha256": "89cbf5b7542c4fe07401f9ed7a93ec6bceee1a775733a856cd1bd96131c11330",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request.",
+  "byte_size": 14601,
+  "source_head": "43aa4055d628fb4de930e1fa18e948f355f4b520",
+  "verified": true
+}

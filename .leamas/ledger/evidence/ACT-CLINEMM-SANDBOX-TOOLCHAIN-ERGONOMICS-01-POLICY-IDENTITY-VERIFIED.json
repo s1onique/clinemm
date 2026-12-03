@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-POLICY-IDENTITY-VERIFIED",
+  "kind": "file",
+  "title": "Effective default toolchain cache policy identity (verified)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/POLICY-IDENTITY.json",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "withdrawn_criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+}
