@@ -25,7 +25,9 @@ import { prepareAutomaticIncidentExport, resolveAutomaticIncidentForExport } fro
 import {
 	automaticIncidentDirectory,
 	automaticIncidentsRoot,
+	deleteAllAutomaticIncidents,
 	persistAutomaticIncident,
+	restoreAutomaticIncidents,
 } from "@/sdk/automatic-incident-persistence"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 
