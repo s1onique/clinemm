@@ -24,6 +24,7 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import v8 from "node:v8"
 import { Environment } from "@marcbachmann/cel-js"
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -84,15 +85,61 @@ process.stdin.on("end", () => {
   // The schema digest the evaluator is bound to, so the parent can prove the
   // checker and the evaluator share one contract.
   emit({ event: "schema", digest: schemaDigest })
+
+  // COMPILE MODE: admission only. The static type check runs HERE, in the
+  // child, so that a pathological expression cannot stall the host: the
+  // parent enforces the compile budget by killing this process.
+  if (request.mode === "compile") {
+    const compileStarted = performance.now()
+    try {
+      const check = env.check(request.source)
+      emit({
+        event: "compile",
+        valid: check.valid === true,
+        type: check.type ?? null,
+        message: check.error?.message ? String(check.error.message).slice(0, 400) : null,
+        compileMs: performance.now() - compileStarted,
+      })
+    } catch (error) {
+      emit({
+        event: "compile",
+        valid: false,
+        type: null,
+        message: String(error?.message ?? error).slice(0, 400),
+        compileMs: performance.now() - compileStarted,
+      })
+    }
+    process.exit(0)
+  }
+
+  // MEMORY FACTS, measured inside the evaluator process.
+  //
+  // `heapLimit` is the V8 heap cap the host enforced on this child. `rss` is
+  // the resident set size at the moment of the report. These are MEASUREMENTS,
+  // not isolation claims: the child still runs as the same user, so it can
+  // still reach the filesystem and the network.
+  emit({
+    event: "mem",
+    rss: process.memoryUsage().rss,
+    heapLimit: v8.getHeapStatistics().heap_size_limit,
+  })
+
   // Proof that evaluation BEGAN, emitted before the expression runs.
   emit({ event: "eval-start" })
   let value
+  const evalStarted = performance.now()
   try {
     value = env.evaluate(request.source, { h: request.input })
   } catch (error) {
-    emit({ event: "error", message: String(error?.message ?? error).slice(0, 400) })
+    emit({
+      event: "error",
+      message: String(error?.message ?? error).slice(0, 400),
+      // EVALUATOR-side duration, so the host-visible latency and the
+      // evaluator execution time can be reported separately.
+      evalMs: performance.now() - evalStarted,
+    })
     process.exit(3)
   }
-  emit({ event: "result", value })
+  emit({ event: "result", value, evalMs: performance.now() - evalStarted })
   process.exit(0)
 })

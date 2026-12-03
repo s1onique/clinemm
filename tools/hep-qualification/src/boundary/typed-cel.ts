@@ -25,8 +25,8 @@
  */
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
+import { existsSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { Environment } from "@marcbachmann/cel-js"
 import { validateInput } from "../host"
 import { isolatedEnv } from "../isolation"
@@ -36,6 +36,7 @@ import {
 	contractIdentity,
 	type AdmittedPolicy,
 	type CelBoundary,
+	type ChildRecord,
 	type CompileResult,
 	type EvaluationResult,
 } from "./types"
@@ -48,6 +49,33 @@ const SCHEMAS = JSON.parse(
 	{ types: Record<string, Record<string, string>>; variable: Record<string, string>; outputType: string }
 >
 
+/**
+ * The runtime that executes the policy, and the V8 heap cap it runs under.
+ *
+ * The evaluator must be a SEPARATE PROCESS with a BOUNDED heap, otherwise a
+ * policy that allocates cannot be contained. `node --max-old-space-size=N`
+ * enforces a hard heap cap: exceeding it aborts the child instead of
+ * exhausting the host's memory. The cap is a MEMORY bound, not an OS
+ * capability isolation: the child still runs as the same user, so this must
+ * not be reported as capability isolation.
+ */
+export const WORKER_HEAP_CAP_MB = 256
+
+const NODE_CANDIDATES = [
+	process.execPath,
+	"/opt/homebrew/bin/node",
+	"/usr/local/bin/node",
+	"/usr/bin/node",
+]
+
+/** Resolve a `node` binary for the evaluator child. */
+export const resolveNodeBinary = (): string => {
+	for (const candidate of NODE_CANDIDATES) {
+		if (candidate.endsWith("node") && existsSync(candidate)) return candidate
+	}
+	return process.execPath
+}
+
 /** Version of the input contract these schemas describe. */
 export const CONTRACT_VERSION = "hep-input-contract-v1"
 
@@ -59,24 +87,37 @@ export const schemaDigest = (): string =>
 export const identityFor = (workload: WorkloadId, contractVersion = CONTRACT_VERSION): string =>
 	contractIdentity(workload, contractVersion, schemaDigest())
 
-/** Build a CLOSED environment: only the declared variable, only CEL built-ins. */
-const buildEnvironment = (workload: WorkloadId): Environment => {
-	const spec = SCHEMAS[workload]
-	if (!spec) throw new Error(`unknown workload ${workload}`)
-	const env = new Environment({ unlistedVariablesAreDyn: false })
-	for (const [name, schema] of Object.entries(spec.types ?? {})) {
-		env.registerType({ name, schema })
-	}
-	env.registerVariable("h", { schema: spec.variable })
-	return env
-}
-
 interface WorkerEvent {
 	event?: string
 	value?: unknown
 	message?: string
 	/** Schema digest, reported by the "schema" event. */
 	digest?: string
+	/** EVALUATOR-side duration of the expression, in milliseconds. */
+	evalMs?: number
+}
+
+/**
+ * The mutable form of `ChildRecord`, filled in while the child runs and
+ * frozen into the public record once it exits.
+ */
+interface MutableChildRecord {
+	pid: number | undefined
+	requestBytes: number
+	stdoutBytes: number
+	stderrBytes: number
+	exitCode: number | null
+	signal: string | null
+	exited: boolean
+	runtime: string
+	heapCapMb: number | null
+	lifetimeMs: number
+	/** EVALUATOR-side evaluation duration, when the worker reported one. */
+	evaluatorMs: number | null
+	/** Resident set size of the evaluator process, in bytes, when reported. */
+	rssBytes: number | null
+	/** The V8 heap limit the evaluator process runs under, in bytes. */
+	heapLimitBytes: number | null
 }
 
 /**
@@ -100,6 +141,15 @@ export class TypedCelBoundary implements CelBoundary {
 	 */
 	readonly contractVersion: string
 
+	/**
+	 * Every evaluator child process this boundary started, in order.
+	 *
+	 * The record is retained so that a witness can prove the children were
+	 * REAPED (they exited, they were not left running) and can account for the
+	 * bytes that crossed the IPC boundary.
+	 */
+	readonly children: ChildRecord[] = []
+
 	constructor(contractVersion: string = CONTRACT_VERSION) {
 		this.contractVersion = contractVersion
 	}
@@ -108,33 +158,133 @@ export class TypedCelBoundary implements CelBoundary {
 		return identityFor(workload, this.contractVersion)
 	}
 
+	/**
+	 * ADMISSION: parse plus the static type check.
+	 *
+	 * The check runs in a CHILD PROCESS, not in this one. That matters for
+	 * termination: a pathological expression that made the type checker
+	 * recurse could not be interrupted if the check ran in the host, because
+	 * the host would be the thing doing the recursing. In the child, the
+	 * compile budget is enforced by the host killing it.
+	 *
+	 * The parent's own schema digest is compared with the digest the child
+	 * reports, so a checker/evaluator contract mismatch is detected here.
+	 */
 	async compile(source: string, workload: WorkloadId): Promise<CompileResult> {
 		const started = performance.now()
-		if (Buffer.byteLength(source, "utf8") > DEFAULT_LIMITS.maxSourceBytes) {
+		const sourceBytes = Buffer.byteLength(source, "utf8")
+		if (sourceBytes > DEFAULT_LIMITS.maxSourceBytes) {
 			return {
 				kind: "REJECTED",
 				reason: "source_too_large",
-				detail: `${Buffer.byteLength(source, "utf8")} bytes exceeds ${DEFAULT_LIMITS.maxSourceBytes}`,
+				detail: `${sourceBytes} bytes exceeds ${DEFAULT_LIMITS.maxSourceBytes}`,
 				elapsedMs: performance.now() - started,
 			}
 		}
-		let check: { valid: boolean; type?: string; error?: { message?: string } }
-		try {
-			check = buildEnvironment(workload).check(source)
-		} catch (error) {
+
+		const nodeBinary = resolveNodeBinary()
+		const request = JSON.stringify({ mode: "compile", source, workload })
+		const child = spawn(nodeBinary, [`--max-old-space-size=${WORKER_HEAP_CAP_MB}`, WORKER], {
+			stdio: ["pipe", "pipe", "pipe"],
+			env: isolatedEnv(),
+		})
+
+		let stdout = ""
+		let stderr = ""
+		let stdoutBytes = 0
+		let compileEvent: WorkerEvent | undefined
+		let workerDigest: string | undefined
+		let budgetEnforced = false
+		let settled = false
+
+		const timer = setTimeout(() => {
+			budgetEnforced = true
+			try {
+				child.kill("SIGKILL")
+			} catch {
+				/* the child may already be gone */
+			}
+		}, DEFAULT_LIMITS.maxCompileMs)
+
+		const done = new Promise<void>((resolve) => {
+			child.stdout.on("data", (chunk: Buffer) => {
+				stdoutBytes += chunk.length
+				stdout += chunk.toString("utf8")
+				const lines = stdout.split("\n")
+				for (const line of lines.slice(0, -1)) {
+					if (!line.trim()) continue
+					let event: WorkerEvent
+					try {
+						event = JSON.parse(line) as WorkerEvent
+					} catch {
+						continue
+					}
+					if (event.event === "schema") workerDigest = event.digest
+					if (event.event === "compile") compileEvent = event
+				}
+				stdout = lines[lines.length - 1] ?? ""
+			})
+			child.stderr.on("data", (chunk: Buffer) => {
+				stderr += chunk.toString("utf8")
+			})
+			child.on("error", () => {
+				settled = true
+				resolve()
+			})
+			child.on("close", () => {
+				settled = true
+				resolve()
+			})
+		})
+
+		child.stdin.end(request)
+		await done
+		clearTimeout(timer)
+
+		const elapsedMs = performance.now() - started
+		this.children.push({
+			pid: child.pid,
+			requestBytes: Buffer.byteLength(request, "utf8"),
+			stdoutBytes,
+			stderrBytes: Buffer.byteLength(stderr, "utf8"),
+			exitCode: null,
+			signal: null,
+			exited: settled,
+			runtime: nodeBinary,
+			heapCapMb: WORKER_HEAP_CAP_MB,
+			lifetimeMs: elapsedMs,
+		})
+
+		if (budgetEnforced) {
+			return {
+				kind: "REJECTED",
+				reason: "compile_budget_exhausted",
+				detail: `the child performing the static type check was killed after ${DEFAULT_LIMITS.maxCompileMs}ms`,
+				elapsedMs,
+			}
+		}
+		if (workerDigest !== undefined && workerDigest !== schemaDigest()) {
+			return {
+				kind: "REJECTED",
+				reason: "checker_evaluator_contract_mismatch",
+				detail: `parent schema ${schemaDigest().slice(0, 12)} vs worker schema ${workerDigest.slice(0, 12)}`,
+				elapsedMs,
+			}
+		}
+		if (!compileEvent) {
 			return {
 				kind: "REJECTED",
 				reason: "compile_error",
-				detail: error instanceof Error ? error.message.slice(0, 300) : String(error).slice(0, 300),
-				elapsedMs: performance.now() - started,
+				detail: `the checker produced no verdict: ${stderr.slice(0, 200)}`,
+				elapsedMs,
 			}
 		}
-		if (!check.valid) {
+		if (compileEvent.valid !== true) {
 			return {
 				kind: "REJECTED",
 				reason: "type_check_failed",
-				detail: (check.error?.message ?? "type check failed").slice(0, 300),
-				elapsedMs: performance.now() - started,
+				detail: (compileEvent.message ?? "type check failed").slice(0, 300),
+				elapsedMs,
 			}
 		}
 		return {
@@ -143,7 +293,7 @@ export class TypedCelBoundary implements CelBoundary {
 				source,
 				workload,
 				contractIdentity: identityFor(workload),
-				outputType: check.type ?? null,
+				outputType: (compileEvent.type as string | undefined) ?? null,
 				artefact: null,
 			},
 		}
@@ -155,11 +305,46 @@ export class TypedCelBoundary implements CelBoundary {
 	 *
 	 * The budget is enforced by SIGKILLing the child, so `budgetEnforced` is
 	 * only true when a RUNNING evaluation was interrupted.
+	 *
+	 * The returned result carries DIAGNOSTICS that separate the EVALUATOR's
+	 * own execution time from the total HOST-VISIBLE latency, and account for
+	 * the IPC bytes and the child process footprint.
 	 */
 	async evaluate(
 		policy: AdmittedPolicy,
 		input: unknown,
 		limits: ExecutionLimits,
+	): Promise<EvaluationResult> {
+		const record: MutableChildRecord = {
+			pid: undefined,
+			requestBytes: 0,
+			stdoutBytes: 0,
+			stderrBytes: 0,
+			exitCode: null,
+			signal: null,
+			exited: false,
+			runtime: "node",
+			heapCapMb: WORKER_HEAP_CAP_MB,
+			lifetimeMs: 0,
+			evaluatorMs: null,
+			rssBytes: null,
+			heapLimitBytes: null,
+		}
+		const result = await this.evaluateInner(policy, input, limits, record)
+		this.children.push({ ...record })
+		const diagnostics = {
+			evaluatorMs: record.evaluatorMs,
+			hostVisibleMs: result.elapsedMs,
+			child: { ...record },
+		}
+		return { ...result, diagnostics: { ...(result.diagnostics ?? {}), ...diagnostics } }
+	}
+
+	private async evaluateInner(
+		policy: AdmittedPolicy,
+		input: unknown,
+		limits: ExecutionLimits,
+		record: MutableChildRecord,
 	): Promise<EvaluationResult> {
 		const started = performance.now()
 		const boundary = "child_process_worker"
@@ -205,13 +390,18 @@ export class TypedCelBoundary implements CelBoundary {
 
 		const token = ++generation
 		const request = JSON.stringify({ source: policy.source, input, workload: policy.workload })
-		const child = spawn(process.execPath, [WORKER], {
+		const nodeBinary = resolveNodeBinary()
+		const child = spawn(nodeBinary, [`--max-old-space-size=${WORKER_HEAP_CAP_MB}`, WORKER], {
 			stdio: ["pipe", "pipe", "pipe"],
 			env: isolatedEnv(),
 		})
+		record.pid = child.pid
+		record.runtime = nodeBinary
 
 		let stdout = ""
 		let stderr = ""
+		let stdoutBytes = 0
+		let stderrBytes = 0
 		let evaluationStarted = false
 		let budgetEnforced = false
 		/**
@@ -225,7 +415,16 @@ export class TypedCelBoundary implements CelBoundary {
 			settled: "result" | "error" | "timeout" | "spawn_error"
 			lastEvent: WorkerEvent | undefined
 			workerSchemaDigest: string | undefined
-		} = { settled: "timeout", lastEvent: undefined, workerSchemaDigest: undefined }
+			workerRss: number | null
+			workerHeapLimit: number | null
+		} = {
+			settled: "timeout",
+			lastEvent: undefined,
+			workerSchemaDigest: undefined,
+			workerRss: null,
+			workerHeapLimit: null,
+		}
+		let ipcLimitExceeded = false
 
 		const timer = setTimeout(() => {
 			budgetEnforced = true
@@ -238,6 +437,19 @@ export class TypedCelBoundary implements CelBoundary {
 
 		const done = new Promise<void>((resolve) => {
 			child.stdout.on("data", (chunk: Buffer) => {
+				stdoutBytes += chunk.length
+				// IPC VOLUME cap. The result size is capped separately (the
+				// output limit); this caps the total bytes the child may
+				// write to the host, so a child that floods stdout cannot
+				// exhaust the host's memory.
+				if (stdoutBytes > limits.maxIpcBytes && !ipcLimitExceeded) {
+					ipcLimitExceeded = true
+					try {
+						child.kill("SIGKILL")
+					} catch {
+						/* the child may already be gone */
+					}
+				}
 				stdout += chunk.toString("utf8")
 				const lines = stdout.split("\n")
 				for (const line of lines.slice(0, -1)) {
@@ -250,22 +462,40 @@ export class TypedCelBoundary implements CelBoundary {
 					}
 					state.lastEvent = event
 					if (event.event === "schema") state.workerSchemaDigest = event.digest
+					if (event.event === "mem") {
+						state.workerRss = typeof event.rss === "number" ? event.rss : null
+						state.workerHeapLimit = typeof event.heapLimit === "number" ? event.heapLimit : null
+						record.rssBytes = state.workerRss
+						record.heapLimitBytes = state.workerHeapLimit
+					}
 					if (event.event === "eval-start") evaluationStarted = true
 					if (event.event === "result") state.settled = "result"
 					if (event.event === "error") state.settled = "error"
+					if (typeof event.evalMs === "number") record.evaluatorMs = event.evalMs
 				}
 				stdout = lines[lines.length - 1] ?? ""
 			})
 			child.stderr.on("data", (chunk: Buffer) => {
+				stderrBytes += chunk.length
 				stderr += chunk.toString("utf8")
 			})
 			child.on("error", () => {
 				state.settled = "spawn_error"
 				resolve()
 			})
-			child.on("close", () => resolve())
+			child.on("close", (code: number | null, signal: string | null) => {
+				// The child has EXITED: it is reaped, not leaked. Record the
+				// exit status so a witness can prove the child was terminated
+				// rather than abandoned.
+				record.exitCode = code
+				record.signal = signal
+				record.exited = true
+				record.lifetimeMs = performance.now() - started
+				resolve()
+			})
 		})
 
+		record.requestBytes = Buffer.byteLength(request, "utf8")
 		child.stdin.end(request)
 		await done
 		clearTimeout(timer)
@@ -298,6 +528,18 @@ export class TypedCelBoundary implements CelBoundary {
 				kind: "FAILURE",
 				reason: "stale_result",
 				detail: `token ${token} superseded by ${generation}`,
+				elapsedMs,
+				boundary,
+				evaluationStarted,
+				budgetEnforced,
+			}
+		}
+
+		if (ipcLimitExceeded) {
+			return {
+				kind: "FAILURE",
+				reason: "ipc_limit_exceeded",
+				detail: `the evaluator wrote more than ${limits.maxIpcBytes} bytes to the host`,
 				elapsedMs,
 				boundary,
 				evaluationStarted,

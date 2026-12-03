@@ -38,6 +38,12 @@ export type FailureReason =
 	| "unsupported_property"
 	/** A late result arrived after the evaluation was superseded. */
 	| "stale_result"
+	/**
+	 * The evaluator produced more IPC bytes than the host allows. This is
+	 * distinct from `output_too_large`: the latter is the size of the RESULT,
+	 * this one is the total volume of bytes the child wrote to the host.
+	 */
+	| "ipc_limit_exceeded"
 
 export interface AdmittedPolicy {
 	readonly source: string
@@ -64,6 +70,12 @@ export type EvaluationResult =
 			elapsedMs: number
 			/** Which boundary the decision was produced across. */
 			boundary: string
+			/**
+			 * Instrumentation that lets a witness separate EVALUATOR time from
+			 * HOST-VISIBLE latency, and account for the IPC and process
+			 * footprint of the evaluation.
+			 */
+			diagnostics?: Record<string, unknown>
 	  }
 	| {
 			kind: "FAILURE"
@@ -82,7 +94,38 @@ export type EvaluationResult =
 			 * evaluation (interrupted), not merely observed afterwards.
 			 */
 			budgetEnforced: boolean
+			/** Same instrumentation as the DECISION variant. */
+			diagnostics?: Record<string, unknown>
 	  }
+
+/**
+ * One evaluator child process, as observed by the host.
+ *
+ * The record exists so that a witness can prove the child was REAPED (it
+ * exited, and it was not left running) and can account for the bytes that
+ * crossed the IPC boundary.
+ */
+export interface ChildRecord {
+	readonly pid: number | undefined
+	/** Bytes written to the child's stdin (the request). */
+	readonly requestBytes: number
+	/** Bytes read from the child's stdout. */
+	readonly stdoutBytes: number
+	/** Bytes read from the child's stderr. */
+	readonly stderrBytes: number
+	/** Process exit code, once the child exited. */
+	readonly exitCode: number | null
+	/** Termination signal, once the child exited. */
+	readonly signal: string | null
+	/** TRUE when the child process exited (i.e. it was reaped, not leaked). */
+	readonly exited: boolean
+	/** The runtime that executed the policy, and its heap cap, if any. */
+	readonly runtime: string
+	/** V8 heap cap in MiB, when one was enforced. */
+	readonly heapCapMb: number | null
+	/** Wall-clock milliseconds the child process lived. */
+	readonly lifetimeMs: number
+}
 
 /**
  * The boundary under qualification.

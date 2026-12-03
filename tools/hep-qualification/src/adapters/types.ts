@@ -77,6 +77,14 @@ export interface ExecutionLimits {
 	readonly maxCollectionCardinality: number
 	/** Maximum accepted output size, in bytes (JSON serialised). */
 	readonly maxOutputBytes: number
+	/**
+	 * Maximum total IPC volume the evaluator may write to the host, in bytes.
+	 *
+	 * This is distinct from `maxOutputBytes`: the output limit caps the size
+	 * of the RESULT, this caps the total bytes the evaluator process writes
+	 * over the IPC channel.
+	 */
+	readonly maxIpcBytes: number
 	/** Maximum accepted compilation duration, in milliseconds. */
 	readonly maxCompileMs: number
 	/** Maximum accepted evaluation duration, in milliseconds. */
@@ -102,6 +110,7 @@ export const DEFAULT_LIMITS: ExecutionLimits = {
 	maxInputBytes: 256 * 1024,
 	maxCollectionCardinality: 1000,
 	maxOutputBytes: 64 * 1024,
+	maxIpcBytes: 256 * 1024,
 	maxCompileMs: 2000,
 	maxEvaluateMs: 200,
 }

@@ -19,6 +19,30 @@ export interface AuthoritativeState {
 	readonly appliedCount: number
 }
 
+/**
+ * What the host did with an evaluation attempt.
+ *
+ * The disposition is DISTINCT from the authoritative state: a fallback is an
+ * explicit refusal to act, not a decision, so it must never be counted as an
+ * applied decision. A witness that only looked at `appliedCount` would not
+ * be able to tell "the evaluator failed and the host fell back" from "the
+ * evaluator failed and the host silently did nothing".
+ */
+export type Disposition =
+	| "DECISION_APPLIED"
+	/** The evaluator failed; the host fell back to its declared default. */
+	| "FALLBACK"
+	/** The policy was refused before evaluation; the host fell back. */
+	| "REJECTED_AT_ADMISSION"
+
+export interface ProbeRunOutcome {
+	readonly result: EvaluationResult
+	readonly applied: boolean
+	readonly disposition: Disposition
+	/** The fallback the host would act on, when the disposition is a fallback. */
+	readonly fallback: unknown
+}
+
 export interface ProbeHost {
 	readonly boundary: CelBoundary
 	/** The authoritative state, as an immutable snapshot. */
@@ -32,8 +56,22 @@ export interface ProbeHost {
 		workload: "A.compaction" | "B.knowledge" | "C.scheduling",
 		input: unknown,
 		limits: import("../adapters/types").ExecutionLimits,
-	): Promise<{ result: EvaluationResult; applied: boolean }>
+	): Promise<ProbeRunOutcome>
 	dispose(): Promise<void>
+}
+
+/**
+ * The host's declared fallback for each workload.
+ *
+ * A fallback is an EXPLICIT disposition: it names the decision the host would
+ * act on when the evaluator could not produce one. It is never counted as an
+ * applied decision, so the authoritative state still reflects only real
+ * decisions.
+ */
+export const FALLBACKS: Record<string, unknown> = {
+	"A.compaction": "USE_DEFAULT",
+	"B.knowledge": [],
+	"C.scheduling": { status: "ABSTAIN", id: null },
 }
 
 export const createProbeHost = (boundary: CelBoundary): ProbeHost => {
@@ -56,15 +94,19 @@ export const createProbeHost = (boundary: CelBoundary): ProbeHost => {
 						budgetEnforced: false,
 					},
 					applied: false,
+					disposition: "REJECTED_AT_ADMISSION",
+					fallback: FALLBACKS[workload],
 				}
 			}
 			const result = await boundary.evaluate(admitted.policy, input, limits)
 			if (result.kind === "DECISION") {
 				appliedDecision = result.decision
 				appliedCount += 1
-				return { result, applied: true }
+				return { result, applied: true, disposition: "DECISION_APPLIED", fallback: null }
 			}
-			return { result, applied: false }
+			// The evaluator failed: the host falls back EXPLICITLY, and the
+			// authoritative state is left untouched.
+			return { result, applied: false, disposition: "FALLBACK", fallback: FALLBACKS[workload] }
 		},
 		dispose: () => boundary.dispose(),
 	}
