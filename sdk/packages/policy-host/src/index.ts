@@ -29,6 +29,22 @@ export {
 } from "./transport"
 
 export {
+	CANARY_SCRIPT_PATH,
+	ISOLATION_DIMENSIONS,
+	buildSandboxProfile,
+	detectMechanisms,
+	nodePermissionFlags,
+	runCapabilityExperiment,
+	sandboxCommand,
+	SANDBOX_BINARY,
+	type CapabilityExperiment,
+	type CanaryResult,
+	type IsolationDimension,
+	type MechanismAvailability,
+	type SandboxSpec,
+} from "./isolation"
+
+export {
 	computeEvaluatorArtifactIdentity,
 	type ArtifactClosureEntry,
 	type EvaluatorArtifactIdentity,

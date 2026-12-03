@@ -19,7 +19,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 17.139250000000004
+      "evaluatorMs": 1.1710840000000076
     },
     {
       "stateId": "m=0,p=0,e=0,b=1",
@@ -28,7 +28,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.3837079999999986
+      "evaluatorMs": 1.38900000000001
     },
     {
       "stateId": "m=0,p=0,e=1,b=0",
@@ -37,7 +37,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.4449579999999997
+      "evaluatorMs": 1.3446250000000077
     },
     {
       "stateId": "m=0,p=0,e=1,b=1",
@@ -46,7 +46,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.5196250000000049
+      "evaluatorMs": 1.419792000000001
     },
     {
       "stateId": "m=0,p=1,e=0,b=0",
@@ -55,7 +55,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.3074589999999944
+      "evaluatorMs": 1.186125000000004
     },
     {
       "stateId": "m=0,p=1,e=0,b=1",
@@ -64,7 +64,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.2065840000000065
+      "evaluatorMs": 1.2390419999999978
     },
     {
       "stateId": "m=0,p=1,e=1,b=0",
@@ -73,7 +73,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.2574999999999932
+      "evaluatorMs": 1.1746669999999995
     },
     {
       "stateId": "m=0,p=1,e=1,b=1",
@@ -82,7 +82,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.3686669999999879
+      "evaluatorMs": 1.1709169999999958
     },
     {
       "stateId": "m=1,p=0,e=0,b=0",
@@ -91,7 +91,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.4235829999999936
+      "evaluatorMs": 1.002208000000003
     },
     {
       "stateId": "m=1,p=0,e=0,b=1",
@@ -100,7 +100,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.367999999999995
+      "evaluatorMs": 1.0551249999999968
     },
     {
       "stateId": "m=1,p=0,e=1,b=0",
@@ -109,7 +109,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.358000000000004
+      "evaluatorMs": 1.9290420000000026
     },
     {
       "stateId": "m=1,p=0,e=1,b=1",
@@ -118,7 +118,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.161208000000002
+      "evaluatorMs": 1.175291999999999
     },
     {
       "stateId": "m=1,p=1,e=0,b=0",
@@ -127,7 +127,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.154875000000004
+      "evaluatorMs": 1.2474580000000088
     },
     {
       "stateId": "m=1,p=1,e=0,b=1",
@@ -136,7 +136,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.2619579999999928
+      "evaluatorMs": 1.4095829999999978
     },
     {
       "stateId": "m=1,p=1,e=1,b=0",
@@ -145,7 +145,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.2908749999999998
+      "evaluatorMs": 1.1842919999999992
     },
     {
       "stateId": "m=1,p=1,e=1,b=1",
@@ -154,7 +154,7 @@
       "disposition": "DECISION_APPLIED",
       "applied": true,
       "match": true,
-      "evaluatorMs": 1.1501659999999987
+      "evaluatorMs": 1.5995419999999996
     }
   ]
 }

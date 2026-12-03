@@ -16,7 +16,7 @@
         "operation": "network_connect",
         "reachable": true,
         "outcome": "allowed",
-        "detail": "connected to 127.0.0.1:51726"
+        "detail": "connected to 127.0.0.1:52041"
       },
       {
         "operation": "process_exec",
@@ -92,7 +92,7 @@
             "operation": "network_connect",
             "reachable": true,
             "outcome": "allowed",
-            "detail": "connected to 127.0.0.1:51726"
+            "detail": "connected to 127.0.0.1:52041"
           },
           {
             "operation": "process_exec",

@@ -20,8 +20,8 @@
         "compiled": "ADMITTED",
         "outputType": "string",
         "decision": "COMPACT",
-        "evaluatorMs": 1.2006250000000023,
-        "hostVisibleMs": 88.34929199999999
+        "evaluatorMs": 0.9939580000000063,
+        "hostVisibleMs": 97.728
       }
     },
     {
@@ -56,7 +56,7 @@
       "detail": {
         "kind": "REJECTED",
         "reason": "evaluator_error",
-        "elapsedMs": 98.717041,
+        "elapsedMs": 76.19491699999998,
         "childExited": true
       }
     },
@@ -72,7 +72,7 @@
         "reason": "evaluation_budget_exhausted",
         "evaluationStarted": true,
         "budgetEnforced": true,
-        "hostVisibleMs": 203.44150000000002,
+        "hostVisibleMs": 203.25266599999998,
         "childExited": true
       }
     },
@@ -145,7 +145,7 @@
       "evidence": "no timer tick exceeded the responsiveness budget",
       "detail": {
         "ticks": 15,
-        "largestStallMs": 6.3
+        "largestStallMs": 5.64
       }
     },
     {

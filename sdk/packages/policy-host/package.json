@@ -5,15 +5,22 @@
 	"private": true,
 	"internal": true,
 	"type": "module",
-	"main": "./src/index.ts",
-	"types": "./src/index.ts",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
 	"exports": {
-		".": "./src/index.ts"
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
 	},
+	"files": [
+		"dist"
+	],
 	"dependencies": {
 		"@marcbachmann/cel-js": "8.0.0"
 	},
 	"scripts": {
+		"build": "bun run bun.mts && bun tsc -p tsconfig.build.json",
 		"typecheck": "bun tsc --noEmit",
 		"test": "vitest run --config vitest.config.ts"
 	},
