@@ -176,6 +176,43 @@ own manifest still verifies 6/6.
   implementation, the subject's witness suites and the subject's evidence
   records. Nothing unrelated.
 
+### The one stale manifest entry, stated rather than hidden
+
+The historical predecessor's `SHA256SUMS` lists the witness suite
+`task-work-ledger.quantum-enforcement-recon01.test.ts` with the hash
+`b63a02ba…`. That entry no longer verifies, and the cause is established:
+
+- when the file was FIRST committed (in `3c569eb08`) it was still untracked,
+  so the repo's own commit hook (`lint-staged` → `biome check --write
+  --staged`) applied the repository's canonical formatting to it for the first
+  time. The hook collapsed surplus blank lines and re-indented one comment
+  block. That changed the file's bytes from `b63a02ba…` to `ebaa14c4…`.
+- The change is FORMATTING ONLY. Verified: the two byte streams are
+  **identical after removing all whitespace**
+  (`diff <(tr -d '[:space:]' orig) <(tr -d '[:space:]' current)` is empty),
+  and the suite still passes in the 39/39 run.
+- The original bytes are RECOVERABLE and were recovered: the `lint-staged`
+  backup stash object `d9194f3d5` still exists, and its blob for that path
+  hashes to exactly `b63a02ba…`, i.e. the predecessor's recorded value.
+
+The resolution chosen:
+
+- the **historical predecessor's manifest is NOT rewritten** — that is an
+  explicit constraint of this ACT, and a historical checksum is not this
+  correction's to move;
+- the **subject ACT's own manifest** (this ACT's predecessor's record, which
+  this correction already maintains) is updated to the true current hash
+  `ebaa14c4…`, because a manifest that does not describe the bytes on disk is
+  not a truthful record;
+- the repository keeps the canonical, formatter-clean bytes, because the
+  repository's own formatter is the authority on file formatting and the
+  suite's semantics are identical either way.
+
+So: one entry in the HISTORICAL predecessor's manifest is stale, for a
+mechanical and fully documented reason, with the original bytes recoverable;
+every other entry in that manifest (all five of the predecessor's own
+evidence files) still verifies OK.
+
 ## 7. Handoff to the operator
 
 The handoff is in `handoff-to-investigations.md`. It states what the counters

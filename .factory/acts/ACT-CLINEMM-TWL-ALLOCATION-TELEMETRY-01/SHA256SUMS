@@ -4,4 +4,4 @@ d2211af3d9322c3b7c7820ceff427f74db096e1458885349ab3f03daed43f833  .factory/acts/
 317aa775da4754b90580d02e57f337b90fcc6a8467ca197a905867a3954fdc44  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01/handoff-to-investigations.md
 2b691165ac9edd0de0c4c122384aa5894e704ff65d91bacc9038c14ba183442b  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01.test.ts
 fee4c8ea39b764538f259051c1feffb0dd90e2fb4b7cae14b3310af658e11449  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01.adversarial.test.ts
-b63a02baf5fac2af32ad09984e010b8231243c6485b20bdeddf113db25acef4f  apps/vscode/src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts
+ebaa14c4b64205d429afa6368f270261e8434d61619543a20c9ced4c090adfa0  apps/vscode/src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts
