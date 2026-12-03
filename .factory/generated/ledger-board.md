@@ -97,7 +97,7 @@
   - blocked: dependency EPIC-CLINEMM-IECR/CMP-04 is pending
 - `EPIC-CLINEMM-IECR/CPA-07` [task] Compaction auxiliary cache preservation — open
 - `EPIC-CLINEMM-IECR/DOG-02` [task] Credential and task-contract compliance — open
-- `EPIC-CLINEMM-IECR/DOG-03` [task] MiniMax controlled comparative qualification — blocked
+- `EPIC-CLINEMM-IECR/DOG-03` [task] MiniMax controlled comparative qualification — closed
 - `EPIC-CLINEMM-IECR/DOG-04` [task] Thinking versus non-thinking execution — open
 - `EPIC-CLINEMM-IECR/DOG-05` [task] DeepSeek None versus Low trajectories — blocked
   - blocked: dependency EPIC-CLINEMM-IECR/OBS-06 is pending
@@ -181,6 +181,10 @@
 ## EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY — Telemetry consolidation and lifecycle reliability
 
 - `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01` [task] Flight Recorder reconnaissance and empirical baseline — open
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02` [task] Unified incident capture and export — in_progress
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-03` [task] Lifecycle causal qualification — open
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-04` [task] Your turn eradication — open
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-05` [task] Paused eradication — open
 
 ## EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY — Tool runtime reliability
 
@@ -241,6 +245,9 @@
 - `EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01` [task] ACT-CLINEMM-RUNTIME-TASK-PROGRESSION-RECON01 — runtime progression recon
 - `EPIC-CLINEMM-SAFE-YOLO-SEATBELT/R5-MANUAL-APPROVAL-LANE` [task] R5 manual approval lane — open R5 defect trigger
 - `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-01` [task] Flight Recorder reconnaissance and empirical baseline
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-03` [task] Lifecycle causal qualification
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-04` [task] Your turn eradication
+- `EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-05` [task] Paused eradication
 - `EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/TOOL-RUNTIME-RELIABILITY-RECON01` [task] TOOL-RUNTIME-RELIABILITY-RECON01 — tool/command runtime-correctness recon
 - `EPIC-CLINEMM-UPSTREAM-INTAKE/CHECKPOINT-RELIABILITY01` [task] EPIC-CLINEMM-CHECKPOINT-RELIABILITY01 — checkpoint reliability
 - `EPIC-CLINEMM-UPSTREAM-INTAKE/MCP-PROCESS-LIFECYCLE01` [task] EPIC-CLINEMM-MCP-PROCESS-LIFECYCLE01 — MCP process lifecycle
