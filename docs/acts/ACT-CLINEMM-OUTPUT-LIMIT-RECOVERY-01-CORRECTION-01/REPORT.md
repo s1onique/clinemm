@@ -142,6 +142,11 @@ repaired source.
 
 ```text
 source HEAD      : a35ee5da76543441c50e15dc05f0a921d8d7ca42 (clean tree)
+                  — the commit that carries the W0 repair and both new
+                    witnesses. The artifact itself is committed by the
+                    immediately following documentation commit; it names
+                    the code commit it observed, not the commit that
+                    stores it.
 providerAttempts : 4      (1 initial + 3 automatic recoveries)
 recovery notices : attempt 1/3, attempt 2/3, attempt 3/3
 ADMISSIONS       : 3      (recoveryAttempt 1|2|3, recoveryAdmission "admitted")
