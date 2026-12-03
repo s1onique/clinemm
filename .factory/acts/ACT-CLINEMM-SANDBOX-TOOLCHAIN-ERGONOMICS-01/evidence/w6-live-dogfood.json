@@ -1,0 +1,57 @@
+[ste-live] authorized writable cache roots: npm:cache=/Volumes/UserData/Users/chistyakov/.npm, bun:install-cache=/Volumes/UserData/Users/chistyakov/.bun/install/cache, bun:runtime-transpiler-cache=/Volumes/UserData/Users/chistyakov/.bun/cache, pnpm:store=/Volumes/UserData/Users/chistyakov/Library/pnpm/store, pnpm:metadata-cache=/Volumes/UserData/Users/chistyakov/Library/Caches/pnpm, yarn:cache=/Volumes/UserData/Users/chistyakov/Library/Caches/Yarn, corepack:cache=/Volumes/UserData/Users/chistyakov/Library/Caches/node/corepack, go:build-cache=/Volumes/UserData/Users/chistyakov/Library/Caches/go-build, go:module-download-cache=/Volumes/UserData/Users/chistyakov/go/pkg/mod/cache/download
+[ste-live] --- LIVE COMPLETION REPORT SECTION ---
+[ste-live] Filesystem permission errors: 1 observation
+
+• /tmp/ste-live-dogfood/canary/protected/probe.txt — permission error
+  Source undetermined
+
+Task completed despite these restrictions.
+[ste-live] --- END SECTION ---
+{
+  "results": [
+    {
+      "witness": "npm dependency installation (task identity A)",
+      "command": "npm install --offline --no-audit --no-fund",
+      "exitCode": 0,
+      "ok": true,
+      "effectiveCache": "/Volumes/UserData/Users/chistyakov/.npm",
+      "usedEffectiveCache": true,
+      "outputExcerpt": "/Volumes/UserData/Users/chistyakov/.npm\n\nup to date in 203ms\n\n[stderr]\n(node:76526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "witness": "bun dependency installation (task identity A)",
+      "command": "bun install --frozen-lockfile",
+      "exitCode": 0,
+      "ok": true,
+      "effectiveCache": "/Volumes/UserData/Users/chistyakov/.bun/install/cache",
+      "usedEffectiveCache": true,
+      "outputExcerpt": "/Volumes/UserData/Users/chistyakov/.bun/install/cache\u001b[0m\u001b[1mbun install \u001b[0m\u001b[2mv1.4.4 (38afee6c8)\u001b[0m\n\n\u001b[0m\u001b[2m[\u001b[1m4.00ms\u001b[0m\u001b[2m]\u001b[0m\u001b[2m done\u001b[0m\n\n[stderr]\n\u001b[33mwarn\u001b[0m\u001b[2m:\u001b[0m ignoring package.json in \u001b[1m/private/tmp\u001b[0m: directory is writable by other users\n\u001b[33mwarn\u001b[0m\u001b[2m:\u001b[0m ignoring package.json in \u001b[1m/private/tmp\u001b[0m: directory is writable by other users\n"
+    },
+    {
+      "witness": "go module resolution + compilation/test (task identity B)",
+      "command": "GOPROXY=off go test -count=1 ./...",
+      "exitCode": 0,
+      "ok": true,
+      "effectiveCache": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build",
+      "usedEffectiveCache": true,
+      "outputExcerpt": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build\n/Volumes/UserData/Users/chistyakov/go/pkg/mod\nok  \tste/go-witness/pkg\t0.392s\n"
+    },
+    {
+      "witness": "cross-task cache reuse / no duplicate temporary cache roots",
+      "temporaryCacheRootsBefore": [],
+      "temporaryCacheRootsAfter": [],
+      "newTemporaryCacheRoots": []
+    },
+    {
+      "witness": "live permission-reporting (genuine canary permission error)",
+      "command": "printf X > <isolated canary>/protected/probe.txt",
+      "exitCode": 1,
+      "observationsRetained": 1,
+      "reportText": "Filesystem permission errors: 1 observation\n\n• /tmp/ste-live-dogfood/canary/protected/probe.txt — permission error\n  Source undetermined\n\nTask completed despite these restrictions."
+    },
+    {
+      "witness": "cross-task isolation: a clean task carries no previous-task observation",
+      "reportText": "Filesystem permission errors: None observed."
+    }
+  ]
+}

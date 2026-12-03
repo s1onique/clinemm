@@ -1,0 +1,87 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "SUBJECT_HEAD": "43aa4055d628fb4de930e1fa18e948f355f4b520",
+  "DOGFOOD_SOURCE_HEAD": "43aa4055d628fb4de930e1fa18e948f355f4b520",
+  "VSIX_VERSION": "4.1.26",
+  "VSIX_PATH": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/dist/clinemm-43aa4055d.vsix",
+  "VSIX_SIZE_BYTES": 49562473,
+  "VSIX_SHA256": "dddec787a108a7fffc1e7f57ce1233e2f52054e8109da3396015a49f52ff7785",
+  "INSTALLED_EXTENSION_VERSION": "4.1.26",
+  "installed_artifact": {
+    "install_target": "/tmp/ste-dogfood-exts2/s1onique.clinemm-4.1.26",
+    "install_command": "codium --extensions-dir /tmp/ste-dogfood-exts2 --user-data-dir /tmp/ste-dogfood-user-data2 --install-extension dist/clinemm-43aa4055d.vsix --force",
+    "install_result": "Extension 'clinemm-43aa4055d.vsix' was successfully installed.",
+    "act_markers_present_in_installed_bundle": {
+      "guidance_string": "Reuse established toolchain caches",
+      "permission_section_string": "Filesystem permission errors",
+      "recorder_channel": "onFilesystemPermissionObservation",
+      "toolchain_resolver_env": "BUN_INSTALL_CACHE_DIR"
+    },
+    "note": "the primary dogfood extensions dir (~/.vscodium-clinemm2/extensions) is NOT writable on this host (EPERM on mkdir), so the installed artifact lives in an isolated extensions dir; the install itself is the real VSCodium installer."
+  },
+  "execution_kind": "INSTALLED-ARTIFACT PRODUCTION EXECUTION (not GUI-hosted)",
+  "live_workloads": {
+    "npm": {
+      "task_identity": "A",
+      "command": "npm install --offline --no-audit --no-fund",
+      "exit_code": 0,
+      "ok": true,
+      "effective_cache": "/Volumes/UserData/Users/chistyakov/.npm",
+      "used_effective_cache": true,
+      "excerpt": "/Volumes/UserData/Users/chistyakov/.npm\n\nup to date in 203ms\n\n[stderr]\n(node:76526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    "bun": {
+      "task_identity": "A",
+      "command": "bun install --frozen-lockfile",
+      "exit_code": 0,
+      "ok": true,
+      "effective_cache": "/Volumes/UserData/Users/chistyakov/.bun/install/cache",
+      "used_effective_cache": true,
+      "excerpt": "/Volumes/UserData/Users/chistyakov/.bun/install/cache\u001b[0m\u001b[1mbun install \u001b[0m\u001b[2mv1.4.4 (38afee6c8)\u001b[0m\n\n\u001b[0m\u001b[2m[\u001b[1m4.00ms\u001b[0m\u001b[2m]\u001b[0m\u001b[2m done\u001b[0m\n\n[stderr]\n\u001b[33mwarn\u001b[0m\u001b[2m:\u001b[0m ignoring package.json in \u001b[1m/private/tmp\u001b[0m: directory is writable by other users\n\u001b[33mwarn\u001b[0m\u001b[2m:\u001b[0m ignoring package.json in \u001b[1m/private/tmp\u001b[0m: directory is writable by other users\n"
+    },
+    "go": {
+      "task_identity": "B",
+      "command": "GOPROXY=off go test -count=1 ./...",
+      "exit_code": 0,
+      "ok": true,
+      "effective_cache": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build",
+      "used_effective_cache": true,
+      "excerpt": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build\n/Volumes/UserData/Users/chistyakov/go/pkg/mod\nok  \tste/go-witness/pkg\t0.392s\n"
+    }
+  },
+  "cross_task_cache_reuse": {
+    "temporary_cache_roots_before": [],
+    "temporary_cache_roots_after": [],
+    "new_temporary_cache_roots": [],
+    "note": "the SAME approved cache roots served two distinct task identities; NO duplicate temporary cache root was created"
+  },
+  "live_permission_reporting": {
+    "command": "printf X > <isolated canary>/protected/probe.txt",
+    "exit_code": 1,
+    "observations_retained": 1,
+    "report_text": "Filesystem permission errors: 1 observation\n\n\u2022 /tmp/ste-live-dogfood/canary/protected/probe.txt \u2014 permission error\n  Source undetermined\n\nTask completed despite these restrictions."
+  },
+  "cross_task_isolation": {
+    "clean_task_report_text": "Filesystem permission errors: None observed.",
+    "note": "a clean task carries no previous-task observation"
+  },
+  "operational_measurements": {
+    "sandbox_induced_toolchain_denials": 0,
+    "unnecessary_temporary_cache_roots": 0,
+    "temporary_cache_storage_growth": "0 new cache roots created under the system temp dir by the ACT-attributable workloads",
+    "cache_roots_reused_across_tasks": "VERIFIED (task identity A: npm + Bun; task identity B: Go \u2014 all against the same approved roots)",
+    "observed_errors_omitted_from_report": 0,
+    "additional_inference_requests": 0,
+    "security_boundary_regressions": 0
+  },
+  "baseline_versus_repaired": {
+    "baseline": "the incumbent profile denied 8 of the 9 approved toolchain cache roots (see RED-GREEN.json); this host additionally denies ordinary writes into ~/.npm, ~/.bun and ~/go/pkg/mod by HOST policy, which no sandbox change may override",
+    "repaired": "the same 9 roots are granted by the default policy; the live workloads resolve and use the effective cache paths; the residual host restrictions are surfaced by the NEW permission section rather than being silently worked around"
+  },
+  "substrate_limitations": [
+    "GUI-HOSTED execution is NOT available on this substrate: the branded VSCodium and the harness-downloaded VS Code both fail to start here, as recorded for the incumbent dogfood ACTs. The installed-artifact production witness was used instead, and the two are explicitly distinguished.",
+    "The KERNEL-level enforcement witness is not observable on this host (nested sandbox_apply is denied), so the live workloads ran through the production command executor with the Seatbelt substrate UNAVAILABLE \u2014 they exercise the toolchain, capture and report paths, not the kernel's denial of the pre-repair policy. The kernel witness remains delegated to the darwin-only kernel suites.",
+    "The host's own policy denies ordinary writes into ~/.npm, ~/.bun and ~/go/pkg/mod, so the npm and Bun witnesses demonstrate effective-cache RESOLUTION and reuse of the configured path rather than a fresh tarball fetch into the shared cache. The Go witness did write into the approved, host-writable build cache and compiled and ran a test against it.",
+    "Linux default cache paths remain unqualified for live qualification (this is a darwin host)."
+  ]
+}
