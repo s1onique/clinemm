@@ -25,10 +25,22 @@ import { describe, expect, it, vi } from "vitest";
 // `agent-runtime.model-behavior-trace.test.ts` does. The witness still drives
 // the REAL agent runtime; only the provider gateway construction is stubbed
 // (this witness supplies its own scripted `AgentModel`).
+// ACT-CLINEMM-MINIMAX-ORIGINAL-INCIDENT-01 (W3): the runtime's import
+// surface from `@cline/llms` is `createGateway`, `classifyProviderError`,
+// `isRetryableProviderError` and `recordPrefixForensicsRuntimeProjection`.
+// This stub used to provide ONLY `createGateway`, so the runtime threw
+// while preparing the model request and the run ABORTED BEFORE
+// `model.stream()` was ever called. Every D4/D4b/D4c/D5 witness therefore
+// failed for a HARNESS reason (no `finish` observation was ever emitted)
+// and never exercised the reasoning-metadata projection it exists to pin.
+// The stub is completed here; the runtime projection itself is unchanged.
 vi.mock("@cline/llms", () => ({
 	createGateway: vi.fn(() => ({
 		createAgentModel: vi.fn(),
 	})),
+	classifyProviderError: vi.fn(() => "unknown"),
+	isRetryableProviderError: vi.fn(() => false),
+	recordPrefixForensicsRuntimeProjection: vi.fn(),
 }));
 
 import { createAgentRuntime } from "./agent-runtime";
