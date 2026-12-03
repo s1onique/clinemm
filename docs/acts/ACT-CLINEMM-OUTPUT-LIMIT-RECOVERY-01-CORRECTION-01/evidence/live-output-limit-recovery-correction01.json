@@ -1,0 +1,137 @@
+{
+  "act": "ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01",
+  "sourceHead": "8e6b1719be453042a976178a78874d38c309c2e9",
+  "sourceHeadShort": "8e6b1719b",
+  "workingTree": "the W0 repair (sdk/packages/agents/src/agent-runtime.ts) and the two new witness files are uncommitted on top of this HEAD",
+  "producedBy": "apps/vscode/src/dev/preflight/live-output-limit-recovery-probe.ts against the REAL MiniMax API, with the REAL @cline/agents runtime rebuilt from the repaired source",
+  "liveProviderObservation": {
+    "providerId": "minimax",
+    "modelId": "minimax-m3.1-flash",
+    "reducedMaxTokens": 40,
+    "providerAttempts": 4,
+    "recoveryNotices": [
+      "output-token limit reached before a tool call \u2014 nudging for a more concise response (attempt 1/3)",
+      "output-token limit reached before a tool call \u2014 nudging for a more concise response (attempt 2/3)",
+      "output-token limit reached before a tool call \u2014 nudging for a more concise response (attempt 3/3)"
+    ],
+    "terminalStatus": "failed",
+    "terminalError": "Model reached the maximum output token limit before completing the turn",
+    "usage": {
+      "inputTokens": 1479,
+      "outputTokens": 23,
+      "totalCost": 0
+    }
+  },
+  "conservation": {
+    "admissions": 3,
+    "settlements": 3,
+    "refusals": 0,
+    "settledExactlyOnce": true,
+    "settlementOrdinals": [
+      1,
+      2,
+      3
+    ],
+    "admissionOrdinals": [
+      1,
+      2,
+      3
+    ],
+    "outcomes": [
+      "exhausted",
+      "exhausted",
+      "exhausted"
+    ],
+    "everySettlementCorrelatedToItsAdmission": true,
+    "note": "The predecessor live evidence recorded three admissions and ZERO explicit settlements. The same live scenario on the repaired runtime records three admissions and three explicit settlements, each correlated by its ordinal."
+  },
+  "recoveryReports": [
+    {
+      "modelRequestId": "model_request_cjdvMY01LP2S2ysrSPr6N",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 1,
+      "phase": "started",
+      "recoveryAttempt": 1,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 222,
+      "outputTokens": 20,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_cT2m33GDHf6CBresyRwZn",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 2,
+      "phase": "exhausted",
+      "recoveryAttempt": 1,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "recoveryOutcome": "exhausted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 565,
+      "outputTokens": 21,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_cT2m33GDHf6CBresyRwZn",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 2,
+      "phase": "started",
+      "recoveryAttempt": 2,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 565,
+      "outputTokens": 21,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_bZ5mKdYEReCRajAF1VDt_",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 3,
+      "phase": "exhausted",
+      "recoveryAttempt": 2,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "recoveryOutcome": "exhausted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 984,
+      "outputTokens": 22,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_bZ5mKdYEReCRajAF1VDt_",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 3,
+      "phase": "started",
+      "recoveryAttempt": 3,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 984,
+      "outputTokens": 22,
+      "totalCost": 0
+    },
+    {
+      "modelRequestId": "model_request_HJiCXOGkhdaYRF3jQ6ieX",
+      "agentId": "agent_dOZsSfM0",
+      "runId": "run_HMDp4IsQ",
+      "iteration": 4,
+      "phase": "exhausted",
+      "recoveryAttempt": 3,
+      "recoveryLimit": 3,
+      "recoveryAdmission": "admitted",
+      "recoveryOutcome": "exhausted",
+      "terminationReason": "max-tokens",
+      "inputTokens": 1479,
+      "outputTokens": 23,
+      "totalCost": 0
+    }
+  ]
+}

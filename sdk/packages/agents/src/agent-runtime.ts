@@ -3107,21 +3107,11 @@ export class AgentRuntime {
 			// is never reported as a recovery.
 			if (this.outstandingMaxTokensRecoveryAttempt > 0) {
 				const attempt = this.outstandingMaxTokensRecoveryAttempt;
-				this.outstandingMaxTokensRecoveryAttempt = 0;
-				// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the attempt's
-				// OUTCOME is reported to the same accounting authority that
-				// received its admission, with the conserved usage/cost.
-				this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
-					phase: "recovered",
-					recoveryAttempt: attempt,
-					recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
-					recoveryAdmission: "admitted",
-					recoveryOutcome: "recovered",
-					terminationReason: "max-tokens",
-					inputTokens: this.state.usage.inputTokens,
-					outputTokens: this.state.usage.outputTokens,
-					totalCost: this.state.usage.totalCost,
-				});
+				// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0):
+				// the attempt's OUTCOME is reported to the SAME accounting
+				// authority that received its admission, with the conserved
+				// usage/cost, through the SINGLE settlement seam.
+				this.settleOutstandingMaxTokensRecoveryAttempt("recovered");
 				await this.emit({
 					type: "status-notice",
 					snapshot: this.snapshot(),
@@ -5171,6 +5161,14 @@ export class AgentRuntime {
 			const isControlledStop = normalized instanceof ControlledStopError;
 			const isAborted = this.abortController.signal.aborted || isControlledStop;
 			const status = isAborted ? "aborted" : "failed";
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0): a run
+			// that ends ABNORMALLY while a recovery attempt is OUTSTANDING
+			// settles that attempt — CANCELLED when the run was cancelled,
+			// EXHAUSTED otherwise. The settlement is emitted at most once:
+			// the identity is cleared by the settlement.
+			this.settleOutstandingMaxTokensRecoveryAttempt(
+				isAborted ? "cancelled" : "exhausted",
+			);
 			// Read before overwriting lastError below: the class only applies
 			// when the run failed on the provider error it was recorded for.
 			const errorClass =
@@ -5635,11 +5633,81 @@ export class AgentRuntime {
 	 * reminders included — now spends exactly ONE unit of the common
 	 * run-scoped continuation ceiling.
 	 */
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0).
+	 *
+	 * THE SETTLEMENT SEAM — EVERY ADMITTED ATTEMPT IS SETTLED EXACTLY ONCE.
+	 *
+	 * An ADMITTED recovery attempt is a causal pair: the admission report
+	 * (`recoveryAdmission: "admitted"`, phase "started") and its settlement
+	 * report (the same ordinal, phase equal to the outcome). The predecessor
+	 * only ever settled an attempt on the PRODUCTIVE-progress path, so an
+	 * attempt that was admitted and then ended without progress — because
+	 * the recovery round was itself exhausted, because the run was
+	 * cancelled, or because the run ended — was never settled. The live
+	 * evidence recorded exactly that: three admissions and zero explicit
+	 * settlements.
+	 *
+	 * THE INVARIANT
+	 * --------------
+	 *   - the outstanding attempt identity is CLEARED by the settlement, so
+	 *     an attempt can never be settled twice;
+	 *   - the outstanding attempt identity is NEVER OVERWRITTEN without a
+	 *     settlement, so an attempt can never be silently abandoned;
+	 *   - the settlement carries the SAME ordinal as the admission, so the
+	 *     two reports are causally correlated.
+	 *
+	 * THE OUTCOME VOCABULARY (unchanged)
+	 * ----------------------------------
+	 *   "recovered"  — the attempt produced authoritative progress;
+	 *   "exhausted"  — the attempt ended WITHOUT progress (the recovery
+	 *                  round was itself exhausted, the allowance was spent,
+	 *                  or the run ended while the attempt was outstanding);
+	 *   "cancelled"  — the run was cancelled while the attempt was
+	 *                  outstanding.
+	 *
+	 * A settlement is only ever reported for an ADMITTED attempt, so a
+	 * refusal — which never created an attempt identity — never produces a
+	 * settlement. That is the distinction between LOCAL RECOVERY ELIGIBILITY
+	 * and an ACTUAL ADMISSION: the refusal reports name the attempt that was
+	 * NOT admitted, and the settlement reports name the attempt that WAS.
+	 *
+	 * NO NEW TELEMETRY STORE: this is the EXISTING lifecycle capture seam
+	 * with the EXISTING property vocabulary.
+	 */
+	private settleOutstandingMaxTokensRecoveryAttempt(
+		outcome: "recovered" | "exhausted" | "cancelled",
+	): boolean {
+		const attempt = this.outstandingMaxTokensRecoveryAttempt;
+		if (attempt <= 0) {
+			return false;
+		}
+		// The identity is CLEARED FIRST, so the settlement is emitted at most
+		// once and a later admission can never inherit it.
+		this.outstandingMaxTokensRecoveryAttempt = 0;
+		this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
+			phase: outcome,
+			recoveryAttempt: attempt,
+			recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
+			recoveryAdmission: "admitted",
+			recoveryOutcome: outcome,
+			terminationReason: "max-tokens",
+			inputTokens: this.state.usage.inputTokens,
+			outputTokens: this.state.usage.outputTokens,
+			totalCost: this.state.usage.totalCost,
+		});
+		return true;
+	}
+
 	private async recoverFromIncompleteMaxTokensTurn(): Promise<boolean> {
 		// CANCELLATION PRECEDENCE: a cancelled run never dispatches another
 		// recovery continuation. Cancellation outranks every continuation
 		// authority, including an available ordinary reminder.
 		if (this.abortController?.signal.aborted) {
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0): the
+			// OUTSTANDING admitted attempt is settled as CANCELLED — the
+			// cancellation closed it, so it is never left unsettled.
+			this.settleOutstandingMaxTokensRecoveryAttempt("cancelled");
 			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the recovery was
 			// REFUSED — cancellation outranks every continuation authority.
 			this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
@@ -5661,6 +5729,10 @@ export class AgentRuntime {
 			this.exhaustionRecoveryContinuations >=
 			MAX_EXHAUSTION_RECOVERY_CONTINUATIONS
 		) {
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0): the
+			// OUTSTANDING admitted attempt is settled as EXHAUSTED — the
+			// bounded budget is spent, so the attempt can never progress.
+			this.settleOutstandingMaxTokensRecoveryAttempt("exhausted");
 			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the recovery is
 			// EXHAUSTED — the bounded budget is spent, so no further
 			// recovery round is authorised.
@@ -5682,6 +5754,13 @@ export class AgentRuntime {
 		// intervention — but it spends ONE unit of the COMMON continuation
 		// ceiling, so the declared total bound covers it too.
 		if (this.maxTokensRecoveryCount < MAX_TOKENS_RECOVERY_LIMIT) {
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0): the
+			// PREVIOUS admitted attempt is settled as EXHAUSTED BEFORE this
+			// one is admitted. The recovery round that carried it was itself
+			// exhausted, so it produced no authoritative progress; its
+			// identity is closed here instead of being silently OVERWRITTEN
+			// by the new attempt.
+			this.settleOutstandingMaxTokensRecoveryAttempt("exhausted");
 			this.maxTokensRecoveryCount += 1;
 			this.exhaustionRecoveryContinuations += 1;
 			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
@@ -10414,6 +10493,11 @@ export class AgentRuntime {
 		outputText?: string,
 	): AgentRunResult {
 		this.state.status = status;
+		// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01-CORRECTION-01 (W0): a run
+		// that ends while a recovery attempt is OUTSTANDING settles that
+		// attempt as EXHAUSTED — the run ended without the attempt ever
+		// producing authoritative progress.
+		this.settleOutstandingMaxTokensRecoveryAttempt("exhausted");
 		// RSMT01 I1: terminal lifecycle ⇒ all flags false.
 		// `finishRun` is the bottom of every completed /
 		// aborted / failed path. Both flags are reset
