@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-P1-BOUNDED-CORRECTIONS",
+  "kind": "file",
+  "title": "Bounded P1 witnesses P1.8-P1.13: availability-revision discipline, runtime-control-boundary revision propagation, export freshness, foreign owner vs foreign obligation occupancy",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.p1.test.ts",
+  "sha256": "5bdad9171460d8aa980e13a4550b9d1b2629e7dd153bb5de85b9926f186c6c92",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A legitimate release of capacity makes subsequent admission available",
+  "byte_size": 15391,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
+  "verified": true
+}

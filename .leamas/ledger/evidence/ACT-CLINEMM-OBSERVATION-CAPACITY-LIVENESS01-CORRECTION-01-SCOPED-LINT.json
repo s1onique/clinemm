@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SCOPED-LINT",
+  "kind": "file",
+  "title": "Scoped lint receipt: apps/vscode bun run lint exit 0 (3499 files checked, no findings)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint.txt",
+  "sha256": "42a19bb7697d7579e2081cc98a15ba9a343bdc23ca40d41134dad051e848bc28",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping",
+  "byte_size": 326,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
+  "verified": true
+}

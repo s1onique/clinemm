@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SDK-AGENTS-BASELINE",
+  "kind": "file",
+  "title": "SDK agents suite receipt: 39 failed / 712 passed with an IDENTICAL failing-test-name set against the predecessor subject 5798e1e26 (pre-existing, tracing/provider/token-evidence suites)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/sdk-agents-suite-baseline-comparison.txt",
+  "sha256": "190c7de9bdb773b84b3d8a9a51d6e9c4c6a4d66d49005de429c9e969903df72e",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved",
+  "byte_size": 14682,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
+  "verified": true
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-SATURATION-RECLAMATION",
+  "kind": "file",
+  "title": "Strengthened Q08 saturation witness at the PRODUCTION capacity 256: the secondary (capacity-drop) receipt is reclaimed through the authoritative settlement path",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts",
+  "sha256": "6ae640b9e3b3405e9d5b6a85c36c284b5c390c418cd1fc937e6b9d5f4863f55a",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every authoritatively settled obligation releases its observation credit exactly once",
+  "byte_size": 36887,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
+  "verified": true
+}

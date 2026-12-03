@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-CANONICAL-TYPECHECK",
+  "kind": "file",
+  "title": "Canonical typecheck receipt: apps/vscode bun run check-types exit 0 (0 error TS lines)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck.txt",
+  "sha256": "82655a27304752dd3e2aeb964e8f7564989565339c090e6de3e6943757cd301b",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping",
+  "byte_size": 1862,
+  "source_head": "862d17c3fbdfa143f2ee0bfb51e0a28937355e0e",
+  "publication_head": "03c3b2388c0e959bbb0501e9e0d109cab51a2fd0",
+  "verified": true
+}
