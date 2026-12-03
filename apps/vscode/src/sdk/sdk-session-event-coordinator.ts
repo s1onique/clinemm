@@ -126,6 +126,7 @@ import {
 	recordExtensionHostHotloopSessionEvent,
 } from "./extension-host-hotloop-diagnostic"
 import { shouldEmitExtensionHostQueueLog } from "./extension-host-queue-log-policy"
+import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 import {
 	type LifecycleTransitionTraceContext,
 	lifecycleTransitionTraceRecord,
@@ -1937,6 +1938,36 @@ export class SdkSessionEventCoordinator {
 		const telemetryReport = this.resolveTerminalTelemetryReportForPromotion()
 		if (telemetryReport !== undefined) {
 			promoted.terminalTelemetryReport = telemetryReport
+		}
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+		//
+		// The filesystem-permission section is stamped HERE — at the
+		// completion AUTHORIZATION publication seam — for the same three
+		// reasons the telemetry footer is stamped here:
+		//
+		//   - PRESERVES THE MODEL'S BYTES. The section lands on
+		//     `filesystemPermissionReport`, never on `text`.
+		//   - NOT DUPLICATED. The row is replaced in place by `ts`.
+		//   - NEVER CHANGES THE OUTCOME. A throwing/absent source yields no
+		//     section, and the section's presence converts no successful
+		//     task into a failed one, changes no settlement and triggers no
+		//     inference round or restart.
+		//
+		// The section is HOST-OWNED and MODEL-INDEPENDENT: it is assembled
+		// from the host's own observation set at the command execution
+		// boundary, and the same set is what the consolidated Flight
+		// Recorder carries — so the two agree for this task.
+		try {
+			const taskId = this.options.getTask?.()?.taskId
+			if (taskId) {
+				promoted.filesystemPermissionReport = filesystemPermissionObservationRuntime.reportFor(taskId)
+			}
+		} catch (err) {
+			Logger.warn(
+				`[SdkController] Filesystem permission report unavailable at the completion publication seam; the outcome is unaffected: ${
+					err instanceof Error ? err.message : String(err)
+				}`,
+			)
 		}
 		try {
 			// The established "update a message" channel

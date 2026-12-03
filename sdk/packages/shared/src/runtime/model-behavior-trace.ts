@@ -273,7 +273,24 @@ export type ModelBehaviorTraceEvent =
 	 * a session disposal.
 	 */
 	| "run_abort_requested"
-	| "run_terminated";
+	| "run_terminated"
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01.
+	 *
+	 * A FILESYSTEM PERMISSION FAILURE was observed at the command
+	 * execution boundary.
+	 *
+	 * This event is the ONLY authority for the operator-visible filesystem
+	 * permission section of the task completion report: the completion
+	 * report and this recorder read the SAME observation set, so the two
+	 * cannot disagree.
+	 *
+	 * The payload carries structural scalars only — the errno, the
+	 * operation, the attribution, the evidence quality and the observed
+	 * path. It NEVER carries the command text, its arguments, stdout,
+	 * stderr or raw tool output.
+	 */
+	| "filesystem_permission_observation";
 
 /**
  * One recorded observation.
@@ -2651,6 +2668,24 @@ export interface ModelBehaviorTraceSink {
 	 * `tool_finish`.
 	 */
 	onProcessObservation?: (observation: ModelBehaviorTraceObservation) => void;
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01.
+	 *
+	 * ONE filesystem permission failure was observed at the command
+	 * execution boundary.
+	 *
+	 * The payload carries the observed errno, operation, path, the
+	 * established attribution and the evidence quality. Sandbox causality
+	 * is NEVER inferred from an error string: an observation whose
+	 * evidence is `output_inferred` carries an `unknown` attribution
+	 * unless the host held real structured evidence.
+	 *
+	 * It NEVER carries the command text, its arguments, stdout, stderr,
+	 * environment values or raw tool output.
+	 */
+	onFilesystemPermissionObservation?: (
+		observation: ModelBehaviorTraceObservation,
+	) => void;
 	/** The production loop detector returned a verdict. */
 	onLoopVerdict?: (observation: ModelBehaviorTraceObservation) => void;
 	/** The production compaction resolver produced its diagnostics. */

@@ -227,6 +227,80 @@ function readObservationChannel(metadata: Record<string, unknown> | undefined):
  * @param source A bounded structural label naming the authority that
  *               produced the observation.
  */
+/**
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01.
+ *
+ * The facts about ONE observed filesystem permission failure, as they are
+ * carried to the consolidated Flight Recorder.
+ *
+ * The path is carried in its HOME-ABBREVIATED display form (`~/…`) so
+ * the recorder never retains the user's full path layout.
+ */
+export interface FilesystemPermissionObservationFacts {
+	/** The observed errno, when known. */
+	readonly errno?: string;
+	/** The observed operation, when known. */
+	readonly operation?: string;
+	/** The HOME-ABBREVIATED observed path, when known. */
+	readonly displayPath?: string;
+	/** The established source attribution. */
+	readonly attribution: string;
+	/** The evidence quality (`structured` / `output_inferred`). */
+	readonly evidence: string;
+}
+
+/**
+ * Report ONE observed filesystem permission failure to the consolidated
+ * Flight Recorder, through the EXISTING observation channel.
+ *
+ * This reuses the established command-process observation channel: the
+ * same sink, the same runtime-stamped identity and the same recorder. No
+ * second telemetry store and no second command lifecycle are introduced.
+ *
+ * NEVER throws: an observation failure must never affect command
+ * execution. When tracing is OFF this is a no-op with no allocation.
+ */
+export function reportFilesystemPermissionObservation(
+	metadata: Record<string, unknown> | undefined,
+	facts: FilesystemPermissionObservationFacts,
+): void {
+	try {
+		const channel = readObservationChannel(metadata);
+		if (!channel) {
+			return;
+		}
+		const { sink, identity, commandIndex } = channel;
+		const handler = sink.onFilesystemPermissionObservation;
+		if (!handler) {
+			return;
+		}
+		const payload: Record<string, unknown> = {
+			toolCallId: identity.toolCallId ?? "",
+			commandIndex,
+			attribution: facts.attribution,
+			evidence: facts.evidence,
+			...(facts.errno !== undefined ? { errno: facts.errno } : {}),
+			...(facts.operation !== undefined ? { operation: facts.operation } : {}),
+			...(facts.displayPath !== undefined
+				? { targetPath: facts.displayPath }
+				: {}),
+			provenance: "REAL_PRODUCTION_SEAM",
+			source: "command_execution_boundary",
+		};
+		const observation: ModelBehaviorTraceObservation = {
+			...(identity.sessionId !== undefined
+				? { sessionId: identity.sessionId }
+				: {}),
+			...(identity.runId !== undefined ? { runId: identity.runId } : {}),
+			payload,
+		};
+		handler(observation);
+	} catch {
+		// Failure isolation: an observation bug must never affect command
+		// execution.
+	}
+}
+
 export function reportCommandProcessObservation(
 	metadata: Record<string, unknown> | undefined,
 	facts: CommandProcessObservationFacts,

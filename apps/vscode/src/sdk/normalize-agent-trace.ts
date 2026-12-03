@@ -147,6 +147,12 @@ const NATIVE_FAMILY: Readonly<Record<string, PortableEventFamily>> = {
 	// producer for the `process` family. Before this event the family had
 	// NO native producer and its absence was reported as unavailable.
 	process_observation: "process",
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the filesystem
+	// permission observation is a command-execution outcome, so it
+	// belongs to the SAME `process` family as the process observation.
+	// The completion report and the recorder therefore describe the same
+	// evidence under one family.
+	filesystem_permission_observation: "process",
 	loop_verdict: "run",
 	compaction_diagnostics: "context",
 	compaction_completed: "context",

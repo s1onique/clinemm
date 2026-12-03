@@ -1,0 +1,52 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "subject_head": "2a3b78ab363d4b6e70ff8cada5c32149b9f8eb3a",
+  "witness": "effective Seatbelt write-authority over the approved toolchain cache roots, measured at the PROFILE seam (the enforcement authority surface) via the REAL production generator generateSeatbeltProfile()",
+  "probe": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/evidence/recon-probe.ts",
+  "raw_evidence": {
+    "incumbent": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/evidence/w0-incumbent-red.json",
+    "repaired": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/evidence/w0-repaired-green.json"
+  },
+  "red": {
+    "tree": "incumbent (git stash of the ACT-owned changes)",
+    "toolchain_cache_roots_denied": 8,
+    "toolchain_cache_roots_granted": 1,
+    "granted_only": "go:build-cache",
+    "denied": [
+      "npm:cache",
+      "node:compile-cache (not configured on this host)",
+      "bun:install-cache",
+      "bun:runtime-transpiler-cache",
+      "pnpm:store",
+      "pnpm:metadata-cache",
+      "yarn:cache",
+      "corepack:cache",
+      "go:module-download-cache"
+    ]
+  },
+  "green": {
+    "tree": "ACT-owned changes applied",
+    "toolchain_cache_roots_denied": 0,
+    "toolchain_cache_roots_granted": 9
+  },
+  "host_control": {
+    "operation": "write /Volumes/UserData/Users/chistyakov/.npm/.clinemm-recon-probe",
+    "host_permitted": false,
+    "error": "EPERM: operation not permitted, open '/Volumes/UserData/Users/chistyakov/.npm/.clinemm-recon-probe'",
+    "classification": "HOST_SECURITY_POLICY"
+  },
+  "attribution": {
+    "incumbent_policy_denial": "CLINEMM_SANDBOX",
+    "host_control_denial": "HOST_SECURITY_POLICY",
+    "note": "The two are DISTINGUISHED, not conflated: the sandbox denial is a policy denial proven by the profile bytes; the host control's EPERM is an independent host restriction that normal host filesystem permissions keep authoritative."
+  },
+  "causal_discriminator": {
+    "claim": "The reproduced denial is caused by the sandbox's effective write-authority boundary, not by the toolchain environment or host permissions.",
+    "method": "The toolchain environment and host permissions were held constant; ONLY the sandbox authorization boundary changed (the profile's write allow-list). The denial disappeared.",
+    "necessity": "With the ACT-owned changes stashed (identical environment, identical host permissions), the SAME cache roots are denied — 8 of 9.",
+    "result": "CONFIRMED"
+  },
+  "substrate_limitations": [
+    "This host DENIES nested sandbox_apply (/usr/bin/sandbox-exec: sandbox_apply: Operation not permitted), so the kernel-level A/B witness is NOT observable here. The causal boundary is established at the PROFILE seam, which is the authority surface the kernel consumes; the darwin-only kernel suites carry the kernel witness."
+  ]
+}

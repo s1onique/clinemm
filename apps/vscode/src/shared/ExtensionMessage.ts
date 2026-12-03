@@ -1531,6 +1531,29 @@ export type ClineTerminalTelemetryRuntimeOutcome = "completed" | "aborted" | "fa
  * carries a `completed` disposition must never make a failed run read as a
  * success. Keeping them in separate fields is what prevents either confusion.
  */
+/**
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+ *
+ * The HOST-GENERATED filesystem permission section of the task completion
+ * report.
+ *
+ * Everything here is produced by the HOST from its own observation set.
+ * The model can neither omit nor fabricate these values, and the section
+ * costs no additional inference.
+ */
+export interface ClineFilesystemPermissionReport {
+	/** Host-generated, bounded Markdown section. Never model-authored. */
+	readonly markdown: string
+	/**
+	 * The capture coverage. `unavailable` is NOT "zero": an unavailable
+	 * channel says so explicitly.
+	 */
+	readonly availability: "available" | "partial" | "unavailable"
+	/** The total number of observed permission failures. */
+	readonly totalObservations: number
+	/** How many observations the retention bound omitted. */
+	readonly omittedObservations: number
+}
 export interface ClineTerminalTelemetryReport {
 	/** Host-generated, bounded Markdown footer. Never model-authored. */
 	readonly markdown: string
@@ -1699,6 +1722,21 @@ export interface ClineMessage {
 	 * with "a ledger that measured nothing".
 	 */
 	terminalTelemetryReport?: ClineTerminalTelemetryReport
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	 *
+	 * The HOST-GENERATED filesystem permission section of the task
+	 * completion report.
+	 *
+	 * It is a SEPARATE field from `text`: the model-authored completion
+	 * summary stays byte-identical, and the model can neither omit,
+	 * overwrite nor fabricate these authoritative values.
+	 *
+	 * The section is assembled from the host's own observation set — no
+	 * additional model request is made, so its presence consumes no
+	 * inference and changes no completion eligibility.
+	 */
+	filesystemPermissionReport?: ClineFilesystemPermissionReport
 	lastCheckpointHash?: string
 	isCheckpointCheckedOut?: boolean
 	isOperationOutsideWorkspace?: boolean

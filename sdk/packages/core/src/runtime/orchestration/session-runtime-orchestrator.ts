@@ -2421,6 +2421,13 @@ export class SessionRuntime {
 			onProcessObservation: sink.onProcessObservation
 				? (observation) => sink.onProcessObservation?.(observation)
 				: undefined,
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the filesystem
+			// permission observation rides the EXISTING command-process
+			// observation channel — the same sink, the same identity, the
+			// same recorder. No second telemetry store is introduced.
+			onFilesystemPermissionObservation: sink.onFilesystemPermissionObservation
+				? (observation) => sink.onFilesystemPermissionObservation?.(observation)
+				: undefined,
 			onRunAbortRequested: sink.onRunAbortRequested
 				? (observation) => sink.onRunAbortRequested?.(observation)
 				: undefined,

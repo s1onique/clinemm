@@ -1151,10 +1151,15 @@ export const ChatRowContent = memo(
 
 						return (
 							<CompletionOutputRow
+								filesystemPermissionReport={message.filesystemPermissionReport}
 								framing={framing}
 								handleQuoteClick={handleQuoteClick}
 								quoteButtonState={quoteButtonState}
 								showViewChanges={isLast && message.partial !== true && enableCheckpointsSetting}
+								// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the
+								// host-owned filesystem permission section. It is a
+								// SEPARATE field from the model's text, so the
+								// model can neither omit nor fabricate it.
 								telemetryReport={message.terminalTelemetryReport}
 								text={text || ""}
 							/>

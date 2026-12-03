@@ -402,7 +402,9 @@ export {
 export {
 	type CommandProcessObservationFacts,
 	type CommandProcessObservationIdentity,
+	type FilesystemPermissionObservationFacts,
 	reportCommandProcessObservation,
+	reportFilesystemPermissionObservation,
 } from "./extensions/tools/executors/command-process-observation";
 // ACT-CLINEMM-MODEL-BEHAVIOR-WORKSPACE-EFFECT-TRACE01-CORR01: the edit
 // CHECKPOINT seam. The host calls `captureEditCheckpoint` at an operator
@@ -1350,6 +1352,33 @@ export {
 	setSeatbeltDiagnosticObserver,
 } from "./runtime/sandbox/macos/seatbelt-backend";
 export { noSandboxBackend } from "./runtime/sandbox/no-sandbox-backend";
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+// The authoritative filesystem-permission observation seam (capture,
+// retention and coverage honesty). Exported so the host's completion
+// report and Flight Recorder read from ONE authority.
+export {
+	detectFilesystemPermissionErrors,
+	FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS,
+	FILESYSTEM_PERMISSION_MAX_OBSERVATIONS,
+	FilesystemPermissionObservationStore,
+	type FilesystemPermissionAttribution,
+	type FilesystemPermissionCoverage,
+	type FilesystemPermissionEvidence,
+	type FilesystemPermissionObservation,
+	observationFromError,
+} from "./extensions/tools/executors/filesystem-permission-observation";
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+// Trusted resolution of the approved development toolchain cache /
+// module-store roots. Exported so the effective policy is OBSERVABLE
+// (diagnostics, evidence) without reaching into a module path.
+export {
+	canonicalizeToolchainPath,
+	resolveToolchainCacheRoots,
+	resolveWritableToolchainCacheRoots,
+	type ToolchainCacheDiagnostic,
+	type ToolchainCacheResolution,
+	type ToolchainCacheRoot,
+} from "./runtime/sandbox/toolchain-cache-roots";
 export {
 	DEFAULT_SANDBOX_MODE,
 	getSandboxBackend,

@@ -1,0 +1,425 @@
+/**
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01
+ *
+ * The AUTHORITATIVE filesystem-permission observation seam.
+ *
+ * WHY THIS LAYER
+ * --------------
+ * The incumbent sandbox denies legitimate toolchain writes. Agents then
+ * work around the denial silently (creating duplicate caches under
+ * `/tmp`), and the operator never learns that a restriction was hit. The
+ * repair in `runtime/sandbox/toolchain-cache-roots.ts` removes the
+ * DENIAL for approved caches — but restrictions remain (host permissions,
+ * read-only volumes, unrelated protected paths), and they must be
+ * VISIBLE rather than silently worked around.
+ *
+ * This module is the SINGLE capture + retention mechanism. It does NOT
+ * introduce a second command lifecycle, a second telemetry store or a
+ * second diagnostics subsystem: it plugs into the existing command
+ * execution observation seam and the existing consolidated Flight
+ * Recorder.
+ *
+ * HARD RULES
+ * ----------
+ *   1. SANDBOX CAUSALITY IS NEVER INFERRED FROM AN ERROR STRING. A text
+ *      match produces `evidence: "output_inferred"` and an attribution
+ *      of `"unknown"` unless the caller supplies STRUCTURED evidence.
+ *   2. A PATH OR OPERATION IS NEVER FABRICATED. If the text does not
+ *      carry one, the field is absent.
+ *   3. APPLICATION OUTPUT IS NEVER PROMOTED TO TRUSTED STRUCTURED
+ *      EVIDENCE. Structured evidence comes from a real error OBJECT
+ *      (a Node `errno` code, or the sandbox backend's own denial
+ *      report), never from parsed stdout.
+ *   4. ONLY BOUNDED EXCERPTS ARE RETAINED. The complete command output
+ *      is never stored.
+ *   5. OBSERVATIONS ARE TASK-SCOPED. A new task never inherits another
+ *      task's observations.
+ *   6. THE SAME COMMAND RECEIPT NEVER DOUBLE-COUNTS.
+ *   7. RETENTION IS BOUNDED, AND OMISSION IS REPORTED EXPLICITLY.
+ *
+ * COVERAGE HONESTY
+ * ----------------
+ * The textual detector cannot observe a failure that a subprocess
+ * suppresses completely. The coverage of a task is therefore reported as
+ * `available`, `partial` or `unavailable` — "unknown" is never
+ * presented as "zero".
+ */
+
+/**
+ * The attribution of a permission failure.
+ *
+ * - `sandbox_confirmed`: the host supplied STRUCTURED evidence that the
+ *   ClineMM sandbox denied the operation.
+ * - `host_permission_confirmed`: a STRUCTURED host filesystem error
+ *   (a real `EACCES`/`EPERM` from the host process itself).
+ * - `read_only_filesystem`: a read-only filesystem (`EROFS`).
+ * - `external_policy_confirmed`: a structured denial from an external
+ *   policy (e.g. an OS-level security agent).
+ * - `unknown`: the failure was recognised, but its source could not be
+ *   established. This is the DEFAULT for text-inferred evidence.
+ */
+export type FilesystemPermissionAttribution =
+	| "sandbox_confirmed"
+	| "host_permission_confirmed"
+	| "read_only_filesystem"
+	| "external_policy_confirmed"
+	| "unknown";
+
+/**
+ * How the observation was obtained.
+ *
+ * - `structured`: a real error object / backend report.
+ * - `output_inferred`: recognised in command output text.
+ */
+export type FilesystemPermissionEvidence = "structured" | "output_inferred";
+
+/**
+ * ONE observed filesystem permission failure.
+ */
+export interface FilesystemPermissionObservation {
+	/** The authoritative task identity. */
+	readonly taskId: string;
+	/** The authoritative command identity (the receipt id). */
+	readonly commandId: string;
+	/** When the observation was made. */
+	readonly observedAt: number;
+	/** The errno, when known. Never inferred from prose alone. */
+	readonly errno?: string;
+	/** The operation, when known. */
+	readonly operation?: string;
+	/** The path, when known. */
+	readonly path?: string;
+	/** The established source attribution. */
+	readonly attribution: FilesystemPermissionAttribution;
+	/** The evidence quality. */
+	readonly evidence: FilesystemPermissionEvidence;
+	/** A bounded excerpt of the recognised text. */
+	readonly excerpt: string;
+}
+
+/**
+ * The capture coverage of a task's observation set.
+ */
+export type FilesystemPermissionCoverage = "available" | "partial" | "unavailable";
+
+/**
+ * The bounded excerpt length. Only a short window around the recognised
+ * token is retained — never the whole output.
+ */
+export const FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS = 240;
+
+/**
+ * The maximum number of DISTINCT observations retained per task.
+ * Overflow is counted, not silently dropped.
+ */
+export const FILESYSTEM_PERMISSION_MAX_OBSERVATIONS = 200;
+
+/**
+ * The recognised errno tokens.
+ */
+const RECOGNISED_ERRNOS = ["EACCES", "EPERM", "EROFS"] as const;
+
+/**
+ * The recognised textual markers.
+ */
+const RECOGNISED_TEXT_MARKERS = [
+	"Permission denied",
+	"Operation not permitted",
+	"Read-only file system",
+	"Access is denied",
+] as const;
+
+/**
+ * The maximum number of lines scanned for a marker. A pathological
+ * output must not turn detection into a quadratic cost.
+ */
+const MAX_SCANNED_LINES = 500;
+
+/**
+ * A bounded excerpt of the text around a recognised marker.
+ *
+ * Only the recognised LINE (plus its immediate neighbours) is kept, and
+ * it is capped. The complete command output is never retained.
+ */
+function buildExcerpt(lines: readonly string[], index: number): string {
+	const window = lines.slice(Math.max(0, index - 1), index + 2).join(" | ");
+	return window.length > FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS
+		? `${window.slice(0, FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS)}…`
+		: window;
+}
+
+/**
+ * Extract the path a permission error refers to, when the line carries
+ * one. NEVER fabricated: absent a path-shaped token, the caller omits
+ * the field.
+ */
+function extractPath(line: string): string | undefined {
+	const quoted = line.match(/'([^']{2,4096})'/);
+	if (quoted?.[1]) return quoted[1];
+	const trailing = line.match(
+		/([/~][^\s:]*)\s*:\s*(?:Permission denied|Operation not permitted|Read-only file system|Access is denied)/,
+	);
+	if (trailing?.[1]) return trailing[1];
+	return undefined;
+}
+
+/**
+ * Extract the operation a permission error refers to, when the line
+ * carries one (e.g. `open`, `mkdir`, `rename`, `unlink`, `chmod`).
+ */
+function extractOperation(line: string): string | undefined {
+	const match = line.match(
+		/\b(open|openat|mkdir|mkdirat|rename|unlink|rmdir|chmod|chown|stat|link|symlink|write|read|scandir|access)\b/,
+	);
+	return match?.[1];
+}
+
+/**
+ * Detect filesystem permission failures in command OUTPUT.
+ *
+ * Every match yields an observation with `evidence: "output_inferred"`
+ * unless the caller supplies REAL structured evidence for the same
+ * command. A textual match alone NEVER establishes sandbox causality.
+ */
+export function detectFilesystemPermissionErrors(
+	text: string,
+	options: {
+		readonly taskId: string;
+		readonly commandId: string;
+		readonly observedAt?: number;
+		/** REAL structured evidence for this command, when available. */
+		readonly structuredAttribution?: FilesystemPermissionAttribution;
+		/** REAL structured errno, when available. */
+		readonly structuredErrno?: string;
+	},
+): FilesystemPermissionObservation[] {
+	if (typeof text !== "string" || text.length === 0) return [];
+	const lines = text.split("\n");
+	const limit = Math.min(lines.length, MAX_SCANNED_LINES);
+	const observations: FilesystemPermissionObservation[] = [];
+	const seen = new Set<string>();
+
+	for (let i = 0; i < limit; i++) {
+		const line = lines[i] ?? "";
+		let errno: string | undefined;
+		let matched = false;
+		for (const candidate of RECOGNISED_ERRNOS) {
+			if (line.includes(candidate)) {
+				errno = candidate;
+				matched = true;
+				break;
+			}
+		}
+		if (!matched) {
+			for (const marker of RECOGNISED_TEXT_MARKERS) {
+				if (line.includes(marker)) {
+					matched = true;
+					break;
+				}
+			}
+		}
+		if (!matched) continue;
+
+		const isStructured = options.structuredAttribution !== undefined;
+		const effectiveErrno = isStructured
+			? (options.structuredErrno ?? errno)
+			: errno;
+		// A textual match alone NEVER establishes sandbox causality.
+		const attribution: FilesystemPermissionAttribution = isStructured
+			? (options.structuredAttribution as FilesystemPermissionAttribution)
+			: effectiveErrno === "EROFS"
+				? "read_only_filesystem"
+				: "unknown";
+
+		const path = extractPath(line);
+		const operation = extractOperation(line);
+		const key = `${effectiveErrno ?? ""}|${operation ?? ""}|${path ?? ""}|${attribution}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+
+		observations.push({
+			taskId: options.taskId,
+			commandId: options.commandId,
+			observedAt: options.observedAt ?? Date.now(),
+			...(effectiveErrno ? { errno: effectiveErrno } : {}),
+			...(operation ? { operation } : {}),
+			...(path ? { path } : {}),
+			attribution,
+			evidence: isStructured ? "structured" : "output_inferred",
+			excerpt: buildExcerpt(lines, i),
+		});
+	}
+	return observations;
+}
+
+/**
+ * Build a STRUCTURED observation from a real error object.
+ *
+ * The error's OWN `errno`/`code` is the only source of the errno. A
+ * generic `Error` with no errno yields an observation with NO errno
+ * field — the value is never fabricated.
+ *
+ * Returns `undefined` when the error is not a filesystem permission
+ * failure at all.
+ */
+export function observationFromError(
+	error: unknown,
+	context: {
+		readonly taskId: string;
+		readonly commandId: string;
+		readonly observedAt?: number;
+		readonly attribution: FilesystemPermissionAttribution;
+	},
+): FilesystemPermissionObservation | undefined {
+	const candidate = error as
+		| {
+				code?: unknown;
+				errno?: unknown;
+				syscall?: unknown;
+				path?: unknown;
+				message?: unknown;
+		  }
+		| undefined;
+	const code =
+		typeof candidate?.code === "string"
+			? candidate.code
+			: typeof candidate?.errno === "string"
+				? candidate.errno
+				: undefined;
+	const errno =
+		code && (RECOGNISED_ERRNOS as readonly string[]).includes(code)
+			? code
+			: undefined;
+	const message =
+		typeof candidate?.message === "string" ? candidate.message : undefined;
+	const isPermission =
+		errno !== undefined ||
+		(message !== undefined &&
+			RECOGNISED_TEXT_MARKERS.some((marker) => message.includes(marker)));
+	if (!isPermission) return undefined;
+	const path =
+		typeof candidate?.path === "string" && candidate.path.length > 0
+			? candidate.path
+			: message
+				? extractPath(message)
+				: undefined;
+	const operation =
+		typeof candidate?.syscall === "string" ? candidate.syscall : undefined;
+	return {
+		taskId: context.taskId,
+		commandId: context.commandId,
+		observedAt: context.observedAt ?? Date.now(),
+		...(errno ? { errno } : {}),
+		...(operation ? { operation } : {}),
+		...(path ? { path } : {}),
+		attribution: context.attribution,
+		evidence: "structured",
+		excerpt:
+			message && message.length > FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS
+				? `${message.slice(0, FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS)}…`
+				: (message ?? ""),
+	};
+}
+
+/**
+ * The TASK-SCOPED observation store.
+ *
+ * This is the retention authority for a task's permission observations.
+ * It is deliberately a plain, in-process, task-keyed structure — NOT a
+ * second telemetry store — and it is the SAME object the completion
+ * report and the Flight Recorder read from, so the two can never
+ * disagree.
+ *
+ * Conservation properties:
+ *
+ *   - TASK-SCOPED: observations are filed under `taskId`. A different
+ *     task never sees them.
+ *   - IDEMPOTENT: filing the SAME command receipt twice does not
+ *     double-count (the command id is the receipt identity).
+ *   - BOUNDED: at most {@link FILESYSTEM_PERMISSION_MAX_OBSERVATIONS}
+ *     DISTINCT observations per task; further distinct observations
+ *     increment an omission counter that the report surfaces.
+ *   - AN ERROR FOLLOWED BY A SUCCESS REMAINS: a later successful command
+ *     never removes an earlier observation.
+ */
+export class FilesystemPermissionObservationStore {
+	private readonly byTask = new Map<
+		string,
+		{
+			readonly observations: FilesystemPermissionObservation[];
+			readonly receiptIds: Set<string>;
+			omittedCount: number;
+		}
+	>();
+
+	/**
+	 * File observations for a task. Returns the observations actually
+	 * retained (deduplicated against the receipt identity), so the caller
+	 * can forward exactly those to the Flight Recorder — the recorder and
+	 * the completion report then carry the SAME set.
+	 */
+	record(
+		observations: readonly FilesystemPermissionObservation[],
+	): readonly FilesystemPermissionObservation[] {
+		if (observations.length === 0) return [];
+		const taskId = observations[0]!.taskId;
+		let bucket = this.byTask.get(taskId);
+		if (!bucket) {
+			bucket = { observations: [], receiptIds: new Set<string>(), omittedCount: 0 };
+			this.byTask.set(taskId, bucket);
+		}
+		const added: FilesystemPermissionObservation[] = [];
+		for (const observation of observations) {
+			// A receipt is identified by (task, command). Re-processing the
+			// same receipt must not double-count.
+			const receiptKey = `${observation.taskId}::${observation.commandId}`;
+			if (bucket.receiptIds.has(receiptKey)) continue;
+			bucket.receiptIds.add(receiptKey);
+			if (
+				bucket.observations.length >= FILESYSTEM_PERMISSION_MAX_OBSERVATIONS
+			) {
+				bucket.omittedCount += 1;
+				continue;
+			}
+			bucket.observations.push(observation);
+			added.push(observation);
+		}
+		return added;
+	}
+
+	/** The retained observations for a task (empty when none). */
+	observationsFor(taskId: string): readonly FilesystemPermissionObservation[] {
+		return this.byTask.get(taskId)?.observations ?? [];
+	}
+
+	/** How many distinct observations were omitted by the retention bound. */
+	omittedCountFor(taskId: string): number {
+		return this.byTask.get(taskId)?.omittedCount ?? 0;
+	}
+
+	/**
+	 * The capture coverage of a task.
+	 *
+	 * `unavailable` — the task has no observation channel at all (the
+	 * host never ran a command through the observed seam).
+	 * `available` — at least one command was observed and no output was
+	 * lost before observation.
+	 * `partial` — observations exist but output may have been lost,
+	 * evicted or truncated before observation, or the retention bound
+	 * omitted detail.
+	 */
+	coverageFor(
+		taskId: string,
+		context: { readonly observedCommands: number; readonly lostOutput: boolean },
+	): FilesystemPermissionCoverage {
+		if (context.observedCommands === 0) return "unavailable";
+		if (context.lostOutput) return "partial";
+		if (this.omittedCountFor(taskId) > 0) return "partial";
+		return "available";
+	}
+
+	/** Drop a task's observations (task end / task switch). */
+	clearTask(taskId: string): void {
+		this.byTask.delete(taskId);
+	}
+}

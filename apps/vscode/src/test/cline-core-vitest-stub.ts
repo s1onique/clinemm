@@ -203,9 +203,25 @@ export {
 export {
 	type CommandProcessObservationFacts,
 	type CommandProcessObservationIdentity,
+	type FilesystemPermissionObservationFacts,
 	reportCommandProcessObservation,
+	reportFilesystemPermissionObservation,
 } from "../../../../sdk/packages/core/src/extensions/tools/executors/command-process-observation"
 export { createEditorExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/editor"
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the authoritative
+// filesystem-permission observation seam. Re-exported from the real SDK
+// source so the host's capture path is the production one under vitest.
+export {
+	detectFilesystemPermissionErrors,
+	FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS,
+	FILESYSTEM_PERMISSION_MAX_OBSERVATIONS,
+	type FilesystemPermissionAttribution,
+	type FilesystemPermissionCoverage,
+	type FilesystemPermissionEvidence,
+	type FilesystemPermissionObservation,
+	FilesystemPermissionObservationStore,
+	observationFromError,
+} from "../../../../sdk/packages/core/src/extensions/tools/executors/filesystem-permission-observation"
 // ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02:
 // structural input-shape probe needs `normalizeRunCommandsInput` from
 // the REAL sdk source (deep relative import). The probe only calls the

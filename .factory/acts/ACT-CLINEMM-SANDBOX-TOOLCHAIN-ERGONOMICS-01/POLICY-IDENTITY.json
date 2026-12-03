@@ -1,0 +1,93 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "subject_head": "2a3b78ab363d4b6e70ff8cada5c32149b9f8eb3a",
+  "policy_surface": "the rendered SBPL profile consumed by /usr/bin/sandbox-exec (generateSeatbeltProfile in sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts)",
+  "resolver": "sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.ts \u2192 resolveToolchainCacheRoots / resolveWritableToolchainCacheRoots",
+  "trust_boundary": "trusted host context only (platform defaults + host-level configuration established before the extension host started); repository content, command arguments and command-local environment assignments are NOT authorities",
+  "default_on": true,
+  "per_command_approval_required": false,
+  "agent_controllable": false,
+  "blanket_home_access": false,
+  "network_policy_delta": "NONE",
+  "hep_activated": false,
+  "rule_shape": "(allow file-write* (subpath \"<canonical root>\")) \u2014 emitted BEFORE the readonlyRoots deny so last-match-wins keeps readonly descendants denied",
+  "go_module_cache_semantics": "the extracted module tree stays READ-ONLY (not granted); only the download cache (which holds the checksum-database cache) is granted write",
+  "roots": [
+    {
+      "root": "bun:install-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/install/cache",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "bun:runtime-transpiler-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/cache",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "corepack:cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/node/corepack",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "go:build-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build",
+      "source": "platform_default",
+      "incumbent_write_granted": true,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "go:module-download-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/go/pkg/mod/cache/download",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "npm:cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.npm",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "pnpm:metadata-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/pnpm",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "pnpm:store",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/pnpm/store",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    },
+    {
+      "root": "yarn:cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/Yarn",
+      "source": "platform_default",
+      "incumbent_write_granted": false,
+      "repaired_write_granted": true
+    }
+  ],
+  "delta_summary": {
+    "incumbent_denied": 8,
+    "repaired_denied": 0,
+    "incumbent_granted": 1,
+    "repaired_granted": 9
+  },
+  "unresolved_diagnostics": [
+    {
+      "toolchain": "node",
+      "purpose": "compile-cache",
+      "reason": "unresolved-not-configured"
+    }
+  ]
+}

@@ -201,14 +201,43 @@ describe("ACT-CLINEMM-SEATBELT-GO-DEFAULT-CACHE01: Go default build cache author
 			// Positive: the go-build subpath IS granted.
 			expect(p).toContain(`(subpath "${canonicalGoBuildCache}")`)
 			// Negative: no other Caches descendant is granted.
-			// We search for any `(subpath "...Library/Caches/<X>")` and
-			// assert that <X> is exactly the go-build leaf name.
+			//
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 (CORRECTION):
+			// the set of APPROVED toolchain cache roots under
+			// `<HOME>/Library/Caches/` is no longer just `go-build` —
+			// pnpm's metadata/dlx cache (`<HOME>/Library/Caches/pnpm`),
+			// Yarn's package cache (`<HOME>/Library/Caches/Yarn`) and
+			// Corepack's distribution cache
+			// (`<HOME>/Library/Caches/node/corepack`) are mandated by
+			// that ACT's coverage table and are granted by the SAME
+			// trusted-resolution mechanism.
+			//
+			// The conservation invariant this test actually protects is
+			// therefore REFINED, not dropped: no ARBITRARY
+			// `<HOME>/Library/Caches/<X>` sibling may be granted — only
+			// the explicitly enumerated APPROVED toolchain cache leaves
+			// are. The enumeration below is written out literally (NOT
+			// derived from the resolver under test) so the assertion
+			// cannot become tautological.
+			const APPROVED_CACHES_LEAVES = [
+				"go-build",
+				"pnpm",
+				"Yarn",
+				"node/corepack",
+			]
 			const cachesSubpathPattern =
 				/\(subpath "([^"]*Library\/Caches\/[^"]*)"\)/g
 			for (const match of p.matchAll(cachesSubpathPattern)) {
 				const matched = match[1]
-				expect(matched).toBe(canonicalGoBuildCache)
+				const relative = matched.slice(
+					matched.indexOf("Library/Caches/") + "Library/Caches/".length,
+				)
+				expect(APPROVED_CACHES_LEAVES).toContain(relative)
 			}
+			// And an arbitrary sibling remains UNGRANTED.
+			expect(p).not.toContain(
+				`(subpath "${canonicalGoBuildCache.replace(/\/go-build$/, "/com.apple.Safari")}")`,
+			)
 		} else {
 			// Fail-closed branch: no Caches descendant of any kind
 			// (including go-build) is granted.

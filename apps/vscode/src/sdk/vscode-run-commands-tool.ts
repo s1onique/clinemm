@@ -20,11 +20,16 @@ import {
 	createShellTool,
 	MAX_COMMAND_OUTPUT_CHARS,
 	reportCommandProcessObservation,
+	reportFilesystemPermissionObservation,
 	type ShellExecutor,
 	type StructuredCommandInput,
 	truncateCommandOutput,
 } from "@cline/core"
-import type { AgentTool } from "@cline/shared"
+import {
+	type AgentTool,
+	COMMAND_PROCESS_OBSERVATION_INDEX_METADATA_KEY,
+	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
+} from "@cline/shared"
 import { TerminalUserInterventionAction, telemetryService } from "@services/telemetry"
 import { ClineTempManager } from "@services/temp"
 import * as fs from "fs"
@@ -50,6 +55,8 @@ import {
 } from "./command-job-manager"
 import { triggerExtensionHostAllocationProfilerOnFirstQualifyingJob } from "./extension-host-allocation-profiler"
 import { triggerExtensionHostCpuProfilerOnFirstQualifyingJob } from "./extension-host-cpu-profiler"
+import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
+import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { isStandaloneHost } from "./vscode-terminal-execution-mode"
 
@@ -475,6 +482,17 @@ export async function executeForeground(
 	 * reported HERE — at the boundary where the exit code is first known.
 	 */
 	observationMetadata?: Record<string, unknown>,
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	 *
+	 * Receives the command's RAW output — BEFORE the model-visible
+	 * truncation — so the host can observe filesystem permission
+	 * failures that would otherwise be elided.
+	 *
+	 * The callback is a pure observer: it may not alter the command's
+	 * exit classification, its output, or its approval semantics.
+	 */
+	captureRawOutput?: (rawOutput: string) => void,
 ): Promise<string> {
 	const terminalCommand = formatCommandForTerminal(command)
 
@@ -678,6 +696,15 @@ export async function executeForeground(
 				droppedLines > 0
 					? [...outputLines, `\n... (${droppedLines} earlier lines dropped) ...\n`].join("\n")
 					: outputLines.join("\n")
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+			//
+			// The filesystem-permission observation is captured HERE —
+			// BEFORE the model-visible truncation — so a denial in the
+			// elided middle is still observed. The capture is a
+			// host-side read of the command's own output; it does not
+			// change the command's exit classification, its approval
+			// semantics, or the output the model receives.
+			captureRawOutput?.(bufferedOutput)
 			const output = truncateCommandOutput(bufferedOutput.trim(), {
 				maxChars: maxOutputChars,
 			})
@@ -843,6 +870,80 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 
 	// Lazy-init terminal manager reference
 	let terminalManager: VscodeTerminalManager | undefined
+
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	//
+	// The filesystem-permission observation capture.
+	//
+	// The capture is a PURE OBSERVER over the command's own output. It
+	// never alters the command's exit classification, its output, its
+	// approval semantics or its telemetry.
+	//
+	// The identity it files under is the AUTHORITATIVE one:
+	//   - `taskId` — the active owner (session + task) resolved by the
+	//     host; a command with no resolvable owner is NOT filed (an
+	//     observation that cannot be correlated to a task would be
+	//     un-ownable evidence).
+	//   - `commandId` — the runtime-stamped tool-call identity plus the
+	//     command's positional index, so the SAME receipt is never
+	//     counted twice.
+	//
+	// The capture NEVER throws into the command path: a failure to
+	// observe must not break command execution.
+	const captureRawOutput = (rawOutput: string, context?: { metadata?: Record<string, unknown> }): void => {
+		try {
+			const owner = options.resolveActiveOwner?.()
+			const taskId = owner?.taskId
+			if (!taskId) {
+				// Un-ownable observation: skip rather than mis-file it.
+				return
+			}
+			const metadata = context?.metadata
+			const identity = metadata?.[EDIT_OBSERVATION_IDENTITY_METADATA_KEY] as Record<string, unknown> | undefined
+			const toolCallId = typeof identity?.toolCallId === "string" ? identity.toolCallId : undefined
+			const rawIndex = metadata?.[COMMAND_PROCESS_OBSERVATION_INDEX_METADATA_KEY]
+			const commandIndex = typeof rawIndex === "number" ? rawIndex : undefined
+			const commandId = toolCallId
+				? commandIndex !== undefined
+					? `${toolCallId}#${commandIndex}`
+					: toolCallId
+				: commandIndex !== undefined
+					? `command#${commandIndex}`
+					: undefined
+			if (!commandId) {
+				// Without a command identity the receipt cannot be
+				// de-duplicated, so nothing is filed.
+				return
+			}
+			filesystemPermissionObservationRuntime.captureCommandOutput({
+				taskId,
+				commandId,
+				output: rawOutput,
+			})
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+			//
+			// The SAME retained observations are reported to the
+			// consolidated Flight Recorder through the EXISTING
+			// command-process observation channel (the same sink, the same
+			// runtime-stamped identity, the same recorder).
+			//
+			// Because the recorder and the completion report carry the SAME
+			// set, they agree for the same task by construction — no second
+			// export mechanism is introduced.
+			for (const observation of filesystemPermissionObservationRuntime.retainedObservations(taskId)) {
+				if (observation.commandId !== commandId) continue
+				reportFilesystemPermissionObservation(metadata, {
+					...(observation.errno !== undefined ? { errno: observation.errno } : {}),
+					...(observation.operation !== undefined ? { operation: observation.operation } : {}),
+					...(observation.path !== undefined ? { displayPath: abbreviateHomePath(observation.path) } : {}),
+					attribution: observation.attribution,
+					evidence: observation.evidence,
+				})
+			}
+		} catch {
+			// An observation failure must never affect command execution.
+		}
+	}
 
 	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.3):
 	// The capacity/obligation-state revision observed at the last
@@ -1111,6 +1212,13 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// result so diagnostics written to stderr are not silently
 				// lost. Mirrors the bash executor's combineOutput behavior.
 				const combinedOutput = start.stderr.length > 0 ? `${start.stdout}\n[stderr]\n${start.stderr}` : start.stdout
+				// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+				//
+				// The background path's permission observation is captured
+				// HERE — from the RAW stdout/stderr of the supervised job,
+				// before any model-visible transformation. A permission
+				// failure is observed even when the command exits 0.
+				captureRawOutput(combinedOutput, context)
 				// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
 				// fast-path terminal in-band: the command finished within
 				// the wait budget, the model receives the terminal result
@@ -2228,6 +2336,10 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 			// foreground terminal's completion details are the ONLY
 			// authority for this command's process outcome.
 			context.metadata,
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the raw-output
+			// observer for the filesystem-permission capture. It receives
+			// the command's output BEFORE the model-visible truncation.
+			(rawOutput: string) => captureRawOutput(rawOutput, context),
 		)
 	}
 }

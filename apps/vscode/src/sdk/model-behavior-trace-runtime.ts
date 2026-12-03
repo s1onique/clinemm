@@ -451,6 +451,20 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 	onProcessObservation: (observation) => {
 		recordModelBehaviorTrace("process_observation", observation)
 	},
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01.
+	 *
+	 * ONE filesystem permission failure, observed at the command execution
+	 * boundary.
+	 *
+	 * It is recorded as an ordinary trace event kind, so the EXISTING
+	 * recorder, the EXISTING dump command and the EXISTING normalizer all
+	 * carry it without any new protocol and without any new user-facing
+	 * dump mechanism.
+	 */
+	onFilesystemPermissionObservation: (observation) => {
+		recordModelBehaviorTrace("filesystem_permission_observation", observation)
+	},
 	onLoopVerdict: (observation) => {
 		recordModelBehaviorTrace("loop_verdict", observation)
 	},

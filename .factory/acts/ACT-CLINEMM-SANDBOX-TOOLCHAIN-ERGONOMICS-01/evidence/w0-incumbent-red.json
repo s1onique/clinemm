@@ -1,0 +1,80 @@
+{
+  "profileGrants": [
+    {
+      "toolchain": "npm",
+      "purpose": "cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.npm",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "bun",
+      "purpose": "install-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/install/cache",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "bun",
+      "purpose": "runtime-transpiler-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/.bun/cache",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "pnpm",
+      "purpose": "store",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/pnpm/store",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "pnpm",
+      "purpose": "metadata-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/pnpm",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "yarn",
+      "purpose": "cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/Yarn",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "corepack",
+      "purpose": "cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/node/corepack",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    },
+    {
+      "toolchain": "go",
+      "purpose": "build-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/Library/Caches/go-build",
+      "source": "platform_default",
+      "profileGrantsWrite": true
+    },
+    {
+      "toolchain": "go",
+      "purpose": "module-download-cache",
+      "path": "/Volumes/UserData/Users/chistyakov/go/pkg/mod/cache/download",
+      "source": "platform_default",
+      "profileGrantsWrite": false
+    }
+  ],
+  "hostControl": {
+    "operation": "write /Volumes/UserData/Users/chistyakov/.npm/.clinemm-recon-probe",
+    "hostPermitted": false,
+    "error": "EPERM: operation not permitted, open '/Volumes/UserData/Users/chistyakov/.npm/.clinemm-recon-probe'"
+  },
+  "nestedSandboxExecUsable": false,
+  "diagnostics": [
+    {
+      "toolchain": "node",
+      "purpose": "compile-cache",
+      "reason": "unresolved-not-configured"
+    }
+  ]
+}

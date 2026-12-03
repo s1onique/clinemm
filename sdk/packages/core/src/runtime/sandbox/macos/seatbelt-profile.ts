@@ -43,6 +43,7 @@
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 
+import { resolveWritableToolchainCacheRoots } from "../toolchain-cache-roots";
 import type { CommandCapability } from "../types";
 import { SandboxError } from "../types";
 
@@ -460,6 +461,23 @@ function buildWriteRule(
 	// authoritative under last-match-wins.
 	const createOnlyAllow = buildCreateOnlyAllowRule(createOnlyRoots);
 
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	// The approved DEVELOPMENT TOOLCHAIN CACHE / MODULE-STORE roots
+	// (npm, npx, Node compile cache, Bun install + runtime transpiler
+	// caches, pnpm store + metadata cache, Yarn cache, Corepack cache,
+	// Go build cache, Go module download cache).
+	//
+	// These are resolved from the TRUSTED HOST CONTEXT by
+	// `../toolchain-cache-roots` — never from repository content,
+	// command arguments or command-local environment assignments. They
+	// are emitted BEFORE the readonlyRoots deny so that a readonly
+	// descendant of an approved cache still wins (last-match-wins).
+	//
+	// Without this grant, agents must manufacture duplicate caches under
+	// the system temp dir (`GOCACHE=$(mktemp -d)` etc.), wasting disk,
+	// time, bandwidth and inference tokens.
+	const toolchainCacheAllow = buildToolchainCacheAllowRule();
+
 	// ReadonlyRoots deny (LAST so descendants stay denied).
 	// P1 fix from CORRECTION01 review: the previous shape emitted
 	// the createOnlyAllow AFTER the readonlyRoots deny, which made
@@ -479,6 +497,9 @@ function buildWriteRule(
 	const parts: string[] = [allowPart];
 	if (goCacheAllow.length > 0) {
 		parts.push(goCacheAllow);
+	}
+	if (toolchainCacheAllow.length > 0) {
+		parts.push(toolchainCacheAllow);
 	}
 	if (createOnlyAllow.length > 0) {
 		parts.push(createOnlyAllow);
@@ -540,6 +561,79 @@ function buildCreateOnlyAllowRule(
  *       so that "last match wins" makes any readonlyRoot
  *       descendant of the canonical Go cache a guaranteed DENY —
  *       the previous ordering (broad allow → readonly deny →
+ *       go-cache allow) violated this invariant;
+ *   (c) the conservation invariant of the GO-CACHE-NN test suite can
+ *       assert on its absence as a sentinel (negative tests rely on
+ *       a stable rendering site, not on a fold-into-another-rule).
+ *
+ * The `(subpath ...)` primitive matches the path AND all descendants
+ * (kernel semantics); Go's build cache is a flat fan-out under
+ * `<cache>/00/...`, `<cache>/01/...`, ... `<cache>/ff/...`, all of
+ * which are descendants of the canonical `<cache>` directory — so
+ * a single subpath grant is sufficient.
+ */
+/**
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+ *
+ * Build the `(allow file-write* (subpath "..."))` rule that grants WRITE
+ * authority to the approved DEVELOPMENT TOOLCHAIN CACHE / MODULE-STORE
+ * roots.
+ *
+ * The roots come from {@link resolveWritableToolchainCacheRoots}, which
+ * resolves them from the TRUSTED HOST CONTEXT only (platform defaults +
+ * host-level configuration established before the extension host started).
+ * Repository content, command arguments and command-local environment
+ * assignments are NOT authorities and cannot expand this rule.
+ *
+ * The rule is emitted as its own `(allow file-write* ...)` block (rather
+ * than folded into the broad allow) so:
+ *
+ *   (a) it is added/removed atomically with a single resolver change;
+ *   (b) it appears BEFORE the readonlyRoots deny, so a readonly
+ *       descendant of an approved cache still wins (last-match-wins);
+ *   (c) the conservation suite can assert on its presence/absence as a
+ *       stable rendering site.
+ *
+ * Returns an empty string when no writable root could be resolved (e.g.
+ * a toolchain is absent) — the incumbent policy then applies unchanged.
+ */
+function buildToolchainCacheAllowRule(): string {
+	let roots: readonly { readonly path: string }[];
+	try {
+		roots = resolveWritableToolchainCacheRoots();
+	} catch {
+		// A resolution failure MUST NOT prevent unrelated command
+		// execution and MUST NOT widen authority. Emit nothing.
+		return "";
+	}
+	if (roots.length === 0) return "";
+	const subpaths = roots.map(
+		(p) => `(subpath "${escapeSbplString(p.path)}")`,
+	);
+	return `(allow file-write*\n  ${subpaths.join("\n  ")})`;
+}
+
+/**
+ * ACT-CLINEMM-SEATBELT-GO-DEFAULT-CACHE01:
+ *
+ * Build the (allow file-write* (subpath "<canonical-go-build>")) rule
+ * that grants write authority to Go's NATIVE default build cache
+ * location (`<HOME>/Library/Caches/go-build` on darwin).
+ *
+ * Returns empty string when the canonical path is unavailable
+ * (the trusted ancestor `<HOME>/Library/Caches` could not be
+ * canonicalized — extremely unusual; see {@link
+ * ALWAYS_WRITABLE_GO_BUILD_CACHE_SUBPATHS} failure-scope rationale).
+ *
+ * The grant is emitted as a separate `(allow file-write* ...)` line
+ * rather than folded into the broad write allow so:
+ *
+ *   (a) it can be added or removed atomically with a single
+ *       constant edit (no per-capability plumbing);
+ *   (b) it appears BEFORE the readonlyRoots deny (CORRECTION01)
+ *       so that "last match wins" makes any readonlyRoot
+ *       descendant of the canonical Go cache a guaranteed DENY — the
+ *       previous ordering (broad allow → readonly deny →
  *       go-cache allow) violated this invariant;
  *   (c) the conservation invariant of the GO-CACHE-NN test suite can
  *       assert on its absence as a sentinel (negative tests rely on

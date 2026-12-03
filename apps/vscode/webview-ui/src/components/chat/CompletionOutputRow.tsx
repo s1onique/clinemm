@@ -1,4 +1,4 @@
-import type { ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
+import type { ClineFilesystemPermissionReport, ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { GitCompareIcon } from "lucide-react"
 import { memo, useEffect, useState } from "react"
@@ -6,6 +6,7 @@ import { CheckpointsServiceClient } from "@/services/grpc-client"
 import { CopyButton } from "../common/CopyButton"
 import SuccessButton from "../common/SuccessButton"
 import { QuoteButtonState } from "./ChatRow"
+import { FilesystemPermissionFooter } from "./FilesystemPermissionFooter"
 import { MarkdownRow } from "./MarkdownRow"
 import QuoteButton from "./QuoteButton"
 import { TerminalTelemetryFooter } from "./TerminalTelemetryFooter"
@@ -55,6 +56,19 @@ interface CompletionOutputRowProps {
 	 * arrives here with `availability: "unavailable"` and explicitly says so.
 	 */
 	telemetryReport?: ClineTerminalTelemetryReport
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	 *
+	 * The HOST-GENERATED filesystem permission section. It is rendered as a
+	 * visually distinct block BELOW the model's report and is included in
+	 * this row's copy action, so the displayed report and its export carry
+	 * equivalent evidence.
+	 *
+	 * It is NEVER merged into `text`: the model-authored bytes stay exactly
+	 * as the model produced them, and the model can neither omit nor
+	 * fabricate these authoritative values.
+	 */
+	filesystemPermissionReport?: ClineFilesystemPermissionReport
 }
 
 /**
@@ -73,7 +87,15 @@ interface CompletionOutputRowProps {
  * behalf of states that are not terminal-completed.
  */
 export const CompletionOutputRow = memo(
-	({ text, quoteButtonState, handleQuoteClick, showViewChanges, framing, telemetryReport }: CompletionOutputRowProps) => {
+	({
+		text,
+		quoteButtonState,
+		handleQuoteClick,
+		showViewChanges,
+		framing,
+		telemetryReport,
+		filesystemPermissionReport,
+	}: CompletionOutputRowProps) => {
 		const [viewChangesPending, setViewChangesPending] = useState(false)
 		// undefined = still checking; the button stays hidden until the host
 		// confirms the latest run actually changed files. A count of 0 also
@@ -113,6 +135,14 @@ export const CompletionOutputRow = memo(
 		// The host footer is appended to the COPIED text only — the rendered model
 		// report (`text`) is untouched.
 		const textToCopy = telemetryReport?.markdown ? `${text}\n\n${telemetryReport.markdown}` : text
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the copy action exports
+		// the DISPLAYED report, so it must carry the same host-owned
+		// permission evidence the operator sees. The host section is appended
+		// to the COPIED text only — the rendered model report (`text`) is
+		// untouched.
+		const textToCopyWithPermissions = filesystemPermissionReport?.markdown
+			? `${textToCopy}\n\n${filesystemPermissionReport.markdown}`
+			: textToCopy
 
 		return (
 			<div className="rounded-sm border border-success/20 overflow-visible bg-success/10">
@@ -127,7 +157,7 @@ export const CompletionOutputRow = memo(
 							✓ {framing.label}
 						</span>
 					) : null}
-					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopy} />
+					<CopyButton ariaLabel="Copy response" className="text-success/70" textToCopy={textToCopyWithPermissions} />
 				</div>
 				<div className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm">
 					<MarkdownRow markdown={text} />
@@ -138,6 +168,10 @@ export const CompletionOutputRow = memo(
 				{/* ACT-…-CORRECTION-01 (W3/L): the shared consumer, so the displayed and
 				    copied footer are the same bytes. */}
 				<TerminalTelemetryFooter report={telemetryReport} />
+				{/* ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the host-owned
+				    filesystem permission section, rendered BELOW the model's report
+				    so the model cannot overwrite or fabricate it. */}
+				<FilesystemPermissionFooter report={filesystemPermissionReport} />
 				{showViewChanges && hasChanges === true && (
 					<div className="px-2 pb-2">
 						<SuccessButton

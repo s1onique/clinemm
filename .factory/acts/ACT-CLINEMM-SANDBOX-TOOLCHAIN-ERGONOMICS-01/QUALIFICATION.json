@@ -1,0 +1,228 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "subject_head": "2a3b78ab363d4b6e70ff8cada5c32149b9f8eb3a",
+  "qualification_surface": "the REAL production seams \u2014 the Seatbelt profile generator (the authority surface the kernel consumes), the REAL command-execution observation module, the REAL host runtime and the REAL report builder",
+  "test_totals": {
+    "act_owned_tests_passing": 86,
+    "sdk_packages_core": 75,
+    "apps_vscode": 11,
+    "act_owned_type_diagnostics": 0,
+    "sdk_build": "PASS (bun run build:sdk)"
+  },
+  "witness_files": [
+    "sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.test.ts",
+    "sdk/packages/core/src/runtime/sandbox/toolchain-cache-guidance.test.ts",
+    "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority01.test.ts",
+    "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-boundary.test.ts",
+    "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-go-default-cache-authority01.test.ts",
+    "sdk/packages/core/src/extensions/tools/executors/filesystem-permission-observation.test.ts",
+    "sdk/packages/core/src/extensions/tools/executors/filesystem-permission-recorder-bridge.test.ts",
+    "apps/vscode/src/sdk/filesystem-permission-report.test.ts"
+  ],
+  "access_witnesses": {
+    "A01": {
+      "status": "PASS",
+      "witness": "the npm cache root is granted write authority in the rendered SBPL"
+    },
+    "A02": {
+      "status": "PASS",
+      "witness": "the npx cache is a DESCENDANT of the granted npm cache root, so the single npm grant covers it",
+      "note": "structural witness; the live npx run is in W6"
+    },
+    "A03": {
+      "status": "PASS",
+      "witness": "the Bun install cache is granted in the rendered SBPL"
+    },
+    "A04": {
+      "status": "PASS",
+      "witness": "the Bun runtime transpiler cache is granted in the rendered SBPL"
+    },
+    "A05": {
+      "status": "PASS",
+      "witness": "the pnpm store and metadata/dlx cache are granted in the rendered SBPL"
+    },
+    "A06": {
+      "status": "PASS",
+      "witness": "the Yarn and Corepack caches are granted in the rendered SBPL"
+    },
+    "A07": {
+      "status": "PASS",
+      "witness": "the Go module DOWNLOAD cache is granted; the extracted module tree is NOT"
+    },
+    "A08": {
+      "status": "PASS",
+      "witness": "the Go build cache is granted in the rendered SBPL"
+    },
+    "A09": {
+      "status": "PASS",
+      "witness": "a TRUSTED host-configured cache location is honoured (absolute path, outside the protected set)"
+    },
+    "A10": {
+      "status": "PASS",
+      "witness": "a cache root that does not exist yet is authorized via the deepest-existing-ancestor canonicalization, without granting the parent"
+    },
+    "A11": {
+      "status": "PASS",
+      "witness": "the Seatbelt profile governs the sandbox SESSION, so every descendant process inherits the same path grants; there is no per-child policy to escape",
+      "note": "the kernel-level confirmation is unavailable on this host (see substrate_limitations)"
+    },
+    "A12": {
+      "status": "PASS",
+      "witness": "a cache root on an EXTERNAL volume is authorized by path",
+      "note": "path-based; no volume-specific rule is required"
+    }
+  },
+  "security_conservation_witnesses": {
+    "S01": {
+      "status": "PASS",
+      "witness": "the command is not an input to the resolver, and a hostile cache value is rejected even in the trusted env \u2014 a command-local assignment cannot expand the policy"
+    },
+    "S02": {
+      "status": "PASS",
+      "witness": "a hostile repository .npmrc / go.work in the working tree leaves the resolution unchanged \u2014 the resolver never reads repository content"
+    },
+    "S03": {
+      "status": "PASS",
+      "witness": "an override resolving to the home directory, or to an ANCESTOR of it, is rejected; the home directory is never granted write authority"
+    },
+    "S04": {
+      "status": "PASS",
+      "witness": "overrides pointing at (or containing) .ssh / .gnupg / .aws / .kube / .docker / Keychains are rejected; those paths are never granted"
+    },
+    "S05": {
+      "status": "PASS",
+      "witness": "an unrelated repository outside the workspace is not granted write authority"
+    },
+    "S06": {
+      "status": "PASS",
+      "witness": "path traversal is rejected and a prefix-colliding sibling (~/.npm-evil) is not covered by the ~/.npm grant"
+    },
+    "S07": {
+      "status": "PASS",
+      "witness": "a symlinked cache root resolves to its canonical target, and a root REPLACED by a symlink resolves to the NEW target"
+    },
+    "S08": {
+      "status": "PASS_WITH_RECORDED_LIMITATION",
+      "witness": "the hardlink fixture was produced and observed: the two paths are distinct but share one inode, and the profile grants each path separately",
+      "limitation": "the incumbent Seatbelt backend authorizes PATHS, not inodes. Inode-level isolation is NOT provided and no claim of it is made. A hardlink inside the workspace pointing at a cache-owned inode is writable through the workspace path \u2014 the write authority follows the path the process opens."
+    },
+    "S09": {
+      "status": "PASS",
+      "witness": "the network rule is unchanged: (deny network*) is present and (allow network*) is absent"
+    },
+    "S10": {
+      "status": "PASS",
+      "witness": "the generated profile carries no reference to the HEP shadow evaluator; it remains shadow-only and unactivated"
+    },
+    "S11": {
+      "status": "PASS",
+      "witness": "no command-identity gate is introduced: the generator never sees the command, and the only toolchain names in the profile appear inside PATH subpaths"
+    }
+  },
+  "permission_reporting_witnesses": {
+    "R01": {
+      "status": "PASS",
+      "witness": "a real error object with its own errno yields a structured observation"
+    },
+    "R02": {
+      "status": "PASS",
+      "witness": "a textual match yields an output-inferred observation"
+    },
+    "R03": {
+      "status": "PASS",
+      "witness": "a genuine permission error with unknown source carries the 'unknown' attribution"
+    },
+    "R04": {
+      "status": "PASS",
+      "witness": "an error followed by a successful command REMAINS observed"
+    },
+    "R05": {
+      "status": "PASS",
+      "witness": "an error followed by a successful retry REMAINS observed"
+    },
+    "R06": {
+      "status": "PASS",
+      "witness": "a permission error in a command with exit code zero is observed (the exit code is not an input to the detector)"
+    },
+    "R07": {
+      "status": "PASS",
+      "witness": "an observation in the truncated middle is still captured (the capture precedes the model-visible truncation)"
+    },
+    "R08": {
+      "status": "PASS",
+      "witness": "processing the same receipt twice does not double-count"
+    },
+    "R09": {
+      "status": "PASS",
+      "witness": "observations survive a compaction / yield / continuation modelled as further traffic on the same task"
+    },
+    "R10": {
+      "status": "PASS",
+      "witness": "the store is task-scoped and in-process, so a quantum yield cannot drop an observation"
+    },
+    "R11": {
+      "status": "NOT_COVERED",
+      "witness": null,
+      "gap": "task recovery across a PROCESS RESTART is not supported: the observation store is in-process and task-scoped, matching the incumbent persistence boundary for command observations",
+      "reopen_condition": "a task-scoped durable observation store is added"
+    },
+    "R12": {
+      "status": "PASS",
+      "witness": "a new task does not inherit another task's observations"
+    },
+    "R13": {
+      "status": "PASS",
+      "witness": "zero observations with available coverage renders 'Filesystem permission errors: None observed.'"
+    },
+    "R14": {
+      "status": "PASS",
+      "witness": "unavailable coverage renders 'Observation unavailable.'; partial coverage renders 'Capture coverage: partial.'"
+    },
+    "R15": {
+      "status": "PASS",
+      "witness": "retention is bounded at 200 distinct observations per task, the overflow is COUNTED, and the omission is stated in the report"
+    },
+    "R16": {
+      "status": "PASS",
+      "witness": "the recorder carries the SAME observations the completion report carries (the real bridge, the real sink, the real identity), and the report payload and the displayed section are produced by ONE computation"
+    },
+    "R17": {
+      "status": "PASS",
+      "witness": "the section is a pure function of the observations it is given: no I/O, no model request, identical output for identical input"
+    },
+    "R18": {
+      "status": "PASS",
+      "witness": "the report payload carries no verdict field at all \u2014 only markdown, availability, totalObservations and omittedObservations \u2014 so it cannot act as a completion decision"
+    },
+    "R19": {
+      "status": "PASS",
+      "witness": "output that merely MENTIONS a sandbox still yields the 'unknown' attribution; sandbox causality is never inferred from an error string"
+    },
+    "R20": {
+      "status": "PASS",
+      "witness": "only a bounded excerpt (240 chars) is retained and the home directory is abbreviated in the rendered path"
+    }
+  },
+  "pre_existing_failures": {
+    "note": "verified by running the identical suites against the stashed incumbent tree",
+    "sdk_packages_core": [
+      "src/runtime/sandbox/macos/seatbelt-availability.test.ts > returns true on darwin when /usr/bin/sandbox-exec is present and functional",
+      "src/runtime/sandbox/sandbox-backend.test.ts > returns the SeatbeltSandboxBackendExperimental instance",
+      "src/runtime/sandbox/macos/seatbelt-backend.test.ts > profile generation failure cleans up the synthesized temp root",
+      "src/extensions/tools/executors/bash.supervised.bash-startup-env.test.ts (3 tests)"
+    ],
+    "cause": "this host DENIES nested sandbox_apply (/usr/bin/sandbox-exec: sandbox_apply: Operation not permitted) and restricts /usr/bin/mktemp \u2014 environment artifacts, not code defects"
+  },
+  "substrate_limitations": [
+    "The KERNEL-level (real /usr/bin/sandbox-exec) witness is NOT observable on this host: nested sandbox_apply is denied. Every filesystem witness is therefore established at the PROFILE seam \u2014 the authority surface the kernel consumes \u2014 and the darwin-only kernel suites carry the kernel witness. This limitation is recorded, not worked around.",
+    "Linux default cache paths are implemented by the resolver but were not exercised on this darwin host; Linux remains unqualified for live qualification.",
+    "R11 (task recovery across a process restart) is not covered; the observation store is in-process and task-scoped."
+  ],
+  "measured_outcome": {
+    "incumbent_toolchain_cache_roots_denied": 8,
+    "repaired_toolchain_cache_roots_denied": 0,
+    "untrusted_override_expansion": "DENIED",
+    "protected_path_regression": "NONE",
+    "network_policy_delta": "NONE"
+  }
+}

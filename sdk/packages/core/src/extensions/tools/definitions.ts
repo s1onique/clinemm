@@ -20,6 +20,7 @@ import {
 	zodToJsonSchema,
 } from "@cline/shared";
 import { captureRunCommandsTimeout } from "../../services/telemetry/core-events";
+import { TOOLCHAIN_CACHE_REUSE_GUIDANCE } from "../../runtime/sandbox/toolchain-cache-roots";
 import { CommandExitError, CommandTerminationError } from "./executors/bash";
 import { isCommandProcessObservationChannelPresent } from "./executors/command-process-observation";
 import {
@@ -731,7 +732,19 @@ export function createSearchTool(
 
 const RUN_COMMANDS_SHARED_INSTRUCTIONS =
 	"Use for listing files, checking git status, running builds, executing tests, etc. " +
-	"Commands must be non-interactive. Commands that require follow-up input like pagers should be skipped or used with supported flags/env (e.g. git --no-pager, --non-interactive) to bypass the interaction steps. ";
+	"Commands must be non-interactive. Commands that require follow-up input like pagers should be skipped or used with supported flags/env (e.g. git --no-pager, --non-interactive) to bypass the interaction steps. " +
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+	// The agent execution guidance for toolchain caches. The approved
+	// caches are granted by the default sandbox policy, so the agent has
+	// no reason to manufacture a duplicate; this instruction covers the
+	// case where a restriction REMAINS (an unrelated protected path, a
+	// read-only volume, a host policy), where the correct response is to
+	// REPORT it rather than silently route around it.
+	//
+	// It is a principle, not a command interception or a shell-text
+	// prohibition: legitimate temporary directories and explicitly
+	// required isolation remain fine.
+	TOOLCHAIN_CACHE_REUSE_GUIDANCE;
 
 /**
  * PowerShell quoting guidance. Models default to bash/C escaping, but in
