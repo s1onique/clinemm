@@ -1,0 +1,120 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W1.1 incumbent conservation",
+  "invariant": "fallback(invocation) == incumbent(invocation)",
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W1.1-RED",
+      "property": "the predecessor implementation reproduces the defect: a later invocation falls back to an earlier invocation's adopted candidate",
+      "status": "PASS",
+      "boundary": "predecessor TrustedPolicyHost.decide (git HEAD extraction)",
+      "evidence": "a policy proposed DEFER and was adopted; the next invocation required MANDATORY compaction and its policy was invalid",
+      "detail": {
+        "firstDisposition": "DECISION_APPLIED",
+        "firstDecision": "DEFER",
+        "secondDisposition": "FALLBACK_INVALID_CANDIDATE",
+        "secondDecision": "DEFER",
+        "defectReproduced": true
+      }
+    },
+    {
+      "id": "W1.1-A",
+      "property": "a later invocation's fallback is never an earlier invocation's adopted candidate",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.decide",
+      "evidence": "the first invocation adopted DEFER; the second invocation required MANDATORY compaction and its policy was semantically invalid",
+      "detail": {
+        "firstDisposition": "DECISION_APPLIED",
+        "firstDecision": "DEFER",
+        "secondDisposition": "FALLBACK_INVALID_CANDIDATE",
+        "secondDecision": "COMPACT",
+        "defectPresent": false,
+        "expectedFallback": "COMPACT"
+      }
+    },
+    {
+      "id": "W1.1-B1",
+      "property": "the FALLBACK_INVALID_CANDIDATE fallback equals the supplied incumbent",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe",
+      "evidence": "the policy produced a well-typed but inadmissible value",
+      "detail": {
+        "suppliedIncumbent": "COMPACT",
+        "observedDecision": "COMPACT",
+        "observedDisposition": "FALLBACK_INVALID_CANDIDATE",
+        "expectedDisposition": "FALLBACK_INVALID_CANDIDATE"
+      }
+    },
+    {
+      "id": "W1.1-B2",
+      "property": "the FALLBACK_INVARIANT_VIOLATION fallback equals the supplied incumbent",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe",
+      "evidence": "the policy proposed DEFER where compaction is mandatory",
+      "detail": {
+        "suppliedIncumbent": "DEFER",
+        "observedDecision": "DEFER",
+        "observedDisposition": "FALLBACK_INVARIANT_VIOLATION",
+        "expectedDisposition": "FALLBACK_INVARIANT_VIOLATION"
+      }
+    },
+    {
+      "id": "W1.1-B3",
+      "property": "the REJECTED_AT_ADMISSION fallback equals the supplied incumbent",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe",
+      "evidence": "no admission record exists for these bytes",
+      "detail": {
+        "suppliedIncumbent": "USE_DEFAULT",
+        "observedDecision": "USE_DEFAULT",
+        "observedDisposition": "REJECTED_AT_ADMISSION",
+        "expectedDisposition": "REJECTED_AT_ADMISSION"
+      }
+    },
+    {
+      "id": "W1.1-C",
+      "property": "an unrelated task scope's fallback is not affected by another task's adopted candidate",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe (scoped invocation identity)",
+      "evidence": "task-a adopted DEFER; task-b then failed its policy",
+      "detail": {
+        "otherTaskDecision": "COMPACT",
+        "otherTaskDisposition": "FALLBACK_INVALID_CANDIDATE",
+        "expectedDecision": "COMPACT"
+      }
+    },
+    {
+      "id": "W1.1-D",
+      "property": "a USE_DEFAULT candidate preserves the supplied incumbent and is not an applied decision",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe (guard / disposition)",
+      "evidence": "the policy expressed no opinion while compaction was mandatory",
+      "detail": {
+        "observedDecision": "COMPACT",
+        "observedApplied": false,
+        "observedCandidate": "USE_DEFAULT",
+        "expectedDecision": "COMPACT"
+      }
+    },
+    {
+      "id": "W1.1-E",
+      "property": "the shadow path reports a valid candidate without applying it or changing the host state",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe",
+      "evidence": "a valid COMPACT candidate was observed against a USE_DEFAULT incumbent",
+      "detail": {
+        "observedDisposition": "CANDIDATE_OBSERVED",
+        "observedApplied": false,
+        "observedDecision": "USE_DEFAULT",
+        "observedCandidate": "COMPACT",
+        "appliedCountBefore": 0,
+        "appliedCountAfter": 0
+      }
+    }
+  ]
+}

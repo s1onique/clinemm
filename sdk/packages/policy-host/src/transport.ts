@@ -25,12 +25,24 @@
  * the child to police itself.
  */
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
+import { compareCapabilitySurfaces } from "./capabilities"
+import { defaultWorkerPath, packageDirectory, schemaPathFor } from "./artifacts"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 /** The hook contract this transport admits against. */
-export type HookId = "compaction"
+export type HookId =
+	| "compaction"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2): the PRODUCTION compaction
+	 * hook.
+	 *
+	 * Its inputs are the scalars the real seam already computes (see
+	 * `src/production.ts`). The synthetic predecessor contract stays
+	 * available under `compaction`; it is not substituted for it.
+	 */
+	| "compactionProduction"
 
 /** Version of the hook contract. Part of the admission identity. */
 export const CONTRACT_VERSION = "hep-compaction-contract-v1"
@@ -71,20 +83,129 @@ export const DEFAULT_LIMITS: ExecutionLimits = {
  */
 export const WORKER_HEAP_CAP_MB = 256
 
-const NODE_CANDIDATES = [process.execPath, "/opt/homebrew/bin/node", "/usr/local/bin/node", "/usr/bin/node"]
+/**
+ * The bounded fallback used when a killed evaluator child does not report
+ * its exit.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): this is a DEADLINE on the
+ * wait, not the wait itself. The normal path ends when the child is
+ * actually reaped.
+ */
+export const TERMINATION_FALLBACK_MS = 2_000
 
-/** Resolve a `node` binary for the evaluator child. */
+/**
+ * The maximum number of evaluator-child records the transport retains.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the child history is a
+ * diagnostic aid, and an unbounded one is a memory leak in a long-lived
+ * extension host. The oldest records are dropped first.
+ */
+export const MAX_CHILD_HISTORY = 64
+
+/**
+ * The evaluator's Node runtime, and the environment it needs.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): a PACKAGED extension must not
+ * depend on a Node binary that happens to be installed on the machine.
+ *
+ * A VS Code extension host is Electron, and Electron runs as a plain Node
+ * when `ELECTRON_RUN_AS_NODE=1` is set. The host's OWN executable is
+ * therefore the runtime the evaluator child uses: it is always present,
+ * it always matches the host's Node ABI, and it is the runtime the
+ * extension was actually installed against.
+ *
+ * The plain-Node candidates remain as a fallback for a NON-Electron host
+ * (the CLI and the standalone core), and they are ordered so a
+ * developer-local installation is never preferred over the host runtime.
+ */
+const NODE_CANDIDATES = ["/usr/local/bin/node", "/usr/bin/node", "/opt/homebrew/bin/node"]
+
+/** Whether this process is an Electron host (a VS Code extension host). */
+export const isElectronHost = (): boolean =>
+	typeof (process as { versions?: { electron?: string } }).versions?.electron === "string"
+
+/**
+ * Resolve the `node` binary for the evaluator child.
+ *
+ * In an Electron host this is the host's own executable, which is run as
+ * Node through `ELECTRON_RUN_AS_NODE` (see `evaluatorRuntimeEnv`).
+ */
 export const resolveNodeBinary = (): string => {
+	if (isElectronHost()) return process.execPath
 	for (const candidate of NODE_CANDIDATES) {
-		if (candidate.endsWith("node") && existsSync(candidate)) return candidate
+		if (existsSync(candidate)) return candidate
 	}
 	return process.execPath
 }
 
-const WORKER_PATH = join(import.meta.dirname, "worker.mjs")
-const SCHEMA_PATH = join(import.meta.dirname, "schemas.json")
+/**
+ * The environment the evaluator child needs beyond the minimal set.
+ *
+ * `ELECTRON_RUN_AS_NODE` is what makes the Electron host executable
+ * behave as the Node runtime the evaluator is written for. Without it the
+ * child would launch the editor UI instead of evaluating a policy.
+ */
+export const evaluatorRuntimeEnv = (): Record<string, string> =>
+	isElectronHost() ? { ELECTRON_RUN_AS_NODE: "1" } : {}
 
-const SCHEMA_BYTES = readFileSync(SCHEMA_PATH)
+const schemaCache = new Map<string, { readonly bytes: Buffer; readonly schemas: Record<string, SchemaSpec> }>()
+
+const loadSchema = (schemaPath: string): { readonly bytes: Buffer; readonly schemas: Record<string, SchemaSpec> } => {
+	const cached = schemaCache.get(schemaPath)
+	if (cached) return cached
+	const bytes = readFileSync(schemaPath)
+	const loaded = { bytes, schemas: JSON.parse(bytes.toString("utf8")) as Record<string, SchemaSpec> }
+	schemaCache.set(schemaPath, loaded)
+	return loaded
+}
+
+/**
+ * The schema path used when a caller does not supply one.
+ *
+ * It is the schema beside THIS module's worker, which exists exactly when
+ * this module is used from its built package rather than from a bundle.
+ */
+const defaultSchemaPath = (): string => {
+	const directory = packageDirectory()
+	if (!directory) {
+		throw new Error(
+			"the policy host is bundled: the schema path must be supplied explicitly (see HepCompactionShadowAssets)",
+		)
+	}
+	return join(directory, "schemas.json")
+}
+
+/**
+ * The evaluator paths this transport uses.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the worker path is
+ * EXPLICIT, because the executable bytes that run are part of the
+ * admission identity. A packaged extension loads the worker from an asset
+ * directory, and a witness may execute a copy; in both cases the host must
+ * bind its admission to the bytes that are actually spawned.
+ */
+export interface EvaluatorPaths {
+	/** The worker script that is spawned. Defaults to this module's sibling. */
+	readonly workerPath?: string
+	/**
+	 * The SHA-256 the worker script's bytes MUST have when it is spawned.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the transport re-reads
+	 * the worker file immediately before spawning it and refuses to spawn
+	 * bytes that differ from the admitted identity. This narrows the
+	 * window between "the admission was checked" and "the bytes were
+	 * executed"; it is NOT an adversarial protection against a same-user
+	 * filesystem writer (see the executable-identity witnesses).
+	 */
+	readonly expectedWorkerSha256?: string
+	/**
+	 * The schema file the evaluator was given.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): it defaults to the schema
+	 * BESIDE the worker, because that is the file the worker loads itself.
+	 */
+	readonly schemaPath?: string
+}
 
 /**
  * Digest of the declared schema, over the EXACT file bytes.
@@ -92,20 +213,39 @@ const SCHEMA_BYTES = readFileSync(SCHEMA_PATH)
  * The worker computes the same digest over the same file. A mismatch is a
  * contract mismatch, not a rounding error.
  */
-export const schemaDigest = (): string => createHash("sha256").update(SCHEMA_BYTES).digest("hex")
+export { schemaPathFor }
+
+export const schemaDigest = (schemaPath?: string): string =>
+	createHash("sha256").update(loadSchema(schemaPath ?? defaultSchemaPath()).bytes).digest("hex")
 
 interface SchemaSpec {
 	readonly types: Record<string, Record<string, string>>
 	readonly variable: Record<string, string>
 	readonly outputType: OutputType
 	readonly outputEnum: readonly string[]
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the DECLARED capability
+	 * surface of the hook.
+	 *
+	 * The schema is the contract artefact and its digest is bound into the
+	 * contract identity, so the declared surface is covered by the
+	 * admission exactly like the input schema is.
+	 */
+	readonly capabilities?: {
+		readonly functions: readonly string[]
+		readonly features: readonly string[]
+	}
 }
 
-const SCHEMAS = JSON.parse(SCHEMA_BYTES.toString("utf8")) as Record<string, SchemaSpec>
-
-/** The declared schema for a hook. Throws for an unknown hook. */
-export const schemaFor = (hook: HookId): SchemaSpec => {
-	const spec = SCHEMAS[hook]
+/**
+ * The declared schema for a hook. Throws for an unknown hook.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): the schema is read from the
+ * PACKAGED schema file — the one beside the worker that will run — so the
+ * contract the host enforces is the contract the evaluator was given.
+ */
+export const schemaFor = (hook: HookId, schemaPath?: string): SchemaSpec => {
+	const spec = loadSchema(schemaPath ?? defaultSchemaPath()).schemas[hook]
 	if (!spec) throw new Error(`unknown hook ${hook}`)
 	return spec
 }
@@ -117,8 +257,11 @@ export const schemaFor = (hook: HookId): SchemaSpec => {
  * digest, so "reuse an admitted policy under a different contract identity"
  * is a decidable question rather than a guess.
  */
-export const contractIdentity = (hook: HookId, contractVersion = CONTRACT_VERSION): string =>
-	`${hook}@${contractVersion}#${schemaDigest()}`
+export const contractIdentity = (
+	hook: HookId,
+	contractVersion = CONTRACT_VERSION,
+	schemaPath?: string,
+): string => `${hook}@${contractVersion}#${schemaDigest(schemaPath)}`
 
 export type InputRejection =
 	| "unknown_input_field"
@@ -137,8 +280,13 @@ export interface InputValidation {
  *
  * "Closed" means: an unknown field is a rejection, not an ignored extra.
  */
-export const validateInput = (hook: HookId, input: unknown, limits: ExecutionLimits): InputValidation => {
-	const spec = schemaFor(hook)
+export const validateInput = (
+	hook: HookId,
+	input: unknown,
+	limits: ExecutionLimits,
+	schemaPath?: string,
+): InputValidation => {
+	const spec = schemaFor(hook, schemaPath)
 	if (typeof input !== "object" || input === null || Array.isArray(input)) {
 		return { ok: false, reason: "invalid_input_type", detail: "input must be an object" }
 	}
@@ -155,6 +303,18 @@ export const validateInput = (hook: HookId, input: unknown, limits: ExecutionLim
 		}
 		if (declared === "bool" && typeof value !== "boolean") {
 			return { ok: false, reason: "invalid_input_type", detail: `${key} must be a boolean` }
+		}
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2): the production hook
+		// carries MEASURED SCALARS, so their runtime types are checked at
+		// runtime too, exactly as the booleans are.
+		if (declared === "double" && (typeof value !== "number" || !Number.isFinite(value))) {
+			return { ok: false, reason: "invalid_input_type", detail: `${key} must be a finite number` }
+		}
+		if (declared === "string" && typeof value !== "string") {
+			return { ok: false, reason: "invalid_input_type", detail: `${key} must be a string` }
+		}
+		if (declared === "int" && !Number.isInteger(value)) {
+			return { ok: false, reason: "invalid_input_type", detail: `${key} must be an integer` }
 		}
 	}
 	const cardinality = maxCollectionCardinality(record)
@@ -195,8 +355,8 @@ const maxCollectionCardinality = (value: unknown): number => {
  * transport having already filtered the value, because a candidate that
  * reached the host through any other path would then skip the check.
  */
-export const validateOutput = (hook: HookId, value: unknown): InputValidation => {
-	const spec = schemaFor(hook)
+export const validateOutput = (hook: HookId, value: unknown, schemaPath?: string): InputValidation => {
+	const spec = schemaFor(hook, schemaPath)
 	if (spec.outputType === "string") {
 		if (typeof value !== "string") {
 			return { ok: false, reason: "invalid_input_type", detail: "output must be a string" }
@@ -218,6 +378,8 @@ export type TransportFailureReason =
 	| "evaluation_budget_exhausted"
 	| "protocol_violation"
 	| "schema_identity_mismatch"
+	| "evaluator_artifact_changed"
+	| "capability_surface_mismatch"
 	| "concurrency_limit_exceeded"
 	| "evaluator_error"
 	| "spawn_error"
@@ -269,6 +431,10 @@ export interface EvaluateOutcome {
 interface WorkerEvent {
 	event?: string
 	digest?: string
+	capabilities?: {
+		functions?: string[]
+		features?: string[]
+	}
 	value?: unknown
 	message?: string
 	valid?: boolean
@@ -287,17 +453,101 @@ interface WorkerEvent {
 export class BoundedEvaluatorTransport {
 	private readonly limits: ExecutionLimits
 	private readonly children: TransportChildRecord[] = []
+	/**
+	 * The number of evaluator-child records dropped by the bounded history.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the loss is COUNTED, so
+	 * a consumer can tell that the history is bounded rather than
+	 * complete.
+	 */
+	private droppedChildRecords = 0
 	private readonly alive = new Set<ChildProcessWithoutNullStreams>()
+	private readonly workerPath: string
+	/** The schema the evaluator was given, beside the worker. */
+	private readonly schemaPath: string
+	/**
+	 * The digest the worker file must have when it is spawned.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the host sets this from
+	 * the identity it admitted against, immediately before each call, so
+	 * the bytes that run are the bytes the admission covered.
+	 */
+	private expectedWorkerSha256: string | undefined
 	private live = 0
 	private disposed = false
 
-	constructor(limits: ExecutionLimits = DEFAULT_LIMITS) {
+	constructor(limits: ExecutionLimits = DEFAULT_LIMITS, paths: EvaluatorPaths = {}) {
 		this.limits = limits
+		this.workerPath = paths.workerPath ?? defaultWorkerPath()
+		this.schemaPath = paths.schemaPath ?? schemaPathFor(this.workerPath)
+		this.expectedWorkerSha256 = paths.expectedWorkerSha256
+	}
+
+	/**
+	 * Verify that the worker file still has the bytes that were admitted.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the file is RE-READ
+	 * here, immediately before the spawn, so a replacement performed after
+	 * the admission was checked is detected.
+	 *
+	 * The limitation is stated plainly: this detects ACCIDENTAL or
+	 * ordinary change, and it detects a substitution performed BEFORE the
+	 * check. It is NOT a protection against an adversary who can write the
+	 * file as the same user and win the race between this read and the
+	 * exec. Such an adversary is outside the trust class this host
+	 * supports (operator-approved policies only).
+	 */
+	private verifyWorkerBytes(): { ok: true } | { ok: false; detail: string } {
+		if (this.expectedWorkerSha256 === undefined) return { ok: true }
+		let actual: string
+		try {
+			actual = createHash("sha256").update(readFileSync(this.workerPath)).digest("hex")
+		} catch (error) {
+			return { ok: false, detail: `the worker script could not be read: ${String(error)}` }
+		}
+		if (actual === this.expectedWorkerSha256) return { ok: true }
+		return {
+			ok: false,
+			detail: `the worker script bytes changed: admitted ${this.expectedWorkerSha256.slice(0, 12)}, on disk ${actual.slice(0, 12)}`,
+		}
+	}
+
+	/**
+	 * Bind the worker bytes this transport may spawn.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the host calls this with
+	 * the digest of the identity it just admitted against. The transport
+	 * re-reads the file before every spawn and refuses to spawn bytes that
+	 * differ.
+	 */
+	setExpectedWorkerSha256(digest: string | undefined): void {
+		this.expectedWorkerSha256 = digest
+	}
+
+	/**
+	 * The worker script this transport ACTUALLY spawns.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.2): the admission binds the
+	 * artefact closure of THIS path, so the closure identity and the
+	 * executed bytes cannot diverge.
+	 */
+	get workerScriptPath(): string {
+		return this.workerPath
 	}
 
 	/** Every evaluator child this transport started, in order. */
 	get childRecords(): readonly TransportChildRecord[] {
 		return this.children
+	}
+
+	/**
+	 * The number of evaluator-child records dropped by the bounded history.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the loss is reported, so
+	 * a consumer can tell that the history is bounded rather than complete.
+	 */
+	get droppedChildHistory(): number {
+		return this.droppedChildRecords
 	}
 
 	/** Number of evaluator children currently alive. */
@@ -360,6 +610,7 @@ export class BoundedEvaluatorTransport {
 			request,
 			deadlineMs: this.limits.maxCompileMs,
 			kind: "compile",
+			hook,
 		})
 		const elapsedMs = performance.now() - started
 
@@ -400,7 +651,7 @@ export class BoundedEvaluatorTransport {
 		// A policy that type-checks but whose inferred output type does not
 		// match the DECLARED output type of the contract is refused now, not
 		// at evaluation time.
-		const declared = schemaFor(hook).outputType
+		const declared = schemaFor(hook, this.schemaPath).outputType
 		if (inferred !== declared) {
 			return {
 				kind: "REJECTED",
@@ -435,7 +686,7 @@ export class BoundedEvaluatorTransport {
 				child: this.emptyChild(),
 			}
 		}
-		const accepted = validateInput(hook, input, this.limits)
+		const accepted = validateInput(hook, input, this.limits, this.schemaPath)
 		if (!accepted.ok) {
 			return {
 				kind: "FAILURE",
@@ -465,6 +716,7 @@ export class BoundedEvaluatorTransport {
 			request,
 			deadlineMs: this.limits.maxEvaluateMs,
 			kind: "evaluate",
+			hook,
 		})
 		const elapsedMs = performance.now() - started
 
@@ -505,7 +757,7 @@ export class BoundedEvaluatorTransport {
 				child: outcome.child,
 			}
 		}
-		const outputCheck = validateOutput(hook, resultEvent.value)
+		const outputCheck = validateOutput(hook, resultEvent.value, this.schemaPath)
 		if (!outputCheck.ok) {
 			return {
 				kind: "FAILURE",
@@ -528,20 +780,47 @@ export class BoundedEvaluatorTransport {
 	}
 
 	/**
-	 * Terminate every live child and wait for it to be reaped.
+	 * Terminate every live child and WAIT FOR IT TO BE REAPED.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the predecessor slept
+	 * for a fixed 50 ms and then returned, which is a GUESS about
+	 * termination rather than a synchronization with it. This waits for the
+	 * actual exit of every child it killed, with a bounded fallback so a
+	 * child that ignores SIGKILL cannot hang the host forever.
 	 *
 	 * After this resolves, no evaluator child of this transport is alive.
 	 */
 	async dispose(): Promise<void> {
 		this.disposed = true
+		const terminations: Promise<void>[] = []
 		for (const child of [...this.alive]) {
-			try {
-				child.kill("SIGKILL")
-			} catch {
-				/* already gone */
-			}
+			terminations.push(
+				new Promise<void>((resolve) => {
+					let settled = false
+					const finish = () => {
+						if (settled) return
+						settled = true
+						resolve()
+					}
+					child.once("close", finish)
+					child.once("exit", finish)
+					child.once("error", finish)
+					try {
+						child.kill("SIGKILL")
+					} catch {
+						finish()
+					}
+				}),
+			)
 		}
-		await new Promise((resolve) => setTimeout(resolve, 50))
+		if (terminations.length === 0) return
+		// The fallback is a DEADLINE, not a sleep: the wait ends when the
+		// children are actually reaped, and only after the deadline does it
+		// give up waiting.
+		await Promise.race([
+			Promise.all(terminations),
+			new Promise<void>((resolve) => setTimeout(resolve, TERMINATION_FALLBACK_MS)),
+		])
 	}
 
 	/** Refuse to start a child when the transport is disposed or saturated. */
@@ -562,6 +841,7 @@ export class BoundedEvaluatorTransport {
 		request: string
 		deadlineMs: number
 		kind: "compile" | "evaluate"
+		hook: HookId
 	}): Promise<
 		| {
 				kind: "events"
@@ -579,10 +859,21 @@ export class BoundedEvaluatorTransport {
 				budgetEnforced: boolean
 		  }
 	> {
+		const workerBytes = this.verifyWorkerBytes()
+		if (!workerBytes.ok) {
+			return {
+				kind: "failure",
+				reason: "evaluator_artifact_changed",
+				detail: workerBytes.detail,
+				child: this.emptyChild(),
+				evaluationStarted: false,
+				budgetEnforced: false,
+			}
+		}
 		const nodeBinary = resolveNodeBinary()
-		const child = spawn(nodeBinary, [`--max-old-space-size=${WORKER_HEAP_CAP_MB}`, WORKER_PATH], {
+		const child = spawn(nodeBinary, [`--max-old-space-size=${WORKER_HEAP_CAP_MB}`, this.workerPath], {
 			stdio: ["pipe", "pipe", "pipe"],
-			env: sanitizedEnv(),
+			env: sanitizedEnv(evaluatorRuntimeEnv()),
 		})
 		this.alive.add(child)
 		this.live += 1
@@ -599,6 +890,7 @@ export class BoundedEvaluatorTransport {
 		let malformed = false
 		let contradictory = ""
 		let workerDigest: string | undefined
+		let workerCapabilities: WorkerEvent["capabilities"] | undefined
 		let evaluatorMs: number | null = null
 		let rssBytes: number | null = null
 		let heapLimitBytes: number | null = null
@@ -643,7 +935,10 @@ export class BoundedEvaluatorTransport {
 						continue
 					}
 					events.push(event)
-					if (event.event === "schema") workerDigest = event.digest
+					if (event.event === "schema") {
+						workerDigest = event.digest
+						workerCapabilities = event.capabilities
+					}
 					if (event.event === "eval-start") evaluationStarted = true
 					if (event.event === "mem") {
 						rssBytes = typeof event.rss === "number" ? event.rss : null
@@ -660,6 +955,17 @@ export class BoundedEvaluatorTransport {
 					}
 					if (event.event === "error" && events.some((e) => e.event === "result")) {
 						contradictory = "an error event arrived after a result event"
+					}
+					// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): STRICT
+					// PROTOCOL SEQUENCING. The handshake must be the FIRST
+					// event and must appear EXACTLY ONCE; a second handshake
+					// is a protocol violation rather than a re-read.
+					const schemaCount = events.filter((e) => e.event === "schema").length
+					if (schemaCount > 1) {
+						contradictory = "more than one schema handshake"
+					}
+					if (event.event !== "schema" && schemaCount === 0) {
+						contradictory = "an event arrived before the schema handshake"
 					}
 				}
 			})
@@ -706,6 +1012,14 @@ export class BoundedEvaluatorTransport {
 			heapLimitBytes,
 		}
 		this.children.push(record)
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the child history is
+		// BOUNDED. An unbounded diagnostic ring is a memory leak in a
+		// long-lived extension host, so the oldest records are dropped and
+		// the number dropped is counted.
+		while (this.children.length > MAX_CHILD_HISTORY) {
+			this.children.shift()
+			this.droppedChildRecords += 1
+		}
 
 		if (spawnError !== null) {
 			return {
@@ -768,14 +1082,44 @@ export class BoundedEvaluatorTransport {
 				budgetEnforced: false,
 			}
 		}
-		if (workerDigest !== schemaDigest()) {
+		if (workerDigest !== schemaDigest(this.schemaPath)) {
 			return {
 				kind: "failure",
 				reason: "schema_identity_mismatch",
-				detail: `host schema ${schemaDigest().slice(0, 12)} vs evaluator schema ${workerDigest.slice(0, 12)}`,
+				detail: `host schema ${schemaDigest(this.schemaPath).slice(0, 12)} vs evaluator schema ${workerDigest.slice(0, 12)}`,
 				child: record,
 				evaluationStarted,
 				budgetEnforced: false,
+			}
+		}
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the DECLARED and the
+		// EXECUTED capability surfaces must agree.
+		//
+		// The evaluator reports the surface it enforced; the host compares
+		// it with the surface the schema declares. A drift is refused, so
+		// the admission can never cover a wider surface than the one that
+		// actually ran.
+		const declaredCapabilities = schemaFor(options.hook, this.schemaPath).capabilities
+		if (declaredCapabilities) {
+			const drift = compareCapabilitySurfaces(
+				{
+					functions: [...declaredCapabilities.functions],
+					features: [...declaredCapabilities.features],
+				},
+				{
+					functions: [...(workerCapabilities?.functions ?? [])],
+					features: [...(workerCapabilities?.features ?? [])],
+				},
+			)
+			if (drift) {
+				return {
+					kind: "failure",
+					reason: "capability_surface_mismatch",
+					detail: `the evaluator's capability surface differs from the declared one: ${drift}`,
+					child: record,
+					evaluationStarted,
+					budgetEnforced: false,
+				}
 			}
 		}
 		const errorEvent = events.find((event) => event.event === "error")

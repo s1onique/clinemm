@@ -151,6 +151,20 @@ old_docs/**
 !runtime-assets/task-header-orchestration.js
 !runtime-assets/task-header-orchestration.js.sha256
 
+# ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): the packaged compaction shadow
+# assets (the evaluator worker, its declared schema, the packaged policy,
+# the operator-approval record and the CEL implementation the evaluator
+# imports).
+#
+# The CEL implementation ships under a `node_modules` directory because
+# that is the layout Node resolves a bare specifier from, and the ignore
+# rule above excludes every `node_modules` directory. The directory itself
+# is therefore re-included FIRST (a gitignore-style exclusion of a parent
+# directory cannot be undone by re-including a file below it), and its
+# contents are re-included second.
+!dist/runtime-assets/hep-compaction-shadow/node_modules/
+!dist/runtime-assets/hep-compaction-shadow/node_modules/**
+
 # Ignore E2E build files
 e2e-build.mjs
 test-results/

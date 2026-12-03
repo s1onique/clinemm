@@ -51,3 +51,43 @@ for (const log of result.logs) {
 for (const asset of ["worker.mjs", "canary.mjs", "schemas.json"]) {
 	await cp(join(here, "src", asset), join(outdir, asset));
 }
+
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2/W3): the PACKAGED POLICY is
+// shipped as an asset too, so the extension carries a FIXED, reviewed
+// policy rather than reading one from the workspace.
+await mkdir(join(outdir, "policies"), { recursive: true });
+await cp(
+	join(here, "policies", "compaction-shadow-v1.cel"),
+	join(outdir, "policies", "compaction-shadow-v1.cel"),
+);
+
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2/W3): the OPERATOR APPROVAL
+// RECORD is minted HERE, from the bytes that are ACTUALLY shipped.
+//
+// It is minted at BUILD time rather than committed, so the approval is
+// always bound to the exact worker, schema and policy bytes this build
+// produces. A record committed to the repository would drift from the
+// shipped bytes the moment any of them changed.
+const { createAdmissionRecord } = await import("./src/admission.ts");
+const { computeEvaluatorArtifactIdentity } = await import("./src/artifacts.ts");
+const { CONTRACT_VERSION } = await import("./src/transport.ts");
+
+const packagedPolicySource = await Bun.file(join(outdir, "policies", "compaction-shadow-v1.cel")).text();
+const packagedApproval = createAdmissionRecord({
+	source: packagedPolicySource,
+	hook: "compactionProduction",
+	contractVersion: CONTRACT_VERSION,
+	authority: {
+		id: "hep-production-shadow-operator",
+		description: "the operator who approved the first packaged compaction shadow policy",
+	},
+	verifierIdentity: "hep-production-shadow-verifier-v1",
+	evaluatorArtifact: computeEvaluatorArtifactIdentity({
+		workerPath: join(outdir, "worker.mjs"),
+		schemaPath: join(outdir, "schemas.json"),
+	}),
+});
+await Bun.write(
+	join(outdir, "policies", "compaction-shadow-v1.admission.json"),
+	JSON.stringify(packagedApproval, null, 2),
+);

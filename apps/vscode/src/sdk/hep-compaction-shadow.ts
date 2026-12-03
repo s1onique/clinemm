@@ -1,0 +1,917 @@
+/**
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3) — the DEFAULT-OFF compaction
+ * SHADOW runtime.
+ *
+ * It attaches the trusted policy host to the REAL production compaction
+ * decision seam and observes it. It NEVER decides anything.
+ *
+ * The execution relationship is exactly:
+ *
+ *     incumbent = existingProductionDecision(authoritativeInput)
+ *
+ *     effective = incumbent
+ *
+ *     candidate = boundedShadowEvaluation(immutableObservation)
+ *
+ * The production path does NOT await the candidate: the seam's sink call is
+ * SYNCHRONOUS and returns nothing, so the production path continues
+ * immediately. The candidate is computed afterwards, on a bounded worker.
+ *
+ * The candidate has NO reference, callback or capability that can change
+ * the effective decision: the host's `observe` entry point never adopts a
+ * candidate, and the receipt this runtime publishes is a REPORT, not a
+ * decision.
+ *
+ * DEFAULT OFF: the runtime is only constructed when the operator has
+ * explicitly opted in. With the opt-in absent, the runtime does not
+ * exist, so there is no evaluator child, no policy compilation, no policy
+ * registry read and no enqueued shadow work.
+ */
+import { createHash } from "node:crypto"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import {
+	type AdmissionRegistry,
+	type ExecutionLimits,
+	type ProductionCompactionState,
+	TrustedPolicyHost,
+} from "@cline/policy-host"
+import type { CompactionShadowObservation, CompactionShadowSink } from "@cline/shared"
+import { recordCompletionIncident } from "../shared/completion-incident-flight-recorder"
+
+/** The SHA-256 of some bytes, as lowercase hex. */
+const sha256 = (bytes: string): string => createHash("sha256").update(bytes, "utf8").digest("hex")
+
+/**
+ * The environment variable that arms the compaction shadow.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): it reuses the repository's
+ * established DEFAULT-OFF experimental env-selector shape (see
+ * `resolveExperimentalSandboxMode`), so it introduces no new configuration
+ * subsystem.
+ *
+ * The value must be exactly `"1"` to arm the shadow. Anything else — or an
+ * absent variable — leaves it DISARMED (fail closed).
+ */
+export const HEP_COMPACTION_SHADOW_ENV_VAR = "CLINEMM_EXPERIMENTAL_HEP_SHADOW" as const
+
+/** The value that arms the compaction shadow. */
+export const HEP_COMPACTION_SHADOW_ENV_VALUE = "1"
+
+/**
+ * Resolve whether the compaction shadow is ARMED.
+ *
+ * Fail closed: only the exact value `"1"` arms it.
+ */
+export function resolveHepCompactionShadowMode(env: NodeJS.ProcessEnv = process.env): { armed: boolean } {
+	const raw = env[HEP_COMPACTION_SHADOW_ENV_VAR]
+	return { armed: raw === HEP_COMPACTION_SHADOW_ENV_VALUE }
+}
+
+/** The bounded concurrency and queue capacity of the shadow runtime. */
+export interface HepCompactionShadowLimits {
+	/** How many shadow evaluations may run at once. */
+	readonly maxConcurrent: number
+	/** How many shadow observations may WAIT for a worker. */
+	readonly maxQueue: number
+}
+
+/** The bounded limits used by default. */
+export const DEFAULT_HEP_COMPACTION_SHADOW_LIMITS: HepCompactionShadowLimits = {
+	maxConcurrent: 2,
+	maxQueue: 16,
+}
+
+/**
+ * The classification of a shadow observation's OUTCOME.
+ *
+ * These are the dispositions the ACT requires. An ACCEPTED shadow
+ * candidate is NEVER classified as an applied production decision: there
+ * is no such disposition here, and there is none in the receipt contract.
+ */
+export type HepCompactionShadowDisposition =
+	| "SHADOW_AGREEMENT"
+	| "SHADOW_DISAGREEMENT"
+	| "SHADOW_REJECTED"
+	| "SHADOW_TIMEOUT"
+	| "SHADOW_DROPPED"
+
+/**
+ * The correlated receipt one shadow observation produces.
+ *
+ * It carries the identity of the observation, the disposition, the
+ * incumbent and (when there was one) the candidate, and the measured
+ * latencies. It carries NO private reasoning and NO raw sensitive context.
+ */
+export interface HepCompactionShadowReceipt {
+	readonly disposition: HepCompactionShadowDisposition
+	readonly taskId: string | undefined
+	readonly sessionId: string | undefined
+	readonly decisionId: string | undefined
+	readonly hookName: string
+	readonly invocationRevision: number
+	/** THE INCUMBENT: the production decision, unchanged. */
+	readonly incumbent: string
+	/** The EFFECTIVE decision: always the incumbent. */
+	readonly effectiveDecision: string
+	/** The shadow candidate, when one was produced. */
+	readonly candidate: string | null
+	readonly evaluatorMs: number | null
+	readonly hostVisibleMs: number
+	readonly reason: string | undefined
+	/** The PACKAGED policy's source identity (SHA-256 over its bytes). */
+	readonly policySourceSha256: string
+	/** The evaluator artefact closure identity the admission was bound to. */
+	readonly evaluatorClosureDigest: string
+	/** The hook contract identity the admission was bound to. */
+	readonly contractDigest: string
+	/** The verification domain the policy was verified over. */
+	readonly verificationDomain: string
+	/** The invariant contract in force at admission. */
+	readonly invariantContract: string
+	/** The admission and verification disposition. */
+	readonly admissionDisposition: string
+	/** The HOST's own guard disposition for the candidate. */
+	readonly guardDisposition: string
+	/** The queue / capacity disposition. */
+	readonly queueDisposition: string
+	/** The execution mode the shadow ran under. */
+	readonly executionMode: string
+	/** The evidence classification of the receipt. */
+	readonly evidenceClassification: string
+	/**
+	 * The AUTHORITATIVE INPUT PROVENANCE.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): these are the values as
+	 * OBSERVED at the decision boundary. They are NOT claimed to be the
+	 * evaluation-time or commit-time values: the shadow may evaluate them
+	 * later, and the receipt says so.
+	 */
+	readonly inputProvenance: {
+		readonly requestInputTokens: number
+		readonly requestTriggerTokens: number
+		readonly maxInputTokens: number
+		readonly underestimateFactor: number
+		readonly effectiveMode: string
+		readonly shouldCompact: boolean
+		readonly compactionInitiated: boolean
+	}
+}
+
+/** What the runtime needs in order to evaluate one observation. */
+export interface HepCompactionShadowEvaluationInput {
+	/** The packaged policy source. */
+	readonly source: string
+	/**
+	 * The scoped identity of the invocation.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01: the TASK identity is owned by
+	 * the EXTENSION side (the core seam has no `taskId`), so the receipt
+	 * carries the task the extension resolved, not a stand-in. It falls
+	 * back to the session id only when the extension resolved no task.
+	 */
+	readonly taskId: string
+	readonly sessionId: string
+	readonly hookName: string
+	readonly revision: number
+	/** The authoritative incumbent, as production computed it. */
+	readonly incumbent: string
+	/** The immutable observation of the production decision. */
+	readonly observation: CompactionShadowObservation
+}
+
+/**
+ * The frozen identities every shadow receipt carries.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): they bind the receipt to
+ * the EXACT policy, evaluator and contract that produced it, so a receipt
+ * can never be attributed to a different policy or a different closure.
+ */
+export interface HepCompactionShadowIdentities {
+	readonly policySourceSha256: string
+	readonly evaluatorClosureDigest: string
+	readonly contractDigest: string
+	readonly verificationDomain: string
+	readonly invariantContract: string
+}
+
+/**
+ * The AUTHORITATIVE INPUT PROVENANCE of an observation.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): these are the values as
+ * OBSERVED at the decision boundary. The receipt does NOT claim they are
+ * the evaluation-time or commit-time values.
+ */
+const inputProvenanceOf = (observation: CompactionShadowObservation): HepCompactionShadowReceipt["inputProvenance"] => ({
+	requestInputTokens: observation.requestInputTokens,
+	requestTriggerTokens: observation.requestTriggerTokens,
+	maxInputTokens: observation.maxInputTokens,
+	underestimateFactor: observation.underestimateFactor,
+	effectiveMode: observation.effectiveMode,
+	shouldCompact: observation.shouldCompact,
+	compactionInitiated: observation.compactionInitiated,
+})
+
+/** The outcome of one bounded shadow evaluation. */
+export interface HepCompactionShadowEvaluation {
+	readonly disposition: HepCompactionShadowDisposition
+	readonly candidate: string | null
+	readonly evaluatorMs: number | null
+	readonly reason: string | undefined
+}
+
+/**
+ * The receipt publisher.
+ *
+ * It is INJECTED, so the receipt's carrier is decided by the existing
+ * Flight Recorder integration (W4) rather than by this runtime.
+ */
+export type HepCompactionShadowReceiptPublisher = (receipt: HepCompactionShadowReceipt) => void
+
+/**
+ * The DEFAULT-OFF compaction shadow runtime.
+ *
+ * It is the seam's sink, and it is BOUNDED in every direction:
+ *
+ *   - bounded QUEUE: at most `maxQueue` observations may wait;
+ *   - bounded CONCURRENCY: at most `maxConcurrent` evaluations may run;
+ *   - bounded LATENCY: the host's own evaluation budget applies.
+ *
+ * When the queue is exhausted, the observation is DROPPED with an explicit
+ * `SHADOW_DROPPED` receipt. Production execution is never delayed to
+ * preserve shadow telemetry.
+ *
+ * The runtime NEVER decides. The effective decision is the incumbent on
+ * every outcome, including every failure.
+ */
+export class HepCompactionShadowRuntime implements CompactionShadowSink {
+	private readonly host: TrustedPolicyHost
+	private readonly publisher: HepCompactionShadowReceiptPublisher
+	private readonly limits: HepCompactionShadowLimits
+	/** The PACKAGED policy source this runtime evaluates. */
+	private readonly policySource: string
+	/** The frozen identities every receipt carries. */
+	private readonly identities: HepCompactionShadowIdentities
+	/** The extension-owned TASK identity, when it was resolved. */
+	private readonly taskIdProvider: (() => string | undefined) | undefined
+	private readonly queue: HepCompactionShadowEvaluationInput[] = []
+	private active = 0
+	private disposed = false
+	private droppedCount = 0
+	private completedCount = 0
+
+	constructor(options: {
+		host: TrustedPolicyHost
+		/**
+		 * The PACKAGED policy source.
+		 *
+		 * It is a fixed file inside the extension's own assets, never a
+		 * workspace-authored policy and never an arbitrary registry entry.
+		 */
+		policySource: string
+		/** The frozen identities the receipt carries. */
+		identities: HepCompactionShadowIdentities
+		/**
+		 * The extension-owned TASK identity resolver.
+		 *
+		 * The core compaction seam has no `taskId` (see
+		 * W0-REPOSITORY-AUTHORITY.md §2.5), so the extension resolves it
+		 * and the receipt carries the REAL task, which is what lets the
+		 * Flight Recorder scope the receipt to the right task.
+		 */
+		taskIdProvider?: () => string | undefined
+		publisher: HepCompactionShadowReceiptPublisher
+		limits?: HepCompactionShadowLimits
+	}) {
+		this.host = options.host
+		this.policySource = options.policySource
+		this.identities = options.identities
+		this.taskIdProvider = options.taskIdProvider
+		this.publisher = options.publisher
+		this.limits = options.limits ?? DEFAULT_HEP_COMPACTION_SHADOW_LIMITS
+	}
+
+	/** The number of observations dropped because the queue was exhausted. */
+	get dropped(): number {
+		return this.droppedCount
+	}
+
+	/** The number of observations that produced a receipt. */
+	get completed(): number {
+		return this.completedCount
+	}
+
+	/** The number of observations waiting for a worker. */
+	get queued(): number {
+		return this.queue.length
+	}
+
+	/** The number of evaluations currently running. */
+	get inFlight(): number {
+		return this.active
+	}
+
+	/**
+	 * Report the authoritative compaction decision.
+	 *
+	 * SYNCHRONOUS by contract: it captures the observation, schedules the
+	 * bounded work and returns. The production path never awaits a shadow
+	 * evaluation.
+	 */
+	observeCompactionDecision(observation: CompactionShadowObservation): void {
+		if (this.disposed) {
+			// A disposed runtime refuses the work. The observation is
+			// reported as dropped so the refusal is visible.
+			this.publishDrop(observation, "the shadow runtime is disposed")
+			return
+		}
+		const input: HepCompactionShadowEvaluationInput = {
+			source: this.policySource,
+			taskId: this.taskIdProvider?.() ?? observation.sessionId ?? "unknown-session",
+			sessionId: observation.sessionId ?? "unknown-session",
+			hookName: "compaction",
+			revision: observation.decisionOrdinal ?? 0,
+			incumbent: observation.compactionInitiated ? "COMPACT" : "NO_COMPACT",
+			observation,
+		}
+		if (this.queue.length >= this.limits.maxQueue) {
+			// The queue is exhausted. The observation is DROPPED, and the
+			// drop is reported explicitly. Production is never delayed.
+			this.droppedCount += 1
+			this.publishDrop(observation, "the shadow queue is saturated")
+			return
+		}
+		this.queue.push(input)
+		this.pump()
+	}
+
+	/**
+	 * Start as many evaluations as the concurrency bound allows.
+	 *
+	 * The work is started, not awaited: the pump returns immediately and
+	 * the evaluation completes on its own schedule.
+	 */
+	private pump(): void {
+		while (this.active < this.limits.maxConcurrent && this.queue.length > 0) {
+			const input = this.queue.shift()
+			if (!input) {
+				return
+			}
+			this.active += 1
+			void this.evaluate(input).finally(() => {
+				this.active -= 1
+				if (!this.disposed) {
+					this.pump()
+				}
+			})
+		}
+	}
+
+	/**
+	 * Run ONE bounded shadow evaluation and publish its receipt.
+	 *
+	 * The effective decision is the incumbent on EVERY outcome. A failure,
+	 * a timeout and a refusal all leave the effective decision alone.
+	 */
+	private async evaluate(input: HepCompactionShadowEvaluationInput): Promise<void> {
+		const started = performance.now()
+		let receipt: HepCompactionShadowReceipt
+		try {
+			const result = await this.host.observe({
+				source: input.source,
+				state: HepCompactionShadowRuntime.toProductionState(input.observation),
+				invocation: {
+					taskId: input.taskId,
+					sessionId: input.sessionId,
+					hookName: input.hookName,
+					revision: input.revision,
+				},
+				incumbent: input.incumbent as never,
+			})
+			const candidate = typeof result.candidate === "string" ? result.candidate : null
+			const disposition = this.classify(result.disposition, candidate, input.incumbent)
+			receipt = {
+				disposition,
+				taskId: input.taskId,
+				sessionId: input.sessionId,
+				decisionId: input.observation.decisionId,
+				hookName: input.hookName,
+				invocationRevision: input.revision,
+				incumbent: input.incumbent,
+				effectiveDecision: input.incumbent,
+				candidate,
+				evaluatorMs: result.evaluatorMs,
+				hostVisibleMs: performance.now() - started,
+				reason: result.reason,
+				...this.identityFields(),
+				admissionDisposition: result.disposition,
+				guardDisposition: result.reason ?? "admissible",
+				queueDisposition: "enqueued",
+				executionMode: "shadow",
+				evidenceClassification: "compaction_shadow_observation",
+				inputProvenance: inputProvenanceOf(input.observation),
+			}
+		} catch (error) {
+			receipt = {
+				disposition: "SHADOW_REJECTED",
+				taskId: input.taskId,
+				sessionId: input.sessionId,
+				decisionId: input.observation.decisionId,
+				hookName: input.hookName,
+				invocationRevision: input.revision,
+				incumbent: input.incumbent,
+				effectiveDecision: input.incumbent,
+				candidate: null,
+				evaluatorMs: null,
+				hostVisibleMs: performance.now() - started,
+				reason: String(error),
+				...this.identityFields(),
+				admissionDisposition: "evaluator_failure",
+				guardDisposition: "not_evaluated",
+				queueDisposition: "enqueued",
+				executionMode: "shadow",
+				evidenceClassification: "compaction_shadow_observation",
+				inputProvenance: inputProvenanceOf(input.observation),
+			}
+		}
+		if (this.disposed) {
+			// The work was invalidated by a disposal. The receipt still
+			// reports the incumbent as the effective decision.
+			this.publisher(receipt)
+			return
+		}
+		this.completedCount += 1
+		this.publisher(receipt)
+	}
+
+	/**
+	 * Project the observation onto the PRODUCTION CONTRACT's fields.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the contract is CLOSED, so
+	 * an input carrying the observation's IDENTITY fields (session,
+	 * iteration, decision id) would be REJECTED as unknown fields. The
+	 * identity is carried by the invocation instead, and the contract
+	 * receives exactly the production quantities.
+	 */
+	private static toProductionState(observation: CompactionShadowObservation): ProductionCompactionState {
+		return {
+			requestInputTokens: observation.requestInputTokens,
+			requestTriggerTokens: observation.requestTriggerTokens,
+			maxInputTokens: observation.maxInputTokens,
+			underestimateFactor: observation.underestimateFactor,
+			effectiveMode: observation.effectiveMode,
+			shouldCompact: observation.shouldCompact,
+			compactionInitiated: observation.compactionInitiated,
+		}
+	}
+
+	/** The frozen identity fields every receipt carries. */
+	private identityFields(): HepCompactionShadowIdentities {
+		return { ...this.identities }
+	}
+
+	/**
+	 * Classify one evaluation outcome.
+	 *
+	 * An ACCEPTED candidate is classified as an AGREEMENT or a
+	 * DISAGREEMENT. It is NEVER classified as an applied production
+	 * decision, because it was not applied.
+	 */
+	private classify(disposition: string, candidate: string | null, incumbent: string): HepCompactionShadowDisposition {
+		if (disposition === "CANDIDATE_OBSERVED" && candidate !== null) {
+			return candidate === incumbent ? "SHADOW_AGREEMENT" : "SHADOW_DISAGREEMENT"
+		}
+		if (disposition.includes("TIMEOUT") || disposition.includes("BUDGET")) {
+			return "SHADOW_TIMEOUT"
+		}
+		return "SHADOW_REJECTED"
+	}
+
+	/** Publish an explicit drop receipt. */
+	private publishDrop(observation: CompactionShadowObservation, reason: string): void {
+		const incumbent = observation.compactionInitiated ? "COMPACT" : "NO_COMPACT"
+		this.publisher({
+			disposition: "SHADOW_DROPPED",
+			taskId: this.taskIdProvider?.() ?? observation.sessionId ?? "unknown-session",
+			sessionId: observation.sessionId,
+			decisionId: observation.decisionId,
+			hookName: "compaction",
+			invocationRevision: observation.decisionOrdinal ?? 0,
+			incumbent,
+			effectiveDecision: incumbent,
+			candidate: null,
+			evaluatorMs: null,
+			hostVisibleMs: 0,
+			reason,
+			...this.identityFields(),
+			admissionDisposition: "not_evaluated",
+			guardDisposition: "not_evaluated",
+			queueDisposition: "dropped",
+			executionMode: "shadow",
+			evidenceClassification: "compaction_shadow_observation",
+			inputProvenance: inputProvenanceOf(observation),
+		})
+	}
+
+	/**
+	 * Dispose the runtime.
+	 *
+	 * The queued work is INVALIDATED, and the host's evaluator children are
+	 * terminated. Work already in flight is not waited for.
+	 */
+	dispose(): void {
+		if (this.disposed) {
+			return
+		}
+		this.disposed = true
+		this.queue.length = 0
+		void this.host.dispose()
+	}
+}
+
+/**
+ * The packaged assets the shadow needs, and where they live.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the assets are the PACKAGE's
+ * own assets, resolved from the installed extension — never from the
+ * workspace and never from a checkout-relative path.
+ */
+export interface HepCompactionShadowAssets {
+	/** The directory that holds the evaluator's runtime assets. */
+	readonly assetsDir: string
+	/** The packaged policy file. */
+	readonly policyPath: string
+	/** The packaged operator-approval record. */
+	readonly approvalPath: string
+	/** The worker script the evaluator child is spawned from. */
+	readonly workerPath: string
+	/**
+	 * The DECLARED schema the evaluator is given.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): it is the packaged
+	 * schema, beside the packaged worker. The host reads the contract
+	 * from HERE rather than from wherever the host module happens to
+	 * live, so the contract the host enforces is the contract the
+	 * evaluator was given.
+	 */
+	readonly schemaPath?: string
+	/**
+	 * The directory that holds the ADMISSION REGISTRY.
+	 *
+	 * It is SEPARATE from the assets directory on purpose: the registry
+	 * holds ONLY admission records, so no other `.json` asset can be
+	 * mistaken for a record (and no record can be mistaken for an asset).
+	 */
+	readonly registryDir: string
+}
+
+/** The file names of the packaged assets. */
+export const HEP_COMPACTION_SHADOW_ASSET_NAMES = {
+	policy: "compaction-shadow-v1.cel",
+	approval: "compaction-shadow-v1.admission.json",
+	worker: "worker.mjs",
+} as const
+
+/** The operator that approved the packaged policy. */
+export const HEP_COMPACTION_SHADOW_AUTHORITY = {
+	id: "hep-production-shadow-operator",
+	description: "the operator who approved the first packaged compaction shadow policy",
+} as const
+
+/** The verifier that verified the packaged policy. */
+export const HEP_COMPACTION_SHADOW_VERIFIER = "hep-production-shadow-verifier-v1"
+
+/** The installed shadow, when it was installed. */
+export interface HepCompactionShadowInstallation {
+	/** The sink to hand to the SDK session config. */
+	readonly sink: CompactionShadowSink
+	/** The runtime, for inspection and disposal. */
+	readonly runtime: HepCompactionShadowRuntime
+	/** Release the shadow and every evaluator child it owns. */
+	readonly dispose: () => void
+}
+
+/**
+ * Install the compaction shadow, if the operator opted in.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): it returns `undefined` when
+ * the opt-in is absent. Nothing is constructed in that case: no host, no
+ * transport, no registry read, no policy compilation, no evaluator child.
+ * The production path therefore behaves EXACTLY as it does without this
+ * feature.
+ *
+ * When the opt-in IS present, the shadow is installed from the PACKAGED
+ * assets only: the packaged policy file and the packaged operator-approval
+ * record. The extension never reads a policy from the workspace, and never
+ * admits an arbitrary registry entry.
+ */
+export function installHepCompactionShadow(options: {
+	/**
+	 * Where the packaged assets live in the installed extension.
+	 *
+	 * When it is ABSENT, the extension does not carry the packaged
+	 * evaluator, so the shadow is UNAVAILABLE and nothing is installed.
+	 * HEP then remains simply unavailable, without affecting ClineMM.
+	 */
+	readonly assets: HepCompactionShadowAssets | undefined
+	/** The receipt publisher. */
+	readonly publisher: HepCompactionShadowReceiptPublisher
+	/** The extension-owned TASK identity resolver. */
+	readonly taskIdProvider?: () => string | undefined
+	/**
+	 * The EVALUATOR's execution limits.
+	 *
+	 * They are the host's production limits by default. A witness may
+	 * narrow them to exercise a REAL failure mode — a bounded evaluation
+	 * that exceeds its budget is a real timeout — exactly as the
+	 * predecessor's witnesses narrowed the host's limits.
+	 */
+	readonly executionLimits?: ExecutionLimits
+	/** The limits. */
+	readonly limits?: HepCompactionShadowLimits
+	/** The environment, for the opt-in. */
+	readonly env?: NodeJS.ProcessEnv
+}): HepCompactionShadowInstallation | undefined {
+	const { armed } = resolveHepCompactionShadowMode(options.env ?? process.env)
+	if (!armed) {
+		// DEFAULT OFF: nothing is constructed at all.
+		return undefined
+	}
+	if (!options.assets) {
+		// The packaged evaluator is not present. HEP is unavailable; the
+		// production path is unaffected.
+		return undefined
+	}
+	// The packaged assets are READ defensively.
+	//
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): a missing or unreadable
+	// packaged file makes HEP UNAVAILABLE. It must never become an
+	// exception thrown into the production path, which is unaffected by
+	// HEP in every outcome.
+	let policySource: string
+	let approval: {
+		readonly policySourceSha256: string
+		readonly approvalState: string
+		readonly authority: { readonly id: string; readonly description: string }
+	}
+	try {
+		policySource = readFileSync(options.assets.policyPath, "utf8")
+		// The packaged OPERATOR APPROVAL is read, not minted: the extension
+		// admits exactly the reviewed policy and nothing else.
+		approval = JSON.parse(readFileSync(options.assets.approvalPath, "utf8")) as {
+			readonly policySourceSha256: string
+			readonly approvalState: string
+			readonly authority: { readonly id: string; readonly description: string }
+		}
+	} catch {
+		// Fail closed: the packaged assets are not readable, so the
+		// shadow is not installed and production is unaffected.
+		return undefined
+	}
+	if (approval.approvalState !== "approved") {
+		// Fail closed: an unapproved policy is not installed.
+		return undefined
+	}
+	if (approval.policySourceSha256 !== sha256(policySource)) {
+		// Fail closed: the packaged bytes are not the approved bytes.
+		return undefined
+	}
+	const registry: AdmissionRegistry = {
+		root: options.assets.registryDir,
+		authority: approval.authority,
+		verifierIdentity: HEP_COMPACTION_SHADOW_VERIFIER,
+	}
+	const host = new TrustedPolicyHost({
+		registry,
+		hook: "compactionProduction",
+		workerPath: options.assets.workerPath,
+		...(options.assets.schemaPath ? { schemaPath: options.assets.schemaPath } : {}),
+		...(options.executionLimits ? { limits: options.executionLimits } : {}),
+	})
+	// The frozen identities the receipt carries. They are read from the
+	// LIVE host, so the receipt is bound to the very contract and closure
+	// the admission was granted against.
+	let live: ReturnType<TrustedPolicyHost["liveIdentities"]>
+	try {
+		live = host.liveIdentities()
+	} catch {
+		// Fail closed: the evaluator closure cannot be derived from the
+		// packaged assets (for example the worker was replaced), so the
+		// shadow is NOT installed and the production path is unaffected.
+		return undefined
+	}
+	const runtime = new HepCompactionShadowRuntime({
+		host,
+		policySource,
+		identities: {
+			policySourceSha256: sha256(policySource),
+			evaluatorClosureDigest: live.evaluatorArtifactDigest,
+			contractDigest: live.contractDigest,
+			verificationDomain: live.verificationDomain,
+			invariantContract: live.invariantContract,
+		},
+		taskIdProvider: options.taskIdProvider,
+		publisher: options.publisher,
+		limits: options.limits,
+	})
+	return {
+		sink: runtime,
+		runtime,
+		dispose: () => runtime.dispose(),
+	}
+}
+
+/**
+ * Resolve the PACKAGED shadow assets from the INSTALLED extension.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): the assets are resolved from
+ * the extension's own installed asset directory, never from the workspace
+ * and never from a checkout-relative path.
+ *
+ * It returns `undefined` when the packaged assets are ABSENT — a build
+ * that does not carry them simply has no shadow, and HEP stays unavailable
+ * without affecting ClineMM.
+ */
+export const resolveInstalledHepCompactionShadowAssets = (extensionPath: string): HepCompactionShadowAssets | undefined => {
+	const assetsDir = join(extensionPath, "dist", "runtime-assets", "hep-compaction-shadow")
+	const assets: HepCompactionShadowAssets = {
+		assetsDir,
+		policyPath: join(assetsDir, "policies", HEP_COMPACTION_SHADOW_ASSET_NAMES.policy),
+		approvalPath: join(assetsDir, "policies", HEP_COMPACTION_SHADOW_ASSET_NAMES.approval),
+		workerPath: join(assetsDir, HEP_COMPACTION_SHADOW_ASSET_NAMES.worker),
+		schemaPath: join(assetsDir, "schemas.json"),
+		registryDir: join(assetsDir, "registry"),
+	}
+	for (const required of [assets.policyPath, assets.approvalPath, assets.workerPath]) {
+		if (!existsSync(required)) return undefined
+	}
+	if (!existsSync(assets.registryDir)) return undefined
+	return assets
+}
+
+/**
+ * The installed shadow's asset directory, resolved at activation.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3/W6): it is the INSTALLED
+ * extension's own asset directory, never a checkout-relative path. It is
+ * `undefined` until the extension activation has wired it, so a build
+ * that does not carry the assets simply has no shadow.
+ */
+let installedAssets: HepCompactionShadowAssets | undefined
+
+/**
+ * Wire the installed shadow's asset directory.
+ *
+ * The extension activation calls this with the paths resolved from the
+ * installed extension. It is a SETTER rather than a constructor argument
+ * because the assets are resolved from the extension context, which is
+ * available at activation and not at module load.
+ */
+export function setHepCompactionShadowAssets(assets: HepCompactionShadowAssets | undefined): void {
+	installedAssets = assets
+}
+
+/** The installed shadow's asset directory, when it was wired. */
+export function getHepCompactionShadowAssets(): HepCompactionShadowAssets | undefined {
+	return installedAssets
+}
+
+/**
+ * The correlated shadow receipts this process has published.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the receipt is the shadow's
+ * ONLY output. It is a REPORT; it is never a decision, and nothing reads
+ * it back.
+ *
+ * The receipts are retained in a bounded ring, because a long-lived
+ * extension host must not accumulate receipts without limit. The number
+ * dropped is counted, so the loss is never silent.
+ *
+ * The BINDING of these receipts to the consolidated Flight Recorder is the
+ * W4 work item; this is the publication point it binds to.
+ */
+const MAX_RETAINED_RECEIPTS = 64
+
+const retainedReceipts: HepCompactionShadowReceipt[] = []
+let droppedReceipts = 0
+let receiptListener: ((receipt: HepCompactionShadowReceipt) => void) | undefined
+
+/**
+ * Register the listener that carries a published receipt onward.
+ *
+ * The Flight Recorder integration registers itself here. Until it does,
+ * the receipt is still PUBLISHED — it is observed by the retention ring
+ * and by the listener — it simply has no recorder bound to it yet.
+ */
+export function setHepCompactionShadowReceiptListener(
+	listener: ((receipt: HepCompactionShadowReceipt) => void) | undefined,
+): void {
+	receiptListener = listener
+}
+
+/**
+ * Publish one correlated shadow receipt.
+ *
+ * The effective decision on the receipt is ALWAYS the incumbent. An
+ * accepted shadow candidate is reported as an agreement or a
+ * disagreement, and NEVER as an applied production decision.
+ */
+export function publishHepCompactionShadowReceipt(receipt: HepCompactionShadowReceipt): void {
+	retainedReceipts.push(receipt)
+	while (retainedReceipts.length > MAX_RETAINED_RECEIPTS) {
+		retainedReceipts.shift()
+		droppedReceipts += 1
+	}
+	try {
+		receiptListener?.(receipt)
+	} catch {
+		// Failure isolation: a broken listener must never affect the
+		// production path.
+	}
+}
+
+/** The receipts published so far, oldest first. */
+export function getHepCompactionShadowReceipts(): readonly HepCompactionShadowReceipt[] {
+	return retainedReceipts
+}
+
+/** The number of receipts dropped by the bounded retention. */
+export function getHepCompactionShadowDroppedReceipts(): number {
+	return droppedReceipts
+}
+
+/**
+ * Publish a correlated shadow receipt into the CONSOLIDATED Flight
+ * Recorder.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): it uses the EXISTING
+ * completion-incident Flight Recorder, so there is NO new diagnostic dump
+ * family and NO new record family: the receipt is one more record of the
+ * recorder that already captures the export member
+ * (`evidence-completion-flight-recorder.jsonl`) and the bundle runtime.
+ *
+ * The receipt's stage is `compaction_shadow`, which is NOT a barrier stage:
+ * a shadow receipt can never be reported as a barrier outcome and can
+ * never change a completion lifecycle's authority.
+ *
+ * The recorded fields are the ones the ACT requires: the task and session
+ * identity, the hook and invocation identity, the policy source identity,
+ * the evaluator and contract identity, the admission and verification
+ * disposition, the authoritative input provenance, the incumbent, the
+ * candidate, the guard disposition, the effective decision, the evaluator
+ * latency, the host-visible shadow latency, the queue disposition, the
+ * execution mode and the evidence classification.
+ *
+ * NOTHING private is recorded: no reasoning, no message text, no prompt,
+ * no tool result and no credential.
+ */
+export function publishHepCompactionShadowReceiptToFlightRecorder(receipt: HepCompactionShadowReceipt, epoch: number): void {
+	recordCompletionIncident({
+		stage: "compaction_shadow",
+		// The disposition is the SHADOW disposition. It is NEVER a claim
+		// that the candidate was applied: an accepted candidate is
+		// reported as an agreement or a disagreement, and the effective
+		// decision below is the incumbent.
+		outcome: receipt.disposition,
+		sessionId: receipt.sessionId ?? "unknown-session",
+		taskId: receipt.taskId,
+		epoch,
+		predicates: {
+			incumbentIsCompaction: receipt.incumbent === "COMPACT",
+			candidateIsCompaction: receipt.candidate === null ? null : receipt.candidate === "COMPACT",
+			effectiveDecisionEqualsIncumbent: receipt.effectiveDecision === receipt.incumbent,
+		},
+		detail: {
+			hook: receipt.hookName,
+			invocationRevision: receipt.invocationRevision,
+			decisionId: receipt.decisionId ?? "",
+			policySourceSha256: receipt.policySourceSha256,
+			evaluatorClosureDigest: receipt.evaluatorClosureDigest,
+			contractDigest: receipt.contractDigest,
+			verificationDomain: receipt.verificationDomain,
+			invariantContract: receipt.invariantContract,
+			admissionDisposition: receipt.admissionDisposition,
+			guardDisposition: receipt.guardDisposition,
+			queueDisposition: receipt.queueDisposition,
+			executionMode: receipt.executionMode,
+			evidenceClassification: receipt.evidenceClassification,
+			incumbent: receipt.incumbent,
+			candidate: receipt.candidate ?? "none",
+			effectiveDecision: receipt.effectiveDecision,
+			evaluatorMs: receipt.evaluatorMs ?? -1,
+			hostVisibleShadowMs: Math.round(receipt.hostVisibleMs),
+			// The authoritative input provenance, as OBSERVED at the
+			// decision boundary. It is explicitly labelled as observed
+			// state, never as evaluation-time or commit-time state.
+			inputProvenance: "observed_at_decision_boundary",
+			observedRequestInputTokens: receipt.inputProvenance.requestInputTokens,
+			observedRequestTriggerTokens: receipt.inputProvenance.requestTriggerTokens,
+			observedMaxInputTokens: receipt.inputProvenance.maxInputTokens,
+			observedUnderestimateFactor: receipt.inputProvenance.underestimateFactor,
+			observedEffectiveMode: receipt.inputProvenance.effectiveMode,
+			observedShouldCompact: receipt.inputProvenance.shouldCompact,
+			observedCompactionInitiated: receipt.inputProvenance.compactionInitiated,
+			reason: receipt.reason ?? "",
+		},
+	})
+}

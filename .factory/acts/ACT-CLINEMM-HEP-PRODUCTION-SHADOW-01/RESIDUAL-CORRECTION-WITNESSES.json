@@ -1,0 +1,93 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W1.3 bounded residual corrections",
+  "summary": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W1.3-1",
+      "property": "disposal returns only after every evaluator child is reaped",
+      "status": "PASS",
+      "boundary": "BoundedEvaluatorTransport.dispose",
+      "evidence": "an evaluation was in flight while the transport was disposed",
+      "detail": {
+        "liveChildrenAfterDispose": 0,
+        "disposeElapsedMs": 2,
+        "evaluationOutcome": "FAILURE",
+        "ok": true
+      }
+    },
+    {
+      "id": "W1.3-2",
+      "property": "a corrupted registry record is detected at runtime and the registry fails CLOSED",
+      "status": "PASS",
+      "boundary": "scanAdmissionRegistry / TrustedPolicyHost.observe",
+      "evidence": "a record file with the wrong shape was written into the operator registry",
+      "detail": {
+        "beforeDisposition": "CANDIDATE_OBSERVED",
+        "corruptedFiles": [
+          "corrupt.json"
+        ],
+        "corruptedReasons": [
+          "the field recordVersion is not a string"
+        ],
+        "afterDisposition": "REJECTED_AT_ADMISSION",
+        "afterAdmissionReason": "registry_corrupt",
+        "afterDecision": "COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W1.3-4",
+      "property": "a policy that reaches beyond the declared capability surface is refused by the evaluator",
+      "status": "PASS",
+      "boundary": "BoundedEvaluatorTransport.evaluate (worker capability enforcement)",
+      "evidence": "the policy called `size`, which the declared surface does not include",
+      "detail": {
+        "allowedKind": "DECISION",
+        "beyondKind": "FAILURE",
+        "beyondReason": "evaluator_error",
+        "beyondDetail": "capability_surface_violation: charAt",
+        "ok": true
+      }
+    },
+    {
+      "id": "W1.3-5",
+      "property": "a well-formed evaluation still succeeds under the strict protocol sequencing",
+      "status": "PASS",
+      "boundary": "BoundedEvaluatorTransport.evaluate (strict sequencing)",
+      "evidence": "the evaluator emitted its handshake exactly once, in order",
+      "detail": {
+        "outcomeKind": "DECISION",
+        "reason": null,
+        "ok": true
+      }
+    },
+    {
+      "id": "W1.3-6",
+      "property": "the evaluator-child history is bounded and its loss is counted",
+      "status": "PASS",
+      "boundary": "BoundedEvaluatorTransport.childRecords",
+      "evidence": "70 evaluations were run against a history bounded to 64 records",
+      "detail": {
+        "retained": 64,
+        "dropped": 6,
+        "ok": true
+      }
+    },
+    {
+      "id": "W1.3-7",
+      "property": "the invocation-scope retention is bounded and its loss is counted",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.droppedInvocationScopes",
+      "evidence": "140 distinct task scopes were used against a retention bounded to 128 scopes",
+      "detail": {
+        "droppedScopes": 12,
+        "ok": true
+      }
+    }
+  ]
+}

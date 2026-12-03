@@ -8,6 +8,60 @@
 			"atWorkBoundary": "bool"
 		},
 		"outputType": "string",
-		"outputEnum": ["COMPACT", "DEFER", "USE_DEFAULT"]
+		"outputEnum": [
+			"COMPACT",
+			"DEFER",
+			"USE_DEFAULT"
+		],
+		"capabilities": {
+			"functions": [
+				"size",
+				"startsWith",
+				"endsWith",
+				"contains",
+				"matches",
+				"in"
+			],
+			"features": [
+				"lists",
+				"strings",
+				"booleans",
+				"integer-arithmetic"
+			]
+		}
+	},
+	"compactionProduction": {
+		"types": {},
+		"variable": {
+			"requestInputTokens": "double",
+			"requestTriggerTokens": "double",
+			"maxInputTokens": "double",
+			"underestimateFactor": "double",
+			"effectiveMode": "string",
+			"shouldCompact": "bool",
+			"compactionInitiated": "bool"
+		},
+		"outputType": "string",
+		"outputEnum": [
+			"COMPACT",
+			"NO_COMPACT",
+			"NO_OPINION"
+		],
+		"capabilities": {
+			"functions": [
+				"size",
+				"startsWith",
+				"endsWith",
+				"contains",
+				"matches",
+				"in"
+			],
+			"features": [
+				"lists",
+				"strings",
+				"booleans",
+				"integer-arithmetic"
+			]
+		}
 	}
 }

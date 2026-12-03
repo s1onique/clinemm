@@ -6,6 +6,29 @@
  * The package is the reusable host; production attachment remains pending.
  */
 export {
+	createAdmissionRecord,
+	scanAdmissionRegistry,
+	validateAdmissionRecordShape,
+	verifyAdmission,
+	type AdmissionAuthority,
+	type AdmissionRecord,
+	type AdmissionRegistry,
+	type AdmissionVerdict,
+} from "./admission"
+
+export {
+	TrustedPolicyHost,
+	type Disposition,
+	type DomainOutcome,
+	type HostDecision,
+	type HostDecisionValue,
+	type InvocationIdentity,
+	type PolicyHostOptions,
+	runDomainThroughHost,
+	scopeKeyOf,
+} from "./host"
+
+export {
 	BoundedEvaluatorTransport,
 	CONTRACT_VERSION,
 	DEFAULT_LIMITS,
@@ -29,7 +52,7 @@ export {
 } from "./transport"
 
 export {
-	CANARY_SCRIPT_PATH,
+	canaryScriptPath,
 	ISOLATION_DIMENSIONS,
 	buildSandboxProfile,
 	detectMechanisms,
@@ -46,9 +69,33 @@ export {
 
 export {
 	computeEvaluatorArtifactIdentity,
+	computeEvaluatorExecutableIdentity,
+	defaultWorkerPath,
 	type ArtifactClosureEntry,
 	type EvaluatorArtifactIdentity,
+	type EvaluatorExecutableIdentity,
 } from "./artifacts"
+
+export {
+	compareCapabilitySurfaces,
+	DECLARED_CEL_CAPABILITY_SURFACE,
+	ENABLED_CEL_FEATURES,
+	ENABLED_CEL_FUNCTIONS,
+	type CelCapabilitySurface,
+} from "./capabilities"
+
+export {
+	PRODUCTION_DOMAIN,
+	deriveProductionIncumbent,
+	guardProductionDecision,
+	isMandatoryProductionCompaction,
+	productionDomainStateId,
+	productionInvariantContractIdentity,
+	productionVerificationDomainIdentity,
+	type ProductionCompactionMode,
+	type ProductionCompactionState,
+	type ProductionDecision,
+} from "./production"
 
 export {
 	ENUMERATE_DOMAIN,
@@ -65,7 +112,7 @@ export {
 
 export {
 	probeHeapCapEnforcement,
-	WORKER_SCRIPT_PATH,
+	workerScriptPath,
 	workerScriptBytes,
 	type HeapEnforcementResult,
 } from "./heap"

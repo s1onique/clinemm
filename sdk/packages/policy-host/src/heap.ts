@@ -26,6 +26,7 @@
  */
 import { spawn } from "node:child_process"
 import { readFileSync } from "node:fs"
+import { packageDirectory } from "./artifacts"
 import { join } from "node:path"
 
 export interface HeapEnforcementResult {
@@ -126,7 +127,22 @@ export const probeHeapCapEnforcement = async (
 }
 
 /** The worker script this package executes. */
-export const WORKER_SCRIPT_PATH = join(import.meta.dirname, "worker.mjs")
+/**
+ * The worker script this package executes.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): the path is resolved LAZILY.
+ * A packaged extension bundles this module into a CommonJS bundle, where
+ * `import.meta.dirname` is `undefined`; a module-scope
+ * `join(import.meta.dirname, ...)` would throw while the extension is
+ * still loading.
+ */
+export const workerScriptPath = (): string => {
+	const directory = packageDirectory()
+	if (!directory) {
+		throw new Error("the policy host is bundled: the worker path must be supplied explicitly")
+	}
+	return join(directory, "worker.mjs")
+}
 
 /** The worker script bytes, used for the evaluator artifact closure digest. */
-export const workerScriptBytes = (): Buffer => readFileSync(WORKER_SCRIPT_PATH)
+export const workerScriptBytes = (): Buffer => readFileSync(workerScriptPath())

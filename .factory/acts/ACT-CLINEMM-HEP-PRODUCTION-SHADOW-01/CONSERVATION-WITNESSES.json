@@ -1,0 +1,278 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W5 production-seam conservation",
+  "baseline": {
+    "compactCalls": 1,
+    "pckCalls": 0,
+    "returnedCompaction": true
+  },
+  "summary": {
+    "total": 12,
+    "pass": 12,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W5-01",
+      "property": "with HEP disabled the production behaviour equals the baseline",
+      "status": "PASS",
+      "boundary": "the real compaction seam",
+      "evidence": "two disabled runs were compared with each other",
+      "detail": {
+        "installed": false,
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-02",
+      "property": "a valid agreeing shadow candidate leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam with the real packaged policy",
+      "evidence": "the shadow agreed with the incumbent, and the compaction work path was identical to the baseline",
+      "detail": {
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disposition": "SHADOW_AGREEMENT",
+        "incumbent": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "candidate": "COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-03",
+      "property": "a valid disagreeing shadow candidate leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam in auto mode",
+      "evidence": "the shadow disagreed with the declining incumbent, and the production decline was unchanged",
+      "detail": {
+        "declinedBaseline": {
+          "compactCalls": 0,
+          "pckCalls": 0,
+          "returnedCompaction": false
+        },
+        "enabled": {
+          "compactCalls": 0,
+          "pckCalls": 0,
+          "returnedCompaction": false
+        },
+        "disposition": "SHADOW_DISAGREEMENT",
+        "incumbent": "NO_COMPACT",
+        "candidate": "COMPACT",
+        "effectiveDecision": "NO_COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-04",
+      "property": "an invalid policy leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam with a tampered policy",
+      "evidence": "the packaged policy was tampered, so the operator approval no longer covered it and the shadow was refused",
+      "detail": {
+        "installed": false,
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-05",
+      "property": "an evaluator failure leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam with a replaced evaluator artefact",
+      "evidence": "the evaluator artefact no longer matched the admitted closure, so the shadow was refused",
+      "detail": {
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-06",
+      "property": "an evaluator timeout leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam with a one-millisecond evaluation budget",
+      "evidence": "the real evaluator child was killed by its budget, and the production behaviour was unchanged",
+      "detail": {
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disposition": "SHADOW_REJECTED",
+        "incumbent": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-07",
+      "property": "a saturated shadow queue leaves the production behaviour unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam with a saturated shadow queue",
+      "evidence": "the observation was dropped with a classified receipt, and the production behaviour was unchanged",
+      "detail": {
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disposition": "SHADOW_DROPPED",
+        "incumbent": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-08",
+      "property": "task disposal terminates or invalidates the associated shadow work",
+      "status": "PASS",
+      "boundary": "the real shadow runtime after a disposal",
+      "evidence": "the runtime was disposed before the observation arrived, so the work was refused",
+      "detail": {
+        "baseline": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disposition": "SHADOW_DROPPED",
+        "reason": "the shadow runtime is disposed",
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-09",
+      "property": "independent task observations remain isolated",
+      "status": "PASS",
+      "boundary": "the real shadow runtime over two seam invocations",
+      "evidence": "each observation produced its own receipt with its own decision identity",
+      "detail": {
+        "firstDecisionId": "unknown-session#1#0",
+        "secondDecisionId": "unknown-session#2#0",
+        "firstReceipts": 1,
+        "secondReceipts": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-10",
+      "property": "the real provider and tool invocation cardinalities are unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam's provider model call and the PCK checkpoint seam",
+      "evidence": "the compaction work path and the checkpoint seam were counted with HEP disabled and enabled",
+      "detail": {
+        "disabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-11",
+      "property": "the actual compaction work path preserves PCK evidence authority",
+      "status": "PASS",
+      "boundary": "the real compaction seam's PCK checkpoint seam",
+      "evidence": "the checkpoint seam ran in both runs, and its provider call was neither suppressed nor duplicated",
+      "detail": {
+        "disabled": {
+          "compactCalls": 1,
+          "pckCalls": 1,
+          "returnedCompaction": true
+        },
+        "enabled": {
+          "compactCalls": 1,
+          "pckCalls": 1,
+          "returnedCompaction": true
+        },
+        "ok": true
+      }
+    },
+    {
+      "id": "W5-12",
+      "property": "the manual and overflow-recovery paths cannot be influenced by HEP",
+      "status": "PASS",
+      "boundary": "the real compaction seam in manual and overflow-recovery modes",
+      "evidence": "both forced-compaction modes produced an identical production outcome with HEP disabled and enabled",
+      "detail": {
+        "manualDisabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "manualEnabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "overflowDisabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": false
+        },
+        "overflowEnabled": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": false
+        },
+        "ok": true
+      }
+    }
+  ]
+}

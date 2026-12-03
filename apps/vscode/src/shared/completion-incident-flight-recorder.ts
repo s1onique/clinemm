@@ -98,6 +98,15 @@ export type CompletionIncidentStage =
 	| "marker_clearance"
 	| "continuation"
 	| "completion_authority"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01: the compaction SHADOW receipt.
+	 *
+	 * It is NOT a barrier stage: it is excluded from the bundle runtime's
+	 * explicit barrier-stage set, so a shadow receipt can never be
+	 * reported as a barrier outcome, and it can never change a completion
+	 * lifecycle's authority.
+	 */
+	| "compaction_shadow"
 
 /**
  * The tri-state used for predicate values. `NOT_EVALUATED` means the

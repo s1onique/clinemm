@@ -61,6 +61,14 @@ import { installSelectionResponseCaptureSink } from "./bounded-objective-selecti
 import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState } from "./command-job-manager"
 import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
 import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-telemetry"
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the DEFAULT-OFF compaction
+// shadow installation and its receipt publisher.
+import {
+	getHepCompactionShadowAssets,
+	installHepCompactionShadow,
+	publishHepCompactionShadowReceipt,
+	publishHepCompactionShadowReceiptToFlightRecorder,
+} from "./hep-compaction-shadow"
 import { resolveLiveHelperOwnedPgidProvider } from "./host-helper-pgid-adapter"
 import { modelBehaviorTraceSink } from "./model-behavior-trace-runtime"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
@@ -250,6 +258,21 @@ export interface VscodeSessionHostOptions {
 	 * containment_failed + N4 lifetime guard).
 	 */
 	resolveActiveOwner?: () => { sessionId: string; taskId: string | undefined } | undefined
+	/**
+	 * The CURRENT execution epoch.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the consolidated Flight
+	 * Recorder scopes a record to the execution epoch it was observed in,
+	 * and the evidence inventory SELECTS a record by that epoch. The
+	 * shadow receipt therefore needs the same epoch the production
+	 * records use, so it is read from the SAME authority the runtime
+	 * already owns — no second epoch counter is introduced.
+	 *
+	 * When it is ABSENT, the shadow receipt is still published to the
+	 * in-process ring, but it is NOT published into the epoch-scoped
+	 * Flight Recorder, because it could not be attributed truthfully.
+	 */
+	currentEpoch?: () => number | undefined
 	/**
 	 * ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
 	 *
@@ -512,6 +535,33 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// BOTH cases NOTHING is installed and the config carries exactly
 			// the pre-ACT shape.
 			const selectionResponseCaptureSink = installSelectionResponseCaptureSink()
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): install the
+			// compaction shadow for THIS session, if the operator opted in.
+			//
+			// It returns `undefined` when the operator has NOT opted in, so
+			// in the default case NOTHING is constructed and the config
+			// carries exactly the pre-ACT shape.
+			//
+			// It is PER SESSION, so one task's shadow work can never be
+			// attributed to another task.
+			const hepCompactionShadow = installHepCompactionShadow({
+				assets: getHepCompactionShadowAssets(),
+				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the TASK
+				// identity is owned by the extension side, so the receipt
+				// carries the real task and the Flight Recorder can scope
+				// it correctly.
+				taskIdProvider: () => options.resolveActiveOwner?.()?.taskId,
+				publisher: (receipt) => {
+					// The in-process ring first: the receipt is published
+					// whether or not the epoch-scoped recorder can
+					// attribute it.
+					publishHepCompactionShadowReceipt(receipt)
+					const epoch = options.currentEpoch?.()
+					if (typeof epoch === "number") {
+						publishHepCompactionShadowReceiptToFlightRecorder(receipt, epoch)
+					}
+				},
+			})
 			const config: ClineCoreStartInput["config"] = {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
@@ -531,6 +581,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 				modelBehaviorTraceSink: roundcLatencyTraceSink
 					? observeRoundcCaptureIdentity(composeModelBehaviorTraceSinks(modelBehaviorTraceSink, roundcLatencyTraceSink))
 					: modelBehaviorTraceSink,
+				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): attach the
+				// DEFAULT-OFF compaction SHADOW to the REAL production
+				// compaction decision seam.
+				//
+				// The seam reports the authoritative compaction decision to
+				// the sink. The shadow candidate is computed OUTSIDE the
+				// production path and is never read back, so the effective
+				// decision stays the incumbent on every outcome.
+				compactionShadowSink: hepCompactionShadow?.sink,
 				// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01 (AMENDMENT-01):
 				// attach the OPT-IN, operator-local R2 selection-RESPONSE
 				// capture sink.

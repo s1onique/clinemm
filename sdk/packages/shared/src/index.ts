@@ -662,6 +662,11 @@ export {
 	sanitizeTraceErrorMessage,
 } from "./runtime/model-behavior-trace";
 export type {
+	CompactionShadowMode,
+	CompactionShadowObservation,
+	CompactionShadowSink,
+} from "./runtime/compaction-shadow";
+export type {
 	ModelBehaviorWireReasoningObservation,
 	ModelBehaviorWireReasoningObserver,
 } from "./runtime/model-wire-reasoning";

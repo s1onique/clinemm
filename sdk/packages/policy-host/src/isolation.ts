@@ -52,6 +52,7 @@ import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
 import { createServer } from "node:net"
 import { join } from "node:path"
+import { packageDirectory } from "./artifacts"
 
 /** The five properties this module keeps separate. */
 export const ISOLATION_DIMENSIONS = [
@@ -68,7 +69,19 @@ export type IsolationDimension = (typeof ISOLATION_DIMENSIONS)[number]
 export const SANDBOX_BINARY = "/usr/bin/sandbox-exec"
 
 /** The canary script, run by the capability experiment. */
-export const CANARY_SCRIPT_PATH = join(import.meta.dirname, "canary.mjs")
+/**
+ * The canary script this package executes.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): resolved LAZILY, because a
+ * bundled extension has no `import.meta.dirname`.
+ */
+export const canaryScriptPath = (): string => {
+	const directory = packageDirectory()
+	if (!directory) {
+		throw new Error("the policy host is bundled: the canary path must be supplied explicitly")
+	}
+	return join(directory, "canary.mjs")
+}
 
 export interface SandboxSpec {
 	readonly readPaths: readonly string[]
@@ -189,7 +202,7 @@ export const detectMechanisms = async (
 	// the experiment is meant to measure.
 	const permission = await runChild([
 		nodeBinary,
-		...nodePermissionFlags({ readPaths: [CANARY_SCRIPT_PATH] }),
+		...nodePermissionFlags({ readPaths: [canaryScriptPath()] }),
 		"-e",
 		"process.exit(0)",
 	])
@@ -291,7 +304,7 @@ export const runCapabilityExperiment = async (
 	const port = typeof address === "object" && address !== null ? address.port : 0
 
 	// POSITIVE CONTROL: unrestricted.
-	const control = await runChild([nodeBinary, CANARY_SCRIPT_PATH, readTarget, String(port)])
+	const control = await runChild([nodeBinary, canaryScriptPath(), readTarget, String(port)])
 	const positiveControl = parseCanaries(control.stdout)
 	const positiveControlValid =
 		positiveControl.length === 3 && positiveControl.every((canary) => canary.reachable)
@@ -306,7 +319,7 @@ export const runCapabilityExperiment = async (
 			"-p",
 			profile,
 			nodeBinary,
-			CANARY_SCRIPT_PATH,
+			canaryScriptPath(),
 			readTarget,
 			String(port),
 		])
@@ -315,8 +328,8 @@ export const runCapabilityExperiment = async (
 	} else if (permission?.available === true) {
 		const outcome = await runChild([
 			nodeBinary,
-			...nodePermissionFlags({ readPaths: [CANARY_SCRIPT_PATH] }),
-			CANARY_SCRIPT_PATH,
+			...nodePermissionFlags({ readPaths: [canaryScriptPath()] }),
+			canaryScriptPath(),
 			readTarget,
 			String(port),
 		])

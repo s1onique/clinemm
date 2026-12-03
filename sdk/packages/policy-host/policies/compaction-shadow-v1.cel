@@ -1,0 +1,53 @@
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 — the FIRST packaged compaction
+// shadow policy (v1).
+//
+// PURPOSE
+// ------
+// This policy exists to establish a functioning production evidence loop,
+// not to optimise compaction. Its purpose is to be able to DISAGREE with
+// the incumbent in a meaningful way, while exercising no decision
+// authority whatsoever.
+//
+// INPUTS (all of them exist at the real production seam)
+// ---------------------------------------------------------
+//   requestInputTokens    measured request size
+//   requestTriggerTokens  the production trigger
+//   maxInputTokens        the effective budget
+//   effectiveMode         auto | manual | overflow_recovery
+//
+// `shouldCompact` and `compactionInitiated` are ALSO present in the
+// contract, but this policy deliberately does NOT read them: a policy that
+// merely restates the incumbent would not be an independent observation.
+//
+// THE POLICY
+// ----------
+// In `auto` mode it proposes COMPACT when the measured request has reached
+// the trigger, and COMPACT also in the band just BELOW it (95% of the
+// trigger), where the incumbent declines. So it AGREES with the incumbent
+// at and above the trigger, and DISAGREES in that band — the classic
+// "compact slightly earlier" hypothesis, which is exactly the kind of
+// disagreement a shadow observation exists to record.
+//
+// NO DECISION AUTHORITY
+// --------------------
+// The production decision vocabulary is COMPACT | NO_COMPACT | NO_OPINION.
+// There is deliberately no value meaning "defer": production compaction
+// has no defer concept, and an active experiment does not authorise
+// deferring a mandatory production compaction.
+//
+// This policy NEVER proposes NO_COMPACT where compaction is mandatory.
+// When the mode is not `auto`, the production seam FORCES compaction
+// (`compaction.ts:1527`), so compaction is mandatory there. This policy
+// therefore proposes COMPACT in every non-`auto` mode.
+//
+// The host's own guard refuses a NO_COMPACT that would decline a mandatory
+// compaction regardless of what the policy believes; this policy is
+// written so that it never even attempts one.
+//
+// The policy is a CANDIDATE only. The production incumbent remains
+// exclusively authoritative; nothing this policy returns can change it.
+h.effectiveMode != "auto"
+	? "COMPACT"
+	: (h.requestInputTokens >= h.requestTriggerTokens
+		? "COMPACT"
+		: (h.requestInputTokens >= h.requestTriggerTokens * 0.95 ? "COMPACT" : "NO_COMPACT"))

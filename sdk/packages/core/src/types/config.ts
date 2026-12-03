@@ -354,6 +354,18 @@ export interface CoreSessionConfig
 	 * When absent (the default), the session is observationally inert.
 	 */
 	modelBehaviorTraceSink?: import("@cline/shared").ModelBehaviorTraceSink;
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
+	 * observation sink for the compaction SHADOW.
+	 *
+	 * The seam REPORTS the authoritative compaction decision through it.
+	 * The shadow candidate is computed OUTSIDE the production path and is
+	 * never read back, so the sink cannot influence the decision, the PCK
+	 * checkpoint, or any evidence-retention step.
+	 *
+	 * DEFAULT OFF: when absent the seam performs no shadow work at all.
+	 */
+	compactionShadowSink?: import("@cline/shared").CompactionShadowSink;
 	extensionContext?: ExtensionContext;
 	extraTools?: AgentTool[];
 	pluginPaths?: string[];

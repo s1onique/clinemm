@@ -812,6 +812,18 @@ export interface AgentConfig {
 	 */
 	modelBehaviorTraceSink?: import("../runtime/model-behavior-trace").ModelBehaviorTraceSink;
 	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
+	 * observation sink for the compaction SHADOW.
+	 *
+	 * The seam REPORTS the authoritative compaction decision through it.
+	 * The shadow candidate is computed OUTSIDE the production path and is
+	 * never read back, so the sink cannot influence the decision, the PCK
+	 * checkpoint, or any evidence-retention step.
+	 *
+	 * DEFAULT OFF: when absent the seam performs no shadow work at all.
+	 */
+	compactionShadowSink?: import("../runtime/compaction-shadow").CompactionShadowSink;
+	/**
 	 * ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01 (AMENDMENT-01):
 	 * optional read-only observation sink for the R2 bounded-objective
 	 * SELECTION boundary.

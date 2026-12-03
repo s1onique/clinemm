@@ -615,6 +615,80 @@ const CIFR_KEYS = [
 ] as const
 
 /**
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the SHADOW receipt's
+ * correlated fields.
+ *
+ * The shadow receipt carries its correlated facts (the policy and
+ * evaluator identities, the dispositions, the incumbent and the candidate,
+ * the latencies, the input provenance) in the recorder's bounded `detail`
+ * map. The general CIFR projection carries only the envelope fields, so
+ * the shadow's fields are projected EXPLICITLY and BY NAME.
+ *
+ * The projection is a CLOSED list: no free-form property name is
+ * forwarded, so a shadow receipt cannot smuggle content into the export.
+ */
+const CIFR_SHADOW_DETAIL_KEYS = [
+	"hook",
+	"invocationRevision",
+	"decisionId",
+	"policySourceSha256",
+	"evaluatorClosureDigest",
+	"contractDigest",
+	"verificationDomain",
+	"invariantContract",
+	"admissionDisposition",
+	"guardDisposition",
+	"queueDisposition",
+	"executionMode",
+	"evidenceClassification",
+	"incumbent",
+	"candidate",
+	"effectiveDecision",
+	"evaluatorMs",
+	"hostVisibleShadowMs",
+	"inputProvenance",
+	"observedRequestInputTokens",
+	"observedRequestTriggerTokens",
+	"observedMaxInputTokens",
+	"observedUnderestimateFactor",
+	"observedEffectiveMode",
+	"observedShouldCompact",
+	"observedCompactionInitiated",
+	"reason",
+] as const
+
+/**
+ * Project a shadow receipt's correlated detail.
+ *
+ * The values are bounded scalars and a CLOSED set of names, so the
+ * projection cannot carry free-form content.
+ */
+function pickCifrShadowDetail(detail: unknown): Record<string, unknown> {
+	if (!detail || typeof detail !== "object" || Array.isArray(detail)) {
+		return {}
+	}
+	const source = detail as Record<string, unknown>
+	const out: Record<string, unknown> = {}
+	for (const key of CIFR_SHADOW_DETAIL_KEYS) {
+		const value = source[key]
+		if (value === undefined || value === null) {
+			continue
+		}
+		if (typeof value === "string") {
+			if (value.length > 512) {
+				continue
+			}
+			out[key] = value
+			continue
+		}
+		if (typeof value === "number" || typeof value === "boolean") {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+/**
  * The privacy-safe projection of one BCAPT record.
  */
 const BCAPT_KEYS = [
@@ -1113,7 +1187,19 @@ function collectLiveEvidenceInventory(
 	// task-scoped CIFR, Host Ownership and PTAD evidence of the
 	// subject's OWN task was discarded outright. The evidence is
 	// retained under its weaker truthful scope (TASK_SCOPED) instead.
-	const cifrSelected = cifrAll.filter((r) => matchesSubject(r, subject, epochRequired)).map((r) => pick(r, CIFR_KEYS))
+	const cifrSelected = cifrAll
+		.filter((r) => matchesSubject(r, subject, epochRequired))
+		.map((r) => {
+			const envelope = pick(r, CIFR_KEYS)
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the shadow
+			// receipt's correlated fields ride in the SAME member, under
+			// their own names.
+			if (r.stage === "compaction_shadow") {
+				const shadow = pickCifrShadowDetail(r.detail)
+				Object.assign(envelope, shadow)
+			}
+			return envelope
+		})
 	entries.push(
 		entry({
 			sourceId: "completion_incident_flight_recorder",

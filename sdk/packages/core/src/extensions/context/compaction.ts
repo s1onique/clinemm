@@ -69,6 +69,8 @@ function getLlmTransportAuthority(): LlmTransportAuthority {
 import {
 	computeCandidateContentFingerprint,
 	estimateRequestInputTokens,
+	type CompactionShadowObservation,
+	type CompactionShadowSink,
 	type MessageWithMetadata,
 	omitUnauthorizedReasoningBlocks,
 	requiresSignedReasoningCapability,
@@ -1128,6 +1130,7 @@ export function createContextCompactionPrepareTurn(
 		| "telemetry"
 		| "sessionId"
 		| "modelBehaviorTraceSink"
+		| "compactionShadowSink"
 	>,
 	options: ContextCompactionPrepareTurnOptions = {},
 ):
@@ -1556,6 +1559,41 @@ export function createContextCompactionPrepareTurn(
 			decisionOrdinal: decisionOrdinalForObservation,
 			requestInputTokens,
 			requestTriggerTokens,
+			shouldCompact,
+			compactionInitiated: effectiveMode !== "auto" || shouldCompact,
+		});
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3) — the SHADOW
+		// OBSERVATION, at the ACTUAL DECISION BOUNDARY.
+		//
+		// The observation is published HERE: after the decision arithmetic,
+		// and BEFORE the decline branch and before any compaction work. So
+		// it reports the decision for BOTH outcomes — a compaction that
+		// begins and a compaction that is declined — and it reports it
+		// while the measured inputs are still exactly the inputs the
+		// decision measured.
+		//
+		// The publication is ONE-WAY and NON-BLOCKING:
+		//
+		//   - the sink is SYNCHRONOUS and returns nothing, so the
+		//     production path never awaits a shadow evaluation;
+		//   - a sink that throws is contained here, so a broken shadow
+		//     can never change the compaction's behaviour;
+		//   - the sink receives the incumbent and the measured inputs
+		//     and NOTHING that could influence the decision.
+		//
+		// With no sink installed (the DEFAULT), this block performs no
+		// allocation, no I/O and no work of any kind.
+		publishCompactionShadowObservation(config.compactionShadowSink, {
+			sessionId: config.sessionId,
+			iteration: context.iteration,
+			decisionId: decisionIdForObservation,
+			decisionOrdinal: decisionOrdinalForObservation,
+			preparationRequestId: context.preparationRequestId,
+			effectiveMode,
+			requestInputTokens,
+			requestTriggerTokens,
+			maxInputTokens,
+			underestimateFactor,
 			shouldCompact,
 			compactionInitiated: effectiveMode !== "auto" || shouldCompact,
 		});
@@ -3927,6 +3965,36 @@ function countReplacementReferenceIds(
 		}
 	}
 	return replaced;
+}
+
+/**
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3) — publish the compaction
+ * decision to the SHADOW sink.
+ *
+ * The helper is:
+ *
+ *   - ABSENT-SAFE: with no sink installed it performs no work at all;
+ *   - FAILURE-ISOLATED: a throwing sink never changes the compaction's
+ *     behaviour;
+ *   - ONE-WAY: the sink receives facts and returns nothing, so it cannot
+ *     influence the decision.
+ *
+ * The publication is SYNCHRONOUS. The seam therefore never awaits a
+ * shadow evaluation: the sink captures the observation and schedules its
+ * own bounded work, and the production path continues immediately.
+ */
+function publishCompactionShadowObservation(
+	sink: CompactionShadowSink | undefined,
+	observation: CompactionShadowObservation,
+): void {
+	if (!sink) {
+		return;
+	}
+	try {
+		sink.observeCompactionDecision(observation);
+	} catch {
+		// Failure isolation: the shadow must never affect compaction.
+	}
 }
 
 /**

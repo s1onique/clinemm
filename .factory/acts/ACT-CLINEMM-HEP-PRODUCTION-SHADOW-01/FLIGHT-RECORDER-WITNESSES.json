@@ -1,0 +1,82 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W4 consolidated Flight Recorder receipt integration",
+  "summary": {
+    "total": 5,
+    "pass": 5,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W4-A",
+      "property": "the EXISTING consolidated Flight Recorder captures the correlated shadow receipt with the shadow stage and the explicit disposition",
+      "status": "PASS",
+      "boundary": "the completion-incident Flight Recorder",
+      "evidence": "a real observation was evaluated by the real evaluator and published into the existing recorder",
+      "detail": {
+        "shadowRecords": 1,
+        "stage": "compaction_shadow",
+        "outcome": "SHADOW_DISAGREEMENT",
+        "sessionId": "session-w4",
+        "taskId": "task-w4",
+        "epoch": 7,
+        "ok": true
+      }
+    },
+    {
+      "id": "W4-B",
+      "property": "the receipt carries every required field, and only privacy-safe scalars",
+      "status": "PASS",
+      "boundary": "the shadow receipt's bounded detail map",
+      "evidence": "the detail map was checked field by field, and every value is a scalar",
+      "detail": {
+        "missingFields": [],
+        "onlyScalars": true,
+        "ok": true
+      }
+    },
+    {
+      "id": "W4-C",
+      "property": "an accepted shadow candidate is never classified as an applied production decision",
+      "status": "PASS",
+      "boundary": "the shadow receipt's disposition and effective decision",
+      "evidence": "the disposition is a SHADOW disposition and the effective decision is the incumbent",
+      "detail": {
+        "outcomes": [
+          "SHADOW_DISAGREEMENT"
+        ],
+        "effectiveDecision": "NO_COMPACT",
+        "incumbent": "NO_COMPACT",
+        "appliedDispositions": false,
+        "ok": true
+      }
+    },
+    {
+      "id": "W4-D",
+      "property": "the receipt reaches the EXISTING export member with its correlated fields",
+      "status": "PASS",
+      "boundary": "the evidence inventory's completion_incident_flight_recorder member",
+      "evidence": "the inventory projected the shadow record into the existing member",
+      "detail": {
+        "selectedRecords": 1,
+        "selectedRecordCount": 1,
+        "shadowRecords": 1,
+        "memberPath": "evidence-completion-flight-recorder.jsonl",
+        "policySourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+        "effectiveDecision": "NO_COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W4-E",
+      "property": "the shadow receipt is not a barrier record and cannot be reported as a barrier outcome",
+      "status": "PASS",
+      "boundary": "the completion-incident bundle runtime's explicit barrier-stage set",
+      "evidence": "the shadow stage is excluded from the barrier-stage set",
+      "detail": {
+        "lastBarrierOutcome": "UNOBSERVED",
+        "ok": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W3 default-off production attachment",
+  "summary": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W3-A",
+      "property": "with HEP disabled nothing is constructed, nothing is published and production behaviour is the baseline",
+      "status": "PASS",
+      "boundary": "installHepCompactionShadow / the real compaction seam",
+      "evidence": "the opt-in was absent, so the shadow was not installed at all",
+      "detail": {
+        "installed": false,
+        "receiptsBefore": 0,
+        "receiptsAfter": 0,
+        "productionCompactCalls": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "W3-B",
+      "property": "with HEP enabled the observation is published, a correlated receipt is published, and the effective decision is the incumbent",
+      "status": "PASS",
+      "boundary": "the real compaction seam / the real shadow runtime / the real evaluator",
+      "evidence": "a manual compaction began; the shadow observed it and reported it without changing it",
+      "detail": {
+        "productionCompactCalls": 1,
+        "receiptCount": 1,
+        "disposition": "SHADOW_AGREEMENT",
+        "incumbent": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "candidate": "COMPACT",
+        "decisionId": "unknown-session#1#0",
+        "ok": true
+      }
+    },
+    {
+      "id": "W3-C",
+      "property": "a declined compaction is observed too, and the production decline is unchanged",
+      "status": "PASS",
+      "boundary": "the real compaction seam (auto mode, below the trigger)",
+      "evidence": "production declined to compact; the shadow observed the decline and left it alone",
+      "detail": {
+        "productionCompactCalls": 0,
+        "disposition": "SHADOW_AGREEMENT",
+        "incumbent": "NO_COMPACT",
+        "effectiveDecision": "NO_COMPACT",
+        "candidate": "NO_COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W3-D",
+      "property": "a saturated shadow queue drops the observation with an explicit classified receipt and never delays production",
+      "status": "PASS",
+      "boundary": "the real shadow runtime with a saturated queue",
+      "evidence": "the queue capacity was zero, so the observation was dropped",
+      "detail": {
+        "droppedReceipts": 1,
+        "productionCompactCalls": 1,
+        "seamElapsedMs": 0,
+        "disposition": "SHADOW_DROPPED",
+        "reason": "the shadow queue is saturated",
+        "ok": true
+      }
+    },
+    {
+      "id": "W3-E",
+      "property": "work after a disposal is refused with a classified receipt and production is unaffected",
+      "status": "PASS",
+      "boundary": "the real shadow runtime after disposal",
+      "evidence": "the runtime was disposed before the observation arrived",
+      "detail": {
+        "droppedReceipts": 1,
+        "reason": "the shadow runtime is disposed",
+        "productionCompactCalls": 1,
+        "ok": true
+      }
+    },
+    {
+      "id": "W3-F",
+      "property": "two sessions' observations remain isolated and each receipt carries its own decision identity",
+      "status": "PASS",
+      "boundary": "the real shadow runtime over two seam invocations",
+      "evidence": "two observations were published; each receipt carried its own decision identity",
+      "detail": {
+        "firstDecisionId": "unknown-session#1#0",
+        "secondDecisionId": "unknown-session#2#0",
+        "firstReceipts": 1,
+        "secondReceipts": 1,
+        "ok": true
+      }
+    }
+  ]
+}

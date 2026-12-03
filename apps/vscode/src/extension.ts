@@ -100,6 +100,7 @@ import { isExtensionHostHotloopDiagnosticEnabled } from "@/sdk/extension-host-ho
 import { dumpExtensionSideExtensionHostHotloopDiagnostic } from "@/sdk/extension-host-hotloop-diagnostic-runtime"
 import { getTerminationAuthorityState } from "@/sdk/extension-host-termination-authority"
 import { installExtensionHostTerminationAuthorityRuntime } from "@/sdk/extension-host-termination-authority-runtime"
+import { resolveInstalledHepCompactionShadowAssets, setHepCompactionShadowAssets } from "@/sdk/hep-compaction-shadow"
 import {
 	dumpExtensionSideHostOwnershipDiagnostic,
 	toggleHostOwnershipDiagnosticWorkspaceEnabled,
@@ -835,6 +836,17 @@ export async function activate(context: vscode.ExtensionContext) {
 	setDeferredCompletionBarrierElmProductionKernelPath(
 		path.join(context.extensionUri.fsPath, "runtime-assets", "deferred-completion-barrier.js"),
 	)
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): wire the PACKAGED
+	// compaction shadow assets from the INSTALLED extension.
+	//
+	// The paths are resolved from the installed extension's own asset
+	// directory, so the extension never loads an evaluator, a policy or an
+	// approval record from the workspace.
+	//
+	// When the packaged assets are absent, the resolver returns
+	// `undefined`: HEP is then simply UNAVAILABLE, and ClineMM is
+	// unaffected. Nothing is constructed and no evaluator child starts.
+	setHepCompactionShadowAssets(resolveInstalledHepCompactionShadowAssets(context.extensionUri.fsPath))
 	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
 	// pin the production kernel path for the Task Work Ledger transition
 	// kernel. Mirrors the activation wiring of the other kernels (the last

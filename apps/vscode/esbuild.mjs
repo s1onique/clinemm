@@ -211,6 +211,59 @@ const e2eBuildConfig = {
 	plugins: [aliasResolverPlugin, esbuildProblemMatcherPlugin],
 }
 
+/**
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3/W6): copy the PACKAGED shadow
+ * assets into the extension's runtime assets.
+ *
+ * The evaluator child is spawned from a FILE, so the worker script, the
+ * declared schema, the packaged policy and the packaged operator-approval
+ * record must all be present in the INSTALLED extension. They are copied
+ * verbatim, because their exact bytes are bound into every admission
+ * record's evaluator artefact digest.
+ *
+ * The assets are copied from the BUILT package (`dist`), never from a
+ * checkout-relative source path, so the extension carries the same bytes
+ * it was qualified against.
+ */
+function copyHepCompactionShadowAssets() {
+	const source = path.resolve(__dirname, "../../sdk/packages/policy-host/dist")
+	if (!fs.existsSync(path.join(source, "worker.mjs"))) {
+		throw new Error(`[esbuild] ${source} not found; run bun run build:sdk first`)
+	}
+	const destination = path.join(destDir, "runtime-assets", "hep-compaction-shadow")
+	fs.rmSync(destination, { recursive: true, force: true })
+	fs.mkdirSync(path.join(destination, "registry"), { recursive: true })
+	for (const asset of ["worker.mjs", "schemas.json"]) {
+		fs.cpSync(path.join(source, asset), path.join(destination, asset))
+	}
+	fs.cpSync(path.join(source, "policies"), path.join(destination, "policies"), { recursive: true })
+	// The CEL IMPLEMENTATION is a separate, resolvable dependency, and a
+	// VSIX carries no node_modules. The evaluator child imports
+	// `@marcbachmann/cel-js` as a bare specifier, so Node resolves it from
+	// the WORKER's own directory upwards: the package therefore ships
+	// BESIDE the worker, in the layout Node resolves.
+	//
+	// It is copied VERBATIM (the whole package, not just `lib/`), because
+	// the evaluator artefact closure digest covers EVERY file of the
+	// package. Shipping a subset would make the live closure differ from
+	// the one the build-time approval was minted against.
+	const celSource = path.resolve(__dirname, "../../sdk/packages/policy-host/node_modules/@marcbachmann/cel-js")
+	if (!fs.existsSync(celSource)) {
+		throw new Error(`[esbuild] ${celSource} not found; run bun install first`)
+	}
+	const celDestination = path.join(destination, "node_modules", "@marcbachmann", "cel-js")
+	fs.rmSync(celDestination, { recursive: true, force: true })
+	fs.mkdirSync(path.dirname(celDestination), { recursive: true })
+	fs.cpSync(celSource, celDestination, { recursive: true, dereference: true })
+	const approval = path.join(destination, "policies", "compaction-shadow-v1.admission.json")
+	if (!fs.existsSync(approval)) {
+		throw new Error(`[esbuild] ${approval} not found; run bun run build:sdk first`)
+	}
+	// The ADMISSION REGISTRY holds ONLY admission records, so no other
+	// `.json` asset can be mistaken for a record.
+	fs.cpSync(approval, path.join(destination, "registry", "compaction-shadow-v1.admission.json"))
+}
+
 /** Copy core's complete plugin runtime; its own package.json provides ESM scope. */
 function copyPluginRuntime() {
 	const source = path.resolve(__dirname, "../../sdk/packages/core/dist/plugin-runtime")
@@ -224,7 +277,10 @@ function copyPluginRuntime() {
 
 async function main() {
 	const config = standalone ? standaloneConfig : e2eBuild ? e2eBuildConfig : extensionConfig
-	if (!e2eBuild) copyPluginRuntime()
+	if (!e2eBuild) {
+		copyPluginRuntime()
+		copyHepCompactionShadowAssets()
+	}
 	const extensionCtx = await esbuild.context(config)
 	if (watch) {
 		await extensionCtx.watch()

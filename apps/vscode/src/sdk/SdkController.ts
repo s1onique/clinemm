@@ -2664,6 +2664,11 @@ export class Controller {
 			createTempSessionHost: () =>
 				VscodeSessionHost.create({
 					mcpHub: this.mcpHub,
+					// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+					// epoch, read from the SAME authority the runtime already owns. The
+					// consolidated Flight Recorder scopes a record to its epoch, so the
+					// shadow receipt is attributed to the epoch it was observed in.
+					currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 					safeYoloCapabilitySource: () => ({
 						network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 						sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
@@ -2834,6 +2839,11 @@ export class Controller {
 			createTempSessionHost: () =>
 				VscodeSessionHost.create({
 					mcpHub: this.mcpHub,
+					// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+					// epoch, read from the SAME authority the runtime already owns. The
+					// consolidated Flight Recorder scopes a record to its epoch, so the
+					// shadow receipt is attributed to the epoch it was observed in.
+					currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 					safeYoloCapabilitySource: () => ({
 						network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 						sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
@@ -2944,6 +2954,11 @@ export class Controller {
 			createTempSessionHost: () =>
 				VscodeSessionHost.create({
 					mcpHub: this.mcpHub,
+					// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+					// epoch, read from the SAME authority the runtime already owns. The
+					// consolidated Flight Recorder scopes a record to its epoch, so the
+					// shadow receipt is attributed to the epoch it was observed in.
+					currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 					safeYoloCapabilitySource: () => ({
 						network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 						sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
@@ -3796,6 +3811,11 @@ export class Controller {
 	private createRemoteConfigAwareSessionHost(): Promise<VscodeSessionHost> {
 		return VscodeSessionHost.create({
 			mcpHub: this.mcpHub,
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+			// epoch, read from the SAME authority the runtime already owns. The
+			// consolidated Flight Recorder scopes a record to its epoch, so the
+			// shadow receipt is attributed to the epoch it was observed in.
+			currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 			beforeStartSession: () => this.ensureRemoteConfigForSessionStart(),
 			getRemoteConfigIntegration: () => this.remoteConfigCoreIntegration,
 			safeYoloCapabilitySource: () => ({
@@ -5911,6 +5931,11 @@ export class Controller {
 		if (!sessionHost) {
 			tempHost = await VscodeSessionHost.create({
 				mcpHub: this.mcpHub,
+				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+				// epoch, read from the SAME authority the runtime already owns. The
+				// consolidated Flight Recorder scopes a record to its epoch, so the
+				// shadow receipt is attributed to the epoch it was observed in.
+				currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 				safeYoloCapabilitySource: () => ({
 					network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 					sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
@@ -6203,6 +6228,11 @@ export class Controller {
 		if (!sessionHost) {
 			tempHost = await VscodeSessionHost.create({
 				mcpHub: this.mcpHub,
+				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the CURRENT execution
+				// epoch, read from the SAME authority the runtime already owns. The
+				// consolidated Flight Recorder scopes a record to its epoch, so the
+				// shadow receipt is attributed to the epoch it was observed in.
+				currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 				safeYoloCapabilitySource: () => ({
 					network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 					sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),

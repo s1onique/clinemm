@@ -41,6 +41,10 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { computeEvaluatorArtifactIdentity, type EvaluatorArtifactIdentity } from "./artifacts"
 import { invariantContractIdentity, verificationDomainIdentity } from "./invariants"
+import {
+	productionInvariantContractIdentity,
+	productionVerificationDomainIdentity,
+} from "./production"
 import { contractIdentity, type HookId } from "./transport"
 
 /** The version of the admission record format this module understands. */
@@ -108,6 +112,15 @@ export interface AdmissionRecord {
 /** Why an admission was refused. The values are NOT interchangeable. */
 export type AdmissionRejectionReason =
 	| "no_admission_record"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the registry itself is
+	 * not in a trustworthy state, so nothing in it is admitted.
+	 *
+	 * A corrupted record file is refused rather than SKIPPED. Skipping it
+	 * would let a mangled revocation disappear: the operator's intent to
+	 * withdraw a policy would fail OPEN.
+	 */
+	| "registry_corrupt"
 	| "record_digest_mismatch"
 	| "not_approved"
 	| "hook_mismatch"
@@ -186,6 +199,27 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
  * approval flow can mint records with the same canonical form the host
  * verifies.
  */
+/**
+ * The verification domain of a hook.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2): the production hook is
+ * verified over the PRODUCTION domain (the real seam's observables), and
+ * the predecessor's synthetic hook keeps its own domain. The two are never
+ * interchanged.
+ */
+export const verificationDomainIdentityFor = (hook: HookId): string =>
+	hook === "compactionProduction" ? productionVerificationDomainIdentity() : verificationDomainIdentity()
+
+/**
+ * The invariant contract of a hook.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2): the production hook's
+ * invariant is the PRODUCTION invariant (no policy can defer a mandatory
+ * production compaction), not the synthetic predecessor's.
+ */
+export const invariantContractIdentityFor = (hook: HookId): string =>
+	hook === "compactionProduction" ? productionInvariantContractIdentity() : invariantContractIdentity()
+
 export const createAdmissionRecord = (input: {
 	source: string
 	hook: HookId
@@ -208,9 +242,9 @@ export const createAdmissionRecord = (input: {
 		evaluatorArtifactDigest: artifact.closureDigest,
 		enabledFunctions: [...ENABLED_CEL_FUNCTIONS],
 		enabledFeatures: [...ENABLED_CEL_FEATURES],
-		verificationDomain: verificationDomainIdentity(),
+		verificationDomain: verificationDomainIdentityFor(input.hook),
 		verifierIdentity: input.verifierIdentity,
-		invariantContract: invariantContractIdentity(),
+		invariantContract: invariantContractIdentityFor(input.hook),
 		authority: input.authority,
 		approvalState: input.approvalState ?? "approved",
 		approvedAt: input.approvedAt ?? new Date(0).toISOString(),
@@ -219,27 +253,115 @@ export const createAdmissionRecord = (input: {
 }
 
 /**
- * Read every admission record from the operator-controlled registry.
+ * Validate the SHAPE of one admission record at runtime.
  *
- * The registry is READ-ONLY from the host's point of view: the host never
- * writes here. A record that cannot be parsed is skipped, and the host
- * refuses the policy rather than guessing at a malformed record.
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the record is validated
+ * before it is trusted, so a file that parses as JSON but does not have the
+ * shape of a record is a CORRUPTED record rather than a record with
+ * missing fields.
  */
-export const readAdmissionRegistry = (registry: AdmissionRegistry): AdmissionRecord[] => {
-	if (!existsSync(registry.root)) return []
-	const out: AdmissionRecord[] = []
+export const validateAdmissionRecordShape = (value: unknown): string | undefined => {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+		return "the record is not a JSON object"
+	}
+	const record = value as Record<string, unknown>
+	const stringField = (name: string): string | undefined =>
+		typeof record[name] === "string" ? undefined : `the field ${name} is not a string`
+	const stringArrayField = (name: string): string | undefined => {
+		const field = record[name]
+		if (!Array.isArray(field)) return `the field ${name} is not an array`
+		return field.every((entry) => typeof entry === "string")
+			? undefined
+			: `the field ${name} contains a non-string entry`
+	}
+	const requiredStrings = [
+		"recordVersion",
+		"policySourceBase64",
+		"policySourceSha256",
+		"hook",
+		"contractVersion",
+		"contractDigest",
+		"evaluatorImplementation",
+		"evaluatorArtifactDigest",
+		"verificationDomain",
+		"verifierIdentity",
+		"invariantContract",
+		"approvalState",
+		"approvedAt",
+		"recordDigest",
+	]
+	for (const name of requiredStrings) {
+		const problem = stringField(name)
+		if (problem) return problem
+	}
+	const arrays = stringArrayField("enabledFunctions") ?? stringArrayField("enabledFeatures")
+	if (arrays) return arrays
+	const authority = record.authority
+	if (typeof authority !== "object" || authority === null) return "the field authority is not an object"
+	const authorityRecord = authority as Record<string, unknown>
+	if (typeof authorityRecord.id !== "string") return "the field authority.id is not a string"
+	if (typeof authorityRecord.description !== "string") return "the field authority.description is not a string"
+	if (!["approved", "revoked", "pending"].includes(record.approvalState as string)) {
+		return "the field approvalState is not a known approval state"
+	}
+	return undefined
+}
+
+/**
+ * The result of scanning the operator-controlled registry.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the corrupted entries are
+ * reported, never silently dropped.
+ */
+export interface AdmissionRegistryScan {
+	readonly records: readonly AdmissionRecord[]
+	readonly corrupted: readonly { readonly file: string; readonly reason: string }[]
+}
+
+/**
+ * Scan every record file in the operator-controlled registry.
+ *
+ * A record that cannot be parsed, or that does not have the shape of a
+ * record, is CORRUPTED registry state. It is reported rather than skipped,
+ * so the host can fail CLOSED: skipping a mangled record would let a
+ * mangled REVOCATION fail open.
+ */
+export const scanAdmissionRegistry = (registry: AdmissionRegistry): AdmissionRegistryScan => {
+	if (!existsSync(registry.root)) return { records: [], corrupted: [] }
+	const records: AdmissionRecord[] = []
+	const corrupted: { file: string; reason: string }[] = []
 	for (const name of readdirSync(registry.root).sort()) {
 		if (!name.endsWith(".json")) continue
 		const path = join(registry.root, name)
+		let parsed: unknown
 		try {
-			const parsed = JSON.parse(readFileSync(path, "utf8")) as AdmissionRecord
-			if (parsed && typeof parsed === "object") out.push(parsed)
-		} catch {
-			// A malformed record is simply not an admission.
+			parsed = JSON.parse(readFileSync(path, "utf8"))
+		} catch (error) {
+			corrupted.push({ file: name, reason: `the record could not be parsed: ${String(error)}` })
+			continue
 		}
+		const shapeProblem = validateAdmissionRecordShape(parsed)
+		if (shapeProblem) {
+			corrupted.push({ file: name, reason: shapeProblem })
+			continue
+		}
+		records.push(parsed as AdmissionRecord)
 	}
-	return out
+	return { records, corrupted }
 }
+
+/**
+ * Read every admission record from the operator-controlled registry.
+ *
+ * The registry is READ-ONLY from the host's point of view: the host never
+ * writes here.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): the corrupted entries are
+ * NOT hidden from the caller. `verifyAdmission` refuses the whole registry
+ * when it finds any, so a corrupted record can never fail open.
+ */
+export const readAdmissionRegistry = (registry: AdmissionRegistry): readonly AdmissionRecord[] =>
+	scanAdmissionRegistry(registry).records
 
 /**
  * Resolve EVERY admission record for a policy's source bytes.
@@ -317,6 +439,21 @@ export const verifyAdmission = (
 		invariantContract: string
 	},
 ): AdmissionVerdict => {
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W1.3): FAIL CLOSED on a
+	// corrupted registry. A record file that cannot be parsed, or that does
+	// not have the shape of a record, means the registry is not a
+	// trustworthy statement space. Skipping such a file would let a
+	// mangled REVOCATION fail open, so the whole registry is refused.
+	const scan = scanAdmissionRegistry(registry)
+	if (scan.corrupted.length > 0) {
+		return {
+			admitted: false,
+			reason: "registry_corrupt",
+			detail: scan.corrupted
+				.map((entry) => `${entry.file}: ${entry.reason}`)
+				.join("; "),
+		}
+	}
 	const matching = loadAdmissionRecords(registry, source, hook)
 	if (matching.length === 0) {
 		return {

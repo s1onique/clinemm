@@ -1,0 +1,57 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W1.2 executable identity",
+  "summary": {
+    "total": 3,
+    "pass": 3,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W1.2-A",
+      "property": "an actual worker-file replacement after host construction is refused and the substituted bytes never execute",
+      "status": "PASS",
+      "boundary": "TrustedPolicyHost.observe (live artefact identity + transport spawn check)",
+      "evidence": "the worker file was rewritten on disk to report DEFER for every policy",
+      "detail": {
+        "beforeDisposition": "CANDIDATE_OBSERVED",
+        "beforeCandidate": "COMPACT",
+        "afterDisposition": "REJECTED_AT_ADMISSION",
+        "afterDecision": "COMPACT",
+        "afterCandidate": null,
+        "afterReason": "record 76ae3cb1cb8c, live aeeb73748271",
+        "refused": true,
+        "substitutedDidNotExecute": true
+      }
+    },
+    {
+      "id": "W1.2-B",
+      "property": "the predecessor implementation executes the substituted bytes after an actual artefact replacement",
+      "status": "PASS",
+      "boundary": "predecessor TrustedPolicyHost.decide (copied entry-HEAD sources)",
+      "evidence": "the worker file was rewritten on disk to report DEFER for every policy",
+      "detail": {
+        "decisionDisposition": "FALLBACK_INVARIANT_VIOLATION",
+        "decisionCandidate": "DEFER",
+        "decisionDecision": "USE_DEFAULT",
+        "substitutedExecuted": true
+      }
+    },
+    {
+      "id": "W1.2-C",
+      "property": "the transport refuses to spawn worker bytes that differ from the admitted identity",
+      "status": "PASS",
+      "boundary": "BoundedEvaluatorTransport.evaluate (spawn-time byte check)",
+      "evidence": "the worker file was rewritten on disk after the expected digest was bound",
+      "detail": {
+        "outcomeKind": "FAILURE",
+        "reason": "evaluator_artifact_changed",
+        "detail": "the worker script bytes changed: admitted 8d59f0507489, on disk b750565bbe47",
+        "childrenStarted": 0,
+        "refused": true,
+        "protectionClass": "ACCIDENTAL_CHANGE_DETECTION",
+        "notClaimed": "ADVERSARIAL_SAME_USER_FILESYSTEM_PROTECTION"
+      }
+    }
+  ]
+}
