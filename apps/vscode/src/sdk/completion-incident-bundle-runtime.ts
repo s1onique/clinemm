@@ -67,10 +67,7 @@ import {
 	isCompletionIncidentFlightRecorderEnabled,
 } from "@shared/completion-incident-flight-recorder"
 import { getTurnStateWriterProvenanceRecords } from "@shared/turn-state-writer-provenance"
-import {
-	getLatestObservationCapacityDiagnosticSnapshot,
-	getLiveObservationCapacityDiagnosticSnapshot,
-} from "./background-notify-coordinator"
+import { getLiveObservationCapacityDiagnosticSnapshot } from "./background-notify-coordinator"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
 import { getTaskHeaderSelectorInputRecords } from "./task-header-selector-input-capture"
 
@@ -577,7 +574,15 @@ export async function dumpCompletionIncidentBundle(
 	// production the file carried `unavailable` even though the
 	// coordinator held the authoritative state. When there is no live
 	// coordinator the state is explicitly reported as unavailable.
-	const capacitySnapshot = getLiveObservationCapacityDiagnosticSnapshot() ?? getLatestObservationCapacityDiagnosticSnapshot()
+	//
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1 residue):
+	// there is NO historical fallback. A snapshot published by an earlier
+	// (possibly already disposed) coordinator describes a state that is no
+	// longer authoritative, so reporting it as if it were current would
+	// misreport capacity and recovery state to the operator. When the live
+	// coordinator is gone the export reports `unavailable`, exactly as the
+	// documented fallback semantics require.
+	const capacitySnapshot = getLiveObservationCapacityDiagnosticSnapshot()
 	const capacityFile = "observation-capacity.json"
 	await writeFile(
 		join(bundleDir, capacityFile),

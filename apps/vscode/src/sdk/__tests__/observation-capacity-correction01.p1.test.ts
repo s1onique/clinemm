@@ -376,4 +376,37 @@ describe("ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 / W4 P1", ()
 		expect(exported.recovery?.progressRevision).toBe(live.recovery.progressRevision)
 		expect(exported.recovery?.recoveryRevision).toBe(live.recovery.recoveryRevision)
 	})
+
+	it("P1.14: the export reports unavailable when there is NO live coordinator", async () => {
+		// The predecessor fell back to the last PUBLISHED snapshot, so a
+		// DISPOSED coordinator's historical state was reported as if it
+		// were current. The export must report `unavailable` instead.
+		//
+		// DISCRIMINATOR: a snapshot WAS published by the coordinator below
+		// (limit 5, used 1) before it was disposed. An export that falls
+		// back to the published snapshot would report 5 / 1; the export
+		// must report `unavailable` because no live coordinator exists.
+		const c = newCoordinator({ maxObservationCapacity: 5 })
+		admitNotify(c, "J-1")
+		// Publishing happens as a side effect of the diagnostic snapshot.
+		expect(c.diagnosticObservationCapacitySnapshot().capacity.limit).toBe(5)
+		expect(getLatestObservationCapacityDiagnosticSnapshot()).toBeDefined()
+
+		c.dispose()
+
+		const root = mkdtempSync(join(tmpdir(), "capacity-export-unavailable-"))
+		const bundleDir = await dumpCompletionIncidentBundle(
+			{ globalStorageUri: { fsPath: root } },
+			{ extensionVersion: "test", sourceCommit: undefined, captureProfiles: ["test"] },
+		)
+		const exported = JSON.parse(readFileSync(join(bundleDir, "observation-capacity.json"), "utf8")) as {
+			status?: string
+			reason?: string
+			capacity?: { limit?: number; used?: number }
+		}
+		expect(exported.status).toBe("unavailable")
+		expect(exported.reason).toBe("no_live_observation_capacity_coordinator")
+		// The stale historical state is NOT reported as current.
+		expect(exported.capacity).toBeUndefined()
+	})
 })
