@@ -1,0 +1,13 @@
+// ACT-CLINEMM-HEP-FOUNDATION-01 — CEL policy, workload A (scalar decision).
+// Input binding: `h` is the fixture input record.
+// Output: one of "COMPACT", "DEFER", "USE_DEFAULT".
+//
+// Semantics (identical to the Dhall and CUE policies):
+//   - no measurement available          -> USE_DEFAULT
+//   - measurement available, no pressure -> USE_DEFAULT
+//   - pressure high, no experiment       -> COMPACT
+//   - pressure high, experiment, boundary -> COMPACT
+//   - pressure high, experiment, mid-boundary -> DEFER
+h.measurementAvailable && h.pressureHigh
+  ? (h.experimentActive ? (h.atWorkBoundary ? "COMPACT" : "DEFER") : "COMPACT")
+  : "USE_DEFAULT"

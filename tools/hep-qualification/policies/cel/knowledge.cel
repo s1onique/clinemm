@@ -1,0 +1,7 @@
+// ACT-CLINEMM-HEP-FOUNDATION-01 — CEL policy, workload B (knowledge retrieval).
+// Input binding: `h` is the fixture input record.
+// Output: an array of qualifying record identities, in input order.
+//
+// A record qualifies when relevant AND verified AND applicable. Duplicate
+// identities are preserved: the policy does not deduplicate.
+h.records.filter(r, r.relevant && r.verified && r.applicable).map(r, r.id)

@@ -1,0 +1,10 @@
+// ACT-CLINEMM-HEP-FOUNDATION-01 — CEL policy, workload C (TWL scheduling).
+// Input binding: `h` is the fixture input record.
+// Output: {status: "RECOMMEND", id: <id>} or {status: "ABSTAIN"}.
+//
+// An item is eligible when not completed, not blocked and prerequisites met.
+// The FIRST eligible item in input order is recommended (deterministic
+// tie-breaking). The policy never performs a ledger transition.
+size(h.items.filter(i, !i.completed && !i.blocked && i.prerequisitesMet)) > 0
+  ? {"status": "RECOMMEND", "id": h.items.filter(i, !i.completed && !i.blocked && i.prerequisitesMet)[0].id}
+  : {"status": "ABSTAIN"}
