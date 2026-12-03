@@ -1,0 +1,214 @@
+{
+  "act": "ACT-CLINEMM-HEP-TRUSTED-POLICY-HOST-01",
+  "phase": "W1",
+  "subject": "sdk/packages/policy-host (promoted boundary)",
+  "evaluator": "@marcbachmann/cel-js@8.0.0",
+  "runtime": "/opt/homebrew/bin/node",
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0
+  },
+  "witnesses": [
+    {
+      "id": "W1-01",
+      "property": "a valid policy is admitted and evaluated to the expected decision",
+      "status": "PASS",
+      "boundary": "child_process_worker",
+      "evidence": "admitted and evaluated in a bounded child",
+      "detail": {
+        "compiled": "ADMITTED",
+        "outputType": "string",
+        "decision": "COMPACT",
+        "evaluatorMs": 1.251334,
+        "hostVisibleMs": 88.542
+      }
+    },
+    {
+      "id": "W1-02",
+      "property": "an undeclared field reference is refused at admission",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the static type check refused the policy",
+      "detail": {
+        "kind": "REJECTED",
+        "detail": "No such key: notDeclaredField\n\n>    1 | h.notDeclaredField ? \"COMPACT\" : \"USE_DEFAULT\"\n           ^"
+      }
+    },
+    {
+      "id": "W1-03",
+      "property": "a declared-output-type mismatch is refused at admission",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the inferred type did not match the declared output type",
+      "detail": {
+        "kind": "REJECTED",
+        "reason": "output_invalid",
+        "inferred": "bool"
+      }
+    },
+    {
+      "id": "W1-04",
+      "property": "a pathological compilation is terminated by the enforced budget",
+      "status": "PASS",
+      "boundary": "child_process_worker",
+      "evidence": "the compile was refused",
+      "detail": {
+        "kind": "REJECTED",
+        "reason": "evaluator_error",
+        "elapsedMs": 89.89654100000001,
+        "childExited": true
+      }
+    },
+    {
+      "id": "W1-05",
+      "property": "the evaluation budget is enforced against a running evaluation",
+      "status": "PASS",
+      "boundary": "child_process_worker",
+      "evidence": "the policy admitted, the evaluation began, and the budget was enforced against it",
+      "detail": {
+        "admitted": true,
+        "kind": "FAILURE",
+        "reason": "evaluation_budget_exhausted",
+        "evaluationStarted": true,
+        "budgetEnforced": true,
+        "hostVisibleMs": 203.94662500000004,
+        "childExited": true
+      }
+    },
+    {
+      "id": "W1-06",
+      "property": "an input outside the closed schema is refused",
+      "status": "PASS",
+      "boundary": "host_input_validation",
+      "evidence": "the closed schema refused the input",
+      "detail": {
+        "kind": "FAILURE",
+        "reason": "input_rejected",
+        "detail": "unknown_input_field: extra"
+      }
+    },
+    {
+      "id": "W1-07",
+      "property": "a runtime output outside the declared output type is refused",
+      "status": "PASS",
+      "boundary": "host_output_validation",
+      "evidence": "the strict runtime output check refused the value",
+      "detail": {
+        "kind": "FAILURE",
+        "reason": "output_invalid",
+        "detail": "invalid_input_type: output \"NOT_A_DECISION\" is not one of COMPACT, DEFER, USE_DEFAULT"
+      }
+    },
+    {
+      "id": "W1-08",
+      "property": "the policy source size limit is enforced before any child is started",
+      "status": "PASS",
+      "boundary": "host_preflight",
+      "evidence": "the source was refused",
+      "detail": {
+        "kind": "REJECTED",
+        "reason": "source_too_large"
+      }
+    },
+    {
+      "id": "W1-09",
+      "property": "the number of concurrent evaluator children is bounded",
+      "status": "PASS",
+      "boundary": "host_preflight",
+      "evidence": "a second concurrent child was refused",
+      "detail": {
+        "outcomes": [
+          "ADMITTED",
+          "concurrency_limit_exceeded"
+        ]
+      }
+    },
+    {
+      "id": "W1-10",
+      "property": "every evaluator child is reaped",
+      "status": "PASS",
+      "boundary": "child_process_worker",
+      "evidence": "no evaluator child is alive",
+      "detail": {
+        "children": 8,
+        "allExited": true,
+        "allGone": true
+      }
+    },
+    {
+      "id": "W1-11",
+      "property": "the host stays responsive during an evaluation",
+      "status": "PASS",
+      "boundary": "host_event_loop",
+      "evidence": "no timer tick exceeded the responsiveness budget",
+      "detail": {
+        "ticks": 18,
+        "largestStallMs": 5.64
+      }
+    },
+    {
+      "id": "W1-12",
+      "property": "the evaluator heap cap is enforced against a retained-heap allocation",
+      "status": "PASS",
+      "boundary": "child_process_worker",
+      "evidence": "the violating child aborted on the heap cap while the control exited cleanly",
+      "detail": {
+        "violatingExitCode": null,
+        "controlExitCode": 0,
+        "failureCause": "JavaScript heap out of memory",
+        "cappedHeapLimitMiB": 0,
+        "defaultHeapLimitMiB": 0,
+        "classification": {
+          "established": "The evaluator child's JavaScript OLD-SPACE heap is bounded and the bound is ENFORCED: a retained-heap allocation beyond the cap aborts the child, while the discriminating control under the same cap and the same flag exits cleanly.",
+          "notEstablished": "This is NOT an RSS limit and NOT an OS capability isolation: the V8 old-space cap bounds the JavaScript heap only, and the child still runs as the same user with that user's filesystem and network reach."
+        }
+      }
+    },
+    {
+      "id": "W1-13",
+      "property": "the evaluator artefact identity covers the whole participating closure",
+      "status": "PASS",
+      "boundary": "admission_identity",
+      "evidence": "the closure digest covers every participating module",
+      "detail": {
+        "implementation": "@marcbachmann/cel-js@8.0.0",
+        "closureDigest": "c37954ea4cbca142ce73edc78ceb3818b3d73e5e75593542c9eb9f72c42de1f9",
+        "closureEntries": 25,
+        "sample": [
+          {
+            "path": "cel/LICENSE",
+            "sha256": "4b70ef5f828132a9ac1c550d40e2144b93fe361f92f4c2c1ed29985fb0611694",
+            "bytes": 1070
+          },
+          {
+            "path": "cel/README.md",
+            "sha256": "ae558615e8962339a45a7dcebde25708925a0160d023e068a8e4206e5822b007",
+            "bytes": 27504
+          },
+          {
+            "path": "cel/bin/cel-evaluate.js",
+            "sha256": "2a35a3a2171c1d45953352ab82b92f27791daf491db9c521dd79afbac4f8aae5",
+            "bytes": 1003
+          },
+          {
+            "path": "cel/lib/errors.js",
+            "sha256": "b91118f45f2f52a7162698a5b7bf973051c035af3e9012b9e7df422f15f16de9",
+            "bytes": 3412
+          }
+        ]
+      }
+    },
+    {
+      "id": "W1-14",
+      "property": "a disposed transport refuses further work and orphans nothing",
+      "status": "PASS",
+      "boundary": "host_lifecycle",
+      "evidence": "the disposed transport refused the call",
+      "detail": {
+        "kind": "REJECTED",
+        "reason": "cancelled"
+      }
+    }
+  ]
+}

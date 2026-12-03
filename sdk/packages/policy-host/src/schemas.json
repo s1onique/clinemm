@@ -1,0 +1,13 @@
+{
+	"compaction": {
+		"types": {},
+		"variable": {
+			"measurementAvailable": "bool",
+			"pressureHigh": "bool",
+			"experimentActive": "bool",
+			"atWorkBoundary": "bool"
+		},
+		"outputType": "string",
+		"outputEnum": ["COMPACT", "DEFER", "USE_DEFAULT"]
+	}
+}
