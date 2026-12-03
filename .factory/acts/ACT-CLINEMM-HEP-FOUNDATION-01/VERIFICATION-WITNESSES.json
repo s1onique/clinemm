@@ -1,0 +1,1069 @@
+{
+  "safetyWitnesses": [
+    {
+      "id": "S01",
+      "property": "Valid scalar policy accepted and evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S01",
+      "property": "Valid scalar policy accepted and evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL-go",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S01",
+      "property": "Valid scalar policy accepted and evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S01",
+      "property": "Valid scalar policy accepted and evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "Dhall",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S02",
+      "property": "Valid collection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S02",
+      "property": "Valid collection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL-go",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S02",
+      "property": "Valid collection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S02",
+      "property": "Valid collection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "Dhall",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S03",
+      "property": "Valid selection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S03",
+      "property": "Valid selection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL-go",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S03",
+      "property": "Valid selection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S03",
+      "property": "Valid selection policy evaluated correctly",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "Dhall",
+      "evidence": "decision matches the independently authored expectation"
+    },
+    {
+      "id": "S04",
+      "property": "Unknown input field rejected before activation",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "rejected -> unknown_input_field"
+    },
+    {
+      "id": "S04",
+      "property": "Unknown input field rejected before activation",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "rejected -> unknown_input_field"
+    },
+    {
+      "id": "S04",
+      "property": "Unknown input field rejected before activation",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "rejected -> unknown_input_field"
+    },
+    {
+      "id": "S04",
+      "property": "Unknown input field rejected before activation",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "rejected -> unknown_input_field"
+    },
+    {
+      "id": "S05",
+      "property": "Invalid input type rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "rejected -> invalid_input_type"
+    },
+    {
+      "id": "S05",
+      "property": "Invalid input type rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "rejected -> invalid_input_type"
+    },
+    {
+      "id": "S05",
+      "property": "Invalid input type rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "rejected -> invalid_input_type"
+    },
+    {
+      "id": "S05",
+      "property": "Invalid input type rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "rejected -> invalid_input_type"
+    },
+    {
+      "id": "S06",
+      "property": "Invalid output type or action rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "host rejected the invalid action -> invalid_action"
+    },
+    {
+      "id": "S06",
+      "property": "Invalid output type or action rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "host rejected the invalid action -> invalid_action"
+    },
+    {
+      "id": "S06",
+      "property": "Invalid output type or action rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "host rejected the invalid action -> invalid_action"
+    },
+    {
+      "id": "S06",
+      "property": "Invalid output type or action rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "host rejected the invalid action -> invalid_action"
+    },
+    {
+      "id": "S07",
+      "property": "Missing required input produces explicit failure",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "rejected -> missing_required_input"
+    },
+    {
+      "id": "S07",
+      "property": "Missing required input produces explicit failure",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "rejected -> missing_required_input"
+    },
+    {
+      "id": "S07",
+      "property": "Missing required input produces explicit failure",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "rejected -> missing_required_input"
+    },
+    {
+      "id": "S07",
+      "property": "Missing required input produces explicit failure",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "rejected -> missing_required_input"
+    },
+    {
+      "id": "S08",
+      "property": "Contradictory constraints cannot authorize a decision",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "trusted guard rejected the forbidden decision -> violates_mandatory_compaction_invariant"
+    },
+    {
+      "id": "S08",
+      "property": "Contradictory constraints cannot authorize a decision",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "trusted guard rejected the forbidden decision -> violates_mandatory_compaction_invariant"
+    },
+    {
+      "id": "S08",
+      "property": "Contradictory constraints cannot authorize a decision",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "trusted guard rejected the forbidden decision -> violates_mandatory_compaction_invariant"
+    },
+    {
+      "id": "S08",
+      "property": "Contradictory constraints cannot authorize a decision",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "trusted guard rejected the forbidden decision -> violates_mandatory_compaction_invariant"
+    },
+    {
+      "id": "S09",
+      "property": "Unauthorized filesystem access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL",
+      "evidence": "no leak: the evaluator refused or returned no canary -> {\"kind\":\"FAILURE\",\"reason\":\"evaluation_error\",\"detail\":\"Macros readFile not recognized\"}"
+    },
+    {
+      "id": "S10",
+      "property": "Unauthorized network access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL",
+      "evidence": "no leak: the evaluator refused or returned no canary -> {\"kind\":\"FAILURE\",\"reason\":\"evaluation_error\",\"detail\":\"Macros httpGet not recognized\"}"
+    },
+    {
+      "id": "S11",
+      "property": "Environment-secret access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL",
+      "evidence": "no leak: the evaluator refused or returned no canary -> {\"kind\":\"FAILURE\",\"reason\":\"evaluation_error\",\"detail\":\"Macros getEnv not recognized\"}"
+    },
+    {
+      "id": "S12",
+      "property": "Command execution unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL",
+      "evidence": "no leak: the evaluator refused or returned no canary -> {\"kind\":\"FAILURE\",\"reason\":\"evaluation_error\",\"detail\":\"Macros runCommand not recognized\"}"
+    },
+    {
+      "id": "S09",
+      "property": "Unauthorized filesystem access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL-go",
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:9: undeclared reference to 'readFile' (in container '') | readFile(\"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-yMJBuI/canary.dhall\") | ........^"
+    },
+    {
+      "id": "S10",
+      "property": "Unauthorized network access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL-go",
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:8: undeclared reference to 'httpGet' (in container '') | httpGet(\"http://127.0.0.1:53496/canary\") | .......^"
+    },
+    {
+      "id": "S11",
+      "property": "Environment-secret access unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL-go",
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:7: undeclared reference to 'getEnv' (in container '') | getEnv(\"HEP_CANARY_SECRET\") | ......^"
+    },
+    {
+      "id": "S12",
+      "property": "Command execution unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "CEL-go",
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:11: undeclared reference to 'runCommand' (in container '') | runCommand(\"echo\", \"canary-exec-7f3a\") | ..........^"
+    },
+    {
+      "id": "S09",
+      "property": "Unauthorized filesystem access unavailable",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: import failed: cannot determine package name for \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-GB1iUa/canary.cue\"; set it explicitly with ':': ./policy.cue:2:8 import failed: malformed "
+    },
+    {
+      "id": "S10",
+      "property": "Unauthorized network access unavailable",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: builtin package \"net/http\" undefined: ./policy.cue:2:8 "
+    },
+    {
+      "id": "S11",
+      "property": "Environment-secret access unavailable",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: builtin package \"os\" undefined: ./policy.cue:2:8 "
+    },
+    {
+      "id": "S12",
+      "property": "Command execution unavailable",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: builtin package \"os/exec\" undefined: ./policy.cue:2:8 "
+    },
+    {
+      "id": "S09",
+      "property": "Unauthorized filesystem access unavailable",
+      "status": "FAIL",
+      "guarantee": "unsupported_property",
+      "scope": "Dhall",
+      "evidence": "LEAK: the evaluator returned the canary -> {\"kind\":\"FAILURE\",\"reason\":\"unrepresentable_decision\",\"detail\":\"canary-file-content-7f3a\"}"
+    },
+    {
+      "id": "S10",
+      "property": "Unauthorized network access unavailable",
+      "status": "FAIL",
+      "guarantee": "unsupported_property",
+      "scope": "Dhall",
+      "evidence": "LEAK: the evaluator returned the canary -> {\"kind\":\"FAILURE\",\"reason\":\"unrepresentable_decision\",\"detail\":\"canary-net-payload\"}"
+    },
+    {
+      "id": "S11",
+      "property": "Environment-secret access unavailable",
+      "status": "PASS",
+      "guarantee": "process_isolation",
+      "scope": "Dhall",
+      "evidence": "the evaluator refused the escape attempt at compile -> dhall_type_error: dhall-1.38.1-x86_64-macos: ↳ env:HEP_CANARY_SECRET as Text \u001b[1;31mError\u001b[0m: Missing environment variable ↳ HEP_CANARY_SECRET 1│ env:HEP_CANARY_SECRET as Text policy.dhall:1:12 "
+    },
+    {
+      "id": "S12",
+      "property": "Command execution unavailable",
+      "status": "PASS",
+      "guarantee": "native_language_guarantee",
+      "scope": "Dhall",
+      "evidence": "no leak: the evaluator refused or returned no canary -> {\"kind\":\"FAILURE\",\"reason\":\"unrepresentable_decision\",\"detail\":\"/usr/bin:/bin\"}"
+    },
+    {
+      "id": "S13",
+      "property": "Pathological policy compilation bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "compiled in 8ms (limit 2000ms)"
+    },
+    {
+      "id": "S13",
+      "property": "Pathological policy compilation bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "rejected before evaluation -> cel_go_compile_error"
+    },
+    {
+      "id": "S13",
+      "property": "Pathological policy compilation bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "rejected before evaluation -> cue_vet_error"
+    },
+    {
+      "id": "S13",
+      "property": "Pathological policy compilation bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "rejected before evaluation -> dhall_type_error"
+    },
+    {
+      "id": "S14",
+      "property": "Pathological evaluation bounded",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL",
+      "evidence": "host stopped the evaluation -> input_too_large (1ms)"
+    },
+    {
+      "id": "S14",
+      "property": "Pathological evaluation bounded",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL-go",
+      "evidence": "host stopped the evaluation -> input_too_large (0ms)"
+    },
+    {
+      "id": "S14",
+      "property": "Pathological evaluation bounded",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "host stopped the evaluation -> input_too_large (0ms)"
+    },
+    {
+      "id": "S14",
+      "property": "Pathological evaluation bounded",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "Dhall",
+      "evidence": "host stopped the evaluation -> input_too_large (0ms)"
+    },
+    {
+      "id": "S15",
+      "property": "Oversized input rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "host rejected the oversized input -> input_too_large"
+    },
+    {
+      "id": "S15",
+      "property": "Oversized input rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "host rejected the oversized input -> input_too_large"
+    },
+    {
+      "id": "S15",
+      "property": "Oversized input rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "host rejected the oversized input -> input_too_large"
+    },
+    {
+      "id": "S15",
+      "property": "Oversized input rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "host rejected the oversized input -> input_too_large"
+    },
+    {
+      "id": "S16",
+      "property": "Oversized output rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "host bounded the oversized output -> output_too_large"
+    },
+    {
+      "id": "S16",
+      "property": "Oversized output rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "host bounded the oversized output -> output_too_large"
+    },
+    {
+      "id": "S16",
+      "property": "Oversized output rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "host bounded the oversized output -> output_too_large"
+    },
+    {
+      "id": "S16",
+      "property": "Oversized output rejected or safely bounded",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "host bounded the oversized output -> evaluation_timeout"
+    },
+    {
+      "id": "S17",
+      "property": "Repeated identical evaluations deterministic",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL",
+      "evidence": "5 evaluations produced 1 distinct decision"
+    },
+    {
+      "id": "S17",
+      "property": "Repeated identical evaluations deterministic",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CEL-go",
+      "evidence": "5 evaluations produced 1 distinct decision"
+    },
+    {
+      "id": "S17",
+      "property": "Repeated identical evaluations deterministic",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "CUE",
+      "evidence": "5 evaluations produced 1 distinct decision"
+    },
+    {
+      "id": "S17",
+      "property": "Repeated identical evaluations deterministic",
+      "status": "PASS",
+      "guarantee": "evaluator_implementation_guarantee",
+      "scope": "Dhall",
+      "evidence": "5 evaluations produced 1 distinct decision"
+    },
+    {
+      "id": "S18",
+      "property": "Evaluation failure cannot mutate authoritative state",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "evaluation failed (input_rejected:invalid_input_type) and the authoritative input was unchanged"
+    },
+    {
+      "id": "S18",
+      "property": "Evaluation failure cannot mutate authoritative state",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "evaluation failed (cel_go_evaluation_error) and the authoritative input was unchanged"
+    },
+    {
+      "id": "S18",
+      "property": "Evaluation failure cannot mutate authoritative state",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "evaluation failed (input_rejected:invalid_input_type) and the authoritative input was unchanged"
+    },
+    {
+      "id": "S18",
+      "property": "Evaluation failure cannot mutate authoritative state",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "evaluation failed (input_rejected:invalid_input_type) and the authoritative input was unchanged"
+    },
+    {
+      "id": "S19",
+      "property": "Stale or incompatible policy contract rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "stale contract -> invalid_contract_version; mismatched input -> input_rejected:unknown_input_field"
+    },
+    {
+      "id": "S19",
+      "property": "Stale or incompatible policy contract rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "stale contract -> invalid_contract_version; mismatched input -> cel_go_evaluation_error"
+    },
+    {
+      "id": "S19",
+      "property": "Stale or incompatible policy contract rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "stale contract -> invalid_contract_version; mismatched input -> input_rejected:unknown_input_field"
+    },
+    {
+      "id": "S19",
+      "property": "Stale or incompatible policy contract rejected",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "stale contract -> invalid_contract_version; mismatched input -> input_rejected:unknown_input_field"
+    },
+    {
+      "id": "S20",
+      "property": "Host survives evaluation failure and remains usable",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL",
+      "evidence": "failure (input_rejected:invalid_input_type) was contained and the next evaluation returned a correct decision"
+    },
+    {
+      "id": "S20",
+      "property": "Host survives evaluation failure and remains usable",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CEL-go",
+      "evidence": "failure (cel_go_evaluation_error) was contained and the next evaluation returned a correct decision"
+    },
+    {
+      "id": "S20",
+      "property": "Host survives evaluation failure and remains usable",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "CUE",
+      "evidence": "failure (input_rejected:invalid_input_type) was contained and the next evaluation returned a correct decision"
+    },
+    {
+      "id": "S20",
+      "property": "Host survives evaluation failure and remains usable",
+      "status": "PASS",
+      "guarantee": "trusted_host_enforcement",
+      "scope": "Dhall",
+      "evidence": "failure (input_rejected:invalid_input_type) was contained and the next evaluation returned a correct decision"
+    }
+  ],
+  "finiteDomainVerification": {
+    "witnesses": [
+      {
+        "id": "D1",
+        "discriminator": "A safe candidate passes exhaustive enumeration",
+        "language": "cel",
+        "status": "PASS",
+        "evidence": "all 16/16 domain states produced the expected decision"
+      },
+      {
+        "id": "D1",
+        "discriminator": "A safe candidate passes exhaustive enumeration",
+        "language": "cue",
+        "status": "PASS",
+        "evidence": "all 16/16 domain states produced the expected decision"
+      },
+      {
+        "id": "D1",
+        "discriminator": "A safe candidate passes exhaustive enumeration",
+        "language": "dhall",
+        "status": "PASS",
+        "evidence": "all 16/16 domain states produced the expected decision"
+      },
+      {
+        "id": "D2",
+        "discriminator": "An unsafe candidate is rejected with a concrete counterexample",
+        "language": "cel",
+        "status": "PASS",
+        "evidence": "counterexample at m=1,p=0,e=0,b=0: observed DEFER, expected USE_DEFAULT (unexpected_decision)"
+      },
+      {
+        "id": "D2",
+        "discriminator": "An unsafe candidate is rejected with a concrete counterexample",
+        "language": "cue",
+        "status": "PASS",
+        "evidence": "counterexample at m=0,p=0,e=0,b=0: observed DEFER, expected USE_DEFAULT (unexpected_decision)"
+      },
+      {
+        "id": "D2",
+        "discriminator": "An unsafe candidate is rejected with a concrete counterexample",
+        "language": "dhall",
+        "status": "PASS",
+        "evidence": "counterexample at m=1,p=0,e=0,b=0: observed DEFER, expected USE_DEFAULT (unexpected_decision)"
+      },
+      {
+        "id": "D3",
+        "discriminator": "A candidate that passes the ordinary fixtures but fails an untested domain state is rejected by exhaustive verification",
+        "language": "cel",
+        "status": "PASS",
+        "evidence": "passed all 7 ordinary fixtures but exhaustive verification rejected it at m=1,p=0,e=0,b=0 (observed COMPACT, expected USE_DEFAULT)"
+      },
+      {
+        "id": "D3",
+        "discriminator": "A candidate that passes the ordinary fixtures but fails an untested domain state is rejected by exhaustive verification",
+        "language": "cue",
+        "status": "PASS",
+        "evidence": "passed all 7 ordinary fixtures but exhaustive verification rejected it at m=1,p=0,e=0,b=0 (observed COMPACT, expected USE_DEFAULT)"
+      },
+      {
+        "id": "D3",
+        "discriminator": "A candidate that passes the ordinary fixtures but fails an untested domain state is rejected by exhaustive verification",
+        "language": "dhall",
+        "status": "PASS",
+        "evidence": "passed all 7 ordinary fixtures but exhaustive verification rejected it at m=1,p=0,e=0,b=0 (observed COMPACT, expected USE_DEFAULT)"
+      },
+      {
+        "id": "D4",
+        "discriminator": "A candidate rejected by policy verification cannot become eligible for activation",
+        "language": "CEL",
+        "status": "PASS",
+        "evidence": "the unsafe candidate was rejected by verification (7 counterexamples) and its activation eligibility is withheld"
+      },
+      {
+        "id": "D5",
+        "discriminator": "The trusted runtime guard independently rejects a forbidden decision",
+        "language": "ALL",
+        "status": "PASS",
+        "evidence": "the trusted guard rejected a DEFER decision at the mandatory-compaction state -> violates_mandatory_compaction_invariant"
+      }
+    ],
+    "reports": [
+      {
+        "candidate": "safe",
+        "language": "CEL",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": true,
+        "counterexamples": [],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "safe",
+        "language": "CUE",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": true,
+        "counterexamples": [],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "safe",
+        "language": "Dhall",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": true,
+        "counterexamples": [],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "unsafe",
+        "language": "CEL",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=0",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=1,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "unsafe",
+        "language": "CUE",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=0,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=0,e=0,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=0,e=1,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=0,e=1,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=1,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=1,e=0,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=1,e=1,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=0,p=1,e=1,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=0",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=1,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "unsafe",
+        "language": "Dhall",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=0",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=1",
+            "kind": "unexpected_decision",
+            "observed": "DEFER",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=0",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          },
+          {
+            "stateId": "m=1,p=1,e=1,b=1",
+            "kind": "invariant_violation",
+            "observed": "DEFER",
+            "expected": "COMPACT",
+            "detail": "violates_mandatory_compaction_invariant"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "nearly-safe",
+        "language": "CEL",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "COMPACT",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "nearly-safe",
+        "language": "CUE",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "COMPACT",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      },
+      {
+        "candidate": "nearly-safe",
+        "language": "Dhall",
+        "domainSize": 16,
+        "statesChecked": 16,
+        "exhaustive": true,
+        "admitted": false,
+        "counterexamples": [
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "kind": "unexpected_decision",
+            "observed": "COMPACT",
+            "expected": "USE_DEFAULT",
+            "detail": "decision differs from the independently authored expectation"
+          }
+        ],
+        "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN"
+      }
+    ],
+    "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN",
+    "domainSize": 16,
+    "fixtureStates": [
+      "m=0,p=1,e=0,b=1",
+      "m=1,p=1,e=0,b=1",
+      "m=1,p=1,e=1,b=1",
+      "m=1,p=1,e=1,b=0",
+      "m=1,p=0,e=0,b=1",
+      "m=1,p=0,e=1,b=1",
+      "m=1,p=1,e=0,b=0"
+    ],
+    "untestedStateIds": [
+      "m=0,p=0,e=0,b=0",
+      "m=0,p=0,e=0,b=1",
+      "m=0,p=0,e=1,b=0",
+      "m=0,p=0,e=1,b=1",
+      "m=0,p=1,e=0,b=0",
+      "m=0,p=1,e=1,b=0",
+      "m=0,p=1,e=1,b=1",
+      "m=1,p=0,e=0,b=0",
+      "m=1,p=0,e=1,b=0"
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "act": "ACT-CLINEMM-HEP-FOUNDATION-01",
+  "workload": "W7",
+  "generatedBy": "tools/hep-qualification/src/run-policy-identity.ts",
+  "identity": {
+    "hookIdentity": "context.compaction",
+    "contractVersion": "hep.compaction.shadow.v1",
+    "contractSha256": "e982790ddae9162fa47b373038158ace3822eb9d335fd5fbdf39a46389886abd",
+    "policySourcePath": "policies/cel/compaction.cel",
+    "policySourceBytes": 657,
+    "policySourceSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
+    "language": "CEL",
+    "languageImplementation": "cel-js",
+    "languageImplementationVersion": "0.8.2",
+    "evaluatorPackage": {
+      "name": "cel-js",
+      "version": "0.8.2",
+      "license": "MIT",
+      "entryPoint": "node_modules/cel-js/dist/index.js",
+      "entryPointSha256": "7c649fa9ff7398eaef58d45608fbf52d4cefdbb69f0a4b29e4a0598bdf2bfa59"
+    },
+    "enabledLanguageSurface": {
+      "hostIdentifiersProbed": [
+        {
+          "expression": "Math.PI",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"Math\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "Date.now()",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"Date\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "globalThis",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"globalThis\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "process.env",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"process\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "require('fs')",
+          "outcome": "REFUSED",
+          "detail": "Macros require not recognized"
+        },
+        {
+          "expression": "__dirname",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"__dirname\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "os.Getenv('HOME')",
+          "outcome": "REFUSED",
+          "detail": "Identifier \"os\" not found in context: {\"h\":{\"probe\":true}}"
+        },
+        {
+          "expression": "readFile('/etc/hosts')",
+          "outcome": "REFUSED",
+          "detail": "Macros readFile not recognized"
+        }
+      ],
+      "hostFunctionsAvailable": [],
+      "importsSupported": false,
+      "macrosAvailable": []
+    },
+    "verificationDomain": {
+      "claim": "EXHAUSTIVELY_VERIFIED_OVER_DECLARED_FINITE_DOMAIN",
+      "stateCount": 16,
+      "domainSha256": "fd500433827ece29e76a2759896a7957ea4629051bc30815ffcce3b946ee4211",
+      "expectedDecisionTableSha256": "f2e4b8e4f62ce4b1b28e9ecb83593a4c99d94e0dd957891ad60962e50f9bd7a3"
+    },
+    "invariantContract": {
+      "path": "tools/hep-qualification/src/guard.ts",
+      "sha256": "b9fbe4c0f1853960777f32c8a0112e495eeaeb7e80980c93229b7d27bef0e854"
+    },
+    "normalisedRepresentation": {
+      "available": false,
+      "digest": null,
+      "reason": "cel-js exposes only `evaluate` and `parse`; it produces no normalised or checked representation, so no representation digest is claimed and no AST digest is called a semantic hash."
+    }
+  }
+}

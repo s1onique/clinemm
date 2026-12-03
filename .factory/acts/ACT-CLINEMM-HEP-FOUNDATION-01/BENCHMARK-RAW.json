@@ -1,0 +1,144 @@
+{
+  "act": "ACT-CLINEMM-HEP-FOUNDATION-01",
+  "workload": "W5",
+  "generatedBy": "tools/hep-qualification/src/run-benchmark.ts",
+  "methodology": {
+    "sampleCount": 25,
+    "coldInitializationSampleCount": 10,
+    "separatedCosts": [
+      "initialization: fresh process performing one complete compile+evaluate (comparable across execution models)",
+      "compile: repeated compile() on a running adapter (includes evaluator start for subprocess candidates)",
+      "evaluation: repeated evaluate() on a compiled policy in one running process"
+    ]
+  },
+  "host": {
+    "platform": "darwin-arm64",
+    "cpu": "Apple M3 Max",
+    "cpus": 16,
+    "memoryGiB": 64,
+    "os": "macOS 14.7.4 (23H420)",
+    "runtime": "bun 1.4.4"
+  },
+  "benchmarks": [
+    {
+      "language": "CEL",
+      "implementation": "cel-js",
+      "implementationVersion": "0.8.2",
+      "executionModel": "in_process",
+      "policySourceBytes": 657,
+      "compileStats": {
+        "count": 25,
+        "medianMs": 0.0950830000000451,
+        "p95Ms": 0.44874999999996135,
+        "minMs": 0.06333300000000008,
+        "maxMs": 2.2294159999999863
+      },
+      "evaluationStats": {
+        "count": 25,
+        "medianMs": 0.07558299999999463,
+        "p95Ms": 0.148666999999989,
+        "minMs": 0.055375000000026375,
+        "maxMs": 1.2533329999999978
+      },
+      "coldInitializationStats": {
+        "count": 10,
+        "medianMs": 102.38712499999997,
+        "p95Ms": 228.35237500000005,
+        "minMs": 82.9307080000001,
+        "maxMs": 228.35237500000005
+      },
+      "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
+      "notes": "compile and evaluation are in-process"
+    },
+    {
+      "language": "CEL-go",
+      "implementation": "cel-go",
+      "implementationVersion": "0.26.1",
+      "executionModel": "subprocess",
+      "policySourceBytes": 657,
+      "compileStats": {
+        "count": 25,
+        "medianMs": 5.744457999999895,
+        "p95Ms": 7.204749999999876,
+        "minMs": 4.794332999999824,
+        "maxMs": 7.9412079999999605
+      },
+      "evaluationStats": {
+        "count": 25,
+        "medianMs": 5.115291999999954,
+        "p95Ms": 7.509667000000036,
+        "minMs": 4.738875000000007,
+        "maxMs": 15.954124999999976
+      },
+      "coldInitializationStats": {
+        "count": 10,
+        "medianMs": 100.95649999999978,
+        "p95Ms": 114.13312499999984,
+        "minMs": 87.77845800000023,
+        "maxMs": 114.13312499999984
+      },
+      "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
+      "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
+    },
+    {
+      "language": "CUE",
+      "implementation": "cue-cli",
+      "implementationVersion": "cue version v0.18.0",
+      "executionModel": "subprocess",
+      "policySourceBytes": 1001,
+      "compileStats": {
+        "count": 25,
+        "medianMs": 10.96225000000004,
+        "p95Ms": 13.233666999999969,
+        "minMs": 9.547750000000178,
+        "maxMs": 17.360333999999966
+      },
+      "evaluationStats": {
+        "count": 25,
+        "medianMs": 12.8002919999999,
+        "p95Ms": 15.064832999999908,
+        "minMs": 10.91150000000016,
+        "maxMs": 28.942958999999973
+      },
+      "coldInitializationStats": {
+        "count": 10,
+        "medianMs": 158.2509170000003,
+        "p95Ms": 174.54354200000034,
+        "minMs": 137.99275000000034,
+        "maxMs": 174.54354200000034
+      },
+      "policyDigestSha256": "9fedcc7b17088a190376edd279c53f383473f24be8183f1d0b859d70752bd1a2",
+      "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
+    },
+    {
+      "language": "Dhall",
+      "implementation": "dhall-cli",
+      "implementationVersion": "1.38.1",
+      "executionModel": "subprocess",
+      "policySourceBytes": 963,
+      "compileStats": {
+        "count": 25,
+        "medianMs": 49.36308300000019,
+        "p95Ms": 67.54812500000025,
+        "minMs": 35.800500000000284,
+        "maxMs": 105.68745800000033
+      },
+      "evaluationStats": {
+        "count": 25,
+        "medianMs": 38.072166999999354,
+        "p95Ms": 45.78833300000042,
+        "minMs": 36.378874999999425,
+        "maxMs": 48.09479099999953
+      },
+      "coldInitializationStats": {
+        "count": 10,
+        "medianMs": 264.38958300000013,
+        "p95Ms": 568.6601659999997,
+        "minMs": 209.00412499999948,
+        "maxMs": 568.6601659999997
+      },
+      "policyDigestSha256": "3c9d7f563689495a3ffc2a27de5d1c41502da6c3b404a625fb67a2e911343b74",
+      "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
+    }
+  ]
+}
