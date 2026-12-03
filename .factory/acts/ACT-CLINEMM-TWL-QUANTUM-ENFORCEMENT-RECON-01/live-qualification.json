@@ -1,0 +1,66 @@
+{
+ "act": "ACT-CLINEMM-TWL-QUANTUM-ENFORCEMENT-RECON-01",
+ "workstream": "W4 live qualification",
+ "evidenceClass": "LIVE",
+ "artifactIdentity": {
+  "sessionId": "1796295431432_p5qya",
+  "sessionRoot": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm2/cline-data/sessions/1796295431432_p5qya",
+  "durableLedger": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm2/cline-data/sessions/1796295431432_p5qya.work-ledger.json",
+  "messageLog": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm2/cline-data/sessions/1796295431432_p5qya/1796295431432_p5qya.messages.json",
+  "note": "This session IS the ACT's own dogfood session. It runs the PRODUCTION extension with TWL enabled (CLINEMM_TASK_WORK_LEDGER=1) against the PRODUCTION compiled Elm kernel and the PRODUCTION session-host round feed. No instrumentation was added, and no capture amendment was introduced: every observation below is read from the artifacts the production code already writes."
+ },
+ "observationCoverage": {
+  "roundAdmission": "OBSERVABLE - chargedRoundIds carry the runtime turn ordinal (`<session>:rev<n>:run:<runId>:turn:<n>`), so each charged round is identifiable by canonical identity.",
+  "roundCharging": "OBSERVABLE - chargedRoundIds per item, plus the durable snapshot's quantum {roundsUsed, roundLimit}.",
+  "quantumExhaustion": "OBSERVABLE - the kernel's own committed disposition is observable: the live tool result at the boundary states that the item \"released the execution quantum\" and that the objective is now owed by the items it scoped, and the allocation structure below shows the 8-round boundary followed by a legal re-selection.",
+  "yieldOrAlternativeDisposition": "OBSERVABLE - item.yieldCount per item, and the model operations in the message log.",
+  "schedulingAuthorization": "OBSERVABLE - the model's own `select` operations (10 in this session) and the kernel's committed selection transitions.",
+  "nextExecutionAdmission": "OBSERVABLE - the allocation segments: after each boundary the next allocation's charged rounds resume only after a selection.",
+  "notObservable": "The scheduling NOTICE text itself is not persisted in the message log (it is appended to the outbound model request, which the session log does not store), and there is no persisted counter for expiry events. Both facts are recorded as a capture limitation below, not as an absence of the transition."
+ },
+ "liveWitnesses": [
+  {
+   "id": "LW1",
+   "item": "root",
+   "allocation": "turns 4-11 (8 charged rounds)",
+   "boundary": "the 8th charged round committed the boundary: the kernel reported that root \"released the execution quantum\" and that the objective is now owed by the scoped items",
+   "afterBoundary": "root stayed in_progress (not settled, not withdrawn); the model re-selected it and the next allocation (turns 15-16) charged normally",
+   "quantum": "reset to 0/8 on the boundary; the sidecar shows roundsUsed 0 with roundLimit 8 at the time of the boundary",
+   "yieldCount": 0,
+   "identity": "1796295431432_p5qya:rev1:run:...:turn:4 ... turn:11"
+  },
+  {
+   "id": "LW2",
+   "item": "w1-contract",
+   "allocation": "turns 18-25 (8 charged rounds) then turns 27-32 (6 charged rounds)",
+   "boundary": "a complete quantum on an UNSETTLED obligation, followed by a legal renewal of the SAME item",
+   "afterBoundary": "the model re-selected w1-contract; the item was later verified through the authorized host-verification path",
+   "quantum": "reset at each boundary",
+   "yieldCount": 0
+  },
+  {
+   "id": "LW3",
+   "item": "w3-witnesses",
+   "allocation": "turns 59-66 (8), then 70-85 (16 across two allocations), then 89-105 (17 across two allocations)",
+   "boundary": "three complete quanta on the same unsettled obligation",
+   "afterBoundary": "each boundary was followed by a fresh selection of the same item; cumulative charge reached 41 rounds on one item with yieldCount 0",
+   "quantum": "reset at each boundary",
+   "yieldCount": 0
+  }
+ ],
+ "liveFindings": {
+  "quantumEnforcement": "CONFIRMED LIVE. On an unsettled obligation the kernel charged exactly 8 rounds and then released the execution quantum; the item was returned to the parent as unfinished work and stayed outstanding. The 9th round of that allocation was not charged to the item.",
+  "renewal": "CONFIRMED LIVE. Re-selecting the same item after a boundary is a legal, committed renewal that resets the quantum; it is therefore NOT a bypass. Cumulative per-item charge reached 41 rounds on one item in this session, and 93 in a retained session, so the quantum bounds an ALLOCATION, not an item.",
+  "recordedYields": "ZERO LIVE, AND CORRECT. The session log contains 10 `select` operations and 0 `yield_quantum` operations, so no explicit yield occurred and every item's yieldCount is 0 - while at least three complete quanta expired. This is the live confirmation that the recorded-yield counter cannot witness quantum enforcement.",
+  "schedulingAuthority": "The continuation authority in this live session was exercised by the MODEL's own selections (10 `select` operations). The host-owned bounded continuation path exists in production but did not fire here, so it is not claimed as live-observed for this session.",
+  "runtimeNotPaused": "CONFIRMED LIVE. At the boundary the runtime continued to execute ordinary turns; the model kept working and re-selected. The quantum governed ACCOUNTING and OWNERSHIP, not execution pause."
+ },
+ "captureAssessment": {
+  "sufficient": "YES for the enforcement question: round admission, charging, the exhaustion disposition, the authorization and the next admission are all observable in the existing artifacts.",
+  "smallestMissingObservation": "A PERSISTED COUNT of quantum-expiry events (and, ideally, a persisted scheduling-decision trace). Without it, the durable ledger cannot distinguish 'never exhausted' from 'exhausted many times and re-selected each time'; the reconstruction in this ACT had to rely on the allocation structure and on model-visible notices in the retained sessions.",
+  "amendmentProposed": "NOT PROPOSED AS A REPAIR. A bounded, DEFAULT_OFF capture of the committed `yield_to_parent`/`quantum_expired` effect into the durable sidecar (a counter beside `quantum`) is the smallest observation that would make exhaustion directly observable. It is out of scope for this ACT (production repair is NOT AUTHORIZED) and is proposed to the successor ACT.",
+  "temporaryInstrumentation": "NONE INTRODUCED."
+ },
+ "liveQualificationVerdict": "LIVE_CONFIRMED for quantum enforcement, yield semantics and renewal; the exhaustion EVENT remains reconstructible but not directly persisted.",
+ "otherRetainedLiveSessions": "See historical-reconciliation.json for the 12 other retained TWL sessions, all with 0 recorded yields and positive exhaustion evidence."
+}

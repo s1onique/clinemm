@@ -378,6 +378,15 @@ type alias WorkItem =
     , chargedRoundIds : List String
     , createdRevision : Int
     , updatedRevision : Int
+    -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+    -- accounting. `expiryCount` counts the COMMITTED quantum expirations of
+    -- this item's allocations; `renewalCount` counts the committed
+    -- same-item renewals that followed them; `renewalPending` is the durable
+    -- marker that an allocation of THIS item ended in expiry and has not yet
+    -- been re-selected. An explicit yield never arms it.
+    , expiryCount : Int
+    , renewalCount : Int
+    , renewalPending : Bool
     }
 
 
@@ -686,6 +695,14 @@ type alias Model =
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
     , completionPolicy : CompletionPolicy
+    -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+    -- accounting. `allocationTracking` says the ledger maintains the
+    -- allocation-boundary counters at all; `allocationHistoryComplete` says
+    -- the counters are COMPLETE from the ledger's initialization. A ledger
+    -- restored from a snapshot written before the counters existed decodes
+    -- both as `False`: its history is UNKNOWN, never a fabricated zero.
+    , allocationTracking : Bool
+    , allocationHistoryComplete : Bool
     }
 
 
@@ -704,6 +721,8 @@ emptyModel =
     , lastTransitionId = Nothing
     , terminalReason = Nothing
     , completionPolicy = HostVerificationOnly
+    , allocationTracking = False
+    , allocationHistoryComplete = False
     }
 
 

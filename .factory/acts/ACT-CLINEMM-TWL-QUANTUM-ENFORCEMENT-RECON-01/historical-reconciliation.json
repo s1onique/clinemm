@@ -1,0 +1,1221 @@
+{
+ "act": "ACT-CLINEMM-TWL-QUANTUM-ENFORCEMENT-RECON-01",
+ "workstream": "W2 historical evidence reconciliation",
+ "evidenceClass": "LIVE_RETAINED_ARTIFACTS",
+ "method": "Read the retained durable TWL sidecar (<session>.work-ledger.json) and the retained session message log for EVERY session that has one, across the three cline-data roots named in the ACT. No new telemetry was introduced. Per item: chargedRoundIds are parsed for their runtime turn ordinal (round identity <session>:rev1:run:<runId>:turn:<n>) so that consecutive charged runs can be measured against the quantum limit of 8.",
+ "captureCompleteness": {
+  "sessionsWithDurableLedgerAndMessages": 13,
+  "note": "13 retained TWL sidecars exist across the three roots. Every one of them has a matching messages.json artifact, so round-level identity, model tool operations and model-visible notices are all observable for these sessions. The exhaustion EVENT itself is not persisted anywhere (see contract.md Q5), so for those sessions the exhaustion decision is reconstructed from the observable allocation history (consecutive charged runs crossing the limit) plus the model-visible 'quantum expired' notice text, never from arithmetic alone.",
+  "gaps": "The three reported tasks are identifiable by their revision/charged-round signatures (rev 204 / 168 rounds = 1796287654167_zp9tu; rev 297 / 241 rounds = 1796291934822_5buab). The 'GRAI' task with 172 charged rounds has NO retained work-ledger.json in any of the three roots and NO retained artifact matching that round count: classified UNAVAILABLE_FROM_TRACE. The earlier '16 item rounds, quantum 0/8, zero yields' snapshot: the retained sessions contain items with exactly 16 charged rounds (1796289437257_ecdxy MM-RG-01-W1 and MM-RG-01-W5, 1796292060921_fb4ry root, 1796139065432_fdxgb tel01-w4-executable); none of the retained sidecars carries a 'quantum 0/8' snapshot state, so that specific snapshot is UNAVAILABLE_FROM_TRACE while the equivalent condition IS reconstructed from the allocation history."
+ },
+ "findings": {
+  "recordedYieldsAreZeroInEverySession": {
+   "observed": true,
+   "sessions": 13,
+   "totalChargedRounds": 2222,
+   "totalRecordedYields": 0,
+   "cause": "Per contract.md Q1, yieldCount is incremented ONLY by the explicit yield_quantum transition (and the model-facing item handoff composed of yield+select). It is never incremented by quantum exhaustion (Transition.elm:1124-1134 vs 971-975). No retained session contains a single yield_quantum tool call, so 0 recorded yields is the CORRECT value for every session. It is not evidence of missing enforcement."
+  },
+  "quantumExhaustionDidOccur": {
+   "observed": true,
+   "how": [
+    "Model-visible scheduling notices: the string 'quantum expired' appears in model messages in 9 of the 13 sessions (e.g. 1796144740037_ngtqp 18 mentions, 1796284313800_jdpi1 15, 1796291934822_5buab 8, 1796289437257_ecdxy 6, 1796294447542_yiizc 4, 1796287654167_zp9tu 3). These notices are produced ONLY by a committed yield_to_parent effect with disposition quantum_expired (session-host.ts:1352-1376, 1532-1534), so each mention is a positive observation of a real exhaustion event.",
+    "Allocation history: charged round identities carry the runtime turn ordinal, so a consecutive charged run longer than 8 on one item proves the item was charged across more than one allocation (each allocation is capped at 8 charged rounds by Transition.elm:1121-1134). Runs longer than 8 occur in 10 of 13 sessions (max observed 67 consecutive charged rounds on one item in 1796292060921_fb4ry W2-MEASUREMENT-AUTHORITY, 56 in 1796289437257_ecdxy MM-RG-01-W2, 51 in MM-RG-01-W6W7).",
+    "Model re-selection: the sessions with the largest runs also have the largest number of model 'select' operations (77 selects in 1796144740037_ngtqp for 583 charged rounds). Re-selection is the legal renewal path (Transition.elm:799-816) and each one resets the quantum to 0/8."
+   ],
+   "conclusion": "Quantum exhaustion was reached repeatedly in live runs and the ledger returned the item to the parent as unfinished work each time; the model then re-selected. Zero yields and high round counts are the expected signature of this loop."
+  },
+  "schedulingDecisionsAreRecordedAsModelSelects": {
+   "observed": true,
+   "detail": "Every retained session with many rounds also has many 'select' operations (15/150 rounds in fdxgb, 16/168 in zp9tu, 32/241 in 5buab, 23/191 in ecdxy, 77/583 in ngtqp). No session shows a host_continuation notice ('bounded scheduling grace elapsed' text), so in all retained evidence the CONTINUATION AUTHORITY was exercised by the MODEL, not by the host."
+  },
+  "perItemCumulativeChargeIsUnbounded": {
+   "observed": true,
+   "detail": "chargedRoundIds are cumulative per item and never reset on renewal (Transition.elm:1117 appends; nothing truncates). Live items reached 58, 74, 93, 108 charged rounds. The quantum therefore bounds rounds per ALLOCATION, not rounds per item."
+  }
+ },
+ "sessions": [
+  {
+   "sessionId": "1796139065432_fdxgb",
+   "ledgerRevision": 205,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 2,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 150,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 15,
+   "modelMessagesMentioningQuantumExpired": 2,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 3,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      6
+     ],
+     "maxConsecutiveChargedRun": 3,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w1-inventory",
+     "state": "verified",
+     "chargedRounds": 33,
+     "yieldCount": 0,
+     "turnRange": [
+      10,
+      51
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel01-w2-activation",
+     "state": "verified",
+     "chargedRounds": 9,
+     "yieldCount": 0,
+     "turnRange": [
+      72,
+      83
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w3-aice-cifr",
+     "state": "attested",
+     "chargedRounds": 1,
+     "yieldCount": 0,
+     "turnRange": [
+      87,
+      87
+     ],
+     "maxConsecutiveChargedRun": 1,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w4-executable",
+     "state": "verified",
+     "chargedRounds": 16,
+     "yieldCount": 0,
+     "turnRange": [
+      53,
+      68
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel01-w5-matrix",
+     "state": "verified",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w7-disposition",
+     "state": "verified",
+     "chargedRounds": 4,
+     "yieldCount": 0,
+     "turnRange": [
+      89,
+      92
+     ],
+     "maxConsecutiveChargedRun": 4,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w8-docs",
+     "state": "verified",
+     "chargedRounds": 8,
+     "yieldCount": 0,
+     "turnRange": [
+      94,
+      101
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w9-contract",
+     "state": "verified",
+     "chargedRounds": 2,
+     "yieldCount": 0,
+     "turnRange": [
+      105,
+      106
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel01-w10-verification",
+     "state": "attested",
+     "chargedRounds": 74,
+     "yieldCount": 0,
+     "turnRange": [
+      108,
+      184
+     ],
+     "maxConsecutiveChargedRun": 48,
+     "runsExceedingQuantum8": 2
+    }
+   ]
+  },
+  {
+   "sessionId": "1796144740037_ngtqp",
+   "ledgerRevision": 732,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 1,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 583,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 77,
+   "modelMessagesMentioningQuantumExpired": 18,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 31,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      191
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w0-authority",
+     "state": "attested",
+     "chargedRounds": 15,
+     "yieldCount": 0,
+     "turnRange": [
+      8,
+      25
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w1-red",
+     "state": "attested",
+     "chargedRounds": 95,
+     "yieldCount": 0,
+     "turnRange": [
+      29,
+      141
+     ],
+     "maxConsecutiveChargedRun": 24,
+     "runsExceedingQuantum8": 4
+    },
+    {
+     "itemId": "tel02-w2-capture",
+     "state": "attested",
+     "chargedRounds": 108,
+     "yieldCount": 0,
+     "turnRange": [
+      145,
+      252
+     ],
+     "maxConsecutiveChargedRun": 108,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel02-w3-export",
+     "state": "attested",
+     "chargedRounds": 90,
+     "yieldCount": 0,
+     "turnRange": [
+      254,
+      343
+     ],
+     "maxConsecutiveChargedRun": 90,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel02-w4-activation",
+     "state": "attested",
+     "chargedRounds": 46,
+     "yieldCount": 0,
+     "turnRange": [
+      345,
+      390
+     ],
+     "maxConsecutiveChargedRun": 46,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel02-w5-ux",
+     "state": "attested",
+     "chargedRounds": 74,
+     "yieldCount": 0,
+     "turnRange": [
+      392,
+      465
+     ],
+     "maxConsecutiveChargedRun": 74,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel02-w6-docs",
+     "state": "attested",
+     "chargedRounds": 27,
+     "yieldCount": 0,
+     "turnRange": [
+      467,
+      493
+     ],
+     "maxConsecutiveChargedRun": 27,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "tel02-w7-qualification",
+     "state": "attested",
+     "chargedRounds": 90,
+     "yieldCount": 0,
+     "turnRange": [
+      495,
+      75
+     ],
+     "maxConsecutiveChargedRun": 40,
+     "runsExceedingQuantum8": 3
+    },
+    {
+     "itemId": "tel02-w8-delivery",
+     "state": "attested",
+     "chargedRounds": 3,
+     "yieldCount": 0,
+     "turnRange": [
+      77,
+      1
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w9-closure",
+     "state": "attested",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w9-closure-ledger-registration",
+     "state": "attested",
+     "chargedRounds": 3,
+     "yieldCount": 0,
+     "turnRange": [
+      177,
+      179
+     ],
+     "maxConsecutiveChargedRun": 3,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w8-source-ready-operator-handoff",
+     "state": "attested",
+     "chargedRounds": 1,
+     "yieldCount": 0,
+     "turnRange": [
+      175,
+      175
+     ],
+     "maxConsecutiveChargedRun": 1,
+     "runsExceedingQuantum8": 0
+    }
+   ]
+  },
+  {
+   "sessionId": "1796188815284_at630",
+   "ledgerRevision": 114,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 2,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 88,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 5,
+   "modelMessagesMentioningQuantumExpired": 0,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 4,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      69
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "tel02-w8-delivery",
+     "state": "verified",
+     "chargedRounds": 70,
+     "yieldCount": 0,
+     "turnRange": [
+      7,
+      49
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 2
+    },
+    {
+     "itemId": "tel02-w9-closure",
+     "state": "verified",
+     "chargedRounds": 14,
+     "yieldCount": 0,
+     "turnRange": [
+      51,
+      64
+     ],
+     "maxConsecutiveChargedRun": 14,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796284313800_jdpi1",
+   "ledgerRevision": 379,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 4,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 300,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 31,
+   "modelMessagesMentioningQuantumExpired": 15,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 6,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      9
+     ],
+     "maxConsecutiveChargedRun": 6,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "W1",
+     "state": "attested",
+     "chargedRounds": 88,
+     "yieldCount": 0,
+     "turnRange": [
+      13,
+      112
+     ],
+     "maxConsecutiveChargedRun": 24,
+     "runsExceedingQuantum8": 4
+    },
+    {
+     "itemId": "W2",
+     "state": "attested",
+     "chargedRounds": 40,
+     "yieldCount": 0,
+     "turnRange": [
+      116,
+      161
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 2
+    },
+    {
+     "itemId": "W3",
+     "state": "attested",
+     "chargedRounds": 17,
+     "yieldCount": 0,
+     "turnRange": [
+      165,
+      184
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W4",
+     "state": "attested",
+     "chargedRounds": 20,
+     "yieldCount": 0,
+     "turnRange": [
+      186,
+      205
+     ],
+     "maxConsecutiveChargedRun": 20,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W5",
+     "state": "attested",
+     "chargedRounds": 21,
+     "yieldCount": 0,
+     "turnRange": [
+      207,
+      227
+     ],
+     "maxConsecutiveChargedRun": 21,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W6",
+     "state": "attested",
+     "chargedRounds": 37,
+     "yieldCount": 0,
+     "turnRange": [
+      229,
+      268
+     ],
+     "maxConsecutiveChargedRun": 21,
+     "runsExceedingQuantum8": 2
+    },
+    {
+     "itemId": "W7",
+     "state": "attested",
+     "chargedRounds": 35,
+     "yieldCount": 0,
+     "turnRange": [
+      270,
+      304
+     ],
+     "maxConsecutiveChargedRun": 35,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W8",
+     "state": "attested",
+     "chargedRounds": 36,
+     "yieldCount": 0,
+     "turnRange": [
+      306,
+      341
+     ],
+     "maxConsecutiveChargedRun": 36,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796294447542_yiizc",
+   "ledgerRevision": 143,
+   "terminal": null,
+   "quantum": {
+    "roundsUsed": 2,
+    "roundLimit": 8
+   },
+   "activeItemId": "w1-p1-corrections",
+   "totalChargedRounds": 120,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 12,
+   "modelMessagesMentioningQuantumExpired": 4,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "in_progress",
+     "chargedRounds": 2,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      5
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "w0-p0-identity-discriminator",
+     "state": "attested",
+     "chargedRounds": 36,
+     "yieldCount": 0,
+     "turnRange": [
+      7,
+      51
+     ],
+     "maxConsecutiveChargedRun": 12,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "w1-p1-corrections",
+     "state": "in_progress",
+     "chargedRounds": 82,
+     "yieldCount": 0,
+     "turnRange": [
+      53,
+      137
+     ],
+     "maxConsecutiveChargedRun": 48,
+     "runsExceedingQuantum8": 2
+    },
+    {
+     "itemId": "w2-qualification-delivery",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    }
+   ]
+  },
+  {
+   "sessionId": "1796287654167_zp9tu",
+   "ledgerRevision": 204,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 4,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 168,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 16,
+   "modelMessagesMentioningQuantumExpired": 3,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 22,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      190
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "twl-header-progress-projection",
+     "state": "verified",
+     "chargedRounds": 39,
+     "yieldCount": 0,
+     "turnRange": [
+      28,
+      66
+     ],
+     "maxConsecutiveChargedRun": 39,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "twl-header-progress-publication",
+     "state": "verified",
+     "chargedRounds": 67,
+     "yieldCount": 0,
+     "turnRange": [
+      70,
+      139
+     ],
+     "maxConsecutiveChargedRun": 59,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "twl-header-progress-qualification",
+     "state": "verified",
+     "chargedRounds": 40,
+     "yieldCount": 0,
+     "turnRange": [
+      141,
+      183
+     ],
+     "maxConsecutiveChargedRun": 32,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796291934822_5buab",
+   "ledgerRevision": 297,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 1,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 241,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 32,
+   "modelMessagesMentioningQuantumExpired": 8,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 6,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      8
+     ],
+     "maxConsecutiveChargedRun": 5,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "W1",
+     "state": "attested",
+     "chargedRounds": 58,
+     "yieldCount": 0,
+     "turnRange": [
+      10,
+      70
+     ],
+     "maxConsecutiveChargedRun": 50,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W2",
+     "state": "attested",
+     "chargedRounds": 34,
+     "yieldCount": 0,
+     "turnRange": [
+      72,
+      105
+     ],
+     "maxConsecutiveChargedRun": 34,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W3",
+     "state": "attested",
+     "chargedRounds": 50,
+     "yieldCount": 0,
+     "turnRange": [
+      107,
+      156
+     ],
+     "maxConsecutiveChargedRun": 50,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W4",
+     "state": "attested",
+     "chargedRounds": 93,
+     "yieldCount": 0,
+     "turnRange": [
+      158,
+      6
+     ],
+     "maxConsecutiveChargedRun": 52,
+     "runsExceedingQuantum8": 3
+    }
+   ]
+  },
+  {
+   "sessionId": "1796294556325_co1cp",
+   "ledgerRevision": 54,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 2,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 42,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 4,
+   "modelMessagesMentioningQuantumExpired": 0,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 42,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      48
+     ],
+     "maxConsecutiveChargedRun": 34,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796295431432_p5qya",
+   "ledgerRevision": 51,
+   "terminal": null,
+   "quantum": {
+    "roundsUsed": 0,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 40,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 5,
+   "modelMessagesMentioningQuantumExpired": 0,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "in_progress",
+     "chargedRounds": 10,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      16
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "w1-contract",
+     "state": "verified",
+     "chargedRounds": 14,
+     "yieldCount": 0,
+     "turnRange": [
+      18,
+      32
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "w2-historical",
+     "state": "in_progress",
+     "chargedRounds": 16,
+     "yieldCount": 0,
+     "turnRange": [
+      34,
+      49
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "w3-witnesses",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "w4-live",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "w5-terminal",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    }
+   ]
+  },
+  {
+   "sessionId": "1796289437257_ecdxy",
+   "ledgerRevision": 249,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 3,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 191,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 23,
+   "modelMessagesMentioningQuantumExpired": 6,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 3,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      6
+     ],
+     "maxConsecutiveChargedRun": 3,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-RG-01-W0",
+     "state": "attested",
+     "chargedRounds": 28,
+     "yieldCount": 0,
+     "turnRange": [
+      8,
+      41
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "MM-RG-01-W1",
+     "state": "attested",
+     "chargedRounds": 16,
+     "yieldCount": 0,
+     "turnRange": [
+      43,
+      58
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "MM-RG-01-W2",
+     "state": "attested",
+     "chargedRounds": 75,
+     "yieldCount": 0,
+     "turnRange": [
+      62,
+      139
+     ],
+     "maxConsecutiveChargedRun": 56,
+     "runsExceedingQuantum8": 2
+    },
+    {
+     "itemId": "MM-RG-01-W3",
+     "state": "attested",
+     "chargedRounds": 2,
+     "yieldCount": 0,
+     "turnRange": [
+      141,
+      142
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-RG-01-W5",
+     "state": "attested",
+     "chargedRounds": 16,
+     "yieldCount": 0,
+     "turnRange": [
+      144,
+      159
+     ],
+     "maxConsecutiveChargedRun": 16,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "MM-RG-01-W6W7",
+     "state": "attested",
+     "chargedRounds": 51,
+     "yieldCount": 0,
+     "turnRange": [
+      162,
+      212
+     ],
+     "maxConsecutiveChargedRun": 51,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796292060921_fb4ry",
+   "ledgerRevision": 169,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 3,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 133,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 16,
+   "modelMessagesMentioningQuantumExpired": 1,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 16,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      150
+     ],
+     "maxConsecutiveChargedRun": 13,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W0-CONSERVATION",
+     "state": "verified",
+     "chargedRounds": 9,
+     "yieldCount": 0,
+     "turnRange": [
+      20,
+      28
+     ],
+     "maxConsecutiveChargedRun": 9,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W1-AGGREGATION",
+     "state": "verified",
+     "chargedRounds": 14,
+     "yieldCount": 0,
+     "turnRange": [
+      30,
+      46
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "W2-MEASUREMENT-AUTHORITY",
+     "state": "verified",
+     "chargedRounds": 67,
+     "yieldCount": 0,
+     "turnRange": [
+      48,
+      114
+     ],
+     "maxConsecutiveChargedRun": 67,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "W3-CAUSAL-SCOPE",
+     "state": "verified",
+     "chargedRounds": 5,
+     "yieldCount": 0,
+     "turnRange": [
+      116,
+      120
+     ],
+     "maxConsecutiveChargedRun": 5,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "W4-EVIDENCE-RECONCILIATION",
+     "state": "verified",
+     "chargedRounds": 22,
+     "yieldCount": 0,
+     "turnRange": [
+      122,
+      146
+     ],
+     "maxConsecutiveChargedRun": 14,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796293966264_cly8j",
+   "ledgerRevision": 184,
+   "terminal": "completed",
+   "quantum": {
+    "roundsUsed": 4,
+    "roundLimit": 8
+   },
+   "activeItemId": null,
+   "totalChargedRounds": 139,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 14,
+   "modelMessagesMentioningQuantumExpired": 1,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "attested",
+     "chargedRounds": 6,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      9
+     ],
+     "maxConsecutiveChargedRun": 6,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-INC-01-W0",
+     "state": "verified",
+     "chargedRounds": 22,
+     "yieldCount": 0,
+     "turnRange": [
+      11,
+      38
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-INC-01-W1",
+     "state": "verified",
+     "chargedRounds": 6,
+     "yieldCount": 0,
+     "turnRange": [
+      40,
+      45
+     ],
+     "maxConsecutiveChargedRun": 6,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-INC-01-W2",
+     "state": "verified",
+     "chargedRounds": 9,
+     "yieldCount": 0,
+     "turnRange": [
+      47,
+      58
+     ],
+     "maxConsecutiveChargedRun": 8,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-INC-01-W3",
+     "state": "verified",
+     "chargedRounds": 47,
+     "yieldCount": 0,
+     "turnRange": [
+      60,
+      109
+     ],
+     "maxConsecutiveChargedRun": 39,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "MM-INC-01-W4",
+     "state": "verified",
+     "chargedRounds": 5,
+     "yieldCount": 0,
+     "turnRange": [
+      111,
+      115
+     ],
+     "maxConsecutiveChargedRun": 5,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "MM-INC-01-W5",
+     "state": "verified",
+     "chargedRounds": 44,
+     "yieldCount": 0,
+     "turnRange": [
+      117,
+      163
+     ],
+     "maxConsecutiveChargedRun": 36,
+     "runsExceedingQuantum8": 1
+    }
+   ]
+  },
+  {
+   "sessionId": "1796295829913_vte9s",
+   "ledgerRevision": 36,
+   "terminal": null,
+   "quantum": {
+    "roundsUsed": 3,
+    "roundLimit": 8
+   },
+   "activeItemId": "twl-ec-w1-expensive-episodes",
+   "totalChargedRounds": 27,
+   "totalRecordedYields": 0,
+   "modelSelectOps": 3,
+   "modelMessagesMentioningQuantumExpired": 0,
+   "messagesArtifactPresent": true,
+   "items": [
+    {
+     "itemId": "root",
+     "state": "in_progress",
+     "chargedRounds": 2,
+     "yieldCount": 0,
+     "turnRange": [
+      4,
+      5
+     ],
+     "maxConsecutiveChargedRun": 2,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "twl-ec-w0-conservation",
+     "state": "verified",
+     "chargedRounds": 14,
+     "yieldCount": 0,
+     "turnRange": [
+      7,
+      20
+     ],
+     "maxConsecutiveChargedRun": 14,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "twl-ec-w1-expensive-episodes",
+     "state": "in_progress",
+     "chargedRounds": 11,
+     "yieldCount": 0,
+     "turnRange": [
+      24,
+      34
+     ],
+     "maxConsecutiveChargedRun": 11,
+     "runsExceedingQuantum8": 1
+    },
+    {
+     "itemId": "twl-ec-w2-production-seam",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "twl-ec-w3-discriminator",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "twl-ec-w4-conditional-repair",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    },
+    {
+     "itemId": "twl-ec-w5-qualification",
+     "state": "pending",
+     "chargedRounds": 0,
+     "yieldCount": 0,
+     "turnRange": null,
+     "maxConsecutiveChargedRun": 0,
+     "runsExceedingQuantum8": 0
+    }
+   ]
+  }
+ ],
+ "classification": {
+  "GRAI_172_rounds": "UNAVAILABLE_FROM_TRACE",
+  "rev204_168_rounds": "RECONCILED",
+  "rev297_241_rounds": "RECONCILED",
+  "earlier_16_round_snapshot_quantum_0_of_8": "UNAVAILABLE_FROM_TRACE (equivalent condition reconstructed from allocation history in 1796289437257_ecdxy MM-RG-01-W1 / MM-RG-01-W5 and 1796292060921_fb4ry root)",
+  "absence_of_recorded_yields": "OUTSIDE_THE_MEANING_OF_RECORDED_YIELDS (yieldCount counts explicit yields only)"
+ }
+}

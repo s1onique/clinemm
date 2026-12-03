@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-CLINEMM-TWL-ALLOCATION-BOUNDARY-OBSERVATIONS",
+  "title": "Committed allocation-boundary observations (expiries, renewals, ownerless rounds) are now available to the expensive-episode and decomposition investigations",
+  "summary": "ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 makes committed quantum expiries and same-item renewals observable, so the expensive-episode and decomposition investigations no longer have to infer allocation boundaries from charged-round totals. Measurements: allocation.expiries (committed, exact, counted once per committed transition), allocation.renewals (same-item renewals after an expiry, exact and distinguishable from an unrelated allocation), allocation.coverage (tracked/partial/unavailable, gating every reading), runtimeObservations.ownerlessRounds (a RUNTIME observation, deliberately NOT canonical ledger state), and per-item expiryCount/renewalCount in the committed sidecar. The counters are NEVER derived from chargedRounds/8 and no history is backfilled: every pre-ACT session reports partial or unavailable, never a fabricated zero. Explicit yield semantics, settlement behaviour, the quantum size and the task-header progress bar are unchanged.",
+  "relative_path": ".factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01/handoff-to-investigations.md",
+  "revision": 1
+}

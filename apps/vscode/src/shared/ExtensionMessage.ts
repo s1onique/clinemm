@@ -1558,6 +1558,57 @@ export interface ClineTerminalTelemetryReport {
 		readonly chargedRounds: number
 		readonly anomaliesTotal: number
 	} | null
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the COMMITTED allocation
+	 * boundaries of this ledger.
+	 *
+	 * `expiries` counts committed quantum expirations; `renewals` counts
+	 * committed same-item renewals that followed an expiry. They are a
+	 * DIFFERENT namespace from `counts.yields` (which counts EXPLICIT yields
+	 * only), so "0 yields" can no longer be read as "no quantum boundary".
+	 *
+	 * `null` means UNAVAILABLE, never zero: a ledger whose durable state
+	 * predates the counters has an UNKNOWN allocation history, and an unknown
+	 * history is never rendered as "no expiries".
+	 */
+	readonly allocation?: {
+		readonly expiries: number | null
+		readonly renewals: number | null
+		readonly coverage: "tracked" | "partial" | "unavailable"
+	}
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the RUNTIME observations of
+	 * this session, kept DELIBERATELY distinct from the committed ledger
+	 * accounting above.
+	 *
+	 * `ownerlessRounds` counts the UNIQUE runtime rounds that executed while no
+	 * item owned the quantum. They are charged to nobody and accounted to
+	 * nobody, so nothing is committed for them: they are observations, not
+	 * ledger state, and they never appear in `counts`.
+	 *
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3):
+	 *
+	 *   - `ownerlessRoundObservations` counts the DELIVERIES the host saw. A
+	 *     repeated delivery of the same round identity is one observation of
+	 *     one round, so the two numbers differ exactly when a round was
+	 *     delivered more than once. Neither number implies anything about the
+	 *     OTHER.
+	 *   - both numbers cover the CURRENT BINDING's lifetime only. They are
+	 *     host-local, in-memory counters: they are cleared when the binding is
+	 *     disposed and they are gone when the host restarts. They are NOT
+	 *     task-lifetime counts and must never be presented as such.
+	 */
+	readonly runtimeObservations?: {
+		readonly ownerlessRounds: number
+		readonly ownerlessRoundObservations: number
+		/**
+		 * The SCOPE of both numbers, carried in the payload itself.
+		 *
+		 * They cover this BINDING's lifetime. They are host-local, in-memory
+		 * counters, so a consumer cannot read them as a task-lifetime count.
+		 */
+		readonly window: "binding_lifetime"
+	}
 }
 
 export interface ClineMessage {

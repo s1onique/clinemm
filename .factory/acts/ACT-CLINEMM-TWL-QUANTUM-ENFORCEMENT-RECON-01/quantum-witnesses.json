@@ -1,0 +1,160 @@
+{
+ "act": "ACT-CLINEMM-TWL-QUANTUM-ENFORCEMENT-RECON-01",
+ "workstream": "W3 executable production-seam discrimination",
+ "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+ "harness": {
+  "testFile": "apps/vscode/src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts",
+  "runner": "node ../../node_modules/.bin/vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts",
+  "result": "8 passed / 8 (2026-03-12)",
+  "seamsExercised": [
+   "attachTaskWorkLedgerForStartedSession (identity boundary -> durable sidecar -> coordinator)",
+   "compiled Elm kernel (sole transition authority)",
+   "feedTaskWorkLedgerRuntimeRound (PRODUCTION round-feed seam)",
+   "consumeTaskWorkLedgerSchedulingNotice (PRODUCTION notice seam)",
+   "SidecarTWLSnapshotStore (PROVEN durable persistence)",
+   "openTaskWorkLedgerBinding (PRODUCTION restore seam)",
+   "projectTerminalTelemetry / deriveTwlProgress (PRODUCTION projections)"
+  ],
+  "fixtureSubstitutions": [
+   "The MODEL is the only substituted boundary: its decisions are issued through the real task_work_ledger tool, or deliberately omitted. No scheduler, no kernel, no store and no projection is stubbed. No fixture imposes a scheduling boundary: every boundary observed in this suite was produced by the kernel."
+  ]
+ },
+ "witnesses": [
+  {
+   "id": "T1",
+   "name": "explicit voluntary yield",
+   "seam": "real model tool -> coordinator -> Elm yieldQuantum -> durable sidecar",
+   "assertion": "The model surface has NO yield_quantum operation (operations are inspect/propose_breakdown/select/checkpoint/report_blocker/request_verification/attest_completion); a voluntary yield is therefore reachable only as the composed item HANDOFF (yield_quantum + select). That handoff increments exactly item.yieldCount on the yielded item (0 -> 1), leaves the other item at 0, clears ownership of the old owner, resets the quantum to 0, returns the item as in_progress (unfinished), and the durable sidecar agrees.",
+   "observed": {
+    "yieldedItem.yieldCount": 1,
+    "otherItem.yieldCount": 0,
+    "activeItemIdAfter": "b",
+    "quantum.roundsUsedAfter": 0,
+    "yieldedItem.state": "in_progress",
+    "durableSnapshot.yieldCount": 1
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T2",
+   "name": "quantum exhaustion",
+   "seam": "production round-feed seam -> Elm recordRound",
+   "assertion": "The eighth charged round is BOTH charged and the boundary: effect kind yield_to_parent, activeItemId -> null, quantum reset to 0/8, item state in_progress, and yieldCount UNCHANGED (exhaustion is not a yield). The FIRST SUBSEQUENT execution attempt (round 9) is NOT charged and is refused with reason no_active_item; the scheduling notice reports 'expired' and 'UNFINISHED'. The boundary therefore requires a scheduling decision.",
+   "observed": {
+    "rounds1to7Charged": true,
+    "round8Charged": true,
+    "round8Effect": "yield_to_parent",
+    "activeItemIdAfter": "null",
+    "quantumAfter": "0/8",
+    "rootState": "in_progress",
+    "rootYieldCount": 0,
+    "round9Charged": false,
+    "round9Reason": "no_active_item",
+    "noticeContains": [
+     "expired",
+     "UNFINISHED"
+    ]
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T3",
+   "name": "non-cooperative model, 24 charged-round attempts",
+   "seam": "production round-feed seam + production bounded continuation gate",
+   "assertion": "With a model that never explicitly yields, 24 runtime rounds are attempted through the production seam. The FIRST allocation is bounded exactly at 8 charged rounds. Rounds attempted while no item owns the quantum are NOT charged (charged:false, no_active_item), so the quantum boundary is real and the fixture imposes nothing. The production continuation gate (bounded grace of 3 ownerless turns, then host-owned select_item) re-authorizes a fresh allocation, so charged rounds resume - and every allocation is again bounded. No round identity is charged twice; the item remains outstanding and never settled by expiry; yieldCount stays 0.",
+   "observed": {
+    "firstAllocationChargedRounds": 8,
+    "chargedRoundsTotal": ">=16 and <=24",
+    "unchargedRounds": ">0",
+    "uniqueRoundIdentities": true,
+    "rootState": "in_progress",
+    "rootYieldCount": 0,
+    "activeItemIdAtEnd": "non-null"
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T4",
+   "name": "same-item reselection after exhaustion",
+   "seam": "real model tool select -> Elm selectItem",
+   "assertion": "Re-selecting the SAME obligation after exhaustion is a legal renewal that COMMITS. It is causally distinguishable from unauthorized continuation: the previous allocation's charged round identities stay exactly where they were (count unchanged), the durable revision advances, and the quantum restarts from 0. The renewed allocation then charges a NEW identity and is bounded again.",
+   "observed": {
+    "reselectDisposition": "committed",
+    "activeItemIdAfter": "root",
+    "chargedRoundIdsUnchangedAcrossReselect": true,
+    "revisionAdvanced": true,
+    "quantumAfterReselect": "0/8",
+    "nextRoundCharged": true
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T5",
+   "name": "alternative runnable obligation available",
+   "seam": "real model tool select -> Elm selectItem",
+   "assertion": "With another eligible obligation available after exhaustion, the scheduling policy PERMITS switching: the model selects the other obligation directly (an ordinary selection, not a forced handoff, because nobody owns the quantum) and it commits. NO round-robin fairness is imposed: the model may immediately take the original obligation again. The contract neither requires nor forbids switching.",
+   "observed": {
+    "switchedTo": "b (committed)",
+    "thenBackTo": "a (committed)"
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T6",
+   "name": "early settlement before exhaustion",
+   "seam": "real model tool request_verification -> host observation -> Elm settlement",
+   "assertion": "The obligation is settled BEFORE exhaustion through the authorized host-verification path (a real artifact observed by the host). The settlement is legal (state verified). NO yield is recorded: a settlement is not a yield. The quantum is NOT reset by the settlement (roundsUsed stays 3).",
+   "observed": {
+    "settledState": "verified",
+    "yieldCount": 0,
+    "quantum.roundsUsedAfter": 3
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T7",
+   "name": "persistence and restoration across a quantum boundary",
+   "seam": "durable sidecar + production open (restore) seam",
+   "assertion": "Immediately after the boundary, the durable sidecar shows activeItemId null and quantum 0/8. Reopening the SAME sidecar through the production open seam restores the ledger (restored=true) with activeItemId null, quantum 0/8, roundLimit 8 and all 8 charged round identities preserved. RESTORATION CANNOT SILENTLY GRANT AN UNAUTHORIZED ALLOCATION: the first round after the restore is still refused with no_active_item.",
+   "observed": {
+    "durableActiveItemId": null,
+    "restored": true,
+    "restoredActiveItemId": null,
+    "restoredQuantum": "0/8",
+    "restoredRoundIdentities": 8,
+    "firstRoundAfterRestoreCharged": false,
+    "firstRoundAfterRestoreReason": "no_active_item"
+   },
+   "disposition": "PASS"
+  },
+  {
+   "id": "T8",
+   "name": "projection parity",
+   "seam": "projectTerminalTelemetry + deriveTwlProgress over the committed snapshot",
+   "assertion": "COUNTER CONSERVATION holds: the exported yields counter equals the canonical sum of item.yieldCount, and the exported charged-round total equals the canonical sum of chargedRoundIds lengths. But the exhaustion is NOT represented in the yield counter (yields stays 0 while the item was charged 8 rounds and expired), and the exported quantum is the POST-RESET value (0/8), so the projection cannot reconstruct that a boundary occurred.",
+   "observed": {
+    "telemetryYields": 0,
+    "canonicalYields": 0,
+    "telemetryChargedRoundsTotal": 8,
+    "quantum.roundsUsed": 0,
+    "progressQuantum.roundsUsed": {
+     "status": "known",
+     "value": 0
+    },
+    "progressQuantum.roundLimit": {
+     "status": "known",
+     "value": 8
+    }
+   },
+   "disposition": "PASS"
+  }
+ ],
+ "findings": {
+  "quantumEnforcement": "The quantum IS enforced at the accounting boundary: the 8th charged round commits the boundary and the 9th round is refused (no_active_item). The enforcement is HARD within one allocation.",
+  "runtimeContinuation": "Continued execution requires a fresh authorization (select_item) which is either the model's own selection or the host's bounded continuation after 3 ownerless turns. No fixture bypassed it.",
+  "notPaused": "The runtime is NOT paused at the boundary: the model turn still runs and ordinary engineering tools are not gated by the ledger. Only the ROUND ACCOUNTING and ITEM-SCOPED LEDGER MUTATIONS are gated.",
+  "renewalUnbounded": "Renewal is unbounded: legal re-selection resets the quantum, and chargedRoundIds are cumulative per item, so an item's cumulative charge can far exceed 8 (live: 58/74/93 rounds).",
+  "yieldCounterSemantics": "The recorded-yield counter increments ONLY for an explicit yield (model-reachable only as the composed item handoff). Quantum exhaustion never increments it. A 'yields' export therefore cannot witness quantum enforcement.",
+  "noDefectReproduced": "None of the eight witnesses reproduced a quantum-enforcement defect, a runtime scheduling bypass or a yield-projection arithmetic defect. The one defect-shaped observation is the TELEMETRY GAP: the exported counter named 'yields' cannot distinguish 'never exhausted' from 'exhausted many times and re-selected each time'."
+ }
+}

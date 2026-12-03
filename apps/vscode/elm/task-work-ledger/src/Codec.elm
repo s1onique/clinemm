@@ -187,6 +187,13 @@ encodeWorkItem item =
         , ( "chargedRoundIds", encodeStringList item.chargedRoundIds )
         , ( "createdRevision", Encode.int item.createdRevision )
         , ( "updatedRevision", Encode.int item.updatedRevision )
+        -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+        -- accounting. Additive fields: a snapshot written before this ACT
+        -- simply does not carry them, and the decoder falls back to the
+        -- defaults below.
+        , ( "expiryCount", Encode.int item.expiryCount )
+        , ( "renewalCount", Encode.int item.renewalCount )
+        , ( "renewalPending", Encode.bool item.renewalPending )
         ]
 
 
@@ -206,6 +213,12 @@ encodeModel model =
         , ( "lastTransitionId", encodeMaybe Encode.string model.lastTransitionId )
         , ( "terminalReason", encodeMaybe Encode.string model.terminalReason )
         , ( "completionPolicy", encodePolicy model.completionPolicy )
+        -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+        -- accounting coverage. A snapshot written before this ACT does not
+        -- carry these fields and decodes them as `False`: its allocation
+        -- history is UNKNOWN, never a fabricated zero.
+        , ( "allocationTracking", Encode.bool model.allocationTracking )
+        , ( "allocationHistoryComplete", Encode.bool model.allocationHistoryComplete )
         ]
 
 
@@ -740,7 +753,66 @@ type alias ItemTail =
     , chargedRoundIds : List String
     , createdRevision : Int
     , updatedRevision : Int
+    , allocation : ItemAllocation
     }
+
+
+{-| ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the per-item allocation-boundary
+accounting. Grouped in its own record because the decoder composes by arity,
+and the tail already carries seven fields.
+-}
+type alias ItemAllocation =
+    { expiryCount : Int
+    , renewalCount : Int
+    , renewalPending : Bool
+    }
+
+
+{-| ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+
+The per-item allocation-boundary accounting is decoded STRICTLY when the
+snapshot declares that it tracks allocation boundaries, and additively
+otherwise.
+
+A tracking-enabled snapshot CLAIMS authoritative allocation accounting, so its
+COMPLETE field set must be present. Decoding an absent field as a zero would
+turn a MISSING MEASUREMENT into a FABRICATED ZERO COUNT, and the adopted
+ledger would then report it as committed accounting.
+
+A legacy snapshot (no `allocationTracking` flag) predates the counters
+entirely. It stays adoptable, and its allocation history is reported as
+UNKNOWN rather than as a measured zero.
+
+-}
+decodeItemAllocation : Bool -> Decoder ItemAllocation
+decodeItemAllocation tracking =
+    if tracking then
+        Decode.map3 ItemAllocation
+            (Decode.field "expiryCount" Decode.int)
+            (Decode.field "renewalCount" Decode.int)
+            (Decode.field "renewalPending" Decode.bool)
+
+    else
+        Decode.map3 ItemAllocation
+            -- Additive fields: a snapshot written before the counters existed
+            -- decodes them as zero/false, and the ledger's own
+            -- `allocationTracking` flag reports the history as UNKNOWN rather
+            -- than as a measured zero.
+            (Decode.oneOf
+                [ Decode.field "expiryCount" Decode.int
+                , Decode.succeed 0
+                ]
+            )
+            (Decode.oneOf
+                [ Decode.field "renewalCount" Decode.int
+                , Decode.succeed 0
+                ]
+            )
+            (Decode.oneOf
+                [ Decode.field "renewalPending" Decode.bool
+                , Decode.succeed False
+                ]
+            )
 
 
 decodeItemHead : Decoder ItemHead
@@ -774,9 +846,9 @@ decodeItemBody =
         )
 
 
-decodeItemTail : Decoder ItemTail
-decodeItemTail =
-    Decode.map7 ItemTail
+decodeItemTail : Bool -> Decoder ItemTail
+decodeItemTail tracking =
+    Decode.map8 ItemTail
         (Decode.field "receipts" (Decode.list decodeReceipt))
         (Decode.field "childItemIds" decodeStringList)
         (Decode.maybe (Decode.field "withdrawalReason" Decode.string))
@@ -788,6 +860,7 @@ decodeItemTail =
         )
         (Decode.field "createdRevision" Decode.int)
         (Decode.field "updatedRevision" Decode.int)
+        (decodeItemAllocation tracking)
 
 
 assembleItem : ItemHead -> ItemBody -> ItemTail -> WorkItem
@@ -813,12 +886,15 @@ assembleItem head body tail =
     , chargedRoundIds = tail.chargedRoundIds
     , createdRevision = tail.createdRevision
     , updatedRevision = tail.updatedRevision
+    , expiryCount = tail.allocation.expiryCount
+    , renewalCount = tail.allocation.renewalCount
+    , renewalPending = tail.allocation.renewalPending
     }
 
 
-decodeItem : Decoder WorkItem
-decodeItem =
-    Decode.map3 assembleItem decodeItemHead decodeItemBody decodeItemTail
+decodeItem : Bool -> Decoder WorkItem
+decodeItem tracking =
+    Decode.map3 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking)
 
 
 decodeParent : Decoder ParentAuthority
@@ -837,10 +913,203 @@ decodeQuantum =
 
 {-| The persistence-restore surface. Strict: an unknown enum member or a
 missing required field fails closed.
+
+ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+
+The ALLOCATION COVERAGE is resolved BEFORE the items are decoded, because the
+coverage flags decide whether the allocation counters are decoded STRICTLY
+(the complete field set is required) or ADDITIVELY (a legacy snapshot, whose
+counters are simply absent).
+
+Three coverage states are accepted:
+
+  - LEGACY: neither coverage flag is present. The snapshot predates the
+    counters, stays adoptable, and its allocation history is reported as
+    UNKNOWN rather than as a fabricated zero.
+
+  - TRACKED: `allocationTracking` is `true` and `allocationHistoryComplete` is
+    present. Every item must then carry the COMPLETE allocation field set.
+
+  - UNTRACKED: both flags are present and `false`.
+
+Everything else fails closed:
+
+  - a malformed flag (present, but not a boolean);
+  - a half-declared coverage set (one flag present, the other absent);
+  - CONTRADICTORY flags: `allocationHistoryComplete` is `true` while
+    `allocationTracking` is not `true`, because a history cannot be complete
+    when allocation boundaries are not tracked at all;
+  - a tracking-enabled snapshot whose items lack the complete field set.
+
 -}
 modelDecoder : Decoder Model
 modelDecoder =
-    Decode.map3 assembleModel decodeModelHead decodeModelBody decodeModelTail
+    Decode.value
+        |> Decode.andThen decodeWholeModel
+
+
+decodeWholeModel : Value -> Decoder Model
+decodeWholeModel whole =
+    case resolveAllocationCoverage whole of
+        Err message ->
+            Decode.fail message
+
+        Ok coverage ->
+            Decode.decodeValue decodeModelHead whole
+                |> Result.mapError Decode.errorToString
+                |> Result.andThen
+                    (\head ->
+                        Decode.decodeValue (decodeModelBody coverage.tracking) whole
+                            |> Result.mapError Decode.errorToString
+                            |> Result.andThen
+                                (\body ->
+                                    Decode.decodeValue decodeModelTail whole
+                                        |> Result.mapError Decode.errorToString
+                                        |> Result.andThen
+                                            (\tail ->
+                                                Ok (assembleModel head body tail)
+                                            )
+                                )
+                    )
+                |> (\result ->
+                    case result of
+                        Ok model ->
+                            if List.all allocationCoherent model.items then
+                                Decode.succeed model
+
+                            else
+                                Decode.fail
+                                    ("allocation counters contradict the pending renewal marker for at least one item of session "
+                                        ++ model.sessionId
+                                    )
+
+                        Err message ->
+                            Decode.fail message
+                )
+
+
+{-| ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+
+The counter / pending-marker relationships of ONE item.
+
+A renewal consumes the expiry that armed the pending marker, so renewals can
+never outnumber expirations. The pending marker means exactly "an expiration
+of THIS item has not been renewed yet", so while it is armed at least one
+expiration is still unrenewed, and while it is clear every expiration has been
+renewed.
+
+The host-side validator enforces the same rule, so a snapshot that contradicts
+itself cannot be adopted even if it reaches the kernel directly.
+
+-}
+allocationCoherent : WorkItem -> Bool
+allocationCoherent item =
+    if item.renewalCount > item.expiryCount then
+        False
+
+    else if item.renewalPending then
+        item.renewalCount < item.expiryCount
+
+    else
+        item.renewalCount == item.expiryCount
+
+
+type alias AllocationCoverage =
+    { tracking : Bool
+    , historyComplete : Bool
+    }
+
+
+{-| The tri-state of one coverage flag: absent (legacy), present, or present
+but malformed.
+
+ABSENCE and MALFORMEDNESS are distinguished deliberately. An absent flag is a
+legacy snapshot that stays adoptable; a malformed flag is corrupt state and
+fails closed.
+
+-}
+type CoverageFlag
+    = CoverageAbsent
+    | CoveragePresent Bool
+    | CoverageMalformed String
+
+
+readCoverageFlag : Value -> String -> CoverageFlag
+readCoverageFlag whole name =
+    case Decode.decodeValue (Decode.field name Decode.value) whole of
+        Err _ ->
+            -- ABSENT: the field does not exist at all.
+            CoverageAbsent
+
+        Ok raw ->
+            case Decode.decodeValue Decode.bool raw of
+                Ok flag ->
+                    CoveragePresent flag
+
+                Err _ ->
+                    -- MALFORMED: the field exists but is not a boolean.
+                    CoverageMalformed
+                        ("allocation coverage flag "
+                            ++ name
+                            ++ " is present but is not a boolean"
+                        )
+
+
+resolveAllocationCoverage : Value -> Result String AllocationCoverage
+resolveAllocationCoverage whole =
+    case ( readCoverageFlag whole "allocationTracking"
+         , readCoverageFlag whole "allocationHistoryComplete"
+         ) of
+        ( CoverageMalformed message, _ ) ->
+            Err message
+
+        ( _, CoverageMalformed message ) ->
+            Err message
+
+        ( trackingFlag, historyFlag ) ->
+            validateAllocationCoverage trackingFlag historyFlag
+
+
+validateAllocationCoverage : CoverageFlag -> CoverageFlag -> Result String AllocationCoverage
+validateAllocationCoverage trackingFlag historyFlag =
+    case ( trackingFlag, historyFlag ) of
+        ( CoverageMalformed message, _ ) ->
+            Err message
+
+        ( _, CoverageMalformed message ) ->
+            Err message
+
+        ( CoverageAbsent, CoverageAbsent ) ->
+            -- LEGACY: a snapshot written before the counters existed.
+            Ok
+                { tracking = False
+                , historyComplete = False
+                }
+
+        ( CoveragePresent tracking, CoveragePresent historyComplete ) ->
+            if historyComplete && not tracking then
+                -- CONTRADICTORY: a complete history without tracking.
+                Err
+                    ("allocation coverage is contradictory: allocationHistoryComplete is true while allocationTracking is false"
+                    )
+
+            else
+                Ok
+                    { tracking = tracking
+                    , historyComplete = historyComplete
+                    }
+
+        ( CoverageAbsent, CoveragePresent _ ) ->
+            -- HALF-DECLARED: the coverage set is incomplete.
+            Err
+                ("allocation coverage is half-declared: allocationTracking is absent while allocationHistoryComplete is present"
+                )
+
+        ( CoveragePresent _, CoverageAbsent ) ->
+            -- HALF-DECLARED: the coverage set is incomplete.
+            Err
+                ("allocation coverage is half-declared: allocationHistoryComplete is absent while allocationTracking is present"
+                )
 
 
 type alias ModelHead =
@@ -865,6 +1134,8 @@ type alias ModelTail =
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
     , completionPolicy : CompletionPolicy
+    , allocationTracking : Bool
+    , allocationHistoryComplete : Bool
     }
 
 
@@ -878,22 +1149,35 @@ decodeModelHead =
         (Decode.field "status" decodeStatus)
 
 
-decodeModelBody : Decoder ModelBody
-decodeModelBody =
+decodeModelBody : Bool -> Decoder ModelBody
+decodeModelBody tracking =
     Decode.map4 ModelBody
         (Decode.maybe (Decode.field "parent" decodeParent))
-        (Decode.field "items" (Decode.list decodeItem))
+        (Decode.field "items" (Decode.list (decodeItem tracking)))
         (Decode.maybe (Decode.field "activeItemId" Decode.string))
         (Decode.field "quantum" decodeQuantum)
 
 
 decodeModelTail : Decoder ModelTail
 decodeModelTail =
-    Decode.map4 ModelTail
+    Decode.map6 ModelTail
         (Decode.field "suspended" Decode.bool)
         (Decode.maybe (Decode.field "lastTransitionId" Decode.string))
         (Decode.maybe (Decode.field "terminalReason" Decode.string))
         decodeOptionalPolicy
+        -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: additive fields. A snapshot
+        -- written before the counters existed decodes them as `False`, so its
+        -- allocation history is reported as UNKNOWN and never as a zero.
+        (Decode.oneOf
+            [ Decode.field "allocationTracking" Decode.bool
+            , Decode.succeed False
+            ]
+        )
+        (Decode.oneOf
+            [ Decode.field "allocationHistoryComplete" Decode.bool
+            , Decode.succeed False
+            ]
+        )
 
 
 assembleModel : ModelHead -> ModelBody -> ModelTail -> Model
@@ -911,6 +1195,8 @@ assembleModel head body tail =
     , lastTransitionId = tail.lastTransitionId
     , terminalReason = tail.terminalReason
     , completionPolicy = tail.completionPolicy
+    , allocationTracking = tail.allocationTracking
+    , allocationHistoryComplete = tail.allocationHistoryComplete
     }
 
 

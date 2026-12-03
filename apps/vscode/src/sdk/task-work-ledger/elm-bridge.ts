@@ -35,6 +35,21 @@ export interface TWLSnapshotJson {
 	terminalReason: string | null
 	/** The EFFECTIVE completion policy the HOST established for this ledger. */
 	completionPolicy: string
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — whether this ledger maintains
+	 * the allocation-boundary counters at all.
+	 *
+	 * Optional: a durable snapshot written before this ACT does not carry it,
+	 * and its allocation history is then UNKNOWN — never a fabricated zero.
+	 */
+	allocationTracking?: boolean
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — whether the allocation-boundary
+	 * counters are COMPLETE from this ledger's initialization. A ledger
+	 * restored from a pre-ACT snapshot maintains the counters from the restore
+	 * onward but its earlier history is unknown.
+	 */
+	allocationHistoryComplete?: boolean
 }
 
 export interface TWLWorkItemJson {
@@ -87,6 +102,26 @@ export interface TWLWorkItemJson {
 	chargedRoundIds: string[]
 	createdRevision: number
 	updatedRevision: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the COMMITTED quantum
+	 * expirations of this item's allocations. Distinct from `yieldCount`,
+	 * which counts EXPLICIT yields only.
+	 *
+	 * Optional because a durable snapshot written before this ACT does not
+	 * carry it; the ledger's own `allocationTracking` flag says whether the
+	 * history is knowable at all.
+	 */
+	expiryCount?: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the COMMITTED same-item
+	 * renewals that followed this item's expirations.
+	 */
+	renewalCount?: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — this item's allocation ended
+	 * in an expiry and has not yet been re-selected.
+	 */
+	renewalPending?: boolean
 }
 
 /** Predicted effect. Every effect is performed by this host, never by Elm. */

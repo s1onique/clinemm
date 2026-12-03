@@ -171,6 +171,11 @@ export interface TWLTerminalTelemetry {
 	readonly zeroRoundSettledObligations: number
 	/** Total recorded quantum yields across every item. */
 	readonly yields: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the allocation-boundary
+	 * accounting: committed expiries and committed same-item renewals.
+	 */
+	readonly allocation: TWLTerminalTelemetryAllocation
 	readonly receiptsByVerdict: TWLTerminalTelemetryReceipts
 	readonly roundDistribution: TWLTerminalTelemetryDistribution
 	/** Deterministic, sorted, BOUNDED accounting defects actually rendered. */
@@ -180,6 +185,40 @@ export interface TWLTerminalTelemetry {
 	/** How many distinct defects did not fit in `anomalies`. */
 	readonly anomaliesOmitted: number
 	readonly interpretation: string
+}
+
+/**
+ * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the allocation-boundary
+ * accounting, projected from the COMMITTED ledger state.
+ *
+ * Three rules are load-bearing:
+ *
+ *   1. A COMMITTED expiry is counted exactly once, and an EXPLICIT yield is
+ *      not an expiry: the two counters are separate namespaces. `yields` and
+ *      `allocation.expiries` never stand for each other.
+ *   2. A same-item RENEWAL is counted only when the item's own previous
+ *      allocation ended in an expiry. An allocation of a DIFFERENT item is
+ *      never a renewal, so a renewal is distinguishable from an unrelated
+ *      allocation.
+ *   3. UNAVAILABLE IS NOT ZERO. A ledger whose durable state predates the
+ *      counters reports `coverage: "unavailable"` with `null` counts: its
+ *      allocation history is UNKNOWN, and an unknown history is never
+ *      rendered as "no expiries". A ledger restored from a pre-ACT snapshot
+ *      reports `coverage: "partial"`: the counters are exact from the restore
+ *      onward, and the earlier history is unknown.
+ */
+export interface TWLTerminalTelemetryAllocation {
+	/** COMMITTED quantum expirations, or `null` when the coverage is unknown. */
+	readonly expiries: number | null
+	/** COMMITTED same-item renewals after an expiry, or `null` when unknown. */
+	readonly renewals: number | null
+	/**
+	 * `tracked`   — the counters are complete from the ledger's initialization.
+	 * `partial`   — the counters are exact from a restore onward; the earlier
+	 *               history is unknown.
+	 * `unavailable` — the ledger does not maintain the counters at all.
+	 */
+	readonly coverage: "tracked" | "partial" | "unavailable"
 }
 
 export interface TWLTerminalTelemetryOptions {
@@ -312,6 +351,8 @@ export function projectTerminalTelemetry(
 	let zeroRoundSettledObligations = 0
 	let yields = 0
 	let totalChargedRounds = 0
+	let committedExpiries = 0
+	let committedRenewals = 0
 
 	const receipts = { verified: 0, unverified: 0, unavailable: 0, unknown: 0, total: 0 }
 	const chargedByItem = new Map<string, number>()
@@ -364,6 +405,17 @@ export function projectTerminalTelemetry(
 			yields += item.yieldCount
 		}
 
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+		// counters are CANONICAL committed state, so they are summed exactly
+		// like `yieldCount` is. They are never derived from the charged rounds:
+		// a renewal is not a round and an expiry is not a yield.
+		if (typeof item.expiryCount === "number" && Number.isFinite(item.expiryCount) && item.expiryCount > 0) {
+			committedExpiries += item.expiryCount
+		}
+		if (typeof item.renewalCount === "number" && Number.isFinite(item.renewalCount) && item.renewalCount > 0) {
+			committedRenewals += item.renewalCount
+		}
+
 		switch (item.state) {
 			case TWL_ITEM_STATE_VERIFIED:
 				verified += 1
@@ -389,6 +441,21 @@ export function projectTerminalTelemetry(
 		if (owners.length > 1) {
 			anomalies.push(`round_identity_shared_across_items:${roundId}:${[...owners].sort().join(",")}`)
 		}
+	}
+
+	// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the coverage discriminator.
+	//
+	// `allocationTracking` says the ledger maintains the allocation-boundary
+	// counters; `allocationHistoryComplete` says the counters are COMPLETE
+	// from the ledger's initialization. A snapshot written before this ACT
+	// carries neither field, so it decodes as untracked and its allocation
+	// history is UNKNOWN — never rendered as "no expiries".
+	const allocationCoverage: TWLTerminalTelemetryAllocation["coverage"] =
+		snapshot.allocationTracking !== true ? "unavailable" : snapshot.allocationHistoryComplete === true ? "tracked" : "partial"
+	const allocation: TWLTerminalTelemetryAllocation = {
+		expiries: allocationCoverage === "unavailable" ? null : committedExpiries,
+		renewals: allocationCoverage === "unavailable" ? null : committedRenewals,
+		coverage: allocationCoverage,
 	}
 
 	const rootItem = items.find((item) => item.itemId === TWL_ROOT_ITEM_ID)
@@ -471,6 +538,7 @@ export function projectTerminalTelemetry(
 		},
 		zeroRoundSettledObligations,
 		yields,
+		allocation,
 		receiptsByVerdict: receipts,
 		roundDistribution: {
 			entries: displayed,

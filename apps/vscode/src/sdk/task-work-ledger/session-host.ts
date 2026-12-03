@@ -302,6 +302,47 @@ interface TWLSchedulingState {
 	 * the full grace so the scheduling notice is actually delivered to the model.
 	 */
 	boundaryOrdinal: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the RUNTIME observation of
+	 * ownerless rounds.
+	 *
+	 * A round that executes while NO item owns the quantum is charged to
+	 * nobody and accounted to nobody: the runtime keeps running under an
+	 * ownership the ledger has withdrawn. That is a RUNTIME fact, not ledger
+	 * state — nothing is committed for it — so it is counted HERE, in the host,
+	 * and never on the committed snapshot.
+	 *
+	 * It is deliberately a separate namespace from the canonical expiry and
+	 * renewal counters: a committed expiry is a scheduling transition, an
+	 * ownerless round is an execution observation.
+	 */
+	ownerlessRounds: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3).
+	 *
+	 * The identities of the ownerless rounds already OBSERVED in this
+	 * activation.
+	 *
+	 * The runtime's round event is delivered PER LISTENER, so the SAME round
+	 * really can arrive twice (two live subscriptions over one local runtime).
+	 * A count of ownerless rounds must therefore count UNIQUE rounds, not
+	 * deliveries, and the deduplication uses the runtime's OWN round identity
+	 * — the same identity the ledger charges rounds under, so a round that the
+	 * ledger would have charged is deduplicated on exactly the same basis.
+	 */
+	ownerlessRoundIdentities: Set<string>
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3).
+	 *
+	 * The number of ownerless-round OBSERVATIONS, including a repeated
+	 * delivery of an identity that was already observed.
+	 *
+	 * This is deliberately a DIFFERENT number from `ownerlessRounds`: an
+	 * observation is a delivery, a round is a unique identity. Reporting both
+	 * is what lets a consumer see that a round was delivered more than once
+	 * without mistaking the repetition for additional ownerless rounds.
+	 */
+	ownerlessRoundObservations: number
 }
 
 interface TWLSchedulingNotice {
@@ -345,9 +386,99 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		ownerlessObservations: new Set<string>(),
 		continuationAttempted: false,
 		boundaryOrdinal: 0,
+		ownerlessRounds: 0,
+		ownerlessRoundIdentities: new Set<string>(),
+		ownerlessRoundObservations: 0,
 	}
 	schedulingStates.set(sessionId, created)
 	return created
+}
+
+/**
+ * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — record ONE ownerless runtime
+ * round.
+ *
+ * This is a RUNTIME observation and it is deliberately NOT ledger state: an
+ * ownerless round commits nothing, so it must never appear as a canonical
+ * counter on the committed snapshot. It lives in the host's scheduling state
+ * and is reported separately from the canonical expiry/renewal counters.
+ */
+function noteOwnerlessRuntimeRound(sessionId: string, roundId: string): void {
+	const state = schedulingState(sessionId)
+	// Every delivery is an OBSERVATION.
+	state.ownerlessRoundObservations += 1
+	// But a repeated delivery of an identity already observed is the SAME
+	// ownerless round, not another one. The runtime's round event is delivered
+	// per listener, so the same round really can arrive twice; counting the
+	// deliveries would inflate a count that is published as a count of
+	// ROUNDS.
+	if (state.ownerlessRoundIdentities.has(roundId)) return
+	state.ownerlessRoundIdentities.add(roundId)
+	state.ownerlessRounds += 1
+}
+
+/**
+ * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — the RUNTIME observations of one
+ * session, kept DISTINCT from the canonical ledger accounting.
+ *
+ * These are host-side execution observations: they are not committed, they
+ * are not durable, and they are not part of the ledger's accounting. A
+ * consumer therefore cannot mistake an ownerless round for a committed
+ * scheduling transition.
+ */
+export interface TWLTaskWorkLedgerRuntimeObservations {
+	/**
+	 * UNIQUE ownerless rounds observed while no item owned the quantum. Each
+	 * such round was charged to nobody and accounted to nobody.
+	 *
+	 * A repeated DELIVERY of the same round identity is the same round, so it
+	 * is counted once. See `ownerlessRoundObservations` for the deliveries.
+	 *
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3): this count
+	 * covers the CURRENT BINDING's lifetime only. It is a host-local,
+	 * in-memory counter; it is cleared when the binding is disposed and it is
+	 * gone when the host restarts. It is NOT a task-lifetime count and must
+	 * never be presented as one.
+	 */
+	readonly ownerlessRounds: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3).
+	 *
+	 * The number of ownerless-round OBSERVATIONS — the DELIVERIES the host
+	 * saw — including a repeated delivery of an identity already observed.
+	 *
+	 * This is a different number from `ownerlessRounds` on purpose: an
+	 * observation is a delivery, a round is a unique identity. Reporting both
+	 * lets a consumer see that a round was delivered more than once without
+	 * mistaking the repetition for additional ownerless rounds.
+	 */
+	readonly ownerlessRoundObservations: number
+	/**
+	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3).
+	 *
+	 * The SCOPE of both numbers, stated in the payload rather than only in the
+	 * documentation: they cover this BINDING's lifetime.
+	 *
+	 * A consumer therefore cannot read them as a task-lifetime count, which
+	 * they are not and can never be — they are host-local, in-memory counters.
+	 */
+	readonly window: "binding_lifetime"
+}
+
+/**
+ * The RUNTIME observations of one session.
+ *
+ * Returns `null` for a session this host has never observed: an unknown
+ * observation is never reported as a zero.
+ */
+export function getTaskWorkLedgerRuntimeObservations(sessionId: string): TWLTaskWorkLedgerRuntimeObservations | null {
+	const state = schedulingStates.get(sessionId)
+	if (!state) return null
+	return {
+		ownerlessRounds: state.ownerlessRounds,
+		ownerlessRoundObservations: state.ownerlessRoundObservations,
+		window: "binding_lifetime",
+	}
 }
 
 /**
@@ -453,7 +584,15 @@ export function resolveTerminalTelemetryReportForSession(
 	const binding = getTaskWorkLedgerBinding(subject)
 	if (binding) {
 		const availability = resolveTerminalTelemetryAvailabilitySafely(true, () => binding.coordinator.model())
-		return buildTerminalTelemetryReport(availability, runtimeOutcome)
+		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
+		if (!report) return report
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the RUNTIME observations are
+		// published in their OWN field, kept distinct from the committed
+		// ledger accounting. They are host-side execution observations, not
+		// ledger state, so they never enter `counts`.
+		const runtimeObservations = getTaskWorkLedgerRuntimeObservations(subject)
+		if (!runtimeObservations) return report
+		return { ...report, runtimeObservations }
 	}
 
 	const captured = lastCommittedSnapshots.get(subject)
@@ -1314,6 +1453,12 @@ export async function recordTaskWorkLedgerRound(
 	if (committed.activeItemId === null) {
 		// The quantum expired (or nothing was selected). The runtime keeps
 		// scheduling authority; no round is charged to a fabricated item.
+		//
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: this is an OWNERLESS
+		// runtime round — the round executed while NO item owned the quantum.
+		// It is a RUNTIME observation, not ledger state: nothing is committed
+		// for it, so it is counted in the host and never on the snapshot.
+		noteOwnerlessRuntimeRound(sessionId, observation.roundId)
 		return { charged: false, reason: "no_active_item" }
 	}
 	if (committed.activeItemId !== observation.itemId) {
@@ -1422,7 +1567,26 @@ export function feedTaskWorkLedgerRuntimeRound(
 		// Same-turn observation: a continuation committed by `ensure` above is
 		// ownership NOW, even if the rest of this turn releases it again.
 		if (active !== null) observeCommittedOwnership(sessionId)
-		if (active === null) return { charged: false, reason: "no_active_item" }
+		if (active === null) {
+			// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the round executed
+			// while NO item owned the quantum, so it is charged to nobody
+			// and accounted to nobody — an OWNERLESS runtime round.
+			//
+			// This branch and the one in `recordTaskWorkLedgerRound` are
+			// MUTUALLY EXCLUSIVE for a given round: the feed returns here
+			// without delegating, and it only delegates when an owner
+			// exists. So an ownerless round is counted exactly once, at the
+			// round-feed boundary, and never twice.
+			//
+			// It is a RUNTIME observation, not ledger state: nothing is
+			// committed for it, so it never appears on the snapshot.
+			//
+			// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3): the
+			// observation carries the round's IDENTITY, so a repeated delivery
+			// of the same identity is recognised as the SAME ownerless round.
+			noteOwnerlessRuntimeRound(sessionId, roundIdentity(sessionId, iteration, runId))
+			return { charged: false, reason: "no_active_item" }
+		}
 		return await recordTaskWorkLedgerRound(sessionId, {
 			// W3: the identity is scoped to this ACTIVATION and this RUN, because
 			// the runtime's iteration counter restarts at 1 in every `execute()`.

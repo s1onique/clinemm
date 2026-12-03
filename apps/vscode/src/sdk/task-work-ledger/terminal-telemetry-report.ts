@@ -223,6 +223,28 @@ export function renderTerminalTelemetryFooter(
 		`- ${projection.zeroRoundSettledObligations} settled ${projection.zeroRoundSettledObligations === 1 ? "obligation" : "obligations"} charged no round`,
 	)
 	lines.push(`- ${plural(projection.yields, "recorded yield", "recorded yields")}`)
+	// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the COMMITTED allocation
+	// boundaries. They are stated SEPARATELY from the recorded yields, because
+	// a committed expiry is NOT an explicit yield: rendering them in one
+	// bucket would recreate exactly the confusion this ACT removes.
+	//
+	// UNAVAILABLE IS NOT ZERO: a ledger whose durable state predates the
+	// counters has an UNKNOWN allocation history, and the footer says so
+	// instead of rendering a fabricated "0 expiries".
+	if (projection.allocation.coverage === "unavailable") {
+		lines.push(
+			"- allocation boundaries: unavailable — this ledger's committed state predates allocation-boundary accounting, so its expiry and renewal history is UNKNOWN (not zero)",
+		)
+	} else {
+		const coverage =
+			projection.allocation.coverage === "partial"
+				? " (counted from the ledger's restore onward; earlier history is unknown)"
+				: ""
+		lines.push(
+			`- allocation boundaries: ${plural(projection.allocation.expiries ?? 0, "committed quantum expiry", "committed quantum expiries")}, ` +
+				`${plural(projection.allocation.renewals ?? 0, "committed same-item renewal", "committed same-item renewals")}${coverage}`,
+		)
+	}
 	// Receipts are OBSERVATIONS, counted by verdict in their own namespace so a
 	// receipt count can never be mistaken for an obligation count.
 	lines.push(
@@ -315,6 +337,16 @@ export function buildTerminalTelemetryReport(
 			blocked: projection.obligations.blocked,
 			chargedRounds: projection.chargedRounds.total,
 			anomaliesTotal: projection.anomaliesTotal,
+		},
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the COMMITTED allocation
+		// boundaries are published as their own field, in their own namespace.
+		// They are deliberately NOT folded into `counts`: a consumer that
+		// reads `counts.yields` as a boundary count is exactly the confusion
+		// this ACT exists to remove.
+		allocation: {
+			expiries: projection.allocation.expiries,
+			renewals: projection.allocation.renewals,
+			coverage: projection.allocation.coverage,
 		},
 	}
 }

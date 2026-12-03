@@ -346,6 +346,9 @@ rootItem parent revision assurance =
     , chargedRoundIds = []
     , createdRevision = revision
     , updatedRevision = revision
+    , expiryCount = 0
+    , renewalCount = 0
+    , renewalPending = False
     }
 
 
@@ -372,6 +375,9 @@ buildItem revision spec =
     , chargedRoundIds = []
     , createdRevision = revision
     , updatedRevision = revision
+    , expiryCount = 0
+    , renewalCount = 0
+    , renewalPending = False
     }
 
 
@@ -529,6 +535,11 @@ initialize payload model =
                     , suspended = False
                     , terminalReason = Nothing
                     , lastTransitionId = Just (transitionIdFor payload.sessionId 1 "initialize")
+                    -- The allocation-boundary accounting starts COMPLETE at
+                    -- initialization: every expiry and every renewal from
+                    -- this point on is counted exactly once.
+                    , allocationTracking = True
+                    , allocationHistoryComplete = True
                 }
         in
         validateSpecs { model | items = [ root ] } payload.items
@@ -569,6 +580,15 @@ restoreSnapshot snapshot model =
                     ( { upgraded
                         | activeItemId = Nothing
                         , suspended = True
+                        -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: from this
+                        -- restore onward the allocation-boundary counters ARE
+                        -- maintained. `allocationHistoryComplete` is left as
+                        -- the snapshot carried it: a snapshot written before
+                        -- the counters existed decodes it as `False`, so the
+                        -- ledger reports its allocation history as PARTIAL
+                        -- (unknown before the restore) and never as a
+                        -- fabricated zero.
+                        , allocationTracking = True
                         , lastTransitionId =
                             Just (transitionIdFor upgraded.sessionId upgraded.revision "restore_snapshot")
                       }
@@ -803,6 +823,27 @@ selectItem payload model =
                                                         { target
                                                             | state = InProgress
                                                             , updatedRevision = m.revision + 1
+                                                            -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01:
+                                                            -- this allocation
+                                                            -- CONSUMES the
+                                                            -- durable marker left
+                                                            -- by this item's own
+                                                            -- expiry, so it is a
+                                                            -- SAME-ITEM RENEWAL
+                                                            -- after an expiration.
+                                                            -- An allocation of
+                                                            -- any other item never
+                                                            -- consumes this item's
+                                                            -- marker, and an
+                                                            -- explicit yield never
+                                                            -- arms it.
+                                                            , renewalCount =
+                                                                if target.renewalPending then
+                                                                    target.renewalCount + 1
+
+                                                                else
+                                                                    target.renewalCount
+                                                            , renewalPending = False
                                                         }
                                                     )
                                                     { m
@@ -1126,7 +1167,32 @@ recordRound payload model =
                                     ( advanced, _ ) =
                                         advance "record_round"
                                             { m
-                                                | items = replaceItem { charged | state = unfinishedState item.state } m.items
+                                                | items =
+                                                    replaceItem
+                                                        { charged
+                                                            | state = unfinishedState item.state
+                                                            -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01:
+                                                            -- this is the ONE
+                                                            -- place a quantum
+                                                            -- expiry is created,
+                                                            -- so this is the ONE
+                                                            -- place the committed
+                                                            -- expiry is counted.
+                                                            -- `yieldCount` stays
+                                                            -- untouched: an expiry
+                                                            -- is not an explicit
+                                                            -- yield.
+                                                            , expiryCount = charged.expiryCount + 1
+                                                            -- The durable marker
+                                                            -- that THIS item's
+                                                            -- allocation ended in
+                                                            -- expiry. The next
+                                                            -- `select_item` of this
+                                                            -- SAME item consumes it
+                                                            -- and is a renewal.
+                                                            , renewalPending = True
+                                                        }
+                                                        m.items
                                                 , activeItemId = Nothing
                                                 , quantum = { roundsUsed = 0, roundLimit = m.quantum.roundLimit }
                                             }

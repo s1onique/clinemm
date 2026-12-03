@@ -7,7 +7,7 @@
  * 500-line policy and each module owns one responsibility.
  */
 
-import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson } from "./elm-bridge"
+import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
@@ -165,6 +165,46 @@ export function specToWire(spec: TWLItemSpecInput): Record<string, unknown> {
  * reference, an out-of-range quantum, or an active item that is not executable is
  * corrupt and must fail closed rather than be adopted.
  */
+/**
+ * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+ *
+ * The allocation-boundary field set of ONE item must be coherent.
+ *
+ * The set is optional only as a WHOLE. A snapshot written before the counters
+ * existed carries none of them; such a snapshot stays adoptable and its
+ * allocation history is UNKNOWN, never a fabricated zero. A snapshot that
+ * carries only SOME of them is corrupt: the Elm codec decodes an absent
+ * counter as a zero, so a partial set would be adopted as committed
+ * accounting carrying fabricated zeros.
+ *
+ * When the set is present, the counters and the pending marker must agree:
+ *
+ *   - a renewal consumes the expiry that armed the pending marker, so
+ *     renewals can never outnumber expirations;
+ *   - the pending marker means exactly "an expiration of THIS item has not
+ *     been renewed yet", so while it is armed at least one expiration is
+ *     still unrenewed, and while it is clear every expiration has been
+ *     renewed.
+ */
+function allocationFieldsCoherent(item: TWLWorkItemJson): boolean {
+	const expiryCount = item.expiryCount
+	const renewalCount = item.renewalCount
+	const renewalPending = item.renewalPending
+	const present =
+		(expiryCount !== undefined ? 1 : 0) + (renewalCount !== undefined ? 1 : 0) + (renewalPending !== undefined ? 1 : 0)
+	// Optional as a whole, never in part.
+	if (present !== 0 && present !== 3) return false
+	if (present === 0) return true
+	// A counter that IS present must be a non-negative integer.
+	if (typeof expiryCount !== "number" || !Number.isInteger(expiryCount) || expiryCount < 0) return false
+	if (typeof renewalCount !== "number" || !Number.isInteger(renewalCount) || renewalCount < 0) return false
+	if (typeof renewalPending !== "boolean") return false
+	// COUNTER / PENDING-MARKER RELATIONSHIPS.
+	if (renewalCount > expiryCount) return false
+	if (renewalPending) return renewalCount < expiryCount
+	return renewalCount === expiryCount
+}
+
 export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 	if (!TWL_SUPPORTED_SCHEMA_VERSIONS.includes(snapshot.schemaVersion)) return false
 	if (!Number.isInteger(snapshot.revision) || snapshot.revision < 1) return false
@@ -196,6 +236,43 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 		if (!Number.isInteger(item.createdRevision) || item.createdRevision < 1) return false
 		if (!Number.isInteger(item.updatedRevision) || item.updatedRevision < item.createdRevision) return false
 		if (item.updatedRevision > snapshot.revision) return false
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
+		// counters are OPTIONAL as a SET, because a durable snapshot written
+		// before this ACT does not carry them — such a snapshot stays
+		// adoptable, and its allocation history is reported as UNKNOWN rather
+		// than as a fabricated zero. But the set is optional only as a WHOLE:
+		// the Elm codec decodes an ABSENT counter as a zero, so a snapshot
+		// carrying only SOME of the allocation fields would have its missing
+		// fields decoded into fabricated zeros and then adopted as committed
+		// accounting. A partial set is therefore rejected outright.
+		//
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+		if (!allocationFieldsCoherent(item)) return false
+	}
+	// The model-level allocation coverage flags are OPTIONAL for the same
+	// reason, and validated only when present.
+	if (snapshot.allocationTracking !== undefined && typeof snapshot.allocationTracking !== "boolean") return false
+	if (snapshot.allocationHistoryComplete !== undefined && typeof snapshot.allocationHistoryComplete !== "boolean") {
+		return false
+	}
+	// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W1).
+	// COVERAGE INTEGRITY AT THE ADOPTION BOUNDARY.
+	//
+	// A tracking-enabled snapshot CLAIMS authoritative allocation accounting,
+	// so it must carry the COMPLETE coverage flag set AND the COMPLETE
+	// allocation field set on EVERY item. A half-declared coverage is a
+	// contradiction the decoder cannot resolve, and a partial field set would
+	// be decoded into fabricated zeros by the additive codec.
+	if (snapshot.allocationTracking !== undefined && snapshot.allocationHistoryComplete === undefined) return false
+	// CONTRADICTORY COVERAGE FLAGS FAIL CLOSED: a history cannot be complete
+	// when the ledger does not track allocation boundaries at all.
+	if (snapshot.allocationHistoryComplete === true && snapshot.allocationTracking !== true) return false
+	if (snapshot.allocationTracking === true) {
+		for (const item of snapshot.items) {
+			if (item.expiryCount === undefined || item.renewalCount === undefined || item.renewalPending === undefined) {
+				return false
+			}
+		}
 	}
 	if (snapshot.schemaVersion >= 3) {
 		// ASSURANCE SEPARATION (v3). A disposition established by model

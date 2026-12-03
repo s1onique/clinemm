@@ -1,0 +1,6 @@
+c04504677a7d3d1973dd6af7a716f4085c58af642ea2042c06ba50473060a3b1  contract.md
+963966213dde53ebdd90fddb2620dc84418ef586d4fdc5cf1d84adafb1d6ecc0  historical-reconciliation.json
+169597cf211e65d9d8f5bb9747ad98beaad01d08c24223c54ca522a7ffedfe37  quantum-witnesses.json
+389109e6721ad370f229c982bd9e41d2e5cf0af1c71221c4c1ba5d44d5a48ff1  live-qualification.json
+f6a73857338b365ec49475307a8e71652da46e05f4070eda8ae8da28005fcfbb  terminal.md
+b63a02baf5fac2af32ad09984e010b8231243c6485b20bdeddf113db25acef4f  ../../../apps/vscode/src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts
