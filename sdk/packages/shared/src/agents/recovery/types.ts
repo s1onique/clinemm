@@ -43,9 +43,82 @@ export type ControlPlaneOutcome =
 	 * outcomes (user_rejected, host_policy_denied, approval_pending)
 	 * still outrank this.
 	 */
-	| "runtime_skipped";
+	| "runtime_skipped"
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	 * The observation-capacity budget is exhausted. This is a RUNTIME
+	 * CONTROL condition, not a tool failure: the runtime must not
+	 * continue the autonomous loop on it and must publish the truthful
+	 * blocked disposition.
+	 */
+	| "observation_capacity_exhausted";
 
 export type ToolFailureReason = ToolFailureClass | ControlPlaneOutcome;
+
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+ *
+ * The typed RUNTIME CONTROL condition for an exhausted observation
+ * capacity budget.
+ *
+ * This is NOT a tool failure and NOT a message string: it is a
+ * structured, closed-shape condition that the runtime control
+ * authority consumes structurally (never by parsing an error
+ * message). The host producer (`BackgroundNotifyCoordinator` +
+ * the VS Code shell executor) attaches it to the typed error; the
+ * runtime recognises it by the `controlCondition` discriminant.
+ */
+export type AgentRuntimeControlConditionKind = "observation_capacity_exhausted";
+
+export type AgentRuntimeControlCondition = {
+	readonly kind: AgentRuntimeControlConditionKind;
+	/**
+	 * The disposition computed from AUTHORITATIVE capacity and
+	 * obligation facts:
+	 *   - `actionable` — an owner-scoped terminal fact is recoverable
+	 *     through the existing observation path (`command_status`).
+	 *   - `blocked` — no autonomous progress is possible; the runtime
+	 *     must stop autonomous retries and publish the blocked state.
+	 */
+	readonly disposition: "actionable" | "blocked";
+	/**
+	 * The capacity/obligation-state revision the condition was
+	 * computed at. A refusal that observes an UNCHANGED revision is
+	 * not progress.
+	 */
+	readonly progressRevision: number;
+	/** Truthful, bounded reason string (never command content). */
+	readonly reason: string;
+};
+
+/**
+ * The structural carrier for a runtime control condition. A tool
+ * failure that carries this property is a CONTROL condition: the
+ * runtime must not treat it as an ordinary failed tool result and
+ * must not continue the autonomous loop.
+ */
+export type AgentRuntimeControlConditionCarrier = {
+	readonly controlCondition: AgentRuntimeControlCondition;
+};
+
+/**
+ * Narrow, structural recogniser for the runtime control condition.
+ * Deliberately NOT message parsing: it reads the typed discriminant
+ * only.
+ */
+export function isAgentRuntimeControlConditionCarrier(
+	value: unknown,
+): value is AgentRuntimeControlConditionCarrier {
+	if (typeof value !== "object" || value === null) {
+		return false;
+	}
+	const condition = (value as { controlCondition?: unknown }).controlCondition;
+	if (typeof condition !== "object" || condition === null) {
+		return false;
+	}
+	const kind = (condition as { kind?: unknown }).kind;
+	return kind === "observation_capacity_exhausted";
+}
 
 export type StableFailureCode =
 	| "unknown"

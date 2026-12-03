@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY",
+  "item_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "title": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 - background command observation capacity conservation, expiration and liveness repair",
+  "summary": "Source-qualified repair of the background-command observation-capacity lifecycle. Two production-seam defects were reproduced with executable RED against the REAL BackgroundNotifyCoordinator: UNACCOUNTED_TRANSFER (a capacity credit vanished between attachReservationToJob and the obligation registration) and SETTLED_RECEIPT_LEAK (an authoritatively settled obligation kept consuming a credit because its reserved marker was never released, including for earlier coalesced jobs). Repair: occupancy is now the count of DISTINCT unsettled logical obligation identities (one credit per obligation; representations collapse onto job:\u003cjobId\u003e), and settlement releases every capacity-bearing representation together. Recovery: an exhausted budget is a typed ObservationCapacityExhaustedError carrying a bounded plan derived only from authoritative facts, with a progress revision that advances only on a real credit release, so an unchanged exhausted state escalates to an explicit BLOCKED disposition instead of looping. Capacity limit NOT raised; pre-launch admission NOT removed; no time-based obligation discard.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
+  "priority": "P0",
+  "evidence_quality": "verified",
+  "revision": 17,
+  "acceptance_criteria": [
+    "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
+    "Every authoritatively settled obligation releases its observation credit exactly once",
+    "A credit cannot disappear during reservation-to-obligation ownership transfer",
+    "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping",
+    "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved",
+    "A legitimate release of capacity makes subsequent admission available"
+  ],
+  "exit_criteria": [
+    "Source qualification passed; live qualification (W7.1/W7.2) remains outstanding with the operator."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-TRANSFER-CONSERVATION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A credit cannot disappear during reservation-to-obligation ownership transfer"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-RECOVERY-LIVENESS",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Repeated admission refusal against an unchanged state escalates to an explicit blocked disposition rather than looping"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-RESUMPTION",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A legitimate release of capacity makes subsequent admission available"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CAPACITY-BOUND-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-OWNER-ISOLATION-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-SETTLEMENT-RECLAMATION-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Every authoritatively settled obligation releases its observation credit exactly once"
+    }
+  ],
+  "accepted_by": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 execution",
+  "acceptance_basis": "Source qualification PASSED at ENTRY_HEAD 80af6f886d0bdd69f9112c5379141bc0d68766b1: two production-seam defects proven by executable RED (UNACCOUNTED_TRANSFER, SETTLED_RECEIPT_LEAK) and repaired; 24/24 ACT witnesses GREEN; 1,024-lifecycle stress and adversarial non-consumption scenarios pass with zero capacity violations, zero cross-owner consumptions and zero lost terminal facts; typecheck exits 0; scoped lint 0 errors; full-suite regression shows ZERO new failing files versus the ENTRY_HEAD baseline. Live qualification (W7.1/W7.2) remains outstanding with the operator and blocks a LIVE verdict.",
+  "acceptance_source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
+  "correction_actor": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 execution",
+  "correction_note": "Re-registration with content digest so the entry carries verified quality (declared entries are inadmissible for acceptance); the same artifact and criterion are preserved."
+}

@@ -41,6 +41,7 @@
  * itself never imports the SDK; it only knows the callback shape.
  */
 
+import type { AgentRuntimeControlCondition } from "@cline/shared"
 import { type ConsumeTerminalAuthorityFn, invokeElmForConsumeDecision } from "./background-notify-authority-elm"
 import type { CommandJobState } from "./command-job-manager"
 import type { ContinuationDirective } from "./completion-continuation-control-elm"
@@ -323,6 +324,13 @@ export type WakeDispatchDecision =
 	| "wake_dispatch_session_gone"
 	| "wake_dispatch_sync_throw"
 	| "wake_dispatch_promise_rejected"
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	 * the authorized settlement callback threw. The wake WAS delivered,
+	 * but the settlement could not be applied — the decision is recorded
+	 * so the host can attribute it.
+	 */
+	| "wake_dispatch_settlement_threw"
 
 /** Decision kind union for `NotifyDecisionRecord.decision`. */
 export type NotifyDecisionKind = ConsumeTerminalDecision["kind"] | WakeDispatchDecision
@@ -1224,6 +1232,166 @@ const defaultElmAuthority: ConsumeTerminalAuthorityFn = async (input) => invokeE
  * terminalPromise `.then()` callback, which is itself a
  * microtask, so no locking is required.
  */
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+ *
+ * The bounded, privacy-safe diagnostic snapshot of the observation
+ * capacity and recovery state. It carries COUNTS, owner identity and
+ * job identities only — never command content, credentials, output
+ * payloads or another owner's terminal results.
+ */
+export type ObservationCapacityDiagnosticSnapshot = {
+	capacity: { limit: number; used: number; distinctOutstandingObligations: number }
+	reservations: { unattached: number; attached: number }
+	representations: {
+		notificationMarkers: number
+		reservedMarkers: number
+		heldTerminalResults: number
+		nonNotifyObservations: number
+		primaryReceipts: number
+		secondaryReceipts: number
+	}
+	recovery: {
+		state: string
+		reason: string | null
+		progressRevision: number
+		recoveryRevision: number
+	}
+}
+
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+ *
+ * The LATEST published observation-capacity diagnostic snapshot.
+ *
+ * This is the seam that connects the capacity diagnostic to the
+ * EXISTING consolidated flight-recorder export: the export reads this
+ * value instead of reaching into the coordinator instance. It adds no
+ * new dump command and no new telemetry subsystem — it only carries
+ * the snapshot the coordinator already computes.
+ */
+let latestObservationCapacityDiagnosticSnapshot: ObservationCapacityDiagnosticSnapshot | undefined
+
+function publishObservationCapacityDiagnosticSnapshot(snapshot: ObservationCapacityDiagnosticSnapshot): void {
+	latestObservationCapacityDiagnosticSnapshot = snapshot
+}
+
+/**
+ * Read the latest published observation-capacity diagnostic snapshot.
+ * `undefined` means NO snapshot has been published yet (the state is
+ * UNAVAILABLE, never "zero").
+ */
+export function getLatestObservationCapacityDiagnosticSnapshot(): ObservationCapacityDiagnosticSnapshot | undefined {
+	return latestObservationCapacityDiagnosticSnapshot
+}
+
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.1):
+ *
+ * The typed runtime condition for an exhausted observation budget.
+ *
+ * An exhausted observation budget is NOT an ordinary shell failure:
+ * it is a distinct runtime condition with its own recovery
+ * authority. The typed error carries a bounded, actionable plan —
+ * never another owner's command content or terminal results.
+ */
+export class ObservationCapacityExhaustedError extends Error {
+	readonly kind = "observation_capacity_exhausted" as const
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	 * The typed runtime CONTROL condition. The runtime control
+	 * authority consumes this STRUCTURALLY — never by parsing the
+	 * error message. The shape is the cross-package contract from
+	 * `@cline/shared`.
+	 */
+	readonly controlCondition: AgentRuntimeControlCondition
+	constructor(
+		readonly plan: ObservationCapacityRecoveryPlan,
+		message: string,
+	) {
+		super(message)
+		this.name = "ObservationCapacityExhaustedError"
+		this.controlCondition = {
+			kind: "observation_capacity_exhausted",
+			disposition: plan.disposition === "actionable" ? "actionable" : "blocked",
+			progressRevision: plan.progressRevision,
+			reason: plan.reason,
+		}
+	}
+}
+
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.1 / W4.2):
+ *
+ * The bounded recovery plan produced from authoritative runtime
+ * facts when an admission is refused.
+ *
+ * Dispositions:
+ *
+ *   - `reclaimed` — the refusal reclaimed at least one settled
+ *     resource; the admission may be retried (a real state change
+ *     happened).
+ *   - `actionable` — the current owner's terminal facts are
+ *     recoverable through the EXISTING `command_status` /
+ *     terminal-observation publication path. The bounded list of
+ *     OWNER-SCOPED job identities is included so the model can
+ *     observe them.
+ *   - `blocked` — no progress is possible from inside the runtime
+ *     without an operator action (or the outstanding obligations
+ *     are still legitimately running). The state is explicitly
+ *     blocked; autonomous retries of the SAME exhausted admission
+ *     must stop.
+ */
+export type ObservationCapacityRecoveryPlan = {
+	disposition: "reclaimed" | "actionable" | "blocked"
+	capacity: { used: number; total: number }
+	/** Owner-scoped job identities whose terminal fact is recoverable. */
+	actionableJobIds: string[]
+	/**
+	 * Owner-scoped job identities that are STILL OUTSTANDING (no
+	 * terminal fact observed yet).
+	 *
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	 * this is NOT a liveness claim. A notification marker proves that
+	 * an obligation is outstanding — never that a PROCESS is running.
+	 * Process liveness is owned by the CommandJobManager, not by this
+	 * coordinator, so the coordinator never asserts it.
+	 */
+	outstandingOwnerJobIds: string[]
+	/** Owner-scoped job identities still awaiting observation. */
+	unobservedJobIds: string[]
+	/** Foreign / obsolete owner occupancy (count only — never content). */
+	foreignOwnerOccupancy: number
+	/** Pending (unattached) reservations held by the runtime. */
+	pendingReservations: number
+	/** The capacity/obligation-state revision the plan was computed at. */
+	progressRevision: number
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	 * The revision of the owner's RECOVERY AVAILABILITY (which terminal
+	 * facts are known and recoverable).
+	 *
+	 * A terminalization can change recovery availability WITHOUT
+	 * releasing a credit (the fact becomes recoverable, the credit stays
+	 * outstanding). That is a relevant state change and must be visible
+	 * to the recovery authority, otherwise an unchanged-looking refusal
+	 * would be treated as "no progress" while a new recoverable fact
+	 * actually appeared.
+	 */
+	recoveryRevision: number
+	/** Truthful, bounded reason string (never command content). */
+	reason: string
+}
+
+/**
+ * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4):
+ *
+ * The bound on the number of owner-scoped job identities a recovery
+ * plan may carry. The plan is a bounded list; it never becomes an
+ * unbounded dump of outstanding work.
+ */
+const MAX_RECOVERY_JOB_IDS = 32
+
 export class BackgroundNotifyCoordinator {
 	/**
 	 * ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
@@ -1542,6 +1710,62 @@ export class BackgroundNotifyCoordinator {
 		>
 	private disposed = false
 	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W6 / W4.3):
+	 *
+	 * Monotonic revision of the observation-capacity / obligation
+	 * state. Incremented whenever a credit is RELEASED by an
+	 * authoritative settlement. A refused admission that observes an
+	 * UNCHANGED revision has made no progress and must not justify
+	 * another autonomous recovery episode.
+	 */
+	private capacityProgressRevision = 0
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	 *
+	 * Monotonic revision of the owner's RECOVERY AVAILABILITY — which
+	 * terminal facts are KNOWN and recoverable.
+	 *
+	 * A terminalization changes recovery availability WITHOUT releasing
+	 * a credit: the fact becomes recoverable while the credit stays
+	 * outstanding. That IS a relevant state change, so it must be
+	 * visible to the recovery authority — otherwise a refusal that
+	 * observes an unchanged CAPACITY revision would be treated as "no
+	 * progress" even though a new recoverable terminal fact appeared.
+	 */
+	private recoveryAvailabilityRevision = 0
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3 / R2):
+	 *
+	 * Per-owner observation of the LAST refused admission: the
+	 * capacity revision that refusal observed and the disposition it
+	 * reported.
+	 *
+	 * The unchanged-state guard: an admission refusal that observes the
+	 * SAME capacity revision as the previous refusal for the same owner
+	 * has made NO progress. A repeated refusal on an unchanged
+	 * ACTIONABLE state (owner terminal facts are recoverable) must
+	 * escalate to the `blocked` disposition — otherwise a
+	 * non-cooperative model can spin on the same actionable-but-unchanged
+	 * state forever.
+	 */
+	private lastCapacityRefusalByOwner = new Map<
+		string,
+		{
+			progressRevision: number
+			recoveryRevision: number
+			disposition: ObservationCapacityRecoveryPlan["disposition"]
+		}
+	>()
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4):
+	 *
+	 * Last admission-recovery disposition, for diagnostics. The
+	 * values are bounded strings; they never carry command content,
+	 * credentials or output payloads.
+	 */
+	private recoveryState = "idle"
+	private recoveryReason: string | null = null
+	/**
 	 * ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
 	 * The configurable observation-capacity budget. Defaults to
 	 * `MAX_OBSERVATION_CAPACITY` (= 256). Tests inject a smaller
@@ -1710,8 +1934,18 @@ export class BackgroundNotifyCoordinator {
 		if (!record) {
 			return { kind: "not_found" }
 		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		// (W2.1 / W4): a release that actually frees a credit MUST
+		// advance the progress revision — the revision is the token
+		// the recovery authority uses to tell "the state changed"
+		// from "the state is unchanged". A DUPLICATE release callback
+		// (`not_found`) must NOT advance it.
+		const before = this.outstandingObligationIdentities().size
 		this.pendingReservations.delete(permitId)
 		this.attachedJobIdByPermitId.delete(permitId)
+		if (this.outstandingObligationIdentities().size < before) {
+			this.capacityProgressRevision += 1
+		}
 		return { kind: "released" }
 	}
 
@@ -1740,21 +1974,352 @@ export class BackgroundNotifyCoordinator {
 	 * counted through pendingReservations.
 	 */
 	computeObservationUsed(): number {
-		let attachedPermits = 0
+		return this.outstandingObligationIdentities().size
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W2.1):
+	 *
+	 * The set of DISTINCT outstanding logical observation
+	 * obligations.
+	 *
+	 * One logical obligation owns exactly ONE observation credit.
+	 * A permit, a notify marker, a reserved (in-decision) marker, a
+	 * held terminal notification, a compact terminal receipt and a
+	 * secondary capacity-drop receipt are LIFECYCLE REPRESENTATIONS
+	 * of the same obligation — they are not separate admissions.
+	 *
+	 * Identity scheme:
+	 *
+	 *   - `job:<jobId>` — an obligation that has been attached to a
+	 *     job. Every representation of that job (marker, reserved
+	 *     marker, non-notify observation, primary receipt, secondary
+	 *     capacity-drop receipt) collapses onto the SAME identity.
+	 *   - `permit:<permitId>` — a reservation that has not been
+	 *     attached to a job yet. It owns its own credit until the
+	 *     transfer completes, so a capacity credit can never
+	 *     disappear during ownership transfer.
+	 *
+	 * Backing storage: the compact receipt stores remain separately
+	 * bounded (MAX_TERMINAL_RECEIPTS primary + MAX_CAPACITY_DROPPED_
+	 * RECEIPTS secondary = MAX_OBSERVATION_CAPACITY). Because at most
+	 * `maxObservationCapacity` obligations can be outstanding at once
+	 * and the two receipt stores together can hold exactly that many
+	 * compact terminal facts, every admitted obligation still has a
+	 * guaranteed terminal-fact backing slot.
+	 */
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W3.1):
+	 *
+	 * Release EVERY capacity-bearing representation of a settled
+	 * obligation.
+	 *
+	 * An obligation is settled by one of the authoritative paths
+	 * (canonical observation, authorized delivery settlement,
+	 * verified no-job-created, authorized owner disposition). At
+	 * that moment every representation of the SAME logical
+	 * obligation must go away together: the reserved (in-decision)
+	 * marker, the compact terminal receipt, the secondary
+	 * capacity-drop receipt and the attached reservation permit.
+	 *
+	 * Before this helper existed, the `drained` path released the
+	 * compact receipt and the reservation permit but LEFT the
+	 * reserved marker in place — so an authoritatively settled
+	 * obligation still consumed an observation credit forever.
+	 * The same omission stranded the reserved markers (and compact
+	 * receipts) of EARLIER coalesced jobs when their held terminal
+	 * notifications were finally flushed.
+	 *
+	 * The helper is idempotent and never resurrects state: it only
+	 * deletes.
+	 */
+	private releaseSettledObligationRepresentations(jobId: string): void {
+		this.reservedMarkers.delete(jobId)
+		this.terminalReceipts.delete(jobId)
+		this.capacityDroppedReceipts.delete(jobId)
+		const permitId = this.findAttachedPermitIdForJob(jobId)
+		if (permitId !== undefined) {
+			this.pendingReservations.delete(permitId)
+			this.attachedJobIdByPermitId.delete(permitId)
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	 *
+	 * The SINGLE authoritative credit-release path.
+	 *
+	 * Every representation of ONE logical observation obligation is
+	 * removed together, and the progress revision is advanced EXACTLY
+	 * ONCE when the release actually freed a credit.
+	 *
+	 * Why this exists: the predecessor measured the outstanding count
+	 * INSIDE `releaseSettledObligationRepresentations`, i.e. AFTER the
+	 * caller had already deleted some representations. A genuine
+	 * release (a non-notify observation consumption, a canonical
+	 * obligation resolution) therefore did NOT advance the revision,
+	 * so the recovery authority could not tell "a credit was freed"
+	 * from "nothing changed" — and an unchanged-state refusal was
+	 * indistinguishable from a real progress event.
+	 *
+	 * The revision advances ONLY when the outstanding obligation count
+	 * actually decreased. A duplicate callback (nothing left to
+	 * delete) and a refused admission (nothing was ever reserved) do
+	 * NOT advance it.
+	 */
+	private settleObligationCredit(jobId: string): void {
+		const before = this.outstandingObligationIdentities().size
+		this.notificationMarkers.delete(jobId)
+		this.nonNotifyTerminalObservations.delete(jobId)
+		this.releaseSettledObligationRepresentations(jobId)
+		if (this.outstandingObligationIdentities().size < before) {
+			this.capacityProgressRevision += 1
+		}
+		// The known terminal fact is no longer recoverable (it was
+		// observed). Recovery availability changed — the owner can no
+		// longer recover that fact through `command_status`.
+		this.recoveryAvailabilityRevision += 1
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W6):
+	 *
+	 * Diagnostic snapshot of the observation-capacity state. Nulls
+	 * represent UNAVAILABLE measurements, never zero.
+	 *
+	 * The snapshot is deliberately narrow: it carries counts, owner
+	 * identity and job identities — never raw shell commands,
+	 * credentials, environment variables or output payloads.
+	 */
+	diagnosticObservationCapacitySnapshot(): ObservationCapacityDiagnosticSnapshot {
+		let attached = 0
 		for (const record of this.pendingReservations.values()) {
-			if (record.attachedJobId !== undefined) {
-				attachedPermits += 1
+			if (record.attachedJobId !== undefined) attached += 1
+		}
+		const identities = this.outstandingObligationIdentities()
+		let held = 0
+		for (const list of this.heldTerminalResults.values()) {
+			held += list.length
+		}
+		const snapshot: ObservationCapacityDiagnosticSnapshot = {
+			capacity: {
+				limit: this.maxObservationCapacity,
+				used: identities.size,
+				distinctOutstandingObligations: identities.size,
+			},
+			reservations: {
+				unattached: this.pendingReservations.size - attached,
+				attached,
+			},
+			representations: {
+				notificationMarkers: this.notificationMarkers.size,
+				reservedMarkers: this.reservedMarkers.size,
+				heldTerminalResults: held,
+				nonNotifyObservations: this.nonNotifyTerminalObservations.size,
+				primaryReceipts: this.terminalReceipts.size,
+				secondaryReceipts: this.capacityDroppedReceipts.size,
+			},
+			recovery: {
+				state: this.recoveryState,
+				reason: this.recoveryReason,
+				progressRevision: this.capacityProgressRevision,
+				recoveryRevision: this.recoveryAvailabilityRevision,
+			},
+		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+		// publish the snapshot so the EXISTING consolidated export can
+		// carry the actual capacity and recovery state (no new dump
+		// command, no new telemetry subsystem).
+		publishObservationCapacityDiagnosticSnapshot(snapshot)
+		return snapshot
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W6 / W4.3):
+	 *
+	 * Monotonic revision of the observation-capacity / obligation
+	 * state. It is incremented whenever a credit is RELEASED (an
+	 * authoritative settlement) — the only event that can make a
+	 * previously refused admission succeed. A refusal that observes
+	 * an UNCHANGED revision is not progress and must not justify
+	 * another autonomous recovery episode.
+	 */
+	get observationCapacityProgressRevision(): number {
+		return this.capacityProgressRevision
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.1 / W4.2 / W4.3):
+	 *
+	 * Compute the deterministic recovery plan for an exhausted
+	 * observation budget.
+	 *
+	 * The plan is derived ONLY from authoritative runtime facts:
+	 * capacity used / total, the current owner's outstanding
+	 * obligations, the compact terminal receipts / capacity-drop
+	 * receipts (a terminal fact is KNOWN — recoverable through
+	 * `command_status`), foreign-owner occupancy (count only) and
+	 * pending reservations.
+	 *
+	 * It NEVER fabricates an observation, NEVER manufactures a
+	 * settlement, and NEVER exposes another owner's job content.
+	 *
+	 * Progress discipline (W4.3): the plan carries the capacity
+	 * progress revision it was computed at. A repeated refusal that
+	 * observes an UNCHANGED revision is not progress — the caller
+	 * must escalate to the blocked disposition instead of starting
+	 * another autonomous recovery episode.
+	 */
+	planObservationCapacityRecovery(input?: {
+		owner?: { sessionId: string; taskId: string | undefined }
+	}): ObservationCapacityRecoveryPlan {
+		const owner = input?.owner ?? this.options.resolveActiveOwner() ?? undefined
+		const ownerK = owner ? ownerKey(owner.sessionId, owner.taskId) : undefined
+		const used = this.outstandingObligationIdentities().size
+		const actionableJobIds: string[] = []
+		const outstandingOwnerJobIds: string[] = []
+		const unobservedJobIds: string[] = []
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+		// The foreign-owner occupancy is the count of DISTINCT foreign
+		// owners, not the count of foreign representations. The
+		// predecessor incremented a counter per receipt/marker, so one
+		// foreign owner holding several obligations was reported as
+		// several owners. The count is derived from the authoritative
+		// owner triples stored with each representation.
+		const foreignOwnerKeys = new Set<string>()
+
+		// Terminal facts that are KNOWN but not yet observed are
+		// recoverable through the existing `command_status` /
+		// terminal-observation publication path.
+		for (const [jobId, receipt] of this.terminalReceipts) {
+			if (ownerK !== undefined && ownerKey(receipt.sessionId, receipt.taskId) === ownerK) {
+				if (actionableJobIds.length < MAX_RECOVERY_JOB_IDS) actionableJobIds.push(jobId)
+			} else {
+				foreignOwnerKeys.add(ownerKey(receipt.sessionId, receipt.taskId))
 			}
 		}
-		const unattachedPermits = this.pendingReservations.size - attachedPermits
-		return (
-			unattachedPermits +
-			this.notificationMarkers.size +
-			this.reservedMarkers.size +
-			this.nonNotifyTerminalObservations.size +
-			this.terminalReceipts.size +
-			this.capacityDroppedReceipts.size
-		)
+		for (const [jobId, drop] of this.capacityDroppedReceipts) {
+			if (ownerK !== undefined && ownerKey(drop.sessionId, drop.taskId) === ownerK) {
+				if (actionableJobIds.length < MAX_RECOVERY_JOB_IDS) actionableJobIds.push(jobId)
+			} else {
+				foreignOwnerKeys.add(ownerKey(drop.sessionId, drop.taskId))
+			}
+		}
+		// Live notify markers are owner obligations that have NOT
+		// terminalized yet (legitimately running).
+		for (const marker of this.notificationMarkers.values()) {
+			const mine = ownerK !== undefined && ownerKey(marker.sessionId, marker.taskId) === ownerK
+			if (!mine) {
+				foreignOwnerKeys.add(ownerKey(marker.sessionId, marker.taskId))
+				continue
+			}
+			if (outstandingOwnerJobIds.length < MAX_RECOVERY_JOB_IDS) {
+				outstandingOwnerJobIds.push(marker.jobId)
+			}
+			if (unobservedJobIds.length < MAX_RECOVERY_JOB_IDS) unobservedJobIds.push(marker.jobId)
+		}
+		// Reserved (in-decision) markers of the owner.
+		for (const marker of this.reservedMarkers.values()) {
+			const mine = ownerK !== undefined && ownerKey(marker.sessionId, marker.taskId) === ownerK
+			if (!mine) {
+				foreignOwnerKeys.add(ownerKey(marker.sessionId, marker.taskId))
+				continue
+			}
+			if (unobservedJobIds.length < MAX_RECOVERY_JOB_IDS) unobservedJobIds.push(marker.jobId)
+		}
+		// Non-notify observations of the owner.
+		for (const [jobId, obs] of this.nonNotifyTerminalObservations) {
+			const mine = ownerK !== undefined && ownerKey(obs.sessionId, obs.taskId) === ownerK
+			if (!mine) {
+				foreignOwnerKeys.add(ownerKey(obs.sessionId, obs.taskId))
+				continue
+			}
+			if (unobservedJobIds.length < MAX_RECOVERY_JOB_IDS) unobservedJobIds.push(jobId)
+		}
+
+		const foreignOwnerOccupancy = foreignOwnerKeys.size
+
+		let disposition: ObservationCapacityRecoveryPlan["disposition"]
+		let reason: string
+		if (actionableJobIds.length > 0) {
+			disposition = "actionable"
+			reason = `owner_terminal_facts_recoverable=${actionableJobIds.length}:used=${used}`
+		} else if (outstandingOwnerJobIds.length > 0) {
+			disposition = "blocked"
+			reason = `owner_obligations_outstanding=${outstandingOwnerJobIds.length}:used=${used}`
+		} else {
+			disposition = "blocked"
+			reason = `no_recoverable_owner_obligation:foreign_owner_occupancy=${foreignOwnerOccupancy}:used=${used}`
+		}
+
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3 / R2):
+		// The unchanged-state guard. A refusal that observes the SAME
+		// capacity revision as the previous refusal for the SAME owner
+		// has made no progress. A repeated refusal on an unchanged
+		// ACTIONABLE state escalates to `blocked`: the owner still has
+		// recoverable terminal facts, but nothing about the state
+		// changed, so continuing to offer a recovery episode is exactly
+		// the unbounded autonomous retry loop this guard exists to stop.
+		const refusalKey = ownerK ?? "__unresolved_owner__"
+		const previousRefusal = this.lastCapacityRefusalByOwner.get(refusalKey)
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+		// The unchanged-state guard considers BOTH revisions. A state is
+		// UNCHANGED only when neither the capacity revision nor the
+		// recovery-availability revision moved. A terminalization that
+		// made a new terminal fact recoverable (without releasing a
+		// credit) IS progress, so it must NOT escalate to blocked.
+		const stateUnchanged =
+			previousRefusal !== undefined &&
+			previousRefusal.progressRevision === this.capacityProgressRevision &&
+			previousRefusal.recoveryRevision === this.recoveryAvailabilityRevision
+		if (disposition === "actionable" && stateUnchanged) {
+			disposition = "blocked"
+			reason = `unchanged_actionable_state:owner_terminal_facts_recoverable=${actionableJobIds.length}:used=${used}:progress_revision=${this.capacityProgressRevision}:recovery_revision=${this.recoveryAvailabilityRevision}`
+		}
+		this.lastCapacityRefusalByOwner.set(refusalKey, {
+			progressRevision: this.capacityProgressRevision,
+			recoveryRevision: this.recoveryAvailabilityRevision,
+			disposition,
+		})
+
+		this.recoveryState = disposition
+		this.recoveryReason = reason
+
+		return {
+			disposition,
+			capacity: { used, total: this.maxObservationCapacity },
+			actionableJobIds,
+			outstandingOwnerJobIds,
+			unobservedJobIds,
+			foreignOwnerOccupancy,
+			pendingReservations: this.diagnosticPendingReservationCount(),
+			progressRevision: this.capacityProgressRevision,
+			recoveryRevision: this.recoveryAvailabilityRevision,
+			reason,
+		}
+	}
+
+	private outstandingObligationIdentities(): Set<string> {
+		const identities = new Set<string>()
+		for (const record of this.pendingReservations.values()) {
+			identities.add(record.attachedJobId !== undefined ? `job:${record.attachedJobId}` : `permit:${record.permitId}`)
+		}
+		for (const jobId of this.notificationMarkers.keys()) {
+			identities.add(`job:${jobId}`)
+		}
+		for (const jobId of this.reservedMarkers.keys()) {
+			identities.add(`job:${jobId}`)
+		}
+		for (const jobId of this.nonNotifyTerminalObservations.keys()) {
+			identities.add(`job:${jobId}`)
+		}
+		for (const jobId of this.terminalReceipts.keys()) {
+			identities.add(`job:${jobId}`)
+		}
+		for (const jobId of this.capacityDroppedReceipts.keys()) {
+			identities.add(`job:${jobId}`)
+		}
+		return identities
 	}
 
 	/**
@@ -2009,21 +2574,12 @@ export class BackgroundNotifyCoordinator {
 		if (ownerKey(existing.sessionId, existing.taskId) !== ownerKey(input.sessionId, input.taskId)) {
 			return
 		}
-		this.nonNotifyTerminalObservations.delete(input.jobId)
-		// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01: the
-		// non-notify observation has been consumed; the receipt
-		// (if any) for this jobId is no longer needed (the obligation
-		// is drained).
-		this.terminalReceipts.delete(input.jobId)
-		// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
-		// release the permit attached to this jobId (the slot is
-		// returned to the budget). The lookup is a no-op when no
-		// permit is attached (legacy path, ADM-22).
-		const permitId = this.findAttachedPermitIdForJob(input.jobId)
-		if (permitId !== undefined) {
-			this.pendingReservations.delete(permitId)
-			this.attachedJobIdByPermitId.delete(permitId)
-		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+		// the non-notify obligation is settled — release EVERY
+		// remaining capacity-bearing representation of it (and advance
+		// the progress revision exactly once) through the SINGLE
+		// authoritative settlement path.
+		this.settleObligationCredit(input.jobId)
 		// ACT-CLINEMM-P0-POST-TERMINAL-LIFECYCLE-LIVENESS01 (PTLL01-L1):
 		// CAUSAL DRAIN NOTIFICATION. Draining the LAST owned terminal
 		// obligation is the causal event that can satisfy every predicate
@@ -2194,6 +2750,36 @@ export class BackgroundNotifyCoordinator {
 			resolvedSessionId = input.sessionId
 			resolvedTaskId = input.taskId
 		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		// (W2.2): MUTUAL EXCLUSION between the primary and the
+		// secondary receipt store for one logical obligation.
+		//
+		// A repeated / later terminal event for an obligation that
+		// ALREADY has a physical receipt slot must REPLACE that slot
+		// in place. It must never allocate a SECOND slot for the same
+		// logical obligation — otherwise the same job occupies both
+		// stores and the two bounded stores together hold more
+		// physical slots than there are logical obligations, breaking
+		// the "every admitted terminal fact has guaranteed backing"
+		// invariant.
+		const existingSecondary = this.capacityDroppedReceipts.get(input.jobId)
+		if (existingSecondary) {
+			// The obligation is backed by the SECONDARY store. Refresh
+			// the existing slot in place; the primary store must not
+			// take a second slot for the same obligation.
+			existingSecondary.receipt = {
+				jobId: input.jobId,
+				sessionId: resolvedSessionId,
+				taskId: resolvedTaskId,
+				terminalState: input.terminalState,
+				exitCode: input.exitCode,
+				reason: input.reason,
+				isContainmentFailed: input.isContainmentFailed,
+				outputRetained: false,
+				recordedAtMs: this.options.now(),
+			}
+			return { kind: "recorded" }
+		}
 		// Resource cap enforcement.
 		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS && !this.terminalReceipts.has(input.jobId)) {
 			// Cap reached AND this is a new receipt (not a
@@ -2325,6 +2911,12 @@ export class BackgroundNotifyCoordinator {
 			recordedAtMs: this.options.now(),
 		}
 		this.terminalReceipts.set(input.jobId, receipt)
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+		// a terminal fact BECAME KNOWN and is now recoverable through
+		// `command_status`. Recovery availability changed WITHOUT a
+		// credit being released — the credit stays outstanding until the
+		// fact is observed. The recovery authority must see this.
+		this.recoveryAvailabilityRevision += 1
 		return { kind: "recorded" }
 	}
 
@@ -2434,16 +3026,12 @@ export class BackgroundNotifyCoordinator {
 		// gone (no future `command_status` needs it).
 		const isNotify = this.notificationMarkers.has(input.jobId)
 		if (isNotify) {
-			const decision = this.resolveObligation({
+			this.resolveObligation({
 				jobId: input.jobId,
 				sessionId: input.sessionId,
 				taskId: input.taskId,
 				resolution: "canonical_status_observed",
 			})
-			// The receipt is consumed regardless of the
-			// resolveObligation decision (the obligation is
-			// settled either way).
-			void decision
 		} else {
 			this.consumeNonNotifyTerminalObservation({
 				jobId: input.jobId,
@@ -2451,7 +3039,17 @@ export class BackgroundNotifyCoordinator {
 				taskId: input.taskId,
 			})
 		}
-		this.terminalReceipts.delete(input.jobId)
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		// (W4): the owner OBSERVED the terminal fact through this
+		// canonical path, so the obligation is settled and its credit
+		// is released.
+		//
+		// The predecessor only deleted the compact receipt here. The
+		// reserved (in-decision) marker and the attached reservation
+		// permit survived, so the credit stayed outstanding FOREVER: the
+		// owner had observed the fact, the budget stayed saturated, and
+		// a previously refused admission could never succeed again.
+		this.settleObligationCredit(input.jobId)
 		return { kind: "resolved", receipt }
 	}
 
@@ -2712,15 +3310,33 @@ export class BackgroundNotifyCoordinator {
 	 * propagating, to match the swallow contract documented on
 	 * `BackgroundNotifyCoordinatorOptions.enqueueTerminalWake`.
 	 */
-	private dispatchAndTrackWake(input: {
-		sessionId: string
-		taskId: string | undefined
-		jobId: string
-		terminalState: CommandJobState
-		reason: string | undefined
-		exitCode: number | undefined
-		outputTail: string | undefined
-	}): void {
+	private dispatchAndTrackWake(
+		input: {
+			sessionId: string
+			taskId: string | undefined
+			jobId: string
+			terminalState: CommandJobState
+			reason: string | undefined
+			exitCode: number | undefined
+			outputTail: string | undefined
+		},
+		/**
+		 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		 * (W2.1): the AUTHORIZED SETTLEMENT BOUNDARY.
+		 *
+		 * This callback runs ONLY when the transport acknowledges the
+		 * wake as `delivered`. It is the sole authority that releases
+		 * the obligation's capacity-bearing representations.
+		 *
+		 * Dispatch invocation alone CANNOT authorize a release: the
+		 * acknowledgement is what proves the terminal fact reached
+		 * the owner. While the acknowledgement is unresolved the
+		 * terminal evidence AND the backing credit are preserved, so
+		 * a rejected / lost / thrown wake still leaves the fact
+		 * recoverable through the canonical `command_status` path.
+		 */
+		onAcknowledged?: () => void,
+	): void {
 		// ACT-CLINEMM-CONTINUATION-CARDINALITY-AUTHORITY01:
 		// C3 — wake_created capture. One record per wake
 		// dispatched. When the capture seam is OFF (default)
@@ -2783,9 +3399,21 @@ export class BackgroundNotifyCoordinator {
 			.then((outcome) => {
 				if (outcome.kind === "delivered") {
 					this.markWakeDelivered(input.jobId)
+					// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+					// (W2.1): the acknowledgement IS the authorized
+					// settlement boundary. Only now may the
+					// obligation's capacity-bearing representations be
+					// released.
+					this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
 				} else {
 					// rejected | session_gone → wake is LOST.
 					// C10 must ALLOW originator to commit.
+					//
+					// W2.1: a LOST wake does NOT authorize a release.
+					// The terminal fact was never delivered, so the
+					// evidence AND the backing credit are preserved
+					// and the canonical `command_status` path remains
+					// the recovery route.
 					this.markWakeDispatchFailed(input.jobId)
 					this.recordDecision(
 						input.jobId,
@@ -2798,6 +3426,7 @@ export class BackgroundNotifyCoordinator {
 			})
 			.catch((error: unknown) => {
 				// Promise itself rejected — wake is LOST.
+				// W2.1: same as above — no release is authorized.
 				this.markWakeDispatchFailed(input.jobId)
 				this.recordDecision(
 					input.jobId,
@@ -2807,6 +3436,49 @@ export class BackgroundNotifyCoordinator {
 					0,
 				)
 			})
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W2.1):
+	 *
+	 * Run the authorized settlement for a job whose wake was
+	 * ACKNOWLEDGED as delivered.
+	 *
+	 * The settlement is applied PER JOB IDENTITY. For a coalesced
+	 * wake (several terminal facts delivered by one notification)
+	 * each job is settled independently — one job's acknowledgement
+	 * is never treated as the acknowledgement of its siblings.
+	 *
+	 * The settlement is also idempotent and can never resurrect
+	 * authoritatively settled state: it only deletes.
+	 */
+	private runAcknowledgedSettlement(jobId: string, onAcknowledged?: () => void): void {
+		if (this.disposed) {
+			return
+		}
+		try {
+			onAcknowledged?.()
+		} catch (error) {
+			// The settlement callback is contractually non-throwing
+			// (it only deletes internal state). A throw is a host
+			// contract violation; it must not escape the ack
+			// resolution path (the swallow contract applies here too).
+			this.recordDecision(
+				jobId,
+				"wake_dispatch_settlement_threw",
+				error instanceof Error ? error.message : String(error),
+				0,
+				0,
+			)
+			return
+		}
+		// The wake was delivered — the obligation is settled, so the
+		// terminal receipt and the reserved marker are no longer
+		// needed. The attached reservation permit is released too.
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+		// (W4): the settlement advances the progress revision exactly
+		// once, through the SINGLE authoritative settlement path.
+		this.settleObligationCredit(jobId)
 	}
 
 	/**
@@ -2957,7 +3629,14 @@ export class BackgroundNotifyCoordinator {
 		// available for any subsequent `resolveObligation` call
 		// (dispose clears both maps, so this is defensive).
 		if (this.disposed) {
-			this.notificationMarkers.set(input.jobId, marker)
+			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+			// (W4): disposal-time RESURRECTION is forbidden. The
+			// predecessor restored the marker into
+			// `notificationMarkers` here — but `dispose()` had already
+			// cleared every map, so the restore RE-CREATED an
+			// outstanding obligation (and its credit) AFTER teardown.
+			// The marker is simply dropped: the coordinator is dead and
+			// no later `resolveObligation` can consume it.
 			this.reservedMarkers.delete(input.jobId)
 			this.recordDecision(input.jobId, "no_marker", "disposed_while_in_flight", 0, 0)
 			return { kind: "no_marker" }
@@ -3092,6 +3771,11 @@ export class BackgroundNotifyCoordinator {
 				const ownerK = ownerKey(activeOwner.sessionId, activeOwner.taskId)
 				const held = this.heldTerminalResults.get(ownerK) ?? []
 				held.sort((a, b) => a.createdAtMs - b.createdAtMs)
+				// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+				// (W2.1): each coalesced job is settled INDEPENDENTLY,
+				// at ITS OWN acknowledged settlement boundary. One
+				// job's acknowledgement is never treated as the
+				// acknowledgement of its siblings.
 				for (const h of held) {
 					this.dispatchAndTrackWake({
 						sessionId: activeOwner.sessionId,
@@ -3113,18 +3797,15 @@ export class BackgroundNotifyCoordinator {
 					exitCode: input.exitCode,
 					outputTail: input.outputTail,
 				})
-				// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
-				// obligation is settled (drained — wake delivered).
-				// The wake is the canonical authority; the receipt
-				// is no longer needed.
-				this.terminalReceipts.delete(input.jobId)
-				// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
-				// release the permit attached to this jobId.
-				const permitIdDrain = this.findAttachedPermitIdForJob(input.jobId)
-				if (permitIdDrain !== undefined) {
-					this.pendingReservations.delete(permitIdDrain)
-					this.attachedJobIdByPermitId.delete(permitIdDrain)
-				}
+				// W2.1: the capacity-bearing representations of the
+				// drained obligations are released by
+				// `runAcknowledgedSettlement` — i.e. ONLY once the
+				// transport has ACKNOWLEDGED the delivery. Dispatch
+				// invocation alone cannot authorize a release: while
+				// the acknowledgement is unresolved the terminal
+				// evidence and the backing credit are preserved, so a
+				// lost wake still leaves the fact recoverable through
+				// the canonical `command_status` path.
 				const drainedCount = held.length + 1
 				this.recordDecision(input.jobId, "drained", undefined, 0, 0)
 				return {
@@ -3170,7 +3851,14 @@ export class BackgroundNotifyCoordinator {
 			return { kind: "no_marker", jobId: input.jobId }
 		}
 		if (marker) {
-			this.notificationMarkers.delete(input.jobId)
+			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
+			// (W4): the obligation is settled — release EVERY
+			// capacity-bearing representation of it (live marker,
+			// reserved marker, compact receipt, secondary
+			// capacity-drop receipt, attached reservation permit)
+			// through the SINGLE authoritative settlement path, which
+			// advances the progress revision exactly once.
+			this.settleObligationCredit(input.jobId)
 			// ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 			// Path B drained the marker. The wake authority for
 			// this jobId is settled iff no wake was ever enqueued
@@ -3182,21 +3870,10 @@ export class BackgroundNotifyCoordinator {
 			if (!this.wakeEnqueuedJobIds.has(input.jobId)) {
 				this.wakeAuthoritySettledJobIds.add(input.jobId)
 			}
-			// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
-			// the obligation for `jobId` is settled. The receipt
-			// (if any) is no longer needed; a future
+			// The receipt (if any) and the attached permit were already
+			// released by `settleObligationCredit` above — a future
 			// `command_status` for this jobId will see no held
 			// obligation and will not need the receipt.
-			this.terminalReceipts.delete(input.jobId)
-			// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
-			// release the permit attached to this jobId (the slot
-			// is returned to the budget). The lookup is a no-op
-			// when no permit is attached (legacy path, ADM-22).
-			const permitId = this.findAttachedPermitIdForJob(input.jobId)
-			if (permitId !== undefined) {
-				this.pendingReservations.delete(permitId)
-				this.attachedJobIdByPermitId.delete(permitId)
-			}
 		}
 
 		// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01 /

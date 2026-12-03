@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-OWNER-ISOLATION-WITNESSES",
+  "kind": "file",
+  "title": "Owner-isolation and terminal-evidence conservation witnesses (C07, C08, C11): a foreign owner is refused without mutation, an evicted heavy snapshot yields a truthful compact observation with the exit code preserved and the output not fabricated",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-conservation01.test.ts",
+  "sha256": "1fb7eefeb2f0fb98137c68da4ad230fb5f733c4b6b8bfd73249b99dcfa88dfc0",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Owner isolation, containment authority, completion authority and terminal-evidence conservation are preserved",
+  "byte_size": 8698,
+  "source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
+  "verified": true
+}

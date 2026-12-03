@@ -89,6 +89,10 @@ import type {
 	AgentRuntimeHooks,
 	AgentRuntimeRecoverySnapshot,
 	AgentRuntimeStateSnapshot,
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	// the typed runtime control condition for an exhausted observation
+	// capacity budget.
+	AgentRuntimeControlCondition,
 	AgentStopControl,
 	AgentTool,
 	AgentToolCallPart,
@@ -148,6 +152,9 @@ import {
 	foldExecutionRound,
 	isPathWithinCanonicalRoot,
 	isProviderDispatchRecordRequired,
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	// the structural recogniser for the typed runtime control condition.
+	isAgentRuntimeControlConditionCarrier,
 	MODEL_BEHAVIOR_TRACE_UNAVAILABLE,
 	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
 	mergeModelOptions,
@@ -1802,6 +1809,30 @@ export class AgentRuntime {
 			| "exact_only_capped"
 			| "episode_exhausted";
 	} = { kind: "idle" };
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	 *
+	 * The runtime-owned observation-capacity control state.
+	 *
+	 * `progressRevision` is the capacity/obligation-state revision the
+	 * last observed control condition was computed at. `episodeOffered`
+	 * records whether a bounded recovery episode was already offered for
+	 * THAT revision: a second refusal at the SAME revision is not
+	 * progress and must stop the autonomous retry loop.
+	 *
+	 * `blockPending` is set when the runtime control authority decided
+	 * to stop the autonomous loop; the next model-stream entry honours
+	 * it (the same place the existing bounded-recovery latch is
+	 * honoured).
+	 */
+	private observationCapacityControl:
+		| {
+				progressRevision: number;
+				disposition: "actionable" | "blocked";
+				episodeOffered: boolean;
+		  }
+		| undefined;
+	private observationCapacityBlockPending = false;
 	/**
 	 * ACT-CLINEMM-FLINT-128K-BUDGET-AUTHORITY-REPAIR01 — the effective
 	 * request-input ceiling published by the host for the current turn.
@@ -5098,7 +5129,8 @@ export class AgentRuntime {
 				// `error: undefined` on `aborted`.
 				error:
 					normalized instanceof ControlledStopError &&
-					normalized.message === "bounded_recovery_exhausted"
+					(normalized.message === "bounded_recovery_exhausted" ||
+						normalized.message === "observation_capacity_exhausted")
 						? normalized
 						: status === "failed"
 							? normalized
@@ -7247,6 +7279,24 @@ export class AgentRuntime {
 				"bounded_recovery_exhausted",
 			);
 			throw new ControlledStopError("bounded_recovery_exhausted");
+		}
+		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+		// The observation-capacity control authority. When the runtime
+		// control authority decided that the exhausted observation budget
+		// has made NO progress, the autonomous retry loop stops HERE —
+		// at the model-stream entry — which is the same seam the existing
+		// bounded-recovery latch uses. The refusal's tool result has
+		// already been delivered; the loop simply does not continue.
+		//
+		// The disposition is truthful: the runtime is stopped because the
+		// observation capacity is exhausted and no progress was observed.
+		if (this.observationCapacityBlockPending) {
+			this.observationCapacityBlockPending = false;
+			this.observeRunAbortRequested(
+				"runtime_controlled_stop",
+				"observation_capacity_exhausted",
+			);
+			throw new ControlledStopError("observation_capacity_exhausted");
 		}
 		// Surface the typed reason in `state.lastError` so any
 		// downstream observer of the snapshot — including the
@@ -9544,6 +9594,18 @@ export class AgentRuntime {
 				result = { output };
 			} catch (error) {
 				thrownError = error;
+				// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+				// A RUNTIME CONTROL condition is not an ordinary tool
+				// failure. Recognise it STRUCTURALLY (typed discriminant
+				// on the carrier — never by parsing the message) and hand
+				// it to the runtime control authority.
+				if (isAgentRuntimeControlConditionCarrier(error)) {
+					runtimeControlPlaneOutcome =
+						"observation_capacity_exhausted";
+					this.applyObservationCapacityControlCondition(
+						error.controlCondition,
+					);
+				}
 				// C1.2: if the runtime's abort signal fired, classify as
 				// runtime_aborted rather than as a generic executor
 				// error. AbortError is the standard JS-DOM signal
@@ -10376,6 +10438,52 @@ export class AgentRuntime {
 		}
 		for (const hook of this.hooks.onEvent) {
 			await hook(event);
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	 *
+	 * The runtime control authority for the observation-capacity
+	 * condition.
+	 *
+	 * The condition arrives as a TYPED, structured carrier (never by
+	 * parsing a message). The runtime:
+	 *
+	 *   1. records the authoritative capacity revision the condition
+	 *      was computed at;
+	 *   2. offers AT MOST ONE bounded recovery episode for an
+	 *      unchanged relevant state (the first refusal at a revision);
+	 *   3. escalates to the blocked disposition when the state did not
+	 *      change (a second refusal at the SAME revision) or when the
+	 *      host already reported the state as blocked;
+	 *   4. never executes the rejected command and never manufactures a
+	 *      model tool call — the only action is to stop the autonomous
+	 *      loop and publish the truthful blocked disposition.
+	 *
+	 * The actual stop happens at the next model-stream entry (the same
+	 * seam the existing bounded-recovery latch uses), so the tool
+	 * result that carried the refusal is still delivered.
+	 */
+	private applyObservationCapacityControlCondition(
+		condition: AgentRuntimeControlCondition,
+	): void {
+		const previous = this.observationCapacityControl;
+		const sameRevision =
+			previous !== undefined &&
+			previous.progressRevision === condition.progressRevision;
+		const episodeAlreadyOffered =
+			sameRevision && previous.episodeOffered === true;
+		const escalate =
+			condition.disposition === "blocked" || episodeAlreadyOffered;
+		this.observationCapacityControl = {
+			progressRevision: condition.progressRevision,
+			disposition: condition.disposition,
+			episodeOffered: true,
+		};
+		if (escalate) {
+			this.observationCapacityBlockPending = true;
+			this.state.lastError = "observation_capacity_exhausted";
 		}
 	}
 

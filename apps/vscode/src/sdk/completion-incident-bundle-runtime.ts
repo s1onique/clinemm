@@ -67,6 +67,7 @@ import {
 	isCompletionIncidentFlightRecorderEnabled,
 } from "@shared/completion-incident-flight-recorder"
 import { getTurnStateWriterProvenanceRecords } from "@shared/turn-state-writer-provenance"
+import { getLatestObservationCapacityDiagnosticSnapshot } from "./background-notify-coordinator"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
 import { getTaskHeaderSelectorInputRecords } from "./task-header-selector-input-capture"
 
@@ -559,6 +560,21 @@ export async function dumpCompletionIncidentBundle(
 	const headerFile = "header-selection.jsonl"
 	await writeFile(join(bundleDir, headerFile), toJsonl(headerSelection), "utf8")
 
+	// --- observation-capacity.json (the capacity/recovery diagnostic) -----
+	//
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
+	// the capacity diagnostic snapshot is carried by the EXISTING
+	// consolidated export. This adds no new dump command and no new
+	// telemetry subsystem — it is one more bounded file in the bundle
+	// the operator already dumps.
+	const capacitySnapshot = getLatestObservationCapacityDiagnosticSnapshot()
+	const capacityFile = "observation-capacity.json"
+	await writeFile(
+		join(bundleDir, capacityFile),
+		JSON.stringify(capacitySnapshot ?? { status: "unavailable", reason: "no_capacity_snapshot_published" }, null, 2),
+		"utf8",
+	)
+
 	// --- manifest.json ----------------------------------------------------
 	const includedSessions = [...new Set(records.map((r) => r.sessionId))].sort()
 	const includedTaskIds = [...new Set(records.map((r) => r.taskId))]
@@ -615,6 +631,12 @@ export async function dumpCompletionIncidentBundle(
 				recorder: "task-header-selector-input-capture",
 				status: headerSelection.length > 0 ? "available" : "unavailable",
 				recordCount: headerSelection.length,
+			},
+			{
+				file: capacityFile,
+				recorder: "observation-capacity-diagnostic",
+				status: capacitySnapshot !== undefined ? "available" : "unavailable",
+				recordCount: capacitySnapshot !== undefined ? 1 : 0,
 			},
 		],
 	}

@@ -40,6 +40,7 @@ import { Logger } from "@/shared/services/Logger"
 import { getShellForProfile } from "@/utils/shell"
 import { describeBackgroundFailure } from "./background-failure"
 import { captureBackgroundJobLivenessAuthorityRecord, getDiagnosticManagerId } from "./background-job-liveness-authority"
+import { ObservationCapacityExhaustedError } from "./background-notify-coordinator"
 import {
 	CommandJobManager,
 	type CommandJobState,
@@ -843,6 +844,14 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 	// Lazy-init terminal manager reference
 	let terminalManager: VscodeTerminalManager | undefined
 
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.3):
+	// The capacity/obligation-state revision observed at the last
+	// admission refusal. It is the progress token for the refusal
+	// path: a refusal that observes an UNCHANGED revision is not
+	// progress and escalates to the explicit blocked disposition
+	// instead of starting another autonomous recovery episode.
+	let lastCapacityRecoveryRevision: number | undefined
+
 	return async (command, commandCwd, context): Promise<string> => {
 		Logger.log(`[VscodeRunCommands] Executing command in ${executionMode} mode`)
 
@@ -974,9 +983,43 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				)
 			}
 			if (admissionResult?.kind === "at_capacity") {
-				throw new Error(
-					`[Observation-capacity admission refused: at_capacity (used=${admissionResult.capacity.used}/total=${admissionResult.capacity.total}). The runtime cannot guarantee a terminal-observation backing slot for a new background command. Existing obligations are preserved. Retry after the model observes one of the held terminal results via command_status.]`,
-				)
+				// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 (W4.1):
+				// an exhausted observation budget is a TYPED runtime
+				// condition, not an ordinary shell failure. The plan
+				// is computed from authoritative runtime facts
+				// (owner-scoped recoverable terminal facts, still
+				// running obligations, foreign-owner occupancy
+				// count, pending reservations, progress revision).
+				//
+				// W4.3 progress discipline: at most ONE autonomous
+				// recovery episode is started for an UNCHANGED
+				// exhausted state. A refusal that observes an
+				// unchanged progress revision is not progress — the
+				// state escalates to the explicit blocked
+				// disposition and the SAME command is not
+				// re-executed.
+				const plan = options.backgroundNotifyCoordinator?.planObservationCapacityRecovery({
+					owner: ownerResolution,
+				})
+				const blocked =
+					plan !== undefined &&
+					plan.disposition === "blocked" &&
+					plan.progressRevision === (lastCapacityRecoveryRevision ?? -1)
+				const actionable = plan?.actionableJobIds ?? []
+				const detail =
+					plan === undefined
+						? `used=${admissionResult.capacity.used}/total=${admissionResult.capacity.total}`
+						: `used=${plan.capacity.used}/total=${plan.capacity.total}:disposition=${plan.disposition}:progress_revision=${plan.progressRevision}:actionable_job_ids=${actionable.length}:outstanding=${plan.outstandingOwnerJobIds.length}:foreign_owner_occupancy=${plan.foreignOwnerOccupancy}:pending_reservations=${plan.pendingReservations}`
+				if (plan !== undefined) {
+					lastCapacityRecoveryRevision = plan.progressRevision
+				}
+				const message = blocked
+					? `[Observation-capacity admission refused: at_capacity (${detail}). The runtime cannot guarantee a terminal-observation backing slot for a new background command, and the observation-capacity state has not changed since the last refusal (progress_revision=${plan?.progressRevision}). This is an EXPLICIT BLOCKED state: autonomous retries of the same command are stopped, existing obligations and terminal evidence are preserved, and unrelated safe observation and operator recovery remain usable. Operator action required: observe the outstanding owner obligations (e.g. via command_status) or cancel the owning task to release its credits.]`
+					: `[Observation-capacity admission refused: at_capacity (${detail}). The runtime cannot guarantee a terminal-observation backing slot for a new background command. Existing obligations are preserved. ${actionable.length > 0 ? `Recoverable owner terminal facts are available through the existing command_status path (job ids: ${actionable.join(", ")}).` : `No owner-scoped terminal fact is currently recoverable; the outstanding obligations are either still running or belong to another owner.`} Do not re-launch the same command until the capacity state changes.]`
+				if (plan !== undefined) {
+					throw new ObservationCapacityExhaustedError(plan, message)
+				}
+				throw new Error(message)
 			}
 			if (admissionResult?.kind === "invalid_owner") {
 				throw new Error(

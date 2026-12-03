@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-SETTLEMENT-RECLAMATION-WITNESSES",
+  "kind": "file",
+  "title": "Settlement-reclamation witnesses (RED-C, RED-C2): an authoritatively settled obligation releases every capacity-bearing representation of it exactly once, including the reserved marker that previously stranded a credit",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-conservation01.red.test.ts",
+  "sha256": "e68bfddbc83597e3f719c93f6a91e577d03a3b5ccf86cce1dfcca8d2bfddee2d",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Every authoritatively settled obligation releases its observation credit exactly once",
+  "byte_size": 5925,
+  "source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
+  "verified": true
+}

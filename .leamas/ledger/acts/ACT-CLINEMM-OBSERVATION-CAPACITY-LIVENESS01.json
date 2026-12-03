@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "item_ids": [
+    "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01"
+  ],
+  "title": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01 - background command observation capacity conservation, expiration and liveness repair",
+  "verdict": "closed",
+  "revision": 2,
+  "terminal_disposition": "OBSERVATION_CAPACITY_SOURCE_QUALIFIED_LIVE_PENDING",
+  "retained_obligation": "pending",
+  "note": "Source qualification PASSED: two production-seam defects proven by executable RED (UNACCOUNTED_TRANSFER, SETTLED_RECEIPT_LEAK) and repaired; occupancy is now one credit per distinct unsettled obligation; settlement releases every capacity-bearing representation together; exhausted admission is a typed condition with a bounded, progress-revision-guarded recovery plan and an explicit blocked disposition. 24/24 ACT witnesses GREEN; 1,024-lifecycle stress and adversarial non-consumption scenarios pass with zero capacity violations, zero cross-owner consumptions, zero lost terminal facts and a return to baseline; typecheck exits 0 and scoped lint reports 0 errors. Full-suite regression classified against ENTRY_HEAD: 75 failing files / 203 failing tests with the ACT delta vs 78 / 216 at baseline, with ZERO new failing files introduced. Capacity limit NOT raised; pre-launch admission NOT removed; no time-based obligation discard. Live qualification (W7.1 exact-head packaging, W7.2 native live) remains OUTSTANDING with the operator and blocks a LIVE verdict."
+}

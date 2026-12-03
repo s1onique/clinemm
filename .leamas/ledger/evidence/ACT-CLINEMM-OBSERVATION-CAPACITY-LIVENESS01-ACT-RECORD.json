@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-ACT-RECORD",
+  "kind": "file",
+  "title": "ACT record: observation capacity conservation, expiration and liveness repair",
+  "relative_path": ".factory/acts/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01.md",
+  "sha256": "03699944081479eff0e4a4516dc9bd57f68a1d8b43c71416ae08316893b6cc7e",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 18881,
+  "source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
+  "verified": true
+}

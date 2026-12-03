@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CAPACITY-BOUND-WITNESSES",
+  "kind": "file",
+  "title": "Capacity-bound witnesses (C01-C14): distinct-obligation occupancy, duplicate-admission idempotence, in-band settlement reclamation, owner-matched observation reclamation, truthful compact observation after heavy-snapshot eviction, duplicate-event idempotence, foreign-owner refusal, no oversubscription at capacity",
+  "relative_path": "apps/vscode/src/sdk/__tests__/observation-capacity-conservation01.test.ts",
+  "sha256": "1fb7eefeb2f0fb98137c68da4ad230fb5f733c4b6b8bfd73249b99dcfa88dfc0",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Observation occupancy never exceeds the configured capacity across every lifecycle transition",
+  "byte_size": 8698,
+  "source_head": "80af6f886d0bdd69f9112c5379141bc0d68766b1",
+  "verified": true
+}

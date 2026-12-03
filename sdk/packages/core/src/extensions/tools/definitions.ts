@@ -15,6 +15,7 @@ import {
 	getShellKind,
 	type InternalExecutionCapability,
 	type ITelemetryService,
+	isAgentRuntimeControlConditionCarrier,
 	validateWithZod,
 	zodToJsonSchema,
 } from "@cline/shared";
@@ -423,6 +424,14 @@ async function executeShellCommands(
 						success: true,
 					};
 				} catch (error) {
+					// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+					// A RUNTIME CONTROL condition is NOT a command failure. It must
+					// survive this boundary UNFLATTENED, otherwise the runtime
+					// control authority can never see it and the autonomous loop
+					// keeps running. Re-throw the carrier as-is.
+					if (isAgentRuntimeControlConditionCarrier(error)) {
+						throw error;
+					}
 					if (error instanceof TimeoutError) {
 						captureRunCommandsTimeoutFromContext(telemetry, context, {
 							effectiveTimeoutMs: error.timeoutMs,
