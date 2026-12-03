@@ -776,6 +776,15 @@ export const COMPOSABLE_SINK_CHANNELS = [
 	// The command-process-outcome bridge owns this one; the existing
 	// recorder implements it.
 	"onProcessObservation",
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 — the FILESYSTEM
+	// PERMISSION channel.
+	//
+	// The filesystem-permission observation rides the same command
+	// execution boundary as the process observation, so the composite
+	// must carry it too. Omitting it would make the exhaustiveness
+	// check fail (which is exactly what it did) AND would silently drop
+	// the permission telemetry whenever the Round C trace was armed.
+	"onFilesystemPermissionObservation",
 	"onLoopVerdict",
 	"onCompactionDiagnostics",
 	"onCompactionCompleted",
