@@ -1,7 +1,8 @@
 # ClineMM Diagnostics — Operator Reference
 
 **Status:** describes the **actual current behaviour** of ClineMM's diagnostic surface after
-the TEL-02 flight-recorder consolidation.
+the TEL-02 flight-recorder consolidation **and its CORRECTION-01** (the complete manual
+seal, strict incident identity, and a functional operator path).
 
 This document is the canonical operator reference for capturing diagnostic evidence from
 ClineMM.
@@ -18,6 +19,7 @@ ClineMM.
 
 - [Quick start](#quick-start)
 - [What the bug button actually does](#what-the-bug-button-actually-does)
+- [What the manual seal contains](#what-the-manual-seal-contains)
 - [Diagnostic catalog](#diagnostic-catalog)
 - [Dogfood mode](#dogfood-mode)
 - [Incident exports](#incident-exports)
@@ -44,9 +46,16 @@ ClineMM.
      did not happen.
 3. **Verify it was retained.** Run `ClineMM: Open Diagnostics` and pick **Latest retained
    incident**. The entry shows the incident id, the subject, the trigger and the phase.
-4. **Export it.** In the same Quick Pick, pick **Export selected incident** and choose a
-   destination. A single canonical **ZIP** is written.
+   **Latest** is the **chronologically newest** retained incident.
+4. **Act on it.** Selecting an incident offers its actions **immediately** — *Export this
+   incident*, *Reveal its retained location*, *Inspect its retained evidence* and *Copy its
+   privacy-safe summary* — without reopening the menu. *Export this incident* writes the
+   single canonical **ZIP** to a destination you choose.
 5. **Provide the artifact** for investigation.
+
+The same menu reaches the **specialized traces** and the **activation settings** as real
+submenus: every legacy diagnostic command is invoked from there, so nothing in this page
+requires a hidden Command Palette entry.
 
 **A manual report never depends on a prior automatic incident.** You do not need the
 extension to have detected a completion hold first: your click seals whatever evidence the
@@ -58,17 +67,22 @@ The evidence is in-memory until it is persisted, and several collectors are rese
 reload. **Before you resume, cancel, switch tasks or reload the extension, run these
 commands:**
 
-| Order | Command | Why |
-|---|---|---|
-| 1 | `Cline Debug: Dump Completion Incident Bundle` | This is the **richest** artifact: the causal timeline, the state writers, the continuation events and the presentation records. It is the only artifact containing the **presentation** evidence. |
-| 2 | `Cline Debug: Dump Background Job Liveness Authority` | Which background jobs were live, terminal, held or consumed. Not in any bundle. |
-| 3 | `Cline Debug: Dump Background Owner Correlation` | The owner decision at the "done without completion" boundary. Not in any bundle. |
-| 4 | `Cline Debug: Dump Completion Continuation Delivery` | Whether a continuation was scheduled, dispatched and accepted. Not in any bundle. |
-| 5 | `Cline Debug: Dump Completion Continuation Upstream` | The upstream discriminator counters (U0..U11). Not in any bundle. |
-| 6 | `Cline Debug: Dump Model Behavior Trace` | The only provider-side evidence reachable by an operator. Not in any bundle. |
-| 7 | `Cline Debug: Dump Lifecycle Clear` | Whether and why the task lifecycle was cleared. Not in any bundle. |
-| 8 | `ClineMM: Capture Task Incident` | Captures and persists the incident for the subject you were looking at. **Do it FIRST** — it is the one step that preserves the incident itself. |
-| 9 | `ClineMM: Open Diagnostics` → *Export selected incident* | The canonical incident ZIP. Do it **last**, because it is the only step that can fail for lack of evidence. |
+Every legacy dump command below is **hidden from the Command Palette**. It is reached
+through the **diagnostics submenu**, which invokes the existing registered command:
+
+`ClineMM: Open Diagnostics` → **Specialized traces** → pick the trace.
+
+| Order | Where | What it collects | Why |
+|---|---|---|---|
+| 1 | Specialized traces → *Completion incident bundle* | The causal timeline, the state writers, the continuation events and the presentation records. | This is the **richest** artifact, and the only one containing the **presentation** evidence. |
+| 2 | Specialized traces → *Background job liveness authority* | Which background jobs were live, terminal, held or consumed. | Not in any bundle. |
+| 3 | Specialized traces → *Background owner correlation* | The owner decision at the "done without completion" boundary. | Not in any bundle. |
+| 4 | Specialized traces → *Completion continuation delivery* | Whether a continuation was scheduled, dispatched and accepted. | Not in any bundle. |
+| 5 | Specialized traces → *Completion continuation upstream* | The upstream discriminator counters (U0..U11). | Not in any bundle. |
+| 6 | Specialized traces → *Model behavior trace* | The provider-side behaviour. | The only provider-side evidence reachable by an operator. |
+| 7 | Specialized traces → *Lifecycle clear* | Whether and why the task lifecycle was cleared. | Not in any bundle. |
+| 8 | `ClineMM: Capture Task Incident` | Captures and persists the incident for the subject you were looking at. | **Do it FIRST** — it is the one step that preserves the incident itself. |
+| 9 | `ClineMM: Open Diagnostics` → the incident → *Export this incident* | The canonical incident ZIP. | Do it **last**, because it is the only step that can fail for lack of evidence. |
 
 > **The incident is now one command; the full reconstruction is still several.** The
 > reconciliation of the bundle and the individual dumps remains manual. That is the central
@@ -83,6 +97,10 @@ Nothing is uploaded. See [Where everything is written](#where-everything-is-writ
 - The **bundle** and every **individual dump** go into the global storage directory.
 
 ### How to tell whether evidence was actually collected
+
+> **The retained incidents survive a restart.** The diagnostics menu lists the incidents
+> that are **persisted** as well as the ones held in memory, so an incident captured
+> before a restart is still selectable — and exportable — afterwards.
 
 This matters, because **an empty file is not proof of a successful capture**.
 
@@ -111,8 +129,8 @@ bug button (webview)
   -> UiServiceClient.reportTaskProblem({ observedTaskId })   [the CLICK-TIME subject; no path]
   -> reportTaskProblem(controller)                            [src/core/controller/ui/reportTaskProblem.ts]
   -> captureManualIncident({ operatorObservedTaskId, hostResolvedTaskId, persist })
-       -> sealManualEvidence(subject)                         [COPIES the applicable observations NOW]
-       -> captureManualIncident -> retain in memory
+       -> sealManualEvidence(subject)                         [COPIES the COMPLETE canonical inventory NOW]
+       -> captureManualIncident -> retain in memory           [the SAME bounded snapshot]
        -> persistAutomaticIncident(...)                       [bounded local store]
   -> ReportTaskProblemResponse { status, incidentId, message }
 ```
@@ -130,11 +148,15 @@ bug button (webview)
 3. **The evidence is frozen at the capture boundary.** The sealed copy is taken **before**
    any dialog. A later recorder mutation, eviction or reload cannot change what the retained
    incident contains. The seal is a per-collector copy in the extension-host realm, **not** a
-   cross-realm atomic snapshot, and it says so.
-4. **The acknowledgement is truthful.** `persisted`, `partial_capture` and
+   cross-realm atomic snapshot, and it says so. See
+   [What the manual seal contains](#what-the-manual-seal-contains).
+4. **The acknowledgement is truthful and visible.** `persisted`, `partial_capture` and
    `persistence_failed` are distinct. Durable capture is acknowledged **only after**
    persistence succeeds; a failure says the capture is **not** durable and keeps the
-   in-memory evidence without claiming otherwise.
+   in-memory evidence without claiming otherwise. The acknowledgement is rendered as
+   **visible text** next to the button — it does not need a hover — it names the
+   **captured incident id**, and it is bound to the task it describes, so an older task's
+   success is never shown as the current task's outcome.
 
 A manual report is an **operator observation**. It does not assert that a completion hold
 happened, it does not fabricate a barrier id or a blocking-job identity, and it never
@@ -152,6 +174,41 @@ safe model-behaviour metadata **is** included. See
 
 ---
 
+## What the manual seal contains
+
+A **manual** incident (your click, or `ClineMM: Capture Task Incident`) freezes the
+**complete canonical evidence inventory** at the capture boundary. The seal is derived
+from the same inventory the export uses, so there is exactly **one** projection of a
+collector and the two can never disagree.
+
+**What the seal carries, for every canonical collector:**
+
+| Element | What it is |
+|---|---|
+| Applicable records | The privacy-safe projection of the records that belong to the subject:only the fields each source's contract allows. |
+| Acquisition time | When each source was read (per source, and for the inventory as a whole). |
+| Activation observation | Whether that collector was **armed** at the acquisition boundary — reported separately from the availability. |
+| Identity authority | The scope the evidence actually carries: `EXACT_SUBJECT`, `TASK_SCOPED`, `SESSION_SCOPED`, `HOST_SCOPED` or `IDENTITY_UNBOUND`. |
+| Selected and excluded counts | How many records belonged to the subject, and how many the selection boundary excluded. |
+| Known evidence loss | Whether the collector reported eviction or truncation. |
+| Explicit exclusions and unavailable sources | Every source that produced no record is present with **why** — never silently absent, and never reconstructed at export time. |
+
+**What a manual export does with it:** it reads the **retained** snapshot. It does not
+consult a live recorder to populate the incident's evidence, so a record written after the
+capture cannot change the artifact, and a source that was not acquired stays explicitly
+unavailable.
+
+### The automatic live-join exception
+
+An **automatic** incident (one opened by a lifecycle boundary) is deliberately **NOT**
+sealed. Its causal continuation evidence is captured *after* the incident opens, so the
+export reflects the current state of the owner-matched recorders. That is the existing
+automatic semantics and this correction does not change it: **the manual path is sealed,
+the automatic path is live-joined.** The two are different evidence contracts and the
+documentation states which is which.
+
+---
+
 ## Diagnostic catalog
 
 Every diagnostic mechanism that exists today. "Activation" is the condition under which the
@@ -164,11 +221,17 @@ collector records anything.
 | Command | What it does |
 |---|---|
 | `ClineMM: Capture Task Incident` | Captures and persists a manual incident for the active task. **No dialog.** |
-| `ClineMM: Open Diagnostics` | Opens the native Quick Pick: latest retained incident, browse, export, reveal location, copy a privacy-safe summary, inspect evidence availability, specialized traces, activation settings, and the explicit deletion. |
+| `ClineMM: Open Diagnostics` | Opens the native Quick Pick: latest retained incident, browse, the actions of a selected incident (export, reveal, inspect, copy), the specialized traces, the activation settings, and the explicit deletion. |
 
 Every other diagnostic command below is **hidden from the Command Palette but still
 registered and programmatically callable** with its original id, artifact semantics and
 return value. Nothing was deleted, and no unrelated command was hidden.
+
+**They are also reachable from the operator path.** `ClineMM: Open Diagnostics` opens a
+**Specialized traces** submenu (the legacy trace dumps) and an **Activation settings**
+submenu (the legacy toggles, each with its effective activation status). Both invoke the
+**existing registered commands** — no new command was introduced — so no instruction on
+this page requires an invisible Command Palette entry.
 
 | Mechanism | Captures | Activation | Access | Output | Limitations |
 |---|---|---|---|---|---|
@@ -214,7 +277,7 @@ recording.
 | Trigger | What it captures |
 |---|---|
 | The automatic incident capture seam | An incident is created when the extension detects a completion hold or an equivalent lifecycle event. It is **live-joined** at export time: its causal continuation evidence is captured *after* the incident opens, so the export reflects the current state of the owner-matched recorders. |
-| The manual operator capture | An incident is created by your click on the bug button / `ClineMM: Capture Task Incident`, with **no** prior automatic incident. Its evidence is **sealed (frozen) at the capture boundary**: a later recorder mutation, eviction or reload cannot change what the retained incident contains. |
+| The manual operator capture | An incident is created by your click on the bug button / `ClineMM: Capture Task Incident`, with **no** prior automatic incident. Its evidence is **sealed (frozen) at the capture boundary**: the **complete canonical inventory** is acquired then, and a later recorder mutation, eviction or reload cannot change what the retained incident contains. Its export reads that retained snapshot. |
 | The reconciliation diagnostic capture | Registration, per-attempt verdicts and exhaustion for a contained background process's owned process group. Developer-grade (carries the original PGID). |
 
 ### Other diagnostic surfaces
@@ -509,12 +572,24 @@ source, in `evidence-index.json`:
 | `SESSION_SCOPED` / `HOST_SCOPED` | Counters that carry no task identity at all. **Contextual only** — no per-task attribution is manufactured for them. | Elm authority counters, completion-continuation delivery and upstream counters, CCARD counters, cancel-liveness, RoundC latency trace, lifecycle-clear, extension-host hotloop |
 | `IDENTITY_UNBOUND` | The source carries **no identity**, so its records cannot satisfy exact-subject coverage. | task-header selector input |
 
-**Availability** is reported the same way: `AVAILABLE`, `ENABLED_NO_EVENTS`, `DISABLED`
-(the collector was not armed, so it could not have produced a record), `EVICTED`,
-`NOT_APPLICABLE`, `CAPTURE_FAILED`, `LIVE_UNOBSERVABLE`. A source that was **disabled** is
-**not** an evidence gap — but the gap is still **visible**, because the index states the
-availability and the reason. Unknown values stay unknown: a collector that is enabled at
-export time is never claimed to have been enabled throughout the incident.
+**Availability** is reported the same way: `AVAILABLE`, `ENABLED_NO_EVENTS`, `DISABLED`,
+`EVICTED`, `NOT_APPLICABLE`, `CAPTURE_FAILED`, `LIVE_UNOBSERVABLE`.
+
+**Availability and arming are two different facts**, and the index reports both. The
+availability follows the evidence that belongs to **this subject**:
+
+| Situation | Reported |
+|---|---|
+| The collector holds records for this subject | `AVAILABLE`, with the selected count |
+| The collector holds records, but **none of them belong to this subject** | `ENABLED_NO_EVENTS` with the reason `no_matching_records` — the absence of **matching** evidence is stated, not hidden behind a non-empty ring |
+| The collector holds nothing at all and was armed | `ENABLED_NO_EVENTS` with the reason `no_records` |
+| The collector was **not armed** and holds nothing | `DISABLED` with the reason `not_armed` |
+
+A collector that is **disarmed now** but still holds records it produced while it was
+armed reports those records as available evidence — the arming state is carried
+separately, so a disarmed collector is never reported as if it could never have produced
+anything. Unknown values stay unknown: a collector that is enabled at export time is
+never claimed to have been enabled throughout the incident.
 
 ### Excluded evidence
 
@@ -528,7 +603,7 @@ export time is never claimed to have been enabled throughout the incident.
 | Store | Bound | Eviction |
 |---|---|---|
 | Retained incidents | **4** incidents | oldest-first |
-| A single incident | **2 MiB** | an overrun is **refused explicitly**, not silently truncated |
+| A single incident | **2 MiB** | the **oldest** retained records are dropped first and the number dropped is **reported explicitly** (`loss.incidentSnapshotTruncations`); a truncated snapshot never claims durable completeness |
 | All incidents together | **12 MiB** | oldest-first |
 | Reconciliation jobs per incident | **128** | bounded |
 | Reconciliation attempts per job recorded | **32** | bounded |
@@ -552,7 +627,10 @@ the same id and the same observation count.
 ### Explicit deletion
 
 `ClineMM: Delete Retained Incident Reports` removes **every** retained incident, from
-memory **and** from disk. It asks for confirmation first. It is **irreversible**.
+memory **and** from disk. It asks for confirmation first. It is **irreversible**. The same
+action is available in the diagnostics menu (**Delete retained incidents**), and it clears
+the manual store, the automatic store and the durable store — the on-disk artifacts **and**
+the durable index — so nothing stays reachable after it reports success.
 
 The only other destructive operation is
 `Cline Debug: Clear TaskHeader Selector Input Diagnostic`, which truncates that one
@@ -612,7 +690,7 @@ than papered over, and the canonical ZIP states each of them in `evidence-index.
 |---|---|---|
 | **Provider-domain termination** | The raw provider request payloads are excluded from the canonical incident ZIP by the privacy contract. The **safe** model-behaviour metadata (events, evidence boundaries, numeric facts) **is** included, but it cannot carry the provider's own prompt or response. | An opt-in, explicitly-confirmed provider-domain capture — outside the standard ZIP. |
 | **Host-ownership and post-terminal-authority records** | Both collectors stay **opt-in**. Their arming is re-derived from the workspace toggle (and, for post-terminal authority, the `CLINEMM_PTAD` opt-in) on every state post, so a default arming would override the operator's own toggle. When they are not armed, the ZIP reports them `DISABLED` with the reason. | Arm the collector (its toggle) before the incident. The gap is then visible as `AVAILABLE` instead of `DISABLED`. |
-| **The captured epoch of a manual report** | A manual click seals the evidence that exists **now**. It does not assert which execution epoch produced it, so the sealed identity is reported as derived rather than authoritative. | An automatic lifecycle incident, which carries the authoritative epoch. |
+| **The captured epoch of a manual report** | A manual click seals the evidence that exists **now**. It does not assert which execution epoch produced it, so the manual incident's epoch is `UNOBSERVED`. The evidence is **retained** under its weaker, truthful scope (`TASK_SCOPED`) rather than discarded — it is never labelled `EXACT_SUBJECT`. | An automatic lifecycle incident, which carries the authoritative epoch. |
 | **A cross-realm atomic snapshot** | The seal copies each collector ring independently in the extension-host realm. Two rings can therefore disagree by a few milliseconds. The boundary is stated in the sealed payload itself. | Nothing in the current architecture; it is a stated property, not a defect. |
 | **The lifecycle cause itself** | The capture preserves **what was observed**. It does not establish *why* a lifecycle invariant was violated, and no capture of any kind can. | The causal qualification work (TEL-03), which is a separate investigation. |
 

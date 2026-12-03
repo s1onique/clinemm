@@ -1,5 +1,5 @@
 /**
- * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) — W5.3.
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) / CORRECTION-01 (W6)
  *
  * The `ClineMM: Open Diagnostics` Quick Pick.
  *
@@ -8,10 +8,7 @@
  *
  *   - the latest retained incident,
  *   - browsing the retained incidents,
- *   - exporting a selected incident,
- *   - revealing the incident's on-disk location,
- *   - copying a privacy-safe incident summary,
- *   - inspecting the evidence availability,
+ *   - the actions of a selected incident (export, reveal, inspect, copy),
  *   - the specialized traces,
  *   - the activation settings, and
  *   - the EXPLICIT deletion.
@@ -24,15 +21,38 @@
  *   - Nothing is transmitted: every action is local.
  *   - The summary that is copied is the privacy-safe projection, never
  *     a raw record.
+ *   - An incident that is only in MEMORY is labelled as such: it has no
+ *     retained location on disk, and the operator is never told it does.
+ *
+ * FUNCTIONAL, NOT DESCRIPTIVE (CORRECTION-01 / W6)
+ * --------------------------------------------------
+ *
+ * Every entry now DOES something. The pre-correction Quick Pick only
+ * PRINTED a message for the traces and the activation settings, and it
+ * reported the LAST element of a concatenation as "the latest
+ * incident". The traces and the settings are now REAL submenus that
+ * invoke the EXISTING registered commands, and the incident selection
+ * is by identity and chronological order.
  */
 
+import { isBcbObservationUnavailableCaptureEnabled } from "@shared/bcb-observation-unavailable-capture"
+import { isHostOwnershipDiagnosticEnabled } from "@shared/host-ownership-diagnostic"
+import { isPostTerminalAuthorityDiagnosticEnabled } from "@shared/post-terminal-authority-diagnostic"
+import { isTurnStateWriterProvenanceDiagnosticEnabled } from "@shared/turn-state-writer-provenance"
 import * as vscode from "vscode"
+import { ExtensionRegistryInfo } from "@/registry"
 import type { AutomaticIncident } from "@/sdk/automatic-incident-capture"
-import { getAutomaticIncidents } from "@/sdk/automatic-incident-capture"
+import { getAutomaticIncidentCaptureMode, getAutomaticIncidents } from "@/sdk/automatic-incident-capture"
 import { prepareAutomaticIncidentExport, writeAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
-import { automaticIncidentDirectory, deleteAllAutomaticIncidents } from "@/sdk/automatic-incident-persistence"
+import {
+	automaticIncidentDirectory,
+	readAutomaticIncidentIndex,
+	readPersistedIncidentArtifact,
+} from "@/sdk/automatic-incident-persistence"
 import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
+import { deleteAllRetainedIncidents } from "@/sdk/incident-retention"
 import { getManualIncidents } from "@/sdk/manual-incident-capture"
+import { isModelBehaviorTraceEnabled } from "@/sdk/model-behavior-trace-runtime"
 
 /**
  * The narrow context this module needs.
@@ -47,13 +67,63 @@ export interface OpenDiagnosticsContext {
 export type BuildIdentityProvider = () => Promise<Record<string, unknown>>
 
 /**
- * The retained incidents the operator can act on.
+ * The retained incidents the operator can act on, in CHRONOLOGICAL
+ * order.
  *
- * The MANUAL incidents come first: they are the ones the operator
- * captured deliberately.
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+ * the pre-correction code concatenated the manual incidents and the
+ * automatic ones and took the LAST element, so "the latest incident"
+ * was whichever store happened to be last - never necessarily the
+ * newest capture.
+ *
+ * The order is now the capture time (`openedAt`), with the incident id
+ * as the tiebreak, so the same incident always has the same position.
  */
-function retainedIncidents(): AutomaticIncident[] {
-	return [...getManualIncidents(), ...getAutomaticIncidents()]
+function retainedIncidents(context: OpenDiagnosticsContext): Promise<AutomaticIncident[]> {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W7):
+	// the RETAINED incidents include the DURABLE ones.
+	//
+	// After an extension-host restart the in-memory stores are empty,
+	// but the incidents that were persisted are still on disk. The
+	// operator must be able to reach them: an incident that is only
+	// reachable through the filesystem is an incident the operator
+	// cannot work with.
+	const inMemory = [...getManualIncidents(), ...getAutomaticIncidents()]
+	return loadPersistedIncidents(context, inMemory).then((persisted) =>
+		[...inMemory, ...persisted].sort((a, b) => {
+			const opened = a.openedAt.localeCompare(b.openedAt)
+			return opened !== 0 ? opened : a.incidentId.localeCompare(b.incidentId)
+		}),
+	)
+}
+
+/**
+ * The persisted incidents that are NOT retained in memory.
+ *
+ * They are read through the SHARED validator, so a corrupt or
+ * unrelated artifact is never presented as an incident.
+ */
+async function loadPersistedIncidents(
+	context: OpenDiagnosticsContext,
+	inMemory: readonly AutomaticIncident[],
+): Promise<AutomaticIncident[]> {
+	const known = new Set(inMemory.map((incident) => incident.incidentId))
+	const persisted: AutomaticIncident[] = []
+	try {
+		const { index } = await readAutomaticIncidentIndex(context)
+		for (const entry of index.entries) {
+			if (known.has(entry.incidentId)) {
+				continue
+			}
+			const artifact = await readPersistedIncidentArtifact(context, entry.incidentId)
+			if (artifact) {
+				persisted.push(artifact)
+			}
+		}
+	} catch {
+		// No durable store yet: the in-memory incidents are all there is.
+	}
+	return persisted
 }
 
 /**
@@ -100,10 +170,11 @@ interface DiagnosticsQuickPickItem extends vscode.QuickPickItem {
  * deletion is its own, explicitly confirmed action.
  */
 function primaryEntries(incidents: readonly AutomaticIncident[]): DiagnosticsQuickPickItem[] {
+	const latest = incidents.length > 0 ? incidents[incidents.length - 1] : undefined
 	return [
 		{
 			label: "$(pulse) Latest retained incident",
-			description: incidents.length > 0 ? incidentSummary(incidents[incidents.length - 1]) : "no incident is retained",
+			description: latest ? incidentSummary(latest) : "no incident is retained",
 			detail: "The most recent incident that was captured and retained on this machine.",
 			action: "latest",
 		},
@@ -159,9 +230,75 @@ function primaryEntries(incidents: readonly AutomaticIncident[]): DiagnosticsQui
 }
 
 /**
- * Pick one retained incident.
+ * The action of ONE retained incident.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+ * selecting an incident exposes its actions IMMEDIATELY. The operator
+ * does NOT have to reopen the whole diagnostics menu to act on the
+ * incident it just selected.
  */
-async function pickIncident(incidents: readonly AutomaticIncident[]): Promise<AutomaticIncident | undefined> {
+interface IncidentActionItem extends vscode.QuickPickItem {
+	readonly incidentAction: "export" | "reveal" | "inspect" | "copy"
+}
+
+/**
+ * The actions of one incident.
+ */
+function incidentActions(incident: AutomaticIncident, retainedOnDisk: boolean): IncidentActionItem[] {
+	const location = retainedOnDisk ? "retained on disk" : "retained in memory only (no durable artifact)"
+	return [
+		{
+			label: "$(export) Export this incident",
+			description: incidentSummary(incident),
+			detail: "Write the canonical diagnostic ZIP for THIS incident.",
+			incidentAction: "export",
+		},
+		{
+			label: "$(folder-opened) Reveal its retained location",
+			description: location,
+			detail: retainedOnDisk
+				? "Open the incident's own folder in the extension's storage."
+				: "This capture was never persisted, so it has no folder on disk.",
+			incidentAction: "reveal",
+		},
+		{
+			label: "$(search) Inspect its retained evidence",
+			description: "The evidence that was captured with this incident.",
+			detail: "Availability, identity scope and the source coverage of the retained evidence.",
+			incidentAction: "inspect",
+		},
+		{
+			label: "$(copy) Copy its privacy-safe summary",
+			description: "A summary with no content and no command output.",
+			detail: "The copied summary is the same privacy-safe projection the export carries.",
+			incidentAction: "copy",
+		},
+	]
+}
+
+/**
+ * The incident ids that are RETAINED ON DISK.
+ *
+ * A capture that was never persisted has no durable artifact, and the
+ * operator is told so rather than being offered a location that does
+ * not exist.
+ */
+async function retainedOnDiskIds(context: OpenDiagnosticsContext): Promise<Set<string>> {
+	try {
+		const { index } = await readAutomaticIncidentIndex(context)
+		return new Set(index.entries.map((entry) => entry.incidentId))
+	} catch {
+		return new Set<string>()
+	}
+}
+
+/**
+ * Pick one retained incident, by its IDENTITY.
+ */
+async function pickIncident(
+	incidents: readonly AutomaticIncident[],
+	retainedOnDisk: ReadonlySet<string>,
+): Promise<AutomaticIncident | undefined> {
 	if (incidents.length === 0) {
 		void vscode.window.showInformationMessage("ClineMM: no incident is retained.")
 		return undefined
@@ -172,6 +309,7 @@ async function pickIncident(incidents: readonly AutomaticIncident[]): Promise<Au
 	const items = incidents.map((incident) => ({
 		label: incident.incidentId,
 		description: incidentSummary(incident),
+		detail: retainedOnDisk.has(incident.incidentId) ? "retained on disk" : "retained in memory only (no durable artifact)",
 		incident,
 	}))
 	const picked = await vscode.window.showQuickPick(items, { placeHolder: "Select a retained incident" })
@@ -215,9 +353,13 @@ async function exportIncident(
 
 /**
  * Show the evidence availability of one incident.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
+ * the inspection reads the SAME RETAINED evidence the canonical export
+ * reads.
  */
 async function showEvidenceAvailability(incident: AutomaticIncident): Promise<void> {
-	const inventory = collectEvidenceInventory(subjectOf(incident))
+	const inventory = collectEvidenceInventory(subjectOf(incident), incident.sealedEvidence)
 	const lines = inventory.entries.map(
 		(e) =>
 			`${e.sourceId}: ${e.availability} (${e.identityScope}) selected=${e.selectedRecordCount} excluded=${e.excludedRecordCount}${
@@ -232,13 +374,207 @@ async function showEvidenceAvailability(incident: AutomaticIncident): Promise<vo
 }
 
 /**
+ * A legacy trace command the operator can invoke.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+ * these are the EXISTING registered ExtensionRegistryInfo.commands. The submenu INVOKES
+ * them; it does not merely tell the operator that they exist.
+ */
+interface TraceCommandItem extends vscode.QuickPickItem {
+	readonly command: string
+}
+
+/**
+ * The specialized traces.
+ */
+function traceCommands(): TraceCommandItem[] {
+	return [
+		{
+			label: "$(pulse) Turn-state writer provenance",
+			description: "The turn-state writer provenance ring.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpTurnStateWriterProvenanceDiagnostic,
+		},
+		{
+			label: "$(pulse) Completion incident bundle",
+			description: "The completion incident flight recorder.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpCompletionIncidentBundle,
+		},
+		{
+			label: "$(pulse) BCB observation unavailable capture",
+			description: "The BCB observation-unavailable capture ring.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpBcbObservationUnavailableCapture,
+		},
+		{
+			label: "$(pulse) Model behavior trace",
+			description: "The model behavior trace.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpModelBehaviorTrace,
+		},
+		{
+			label: "$(pulse) Task-header selector input",
+			description: "The task-header selector input capture.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpTaskHeaderSelectorInputDiagnostic,
+		},
+		{
+			label: "$(pulse) Background owner correlation",
+			description: "The background owner correlation ring.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpBackgroundOwnerCorrelation,
+		},
+		{
+			label: "$(pulse) Background job liveness authority",
+			description: "The background job liveness authority ring.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpBackgroundJobLivenessAuthority,
+		},
+		{
+			label: "$(pulse) Continuation cardinality authority",
+			description: "The continuation cardinality authority ring.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpContinuationCardinalityAuthority,
+		},
+		{
+			label: "$(pulse) Host ownership diagnostic",
+			description: "The host ownership facts.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpHostOwnershipDiagnostic,
+		},
+		{
+			label: "$(pulse) Post-terminal authority diagnostic",
+			description: "The post-terminal authority diagnostic.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpPostTerminalAuthorityDiagnostic,
+		},
+	]
+}
+
+/**
+ * An activation toggle the operator can flip.
+ */
+interface ActivationItem extends vscode.QuickPickItem {
+	readonly command: string
+}
+
+/**
+ * The activation settings.
+ *
+ * The EFFECTIVE activation status is reported per entry, so the
+ * operator sees what is armed NOW before flipping anything. The
+ * existing activation precedence is untouched: the base capture is
+ * always armed, and Host Ownership and Post-Terminal Authority stay
+ * OPT-IN for this correction.
+ */
+function activationSettings(): ActivationItem[] {
+	return [
+		{
+			label: "$(settings-gear) Detailed local diagnostics",
+			description: `capture depth: ${getAutomaticIncidentCaptureMode()}`,
+			detail: "The minimal capture is always armed. This raises the retained depth.",
+			command: ExtensionRegistryInfo.commands.ToggleDetailedLocalDiagnostics,
+		},
+		{
+			label: "$(settings-gear) Turn-state writer provenance",
+			description: `armed: ${isTurnStateWriterProvenanceDiagnosticEnabled() ? "yes" : "no"}`,
+			detail: "Flips the existing turn-state writer provenance collector.",
+			command: ExtensionRegistryInfo.commands.ToggleTurnStateWriterProvenanceDiagnostic,
+		},
+		{
+			label: "$(settings-gear) BCB observation unavailable capture",
+			description: `armed: ${isBcbObservationUnavailableCaptureEnabled() ? "yes" : "no"}`,
+			detail: "Flips the existing BCB observation-unavailable collector.",
+			command: ExtensionRegistryInfo.commands.ToggleBcbObservationUnavailableCapture,
+		},
+		{
+			label: "$(settings-gear) Model behavior trace",
+			description: `armed: ${isModelBehaviorTraceEnabled() ? "yes" : "no"}`,
+			detail: "Flips the existing model behavior trace collector.",
+			command: ExtensionRegistryInfo.commands.ToggleModelBehaviorTrace,
+		},
+		{
+			label: "$(settings-gear) Host ownership diagnostic",
+			description: `armed: ${isHostOwnershipDiagnosticEnabled() ? "yes" : "no"}`,
+			detail: "OPT-IN collector. Flips the existing host ownership collector.",
+			command: ExtensionRegistryInfo.commands.ToggleHostOwnershipDiagnostic,
+		},
+		{
+			label: "$(settings-gear) Post-terminal authority diagnostic",
+			description: `armed: ${isPostTerminalAuthorityDiagnosticEnabled("extension") ? "yes" : "no"}`,
+			detail: "OPT-IN collector. Flips the existing post-terminal authority collector.",
+			command: ExtensionRegistryInfo.commands.TogglePostTerminalAuthorityDiagnostic,
+		},
+	]
+}
+
+/**
+ * Open a submenu and invoke the command the operator picked.
+ */
+async function runCommandSubmenu<T extends vscode.QuickPickItem>(
+	items: readonly T[],
+	placeHolder: string,
+	commandOf: (item: T) => string,
+): Promise<void> {
+	const picked = await vscode.window.showQuickPick(items, { placeHolder })
+	if (!picked) {
+		return
+	}
+	await vscode.commands.executeCommand(commandOf(picked))
+}
+
+/**
+ * Act on ONE incident.
+ *
+ * The actions are offered immediately after the selection, so the
+ * operator never has to reopen the diagnostics menu to act on the
+ * incident they just picked.
+ */
+async function runIncidentAction(
+	context: OpenDiagnosticsContext,
+	buildIdentity: BuildIdentityProvider,
+	incident: AutomaticIncident,
+	retainedOnDisk: boolean,
+): Promise<void> {
+	const picked = await vscode.window.showQuickPick(incidentActions(incident, retainedOnDisk), {
+		placeHolder: `Actions for incident ${incident.incidentId}`,
+	})
+	if (!picked) {
+		return
+	}
+	switch (picked.incidentAction) {
+		case "export":
+			await exportIncident(context, buildIdentity, incident)
+			return
+		case "reveal":
+			if (!retainedOnDisk) {
+				void vscode.window.showInformationMessage(
+					`ClineMM: incident ${incident.incidentId} was never persisted, so it has no retained location on disk.`,
+				)
+				return
+			}
+			await vscode.env.openExternal(vscode.Uri.file(automaticIncidentDirectory(context, incident.incidentId)))
+			return
+		case "inspect":
+			await showEvidenceAvailability(incident)
+			return
+		case "copy":
+			await vscode.env.clipboard.writeText(incidentSummary(incident))
+			void vscode.window.showInformationMessage("ClineMM: the privacy-safe incident summary was copied.")
+			return
+	}
+}
+
+/**
  * Open the `ClineMM: Open Diagnostics` Quick Pick.
  */
 export async function openDiagnosticsQuickPick(
 	context: OpenDiagnosticsContext,
 	buildIdentity: BuildIdentityProvider,
 ): Promise<void> {
-	const incidents = retainedIncidents()
+	const incidents = await retainedIncidents(context)
+	const onDisk = await retainedOnDiskIds(context)
 	const picked = await vscode.window.showQuickPick<DiagnosticsQuickPickItem>(primaryEntries(incidents), {
 		placeHolder: "ClineMM diagnostics",
 	})
@@ -248,37 +584,44 @@ export async function openDiagnosticsQuickPick(
 
 	switch (picked.action) {
 		case "latest": {
+			// The chronologically LATEST retained incident, by identity.
 			const latest = incidents[incidents.length - 1]
 			if (!latest) {
 				void vscode.window.showInformationMessage("ClineMM: no incident is retained.")
 				return
 			}
-			await vscode.window.showInformationMessage(`ClineMM: ${incidentSummary(latest)}`)
+			await runIncidentAction(context, buildIdentity, latest, onDisk.has(latest.incidentId))
 			return
 		}
 		case "browse": {
-			const pickedIncident = await pickIncident(incidents)
+			const pickedIncident = await pickIncident(incidents, onDisk)
 			if (pickedIncident) {
-				await vscode.window.showInformationMessage(`ClineMM: ${incidentSummary(pickedIncident)}`)
+				await runIncidentAction(context, buildIdentity, pickedIncident, onDisk.has(pickedIncident.incidentId))
 			}
 			return
 		}
 		case "export": {
-			const pickedIncident = await pickIncident(incidents)
+			const pickedIncident = await pickIncident(incidents, onDisk)
 			if (pickedIncident) {
 				await exportIncident(context, buildIdentity, pickedIncident)
 			}
 			return
 		}
 		case "reveal": {
-			const pickedIncident = await pickIncident(incidents)
+			const pickedIncident = await pickIncident(incidents, onDisk)
 			if (pickedIncident) {
+				if (!onDisk.has(pickedIncident.incidentId)) {
+					void vscode.window.showInformationMessage(
+						`ClineMM: incident ${pickedIncident.incidentId} was never persisted, so it has no retained location on disk.`,
+					)
+					return
+				}
 				await vscode.env.openExternal(vscode.Uri.file(automaticIncidentDirectory(context, pickedIncident.incidentId)))
 			}
 			return
 		}
 		case "copy": {
-			const pickedIncident = await pickIncident(incidents)
+			const pickedIncident = await pickIncident(incidents, onDisk)
 			if (pickedIncident) {
 				await vscode.env.clipboard.writeText(incidentSummary(pickedIncident))
 				void vscode.window.showInformationMessage("ClineMM: the privacy-safe incident summary was copied.")
@@ -286,22 +629,18 @@ export async function openDiagnosticsQuickPick(
 			return
 		}
 		case "evidence": {
-			const pickedIncident = await pickIncident(incidents)
+			const pickedIncident = await pickIncident(incidents, onDisk)
 			if (pickedIncident) {
 				await showEvidenceAvailability(pickedIncident)
 			}
 			return
 		}
 		case "traces": {
-			void vscode.window.showInformationMessage(
-				"ClineMM: the specialized trace dumps remain available as the legacy developer commands (they are hidden from the palette, not removed).",
-			)
+			await runCommandSubmenu(traceCommands(), "ClineMM specialized traces", (item) => item.command)
 			return
 		}
 		case "settings": {
-			void vscode.window.showInformationMessage(
-				"ClineMM: the capture depth toggle is the legacy `ClineMM: Toggle Detailed Local Diagnostics` command. It remains available programmatically.",
-			)
+			await runCommandSubmenu(activationSettings(), "ClineMM activation settings", (item) => item.command)
 			return
 		}
 		case "delete": {
@@ -313,8 +652,17 @@ export async function openDiagnosticsQuickPick(
 			if (confirmed !== "Delete") {
 				return
 			}
-			await deleteAllAutomaticIncidents(context)
-			void vscode.window.showInformationMessage("ClineMM: the retained incidents were deleted.")
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
+			// the deletion covers EVERY store.
+			//
+			// The pre-correction action removed only the on-disk
+			// artifacts, so the manual incidents stayed reachable in
+			// memory: the operator was told the evidence was deleted
+			// while it was still there.
+			const outcome = await deleteAllRetainedIncidents(context)
+			void vscode.window.showInformationMessage(
+				`ClineMM: the retained incidents were deleted (${outcome.releasedManualIncidents} manual, ${outcome.releasedAutomaticIncidents} automatic, and the durable store).`,
+			)
 			return
 		}
 	}

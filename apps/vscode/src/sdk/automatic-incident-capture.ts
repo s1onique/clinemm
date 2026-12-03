@@ -1383,6 +1383,26 @@ export function automaticIncidentByteLength(incident: AutomaticIncident): number
 }
 
 /**
+ * The bytes an incident OCCUPIES in the durable store.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
+ * the bound must be enforced over the bytes that are actually
+ * WRITTEN.
+ *
+ * The persistence layer writes the incident as an indented JSON
+ * document and measures THAT document. The pre-correction bound
+ * measured the COMPACT form instead, which is smaller: a snapshot
+ * that passed the bound was then REFUSED by the persister, so the
+ * capture silently lost its durability.
+ *
+ * Both measures are now available and the bound uses the one the
+ * persister uses.
+ */
+export function automaticIncidentPersistedByteLength(incident: AutomaticIncident): number {
+	return utf8ByteLength(JSON.stringify(incident, null, 2))
+}
+
+/**
  * Enforce the per-incident byte bound, dropping the OLDEST
  * INTERMEDIATE observations first and preserving the original and
  * terminal causal facts.

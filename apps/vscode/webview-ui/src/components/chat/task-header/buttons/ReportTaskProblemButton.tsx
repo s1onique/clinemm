@@ -49,7 +49,14 @@ const ReportTaskProblemButton: React.FC<{
 	className?: string
 }> = ({ className }) => {
 	const [inFlight, setInFlight] = useState(false)
-	const [acknowledgement, setAcknowledgement] = useState<string | undefined>()
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+	// the acknowledgement is BOUND TO THE TASK it describes.
+	//
+	// The pre-correction code kept a bare string. After a task switch
+	// the OLD task's success was still on screen, and it read as the
+	// outcome of the CURRENT task. The acknowledgement therefore
+	// carries the task it belongs to and is only shown for that task.
+	const [acknowledgement, setAcknowledgement] = useState<{ taskId: string | undefined; text: string } | undefined>()
 	const { currentTaskItem, diagnosticStatus } = useExtensionState()
 	const observedTaskId = currentTaskItem?.id
 
@@ -58,56 +65,76 @@ const ReportTaskProblemButton: React.FC<{
 			return
 		}
 		setInFlight(true)
-		setAcknowledgement("Capture in progress")
+		setAcknowledgement({ taskId: observedTaskId, text: "Capture in progress" })
 		void UiServiceClient.reportTaskProblem({ observedTaskId: observedTaskId ?? "" })
 			.then((response) => {
 				// The acknowledgement is the HOST's truthful statement of
 				// what happened. It is never embellished here.
-				setAcknowledgement(
-					response.status === "persisted"
-						? `Capture retained (${response.incidentId})`
-						: response.status === "partial_capture"
-							? `Capture retained with gaps (${response.incidentId})`
-							: response.status === "persistence_failed"
-								? `Capture failed: ${response.message}`
-								: response.message,
-				)
+				setAcknowledgement({
+					taskId: observedTaskId,
+					text:
+						response.status === "persisted"
+							? `Capture retained (${response.incidentId})`
+							: response.status === "partial_capture"
+								? `Capture retained with gaps (${response.incidentId})`
+								: response.status === "persistence_failed"
+									? `Capture failed: ${response.message}`
+									: response.message,
+				})
 			})
 			.catch((err) => {
 				console.error("[TEL02] report task problem request failed", err)
-				setAcknowledgement("Capture failed: the request could not be delivered")
+				setAcknowledgement({
+					taskId: observedTaskId,
+					text: "Capture failed: the request could not be delivered",
+				})
 			})
 			.finally(() => {
 				setInFlight(false)
 			})
 	}, [inFlight, observedTaskId])
 
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+	// "Recording active" is claimed ONLY when the host says the
+	// capture is actually recording.
 	const recordingLabel = diagnosticStatus
-		? diagnosticStatus.partialAvailability
-			? "Partial diagnostic availability"
-			: "Recording active"
+		? diagnosticStatus.recordingActive
+			? diagnosticStatus.partialAvailability
+				? "Partial diagnostic availability"
+				: "Recording active"
+			: "Recording inactive"
 		: undefined
 
-	const tooltip = [recordingLabel, acknowledgement].filter(Boolean).join(" — ") || "Report Task Problem"
+	// The acknowledgement is VISIBLE, not only reachable by hovering.
+	const visibleAcknowledgement = acknowledgement && acknowledgement.taskId === observedTaskId ? acknowledgement.text : undefined
+
+	const tooltip = [recordingLabel, visibleAcknowledgement].filter(Boolean).join(" — ") || "Report Task Problem"
 
 	return (
-		<Tooltip>
-			<TooltipContent side="bottom">{tooltip}</TooltipContent>
-			<TooltipTrigger className={cn("flex items-center", className)}>
-				<Button
-					aria-label="Report Task Problem"
-					disabled={inFlight}
-					onClick={(e) => {
-						e.preventDefault()
-						e.stopPropagation()
-						handleClick()
-					}}
-					size="icon"
-					variant="icon">
-					<BugIcon />
-				</Button>
-			</TooltipTrigger>
-		</Tooltip>
+		<div className={cn("flex items-center gap-1", className)}>
+			<Tooltip>
+				<TooltipContent side="bottom">{tooltip}</TooltipContent>
+				<TooltipTrigger>
+					<Button
+						aria-label="Report Task Problem"
+						disabled={inFlight}
+						onClick={(e) => {
+							e.preventDefault()
+							e.stopPropagation()
+							handleClick()
+						}}
+						size="icon"
+						variant="icon">
+						<BugIcon />
+					</Button>
+				</TooltipTrigger>
+			</Tooltip>
+			{visibleAcknowledgement && (
+				<span className="text-xs opacity-80" data-testid="report-task-problem-acknowledgement">
+					{visibleAcknowledgement}
+				</span>
+			)}
+		</div>
 	)
 }
 

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-CORR01-EVID-CLOSURE",
+  "kind": "file",
+  "title": "The closure of the bounded correction: the documentation, the reconciled ledger and the ACT record, and the commit scope.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w8-correction01-closure-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T13"
+}

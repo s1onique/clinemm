@@ -1,0 +1,57 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 — W8 CLOSURE RECEIPT
+
+DOCUMENTATION (docs/diagnostics.md, updated in place)
+
+  - The quick start is short and truthful: one click captures and persists, the
+    acknowledgement names the CAPTURED incident id, `ClineMM: Open Diagnostics` lists
+    the chronologically newest incident and exposes that incident's actions
+    immediately (export, reveal, inspect, copy).
+  - The instructions that required INVISIBLE Command Palette commands are gone. Every
+    legacy diagnostic command is now reached through `ClineMM: Open Diagnostics` ->
+    Specialized traces (the legacy trace dumps) or -> Activation settings (the legacy
+    toggles, each with its effective activation status). Both submenus invoke the
+    EXISTING registered commands; no new command was introduced.
+  - A new section, "What the manual seal contains", documents the EXACT manual seal
+    membership: the applicable privacy-safe records, the acquisition time, the
+    activation observation, the identity authority, the selected and excluded counts,
+    the known evidence loss, the explicit exclusions and the unavailable sources.
+  - The AUTOMATIC live-join exception is documented explicitly and next to it: the
+    manual path is SEALED, the automatic path is LIVE-JOINED, and the two are
+    different evidence contracts.
+  - Recording activation, evidence acquisition, evidence retention and causal
+    completeness are distinguished: the activation observation is reported separately
+    from the availability; the availability now follows the SUBJECT-SELECTED records
+    (a nonempty ring with no matching record is `ENABLED_NO_EVENTS` with the reason
+    `no_matching_records`, never `AVAILABLE`); a disarmed collector that still holds
+    records reports them as available evidence; the retention bound now drops the
+    OLDEST retained records and reports the count; and the causal completeness of the
+    ZIP remains the separate `evidence.classification` / `notEstablished` question.
+  - The manual report's epoch is documented as `UNOBSERVED`, with the evidence
+    retained under the weaker truthful `TASK_SCOPED` scope rather than discarded.
+  - The operator path now reaches a RETAINED incident after a restart, and the
+    explicit deletion is documented as clearing the manual store, the automatic store,
+    the artifacts and the durable index.
+
+  The TEL-02 receipts under .factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/
+  are HISTORICAL and were NOT rewritten. The overclaims they contain are corrected in the
+  live documentation and in this correction's own receipts, which is where a correction
+  belongs.
+
+LEDGER RECONCILIATION
+
+  The canonical ledger (leamas) records the correction's evidence against the same
+  TEL-02 item, and `leamas ledger validate` passes.
+
+COMMIT SCOPE
+
+  Only the authorized TEL-02 correction changes are committed. The unrelated tracked
+  change to
+    .factory/evidence/act-seatbelt-yolo-approval-friction-recon01/inventory.summary.md
+  is a REGENERATED Seatbelt inventory TIMESTAMP for a different ACT (the diff is the
+  `Generated:` line alone); its provenance is established and it is deliberately LEFT
+  OUTSIDE this commit.
+
+NO VSIX
+
+  No VSIX was built, packaged or installed. Packaging and the native UI qualification
+  remain delegated to the operator.

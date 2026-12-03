@@ -1,18 +1,73 @@
 const noop = () => undefined
 
+/**
+ * The TEST-CONTROL surface of this stub.
+ *
+ * The Quick Pick and the notification surfaces are EXERCISED by the
+ * diagnostics witnesses, so the stub records what the production code
+ * did instead of discarding it. Nothing here changes the stub's
+ * DEFAULT behavior: an unanswered Quick Pick still returns
+ * `undefined`, and a command still resolves to `undefined`.
+ */
+export const __testQuickPick = {
+	/** The queued Quick Pick answers, consumed in order. */
+	answers: [] as unknown[],
+	/** How many times a Quick Pick was presented. */
+	quickPickCalls: 0,
+	/** The item lists that were presented, in order. */
+	presentedItems: [] as unknown[][],
+	/** The answer the next modal warning returns. */
+	warningAnswer: undefined as string | undefined,
+	/** The commands the production code executed. */
+	executedCommands: [] as string[],
+	/** The documents the production code opened. */
+	openedDocuments: [] as string[],
+	/** The URIs the production code opened externally. */
+	openedExternal: [] as string[],
+	/** The text the production code copied to the clipboard. */
+	clipboardWrites: [] as string[],
+	/** The information messages the production code showed. */
+	infoMessages: [] as string[],
+	reset(): void {
+		this.answers = []
+		this.quickPickCalls = 0
+		this.presentedItems = []
+		this.warningAnswer = undefined
+		this.executedCommands = []
+		this.openedDocuments = []
+		this.openedExternal = []
+		this.clipboardWrites = []
+		this.infoMessages = []
+	},
+}
+
 export const version = "test"
-export const commands = { executeCommand: async () => undefined }
+export const commands = {
+	executeCommand: async (command: string) => {
+		__testQuickPick.executedCommands.push(command)
+		return undefined
+	},
+}
 export const env = {
 	clipboard: {
 		readText: async () => "",
-		writeText: async () => undefined,
+		writeText: async (value: string) => {
+			__testQuickPick.clipboardWrites.push(value)
+		},
 	},
-	openExternal: async () => true,
+	openExternal: async (uri: { fsPath: string }) => {
+		__testQuickPick.openedExternal.push(uri.fsPath)
+		return true
+	},
 }
 export const workspace = {
 	workspaceFolders: [],
 	getConfiguration: () => ({ get: noop, update: async () => undefined }),
 	onDidChangeConfiguration: () => ({ dispose: noop }),
+	openTextDocument: async (options: { content: string }) => {
+		__testQuickPick.openedDocuments.push(options.content)
+		return { content: options.content }
+	},
 }
 export const window = {
 	activeTextEditor: undefined,
@@ -23,9 +78,56 @@ export const window = {
 		onDidChangeTabs: () => ({ dispose: noop }),
 		close: async () => true,
 	},
-	showInformationMessage: async () => undefined,
-	showWarningMessage: async () => undefined,
-	showErrorMessage: async () => undefined,
+	showQuickPick: async (items?: unknown) => {
+		__testQuickPick.quickPickCalls++
+		if (Array.isArray(items)) {
+			__testQuickPick.presentedItems.push(items)
+		}
+		const answer = __testQuickPick.answers.shift()
+		if (answer === undefined) {
+			return undefined
+		}
+		// A STRING answer selects the PRESENTED item that carries it,
+		// so the witness drives the REAL item list the production code
+		// built (by its `action` / `label` / `description` / `detail`),
+		// not a hand-made stand-in.
+		if (typeof answer === "string" && Array.isArray(items)) {
+			const match = items.find((item) => {
+				const candidate = item as {
+					action?: string
+					label?: string
+					description?: string
+					detail?: string
+				}
+				// The label may carry a VS Code ICON prefix
+				// (`$(pulse) Something`); the answer names the entry by
+				// its VISIBLE text.
+				const visibleLabel = candidate.label?.replace(/^\$\([^)]*\)\s*/, "")
+				return (
+					candidate.action === answer ||
+					candidate.label === answer ||
+					visibleLabel === answer ||
+					(candidate.description?.includes(answer) ?? false) ||
+					(candidate.detail?.includes(answer) ?? false)
+				)
+			})
+			return match ?? undefined
+		}
+		return answer
+	},
+	showSaveDialog: async () => undefined,
+	showInformationMessage: async (message: string) => {
+		__testQuickPick.infoMessages.push(message)
+		return undefined
+	},
+	showWarningMessage: async (message: string) => {
+		__testQuickPick.infoMessages.push(message)
+		return __testQuickPick.warningAnswer
+	},
+	showErrorMessage: async (message: string) => {
+		__testQuickPick.infoMessages.push(message)
+		return undefined
+	},
 	showTextDocument: async () => undefined,
 	createOutputChannel: () => ({
 		appendLine: noop,

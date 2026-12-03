@@ -118,6 +118,22 @@ export default defineConfig({
 			// The GREEN counterpart is
 			// `flight-recorder-consolidation01.w2-capture.test.ts`.
 			"src/sdk/__tests__/flight-recorder-consolidation01.w1-red.tel02.red-only.test.ts",
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+			// the RED-ONLY COUNTEREXAMPLE witness for R1..R6. This file
+			// ASSERTS THE DEFECTS (the manual seal covers three collectors;
+			// a manual export joins the LIVE rings; an explicit incident id
+			// substitutes another incident; privacy is applied after
+			// persistence; a nonempty global ring is reported AVAILABLE; the
+			// byte bound is enforced on the retained copy only; the Quick
+			// Pick's traces and settings entries invoke no command). It is
+			// EXPECTED TO PASS against the UNMODIFIED production code and
+			// EXPECTED TO FAIL once the repair is applied - because the
+			// repair closes the very defects it asserts. It is therefore NOT
+			// part of the post-repair GREEN gate; it is retained as the
+			// executable RED witness and is run explicitly with:
+			//   bun node_modules/vitest/vitest.mjs run --config vitest.config.ts \
+			//     src/sdk/__tests__/flight-recorder-consolidation01.w1-red.correction01.test.ts
+			"src/sdk/__tests__/flight-recorder-consolidation01.w1-red.correction01.test.ts",
 			// ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01 (W6):
 			// RELEASE-ONLY ABLATION WITNESS. This file ASSERTS THE DEFECT (a
 			// malformed reserved machine-verification condition commits as a

@@ -1,37 +1,7 @@
 /**
- * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02)
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) / CORRECTION-01 (W2)
  *
  * The SHARED evidence seal.
- *
- * WHY THIS IS SHARED
- * ------------------
- *
- * A retained incident is only trustworthy if the EVIDENCE it carries is
- * frozen at the capture boundary. That requirement applies to BOTH
- * capture paths:
- *
- *   - the AUTOMATIC incident (opened by a lifecycle boundary), and
- *   - the MANUAL incident (opened by an operator report).
- *
- * Before this module existed, only the MANUAL path sealed its evidence.
- * The AUTOMATIC path therefore exported from the LIVE collector rings:
- * a record written after the incident opened changed the exported
- * artifact, so the incident id was stable while the EVIDENCE was not.
- * That is precisely the defect the W1 R5 counterexample demonstrates,
- * and the W3.5 contract ("export from the sealed retained snapshot")
- * forbids it.
- *
- * So the seal is implemented ONCE, here, and used by both paths.
- *
- * WHY IT IS ITS OWN MODULE
- * -------------------------
- *
- * The seal is referenced by the capture managers (which store it), by
- * the export-sources joiner (which consumes it) and by the evidence
- * inventory (which reports it). Keeping it in a module that depends only
- * on the collector rings keeps the dependency graph acyclic: the capture
- * managers must NOT import the export joiner, and the joiner must not
- * import the capture managers.
  *
  * WHAT "SEALED" MEANS
  * -------------------
@@ -43,27 +13,36 @@
  *   - a later eviction of the live recorder CANNOT remove it.
  *
  * The acquisition boundary is recorded honestly. The seal is taken in
- * the EXTENSION-HOST realm from the bounded collector rings; it is NOT a
- * cross-realm atomic snapshot and it never claims to be one.
+ * the EXTENSION-HOST realm from the bounded collector rings; it is NOT
+ * a cross-realm atomic snapshot and it never claims to be one.
+ *
+ * ONE PROJECTION (CORRECTION-01 / W2)
+ * -----------------------------------
+ *
+ * Before this correction the seal carried its OWN hand-written copies
+ * of three collectors, while the evidence inventory carried a SECOND,
+ * separate projection of the same collectors. Two projections of one
+ * source drift apart, and a manual incident therefore acquired only
+ * three of the canonical collectors: the rest were read from the LIVE
+ * rings at export time, so a record written after the capture changed
+ * the exported artifact.
+ *
+ * Now the seal is DERIVED from the canonical evidence inventory. There
+ * is exactly ONE projection implementation, and the manual seal
+ * acquires the COMPLETE canonical inventory at the capture boundary.
+ *
+ * The automatic incident path is UNCHANGED: it still joins the LIVE
+ * rings at export time (the predecessor's eight regression witnesses
+ * rejected sealing automatic incidents at open time).
  */
 
-import {
-	getBcbObservationUnavailableCaptureRecords,
-	isBcbObservationUnavailableCaptureEnabled,
-} from "@shared/bcb-observation-unavailable-capture"
-import {
-	getTurnStateWriterProvenanceRecords,
-	isTurnStateWriterProvenanceDiagnosticEnabled,
-} from "@shared/turn-state-writer-provenance"
-import {
-	getContinuationCardinalityAuthorityCaptureRecords,
-	isContinuationCardinalityAuthorityCaptureEnabled,
-} from "./continuation-cardinality-authority"
-import {
-	type AutomaticIncidentSealedEvidence,
-	SEALED_EVIDENCE_SCHEMA_VERSION,
-	type SealedIdentityProvenance,
-	type SealedSourceMember,
+import { captureEvidenceInventory } from "./incident-evidence-inventory"
+import type {
+	AutomaticIncidentSealedEvidence,
+	SealedEvidenceInventory,
+	SealedIdentityProvenance,
+	SealedSourceMember,
+	SealedSourceStatus,
 } from "./incident-sealed-evidence"
 
 /**
@@ -81,159 +60,105 @@ export interface IncidentSealSubject {
 }
 
 /**
+ * The status of one sealed source, derived from its inventory entry.
+ *
+ * The availability and the counts are the ONES the inventory produced.
+ * The seal does not re-classify them.
+ */
+function statusOf(entry: {
+	readonly armed: boolean
+	readonly availability: string
+	readonly recordCount: number
+	readonly selectedRecordCount: number
+	readonly excludedRecordCount: number
+	readonly reason?: string | undefined
+}): SealedSourceStatus {
+	const available = entry.availability === "AVAILABLE"
+	const reason = available
+		? undefined
+		: entry.reason === "not_armed"
+			? ("not_armed" as const)
+			: entry.reason === "no_matching_records"
+				? ("no_matching_records" as const)
+				: ("unknown" as const)
+	return {
+		availability: available ? "available" : "unavailable",
+		...(reason ? { reason } : {}),
+		recordCount: entry.recordCount,
+		excludedCount: entry.excludedRecordCount,
+		armed: entry.armed,
+	}
+}
+
+/**
  * Seal the applicable observations for a subject.
  *
- * The seal is a COPY taken from the live bounded rings. It is scoped
- * EXACTLY: a record joins only when its task id matches the captured
- * subject. A record for a foreign task is NEVER copied.
+ * The seal is a COPY taken from the live bounded rings at the capture
+ * boundary. It is scoped by the captured subject: a record joins only
+ * when its identity matches, and a record for a foreign task is NEVER
+ * copied.
  *
- * The seal is NOT a cross-realm atomic snapshot: each ring is read
- * independently and the acquisition boundary says so.
+ * The seal is NOT a cross-realm atomic snapshot: each collector is
+ * read independently and the acquisition boundary says so.
  */
 export function sealIncidentEvidence(subject: IncidentSealSubject): AutomaticIncidentSealedEvidence {
 	const capturedAt = new Date().toISOString()
-	const taskId = subject.taskId
-	const sessionId = subject.sessionId
+	const inventory = captureEvidenceInventory({
+		taskId: subject.taskId,
+		sessionId: subject.sessionId,
+	})
+	return sealFromInventory(inventory, subject.identityProvenance, capturedAt)
+}
 
-	const phaseWriters =
-		taskId === undefined
-			? []
-			: getTurnStateWriterProvenanceRecords()
-					.filter((r) => r.taskId === taskId)
-					.map((r) => ({
-						writerId: r.writerId,
-						taskId: r.taskId,
-						epoch: r.epoch,
-						previousPhase: r.previous.phase,
-						requestedPhase: r.requested.phase,
-						committedPhase: r.committed.phase,
-						previousSeq: r.previous.seq,
-						committedSeq: r.committed.seq,
-						capturedAt: r.capturedAt,
-					}))
-
-	const bcapt =
-		taskId === undefined
-			? []
-			: getBcbObservationUnavailableCaptureRecords()
-					.filter((r) => r.taskId === taskId && (sessionId === undefined || r.sessionId === sessionId))
-					.map((r) => ({
-						writerId: r.writerId,
-						// The session id is part of the sealed copy: the
-						// export join scopes a BCAPT record by session +
-						// task + epoch, so a sealed copy that dropped the
-						// session could not be joined back.
-						sessionId: r.sessionId,
-						taskId: r.taskId,
-						epoch: r.epoch,
-						committedPhase: r.committedPhase,
-						requestedPhase: r.requestedPhase,
-						eligibleForCoalescedContinuation: r.eligibleForCoalescedContinuation,
-						capturedAt: r.capturedAt,
-					}))
-
-	const ccard =
-		taskId === undefined
-			? []
-			: getContinuationCardinalityAuthorityCaptureRecords()
-					.filter((r) => r.taskId === taskId && (sessionId === undefined || r.sessionId === sessionId))
-					.map((r) => ({
-						stage: r.stage,
-						origin: r.origin,
-						taskId: r.taskId,
-						sessionId: r.sessionId,
-						at: r.at,
-						seq: r.seq,
-					}))
-
-	const tswpdArmed = isTurnStateWriterProvenanceDiagnosticEnabled()
-	const bcaptArmed = isBcbObservationUnavailableCaptureEnabled()
-	const ccardArmed = isContinuationCardinalityAuthorityCaptureEnabled()
-
-	const tswpdAll = getTurnStateWriterProvenanceRecords()
-	const bcaptAll = getBcbObservationUnavailableCaptureRecords()
-	const ccardAll = getContinuationCardinalityAuthorityCaptureRecords()
-
-	const phaseWriterStatus = {
-		availability: phaseWriters.length > 0 ? ("available" as const) : ("unavailable" as const),
-		reason:
-			phaseWriters.length > 0
-				? undefined
-				: taskId === undefined
-					? ("no_identity" as const)
-					: tswpdArmed
-						? ("no_matching_records" as const)
-						: ("not_armed" as const),
-		recordCount: tswpdAll.length,
-		excludedCount: tswpdAll.length - phaseWriters.length,
-		armed: tswpdArmed,
-	}
-
-	const continuationAvailable = bcapt.length > 0 || ccard.length > 0
-	const continuationReason = continuationAvailable
-		? undefined
-		: taskId === undefined
-			? ("no_identity" as const)
-			: bcaptArmed || ccardArmed
-				? ("no_matching_records" as const)
-				: ("not_armed" as const)
-
-	const members: SealedSourceMember[] = [
-		{ sourceId: "turn_state_writer_provenance", status: phaseWriterStatus },
-		{
-			sourceId: "bcb_observation_unavailable_capture",
-			status: {
-				availability: bcapt.length > 0 ? ("available" as const) : ("unavailable" as const),
-				reason:
-					bcapt.length > 0
-						? undefined
-						: taskId === undefined
-							? ("no_identity" as const)
-							: bcaptArmed
-								? ("no_matching_records" as const)
-								: ("not_armed" as const),
-				recordCount: bcaptAll.length,
-				excludedCount: bcaptAll.length - bcapt.length,
-				armed: bcaptArmed,
-			},
+/**
+ * Build the seal FROM an acquired canonical inventory.
+ *
+ * This is the ONE place where the inventory becomes a sealed payload,
+ * so the manual path and any future path cannot diverge.
+ */
+export function sealFromInventory(
+	inventory: SealedEvidenceInventory,
+	identityProvenance: SealedIdentityProvenance,
+	capturedAt: string,
+): AutomaticIncidentSealedEvidence {
+	const members: SealedSourceMember[] = inventory.entries.map((entry) => ({
+		sourceId: entry.sourceId,
+		status: statusOf(entry),
+	}))
+	const phaseWriterEntry = inventory.entries.find((e) => e.sourceId === "turn_state_writer_provenance")
+	const phaseWriters = (phaseWriterEntry?.records ?? []) as readonly unknown[]
+	const phaseWriterStatus = statusOf(
+		phaseWriterEntry ?? {
+			armed: false,
+			availability: "NOT_APPLICABLE",
+			recordCount: 0,
+			selectedRecordCount: 0,
+			excludedRecordCount: 0,
 		},
-		{
-			sourceId: "continuation_cardinality_authority",
-			status: {
-				availability: ccard.length > 0 ? ("available" as const) : ("unavailable" as const),
-				reason:
-					ccard.length > 0
-						? undefined
-						: taskId === undefined
-							? ("no_identity" as const)
-							: ccardArmed
-								? ("no_matching_records" as const)
-								: ("not_armed" as const),
-				recordCount: ccardAll.length,
-				excludedCount: ccardAll.length - ccard.length,
-				armed: ccardArmed,
-			},
-		},
-	]
-
+	)
+	const bcaptRecords = (inventory.entries.find((e) => e.sourceId === "bcb_observation_unavailable_capture")?.records ??
+		[]) as readonly unknown[]
+	const ccardRecords = (inventory.entries.find((e) => e.sourceId === "continuation_cardinality_authority")?.records ??
+		[]) as readonly unknown[]
 	return {
-		schemaVersion: SEALED_EVIDENCE_SCHEMA_VERSION,
+		schemaVersion: 1,
 		sealedAt: capturedAt,
 		acquisitionBoundary:
 			"extension-host realm: each bounded collector ring was copied independently at the capture boundary; this is NOT a cross-realm atomic snapshot",
-		identityProvenance: subject.identityProvenance,
+		identityProvenance,
 		sources: {
 			phaseWriters,
 			phaseWriterStatus,
 			continuationSummary: {
-				status: continuationAvailable ? "available" : "unavailable",
-				reason: continuationReason,
-				bcaptRecords: bcapt,
-				ccardRecords: ccard,
+				status: bcaptRecords.length > 0 || ccardRecords.length > 0 ? "available" : "unavailable",
+				reason: bcaptRecords.length > 0 || ccardRecords.length > 0 ? undefined : ("no_matching_records" as const),
+				bcaptRecords,
+				ccardRecords,
 			},
 			reconciliationAvailability: "unknown",
 			reconciliationExportTimeArming: "disarmed",
 			members,
+			inventory,
 		},
 	}
 }
@@ -250,8 +175,26 @@ export function countSealedSources(sealed: AutomaticIncidentSealedEvidence): {
 	readonly sealed: number
 	readonly unavailable: number
 } {
-	const members = sealed.sources.members
-	const sealedCount = members.filter((m) => m.status.availability === "available").length
-	const gapCount = members.filter((m) => m.status.armed && m.status.availability !== "available").length
+	const inventory = sealed.sources.inventory
+	if (!inventory) {
+		const members = sealed.sources.members
+		return {
+			sealed: members.filter((m) => m.status.availability === "available").length,
+			unavailable: members.filter((m) => m.status.armed && m.status.availability !== "available").length,
+		}
+	}
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
+	// the COMPLETE canonical inventory decides the counts.
+	//
+	// A REAL gap is an ARMED, SUBJECT-ATTRIBUTABLE source that produced
+	// no record for this subject. A CONTEXTUAL counter source carries
+	// no subject, so its absence is never a subject gap; and an
+	// excluded source is excluded by the privacy contract, so it is
+	// never a gap either.
+	const subjectScoped = new Set(["EXACT_SUBJECT", "TASK_SCOPED"])
+	const sealedCount = inventory.entries.filter((e) => e.membership === "canonical" && e.availability === "AVAILABLE").length
+	const gapCount = inventory.entries.filter(
+		(e) => e.membership === "canonical" && e.armed && e.selectedRecordCount === 0 && subjectScoped.has(e.identityScope),
+	).length
 	return { sealed: sealedCount, unavailable: gapCount }
 }

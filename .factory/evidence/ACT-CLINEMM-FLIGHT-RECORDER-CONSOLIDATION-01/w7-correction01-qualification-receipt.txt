@@ -1,0 +1,149 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 — W7 QUALIFICATION RECEIPT
+
+SCOPE
+  The source qualification of the bounded correction. Packaging, VSIX
+  installation and the native UI qualification remain delegated to the
+  operator (no VSIX was produced).
+
+1. RED / GREEN FOR EVERY REPRODUCED DEFECT
+  The W1 RED witness
+    apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w1-red.correction01.test.ts
+  asserts the CURRENT (defective) behavior of the unmodified production
+  code and is registered in the base vitest exclude list as a RED-ONLY
+  witness, with the explicit run command recorded in
+  apps/vscode/vitest.config.ts.
+
+  Against the CORRECTED production code it now FAILS 19 of its 22
+  assertions. Each failure is the observable proof that the defect it
+  names is closed:
+
+    R1 (3)  the manual seal now carries every canonical collector; the
+            exported artifact survives the live recorders being cleared;
+            evidence written after the capture no longer changes it.
+    R2 (5)  an explicit id resolves exactly that id; the persisted store
+            selects the chronologically latest; a restored artifact's
+            identity is verified; an unrelated artifact is corrupt; a
+            foreign task's incident is never exported.
+    R3 (2)  no privacy sentinel reaches the persisted snapshot or the
+            archive.
+    R4 (3)  absent subject evidence is reported as absent; a disarmed
+            collector's retained evidence is reported; the unobserved
+            epoch no longer discards the task-scoped evidence.
+    R5 (1)  the retained, persisted and returned snapshots are the same
+            bounded object.
+    R6 (5)  the traces and settings entries invoke commands; selecting
+            an incident exposes its actions; "latest" is chronological;
+            the inspection reads the retained evidence; the deletion
+            covers every store.
+
+  The three assertions that still PASS are the two CHARACTERIZED
+  invariants (the exported phase-writer member drops an out-of-set phase
+  value; the unobserved-epoch incident is not labelled EXACT_SUBJECT) and
+  the one whose assertion became inconclusive after the inspection began
+  reading the retained evidence. That one is now covered DIRECTLY by the
+  W6 GREEN witness, which asserts that the inspection reports
+  "turn_state_writer_provenance: AVAILABLE" and "selected=1" after the
+  live ring has been CLEARED.
+
+  The GREEN counterparts, all passing:
+    flight-recorder-consolidation01.w2-green.correction01.test.ts    7
+    flight-recorder-consolidation01.w3-green.correction01.test.ts    9
+    flight-recorder-consolidation01.w4-green.correction01.test.ts   10
+    flight-recorder-consolidation01.w5-green.correction01.test.ts    9
+    flight-recorder-consolidation01.w6-green.correction01.test.ts    9
+    flight-recorder-consolidation01.w7-conservation.correction01.test.ts  6
+
+2. THE MANDATORY CONSERVATION WITNESS
+  flight-recorder-consolidation01.w7-conservation.correction01.test.ts
+  drives the whole chain through the REAL seams:
+
+    seed multiple real recorder APIs (turn-state writer provenance,
+    completion incident flight recorder, model behavior trace, background
+    owner correlation, background job liveness authority, continuation
+    cardinality authority, task-header selector input)
+      -> manual capture
+      -> durable persistence
+      -> mutate AND clear the live recorders
+      -> restore the persisted incident into the cleared runtime
+      -> export
+      -> compare EVERY captured evidence source
+      -> inspect the retained evidence through the operator path
+
+  Every captured source survives (each evidence member is non-empty), the
+  post-capture record does NOT reach the artifact (the export carries
+  toolCount 3, not 999; committedPhase resumable, not completed), the
+  captured evidence is SEMANTICALLY EQUAL across two exports, and the
+  source COVERAGE metadata (evidence-index.json) is identical. Whatever
+  differs between two exports is confined to the explicitly identified
+  EXPORT-TIME members ("manifest.json"), and the manifest carries its own
+  generation stamp.
+
+  The operator path reaches the RETAINED incident after a restart: the
+  Quick Pick now lists the PERSISTED incidents as well as the in-memory
+  ones (read through the shared artifact validator), so an incident that
+  survived a restart is reachable instead of being visible only on the
+  filesystem.
+
+3. THE OTHER LOAD-BEARING CHECKS
+  - Exact requested-id resolution under competing memory/disk incidents: W3 GREEN.
+  - Foreign-task exclusion: W3 GREEN and the W7 conservation witness.
+  - Privacy sentinels absent from the persisted snapshot AND the
+    decompressed archive: W4 GREEN.
+  - Correct byte-bound object conservation: W5 GREEN.
+  - Retention and deletion conservation: W5 GREEN.
+  - Functional Quick Pick dispatch: W6 GREEN.
+  - Existing automatic incident regression suites preserved: the AICE01
+    and CECC01 suites pass (89 tests), and the predecessor's automatic
+    live-join witnesses R5-R8 still pass.
+  - Existing public and dogfood activation behavior preserved: the
+    activation suite (automatic-incident-activation01.aice01) passes and
+    the activation precedence was not changed.
+  - No execution-semantic changes: the correction touches the diagnostic
+    capture, persistence, export and operator surfaces only.
+
+4. GATES RUN
+  - Targeted suites (TEL-02, the correction's own GREEN suites, the
+    predecessor capture and UX suites): 64/64 pass.
+  - AICE01 + CECC01 suites: 89/89 pass.
+  - Typecheck: apps/vscode `tsc --noEmit` clean; webview-ui `tsc
+    --noEmit` clean.
+  - Lint: `bun run lint` clean (biome: 3449 files checked, 0 errors;
+    the proto lint passed).
+  - Source build gate: `bun esbuild.mjs` completed successfully.
+  - Broader gate: the whole base vitest suite was run. 55 test files
+    fail. NONE of them imports any module this correction changed
+    (checked file by file against the changed module list). The sampled
+    failures are pre-existing and unrelated: a @cline/core vitest-stub
+    gap ("sessionEvents.reevaluateDeferredCompletionBarrier is not a
+    function"), a registry SOURCE-STRING assertion, and JSON parse
+    errors on a command's stdout ("Unexpected identifier \"Command\"").
+    They are preserved honestly as baseline failures and were NOT
+    repaired: they are outside this ACT's scope.
+
+5. RE-MEASURED PERFORMANCE (RECORDED, not thresholded)
+  The corrected manual seal acquires the COMPLETE canonical inventory, so
+  the predecessor's PARTIAL-SEAL figures are NOT the figures of this
+  implementation. They were re-measured with the reproducible script:
+
+    apps/vscode/scripts/measure-incident-capture-overhead.ts
+    (bun scripts/measure-incident-capture-overhead.ts)
+
+    20 iterations, 500 records in the turn-state writer provenance ring:
+      record(500) 5.90 ms | capture 11.06 ms | persist 0.27 ms |
+      export 1.32 ms
+      canonical bundle size 84 322 bytes
+      persisted artifact bytes 229 602
+
+    The predecessor measured (partial seal): record(500) 0.34 ms |
+    capture 0.20 ms | persist 2.45 ms | export 0.92 ms | bundle
+    84 271 bytes.
+
+    The capture is roughly 55x the partial seal's capture cost, which is
+    the expected consequence of acquiring the complete canonical
+    inventory instead of three collectors. No overhead threshold was
+    invented: the figures are reported as measurements.
+
+6. SOURCE IDENTITY
+  The qualified source is the working tree at the time of this receipt;
+  the exact revision is recorded in the ledger's checkpoint and in the
+  ACT commit (W8).

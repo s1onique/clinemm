@@ -44,7 +44,7 @@
 import {
 	type AutomaticIncident,
 	type AutomaticIncidentIdentity,
-	automaticIncidentByteLength,
+	automaticIncidentPersistedByteLength,
 	MAX_INCIDENT_BYTES,
 	MAX_RETAINED_ANOMALOUS_INCIDENTS,
 } from "./automatic-incident-capture"
@@ -290,31 +290,43 @@ function mintManualIncidentId(): string {
  * records is reported explicitly: an array is NEVER silently truncated.
  */
 function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident {
-	if (automaticIncidentByteLength(incident) <= MAX_INCIDENT_BYTES) {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
+	// the bound is enforced over the bytes the PERSISTER measures.
+	//
+	// The pre-correction code measured the COMPACT JSON form while the
+	// durable store measures the INDENTED document it actually writes.
+	// A snapshot that passed the bound was therefore REFUSED by the
+	// persister: the capture reported a persistence failure even
+	// though a bounded snapshot existed that would have fit.
+	if (automaticIncidentPersistedByteLength(incident) <= MAX_INCIDENT_BYTES) {
 		return incident
 	}
 	let working = incident
 	let truncations = 0
-	while (automaticIncidentByteLength(working) > MAX_INCIDENT_BYTES) {
+	while (automaticIncidentPersistedByteLength(working) > MAX_INCIDENT_BYTES) {
 		const sealed = working.sealedEvidence
 		if (!sealed) {
 			break
 		}
-		const phaseWriters = sealed.sources.phaseWriters as readonly unknown[]
-		if (phaseWriters.length === 0) {
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
+		// the bound is enforced over the WHOLE snapshot.
+		//
+		// The seal now carries the complete canonical inventory, so the
+		// retained evidence - not only the phase-writer array - is what
+		// fills the budget. The OLDEST records are dropped first, from
+		// the inventory's own record arrays, and the number of dropped
+		// records is reported explicitly: an array is NEVER silently
+		// truncated, and the loss is never hidden behind a claim of
+		// durable completeness.
+		const trimmed = trimSealedEvidenceOldestFirst(sealed)
+		if (!trimmed) {
 			// Nothing left to drop: the observation itself is the
 			// remainder. The persistence layer refuses an oversized
 			// artifact, and the capture is reported as failed.
 			break
 		}
-		working = {
-			...working,
-			sealedEvidence: {
-				...sealed,
-				sources: { ...sealed.sources, phaseWriters: phaseWriters.slice(1) },
-			},
-		}
-		truncations += 1
+		working = { ...working, sealedEvidence: trimmed.sealed }
+		truncations += trimmed.dropped
 	}
 	return {
 		...working,
@@ -323,6 +335,55 @@ function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident 
 			incidentSnapshotTruncations: working.loss.incidentSnapshotTruncations + truncations,
 			loss: true,
 		},
+	}
+}
+
+/**
+ * Drop the OLDEST retained records until the snapshot fits.
+ *
+ * The trimming walks the sealed evidence in its own order: the
+ * phase-writer array first, then each inventory entry's record array.
+ * It reports how many records it dropped.
+ */
+function trimSealedEvidenceOldestFirst(
+	sealed: AutomaticIncidentSealedEvidence,
+): { readonly sealed: AutomaticIncidentSealedEvidence; readonly dropped: number } | undefined {
+	let dropped = 0
+	const phaseWriters = sealed.sources.phaseWriters as readonly unknown[]
+	let nextPhaseWriters = phaseWriters
+	if (phaseWriters.length > 0) {
+		nextPhaseWriters = phaseWriters.slice(1)
+		dropped += 1
+	}
+	const inventory = sealed.sources.inventory
+	if (inventory) {
+		let changed = false
+		const entries = inventory.entries.map((entry) => {
+			if (!entry.records || entry.records.length === 0) {
+				return entry
+			}
+			changed = true
+			dropped += 1
+			return { ...entry, records: entry.records.slice(1) }
+		})
+		if (changed) {
+			const nextSealed: AutomaticIncidentSealedEvidence = {
+				...sealed,
+				sources: {
+					...sealed.sources,
+					phaseWriters: nextPhaseWriters,
+					inventory: { ...inventory, entries },
+				},
+			}
+			return { sealed: nextSealed, dropped }
+		}
+	}
+	if (dropped === 0) {
+		return undefined
+	}
+	return {
+		sealed: { ...sealed, sources: { ...sealed.sources, phaseWriters: nextPhaseWriters } },
+		dropped,
 	}
 }
 
@@ -408,6 +469,16 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	// retained. Any dropped record is reported explicitly.
 	const bounded = enforceManualByteBound(incident)
 
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
+	// ONE bounded object.
+	//
+	// The retention, the persistence, the acknowledgement, the
+	// returned result and every later export must use the SAME
+	// snapshot. The pre-correction code retained the bounded copy but
+	// persisted and RETURNED the unbounded original: the artifact on
+	// disk could therefore exceed the documented budget (and be
+	// refused outright), and the object the operator was told about
+	// was not the object that was kept.
 	manualIncidents.set(bounded.incidentId, bounded)
 	manualIncidentOrder.push(bounded.incidentId)
 	enforceManualRetentionBounds()
@@ -415,53 +486,58 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	if (!input.persist) {
 		return {
 			stage: "snapshot_acquired",
-			incident,
+			incident: bounded,
 			subject,
 			sealedSourceCount: sealedCount,
 			unavailableSourceCount: unavailableCount,
-			message:
-				"Evidence sealed in memory. It is NOT durable yet: no persister was supplied, so a host restart would lose it.",
+			message: `Incident ${bounded.incidentId} sealed in memory. It is NOT durable yet: no persister was supplied, so a host restart would lose it.`,
 		}
 	}
 
 	let persistence: ManualCaptureResult["persistence"]
 	try {
-		const result = await input.persist(incident)
+		const result = await input.persist(bounded)
 		persistence = result
 		if (!result.succeeded) {
 			return {
 				stage: "persistence_failed",
-				incident,
+				incident: bounded,
 				subject,
 				sealedSourceCount: sealedCount,
 				unavailableSourceCount: unavailableCount,
 				persistence: result,
-				message: `Evidence sealed and retained in memory, but persisting it FAILED: ${result.error ?? "unknown error"}. The capture is NOT durable.`,
+				message: `Incident ${bounded.incidentId} was sealed and retained in memory, but persisting it FAILED: ${result.error ?? "unknown error"}. The capture is NOT durable.`,
 			}
 		}
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error)
 		return {
 			stage: "persistence_failed",
-			incident,
+			incident: bounded,
 			subject,
 			sealedSourceCount: sealedCount,
 			unavailableSourceCount: unavailableCount,
 			persistence: { succeeded: false, bytes: 0, error: message },
-			message: `Evidence sealed and retained in memory, but persisting it FAILED: ${message}. The capture is NOT durable.`,
+			message: `Incident ${bounded.incidentId} was sealed and retained in memory, but persisting it FAILED: ${message}. The capture is NOT durable.`,
 		}
 	}
 
 	return {
 		stage: unavailableCount > 0 ? "partial_capture" : "persisted",
-		incident,
+		incident: bounded,
 		subject,
 		sealedSourceCount: sealedCount,
 		unavailableSourceCount: unavailableCount,
 		persistence,
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
+		// the acknowledgement names the CAPTURED incident.
+		//
+		// The message is what the operator sees. It must identify WHICH
+		// incident it describes, so it can never be read as the
+		// outcome of some other (older) capture.
 		message:
 			unavailableCount > 0
-				? `Incident captured and persisted (${persistence.bytes} bytes), but ${unavailableCount} diagnostic source(s) had no records for this subject.`
-				: `Incident captured and persisted (${persistence.bytes} bytes).`,
+				? `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes), but ${unavailableCount} diagnostic source(s) had no records for this subject.`
+				: `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes).`,
 	}
 }

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-CORR01-EVID-QUAL",
+  "kind": "file",
+  "title": "The qualification of the bounded correction: RED/GREEN for every defect, the conservation witness, the gates and the re-measured capture overhead.",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w7-correction01-qualification-receipt.txt",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T14"
+}

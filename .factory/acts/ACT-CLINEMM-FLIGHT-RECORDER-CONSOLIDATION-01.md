@@ -121,3 +121,64 @@ is NOT claimed.
 The next real lifecycle incident takes priority over the planned campaign ordering. No
 lifecycle hypothesis was repaired without its own RED and causal discriminator, and
 **neither lifecycle defect is claimed to be repaired by this ACT**.
+
+---
+
+## CORRECTION-01 — the complete manual seal, strict incident identity and a functional operator path
+
+**Authorization:** C1 GO for this bounded correction.
+**Supersedes:** the TEL-02 disposition for the items listed below. The TEL-02
+receipts under `.factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/`
+remain **historical** and were not rewritten.
+
+### What the correction found
+
+The TEL-02 implementation carried six demonstrated forensic-correctness defects,
+reproduced as executable RED witnesses against the real production seams:
+
+| | Defect | Where it lived |
+|---|---|---|
+| R1 | The manual seal covered **three** of the canonical collectors; the rest were read from the **live** rings at export time, so a record written after the capture changed the exported artifact. | `incident-evidence-seal.ts` |
+| R2 | An explicit incident id that was not retained fell through to the **active task's** incident, so the operator's artifact carried another subject's evidence. The persisted store also ranked by **revision** (a per-incident write counter) rather than by capture time, and accepted any artifact carrying an `incidentId` and an `observations` array. | `automatic-incident-export-runtime.ts`, `automatic-incident-persistence.ts` |
+| R3 | The privacy-safe projection ran at **export** time, so a value-bearing phase slot reached the **persisted** snapshot; the model-behavior payload also forwarded arbitrary property **names**. | `incident-evidence-inventory.ts` |
+| R4 | The availability followed the **global ring** rather than the subject's records, so a nonempty ring with no matching record reported `AVAILABLE`; a disarmed collector's retained records were reported as unavailable; an `UNOBSERVED`-epoch manual report **discarded** its task-scoped evidence. | `incident-evidence-inventory.ts` |
+| R5 | The byte bound was enforced on the **retained** copy only: the unbounded original was persisted and returned, so the artifact could exceed the budget (and be refused) and the object the operator was told about was not the object that was kept. | `manual-incident-capture.ts` |
+| R6 | The Quick Pick only **printed** that the traces and the settings existed, reported the last element of a concatenation as "the latest incident", read the live rings for the inspection, and the deletion left the manual store reachable. | `diagnostics-quick-pick.ts` |
+
+### What the correction did
+
+- The manual seal is now **derived from the canonical evidence inventory** - one
+  projection implementation, not two - and it acquires the **complete canonical
+  inventory** at the capture boundary. A manual export reads the **retained**
+  snapshot and never consults a live recorder; a source that was not acquired stays
+  explicitly unavailable.
+- The explicit incident id resolves **exactly that id** or the resolution fails. The
+  persisted store selects by **chronological** order, validates every artifact with a
+  shared validator, cross-checks it against the durable index, and the persisted
+  fallback is **subject-scoped**.
+- The evidence authority is split into independent facts: the availability follows the
+  **subject-selected** records, the arming state is reported separately, the epoch is
+  required only when the subject knows it, the session is honoured where the source
+  carries one, and the privacy-safe projection is applied **before** the snapshot is
+  durable.
+- **One** bounded incident object is retained, persisted, acknowledged, returned and
+  exported; the bound is enforced over the bytes the persister measures, and a
+  truncation is reported explicitly. The explicit deletion clears every store.
+- The Quick Pick is **functional**: the traces and the activation settings are real
+  submenus that invoke the existing registered commands, selecting an incident
+  exposes its actions immediately, "latest" is the chronologically newest incident, a
+  memory-only capture is distinguished from a retained one, and the acknowledgement is
+  visible and names the captured incident.
+
+### What was deliberately NOT changed
+
+The **automatic** incident path keeps its live-join semantics, and the predecessor's
+automatic witnesses still pass. No lifecycle execution semantics were touched. The
+activation precedence was not changed, and Host Ownership and Post-Terminal Authority
+remain opt-in. No new command and no new protocol field was introduced.
+
+### Disposition
+
+**FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING.** The source is qualified; the
+packaging and the native UI qualification remain delegated to the operator. No VSIX was
+built or installed by this correction.

@@ -50,6 +50,102 @@ export const SEALED_EVIDENCE_SCHEMA_VERSION = 1
 export type SealedIdentityProvenance = "authoritative" | "derived_from_live_ring" | "UNOBSERVED"
 
 /**
+ * The availability of ONE evidence source.
+ *
+ * This vocabulary is the CANONICAL one, shared with the evidence
+ * inventory. It lives here because the SEAL is the module that owns the
+ * shared evidence vocabulary: the inventory imports these types, and the
+ * sealed snapshot carries them.
+ */
+export type SealedEvidenceAvailability =
+	| "AVAILABLE"
+	| "ENABLED_NO_EVENTS"
+	| "DISABLED"
+	| "EVICTED"
+	| "NOT_APPLICABLE"
+	| "CAPTURE_FAILED"
+	| "LIVE_UNOBSERVABLE"
+
+/**
+ * The identity scope of ONE evidence source.
+ */
+export type SealedEvidenceIdentityScope = "EXACT_SUBJECT" | "TASK_SCOPED" | "SESSION_SCOPED" | "HOST_SCOPED" | "IDENTITY_UNBOUND"
+
+/**
+ * The membership disposition of ONE evidence source.
+ */
+export type SealedEvidenceMembership = "canonical" | "excluded"
+
+/**
+ * The sealed disposition of ONE canonical evidence source.
+ *
+ * It is the structural mirror of an inventory entry: the acquisition
+ * time, the activation observation, the selected and excluded counts,
+ * the known loss, the explicit exclusion and the availability are all
+ * carried, so a reader NEVER has to consult a live recorder to learn
+ * what was acquired and what was not.
+ */
+export interface SealedEvidenceSourceEntry {
+	/** The stable source id (the collector name). */
+	readonly sourceId: string
+	/** Whether the collector belongs in the canonical ZIP. */
+	readonly membership: SealedEvidenceMembership
+	/** Why the collector is excluded (present only when excluded). */
+	readonly exclusionReason?: string
+	/**
+	 * Whether the collector was ARMED at the acquisition boundary.
+	 *
+	 * This is an INDEPENDENT fact from the availability: a collector
+	 * that is disarmed NOW may still hold records it produced WHILE it
+	 * was armed, and those records are retained evidence.
+	 */
+	readonly armed: boolean
+	/** The availability AT THE ACQUISITION BOUNDARY. */
+	readonly availability: SealedEvidenceAvailability
+	/** The identity scope of the acquired evidence. */
+	readonly identityScope: SealedEvidenceIdentityScope
+	/** The acquisition time of the source's evidence. */
+	readonly acquiredAt: string
+	/** The number of records the collector held within the subject scope. */
+	readonly recordCount: number
+	/** The number of records actually included. */
+	readonly selectedRecordCount: number
+	/** The number of records excluded by the selection boundary. */
+	readonly excludedRecordCount: number
+	/** Whether the collector reported known loss or eviction. */
+	readonly loss: boolean
+	/** The reason for the availability. */
+	readonly reason?: string
+	/** The archive member this source's records are written to. */
+	readonly memberPath?: string
+	/** The privacy-safe records acquired for this source. */
+	readonly records?: readonly unknown[]
+}
+
+/**
+ * The COMPLETE canonical evidence inventory, acquired at the capture
+ * boundary.
+ *
+ * It is the whole inventory: every canonical collector, with its
+ * privacy-safe records and its explicit disposition. A source that was
+ * NOT acquired is present with an explicit unavailability, so it can
+ * never be silently reconstructed from a live recorder at export time.
+ */
+export interface SealedEvidenceInventory {
+	readonly schemaVersion: number
+	/** The acquisition time of the inventory itself. */
+	readonly acquiredAt: string
+	/** The subject the inventory was scoped against. */
+	readonly subject: {
+		readonly taskId?: string | undefined
+		readonly sessionId?: string | undefined
+		readonly epoch?: number | undefined
+	}
+	/** Every inventoried collector. */
+	readonly entries: readonly SealedEvidenceSourceEntry[]
+}
+
+/**
  * The availability of ONE sealed source.
  */
 export type SealedSourceAvailability = "available" | "unavailable"
@@ -116,6 +212,20 @@ export interface SealedSources {
 	 * not have produced a record.
 	 */
 	readonly members: readonly SealedSourceMember[]
+	/**
+	 * The COMPLETE canonical evidence inventory, acquired at the
+	 * capture boundary.
+	 *
+	 * It is the authoritative record of what was acquired: the
+	 * privacy-safe records, the acquisition time, the activation
+	 * observation, the selected and excluded counts, the known loss,
+	 * the explicit exclusions and the unavailable sources.
+	 *
+	 * An export that reads it NEVER consults a live recorder, so a
+	 * source that was NOT acquired stays explicitly unavailable instead
+	 * of being silently reconstructed at export time.
+	 */
+	readonly inventory?: SealedEvidenceInventory
 }
 
 /**

@@ -9,7 +9,7 @@
   "acceptance": "deferred",
   "priority": "P1",
   "evidence_quality": "declared",
-  "revision": 14,
+  "revision": 17,
   "acceptance_criteria": [
     "T01 RED witnesses R1..R8 obtained against the real production seams",
     "T02 Manual capture persists a retained incident without a prior automatic incident",
@@ -83,6 +83,24 @@
       "quality": "declared",
       "class": "structural",
       "criterion": "T16 Native UI qualification status honestly recorded (DOGFOOD_QUALIFIED or LIVE_UI_PENDING)"
+    },
+    {
+      "evidence_id": "TEL02-CORR01-EVID-RED",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T08"
+    },
+    {
+      "evidence_id": "TEL02-CORR01-EVID-QUAL",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T14"
+    },
+    {
+      "evidence_id": "TEL02-CORR01-EVID-CLOSURE",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "T13"
     }
   ],
   "correction_actor": "TEL-02 agent (final correction)",

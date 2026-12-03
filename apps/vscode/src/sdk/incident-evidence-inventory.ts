@@ -44,25 +44,23 @@
 
 /**
  * The availability of one evidence source.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2): the
+ * vocabulary is DEFINED ONCE, in the SEAL module, and re-exported here.
+ * The sealed snapshot and the live inventory therefore cannot drift
+ * apart: they are the same shapes.
  */
-export type EvidenceAvailability =
-	| "AVAILABLE"
-	| "ENABLED_NO_EVENTS"
-	| "DISABLED"
-	| "EVICTED"
-	| "NOT_APPLICABLE"
-	| "CAPTURE_FAILED"
-	| "LIVE_UNOBSERVABLE"
+export type EvidenceAvailability = SealedEvidenceAvailability
 
 /**
  * The identity scope of one evidence source.
  */
-export type EvidenceIdentityScope = "EXACT_SUBJECT" | "TASK_SCOPED" | "SESSION_SCOPED" | "HOST_SCOPED" | "IDENTITY_UNBOUND"
+export type EvidenceIdentityScope = SealedEvidenceIdentityScope
 
 /**
  * The membership disposition of one inventoried collector.
  */
-export type EvidenceMembership = "canonical" | "excluded"
+export type EvidenceMembership = SealedEvidenceMembership
 
 /**
  * The subject the evidence is scoped against.
@@ -79,6 +77,14 @@ export interface EvidenceSubject {
 export interface EvidenceInventoryEntry {
 	/** The stable source id. */
 	readonly sourceId: string
+	/**
+	 * Whether the collector was ARMED at the acquisition boundary.
+	 *
+	 * This is an INDEPENDENT observation from the availability: a
+	 * collector that is disarmed NOW may still hold records it produced
+	 * WHILE it was armed, and those records are retained evidence.
+	 */
+	readonly armed: boolean
 	/** Whether the collector belongs in the canonical ZIP. */
 	readonly membership: EvidenceMembership
 	/** Why the collector is excluded (present only when excluded). */
@@ -167,7 +173,14 @@ import {
 	getExtensionHostHotloopDiagnosticSnapshot,
 	isExtensionHostHotloopDiagnosticEnabled,
 } from "./extension-host-hotloop-diagnostic"
-import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
+import { LEGITIMATE_TURN_PHASES as SHARED_LEGITIMATE_TURN_PHASES, safeTurnPhase } from "./incident-evidence-privacy"
+import type {
+	AutomaticIncidentSealedEvidence,
+	SealedEvidenceAvailability,
+	SealedEvidenceIdentityScope,
+	SealedEvidenceInventory,
+	SealedEvidenceMembership,
+} from "./incident-sealed-evidence"
 import { getLifecycleClearSnapshot } from "./lifecycle-clear-recorder"
 import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./model-behavior-trace-runtime"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
@@ -187,11 +200,33 @@ import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnab
  * record, and that is NOT an evidence gap. An ARMED collector with no
  * record is `ENABLED_NO_EVENTS`.
  */
-function availabilityFor(armed: boolean, recordCount: number): EvidenceAvailability {
-	if (!armed) {
-		return "DISABLED"
+function availabilityFor(armed: boolean, selectedCount: number, retainedCount: number): EvidenceAvailability {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W4):
+	// the availability is the EVIDENCE axis, not the arming axis.
+	//
+	// The pre-correction code derived it from the collector's GLOBAL
+	// ring size, so a collector that held records for OTHER subjects
+	// reported AVAILABLE for a subject it had no record of at all. A
+	// nonempty global ring is NOT evidence about this subject.
+	//
+	// The three facts are now independent and each is reported:
+	//
+	//   armed     - was the collector armed at the acquisition
+	//                boundary (the `armed` field),
+	//   retained  - how many records the collector holds (recordCount),
+	//   selected  - how many of them belong to THIS subject
+	//                (selectedRecordCount), which drives the
+	//                availability.
+	if (selectedCount > 0) {
+		return "AVAILABLE"
 	}
-	return recordCount > 0 ? "AVAILABLE" : "ENABLED_NO_EVENTS"
+	if (retainedCount > 0) {
+		// The collector DOES hold evidence, but none of it belongs to
+		// this subject. That is an ABSENCE OF MATCHING EVIDENCE, and
+		// it is reported as such.
+		return "ENABLED_NO_EVENTS"
+	}
+	return armed ? "ENABLED_NO_EVENTS" : "DISABLED"
 }
 
 /**
@@ -211,15 +246,28 @@ function entry(input: {
 	readonly exclusionReason?: string
 	readonly memberPath?: string
 }): EvidenceInventoryEntry {
-	const availability = availabilityFor(input.armed, input.recordCount)
-	// A DISARMED source always states WHY it is empty: it could not have
-	// produced a record. The reason is never left undefined, so the
-	// evidence gap is always explicit.
+	const availability = availabilityFor(input.armed, input.selected.length, input.recordCount)
+	// The reason states WHY the subject has no evidence. It is never
+	// left undefined, so the gap is always explicit:
+	//
+	//   not_armed           - the collector held nothing at all and
+	//                         was disarmed at the acquisition
+	//                         boundary,
+	//   no_matching_records - the collector holds records, but none
+	//                         of them belongs to this subject,
+	//   no_records          - the collector holds nothing.
 	const reason =
 		input.reason ??
-		(availability === "DISABLED" ? "not_armed" : availability === "ENABLED_NO_EVENTS" ? "no_matching_records" : undefined)
+		(availability === "DISABLED"
+			? "not_armed"
+			: availability === "ENABLED_NO_EVENTS"
+				? input.recordCount > 0
+					? "no_matching_records"
+					: "no_records"
+				: undefined)
 	return {
 		sourceId: input.sourceId,
+		armed: input.armed,
 		membership: input.membership,
 		...(input.exclusionReason ? { exclusionReason: input.exclusionReason } : {}),
 		availability,
@@ -268,15 +316,27 @@ function pick(record: Record<string, unknown>, keys: readonly string[]): Record<
  * A STRING value is excluded: it is the only payload shape that could
  * carry free-form content, so it is never forwarded.
  */
-function numericFacts(payload: unknown): Record<string, unknown> {
+function numericFacts(payload: unknown, allowedKeys?: ReadonlySet<string>): Record<string, unknown> {
 	if (!payload || typeof payload !== "object") {
 		return {}
 	}
 	const out: Record<string, unknown> = {}
 	for (const [key, value] of Object.entries(payload as Record<string, unknown>)) {
-		if (typeof value === "number" || typeof value === "boolean") {
-			out[key] = value
+		if (typeof value !== "number" && typeof value !== "boolean") {
+			continue
 		}
+		if (allowedKeys !== undefined && !allowedKeys.has(key)) {
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01
+			// (W4): a property NAME is not a harmless carrier.
+			//
+			// The pre-correction code copied every numeric or boolean
+			// property of an arbitrary payload, under its own name. A
+			// name is free-form text: it can carry anything the value
+			// slot cannot. The source-specific allowlist keeps the
+			// numeric FACTS and drops the names that are not facts.
+			continue
+		}
+		out[key] = value
 	}
 	return out
 }
@@ -335,6 +395,19 @@ function matchesSubject(record: Record<string, unknown>, subject: EvidenceSubjec
 	if (typeof taskId !== "string" || taskId !== subject.taskId) {
 		return false
 	}
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W4):
+	// the SESSION is an applicable identity field when the SOURCE
+	// carries one and the subject knows one.
+	//
+	// A record from a DIFFERENT session of the same task belongs to a
+	// different execution. It is not this subject's evidence, so it is
+	// excluded rather than presented as the subject's own observation.
+	const sessionId = record.sessionId
+	if (typeof sessionId === "string" && subject.sessionId !== undefined) {
+		if (sessionId !== subject.sessionId) {
+			return false
+		}
+	}
 	if (requireEpoch) {
 		const epoch = record.epoch
 		return typeof epoch === "number" && epoch === subject.epoch
@@ -351,16 +424,10 @@ function matchesSubject(record: Record<string, unknown>, subject: EvidenceSubjec
  * inventory applies the SAME validation, so no phase slot can become a
  * covert channel for free-form text.
  */
-const LEGITIMATE_TURN_PHASES: ReadonlySet<string> = new Set<string>([
-	"idle",
-	"streaming",
-	"awaiting_approval",
-	"awaiting_followup",
-	"compacting",
-	"completed",
-	"error",
-	"resumable",
-])
+// The CLOSED set of legitimate turn phases lives in the SHARED
+// privacy module, so the capture-time seal, the inventory projection
+// and the export joiner cannot drift apart.
+const LEGITIMATE_TURN_PHASES = SHARED_LEGITIMATE_TURN_PHASES
 
 /**
  * Export a phase value ONLY when it is a legitimate turn phase.
@@ -368,10 +435,7 @@ const LEGITIMATE_TURN_PHASES: ReadonlySet<string> = new Set<string>([
  * A value outside the closed set is DROPPED.
  */
 function safePhase(value: unknown): string | undefined {
-	if (typeof value !== "string") {
-		return undefined
-	}
-	return LEGITIMATE_TURN_PHASES.has(value) ? value : undefined
+	return safeTurnPhase(value)
 }
 
 /**
@@ -551,6 +615,24 @@ function projectPtad(record: Record<string, unknown>): Record<string, unknown> {
 const MBT_KEYS = ["seq", "timestamp", "event", "evidenceBoundary", "sessionId", "taskId", "runId"] as const
 
 /**
+ * The ALLOWED numeric facts of a model-behavior-trace payload.
+ *
+ * These are the numeric and boolean facts the model-behavior trace
+ * actually records. A payload key that is not one of them is not a
+ * fact of this source: it is dropped rather than forwarded under its
+ * own (free-form) name.
+ */
+const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
+	"toolCount",
+	"thinkingEnabled",
+	"maxOutputTokens",
+	"attempt",
+	"wireReasoningEnabled",
+	"wireReasoningExcluded",
+	"wireOutputTokenLimit",
+])
+
+/**
  * The privacy-safe projection of one background-owner-correlation record.
  */
 const BOCOR_KEYS = [
@@ -581,7 +663,105 @@ const BJLA_KEYS = ["event", "capturedAt", "jobId", "managerInstance", "hostInsta
  * as SESSION_SCOPED / HOST_SCOPED and no per-task attribution is
  * manufactured for them.
  */
+/**
+ * Convert a LIVE inventory into the sealed snapshot shape.
+ *
+ * The sealed snapshot is the SAME information as the live inventory:
+ * the privacy-safe records, the acquisition time, the activation
+ * observation, the selected and excluded counts, the known loss, the
+ * explicit exclusion and the availability of every source.
+ *
+ * There is exactly ONE projection implementation: the live collection
+ * below. The seal does not re-project anything; it COPIES what the
+ * canonical inventory already produced.
+ */
+export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedEvidenceInventory {
+	return {
+		schemaVersion: inventory.schemaVersion,
+		acquiredAt: inventory.acquiredAt,
+		subject: inventory.subject,
+		entries: inventory.entries.map((entry) => ({
+			sourceId: entry.sourceId,
+			membership: entry.membership,
+			...(entry.exclusionReason ? { exclusionReason: entry.exclusionReason } : {}),
+			armed: entry.armed,
+			availability: entry.availability,
+			identityScope: entry.identityScope,
+			acquiredAt: entry.acquiredAt,
+			recordCount: entry.recordCount,
+			selectedRecordCount: entry.selectedRecordCount,
+			excludedRecordCount: entry.excludedRecordCount,
+			loss: entry.loss,
+			...(entry.reason ? { reason: entry.reason } : {}),
+			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
+			...(entry.records ? { records: entry.records } : {}),
+		})),
+	}
+}
+
+/**
+ * ACQUIRE the complete canonical evidence inventory at the capture
+ * boundary.
+ *
+ * This is the acquisition the manual seal performs: every canonical
+ * collector is read NOW, projected privacy-safely NOW, and frozen.
+ *
+ * A source that holds no record for the subject is present with an
+ * EXPLICIT unavailability, so it can never be silently reconstructed
+ * from a live recorder at export time.
+ */
+export function captureEvidenceInventory(subject: EvidenceSubject): SealedEvidenceInventory {
+	return toSealedEvidenceInventory(collectEvidenceInventory(subject))
+}
+
+/**
+ * Rebuild the inventory from a RETAINED sealed snapshot.
+ *
+ * No live recorder is consulted: the returned inventory is exactly what
+ * was acquired at the capture boundary.
+ */
+export function inventoryFromSealedEvidence(sealed: SealedEvidenceInventory): EvidenceInventory {
+	return {
+		schemaVersion: sealed.schemaVersion,
+		acquiredAt: sealed.acquiredAt,
+		subject: sealed.subject,
+		entries: sealed.entries.map((entry) => ({
+			sourceId: entry.sourceId,
+			armed: entry.armed,
+			membership: entry.membership,
+			...(entry.exclusionReason ? { exclusionReason: entry.exclusionReason } : {}),
+			availability: entry.availability,
+			identityScope: entry.identityScope,
+			acquiredAt: entry.acquiredAt,
+			recordCount: entry.recordCount,
+			selectedRecordCount: entry.selectedRecordCount,
+			excludedRecordCount: entry.excludedRecordCount,
+			loss: entry.loss,
+			...(entry.reason ? { reason: entry.reason } : {}),
+			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
+			...(entry.records ? { records: entry.records } : {}),
+		})),
+	}
+}
+
 export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
+	// the RETAINED SNAPSHOT is authoritative.
+	//
+	// A manual incident carries the COMPLETE canonical inventory it
+	// acquired at the capture boundary. When it is present, the
+	// inventory is REBUILT from that snapshot and NO live recorder is
+	// consulted: a source that was not acquired stays explicitly
+	// unavailable instead of being silently reconstructed at export
+	// time, and a record written after the capture cannot change the
+	// exported artifact.
+	//
+	// An automatic incident carries NO seal: it keeps its live-join
+	// path, exactly as the predecessor's eight regression witnesses
+	// require.
+	if (sealed?.sources?.inventory) {
+		return inventoryFromSealedEvidence(sealed.sources.inventory)
+	}
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
 
@@ -596,7 +776,15 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 
 	// --- EXACT-SUBJECT, RECORD-BEARING SOURCES ------------------------
 	const cifrAll = getCompletionIncidentRecords() as unknown as readonly Record<string, unknown>[]
-	const cifrSelected = cifrAll.filter((r) => matchesSubject(r, subject, true)).map((r) => pick(r, CIFR_KEYS))
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W4):
+	// the epoch is required ONLY when the subject KNOWS it.
+	//
+	// A manual report has no authoritative execution epoch. The
+	// pre-correction code demanded an epoch match anyway, so the
+	// task-scoped CIFR, Host Ownership and PTAD evidence of the
+	// subject's OWN task was discarded outright. The evidence is
+	// retained under its weaker truthful scope (TASK_SCOPED) instead.
+	const cifrSelected = cifrAll.filter((r) => matchesSubject(r, subject, epochRequired)).map((r) => pick(r, CIFR_KEYS))
 	entries.push(
 		entry({
 			sourceId: "completion_incident_flight_recorder",
@@ -674,7 +862,7 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 
 	const hostOwnershipAll = getHostOwnershipDiagnostic() as unknown as readonly Record<string, unknown>[]
 	const hostOwnershipSelected = hostOwnershipAll
-		.filter((r) => matchesSubject(r, subject, true))
+		.filter((r) => matchesSubject(r, subject, epochRequired))
 		.map((r) => projectHostOwnership(r))
 	entries.push(
 		entry({
@@ -691,7 +879,7 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 	)
 
 	const ptadAll = getPostTerminalAuthorityDiagnosticRecords("extension") as unknown as readonly Record<string, unknown>[]
-	const ptadSelected = ptadAll.filter((r) => matchesSubject(r, subject, true)).map((r) => projectPtad(r))
+	const ptadSelected = ptadAll.filter((r) => matchesSubject(r, subject, epochRequired)).map((r) => projectPtad(r))
 	entries.push(
 		entry({
 			sourceId: "post_terminal_authority_diagnostic",
@@ -738,7 +926,7 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 	const mbtAll = getModelBehaviorTraceRecords() as unknown as readonly Record<string, unknown>[]
 	const mbtSelected = mbtAll
 		.filter((r) => matchesSubject(r, subject, false))
-		.map((r) => ({ ...pick(r, MBT_KEYS), payload: numericFacts(r.payload) }))
+		.map((r) => ({ ...pick(r, MBT_KEYS), payload: numericFacts(r.payload, MBT_NUMERIC_FACT_KEYS) }))
 	entries.push(
 		entry({
 			sourceId: "model_behavior_trace",
@@ -909,6 +1097,7 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 	// an existing collector retains them.
 	entries.push({
 		sourceId: "provider_request_capture",
+		armed: true,
 		membership: "excluded",
 		exclusionReason:
 			"the raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract",

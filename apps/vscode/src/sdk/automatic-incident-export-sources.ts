@@ -129,6 +129,7 @@ import type { TurnPhase } from "@shared/ExtensionMessage"
 import { getTurnStateWriterProvenanceRecords, type TurnStateWriterProvenanceRecord } from "@shared/turn-state-writer-provenance"
 import type { AutomaticIncident } from "./automatic-incident-capture"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
+import { LEGITIMATE_TURN_PHASES as SHARED_LEGITIMATE_TURN_PHASES } from "./incident-evidence-privacy"
 import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
 import { isReconciliationDiagnosticCaptureEnabled } from "./reconciliation-diagnostic-capture"
 
@@ -147,16 +148,10 @@ import { isReconciliationDiagnosticCaptureEnabled } from "./reconciliation-diagn
  * attacker-controlled text can reach the archive through a legitimate
  * key.
  */
-const LEGITIMATE_TURN_PHASES: ReadonlySet<string> = new Set<string>([
-	"idle",
-	"streaming",
-	"awaiting_approval",
-	"awaiting_followup",
-	"compacting",
-	"completed",
-	"error",
-	"resumable",
-])
+// The CLOSED set of legitimate turn phases lives in the SHARED
+// privacy module, so the export joiner and the capture-time seal
+// validate against the SAME set.
+const LEGITIMATE_TURN_PHASES = SHARED_LEGITIMATE_TURN_PHASES
 
 /**
  * Export a phase value ONLY when it is a legitimate turn phase.

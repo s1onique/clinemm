@@ -45,6 +45,7 @@ import { joinAutomaticIncidentExportSources, sealedExportSourceProvider } from "
 import {
 	type AutomaticIncidentPersistenceContext,
 	automaticIncidentDirectory,
+	parseAutomaticIncidentArtifact,
 	readAutomaticIncidentIndex,
 } from "./automatic-incident-persistence"
 import { collectEvidenceInventory } from "./incident-evidence-inventory"
@@ -81,19 +82,31 @@ export function resolveAutomaticIncidentForExport(input: {
 	readonly activeTaskId: string | undefined
 	readonly requestedIncidentId?: string
 }): AutomaticIncident | undefined {
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W3):
+	// an EXPLICIT incident id resolves EXACTLY that id, or it fails.
+	//
+	// The pre-correction code fell through to the ACTIVE TASK's
+	// incident when the requested id was not in memory. That silently
+	// substituted a DIFFERENT subject: the operator asked for one
+	// incident and the artifact carried another one's evidence.
+	//
+	// There is no substitute. When an id is requested and it is not
+	// retained, the resolution FAILS and the caller reports it.
 	if (input.requestedIncidentId) {
 		const byId = getAutomaticIncidentById(input.requestedIncidentId)
 		if (byId) {
 			return byId
 		}
-		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W3):
-		// a MANUAL incident is a retained incident too, so the picker
+		// A MANUAL incident is a retained incident too, so the picker
 		// must be able to select it.
 		const manualById = getManualIncidentById(input.requestedIncidentId)
 		if (manualById) {
 			return manualById
 		}
+		return undefined
 	}
+	// WITHOUT an explicit id, the subject is the ACTIVE TASK. The
+	// lookup is TASK-SCOPED: it never leaves the active task.
 	return getAutomaticIncidentForTask(input.activeTaskId) ?? getManualIncidentForTask(input.activeTaskId)
 }
 
@@ -112,19 +125,55 @@ export function resolveAutomaticIncidentForExport(input: {
 export async function readPersistedAutomaticIncidentById(
 	context: AutomaticIncidentPersistenceContext,
 	requestedIncidentId?: string,
+	scopeTaskId?: string,
 ): Promise<AutomaticIncident | undefined> {
 	try {
 		const { index } = await readAutomaticIncidentIndex(context)
-		const entries = [...index.entries].sort((a, b) => b.revision - a.revision)
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W3):
+		// the CHRONOLOGICAL order is the selection order.
+		//
+		// The pre-correction code ranked the index entries by their
+		// REVISION. A revision is a MONOTONIC counter of one
+		// incident's own writes: it says nothing about WHEN an
+		// incident was captured, and it is not comparable across
+		// incidents. An old incident that happened to be revised
+		// many times therefore beat a newer one.
+		//
+		// The established chronological semantics is the capture time
+		// (`openedAt`), with `updatedAt` as the tiebreak.
+		const entries = [...index.entries].sort((a, b) => {
+			const opened = a.openedAt.localeCompare(b.openedAt)
+			return opened !== 0 ? opened : a.updatedAt.localeCompare(b.updatedAt)
+		})
+		// The CHRONOLOGICALLY LATEST usable artifact wins. The entries
+		// are ordered oldest-first, so the match is kept as it is
+		// scanned and the LAST one is returned.
+		let latest: AutomaticIncident | undefined
 		for (const entry of entries) {
 			if (requestedIncidentId !== undefined && entry.incidentId !== requestedIncidentId) {
 				continue
 			}
 			const raw = await readFile(join(automaticIncidentDirectory(context, entry.incidentId), "incident.json"), "utf8")
-			const parsed = JSON.parse(raw) as AutomaticIncident
-			if (parsed && typeof parsed.incidentId === "string" && Array.isArray(parsed.observations)) {
-				return parsed
+			// The SHARED validator: an unrelated or malformed artifact
+			// is not an incident, and an artifact stored under one id
+			// that claims another is not that incident.
+			const parsed = parseAutomaticIncidentArtifact(raw, entry.incidentId)
+			if (!parsed) {
+				continue
 			}
+			if (scopeTaskId !== undefined) {
+				// A TASK-SCOPED lookup never crosses the task
+				// boundary: another task's incident is not this
+				// subject's evidence.
+				const taskId = parsed.identity.taskId
+				if (taskId !== scopeTaskId) {
+					continue
+				}
+			}
+			latest = parsed
+		}
+		if (latest) {
+			return latest
 		}
 	} catch {
 		// No usable persisted artifact. The caller reports the gap.
@@ -146,8 +195,8 @@ export async function readPersistedAutomaticIncident(
 ): Promise<{ readonly incident: AutomaticIncident; readonly persisted: boolean }> {
 	try {
 		const raw = await readFile(join(automaticIncidentDirectory(context, incident.incidentId), "incident.json"), "utf8")
-		const parsed = JSON.parse(raw) as AutomaticIncident
-		if (parsed && typeof parsed.incidentId === "string" && Array.isArray(parsed.observations)) {
+		const parsed = parseAutomaticIncidentArtifact(raw, incident.incidentId)
+		if (parsed) {
 			// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01-CORRECTION01
 			// (P0-4 — DURABILITY): an OLDER persisted revision must never
 			// replace a NEWER in-memory snapshot.
@@ -197,7 +246,20 @@ export async function prepareAutomaticIncidentExport(input: {
 	let incident = resolved
 	let persisted = false
 	if (!incident) {
-		const fromDisk = await readPersistedAutomaticIncidentById(input.context, input.requestedIncidentId)
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W3):
+		// the persisted fallback is SUBJECT-SCOPED.
+		//
+		// With an explicit id, the fallback looks for EXACTLY that id.
+		// Without one, it looks for the ACTIVE TASK's incident and
+		// never for another task's: an artifact that belongs to a
+		// different task is not this subject's evidence, and exporting
+		// it would present a foreign subject's records as the
+		// selected incident's evidence.
+		const fromDisk = await readPersistedAutomaticIncidentById(
+			input.context,
+			input.requestedIncidentId,
+			input.requestedIncidentId === undefined ? input.activeTaskId : undefined,
+		)
 		if (fromDisk) {
 			incident = fromDisk
 			persisted = true

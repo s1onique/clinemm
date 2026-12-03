@@ -69,6 +69,100 @@ import {
 export const COMPLETION_INCIDENTS_DIR = "completion-incidents"
 
 /**
+ * Validate ONE persisted artifact.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W3):
+ * a persisted artifact is accepted ONLY when it is a REAL incident.
+ *
+ * The pre-correction check was `incidentId` is a string AND
+ * `observations` is an array. An unrelated artifact that happened to
+ * carry those two shapes was restored as a real incident and could
+ * then be EXPORTED as one: the operator's artifact would carry
+ * somebody else's subject.
+ *
+ * The validation is SHARED: the restore path, the by-id read and the
+ * consistent read all use it, so a corrupt artifact is reported as
+ * corrupt in every one of them.
+ */
+export function isValidAutomaticIncidentArtifact(value: unknown): value is AutomaticIncident {
+	if (!value || typeof value !== "object") {
+		return false
+	}
+	const candidate = value as Partial<AutomaticIncident>
+	if (typeof candidate.incidentId !== "string" || candidate.incidentId.length === 0) {
+		return false
+	}
+	if (typeof candidate.schemaVersion !== "number") {
+		return false
+	}
+	if (typeof candidate.openedAt !== "string" || typeof candidate.updatedAt !== "string") {
+		return false
+	}
+	if (typeof candidate.trigger !== "string") {
+		return false
+	}
+	if (typeof candidate.revision !== "number" || !Number.isFinite(candidate.revision)) {
+		return false
+	}
+	if (!Array.isArray(candidate.observations)) {
+		return false
+	}
+	if (!Array.isArray(candidate.blockingJobIds) || !Array.isArray(candidate.coverage)) {
+		return false
+	}
+	if (!Array.isArray(candidate.reconciliationTimeline)) {
+		return false
+	}
+	if (typeof candidate.completionCommitted !== "boolean") {
+		return false
+	}
+	if (typeof candidate.observedPhase !== "string") {
+		return false
+	}
+	if (!candidate.identity || typeof candidate.identity !== "object") {
+		return false
+	}
+	const identity = candidate.identity as Partial<AutomaticIncident["identity"]>
+	if (typeof identity.sessionId !== "string" || typeof identity.taskId !== "string") {
+		return false
+	}
+	if (typeof identity.epoch !== "number" && identity.epoch !== "UNOBSERVED") {
+		return false
+	}
+	if (typeof identity.barrierId !== "string") {
+		return false
+	}
+	if (!candidate.loss || typeof candidate.loss !== "object") {
+		return false
+	}
+	return true
+}
+
+/**
+ * Parse ONE persisted artifact, or report it as unusable.
+ *
+ * The artifact must be valid AND, when an id is expected, it must
+ * carry EXACTLY that id: an artifact stored under one id that claims
+ * another is not that incident.
+ */
+export function parseAutomaticIncidentArtifact(raw: string, expectedIncidentId?: string): AutomaticIncident | undefined {
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(raw)
+	} catch {
+		return undefined
+	}
+	if (!isValidAutomaticIncidentArtifact(parsed)) {
+		return undefined
+	}
+	if (expectedIncidentId !== undefined && parsed.incidentId !== expectedIncidentId) {
+		// The artifact claims a DIFFERENT incident id.
+		return undefined
+	}
+	return parsed
+}
+
+/**
  * The index file name.
  */
 const INDEX_FILE = "index.json"
@@ -366,6 +460,26 @@ async function updateIndex(context: AutomaticIncidentPersistenceContext, inciden
 }
 
 /**
+ * Whether an artifact's identity still matches its durable index entry.
+ *
+ * The index records the identity the artifact carried when it was
+ * persisted. A mismatch means the artifact was altered after the fact.
+ */
+function identityMatchesIndexEntry(incident: AutomaticIncident, entry: AutomaticIncidentIndexEntry): boolean {
+	const taskId = incident.identity.taskId === "UNOBSERVED" ? undefined : incident.identity.taskId
+	if ((taskId ?? undefined) !== (entry.taskId ?? undefined)) {
+		return false
+	}
+	if (incident.identity.sessionId !== entry.sessionId) {
+		return false
+	}
+	if (incident.identity.epoch !== entry.epoch) {
+		return false
+	}
+	return true
+}
+
+/**
  * Restore every persisted incident.
  *
  * A corrupt or incomplete incident is SKIPPED and reported honestly -
@@ -378,6 +492,17 @@ export async function restoreAutomaticIncidents(
 	const corruptIncidentIds: string[] = []
 	try {
 		const root = automaticIncidentsRoot(context)
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W3):
+		// the durable INDEX is the cross-check for the artifact.
+		//
+		// The index and the artifact are written together, so the
+		// index records the identity the artifact had when it was
+		// persisted. An artifact whose identity no longer matches its
+		// index entry was ALTERED after the fact: it is not the
+		// incident that was retained, and it is reported as corrupt
+		// instead of being restored as one.
+		const { index } = await readAutomaticIncidentIndex(context)
+		const indexEntries = new Map(index.entries.map((entry) => [entry.incidentId, entry]))
 		const entries = await readdir(root, { withFileTypes: true })
 		for (const entry of entries) {
 			if (!entry.isDirectory()) {
@@ -386,8 +511,21 @@ export async function restoreAutomaticIncidents(
 			const dir = join(root, entry.name)
 			try {
 				const raw = await readFile(join(dir, "incident.json"), "utf8")
-				const parsed = JSON.parse(raw) as AutomaticIncident
-				if (!parsed || typeof parsed.incidentId !== "string" || !Array.isArray(parsed.observations)) {
+				// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01
+				// (W3): the artifact is validated against the SHARED
+				// validator, and it must carry the id it is stored
+				// under. An unrelated or malformed artifact is
+				// reported as CORRUPT instead of being restored as a
+				// real incident.
+				const parsed = parseAutomaticIncidentArtifact(raw, entry.name)
+				if (!parsed) {
+					corruptIncidentIds.push(entry.name)
+					continue
+				}
+				const indexEntry = indexEntries.get(parsed.incidentId)
+				if (indexEntry && !identityMatchesIndexEntry(parsed, indexEntry)) {
+					// The artifact's identity contradicts the durable
+					// index: it is not the retained incident.
 					corruptIncidentIds.push(entry.name)
 					continue
 				}
@@ -400,6 +538,28 @@ export async function restoreAutomaticIncidents(
 		// No incident store yet - nothing to restore.
 	}
 	return { incidents, corruptIncidentIds }
+}
+
+/**
+ * Read ONE persisted incident artifact, validated.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6/W7):
+ * the operator path must be able to reach a RETAINED incident after an
+ * extension-host restart, when the in-memory stores are empty.
+ *
+ * The artifact is validated with the SHARED validator, so a corrupt or
+ * unrelated artifact is never presented as an incident.
+ */
+export async function readPersistedIncidentArtifact(
+	context: AutomaticIncidentPersistenceContext,
+	incidentId: string,
+): Promise<AutomaticIncident | undefined> {
+	try {
+		const raw = await readFile(join(automaticIncidentDirectory(context, incidentId), "incident.json"), "utf8")
+		return parseAutomaticIncidentArtifact(raw, incidentId)
+	} catch {
+		return undefined
+	}
 }
 
 /**
