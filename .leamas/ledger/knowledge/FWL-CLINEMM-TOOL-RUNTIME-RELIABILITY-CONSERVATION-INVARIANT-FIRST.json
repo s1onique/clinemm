@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWL-CLINEMM-TOOL-RUNTIME-RELIABILITY-CONSERVATION-INVARIANT-FIRST",
+  "title": "Test the complete conservation invariant at the REAL capacity before decomposing a resource-accounting defect into individual witnesses",
+  "summary": "Retained from ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01; deliberately NOT a new improvement ACT. The observation-capacity repair chain cost 753 charged rounds (78.9% after the initial ACT) and shipped 83 GREEN tests that still missed the defect. It was found only by ONE strengthened witness (Q08) asserting the whole invariant at full production capacity: saturate to 256 outstanding obligations, settle every one through the authoritative path, and assert occupancy returns to 0 with every backing representation reclaimed. The per-representation witnesses each passed because each checked only its own representation (primary store, secondary store, held-notification re-flush); none asserted the invariant that matters — occupancy equals the count of DISTINCT unsettled logical obligation identities and every capacity release happens exactly once for every representation of the same obligation. RULE: for any resource-accounting or liveness defect, write the conservation invariant as a single equation over the observable quantity, assert it at the REAL configured capacity (not a small fixture, not one representation at a time), assert the REGRESSION (final occupancy 0, complete reclaimed set), and only THEN decompose into per-representation witnesses to localise a failure. The invariant-at-capacity witness is cheap to write and expensive to omit.",
+  "relative_path": ".factory/knowledge/observation-capacity-conservation-invariant-first.md",
+  "item_id": "EPIC-CLINEMM-TOOL-RUNTIME-RELIABILITY/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01",
+  "revision": 1
+}
