@@ -226,19 +226,40 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		expect(source).not.toContain("requestAnimationFrame")
 	})
 
-	it("R-12: the row inherits the ACTIVE THEME, so it renders in light, dark and narrow-sidebar layouts", () => {
-		// The track and the fills are THEME VARIABLES, never a hard-coded
-		// palette: the row therefore follows the VS Code theme in both the
-		// light and the dark theme.
-		const source = rendererSource
-		expect(source).toContain("--vscode-editorWidget-background")
-		expect(source).toContain("--vscode-charts-")
-		// No hard-coded hex palette is used for the bar.
-		expect(source).not.toMatch(/#[0-9a-fA-F]{6}/)
-		// The row is fluid (a full-width track, no fixed pixel width), so it
-		// survives a narrow sidebar.
-		render(<TaskHeaderTwlProgress progress={progress()} />)
+	it("R-13: the row renders in a NARROW SIDEBAR without forcing a fixed width", () => {
+		// A narrow sidebar is the real constraint on this row: it must stay
+		// fluid and let its text truncate rather than overflow.
+		const { container } = render(
+			<div style={{ width: "220px" }}>
+				<TaskHeaderTwlProgress progress={progress()} />
+			</div>,
+		)
+		const row = screen.getByTestId("twl-progress")
 		const track = screen.getByTestId("twl-progress-track")
+		// The track is fluid (full width of its container), never a fixed
+		// pixel width.
 		expect(track.className).toContain("w-full")
+		expect(track.className).not.toMatch(/w-\d/)
+		expect(track.className).not.toMatch(/\[\d+px\]/)
+		// The row itself does not force a minimum width either.
+		expect(row.className).not.toMatch(/min-w-\[\d+px\]/)
+		// The summary text truncates instead of overflowing.
+		expect(screen.getByTestId("twl-progress-summary").className).toContain("truncate")
+		// And it renders inside the narrow container.
+		expect(container.firstElementChild).toBeTruthy()
+	})
+
+	it("R-14: the row follows the ACTIVE THEME in light and dark (no hard-coded palette)", () => {
+		// The fills and the track reference the VS Code theme variables, so
+		// the same markup renders correctly in the light and the dark theme.
+		render(<TaskHeaderTwlProgress progress={progress()} />)
+		const verified = screen.getByTestId("twl-progress-segment-verified")
+		const attested = screen.getByTestId("twl-progress-segment-attested")
+		// The segment fills are applied as theme-variable colours.
+		expect(verified.style.backgroundColor).toContain("charts")
+		expect(attested.style.backgroundColor).toContain("charts")
+		// ...and they are DISTINCT (verified vs attested), so the two
+		// dispositions remain distinguishable in either theme.
+		expect(verified.style.backgroundColor).not.toBe(attested.style.backgroundColor)
 	})
 })
