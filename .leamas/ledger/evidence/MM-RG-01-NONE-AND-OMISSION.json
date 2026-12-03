@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01-NONE-AND-OMISSION",
+  "kind": "file",
+  "title": "MM-RG-01-NONE-AND-OMISSION: MiniMax M3.1 reasoning-effort contract witness",
+  "relative_path": "sdk/packages/llms/src/providers/routing/minimax-m31-reasoning-matrix-wire01.test.ts",
+  "sha256": "691767b2c322d411b416525966103bddd97b63c55a087ad5e886e1fb7ab3e08e",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "An explicit None is rejected before any transport call rather than being downgraded to a substituted effort, and an unspecified effort omits the control rather than claiming reasoning is disabled.",
+  "byte_size": 11625,
+  "source_head": "31c1b59a614464e8951fe3f48c8f05a29cb791a1",
+  "publication_head": "6a446d3c951de7a16b934327fb55c9247f83dcd9",
+  "verified": true
+}

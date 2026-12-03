@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01-CONSERVATION",
+  "kind": "file",
+  "title": "MM-RG-01-CONSERVATION: MiniMax M3.1 reasoning-effort contract witness",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01/verification.md",
+  "sha256": "d3866616564b930017eea7ffbd3c22528f2468173566596dafa5e7c9c0ea7aa3",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "No production source is changed unless a request-contract defect is reproduced and a RED test fails first; neighbouring provider behaviour (Qwen, DeepSeek, non-M3.1 MiniMax) is conserved.",
+  "byte_size": 7142,
+  "source_head": "31c1b59a614464e8951fe3f48c8f05a29cb791a1",
+  "publication_head": "6a446d3c951de7a16b934327fb55c9247f83dcd9",
+  "verified": true
+}

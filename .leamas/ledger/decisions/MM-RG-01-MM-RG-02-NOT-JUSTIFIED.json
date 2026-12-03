@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "MM-RG-01-MM-RG-02-NOT-JUSTIFIED",
+  "title": "MM-RG-02 reasoning governor is NOT justified by the MM-RG-01 live evidence",
+  "rationale": "MM-RG-01 qualified the native MiniMax M3.1 Flash reasoning-effort control end to end. The native effort is correctly serialized at the FINAL wire (REAL_PRODUCTION_SEAM matrix), and the endpoint honours the ladder live and monotonically (provider-reported reasoning tokens on the architectural fixture: low 39-74, medium 77-160, max 118-332). At the incumbent persisted effort (low) there is NO material residual reasoning overhead: 0-93 streamed reasoning bytes, at most 20 provider reasoning tokens even at ~46k synthetic context tokens, and 100% executable fixture correctness. A reasoning watchdog or governor would therefore add machinery for a defect that does not exist on the qualified path. MM-RG-02 should be reconsidered ONLY if a bounded original-incident evidence continuation reproduces excessive reasoning at the persisted low effort with the real prompt and accumulated conversation. No production source was changed by MM-RG-01.",
+  "item_id": "EPIC-CLINEMM-IECR/REC-11",
+  "revision": 1
+}

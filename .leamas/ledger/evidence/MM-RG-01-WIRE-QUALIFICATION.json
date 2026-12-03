@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "MM-RG-01-WIRE-QUALIFICATION",
+  "kind": "file",
+  "title": "MiniMax M3.1 native reasoning-effort wire qualification and live arm comparison",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01/exit-report.md",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "quality": "verified",
+  "revision": 2,
+  "class": "live_qualification",
+  "source_head": "31c1b59a614464e8951fe3f48c8f05a29cb791a1",
+  "publication_head": "2b416aa1dae48a342d5cd2215eb9405d9bcb1a10"
+}

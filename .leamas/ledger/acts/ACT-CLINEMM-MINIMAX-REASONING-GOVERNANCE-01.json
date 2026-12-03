@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-MINIMAX-REASONING-GOVERNANCE-01",
+  "item_id": "EPIC-CLINEMM-IECR/DOG-03",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/DOG-03"
+  ],
+  "title": "MiniMax M3.1 Flash native reasoning-effort control: wire-qualified and live-qualified",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "NATIVE_EFFORT_ALREADY_CORRECT_LOW_EFFECTIVE",
+  "retained_obligation": "pending",
+  "note": "MM-RG-01 completed the controlled comparative qualification. The native MiniMax M3.1 Flash reasoning effort is correctly serialized at the FINAL wire for every supported effort (REAL_PRODUCTION_SEAM), an explicit None is rejected before transport, and the endpoint honours the ladder live and monotonically (provider-reported reasoning tokens: low 39-74, medium 77-160, max 118-332). 68 live provider requests were used (52 primary matrix + 12 context-scale probe + 4 exact-head confirmation), within the 96 cap. The reported excessive-reasoning performance symptom was NOT reproduced on either fixture at any context scale. No production source was changed; C01-C15 conserved with zero ACT-owned diagnostic failures. The persisted low-effort configuration is recommended and was already in place; the persisted default was not changed. Evidence: MM-RG-01-WIRE-QUALIFICATION."
+}
