@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "title": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 — sandbox toolchain cache access and filesystem permission reporting",
+  "summary": "Grant default-on sandbox access to the approved development toolchain cache roots, and surface observed filesystem permission failures in every task completion report.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "declared",
+  "revision": 6,
+  "acceptance_criteria": [
+    "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only.",
+    "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-POLICY-IDENTITY",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-RED-GREEN",
+      "quality": "declared",
+      "class": "live_qualification",
+      "criterion": "Approved toolchain cache roots are granted by the default effective sandbox policy, resolved from the trusted host context only."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-QUALIFICATION",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-DOGFOOD",
+      "quality": "declared",
+      "class": "live_qualification",
+      "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-TERMINAL-REPORT",
+      "quality": "declared",
+      "class": "review",
+      "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
+    }
+  ]
+}

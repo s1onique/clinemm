@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
+  "item_ids": [
+    "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01"
+  ],
+  "title": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01 — sandbox toolchain cache access and filesystem permission reporting",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "SANDBOX_TOOLCHAIN_ERGONOMICS_LIVE_QUALIFIED",
+  "retained_obligation": "pending",
+  "note": "Approved toolchain cache roots are granted by the default effective sandbox policy (trusted host context only), and observed filesystem permission failures are surfaced host-side in every task completion report with no additional inference request. Kernel-level enforcement and GUI-hosted execution are not observable on this host; both are recorded in the terminal report."
+}
