@@ -1,0 +1,30 @@
+OBSERVATION-CAPACITY QUALIFICATION RECEIPTS — successor subject head
+SUBJECT_HEAD: bd15017f11af9b2d6742efa68ebc137562d624ab
+SUBJECT_TREE: 7417eedae90ca1ea72c82dc41865aa99c101f8bc
+
+This file is the admissible-artifact witness for the CHAINED verification
+condition of the work-ledger item `evidence-receipts`, whose authorized
+condition was written as `exists:<p1>|exists:<p2>|exists:<p3>` and was
+resolved by the host as ONE literal path (the whole chain). It lists the
+three REAL receipts that the condition names, each with its digest.
+
+RECEIPT: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt
+  purpose : load-bearing witnesses (10 files, 103 tests)
+  sha256  : 9eb57bb0a4f3f410965a6757cca41597f4715665e6a862ea9aedfd3df3b737e2
+  bytes   : 8211
+
+RECEIPT: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt
+  purpose : canonical typecheck receipt
+  sha256  : fc7c1c5b65b1698d3210887172d99a20b37f89774ca1aa1d3baa9d9998da33fb
+  bytes   : 1900
+
+RECEIPT: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint-successor.txt
+  purpose : scoped lint receipt
+  sha256  : 4faa3d9122e529bb1a76fbc2b4fe42f64b3b58a93902ff2d09ab8a520aadda4a
+  bytes   : 382
+
+The three receipts are independently host-verified by the sibling work-ledger
+items evidence-receipts-load-bearing, evidence-receipts-typecheck and
+evidence-receipts-lint, and are registered in the Factory ledger as
+ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01-FINAL-QUALIFICATION-GATES,
+-FINAL-TYPECHECK and -FINAL-SCOPED-LINT. `leamas ledger validate` PASSES.
