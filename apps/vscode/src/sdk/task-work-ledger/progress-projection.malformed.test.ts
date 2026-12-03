@@ -146,4 +146,28 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W1) / malformed inpu
 			expect(progress.settlement.percent).toBe(50)
 		}
 	})
+
+	it("W1-R7: an UNAVAILABLE AUTHORITY never publishes a known settlement", () => {
+		// A missing revision means the committed model could not be read at
+		// all: there is nothing to measure. The counts may still be readable,
+		// but a ratio derived from an unreadable model would be a
+		// fabrication, not an observation.
+		const projection = baseProjection()
+		delete (projection as Partial<TWLProjectionJson>).revision
+		const progress = deriveTwlProgress(projection)
+		expect(progress.authority).toBe("unavailable")
+		// The settlement is explicitly refused, never published as known.
+		expect(progress.settlement.status).toBe("unavailable")
+		if (progress.settlement.status === "unavailable") {
+			expect(progress.settlement.reason).toBe("authority_unavailable")
+		}
+	})
+
+	it("W1-R8: a well-formed projection over a readable model still publishes a determinate settlement", () => {
+		// The authority gate must not be over-broad: a readable model with
+		// conserving accounting still publishes its ratio.
+		const progress = deriveTwlProgress(baseProjection())
+		expect(progress.authority).toBe("available")
+		expect(progress.settlement.status).toBe("known")
+	})
 })

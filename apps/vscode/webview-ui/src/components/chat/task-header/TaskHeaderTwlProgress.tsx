@@ -94,8 +94,15 @@ function settlementLabel(progress: TwlProgress): string {
 	const settled = countValue(obligations.settled)
 	const total = countValue(obligations.total)
 	const outstanding = countValue(obligations.outstanding)
+	// A settlement is only DESCRIBED as a settlement when the host authorized
+	// one. Inconsistent counts (an over-full settlement, a non-conserving
+	// ledger) are never phrased as a valid settlement — the anomaly list
+	// reports them, and the text says the measurement is unavailable.
+	const authorized = progress.authority === "available" && progress.settlement.status === "known"
 	const parts = [
-		settled === null || total === null ? "obligation settlement unavailable" : `${settled} of ${total} obligations settled`,
+		!authorized || settled === null || total === null
+			? "obligation settlement unavailable"
+			: `${settled} of ${total} obligations settled`,
 		outstanding === null ? "outstanding unavailable" : `${outstanding} outstanding`,
 	]
 	const blocked = countValue(obligations.blocked)
@@ -140,13 +147,18 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 		return null
 	}
 
-	// The determinate percentage is published by the host ONLY when the
-	// accounting is readable and conserving. Anything else is an
-	// UNAVAILABLE measurement, which must not render a determinate fill.
-	const percent = progress.settlement.status === "known" ? progress.settlement.percent : null
+	// THE HOST'S AUTHORIZATION. A determinate measurement is rendered ONLY when
+	// the host authorized one: the authority is readable AND the settlement is
+	// known. The host publishes a determinate ratio ONLY for readable,
+	// conserving, non-negative accounting; anything else is an UNAVAILABLE
+	// measurement, which must not render a determinate fill. The renderer may
+	// NOT second-guess the host, but it MUST NOT draw a bar the host refused
+	// to measure either.
+	const hasMeasurement = progress.authority === "available" && progress.settlement.status === "known"
+	const percent = hasMeasurement && progress.settlement.status === "known" ? progress.settlement.percent : null
 	const settled = countValue(progress.obligations.settled)
 	const total = countValue(progress.obligations.total)
-	const segments = segmentsOf(progress)
+	const segments = hasMeasurement ? segmentsOf(progress) : []
 	const label = settlementLabel(progress)
 	const phaseLabel = progress.phase
 
@@ -159,6 +171,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 		percent !== null && settled !== null && total !== null
 			? {
 					role: "progressbar" as const,
+					"aria-label": "Task Work Ledger obligation settlement",
 					"aria-valuemin": 0,
 					"aria-valuemax": total,
 					"aria-valuenow": settled,
@@ -166,6 +179,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 				}
 			: {
 					role: "progressbar" as const,
+					"aria-label": "Task Work Ledger obligation settlement",
 					"aria-valuetext": `${label}. The settlement ratio is unavailable.`,
 				}
 

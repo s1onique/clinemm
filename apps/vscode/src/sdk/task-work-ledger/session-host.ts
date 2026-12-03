@@ -800,7 +800,7 @@ export function taskWorkLedgerProgressForSession(sessionId: string | undefined):
 		// `undefined`). The published value carries NO measurement, so the
 		// renderer cannot draw a determinate fill over it.
 		Logger.error(`[TWL] failed to project the ledger progress for session ${sessionId}:`, error)
-		return unavailableTwlProgress(sessionId, sessionId, "ledger_projection_unreadable")
+		return unavailableTwlProgress(sessionId, binding.taskId, "ledger_projection_unreadable")
 	}
 }
 

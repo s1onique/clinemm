@@ -178,11 +178,22 @@ export function deriveTwlProgress(projection: TWLProjectionJson): TwlProgress {
 		anomalies.push("blocked_exceeds_outstanding")
 	}
 
+	// THE AUTHORITY. The authority is UNAVAILABLE when the ledger's committed
+	// model could not be read at all. A malformed COUNT is an unavailable
+	// MEASUREMENT inside an available ledger, so it does not flip the authority
+	// — it removes the determinate measurement, which is the honest outcome.
+	const authority: TwlProgress["authority"] =
+		Number.isFinite(projection.revision) && Number.isFinite(projection.schemaVersion) ? "available" : "unavailable"
+
 	// THE SETTLEMENT MEASUREMENT. A determinate ratio is published ONLY when
 	// the accounting is readable, non-negative and conserving. Invalid
 	// accounting is NEVER clamped into an apparently valid percentage: a
 	// `150%` bar is a fabrication, not a rounding.
-	const settlement = deriveSettlement({ totalValue, settledValue, anomalies })
+	//
+	// An UNAVAILABLE AUTHORITY can never publish a known settlement: if the
+	// committed model could not be read, there is no measurement to publish —
+	// a ratio derived from it would be a fabrication, not an observation.
+	const settlement = deriveSettlement({ totalValue, settledValue, anomalies, authority })
 
 	const roundsUsed = readCount(projection.roundsUsed, anomalies, "rounds_used_unreadable")
 	const roundLimit = readCount(projection.roundLimit, anomalies, "round_limit_unreadable")
@@ -200,13 +211,6 @@ export function deriveTwlProgress(projection: TWLProjectionJson): TwlProgress {
 	const phase: TwlProgressPhase = terminal !== null ? "terminal" : projection.suspended === true ? "suspended" : "active"
 
 	const mandatoryOutstanding = freezeList(readMandatoryOutstanding(projection, anomalies))
-
-	// The authority is UNAVAILABLE when the ledger's committed model could
-	// not be read at all. A malformed COUNT is an unavailable MEASUREMENT
-	// inside an available ledger, so it does not flip the authority — it
-	// removes the determinate measurement, which is the honest outcome.
-	const authority: TwlProgress["authority"] =
-		Number.isFinite(projection.revision) && Number.isFinite(projection.schemaVersion) ? "available" : "unavailable"
 
 	return Object.freeze({
 		sessionId: projection.sessionId,
@@ -299,8 +303,17 @@ export function unavailableTwlProgress(sessionId: string, taskId: string, reason
  * `unavailable` with the reason, and the renderer must not draw a
  * determinate fill.
  */
-function deriveSettlement(input: { totalValue: number | null; settledValue: number | null; anomalies: string[] }): TwlSettlement {
-	const { totalValue, settledValue, anomalies } = input
+function deriveSettlement(input: {
+	totalValue: number | null
+	settledValue: number | null
+	anomalies: string[]
+	authority: TwlProgress["authority"]
+}): TwlSettlement {
+	const { totalValue, settledValue, anomalies, authority } = input
+	if (authority !== "available") {
+		// The committed model could not be read: there is nothing to measure.
+		return { status: "unavailable", reason: "authority_unavailable" }
+	}
 	if (totalValue === null) {
 		return { status: "unavailable", reason: "total_count_unreadable" }
 	}
