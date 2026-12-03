@@ -204,3 +204,37 @@ rather than fabricated.** The witness shipped with this ACT
 skips cleanly, with an explicit reason, when no installed artifact is present,
 so it can be pointed at any installed artifact on any host by setting
 `TWL_W5_INSTALLED_EXT_DIR`.
+
+## 8. The gate-summary binding — reconciliation status
+
+`.factory/gate-summary.json` is a `schema_version: 1` artifact bound to a
+DIFFERENT prior ACT (`act_id:
+ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01`, implementation
+subject `ff96ea8fe…`, evidence head `6f369966…`). It is therefore not
+authoritative for this ACT, and it was not rewritten.
+
+The reconciliation was assessed and is **recorded rather than performed**, for
+a concrete reason:
+
+- the only producer is `factory/scripts/gate-summary.ts`, and it is NOT a
+  generic rebind tool — its scope id and parent act id are hardcoded to the
+  prior ACT, it stages isolated git repositories, and it validates the
+  candidate bytes by running `leamas factory digest` inside them. Pointing it
+  at this ACT would mean changing that producer's hardcoded identity and
+  exercising the Leamas binding machinery, and **the ACT explicitly puts
+  Leamas repair out of scope**.
+- the repo's own precedent for exactly this situation is to record it as
+  known nonblocking residue rather than rewrite shared factory metadata that
+  other ACTs' evidence references (see
+  `.factory/evidence/ACT-CLINEMM-ROUND-C-NONCONVERGENCE-RECON-CORRECTION02.md`:
+  *"Invalid legacy gate-summary binding — NOT MODIFIED — out of ACT scope"*).
+
+**The executable gate evidence for THIS ACT is therefore the recorded commands
+and their captured results, not this file.** They are: the focused witnesses
+and the six adjacent TWL suites (39/39), `tsc --noEmit` clean, the
+compatibility typecheck clean, biome lint clean over 2213 files, the Elm
+kernel compiled under Elm 0.19.2, the native Elm tests executed and passing
+(27/27), the bounded commits `3c569eb08` / `59773e141` / `1ef697375`, the
+dogfood artifact's identity, and the live qualification against the installed
+artifact. Every one of them is reproduced in this correction's records and in
+its SHA256SUMS manifest.
