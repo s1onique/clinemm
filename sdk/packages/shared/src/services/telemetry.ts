@@ -68,6 +68,20 @@ export const TASK_FIRST_CHUNK_RECEIVED_EVENT = "task.first_chunk_received";
 export const TASK_PROVIDER_STREAM_FAILED_EVENT = "task.provider_stream_failed";
 export const TASK_CANCELLED_EVENT = "task.cancelled";
 export const TASK_MAX_TOKENS_RECOVERY_EVENT = "task.max_tokens_recovery";
+/**
+ * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+ *
+ * The telemetry event of the ORDINARY output-limit recovery path — the
+ * runtime's own conciseness nudge, which continues the run after a turn
+ * that was cut off at the model's output-token limit.
+ *
+ * It is a DISTINCT event from {@link TASK_MAX_TOKENS_RECOVERY_EVENT},
+ * which reports the COMPACTION-BASED recovery (compact, then retry). The
+ * two recovery strategies stay tellable apart downstream, exactly as their
+ * runtime notices do.
+ */
+export const TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT =
+	"task.max_tokens_recovery_nudge";
 
 export interface CaptureTaskLifecycleEventInput {
 	event: string;
@@ -91,6 +105,50 @@ export interface CaptureTaskLifecycleEventInput {
 	 */
 	errorClass?: string;
 	messageLimit?: number;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The recovery ORDINAL — which consecutive recovery attempt this is.
+	 */
+	recoveryAttempt?: number;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The recovery LIMIT — the bounded maximum number of consecutive
+	 * recovery attempts.
+	 */
+	recoveryLimit?: number;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The recovery ADMISSION DECISION — whether the recovery was admitted
+	 * ("admitted") or refused ("refused").
+	 */
+	recoveryAdmission?: string;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The recovery OUTCOME — what became of the attempt
+	 * ("recovered", "exhausted", "cancelled").
+	 */
+	recoveryOutcome?: string;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The NORMALIZED TERMINATION REASON that triggered the recovery
+	 * (e.g. "max-tokens"). It is the provider's finish reason after
+	 * normalization, never raw provider text.
+	 */
+	terminationReason?: string;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+	 *
+	 * The token usage and cost CONSERVED at the recovery boundary, so a
+	 * recovery round is never silently absent from the accounting.
+	 */
+	inputTokens?: number;
+	outputTokens?: number;
+	totalCost?: number;
 }
 
 /**
@@ -299,6 +357,19 @@ export function captureTaskLifecycleEvent(
 			phase: input.phase,
 			durationMs: input.durationMs,
 			eventType: input.eventType,
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the recovery
+			// ordinal, limit, admission decision, outcome, normalized
+			// termination reason and the conserved usage/cost travel with the
+			// event, so a recovery round is visible to the accounting
+			// authorities.
+			recoveryAttempt: input.recoveryAttempt,
+			recoveryLimit: input.recoveryLimit,
+			recoveryAdmission: input.recoveryAdmission,
+			recoveryOutcome: input.recoveryOutcome,
+			terminationReason: input.terminationReason,
+			inputTokens: input.inputTokens,
+			outputTokens: input.outputTokens,
+			totalCost: input.totalCost,
 			...(input.error === undefined
 				? {}
 				: normalizeSdkError(input.error, input.messageLimit)),

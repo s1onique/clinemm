@@ -1488,6 +1488,80 @@ function asFiniteNumber(value: unknown): number | undefined {
 }
 
 /**
+ * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W4).
+ *
+ * The recovery states the runtime reports for an output-limit recovery.
+ *
+ *   retrying   — the runtime is continuing the task after a cut-off.
+ *   recovered  — the recovery made progress and the task continues.
+ *   escalating — the ordinary allowance is spent and the bounded
+ *                autonomous escalation continues the task.
+ *
+ * Every state is NON-TERMINAL: the task keeps running, so the projection
+ * must never read as a completion or a failure.
+ */
+export type OutputLimitRecoveryStatus = "retrying" | "recovered" | "escalating"
+
+export interface OutputLimitRecoveryInfo {
+	status: OutputLimitRecoveryStatus
+	attempt?: number
+	maxRetries?: number
+}
+
+/**
+ * Extract the recovery state from a status notice's metadata.
+ *
+ * Returns undefined for anything that is not an output-limit recovery, so
+ * every other notice keeps its existing projection.
+ */
+export function parseOutputLimitRecoveryMetadata(
+	metadata: Record<string, unknown> | undefined,
+): OutputLimitRecoveryInfo | undefined {
+	if (!metadata || metadata.kind !== "max_tokens_recovery") {
+		return undefined
+	}
+	const attempt = asFiniteNumber(metadata.attempt)
+	const maxRetries = asFiniteNumber(metadata.maxRetries)
+	const phase = typeof metadata.phase === "string" ? metadata.phase : undefined
+	if (phase === "started") {
+		return { status: "retrying", attempt, maxRetries }
+	}
+	if (phase === "recovered") {
+		return { status: "recovered", attempt, maxRetries }
+	}
+	if (phase === "escalated") {
+		return { status: "escalating", attempt, maxRetries }
+	}
+	return undefined
+}
+
+/**
+ * Build the NON-TERMINAL status row that presents a recovery.
+ *
+ * The copy is the user-facing presentation of the recovery state; the
+ * runtime's internal prose never reaches the transcript.
+ */
+function buildOutputLimitRecoveryMessage(recovery: OutputLimitRecoveryInfo, ts: number): ClineMessage {
+	const ordinal = recovery.attempt ?? 0
+	const limit = recovery.maxRetries ?? 0
+	let text: string
+	if (recovery.status === "recovered") {
+		text = "Recovered · Continuing task"
+	} else if (recovery.status === "escalating") {
+		text = `Output limit reached · Continuing recovery ${ordinal}/${limit}`
+	} else {
+		text = `Output limit reached · Retrying ${ordinal}/${limit}`
+	}
+	return {
+		ts,
+		type: "say",
+		say: "info",
+		text,
+		partial: false,
+	}
+}
+
+/**
  * Status notices that are internal diagnostics with no user-facing copy — their
  * `message` is a slug, not prose. Only these are suppressed; an unlisted status
  * notice renders as an info row so it doesn't vanish silently. Keep in sync
@@ -2270,6 +2344,22 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 							? state.beginCompaction()
 							: (state.takeOpenCompactionTs() ?? state.nextTs())
 					messages.push(buildCompactionMessage(compaction, ts))
+					break
+				}
+				// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W4).
+				//
+				// A recoverable output-limit exhaustion is a NON-TERMINAL
+				// status: the task keeps running. It is projected as its
+				// own status row, so the runtime's internal prose never
+				// reaches the transcript.
+				//
+				// A recovery that is EXHAUSTED or otherwise unavailable is
+				// NOT projected here: it reaches the transcript as the
+				// runtime's terminal error, which is the only terminal
+				// presentation.
+				const recovery = parseOutputLimitRecoveryMetadata(event.metadata)
+				if (recovery) {
+					messages.push(buildOutputLimitRecoveryMessage(recovery, state.nextTs()))
 					break
 				}
 				if (INTERNAL_STATUS_NOTICES.has(event.message ?? "")) {

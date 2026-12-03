@@ -174,6 +174,7 @@ import {
 	TASK_CANCELLED_EVENT,
 	TASK_FIRST_CHUNK_RECEIVED_EVENT,
 	TASK_MAX_TOKENS_RECOVERY_EVENT,
+	TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT,
 	TASK_PROVIDER_REQUEST_STARTED_EVENT,
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
@@ -370,9 +371,18 @@ const MAX_TOKENS_EXHAUSTION_STREAK_LIMIT = 3;
  * recovery episode.
  */
 const MAX_EXHAUSTION_RECOVERY_CONTINUATIONS = 32;
-/** Nudge appended after an output-limit cut-off, asking for more concise output. */
+/**
+ * Nudge appended after an output-limit cut-off, asking for more concise output.
+ *
+ * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01: the recovery instruction continues
+ * from the COMMITTED task state and forbids repeating completed actions, so
+ * the continuation cannot replay work the transcript already records.
+ *
+ * The leading sentence is preserved verbatim: the existing witnesses
+ * recognise the runtime's own reminder by that stable prefix.
+ */
 const MAX_TOKENS_RECOVERY_NUDGE =
-	"Your previous response was cut off because it reached the model's output-token limit before finishing. Keep responses concise: take one small step at a time, avoid long explanations, and write large files or command output in smaller chunks across multiple tool calls.";
+	"Your previous response was cut off because it reached the model's output-token limit before finishing. Keep responses concise: take one small step at a time, avoid long explanations, and write large files or command output in smaller chunks across multiple tool calls. Continue from the existing task state: do not repeat actions that already completed, and take one small executable step now.";
 
 /**
  * How many times to retry a model turn that failed with a transient,
@@ -1693,6 +1703,23 @@ export class AgentRuntime {
 	private pendingRecoveryOutputOverride: number | undefined;
 	/** Consecutive output-limit cut-offs recovered this run; see MAX_TOKENS_RECOVERY_LIMIT. */
 	private maxTokensRecoveryCount = 0;
+	/**
+	 * ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2).
+	 *
+	 * The output-limit recovery attempt that is CURRENTLY OUTSTANDING — i.e.
+	 * the runtime injected the recovery nudge and the model has not yet had
+	 * the turn that answers it.
+	 *
+	 * It is RUN-SCOPED (a genuinely new run starts with none outstanding) and
+	 * it is spent by exactly ONE authoritative progress event: a finalized
+	 * round that made real progress. A tool-call fragment, a malformed
+	 * invocation or a repeated rejected call does NOT spend it.
+	 *
+	 * It exists so the runtime can report the OUTCOME of a recovery attempt
+	 * truthfully: an attempt that made progress is a recovery, and an attempt
+	 * that did not is not.
+	 */
+	private outstandingMaxTokensRecoveryAttempt = 0;
 	/** One automatic recovery attempt per run for max-tokens-truncated turns. */
 	private maxTokensRecoveryAttempted = false;
 	private initialization?: Promise<void>;
@@ -3017,11 +3044,23 @@ export class AgentRuntime {
 	 * information.
 	 */
 	private async evaluateExecutionStagnation(): Promise<void> {
-		const policy = this.config.executionStagnationPolicy;
-		if (!policy || policy.enabled === false) {
-			return;
-		}
+		// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2).
+		//
+		// THE CONSECUTIVE RECOVERY COUNTER'S RESET IS POLICY-INDEPENDENT.
+		//
+		// The reset of the consecutive output-exhaustion streak belongs to
+		// the OUTPUT-LIMIT RECOVERY authority, not to the stagnation policy.
+		// The predecessor computed it INSIDE the policy-gated body, so the
+		// streak was cleared only when an `executionStagnationPolicy` was
+		// configured — and a host that configures none (e.g. VS Code's
+		// PLAN mode) never cleared it at all, so the consecutive counter
+		// could not be reset by an authoritative progress event.
+		//
+		// The observation is computed ONCE, here, and reused below, so the
+		// logical round is still classified exactly once at its finalized
+		// boundary.
 		const observation = this.buildExecutionRoundObservation();
+		//
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 (AMENDMENT-01).
 		//
 		// THE FINALIZED EXECUTION-ROUND ACCOUNTING BOUNDARY.
@@ -3054,6 +3093,53 @@ export class AgentRuntime {
 			observation.productivity === "awaiting"
 		) {
 			this.maxTokensExhaustionStreak = 0;
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2): the OUTSTANDING
+			// recovery attempt is spent by exactly ONE authoritative progress
+			// event, and its OUTCOME is reported here.
+			//
+			// The notice is RUNTIME-OWNED and non-terminal: it says the
+			// task CONTINUES, and it never asserts a completion verdict.
+			//
+			// Only a genuinely PRODUCTIVE round spends the attempt. A
+			// tool-call fragment, a malformed invocation, a rejected call, a
+			// read-only inspection and a failed experiment all leave the
+			// attempt outstanding, so an attempt that produced no progress
+			// is never reported as a recovery.
+			if (this.outstandingMaxTokensRecoveryAttempt > 0) {
+				const attempt = this.outstandingMaxTokensRecoveryAttempt;
+				this.outstandingMaxTokensRecoveryAttempt = 0;
+				// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the attempt's
+				// OUTCOME is reported to the same accounting authority that
+				// received its admission, with the conserved usage/cost.
+				this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
+					phase: "recovered",
+					recoveryAttempt: attempt,
+					recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
+					recoveryAdmission: "admitted",
+					recoveryOutcome: "recovered",
+					terminationReason: "max-tokens",
+					inputTokens: this.state.usage.inputTokens,
+					outputTokens: this.state.usage.outputTokens,
+					totalCost: this.state.usage.totalCost,
+				});
+				await this.emit({
+					type: "status-notice",
+					snapshot: this.snapshot(),
+					message: `recovered from the output-token limit — continuing the task (attempt ${attempt}/${MAX_TOKENS_RECOVERY_LIMIT})`,
+					metadata: {
+						kind: "max_tokens_recovery",
+						reason: "max_tokens_recovery_recovered",
+						phase: "recovered",
+						iteration: this.state.iteration,
+						attempt,
+						maxRetries: MAX_TOKENS_RECOVERY_LIMIT,
+					},
+				});
+			}
+		}
+		const policy = this.config.executionStagnationPolicy;
+		if (!policy || policy.enabled === false) {
+			return;
 		}
 		this.executionStagnation = foldExecutionRound(
 			this.executionStagnation,
@@ -4601,6 +4687,12 @@ export class AgentRuntime {
 		this.pendingHookContexts = [];
 		this.maxTokensRecoveryCount = 0;
 		this.maxTokensRecoveryAttempted = false;
+		// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2): the outstanding
+		// recovery attempt is RUN-SCOPED, exactly like every other recovery
+		// resource. A genuinely NEW externally initiated run starts with no
+		// attempt outstanding; an internal continuation of the same recovery
+		// episode never does.
+		this.outstandingMaxTokensRecoveryAttempt = 0;
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 CORRECTION-01:
 		// the CONSECUTIVE exhaustion streak, the finite exhaustion-driven
 		// continuation ceiling and the one-shot recovery-only generation
@@ -5548,6 +5640,19 @@ export class AgentRuntime {
 		// recovery continuation. Cancellation outranks every continuation
 		// authority, including an available ordinary reminder.
 		if (this.abortController?.signal.aborted) {
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the recovery was
+			// REFUSED — cancellation outranks every continuation authority.
+			this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
+				phase: "refused",
+				recoveryAttempt: this.maxTokensRecoveryCount,
+				recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
+				recoveryAdmission: "refused",
+				recoveryOutcome: "cancelled",
+				terminationReason: "max-tokens",
+				inputTokens: this.state.usage.inputTokens,
+				outputTokens: this.state.usage.outputTokens,
+				totalCost: this.state.usage.totalCost,
+			});
 			return false;
 		}
 		// THE DEFENSIVE CEILING is necessary but NOT sufficient: it bounds the
@@ -5556,6 +5661,20 @@ export class AgentRuntime {
 			this.exhaustionRecoveryContinuations >=
 			MAX_EXHAUSTION_RECOVERY_CONTINUATIONS
 		) {
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3): the recovery is
+			// EXHAUSTED — the bounded budget is spent, so no further
+			// recovery round is authorised.
+			this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
+				phase: "refused",
+				recoveryAttempt: this.maxTokensRecoveryCount,
+				recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
+				recoveryAdmission: "refused",
+				recoveryOutcome: "exhausted",
+				terminationReason: "max-tokens",
+				inputTokens: this.state.usage.inputTokens,
+				outputTokens: this.state.usage.outputTokens,
+				totalCost: this.state.usage.totalCost,
+			});
 			return false;
 		}
 		// The ORDINARY conciseness reminder. Its allowance is finite and
@@ -5565,6 +5684,28 @@ export class AgentRuntime {
 		if (this.maxTokensRecoveryCount < MAX_TOKENS_RECOVERY_LIMIT) {
 			this.maxTokensRecoveryCount += 1;
 			this.exhaustionRecoveryContinuations += 1;
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W3).
+			//
+			// The recovery round is REPORTED to the existing accounting
+			// authority, so it is visible to the same telemetry that
+			// already reports the compaction-based recovery.
+			//
+			// The report carries the recovery ORDINAL and LIMIT, the
+			// ADMISSION decision, the NORMALIZED termination reason, and
+			// the usage/cost CONSERVED so far — so a recovery round is
+			// never silently absent from the accounting, and the provider
+			// attempt, the runtime round and the charged round stay
+			// distinguishable.
+			this.captureTaskLifecycle(TASK_MAX_TOKENS_RECOVERY_NUDGE_EVENT, {
+				phase: "started",
+				recoveryAttempt: this.maxTokensRecoveryCount,
+				recoveryLimit: MAX_TOKENS_RECOVERY_LIMIT,
+				recoveryAdmission: "admitted",
+				terminationReason: "max-tokens",
+				inputTokens: this.state.usage.inputTokens,
+				outputTokens: this.state.usage.outputTokens,
+				totalCost: this.state.usage.totalCost,
+			});
 			await this.emit({
 				type: "status-notice",
 				snapshot: this.snapshot(),
@@ -5578,7 +5719,35 @@ export class AgentRuntime {
 					maxRetries: MAX_TOKENS_RECOVERY_LIMIT,
 				},
 			});
-			await this.addUserReminderMessage(MAX_TOKENS_RECOVERY_NUDGE);
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2).
+			//
+			// The recovery context is a RUNTIME-OWNED message, not an
+			// operator-authored turn. It is transported as a `user`-ROLE
+			// message because that is the role the provider transport
+			// accepts, so its PROVENANCE is what distinguishes it from a
+			// real user turn — exactly like the runtime's own R1
+			// corrective instruction and its completion reminder.
+			//
+			// Without this stamp the runtime's own advisory is
+			// indistinguishable from a user instruction: the R2
+			// user-constraint collection would read the runtime's advisory
+			// as USER authority, and the hosts would project it as an
+			// operator-authored user bubble.
+			//
+			// `kind: "recovery_notice"` is the ESTABLISHED convention for a
+			// runtime recovery notice (see `getUserRunSpan` and the
+			// checkpoint run counter): it contributes no user run span and
+			// does not advance the checkpoint run numbering.
+			await this.addUserReminderMessage(MAX_TOKENS_RECOVERY_NUDGE, {
+				displayRole: "system",
+				runtimeAuthority: "max_tokens_recovery",
+				kind: "recovery_notice",
+			});
+			// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2): the attempt is now
+			// OUTSTANDING. It is spent by exactly ONE authoritative progress
+			// event (see `evaluateExecutionStagnation`), so the runtime can
+			// report the attempt's OUTCOME truthfully.
+			this.outstandingMaxTokensRecoveryAttempt = this.maxTokensRecoveryCount;
 			return true;
 		}
 
