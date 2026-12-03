@@ -180,8 +180,8 @@ No assertion-level regression was introduced by this ACT's production changes.
 
 | Field | Value |
 |---|---|
-| SUBJECT_HEAD | see §9 (the commit that carries this ACT's production and witness delta) |
-| SUBJECT_TREE | see §9 |
+| SUBJECT_HEAD | `5798e1e260491782428ac75dfe8a8d1d3e01fdf1` (the commit that carries this ACT's production and witness delta) |
+| SUBJECT_TREE | `b0450e466cc39441886bcd8ad06a5755e37c4edb` |
 | PRODUCTION FILES | `sdk/packages/shared/src/agents/recovery/types.ts`, `sdk/packages/core/src/extensions/tools/definitions.ts`, `sdk/packages/agents/src/agent-runtime.ts`, `apps/vscode/src/sdk/background-notify-coordinator.ts`, `apps/vscode/src/sdk/vscode-run-commands-tool.ts`, `apps/vscode/src/sdk/completion-incident-bundle-runtime.ts` |
 | WITNESS FILES | `apps/vscode/src/sdk/__tests__/observation-capacity-correction01.{runtime,settlement,p1,discriminators}.test.ts`, `apps/vscode/src/sdk/__tests__/observation-capacity-{conservation01,conservation01.red,recovery01,stress01}.test.ts` |
 | CONFIG | `apps/vscode/tsconfig.json` (excludes the two SDK-source-importing witnesses from the base typecheck, the established pattern) |
