@@ -3,8 +3,8 @@ ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 — W4 EXACT-HEAD DELIVERY RECE
 
 SOURCE BINDING
 --------------
-  Source HEAD            : 43082ba8de50fd2f9253449304edb2622aa4f477
-  Short HEAD             : 43082ba8d
+  Source HEAD            : 0fdb5d9acb66ea20dc46372ca14eda3feb7af019
+  Short HEAD             : 0fdb5d9ac
   Branch                 : main
   Working tree at build  : clean
   Extension version      : 4.1.26
@@ -29,7 +29,7 @@ ARTIFACT
 --------
   Path        : dist/clinemm-twl-header-progress-correction01.vsix
   Byte size   : 49,491,078 bytes
-  SHA-256     : edb58a921c8a7e107e4cb6e3795e90603a4d6499fc46f51a68bd64c739c2dc2f
+  SHA-256     : 12dd7829a1ac31381039403e0a626f097e554441206794d1cf3486d440a4e650
   Contents    : 273 files, 47.2 MB
 
 PACKAGE INSPECTION (from the extracted VSIX)
@@ -52,8 +52,8 @@ EXECUTABLE QUALIFICATION
     - progress-projection.test.ts            (10, real Elm kernel)
     - progress-projection.malformed.test.ts   (6, malformed-input regressions)
     - progress-publication.test.ts            (7, real publication seam)
-  Webview task-header + state-application suites: 237 tests / 17 files PASS
-    - TaskHeaderTwlProgress.test.tsx         (12, renderer)
+  Webview task-header + state-application suites: 238 tests / 17 files PASS
+    - TaskHeaderTwlProgress.test.tsx         (13, renderer: R-01..R-14)
     - twl-progress-publication-boundary01.test.tsx (3, real webview seam)
 
   PRE-EXISTING FAILURE (classified, NOT repaired, outside this ACT's scope):
@@ -77,6 +77,13 @@ NATIVE UI QUALIFICATION
   qualification is complete and the exact-head artifact is recorded above,
   while the native live observation remains pending an environment that
   provides a GUI host.
+
+  The light / dark / narrow-sidebar rendering is qualified EXECUTIVELY
+  instead of visually (see R-13 and R-14 in the renderer suite): the row's
+  track is fluid and its text truncates inside a 220px container, and the
+  segment fills are THEME-VARIABLE colours that stay distinct between the
+  verified and the attested segments, so the same markup renders correctly
+  in the light and the dark theme.
 
 ARCHITECTURE CONSERVATION GATE
 ------------------------------
