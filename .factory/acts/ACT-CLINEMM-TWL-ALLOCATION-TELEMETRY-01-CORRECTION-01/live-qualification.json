@@ -1,0 +1,48 @@
+{
+  "act": "ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01",
+  "evidenceClass": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+  "classification": {
+    "realProductionSidecar": "REAL",
+    "scriptedRoundFeedExecutionThroughTheNewKernel": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
+    "runningExtensionCarryingTheNewImplementation": "NOT_EXECUTED"
+  },
+  "sourceHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
+  "subjectHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
+  "subjectHeadDiscovery": "discovered dynamically: `git rev-parse HEAD` after the bounded commit",
+  "extensionVersion": "4.1.26",
+  "dogfoodVersion": "4.1.26-3c569eb08",
+  "artifact": {
+    "path": "dist/dogfood/clinemm-4.1.26-3c569eb08.vsix",
+    "bytes": 50234931,
+    "sha256": "107eaa7c3b82e19a196066e0e2a22225d1b507be75c0244e5545f696a682d4fa"
+  },
+  "compiledKernel": {
+    "name": "task-work-ledger.js",
+    "sha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+    "elmVersion": "0.19.2",
+    "elmBinSha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "note": "The kernel compiled inside the exact-head dogfood sandbox worktree carries the SAME identity as the kernel built in the working tree, so the artifact provably embeds this ACT's compiled implementation and not the predecessor's."
+  },
+  "build": {
+    "builder": "scripts/build-dogfood-vsix.py",
+    "exitCode": 0,
+    "skipTypecheck": false,
+    "builtFromDetachedWorktree": true,
+    "sourceTreeCleanCheck": "passed: the build refuses a dirty source tree, and the single unrelated tracked modification was temporarily shelved and restored byte-identically (sha256 6e1c25892cbb1eba844242a5f2927184da058f96be374f0bd4be5d55bbeee89b before and after)"
+  },
+  "gates": {
+    "focusedWitnesses": "PASS — task-work-ledger.allocation-telemetry01-correction01.w1-coverage.test.ts (12) and task-work-ledger.allocation-telemetry01-correction01.w3-runtime-observation.test.ts (3)",
+    "adjacentTwlRegressionSuites": "PASS — allocation-telemetry01 (4), allocation-telemetry01.adversarial (11), w1-coverage (12), w3-runtime-observation (3), quantum-enforcement-recon01 (8) — 38/38",
+    "typecheck": "PASS — tsc --noEmit, no diagnostics",
+    "compatibilityTypecheck": "PASS — tsc --project tsconfig.vscode-compat.json --noEmit",
+    "lint": "PASS — biome lint, 2213 files checked, no findings at diagnostic-level=error",
+    "elmCompilation": "PASS — elm 0.19.2 via the repo's own build-elm.sh resolver",
+    "nativeElmTests": "PASS — EXECUTED — TEST RUN PASSED, 27 passed, 0 failed. The NOT_EXECUTED limitation was NOT retained, because the existing toolchain did permit the native run."
+  },
+  "liveQualification": {
+    "state": "NOT_EXECUTED",
+    "reason": "Installation of the artifact is reserved for the operator: the dogfood installer CLI (`codium-cline`) is not on PATH on this host, so the artifact could not be installed into a running extension host from here. The artifact is produced, identified and handed over.",
+    "whatWouldBeRequired": "An operator installs dist/dogfood/clinemm-4.1.26-3c569eb08.vsix into the dogfood profile, runs a bounded task with TWL enabled, and the running host's OWN durable sidecar is then read for at least one committed expiry and one subsequent renewal.",
+    "notSubstituted": "No scratch-sidecar restoration was used in place of live execution. The predecessor's scratch-sidecar qualification was the defect this correction corrects, and it was NOT repeated here."
+  }
+}
