@@ -1,0 +1,73 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 — W2 CLOSURE RECEIPT
+
+THE ACTUAL QUALIFIED SOURCE IDENTITY
+
+  The qualified source is the single commit below, on branch main:
+
+    c6ee4af3339325eeb055e5b6060706a1d28b3a87
+      fix(diagnostics): durable identity discriminator, five bounded P1 corrections
+      - the production correction: the ONE index-aware artifact validation boundary
+        reused across every durable reader (the residual P0), and the five bounded
+        P1 corrections (trim projection conservation, the legacy manual partial seal
+        kept separate from the automatic live join, the remaining non-destructive
+        trace dumps exposed, the combined manual/automatic retention contract, and the
+        asynchronous benchmark reporting the actual per-operation duration); the
+        RED/GREEN witnesses; the evidence receipts; the ledger correction.
+
+  The gates were run against this source:
+
+    - the targeted suites: 13 files, 116 tests, 0 failed
+        (the new P0 RED/GREEN discriminator, the W2/W3/W4/W5/W6/W7 correction suites,
+         and the affected automatic incident regression suites)
+    - typecheck: bunx tsc --noEmit, exit 0
+    - lint: biome lint over every changed file, no error
+    - ledger: leamas ledger validate, PASSED
+
+  The working tree was clean at the commit and the suite was re-run against the
+  COMMITTED tree after the commit (13 files, 116 tests, 0 failed).
+
+CORRECTION OF THE CORR01 RED EVIDENCE LOCATOR
+
+  The CORR01 RED evidence locator pointed at the PREDECESSOR RED receipt
+  (w1-red-counterexamples-receipt.txt), not at this correction own witness or receipt.
+  It was corrected NATIVELY, with the ledger CLI and no hand edit of the canonical
+  records:
+
+    - the stale criterion association was withdrawn
+      (leamas ledger evidence withdraw --id TEL02-CORR01-EVID-RED ... --expect-revision 17),
+      which conserves the withdrawn criterion in history;
+
+    - the locator was re-bound to THIS correction own RED receipt with its measured
+      identity (leamas ledger evidence add --id TEL02-CORR01-EVID-RED-IDENTITY ... --sha256
+      2c89cb039adbb3708ccc9de4e3b3da7f9b73438c2a7b95eb3d357d1fcb59b921 --byte-size 2556),
+      bound to the same criterion T08 on the same TEL-02 item, now quality verified.
+
+  The corrected locator is:
+    .factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w0-identity-red-receipt.txt
+  which names the witness that produced it:
+    apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts
+
+  The historical TEL-02 receipts under .factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/
+  remain HISTORICAL and were NOT rewritten.
+
+COMMIT SCOPE
+
+  Only the authorized TEL-02 correction changes are committed. The unrelated tracked
+  change to
+    .factory/evidence/act-seatbelt-yolo-approval-friction-recon01/inventory.summary.md
+  (a REGENERATED Seatbelt inventory TIMESTAMP for a different ACT) is NOT part of this
+  commit: git show --stat HEAD contains no Seatbelt path and the file has no pending
+  modification against HEAD, so it was preserved outside the commit.
+
+NO VSIX
+
+  No VSIX was built, packaged or installed. Packaging and the native UI qualification
+  remain delegated to the operator. The next useful evidence must come from the actual
+  dogfood runtime.
+
+TERMINAL DISPOSITION
+
+  FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING
+
+  The durable identity discriminator passes after the repair, so operator packaging is
+  authorized immediately.
