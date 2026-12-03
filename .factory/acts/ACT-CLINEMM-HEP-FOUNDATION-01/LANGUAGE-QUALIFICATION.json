@@ -1305,18 +1305,18 @@
         "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
         "coldInitialization": {
           "count": 10,
-          "medianMs": 102.387,
-          "p95Ms": 228.352
+          "medianMs": 91.902,
+          "p95Ms": 116.704
         },
         "compile": {
           "count": 25,
-          "medianMs": 0.095,
-          "p95Ms": 0.449
+          "medianMs": 0.048,
+          "p95Ms": 0.335
         },
         "evaluation": {
           "count": 25,
-          "medianMs": 0.076,
-          "p95Ms": 0.149
+          "medianMs": 0.042,
+          "p95Ms": 0.079
         }
       },
       {
@@ -1328,18 +1328,18 @@
         "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
         "coldInitialization": {
           "count": 10,
-          "medianMs": 100.956,
-          "p95Ms": 114.133
+          "medianMs": 109.211,
+          "p95Ms": 120.408
         },
         "compile": {
           "count": 25,
-          "medianMs": 5.744,
-          "p95Ms": 7.205
+          "medianMs": 6.201,
+          "p95Ms": 11.657
         },
         "evaluation": {
           "count": 25,
-          "medianMs": 5.115,
-          "p95Ms": 7.51
+          "medianMs": 6.022,
+          "p95Ms": 6.559
         }
       },
       {
@@ -1351,18 +1351,18 @@
         "policyDigestSha256": "9fedcc7b17088a190376edd279c53f383473f24be8183f1d0b859d70752bd1a2",
         "coldInitialization": {
           "count": 10,
-          "medianMs": 158.251,
-          "p95Ms": 174.544
+          "medianMs": 125.447,
+          "p95Ms": 138.187
         },
         "compile": {
           "count": 25,
-          "medianMs": 10.962,
-          "p95Ms": 13.234
+          "medianMs": 9.482,
+          "p95Ms": 11.219
         },
         "evaluation": {
           "count": 25,
-          "medianMs": 12.8,
-          "p95Ms": 15.065
+          "medianMs": 9.837,
+          "p95Ms": 13.214
         }
       },
       {
@@ -1374,18 +1374,18 @@
         "policyDigestSha256": "3c9d7f563689495a3ffc2a27de5d1c41502da6c3b404a625fb67a2e911343b74",
         "coldInitialization": {
           "count": 10,
-          "medianMs": 264.39,
-          "p95Ms": 568.66
+          "medianMs": 237.945,
+          "p95Ms": 297.128
         },
         "compile": {
           "count": 25,
-          "medianMs": 49.363,
-          "p95Ms": 67.548
+          "medianMs": 40.084,
+          "p95Ms": 44.065
         },
         "evaluation": {
           "count": 25,
-          "medianMs": 38.072,
-          "p95Ms": 45.788
+          "medianMs": 41.09,
+          "p95Ms": 56.835
         }
       }
     ],
@@ -1425,7 +1425,7 @@
       "selectionRationale": [
         "All twenty mandatory safety properties pass for CEL under BOTH implementations (S01-S20, 4 candidates, 80 witnesses).",
         "CEL exposes no import mechanism and no host identifiers: an escape attempt is refused by the language's own surface (native_language_guarantee), the strongest guarantee layer in the taxonomy.",
-        "CEL is the fastest candidate on every measured axis: evaluation median 0.076ms in-process, cold initialization median 102.387ms.",
+        "CEL is the fastest candidate on every measured axis: evaluation median 0.042ms in-process, cold initialization median 91.902ms.",
         "CEL has the smallest packaging footprint: cel-js is 124 KiB of pure MIT-licensed JavaScript with no native binary and no subprocess."
       ],
       "rejectedCandidates": [
@@ -1438,7 +1438,7 @@
         {
           "candidate": "CUE",
           "implementation": "cue-lang 0.4.1 (CLI v0.18.0)",
-          "decisiveReason": "No mandatory safety failure, but it loses the comparative criteria: the capability boundary is an evaluator_implementation_guarantee rather than a language guarantee, evaluation is ~168.4x slower than in-process CEL (12.8ms vs 0.076ms median), and packaging requires a 35 MB native binary.",
+          "decisiveReason": "No mandatory safety failure, but it loses the comparative criteria: the capability boundary is an evaluator_implementation_guarantee rather than a language guarantee, evaluation is ~234.2x slower than in-process CEL (9.837ms vs 0.042ms median), and packaging requires a 35 MB native binary.",
           "alsoObserved": "No if-expression or ternary, no sort/min/max builtins, no string methods, and a policy is a VALUE unified with data rather than a function.",
           "independentArchitecturalValue": "Retain CUE for declarative manifests and constraint contracts, where unification is the desired property. It is not selected as the runtime policy language."
         }

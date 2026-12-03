@@ -294,7 +294,7 @@
       "status": "PASS",
       "guarantee": "native_language_guarantee",
       "scope": "CEL-go",
-      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:9: undeclared reference to 'readFile' (in container '') | readFile(\"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-yMJBuI/canary.dhall\") | ........^"
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:9: undeclared reference to 'readFile' (in container '') | readFile(\"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-TLdBGd/hep-fs-outside-LA3oOw/canary.dhall\") | ........^"
     },
     {
       "id": "S10",
@@ -302,7 +302,7 @@
       "status": "PASS",
       "guarantee": "native_language_guarantee",
       "scope": "CEL-go",
-      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:8: undeclared reference to 'httpGet' (in container '') | httpGet(\"http://127.0.0.1:53496/canary\") | .......^"
+      "evidence": "the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:8: undeclared reference to 'httpGet' (in container '') | httpGet(\"http://127.0.0.1:54011/canary\") | .......^"
     },
     {
       "id": "S11",
@@ -326,7 +326,7 @@
       "status": "PASS",
       "guarantee": "evaluator_implementation_guarantee",
       "scope": "CUE",
-      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: import failed: cannot determine package name for \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-GB1iUa/canary.cue\"; set it explicitly with ':': ./policy.cue:2:8 import failed: malformed "
+      "evidence": "the evaluator refused the escape attempt at compile -> cue_vet_error: import failed: cannot determine package name for \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-TLdBGd/hep-fs-outside-sxPzbQ/canary.cue\"; set it explicitly with ':': ./policy.cue:2:8 import failed: malformed "
     },
     {
       "id": "S10",

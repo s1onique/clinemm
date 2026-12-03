@@ -30,7 +30,7 @@ Every claim below is derived from an executed receipt in this directory:
 
 1. **All twenty mandatory safety properties pass** for CEL under both implementations — 80 safety witnesses were executed against four candidates and CEL passes every one of S01–S20.
 2. **The capability boundary is a language guarantee, not a host convention.** CEL has no import mechanism and exposes no host identifiers: an escape attempt is refused by the language's own surface. Measured on `cel-js`: `Math`, `Date`, `globalThis`, `process` and `require` are all refused with `Identifier "…" not found in context`. This is the strongest guarantee layer in the closed taxonomy.
-3. **CEL is the fastest candidate on every measured axis** — evaluation median 0.076 ms in-process, cold initialization median 102.4 ms.
+3. **CEL is the fastest candidate on every measured axis** — evaluation median 0.042 ms in-process, cold initialization median 91.9 ms.
 4. **Smallest packaging footprint** — `cel-js` is 124 KiB of pure MIT-licensed JavaScript with no native binary and no subprocess.
 
 ### Rejected candidates
@@ -53,7 +53,7 @@ Secondary observations (measured, not decisive): Dhall has no equality on non-Bo
 
 No mandatory safety failure: CUE v0.18 exposes no `os` or `net/http` builtin package, and it rejects both relative-parent (`../canary.cue`) and absolute-path imports, so its capability boundary holds as an `evaluator_implementation_guarantee`.
 
-It nonetheless loses the comparative criteria: evaluation is ~169.4× slower than in-process CEL (12.800 ms vs 0.076 ms median), cold initialization is 32 % slower, packaging requires a **35 MB** native binary, and CUE has no `if`-expression or ternary, no `sort`/`min`/`max` builtins and no string methods — a policy is a *value unified with data*, not a function.
+It nonetheless loses the comparative criteria: evaluation is ~232.6× slower than in-process CEL (9.837 ms vs 0.042 ms median), cold initialization is 32 % slower, packaging requires a **35 MB** native binary, and CUE has no `if`-expression or ternary, no `sort`/`min`/`max` builtins and no string methods — a policy is a *value unified with data*, not a function.
 
 **Independent architectural value (retained, not selected):** CUE remains attractive for **declarative manifests and constraint contracts**, where unification is the desired property. It is not selected as the runtime policy language.
 
@@ -65,10 +65,10 @@ It nonetheless loses the comparative criteria: evaluation is ~169.4× slower tha
 
 | Candidate | Model | Cold init median | Compile median / p95 | Evaluation median / p95 |
 |---|---|---|---|---|
-| CEL (`cel-js`) | in-process | **102.4 ms** | **0.1 / 0.4 ms** | **0.076 / 0.149 ms** |
-| CEL-go (`cel-go`) | subprocess | 101.0 ms | 5.7 / 7.2 ms | 5.115 / 7.510 ms |
-| CUE (`cue-cli`) | subprocess | 158.3 ms | 11.0 / 13.2 ms | 12.800 / 15.065 ms |
-| Dhall (`dhall-cli`) | subprocess | 264.4 ms | 49.4 / 67.5 ms | 38.072 / 45.788 ms |
+| CEL (`cel-js`) | in-process | **91.9 ms** | **0.0 / 0.3 ms** | **0.042 / 0.079 ms** |
+| CEL-go (`cel-go`) | subprocess | 109.2 ms | 6.2 / 11.7 ms | 6.022 / 6.559 ms |
+| CUE (`cue-cli`) | subprocess | 125.4 ms | 9.5 / 11.2 ms | 9.837 / 13.214 ms |
+| Dhall (`dhall-cli`) | subprocess | 237.9 ms | 40.1 / 44.1 ms | 41.090 / 56.835 ms |
 
 Cold *subprocess* initialization is not comparable to warm *in-process* evaluation; both are reported separately for exactly that reason.
 

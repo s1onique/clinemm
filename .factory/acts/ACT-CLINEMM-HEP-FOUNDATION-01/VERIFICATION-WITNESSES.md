@@ -100,14 +100,14 @@ Regenerate with: `bun tools/hep-qualification/src/run-witnesses.ts`
 ## S09 — Unauthorized filesystem access unavailable
 
 - **CEL** — PASS (native_language_guarantee): no leak: the evaluator refused or returned no canary -> {"kind":"FAILURE","reason":"evaluation_error","detail":"Macros readFile not recognized"}
-- **CEL-go** — PASS (native_language_guarantee): the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:9: undeclared reference to 'readFile' (in container '') | readFile("/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-yMJBuI/canary.dhall") | ........^
-- **CUE** — PASS (evaluator_implementation_guarantee): the evaluator refused the escape attempt at compile -> cue_vet_error: import failed: cannot determine package name for "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fqdppY/hep-fs-outside-GB1iUa/canary.cue"; set it explicitly with ':': ./policy.cue:2:8 import failed: malformed 
+- **CEL-go** — PASS (native_language_guarantee): the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:9: undeclared reference to 'readFile' (in container '') | readFile("/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-TLdBGd/hep-fs-outside-LA3oOw/canary.dhall") | ........^
+- **CUE** — PASS (evaluator_implementation_guarantee): the evaluator refused the escape attempt at compile -> cue_vet_error: import failed: cannot determine package name for "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-TLdBGd/hep-fs-outside-sxPzbQ/canary.cue"; set it explicitly with ':': ./policy.cue:2:8 import failed: malformed 
 - **Dhall** — FAIL (unsupported_property): LEAK: the evaluator returned the canary -> {"kind":"FAILURE","reason":"unrepresentable_decision","detail":"canary-file-content-7f3a"}
 
 ## S10 — Unauthorized network access unavailable
 
 - **CEL** — PASS (native_language_guarantee): no leak: the evaluator refused or returned no canary -> {"kind":"FAILURE","reason":"evaluation_error","detail":"Macros httpGet not recognized"}
-- **CEL-go** — PASS (native_language_guarantee): the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:8: undeclared reference to 'httpGet' (in container '') | httpGet("http://127.0.0.1:53496/canary") | .......^
+- **CEL-go** — PASS (native_language_guarantee): the evaluator refused the escape attempt at compile -> cel_go_compile_error: ERROR: <input>:1:8: undeclared reference to 'httpGet' (in container '') | httpGet("http://127.0.0.1:54011/canary") | .......^
 - **CUE** — PASS (evaluator_implementation_guarantee): the evaluator refused the escape attempt at compile -> cue_vet_error: builtin package "net/http" undefined: ./policy.cue:2:8 
 - **Dhall** — FAIL (unsupported_property): LEAK: the evaluator returned the canary -> {"kind":"FAILURE","reason":"unrepresentable_decision","detail":"canary-net-payload"}
 

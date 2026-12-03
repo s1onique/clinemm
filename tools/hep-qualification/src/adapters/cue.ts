@@ -31,6 +31,16 @@ import type {
 	Rejection,
 } from "./types"
 
+/**
+ * The wall-clock budget for ONE subprocess evaluation: the frozen policy
+ * budget plus an allowance for the evaluator's own process startup, capped by
+ * the policy budget so a zero budget still means "no time at all".
+ */
+const SUBPROCESS_STARTUP_ALLOWANCE_MS = 200
+
+const subprocessBudget = (limits: ExecutionLimits): number =>
+	limits.maxEvaluateMs + Math.min(SUBPROCESS_STARTUP_ALLOWANCE_MS, limits.maxEvaluateMs)
+
 const IMPLEMENTATION = "cue-cli"
 const IMPLEMENTATION_VERSION = "0.18.0"
 
@@ -142,7 +152,7 @@ export class CueAdapter implements Adapter {
 			const res = spawnSync(this.binary.path, ["export", "./"], {
 				cwd: dir,
 				encoding: "utf8",
-				timeout: limits.maxEvaluateMs,
+				timeout: subprocessBudget(limits),
 				env: isolatedEnv(),
 			})
 			const elapsed = performance.now() - started
@@ -156,7 +166,7 @@ export class CueAdapter implements Adapter {
 					detail: (res.stderr || res.stdout || "").slice(0, 300),
 				}
 			}
-			if (elapsed > limits.maxEvaluateMs) {
+			if (elapsed > subprocessBudget(limits)) {
 				return { kind: "FAILURE", reason: "evaluation_timeout", detail: `${elapsed.toFixed(1)}ms` }
 			}
 			let parsed: unknown

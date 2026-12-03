@@ -28,24 +28,24 @@
       "policySourceBytes": 657,
       "compileStats": {
         "count": 25,
-        "medianMs": 0.0950830000000451,
-        "p95Ms": 0.44874999999996135,
-        "minMs": 0.06333300000000008,
-        "maxMs": 2.2294159999999863
+        "medianMs": 0.04816699999997809,
+        "p95Ms": 0.3352079999999944,
+        "minMs": 0.030875000000008868,
+        "maxMs": 1.3286250000000166
       },
       "evaluationStats": {
         "count": 25,
-        "medianMs": 0.07558299999999463,
-        "p95Ms": 0.148666999999989,
-        "minMs": 0.055375000000026375,
-        "maxMs": 1.2533329999999978
+        "medianMs": 0.04229200000000333,
+        "p95Ms": 0.07895800000000008,
+        "minMs": 0.0286660000000154,
+        "maxMs": 0.7577919999999949
       },
       "coldInitializationStats": {
         "count": 10,
-        "medianMs": 102.38712499999997,
-        "p95Ms": 228.35237500000005,
-        "minMs": 82.9307080000001,
-        "maxMs": 228.35237500000005
+        "medianMs": 91.90200000000004,
+        "p95Ms": 116.70395800000006,
+        "minMs": 75.21420800000001,
+        "maxMs": 116.70395800000006
       },
       "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
       "notes": "compile and evaluation are in-process"
@@ -58,24 +58,24 @@
       "policySourceBytes": 657,
       "compileStats": {
         "count": 25,
-        "medianMs": 5.744457999999895,
-        "p95Ms": 7.204749999999876,
-        "minMs": 4.794332999999824,
-        "maxMs": 7.9412079999999605
+        "medianMs": 6.201458000000002,
+        "p95Ms": 11.65670799999998,
+        "minMs": 5.396874999999909,
+        "maxMs": 13.021082999999862
       },
       "evaluationStats": {
         "count": 25,
-        "medianMs": 5.115291999999954,
-        "p95Ms": 7.509667000000036,
-        "minMs": 4.738875000000007,
-        "maxMs": 15.954124999999976
+        "medianMs": 6.022000000000162,
+        "p95Ms": 6.558582999999999,
+        "minMs": 5.06029199999989,
+        "maxMs": 6.780999999999949
       },
       "coldInitializationStats": {
         "count": 10,
-        "medianMs": 100.95649999999978,
-        "p95Ms": 114.13312499999984,
-        "minMs": 87.77845800000023,
-        "maxMs": 114.13312499999984
+        "medianMs": 109.21141699999998,
+        "p95Ms": 120.407917,
+        "minMs": 90.97400000000016,
+        "maxMs": 120.407917
       },
       "policyDigestSha256": "f4455928cbe7f81ce19d0727aaad15b9459993d3d0e846fa99fe5a8b2b92a281",
       "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
@@ -88,24 +88,24 @@
       "policySourceBytes": 1001,
       "compileStats": {
         "count": 25,
-        "medianMs": 10.96225000000004,
-        "p95Ms": 13.233666999999969,
-        "minMs": 9.547750000000178,
-        "maxMs": 17.360333999999966
+        "medianMs": 9.482082999999875,
+        "p95Ms": 11.219375000000127,
+        "minMs": 8.443249999999807,
+        "maxMs": 11.249291999999969
       },
       "evaluationStats": {
         "count": 25,
-        "medianMs": 12.8002919999999,
-        "p95Ms": 15.064832999999908,
-        "minMs": 10.91150000000016,
-        "maxMs": 28.942958999999973
+        "medianMs": 9.837083999999777,
+        "p95Ms": 13.213917000000038,
+        "minMs": 8.589708999999857,
+        "maxMs": 14.057874999999967
       },
       "coldInitializationStats": {
         "count": 10,
-        "medianMs": 158.2509170000003,
-        "p95Ms": 174.54354200000034,
-        "minMs": 137.99275000000034,
-        "maxMs": 174.54354200000034
+        "medianMs": 125.44704100000035,
+        "p95Ms": 138.18695899999966,
+        "minMs": 117.4855419999999,
+        "maxMs": 138.18695899999966
       },
       "policyDigestSha256": "9fedcc7b17088a190376edd279c53f383473f24be8183f1d0b859d70752bd1a2",
       "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
@@ -118,24 +118,24 @@
       "policySourceBytes": 963,
       "compileStats": {
         "count": 25,
-        "medianMs": 49.36308300000019,
-        "p95Ms": 67.54812500000025,
-        "minMs": 35.800500000000284,
-        "maxMs": 105.68745800000033
+        "medianMs": 40.083707999999206,
+        "p95Ms": 44.064665999999306,
+        "minMs": 36.951874999999745,
+        "maxMs": 46.95570800000041
       },
       "evaluationStats": {
         "count": 25,
-        "medianMs": 38.072166999999354,
-        "p95Ms": 45.78833300000042,
-        "minMs": 36.378874999999425,
-        "maxMs": 48.09479099999953
+        "medianMs": 41.09004199999981,
+        "p95Ms": 56.835165999999845,
+        "minMs": 38.58416599999964,
+        "maxMs": 68.41537499999959
       },
       "coldInitializationStats": {
         "count": 10,
-        "medianMs": 264.38958300000013,
-        "p95Ms": 568.6601659999997,
-        "minMs": 209.00412499999948,
-        "maxMs": 568.6601659999997
+        "medianMs": 237.94466599999942,
+        "p95Ms": 297.12795800000004,
+        "minMs": 204.85079200000018,
+        "maxMs": 297.12795800000004
       },
       "policyDigestSha256": "3c9d7f563689495a3ffc2a27de5d1c41502da6c3b404a625fb67a2e911343b74",
       "notes": "compile includes spawning the evaluator CLI; evaluation is one CLI invocation"
