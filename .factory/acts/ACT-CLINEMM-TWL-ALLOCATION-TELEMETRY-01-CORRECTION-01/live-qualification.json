@@ -6,15 +6,28 @@
     "scriptedRoundFeedExecutionThroughTheNewKernel": "SYNTHETIC_REAL / REAL_PRODUCTION_SEAM",
     "runningExtensionCarryingTheNewImplementation": "NOT_EXECUTED"
   },
-  "sourceHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
-  "subjectHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
+  "sourceHead": "868dc14e9a77f89328f697044e4d3c11fcb935e4",
+  "subjectHead": "868dc14e9a77f89328f697044e4d3c11fcb935e4",
   "subjectHeadDiscovery": "discovered dynamically: `git rev-parse HEAD` after the bounded commit",
   "extensionVersion": "4.1.26",
-  "dogfoodVersion": "4.1.26-3c569eb08",
+  "dogfoodVersion": "4.1.26-868dc14e9",
   "artifact": {
-    "path": "dist/dogfood/clinemm-4.1.26-3c569eb08.vsix",
-    "bytes": 50234931,
-    "sha256": "107eaa7c3b82e19a196066e0e2a22225d1b507be75c0244e5545f696a682d4fa"
+    "path": "dist/dogfood/clinemm-4.1.26-868dc14e9.vsix",
+    "bytes": 50235076,
+    "sha256": "15ba5f608bbfca617b7f211297119f21b012f945c7e199c99f43ec6372a1590e"
+  },
+  "p1ResidualFix": {
+    "finding": "The residual P1 from the C1 review: a charged round that expired its item's quantum was classified as an OWNERLESS round when the same identity was replayed while the ledger was ownerless again.",
+    "rootCause": "noteOwnerlessRuntimeRound classified by CURRENT ownership, so a replay of an already-CHARGED identity reported a charged execution as uncharged and made ownerlessRounds overlap the canonical charged-round accounting.",
+    "fix": "noteOwnerlessRuntimeRound now consults the committed chargedRoundIds of the live binding and does not classify an already-charged round identity as ownerless. Existing round identities are reused; no scheduling policy change and no second telemetry subsystem.",
+    "witness": "The EXISTING A4 witness was extended with the missing assertion that the already-charged boundary identity does not increase ownerlessRounds (and does not add an ownerless-round observation).",
+    "red": "REPRODUCED against the unmodified host: AssertionError: expected 1 to be +0.",
+    "green": "PASS after the fix; the full TWL scope passes 41 files / 401 tests, `tsc --noEmit` is clean and biome is clean.",
+    "commit": "868dc14e9a77f89328f697044e4d3c11fcb935e4"
+  },
+  "p2ResidualDisposition": {
+    "finding": "The installed-artifact witness hardcoded the subject HEAD and kernel SHA-256, so a later, CORRECT build with a different SHA would fail a permanent regression test.",
+    "disposition": "The EXACT artifact identity is now an OPT-IN pin (TWL_W5_EXPECT_SOURCE_HEAD / TWL_W5_EXPECT_KERNEL_SHA256). The ALWAYS-ON assertions are the ones that hold for ANY installed artifact: the provenance records a source HEAD, the shipped kernel matches its own installed sidecar, and the allocation boundary really commits an expiry and a renewal against that installed kernel."
   },
   "compiledKernel": {
     "name": "task-work-ledger.js",
@@ -43,12 +56,14 @@
     "state": "EXECUTED_AGAINST_THE_INSTALLED_ARTIFACT",
     "installedArtifact": {
       "extensionsDir": "/tmp/twl-live-exts",
-      "installedDirectory": "s1onique.clinemm-4.1.26-3c569eb08",
+      "installedDirectory": "s1onique.clinemm-4.1.26-868dc14e9",
       "installedBy": "/Applications/VSCodium.app/Contents/Resources/app/bin/codium --install-extension (the real installer)",
-      "buildProvenanceSourceHead": "3c569eb086e8365ee2e233599be05a723bf9f9e2",
+      "buildProvenanceSourceHead": "868dc14e9a77f89328f697044e4d3c11fcb935e4",
       "installedKernelPath": "runtime-assets/task-work-ledger.js",
       "installedKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
-      "installedKernelMatchesInstalledSidecar": true
+      "installedKernelMatchesInstalledSidecar": true,
+      "installedBundleSha256": "b3094b36ebaa5b21254c72d2b36b4071d25ef04aac117125e980e303270ab492",
+      "installedBundleMatchesProvenance": true
     },
     "execution": {
       "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts",

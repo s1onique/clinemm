@@ -45,6 +45,25 @@ const OBJECTIVE = "Qualify the installed artifact's allocation boundary end to e
 /** The extensions directory the artifact was installed into. */
 const EXT_DIR = process.env.TWL_W5_INSTALLED_EXT_DIR ?? "/tmp/twl-live-exts"
 
+/**
+ * The EXACT artifact this witness qualifies, as an OPT-IN pin.
+ *
+ * The witness is a FROZEN qualification witness: it names one specific
+ * artifact, so it can only assert the exact source HEAD and the exact
+ * kernel SHA-256 when the operator tells it which artifact that is. Making
+ * those assertions unconditional would make this a permanent regression test
+ * against artifacts that do not exist yet: a later build that is CORRECT but
+ * simply has a different SHA would fail here for no reason.
+ *
+ * So the exact identity is OPT-IN (set both variables to qualify a specific
+ * artifact) and the ALWAYS-ON assertions are the ones that hold for ANY
+ * installed artifact: the provenance records a source HEAD, the shipped
+ * kernel matches its own installed sidecar, and the allocation boundary
+ * really commits an expiry and a renewal against that installed kernel.
+ */
+const EXPECT_SOURCE_HEAD = process.env.TWL_W5_EXPECT_SOURCE_HEAD
+const EXPECT_KERNEL_SHA256 = process.env.TWL_W5_EXPECT_KERNEL_SHA256
+
 /** The ledger's frozen quantum: the eighth chargeable round is the boundary. */
 const QUANTUM_ROUNDS = 8
 
@@ -98,7 +117,13 @@ describe("W5 — the INSTALLED artifact's kernel commits an expiry and a renewal
 		async () => {
 			// ---- 1. the INSTALLED artifact is IDENTIFIED --------------------
 			const provenance = JSON.parse(readFileSync(join(INSTALLED as string, "build-provenance.json"), "utf-8"))
-			expect(provenance.sourceHead).toBe("3c569eb086e8365ee2e233599be05a723bf9f9e2")
+			// The installed artifact IDENTIFIES ITSELF: it always records the
+			// source HEAD it was built from.
+			expect(typeof provenance.sourceHead).toBe("string")
+			expect(provenance.sourceHead.length).toBe(40)
+			// The EXACT artifact identity is an OPT-IN pin: a later, correct
+			// build with a different HEAD must not fail this witness.
+			if (EXPECT_SOURCE_HEAD !== undefined) expect(provenance.sourceHead).toBe(EXPECT_SOURCE_HEAD)
 
 			// The kernel that ships INSIDE the installed artifact is the one
 			// this ACT corrected: its bytes match the installed sidecar.
@@ -106,7 +131,8 @@ describe("W5 — the INSTALLED artifact's kernel commits an expiry and a renewal
 			const installedKernelSha = createHash("sha256").update(installedKernelBytes).digest("hex")
 			const sidecarSha = readFileSync(`${INSTALLED_KERNEL as string}.sha256`, "utf-8").trim()
 			expect(installedKernelSha).toBe(sidecarSha)
-			expect(installedKernelSha).toBe("5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9")
+			// The EXACT kernel identity is likewise an OPT-IN pin.
+			if (EXPECT_KERNEL_SHA256 !== undefined) expect(installedKernelSha).toBe(EXPECT_KERNEL_SHA256)
 
 			// ---- 2. pin the PRODUCTION kernel path, exactly as the extension
 			// host does at activation (extension.ts pins

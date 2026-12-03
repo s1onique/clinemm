@@ -1,9 +1,10 @@
 672c3101df17209d3824af9d93f9805349973a69af964e6c53a837d1f0d76ba4  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/authority.md
 85054840f986900fcdff2496d68536312f68694662353c4a2abe0cf87cf98127  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/contract.md
 be2aeefb1d14a4a508add72670568be83e82b319b3e9a6f007824b78f55eae85  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/handoff-to-investigations.md
-68c2f545760c31c35348d1890b5eb0d930f0fc2ab65ba9edc7f82dc7c7fe50e7  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/live-qualification.json
-b26be48d8d29417f7ef59d211e42089c343c3fc4634fd4c5fa7cf69bfc76d2aa  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/terminal.md
+1932c7c3a4fc88f037f4a3df815c591b277955c0f9f27dfe350003611cfc9aef  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/live-qualification.json
+a31663e29ed80c6337809dd259a3ac806663b23bdc1178dc4c723b85d8f9a2b4  .factory/acts/ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01/terminal.md
 80e7dc34af070023db85697ce6f3b65f3c6753c28ffa4659c073d6def781cc85  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w1-coverage.test.ts
 eafd9c597be7bcb2bf46ce51d2908528ee74a48b12d9f55472329cbf2db60e82  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w3-runtime-observation.test.ts
-f211641e90005a75f0625425833daf5af4b0d6a29792bca4df3f10a25f62f131  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts
-a2704576d8fc4c717829cca4eb0350f5759d105e6237b253b60d3b1aad57ccc8  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01.adversarial.test.ts
+7f7bfe83be6c44c3469623b1dc0a0ea6a5bfab442294649b3dd8143d14ee3169  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w5-live-installed-artifact.test.ts
+b35028c13eafefcf56b274978269f5b450a423b6259b184f9bcbc4e5c0da2596  apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-telemetry01.adversarial.test.ts
+a32381d64c1db2c6745841a13f5f46181edc3930674fbe0a7f10d7de2778984c  apps/vscode/src/sdk/task-work-ledger/session-host.ts

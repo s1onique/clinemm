@@ -12,8 +12,8 @@ plainly below rather than worked around.
 installed by the real installer
 (`/Applications/VSCodium.app/Contents/Resources/app/bin/codium
 --install-extension`) into a real extensions directory, as
-`s1onique.clinemm-4.1.26-3c569eb08`, whose `build-provenance.json` records
-`sourceHead 3c569eb086e8365ee2e233599be05a723bf9f9e2`.
+`s1onique.clinemm-4.1.26-868dc14e9`, whose `build-provenance.json` records
+`sourceHead 868dc14e9a77f89328f697044e4d3c11fcb935e4`.
 
 The qualification then pinned the **PRODUCTION kernel path** — the exact seam
 `extension.ts` uses at activation — to the kernel that ships INSIDE the
@@ -65,12 +65,22 @@ run against it was executed and observed.
 
 | Fact | Value |
 |---|---|
-| Source HEAD | `3c569eb086e8365ee2e233599be05a723bf9f9e2` |
-| Extension version | `4.1.26` (dogfood version `4.1.26-3c569eb08`) |
-| Artifact path | `dist/dogfood/clinemm-4.1.26-3c569eb08.vsix` |
-| Byte size | `50234931` |
-| SHA-256 | `107eaa7c3b82e19a196066e0e2a22225d1b507be75c0244e5545f696a682d4fa` |
+| Source HEAD | `868dc14e9a77f89328f697044e4d3c11fcb935e4` |
+| Extension version | `4.1.26` (dogfood version `4.1.26-868dc14e9`) |
+| Artifact path | `dist/dogfood/clinemm-4.1.26-868dc14e9.vsix` |
+| Byte size | `50235076` |
+| SHA-256 | `15ba5f608bbfca617b7f211297119f21b012f945c7e199c99f43ec6372a1590e` |
 | Compiled kernel identity | `task-work-ledger.js` → `5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9` |
+| Installed bundle identity | `dist/extension.js` → `b3094b36ebaa5b21254c72d2b36b4071d25ef04aac117125e980e303270ab492` |
+
+**This artifact is the REBUILT one.** The C1 review closed the correction with
+one residual P1 (a charged round replayed while ownerless was misclassified as
+ownerless). The fix changed the TypeScript host, so — as the review requires
+("rebuild and record the new artifact identity before qualifying it") — the
+artifact was rebuilt from the fix commit and re-qualified. The COMPILED Elm
+kernel identity is UNCHANGED (`5af24ffa…bc1b9`): the correction-01
+implementation was already in the kernel, and the residual P1 lived entirely in
+the host's observation classification.
 
 SUBJECT_HEAD was discovered dynamically (`git rev-parse HEAD` after the
 bounded commit), not written down in advance. The artifact was built from a
@@ -144,6 +154,51 @@ as `window: "binding_lifetime"`, so a host-local counter can never be read as
 a task-lifetime count. The observations remain outside the canonical ledger
 state: never on the snapshot, never in the canonical counts, and never on the
 durable sidecar — so a host restart cannot recover them.
+
+### The C1 residual P1 — an already-charged round is never an ownerless round
+
+The C1 review closed the correction with one residual P1, and it is CLOSED
+here.
+
+**The finding.** An ownerless round is a round that executed while no item
+owned the quantum. Ownership is a property of the round's ORIGINAL execution,
+not of the ledger's state at the moment the round is REPLAYED. The host was
+classifying by CURRENT ownership, so replaying the eighth round — the one
+that was charged, committed and expired the quantum — after the expiry left
+the ledger ownerless, and that replay was classified as an OWNERLESS round.
+The published `ownerlessRounds` then reported an already-CHARGED execution as
+uncharged, and overlapped the canonical charged-round accounting.
+
+**The fix.** `noteOwnerlessRuntimeRound` now consults the COMMITTED
+`chargedRoundIds` of the live binding before classifying a round, so an
+already-charged round identity is never recorded as an ownerless round. This
+uses the EXISTING round identities — the very identity space the ledger
+charges rounds under — so **no scheduling policy changed and no second
+telemetry subsystem was introduced**.
+
+**The witness.** The EXISTING A4 witness was extended with the missing
+assertion: the already-charged boundary identity does not increase
+`ownerlessRounds` (and adds no ownerless-round observation).
+
+| Step | Result |
+|---|---|
+| RED — the new assertion against the UNMODIFIED host | **REPRODUCED**: `AssertionError: expected 1 to be +0` |
+| GREEN — the same assertion after the fix | **PASS** |
+| A4 adversarial suite | 11/11 |
+| W3 runtime-observation suite | 3/3 |
+| allocation-telemetry01 suite | 4/4 |
+| Full TWL scope (41 files) | 401/401 |
+| `tsc --noEmit` | clean |
+| biome | clean |
+
+**The P2 residue.** The installed-artifact witness hardcoded the subject HEAD
+and kernel SHA-256, which would make a later, CORRECT build with a different
+SHA fail a permanent regression test. The EXACT artifact identity is now an
+OPT-IN pin (`TWL_W5_EXPECT_SOURCE_HEAD` / `TWL_W5_EXPECT_KERNEL_SHA256`); the
+ALWAYS-ON assertions are the ones that hold for ANY installed artifact — the
+provenance records a source HEAD, the shipped kernel matches its own installed
+sidecar, and the allocation boundary really commits an expiry and a renewal
+against that installed kernel.
 
 ## 5. The predecessor's qualification classification, corrected
 
@@ -231,7 +286,7 @@ The one thing this correction could NOT establish on this substrate is a run
 of the installed artifact INSIDE a running VS Code GUI. On a host where
 Electron starts, the remaining step is:
 
-1. install `dist/dogfood/clinemm-4.1.26-3c569eb08.vsix` into the dogfood
+1. install `dist/dogfood/clinemm-4.1.26-868dc14e9.vsix` into the dogfood
    profile (the profile on this machine is on a read-only `protect` volume,
    so it must be a writable one);
 2. run a bounded task with TWL enabled that naturally lasts long enough to
@@ -276,7 +331,7 @@ and their captured results, not this file.** They are: the focused witnesses
 and the six adjacent TWL suites (39/39), `tsc --noEmit` clean, the
 compatibility typecheck clean, biome lint clean over 2213 files, the Elm
 kernel compiled under Elm 0.19.2, the native Elm tests executed and passing
-(27/27), the bounded commits `3c569eb08` / `59773e141` / `1ef697375`, the
+(27/27), the bounded commits `3c569eb08` / `59773e141` / `1ef697375` / `868dc14e9`, the
 dogfood artifact's identity, and the live qualification against the installed
 artifact. Every one of them is reproduced in this correction's records and in
 its SHA256SUMS manifest.
