@@ -1,0 +1,158 @@
+{
+  "act": "ACT-CLINEMM-HEP-TRUSTED-POLICY-HOST-01",
+  "phase": "W2",
+  "subject": "sdk/packages/policy-host (trusted admission)",
+  "trustClass": "operator-approved-policies-only",
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  },
+  "witnesses": [
+    {
+      "id": "W2-01",
+      "property": "an operator-approved policy is admitted",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the record was resolved and every bound identity matched",
+      "detail": {
+        "admitted": true,
+        "reason": null
+      }
+    },
+    {
+      "id": "W2-02",
+      "property": "a substituted policy source is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "no record matches the substituted bytes",
+      "detail": {
+        "admitted": false,
+        "reason": "no_admission_record"
+      }
+    },
+    {
+      "id": "W2-03",
+      "property": "a forged admission object supplied by a caller is not authority",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the host resolved the admission from the operator registry and found nothing for these bytes",
+      "detail": {
+        "admitted": false,
+        "reason": "no_admission_record",
+        "forgedRecordWasSelfConsistent": true,
+        "forgedRecordWasInRegistry": false
+      }
+    },
+    {
+      "id": "W2-04",
+      "property": "a policy admitted under a different contract revision is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the live contract revision differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "contract_mismatch"
+      }
+    },
+    {
+      "id": "W2-05",
+      "property": "an evaluator whose artefact closure differs is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the live closure digest differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "evaluator_artifact_mismatch"
+      }
+    },
+    {
+      "id": "W2-06",
+      "property": "a different evaluator implementation is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the live implementation differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "evaluator_implementation_mismatch"
+      }
+    },
+    {
+      "id": "W2-07",
+      "property": "a revoked admission is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the revoked record was refused",
+      "detail": {
+        "admitted": false,
+        "reason": "not_approved"
+      }
+    },
+    {
+      "id": "W2-08",
+      "property": "a record whose content was altered after approval is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the record's self-digest no longer matches its content",
+      "detail": {
+        "admitted": false,
+        "reason": "record_digest_mismatch"
+      }
+    },
+    {
+      "id": "W2-09",
+      "property": "an admission approved by an unrecognised authority is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the authority did not match the recognised operator",
+      "detail": {
+        "admitted": false,
+        "reason": "not_approved"
+      }
+    },
+    {
+      "id": "W2-10",
+      "property": "a different verifier identity is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the verifier identity differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "verifier_mismatch"
+      }
+    },
+    {
+      "id": "W2-11",
+      "property": "a different invariant contract identity is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the invariant contract differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "invariant_contract_mismatch"
+      }
+    },
+    {
+      "id": "W2-12",
+      "property": "a different verification domain is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the verification domain differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "verification_domain_mismatch"
+      }
+    },
+    {
+      "id": "W2-13",
+      "property": "a different enabled CEL function set is refused",
+      "status": "PASS",
+      "boundary": "admission",
+      "evidence": "the enabled function set differs from the record",
+      "detail": {
+        "admitted": false,
+        "reason": "enabled_functions_mismatch"
+      }
+    }
+  ]
+}
