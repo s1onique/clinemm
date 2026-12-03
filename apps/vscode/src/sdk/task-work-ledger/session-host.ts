@@ -23,6 +23,7 @@
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
+import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
 import { peekSessionExecutionPolicy, resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
 import type { TWLOpOutcome } from "./contracts"
@@ -36,6 +37,7 @@ import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
+import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
@@ -768,6 +770,38 @@ export function taskWorkLedgerSuffix(sessionId: string): string | null {
 
 export function taskWorkLedgerProjection(sessionId: string): TWLProjectionJson | null {
 	return registry.get(sessionId)?.projection() ?? null
+}
+
+/**
+ * ACT-CLINEMM-TWL-HEADER-PROGRESS-01 — the task-header progress projection
+ * for a session, derived from the LIVE binding's committed model.
+ *
+ * This is a READ-ONLY, DERIVED view: it projects the kernel's own committed
+ * operator projection and returns an immutable value. It mutates nothing,
+ * advances no revision, schedules nothing and persists nothing. The value
+ * is ephemeral — recomputed from the committed model whenever it is needed.
+ *
+ * The session identity is part of the returned value, so a consumer can
+ * never mistake one task's progress for another's (task isolation).
+ *
+ * `undefined` means there is NO ledger for this session — an absence of
+ * subject, never a fabricated zero.
+ */
+export function taskWorkLedgerProgressForSession(sessionId: string | undefined): TwlProgress | undefined {
+	if (typeof sessionId !== "string" || sessionId.trim().length === 0) return undefined
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	try {
+		return deriveTwlProgress(binding.projection())
+	} catch (error) {
+		// The ledger IS bound, but its committed model could not be read.
+		// That is the UNAVAILABLE AUTHORITY case, and it is deliberately
+		// distinct from "no ledger for this session" (which returns
+		// `undefined`). The published value carries NO measurement, so the
+		// renderer cannot draw a determinate fill over it.
+		Logger.error(`[TWL] failed to project the ledger progress for session ${sessionId}:`, error)
+		return unavailableTwlProgress(sessionId, sessionId, "ledger_projection_unreadable")
+	}
 }
 
 /**

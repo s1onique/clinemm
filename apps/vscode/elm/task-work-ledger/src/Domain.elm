@@ -56,6 +56,8 @@ module Domain exposing
     , outstandingItems
     , verifiedCount
     , attestedCount
+    , withdrawnCount
+    , decomposedCount
     , blockedCount
     , awaitingVerificationCount
     , mandatoryOutstanding
@@ -794,6 +796,24 @@ canBeAttested model item =
         && item.assuranceRequirement
         == AllowSemanticAttestation
         && not (isDispositioned item)
+
+
+{-| How many items were explicitly WITHDRAWN. A withdrawal is a truthful
+terminal disposition, but it is NOT a successful settlement, so it is
+counted separately from `verifiedCount`/`attestedCount`.
+-}
+withdrawnCount : Model -> Int
+withdrawnCount model =
+    List.length (List.filter (\item -> item.state == Withdrawn) model.items)
+
+
+{-| How many items were DECOMPOSED into children. A decomposed parent stays
+outstanding (`outstandingItems`), so this is the count of containers, not of
+dispositions.
+-}
+decomposedCount : Model -> Int
+decomposedCount model =
+    List.length (List.filter (\item -> item.state == Decomposed) model.items)
 
 
 blockedCount : Model -> Int

@@ -108,6 +108,16 @@ export interface TWLProjectionJson {
 	verifiedCount: number
 	/** Dispositions established by MODEL ATTESTATION (never host verification). */
 	attestedCount: number
+	/** Explicitly withdrawn scope: terminal, but never a successful settlement. */
+	withdrawnCount: number
+	/** Outstanding obligations that were DECOMPOSED into children. */
+	decomposedCount: number
+	/** Every obligation in the ledger, whatever its state. */
+	totalCount: number
+	/** Charged runtime rounds (SCHEDULING accounting, not engineering progress). */
+	roundsUsed: number
+	/** The execution quantum's bound. */
+	roundLimit: number
 	completionPolicy: string
 	outstandingCount: number
 	blockedCount: number

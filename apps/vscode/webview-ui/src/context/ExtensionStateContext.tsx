@@ -759,6 +759,30 @@ export const ExtensionStateContextProvider: React.FC<{
 								incomingStateVersion !== 0 &&
 								prevCommittedStateVersion !== 0 &&
 								incomingStateVersion < prevCommittedStateVersion
+							// ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3):
+							// the TWL progress projection is TASK-SCOPED, so it
+							// obeys the SAME publication fences as the other
+							// task-scoped projections (taskHeaderPresentation /
+							// thinkingPresentation / blockedRecovery).
+							//
+							// A STALE publication — an older `stateVersion` at the
+							// same epoch, or an OLDER EPOCH — must not
+							// re-establish the previous task's progress over
+							// the committed state. Without this fence a delayed
+							// publication carrying task A's progress resurrects
+							// it in task B's view: task A's progress appears in
+							// task B, and an absent authority resurrects a stale
+							// context value.
+							//
+							// A FRESH publication adopts the incoming value
+							// wholesale, so switching to a task WITHOUT a ledger
+							// CLEARS the committed progress (the field is absent
+							// -> the task header renders nothing).
+							const incomingIsStalePublication =
+								incomingIsStaleSameEpochPublication ||
+								((stateData.epoch ?? 0) !== 0 &&
+									(prevState.epoch ?? 0) !== 0 &&
+									(stateData.epoch ?? 0) < (prevState.epoch ?? 0))
 							// Bypass the helper when the replica wholesale-reset (CTRL-E) or when
 							// the publication is stale at the same-epoch backstop (PBR04). In both
 							// cases we want prevState projections preserved UNLESS the reducer itself
@@ -810,6 +834,17 @@ export const ExtensionStateContextProvider: React.FC<{
 								blockedRecovery: incomingIsStaleSameEpochPublication
 									? prevState.blockedRecovery
 									: stateData.blockedRecovery,
+								// ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3):
+								// the TWL progress projection is task-scoped, so it
+								// obeys the SAME stale-publication conservation as
+								// the other task-scoped projections: a stale
+								// publication must not re-establish the previous
+								// task's progress over the committed state. A fresh
+								// publication adopts the incoming value wholesale,
+								// so switching to a task WITHOUT a ledger CLEARS the
+								// committed progress (the field is absent -> the task
+								// header renders nothing).
+								twlProgress: incomingIsStalePublication ? prevState.twlProgress : stateData.twlProgress,
 								autoApprovalSettings: shouldUpdateAutoApproval
 									? stateData.autoApprovalSettings
 									: prevState.autoApprovalSettings,

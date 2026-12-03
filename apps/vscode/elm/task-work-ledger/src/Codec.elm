@@ -443,6 +443,14 @@ encodeProjection model =
         , ( "activeObjective", encodeMaybe Encode.string (activeObjective model) )
         , ( "verifiedCount", Encode.int (verifiedCount model) )
         , ( "attestedCount", Encode.int (attestedCount model) )
+        , ( "withdrawnCount", Encode.int (withdrawnCount model) )
+        , ( "decomposedCount", Encode.int (decomposedCount model) )
+        , ( "totalCount", Encode.int (workItemCount model) )
+        -- Scheduling accounting, reported SEPARATELY from engineering
+        -- disposition so no consumer can confuse a charged round with
+        -- settled work.
+        , ( "roundsUsed", Encode.int model.quantum.roundsUsed )
+        , ( "roundLimit", Encode.int model.quantum.roundLimit )
         , ( "completionPolicy", encodePolicy model.completionPolicy )
         , ( "outstandingCount", Encode.int (List.length (outstandingItems model)) )
         , ( "blockedCount", Encode.int (blockedCount model) )

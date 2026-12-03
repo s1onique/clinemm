@@ -255,6 +255,7 @@ import {
 } from "./task-state-shadow-host-wiring"
 import type { ArbiterSnapshot } from "./task-state-shadow-recorder"
 import { TaskTelemetryTracker } from "./task-telemetry-tracker"
+import { taskWorkLedgerProgressForSession } from "./task-work-ledger/session-host"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { emitV2Capture, resolveCapturePathForProfileEffective } from "./v2-capture"
@@ -8259,6 +8260,20 @@ export class Controller {
 				// canonical projection (it already returns the strip-or-
 				// undefined shape the wire field expects).
 				taskTelemetry: this.taskTelemetry.get(),
+				// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: the TASK WORK LEDGER
+				// progress projection for the active task.
+				//
+				// This is a PURE DERIVED VIEW of the ledger's committed model,
+				// recomputed at publication time from the live binding. It is
+				// ephemeral: never persisted, never independently
+				// synchronized, never the source of an engineering decision.
+				//
+				// It rides the EXISTING state-publication boundary — no new
+				// channel, no new effect, no polling and no timer. When there
+				// is no ledger for the active session the field is
+				// undefined and the task header renders NOTHING rather than a
+				// fabricated zero.
+				twlProgress: taskWorkLedgerProgressForSession(this.sessions.getActiveSession()?.sessionId),
 				// ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01:
 				// Pure read-only projection of the host's current recovery-control
 				// state. The BCB barrier in `SdkSessionEventCoordinator` is the

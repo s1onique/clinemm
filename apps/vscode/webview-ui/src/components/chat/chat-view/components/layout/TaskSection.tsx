@@ -1,4 +1,5 @@
 import type { ClineMessage, TaskHeaderTelemetryStrip, TurnState } from "@shared/ExtensionMessage"
+import type { TwlProgress } from "@shared/twl-progress"
 import React from "react"
 import TaskHeader from "@/components/chat/task-header/TaskHeader"
 import { MessageHandlers } from "../../types/chatTypes"
@@ -35,6 +36,10 @@ interface TaskSectionProps {
 	// the truthful elapsed/tool/recovery strip without reaching into
 	// chat history.
 	taskTelemetry?: TaskHeaderTelemetryStrip
+	// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: the host-published TASK WORK
+	// LEDGER progress projection. Ephemeral derived data; the TaskHeader
+	// renders it verbatim and derives nothing from it.
+	twlProgress?: TwlProgress
 	turnState?: TurnState
 }
 
@@ -51,6 +56,7 @@ export const TaskSection: React.FC<TaskSectionProps> = ({
 	selectedModelInfo,
 	messageHandlers,
 	taskTelemetry,
+	twlProgress,
 	turnState,
 }) => {
 	return (
@@ -75,6 +81,7 @@ export const TaskSection: React.FC<TaskSectionProps> = ({
 			tokensOut={apiMetrics.totalTokensOut}
 			totalCost={apiMetrics.totalCost}
 			turnState={turnState}
+			twlProgress={twlProgress}
 		/>
 	)
 }

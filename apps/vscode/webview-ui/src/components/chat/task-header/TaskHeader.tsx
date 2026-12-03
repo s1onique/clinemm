@@ -4,6 +4,7 @@ import type {
 	TaskHeaderTelemetryStrip,
 	TurnState,
 } from "@shared/ExtensionMessage"
+import type { TwlProgress } from "@shared/twl-progress"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import React, { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import { CloudTaskBadge } from "@/components/cloud/CloudTaskBadge"
@@ -22,6 +23,7 @@ import ReportTaskProblemButton from "./buttons/ReportTaskProblemButton"
 import ContextWindow from "./ContextWindow"
 import { highlightText } from "./Highlights"
 import TaskHeaderTelemetry from "./TaskHeaderTelemetry"
+import TaskHeaderTwlProgress from "./TaskHeaderTwlProgress"
 import TaskWorkingDirectoryBadge from "./TaskWorkingDirectoryBadge"
 
 const IS_DEV = process.env.IS_DEV === "true"
@@ -61,6 +63,11 @@ interface TaskHeaderProps {
 	// `taskTelemetry` state field. Optional for backward compatibility
 	// with classic/legacy state — when absent the strip renders "—".
 	taskTelemetry?: TaskHeaderTelemetryStrip
+	// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: the host-published TASK WORK
+	// LEDGER progress projection for this task. EPHEMERAL derived data: the
+	// TaskHeader renders it verbatim and reconstructs no domain semantics.
+	// Absent means "no ledger for this task" and renders nothing.
+	twlProgress?: TwlProgress
 	// ACT-CLINEMM-TASKHEADER-CANONICAL-PROJECTION-MIGRATION01:
 	// host-owned TaskHeader state projection (three-source precedence:
 	// host compaction override / canonical shadow / legacy fallback).
@@ -131,6 +138,7 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 	onClose,
 	onSendMessage,
 	taskTelemetry: taskTelemetryProp,
+	twlProgress: twlProgressProp,
 	taskHeaderPresentation: taskHeaderPresentationProp,
 	turnState: turnStateProp,
 	diagnosticKnobs: diagnosticKnobsProp,
@@ -146,6 +154,7 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 		platform,
 		turnState: turnStateFromContext,
 		taskTelemetry: taskTelemetryFromContext,
+		twlProgress: twlProgressFromContext,
 		taskHeaderPresentation: taskHeaderPresentationFromContext,
 		diagnosticKnobs: diagnosticKnobsFromContext,
 		currentCloudTask,
@@ -156,6 +165,12 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 	// host-owned projection from the extension state.
 	const turnState = turnStateProp ?? turnStateFromContext
 	const taskTelemetry = taskTelemetryProp ?? taskTelemetryFromContext
+	// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: same preference pattern for the
+	// host-published TWL progress projection — the prop wins (so the
+	// component is testable in isolation), otherwise the canonical state
+	// field is read. Either way the value is HOST-PUBLISHED; the webview
+	// never derives a part of it.
+	const twlProgress = twlProgressProp ?? twlProgressFromContext
 	// ACT-CLINEMM-TASKHEADER-CANONICAL-PROJECTION-MIGRATION01: same
 	// preference pattern for the new TaskHeader presentation projection.
 	const taskHeaderPresentation = taskHeaderPresentationProp ?? taskHeaderPresentationFromContext
@@ -381,6 +396,17 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 							tokensOut={tokensOut}
 							useAutoCondense={false} // Disable auto-condense configuration in UI for now
 						/>
+
+						{/* ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01: the
+						    TASK WORK LEDGER progress row, placed IMMEDIATELY BELOW
+						    the context utilization bar.
+
+						    It is a PASSIVE observer: it renders the host-published
+						    projection verbatim and reconstructs no domain
+						    semantics. When there is no ledger for this task it
+						    renders NOTHING — an empty bar would read as "0%
+						    complete", which is a fabricated measurement. */}
+						<TaskHeaderTwlProgress progress={twlProgress} />
 					</div>
 				)}
 			</div>

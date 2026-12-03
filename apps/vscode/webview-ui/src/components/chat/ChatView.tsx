@@ -60,6 +60,12 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		queuedPrompts,
 		turnState,
 		taskTelemetry,
+		// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: the host-published TASK WORK
+		// LEDGER progress projection for this task. It is EPHEMERAL derived
+		// data — the webview renders it verbatim and never re-derives any
+		// part of it. Absent means "no ledger for this task", and the
+		// TaskHeader renders nothing in that case.
+		twlProgress,
 		// ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 		// (twenty-first-pass): Boundary 5 — pull the
 		// runtime-published W from the webview
@@ -433,7 +439,11 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 						// ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A: pass the canonical
 						// host-owned telemetry + TurnState through to TaskHeader.
 						taskTelemetry={taskTelemetry}
+						// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: pass the host-published
+						// TWL progress projection through to the TaskHeader. The
+						// webview renders it verbatim — it derives nothing.
 						turnState={turnState}
+						twlProgress={twlProgress}
 					/>
 				) : (
 					<WelcomeSection

@@ -62,6 +62,7 @@ import { ClineMessageModelInfo } from "./messages"
 import { OnboardingModelGroup } from "./proto/cline/state"
 import { Mode } from "./storage/types"
 import { TelemetrySetting } from "./TelemetrySetting"
+import type { TwlProgress } from "./twl-progress"
 import { UserInfo } from "./UserInfo"
 // webview will hold state
 export interface ExtensionMessage {
@@ -186,6 +187,20 @@ export interface ExtensionState {
 	 * across the visible task's multiple turns/follow-ups.
 	 */
 	taskTelemetry?: TaskHeaderTelemetryStrip
+	/**
+	 * ACT-CLINEMM-TWL-HEADER-PROGRESS-01 — the host-published TASK WORK
+	 * LEDGER progress projection for the active task.
+	 *
+	 * It is EPHEMERAL derived data: a pure projection of the committed TWL
+	 * model, recomputed by the host at publication time. It is never
+	 * persisted, never independently synchronized, and never the source of an
+	 * engineering decision — the ledger's own committed model is.
+	 *
+	 * Present only when a ledger is bound to the active session. When it is
+	 * absent the task header renders NOTHING (an empty bar would read as
+	 * "0% complete", which is a fabricated measurement).
+	 */
+	twlProgress?: TwlProgress
 	/**
 	 * ACT-MYC-CLINEMM02-C: session-start `myc prime` automation
 	 * projection. Read-only mirror of the latest recorded prime
