@@ -185,21 +185,21 @@ const maxCollectionCardinality = (value: unknown): number => {
 /**
  * Strict runtime output validation.
  *
- * The declared output type is checked at RUNTIME as well as statically at
+ * The declared output TYPE is checked at RUNTIME as well as statically at
  * admission: a value that does not conform is refused, not coerced.
+ *
+ * Only the TYPE is checked here. Whether a well-typed string is a
+ * SEMANTICALLY admissible decision for the hook's current state is the
+ * HOST's judgement (see `invariants.ts` `guardDecision`), and the host must
+ * be able to make that judgement on its own — it may not lean on the
+ * transport having already filtered the value, because a candidate that
+ * reached the host through any other path would then skip the check.
  */
 export const validateOutput = (hook: HookId, value: unknown): InputValidation => {
 	const spec = schemaFor(hook)
 	if (spec.outputType === "string") {
 		if (typeof value !== "string") {
 			return { ok: false, reason: "invalid_input_type", detail: "output must be a string" }
-		}
-		if (!spec.outputEnum.includes(value)) {
-			return {
-				ok: false,
-				reason: "invalid_input_type",
-				detail: `output ${JSON.stringify(value)} is not one of ${spec.outputEnum.join(", ")}`,
-			}
 		}
 		return { ok: true }
 	}

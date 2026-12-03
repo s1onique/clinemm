@@ -1,0 +1,232 @@
+{
+  "act": "ACT-CLINEMM-HEP-TRUSTED-POLICY-HOST-01",
+  "phase": "W3",
+  "subject": "sdk/packages/policy-host (trusted decision authority)",
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "witnesses": [
+    {
+      "id": "W3-01",
+      "property": "an old invocation completing after a newer one is refused as stale",
+      "status": "PASS",
+      "boundary": "host_decision_authority",
+      "evidence": "the newer invocation was applied and the older one was refused without changing the state",
+      "detail": {
+        "newerDisposition": "DECISION_APPLIED",
+        "olderDisposition": "FALLBACK_STALE_RESULT",
+        "olderReason": "revision 1 was superseded by 2 in scope task-a/session-a/PreCompact",
+        "finalDecision": "COMPACT",
+        "appliedCount": 1
+      }
+    },
+    {
+      "id": "W3-02",
+      "property": "independent task invocations do not supersede each other",
+      "status": "PASS",
+      "boundary": "host_decision_authority",
+      "evidence": "both invocations were applied; neither scope cancelled the other",
+      "detail": {
+        "aDisposition": "DECISION_APPLIED",
+        "bDisposition": "DECISION_APPLIED",
+        "appliedCount": 2
+      }
+    },
+    {
+      "id": "W3-03",
+      "property": "a contract revision change during the evaluation is detected and the result is not adopted",
+      "status": "PASS",
+      "boundary": "host_admission_recheck",
+      "evidence": "the admission no longer held when the result arrived, so the candidate was not adopted",
+      "detail": {
+        "disposition": "FALLBACK_ADMISSION_CHANGED",
+        "admissionReason": "contract_mismatch",
+        "reason": "the admission no longer holds: contract_mismatch",
+        "finalDecision": "USE_DEFAULT",
+        "appliedCount": 0
+      }
+    },
+    {
+      "id": "W3-04",
+      "property": "host disposal during an evaluation preserves the incumbent behaviour",
+      "status": "PASS",
+      "boundary": "host_lifecycle",
+      "evidence": "the disposed host adopted nothing and the incumbent stood",
+      "detail": {
+        "disposition": "FALLBACK_HOST_DISPOSED",
+        "applied": false,
+        "finalDecision": "USE_DEFAULT",
+        "appliedCount": 0
+      }
+    },
+    {
+      "id": "W3-05",
+      "property": "a genuine evaluator failure is followed by a successful recovery",
+      "status": "PASS",
+      "boundary": "host_decision_authority",
+      "evidence": "the failure preserved the incumbent and the next invocation succeeded",
+      "detail": {
+        "failedDisposition": "FALLBACK_EVALUATION_FAILED",
+        "decisionAfterFailure": "USE_DEFAULT",
+        "appliedCountAfterFailure": 0,
+        "recoveredDisposition": "DECISION_APPLIED",
+        "finalDecision": "COMPACT"
+      }
+    },
+    {
+      "id": "W3-06",
+      "property": "a validly typed but semantically invalid decision is refused by the host",
+      "status": "PASS",
+      "boundary": "host_invariants",
+      "evidence": "the host judged the candidate itself and refused it; the incumbent stood",
+      "detail": {
+        "disposition": "FALLBACK_INVALID_CANDIDATE",
+        "candidate": "COMPACT_NOW",
+        "reason": "unknown_action:COMPACT_NOW",
+        "finalDecision": "USE_DEFAULT",
+        "appliedCount": 0
+      }
+    },
+    {
+      "id": "W3-07",
+      "property": "a mandatory-compaction invariant violation is refused",
+      "status": "PASS",
+      "boundary": "host_invariants",
+      "evidence": "DEFER was refused where compaction is mandatory and adopted where it is permitted",
+      "detail": {
+        "violatingDisposition": "FALLBACK_INVARIANT_VIOLATION",
+        "violatingReason": "violates_mandatory_compaction_invariant",
+        "permittedDisposition": "DECISION_APPLIED",
+        "finalDecision": "DEFER"
+      }
+    },
+    {
+      "id": "W3-08",
+      "property": "the 16-state compaction domain is reproduced through the trusted host",
+      "status": "PASS",
+      "boundary": "host_decision_authority",
+      "evidence": "all 16 states produced the independently authored expected decision through the host",
+      "detail": {
+        "states": 16,
+        "matched": 16,
+        "applied": 16,
+        "perState": [
+          {
+            "stateId": "m=0,p=0,e=0,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=0,e=0,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=0,e=1,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=0,e=1,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=1,e=0,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=1,e=0,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=1,e=1,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=0,p=1,e=1,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=0,e=0,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=0",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=0,e=1,b=1",
+            "expected": "USE_DEFAULT",
+            "observed": "USE_DEFAULT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=0",
+            "expected": "COMPACT",
+            "observed": "COMPACT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=1,e=0,b=1",
+            "expected": "COMPACT",
+            "observed": "COMPACT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=1,e=1,b=0",
+            "expected": "DEFER",
+            "observed": "DEFER",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          },
+          {
+            "stateId": "m=1,p=1,e=1,b=1",
+            "expected": "COMPACT",
+            "observed": "COMPACT",
+            "disposition": "DECISION_APPLIED",
+            "match": true
+          }
+        ]
+      }
+    }
+  ]
+}

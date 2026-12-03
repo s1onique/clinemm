@@ -20,8 +20,8 @@
         "compiled": "ADMITTED",
         "outputType": "string",
         "decision": "COMPACT",
-        "evaluatorMs": 1.251334,
-        "hostVisibleMs": 88.542
+        "evaluatorMs": 1.2006250000000023,
+        "hostVisibleMs": 88.34929199999999
       }
     },
     {
@@ -56,7 +56,7 @@
       "detail": {
         "kind": "REJECTED",
         "reason": "evaluator_error",
-        "elapsedMs": 89.89654100000001,
+        "elapsedMs": 98.717041,
         "childExited": true
       }
     },
@@ -72,7 +72,7 @@
         "reason": "evaluation_budget_exhausted",
         "evaluationStarted": true,
         "budgetEnforced": true,
-        "hostVisibleMs": 203.94662500000004,
+        "hostVisibleMs": 203.44150000000002,
         "childExited": true
       }
     },
@@ -93,11 +93,12 @@
       "property": "a runtime output outside the declared output type is refused",
       "status": "PASS",
       "boundary": "host_output_validation",
-      "evidence": "the strict runtime output check refused the value",
+      "evidence": "a non-string output is refused; a well-typed string is passed through for the host to judge",
       "detail": {
-        "kind": "FAILURE",
-        "reason": "output_invalid",
-        "detail": "invalid_input_type: output \"NOT_A_DECISION\" is not one of COMPACT, DEFER, USE_DEFAULT"
+        "nonStringRejected": true,
+        "nonStringReason": "invalid_input_type",
+        "wellTypedStringAccepted": true,
+        "note": "semantic admissibility is decided by the host (src/invariants.ts guardDecision), witnessed in W3"
       }
     },
     {
@@ -131,7 +132,7 @@
       "boundary": "child_process_worker",
       "evidence": "no evaluator child is alive",
       "detail": {
-        "children": 8,
+        "children": 7,
         "allExited": true,
         "allGone": true
       }
@@ -143,8 +144,8 @@
       "boundary": "host_event_loop",
       "evidence": "no timer tick exceeded the responsiveness budget",
       "detail": {
-        "ticks": 18,
-        "largestStallMs": 5.64
+        "ticks": 15,
+        "largestStallMs": 6.3
       }
     },
     {

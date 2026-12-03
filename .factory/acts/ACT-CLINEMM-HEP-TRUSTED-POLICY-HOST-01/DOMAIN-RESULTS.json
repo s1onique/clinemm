@@ -1,0 +1,160 @@
+{
+  "act": "ACT-CLINEMM-HEP-TRUSTED-POLICY-HOST-01",
+  "phase": "W3",
+  "subject": "sdk/packages/policy-host (trusted decision authority)",
+  "evaluator": "@marcbachmann/cel-js@8.0.0",
+  "domain": "the declared 16-state compaction domain, all 2^4 combinations of the four booleans",
+  "expectationSource": "an independently authored literal table (src/host.ts EXPECTED_DECISION), not a formula and not the policy's own output",
+  "summary": {
+    "states": 16,
+    "matched": 16,
+    "applied": 16,
+    "exhaustive": true
+  },
+  "outcomes": [
+    {
+      "stateId": "m=0,p=0,e=0,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 17.139250000000004
+    },
+    {
+      "stateId": "m=0,p=0,e=0,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.3837079999999986
+    },
+    {
+      "stateId": "m=0,p=0,e=1,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.4449579999999997
+    },
+    {
+      "stateId": "m=0,p=0,e=1,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.5196250000000049
+    },
+    {
+      "stateId": "m=0,p=1,e=0,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.3074589999999944
+    },
+    {
+      "stateId": "m=0,p=1,e=0,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.2065840000000065
+    },
+    {
+      "stateId": "m=0,p=1,e=1,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.2574999999999932
+    },
+    {
+      "stateId": "m=0,p=1,e=1,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.3686669999999879
+    },
+    {
+      "stateId": "m=1,p=0,e=0,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.4235829999999936
+    },
+    {
+      "stateId": "m=1,p=0,e=0,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.367999999999995
+    },
+    {
+      "stateId": "m=1,p=0,e=1,b=0",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.358000000000004
+    },
+    {
+      "stateId": "m=1,p=0,e=1,b=1",
+      "expected": "USE_DEFAULT",
+      "observed": "USE_DEFAULT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.161208000000002
+    },
+    {
+      "stateId": "m=1,p=1,e=0,b=0",
+      "expected": "COMPACT",
+      "observed": "COMPACT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.154875000000004
+    },
+    {
+      "stateId": "m=1,p=1,e=0,b=1",
+      "expected": "COMPACT",
+      "observed": "COMPACT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.2619579999999928
+    },
+    {
+      "stateId": "m=1,p=1,e=1,b=0",
+      "expected": "DEFER",
+      "observed": "DEFER",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.2908749999999998
+    },
+    {
+      "stateId": "m=1,p=1,e=1,b=1",
+      "expected": "COMPACT",
+      "observed": "COMPACT",
+      "disposition": "DECISION_APPLIED",
+      "applied": true,
+      "match": true,
+      "evaluatorMs": 1.1501659999999987
+    }
+  ]
+}
