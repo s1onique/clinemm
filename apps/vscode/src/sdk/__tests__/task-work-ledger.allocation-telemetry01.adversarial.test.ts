@@ -27,6 +27,7 @@ import {
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
 	feedTaskWorkLedgerRuntimeRound,
+	getTaskWorkLedgerRuntimeObservations,
 	openTaskWorkLedgerBinding,
 } from "../task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore, type TWLSnapshotAck, type TWLSnapshotStore } from "../task-work-ledger/snapshot-store"
@@ -372,6 +373,12 @@ describe("A4 — a failed persistence never publishes the expiry", () => {
 		expect(durableAfterRetry?.revision).toBe(afterRetry?.revision)
 		expect(durableAfterRetry?.items.find((item) => item.itemId === "root")?.expiryCount).toBe(1)
 
+		// The boundary identity was CHARGED and COMMITTED, so it was never
+		// ownerless. The runtime observation must say so even though the
+		// ledger is ownerless again when the round is replayed.
+		const observationsBeforeReplay = getTaskWorkLedgerRuntimeObservations(sessionId)
+		expect(observationsBeforeReplay?.ownerlessRounds ?? 0).toBe(0)
+
 		// REPLAY the same round identity again: it must not publish a SECOND
 		// expiry, and it must not charge a second round.
 		await chargeRound(sessionId, QUANTUM_ROUNDS)
@@ -381,6 +388,15 @@ describe("A4 — a failed persistence never publishes the expiry", () => {
 		expect(rootItem?.expiryCount).toBe(1)
 		expect(rootItem?.chargedRoundIds.length).toBe(QUANTUM_ROUNDS)
 		expect(new Set(rootItem?.chargedRoundIds).size).toBe(QUANTUM_ROUNDS)
+
+		// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (A4 residual P1).
+		// The replay of an ALREADY-CHARGED identity must not be classified as
+		// an ownerless round: the round was charged to an item and committed,
+		// so re-delivering it while the ledger is ownerless does not make it
+		// an uncharged execution.
+		const observations = getTaskWorkLedgerRuntimeObservations(sessionId)
+		expect(observations?.ownerlessRounds ?? 0).toBe(0)
+		expect(observations?.ownerlessRoundObservations ?? 0).toBe(0)
 	})
 })
 

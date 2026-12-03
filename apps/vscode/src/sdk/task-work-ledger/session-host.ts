@@ -395,6 +395,29 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 }
 
 /**
+ * Is this round identity ALREADY CHARGED to some item in the committed state?
+ *
+ * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (A4 residual P1).
+ *
+ * Ownership is a property of the round's ORIGINAL execution, not of the
+ * ledger's state at the moment the round is REPLAYED. A round that was charged
+ * to an item and expired that item's quantum was never ownerless: it was
+ * charged, it was committed, and it is in the item's `chargedRoundIds` — the
+ * very same identity space the ledger charges rounds under.
+ *
+ * Consulting the committed `chargedRoundIds` is therefore the authoritative
+ * answer to "was this round unowned when it ran?", and it uses EXISTING round
+ * identities: no scheduling policy changes and no second telemetry subsystem
+ * is introduced.
+ */
+function isRoundAlreadyCharged(sessionId: string, roundId: string): boolean {
+	const binding = registry.get(sessionId)
+	if (!binding) return false
+	const model = binding.coordinator.model()
+	return model.items.some((item) => item.chargedRoundIds.includes(roundId))
+}
+
+/**
  * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — record ONE ownerless runtime
  * round.
  *
@@ -405,6 +428,18 @@ function schedulingState(sessionId: string): TWLSchedulingState {
  */
 function noteOwnerlessRuntimeRound(sessionId: string, roundId: string): void {
 	const state = schedulingState(sessionId)
+	// ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (A4 residual P1).
+	//
+	// A round that is ALREADY CHARGED was not ownerless when it executed: it
+	// was charged to an item, it was committed, and it expired that item's
+	// quantum. Replaying it after the expiry finds an ownerless ledger, but
+	// the round itself was never unowned — classifying it as ownerless would
+	// report an already-charged execution as uncharged, and would make
+	// `ownerlessRounds` overlap the canonical charged-round accounting.
+	//
+	// Such a delivery is a REPLAY of a charged round, so it is neither an
+	// ownerless round nor an ownerless-round observation.
+	if (isRoundAlreadyCharged(sessionId, roundId)) return
 	// Every delivery is an OBSERVATION.
 	state.ownerlessRoundObservations += 1
 	// But a repeated delivery of an identity already observed is the SAME
