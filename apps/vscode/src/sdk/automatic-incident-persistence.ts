@@ -480,6 +480,44 @@ function identityMatchesIndexEntry(incident: AutomaticIncident, entry: Automatic
 }
 
 /**
+ * The ONE index-aware artifact validation boundary.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W8):
+ * every durable reader routes through THIS function, so a
+ * contradictory artifact is rejected identically everywhere.
+ *
+ * The pre-correction code performed the identity cross-check in the
+ * RESTORATION path ONLY. The export readers, the direct artifact read
+ * and the operator selection all re-read the artifact and trusted it
+ * because its incident id was correct - so an artifact whose identity
+ * had been altered after the fact became authoritative evidence.
+ *
+ * The rules are:
+ *
+ *   - the artifact must be a REAL incident (the shared validator),
+ *   - it must carry EXACTLY the id it is stored under, and
+ *   - its identity must not CONTRADICT the durable index entry.
+ *
+ * A missing index entry is not a contradiction: the index itself may
+ * be absent or corrupt, and the artifact is then judged on its own
+ * validity alone (the established restoration semantics).
+ *
+ * The REVISION is deliberately NOT compared. A write is ordered
+ * artifact-then-index, so a valid artifact may legitimately be NEWER
+ * than its index entry. The automatic incident revision semantics
+ * therefore survive this boundary unchanged.
+ */
+export function isPersistedIncidentConsistentWithIndex(
+	incident: AutomaticIncident,
+	entry: AutomaticIncidentIndexEntry | undefined,
+): boolean {
+	if (!entry) {
+		return true
+	}
+	return identityMatchesIndexEntry(incident, entry)
+}
+
+/**
  * Restore every persisted incident.
  *
  * A corrupt or incomplete incident is SKIPPED and reported honestly -
@@ -547,16 +585,44 @@ export async function restoreAutomaticIncidents(
  * the operator path must be able to reach a RETAINED incident after an
  * extension-host restart, when the in-memory stores are empty.
  *
- * The artifact is validated with the SHARED validator, so a corrupt or
- * unrelated artifact is never presented as an incident.
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W8):
+ * this is the ONE durable reader, and it is INDEX-AWARE.
+ *
+ * The pre-correction code validated the artifact's SHAPE and its
+ * incident id, and stopped there. An artifact whose identity had been
+ * altered after the fact therefore satisfied every durable reader
+ * merely because its incident id was correct - and it became the
+ * authoritative evidence of the operator's export.
+ *
+ * The artifact is now cross-checked against the durable index through
+ * the SHARED validation boundary, so a contradictory artifact is
+ * rejected identically by every reader: the restoration path, the
+ * explicit-id export, the task-scoped export, the consistent read, the
+ * direct artifact read and the operator selection.
+ *
+ * The caller may supply the index it already read; otherwise the index
+ * is read here.
  */
 export async function readPersistedIncidentArtifact(
 	context: AutomaticIncidentPersistenceContext,
 	incidentId: string,
+	options?: { readonly index?: AutomaticIncidentIndex },
 ): Promise<AutomaticIncident | undefined> {
 	try {
 		const raw = await readFile(join(automaticIncidentDirectory(context, incidentId), "incident.json"), "utf8")
-		return parseAutomaticIncidentArtifact(raw, incidentId)
+		const parsed = parseAutomaticIncidentArtifact(raw, incidentId)
+		if (!parsed) {
+			return undefined
+		}
+		const index = options?.index ?? (await readAutomaticIncidentIndex(context)).index
+		const entry = index.entries.find((candidate) => candidate.incidentId === incidentId)
+		if (!isPersistedIncidentConsistentWithIndex(parsed, entry)) {
+			// The artifact's identity CONTRADICTS the durable index: it
+			// was altered after the fact and is not the retained
+			// incident.
+			return undefined
+		}
+		return parsed
 	} catch {
 		return undefined
 	}

@@ -744,6 +744,145 @@ export function inventoryFromSealedEvidence(sealed: SealedEvidenceInventory): Ev
 	}
 }
 
+/**
+ * The CANONICAL source catalogue.
+ *
+ * It names every collector the canonical incident ZIP inventories,
+ * with the archive member its records are written to.
+ *
+ * It exists so the LEGACY PARTIAL SEAL path can name the sources it
+ * never acquired. Without it, a source missing from a legacy seal
+ * could only be discovered by consulting a live recorder - which is
+ * exactly what the legacy path must never do.
+ */
+const CANONICAL_SOURCE_CATALOGUE: readonly {
+	readonly sourceId: string
+	readonly memberPath: string
+}[] = [
+	{ sourceId: "completion_incident_flight_recorder", memberPath: "evidence-completion-flight-recorder.jsonl" },
+	{ sourceId: "turn_state_writer_provenance", memberPath: "evidence-turn-state-writers.jsonl" },
+	{ sourceId: "bcb_observation_unavailable_capture", memberPath: "evidence-bcb-observation-unavailable.jsonl" },
+	{ sourceId: "host_ownership_diagnostic", memberPath: "evidence-host-ownership.jsonl" },
+	{ sourceId: "post_terminal_authority_diagnostic", memberPath: "evidence-post-terminal-authority.jsonl" },
+	{ sourceId: "continuation_cardinality_authority", memberPath: "evidence-continuation-cardinality.jsonl" },
+	{ sourceId: "model_behavior_trace", memberPath: "evidence-model-behavior-trace.jsonl" },
+	{ sourceId: "background_owner_correlation", memberPath: "evidence-background-owner-correlation.jsonl" },
+	{ sourceId: "background_job_liveness_authority", memberPath: "evidence-background-job-liveness.jsonl" },
+	{ sourceId: "task_header_selector_input", memberPath: "evidence-task-header-selector-input.jsonl" },
+	{ sourceId: "completion_authority_elm_counters", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "completion_continuation_delivery_counters", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "completion_continuation_upstream_counters", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "continuation_cardinality_counters", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "lifecycle_clear_recorder", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "cancel_liveness_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "extension_host_hotloop_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
+	{ sourceId: "roundc_latency_trace", memberPath: "evidence-contextual-counters.jsonl" },
+]
+
+/**
+ * Build the inventory of a LEGACY MANUAL PARTIAL SEAL.
+ *
+ * A legacy partial seal is a seal taken before the complete canonical
+ * inventory existed: it covers a SUBSET of the collectors. It is NOT
+ * an automatic incident, so it must NOT take the live-join path.
+ *
+ * The projection is built EXCLUSIVELY from the seal:
+ *
+ *   - a source the seal ACQUIRED is reported with the seal's own
+ *     arming observation, counts and availability, and
+ *   - a source the seal never acquired is reported as explicitly
+ *     unavailable, with the reason stating that the historical
+ *     evidence was not acquired at the capture boundary.
+ *
+ * NO live recorder is consulted. The missing historical evidence
+ * REMAINS UNAVAILABLE instead of being silently reconstructed.
+ */
+function inventoryFromLegacyPartialSeal(sealed: AutomaticIncidentSealedEvidence, subject: EvidenceSubject): EvidenceInventory {
+	const acquiredAt = sealed.sealedAt
+	const members = sealed.sources.members ?? []
+	const acquired = new Map(members.map((member) => [member.sourceId, member.status]))
+	const phaseWriters = (sealed.sources.phaseWriters ?? []) as readonly unknown[]
+	const continuation = sealed.sources.continuationSummary as
+		| { readonly bcaptRecords?: readonly unknown[]; readonly ccardRecords?: readonly unknown[] }
+		| undefined
+	const recordsFor = (sourceId: string): readonly unknown[] | undefined => {
+		if (sourceId === "turn_state_writer_provenance") {
+			return phaseWriters.length > 0 ? phaseWriters : undefined
+		}
+		if (sourceId === "bcb_observation_unavailable_capture") {
+			const records = continuation?.bcaptRecords ?? []
+			return records.length > 0 ? records : undefined
+		}
+		if (sourceId === "continuation_cardinality_authority") {
+			const records = continuation?.ccardRecords ?? []
+			return records.length > 0 ? records : undefined
+		}
+		return undefined
+	}
+	const entries: EvidenceInventoryEntry[] = CANONICAL_SOURCE_CATALOGUE.map((source) => {
+		const status = acquired.get(source.sourceId)
+		if (!status) {
+			// The seal NEVER acquired this source. Its historical
+			// evidence is unavailable, and it is never reconstructed
+			// from a live recorder.
+			return {
+				sourceId: source.sourceId,
+				armed: false,
+				membership: "canonical" as const,
+				availability: "LIVE_UNOBSERVABLE" as const,
+				identityScope: "IDENTITY_UNBOUND" as const,
+				acquiredAt,
+				recordCount: 0,
+				selectedRecordCount: 0,
+				excludedRecordCount: 0,
+				loss: false,
+				reason: "the legacy partial seal did not acquire this source at the capture boundary",
+				memberPath: source.memberPath,
+			}
+		}
+		const records = recordsFor(source.sourceId)
+		const selectedRecordCount = records?.length ?? status.recordCount
+		return {
+			sourceId: source.sourceId,
+			armed: status.armed,
+			membership: "canonical" as const,
+			availability: selectedRecordCount > 0 ? ("AVAILABLE" as const) : ("ENABLED_NO_EVENTS" as const),
+			identityScope: "TASK_SCOPED" as const,
+			acquiredAt,
+			recordCount: status.recordCount,
+			selectedRecordCount,
+			excludedRecordCount: status.excludedCount,
+			loss: false,
+			...(status.reason !== undefined ? { reason: status.reason } : {}),
+			memberPath: source.memberPath,
+			...(records !== undefined ? { records } : {}),
+		}
+	})
+	// The privacy-excluded source is reported the way the live
+	// inventory reports it: it is NEVER merged into the ZIP.
+	entries.push({
+		sourceId: "provider_request_capture",
+		armed: true,
+		membership: "excluded",
+		exclusionReason:
+			"the raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract",
+		availability: "NOT_APPLICABLE",
+		identityScope: "IDENTITY_UNBOUND",
+		acquiredAt,
+		recordCount: 0,
+		selectedRecordCount: 0,
+		excludedRecordCount: 0,
+		loss: false,
+		reason: "excluded by the privacy contract",
+	})
+	return {
+		schemaVersion: EVIDENCE_INVENTORY_SCHEMA_VERSION,
+		acquiredAt,
+		subject,
+		entries,
+	}
+}
+
 export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
 	// the RETAINED SNAPSHOT is authoritative.
@@ -762,6 +901,38 @@ export function collectEvidenceInventory(subject: EvidenceSubject, sealed?: Auto
 	if (sealed?.sources?.inventory) {
 		return inventoryFromSealedEvidence(sealed.sources.inventory)
 	}
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// a LEGACY MANUAL PARTIAL SEAL is NOT an automatic live join.
+	//
+	// The pre-correction code fell through to the live-join path
+	// whenever the seal carried no complete inventory, which is
+	// exactly the shape of a LEGACY manual partial seal: a seal taken
+	// by the predecessor, which covered only three of the canonical
+	// collectors. The export therefore SILENTLY RECONSTRUCTED the
+	// missing historical evidence from the LIVE rings: the artifact
+	// claimed to be a captured snapshot while a record written after
+	// the capture could change it, and the historical evidence the
+	// legacy seal never acquired was presented as if it had been.
+	//
+	// The legacy manual partial seal is now kept SEPARATE from the
+	// automatic live join. Its missing historical evidence REMAINS
+	// UNAVAILABLE, and it is never reconstructed from a live recorder.
+	// Only an incident that carries NO seal at all - the automatic
+	// incident - keeps the live-join path.
+	if (sealed) {
+		return inventoryFromLegacyPartialSeal(sealed, subject)
+	}
+	return collectLiveEvidenceInventory(subject, sealed)
+}
+
+/**
+ * The LIVE-JOIN inventory.
+ *
+ * It is the path of the AUTOMATIC incident: the incident carries no
+ * seal, so the evidence is joined from the LIVE collector rings at
+ * export time. Its established semantics are unchanged.
+ */
+function collectLiveEvidenceInventory(subject: EvidenceSubject, sealed?: AutomaticIncidentSealedEvidence): EvidenceInventory {
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
 

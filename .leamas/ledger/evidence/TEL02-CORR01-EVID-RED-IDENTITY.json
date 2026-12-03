@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "TEL02-CORR01-EVID-RED-IDENTITY",
+  "kind": "file",
+  "title": "The durable identity discriminator RED witness and receipt of this bounded correction (W0).",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01/w0-identity-red-receipt.txt",
+  "sha256": "2c89cb039adbb3708ccc9de4e3b3da7f9b73438c2a7b95eb3d357d1fcb59b921",
+  "item_id": "EPIC-CLINEMM-TELEMETRY-CONSOLIDATION-AND-LIFECYCLE-RELIABILITY/TEL-02",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "T08",
+  "byte_size": 2556,
+  "verified": true
+}

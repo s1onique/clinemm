@@ -63,6 +63,7 @@ import {
 	clearContinuationCardinalityAuthorityCapture,
 	setContinuationCardinalityAuthorityCaptureEnabled,
 } from "@/sdk/continuation-cardinality-authority"
+import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 import {
 	_resetModelBehaviorTrace,
@@ -396,5 +397,63 @@ describe("W7 — the conservation witness", () => {
 			readFileSync(join(automaticIncidentDirectory(context(), incidentId), "incident.json"), "utf8"),
 		) as { identity?: { taskId?: string } }
 		expect(persisted.identity?.taskId).toBe(TASK_A)
+	})
+})
+
+// ===========================================================================
+// W1 — a LEGACY MANUAL PARTIAL SEAL is NOT an automatic live join
+// ===========================================================================
+describe("W1 — the legacy manual partial seal", () => {
+	it("W1-GREEN — the missing historical evidence of a legacy partial seal REMAINS UNAVAILABLE", async () => {
+		seedEverything()
+		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A })
+		const sealed = captured.incident!.sealedEvidence!
+
+		// The LEGACY shape: a seal that carries the per-source member
+		// statuses but NO complete canonical inventory. That is exactly
+		// the shape the predecessor produced.
+		const legacySeal = {
+			...sealed,
+			sources: {
+				...sealed.sources,
+				inventory: undefined,
+				members: sealed.sources.members?.slice(0, 3),
+			},
+		} as typeof sealed
+
+		const inventory = collectEvidenceInventory({ taskId: TASK_A, sessionId: SESSION_A, epoch: EPOCH_A }, legacySeal)
+
+		// The sources the legacy seal NEVER acquired are explicitly
+		// unavailable. Their historical evidence is NOT reconstructed.
+		for (const entry of inventory.entries) {
+			if (entry.membership !== "canonical") {
+				continue
+			}
+			const acquired = legacySeal.sources.members?.some((m) => m.sourceId === entry.sourceId)
+			if (!acquired) {
+				expect(entry.availability).toBe("LIVE_UNOBSERVABLE")
+				expect(entry.selectedRecordCount).toBe(0)
+				expect(entry.records).toBeUndefined()
+				expect(entry.reason).toContain("legacy partial seal")
+			}
+		}
+
+		// A source the legacy seal DID acquire keeps the seal's own
+		// facts - it is not re-derived from the live rings either.
+		const acquiredEntry = inventory.entries.find((entry) =>
+			legacySeal.sources.members?.some((m) => m.sourceId === entry.sourceId),
+		)
+		expect(acquiredEntry).toBeDefined()
+		expect(acquiredEntry?.acquiredAt).toBe(legacySeal.sealedAt)
+	})
+
+	it("W1-GREEN — an incident with NO seal at all keeps the AUTOMATIC live join", () => {
+		seedEverything()
+		// No seal: the automatic incident's established live-join
+		// semantics are preserved.
+		const inventory = collectEvidenceInventory({ taskId: TASK_A, sessionId: SESSION_A, epoch: EPOCH_A })
+		const phaseWriters = inventory.entries.find((e) => e.sourceId === "turn_state_writer_provenance")
+		expect(phaseWriters?.selectedRecordCount).toBeGreaterThan(0)
+		expect(phaseWriters?.availability).toBe("AVAILABLE")
 	})
 })

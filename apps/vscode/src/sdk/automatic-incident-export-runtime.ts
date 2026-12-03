@@ -25,8 +25,6 @@
  *   - A storage failure never affects task execution.
  */
 
-import { readFile } from "node:fs/promises"
-import { join } from "node:path"
 import {
 	type AutomaticIncident,
 	buildAutomaticIncidentSummary,
@@ -44,9 +42,8 @@ import {
 import { joinAutomaticIncidentExportSources, sealedExportSourceProvider } from "./automatic-incident-export-sources"
 import {
 	type AutomaticIncidentPersistenceContext,
-	automaticIncidentDirectory,
-	parseAutomaticIncidentArtifact,
 	readAutomaticIncidentIndex,
+	readPersistedIncidentArtifact,
 } from "./automatic-incident-persistence"
 import { collectEvidenceInventory } from "./incident-evidence-inventory"
 import { getManualIncidentById, getManualIncidentForTask, getManualIncidents } from "./manual-incident-capture"
@@ -153,11 +150,17 @@ export async function readPersistedAutomaticIncidentById(
 			if (requestedIncidentId !== undefined && entry.incidentId !== requestedIncidentId) {
 				continue
 			}
-			const raw = await readFile(join(automaticIncidentDirectory(context, entry.incidentId), "incident.json"), "utf8")
-			// The SHARED validator: an unrelated or malformed artifact
-			// is not an incident, and an artifact stored under one id
-			// that claims another is not that incident.
-			const parsed = parseAutomaticIncidentArtifact(raw, entry.incidentId)
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01
+			// (W8): the SHARED INDEX-AWARE durable reader.
+			//
+			// The pre-correction code parsed the artifact here and
+			// stopped at the shape and the id. An artifact whose
+			// identity had been altered after the fact therefore
+			// satisfied this reader - and became the authoritative
+			// evidence of the operator's export - merely because its
+			// incident id was correct. The reader now cross-checks the
+			// artifact against its durable index entry.
+			const parsed = await readPersistedIncidentArtifact(context, entry.incidentId, { index })
 			if (!parsed) {
 				continue
 			}
@@ -194,8 +197,17 @@ export async function readPersistedAutomaticIncident(
 	incident: AutomaticIncident,
 ): Promise<{ readonly incident: AutomaticIncident; readonly persisted: boolean }> {
 	try {
-		const raw = await readFile(join(automaticIncidentDirectory(context, incident.incidentId), "incident.json"), "utf8")
-		const parsed = parseAutomaticIncidentArtifact(raw, incident.incidentId)
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W8):
+		// the SHARED INDEX-AWARE durable reader.
+		//
+		// This is the MEMORY/DISK RECONCILIATION point: the in-memory
+		// snapshot and the persisted artifact carry the SAME incident
+		// id. A persisted artifact whose identity CONTRADICTS the
+		// durable index was altered after the fact, so it must never
+		// become the authoritative evidence - the in-memory snapshot
+		// is used and the export records that the source was NOT the
+		// persisted one.
+		const parsed = await readPersistedIncidentArtifact(context, incident.incidentId)
 		if (parsed) {
 			// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01-CORRECTION01
 			// (P0-4 — DURABILITY): an OLDER persisted revision must never

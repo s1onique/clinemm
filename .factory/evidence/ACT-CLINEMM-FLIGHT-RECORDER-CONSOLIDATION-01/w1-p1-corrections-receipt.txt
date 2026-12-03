@@ -1,0 +1,97 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (TEL-02) — W1 RECEIPT
+THE FIVE BOUNDED P1 CORRECTIONS
+
+SCOPE: five bounded P1 corrections, each implemented against the real production seam and
+covered by an executable witness in the EXISTING W5/W6/W7 correction suites. No new
+infrastructure (no new module, no new store, no new protocol field, no new command).
+No unrelated lifecycle, telemetry or baseline issue was reopened.
+
+--- P1.1 — the trim CONSERVES the source projections -------------------------------
+SEAM: apps/vscode/src/sdk/manual-incident-capture.ts (trimSealedEvidenceOldestFirst).
+DEFECT: the trim dropped a record but left every projection untouched: the entry still
+claimed the OLD selected count, still claimed AVAILABLE and still claimed no loss, so
+the exported evidence-index.json asserted a completeness the snapshot no longer had.
+REPAIR: the selected count is now DERIVED from the records that remain, the availability is
+recomputed (a source that retains none is no longer AVAILABLE), the loss flag is set and the
+reason states the gap.
+WITNESS: flight-recorder-consolidation01.w5-green.correction01.test.ts
+  - W1-GREEN — a trimmed source reports the counts, availability and loss it ACTUALLY has
+  - W1-GREEN — an UNTRIMMED source keeps its own projections
+
+--- P1.2 — a LEGACY MANUAL PARTIAL SEAL is not an automatic live join --------------
+SEAM: apps/vscode/src/sdk/incident-evidence-inventory.ts (collectEvidenceInventory).
+DEFECT: a seal carrying no complete inventory fell through to the live-join path - and
+that is exactly the shape of a LEGACY manual partial seal (the predecessor covered only
+three collectors). The export therefore SILENTLY RECONSTRUCTED the missing historical
+evidence from the LIVE rings.
+REPAIR: the dispatcher now has three distinct paths. A complete sealed inventory rebuilds
+from the seal; a LEGACY partial seal is projected from the seal ALONE (a source it never
+acquired is explicitly LIVE_UNOBSERVABLE with the reason stating it was not acquired at
+the capture boundary); only an incident with NO seal at all keeps the automatic live join.
+The live-join body was extracted into collectLiveEvidenceInventory so its semantics are
+unchanged and the automatic path is untouched.
+WITNESS: flight-recorder-consolidation01.w7-conservation.correction01.test.ts
+  - W1-GREEN — the missing historical evidence of a legacy partial seal REMAINS UNAVAILABLE
+  - W1-GREEN — an incident with NO seal at all keeps the AUTOMATIC live join
+
+--- P1.3 — the remaining hidden NON-DESTRUCTIVE traces are exposed ----------------
+SEAM: apps/vscode/src/hosts/vscode/diagnostics-quick-pick.ts (traceCommands).
+DEFECT: nine legacy dump commands were registered and implemented but were reachable
+ONLY programmatically: they were absent from the specialized-traces submenu, so the
+operator could not reach them from the diagnostics menu at all.
+REPAIR: the nine non-destructive dumps are offered by the EXISTING submenu (RoundC latency,
+W-carrier, Elm authority, continuation delivery, continuation upstream, extension host
+hotloop, cancel liveness, lifecycle clear, MYC prime live). The ONE destructive command
+(clearTaskHeaderSelectorInputDiagnostic, which TRUNCATES a collector file) is deliberately
+NOT exposed: it is not a dump, and the menu never offers a destructive action under traces.
+WITNESS: flight-recorder-consolidation01.w6-green.correction01.test.ts
+  - W1-GREEN — the traces submenu offers EVERY non-destructive legacy dump
+  - W1-GREEN — a newly exposed trace dump INVOKES its registered command
+
+--- P1.4 — the COMBINED manual/automatic retention contract ------------------------
+SEAM: apps/vscode/src/sdk/automatic-incident-capture.ts + manual-incident-capture.ts.
+DEFECT: the two memory stores were bounded SEPARATELY, each keeping four incidents, so the
+operator could be offered EIGHT retained incidents while the documented contract states
+FOUR. The documented bound was not the bound the operator saw.
+REPAIR: the contract is now enforced over the COMBINED retained set - the manual and the
+automatic incidents together - oldest first, honouring BOTH the four-incident count bound
+and the twelve-MiB total byte bound. The two stores stay DISTINCT (a manual incident is
+never coalesced into an automatic one); only the shared BUDGET is now shared.
+The manual store registers itself as the PEER of the automatic store, so the dependency
+stays ONE DIRECTIONAL and no module imports the other. A module-local capture sequence
+breaks the millisecond-resolution tie so the oldest-first eviction follows the ACTUAL
+capture order; it is not a protocol field and never reaches the persisted artifact.
+The documented table in docs/diagnostics.md now states the combined bound.
+WITNESS: flight-recorder-consolidation01.w5-green.correction01.test.ts
+  - W1-GREEN — the COMBINED retained set honours the documented FOUR-incident bound
+  - W1-GREEN — an automatic capture also honours the COMBINED bound
+
+--- P1.5 — the asynchronous benchmark reports the ACTUAL per-operation duration ----
+SEAM: apps/vscode/scripts/measure-incident-capture-overhead.ts.
+DEFECT: the measure helper took a SYNCHRONOUS body and the asynchronous operations were
+invoked with void, so the promise was never awaited. The reported capture/persist/export
+figures were the cost of STARTING the operation, not of performing it.
+REPAIR: the asynchronous body is AWAITED (measureAsync) and every figure is reported as a
+total AND a per-operation duration.
+OBSERVED: iterations 20 - record(500) 1.51 ms total / 0.08 ms per operation;
+capture 49.61 ms total / 2.48 ms per operation; persist 60.45 ms total / 3.02 ms per
+operation; export 26.95 ms total / 1.35 ms per operation; canonical bundle 84322 bytes.
+
+--- QUALIFICATION -----------------------------------------------------------------
+SUITES: 13 files, 116 tests, 0 failed.
+  flight-recorder-consolidation01.w0-identity.correction01.test.ts      8 passed
+  flight-recorder-consolidation01.w2-capture.test.ts                 12 passed
+  flight-recorder-consolidation01.w2-green.correction01.test.ts        7 passed
+  flight-recorder-consolidation01.w3-green.correction01.test.ts        9 passed
+  flight-recorder-consolidation01.w3-export.test.ts                 10 passed
+  flight-recorder-consolidation01.w4-activation.test.ts               7 passed
+  flight-recorder-consolidation01.w5-green.correction01.test.ts       13 passed
+  flight-recorder-consolidation01.w6-green.correction01.test.ts       11 passed
+  flight-recorder-consolidation01.w6-docs.test.ts                     5 passed
+  flight-recorder-consolidation01.w7-conservation.correction01.test.ts  8 passed
+  flight-recorder-consolidation01.w7-controls.test.ts                 5 passed
+  automatic-incident-persistence01.aice01.test.ts                   10 passed
+  automatic-incident-export01.aice01.test.ts                        11 passed
+TYPECHECK: bunx tsc --noEmit - exit 0.
+LINT: biome lint over every changed file - no error.
+NO VSIX was built, packaged or installed: the operator owns that step.

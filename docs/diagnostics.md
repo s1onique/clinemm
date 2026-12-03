@@ -602,7 +602,7 @@ never claimed to have been enabled throughout the incident.
 
 | Store | Bound | Eviction |
 |---|---|---|
-| Retained incidents | **4** incidents | oldest-first |
+| Retained incidents | **4** incidents **in total, across the manual and the automatic stores together** | oldest-first |
 | A single incident | **2 MiB** | the **oldest** retained records are dropped first and the number dropped is **reported explicitly** (`loss.incidentSnapshotTruncations`); a truncated snapshot never claims durable completeness |
 | All incidents together | **12 MiB** | oldest-first |
 | Reconciliation jobs per incident | **128** | bounded |

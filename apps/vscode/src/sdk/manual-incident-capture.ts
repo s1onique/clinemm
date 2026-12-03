@@ -45,8 +45,13 @@ import {
 	type AutomaticIncident,
 	type AutomaticIncidentIdentity,
 	automaticIncidentPersistedByteLength,
+	enforceCombinedRetentionBounds,
 	MAX_INCIDENT_BYTES,
 	MAX_RETAINED_ANOMALOUS_INCIDENTS,
+	nextRetentionSequence,
+	recordRetentionSequence,
+	registerRetentionPeerStore,
+	retentionSequenceOf,
 } from "./automatic-incident-capture"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
 import { type AutomaticIncidentSealedEvidence, type SealedIdentityProvenance } from "./incident-sealed-evidence"
@@ -211,6 +216,12 @@ export function clearManualIncidents(): void {
  * four retained incidents. The manual and automatic stores are bounded
  * SEPARATELY so a manual report can never evict an automatic incident
  * and vice versa.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+ * the SEPARATE bound is the PER-STORE half of the contract. The
+ * COMBINED bound - four incidents across BOTH stores - is enforced by
+ * `enforceCombinedRetentionBounds`, which this module invokes after
+ * every capture.
  */
 function enforceManualRetentionBounds(): void {
 	while (manualIncidentOrder.length > MAX_RETAINED_ANOMALOUS_INCIDENTS) {
@@ -220,6 +231,31 @@ function enforceManualRetentionBounds(): void {
 		}
 	}
 }
+
+/**
+ * Release ONE manual incident by id.
+ *
+ * It is used by the COMBINED retention enforcement: the shared budget
+ * is released oldest-first from EITHER store.
+ */
+function releaseManualIncident(incidentId: string): void {
+	const index = manualIncidentOrder.indexOf(incidentId)
+	if (index < 0) {
+		return
+	}
+	manualIncidentOrder.splice(index, 1)
+	manualIncidents.delete(incidentId)
+}
+
+// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+// the manual store registers itself as the PEER of the automatic
+// store, so the ONE combined retention contract can be enforced over
+// BOTH stores without either module importing the other.
+registerRetentionPeerStore({
+	incidents: () => getManualIncidents(),
+	release: releaseManualIncident,
+	sequenceOf: (incidentId: string) => retentionSequenceOf(incidentId),
+})
 
 /**
  * The subject the sealed evidence is scoped against.
@@ -364,7 +400,29 @@ function trimSealedEvidenceOldestFirst(
 			}
 			changed = true
 			dropped += 1
-			return { ...entry, records: entry.records.slice(1) }
+			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+			// the PROJECTIONS are conserved when a record is dropped.
+			//
+			// The pre-correction code dropped the record and left every
+			// projection untouched: the entry still claimed the OLD
+			// selected count, still claimed AVAILABLE, and still
+			// claimed no loss. The exported `evidence-index.json`
+			// therefore asserted a completeness the snapshot no longer
+			// had.
+			//
+			// The counts, the availability, the loss flag and the
+			// reason are now DERIVED from the records that remain, so a
+			// trimmed snapshot never overstates what it holds.
+			const records = entry.records.slice(1)
+			const selectedRecordCount = records.length
+			return {
+				...entry,
+				records,
+				selectedRecordCount,
+				availability: selectedRecordCount > 0 ? entry.availability : "ENABLED_NO_EVENTS",
+				loss: true,
+				...(selectedRecordCount > 0 ? {} : { reason: "no_matching_records" }),
+			}
 		})
 		if (changed) {
 			const nextSealed: AutomaticIncidentSealedEvidence = {
@@ -481,7 +539,21 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	// was not the object that was kept.
 	manualIncidents.set(bounded.incidentId, bounded)
 	manualIncidentOrder.push(bounded.incidentId)
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the capture sequence records the ACTUAL capture order, so the
+	// oldest-first eviction is deterministic even when two captures
+	// land in the same millisecond.
+	recordRetentionSequence(bounded.incidentId, nextRetentionSequence())
 	enforceManualRetentionBounds()
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the ONE COMBINED retention contract.
+	//
+	// The pre-correction code bounded the two memory stores SEPARATELY,
+	// so the operator could be offered EIGHT retained incidents while
+	// the documented contract states FOUR. The combined contract is
+	// enforced here, over the manual and the automatic incidents
+	// together, oldest first.
+	enforceCombinedRetentionBounds()
 
 	if (!input.persist) {
 		return {

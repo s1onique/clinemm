@@ -1,0 +1,34 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (TEL-02) — W0 RED RECEIPT
+THE DURABLE IDENTITY DISCRIMINATOR (RED STATE)
+
+WITNESS: apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts
+COMMAND: cd apps/vscode && bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts
+
+PRODUCTION STATE: the W8 repair was stashed (git stash push -- apps/vscode/src/sdk/automatic-incident-persistence.ts apps/vscode/src/sdk/automatic-incident-export-runtime.ts), so this is the PRE-REPAIR behavior. The witness file itself was untracked and therefore unaffected by the stash.
+
+SCENARIO: incident X persisted for TASK B; the artifact identity is then altered to TASK A WITHOUT changing its incident id or its durable index entry.
+
+RESULT (exit=1):
+     ✓ W0 — a contradictory artifact is reported as CORRUPT, not restored 8ms
+     × W0 — the EXPLICIT-ID export never exports a contradictory artifact 9ms
+     × W0 — the TASK-SCOPED export never exports a contradictory artifact 4ms
+     × W0 — the MEMORY/DISK reconciliation prefers the IN-MEMORY incident over a contradictory artifact 6ms
+     × W0 — the DIRECT persisted-artifact read never returns a contradictory artifact 3ms
+     × W0 — the OPERATOR diagnostics selection never offers a contradictory artifact 3ms
+     ✓ W0 — a VALID automatic incident is still restored after a revision 3ms
+     ✓ W0 — a VALID manual incident is still exported after its revision 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+
+RED SUMMARY: 5 of the 8 assertions FAIL against the pre-repair production code. The failing assertions are exactly the durable readers that bypassed the index identity check:
+  - the EXPLICIT-ID export returned the contradictory artifact
+  - the TASK-SCOPED export returned the contradictory artifact
+  - the MEMORY/DISK reconciliation preferred the contradictory artifact over the in-memory incident
+  - the DIRECT persisted-artifact read returned the contradictory artifact
+  - the OPERATOR diagnostics selection offered the contradictory artifact
+
+CHARACTERIZED (already correct, must not regress):
+  - the restoration path already rejected the contradictory artifact (the reference behaviour);
+  - a valid automatic incident that was REVISED was still restored at its newer revision;
+  - a valid manual incident was still exported after its revision.

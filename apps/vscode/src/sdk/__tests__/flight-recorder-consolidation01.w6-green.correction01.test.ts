@@ -110,6 +110,40 @@ describe("W6 — the specialized traces", () => {
 		expect(__testQuickPick.executedCommands.length).toBe(1)
 		expect(__testQuickPick.executedCommands[0]).toBe("cline.debug.dumpTurnStateWriterProvenanceDiagnostic")
 	})
+
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the REMAINING non-destructive trace dumps are reachable.
+	it("W1-GREEN — the traces submenu offers EVERY non-destructive legacy dump", async () => {
+		__testQuickPick.answers.push("traces")
+		await openDiagnosticsQuickPick(context(), buildIdentity)
+		const traces = (__testQuickPick.presentedItems[1] ?? []) as Array<{ label?: string; command?: string }>
+		const commands = traces.map((entry) => entry.command)
+		// The dumps that were registered and implemented but were
+		// reachable ONLY programmatically are now offered.
+		for (const command of [
+			"cline.debug.dumpRoundcLatencyTrace",
+			"cline.debug.dumpWCarrierTrace",
+			"cline.debug.dumpCompletionAuthorityElmAuthority",
+			"cline.debug.dumpCompletionContinuationDelivery",
+			"cline.debug.dumpCompletionContinuationUpstream",
+			"cline.debug.dumpExtensionHostHotloopDiagnostic",
+			"cline.debug.dumpCancelLivenessDiagnostic",
+			"cline.debug.dumpLifecycleClear",
+			"cline.debug.dumpMycPrimeLiveDiagnostic",
+		]) {
+			expect(commands, `the traces submenu must offer ${command}`).toContain(command)
+		}
+		// The ONE destructive command is NOT offered under "traces": it
+		// TRUNCATES a collector's file, and the diagnostics menu never
+		// offers a destructive action under "traces".
+		expect(commands).not.toContain("cline.debug.clearTaskHeaderSelectorInputDiagnostic")
+	})
+
+	it("W1-GREEN — a newly exposed trace dump INVOKES its registered command", async () => {
+		__testQuickPick.answers.push("traces", "MYC prime live diagnostic")
+		await openDiagnosticsQuickPick(context(), buildIdentity)
+		expect(__testQuickPick.executedCommands).toContain("cline.debug.dumpMycPrimeLiveDiagnostic")
+	})
 })
 
 // ===========================================================================

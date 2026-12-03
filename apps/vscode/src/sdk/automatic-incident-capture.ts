@@ -534,7 +534,16 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 	incidentsByIdentity.set(identityKey, incident)
 	incidentIdToIdentity.set(incidentId, identityKey)
 	incidentOrder.push(incidentId)
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the capture sequence records the ACTUAL capture order, so the
+	// oldest-first eviction is deterministic even when two captures
+	// land in the same millisecond.
+	recordRetentionSequence(incidentId, nextRetentionSequence())
 	enforceRetentionBounds()
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the ONE COMBINED retention contract (the manual and the automatic
+	// incidents together), oldest first.
+	enforceCombinedRetentionBounds()
 	// The opening observation itself is recorded through the SAME
 	// dedup path as every later observation.
 	return applyObservation(incident, input)
@@ -887,6 +896,172 @@ function enforceRetentionBounds(): void {
 	}
 }
 
+// ===========================================================================
+// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1)
+// The COMBINED manual/automatic retention contract
+// ===========================================================================
+
+/**
+ * A PEER retention store.
+ *
+ * The manual store is a peer of the automatic store. It registers
+ * itself here so the ONE combined retention contract can be enforced
+ * over BOTH stores without either module importing the other.
+ */
+export interface RetentionPeerStore {
+	/** The peer's retained incidents, oldest first. */
+	readonly incidents: () => readonly AutomaticIncident[]
+	/** Release ONE incident from the peer store. */
+	readonly release: (incidentId: string) => void
+	/**
+	 * The CAPTURE SEQUENCE of one incident.
+	 *
+	 * The sequence is the capture-order tie-break. The incident's
+	 * `openedAt` has MILLISECOND resolution, so two incidents captured
+	 * inside the same millisecond compare EQUAL: the oldest-first
+	 * eviction would then be decided by the incident id, which is
+	 * random. The sequence makes the order the ACTUAL capture order.
+	 */
+	readonly sequenceOf: (incidentId: string) => number | undefined
+}
+
+let retentionPeer: RetentionPeerStore | undefined
+
+/**
+ * The monotonic CAPTURE SEQUENCE.
+ *
+ * It is drawn from ONE counter shared by both stores, so the
+ * sequence is globally ordered. It is a MODULE-LOCAL fact: it is
+ * NOT a protocol field and it never reaches the persisted artifact.
+ */
+let retentionSequence = 0
+const retentionSequenceByIncident = new Map<string, number>()
+
+/**
+ * Draw the next capture sequence.
+ */
+export function nextRetentionSequence(): number {
+	retentionSequence += 1
+	return retentionSequence
+}
+
+/**
+ * Record the capture sequence of ONE incident.
+ */
+export function recordRetentionSequence(incidentId: string, sequence: number): void {
+	retentionSequenceByIncident.set(incidentId, sequence)
+}
+
+/**
+ * The capture sequence of ONE incident, when it is known.
+ */
+export function retentionSequenceOf(incidentId: string): number | undefined {
+	return retentionSequenceByIncident.get(incidentId)
+}
+
+/**
+ * Register the peer retention store.
+ *
+ * The manual store registers itself here. The dependency is ONE
+ * DIRECTIONAL: this module never imports the manual module.
+ */
+export function registerRetentionPeerStore(peer: RetentionPeerStore): void {
+	retentionPeer = peer
+}
+
+/**
+ * The COMBINED retained set: the automatic incidents and the peer's,
+ * oldest first.
+ */
+function combinedRetainedIncidents(): AutomaticIncident[] {
+	const own = getAutomaticIncidents()
+	const peer = retentionPeer?.incidents() ?? []
+	const sequenceOf = (incident: AutomaticIncident): number =>
+		retentionSequenceByIncident.get(incident.incidentId) ??
+		retentionPeer?.sequenceOf(incident.incidentId) ??
+		Number.MAX_SAFE_INTEGER
+	return [...own, ...peer].sort((a, b) => {
+		const opened = a.openedAt.localeCompare(b.openedAt)
+		if (opened !== 0) {
+			return opened
+		}
+		// Same millisecond: the CAPTURE SEQUENCE decides, so the
+		// oldest-first eviction follows the ACTUAL capture order.
+		const aSequence = sequenceOf(a)
+		const bSequence = sequenceOf(b)
+		if (aSequence !== bSequence) {
+			return aSequence - bSequence
+		}
+		return a.incidentId.localeCompare(b.incidentId)
+	})
+}
+
+/**
+ * Release ONE automatic incident by id.
+ */
+function releaseAutomaticIncident(incidentId: string): void {
+	const index = incidentOrder.indexOf(incidentId)
+	if (index < 0) {
+		return
+	}
+	incidentOrder.splice(index, 1)
+	const identityKey = incidentIdToIdentity.get(incidentId)
+	if (identityKey !== undefined) {
+		incidentsByIdentity.delete(identityKey)
+		incidentIdToIdentity.delete(incidentId)
+	}
+}
+
+/**
+ * Enforce the ONE COMBINED retention contract.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+ * the contract is COMBINED, not per-store.
+ *
+ * The pre-correction code bounded the two memory stores SEPARATELY:
+ * each kept four incidents, so the operator could be offered EIGHT
+ * retained incidents while the documented contract states FOUR. The
+ * documented bound was therefore not the bound the operator saw.
+ *
+ * The contract is now enforced over the COMBINED retained set - the
+ * manual and the automatic incidents together - and the oldest
+ * incident of EITHER store is released first. The two stores stay
+ * DISTINCT (a manual incident is never coalesced into an automatic
+ * one); only the shared BUDGET is now shared.
+ *
+ * The same contract bounds the COMBINED bytes, so the retained set
+ * also honours the documented total byte bound.
+ */
+export function enforceCombinedRetentionBounds(): void {
+	// The COUNT bound, oldest first, over the combined set.
+	for (;;) {
+		const combined = combinedRetainedIncidents()
+		if (combined.length <= MAX_RETAINED_ANOMALOUS_INCIDENTS) {
+			break
+		}
+		const oldest = combined[0]
+		if (retentionPeer?.incidents().some((incident) => incident.incidentId === oldest.incidentId)) {
+			retentionPeer.release(oldest.incidentId)
+			continue
+		}
+		releaseAutomaticIncident(oldest.incidentId)
+	}
+	// The BYTE bound, oldest first, over the combined set.
+	for (;;) {
+		const combined = combinedRetainedIncidents()
+		const total = combined.reduce((sum, incident) => sum + automaticIncidentPersistedByteLength(incident), 0)
+		if (total <= MAX_TOTAL_INCIDENT_BYTES || combined.length <= 1) {
+			break
+		}
+		const oldest = combined[0]
+		if (retentionPeer?.incidents().some((incident) => incident.incidentId === oldest.incidentId)) {
+			retentionPeer.release(oldest.incidentId)
+			continue
+		}
+		releaseAutomaticIncident(oldest.incidentId)
+	}
+}
+
 /**
  * The retained incidents, oldest first.
  */
@@ -992,6 +1167,9 @@ export function adoptPersistedIncident(incident: AutomaticIncident): boolean {
 		incidentOrder.push(incident.incidentId)
 	}
 	enforceRetentionBounds()
+	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+	// the ONE COMBINED retention contract.
+	enforceCombinedRetentionBounds()
 	return true
 }
 

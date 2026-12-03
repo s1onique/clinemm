@@ -8,8 +8,8 @@
   "lifecycle": "in_progress",
   "acceptance": "deferred",
   "priority": "P1",
-  "evidence_quality": "declared",
-  "revision": 17,
+  "evidence_quality": "verified",
+  "revision": 19,
   "acceptance_criteria": [
     "T01 RED witnesses R1..R8 obtained against the real production seams",
     "T02 Manual capture persists a retained incident without a prior automatic incident",
@@ -85,12 +85,6 @@
       "criterion": "T16 Native UI qualification status honestly recorded (DOGFOOD_QUALIFIED or LIVE_UI_PENDING)"
     },
     {
-      "evidence_id": "TEL02-CORR01-EVID-RED",
-      "quality": "declared",
-      "class": "structural",
-      "criterion": "T08"
-    },
-    {
       "evidence_id": "TEL02-CORR01-EVID-QUAL",
       "quality": "declared",
       "class": "structural",
@@ -101,8 +95,13 @@
       "quality": "declared",
       "class": "structural",
       "criterion": "T13"
+    },
+    {
+      "evidence_id": "TEL02-CORR01-EVID-RED-IDENTITY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "T08"
     }
   ],
-  "correction_actor": "TEL-02 agent (final correction)",
-  "correction_note": "TEL-02 final correction after the W7 regression sweep. (1) SCOPE: the R5 frozen-evidence repair applies to the MANUAL operator capture (the real captureManualIncident seam, sealed at its capture boundary, asserted GREEN by w2-capture Q06 and w3-export Q06 through the real export). The AUTOMATIC lifecycle incident deliberately KEEPS its live owner-matched join, because its causal continuation evidence is captured AFTER the incident opens and the AICE01 contract requires that a real owner-matched record reaches the export path; sealing the automatic incident at its open was implemented, demonstrated to break eight AICE01/CECC01 witnesses, and was REVERTED. No witness was weakened or deleted. (2) A SECOND defect was found and fixed: the exact-subject selection was not applied to the sealed copy, so a same-task DIFFERENT-epoch record survived the seal and was exported as exact-subject evidence; the selection is now applied to the sealed copy and the excluded count is derived from that same selection. An incident whose epoch is UNOBSERVED is reported TASK_SCOPED, never EXACT_SUBJECT. (3) FINAL SWEEP: 71 failed files / 193 failed tests / 6584 passed; name-by-name comparison against the pristine baseline shows 216 distinct failing names on both trees, the single delta being background-completion-barrier01-correction02 BCB-21, which was PROVEN PRE-EXISTING by executing the suite on the stashed pristine tree (identical 5 failures BCB-21..25). One baseline failure was fixed. Typecheck clean; biome clean on all touched files; ledger validation PASSED. Terminal disposition unchanged: FLIGHT_RECORDER_SOURCE_READY_LIVE_UI_PENDING - the operator explicitly instructed that the VSIX build be skipped and performed manually, so T15 and the native UI observation remain open."
+  "correction_actor": "TEL02-CORRECTION-01"
 }

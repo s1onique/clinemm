@@ -1,0 +1,28 @@
+ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (TEL-02) — W0 GREEN RECEIPT
+THE DURABLE IDENTITY DISCRIMINATOR (GREEN STATE)
+
+WITNESS: apps/vscode/src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts
+COMMAND: cd apps/vscode && bun node_modules/vitest/vitest.mjs run --config vitest.config.ts src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts
+
+PRODUCTION STATE: the W8 repair is applied.
+
+RESULT (exit=0):
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.w0-identity.correction01.test.ts (8 tests) 39ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+REGRESSION GATE (the same run, the W3/W5/W6/W7 correction suites and the affected automatic incident suites):
+  automatic-incident-persistence01.aice01.test.ts      10 passed
+  automatic-incident-export01.aice01.test.ts           11 passed
+  flight-recorder-consolidation01.w2-green.correction01.test.ts   7 passed
+  flight-recorder-consolidation01.w3-green.correction01.test.ts   9 passed
+  flight-recorder-consolidation01.w3-export.test.ts     10 passed
+  flight-recorder-consolidation01.w5-green.correction01.test.ts   9 passed
+  flight-recorder-consolidation01.w6-green.correction01.test.ts   9 passed
+  flight-recorder-consolidation01.w7-conservation.correction01.test.ts  6 passed
+  TOTAL 8 files, 71 passed, 0 failed
+
+THE REPAIR:
+  ONE index-aware artifact validation boundary (isPersistedIncidentConsistentWithIndex) in apps/vscode/src/sdk/automatic-incident-persistence.ts, reused by the ONE durable reader (readPersistedIncidentArtifact). The export runtime no longer re-reads and re-parses the artifact on its own: both its readers now call the shared boundary, so the restoration path, the explicit-id export, the task-scoped export, the consistent (memory/disk) read, the direct artifact read and the operator selection all reject a contradictory artifact identically.
+
+PRESERVED SEMANTICS: the revision is deliberately NOT compared at the boundary (a write is ordered artifact-then-index, so a valid artifact may be newer than its index entry). The automatic incident revision semantics therefore survive unchanged, as the two CHARACTERIZED assertions prove.

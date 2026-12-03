@@ -228,6 +228,114 @@ describe("W5 — retention bounds", () => {
 })
 
 // ===========================================================================
+// W1 — the trim CONSERVES the source projections
+// ===========================================================================
+describe("W1 — the trim conserves the source projections", () => {
+	it("W1-GREEN — a trimmed source reports the counts, availability and loss it ACTUALLY has", async () => {
+		seedOversizedEvidence()
+
+		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A })
+		const retained = getManualIncidents().find((i) => i.incidentId === captured.incident!.incidentId)
+		const entries = retained?.sealedEvidence?.sources.inventory?.entries ?? []
+
+		// The trim really happened.
+		expect(retained?.loss.incidentSnapshotTruncations).toBeGreaterThan(0)
+		expect(retained?.loss.loss).toBe(true)
+
+		// EVERY trimmed source conserves its projections: the reported
+		// selected count is the count of the records it RETAINS, and a
+		// source that retains none is no longer reported as AVAILABLE.
+		for (const entry of entries) {
+			if (!entry.records) {
+				continue
+			}
+			expect(entry.selectedRecordCount).toBe(entry.records.length)
+			if (entry.selectedRecordCount === 0) {
+				expect(entry.availability).not.toBe("AVAILABLE")
+				expect(entry.reason).toBeDefined()
+			}
+			// A trimmed source reports its known loss.
+			expect(entry.loss).toBe(true)
+		}
+	})
+
+	it("W1-GREEN — an UNTRIMMED source keeps its own projections", async () => {
+		await captureManualIncident({ operatorObservedTaskId: TASK_A })
+		const retained = getManualIncidents()[0]
+		const entries = retained?.sealedEvidence?.sources.inventory?.entries ?? []
+		for (const entry of entries) {
+			expect(entry.selectedRecordCount).toBe(entry.records?.length ?? entry.selectedRecordCount)
+		}
+	})
+})
+
+// ===========================================================================
+// W1 — the COMBINED manual/automatic retention contract
+// ===========================================================================
+describe("W1 — the combined retention contract", () => {
+	it("W1-GREEN — the COMBINED retained set honours the documented FOUR-incident bound", async () => {
+		// Two manual and two automatic incidents: the combined set is
+		// at the bound.
+		for (let i = 0; i < 2; i++) {
+			await captureManualIncident({ operatorObservedTaskId: `${TASK_A}-manual-${i}` })
+		}
+		for (let i = 0; i < 2; i++) {
+			captureAutomaticIncident({
+				identity: {
+					sessionId: `session-${i}`,
+					taskId: `${TASK_A}-automatic-${i}`,
+					epoch: i,
+					barrierId: `barrier-${i}`,
+					coordinatorInstanceId: "UNOBSERVED",
+					extensionHostInstanceId: "UNOBSERVED",
+				},
+				stage: "manual_operator_report",
+				outcome: "operator_observed",
+			})
+		}
+		expect(getManualIncidents().length + getAutomaticIncidents().length).toBe(4)
+
+		// ONE more incident, of EITHER kind, releases the OLDEST of the
+		// COMBINED set. The bound is the documented FOUR, not four per
+		// store.
+		const before = [...getManualIncidents(), ...getAutomaticIncidents()]
+		await captureManualIncident({ operatorObservedTaskId: `${TASK_A}-manual-extra` })
+		const combined = getManualIncidents().length + getAutomaticIncidents().length
+		expect(combined).toBe(4)
+
+		// The OLDEST captured incident was the one released: it is no
+		// longer retained, and every other one still is.
+		const retainedIds = new Set([...getManualIncidents(), ...getAutomaticIncidents()].map((i) => i.incidentId))
+		const oldest = before.reduce((a, b) => (a.openedAt <= b.openedAt ? a : b))
+		expect(retainedIds.has(oldest.incidentId)).toBe(false)
+		expect(retainedIds.size).toBe(4)
+	})
+
+	it("W1-GREEN — an automatic capture also honours the COMBINED bound", async () => {
+		for (let i = 0; i < 4; i++) {
+			await captureManualIncident({ operatorObservedTaskId: `${TASK_A}-manual-${i}` })
+		}
+		expect(getManualIncidents().length).toBe(4)
+		captureAutomaticIncident({
+			identity: {
+				sessionId: "session-combined",
+				taskId: TASK_A,
+				epoch: EPOCH_A,
+				barrierId: "barrier-combined",
+				coordinatorInstanceId: "UNOBSERVED",
+				extensionHostInstanceId: "UNOBSERVED",
+			},
+			stage: "manual_operator_report",
+			outcome: "operator_observed",
+		})
+		// The automatic incident is retained, and the OLDEST manual
+		// incident was released to honour the shared budget.
+		expect(getAutomaticIncidents().length).toBe(1)
+		expect(getManualIncidents().length).toBe(3)
+	})
+})
+
+// ===========================================================================
 // W5 — explicit deletion
 // ===========================================================================
 describe("W5 — explicit deletion", () => {

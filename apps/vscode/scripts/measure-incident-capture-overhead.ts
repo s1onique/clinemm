@@ -61,6 +61,27 @@ const measure = (iterations: number, body: () => void): number => {
 	return Number(process.hrtime.bigint() - started) / 1e6
 }
 
+/**
+ * Measure an ASYNCHRONOUS body.
+ *
+ * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+ * the pre-correction `measure` took a SYNCHRONOUS body and the
+ * asynchronous operations were invoked with `void`. The promise was
+ * therefore never awaited, so the measurement covered only the
+ * synchronous dispatch: the reported capture/persist/export figures
+ * were the cost of STARTING the operation, not of performing it.
+ *
+ * The body is now AWAITED, so the measured duration is the real
+ * per-operation duration.
+ */
+const measureAsync = async (iterations: number, body: () => Promise<void>): Promise<number> => {
+	const started = process.hrtime.bigint()
+	for (let i = 0; i < iterations; i++) {
+		await body()
+	}
+	return Number(process.hrtime.bigint() - started) / 1e6
+}
+
 const main = async (): Promise<void> => {
 	clearTurnStateWriterProvenanceDiagnostic()
 	enableTurnStateWriterProvenanceDiagnostic()
@@ -80,8 +101,8 @@ const main = async (): Promise<void> => {
 	})
 
 	clearManualIncidents()
-	const captureMs = measure(ITERATIONS, () => {
-		void captureManualIncident({ operatorObservedTaskId: "task-overhead" })
+	const captureMs = await measureAsync(ITERATIONS, async () => {
+		await captureManualIncident({ operatorObservedTaskId: "task-overhead" })
 	})
 
 	const captured = await captureManualIncident({
@@ -93,12 +114,12 @@ const main = async (): Promise<void> => {
 	})
 	const incidentId = captured.incident!.incidentId
 
-	const persistMs = measure(ITERATIONS, () => {
-		void persistAutomaticIncident(context(), captured.incident!)
+	const persistMs = await measureAsync(ITERATIONS, async () => {
+		await persistAutomaticIncident(context(), captured.incident!)
 	})
 
-	const exportMs = measure(ITERATIONS, () => {
-		void prepareAutomaticIncidentExport({
+	const exportMs = await measureAsync(ITERATIONS, async () => {
+		await prepareAutomaticIncidentExport({
 			context: context(),
 			activeTaskId: "task-overhead",
 			requestedIncidentId: incidentId,
@@ -118,10 +139,10 @@ const main = async (): Promise<void> => {
 	}
 
 	console.log(`iterations: ${ITERATIONS}`)
-	console.log(`record(${RECORDS}) ${recordMs.toFixed(2)} ms`)
-	console.log(`capture ${captureMs.toFixed(2)} ms`)
-	console.log(`persist ${persistMs.toFixed(2)} ms`)
-	console.log(`export ${exportMs.toFixed(2)} ms`)
+	console.log(`record(${RECORDS}) ${recordMs.toFixed(2)} ms total, ${(recordMs / ITERATIONS).toFixed(2)} ms per operation`)
+	console.log(`capture ${captureMs.toFixed(2)} ms total, ${(captureMs / ITERATIONS).toFixed(2)} ms per operation`)
+	console.log(`persist ${persistMs.toFixed(2)} ms total, ${(persistMs / ITERATIONS).toFixed(2)} ms per operation`)
+	console.log(`export ${exportMs.toFixed(2)} ms total, ${(exportMs / ITERATIONS).toFixed(2)} ms per operation`)
 	console.log(`canonical bundle size ${bundleBytes} bytes`)
 	console.log(`persisted artifact bytes ${captured.persistence?.bytes ?? 0}`)
 	rmSync(tmp, { recursive: true, force: true })

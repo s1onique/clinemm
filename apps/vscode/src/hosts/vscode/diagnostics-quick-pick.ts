@@ -449,6 +449,73 @@ function traceCommands(): TraceCommandItem[] {
 			detail: "Invokes the existing legacy dump command.",
 			command: ExtensionRegistryInfo.commands.DumpPostTerminalAuthorityDiagnostic,
 		},
+		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
+		// the REMAINING non-destructive trace dumps.
+		//
+		// These legacy dump commands were registered and implemented but
+		// were reachable ONLY programmatically: they were not in the
+		// submenu, so the operator could not reach them from the
+		// diagnostics menu at all.
+		//
+		// Only the NON-DESTRUCTIVE dumps are exposed. The one remaining
+		// destructive command - `ClearTaskHeaderSelectorInputDiagnostic`,
+		// which TRUNCATES that collector's file - is deliberately NOT
+		// exposed here: it is not a dump, and the diagnostics menu never
+		// offers a destructive action under "traces".
+		{
+			label: "$(pulse) RoundC latency trace",
+			description: "The RoundC latency trace.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpRoundcLatencyTrace,
+		},
+		{
+			label: "$(pulse) W-carrier trace",
+			description: "The W-carrier trace diagnostic.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpWCarrierTrace,
+		},
+		{
+			label: "$(pulse) Elm authority counters",
+			description: "The completion authority Elm counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpCompletionAuthorityElmAuthority,
+		},
+		{
+			label: "$(pulse) Continuation delivery counters",
+			description: "The completion continuation delivery counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpCompletionContinuationDelivery,
+		},
+		{
+			label: "$(pulse) Continuation upstream counters",
+			description: "The completion continuation upstream counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpCompletionContinuationUpstream,
+		},
+		{
+			label: "$(pulse) Extension host hotloop diagnostic",
+			description: "The extension host hotloop counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpExtensionHostHotloopDiagnostic,
+		},
+		{
+			label: "$(pulse) Cancel liveness diagnostic",
+			description: "The cancel liveness counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpCancelLivenessDiagnostic,
+		},
+		{
+			label: "$(pulse) Lifecycle clear snapshot",
+			description: "The lifecycle clear counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpLifecycleClear,
+		},
+		{
+			label: "$(pulse) MYC prime live diagnostic",
+			description: "The MYC prime live counters.",
+			detail: "Invokes the existing legacy dump command.",
+			command: ExtensionRegistryInfo.commands.DumpMycPrimeLiveDiagnostic,
+		},
 	]
 }
 
