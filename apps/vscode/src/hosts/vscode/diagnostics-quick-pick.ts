@@ -359,7 +359,13 @@ async function exportIncident(
  * reads.
  */
 async function showEvidenceAvailability(incident: AutomaticIncident): Promise<void> {
-	const inventory = collectEvidenceInventory(subjectOf(incident), incident.sealedEvidence, incident.twlAllocation)
+	const twlCapture =
+		incident.twlAllocation !== undefined
+			? { evidence: incident.twlAllocation }
+			: incident.twlAllocationAbsence !== undefined
+				? { absence: incident.twlAllocationAbsence }
+				: undefined
+	const inventory = collectEvidenceInventory(subjectOf(incident), incident.sealedEvidence, twlCapture)
 	const lines = inventory.entries.map(
 		(e) =>
 			`${e.sourceId}: ${e.availability} (${e.identityScope}) selected=${e.selectedRecordCount} excluded=${e.excludedRecordCount}${

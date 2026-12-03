@@ -296,7 +296,7 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
  */
 export function sealManualEvidence(
 	subject: ManualIncidentSubject,
-	twlAllocation?: import("./task-work-ledger/allocation-evidence").TwlAllocationEvidence | undefined,
+	twlCapture?: import("./task-work-ledger/allocation-evidence").TwlAllocationCaptureResult | undefined,
 ): AutomaticIncidentSealedEvidence {
 	return sealIncidentEvidence(
 		{
@@ -304,7 +304,7 @@ export function sealManualEvidence(
 			sessionId: subject.capturedSessionId,
 			identityProvenance: subject.identityProvenance,
 		},
-		twlAllocation,
+		twlCapture,
 	)
 }
 
@@ -471,11 +471,11 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	//
 	// It is a COPY, so a later export carries the evidence that was
 	// CAPTURED and never the ledger's state at export time.
-	const twlAllocation = captureIncidentTwlAllocation({
+	const twlCapture = captureIncidentTwlAllocation({
 		taskId: subject.capturedTaskId,
 		sessionId: subject.capturedSessionId,
 	})
-	const sealed = sealManualEvidence(subject, twlAllocation)
+	const sealed = sealManualEvidence(subject, twlCapture)
 	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
 
 	const identity: AutomaticIncidentIdentity = {

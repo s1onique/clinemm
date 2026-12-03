@@ -185,7 +185,7 @@ import { getLifecycleClearSnapshot } from "./lifecycle-clear-recorder"
 import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./model-behavior-trace-runtime"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
-import type { TwlAllocationEvidence } from "./task-work-ledger/allocation-evidence"
+import type { TwlAllocationCaptureResult } from "./task-work-ledger/allocation-evidence"
 
 /**
  * ACT-CLINEMM-TEL-03 — the canonical source id of the TWL allocation
@@ -217,22 +217,72 @@ export const TWL_ALLOCATION_TEVIDENCE_MEMBER = "evidence-twl-allocation.jsonl"
  */
 function twlAllocationEntry(
 	subject: EvidenceSubject,
-	captured: TwlAllocationEvidence | undefined,
+	capture: TwlAllocationCaptureResult | undefined,
 	acquiredAt: string,
 ): EvidenceInventoryEntry {
+	const captured = capture?.evidence
 	if (captured === undefined) {
+		// ACT-CLINEMM-TEL-03 (F1) — AN ABSENCE IS NOT A DISABLEMENT.
+		//
+		// The pre-correction code reported `DISABLED` for EVERY absent
+		// capture, so a ledger that was never attached, or whose retained
+		// snapshot was evicted, was reported as if the Task Work Ledger had
+		// been switched off. The availability is now derived from the
+		// CLASSIFIED absence:
+		//
+		//   - a POSITIVELY established disablement stays `DISABLED`,
+		//   - an established enablement with nothing observed is
+		//     `ENABLED_NO_EVENTS`,
+		//   - an unobserved ledger is `LIVE_UNOBSERVABLE`.
+		const absence = capture?.absence
+		if (absence?.kind === "POSITIVELY_DISABLED") {
+			return {
+				sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+				armed: false,
+				membership: "canonical",
+				availability: "DISABLED",
+				identityScope: "IDENTITY_UNBOUND",
+				acquiredAt,
+				recordCount: 0,
+				selectedRecordCount: 0,
+				excludedRecordCount: 0,
+				loss: false,
+				reason: absence.reason,
+				memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
+			}
+		}
+		if (absence?.kind === "ENABLED_NO_EVENTS") {
+			return {
+				sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+				armed: true,
+				membership: "canonical",
+				availability: "ENABLED_NO_EVENTS",
+				identityScope: "IDENTITY_UNBOUND",
+				acquiredAt,
+				recordCount: 0,
+				selectedRecordCount: 0,
+				excludedRecordCount: 0,
+				loss: false,
+				reason: absence.reason,
+				memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
+			}
+		}
+		// The ledger's state was NOT OBSERVED. That is an unavailability, and
+		// it never establishes that the ledger was disabled.
 		return {
 			sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
 			armed: false,
 			membership: "canonical",
-			availability: "DISABLED",
+			availability: "LIVE_UNOBSERVABLE",
 			identityScope: "IDENTITY_UNBOUND",
 			acquiredAt,
 			recordCount: 0,
 			selectedRecordCount: 0,
 			excludedRecordCount: 0,
 			loss: false,
-			reason: "no TWL ledger exists for this subject, so no allocation telemetry was captured",
+			reason:
+				absence?.reason ??
+				"the Task Work Ledger allocation telemetry was not captured at this incident's capture boundary, so its state could not be observed",
 			memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
 		}
 	}
@@ -250,8 +300,7 @@ function twlAllocationEntry(
 			selectedRecordCount: 0,
 			excludedRecordCount: 1,
 			loss: false,
-			reason:
-				"the captured allocation telemetry belongs to a different task or session than the incident subject, so it is not presented as this subject's evidence",
+			reason: "the captured allocation telemetry belongs to a different task or session than the incident subject, so it is not presented as this subject's evidence",
 			memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER,
 		}
 	}
@@ -799,9 +848,9 @@ export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedE
  */
 export function captureEvidenceInventory(
 	subject: EvidenceSubject,
-	twlAllocation?: TwlAllocationEvidence | undefined,
+	twlCapture?: TwlAllocationCaptureResult | undefined,
 ): SealedEvidenceInventory {
-	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlAllocation))
+	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlCapture))
 }
 
 /**
@@ -980,7 +1029,7 @@ function inventoryFromLegacyPartialSeal(sealed: AutomaticIncidentSealedEvidence,
 export function collectEvidenceInventory(
 	subject: EvidenceSubject,
 	sealed?: AutomaticIncidentSealedEvidence,
-	twlAllocation?: TwlAllocationEvidence | undefined,
+	twlCapture?: TwlAllocationCaptureResult | undefined,
 ): EvidenceInventory {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
 	// the RETAINED SNAPSHOT is authoritative.
@@ -1020,7 +1069,7 @@ export function collectEvidenceInventory(
 	if (sealed) {
 		return inventoryFromLegacyPartialSeal(sealed, subject)
 	}
-	return collectLiveEvidenceInventory(subject, sealed, twlAllocation)
+	return collectLiveEvidenceInventory(subject, sealed, twlCapture)
 }
 
 /**
@@ -1033,7 +1082,7 @@ export function collectEvidenceInventory(
 function collectLiveEvidenceInventory(
 	subject: EvidenceSubject,
 	sealed?: AutomaticIncidentSealedEvidence,
-	twlAllocation?: TwlAllocationEvidence | undefined,
+	twlCapture?: TwlAllocationCaptureResult | undefined,
 ): EvidenceInventory {
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
@@ -1043,7 +1092,7 @@ function collectLiveEvidenceInventory(
 	// It is placed FIRST so the index reads the allocation evidence before
 	// the contextual counters. The record is the one CAPTURED at the
 	// incident's capture boundary: it is never re-acquired here.
-	entries.push(twlAllocationEntry(subject, twlAllocation, acquiredAt))
+	entries.push(twlAllocationEntry(subject, twlCapture, acquiredAt))
 
 	// Whether the subject's EPOCH is known.
 	//

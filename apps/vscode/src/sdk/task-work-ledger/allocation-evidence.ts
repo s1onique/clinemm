@@ -33,10 +33,7 @@
  * and they are never folded into the committed counters.
  */
 
-import type {
-	TWLTerminalTelemetry,
-	TWLTerminalTelemetryAllocationBreakdown,
-} from "./terminal-telemetry-projection"
+import type { TWLTerminalTelemetry, TWLTerminalTelemetryAllocationBreakdown } from "./terminal-telemetry-projection"
 
 /**
  * The RUNTIME observations of one binding lifetime.
@@ -169,6 +166,81 @@ export const TWL_ALLOCATION_EVIDENCE_OWNERLESS_CAVEAT =
  */
 export const TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING =
 	"the TWL binding for this session was not live at the capture boundary, so no runtime observation window exists"
+
+/**
+ * ACT-CLINEMM-TEL-03 (F1) — WHY no allocation evidence was captured.
+ *
+ * THE ABSENCE OF A RETAINED SNAPSHOT IS NOT A DISABLEMENT.
+ *
+ * A subject with no captured allocation evidence has ONE of two very
+ * different situations, and the two must never be collapsed:
+ *
+ *   - the Task Work Ledger was POSITIVELY established as disabled for this
+ *     subject (an established, session-bound execution decision that turned
+ *     the ledger off), or
+ *   - the ledger's committed state was simply NOT OBSERVED at the capture
+ *     boundary — the binding was never attached, the snapshot was evicted
+ *     from the bounded retention, or the subject carried no identity that
+ *     could resolve a ledger at all.
+ *
+ * ONLY the first is a DISABLED verdict. The second is an UNAVAILABILITY: the
+ * evidence does not exist, but nothing was established about whether the
+ * ledger was on or off.
+ */
+export type TwlAllocationAbsenceKind = "POSITIVELY_DISABLED" | "ENABLED_NO_EVENTS" | "UNOBSERVED"
+
+/**
+ * The explicit statement of WHY no allocation evidence was captured.
+ */
+export interface TwlAllocationAbsence {
+	readonly kind: TwlAllocationAbsenceKind
+	/** The human-readable reason, stated in full. */
+	readonly reason: string
+}
+
+/**
+ * The reason recorded when the ledger was POSITIVELY established as off.
+ */
+export const TWL_ALLOCATION_ABSENCE_POSITIVELY_DISABLED =
+	"the Task Work Ledger was positively established as disabled for this subject, so no allocation telemetry exists"
+
+/**
+ * The reason recorded when the subject carried no identity that could
+ * resolve a ledger.
+ */
+export const TWL_ALLOCATION_ABSENCE_NO_SUBJECT_IDENTITY =
+	"the incident subject carries no task identity, so no Task Work Ledger could be located and no allocation telemetry was captured"
+
+/**
+ * The reason recorded when the ledger's state was simply not observed.
+ */
+export const TWL_ALLOCATION_ABSENCE_UNOBSERVED =
+	"no Task Work Ledger snapshot was observed for this subject at the capture boundary; the absence of a retained snapshot does not establish that the Task Work Ledger was disabled"
+
+/**
+ * The reason recorded when the ledger was positively established as ON, but
+ * no snapshot of it was observed.
+ */
+export const TWL_ALLOCATION_ABSENCE_ENABLED_NO_EVENTS =
+	"the Task Work Ledger was positively established as enabled for this subject, but no ledger snapshot was observed at the capture boundary"
+
+/**
+ * The result of ONE capture attempt at the Flight Recorder boundary.
+ *
+ * EXACTLY ONE of the two members is present:
+ *
+ *   - `evidence` — a ledger was OBSERVED and its accounting was captured, or
+ *   - `absence`  — no ledger was observed, and the reason WHY is stated.
+ *
+ * The two are never collapsed: an absence is not an evidence record, and an
+ * evidence record is never an absence.
+ */
+export interface TwlAllocationCaptureResult {
+	/** The captured evidence, when a ledger was observed. */
+	readonly evidence?: TwlAllocationEvidence | undefined
+	/** Why no evidence was captured, when no ledger was observed. */
+	readonly absence?: TwlAllocationAbsence | undefined
+}
 
 /**
  * Build ONE TWL allocation evidence record.

@@ -103,7 +103,7 @@ function statusOf(entry: {
  */
 export function sealIncidentEvidence(
 	subject: IncidentSealSubject,
-	twlAllocation?: import("./task-work-ledger/allocation-evidence").TwlAllocationEvidence | undefined,
+	twlCapture?: import("./task-work-ledger/allocation-evidence").TwlAllocationCaptureResult | undefined,
 ): AutomaticIncidentSealedEvidence {
 	const capturedAt = new Date().toISOString()
 	const inventory = captureEvidenceInventory(
@@ -111,7 +111,7 @@ export function sealIncidentEvidence(
 			taskId: subject.taskId,
 			sessionId: subject.sessionId,
 		},
-		twlAllocation,
+		twlCapture,
 	)
 	return sealFromInventory(inventory, subject.identityProvenance, capturedAt)
 }

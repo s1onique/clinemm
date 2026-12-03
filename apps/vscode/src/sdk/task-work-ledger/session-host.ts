@@ -26,6 +26,15 @@ import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
 import { peekSessionExecutionPolicy, resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
+import {
+	buildTwlAllocationEvidence,
+	TWL_ALLOCATION_ABSENCE_ENABLED_NO_EVENTS,
+	TWL_ALLOCATION_ABSENCE_POSITIVELY_DISABLED,
+	TWL_ALLOCATION_ABSENCE_UNOBSERVED,
+	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
+	type TwlAllocationAbsence,
+	type TwlAllocationEvidence,
+} from "./allocation-evidence"
 import type { TWLOpOutcome } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
@@ -49,11 +58,6 @@ import {
 	TWL_TELEMETRY_REASON_BINDING_ABSENT,
 	TWL_TELEMETRY_REASON_SNAPSHOT_MISSING,
 } from "./terminal-telemetry-report"
-import {
-	buildTwlAllocationEvidence,
-	TWL_ALLOCATION_EVIDENCE_RUNTIME_UNAVAILABLE_NO_BINDING,
-	type TwlAllocationEvidence,
-} from "./allocation-evidence"
 
 /**
  * The model-callable tool's name, re-exported from the model surface module so
@@ -223,10 +227,7 @@ function retainLastCommittedSnapshot(sessionId: string, snapshot: TWLSnapshotJso
 const lastRuntimeObservations = new Map<string, TWLTaskWorkLedgerRuntimeObservations>()
 
 /** Capture (or evict) the retained runtime observations for a session, bounded. */
-function retainLastRuntimeObservations(
-	sessionId: string,
-	observations: TWLTaskWorkLedgerRuntimeObservations | undefined,
-): void {
+function retainLastRuntimeObservations(sessionId: string, observations: TWLTaskWorkLedgerRuntimeObservations | undefined): void {
 	if (observations === undefined) {
 		lastRuntimeObservations.delete(sessionId)
 		return
@@ -808,19 +809,7 @@ export function captureTwlAllocationEvidenceForTask(input: {
 }): TwlAllocationEvidence | undefined {
 	const taskId = input.taskId.trim()
 	if (taskId.length === 0) return undefined
-	const candidates: string[] = []
-	if (input.sessionId !== undefined && input.sessionId.trim().length > 0) {
-		candidates.push(input.sessionId.trim())
-	}
-	candidates.push(taskId)
-	for (const [sessionId, binding] of registry.entries()) {
-		if (binding.taskId === taskId) candidates.push(sessionId)
-	}
-	for (const snapshot of lastCommittedSnapshots.values()) {
-		if (snapshot.taskId === taskId) candidates.push(snapshot.sessionId)
-	}
-	for (const candidate of candidates) {
-		if (candidate.length === 0) continue
+	for (const candidate of twlSessionCandidatesForTask(taskId, input.sessionId)) {
 		const binding = registry.get(candidate)
 		const retained = lastCommittedSnapshots.get(candidate)
 		if (binding === undefined && retained === undefined) continue
@@ -831,6 +820,103 @@ export function captureTwlAllocationEvidenceForTask(input: {
 		})
 	}
 	return undefined
+}
+
+/**
+ * ACT-CLINEMM-TEL-03 (F1) — the SESSION CANDIDATES of one task.
+ *
+ * The canonical task identity pipeline makes the task id and the session id
+ * the SAME string, so the task id resolves the ledger directly. The scan
+ * below is the fallback for the case where they differ: it looks for a
+ * ledger whose OWN recorded task id matches.
+ */
+function twlSessionCandidatesForTask(taskId: string, sessionId?: string | undefined): string[] {
+	const candidates: string[] = []
+	if (sessionId !== undefined && sessionId.trim().length > 0) {
+		candidates.push(sessionId.trim())
+	}
+	candidates.push(taskId)
+	for (const [candidate, binding] of registry.entries()) {
+		if (binding.taskId === taskId) candidates.push(candidate)
+	}
+	for (const snapshot of lastCommittedSnapshots.values()) {
+		if (snapshot.taskId === taskId) candidates.push(snapshot.sessionId)
+	}
+	return candidates
+}
+
+/**
+ * ACT-CLINEMM-TEL-03 (F1) — classify WHY no allocation evidence exists.
+ *
+ * THE ABSENCE OF A RETAINED SNAPSHOT IS NOT A DISABLEMENT.
+ *
+ * A task with no observed ledger is in one of two very different states, and
+ * only ONE of them is a DISABLED verdict:
+ *
+ *   - the ledger was POSITIVELY established as disabled for this subject —
+ *     an established, session-bound execution decision that turned the ledger
+ *     off, or
+ *   - the ledger's state was simply NOT OBSERVED: the binding was never
+ *     attached, the retained snapshot was evicted from the bounded
+ *     retention, or the subject carried no identity that could resolve a
+ *     ledger at all.
+ *
+ * The second is an UNAVAILABILITY, and it is reported as one. Nothing about
+ * the second state establishes that the ledger was ever off.
+ *
+ * The authority order is the SAME one the terminal telemetry resolver uses
+ * (`resolveTerminalTelemetryReportForSession`), so the two never disagree:
+ *
+ *   1. a retained REQUIREMENT  -> required, but no ledger was observed;
+ *   2. an ESTABLISHED EXECUTION POLICY -> positive OFF is a DISABLEMENT,
+ *      positive ON is an unavailability;
+ *   3. none of the above       -> the authority is UNKNOWN, never "off".
+ */
+export function classifyTwlAllocationAbsenceForTask(input: {
+	readonly taskId: string
+	readonly sessionId?: string | undefined
+}): TwlAllocationAbsence {
+	const taskId = input.taskId.trim()
+	const candidates = twlSessionCandidatesForTask(taskId, input.sessionId)
+	// (1) A retained REQUIREMENT: the ledger was required for this subject,
+	// so its absence is an unavailability, never a disablement.
+	for (const candidate of candidates) {
+		if (requirement.get(candidate)?.required === true) {
+			return {
+				kind: "UNOBSERVED",
+				reason: "the Task Work Ledger was required for this subject, but no ledger was observed at the capture boundary; the absence does not establish that the Task Work Ledger was disabled",
+			}
+		}
+	}
+	// (2) The ESTABLISHED EXECUTION POLICY. A positive OFF is the ONLY
+	// positively established DISABLEMENT.
+	for (const candidate of candidates) {
+		const policy = peekSessionExecutionPolicy(candidate)
+		if (policy !== undefined && !policy.taskWorkLedger.enabled) {
+			return {
+				kind: "POSITIVELY_DISABLED",
+				reason: TWL_ALLOCATION_ABSENCE_POSITIVELY_DISABLED,
+			}
+		}
+	}
+	// (2b) A positive ON: the ledger was established as ENABLED, but no
+	// snapshot of it was observed. That is an ARMED collector with no
+	// events, never a disablement.
+	for (const candidate of candidates) {
+		const policy = peekSessionExecutionPolicy(candidate)
+		if (policy?.taskWorkLedger.enabled) {
+			return {
+				kind: "ENABLED_NO_EVENTS",
+				reason: TWL_ALLOCATION_ABSENCE_ENABLED_NO_EVENTS,
+			}
+		}
+	}
+	// (3) The authority is UNKNOWN. The ledger's state was not observed, and
+	// nothing was established about whether it was on or off.
+	return {
+		kind: "UNOBSERVED",
+		reason: TWL_ALLOCATION_ABSENCE_UNOBSERVED,
+	}
 }
 
 /**

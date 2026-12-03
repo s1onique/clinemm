@@ -31,6 +31,11 @@ import { prepareAutomaticIncidentExport } from "@/sdk/automatic-incident-export-
 import { persistAutomaticIncident, restoreAutomaticIncidents } from "@/sdk/automatic-incident-persistence"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 import {
+	bindSessionExecutionPolicy,
+	clearSessionExecutionPolicy,
+	type EffectiveExecutionPolicy,
+} from "@/sdk/task-work-ledger/activation-policy"
+import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
@@ -52,6 +57,7 @@ let sessionsDir = ""
 let workspace = ""
 let tmp = ""
 const sessions: string[] = []
+const boundSessions: string[] = []
 
 const envSnapshot = {
 	HOME: process.env.HOME,
@@ -74,6 +80,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	for (const sessionId of sessions.splice(0)) disposeTaskWorkLedgerBinding(sessionId)
+	for (const sessionId of boundSessions.splice(0)) clearSessionExecutionPolicy(sessionId)
 	clearAutomaticIncidents()
 	clearManualIncidents()
 	process.env.HOME = envSnapshot.HOME
@@ -386,6 +393,19 @@ describe("TEL-03 W2 S4 — a legacy ledger with unavailable or partial coverage"
 describe("TEL-03 W2 S5 — TWL is disabled for the task", () => {
 	it("reports the absence explicitly and selects no record", async () => {
 		const sessionId = "SESSION-TEL03-W2-S5"
+		// ACT-CLINEMM-TEL-03 (F1): the disablement is POSITIVELY
+		// established through the session's bound execution policy. The
+		// mere ABSENCE of a ledger is not a disablement — an unobserved
+		// ledger is published as an unavailability, which the dedicated F1
+		// witness qualifies.
+		boundSessions.push(sessionId)
+		const disabledPolicy: EffectiveExecutionPolicy = {
+			taskWorkLedger: { enabled: false, source: "environment" },
+			semanticAttestation: { enabled: false, source: "environment" },
+			providerId: null,
+			modelId: null,
+		}
+		bindSessionExecutionPolicy(sessionId, disabledPolicy)
 		// No ledger is ever attached for this task.
 		await captureManualIncident({ operatorObservedTaskId: sessionId, hostResolvedTaskId: sessionId })
 		const members = await exportMembers({ activeTaskId: sessionId })
@@ -395,7 +415,7 @@ describe("TEL-03 W2 S5 — TWL is disabled for the task", () => {
 		expect(entry?.membership).toBe("canonical")
 		expect(entry?.availability).toBe("DISABLED")
 		expect(entry?.selectedRecordCount).toBe(0)
-		expect(String(entry?.reason)).toContain("no TWL ledger exists")
+		expect(String(entry?.reason)).toContain("positively established as disabled")
 	})
 })
 
@@ -580,8 +600,7 @@ describe("TEL-03 W2 — the export never reacquires the current telemetry", () =
 			await chargeRound(sessionId, round)
 		}
 		const current = attached.binding.coordinator.model()
-		const currentExpiries =
-			current.items.find((item) => item.itemId === "root")?.expiryCount ?? 0
+		const currentExpiries = current.items.find((item) => item.itemId === "root")?.expiryCount ?? 0
 		expect(currentExpiries).toBeGreaterThan(1)
 
 		// The export carries the CAPTURED evidence, not the current state.

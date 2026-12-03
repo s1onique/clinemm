@@ -575,6 +575,7 @@ export function buildAutomaticIncidentExportBundle(input: {
 					membership: source.membership,
 					...(source.exclusionReason ? { exclusionReason: source.exclusionReason } : {}),
 					availability: source.availability,
+					armed: source.armed,
 					identityScope: source.identityScope,
 					acquiredAt: source.acquiredAt,
 					recordCount: source.recordCount,

@@ -283,6 +283,14 @@ export interface AutomaticIncident {
 	 * extension-host restart.
 	 */
 	readonly twlAllocation?: import("./task-work-ledger/allocation-evidence").TwlAllocationEvidence
+	/**
+	 * ACT-CLINEMM-TEL-03 (F1) — WHY no allocation telemetry was captured.
+	 *
+	 * It is present when NO ledger was observed at the capture boundary, and
+	 * it states the classified absence. The absence is what keeps an
+	 * unobserved ledger from being reported as a DISABLED one.
+	 */
+	readonly twlAllocationAbsence?: import("./task-work-ledger/allocation-evidence").TwlAllocationAbsence
 }
 
 /**
@@ -521,11 +529,13 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 	// the evidence that was CAPTURED and never the ledger's state at export
 	// time. It is stored on the incident, so it is part of the DURABLE
 	// incident and survives an extension-host restart.
-	const twlAllocation = captureIncidentTwlAllocation({
+	const twlCapture = captureIncidentTwlAllocation({
 		taskId: input.identity.taskId === "UNOBSERVED" ? undefined : input.identity.taskId,
 		sessionId: input.identity.sessionId === "UNOBSERVED" ? undefined : input.identity.sessionId,
 		capturedAt: now,
 	})
+	const twlAllocation = twlCapture.evidence
+	const twlAllocationAbsence = twlCapture.absence
 	const incident: AutomaticIncident = {
 		schemaVersion: AUTOMATIC_INCIDENT_SCHEMA_VERSION,
 		incidentId,
@@ -542,6 +552,7 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 		completionCommitted: input.stage === "completion_committed",
 		reconciliationTimeline: [],
 		...(twlAllocation ? { twlAllocation } : {}),
+		...(twlAllocationAbsence ? { twlAllocationAbsence } : {}),
 		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.2,
 		// W3.5): the OPERATOR (manual) incident is SEALED at its
 		// capture boundary, and its export reads that seal.

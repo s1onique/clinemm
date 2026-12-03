@@ -359,7 +359,13 @@ export async function prepareAutomaticIncidentExport(input: {
 				typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED" ? identity.sessionId : undefined,
 			epoch: typeof identity.epoch === "number" ? identity.epoch : undefined,
 		}
-		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence, incident.twlAllocation)
+		const twlCapture =
+			incident.twlAllocation !== undefined
+				? { evidence: incident.twlAllocation }
+				: incident.twlAllocationAbsence !== undefined
+					? { absence: incident.twlAllocationAbsence }
+					: undefined
+		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence, twlCapture)
 		const bundle = buildAutomaticIncidentExportBundle({
 			incident,
 			buildIdentity: input.buildIdentity,
