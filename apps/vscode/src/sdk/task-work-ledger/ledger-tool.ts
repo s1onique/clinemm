@@ -1103,6 +1103,34 @@ function refusalGuidance(
 					`condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
 			}
 		}
+		// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2).
+		//
+		// A RESTORED obligation that was verified under a condition the
+		// corrected grammar now REFUSES keeps its historical receipt, but it
+		// cannot decide the completion of an ancestor. Nothing is rewritten and
+		// no completed historical session is reopened; the refusal names the
+		// offending obligation and the sanctioned disposition.
+		case "invalidly_settled_condition_blocks_completion": {
+			const offending = subject
+				.split(",")
+				.map((entry) => entry.trim())
+				.filter((entry) => entry.length > 0)
+			const conserved = offending
+				.map((entry) => model.items.find((candidate) => candidate.itemId === entry)?.verificationCondition ?? null)
+				.map((condition) => (condition === null ? "(no condition)" : JSON.stringify(condition)))
+			return {
+				refusedItem: subject,
+				offendingItems: offending,
+				conservedConditions: conserved,
+				currentItem: active,
+				nextStep:
+					`These obligations were verified under a machine-verification condition the host can no longer decide, so they cannot ` +
+					`decide this completion: ${offending.map((entry, index) => `${entry} -> ${conserved[index]}`).join("; ")}. ` +
+					"Nothing was rewritten — the historical receipt stays exactly as committed and no completed historical session is reopened — " +
+					"but no NEW completion may rely on those conditions. Disposition the affected obligations through the existing authorized " +
+					`lifecycle and propose their replacement with the condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
+			}
+		}
 		case "unresolved_blockers": {
 			const dispositioned = new Set(["verified", "attested", "withdrawn"])
 			const blocking = [...(item?.dependencies ?? []), ...(item?.blockers ?? [])].filter((prerequisite) => {
