@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-NO-VERIFIED-AUTHORITY",
+  "kind": "file",
+  "title": "No compound-shaped condition reaches a verified verdict or a Verified obligation",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "publication_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "withdrawn_criterion": "No compound-shaped condition can reach a verified verdict or an obligation state of Verified, whether or not a matching literal composite artifact exists"
+}

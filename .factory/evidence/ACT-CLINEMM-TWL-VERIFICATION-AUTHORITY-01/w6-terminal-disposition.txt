@@ -1,0 +1,121 @@
+ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 — TERMINAL DISPOSITION
+
+1. TERMINAL DISPOSITION
+   TWL_VERIFICATION_AUTHORITY_SOURCE_QUALIFIED_LIVE_PENDING
+
+2. SOURCE IDENTITY
+   ENTRY_HEAD  = 28aff864efae52370f4fbe7003a2cb78b18eeb5f
+   ENTRY_TREE  = 9717c8843fe7ce7dc509bff7aa3c4abc8278d9ee
+   SUBJECT_HEAD= e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e
+   SUBJECT_TREE= 7d9440858a3e57f58543caed144cdfe0c1e0d7c8
+   BRANCH      = main
+
+3. RED / GREEN
+   RED  (predecessor reconnaissance, ENTRY_HEAD 359a9460): condition
+        "exists:A|exists:B|exists:C" was ONE literal path; with A, B and C absent
+        and only the literal composite artifact present the host issued a
+        "verified" receipt (host:compound:artifact_exists:1c65a6cc0981f3771b7408d5:3),
+        the obligation became Verified and the parent's attest_completion committed.
+        RED reproduced on the production seam by the predecessor ACT and preserved
+        as its evidence tree.
+   GREEN (SUBJECT_HEAD e6060e49): 17/17 new witnesses and 105/105 focused TWL
+        verification-suite tests pass; bun run check-types exit 0; scoped biome
+        check reports no findings.
+
+4. PRODUCTION SEMANTIC DELTA
+   (a) NEW apps/vscode/src/sdk/task-work-ledger/machine-condition-grammar.ts — the ONE
+       reserved-token authority. The anchored prefix and the unanchored token are
+       derived from a single token source, and isCompoundMachineCondition() decides
+       whether a condition CHAINED a second predicate.
+   (b) host-verification.ts — parseMachineCheckableCondition() now returns null for a
+       compound-shaped reserved condition, so classifyVerificationCondition() reports
+       malformed_machine_condition and the EXISTING malformed_machine_verification_condition
+       refusal applies at admission. The evaluator, the receipt shape, the assurance
+       derivation and the kernel transitions are untouched.
+   (c) coordinator.ts — a RESTORED obligation that was verified under a now-invalid
+       condition keeps its historical receipt but no longer contributes NEW
+       parent-completion authority: evaluateCompletion() and ancestor attestation are
+       refused with invalidly_settled_condition_blocks_completion:<ids>.
+   (d) ledger-tool.ts — actionable guidance for that refusal.
+   NO new dependency, NO new verification language, NO new evaluator, NO second
+   authority, NO Elm change, NO persisted-condition migration.
+
+5. ACCEPTED / REJECTED GRAMMAR BOUNDARIES
+   ACCEPTED (unchanged):  exists:<path>   and   structure:<path>:<marker|marker>
+   REJECTED (malformed_machine_condition):
+       exists:A|exists:B|exists:C
+       exists:A&exists:B
+       exists:exists:A
+       exists:A|structure:B:M1
+       structure:A:M1|exists:B
+       EXISTS:A|EXISTS:B
+       exists : A | exists : B
+       structure:A:M1|structure:B:M2
+   TOKEN RULE (one authority, machine-condition-grammar.ts): the token is the literal
+   word exists or structure, case-insensitive, optionally followed by whitespace,
+   then a COLON; it must not be preceded by a word character, '.', '-' or '_'. A
+   SECOND occurrence is compound-shaped ONLY when it is attached to the first by a
+   logical separator (| or &) or directly follows the first token's own COLON.
+
+6. COMPATIBILITY FINDINGS
+   PRESERVED: an ordinary pipe-bearing filename (exists:literal|pipe.txt) still
+   verifies; a colon-bearing path segment (exists:<root>/docs/structure:notes.txt) is
+   still one legitimate operand; a structure condition with multiple markers keeps
+   its marker semantics; a normal exists predicate keeps its positive and negative
+   outcomes; a semantic (prose) condition keeps its policy semantics.
+   INTENTIONALLY EXCLUDED: only a condition that CHAINS a second reserved predicate.
+   No pipe, colon, ampersand or parenthesis is globally prohibited, and no condition
+   string is ever split into multiple predicates.
+
+7. RESTORED-SESSION AUTHORITY FINDINGS
+   W3.1 (unsettled ambiguous obligation): REACHABLE AND PROTECTED. A restored
+        obligation carrying a compound condition cannot obtain a new verified receipt
+        (the canonical classifier refuses it, so the host observation is
+        "unavailable"), and it cannot be discharged by a semantic attestation.
+   W3.2 (previously verified ambiguous obligation): REACHABLE AND PROTECTED. The
+        restored item keeps its historical receipt byte-for-byte and its state is not
+        rewritten, but the host now refuses a NEW parent-completion decision that
+        would rely on it. Nothing is migrated, no completed historical session is
+        reopened, and no new Elm transition was needed.
+
+8. POSITIVE SEPARATE-CHILD COMPOSITION
+   Three separate mandatory children (exists:A, exists:B, exists:C) were verified
+   through the canonical path; the parent completion was REFUSED while C remained
+   unresolved (unresolved_children:root, blockedBy [c]); after C was produced and
+   verified the parent completed with zero outstanding obligations.
+
+9. NECESSITY / ABLATION
+   The new restriction is LOAD-BEARING. With ONLY the compound-shape classification
+   disabled in a controlled test context (the grammar module is mocked; the
+   production module has no flag, environment switch or diagnostic bypass), the
+   historical regression REAPPEARS on the real production path: the compound
+   condition is admitted again, the literal composite artifact verifies it and the
+   obligation settles verified. With the restriction in place the suite is GREEN.
+
+10. FOCUSED TEST / TYPECHECK / LINT RECEIPTS
+    17/17 new witnesses pass:
+      task-work-ledger.verification-compound-condition.characterization01.test.ts (7)
+      task-work-ledger.verification-authority01.test.ts (9)                 V01-V12
+      task-work-ledger.verification-authority01.necessity.test.ts (1)        W4.3
+    105/105 focused TWL verification-suite tests pass (11 files):
+      verification-admissibility01, verification-admissibility01.conservation,
+      assurance-admission-intent01, assurance-admission-intent01.legacy-settlement.correction01,
+      host-assurance-authority, semantic-completion, snapshot-authority,
+      failed-verification-ownership-recovery, plus the three new files.
+    bun run check-types exit 0. Scoped biome check: 7 files, no errors.
+    No Elm gate was executed: the production change does not touch the Elm contract
+    or implementation.
+
+11. LIMITATIONS AND REOPEN CONDITIONS
+    - Live installed-runtime (VSIX) qualification is operator-owned and remains
+      pending; the disposition is SOURCE_QUALIFIED_LIVE_PENDING for that reason.
+    - A legacy session whose already-verified obligation rests on a now-invalid
+      condition cannot complete until that obligation is dispositioned through the
+      existing authorized lifecycle and replaced with a condition in the accepted
+      form. That is intentional (fail closed), and the refusal names the offending
+      obligation and its conserved condition.
+    - Existence verification still proves presence, not artifact content correctness.
+    Reopen if: the reserved-token authority is split into a second maintained list;
+      a legitimate condition form is found to be excluded by the token rule; the
+      restored-session guard is removed or narrowed; or live qualification is
+      authorized and executed.

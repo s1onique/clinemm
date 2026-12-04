@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-LINT-V",
+  "kind": "file",
+  "title": "Scoped lint receipt for the qualified subject",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/w4-run-receipt-lint.txt",
+  "sha256": "cbe96474c3fa63e0df340d89764613bb9ae13d50d03594ccb0add6dc5c0e5c5f",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Typecheck is clean, scoped lint reports no findings, and the focused TWL verification suites pass against the exact tested source",
+  "byte_size": 435,
+  "source_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "verified": true
+}

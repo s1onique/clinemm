@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-SEPARATE-CHILD-COMPOSITION",
+  "kind": "file",
+  "title": "The supported separate-child conjunction route still completes only after every obligation settles",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "publication_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "withdrawn_criterion": "The supported conjunction route (separate mandatory child obligations) still completes a parent only after every required obligation settles"
+}

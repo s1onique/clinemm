@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01"
+  ],
+  "title": "TWL Machine-Condition Admission and Verification Authority Integrity",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "TWL_VERIFICATION_AUTHORITY_SOURCE_QUALIFIED_LIVE_PENDING",
+  "note": "PASS_TWL_VERIFICATION_AUTHORITY_REPAIRED. The machine-verification grammar is now ATOMIC: one machine predicate per condition. The former permissive parser read a compound-shaped reserved condition (exists:A|exists:B|exists:C, exists:A\u0026exists:B, exists:exists:A) as ONE literal path, so an unsupported form could obtain a verified receipt through a literal composite artifact and then authorize a parent completion. The reserved token now lives in ONE authority module (apps/vscode/src/sdk/task-work-ledger/machine-condition-grammar.ts), derived from a single token source; parseMachineCheckableCondition() refuses the compound forms so the EXISTING malformed_machine_condition class and the EXISTING malformed_machine_verification_condition refusal apply at admission. Restored-session authority is protected: an obligation verified under a now-invalid condition keeps its historical receipt byte-for-byte and is not rewritten, but contributes NO new parent-completion authority (completion evaluation and ancestor attestation are refused with invalidly_settled_condition_blocks_completion). No new dependency, no new verification language, no new evaluator, no second authority, no Elm change, no persisted-condition migration. Necessity proven: with only the new restriction disabled in a controlled test context the historical regression reappears on the real production path. GREEN: 17/17 new witnesses and 105/105 focused TWL verification-suite tests pass against SUBJECT_HEAD e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e (TREE 7d9440858a3e57f58543caed144cdfe0c1e0d7c8); bun run check-types exit 0; scoped biome check reports no errors. The predecessor reconnaissance evidence tree is preserved untouched. Live installed-runtime (VSIX) qualification remains operator-owned and PENDING, which is why the terminal disposition is SOURCE_QUALIFIED_LIVE_PENDING."
+}

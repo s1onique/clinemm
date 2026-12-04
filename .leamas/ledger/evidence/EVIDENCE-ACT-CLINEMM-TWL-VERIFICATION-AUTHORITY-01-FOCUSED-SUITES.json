@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-FOCUSED-SUITES",
+  "kind": "file",
+  "title": "Focused TWL verification suites run receipt against the qualified subject",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/w4-run-receipt-focused-suites.txt",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "publication_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "withdrawn_criterion": "Every single-predicate condition keeps its existing meaning, including a pipe-bearing filename, a colon-bearing path segment and a structure condition with multiple markers"
+}

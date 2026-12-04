@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-NECESSITY-V",
+  "kind": "file",
+  "title": "Necessity: with only the new restriction disabled the historical regression reappears on the real production path",
+  "relative_path": "apps/vscode/src/sdk/__tests__/task-work-ledger.verification-authority01.necessity.test.ts",
+  "sha256": "66241103c1460438ff4998ae691a196557d030848fe99fa40647506360778452",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The new restriction is load-bearing: with only it disabled the historical regression reappears",
+  "byte_size": 4407,
+  "source_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "verified": true
+}

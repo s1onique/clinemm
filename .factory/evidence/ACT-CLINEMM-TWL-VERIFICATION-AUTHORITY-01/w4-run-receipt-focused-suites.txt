@@ -1,0 +1,25 @@
+
+
+
+
+
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 2282ms
+     ✓ failed structure predicate cannot be disposed of by unrelated evidence  344ms
+ ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 2192ms
+     ✓ completes an ordinary SEMANTIC engineering task through evidence-backed attestation, not operator withdrawal  546ms
+
+
+
+
+
+ ✓ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts (10 tests) 2579ms
+     ✓ a failed verification in an earlier run must not leave later runs permanently ownerless  677ms
+     ✓ RED/GREEN: after an unsuccessful receipt the host recovers an owner, its objective and its accounting  543ms
+     ✓ residual quantum state does not suppress recovery  314ms
+     ✓ previous continuation bookkeeping does not suppress a new recovery  373ms
+
+ Test Files  11 passed (11)
+      Tests  105 passed (105)
+   Start at  18:17:40
+   Duration  5.55s (transform 17.17s, setup 28.89s, import 1.37s, tests 16.59s, environment 1ms)
+
