@@ -32,8 +32,10 @@ import { join } from "node:path"
 import { createContextCompactionPrepareTurn } from "@cline/core"
 import {
 	getHepCompactionShadowReceipts,
+	type HepCompactionShadowAssets,
 	installHepCompactionShadow,
 	publishHepCompactionShadowReceipt,
+	resolveInstalledHepCompactionShadowAssets,
 } from "../src/sdk/hep-compaction-shadow"
 
 type Status = "PASS" | "FAIL" | "UNSUPPORTED"
@@ -62,13 +64,32 @@ const record = (
 const REPO_ROOT = join(import.meta.dirname, "..", "..", "..")
 const POLICY_HOST_DIST = join(REPO_ROOT, "sdk", "packages", "policy-host", "dist")
 
-const assets = {
-	assetsDir: POLICY_HOST_DIST,
-	policyPath: join(POLICY_HOST_DIST, "policies", "compaction-shadow-v1.cel"),
-	approvalPath: join(POLICY_HOST_DIST, "policies", "compaction-shadow-v1.admission.json"),
-	workerPath: join(POLICY_HOST_DIST, "worker.mjs"),
-	registryDir: join(POLICY_HOST_DIST, "policies"),
+/**
+ * The shadow assets the witnesses run against.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W7): with `--extension <dir>`
+ * they are resolved from an INSTALLED extension root, so the very same
+ * production-seam witnesses can be bound to the SHIPPED bytes.
+ */
+const resolveAssets = (): HepCompactionShadowAssets => {
+	const index = process.argv.indexOf("--extension")
+	if (index >= 0 && process.argv[index + 1]) {
+		const resolved = resolveInstalledHepCompactionShadowAssets(process.argv[index + 1])
+		if (!resolved) {
+			throw new Error(`the installed extension has no usable shadow assets: ${process.argv[index + 1]}`)
+		}
+		return resolved
+	}
+	return {
+		assetsDir: POLICY_HOST_DIST,
+		policyPath: join(POLICY_HOST_DIST, "policies", "compaction-shadow-v1.cel"),
+		approvalPath: join(POLICY_HOST_DIST, "policies", "compaction-shadow-v1.admission.json"),
+		workerPath: join(POLICY_HOST_DIST, "worker.mjs"),
+		registryDir: join(POLICY_HOST_DIST, "policies"),
+	}
 }
+
+const assets = resolveAssets()
 
 const ARMED_ENV = { CLINEMM_EXPERIMENTAL_HEP_SHADOW: "1" }
 
