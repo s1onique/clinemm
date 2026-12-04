@@ -1,6 +1,6 @@
 /**
- * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6) — the PACKAGED-ARTEFACT
- * witnesses.
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W6) — the
+ * PACKAGED-ARTEFACT witnesses.
  *
  * They exercise the assets AS THEY ARE PACKAGED — the worker, the declared
  * schema, the packaged policy, the operator-approval record and the CEL
@@ -58,6 +58,17 @@ const record = (
 }
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..", "..")
+
+/**
+ * The ACT these witnesses belong to.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W6): the witnesses
+ * are produced by the CORRECTION ACT, so the artifact they write reports
+ * the CURRENT ACT identifier rather than the predecessor's. A witness
+ * that names a superseded ACT is a documentary lie about its own
+ * provenance.
+ */
+const WITNESS_ACT = "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01"
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex")
 
 const flag = (name: string, fallback: string): string => {
@@ -67,10 +78,7 @@ const flag = (name: string, fallback: string): string => {
 
 const main = async () => {
 	const extensionRoot = flag("--extension", join(REPO_ROOT, "apps", "vscode"))
-	const outPath = flag(
-		"--out",
-		join(REPO_ROOT, ".factory", "acts", "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01", "PACKAGED-ARTEFACT-WITNESSES.json"),
-	)
+	const outPath = flag("--out", join(REPO_ROOT, ".factory", "acts", WITNESS_ACT, "PACKAGED-ARTEFACT-WITNESSES.json"))
 	const assets = resolveInstalledHepCompactionShadowAssets(extensionRoot)
 
 	// ------------------------------------------------------------------
@@ -279,7 +287,7 @@ const main = async () => {
 		outPath,
 		JSON.stringify(
 			{
-				act: "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+				act: WITNESS_ACT,
 				workItem: "W6 packaged artefact witnesses",
 				summary: {
 					total: witnesses.length,

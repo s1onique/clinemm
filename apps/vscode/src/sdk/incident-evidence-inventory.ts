@@ -126,6 +126,24 @@ export interface EvidenceInventory {
 }
 
 /**
+ * The source id of the HEP compaction shadow AVAILABILITY projection.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the previous
+ * incident archive contained ZERO HEP receipts, and nothing in it
+ * distinguished a DISABLED HEP from an UNAVAILABLE one or from an
+ * UNEXERCISED one.
+ *
+ * Those are three DIFFERENT facts, so the export carries this
+ * classification explicitly.
+ */
+export const HEP_SHADOW_AVAILABILITY_SOURCE_ID = "hep_compaction_shadow_availability"
+
+/**
+ * The archive member that carries the HEP availability classification.
+ */
+export const HEP_SHADOW_AVAILABILITY_MEMBER = "evidence-hep-shadow-availability.jsonl"
+
+/**
  * The archive member that carries the inventory itself.
  */
 export const EVIDENCE_INDEX_MEMBER = "evidence-index.json"
@@ -173,7 +191,8 @@ import {
 	getExtensionHostHotloopDiagnosticSnapshot,
 	isExtensionHostHotloopDiagnosticEnabled,
 } from "./extension-host-hotloop-diagnostic"
-import { LEGITIMATE_TURN_PHASES as SHARED_LEGITIMATE_TURN_PHASES, safeTurnPhase } from "./incident-evidence-privacy"
+import { getHepCompactionShadowAvailability } from "./hep-compaction-shadow"
+import { safeTurnPhase } from "./incident-evidence-privacy"
 import type {
 	AutomaticIncidentSealedEvidence,
 	SealedEvidenceAvailability,
@@ -628,13 +647,12 @@ function matchesSubjectBySession(record: Record<string, unknown>, subject: Evide
  * inventory applies the SAME validation, so no phase slot can become a
  * covert channel for free-form text.
  */
-// The CLOSED set of legitimate turn phases lives in the SHARED
-// privacy module, so the capture-time seal, the inventory projection
-// and the export joiner cannot drift apart.
-const LEGITIMATE_TURN_PHASES = SHARED_LEGITIMATE_TURN_PHASES
-
 /**
  * Export a phase value ONLY when it is a legitimate turn phase.
+ *
+ * The CLOSED set of legitimate turn phases lives in the SHARED privacy
+ * module, so the capture-time seal, the inventory projection and the
+ * export joiner cannot drift apart.
  *
  * A value outside the closed set is DROPPED.
  */
@@ -699,6 +717,13 @@ const CIFR_SHADOW_DETAIL_KEYS = [
 	"hook",
 	"invocationRevision",
 	"decisionId",
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	// attribution class of the observation the record describes.
+	//
+	// It is projected by NAME, like every other shadow field: the class
+	// is what makes an epoch-unresolved observation distinguishable from
+	// a fully attributed one, instead of both being absent.
+	"attribution",
 	"policySourceSha256",
 	"evaluatorClosureDigest",
 	"contractDigest",
@@ -714,6 +739,13 @@ const CIFR_SHADOW_DETAIL_KEYS = [
 	"effectiveDecision",
 	"evaluatorMs",
 	"hostVisibleShadowMs",
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+	// EFFECTIVE evaluator budget the recorded latency was measured
+	// under. The production default and the widened packaged witness
+	// budget are DIFFERENT facts, so the budget travels with the
+	// latency.
+	"budgetCompileMs",
+	"budgetEvaluateMs",
 	"inputProvenance",
 	"observedRequestInputTokens",
 	"observedRequestTriggerTokens",
@@ -1058,6 +1090,11 @@ const CANONICAL_SOURCE_CATALOGUE: readonly {
 	{ sourceId: "cancel_liveness_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
 	{ sourceId: "extension_host_hotloop_diagnostic", memberPath: "evidence-contextual-counters.jsonl" },
 	{ sourceId: "roundc_latency_trace", memberPath: "evidence-contextual-counters.jsonl" },
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the HEP
+	// compaction shadow's AVAILABILITY classification. A legacy partial
+	// seal never acquired it, so its HEP state REMAINS UNAVAILABLE and is
+	// never reconstructed from the live process.
+	{ sourceId: HEP_SHADOW_AVAILABILITY_SOURCE_ID, memberPath: HEP_SHADOW_AVAILABILITY_MEMBER },
 	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence. A legacy
 	// partial seal never acquired it, so its historical evidence REMAINS
 	// UNAVAILABLE and is never reconstructed from a live ledger.
@@ -1235,6 +1272,58 @@ function collectLiveEvidenceInventory(
 	// the contextual counters. The record is the one CAPTURED at the
 	// incident's capture boundary: it is never re-acquired here.
 	entries.push(twlAllocationEntry(subject, twlCapture, acquiredAt))
+
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the HEP
+	// compaction shadow's AVAILABILITY.
+	//
+	// The previous incident archive contained ZERO HEP receipts, and
+	// nothing in it distinguished a DISABLED HEP from an UNAVAILABLE one
+	// or from an UNEXERCISED one. Those are three DIFFERENT facts, and
+	// the export now states which one it is.
+	//
+	// It is HOST_SCOPED: the shadow's availability is a property of the
+	// extension process, not of the subject's task.
+	const hepAvailability = getHepCompactionShadowAvailability()
+	const hepAvailabilityRecord = {
+		sourceId: HEP_SHADOW_AVAILABILITY_SOURCE_ID,
+		availability: hepAvailability.availability,
+		armed: hepAvailability.armed,
+		installed: hepAvailability.installed,
+		receiptCount: hepAvailability.receiptCount,
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the
+		// classes are exported INDIVIDUALLY. The aggregate alone cannot
+		// distinguish a fully attributed observation from an epoch-
+		// unresolved one, nor either from one that belonged to another
+		// task, so a reader of the archive could not tell whether the
+		// shadow had actually been exercised on THIS subject.
+		attributionCounts: hepAvailability.attributionCounts,
+		reason: hepAvailability.reason,
+	}
+	entries.push({
+		sourceId: HEP_SHADOW_AVAILABILITY_SOURCE_ID,
+		armed: hepAvailability.armed,
+		membership: "canonical",
+		// The availability vocabulary is the SEALED one, so the
+		// classification cannot drift between the sealed snapshot and
+		// the live inventory.
+		availability:
+			hepAvailability.availability === "AVAILABLE"
+				? "AVAILABLE"
+				: hepAvailability.availability === "ARMED_NO_EVENTS"
+					? "ENABLED_NO_EVENTS"
+					: hepAvailability.availability === "UNAVAILABLE"
+						? "CAPTURE_FAILED"
+						: "DISABLED",
+		identityScope: "HOST_SCOPED",
+		acquiredAt,
+		recordCount: 1,
+		selectedRecordCount: 1,
+		excludedRecordCount: 0,
+		loss: false,
+		reason: hepAvailability.reason,
+		memberPath: HEP_SHADOW_AVAILABILITY_MEMBER,
+		records: [hepAvailabilityRecord],
+	})
 
 	// Whether the subject's EPOCH is known.
 	//

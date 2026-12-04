@@ -34,6 +34,7 @@ import {
 	setCompletionIncidentFlightRecorderEnabled,
 } from "../../shared/completion-incident-flight-recorder"
 import {
+	getHepCompactionShadowAttributionCounts,
 	type HepCompactionShadowReceipt,
 	HepCompactionShadowRuntime,
 	publishHepCompactionShadowReceiptToFlightRecorder,
@@ -255,5 +256,57 @@ describe("HEP compaction shadow — observation authority (W1)", () => {
 		// keyed by the task, so an observation without an authoritative
 		// task cannot be evaluated against a fabricated scope.
 		expect(invocations.length).toBe(0)
+	})
+
+	it("R5 — a task/session-attributable observation with NO epoch is EPOCH_UNRESOLVED, never exact-subject", async () => {
+		const gate = createGate()
+		const { host, invocations } = createControlledHost(gate.promise)
+
+		const receipts: HepCompactionShadowReceipt[] = []
+		const runtime = new HepCompactionShadowRuntime({
+			host,
+			policySource: "// packaged policy",
+			identities: IDENTITIES,
+			// The task and the session ARE authoritative...
+			taskIdProvider: () => "task-A",
+			// ...but the authoritative execution epoch was NOT resolved.
+			epochProvider: () => undefined,
+			publisher: (receipt) => {
+				receipts.push(receipt)
+				publishHepCompactionShadowReceiptToFlightRecorder(receipt)
+			},
+		})
+
+		runtime.observeCompactionDecision(observation() as never)
+		gate.release()
+		await gate.promise
+		await new Promise((resolve) => setTimeout(resolve, 10))
+
+		expect(receipts.length).toBe(1)
+		const receipt = receipts[0]
+
+		// The observation is task-attributable, so it IS evaluated...
+		expect(invocations.length).toBe(1)
+		// ...and it is classified as epoch-unresolved, NOT as fully
+		// attributable. The predecessor collapsed this case into the
+		// fully-attributable one, which made the missing epoch invisible.
+		expect(receipt.attribution).toBe("EPOCH_UNRESOLVED")
+		expect(receipt.taskId).toBe("task-A")
+		expect(receipt.sessionId).toBe("session-A")
+
+		// The epoch is NEVER fabricated: it stays absent, and the receipt
+		// does not claim an epoch-scoped attribution.
+		expect(receipt.epoch).toBeUndefined()
+
+		// The epoch-scoped Flight Recorder therefore does NOT receive it,
+		// and no record with a stand-in epoch exists.
+		const records = getCompletionIncidentRecords().filter((r) => r.stage === "compaction_shadow")
+		expect(records).toHaveLength(0)
+
+		// The gap is COUNTABLE, so "nothing happened" and "it happened but
+		// could not be attributed to an epoch" are distinguishable.
+		const counts = getHepCompactionShadowAttributionCounts()
+		expect(counts.EPOCH_UNRESOLVED).toBeGreaterThanOrEqual(1)
+		expect(counts.FULLY_ATTRIBUTABLE).toBeGreaterThanOrEqual(0)
 	})
 })

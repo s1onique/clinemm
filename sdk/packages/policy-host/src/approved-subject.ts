@@ -112,6 +112,20 @@ export interface ApprovedSubjectReceipt {
 		readonly invariantContract?: string
 		readonly contractVersion?: string
 	}
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+	 * APPROVAL block of the receipt.
+	 *
+	 * It is the receipt's own statement about WHO approved the subject and
+	 * WHICH approval record was minted. It is bound here, so the authority
+	 * is an EXPLICITLY VERIFIED input rather than an unchecked side note.
+	 */
+	readonly approval?: {
+		readonly authority?: { readonly id?: string; readonly description?: string }
+		readonly approvalState?: string
+		readonly approvedAt?: string
+		readonly admissionRecordDigest?: string
+	}
 }
 
 /** Why an approved subject was refused. The values are NOT interchangeable. */
@@ -122,6 +136,16 @@ export type ApprovedSubjectRejectionReason =
 	| "receipt_malformed"
 	| "receipt_not_verified"
 	| "receipt_identity_mismatch"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): a MANDATORY
+	 * receipt binding is ABSENT.
+	 *
+	 * It is a distinct class from `receipt_binding_mismatch`: a mismatch
+	 * means the receipt says something DIFFERENT from the approval, while
+	 * a missing binding means the receipt says NOTHING about a component
+	 * the approval binds. The predecessor accepted the latter silently.
+	 */
+	| "receipt_binding_missing"
 	| "receipt_binding_mismatch"
 	| "policy_source_mismatch"
 	| "evaluator_implementation_mismatch"
@@ -150,6 +174,19 @@ export interface ApprovedSubjectLiveIdentities {
 	readonly hookContractDigest: string
 	readonly verificationDomain: string
 	readonly invariantContract: string
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the digest
+	 * of the ADMISSION RECORD the live bytes mint.
+	 *
+	 * It is computed by the build from the manifest's authority, the
+	 * manifest's verifier identity, the manifest's approval time and the
+	 * live policy and evaluator bytes. It is therefore the ONE binding
+	 * that covers the verifier identity and the approving authority
+	 * together: a receipt that asserts an admission digest can only
+	 * satisfy this check when the assertion matches the record the live
+	 * bytes actually produce.
+	 */
+	readonly admissionRecordDigest: string
 }
 
 /** SHA-256 over the given text, as lowercase hex. */
@@ -275,24 +312,103 @@ export const verifyApprovedSubject = (
 		}
 	}
 	// 4. The receipt must bind the SAME identities the manifest binds.
+	//
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): every
+	// MANDATORY binding must be PRESENT and MATCH.
+	//
+	// The predecessor compared the receipt's bindings only when they were
+	// defined, so a receipt that OMITTED a binding was accepted. A receipt
+	// that says nothing about the evaluator closure, the policy byte size
+	// or the approving authority therefore passed as a verified receipt.
+	// The omission was the hole.
+	//
+	// The receipt's own self-identity (checked above) does not close it:
+	// an incomplete receipt is intact by construction.
 	const receiptIdentities = receipt.identities
-	const receiptBindingMismatch =
-		(receipt.policy?.sourceSha256 !== undefined && receipt.policy.sourceSha256 !== manifest.policy.sourceSha256) ||
-		(receiptIdentities?.hookContractIdentity !== undefined &&
-			receiptIdentities.hookContractIdentity !== manifest.hookContractDigest) ||
-		(receiptIdentities?.evaluatorClosureDigest !== undefined &&
-			receiptIdentities.evaluatorClosureDigest !== manifest.evaluator.closureDigest) ||
-		(receiptIdentities?.verificationDomain !== undefined &&
-			receiptIdentities.verificationDomain !== manifest.verificationDomain) ||
-		(receiptIdentities?.invariantContract !== undefined &&
-			receiptIdentities.invariantContract !== manifest.invariantContract) ||
-		(receiptIdentities?.contractVersion !== undefined &&
-			receiptIdentities.contractVersion !== manifest.contractVersion)
-	if (receiptBindingMismatch) {
+	const receiptPolicy = receipt.policy
+	const receiptApproval = receipt.approval
+	const missingBindings: string[] = []
+	const mismatchedBindings: string[] = []
+	const requireString = (name: string, value: string | undefined, expected: string): void => {
+		if (value === undefined) {
+			missingBindings.push(name)
+			return
+		}
+		if (value !== expected) {
+			mismatchedBindings.push(name)
+		}
+	}
+	requireString("policy.sourceSha256", receiptPolicy?.sourceSha256, manifest.policy.sourceSha256)
+	requireString("identities.hookContractIdentity", receiptIdentities?.hookContractIdentity, manifest.hookContractDigest)
+	requireString(
+		"identities.evaluatorImplementation",
+		receiptIdentities?.evaluatorImplementation,
+		manifest.evaluator.implementation,
+	)
+	requireString(
+		"identities.evaluatorClosureDigest",
+		receiptIdentities?.evaluatorClosureDigest,
+		manifest.evaluator.closureDigest,
+	)
+	requireString("identities.verificationDomain", receiptIdentities?.verificationDomain, manifest.verificationDomain)
+	requireString("identities.invariantContract", receiptIdentities?.invariantContract, manifest.invariantContract)
+	requireString("identities.contractVersion", receiptIdentities?.contractVersion, manifest.contractVersion)
+	// The approving authority is bound EXPLICITLY: the receipt's own
+	// approval statement must name the same authority the manifest names.
+	requireString("approval.authority.id", receiptApproval?.authority?.id, manifest.authority.id)
+	requireString("approval.approvalState", receiptApproval?.approvalState, "approved")
+	requireString("approval.approvedAt", receiptApproval?.approvedAt, manifest.approvedAt)
+	if (missingBindings.length > 0) {
+		return {
+			approved: false,
+			reason: "receipt_binding_missing",
+			detail: `the verification receipt does not bind ${missingBindings.join(", ")}`,
+		}
+	}
+	if (mismatchedBindings.length > 0) {
 		return {
 			approved: false,
 			reason: "receipt_binding_mismatch",
-			detail: "the verification receipt binds identities that differ from the approved subject manifest",
+			detail: `the verification receipt binds ${mismatchedBindings.join(", ")} differently from the approved subject manifest`,
+		}
+	}
+	// The policy BYTE SIZE is a mandatory binding too: the digest alone
+	// does not distinguish the approved bytes from a differently-sized
+	// source that happens to collide on the digest string in a receipt that
+	// was never produced by the real verifier.
+	if (receiptPolicy?.sourceBytes === undefined) {
+		return {
+			approved: false,
+			reason: "receipt_binding_missing",
+			detail: "the verification receipt does not bind policy.sourceBytes",
+		}
+	}
+	if (receiptPolicy.sourceBytes !== manifest.policy.sourceBytes) {
+		return {
+			approved: false,
+			reason: "receipt_binding_mismatch",
+			detail: `the verification receipt binds a policy of ${receiptPolicy.sourceBytes} bytes, the approved policy is ${manifest.policy.sourceBytes} bytes`,
+		}
+	}
+	// The VERIFIER identity is bound through the approval's admission
+	// record: the receipt must carry the digest of the admission record
+	// that the manifest's authority, verifier and approval time produced.
+	//
+	// The digest is recomputed from the LIVE bytes by the build, so a
+	// receipt that merely asserts an admission digest cannot satisfy this
+	// check unless the assertion matches the record the live bytes mint.
+	if (typeof receiptApproval?.admissionRecordDigest !== "string" || receiptApproval.admissionRecordDigest.length !== 64) {
+		return {
+			approved: false,
+			reason: "receipt_binding_missing",
+			detail: "the verification receipt does not bind approval.admissionRecordDigest",
+		}
+	}
+	if (receiptApproval.admissionRecordDigest !== live.admissionRecordDigest) {
+		return {
+			approved: false,
+			reason: "receipt_binding_mismatch",
+			detail: `the verification receipt binds admission record ${receiptApproval.admissionRecordDigest.slice(0, 12)}, the live bytes mint ${live.admissionRecordDigest.slice(0, 12)}`,
 		}
 	}
 	// 5. The LIVE bytes must be the approved bytes, component by component.

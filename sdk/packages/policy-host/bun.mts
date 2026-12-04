@@ -127,21 +127,15 @@ const liveEvaluatorArtifact = computeEvaluatorArtifactIdentity({
 	schemaPath: join(outdir, "schemas.json"),
 });
 
-const verdict = verifyApprovedSubject(approvedSubject, receiptRead.receipt, {
-	policySourceSha256: sourceDigest(packagedPolicySource),
-	policySourceBytes: Buffer.byteLength(packagedPolicySource, "utf8"),
-	evaluatorImplementation: liveEvaluatorArtifact.implementation,
-	evaluatorClosureDigest: liveEvaluatorArtifact.closureDigest,
-	hookContractDigest: contractIdentity(HOOK, CONTRACT_VERSION),
-	verificationDomain: verificationDomainIdentityFor(HOOK),
-	invariantContract: invariantContractIdentityFor(HOOK),
-});
-if (!verdict.approved) {
-	throw new Error(
-		`[policy-host] the packaged subject is NOT the operator-approved subject: ${verdict.reason} (${verdict.detail}); refusing to mint an admission. Changing an approved component requires an explicit requalification and a renewed operator approval.`,
-	);
-}
-
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the admission
+// record the LIVE bytes mint is computed BEFORE the verification, so the
+// verification can bind the receipt's admission-record digest against it.
+//
+// The record is derived entirely from the FIXED manifest (authority,
+// verifier identity, approval time) and the LIVE bytes (policy source,
+// evaluator closure), so computing it earlier does not make it less
+// operator-controlled: it is the same record, and it is the record whose
+// digest the reviewed receipt must already name.
 const packagedApproval = createAdmissionRecord({
 	source: packagedPolicySource,
 	hook: HOOK,
@@ -154,6 +148,23 @@ const packagedApproval = createAdmissionRecord({
 	approvedAt: approvedSubject.approvedAt,
 	evaluatorArtifact: liveEvaluatorArtifact,
 });
+
+const verdict = verifyApprovedSubject(approvedSubject, receiptRead.receipt, {
+	policySourceSha256: sourceDigest(packagedPolicySource),
+	policySourceBytes: Buffer.byteLength(packagedPolicySource, "utf8"),
+	evaluatorImplementation: liveEvaluatorArtifact.implementation,
+	evaluatorClosureDigest: liveEvaluatorArtifact.closureDigest,
+	hookContractDigest: contractIdentity(HOOK, CONTRACT_VERSION),
+	verificationDomain: verificationDomainIdentityFor(HOOK),
+	invariantContract: invariantContractIdentityFor(HOOK),
+	admissionRecordDigest: packagedApproval.recordDigest,
+});
+if (!verdict.approved) {
+	throw new Error(
+		`[policy-host] the packaged subject is NOT the operator-approved subject: ${verdict.reason} (${verdict.detail}); refusing to mint an admission. Changing an approved component requires an explicit requalification and a renewed operator approval.`,
+	);
+}
+
 await Bun.write(
 	join(outdir, "policies", "compaction-shadow-v1.admission.json"),
 	JSON.stringify(packagedApproval, null, 2),

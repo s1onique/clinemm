@@ -32,6 +32,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
 	type AdmissionRegistry,
+	DEFAULT_LIMITS,
 	type ExecutionLimits,
 	type ProductionCompactionState,
 	type TransportFailureReason,
@@ -145,14 +146,59 @@ export interface HepCompactionShadowObservationIdentity {
 }
 
 /**
+ * The ATTRIBUTION CLASS of a captured observation identity.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the three
+ * classes are DISTINCT and are never collapsed:
+ *
+ *   - `FULLY_ATTRIBUTABLE` — task, session AND epoch were resolved at
+ *     observation time, so the receipt belongs to one exact subject.
+ *   - `EPOCH_UNRESOLVED`   — task and session were resolved, but the
+ *     authoritative execution epoch was NOT. The observation is truthful
+ *     and task-attributable, but it cannot be filed under an epoch-scoped
+ *     capsule. It is NOT promoted to exact-subject evidence, and no epoch
+ *     is ever fabricated for it.
+ *   - `UNATTRIBUTABLE`      — the task or the session identity was not
+ *     resolved, so the observation cannot be attributed at all.
+ *
+ * The predecessor collapsed the middle case into the first one: an
+ * observation with a task and a session but NO epoch was evaluated as if
+ * it were fully attributable, and its receipt was then silently dropped by
+ * the epoch-scoped publication boundary. The evidence gap was therefore
+ * UNEXPLAINED: the export could not tell "never happened" from "happened
+ * but could not be attributed".
+ */
+export type HepCompactionShadowAttribution = "FULLY_ATTRIBUTABLE" | "EPOCH_UNRESOLVED" | "UNATTRIBUTABLE"
+
+/**
  * Whether a captured identity can be attributed to a task.
  *
  * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the TASK and
  * SESSION identities are what the Flight Recorder scopes a record by, so
  * an observation without them cannot be attributed to an evidence capsule.
+ *
+ * The FULL attribution class is `classifyHepShadowAttribution`: this
+ * predicate answers only the narrower "is it task-attributable at all"
+ * question, and is deliberately NOT used to decide whether an observation
+ * is exact-subject evidence.
  */
 export const isAttributableHepShadowIdentity = (identity: HepCompactionShadowObservationIdentity): boolean =>
 	identity.taskId !== undefined && identity.sessionId !== undefined
+
+/**
+ * Classify one captured identity into its ATTRIBUTION CLASS.
+ *
+ * The classification is decided ONCE, at the observation boundary, and it
+ * travels with the work item: it is never re-derived at publication time.
+ */
+export const classifyHepShadowAttribution = (
+	identity: HepCompactionShadowObservationIdentity,
+): HepCompactionShadowAttribution => {
+	if (!isAttributableHepShadowIdentity(identity)) {
+		return "UNATTRIBUTABLE"
+	}
+	return identity.epoch === undefined ? "EPOCH_UNRESOLVED" : "FULLY_ATTRIBUTABLE"
+}
 
 /**
  * The correlated receipt one shadow observation produces.
@@ -163,6 +209,20 @@ export const isAttributableHepShadowIdentity = (identity: HepCompactionShadowObs
  */
 export interface HepCompactionShadowReceipt {
 	readonly disposition: HepCompactionShadowDisposition
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * ATTRIBUTION CLASS of the observation this receipt describes.
+	 *
+	 * It is decided ONCE, at the observation boundary, and it travels with
+	 * the work item. It is never re-derived at publication time.
+	 *
+	 * It is what makes the evidence gap EXPLAINABLE: an observation that
+	 * was never attributed, an observation that was attributed to a task
+	 * but not to an epoch, and an observation that was fully attributed
+	 * are three DIFFERENT facts, and the export must be able to tell them
+	 * apart instead of presenting all three as "nothing happened".
+	 */
+	readonly attribution: HepCompactionShadowAttribution
 	readonly taskId: string | undefined
 	readonly sessionId: string | undefined
 	readonly decisionId: string | undefined
@@ -185,6 +245,20 @@ export interface HepCompactionShadowReceipt {
 	readonly candidate: string | null
 	readonly evaluatorMs: number | null
 	readonly hostVisibleMs: number
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+	 * EFFECTIVE evaluator budget that was in force for this observation.
+	 *
+	 * The packaged qualification witness raised the deadline to 20,000 ms
+	 * per phase, while the PRODUCTION default is 200 ms for the evaluate
+	 * phase. A receipt that does not say which budget was in force cannot
+	 * be read: a `SHADOW_TIMEOUT` under the default budget and a latency
+	 * measured under the widened witness budget are DIFFERENT facts.
+	 *
+	 * The budget is recorded, never widened: the shadow's deadline is the
+	 * host's own limit, and recording it changes no behaviour.
+	 */
+	readonly budget: HepCompactionShadowBudget
 	readonly reason: string | undefined
 	/** The PACKAGED policy's source identity (SHA-256 over its bytes). */
 	readonly policySourceSha256: string
@@ -237,12 +311,40 @@ export interface HepCompactionShadowEvaluationInput {
 	 * observation and not the moment the evaluation happened to finish.
 	 */
 	readonly identity: HepCompactionShadowObservationIdentity
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * attribution class decided at the observation boundary.
+	 *
+	 * It travels with the work item unchanged, so the receipt classifies
+	 * the OBSERVATION and not the moment the evaluation happened to
+	 * finish.
+	 */
+	readonly attribution: HepCompactionShadowAttribution
 	readonly hookName: string
 	readonly revision: number
 	/** The authoritative incumbent, as production computed it. */
 	readonly incumbent: string
 	/** The immutable observation of the production decision. */
 	readonly observation: CompactionShadowObservation
+}
+
+/**
+ * The EFFECTIVE evaluator budget that was in force for an observation.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the production
+ * default is 200 ms for the evaluate phase, while the packaged
+ * qualification witness widened the deadline to 20,000 ms per phase.
+ *
+ * A latency measured under one budget and a latency measured under the
+ * other are DIFFERENT facts, so a receipt that does not state its budget
+ * cannot be read. The budget is RECORDED, never widened: it is the host's
+ * own limit, reported as-is.
+ */
+export interface HepCompactionShadowBudget {
+	/** The compile-phase deadline in milliseconds. */
+	readonly maxCompileMs: number
+	/** The evaluate-phase deadline in milliseconds. */
+	readonly maxEvaluateMs: number
 }
 
 /**
@@ -317,6 +419,14 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	private readonly policySource: string
 	/** The frozen identities every receipt carries. */
 	private readonly identities: HepCompactionShadowIdentities
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+	 * EFFECTIVE evaluator budget that was in force.
+	 *
+	 * It is recorded on every receipt so a measured latency can be read
+	 * against the deadline it was measured under.
+	 */
+	private readonly budget: HepCompactionShadowBudget
 	/** The extension-owned TASK identity, when it was resolved. */
 	private readonly taskIdProvider: (() => string | undefined) | undefined
 	/**
@@ -342,6 +452,22 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	 * coalesce into a single scheduled pump rather than one timer each.
 	 */
 	private pumpScheduled = false
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the
+	 * receipts THIS RUNTIME published, per attribution class.
+	 *
+	 * They are PER RUNTIME, not per process: a runtime IS one
+	 * installation of the shadow, so its counters describe exactly the
+	 * observations that installation produced. A process-wide counter
+	 * would let a LATER installation inherit an EARLIER one's
+	 * observations, which is how a shadow that has never been exercised
+	 * is reported as exercised.
+	 */
+	private readonly attributionCounts: Record<HepCompactionShadowAttribution, number> = {
+		FULLY_ATTRIBUTABLE: 0,
+		EPOCH_UNRESOLVED: 0,
+		UNATTRIBUTABLE: 0,
+	}
 
 	constructor(options: {
 		host: TrustedPolicyHost
@@ -354,6 +480,15 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		policySource: string
 		/** The frozen identities the receipt carries. */
 		identities: HepCompactionShadowIdentities
+		/**
+		 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+		 * EFFECTIVE evaluator budget.
+		 *
+		 * It is the host's own limit, reported as-is. When it is absent,
+		 * the host's production default applies, and the default is what
+		 * the receipt reports.
+		 */
+		executionLimits?: ExecutionLimits
 		/**
 		 * The extension-owned TASK identity resolver.
 		 *
@@ -380,6 +515,15 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		this.epochProvider = options.epochProvider
 		this.publisher = options.publisher
 		this.limits = options.limits ?? DEFAULT_HEP_COMPACTION_SHADOW_LIMITS
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+		// EFFECTIVE budget is the host's own limit. When the caller does
+		// not narrow it, the host's production DEFAULT applies, and the
+		// default is what the receipt reports.
+		const executionLimits = options.executionLimits ?? DEFAULT_LIMITS
+		this.budget = {
+			maxCompileMs: executionLimits.maxCompileMs,
+			maxEvaluateMs: executionLimits.maxEvaluateMs,
+		}
 	}
 
 	/** The number of observations dropped because the queue was exhausted. */
@@ -419,24 +563,33 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		// identity happened to be current when the evaluation finished,
 		// which is a DIFFERENT observation from the one that was made.
 		const identity = this.captureIdentity(observation)
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+		// ATTRIBUTION CLASS is decided HERE, at the observation boundary,
+		// and it travels with the work item.
+		//
+		// It is never re-derived later: re-deriving it would reclassify
+		// the observation by whatever identity happened to be resolved when
+		// the evaluation finished, which is a DIFFERENT observation.
+		const attribution = classifyHepShadowAttribution(identity)
 		if (this.disposed) {
 			// A disposed runtime refuses the work. The observation is
 			// reported as dropped so the refusal is visible.
-			this.publishDrop(identity, observation, "the shadow runtime is disposed")
+			this.publishDrop(identity, observation, "the shadow runtime is disposed", attribution)
 			return
 		}
-		if (!isAttributableHepShadowIdentity(identity)) {
+		if (attribution === "UNATTRIBUTABLE") {
 			// The authoritative task or session identity was NOT resolved.
 			//
 			// The observation is still reported, but EXPLICITLY as
 			// unattributable: no stand-in identifier is substituted, so
 			// the receipt can never be filed under somebody else's task.
-			this.publishUnattributable(identity, observation)
+			this.publishUnattributable(identity, observation, attribution)
 			return
 		}
 		const input: HepCompactionShadowEvaluationInput = {
 			source: this.policySource,
 			identity,
+			attribution,
 			hookName: "compaction",
 			revision: identity.decisionOrdinal ?? 0,
 			incumbent: observation.compactionInitiated ? "COMPACT" : "NO_COMPACT",
@@ -446,7 +599,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			// The queue is exhausted. The observation is DROPPED, and the
 			// drop is reported explicitly. Production is never delayed.
 			this.droppedCount += 1
-			this.publishDrop(identity, observation, "the shadow queue is saturated")
+			this.publishDrop(identity, observation, "the shadow queue is saturated", attribution)
 			return
 		}
 		this.queue.push(input)
@@ -552,6 +705,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			const disposition = this.classify(result.disposition, candidate, input.incumbent, result.transportFailureReason)
 			receipt = {
 				disposition,
+				attribution: input.attribution,
 				taskId: identity.taskId,
 				sessionId: identity.sessionId,
 				decisionId: identity.decisionId,
@@ -563,6 +717,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 				candidate,
 				evaluatorMs: result.evaluatorMs,
 				hostVisibleMs: performance.now() - started,
+				budget: this.budget,
 				reason: result.reason,
 				...this.identityFields(),
 				admissionDisposition: result.disposition,
@@ -575,6 +730,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		} catch (error) {
 			receipt = {
 				disposition: "SHADOW_REJECTED",
+				attribution: input.attribution,
 				taskId: identity.taskId,
 				sessionId: identity.sessionId,
 				decisionId: identity.decisionId,
@@ -586,6 +742,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 				candidate: null,
 				evaluatorMs: null,
 				hostVisibleMs: performance.now() - started,
+				budget: this.budget,
 				reason: String(error),
 				...this.identityFields(),
 				admissionDisposition: "evaluator_failure",
@@ -599,11 +756,38 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		if (this.disposed) {
 			// The work was invalidated by a disposal. The receipt still
 			// reports the incumbent as the effective decision.
-			this.publisher(receipt)
+			this.publish(receipt)
 			return
 		}
 		this.completedCount += 1
+		this.publish(receipt)
+	}
+
+	/**
+	 * Publish ONE receipt, counting its attribution class.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the runtime
+	 * is the ONLY producer of receipts, so this is the single point at
+	 * which the attribution class is counted. Counting it at the
+	 * downstream ring instead would under-count every receipt whose
+	 * publisher did not happen to retain it, and the count is precisely
+	 * what makes the epoch-unresolved gap visible.
+	 */
+	private publish(receipt: HepCompactionShadowReceipt): void {
+		this.attributionCounts[receipt.attribution] += 1
+		countHepCompactionShadowAttribution(receipt.attribution)
 		this.publisher(receipt)
+	}
+
+	/**
+	 * The receipts THIS runtime published, per attribution class.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the
+	 * projection reads the counts of the INSTALLATION it describes, so
+	 * the classes are always consistent with the aggregate.
+	 */
+	get attributionCountsByClass(): Readonly<Record<HepCompactionShadowAttribution, number>> {
+		return { ...this.attributionCounts }
 	}
 
 	/**
@@ -678,10 +862,12 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		identity: HepCompactionShadowObservationIdentity,
 		observation: CompactionShadowObservation,
 		reason: string,
+		attribution: HepCompactionShadowAttribution,
 	): void {
 		const incumbent = observation.compactionInitiated ? "COMPACT" : "NO_COMPACT"
-		this.publisher({
+		this.publish({
 			disposition: "SHADOW_DROPPED",
+			attribution,
 			taskId: identity.taskId,
 			sessionId: identity.sessionId,
 			decisionId: identity.decisionId,
@@ -693,6 +879,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			candidate: null,
 			evaluatorMs: null,
 			hostVisibleMs: 0,
+			budget: this.budget,
 			reason,
 			...this.identityFields(),
 			admissionDisposition: "not_evaluated",
@@ -719,14 +906,16 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	private publishUnattributable(
 		identity: HepCompactionShadowObservationIdentity,
 		observation: CompactionShadowObservation,
+		attribution: HepCompactionShadowAttribution,
 	): void {
 		const incumbent = observation.compactionInitiated ? "COMPACT" : "NO_COMPACT"
 		const missing = [
 			identity.taskId === undefined ? "task" : undefined,
 			identity.sessionId === undefined ? "session" : undefined,
 		].filter((entry): entry is string => entry !== undefined)
-		this.publisher({
+		this.publish({
 			disposition: "SHADOW_UNATTRIBUTABLE",
+			attribution,
 			taskId: identity.taskId,
 			sessionId: identity.sessionId,
 			decisionId: identity.decisionId,
@@ -738,6 +927,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			candidate: null,
 			evaluatorMs: null,
 			hostVisibleMs: 0,
+			budget: this.budget,
 			reason: `the authoritative ${missing.join(" and ")} identity was not resolved at observation time; no evaluation was performed and no identifier was substituted`,
 			...this.identityFields(),
 			admissionDisposition: "not_evaluated",
@@ -778,6 +968,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 				input.identity,
 				input.observation,
 				"the shadow runtime was disposed while the observation was queued",
+				input.attribution,
 			)
 		}
 		await this.host.dispose()
@@ -902,6 +1093,15 @@ export function installHepCompactionShadow(options: {
 	readonly env?: NodeJS.ProcessEnv
 }): HepCompactionShadowInstallation | undefined {
 	const { armed } = resolveHepCompactionShadowMode(options.env ?? process.env)
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the install
+	// state is recorded HERE, at the ONE place the shadow is installed, so
+	// the availability report cannot drift from what actually happened.
+	shadowInstallState = {
+		armed,
+		reason: armed
+			? "the HEP compaction shadow was requested but could not be installed"
+			: `the HEP compaction shadow is disabled: ${HEP_COMPACTION_SHADOW_ENV_VAR} is not set`,
+	}
 	if (!armed) {
 		// DEFAULT OFF: nothing is constructed at all.
 		return undefined
@@ -909,6 +1109,8 @@ export function installHepCompactionShadow(options: {
 	if (!options.assets) {
 		// The packaged evaluator is not present. HEP is unavailable; the
 		// production path is unaffected.
+		shadowInstallState.reason =
+			"the HEP compaction shadow was requested, but the packaged evaluator assets are absent from the installed extension"
 		return undefined
 	}
 	// The packaged assets are READ defensively.
@@ -935,14 +1137,19 @@ export function installHepCompactionShadow(options: {
 	} catch {
 		// Fail closed: the packaged assets are not readable, so the
 		// shadow is not installed and production is unaffected.
+		shadowInstallState.reason =
+			"the HEP compaction shadow was requested, but the packaged policy or the packaged operator approval could not be read"
 		return undefined
 	}
 	if (approval.approvalState !== "approved") {
 		// Fail closed: an unapproved policy is not installed.
+		shadowInstallState.reason = "the HEP compaction shadow was requested, but the packaged policy is not operator-approved"
 		return undefined
 	}
 	if (approval.policySourceSha256 !== sha256(policySource)) {
 		// Fail closed: the packaged bytes are not the approved bytes.
+		shadowInstallState.reason =
+			"the HEP compaction shadow was requested, but the packaged policy bytes are not the operator-approved bytes"
 		return undefined
 	}
 	const registry: AdmissionRegistry = {
@@ -967,6 +1174,8 @@ export function installHepCompactionShadow(options: {
 		// Fail closed: the evaluator closure cannot be derived from the
 		// packaged assets (for example the worker was replaced), so the
 		// shadow is NOT installed and the production path is unaffected.
+		shadowInstallState.reason =
+			"the HEP compaction shadow was requested, but the evaluator closure identity could not be derived from the packaged assets"
 		return undefined
 	}
 	const runtime = new HepCompactionShadowRuntime({
@@ -979,15 +1188,59 @@ export function installHepCompactionShadow(options: {
 			verificationDomain: live.verificationDomain,
 			invariantContract: live.invariantContract,
 		},
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+		// receipt reports the SAME limits the host was given. The host
+		// falls back to its production default when none are supplied, so
+		// the receipt reports the default in that case.
+		executionLimits: options.executionLimits ?? DEFAULT_LIMITS,
 		taskIdProvider: options.taskIdProvider,
 		epochProvider: options.epochProvider,
 		publisher: options.publisher,
 		limits: options.limits,
 	})
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the shadow IS
+	// installed, so the availability is no longer UNAVAILABLE. Whether it
+	// is AVAILABLE or ARMED_NO_EVENTS depends on whether it has observed
+	// anything yet, which the availability report decides.
+	shadowInstallState = {
+		armed: true,
+		reason: "the HEP compaction shadow was installed from the packaged, operator-approved policy",
+	}
+	// The installation is LIVE from here until it is disposed. It is
+	// REGISTERED, not merely flagged: the availability is derived from
+	// the live set, so the receipt counts it reports are always the
+	// counts of a live installation.
+	liveInstallations.add(runtime)
+	let disposed = false
 	return {
 		sink: runtime,
 		runtime,
-		dispose: () => runtime.dispose(),
+		dispose: async () => {
+			if (disposed) {
+				return
+			}
+			disposed = true
+			// The installation is no longer live, so the availability must
+			// stop reporting it as installed. The predecessor never
+			// cleared the flag, so a torn-down shadow was still reported
+			// as AVAILABLE.
+			//
+			// The release from the live set happens SYNCHRONOUSLY, before
+			// the evaluator children are awaited: an archive captured the
+			// instant the teardown was requested must already see that
+			// the shadow is gone, not that it is still being torn down.
+			liveInstallations.delete(runtime)
+			if (liveInstallations.size === 0) {
+				// The recorded reason follows the lifecycle, so the report
+				// never says "was installed" while it reports that nothing
+				// is installed.
+				shadowInstallState = {
+					armed: shadowInstallState.armed,
+					reason: "the HEP compaction shadow was disposed in this process and is no longer installed",
+				}
+			}
+			await runtime.dispose()
+		},
 	}
 }
 
@@ -1067,6 +1320,256 @@ let droppedReceipts = 0
 let receiptListener: ((receipt: HepCompactionShadowReceipt) => void) | undefined
 
 /**
+ * The number of published receipts per ATTRIBUTION CLASS.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the epoch-scoped
+ * publication boundary REFUSES a receipt whose epoch was never resolved, so
+ * such a receipt never reaches the consolidated Flight Recorder.
+ *
+ * The predecessor made that refusal SILENT: the observation disappeared
+ * from the export with no trace, so a reader could not tell "no
+ * compaction was observed" from "a compaction was observed but could not
+ * be attributed to an epoch". The counters make the gap COUNTABLE.
+ *
+ * They are counters of FACTS, never of decisions: nothing reads them back
+ * to influence a compaction decision.
+ */
+const attributionCounts: Record<HepCompactionShadowAttribution, number> = {
+	FULLY_ATTRIBUTABLE: 0,
+	EPOCH_UNRESOLVED: 0,
+	UNATTRIBUTABLE: 0,
+}
+
+/**
+ * Count one published receipt under its attribution class.
+ *
+ * It is called by the runtime at its single publish point, so the count
+ * covers every receipt the runtime produced regardless of what the
+ * downstream publisher did with it.
+ */
+const countHepCompactionShadowAttribution = (attribution: HepCompactionShadowAttribution): void => {
+	attributionCounts[attribution] += 1
+}
+
+/**
+ * The number of published receipts per attribution class, PROCESS-LIFETIME.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): these counters
+ * are the PROCESS-WIDE fact counters: they count every receipt every
+ * runtime in this process published, including the receipts of runtimes
+ * that have since been DISPOSED.
+ *
+ * They are NOT the counters the AVAILABILITY projection reports: the
+ * availability describes the LIVE installation, so it uses the live
+ * installation's own counts. The two are deliberately different scopes —
+ * the process counters answer "did this process ever observe anything",
+ * the availability answers "is the shadow that is running right now
+ * exercised" — and the availability's aggregate is DERIVED from its
+ * classes, so the two can never disagree with each other.
+ */
+export function getHepCompactionShadowAttributionCounts(): Readonly<Record<HepCompactionShadowAttribution, number>> {
+	return { ...attributionCounts }
+}
+
+/**
+ * The AVAILABILITY of the HEP compaction shadow in this process.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the previous
+ * incident archive contained ZERO HEP receipts, and nothing in it
+ * distinguished a DISABLED HEP from an UNAVAILABLE one or from an
+ * UNEXERCISED one.
+ *
+ * Those are three DIFFERENT facts about the extension:
+ *
+ *   DISABLED        - the operator did not request the shadow. Nothing was
+ *                     ever installed, so there was nothing to observe. This
+ *                     is NOT an evidence gap.
+ *   UNAVAILABLE     - the operator DID request the shadow, but the packaged
+ *                     assets or the packaged approval could not be used, so
+ *                     the capture could not be established. This IS a gap.
+ *   ARMED_NO_EVENTS - the shadow was installed and armed, but no compaction
+ *                     decision was observed yet. The capture WAS established
+ *                     and it observed nothing.
+ *   AVAILABLE       - the shadow was installed and observed at least one
+ *                     compaction decision.
+ */
+export type HepCompactionShadowAvailability = "DISABLED" | "UNAVAILABLE" | "ARMED_NO_EVENTS" | "AVAILABLE"
+
+/**
+ * The AVAILABILITY REPORT of the HEP compaction shadow.
+ *
+ * It is a REPORT about the shadow itself. It is never a decision, and
+ * nothing reads it back to influence a compaction.
+ */
+export interface HepCompactionShadowAvailabilityReport {
+	readonly availability: HepCompactionShadowAvailability
+	/** Whether the operator requested the shadow. */
+	readonly armed: boolean
+	/** Whether the shadow was actually installed. */
+	readonly installed: boolean
+	/** The number of receipts the shadow published. */
+	readonly receiptCount: number
+	/**
+	 * The receipts PER ATTRIBUTION CLASS.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the
+	 * aggregate `receiptCount` alone cannot distinguish an observation
+	 * that was fully attributed from one whose epoch was unresolved, and
+	 * it cannot distinguish either from an observation that belonged to
+	 * another task. The classes are exported INDIVIDUALLY so a reader
+	 * can tell those cases apart.
+	 */
+	readonly attributionCounts: Readonly<Record<HepCompactionShadowAttribution, number>>
+	/** Why the shadow has the availability it has. */
+	readonly reason: string
+}
+
+/**
+ * The LIVE installations of the shadow in this process.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): an installation
+ * is LIVE from the moment it is installed until it is DISPOSED.
+ *
+ * The availability is derived from this set, so a shadow that was torn
+ * down is never reported as installed, and a NEW installation never
+ * inherits the observations of a PREVIOUS one. The predecessor kept a
+ * single process-wide "installed" flag that the disposal path never
+ * cleared, and paired it with process-lifetime receipt counters: a
+ * fresh installation that had observed nothing was reported as
+ * AVAILABLE because an EARLIER installation had observed something.
+ */
+const liveInstallations = new Set<HepCompactionShadowRuntime>()
+
+/**
+ * The receipts of the LIVE installations, per attribution class.
+ *
+ * The aggregate `receiptCount` is DERIVED from these classes, so the two
+ * can never disagree.
+ */
+const liveAttributionCounts = (): Record<HepCompactionShadowAttribution, number> => {
+	const counts: Record<HepCompactionShadowAttribution, number> = {
+		FULLY_ATTRIBUTABLE: 0,
+		EPOCH_UNRESOLVED: 0,
+		UNATTRIBUTABLE: 0,
+	}
+	for (const runtime of liveInstallations) {
+		const perRuntime = runtime.attributionCountsByClass
+		counts.FULLY_ATTRIBUTABLE += perRuntime.FULLY_ATTRIBUTABLE
+		counts.EPOCH_UNRESOLVED += perRuntime.EPOCH_UNRESOLVED
+		counts.UNATTRIBUTABLE += perRuntime.UNATTRIBUTABLE
+	}
+	return counts
+}
+
+/**
+ * The recorded outcome of the MOST RECENT install attempt.
+ *
+ * It is written by `installHepCompactionShadow`, which is the ONLY place
+ * the shadow is ever installed, so the reason cannot drift from reality.
+ * Whether the shadow is INSTALLED is NOT recorded here: it is derived
+ * from the live installations above.
+ */
+let shadowInstallState: { armed: boolean; reason: string } = {
+	armed: false,
+	reason: "the HEP compaction shadow was not installed in this process",
+}
+
+/**
+ * Classify the HEP compaction shadow's availability from its install
+ * state and the receipts it published, per attribution class.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): it is PURE, so
+ * every state is directly exercisable, and the live report below cannot
+ * drift from the classification it is supposed to make.
+ *
+ * The aggregate `receiptCount` is DERIVED from the classes, so a reader
+ * can never be shown an aggregate that the classes do not support.
+ */
+export function classifyHepCompactionShadowAvailability(
+	state: { readonly armed: boolean; readonly installed: boolean; readonly reason: string },
+	attributionCounts: Readonly<Record<HepCompactionShadowAttribution, number>>,
+): HepCompactionShadowAvailabilityReport {
+	const receiptCount =
+		attributionCounts.FULLY_ATTRIBUTABLE + attributionCounts.EPOCH_UNRESOLVED + attributionCounts.UNATTRIBUTABLE
+	if (state.installed) {
+		return {
+			availability: receiptCount > 0 ? "AVAILABLE" : "ARMED_NO_EVENTS",
+			armed: true,
+			installed: true,
+			receiptCount,
+			attributionCounts,
+			reason:
+				receiptCount > 0
+					? `the HEP compaction shadow was installed and observed ${receiptCount} compaction decision(s)`
+					: "the HEP compaction shadow was installed and armed, but no compaction decision was observed",
+		}
+	}
+	// The shadow is not installed. Whether that is a DISABLEMENT or an
+	// UNAVAILABILITY depends on whether the operator REQUESTED it: the
+	// request is the only thing that distinguishes "off by choice" from
+	// "asked for and could not be established".
+	if (!state.armed) {
+		return {
+			availability: "DISABLED",
+			armed: false,
+			installed: false,
+			receiptCount,
+			attributionCounts,
+			reason: `the HEP compaction shadow is disabled: ${HEP_COMPACTION_SHADOW_ENV_VAR} is not set`,
+		}
+	}
+	return {
+		availability: "UNAVAILABLE",
+		armed: true,
+		installed: false,
+		receiptCount,
+		attributionCounts,
+		reason: state.reason,
+	}
+}
+
+/**
+ * The AVAILABILITY of the HEP compaction shadow in this process.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): it is what
+ * turns "the archive contains no HEP receipts" from an AMBIGUOUS fact
+ * into a CLASSIFIED one.
+ */
+export function getHepCompactionShadowAvailability(): HepCompactionShadowAvailabilityReport {
+	// The counts are the LIVE installations' counts, so they describe the
+	// installation the classification is about — never a previous one.
+	const counts = liveAttributionCounts()
+	const installed = liveInstallations.size > 0
+	if (installed) {
+		return classifyHepCompactionShadowAvailability(
+			{ armed: true, installed: true, reason: shadowInstallState.reason },
+			counts,
+		)
+	}
+	// The shadow is not installed. Whether that is a DISABLEMENT or an
+	// UNAVAILABILITY depends on whether the operator REQUESTED it: the
+	// request is the only thing that distinguishes "off by choice" from
+	// "asked for and could not be established".
+	//
+	// The LIVE environment is consulted as well as the recorded install
+	// state, so a shadow that was REQUESTED but never installed is
+	// reported as UNAVAILABLE rather than as DISABLED.
+	const requested = shadowInstallState.armed || resolveHepCompactionShadowMode().armed
+	return classifyHepCompactionShadowAvailability(
+		{
+			armed: requested,
+			installed: false,
+			reason: requested
+				? shadowInstallState.armed
+					? shadowInstallState.reason
+					: "the HEP compaction shadow was requested, but it was never installed in this process"
+				: shadowInstallState.reason,
+		},
+		counts,
+	)
+}
+
+/**
  * Register the listener that carries a published receipt onward.
  *
  * The Flight Recorder integration registers itself here. Until it does,
@@ -1087,6 +1590,9 @@ export function setHepCompactionShadowReceiptListener(
  * disagreement, and NEVER as an applied production decision.
  */
 export function publishHepCompactionShadowReceipt(receipt: HepCompactionShadowReceipt): void {
+	// The attribution class is counted by the RUNTIME, at its single
+	// publish point, so the count is not double-counted when this ring
+	// retains a receipt the runtime already counted.
 	retainedReceipts.push(receipt)
 	while (retainedReceipts.length > MAX_RETAINED_RECEIPTS) {
 		retainedReceipts.shift()
@@ -1170,6 +1676,12 @@ export function publishHepCompactionShadowReceiptToFlightRecorder(receipt: HepCo
 			hook: receipt.hookName,
 			invocationRevision: receipt.invocationRevision,
 			decisionId: receipt.decisionId ?? "",
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+			// attribution class travels with the record, so a reader can
+			// tell a fully attributed observation from one whose epoch was
+			// unresolved. The epoch is NEVER fabricated to make a record
+			// fit the epoch-scoped capsule.
+			attribution: receipt.attribution,
 			policySourceSha256: receipt.policySourceSha256,
 			evaluatorClosureDigest: receipt.evaluatorClosureDigest,
 			contractDigest: receipt.contractDigest,
@@ -1185,6 +1697,14 @@ export function publishHepCompactionShadowReceiptToFlightRecorder(receipt: HepCo
 			effectiveDecision: receipt.effectiveDecision,
 			evaluatorMs: receipt.evaluatorMs ?? -1,
 			hostVisibleShadowMs: Math.round(receipt.hostVisibleMs),
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+			// EFFECTIVE budget the latency above was measured under.
+			//
+			// Without it a `SHADOW_TIMEOUT` under the production default
+			// and a latency measured under the widened packaged witness
+			// budget are indistinguishable in the archive.
+			budgetCompileMs: receipt.budget.maxCompileMs,
+			budgetEvaluateMs: receipt.budget.maxEvaluateMs,
 			// The authoritative input provenance, as OBSERVED at the
 			// decision boundary. It is explicitly labelled as observed
 			// state, never as evaluation-time or commit-time state.

@@ -29,6 +29,7 @@ import {
 	type ApprovedSubjectReceipt,
 } from "../src/approved-subject"
 import {
+	createAdmissionRecord,
 	invariantContractIdentityFor,
 	sourceDigest,
 	verificationDomainIdentityFor,
@@ -71,6 +72,20 @@ const liveIdentities = (): ApprovedSubjectLiveIdentities => {
 		workerPath: join(HERE, "src", "worker.mjs"),
 		schemaPath: join(HERE, "src", "schemas.json"),
 	})
+	const manifest = loadManifest()
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the admission
+	// record the LIVE bytes mint. It is the binding that covers the
+	// manifest's verifier identity and approving authority together.
+	const admission = createAdmissionRecord({
+		source: policySource,
+		hook: HOOK,
+		contractVersion: CONTRACT_VERSION,
+		authority: manifest.authority,
+		verifierIdentity: manifest.verifierIdentity,
+		approvalState: "approved",
+		approvedAt: manifest.approvedAt,
+		evaluatorArtifact: artifact,
+	})
 	return {
 		policySourceSha256: sourceDigest(policySource),
 		policySourceBytes: Buffer.byteLength(policySource, "utf8"),
@@ -79,6 +94,7 @@ const liveIdentities = (): ApprovedSubjectLiveIdentities => {
 		hookContractDigest: contractIdentity(HOOK, CONTRACT_VERSION),
 		verificationDomain: verificationDomainIdentityFor(HOOK),
 		invariantContract: invariantContractIdentityFor(HOOK),
+		admissionRecordDigest: admission.recordDigest,
 	}
 }
 
@@ -181,6 +197,125 @@ describe("ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2) — packaged a
 		)
 		expect(tampered.approved).toBe(false)
 		expect(tampered.reason).toBe("receipt_identity_mismatch")
+	})
+
+	it("a receipt that OMITS a mandatory binding is REFUSED, not silently accepted", () => {
+		const manifest = loadManifest()
+		const receipt = loadReceipt(manifest)
+		const live = liveIdentities()
+
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the
+		// predecessor compared a receipt binding ONLY when it was
+		// defined, so a receipt that said NOTHING about a bound
+		// component passed. Every omission below must now be REFUSED.
+		const omissions: readonly {
+			readonly name: string
+			readonly omit: (r: ApprovedSubjectReceipt) => ApprovedSubjectReceipt
+		}[] = [
+			{
+				name: "policy.sourceSha256",
+				omit: (r) => ({ ...r, policy: { sourceBytes: r.policy?.sourceBytes } }),
+			},
+			{
+				name: "policy.sourceBytes",
+				omit: (r) => ({ ...r, policy: { sourceSha256: r.policy?.sourceSha256 } }),
+			},
+			{
+				name: "identities.evaluatorImplementation",
+				omit: (r) => ({
+					...r,
+					identities: { ...r.identities, evaluatorImplementation: undefined },
+				}),
+			},
+			{
+				name: "identities.evaluatorClosureDigest",
+				omit: (r) => ({
+					...r,
+					identities: { ...r.identities, evaluatorClosureDigest: undefined },
+				}),
+			},
+			{
+				name: "identities.verificationDomain",
+				omit: (r) => ({
+					...r,
+					identities: { ...r.identities, verificationDomain: undefined },
+				}),
+			},
+			{
+				name: "identities.invariantContract",
+				omit: (r) => ({
+					...r,
+					identities: { ...r.identities, invariantContract: undefined },
+				}),
+			},
+			{
+				name: "identities.contractVersion",
+				omit: (r) => ({
+					...r,
+					identities: { ...r.identities, contractVersion: undefined },
+				}),
+			},
+			{
+				name: "approval.authority.id",
+				omit: (r) => ({ ...r, approval: { ...r.approval, authority: undefined } }),
+			},
+			{
+				name: "approval.approvalState",
+				omit: (r) => ({ ...r, approval: { ...r.approval, approvalState: undefined } }),
+			},
+			{
+				name: "approval.admissionRecordDigest",
+				omit: (r) => ({ ...r, approval: { ...r.approval, admissionRecordDigest: undefined } }),
+			},
+		]
+
+		for (const entry of omissions) {
+			const omitted = entry.omit(receipt)
+			// The receipt is re-digested so the omission is the ONLY defect:
+			// the receipt stays intact, and it is the BINDING that is missing.
+			const resealed = { ...omitted, receiptIdentity: receiptIdentityOf(omitted) }
+			const sealedManifest = {
+				...manifest,
+				verificationReceipt: { ...manifest.verificationReceipt, receiptIdentity: resealed.receiptIdentity },
+			}
+			const verdict = verifyApprovedSubject(sealedManifest, resealed, live)
+			expect(verdict.approved, entry.name).toBe(false)
+			expect(verdict.reason, entry.name).toBe("receipt_binding_missing")
+			expect(verdict.detail, entry.name).toContain(entry.name)
+		}
+	})
+
+	it("a receipt that binds a DIFFERENT authority or admission record is REFUSED", () => {
+		const manifest = loadManifest()
+		const receipt = loadReceipt(manifest)
+		const live = liveIdentities()
+
+		const foreignAuthority = {
+			...receipt,
+			approval: {
+				...receipt.approval,
+				authority: { id: "somebody-else", description: "not the approving authority" },
+			},
+		}
+		const authorityVerdict = verifyApprovedSubject(
+			{ ...manifest, verificationReceipt: { ...manifest.verificationReceipt, receiptIdentity: receiptIdentityOf(foreignAuthority) } },
+			{ ...foreignAuthority, receiptIdentity: receiptIdentityOf(foreignAuthority) },
+			live,
+		)
+		expect(authorityVerdict.approved).toBe(false)
+		expect(authorityVerdict.reason).toBe("receipt_binding_mismatch")
+
+		const foreignAdmission = {
+			...receipt,
+			approval: { ...receipt.approval, admissionRecordDigest: "9".repeat(64) },
+		}
+		const admissionVerdict = verifyApprovedSubject(
+			{ ...manifest, verificationReceipt: { ...manifest.verificationReceipt, receiptIdentity: receiptIdentityOf(foreignAdmission) } },
+			{ ...foreignAdmission, receiptIdentity: receiptIdentityOf(foreignAdmission) },
+			live,
+		)
+		expect(admissionVerdict.approved).toBe(false)
+		expect(admissionVerdict.reason).toBe("receipt_binding_mismatch")
 	})
 
 	it("a MISSING or MALFORMED manifest is REFUSED, never defaulted", () => {

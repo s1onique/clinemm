@@ -124,6 +124,13 @@ export const EXPORT_ARCHIVE_PATHS = [
 	"evidence-host-ownership.jsonl",
 	"evidence-post-terminal-authority.jsonl",
 	"evidence-contextual-counters.jsonl",
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the HEP
+	// compaction shadow's AVAILABILITY classification.
+	//
+	// It is always present, even when it holds no receipt, so an archive
+	// can distinguish a DISABLED HEP from an UNAVAILABLE one and from an
+	// UNEXERCISED one instead of reporting zero receipts indistinguishably.
+	"evidence-hep-shadow-availability.jsonl",
 	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence.
 	//
 	// It is the canonical carrier of the ledger's committed allocation
