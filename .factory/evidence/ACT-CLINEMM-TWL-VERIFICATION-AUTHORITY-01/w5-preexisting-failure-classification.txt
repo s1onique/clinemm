@@ -1,0 +1,25 @@
+ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 — PRE-EXISTING FAILURE CLASSIFICATION
+
+SCOPE: the full apps/vscode/src/sdk/__tests__/task-work-ledger.*.test.ts set (45 files, 420 tests).
+RESULT AT SUBJECT_HEAD e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e: 5 files failed, 40 passed; 29 failed, 391 passed.
+
+FAILING FILES AND COUNTS (identical at ENTRY_HEAD):
+12 failing tests in src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w1-coverage.test.ts
+10 failing tests in src/sdk/__tests__/task-work-ledger.allocation-telemetry01.adversarial.test.ts
+4 failing tests in src/sdk/__tests__/task-work-ledger.allocation-telemetry01.test.ts
+2 failing tests in src/sdk/__tests__/task-work-ledger.allocation-telemetry01-correction01.w3-runtime-observation.test.ts
+1 failing tests in src/sdk/__tests__/task-work-ledger.quantum-enforcement-recon01.test.ts
+
+VERIFICATION: the production files under apps/vscode/src/sdk/task-work-ledger/ were reverted to
+ENTRY_HEAD 28aff864efae52370f4fbe7003a2cb78b18eeb5f and the SAME 29 tests in the SAME 5 files failed
+(5 failed | 29 failed | 9 passed (38)). The failures are therefore PRE-EXISTING and are NOT
+caused by this ACT. The revert was undone with: git checkout HEAD -- apps/vscode/src/sdk/task-work-ledger/
+
+CLASSIFICATION: these are allocation-telemetry (counter/renewal coverage) and quantum-enforcement
+(progress projection) failures. Neither area is touched by this ACT: the change is confined to the
+machine-condition grammar, the restored-session completion guard and the refusal guidance.
+They are OUT OF SCOPE for this ACT and are left untouched (no silent fixing).
+
+NO INTENTIONALLY FAILING TEST EXISTS IN THE DEFAULT SUITE: the three new witnesses and all 105
+focused verification-suite tests pass. The unrelated legacy gate-summary was NOT used as
+authoritative evidence for this ACT.

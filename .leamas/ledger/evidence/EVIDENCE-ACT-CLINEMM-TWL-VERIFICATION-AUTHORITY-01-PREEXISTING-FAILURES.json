@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-PREEXISTING-FAILURES",
+  "kind": "file",
+  "title": "Pre-existing failure classification for the full task-work-ledger test set, verified identical at ENTRY_HEAD",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/w5-preexisting-failure-classification.txt",
+  "sha256": "fcb5a3b0e222df979ece034395d16ed9c9f3b535abd7a764ceb8918cff2b67d4",
+  "item_id": "EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Typecheck is clean, scoped lint reports no findings, and the focused TWL verification suites pass against the exact tested source",
+  "byte_size": 1842,
+  "source_head": "e6060e4963fe6eba2d4dd2c4f83a85cb7ea0361e",
+  "verified": true
+}
