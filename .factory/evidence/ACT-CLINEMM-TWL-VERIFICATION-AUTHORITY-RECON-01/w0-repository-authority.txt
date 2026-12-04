@@ -1,0 +1,26 @@
+W0 — REPOSITORY AND LEDGER AUTHORITY RECEIPT
+ACT: ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-RECON-01
+
+ENTRY_HEAD: 359a9460c6ac44686e85109b700c01d5f2db3afc
+ENTRY_TREE: 4a61b444ed203749a483d9d67720568713caf3cd
+ENTRY_HEAD_COMMIT_DATE: 2026-12-04 16:47:35 +0300
+ACTIVE_BRANCH: main
+WORKTREE_STATUS: clean (git status --porcelain=v1 -> 0 lines, tracked and untracked)
+STASH_IDENTITIES: none (git stash list -> 0 entries)
+BRANCH_CREATED_BY_THIS_ACT: none
+
+LEAMAS_VERSION: version: 0.1.0+dev.2b8587fa8d6f.20261130T235101Z
+LEAMAS_DECLARED_VERSION: dev
+LEAMAS_COMMIT: 2b8587fa8d6feee28bcbe6223ac9e70102d22acf
+LEAMAS_BUILD_TIME: 2026-11-30T23:51:01Z
+LEAMAS_LEDGER_VALIDATE: ledger validation PASSED
+LEDGER_AUTHORITY: LEDGER_AUTHORITATIVE — canonical ledger at .leamas/ledger/ (meta.json schema_version 1); canonical ACT path .factory/acts/; forbidden path factory/acts/ absent.
+
+HISTORICAL WORKAROUND ARTIFACT (frozen, preserved; NOT recreated)
+path: .factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/load-bearing-witnesses-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/canonical-typecheck-successor.txt|exists:.factory/evidence/ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01/scoped-lint-successor.txt
+introducing_commit: df466d71b7a4b99359240999130320e2422f56dd (2026-12-03 20:10:35 +0300)
+blob_id: 741259e68b1d92035c992c446fca2b686292432e
+blob_bytes: 1681
+sha256: f189c7018b24619d318632a94168b07aadc139cc91075171376d4790d676a088
+historical_reviewed_closure_commit: e41be8d074ba24118127e64a54735bd5d662ff05 (2026-12-03 20:08:13 +0300)
+artifact_self_description: "This file is the admissible-artifact witness for the CHAINED verification condition of the work-ledger item evidence-receipts, whose authorized condition was written as exists:<p1>|exists:<p2>|exists:<p3> and was resolved by the host as ONE literal path (the whole chain)."

@@ -1,0 +1,84 @@
+W2 — EXECUTABLE DISCRIMINATOR (subject: apps/vscode/src/sdk/task-work-ledger/host-verification.ts at ENTRY_HEAD 359a9460c6ac44686e85109b700c01d5f2db3afc)
+
+SEAM USED (production, unmodified):
+  - isolated: classifyVerificationCondition / parseMachineCheckableCondition / verifyItemContract / defaultVerificationDeps
+    (apps/vscode/src/sdk/task-work-ledger/host-verification.ts)
+  - end-to-end: openTaskWorkLedgerForSession + buildTaskWorkLedgerTool
+    (apps/vscode/src/sdk/task-work-ledger/session-binding.ts, ledger-tool.ts) over the real compiled Elm kernel
+    (apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js)
+  All runs used a disposable os.tmpdir() workspace. The canonical repository, its Factory ledger and the
+  historical evidence tree were NOT mutated.
+
+PERSISTED CHARACTERIZATION WITNESS:
+  apps/vscode/src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts
+  vitest: 4 passed (closed grammar; compound-looking condition = ONE literal operand; H01-H04; literal-pipe control)
+
+A. CONDITION CLASSIFICATION (isolated, production parser)
+   "exists:A|exists:B|exists:C" -> machine_checkable { kind: artifact_exists, path: "A|exists:B|exists:C" }
+   "exists:A&exists:B"          -> machine_checkable { kind: artifact_exists, path: "A&exists:B" }
+   "exists:exists:A"            -> machine_checkable { kind: artifact_exists, path: "exists:A" }
+   "exists:"                    -> malformed_machine_condition
+   "exists : A"                 -> malformed_machine_condition
+   "unknown:A"                  -> semantic_claim
+   "EXISTS:A"                   -> machine_checkable { artifact_exists, "A" }   (prefix match is case-insensitive)
+   "structure:/tmp/x.txt:M1|M2" -> machine_checkable { artifact_structure, path "/tmp/x.txt", markers [M1,M2] }
+
+B. H01-H05 MATRIX (end-to-end, real admission -> persistence -> evaluation -> receipt -> settlement)
+   condition committed verbatim: "exists:A|exists:B|exists:C"  (assurance: host_verification)
+   admission: COMMITTED (not refused) — admissibleArtifact cause "admissible_future_artifact",
+              path "<workspace>/A|exists:B|exists:C"
+   interpreted_predicate_kind: artifact_exists
+   interpreted_operand:         "A|exists:B|exists:C"   (ONE literal path)
+
+   H01  A,B,C exist      / literal absent -> verdict "unverified", cause "artifact missing: A|exists:B|exists:C"
+   H02  A,B exist, C missing / literal absent -> "unverified" (same cause)
+   H03  A,B,C missing    / literal absent -> "unverified" (same cause)
+   H04  A,B,C missing    / literal PRESENT -> verdict "verified", cause "artifact present: A|exists:B|exists:C"
+   H05  A,B,C exist      / literal PRESENT -> the item was already "verified" after H04, so the request was
+                                             refused with reason "item_not_eligible:compound"; the standing
+                                             receipt remained "verified" (receiptId host:compound:artifact_exists:1c65a6cc0981f3771b7408d5:3)
+   receipt ids observed: host:compound:artifact_exists:1c65a6cc0981f3771b7408d5:{1,2,3}
+   obligation_transition after H04: item state "verified", attested false, assurance host_verification
+   DECISIVE DISCRIMINATOR: H04 — all three intended artifacts ABSENT, one agent-created artifact with a
+   pipe-bearing filename -> the host issued a "verified" receipt and the obligation became Verified.
+
+C. LITERAL-PATH AMBIGUITY CONTROL (W2.3)
+   A legitimate file named "literal|pipe.txt" inside an authorized root,
+   condition "exists:<root>/literal|pipe.txt" -> machine_checkable { artifact_exists, path "<root>/literal|pipe.txt" }
+   and verdict "verified".
+   => "|" inside an exists: operand is an ordinary path character; a compound-looking expression and an
+      intentionally literal pipe-bearing filename are INDISTINGUISHABLE to the current grammar. A global
+      "|" ban would break a legitimate literal operand, and a naive split on "|" would corrupt it.
+
+D. END-TO-END AUTHORITY WITNESS (W2.4)
+   root assurance semantic_attestation, completionPolicy semantic_attestation_authorized,
+   one child obligation "compound" carrying the compound-looking condition:
+     - after H04 the child is "verified" and no longer outstanding;
+     - the parent's attest_completion with a resolvable evidenceRef was COMMITTED (ok:true, disposition
+       "committed", composed steps request_verification + attest_completion) and the ledger finished with
+       NO outstanding items;
+     - with the root under host_verification the same parent attestation was correctly REFUSED
+       ("host_verification_required:root").
+   => The wrongly-verified child satisfied the parent's mandatory-child contract and the parent completed
+      on that basis.
+   Highest demonstrated boundary: PARENT_COMPLETION_FALSELY_AUTHORIZED.
+
+E. W3 ADJACENT DISCRIMINATORS
+   - "exists:A|exists:B"      -> artifact_exists, operand "A|exists:B"   (accepted, ambiguous, literal reading)
+   - "exists:A&exists:B"      -> artifact_exists, operand "A&exists:B"   (accepted, ambiguous, literal reading)
+   - "exists:"                -> malformed -> verdict "unavailable"; refused at admission; NOT attestable
+   - "unknown:A"              -> semantic_claim -> verdict "unavailable"; NOT machine-verifiable
+   - unsupported-condition settlement path: malformed/semantic obligations can never become "verified"
+     (host verdict "unavailable" -> kernel state AwaitingVerification -> attestation refused with
+      malformed_machine_condition_not_attestable); a semantic_claim can be attested only under the
+      semantic_attestation_authorized policy and never as a substitute for a host-verification obligation.
+   - receipt binding: {receiptId, itemId, source=host_observation, verdict, revision, conditionId, requestRevision};
+     predicate kind and operand digest are recoverable from receiptId ("host:<item>:<kind>:<contractDigest>:<attempt>").
+     NOT bound: artifact digest, owner identity, evaluation timestamp, source identity of the artifact.
+     A receipt cannot be misassociated with another obligation (kernel refuses conditionId / requestRevision
+     mismatch and duplicate receiptId).
+
+F. NO PRODUCTION SEMANTIC CHANGE WAS MADE
+   The only source-tree addition is the characterization witness listed in (A); it asserts today's observed
+   behaviour and asserts nothing about repair. No file under apps/vscode/src/sdk/task-work-ledger/ or
+   apps/vscode/elm/ was modified.

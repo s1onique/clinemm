@@ -1,0 +1,63 @@
+W1 — PRODUCTION VERIFICATION AUTHORITY MAP (source read at ENTRY_HEAD 359a9460c6ac44686e85109b700c01d5f2db3afc)
+
+1. PRODUCTION CHAIN (all paths under apps/vscode/):
+   model proposes condition
+     -> ledger-tool.ts (tool schema; TWL_MACHINE_CONDITION_SYNTAX text; operation routing)
+     -> coordinator.ts findInadmissibleConditions() / admissionRefusal()  [ONE admission scan, trusted seam]
+     -> contracts.ts (wire shapes, assurance classes, policies)
+     -> elm/task-work-ledger/src/Domain.elm + Transition.elm (Committed model, kernel transitions)
+     -> coordinator.ts verifyItem(): contractForItem(current) -> verifyItemContract(itemId, contract, deps, attempt) -> consumeVerification(...)
+     -> host-verification.ts (classifier, parser, evaluator, receipts)
+     -> elm Transition.elm consumeVerification (settlement: Verified / InProgress / AwaitingVerification)
+     -> ledger-tool.ts attest_completion (semantic attestation path; parent-completion prerequisite unresolvedMandatoryChildren)
+
+2. VERIFIER FILE: apps/vscode/src/sdk/task-work-ledger/host-verification.ts (899 lines).
+   - classifyVerificationCondition(condition) -> machine_checkable | malformed_machine_condition | semantic_claim | absent
+   - parseMachineCheckableCondition(condition) -> TWLVerificationContract | null
+   - verifyItemContract(itemId, contract, deps, attempt) -> TWLHostVerdict {verdict, cause, receiptId}
+   - deriveEffectiveAssurance(item, policy, requested) -> host_verification | semantic_attestation
+
+3. SUPPORTED CONDITION GRAMMAR (authoritative: parseMachineCheckableCondition, host-verification.ts:674-708)
+   - "exists:<path>"            -> { kind: "artifact_exists", path }        (path must be non-empty)
+   - "structure:<path>:<m1|m2>" -> { kind: "artifact_structure", path, requiredMarkers[] }
+   - anything else -> semantic_claim (prose) OR malformed (if it OPENS with exists:/structure: but fails the grammar)
+   - NO conjunction, NO disjunction, NO parentheses, NO escaping mechanism.
+   - "|" is a MARKER separator ONLY inside structure:<path>:<markers>. Inside exists:<path> it is an ordinary path character.
+   - "&" has no meaning anywhere.
+   - Repeated predicate prefixes ("exists:exists:A") are NOT composition: the parser strips ONE prefix and takes the rest as the operand ("exists:A").
+   - "exists:" with empty operand -> malformed (empty path refused, host-verification.ts:690).
+   - "exists : A" (space before colon) -> malformed (parser rejects; reserved-prefix scan still classifies it as reserved).
+   - Case-insensitive prefix match ("EXISTS:A" -> exists).
+   - Contract kinds beyond the parser: evidence_refs_resolve (semantic evidence references), semantic_claim, malformed_machine_condition.
+
+4. LANGUAGE BOUNDARY
+   - Verification conditions are OPAQUE STRINGS at the tool/ledger boundary; they are parsed only by the one authoritative parser.
+   - Parsing/classification is separate from evaluation: classifyVerificationCondition (admission) vs verifyItemContract (evaluation).
+   - Unknown predicate kinds: "unknown:A" has NO reserved prefix -> semantic_claim -> verdict "unavailable", never "verified".
+   - Malformed operands: reserved prefix + failing grammar -> malformed_machine_condition -> verdict "unavailable", never "verified", never attestable.
+   - Admission: malformed conditions are REFUSED at propose_breakdown (violation malformed_machine_verification_condition:<ids>) and at root init; a well-formed condition whose artifact is outside the observation authority is refused (inadmissible_verification_condition:<ids>). Validation therefore happens BEFORE commitment, in the trusted seam, not only at verification time.
+   - Persistence does not normalize the condition: it is conserved verbatim; the derived contract is recomputed from the committed condition on every evaluation.
+   - The evaluator does NOT merely strip a prefix: it uses the reserved-prefix classifier + the closed grammar, and recognizes "|" only as the structure-marker separator.
+
+5. AUTHORITY / STATUS VOCABULARY
+   - Host verdicts (TWLVerificationVerdict): "verified" | "unverified" | "unavailable"
+   - Kernel item states: Verified | InProgress | AwaitingVerification | Attested | ... (Domain.elm WorkState)
+   - "verified"  : host observed the artifact's PRESENCE (artifact_exists) or the required MARKERS (artifact_structure) or that evidence references resolve. It certifies an EXISTENCE/STRUCTURE fact ONLY. It never certifies semantic correctness of the artifact's claims.
+   - "unverified": the artifact is missing/unreadable/marker-absent (a false fact about the artifact).
+   - "unavailable": the host cannot decide the condition at all (semantic prose, malformed reserved syntax, no observation authority). Never "verified".
+   - "attested"  : a MODEL semantic attestation for a semantic_claim obligation, permitted only when the effective policy is semantic_attestation_authorized AND the derived assurance class is semantic_attestation. A host-verification obligation can NEVER be attenuated into an attestation (deriveEffectiveAssurance, coordinator.ts:876-891; attestSemanticCompletion refuses malformed_machine_condition).
+   - Receipt identity (Domain.elm Receipt): receiptId, itemId, source (host_observation | model_assertion | command_exit | structure), verdict, revision, conditionId, requestRevision. The kernel rejects a receipt whose conditionId differs from the item's committed conditionId, whose requestRevision differs from the pending request, or whose receiptId is a duplicate.
+   - Existence is intentionally only an existence claim: artifact_exists never reads contents; artifact_structure reads only for marker counts.
+
+6. TWL RUNTIME VERIFICATION vs LEAMAS DURABLE EVIDENCE VERIFICATION
+   - SEPARATE AUTHORITIES, not composed. TWL (apps/vscode/src/sdk/task-work-ledger/) verifies a per-item COMPLETED-EVIDENCE condition at runtime and settles a kernel item state.
+     Leamas (leamas CLI, .leamas/ledger/) owns the DURABLE Factory ledger: `leamas ledger evidence add/close/accept` bind declared evidence artifacts to work-item criteria. It does NOT evaluate "exists:"/"structure:" predicates at all.
+   - Trust boundary: TWL verdict is a runtime host observation of the session ledger; Leamas records durable acceptance decisions bound to a repository HEAD. Neither one interprets the other's conditions.
+
+7. EXISTING WITNESSES (production seam)
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts (admission refusal, future-artifact admissibility)
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts and .legacy-settlement.correction01.test.ts (assurance derivation, malformed-not-attestable)
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts
+   - apps/vscode/src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts

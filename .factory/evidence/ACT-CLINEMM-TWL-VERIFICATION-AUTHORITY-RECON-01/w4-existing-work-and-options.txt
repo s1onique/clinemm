@@ -1,0 +1,92 @@
+W4 — EXISTING-WORK INVENTORY AND BOUNDED OPTION ASSESSMENT (read at ENTRY_HEAD 359a9460c6ac44686e85109b700c01d5f2db3afc)
+
+1. EXISTING-WORK INVENTORY (disposition + production reachability)
+
+a) TWL work-ledger verification (the authority under test)
+   - apps/vscode/src/sdk/task-work-ledger/host-verification.ts — PRODUCTION, authoritative verifier.
+   - apps/vscode/src/sdk/task-work-ledger/{coordinator,ledger-tool,session-binding,contracts}.ts — PRODUCTION admission/dispatch/settlement.
+   - apps/vscode/elm/task-work-ledger/src/{Domain,Transition}.elm — PRODUCTION kernel (sole transition authority).
+   - ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01(-CORRECTION-01) — CLOSED; established the admission scan and the
+     actionable refusal causes (inadmissible_verification_condition / malformed_machine_verification_condition).
+   - ACT-CLINEMM-TWL-ASSURANCE-AND-EVIDENCE-INTENT-01(-CORRECTION-01) — CLOSED; established that reserved machine
+     syntax which fails the grammar is MALFORMED (never prose, never attestable) and that the host derives the
+     assurance class from the condition, not from the model.
+   - ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 — CLOSED; teaches the model to express a COMPOUND objective as
+     SEPARATE CHILD OBLIGATIONS via propose_breakdown. This is the sanctioned, already-delivered path for
+     conjunction — it is guidance, not enforcement, and it is not what the compound-shaped condition bypassed.
+   - ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01(-AMENDMENT-01) — CLOSED; production closure of TWL.
+   - NO existing ACT introduces compound/conjunctive verification conditions, and NO existing ACT addresses the
+     incident: this ACT is not a duplicate.
+
+b) HEP (declarative policy, CEL)
+   - ACT-CLINEMM-HEP-FOUNDATION-01(-CORRECTION-01): terminal disposition HEP_FOUNDATION_QUALIFIED_SHADOW_ONLY;
+     CEL / cel-js 0.8.2 selected over CUE and Dhall; explicitly NOT production-ready, no production activation.
+   - ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01(-CORRECTION-01): HEP_PRODUCTION_SHADOW_ARTIFACT_READY — shadow only;
+     the production INCUMBENT remained exclusively authoritative on all 79 witnesses.
+   - Production code: apps/vscode/src/sdk/hep-compaction-shadow.ts + tools/hep-qualification/ (cel-js 0.8.2 lives
+     ONLY in tools/hep-qualification/package.json; it is NOT a dependency of apps/vscode or the extension bundle).
+   - AUTHORITY BOUNDARY: HEP evaluates EXECUTION/RETAINMENT POLICY (shouldCompact, retention, scheduling) over
+     typed host facts. TWL verification evaluates COMPLETED EVIDENCE (did this artifact exist / contain these
+     markers). Different authority, different operand, different failure semantics. They must NOT be merged merely
+     because both could use predicates.
+   - REUSE VERDICT: the cel-js runtime is a shadow-only qualification dependency outside the extension bundle;
+     adopting it for TWL verification would require a NEW dependency in the production bundle, a new fact model
+     (host-observed facts), and migration of every existing evidence condition. NOT justified by the evidence.
+
+c) Leamas durable evidence verification
+   - `leamas ledger evidence add / close / accept` bind DECLARED artifacts to durable ledger criteria and record
+     acceptance against a repository HEAD. They never evaluate "exists:"/"structure:" predicates and never
+     produce a TWL host verdict. SEPARATE authority; no overlap in predicate semantics.
+
+d) Declarative execution / policy-language experiments
+   - HEP foundation LANGUAGE-QUALIFICATION covered CEL / CUE / Dhall; none reached production activation.
+   - No Dhall/CUE/CEL evaluator exists in the production extension source tree.
+
+e) Knowledge records
+   - KNOW-R2-PRODUCTION-VERIFICATION-UNBOUND-01 concerns the R2 bounded-objective verifyObjective callback, not the
+     TWL verification grammar. Not a successor for this incident.
+
+2. BOUNDED OPTIONS AGAINST THE DECISION CRITERIA
+
+Option A — Strict existing grammar (admission-side rejection of unsupported compound shapes)
+   Correctness: PASS (an unsupported compound shape can no longer reach a verified receipt)
+   Compatibility: PASS (a valid single-artifact condition stays valid; a legitimate pipe-bearing literal filename
+     stays valid provided the refusal is anchored on a REPEATED RESERVED PREFIX token, not on "|" as a character)
+   Explicitness: PASS (composition is expressed by separate child obligations, which the ledger already supports)
+   Authority: PASS (the host keeps certifying only existence/marker facts)
+   Provenance: PASS (receipt identity, conditionId binding and requestRevision binding are untouched)
+   Security: PASS (no new evaluator, no new execution authority)
+   Boundedness: PASS (a string scan at admission; no evaluation at all)
+   Migration: PASS (no existing valid condition changes meaning; historical evidence is untouched)
+   Complexity: MINIMAL (one classification branch + one refusal message + model-visible syntax statement)
+   Reuse: PASS (reuses the existing ONE admission scan, the existing malformed class and the existing refusal path)
+
+Option B — Structured predicate representation (typed allOf/anyOf schema)
+   Would make composition explicit, but requires a new persisted condition type, a new contract union member, a
+   new evaluator and a migration of every committed condition string; the durable ledger keeps conditions as
+   strings. Larger delta than the demonstrated defect requires.
+
+Option C — Reuse CEL (or an equivalent declarative evaluator)
+   cel-js is shadow-only and lives outside the extension bundle; integrating it means a new production dependency,
+   a typed host-fact model and a migration path for existing conditions. "No new language runtime or dependency
+   installation is authorized" also applies. Cost and risk exceed the defect.
+
+Option D — No implementation needed
+   REJECTED: the H04 witness shows an agent-created artifact satisfying the literal implementation while every
+   intended artifact is absent, and the parent's completion being authorized on that basis.
+
+3. RECOMMENDATION (smallest justified successor)
+   OPTION A, concretely:
+   (1) Extend the ONE admission classifier so that an `exists:`/`structure:` operand which itself contains a
+       RESERVED PREFIX TOKEN (i.e. the shape "exists:<x>|exists:<y>", "exists:<x>&exists:<y>", "exists:exists:<x>")
+       is classified as malformed_machine_condition rather than as a literal artifact operand.
+       The anchor must be the repeated reserved PREFIX, not the "|" character, so that a legitimate filename such
+       as "literal|pipe.txt" remains valid (W2.3 control).
+   (2) Surface the refusal with the existing malformed refusal path, so the model is told the accepted syntax
+       (TWL_MACHINE_CONDITION_SYNTAX) and is pointed at the sanctioned conjunction route: SEPARATE CHILD
+       OBLIGATIONS (propose_breakdown), which ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 already teaches.
+   (3) Keep the evaluator, the receipt shape, the kernel transitions and the assurance derivation untouched.
+   Acceptance invariant: a verification condition whose operand contains more than one reserved predicate prefix
+   can never reach a "verified" verdict or an obligation state of Verified, while every existing single-artifact
+   condition — including one whose filename contains "|" — keeps its current meaning.
+   NO CEL. NO HEP merge. NO new language. NO new dependency.
