@@ -92,6 +92,27 @@
  * granting write authority over `~`.
  *
  * GO MODULE CACHE READ-ONLY SEMANTICS
+ * CONFIGURED-PATH SYMLINKS ARE NOT AN AUTHORITY SOURCE (F1 — CORRECTED)
+ * ---------------------------------------------------------------------
+ * An initially resolved symlink MUST NOT grant write access to an otherwise
+ * unauthorized canonical destination merely because the link is a configured
+ * cache path. `canonicalizeToolchainPath` still resolves the configured path
+ * (Seatbelt matches the resolved vnode), but the resolved destination is NOT
+ * thereby authorized: a link is a MUTABLE filesystem object, and creating or
+ * re-pointing it must never decide which subtree the sandbox grants.
+ *
+ * A configured root reached THROUGH a symlink is therefore refused
+ * (`rejected-cache-root-symlink-redirect`) unless its canonical destination is
+ * INDEPENDENTLY authorized — that is, unless it is (or lies inside) a root
+ * this trusted resolution authorized in its own right. Ordinary, NON-SYMLINKED
+ * standard locations and trusted host-configured caches are unaffected, as is
+ * the full GOMODCACHE grant.
+ *
+ * GENERAL-PURPOSE SECURE SYMLINK SUPPORT IS EXPLICITLY OUT OF SCOPE. Refusing
+ * is the safe direction: a refusal yields an observable diagnostic and a denied
+ * write, never a widened sandbox.
+ *
+ * GO MODULE CACHE READ-ONLY SEMANTICS
  * -----------------------------------
  * Go keeps extracted module trees read-only by design; only the
  * download cache (`$GOMODCACHE/cache/download`, which also holds the
@@ -101,7 +122,7 @@
  * semantics" are therefore preserved, not widened.
  */
 
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, sep } from "node:path";
 
@@ -191,6 +212,71 @@ export function canonicalizeToolchainPath(path: string): string | undefined {
 }
 
 /**
+ * True when `candidate` IS `base` or is an ANCESTOR of it.
+ */
+function isAtOrAbove(candidate: string, base: string): boolean {
+	return candidate === base || base.startsWith(`${candidate}${sep}`);
+}
+
+/**
+ * The configured-path components of `raw` that are SYMLINKS and are NOT part of
+ * the trusted platform ANCHOR.
+ *
+ * WHY THIS EXISTS (ACT-...-CORRECTION-01 F1, CORRECTED)
+ * ----------------------------------------------------
+ * `canonicalizeToolchainPath` resolves the configured path to what the kernel
+ * would match. On its own that turns MUTABLE FILESYSTEM STATE into an AUTHORITY
+ * SOURCE: whoever can place (or re-point) a link at a configured cache path
+ * would silently decide which subtree the sandbox grants write access to. A
+ * link is not an authorization fixture; the CONFIGURATION names a path, not the
+ * link's current target.
+ *
+ * This helper reports the links in the configured path so the resolver can
+ * REFUSE a redirected root unless its canonical destination is independently
+ * authorized. It deliberately does NOT attempt general-purpose secure symlink
+ * support: refusing is the safe direction, and every refusal is reported as a
+ * diagnostic.
+ *
+ * THE ANCHOR IS NOT A REDIRECTION
+ * -------------------------------
+ * Platform-level aliases above (or at) the trusted home — a mounted-volume
+ * alias, `/var` → `/private/var` on darwin, a symlinked home directory — lead to
+ * the SAME trusted tree and are infrastructure, not cache redirection.
+ */
+function cacheSymlinkComponents(
+	raw: string,
+	rawHome: string,
+	canonicalHome: string,
+): readonly string[] {
+	const segments = raw.split(sep).filter((s) => s.length > 0);
+	const found: string[] = [];
+	let prefix: string = sep;
+	for (const segment of segments) {
+		const candidate = join(prefix, segment);
+		if (!existsSync(candidate)) break;
+		let resolved: string;
+		try {
+			resolved = realpathSync(candidate);
+		} catch {
+			break;
+		}
+		const isTrustedAnchor =
+			isAtOrAbove(candidate, rawHome) ||
+			isAtOrAbove(candidate, canonicalHome) ||
+			isAtOrAbove(resolved, canonicalHome);
+		if (!isTrustedAnchor) {
+			try {
+				if (lstatSync(candidate).isSymbolicLink()) found.push(candidate);
+			} catch {
+				break;
+			}
+		}
+		prefix = resolved;
+	}
+	return found;
+}
+
+/**
  * True when `candidate` is a protected credential location, or contains
  * one.
  */
@@ -226,24 +312,26 @@ function isFilesystemRoot(candidate: string): boolean {
 }
 
 /**
- * The PROCESS-WIDE identity of every approved cache root.
+ * The PROCESS-WIDE identity of every ADMITTED cache root.
  *
  * Key: `<toolchain>:<purpose>:<raw configured path>`; value: the
  * canonical path that was validated for it.
  *
  * WHY THIS EXISTS (ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01)
  * ---------------------------------------------------------------------------
- * A cache root may be a SYMLINK. The filesystem is MUTABLE: between two
- * successive policy constructions the link can be re-pointed at a
- * different subtree. Without this registry, the mutable filesystem state
- * would INDEPENDENTLY expand the trusted cache authority — the sandbox
- * would grant a subtree nobody ever validated.
+ * The filesystem is MUTABLE: between two successive policy constructions a
+ * configured path can resolve differently. Without this registry, the mutable
+ * filesystem state would INDEPENDENTLY expand the trusted cache authority —
+ * the sandbox would grant a subtree nobody ever validated.
  *
  * The registry makes the validated identity STICKY: the first validated
- * canonical path for a configured root is the ONLY canonical path that
- * configuration may ever carry. A later resolution to a DIFFERENT
- * canonical path is refused with a diagnostic, so the authority never
- * expands through a mutable symlink.
+ * canonical path for an admitted configured root is the ONLY canonical path
+ * that configuration may ever carry. A later resolution to a DIFFERENT
+ * canonical path is refused with a diagnostic.
+ *
+ * Only roots that reached admission are recorded. A root that was refused
+ * because it depends on a symlink (`rejected-cache-root-symlink-redirect`) is
+ * never recorded, because it was never authorized (F1, corrected).
  */
 const approvedCacheRootIdentities = new Map<string, string>();
 
@@ -317,6 +405,24 @@ export function resolveToolchainCacheRoots(
 
 	const isMac = platform === "darwin";
 
+	/**
+	 * One configured cache root, BEFORE authorization.
+	 *
+	 * Collection is DEFERRED so authorization can be decided in two phases:
+	 * the ordinary (non-symlink-redirected) roots first, then the
+	 * symlink-redirected ones evaluated against that independently authorized
+	 * set. This is a deferral, not a scan: nothing about a subtree is
+	 * inspected.
+	 */
+	interface PendingCacheRoot {
+		readonly toolchain: string;
+		readonly purpose: string;
+		readonly raw: string | undefined;
+		readonly source: "platform_default" | "host_env";
+		readonly writable: boolean;
+	}
+	const pending: PendingCacheRoot[] = [];
+
 	const accept = (
 		toolchain: string,
 		purpose: string,
@@ -324,68 +430,7 @@ export function resolveToolchainCacheRoots(
 		source: "platform_default" | "host_env",
 		writable: boolean,
 	): void => {
-		if (!raw) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "unresolved-no-location",
-			});
-			return;
-		}
-		if (!isAbsolute(raw)) {
-			diagnostics.push({ toolchain, purpose, reason: "rejected-not-absolute" });
-			return;
-		}
-		const canonical = canonicalizeToolchainPath(raw);
-		if (!canonical) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-uncanonicalizable",
-			});
-			return;
-		}
-		if (isHomeOrHomeAncestor(canonical, canonicalHome)) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-home-or-home-ancestor",
-			});
-			return;
-		}
-		if (isFilesystemRoot(canonical)) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-filesystem-root",
-			});
-			return;
-		}
-		if (isProtectedLocation(canonical)) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-protected-credential-location",
-			});
-			return;
-		}
-		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (C4):
-		// the validated identity of a configured cache root is STICKY.
-		// A mutable filesystem state (a re-pointed symlink) must never
-		// independently expand the trusted cache authority: the second
-		// resolution to a DIFFERENT canonical path is refused.
-		const identityKey = `${toolchain}:${purpose}:${raw}`;
-		const approved = approvedCacheRootIdentities.get(identityKey);
-		if (approved !== undefined && approved !== canonical) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-cache-root-identity-changed",
-			});
-			return;
-		}
-		approvedCacheRootIdentities.set(identityKey, canonical);
-		roots.push({ toolchain, purpose, path: canonical, writable, source });
+		pending.push({ toolchain, purpose, raw, source, writable });
 	};
 
 	const acceptWithOverride = (
@@ -526,6 +571,142 @@ export function resolveToolchainCacheRoots(
 	// the toolchain performs while GOING READ-ONLY, it does not instruct
 	// Go to keep the tree writable.
 	acceptWithOverride("go", "module-cache", env.GOMODCACHE, goModCache, true);
+
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F1, CORRECTED):
+	// AUTHORIZATION IS POSITIVE AND THE CONFIGURED PATH IS NOT AN AUTHORITY
+	// SOURCE FOR WHATEVER A SYMLINK RESOLVES TO.
+	//
+	// An initially resolved symlink MUST NOT grant write access to an otherwise
+	// unauthorized canonical destination merely because the link is a configured
+	// cache path. Trust follows the AUTHORIZING FIXTURE: a dedicated standard
+	// location, or a host-level configuration value. A link at that path is a
+	// MUTABLE filesystem object — creating or re-pointing it must never decide
+	// which subtree the sandbox grants.
+	//
+	// PHASE 1 admits the ordinary, non-redirected roots. They are the
+	// INDEPENDENTLY AUTHORIZED canonical set.
+	// PHASE 2 admits a symlink-redirected root ONLY when its canonical
+	// destination is independently authorized (it IS, or lies inside, a root
+	// admitted in phase 1) — such a link adds no authority. Every other
+	// redirected root is REFUSED, with an observable diagnostic.
+	//
+	// General-purpose secure symlink support is deliberately NOT implemented;
+	// refusing is the safe direction and remains the whole contract for now.
+	const inspectPending = (
+		candidate: PendingCacheRoot,
+	): { readonly canonical: string; readonly redirected: boolean } | undefined => {
+		const { toolchain, purpose, raw } = candidate;
+		if (!raw) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "unresolved-no-location",
+			});
+			return undefined;
+		}
+		if (!isAbsolute(raw)) {
+			diagnostics.push({ toolchain, purpose, reason: "rejected-not-absolute" });
+			return undefined;
+		}
+		const canonical = canonicalizeToolchainPath(raw);
+		if (!canonical) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-uncanonicalizable",
+			});
+			return undefined;
+		}
+		if (isHomeOrHomeAncestor(canonical, canonicalHome)) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-home-or-home-ancestor",
+			});
+			return undefined;
+		}
+		if (isFilesystemRoot(canonical)) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-filesystem-root",
+			});
+			return undefined;
+		}
+		if (isProtectedLocation(canonical)) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-protected-credential-location",
+			});
+			return undefined;
+		}
+		return {
+			canonical,
+			redirected: cacheSymlinkComponents(raw, rawHome, canonicalHome).length > 0,
+		};
+	};
+
+	const admit = (
+		candidate: PendingCacheRoot,
+		canonical: string,
+	): boolean => {
+		const { toolchain, purpose, raw, source, writable } = candidate;
+		// ACT-...-CORRECTION-01 (C4): the validated identity of an admitted
+		// cache root is STICKY. A mutable filesystem state must never
+		// independently expand the trusted cache authority, so a later
+		// resolution to a DIFFERENT canonical path is refused.
+		const identityKey = `${toolchain}:${purpose}:${raw}`;
+		const approved = approvedCacheRootIdentities.get(identityKey);
+		if (approved !== undefined && approved !== canonical) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-cache-root-identity-changed",
+			});
+			return false;
+		}
+		approvedCacheRootIdentities.set(identityKey, canonical);
+		roots.push({ toolchain, purpose, path: canonical, writable, source });
+		return true;
+	};
+
+	// PHASE 1 — the ordinary case, which defines the independently authorized
+	// canonical set.
+	const independentlyAuthorized: string[] = [];
+	const redirected: {
+		readonly candidate: PendingCacheRoot;
+		readonly canonical: string;
+	}[] = [];
+	for (const candidate of pending) {
+		const inspected = inspectPending(candidate);
+		if (!inspected) continue;
+		if (inspected.redirected) {
+			redirected.push({ candidate, canonical: inspected.canonical });
+			continue;
+		}
+		if (admit(candidate, inspected.canonical)) {
+			independentlyAuthorized.push(inspected.canonical);
+		}
+	}
+
+	// PHASE 2 — the bounded symlink exception.
+	for (const entry of redirected) {
+		const { toolchain, purpose } = entry.candidate;
+		const authorized = independentlyAuthorized.some(
+			(root) =>
+				entry.canonical === root || entry.canonical.startsWith(`${root}${sep}`),
+		);
+		if (!authorized) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-cache-root-symlink-redirect",
+			});
+			continue;
+		}
+		admit(entry.candidate, entry.canonical);
+	}
 
 	return { roots, diagnostics };
 }

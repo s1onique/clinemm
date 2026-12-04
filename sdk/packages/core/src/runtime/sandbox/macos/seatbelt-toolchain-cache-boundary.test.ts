@@ -240,9 +240,12 @@ describe("toolchain cache boundary witnesses", () => {
 			home,
 			platform: "darwin",
 		});
-		expect(firstResolution.find((r) => r.toolchain === "npm")?.path).toBe(
-			first,
-		);
+		// CORRECTED (F1): the INITIAL resolution must not authorize the
+		// resolved target either. `first` is not a platform default, is not
+		// host-configured in its own right, and is therefore unauthorized —
+		// the configured link must not be an authority source for it.
+		expect(firstResolution.find((r) => r.toolchain === "npm")).toBeUndefined();
+		expect(firstResolution.some((r) => r.path === first)).toBe(false);
 
 		// The mutable filesystem state changes between two successive
 		// policy constructions.
@@ -256,5 +259,6 @@ describe("toolchain cache boundary witnesses", () => {
 		});
 		const secondNpm = secondResolution.find((r) => r.toolchain === "npm");
 		expect(secondNpm?.path).not.toBe(second);
+		expect(secondNpm).toBeUndefined();
 	});
 });

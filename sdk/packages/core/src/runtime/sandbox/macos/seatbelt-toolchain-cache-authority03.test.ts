@@ -349,42 +349,47 @@ describe("conservation: the positive authorization contract", () => {
 });
 
 /**
- * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F1 continuation):
- * POSITIVE INITIAL CANONICAL-TARGET AUTHORIZATION.
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F1 — CORRECTED):
+ * A CONFIGURED CACHE SYMLINK DOES NOT AUTHORIZE ITS CANONICAL TARGET.
  *
- * THE GAP THIS CLOSES
- * -------------------
- * The predecessor conservation block witnessed only the NEGATIVE direction of
- * the symlink contract: a configured cache root that is a symlink INTO a
- * protected credential location is refused. That witness says nothing about
- * whether a legitimate symlinked cache is authorized at all — a resolver that
- * refused EVERY symlink would pass it.
+ * THE INVARIANT (corrected)
+ * -------------------------
+ * An initially resolved symlink MUST NOT grant write access to an otherwise
+ * unauthorized canonical destination merely because the link is a configured
+ * cache path. Trust follows the AUTHORIZING FIXTURE, never the mutable
+ * filesystem object: the fact that `npm_config_cache` names a path is not, by
+ * itself, authority over whatever that path currently resolves to.
  *
- * The positive obligation is therefore asserted here, on the PRODUCTION
- * resolver AND the PRODUCTION profile generator: a host-configured cache root
- * that is a SYMLINK to an otherwise UNAUTHORIZED, UNRELATED directory (a tree
- * that is not a platform cache, is outside the home tree, and is not itself
- * trusted) must be authorized at its CANONICAL TARGET — because the operator's
- * host-level configuration is the positive authority, and the canonical target
- * is what the kernel resolves and what Seatbelt matches.
+ * WHY THE PREDECESSOR WITNESS WAS WRONG
+ * -------------------------------------
+ * The predecessor asserted the OPPOSITE ("the canonical target — not the link
+ * path — becomes the trusted root"). That encodes mutable filesystem state as
+ * an AUTHORITY SOURCE: whoever can create a link at a configured cache path
+ * (a setup step run before the sandbox existed, a shared/network cache
+ * directory, a re-pointed cache link) could silently hand the sandbox write
+ * authority over a tree nobody authorized. "The operator configured the path"
+ * does not extend to "the operator authorized the link's current target".
  *
- * "Otherwise unauthorized" is load-bearing: the target lies under a SEPARATE
- * throwaway canary, so nothing but the configured symlink can make it a cache
- * root. The grant must follow the CONFIGURATION, not the incidental location.
+ * WHAT IS SUPPORTED INSTEAD (deliberately bounded)
+ * ------------------------------------------------
+ *   - ORDINARY, non-symlinked standard cache roots: unchanged.
+ *   - ORDINARY, non-symlinked trusted host-configured roots: unchanged.
+ *   - FULL GOMODCACHE: unchanged.
+ *   - A symlinked configured root is authorized ONLY when its canonical
+ *     destination is INDEPENDENTLY authorized (it is, or lies inside, a root
+ *     the trusted host configuration authorizes in its own right). Such a link
+ *     adds no new destination, so it cannot expand authority.
+ *   - Everything else is REFUSED with an observable diagnostic
+ *     (`rejected-cache-root-symlink-redirect`) instead of being granted.
  *
- * WHY THIS DOES NOT WEAKEN THE C4 RETARGET BOUND
- * ----------------------------------------------
- * Initial authorization of a resolved target and STICKINESS of that identity
- * are different properties (see seatbelt-toolchain-cache-authority02.test.ts
- * C4): the FIRST validated canonical target is authorized, and a later
- * retarget is refused. This witness pins the first half; C4 pins the second.
+ * GENERAL-PURPOSE SECURE SYMLINK SUPPORT IS EXPLICITLY OUT OF SCOPE. Refusing
+ * is the safe direction: a refused cache root produces a visible diagnostic and
+ * a denied write, never a widened sandbox.
  *
- * NO RECURSIVE SCANNING participates in either direction: authorization is a
- * POSITIVE classification of the canonical path, so an incidental `.ssh`
- * directory buried inside the target does not change the decision (witnessed
- * below).
+ * NO RECURSIVE SCANNING participates in this decision either — authorization is
+ * a POSITIVE classification of the configured path (witnessed below).
  */
-describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET", () => {
+describe("F1: a configured cache symlink does NOT authorize its canonical target", () => {
 	/**
 	 * Build an unrelated, otherwise-unauthorized directory tree and a
 	 * configured cache symlink pointing at it.
@@ -416,8 +421,8 @@ describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET",
 		};
 	}
 
-	it("the canonical target — not the link path — becomes the trusted root", () => {
-		const { home, link, target, canonicalTarget } =
+	it("the canonical target is NOT authorized by the configured link", () => {
+		const { home, link, canonicalTarget } =
 			makeSymlinkedCache("f1-resolve");
 
 		// Precondition: the target is genuinely OUTSIDE the home tree, so it
@@ -433,22 +438,18 @@ describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET",
 			platform: "darwin",
 		});
 
-		const npmCache = roots.find((r) => r.toolchain === "npm");
-		expect(npmCache, "npm cache root").toBeDefined();
-		// POSITIVE authorization: the configured host override survives.
-		expect(npmCache!.source).toBe("host_env");
-		// ...and it carries the CANONICAL TARGET identity, which is what the
-		// kernel resolves when the toolchain writes through the link.
-		expect(npmCache!.path).toBe(canonicalTarget);
-		// The LINK path itself is never the trusted identity: it is a mutable
-		// filesystem object, so authority is carried by the resolved target.
-		expect(npmCache!.path).not.toBe(link);
-		expect(npmCache!.path).toBe(realpathSync(link));
-		// No npm diagnostic: the root was ACCEPTED, not merely tolerated.
-		expect(diagnostics.filter((d) => d.toolchain === "npm")).toEqual([]);
+		// THE CORRECTED CONTRACT: the configured symlink confers NO authority,
+		// neither over its current target nor over the link path itself.
+		expect(roots.some((r) => r.toolchain === "npm")).toBe(false);
+		expect(roots.some((r) => r.path === canonicalTarget)).toBe(false);
+		expect(roots.some((r) => r.path === link)).toBe(false);
+		// ...and the refusal is OBSERVABLE, not silent.
+		expect(
+			diagnostics.filter((d) => d.toolchain === "npm").map((d) => d.reason),
+		).toContain("rejected-cache-root-symlink-redirect");
 	});
 
-	it("the rendered Seatbelt profile grants write authority at the canonical target", () => {
+	it("the RENDERED profile grants nothing at the canonical target or the link", () => {
 		const { link, canonicalTarget } = makeSymlinkedCache("f1-profile");
 
 		const previous = process.env.npm_config_cache;
@@ -464,44 +465,44 @@ describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET",
 			}
 		}
 
-		// The kernel matches RESOLVED vnode paths, so the grant must be
-		// rendered with the canonical target. Rendering the link path would be
-		// a silent no-op grant (the canonicalization defect class this ACT
-		// exists to keep closed).
-		expect(profile).toContain(`(subpath "${canonicalTarget}")`);
+		// The kernel matches RESOLVED vnode paths, so a grant rendered at
+		// either path WOULD take effect. Neither may appear.
+		expect(profile).not.toContain(`(subpath "${canonicalTarget}")`);
 		expect(profile).not.toContain(`(subpath "${link}")`);
-		// And it is a WRITE grant, evaluated with last-match-wins.
+		// And no write grant is reachable through the link either.
 		expect(renderedGrantExists(link, join(canonicalTarget, "_cacache"))).toBe(
-			true,
+			false,
 		);
 	});
 
 	it("an incidental protected-named descendant does not decide authorization (no scan)", () => {
-		// Authorization is a POSITIVE classification of the canonical path. A
-		// directory literally named `.ssh` buried inside an otherwise
-		// unrelated target is not an authorization input in either direction.
-		// A bounded recursive scan could never establish this (a scan yields
-		// only a lower bound on subtree content), so this also witnesses that
-		// no scan participates in the decision.
-		const { home, link, target, canonicalTarget } =
-			makeSymlinkedCache("f1-noscan");
-		mkdirSync(join(target, "nested", "deeper", ".ssh"), { recursive: true });
+		// Authorization is a POSITIVE classification of the configured path.
+		// This fixture exercises the NON-SYMLINKED case, where ordinary positive
+		// authorization applies: a directory literally named `.ssh` buried
+		// inside an otherwise legitimate root is not an authorization input in
+		// either direction. A bounded recursive scan could never establish this
+		// (a scan yields only a lower bound on subtree content), so this also
+		// witnesses that no scan participates in the decision.
+		const home = makeCanary("f1-noscan-home");
+		const cacheRoot = join(home, "external-cache");
+		mkdirSync(join(cacheRoot, "nested", "deeper", ".ssh"), { recursive: true });
 
 		const { roots, diagnostics } = resolveToolchainCacheRoots({
-			env: { npm_config_cache: link },
+			env: { npm_config_cache: cacheRoot },
 			home,
 			platform: "darwin",
 		});
-		const npmCache = roots.find((r) => r.toolchain === "npm");
-		expect(npmCache?.path).toBe(canonicalTarget);
+		expect(roots.find((r) => r.toolchain === "npm")?.path).toBe(
+			realpathSync(cacheRoot),
+		);
 		expect(diagnostics.filter((d) => d.toolchain === "npm")).toEqual([]);
 	});
 
-	it("preserves standard cache access and the FULL GOMODCACHE grant alongside the symlinked root", () => {
-		// The positive symlink witness must not be bought by narrowing the
-		// standard toolchain surface. Every standard root is still resolved
-		// and still write-authorized, and Go's module cache is still
-		// authorized in FULL — extraction happens OUTSIDE `cache/download`.
+	it("preserves standard cache access and the FULL GOMODCACHE grant alongside a refused symlink", () => {
+		// The corrected refusal must not be bought by narrowing the standard
+		// toolchain surface. Every standard root is still resolved and still
+		// write-authorized, and Go's module cache is still authorized in FULL
+		// — extraction happens OUTSIDE `cache/download`.
 		const { home, link, canonicalTarget } = makeSymlinkedCache("f1-cons");
 		const modCache = join(home, "go", "pkg", "mod");
 		mkdirSync(join(modCache, "cache", "download"), { recursive: true });
@@ -514,8 +515,11 @@ describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET",
 		const find = (toolchain: string, purpose: string) =>
 			roots.find((r) => r.toolchain === toolchain && r.purpose === purpose);
 
-		expect(find("npm", "cache")?.path).toBe(canonicalTarget);
-		expect(find("npm", "cache")?.writable).toBe(true);
+		// The symlinked npm root is absent, while every standard root below is
+		// still present and still writable.
+		expect(find("npm", "cache")).toBeUndefined();
+		expect(roots.some((r) => r.path === link)).toBe(false);
+		expect(roots.some((r) => r.path === canonicalTarget)).toBe(false);
 
 		const canonicalModCache = realpathSync(modCache);
 		const moduleCache = find("go", "module-cache");
@@ -546,4 +550,72 @@ describe("F1: a configured cache symlink is authorized at its CANONICAL TARGET",
 			expect(root!.writable, `${toolchain}:${purpose}`).toBe(true);
 		}
 	});
+
+	it("still authorizes a symlink whose destination IS independently authorized", () => {
+		// The bounded exception. `shared-cache` is a host-configured root in its
+		// OWN right, so the link adds no canonical destination: it can neither
+		// create nor expand authority. Refusing this case would be
+		// over-blocking, not security.
+		const home = makeCanary("f1-indep-home");
+		const shared = join(home, "shared-cache");
+		mkdirSync(shared, { recursive: true });
+		const link = join(home, "cache-link");
+		symlinkSync(shared, link);
+
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: { npm_config_cache: link, YARN_CACHE_FOLDER: shared },
+			home,
+			platform: "darwin",
+		});
+
+		const npmCache = roots.find((r) => r.toolchain === "npm");
+		expect(npmCache?.path).toBe(realpathSync(shared));
+		expect(npmCache?.writable).toBe(true);
+		expect(
+			diagnostics.filter((d) => d.toolchain === "npm").map((d) => d.reason),
+		).not.toContain("rejected-cache-root-symlink-redirect");
+		// Profile-level: the granted destination is the SAME root the trusted
+		// configuration authorizes in its own right, so the link adds nothing.
+		const previousNpm = process.env.npm_config_cache;
+		const previousYarn = process.env.YARN_CACHE_FOLDER;
+		process.env.npm_config_cache = link;
+		process.env.YARN_CACHE_FOLDER = shared;
+		let profile: string;
+		try {
+			profile = generateSeatbeltProfile(minimalCap);
+		} finally {
+			if (previousNpm === undefined) {
+				delete process.env.npm_config_cache;
+			} else {
+				process.env.npm_config_cache = previousNpm;
+			}
+			if (previousYarn === undefined) {
+				delete process.env.YARN_CACHE_FOLDER;
+			} else {
+				process.env.YARN_CACHE_FOLDER = previousYarn;
+			}
+		}
+		expect(profile).toContain(`(subpath "${realpathSync(shared)}")`);
+	});
+
+	it("still refuses a symlink to a protected location and reports the protected reason", () => {
+		// Conservation: the protected-credential exclusion keeps priority over
+		// the link classification, so the diagnosis stays actionable.
+		const home = makeCanary("f1-protected-home");
+		const protectedTarget = join(home, "vault", ".ssh");
+		mkdirSync(protectedTarget, { recursive: true });
+		const link = join(home, "cache-link");
+		symlinkSync(protectedTarget, link);
+
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: { npm_config_cache: link },
+			home,
+			platform: "darwin",
+		});
+		expect(roots.some((r) => r.toolchain === "npm")).toBe(false);
+		expect(
+			diagnostics.filter((d) => d.toolchain === "npm").map((d) => d.reason),
+		).toContain("rejected-protected-credential-location");
+	});
+
 });

@@ -160,19 +160,61 @@ describe("toolchain cache roots — trusted resolution", () => {
 		expect(join(home, ".npm-evil").startsWith(`${npmCache}/`)).toBe(false);
 	});
 
-	it("S07: a symlinked cache root resolves to its canonical target", () => {
+	it("S07 (CORRECTED): a symlinked cache root does NOT authorize its canonical target", () => {
 		const home = makeHome();
 		const real = join(home, "real-cache");
 		mkdirSync(real, { recursive: true });
 		const link = join(home, "linked-cache");
 		symlinkSync(real, link);
-		const { roots } = resolveToolchainCacheRoots({
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
 			env: { npm_config_cache: link },
 			home,
 			platform: "darwin",
 		});
-		const npmCache = roots.find((r) => r.toolchain === "npm")!;
-		expect(npmCache.path).toBe(real);
+		// THE CORRECTED INVARIANT (F1): an initially resolved symlink MUST
+		// NOT grant write access to an otherwise unauthorized canonical
+		// destination merely because the link is a configured cache path.
+		// `real-cache` is not a platform default, is not itself a trusted
+		// host-configured root, and is therefore NOT authorized.
+		expect(roots.some((r) => r.toolchain === "npm")).toBe(false);
+		expect(roots.some((r) => r.path === real)).toBe(false);
+		// The link path itself is never a trusted identity either.
+		expect(roots.some((r) => r.path === link)).toBe(false);
+		expect(
+			diagnostics.some(
+				(d) =>
+					d.toolchain === "npm" &&
+					d.reason === "rejected-cache-root-symlink-redirect",
+			),
+		).toBe(true);
+	});
+
+	it("S07b (CORRECTED): a symlinked cache root IS accepted when its destination is independently authorized", () => {
+		const home = makeHome();
+		// `shared-cache` is a host-configured root in its OWN right (yarn's
+		// cache folder), so it is INDEPENDENTLY authorized.
+		const shared = join(home, "shared-cache");
+		mkdirSync(shared, { recursive: true });
+		const link = join(home, "linked-cache");
+		symlinkSync(shared, link);
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: { npm_config_cache: link, YARN_CACHE_FOLDER: shared },
+			home,
+			platform: "darwin",
+		});
+		// The symlink adds no NEW canonical destination: it resolves into a
+		// root the trusted host configuration already authorized.
+		const npmCache = roots.find((r) => r.toolchain === "npm");
+		expect(npmCache?.path).toBe(shared);
+		expect(npmCache?.writable).toBe(true);
+		expect(roots.find((r) => r.toolchain === "yarn")?.path).toBe(shared);
+		expect(
+			diagnostics.some(
+				(d) =>
+					d.toolchain === "npm" &&
+					d.reason === "rejected-cache-root-symlink-redirect",
+			),
+		).toBe(false);
 	});
 
 	it("W1.2 (CORRECTION01): the FULL GOMODCACHE is write-authorized", () => {

@@ -221,7 +221,7 @@ describe("C3: protected-path exclusion is EXPLICIT, not scan-derived", () => {
 });
 
 describe("C4: a mutable cache symlink cannot expand trusted cache authority", () => {
-	it("does not grant a retargeted cache symlink a second, different root", () => {
+	it("grants NEITHER the initial nor a retargeted cache symlink target", () => {
 		const home = makeCanary("symlink-home");
 		const targetA = join(home, "target-a");
 		const targetB = join(home, "target-b");
@@ -235,7 +235,12 @@ describe("C4: a mutable cache symlink cannot expand trusted cache authority", ()
 			home,
 			platform: "darwin",
 		});
-		expect(first.find((r) => r.toolchain === "npm")?.path).toBe(targetA);
+		// CORRECTED (F1): the INITIAL resolution of a configured symlink
+		// does not authorize its canonical destination, because that
+		// destination is not independently authorized. There is therefore
+		// no first identity for a retarget to preserve.
+		expect(first.find((r) => r.toolchain === "npm")).toBeUndefined();
+		expect(first.some((r) => r.path === targetA)).toBe(false);
 
 		// The mutable filesystem state changes between two successive
 		// policy constructions.
@@ -251,9 +256,11 @@ describe("C4: a mutable cache symlink cannot expand trusted cache authority", ()
 		// The retarget must NOT silently re-point the trusted authority at a
 		// different subtree.
 		expect(secondNpm?.path).not.toBe(targetB);
+		expect(secondNpm).toBeUndefined();
+		expect(second.some((r) => r.path === targetB)).toBe(false);
 	});
 
-	it("the RENDERED profile does not grant the retargeted subtree either", () => {
+	it("the RENDERED profile does not grant the initial or retargeted subtree either", () => {
 		const home = makeCanary("symlink-profile-home");
 		const targetA = join(home, "target-a");
 		const targetB = join(home, "target-b");
@@ -266,7 +273,9 @@ describe("C4: a mutable cache symlink cannot expand trusted cache authority", ()
 		process.env.npm_config_cache = link;
 		try {
 			const firstProfile = generateSeatbeltProfile(minimalCap);
-			expect(firstProfile).toContain(`(subpath "${targetA}")`);
+			// CORRECTED (F1): the initial policy construction must not
+			// grant the resolved target either.
+			expect(firstProfile).not.toContain(`(subpath "${targetA}")`);
 
 			unlinkSync(link);
 			symlinkSync(targetB, link);
@@ -275,6 +284,7 @@ describe("C4: a mutable cache symlink cannot expand trusted cache authority", ()
 			// The second policy construction must not have expanded the
 			// trusted authority to the retargeted subtree.
 			expect(secondProfile).not.toContain(`(subpath "${targetB}")`);
+			expect(secondProfile).not.toContain(`(subpath "${targetA}")`);
 		} finally {
 			if (previous === undefined) {
 				delete process.env.npm_config_cache
