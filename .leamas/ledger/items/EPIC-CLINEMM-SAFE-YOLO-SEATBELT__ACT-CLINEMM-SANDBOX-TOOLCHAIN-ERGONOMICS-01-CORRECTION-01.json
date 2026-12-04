@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT",
+  "item_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "title": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 — bounded correction of the cache authorization and permission observation defects",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "verified",
+  "revision": 6,
+  "acceptance_criteria": [
+    "The four cache-authorization defects (Go module extraction outside the download-cache subtree, filesystem-root authorization, a cache root containing protected descendants, and mutable cache symlink retargeting) are repaired in the resolver and policy generator only, with RED/GREEN witnesses at the real production seam.",
+    "The six permission-observation defects (multiple distinct observations in one receipt, replay of a multi-observation receipt, output dropped before detection, delayed supervised background completion, task ownership changing between admission and delivery, and missing capture authority at completion) are repaired in the incumbent observation store and execution integration, with RED/GREEN witnesses.",
+    "Real cache reuse is established for npm, Bun and Go with two fresh workspaces, two distinct task identities and one approved shared cache, through the real production resolver and command executor.",
+    "The predecessor's unqualified LIVE_QUALIFIED claim is withdrawn, profile-level RED/GREEN is reclassified as REAL_PRODUCTION_SEAM/STRUCTURAL, and the terminal disposition reflects the actual substrate limits."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-CACHE-REUSE-DIGESTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Real cache reuse is established for npm, Bun and Go with two fresh workspaces, two distinct task identities and one approved shared cache, through the real production resolver and command executor."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-DOGFOOD-DIGESTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "\"Corrected"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-TERMINAL-REPORT-DIGESTED",
+      "quality": "verified",
+      "class": "review",
+      "criterion": "The predecessor's unqualified LIVE_QUALIFIED claim is withdrawn, profile-level RED/GREEN is reclassified as REAL_PRODUCTION_SEAM/STRUCTURAL, and the terminal disposition reflects the actual substrate limits."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-CACHE-AUTHORITY-WITNESS-DIGESTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The four cache-authorization defects (Go module extraction outside the download-cache subtree, filesystem-root authorization, a cache root containing protected descendants, and mutable cache symlink retargeting) are repaired in the resolver and policy generator only, with RED/GREEN witnesses at the real production seam."
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-PERMISSION-OBSERVATION-WITNESS-DIGESTED",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The six permission-observation defects (multiple distinct observations in one receipt, replay of a multi-observation receipt, output dropped before detection, delayed supervised background completion, task ownership changing between admission and delivery, and missing capture authority at completion) are repaired in the incumbent observation store and execution integration, with RED/GREEN witnesses."
+    }
+  ]
+}

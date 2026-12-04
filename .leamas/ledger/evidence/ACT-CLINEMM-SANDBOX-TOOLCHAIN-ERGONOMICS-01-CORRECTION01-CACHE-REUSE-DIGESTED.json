@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-CACHE-REUSE-DIGESTED",
+  "kind": "file",
+  "title": "W3 real cache-reuse receipt (npm offline, Bun unreachable-network with empty-cache control, Go GOPROXY=off extraction outside the download-cache subtree)",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/evidence/w3-cache-reuse-receipt.json",
+  "sha256": "d9518ea40f778de176986c409e6e10ca9535b088c6211373d45a2f9611e3bf0c",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Real cache reuse is established for npm, Bun and Go with two fresh workspaces, two distinct task identities and one approved shared cache, through the real production resolver and command executor.",
+  "byte_size": 4389,
+  "source_head": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+  "verified": true
+}

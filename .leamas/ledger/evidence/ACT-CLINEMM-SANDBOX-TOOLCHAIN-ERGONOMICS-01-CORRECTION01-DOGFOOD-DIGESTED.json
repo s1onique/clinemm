@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-DOGFOOD-DIGESTED",
+  "kind": "file",
+  "title": "W4 exact-head dogfood receipt: VSIX bound to its exact source identity, with the kernel-enforcement and GUI substrate limits recorded",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/evidence/w4-dogfood-receipt.json",
+  "sha256": "1bf67f46ee5a0d7d6fa1ba9246051f293a8b88201fda56b6b041df68960abf23",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "\"Corrected",
+  "byte_size": 3515,
+  "source_head": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+  "verified": true
+}

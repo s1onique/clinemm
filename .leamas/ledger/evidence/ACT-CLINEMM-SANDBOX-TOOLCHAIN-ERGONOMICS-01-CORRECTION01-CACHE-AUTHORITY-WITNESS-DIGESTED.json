@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-CACHE-AUTHORITY-WITNESS-DIGESTED",
+  "kind": "file",
+  "title": "W1 executable adversarial witnesses for the four cache-authorization defects (C1 extraction outside the download-cache subtree, C2 filesystem root, C3 protected descendant, C4 mutable symlink retargeting)",
+  "relative_path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority02.test.ts",
+  "sha256": "a6f8c01d3370c84ac65531c865a3f2bb57a6646a2d9f07deec385e9b47b5cd20",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The four cache-authorization defects (Go module extraction outside the download-cache subtree, filesystem-root authorization, a cache root containing protected descendants, and mutable cache symlink retargeting) are repaired in the resolver and policy generator only, with RED/GREEN witnesses at the real production seam.",
+  "byte_size": 9784,
+  "source_head": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+  "verified": true
+}

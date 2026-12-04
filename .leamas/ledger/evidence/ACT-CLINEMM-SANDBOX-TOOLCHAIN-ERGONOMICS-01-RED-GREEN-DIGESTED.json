@@ -7,10 +7,10 @@
   "sha256": "108f5e2c3c276718b8ca9ac4be5644925d4f91bcb35e5103f2017404843e7f08",
   "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "live_qualification",
-  "criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request.",
   "byte_size": 2887,
   "source_head": "43aa4055d628fb4de930e1fa18e948f355f4b520",
-  "verified": true
+  "verified": true,
+  "withdrawn_criterion": "Filesystem permission failures are observed at the command execution boundary and reported host-side in every task completion report, with no additional inference request."
 }

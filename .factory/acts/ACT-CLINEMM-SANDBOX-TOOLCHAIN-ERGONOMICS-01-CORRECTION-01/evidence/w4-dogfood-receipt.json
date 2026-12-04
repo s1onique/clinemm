@@ -1,0 +1,52 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "workItem": "W4W5",
+  "generatedAt": "2026-12-04T11:05:00.000Z",
+  "sourceIdentity": {
+    "head": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+    "tree": "28ca3105fda19ad99a39ec6b9b9f2337f3fbd46b",
+    "commitSubject": "fix(sandbox): repair toolchain cache authorization and permission observation (CORRECTION01)",
+    "note": "The VSIX below was packaged from this exact HEAD; no source file changed between the commit and the packaging run."
+  },
+  "installedArtifact": {
+    "path": "dist/clinemm-correction01.vsix",
+    "byteSize": 50175381,
+    "sha256": "781713487ab7e386cf439d845f7d408c435f57e5a16f978425e7c336ea1c1729",
+    "packagingCommand": "bun x @vscode/vsce package --no-dependencies --out ../../dist/clinemm-correction01.vsix",
+    "boundToSourceHead": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+    "markerChecks": {
+      "rejected-filesystem-root": 1,
+      "rejected-contains-protected-descendant": 1,
+      "rejected-cache-root-identity-changed": 1,
+      "Filesystem permission errors: Observation unavailable.": 1,
+      "captureStructuredExecutionError": 2
+    },
+    "markerProbe": "unzip -p dist/clinemm-correction01.vsix extension/dist/extension.js | grep -c -- <marker>"
+  },
+  "substrate": {
+    "seatbeltKernelEnforcement": {
+      "available": false,
+      "probe": "/usr/bin/sandbox-exec -p '(version 1)(deny default)(allow process-exec)(allow file-read*)(allow file-write*)' /bin/echo SEATBELT_OK",
+      "observed": "sandbox-exec: sandbox_apply: Operation not permitted",
+      "exitCode": 71,
+      "consequence": "No kernel-enforced Seatbelt witness can be observed on this host. The W4 sequence (ordinary-host control, incumbent denial, repaired success, adversarial denial) is therefore NOT claimed and NOT manufactured."
+    },
+    "guiHost": {
+      "available": false,
+      "probe": "/Applications/VSCodium.app/Contents/MacOS/VSCodium --user-data-dir /tmp/w4-gui-probe --disable-extensions --status",
+      "observed": "no output; the host does not start on this substrate",
+      "exitCode": 139,
+      "consequence": "No GUI-hosted execution witness can be recorded on this host."
+    }
+  },
+  "dogfoodOutcome": {
+    "ordinaryHostControl": "NOT_EXECUTED — the GUI host does not start on this substrate",
+    "incumbentSandboxDenial": "NOT_EXECUTED — kernel Seatbelt enforcement is unavailable",
+    "repairedSandboxSuccess": "NOT_EXECUTED — kernel Seatbelt enforcement is unavailable",
+    "adversarialUnauthorizedDenied": "NOT_EXECUTED — kernel Seatbelt enforcement is unavailable",
+    "realSharedCacheReuse": "EXECUTED_AND_PROVEN — see w3-cache-reuse-receipt.json (npm offline install, Bun unreachable-network install with an empty-cache CONTROL that fails, Go GOPROXY=off build that EXTRACTS the module outside the download-cache subtree)",
+    "hostGeneratedCompletionFooterAndFlightRecorderConsistency": "EXECUTED_AT_THE_PRODUCTION_SEAM — the host-owned unavailable state and the exactly-once forwarding are covered by the executable W2 witnesses; the GUI-hosted rendering of the footer is NOT observable on this substrate"
+  },
+  "terminalDisposition": "SOURCE_READY_LIVE_PENDING",
+  "retainedObligation": "The operator dogfood obligation (kernel-enforced Seatbelt denial/success pair and the GUI-hosted completion footer and Flight Recorder consistency) remains PENDING on a substrate that supports real Seatbelt enforcement and the GUI. It is NOT discharged by this ACT."
+}

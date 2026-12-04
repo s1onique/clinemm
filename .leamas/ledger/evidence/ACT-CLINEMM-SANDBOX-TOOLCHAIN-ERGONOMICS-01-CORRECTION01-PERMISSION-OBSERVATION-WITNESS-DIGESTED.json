@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-PERMISSION-OBSERVATION-WITNESS-DIGESTED",
+  "kind": "file",
+  "title": "W2 executable witnesses for the six permission-observation defects (D1 multiple observations per receipt, D2 replay, D3 dropped output, D4 admission ownership, D5 missing capture authority, D6 bounded retention) plus the delayed completion, structured error and lifecycle reclamation witnesses",
+  "relative_path": "apps/vscode/src/sdk/filesystem-permission-observation.correction01.test.ts",
+  "sha256": "fc49a31a2a118a9174387a162b4e2bc3934eaa29af701de3109168d3002ecd50",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The six permission-observation defects (multiple distinct observations in one receipt, replay of a multi-observation receipt, output dropped before detection, delayed supervised background completion, task ownership changing between admission and delivery, and missing capture authority at completion) are repaired in the incumbent observation store and execution integration, with RED/GREEN witnesses.",
+  "byte_size": 6736,
+  "source_head": "2e6a62320da9f5721c1448e07c4b7dd0c3c46f8a",
+  "verified": true
+}

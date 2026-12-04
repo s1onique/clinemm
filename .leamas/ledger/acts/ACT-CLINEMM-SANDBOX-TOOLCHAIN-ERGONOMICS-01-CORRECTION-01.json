@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "item_ids": [
+    "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01"
+  ],
+  "title": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 — bounded correction of the cache authorization and permission observation defects",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "SOURCE_READY_LIVE_PENDING",
+  "retained_obligation": "pending",
+  "note": "SOURCE_READY_LIVE_PENDING: the corrected source and every executable gate pass (real resolver + real production command executor; npm offline install, Bun unreachable-network install with an empty-cache CONTROL that fails, Go GOPROXY=off build that EXTRACTS the module outside the download-cache subtree; two fresh workspaces, two distinct task identities, one approved shared cache). The predecessor's unqualified SANDBOX_TOOLCHAIN_ERGONOMICS_LIVE_QUALIFIED claim is WITHDRAWN and its profile-level RED/GREEN is reclassified as REAL_PRODUCTION_SEAM/STRUCTURAL. The kernel-enforced Seatbelt denial/success pair and the GUI-hosted completion footer could NOT be observed on this substrate (nested sandbox_apply denied; the GUI host does not start), so the operator dogfood obligation REMAINS PENDING and no substitute live qualification was manufactured. R11 (recovery across a process restart) remains an explicit limitation."
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION01-RECLASSIFICATION",
+  "title": "Profile-level RED/GREEN and the installed-artifact dogfood are REAL_PRODUCTION_SEAM/STRUCTURAL evidence, not kernel-enforced live qualification",
+  "rationale": "The predecessor ACT claimed SANDBOX_TOOLCHAIN_ERGONOMICS_LIVE_QUALIFIED while its own report recorded that kernel-level enforcement and GUI-hosted execution were NOT observable on that host. The profile-level RED/GREEN was established at the resolver and rendered-SBPL seams (the authority surface the kernel consumes) and the dogfood was installed-artifact production execution; neither is kernel-enforced live evidence. ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 therefore withdraws the unqualified LIVE_QUALIFIED claim, reclassifies the profile-level evidence as REAL_PRODUCTION_SEAM/STRUCTURAL, withdraws the RED/GREEN evidence-to-criterion association that bound a cache-denial discriminator to the permission-reporting criterion, and records the corrected disposition SOURCE_READY_LIVE_PENDING. The operator dogfood obligation (kernel-enforced Seatbelt denial/success pair and the GUI-hosted completion footer) remains PENDING on a substrate that supports both; no substitute live qualification was manufactured.",
+  "item_id": "EPIC-CLINEMM-SAFE-YOLO-SEATBELT/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "revision": 1
+}
