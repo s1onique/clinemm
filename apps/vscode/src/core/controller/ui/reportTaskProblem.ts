@@ -51,6 +51,14 @@ export async function reportTaskProblem(
 		const result = await captureManualIncident({
 			operatorObservedTaskId: observedTaskId,
 			hostResolvedTaskId,
+			// ACT-CLINEMM-TEL-04 (W1): the LIVE execution authority.
+			//
+			// Without it the capture could only ever bind a task id, so
+			// the legacy joins reported `no_identity` even while the
+			// host held the very execution that produced the evidence.
+			// The capture still refuses to attribute it to a different
+			// subject task, so this can never cross task authority.
+			liveIdentity: controller.getLiveExecutionIdentity(),
 			persist: async (incident) => {
 				const persisted = await persistAutomaticIncident(controller.context, incident)
 				return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }

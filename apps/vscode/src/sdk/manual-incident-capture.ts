@@ -54,8 +54,17 @@ import {
 	retentionSequenceOf,
 } from "./automatic-incident-capture"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
+// ACT-CLINEMM-TEL-04 (W4): the ONE authoritative gap projection. The
+// acknowledgement and the export read the same interpretation, so the
+// count the operator sees cannot disagree with the retained archive.
+import { buildIncidentGapAcknowledgement } from "./incident-gap-report"
 import { type AutomaticIncidentSealedEvidence, type SealedIdentityProvenance } from "./incident-sealed-evidence"
 import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
+import {
+	collectRetainedIdentityCandidates,
+	type ManualIncidentIdentityResolution,
+	resolveManualIncidentIdentity,
+} from "./manual-incident-identity"
 
 /**
  * The subject a manual report is bound to.
@@ -85,6 +94,15 @@ export interface ManualIncidentSubject {
 	readonly subjectMismatch: boolean
 	/** How the captured identity was established. */
 	readonly identityProvenance: SealedIdentityProvenance
+	/**
+	 * ACT-CLINEMM-TEL-04 (W1): the RESOLVED execution identity.
+	 *
+	 * It is the single authority for the subject's execution scope. The
+	 * capture NEVER invents an identity and NEVER binds one by
+	 * chronology: the resolution either names an execution or classifies
+	 * why none could be named.
+	 */
+	readonly identityResolution: ManualIncidentIdentityResolution
 }
 
 /**
@@ -138,6 +156,21 @@ export interface ManualCaptureInput {
 	readonly hostResolvedTaskId?: string
 	/** The session the host resolved when the request was processed. */
 	readonly hostResolvedSessionId?: string
+	/**
+	 * ACT-CLINEMM-TEL-04 (W1): the LIVE execution authority.
+	 *
+	 * It is honoured ONLY when it owns the SUBJECT task. A live
+	 * authority that belongs to ANOTHER task is never attributed to
+	 * the subject.
+	 */
+	readonly liveIdentity?: {
+		readonly taskId: string | undefined
+		readonly sessionId: string | undefined
+		readonly epoch: number | undefined
+		readonly coordinatorInstanceId?: string | undefined
+		readonly barrierId?: string | undefined
+		readonly extensionHostInstanceId?: string | undefined
+	}
 	/**
 	 * The persister. When absent the incident is retained in memory
 	 * only and the acknowledgement says so.
@@ -271,6 +304,30 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 	const hostTaskId = input.hostResolvedTaskId
 	const mismatch = observedTaskId !== undefined && hostTaskId !== undefined && observedTaskId !== hostTaskId
 	const capturedTaskId = observedTaskId ?? hostTaskId
+	// ACT-CLINEMM-TEL-04 (W1): the EXECUTION IDENTITY of the subject is
+	// resolved by the SINGLE authority that owns the decision.
+	//
+	// The resolution NEVER binds an identity by chronology: the live
+	// authority is used only when it owns the SUBJECT task, and the
+	// retained historical evidence is used only when it names EXACTLY
+	// ONE execution of that task. Otherwise the subject keeps its
+	// task-scoped scope and the reason states why.
+	const identityResolution = resolveManualIncidentIdentity({
+		observedTaskId,
+		hostResolvedTaskId: hostTaskId,
+		live: input.liveIdentity,
+		historicalCandidates: collectRetainedIdentityCandidates(capturedTaskId),
+	})
+	// The OBSERVED session wins when the operator carried one; the
+	// host-resolved session is the fallback for a subject whose session
+	// was not observed at click time.
+	//
+	// ACT-CLINEMM-TEL-04 (W1): a HISTORICALLY reconstructed session is
+	// deliberately NOT used here. The session selects which evidence is
+	// SEALED, and sealing a reconstructed session's records would
+	// present them as this incident's own evidence. The historical
+	// binding is exposed on `identityResolution` instead, where its
+	// scope is explicit.
 	const capturedSessionId = input.operatorObservedSessionId ?? input.hostResolvedSessionId
 	return {
 		operatorObservedTaskId: observedTaskId,
@@ -280,7 +337,16 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 		capturedTaskId,
 		capturedSessionId,
 		subjectMismatch: mismatch,
-		identityProvenance: capturedTaskId === undefined ? "UNOBSERVED" : "derived_from_live_ring",
+		// The provenance stays truthful about HOW the SUBJECT was
+		// established: the live execution authority is authoritative;
+		// a subject derived from the retained rings is derived.
+		identityProvenance:
+			capturedTaskId === undefined
+				? "UNOBSERVED"
+				: identityResolution.kind === "live"
+					? "authoritative"
+					: "derived_from_live_ring",
+		identityResolution,
 	}
 }
 
@@ -478,15 +544,30 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	const sealed = sealManualEvidence(subject, twlCapture)
 	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
 
+	// ACT-CLINEMM-TEL-04 (W1): the incident identity carries the
+	// execution identity THIS CAPTURE established — and nothing more.
+	//
+	// A HISTORICAL binding is deliberately NOT written into
+	// `incident.identity`. That structure carries NO scope qualifier,
+	// so an epoch written from a historical reconstruction would be
+	// read downstream (export manifest, evidence joins) as the
+	// incident's OWN execution and would promote weaker evidence to
+	// incident-exact (I02, I04).
+	//
+	// The historical binding stays on `subject.identityResolution`,
+	// where it is EXPLICITLY labelled `historical` /
+	// `HISTORICAL_EXECUTION`, and it is used only for historical
+	// attribution — never as the current execution authority.
+	const live = subject.identityResolution.kind === "live" ? subject.identityResolution : undefined
 	const identity: AutomaticIncidentIdentity = {
-		sessionId: subject.capturedSessionId ?? "UNOBSERVED",
+		sessionId: subject.capturedSessionId ?? live?.sessionId ?? "UNOBSERVED",
 		taskId: subject.capturedTaskId,
-		epoch: "UNOBSERVED",
+		epoch: live?.epoch ?? "UNOBSERVED",
 		// A manual report has NO barrier: a barrier id is minted by the
 		// completion barrier and MUST NOT be fabricated here.
-		barrierId: "UNOBSERVED",
-		coordinatorInstanceId: "UNOBSERVED",
-		extensionHostInstanceId: "UNOBSERVED",
+		barrierId: live?.barrierId ?? "UNOBSERVED",
+		coordinatorInstanceId: live?.coordinatorInstanceId ?? "UNOBSERVED",
+		extensionHostInstanceId: live?.extensionHostInstanceId ?? "UNOBSERVED",
 	}
 
 	const now = new Date().toISOString()
@@ -530,7 +611,23 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 			incidentSnapshotTruncations: 0,
 			persistenceFailures: 0,
 			exportOmissions: unavailableCount,
-			loss: unavailableCount > 0,
+			// ACT-CLINEMM-TEL-04 (W2): an OMISSION is not a LOSS.
+			//
+			// The pre-correction code set `loss: true` whenever a
+			// source produced no record for the subject. That
+			// CONFLATED two different facts: the evidence was not
+			// ACQUIRED (an omission), and a record was DESTROYED
+			// (a loss). The incident's own archive showed the
+			// consequence: `exportOmissions: 3` with `loss: true`
+			// while EVERY eviction, truncation and persistence-
+			// failure counter was ZERO.
+			//
+			// The loss flag now states ACTUAL record loss only. The
+			// omission count is preserved in `exportOmissions`, and
+			// the capture stage still reports `partial_capture`, so
+			// an incomplete capture is still visible — it is simply
+			// no longer reported as destroyed evidence.
+			loss: false,
 		},
 		observedPhase: "UNOBSERVED",
 		completionCommitted: false,
@@ -623,9 +720,18 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		// The message is what the operator sees. It must identify WHICH
 		// incident it describes, so it can never be read as the
 		// outcome of some other (older) capture.
+		// ACT-CLINEMM-TEL-04 (W4): the acknowledgement NAMES the gaps.
+		//
+		// The pre-correction message counted the sources that had no
+		// records but never named them and never said why they were
+		// empty, so the operator saw only "Capture retained with gaps".
+		//
+		// The text is the ONE authoritative projection of the retained
+		// incident's own canonical inventory, so the count the operator
+		// sees cannot disagree with the archive.
 		message:
 			unavailableCount > 0
-				? `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes), but ${unavailableCount} diagnostic source(s) had no records for this subject.`
+				? buildIncidentGapAcknowledgement(bounded, { bytes: persistence.bytes }).text
 				: `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes).`,
 	}
 }

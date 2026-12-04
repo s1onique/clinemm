@@ -56,7 +56,18 @@ const ReportTaskProblemButton: React.FC<{
 	// the OLD task's success was still on screen, and it read as the
 	// outcome of the CURRENT task. The acknowledgement therefore
 	// carries the task it belongs to and is only shown for that task.
-	const [acknowledgement, setAcknowledgement] = useState<{ taskId: string | undefined; text: string } | undefined>()
+	//
+	// ACT-CLINEMM-TEL-04 (W4): the acknowledgement is the HOST's
+	// authoritative statement, in two parts:
+	//
+	//   headline — the one-line statement shown inline,
+	//   details  — the full gap report, shown in the existing tooltip.
+	//
+	// The component never counts gaps, never classifies loss and never
+	// re-derives completeness: it renders what the host reported.
+	const [acknowledgement, setAcknowledgement] = useState<
+		{ taskId: string | undefined; headline: string; details: string } | undefined
+	>()
 	const { currentTaskItem, diagnosticStatus } = useExtensionState()
 	const observedTaskId = currentTaskItem?.id
 
@@ -65,28 +76,40 @@ const ReportTaskProblemButton: React.FC<{
 			return
 		}
 		setInFlight(true)
-		setAcknowledgement({ taskId: observedTaskId, text: "Capture in progress" })
+		setAcknowledgement({ taskId: observedTaskId, headline: "Capture in progress", details: "Capture in progress" })
 		void UiServiceClient.reportTaskProblem({ observedTaskId: observedTaskId ?? "" })
 			.then((response) => {
 				// The acknowledgement is the HOST's truthful statement of
 				// what happened. It is never embellished here.
+				//
+				// ACT-CLINEMM-TEL-04 (W4): for an INCOMPLETE capture the
+				// host's message already names every gap, its reason, its
+				// identity scope, its record counts and whether record
+				// loss is established. The headline is therefore taken
+				// VERBATIM from the host, so the gap count the operator
+				// reads can never disagree with the archive.
+				const message = response.message ?? ""
+				const details = message.length > 0 ? message : `Capture returned ${response.status}`
 				setAcknowledgement({
 					taskId: observedTaskId,
-					text:
-						response.status === "persisted"
-							? `Capture retained (${response.incidentId})`
+					headline:
+						response.status === "persistence_failed"
+							? `Capture failed: ${response.message}`
 							: response.status === "partial_capture"
-								? `Capture retained with gaps (${response.incidentId})`
-								: response.status === "persistence_failed"
-									? `Capture failed: ${response.message}`
-									: response.message,
+								? message.split("\n")[0] || details
+								: // A COMPLETE capture keeps the existing
+									// operator-facing phrasing; the host's
+									// fuller statement is the disclosure.
+									`Capture retained (${response.incidentId})`,
+					details,
 				})
 			})
 			.catch((err) => {
 				console.error("[TEL02] report task problem request failed", err)
 				setAcknowledgement({
 					taskId: observedTaskId,
-					text: "Capture failed: the request could not be delivered",
+					headline: "Capture failed: the request could not be delivered",
+					details: "Capture failed: the request could not be delivered",
 				})
 			})
 			.finally(() => {
@@ -106,14 +129,20 @@ const ReportTaskProblemButton: React.FC<{
 		: undefined
 
 	// The acknowledgement is VISIBLE, not only reachable by hovering.
-	const visibleAcknowledgement = acknowledgement && acknowledgement.taskId === observedTaskId ? acknowledgement.text : undefined
+	//
+	// ACT-CLINEMM-TEL-04 (W4): the visible text is the host's HEADLINE
+	// and the disclosure is the host's FULL report. The component
+	// renders both verbatim; it never counts, classifies or re-derives.
+	const visibleAcknowledgement = acknowledgement && acknowledgement.taskId === observedTaskId ? acknowledgement : undefined
 
-	const tooltip = [recordingLabel, visibleAcknowledgement].filter(Boolean).join(" — ") || "Report Task Problem"
+	const tooltip = [recordingLabel, visibleAcknowledgement?.details].filter(Boolean).join(" — ") || "Report Task Problem"
 
 	return (
 		<div className={cn("flex items-center gap-1", className)}>
 			<Tooltip>
-				<TooltipContent side="bottom">{tooltip}</TooltipContent>
+				<TooltipContent side="bottom">
+					<span className="whitespace-pre-line">{tooltip}</span>
+				</TooltipContent>
 				<TooltipTrigger>
 					<Button
 						aria-label="Report Task Problem"
@@ -130,8 +159,24 @@ const ReportTaskProblemButton: React.FC<{
 				</TooltipTrigger>
 			</Tooltip>
 			{visibleAcknowledgement && (
-				<span className="text-xs opacity-80" data-testid="report-task-problem-acknowledgement">
-					{visibleAcknowledgement}
+				<span
+					className="text-xs opacity-80"
+					data-testid="report-task-problem-acknowledgement"
+					title={visibleAcknowledgement.details}>
+					{visibleAcknowledgement.headline}
+					{/* The gap report is inspectable inline, so the operator
+					    does not have to find a diagnostics surface to learn
+					    WHAT is missing and WHY. */}
+					{visibleAcknowledgement.details.includes("\n") && (
+						<>
+							<details className="mt-1">
+								<summary className="cursor-pointer opacity-80">Capture gaps</summary>
+								<pre className="whitespace-pre-wrap text-xs" data-testid="report-task-problem-gap-report">
+									{visibleAcknowledgement.details}
+								</pre>
+							</details>
+						</>
+					)}
 				</span>
 			)}
 		</div>

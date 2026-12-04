@@ -52,6 +52,8 @@
  */
 
 import type { TurnPhase } from "@shared/ExtensionMessage"
+import { buildIncidentGapReport, type IncidentGap } from "./incident-gap-report"
+import { buildHistoricalTaskEvidence, type HistoricalTaskEvidence } from "./incident-historical-evidence"
 import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
 
 /**
@@ -231,6 +233,26 @@ export interface AutomaticIncidentSummary {
 		readonly classification: "CAPTURE_SUFFICIENT" | "CAPTURE_INSUFFICIENT"
 		readonly loss: boolean
 	}
+	/**
+	 * ACT-CLINEMM-TEL-04 (W2): the HISTORICAL TASK-SCOPED evidence.
+	 *
+	 * It is present only when the incident RETAINED a canonical
+	 * inventory. Its facts are TASK-LEVEL observations: they are never
+	 * the incident's own outcome and they are never promoted to
+	 * incident-exact.
+	 */
+	readonly historicalTaskEvidence?: HistoricalTaskEvidence
+	/**
+	 * ACT-CLINEMM-TEL-04 (W2): the GAP REPORT.
+	 *
+	 * It names every canonical source's disposition: whether it was
+	 * ARMED, whether it produced a record for the subject, the IDENTITY
+	 * SCOPE its records were retained under, the KNOWN reason when it
+	 * produced none, and whether ACTUAL RECORD LOSS is established.
+	 *
+	 * An omission is never reported as a loss.
+	 */
+	readonly gaps: readonly IncidentGap[]
 	/** The OBSERVED facts, stated as observations. */
 	readonly observed: readonly string[]
 	/** The facts the evidence does NOT establish. */
@@ -1541,6 +1563,15 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 	const observed: string[] = []
 	const notEstablished: string[] = []
 
+	// ACT-CLINEMM-TEL-04 (W2): the HISTORICAL TASK-SCOPED evidence.
+	//
+	// It is derived from the incident's OWN retained canonical
+	// inventory, so it can never change after the capture. Its facts
+	// are TASK-LEVEL: they are never promoted to the incident's own
+	// outcome, and the incident-exact statements below keep saying
+	// what THIS incident did not establish.
+	const historical = buildHistoricalTaskEvidence(incident)
+
 	if (holdObservation) {
 		observed.push(`A completion hold was observed (${reason}).`)
 	} else {
@@ -1554,6 +1585,34 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 		observed.push("The completion was observed committed.")
 	} else {
 		notEstablished.push("Whether the completion eventually committed was not observed.")
+	}
+	// ACT-CLINEMM-TEL-04 (W2): the HISTORICAL TASK-SCOPED facts.
+	//
+	// They are stated with their SCOPE so the reader never mistakes a
+	// task-level observation for this incident's own outcome — and
+	// never reads the incident-exact "not observed" above as a global
+	// claim that nothing happened.
+	if (historical) {
+		if (historical.completionHoldObserved) {
+			observed.push(
+				`Historical task-scoped evidence: a completion hold was observed for this task (source: ${historical.completionHoldSourceId}).`,
+			)
+		}
+		if (historical.continuationObserved) {
+			observed.push(
+				`Historical task-scoped evidence: a continuation was observed for this task (source: ${historical.continuationSourceId}).`,
+			)
+		}
+		if (historical.completionCommitmentObserved) {
+			observed.push(
+				`Historical task-scoped evidence: a completion commitment was observed for this task (source: ${historical.completionCommitmentSourceId}).`,
+			)
+		}
+		if (!historical.completionCommitmentObserved && !historical.completionHoldObserved) {
+			notEstablished.push(
+				"The retained task-scoped evidence established neither a completion hold nor a completion commitment for this task.",
+			)
+		}
 	}
 	if (resolved > 0) {
 		observed.push(`${resolved} reconciliation(s) were observed resolved on a fresh 'gone' observation.`)
@@ -1583,6 +1642,8 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 			classification: evidenceSufficient ? "CAPTURE_SUFFICIENT" : "CAPTURE_INSUFFICIENT",
 			loss: incident.loss.loss,
 		},
+		...(historical ? { historicalTaskEvidence: historical } : {}),
+		gaps: buildIncidentGapReport(incident),
 		observed,
 		notEstablished,
 	}

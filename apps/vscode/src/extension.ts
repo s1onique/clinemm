@@ -235,6 +235,33 @@ async function resolveActiveTaskIdForIncidentExport(): Promise<string | undefine
 }
 
 /**
+ * ACT-CLINEMM-TEL-04 (W1): resolve the LIVE execution identity through
+ * the HOST's authority.
+ *
+ * The manual capture may only bind an execution the host actually
+ * holds. When no session is live the resolver returns `undefined` and
+ * the capture correctly falls back to the retained historical
+ * evidence — it never invents an execution.
+ */
+async function resolveLiveExecutionIdentityForIncidentExport(): Promise<
+	| {
+			readonly taskId: string | undefined
+			readonly sessionId: string | undefined
+			readonly epoch: number | undefined
+			readonly coordinatorInstanceId: string | undefined
+			readonly extensionHostInstanceId: string | undefined
+	  }
+	| undefined
+> {
+	try {
+		const { WebviewProvider } = await import("./core/webview")
+		return WebviewProvider.getInstance()?.controller?.getLiveExecutionIdentity()
+	} catch {
+		return undefined
+	}
+}
+
+/**
  * ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
  * Resolve the EXACT build and runtime identity of the running code.
  *
@@ -1596,9 +1623,15 @@ ${ctx.cellJson || "{}"}
 		vscode.commands.registerCommand(commands.CaptureTaskIncident, async () => {
 			try {
 				const activeTaskId = await resolveActiveTaskIdForIncidentExport()
+				// ACT-CLINEMM-TEL-04 (W1): the LIVE execution authority,
+				// resolved through the host. `undefined` when no session is
+				// live — the capture then binds the retained historical
+				// evidence instead of inventing an execution.
+				const liveIdentity = await resolveLiveExecutionIdentityForIncidentExport()
 				const result = await captureManualIncident({
 					operatorObservedTaskId: activeTaskId,
 					hostResolvedTaskId: activeTaskId,
+					liveIdentity,
 					persist: async (incident) => {
 						const persisted = await persistAutomaticIncident(context, incident)
 						return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }

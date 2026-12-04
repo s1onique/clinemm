@@ -70,6 +70,11 @@ const controllerFor = (taskId: string | undefined) =>
 	({
 		context: context(),
 		task: taskId === undefined ? undefined : { taskId },
+		// ACT-CLINEMM-TEL-04 (W1): the Controller's live execution
+		// identity accessor. This fake holds NO active session, so the
+		// live authority is genuinely absent and the capture must fall
+		// back to the retained historical evidence.
+		getLiveExecutionIdentity: () => undefined,
 	}) as never
 
 const seedPhaseWriter = (taskId: string, epoch: number) =>
@@ -232,7 +237,13 @@ describe("TEL-02 W2 — a manual report with NO prior automatic incident", () =>
 				})
 				expect(result.stage).toBe("partial_capture")
 				expect(result.unavailableSourceCount).toBeGreaterThan(0)
-				expect(result.message).toContain("no records for this subject")
+				// ACT-CLINEMM-TEL-04 (W4): the acknowledgement NAMES the
+				// gaps instead of only counting them. The invariant is
+				// unchanged — the operator is told the capture is
+				// INCOMPLETE, and never that it is complete.
+				expect(result.message).toContain("Capture retained with")
+				expect(result.message).toContain("gap")
+				expect(result.message).not.toContain("Capture retained (")
 			})
 		})
 	})

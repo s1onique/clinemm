@@ -552,6 +552,74 @@ function matchesSubject(record: Record<string, unknown>, subject: EvidenceSubjec
 }
 
 /**
+ * ACT-CLINEMM-TEL-04 (W3): match a record that carries a SESSION identity
+ * but NEVER a task identity.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ *
+ * The model-behavior trace is produced by the SDK agent runtime. Its
+ * `modelBehaviorTraceIdentity()` stamps `sessionId`, `runId`,
+ * `iteration`, `modelRequestId`, `preparationRequestId`, `providerId`
+ * and `modelId` - and never `taskId`; the string does not occur in the
+ * producer at all.
+ *
+ * `matchesSubject` requires `record.taskId === subject.taskId`, so it
+ * excluded EVERY production model-behavior record, for EVERY task. The
+ * triggering incident is exactly that shape: `recordCount: 2077`,
+ * `selectedRecordCount: 0`, `excludedRecordCount: 2077`.
+ *
+ * THE BINDING
+ * -----------
+ *
+ * A record is selected ONLY when the SUBJECT carries a proven session
+ * identity AND the record names that same session. Session equality is
+ * a real execution binding: two sessions are different executions.
+ *
+ *   - subject without a session identity      -> nothing is selected.
+ *     The evidence is not attributed on a guess; the entry reports an
+ *     identity limitation instead (I03, I04).
+ *   - record with a session identity          -> it must equal the
+ *     subject's session, otherwise it belongs to another execution.
+ *   - record that ALSO carries a task id      -> both must agree, so a
+ *     cross-task record can never be promoted by a session collision.
+ *   - record with only a task id              -> the task must agree.
+ *
+ * The scope stays TASK_SCOPED: the trace carries no epoch, so it can
+ * never be incident-exact.
+ */
+function matchesSubjectBySession(record: Record<string, unknown>, subject: EvidenceSubject): boolean {
+	const subjectSessionId = typeof subject.sessionId === "string" && subject.sessionId.length > 0 ? subject.sessionId : undefined
+	const subjectTaskId = typeof subject.taskId === "string" && subject.taskId.length > 0 ? subject.taskId : undefined
+	const recordSessionId = typeof record.sessionId === "string" && record.sessionId.length > 0 ? record.sessionId : undefined
+	const recordTaskId = typeof record.taskId === "string" && record.taskId.length > 0 ? record.taskId : undefined
+
+	// --- 1. The record NAMES A TASK --------------------------------
+	//
+	// Then the task identity is the record's own assertion and it must
+	// be the SUBJECT task. A known-but-different session is a DIFFERENT
+	// execution of that task, so it is excluded too - it must never be
+	// presented as this subject's own observation.
+	if (recordTaskId !== undefined) {
+		if (subjectTaskId === undefined || recordTaskId !== subjectTaskId) {
+			return false
+		}
+		if (recordSessionId !== undefined && subjectSessionId !== undefined && recordSessionId !== subjectSessionId) {
+			return false
+		}
+		return true
+	}
+
+	// --- 2. The PRODUCTION shape: the record names NO task ---------
+	//
+	// The SDK producer stamps only the SESSION, so the session is the
+	// only binding available. It is used ONLY when the SUBJECT carries a
+	// proven session identity: otherwise nothing is selected and the
+	// entry reports an identity limitation rather than guessing.
+	return recordSessionId !== undefined && subjectSessionId !== undefined && recordSessionId === subjectSessionId
+}
+
+/**
  * The CLOSED set of legitimate turn phases.
  *
  * A phase slot is a VALUE-bearing field: a caller can put an arbitrary
@@ -1339,9 +1407,14 @@ function collectLiveEvidenceInventory(
 	)
 
 	const mbtAll = getModelBehaviorTraceRecords() as unknown as readonly Record<string, unknown>[]
+	// ACT-CLINEMM-TEL-04 (W3): the trace is selected by SESSION identity.
+	//
+	// The producer stamps no task id, so the previous task-id join
+	// excluded every production record of every task.
 	const mbtSelected = mbtAll
-		.filter((r) => matchesSubject(r, subject, false))
+		.filter((r) => matchesSubjectBySession(r, subject))
 		.map((r) => ({ ...pick(r, MBT_KEYS), payload: numericFacts(r.payload, MBT_NUMERIC_FACT_KEYS) }))
+	const mbtSubjectSession = typeof subject.sessionId === "string" && subject.sessionId.length > 0
 	entries.push(
 		entry({
 			sourceId: "model_behavior_trace",
@@ -1352,7 +1425,23 @@ function collectLiveEvidenceInventory(
 			excludedCount: mbtAll.length - mbtSelected.length,
 			identityScope: "TASK_SCOPED",
 			acquiredAt,
-			reason: "the trace carries no epoch, so its records are task-level observations",
+			// ACT-CLINEMM-TEL-04 (W3): the reason must explain the
+			// SELECTION, not only the scope.
+			//
+			// The scope sentence is stated only when records were
+			// actually selected. When none were, the reason must say
+			// WHY - and the two causes are genuinely distinguishable:
+			// the subject has no proven session identity (an identity
+			// limitation, not an absence of evidence), or the collector
+			// holds records that belong to other sessions (no matching
+			// records). Leaving `reason` undefined lets `entry()` derive
+			// `no_matching_records` / `no_records` truthfully.
+			reason:
+				mbtSelected.length > 0
+					? "the trace carries no epoch, so its records are selected by session identity and are task-level observations, never incident-exact"
+					: mbtSubjectSession
+						? undefined
+						: "no_session_identity",
 			memberPath: "evidence-model-behavior-trace.jsonl",
 		}),
 	)

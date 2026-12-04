@@ -38,6 +38,10 @@ import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, CLOUD_SESSION_MODE, isCloudSessionId } from "@shared/cloud/cloud-sessions"
+// ACT-CLINEMM-TEL-04 (W1): the coordinator instance that owns the
+// CURRENT execution, so a live identity speaks the same vocabulary as
+// the completion-incident records the resolver later reads back.
+import { getCompletionIncidentCoordinatorInstanceId } from "@shared/completion-incident-flight-recorder"
 import { mentionRegexGlobal } from "@shared/context-mentions"
 import type {
 	ClineApiReqInfo,
@@ -1475,6 +1479,51 @@ export class Controller {
 	 */
 	private getEvaluationSessionId(): string {
 		return this.sessions?.getActiveSession()?.sessionId ?? ""
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-04 (W1): the LIVE execution identity the host
+	 * actually holds RIGHT NOW.
+	 *
+	 * A manual incident capture may bind this as the CURRENT execution
+	 * authority — and it is supplied ONLY when the host genuinely holds
+	 * an active session. Without one there is no execution to name, so
+	 * the capture must fall back to the retained historical evidence
+	 * (or to a truthfully task-scoped subject) instead of inventing
+	 * one.
+	 *
+	 * The dimensions are the SAME ones the completion-incident
+	 * recorder stamps on its own records — `sessionId`, the shared
+	 * minter `epoch`, the coordinator instance and the extension-host
+	 * instance — so a live binding and a historical binding speak one
+	 * identity vocabulary and can never be confused for each other.
+	 *
+	 * `taskId` is the task the host currently presents. That is the
+	 * only task this identity may ever be attributed to: the capture
+	 * refuses to bind it to a different subject.
+	 */
+	getLiveExecutionIdentity():
+		| {
+				readonly taskId: string | undefined
+				readonly sessionId: string | undefined
+				readonly epoch: number | undefined
+				readonly coordinatorInstanceId: string | undefined
+				readonly extensionHostInstanceId: string | undefined
+		  }
+		| undefined {
+		const sessionId = this.sessions?.getActiveSession()?.sessionId
+		if (!sessionId) {
+			// No active session: there is no current execution to name.
+			return undefined
+		}
+		const epoch = this.messageTranslatorState?.getMinter().epoch
+		return {
+			taskId: this.task?.taskId,
+			sessionId,
+			epoch: typeof epoch === "number" && Number.isFinite(epoch) ? epoch : undefined,
+			coordinatorInstanceId: getCompletionIncidentCoordinatorInstanceId(),
+			extensionHostInstanceId: getAutomaticIncidentExtensionHostInstanceId(),
+		}
 	}
 
 	// Bridges SDK events to the webview's gRPC streams.

@@ -613,6 +613,22 @@ export function buildAutomaticIncidentExportBundle(input: {
 		revision: incident.revision,
 		observedPhase: incident.observedPhase,
 		completionCommitted: incident.completionCommitted,
+		// ACT-CLINEMM-TEL-04 (W2): the TYPED completion observation.
+		//
+		// The pre-existing `completionCommitted` boolean is UNCHANGED:
+		// its serialized meaning and type are not changed, so every
+		// existing reader keeps working.
+		//
+		// Its meaning, however, was AMBIGUOUS for a manual report: the
+		// incident observed nothing incident-exactly, so the boolean
+		// was `false` — a value that reads as "the completion did not
+		// commit" (a FACTUAL NEGATIVE) while the truth is "this
+		// incident did not establish it" (UNKNOWN).
+		//
+		// The typed field carries the summary's own representation, so
+		// the manifest and the summary state the SAME fact at their
+		// respective scopes: "UNOBSERVED" is not "false".
+		completionCommittedObservation: summary.completionCommitted,
 		files: files.map((file) => ({
 			file: file.path,
 			sha256: hashes[file.path],
