@@ -76,3 +76,81 @@ Documented searches:
 7. The reported behaviour still exists at ENTRY_HEAD (see W1/W2 below).
 
 ---
+
+## Results (W1–W7)
+
+**Terminal disposition:** `INCIDENT_CAPTURE_INTEGRITY_SOURCE_QUALIFIED_LIVE_PENDING`
+
+### W1 exit — `HISTORICAL_IDENTITY_RECOVERABLE_AND_BOUND`
+
+Three bounded repairs at the real seams: the resolved identity is used instead
+of a hardcoded literal; the LIVE authority is actually supplied
+(`SdkController.getLiveExecutionIdentity()` wired into `reportTaskProblem` and
+`commands.CaptureTaskIncident`); and — after catching my own over-promotion — a
+HISTORICAL binding is confined to `subject.identityResolution` and never written
+into `incident.identity` nor used to seal evidence. RED `7 failed | 6 passed`,
+GREEN `13 passed`.
+
+### W2 exit
+
+Legacy summary, canonical inventory, coverage and manifest are mutually
+consistent at their scopes. Historical task-scoped facts are stated WITH their
+scope and source; the legacy `completionCommitted` boolean is unchanged with an
+additive typed `completionCommittedObservation`; `loss` states actual record loss
+only, with the omission count preserved in `exportOmissions` and the stage still
+`partial_capture`. RED `3 failed | 4 passed`, GREEN `9 passed`.
+
+### W3 exit
+
+Reproduced selector defect, RED-preceded and repaired. The producer never stamps
+`taskId`, so the task-id join excluded every production record for every task.
+Selection is now session-bound for the task-less production shape and task-bound
+when a record names a task. RED `2 failed | 5 passed`, GREEN `7 passed`. Adjacent
+collectors verified NOT defective.
+
+### W4 exit
+
+Actionable, host-authoritative acknowledgement. `buildIncidentGapAcknowledgement`
+is the single interpretation, derived from the incident's own retained inventory;
+the button renders the host's headline verbatim and discloses the full report. No
+proto or public-contract change, no client-side evidence authority. GREEN host
+`6 passed`, GREEN DOM `5 passed`.
+
+### W5 exit
+
+Matrix C01–C25 and adversaries executed; all rows mapped to witnesses with the
+predecessor TEL-02/TEL-03 suites reused rather than duplicated. GREEN matrix
+`11 passed`. **ACT-owned failures: zero**, established by differential baselining
+(ENTRY_HEAD 22 failures = the same 8 non-TEL-04 plus 14 TEL-04 RED witnesses).
+
+### W6 exit
+
+Exact subject established; VSIX assembly blocked. SUBJECT_HEAD
+`81d4bbbbcafc43a38ffee34b3164980958f4d435`, tree clean, production bundle
+`apps/vscode/dist/extension.js` 27,076,723 bytes SHA-256
+`767fac2514fd66b65c6673272614d380b776426e98d628c3e4ebe32b202a9f93`. VSIX not
+produced: the dogfood packager hit `EPERM` on the node-gyp cache and `vsce` hit a
+`secretlint` `EISDIR`. Both pre-existing and unrelated to incident capture.
+
+### W7 exit — `SOURCE_QUALIFIED_LIVE_PENDING`
+
+No TEL-04 artifact could be installed and no operator UI interaction was
+available, so the L1–L4 sequence was not run and source witnesses were not
+substituted for live evidence. Remaining live obligations are recorded in
+`01-receipt.md`.
+
+### Acceptance criteria
+
+A01–A19 satisfied. A17 is satisfied for the exact subject and bundled artifact;
+the VSIX artifact identity is recorded as NOT PRODUCED with its blockers rather
+than fabricated. A18 is satisfied by the honest pending classification. Section 4
+(temporary diagnostics) is NOT_APPLICABLE — none were introduced.
+
+### Evidence
+
+`.factory/evidence/ACT-CLINEMM-TEL-04-INCIDENT-CAPTURE-INTEGRITY-01/`
+
+- `00-terminal-report.md` — the fourteen required answers
+- `01-receipt.md` — ENTRY_HEAD / SUBJECT_HEAD / artifact identity / gates
+- `02-witnesses.md` — RED/GREEN evidence per workstream
+
