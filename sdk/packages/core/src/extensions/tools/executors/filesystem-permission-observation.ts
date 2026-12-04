@@ -409,7 +409,37 @@ export class FilesystemPermissionObservationStore {
 			 * AND the observation identity are both required now.
 			 */
 			readonly receipts: Map<string, Set<string>>;
+			/**
+			 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F2):
+			 * the DEDUPLICATION authority, independent of the receipt
+			 * bookkeeping.
+			 *
+			 * The predecessor used the per-receipt identity set as the
+			 * deduplication authority, so evicting a receipt from the
+			 * BOUNDED receipt set destroyed the deduplication memory for
+			 * that receipt and a replayed delivery duplicated its
+			 * observation. The retained identities are therefore tracked
+			 * separately: EVICTION AFFECTS ACCOUNTING, NEVER EXACTLY-ONCE
+			 * FORWARDING.
+			 */
+			readonly retainedIdentities: Set<string>;
+			/**
+			 * Observations OMITTED by the retention bound. Exposed
+			 * separately from receipts, because the two are different
+			 * facts.
+			 */
 			omittedCount: number;
+			/**
+			 * Receipts EVICTED from the bounded receipt set.
+			 *
+			 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01
+			 * (F2): receipt eviction is NOT an observation omission. The
+			 * predecessor incremented `omittedCount` on eviction, so the
+			 * report conflated "we forgot a receipt" with "we dropped an
+			 * observation", and each eviction also destroyed the
+			 * deduplication memory of that receipt.
+			 */
+			evictedReceiptCount: number;
 		}
 	>();
 
@@ -422,6 +452,7 @@ export class FilesystemPermissionObservationStore {
 		observation: FilesystemPermissionObservation,
 	): string {
 		return [
+			observation.commandId,
 			observation.errno ?? "",
 			observation.operation ?? "",
 			observation.path ?? "",
@@ -446,7 +477,9 @@ export class FilesystemPermissionObservationStore {
 			bucket = {
 				observations: [],
 				receipts: new Map<string, Set<string>>(),
+				retainedIdentities: new Set<string>(),
 				omittedCount: 0,
+				evictedReceiptCount: 0,
 			};
 			this.byTask.set(taskId, bucket);
 		}
@@ -456,24 +489,31 @@ export class FilesystemPermissionObservationStore {
 			// within it by its own identity. Re-processing the SAME
 			// observation must not double-count, but a SECOND DISTINCT
 			// observation of the SAME command must be retained.
+			//
+			// ACT-...-CORRECTION-01 (F2): deduplication is decided by the
+			// task-scoped RETAINED IDENTITIES, not by the receipt's own set.
+			// A receipt evicted from the bounded receipt set must never be
+			// able to duplicate an observation it already contributed.
 			const receiptKey = `${observation.taskId}::${observation.commandId}`;
 			const observationIdentity =
 				FilesystemPermissionObservationStore.observationIdentity(observation);
-			let retained = bucket.receipts.get(receiptKey);
-			if (!retained) {
-				retained = new Set<string>();
-				bucket.receipts.set(receiptKey, retained);
+			if (bucket.retainedIdentities.has(observationIdentity)) continue;
+			bucket.retainedIdentities.add(observationIdentity);
+			if (!bucket.receipts.has(receiptKey)) {
+				bucket.receipts.set(receiptKey, new Set<string>());
 				// The receipt set is bounded: an unbounded receipt set is an
-				// unbounded per-task memory growth.
-				while (bucket.receipts.size > FILESYSTEM_PERMISSION_MAX_RECEIPTS) {
+				// unbounded per-task memory growth. The eviction is accounted
+				// as an EVICTION — never as an omitted observation.
+				while (
+					bucket.receipts.size > FILESYSTEM_PERMISSION_MAX_RECEIPTS
+				) {
 					const oldest = bucket.receipts.keys().next();
 					if (oldest.done) break;
 					bucket.receipts.delete(oldest.value);
-					bucket.omittedCount += 1;
+					bucket.evictedReceiptCount += 1;
 				}
 			}
-			if (retained.has(observationIdentity)) continue;
-			retained.add(observationIdentity);
+			bucket.receipts.get(receiptKey)!.add(observationIdentity);
 			if (
 				bucket.observations.length >= FILESYSTEM_PERMISSION_MAX_OBSERVATIONS
 			) {
@@ -506,6 +546,18 @@ export class FilesystemPermissionObservationStore {
 	}
 
 	/**
+	 * How many command RECEIPTS were evicted from the bounded receipt set.
+	 *
+	 * ACT-...-CORRECTION-01 (F2): this is a DIFFERENT fact from
+	 * {@link omittedCountFor} — receipt eviction loses de-duplication
+	 * bookkeeping, not observations (the observations themselves stay
+	 * retained, and their identities stay deduplicated).
+	 */
+	evictedReceiptCountFor(taskId: string): number {
+		return this.byTask.get(taskId)?.evictedReceiptCount ?? 0;
+	}
+
+	/**
 	 * The capture coverage of a task.
 	 *
 	 * `unavailable` — the task has no observation channel at all (the
@@ -523,6 +575,11 @@ export class FilesystemPermissionObservationStore {
 		if (context.observedCommands === 0) return "unavailable";
 		if (context.lostOutput) return "partial";
 		if (this.omittedCountFor(taskId) > 0) return "partial";
+		// ACT-...-CORRECTION-01 (F2): an EVICTED receipt is its own loss of
+		// fidelity, accounted separately from omitted observations, and it
+		// must surface as `partial` rather than being folded into the
+		// omission count.
+		if (this.evictedReceiptCountFor(taskId) > 0) return "partial";
 		return "available";
 	}
 

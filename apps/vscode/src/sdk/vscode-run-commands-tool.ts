@@ -56,7 +56,10 @@ import {
 import { triggerExtensionHostAllocationProfilerOnFirstQualifyingJob } from "./extension-host-allocation-profiler"
 import { triggerExtensionHostCpuProfilerOnFirstQualifyingJob } from "./extension-host-cpu-profiler"
 import { composeDelayedBackgroundOutput } from "./filesystem-permission-background-capture"
-import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
+import {
+	type FilesystemPermissionObservationForwarder,
+	filesystemPermissionObservationRuntime,
+} from "./filesystem-permission-observation-runtime"
 import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { isStandaloneHost } from "./vscode-terminal-execution-mode"
@@ -911,13 +914,41 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				: undefined
 	}
 
+	// ACT-...-CORRECTION-01 (F2): THE SINGLE EXACTLY-ONCE FORWARDING BOUNDARY.
+	//
+	// Both capture paths — the RAW OUTPUT (textual) path and the STRUCTURED
+	// EXECUTION ERROR path — hand their newly retained observations to this
+	// one forwarder. Pre-repair the structured path's retained set was
+	// discarded here, so a structured denial reached the completion report but
+	// never the consolidated Flight Recorder, and the two disagreed.
+	//
+	// The SAME retained observations are reported through the EXISTING
+	// command-process observation channel (the same sink, the same
+	// runtime-stamped identity, the same recorder). No second export
+	// mechanism is introduced.
+	const permissionObservationForwarder = (
+		metadata: Record<string, unknown> | undefined,
+	): FilesystemPermissionObservationForwarder => {
+		return (observation) => {
+			reportFilesystemPermissionObservation(metadata, {
+				...(observation.errno !== undefined ? { errno: observation.errno } : {}),
+				...(observation.operation !== undefined ? { operation: observation.operation } : {}),
+				...(observation.path !== undefined ? { displayPath: abbreviateHomePath(observation.path) } : {}),
+				attribution: observation.attribution,
+				evidence: observation.evidence,
+			})
+		}
+	}
+
 	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
 	// capture a REAL structured EXECUTION error (a host filesystem error
 	// carrying a real errno) as a structured permission observation.
 	//
 	// The attribution is derived from the error's OWN errno inside the
 	// runtime — never asserted here — so this hook cannot mislabel a host
-	// filesystem failure as a sandbox denial.
+	// filesystem failure as a sandbox denial. (F2: the errno cannot establish
+	// an AUTHORITY either, so EACCES/EPERM are recorded honestly as
+	// `unknown`.)
 	const captureStructuredFailure = (
 		error: unknown,
 		context?: { metadata?: Record<string, unknown> },
@@ -933,6 +964,7 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				admittedTaskId,
 				commandId,
 				error,
+				forward: permissionObservationForwarder(context?.metadata),
 			})
 		} catch {
 			// An observation failure must never affect command execution.
@@ -989,30 +1021,13 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				commandId,
 				output: rawOutput,
 				...(admitted?.outputDropped === true ? { outputDropped: true } : {}),
+				// ACT-...-CORRECTION-01 (F2): the SAME forwarding boundary as
+				// the structured path. Only the NEWLY retained observations
+				// reach it — forwarding the whole retained set on every
+				// capture double-counted a replayed receipt.
+				forward: permissionObservationForwarder(metadata),
 			})
-			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
-			//
-			// The SAME retained observations are reported to the
-			// consolidated Flight Recorder through the EXISTING
-			// command-process observation channel (the same sink, the
-			// same runtime-stamped identity, the same recorder).
-			//
-			// Because the recorder and the completion report carry the SAME
-			// set, they agree for the same task by construction — no second
-			// export mechanism is introduced.
-			//
-			// CORRECTION01 (W2 D2): ONLY the newly retained observations
-			// are forwarded. Forwarding the whole retained set on every
-			// capture double-counted a replayed receipt.
-			for (const observation of added) {
-				reportFilesystemPermissionObservation(metadata, {
-					...(observation.errno !== undefined ? { errno: observation.errno } : {}),
-					...(observation.operation !== undefined ? { operation: observation.operation } : {}),
-					...(observation.path !== undefined ? { displayPath: abbreviateHomePath(observation.path) } : {}),
-					attribution: observation.attribution,
-					evidence: observation.evidence,
-				})
-			}
+			void added
 		} catch {
 			// An observation failure must never affect command execution.
 		}

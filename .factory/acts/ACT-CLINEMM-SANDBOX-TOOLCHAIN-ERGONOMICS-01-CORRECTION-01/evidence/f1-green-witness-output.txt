@@ -1,0 +1,18 @@
+(node:86228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/sdk/packages/core
+
+ ✓ src/runtime/sandbox/toolchain-cache-roots.test.ts (18 tests) 49ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-boundary.test.ts (6 tests) 51ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority01.test.ts (10 tests) 83ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority02.test.ts (13 tests) 95ms
+ ✓ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts (11 tests) 417ms
+     ✓ a large cache and a small cache with the same incidental canary are authorized identically  359ms
+ ✓ src/runtime/sandbox/toolchain-cache-guidance.test.ts (7 tests) 4ms
+
+ Test Files  6 passed (6)
+      Tests  65 passed (65)
+   Start at  13:11:17
+   Duration  1.06s (transform 983ms, setup 0ms, import 1.33s, tests 700ms, environment 1ms)
+

@@ -1,0 +1,120 @@
+(node:78562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/sdk/packages/core
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts (10 tests | 5 failed) 497ms
+     × a root with the canary at depth 1 and a root with it at depth 4 are authorized identically 9ms
+     × the rendered write authority is identical for both roots 161ms
+     × a large cache and a small cache with the same incidental canary are authorized identically 290ms
+     × a cache whose canary sits behind an unreadable directory is authorized identically to a readable one 4ms
+     × a canary created after the first resolution cannot change the second decision 5ms
+     ✓ a root that IS a protected credential location is still explicitly excluded 2ms
+     ✓ any root that could CONTAIN a real credential store is already excluded as home/ancestor 2ms
+     ✓ a legitimate dedicated cache root is still POSITIVELY authorized 4ms
+     ✓ the corrected FULL GOMODCACHE grant is preserved 2ms
+     ✓ the network policy is unchanged 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts > R1: authorization must not depend on HOW DEEP an incidental directory sits > a root with the canary at depth 1 and a root with it at depth 4 are authorized identically
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts:186:31
+    184|   // absence of a finding becomes the authorization. The decision must
+    185|   // therefore be identical for both roots.
+    186|   expect(deepAuth.authorized).toBe(shallowAuth.authorized);
+       |                               ^
+    187|   expect(deepAuth.reasons).toBe(shallowAuth.reasons);
+    188|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts > R1: authorization must not depend on HOW DEEP an incidental directory sits > the rendered write authority is identical for both roots
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts:197:49
+    195|   mkdirSync(join(deep, "a", "b", "c", ".ssh"), { recursive: true });
+    196|
+    197|   expect(renderedGrantExists(shallow, shallow)).toBe(
+       |                                                 ^
+    198|    renderedGrantExists(deep, deep),
+    199|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts > R2: authorization must not depend on HOW MANY entries a cache holds > a large cache and a small cache with the same incidental canary are authorized identically
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts:222:32
+    220|   const largeAuth = authorizationOf(home, large);
+    221|
+    222|   expect(largeAuth.authorized).toBe(smallAuth.authorized);
+       |                                ^
+    223|   expect(largeAuth.reasons).toBe(smallAuth.reasons);
+    224|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts > R3: authorization must not depend on WHETHER a directory could be read > a cache whose canary sits behind an unreadable directory is authorized identically to a readable one
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts:240:37
+    238|   const unreadableAuth = authorizationOf(home, unreadable);
+    239|
+    240|   expect(unreadableAuth.authorized).toBe(readableAuth.authorized);
+       |                                     ^
+    241|   expect(unreadableAuth.reasons).toBe(readableAuth.reasons);
+    242|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts > R4: authorization must not depend on WHEN the path appeared > a canary created after the first resolution cannot change the second decision
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts:265:33
+    263|
+    264|   // A memoized "clean" verdict must not survive the change...
+    265|   expect(secondAuth.authorized).toBe(controlAuth.authorized);
+       |                                 ^
+    266|   expect(secondAuth.reasons).toBe(controlAuth.reasons);
+    267|   // ...and the decision must not depend on the first resolution eithe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+   Start at  13:09:29
+   Duration  636ms (transform 44ms, setup 0ms, import 58ms, tests 497ms, environment 0ms)
+

@@ -44,17 +44,39 @@
  * incumbent policy still denies — which is exactly the required
  * behaviour.
  *
- * DEFENCE IN DEPTH (even for host-level overrides)
- * -------------------------------------------------
- * A host-configured override is only honoured when its provenance and
- * boundary can be established safely:
+ * AUTHORIZATION IS POSITIVE (ACT-...-CORRECTION-01 F1)
+ * ----------------------------------------------------
+ * A root is authorized because it is POSITIVELY classified as one of:
  *
- *   1. It must be an ABSOLUTE path.
- *   2. Its canonical form must not be the user's home directory, nor an
- *      ANCESTOR of it (that would be blanket home access).
- *   3. It must not be, nor contain, a protected credential location
+ *   - a DEDICATED STANDARD toolchain cache root (a fixed literal location
+ *     published by the toolchain itself, constructed from the trusted home
+ *     directory by this module), or
+ *   - a TRUSTED HOST-CONFIGURED root declared in the trusted host
+ *     environment before the extension host started.
+ *
+ * Authorization is NEVER inferred from the ABSENCE of a finding produced by
+ * inspecting the subtree. The predecessor performed a BOUNDED scan for
+ * "protected descendants" and treated not-finding-one as authorization; a
+ * bounded scan can only establish a lower bound on what a subtree contains, so
+ * that contract failed open on depth exhaustion, entry-budget exhaustion,
+ * inaccessible directories and stale memoized results. The scan has been
+ * REMOVED from the authorization decision — not replaced with an unbounded
+ * recursive walk.
+ *
+ * PRESERVED EXPLICIT PROTECTED-PATH EXCLUSIONS
+ * --------------------------------------------
+ * A root is still refused outright when:
+ *
+ *   1. it is not an ABSOLUTE path;
+ *   2. it contains a path-traversal segment;
+ *   3. its canonical form is the user's home directory or an ANCESTOR of it
+ *      (blanket home access) — this is also what makes the deleted scan
+ *      REDUNDANT for real credential stores: every real credential location is
+ *      a FIXED home-relative path, so any root that could CONTAIN one is
+ *      necessarily the home directory or an ancestor of it;
+ *   4. it is the FILESYSTEM ROOT;
+ *   5. it IS, or its own path traverses, a protected credential location
  *      (`.ssh`, `.gnupg`, `.aws`, `.kube`, `.docker`, `Keychains`).
- *   4. It must not contain a path-traversal segment.
  *
  * A rejected override is reported in `diagnostics` — it never silently
  * widens authority, and it never prevents unrelated command execution.
@@ -79,7 +101,7 @@
  * semantics" are therefore preserved, not widened.
  */
 
-import { existsSync, readdirSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, sep } from "node:path";
 
@@ -201,78 +223,6 @@ function isHomeOrHomeAncestor(candidate: string, canonicalHome: string): boolean
  */
 function isFilesystemRoot(candidate: string): boolean {
 	return candidate === sep || candidate === "/";
-}
-
-/**
- * The maximum DEPTH the protected-descendant scan descends into a
- * candidate root. The scan is a DEFENCE-IN-DEPTH check on an already
- * validated root; it is deliberately bounded so a pathological cache
- * cannot turn policy construction into an unbounded filesystem walk.
- */
-const PROTECTED_DESCENDANT_SCAN_DEPTH = 3;
-
-/**
- * The maximum number of directory ENTRIES the protected-descendant scan
- * visits. Exceeding the budget stops the scan (and does NOT reject the
- * root) — an incomplete scan must not invent a rejection.
- */
-const PROTECTED_DESCENDANT_SCAN_MAX_ENTRIES = 2000;
-
-/**
- * Memoized results of the protected-descendant scan, keyed by the
- * canonical root. The scan is filesystem-shaped and the policy is
- * constructed repeatedly, so the result is cached per root for the life
- * of the process.
- */
-const protectedDescendantScanCache = new Map<string, boolean>();
-
-/**
- * True when the subtree under `root` contains a path segment that is a
- * protected credential location.
- *
- * A cache root that CONTAINS a credential location must not be granted
- * wholesale: the grant is a SUBPATH grant, so it would hand write
- * authority over the credential store as well.
- *
- * The scan is bounded in both depth and entry count, and it does NOT
- * follow symlinks (a symlinked directory is a link, not a containment
- * relationship — symlink retargeting is handled separately).
- */
-function containsProtectedDescendant(root: string): boolean {
-	const cached = protectedDescendantScanCache.get(root);
-	if (cached !== undefined) return cached;
-	let found = false;
-	let visited = 0;
-	const stack: { path: string; depth: number }[] = [{ path: root, depth: 0 }];
-	while (stack.length > 0 && !found) {
-		const current = stack.pop()!;
-		if (current.depth >= PROTECTED_DESCENDANT_SCAN_DEPTH) continue;
-		let entries: import("node:fs").Dirent[];
-		try {
-			entries = readdirSync(current.path, { withFileTypes: true });
-		} catch {
-			continue;
-		}
-		for (const entry of entries) {
-			visited += 1;
-			if (visited > PROTECTED_DESCENDANT_SCAN_MAX_ENTRIES) {
-				stack.length = 0;
-				break;
-			}
-			if (PROTECTED_PATH_SEGMENTS.includes(entry.name)) {
-				found = true;
-				break;
-			}
-			if (entry.isDirectory()) {
-				stack.push({
-					path: join(current.path, entry.name),
-					depth: current.depth + 1,
-				});
-			}
-		}
-	}
-	protectedDescendantScanCache.set(root, found);
-	return found;
 }
 
 /**
@@ -416,14 +366,6 @@ export function resolveToolchainCacheRoots(
 				toolchain,
 				purpose,
 				reason: "rejected-protected-credential-location",
-			});
-			return;
-		}
-		if (containsProtectedDescendant(canonical)) {
-			diagnostics.push({
-				toolchain,
-				purpose,
-				reason: "rejected-contains-protected-descendant",
 			});
 			return;
 		}

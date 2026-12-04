@@ -41,6 +41,17 @@ import {
 } from "./filesystem-permission-report"
 
 /**
+ * The SINGLE exactly-once forwarding boundary shared by every capture path.
+ *
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F2): the
+ * structured and textual capture paths must hand their observations to the
+ * SAME boundary. Pre-repair the structured path's retained set was discarded
+ * at the call site, so a structured denial reached the completion report but
+ * never the Flight Recorder.
+ */
+export type FilesystemPermissionObservationForwarder = (observation: FilesystemPermissionObservation) => void
+
+/**
  * The HOST-owned, task-scoped observation authority.
  */
 export class FilesystemPermissionObservationRuntime {
@@ -49,6 +60,43 @@ export class FilesystemPermissionObservationRuntime {
 	private readonly observedCommands = new Map<string, number>()
 	/** Whether output was lost / evicted before observation, per task. */
 	private readonly lostOutput = new Map<string, boolean>()
+	/**
+	 * ACT-...-CORRECTION-01 (F2): tasks whose state has been CLEARED through
+	 * the authorized lifecycle.
+	 *
+	 * A command delivered AFTER its task was cleared must not recreate the
+	 * cleared state: the storage substrate is gone (the user cleared the
+	 * task), so a late delivery would resurrect a task that no longer
+	 * exists. These tasks are RE-OPENED only by an authorized lifecycle
+	 * (`beginTask`).
+	 */
+	private readonly retiredTasks = new Set<string>()
+
+	/**
+	 * Retain observations, then forward EXACTLY the newly retained ones
+	 * through the caller's forwarding boundary.
+	 *
+	 * Every capture path funnels through this method, so there is exactly
+	 * one place where retention and forwarding can disagree — and it does
+	 * not.
+	 */
+	private retain(
+		observations: readonly FilesystemPermissionObservation[],
+		forward?: FilesystemPermissionObservationForwarder,
+	): readonly FilesystemPermissionObservation[] {
+		if (observations.length === 0) return []
+		if (this.retiredTasks.has(observations[0]!.taskId)) {
+			// Refused: the task's state was cleared and no authorized
+			// lifecycle has re-opened it. Nothing is retained, nothing is
+			// forwarded and no coverage counter is recreated.
+			return []
+		}
+		const retained = this.store.record(observations)
+		if (forward) {
+			for (const observation of retained) forward(observation)
+		}
+		return retained
+	}
 
 	/**
 	 * Capture permission failures from a command's OUTPUT.
@@ -87,8 +135,16 @@ export class FilesystemPermissionObservationRuntime {
 		 * was dropped before the observation seam could see it.
 		 */
 		readonly outputDropped?: boolean
+		/**
+		 * The SINGLE exactly-once forwarding boundary. Every newly retained
+		 * observation is handed to it exactly once; a replayed delivery
+		 * hands over nothing.
+		 */
+		readonly forward?: FilesystemPermissionObservationForwarder
 	}): readonly FilesystemPermissionObservation[] {
 		const taskId = input.admittedTaskId ?? input.taskId
+		// A cleared task is not recreated by a late delivery.
+		if (this.retiredTasks.has(taskId)) return []
 		const scan = scanFilesystemPermissionErrors(input.output, {
 			taskId,
 			commandId: input.commandId,
@@ -103,7 +159,7 @@ export class FilesystemPermissionObservationRuntime {
 		if (scan.truncated || input.outputDropped === true) {
 			this.lostOutput.set(taskId, true)
 		}
-		return this.store.record(scan.observations)
+		return this.retain(scan.observations, input.forward)
 	}
 
 	/**
@@ -123,7 +179,9 @@ export class FilesystemPermissionObservationRuntime {
 		readonly commandId: string
 		readonly error: unknown
 		readonly attribution: FilesystemPermissionAttribution
+		readonly forward?: FilesystemPermissionObservationForwarder
 	}): readonly FilesystemPermissionObservation[] {
+		if (this.retiredTasks.has(input.taskId)) return []
 		const observation = observationFromError(input.error, {
 			taskId: input.taskId,
 			commandId: input.commandId,
@@ -131,37 +189,44 @@ export class FilesystemPermissionObservationRuntime {
 		})
 		if (!observation) return []
 		this.observedCommands.set(input.taskId, (this.observedCommands.get(input.taskId) ?? 0) + 1)
-		return this.store.record([observation])
+		return this.retain([observation], input.forward)
 	}
 
 	/**
 	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
-	 * capture a permission failure from a REAL structured EXECUTION error,
-	 * with the attribution derived from the error's OWN errno.
+	 * capture a permission failure from a REAL structured EXECUTION error.
 	 *
-	 * The attribution is NEVER asserted by the caller here: it is derived
-	 * from the structured error object itself, so a caller cannot label a
-	 * host filesystem failure as a sandbox denial.
+	 * ACT-...-CORRECTION-01 (F2): THE RESPONSIBLE AUTHORITY IS NEVER INFERRED
+	 * FROM THE ERRNO ALONE.
 	 *
-	 *   - `EROFS`                       → `read_only_filesystem`
-	 *   - `EACCES` / `EPERM`            → `host_permission_confirmed`
+	 *   - `EROFS` states a property of the mounted filesystem, so it stays a
+	 *     positive attribution (`read_only_filesystem`).
+	 *   - `EACCES` / `EPERM` do NOT identify an authority. A ClineMM sandbox
+	 *     DENIAL is surfaced by Seatbelt as `EPERM`, and a host restriction
+	 *     also yields `EACCES`/`EPERM`; the errno cannot discriminate. The
+	 *     attribution is therefore the honest `unknown`, and naming an
+	 *     authority requires the caller to supply REAL structured evidence
+	 *     (see `captureStructuredError`).
 	 *
-	 * Anything else produces no observation at all.
+	 * Anything that is not a permission failure produces no observation.
 	 */
 	captureStructuredExecutionError(input: {
 		readonly taskId: string
 		readonly admittedTaskId?: string
 		readonly commandId: string
 		readonly error: unknown
+		readonly forward?: FilesystemPermissionObservationForwarder
 	}): readonly FilesystemPermissionObservation[] {
 		const taskId = input.admittedTaskId ?? input.taskId
+		if (this.retiredTasks.has(taskId)) return []
 		const code = (input.error as { code?: unknown; errno?: unknown } | undefined)?.code
 		const errno = typeof code === "string" ? code : undefined
 		let attribution: FilesystemPermissionAttribution | undefined
 		if (errno === "EROFS") {
 			attribution = "read_only_filesystem"
 		} else if (errno === "EACCES" || errno === "EPERM") {
-			attribution = "host_permission_confirmed"
+			// Real structured evidence, but NO established authority.
+			attribution = "unknown"
 		}
 		if (!attribution) return []
 		return this.captureStructuredError({
@@ -169,6 +234,7 @@ export class FilesystemPermissionObservationRuntime {
 			commandId: input.commandId,
 			error: input.error,
 			attribution,
+			...(input.forward !== undefined ? { forward: input.forward } : {}),
 		})
 	}
 
@@ -223,11 +289,33 @@ export class FilesystemPermissionObservationRuntime {
 		}).report
 	}
 
-	/** Drop a task's observations (task end / task switch). */
+	/**
+	 * Drop a task's observations (task end / task switch).
+	 *
+	 * ACT-...-CORRECTION-01 (F2): the task is RETIRED, not merely emptied. A
+	 * command delivered after this point can no longer recreate the cleared
+	 * state; re-opening requires the authorized lifecycle {@link beginTask}.
+	 */
 	clearTask(taskId: string): void {
 		this.store.clearTask(taskId)
 		this.observedCommands.delete(taskId)
 		this.lostOutput.delete(taskId)
+		this.retiredTasks.add(taskId)
+	}
+
+	/**
+	 * The AUTHORIZED lifecycle for a task: a new admission of that task.
+	 *
+	 * Only this re-opens a task retired by {@link clearTask}. Without it, a
+	 * late delivery would resurrect state the operator explicitly cleared.
+	 */
+	beginTask(taskId: string): void {
+		this.retiredTasks.delete(taskId)
+	}
+
+	/** Whether a task has been cleared and not re-opened. */
+	isRetired(taskId: string): boolean {
+		return this.retiredTasks.has(taskId)
 	}
 }
 

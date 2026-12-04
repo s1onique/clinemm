@@ -1,0 +1,38 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "workItem": "F0-RECONCILIATION",
+  "generatedAt": "2026-04-12T00:00:00.000Z",
+  "entryState": "One tracked modification was present at entry (git status --porcelain: ' M sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.ts').",
+  "unreconciledModification": {
+    "path": "sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.ts",
+    "worktreeSha256": "ee1d15a96defda2a622f608d236549cbde61b6dee7662c32036644b7aa9c1831",
+    "headSha256": "08db826395473be106ec7e09c1dd4e8948e5dff3d0029cfce115f86b5ab02614",
+    "nature": "INCOHERENT PARTIAL EDIT left by the interrupted predecessor continuation: the bounded protected-descendant scan body was deleted, but its doc comment was truncated mid-sentence ('That scan/**') and the call site at containsProtectedDescendant(canonical) was left in place, so the file could not compile.",
+    "capturedDiff": "/tmp/ste-corr02/unreconciled.diff (88 lines, retained for the duration of this session)",
+    "reconciliation": "RESTORED to HEAD (git restore). Rationale: the half-edit is not the intended repair; the CORRECTION-01 F1 contract is re-derived from scratch in this continuation (positive authorization, scanning removed from the authorization decision), so retaining an uncompilable fragment would only obscure the delta under test.",
+    "verifiedAfterRestore": "git status --porcelain is empty; worktree sha256 equals HEAD sha256 (08db8263...)."
+  },
+  "documentedTestGeneratedTrackedModifications": {
+    "identifiedFrom": ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/TERMINAL-REPORT.md §4",
+    "modifications": [
+      "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-boundary.test.ts (the ineffective S07 witness was REPLACED by a resolver + profile-generation adversarial witness)",
+      "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority02.test.ts (a new adversarial witness file was added)"
+    ],
+    "reconciliation": "ALREADY RECONCILED BY COMMIT — both tracked test files are part of commit 5a172525a26511b6ed343adaa65343931dab98ed and match HEAD byte-for-byte; worktree is clean, so there is nothing dangling to restore or retain.",
+    "note": "The same commit also carries the refined incumbent conservation witness (seatbelt-toolchain-cache-authority01.test.ts), which the terminal report documents as REFINED rather than dropped."
+  },
+  "testRunGeneratesNoTrackedModifications": {
+    "command": "bun x vitest run src/runtime/sandbox/toolchain-cache-roots.test.ts src/runtime/sandbox/toolchain-cache-guidance.test.ts src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority01.test.ts src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority02.test.ts src/runtime/sandbox/macos/seatbelt-toolchain-cache-boundary.test.ts",
+    "result": "5 test files passed, 53 tests passed, 0 failed",
+    "gitStatusAfterRun": "clean (no tracked modification produced by the test run)",
+    "conclusion": "No further reconciliation is owed: the suites are filesystem-isolated (mkdtemp canaries only) and never write into the repository."
+  },
+  "preservedArtifacts": [
+    ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01/TERMINAL-REPORT.md (predecessor report, untouched)",
+    ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/TERMINAL-REPORT.md (CORRECTION-01 report, untouched)",
+    ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/evidence/w3-cache-reuse-qualification.ts (untouched)",
+    ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/evidence/w3-cache-reuse-receipt.json (untouched)",
+    ".factory/acts/ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01/evidence/w4-dogfood-receipt.json (untouched)"
+  ],
+  "terminalDisposition": "SOURCE_READY_LIVE_PENDING"
+}

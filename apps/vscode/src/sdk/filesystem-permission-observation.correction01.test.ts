@@ -139,7 +139,7 @@ describe("W2 D7: permission failure during a DELAYED supervised background compl
 })
 
 describe("W2 D8: structured execution errors are captured with a DERIVED attribution", () => {
-	it("derives the attribution from the error's own errno", () => {
+	it("REFINED (CORRECTION-01 F2): EACCES is structured evidence but NOT an authority claim", () => {
 		const runtime = new FilesystemPermissionObservationRuntime()
 		const added = runtime.captureStructuredExecutionError({
 			taskId: TASK,
@@ -152,8 +152,30 @@ describe("W2 D8: structured execution errors are captured with a DERIVED attribu
 		})
 		expect(added.length).toBe(1)
 		expect(added[0]!.evidence).toBe("structured")
-		expect(added[0]!.attribution).toBe("host_permission_confirmed")
+		// The predecessor asserted `host_permission_confirmed` here. F2
+		// corrected that: `EACCES`/`EPERM` cannot discriminate a ClineMM
+		// sandbox denial (Seatbelt surfaces a denial as `EPERM`) from a host
+		// restriction, so naming an authority from the errno alone names the
+		// WRONG responsible authority. The honest attribution is `unknown`,
+		// and an authority is asserted only from REAL structured evidence
+		// supplied by the caller.
+		expect(added[0]!.attribution).toBe("unknown")
 		expect(added[0]!.errno).toBe("EACCES")
+	})
+
+	it("derives a POSITIVE attribution where the errno establishes one (EROFS)", () => {
+		const runtime = new FilesystemPermissionObservationRuntime()
+		const added = runtime.captureStructuredExecutionError({
+			taskId: TASK,
+			commandId: "cmd-err-ro",
+			error: Object.assign(new Error("write failed"), {
+				code: "EROFS",
+				syscall: "write",
+			}),
+		})
+		expect(added.length).toBe(1)
+		expect(added[0]!.attribution).toBe("read_only_filesystem")
+		expect(added[0]!.evidence).toBe("structured")
 	})
 
 	it("produces NO observation for a non-permission error", () => {

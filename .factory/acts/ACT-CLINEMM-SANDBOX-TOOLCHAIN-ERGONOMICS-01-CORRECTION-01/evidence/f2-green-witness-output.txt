@@ -1,0 +1,17 @@
+(node:98655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/apps/vscode
+
+ ✓ src/sdk/filesystem-permission-report.test.ts (11 tests) 9ms
+ ✓ src/sdk/filesystem-permission-observation.correction02.test.ts (16 tests) 11ms
+ ✓ src/sdk/filesystem-permission-observation.correction01.test.ts (11 tests) 16ms
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  13:14:12
+   Duration  4.06s (transform 6.44s, setup 11.75s, import 68ms, tests 35ms, environment 1ms)
+

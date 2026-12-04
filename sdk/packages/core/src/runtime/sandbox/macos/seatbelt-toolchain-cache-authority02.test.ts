@@ -138,13 +138,13 @@ describe("C2: the filesystem root is never authorized", () => {
 	});
 });
 
-describe("C3: a cache root containing protected descendants is rejected", () => {
-	it("rejects a root whose subtree contains a protected segment", () => {
-		const home = makeCanary("protected-home");
-		const cacheRoot = join(home, "cache-root");
-		// An ISOLATED CANARY protected descendant — never a real credential
+describe("C3: protected-path exclusion is EXPLICIT, not scan-derived", () => {
+	it("rejects a root that IS a protected credential location", () => {
+		const home = makeCanary("protected-root-home");
+		// An ISOLATED CANARY protected location — never a real credential
 		// location.
-		mkdirSync(join(cacheRoot, ".ssh"), { recursive: true });
+		const cacheRoot = join(home, "vault", ".ssh");
+		mkdirSync(cacheRoot, { recursive: true });
 		const { roots, diagnostics } = resolveToolchainCacheRoots({
 			env: { npm_config_cache: cacheRoot },
 			home,
@@ -153,9 +153,58 @@ describe("C3: a cache root containing protected descendants is rejected", () => 
 		expect(roots.some((r) => r.toolchain === "npm")).toBe(false);
 		expect(
 			diagnostics.some(
-				(d) => d.reason === "rejected-contains-protected-descendant",
+				(d) => d.reason === "rejected-protected-credential-location",
 			),
 		).toBe(true);
+	});
+
+	it("REFINED (CORRECTION-01 F1): an incidental protected descendant does NOT decide authorization", () => {
+		// The predecessor asserted `rejected-contains-protected-descendant`,
+		// produced by a BOUNDED subtree scan. That scan failed open on depth
+		// exhaustion, entry-budget exhaustion, inaccessible directories and
+		// stale memoization, so it was REMOVED from the authorization decision
+		// (not replaced with an unbounded walk). Authorization is now POSITIVE:
+		// the root is a trusted host-configured cache root, and the incidental
+		// contents of its subtree — including a directory named `.ssh` — are
+		// not an authorization input in either direction.
+		//
+		// The protected-path exclusion that remains is EXPLICIT and static: a
+		// root that IS (or traverses) a protected location, the home
+		// directory, an ancestor of home, or the filesystem root is refused.
+		// Real credential stores are all FIXED home-relative locations, so any
+		// root that could CONTAIN one is necessarily home or an ancestor of it
+		// and is already refused as `rejected-home-or-home-ancestor` (see
+		// seatbelt-toolchain-cache-authority03.test.ts).
+		const home = makeCanary("protected-home");
+		const withCanary = join(home, "cache-with-canary");
+		const withoutCanary = join(home, "cache-without-canary");
+		mkdirSync(join(withCanary, ".ssh"), { recursive: true });
+		mkdirSync(join(withoutCanary, "_cacache"), { recursive: true });
+
+		const withAuth = resolveToolchainCacheRoots({
+			env: { npm_config_cache: withCanary },
+			home,
+			platform: "darwin",
+		});
+		const withoutAuth = resolveToolchainCacheRoots({
+			env: { npm_config_cache: withoutCanary },
+			home,
+			platform: "darwin",
+		});
+
+		// Both roots are authorized, identically, because authorization does
+		// not depend on what the subtree happens to contain.
+		expect(withAuth.roots.find((r) => r.toolchain === "npm")?.path).toBe(
+			withCanary,
+		);
+		expect(withoutAuth.roots.find((r) => r.toolchain === "npm")?.path).toBe(
+			withoutCanary,
+		);
+		expect(
+			withAuth.diagnostics.some(
+				(d) => d.toolchain === "npm" && d.reason.length > 0,
+			),
+		).toBe(false);
 	});
 
 	it("still authorizes a cache root WITHOUT protected descendants", () => {

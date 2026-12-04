@@ -1,0 +1,216 @@
+(node:92458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/apps/vscode
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts (16 tests | 11 failed) 16ms
+     × the textual path forwards every newly retained observation exactly once 7ms
+     × the structured path forwards through the SAME boundary, exactly once 1ms
+     × what is forwarded is exactly what the completion report carries 0ms
+     × an EPERM structured error does NOT claim the host as the responsible authority 1ms
+     × an EACCES structured error does NOT claim the host as the responsible authority 0ms
+     ✓ a read-only filesystem IS established by its own errno 0ms
+     ✓ a caller MAY still assert an authority, but only as structured evidence 0ms
+     × evicting a receipt is NOT counted as omitting an observation 1ms
+     × a replay of an EVICTED receipt does not duplicate or re-account 1ms
+     × a capture for a CLEARED task is refused and does not resurrect its state 2ms
+     × a late STRUCTURED delivery is refused too 0ms
+     × an AUTHORIZED lifecycle re-opens the task and capture resumes 0ms
+     ✓ no observed command is EXPLICITLY unavailable, never 'no failures found' 0ms
+     ✓ observed output with nothing lost is available 0ms
+     ✓ dropped output is partial 0ms
+     × evicted receipts make the coverage partial, separately from omission 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O1: structured and textual observations share ONE exactly-once forwarding boundary > the textual path forwards every newly retained observation exactly once
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:56:28
+     54|   }
+     55|   runtime.captureCommandOutput({ taskId: TASK, commandId: "cmd-1", out…
+     56|   expect(forwarded.length).toBe(1)
+       |                            ^
+     57|   // A REPLAYED delivery forwards nothing: the receipt is already
+     58|   // accounted for.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O1: structured and textual observations share ONE exactly-once forwarding boundary > the structured path forwards through the SAME boundary, exactly once
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:78:28
+     76|   // The structured observation must REACH the forwarding boundary —
+     77|   // otherwise the recorder and the completion report disagree.
+     78|   expect(forwarded.length).toBe(1)
+       |                            ^
+     79|   expect(forwarded[0]?.commandId).toBe("cmd-s1")
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O1: structured and textual observations share ONE exactly-once forwarding boundary > what is forwarded is exactly what the completion report carries
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:105:28
+    103|   })
+    104|   const carried = runtime.observationsFor(TASK)
+    105|   expect(forwarded.length).toBe(carried.length)
+       |                            ^
+    106|   expect(forwarded.map((o) => o.commandId).sort()).toEqual(
+    107|    carried.map((o) => o.commandId).sort(),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O2: the responsible security authority is never inferred from errno alone > an EPERM structured error does NOT claim the host as the responsible authority
+AssertionError: expected 'host_permission_confirmed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "host_permission_confirmed"
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:125:36
+    123|   // also yields EPERM. The errno cannot discriminate, so the authority
+    124|   // is honestly `unknown`.
+    125|   expect(observation?.attribution).toBe("unknown")
+       |                                    ^
+    126|   // The evidence IS structured (a real error object) — that claim is
+    127|   // about the evidence, not about the authority.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O2: the responsible security authority is never inferred from errno alone > an EACCES structured error does NOT claim the host as the responsible authority
+AssertionError: expected 'host_permission_confirmed' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "host_permission_confirmed"
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:138:57
+    136|    error: permissionError("EACCES"),
+    137|   })
+    138|   expect(runtime.observationsFor(TASK)[0]?.attribution).toBe("unknown")
+       |                                                         ^
+    139|  })
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O3: receipt eviction is accounted separately from observation omission > evicting a receipt is NOT counted as omitting an observation
+AssertionError: expected 314 to be 313 // Object.is equality
+
+- Expected
++ Received
+
+- 313
++ 314
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:188:39
+    186|   // 513 distinct observations, at most 200 retained.
+    187|   expect(retained).toBe(200)
+    188|   expect(store.omittedCountFor(TASK)).toBe(313)
+       |                                       ^
+    189|   // Exactly ONE receipt was evicted from the bounded receipt set, and
+    190|   // that eviction is its OWN fact — not an observation omission.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O3: receipt eviction is accounted separately from observation omission > a replay of an EVICTED receipt does not duplicate or re-account
+TypeError: store.evictedReceiptCountFor is not a function. (In 'store.evictedReceiptCountFor(TASK)', 'store.evictedReceiptCountFor' is undefined)
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:212:31
+    210|   }
+    211|   const omittedBefore = store.omittedCountFor(TASK)
+    212|   const evictedBefore = store.evictedReceiptCountFor(TASK)
+       |                               ^
+    213|   const retainedBefore = store.observationsFor(TASK).length
+    214|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O4: a late delivery cannot recreate already-cleared task state > a capture for a CLEARED task is refused and does not resurrect its state
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:254:23
+    252|    output: "mkdir '/canary/late': Permission denied\n",
+    253|   })
+    254|   expect(late.length).toBe(0)
+       |                       ^
+    255|   expect(runtime.observationsFor(TASK).length).toBe(0)
+    256|   // Coverage must stay EXPLICITLY unavailable — a resurrected bucket
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O4: a late delivery cannot recreate already-cleared task state > a late STRUCTURED delivery is refused too
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:274:23
+    272|    error: permissionError("EPERM"),
+    273|   })
+    274|   expect(late.length).toBe(0)
+       |                       ^
+    275|   expect(runtime.observationsFor(TASK).length).toBe(0)
+    276|   expect(runtime.coverageFor(TASK)).toBe("unavailable")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O4: a late delivery cannot recreate already-cleared task state > an AUTHORIZED lifecycle re-opens the task and capture resumes
+TypeError: runtime.beginTask is not a function. (In 'runtime.beginTask(TASK)', 'runtime.beginTask' is undefined)
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:285:11
+    283|
+    284|   // The authorized lifecycle: a new admission re-opens the task.
+    285|   runtime.beginTask(TASK)
+       |           ^
+    286|   const fresh = runtime.captureCommandOutput({
+    287|    taskId: TASK,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/sdk/filesystem-permission-observation.correction02.test.ts > O5: explicit partial and unavailable coverage > evicted receipts make the coverage partial, separately from omission
+TypeError: store.evictedReceiptCountFor is not a function. (In 'store.evictedReceiptCountFor(TASK)', 'store.evictedReceiptCountFor' is undefined)
+ ❯ src/sdk/filesystem-permission-observation.correction02.test.ts:336:16
+    334|    ])
+    335|   }
+    336|   expect(store.evictedReceiptCountFor(TASK)).toBeGreaterThan(0)
+       |                ^
+    337|   expect(
+    338|    store.coverageFor(TASK, { observedCommands: 1, lostOutput: false }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 5 passed (16)
+   Start at  13:12:45
+   Duration  3.01s (transform 1.87s, setup 2.88s, import 13ms, tests 16ms, environment 0ms)
+
