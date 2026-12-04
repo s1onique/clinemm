@@ -124,6 +124,32 @@ export const FILESYSTEM_PERMISSION_MAX_OBSERVATIONS = 200;
 export const FILESYSTEM_PERMISSION_MAX_RECEIPTS = 512;
 
 /**
+ * The maximum number of RETAINED OBSERVATION IDENTITIES kept per task.
+ *
+ * WHY THIS BOUND EXISTS (CORRECTION-01 continuation, F2)
+ * -----------------------------------------------------
+ * The retained-identity set is the DEDUPLICATION authority (it is what makes
+ * exactly-once forwarding survive receipt eviction), but it was itself
+ * UNBOUNDED: a task that produced a long stream of distinct denials grew it
+ * for the lifetime of the task, and identities were added even for
+ * observations the retention bound then OMITTED — so the memory bound and the
+ * deduplication memory had different growth curves.
+ *
+ * The capacity is generous relative to
+ * {@link FILESYSTEM_PERMISSION_MAX_OBSERVATIONS} plus
+ * {@link FILESYSTEM_PERMISSION_MAX_RECEIPTS}: it exists to make the structure
+ * BOUNDED, not to tune retention.
+ *
+ * EVICTION IS A LOSS OF EXACTNESS, NOT A LOSS OF OBSERVATIONS. When an
+ * identity is evicted a REPLAYED delivery of that exact observation can no
+ * longer be recognised, so the task's coverage is downgraded to `partial`
+ * (see {@link FilesystemPermissionObservationStore.coverageFor}). Claiming
+ * `available` would assert an exactly-once property the store can no longer
+ * guarantee.
+ */
+export const FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES = 1024;
+
+/**
  * The recognised errno tokens.
  */
 const RECOGNISED_ERRNOS = ["EACCES", "EPERM", "EROFS"] as const;
@@ -440,8 +466,50 @@ export class FilesystemPermissionObservationStore {
 			 * deduplication memory of that receipt.
 			 */
 			evictedReceiptCount: number;
+			/**
+			 * RETAINED IDENTITIES EVICTED by the deduplication bound.
+			 *
+			 * ACT-...-CORRECTION-01 continuation (F2): the third distinct
+			 * fact. Once an identity is evicted, a REPLAYED delivery of that
+			 * observation can no longer be recognised as a duplicate, so the
+			 * store can no longer promise exactly-once forwarding for the
+			 * task — `coverageFor` therefore reports `partial` instead of
+			 * `available`. No RETAINED observation is discarded by this
+			 * eviction; only the deduplication memory is.
+			 */
+			evictedIdentityCount: number;
+			/**
+			 * Whether EXACT REPLAY ACCOUNTING is known to be unavailable for
+			 * this task (a bounded identity/retired-task memory overflowed).
+			 * Exposed through `coverageFor` as `partial`.
+			 */
+			replayAccountingInexact: boolean;
 		}
 	>();
+
+	/**
+	 * The task bucket, created on demand.
+	 *
+	 * Every task-scoped structure lives inside the bucket, so retiring a task
+	 * (`clearTask`) releases ALL of it — including the replay-accounting
+	 * flag — and no per-task memory can outlive the task.
+	 */
+	private ensureBucket(taskId: string) {
+		let bucket = this.byTask.get(taskId);
+		if (!bucket) {
+			bucket = {
+				observations: [],
+				receipts: new Map<string, Set<string>>(),
+				retainedIdentities: new Set<string>(),
+				omittedCount: 0,
+				evictedReceiptCount: 0,
+				evictedIdentityCount: 0,
+				replayAccountingInexact: false,
+			};
+			this.byTask.set(taskId, bucket);
+		}
+		return bucket;
+	}
 
 	/**
 	 * The identity of ONE observation within a receipt. Two observations of
@@ -472,17 +540,7 @@ export class FilesystemPermissionObservationStore {
 	): readonly FilesystemPermissionObservation[] {
 		if (observations.length === 0) return [];
 		const taskId = observations[0]!.taskId;
-		let bucket = this.byTask.get(taskId);
-		if (!bucket) {
-			bucket = {
-				observations: [],
-				receipts: new Map<string, Set<string>>(),
-				retainedIdentities: new Set<string>(),
-				omittedCount: 0,
-				evictedReceiptCount: 0,
-			};
-			this.byTask.set(taskId, bucket);
-		}
+		const bucket = this.ensureBucket(taskId);
 		const added: FilesystemPermissionObservation[] = [];
 		for (const observation of observations) {
 			// A receipt is identified by (task, command); an observation
@@ -498,7 +556,29 @@ export class FilesystemPermissionObservationStore {
 			const observationIdentity =
 				FilesystemPermissionObservationStore.observationIdentity(observation);
 			if (bucket.retainedIdentities.has(observationIdentity)) continue;
+			// SECONDARY guard (F2 continuation): while the receipt itself is
+			// still retained, its own identity set is an additional exact
+			// memory. It is NOT the deduplication authority (a evicted receipt
+			// must not be able to resurrect a duplicate), but it lets the store
+			// keep exactness even after the identity bound below evicts an
+			// older identity of a receipt that is still live.
+			const retainedForReceipt = bucket.receipts.get(receiptKey);
+			if (retainedForReceipt?.has(observationIdentity)) continue;
 			bucket.retainedIdentities.add(observationIdentity);
+			// The deduplication memory is BOUNDED (F2 continuation). Evicting
+			// the oldest identity is a loss of EXACTNESS — a replayed delivery
+			// of that observation can no longer be recognised — so it is
+			// counted separately and downgrades coverage to `partial`. It never
+			// discards a retained observation.
+			while (
+				bucket.retainedIdentities.size >
+				FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES
+			) {
+				const oldestIdentity = bucket.retainedIdentities.values().next();
+				if (oldestIdentity.done) break;
+				bucket.retainedIdentities.delete(oldestIdentity.value);
+				bucket.evictedIdentityCount += 1;
+			}
 			if (!bucket.receipts.has(receiptKey)) {
 				bucket.receipts.set(receiptKey, new Set<string>());
 				// The receipt set is bounded: an unbounded receipt set is an
@@ -558,6 +638,42 @@ export class FilesystemPermissionObservationStore {
 	}
 
 	/**
+	 * How many RETAINED OBSERVATION IDENTITIES were evicted by the
+	 * deduplication bound.
+	 *
+	 * ACT-...-CORRECTION-01 continuation (F2): the third distinct fact. A
+	 * non-zero count means a REPLAYED delivery can no longer be recognised,
+	 * i.e. the store can no longer promise exactly-once forwarding for this
+	 * task — which is exactly what `coverageFor` reports as `partial`.
+	 */
+	evictedIdentityCountFor(taskId: string): number {
+		return this.byTask.get(taskId)?.evictedIdentityCount ?? 0;
+	}
+
+	/**
+	 * Mark that EXACT REPLAY ACCOUNTING cannot be guaranteed for a task.
+	 *
+	 * The deduplication memory is bounded, and the retired-task identity
+	 * memory is bounded too. When either bound is exceeded the store (or the
+	 * host runtime) loses the ability to PROVE that a re-delivered command is
+	 * a duplicate — or, for the retired set, that a task id was never retired
+	 * and evicted. The honest response is to expose that limitation once, on
+	 * the task, so `coverageFor` reports `partial` instead of `available`.
+	 *
+	 * The flag lives in the task bucket, so its lifetime is the task's
+	 * lifetime — this adds no second unbounded structure.
+	 */
+	markReplayAccountingInexact(taskId: string): void {
+		const bucket = this.ensureBucket(taskId);
+		bucket.replayAccountingInexact = true;
+	}
+
+	/** Whether exact replay accounting is known to be unavailable. */
+	hasInexactReplayAccounting(taskId: string): boolean {
+		return this.byTask.get(taskId)?.replayAccountingInexact ?? false;
+	}
+
+	/**
 	 * The capture coverage of a task.
 	 *
 	 * `unavailable` — the task has no observation channel at all (the
@@ -572,6 +688,7 @@ export class FilesystemPermissionObservationStore {
 		taskId: string,
 		context: { readonly observedCommands: number; readonly lostOutput: boolean },
 	): FilesystemPermissionCoverage {
+		if (this.hasInexactReplayAccounting(taskId)) return "partial";
 		if (context.observedCommands === 0) return "unavailable";
 		if (context.lostOutput) return "partial";
 		if (this.omittedCountFor(taskId) > 0) return "partial";
@@ -580,7 +697,37 @@ export class FilesystemPermissionObservationStore {
 		// must surface as `partial` rather than being folded into the
 		// omission count.
 		if (this.evictedReceiptCountFor(taskId) > 0) return "partial";
+		// ACT-...-CORRECTION-01 continuation (F2): the DEDUPLICATION MEMORY is
+		// bounded too. Once an identity is evicted, a replayed delivery of that
+		// observation cannot be recognised, so exact replay accounting is no
+		// longer available for this task — the limitation is EXPOSED as
+		// `partial` rather than hidden behind an `available` claim.
+		if (this.evictedIdentityCountFor(taskId) > 0) return "partial";
+		// ACT-...-CORRECTION-01 continuation (F2): when the BOUNDED retired-task
+		// identity memory overflowed, or the deduplication bound evicted an
+		// identity, the host cannot PROVE a re-delivery is a duplicate. The
+		// limitation is EXPOSED as `partial` rather than hidden behind an
+		// `available` claim.
+		if (this.hasInexactReplayAccounting(taskId)) return "partial";
 		return "available";
+	}
+
+	/** Whether the store holds state for a task. */
+	hasTask(taskId: string): boolean {
+		return this.byTask.has(taskId);
+	}
+
+	/**
+	 * Re-open a task through the AUTHORIZED lifecycle.
+	 *
+	 * The cleared state is GONE (it is not restored), but the fresh bucket
+	 * ESTABLISHES the identity: its presence is the marker that this task was
+	 * admitted, so a later delivery for it is a KNOWN task rather than an
+	 * unknown id the bounded retired-task memory may have forgotten.
+	 */
+	beginTask(taskId: string): void {
+		this.byTask.delete(taskId);
+		this.ensureBucket(taskId);
 	}
 
 	/** Drop a task's observations (task end / task switch). */

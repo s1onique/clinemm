@@ -2828,6 +2828,13 @@ export class Controller {
 			messages: this.messages,
 			taskHistory: this.taskHistory,
 			sessionConfigBuilder: this.sessionConfigBuilder,
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F2
+			// continuation): the AUTHORIZED task-admission lifecycle the
+			// observation runtime is re-opened through. `initTask` is the only
+			// place that mints/adopts the session id a task runs under, so it
+			// is the seam that pairs with `clearTask` (the retirement seam
+			// wired below in `clearTask`).
+			beginTaskObservationLifecycle: (taskId) => filesystemPermissionObservationRuntime.beginTask(taskId),
 			// ACT-CLINEMM-SEATBELT-YOLO-COMPLETION-AUTHORITY-IMPLEMENTATION01:
 			// CAI-01B production seam — peek the armed override so the
 			// capability derivation sees the user's "ALL — this task" intent.

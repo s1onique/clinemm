@@ -52,8 +52,27 @@ import {
 export type FilesystemPermissionObservationForwarder = (observation: FilesystemPermissionObservation) => void
 
 /**
- * The HOST-owned, task-scoped observation authority.
+ * The BOUNDED capacities of the host runtime's per-task bookkeeping.
+ *
+ * WHY THESE BOUNDS EXIST (CORRECTION-01 continuation, F2)
+ * ------------------------------------------------------
+ * `clearTask` releases a task's state, so the maps below only hold LIVE tasks
+ * — except for the retired-task identity memory, which by construction holds
+ * tasks that no longer exist. Without a bound that memory grows once per
+ * cleared task for the lifetime of the extension host.
+ *
+ * The capacities are deliberately generous: they are SAFETY bounds, not
+ * tuning knobs.
+ *
+ * EVICTION IS NEVER SILENT. When a retired identity is evicted the runtime can
+ * no longer PROVE that a later delivery for that id belongs to a task nobody
+ * retired — so it stops claiming exact replay accounting (see
+ * {@link FilesystemPermissionObservationRuntime.coverageFor}). The same is
+ * true when an auxiliary counter is evicted: the counter is gone, so the
+ * report must not claim a completeness it cannot substantiate.
  */
+const FILESYSTEM_PERMISSION_MAX_RETIRED_TASKS = 128
+const FILESYSTEM_PERMISSION_MAX_AUXILIARY_TASKS = 256
 export class FilesystemPermissionObservationRuntime {
 	private readonly store = new FilesystemPermissionObservationStore()
 	/** The number of commands observed per task (the coverage input). */
@@ -69,8 +88,18 @@ export class FilesystemPermissionObservationRuntime {
 	 * task), so a late delivery would resurrect a task that no longer
 	 * exists. These tasks are RE-OPENED only by an authorized lifecycle
 	 * (`beginTask`).
+	 *
+	 * BOUNDED (F2 continuation): this is a FIFO of retired identities with a
+	 * fixed capacity, because a retired task never comes back on its own and
+	 * an unbounded set would grow once per cleared task for the whole
+	 * extension-host lifetime. Eviction is recorded in
+	 * {@link evictedRetiredTaskCount}; from that moment the runtime can no
+	 * longer prove that an UNKNOWN task id was never retired, so it stops
+	 * claiming exact replay accounting instead of silently failing open.
 	 */
-	private readonly retiredTasks = new Set<string>()
+	private readonly retiredTasks = new Map<string, true>()
+	/** Retired identities dropped by the bound above. */
+	private evictedRetiredTaskCount = 0
 
 	/**
 	 * Retain observations, then forward EXACTLY the newly retained ones
@@ -151,7 +180,11 @@ export class FilesystemPermissionObservationRuntime {
 			...(input.structuredAttribution !== undefined ? { structuredAttribution: input.structuredAttribution } : {}),
 			...(input.structuredErrno !== undefined ? { structuredErrno: input.structuredErrno } : {}),
 		})
-		this.observedCommands.set(taskId, (this.observedCommands.get(taskId) ?? 0) + 1)
+		// ACT-...-CORRECTION-01 continuation (F2): the per-task counters are
+		// BOUNDED, and a delivery for an id the bounded retired-task memory no
+		// longer remembers is accepted but reported as inexact.
+		this.bumpObservedCommands(taskId)
+		this.notePossibleRetiredIdentityLoss(taskId)
 		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D3):
 		// output that was NOT fully seen is NOT "no failures found". The
 		// coverage is marked `partial` so the report never claims a
@@ -188,7 +221,8 @@ export class FilesystemPermissionObservationRuntime {
 			attribution: input.attribution,
 		})
 		if (!observation) return []
-		this.observedCommands.set(input.taskId, (this.observedCommands.get(input.taskId) ?? 0) + 1)
+		this.bumpObservedCommands(input.taskId)
+		this.notePossibleRetiredIdentityLoss(input.taskId)
 		return this.retain([observation], input.forward)
 	}
 
@@ -290,17 +324,76 @@ export class FilesystemPermissionObservationRuntime {
 	}
 
 	/**
+	 * Record one observed command for a task and keep the auxiliary maps
+	 * bounded.
+	 *
+	 * Both maps are per LIVE task (they are released by `clearTask`), but a task
+	 * that is never cleared would otherwise grow them forever. The bound is a
+	 * SAFETY bound: an evicted counter cannot be reconstructed, so the evicted
+	 * task's coverage is downgraded to `partial` instead of silently reporting
+	 * a completeness the runtime no longer has.
+	 */
+	private bumpObservedCommands(taskId: string): void {
+		this.observedCommands.set(taskId, (this.observedCommands.get(taskId) ?? 0) + 1)
+		this.boundAuxiliaryState()
+	}
+
+	private boundAuxiliaryState(): void {
+		for (const map of [this.observedCommands, this.lostOutput] as const) {
+			while (map.size > FILESYSTEM_PERMISSION_MAX_AUXILIARY_TASKS) {
+				const oldest = map.keys().next()
+				if (oldest.done) break
+				const evictedTaskId = oldest.value
+				map.delete(evictedTaskId)
+				// The evicted task's accounting is gone. Say so, rather than
+				// letting the report claim exactness it cannot substantiate.
+				this.store.markReplayAccountingInexact(evictedTaskId)
+			}
+		}
+	}
+
+	/**
+	 * The bounded retired-task memory no longer remembers `taskId`, so the
+	 * runtime cannot prove this delivery does not belong to a task the operator
+	 * already cleared. The delivery is still accepted (a live task must keep
+	 * working), but its coverage is EXPOSED as `partial` — the limitation is
+	 * reported, never hidden.
+	 */
+	private notePossibleRetiredIdentityLoss(taskId: string): void {
+		if (this.evictedRetiredTaskCount === 0) return
+		// A task the store already knows was ADMITTED (through `beginTask`) or is
+		// already being observed is not an unknown id: its state is live, so
+		// exact replay accounting still holds for it.
+		if (this.store.hasTask(taskId)) return
+		this.store.markReplayAccountingInexact(taskId)
+	}
+
+	/**
 	 * Drop a task's observations (task end / task switch).
 	 *
 	 * ACT-...-CORRECTION-01 (F2): the task is RETIRED, not merely emptied. A
 	 * command delivered after this point can no longer recreate the cleared
 	 * state; re-opening requires the authorized lifecycle {@link beginTask}.
+	 *
+	 * The retired identity memory is BOUNDED (F2 continuation): the oldest
+	 * retired identity is evicted when the capacity is reached, and the loss of
+	 * that memory is recorded so a later delivery for an unknown id can no
+	 * longer be silently trusted.
 	 */
 	clearTask(taskId: string): void {
 		this.store.clearTask(taskId)
 		this.observedCommands.delete(taskId)
 		this.lostOutput.delete(taskId)
-		this.retiredTasks.add(taskId)
+		// Re-inserting refreshes recency, so the FIFO evicts the identity that
+		// has been retired longest.
+		this.retiredTasks.delete(taskId)
+		this.retiredTasks.set(taskId, true)
+		while (this.retiredTasks.size > FILESYSTEM_PERMISSION_MAX_RETIRED_TASKS) {
+			const oldest = this.retiredTasks.keys().next()
+			if (oldest.done) break
+			this.retiredTasks.delete(oldest.value)
+			this.evictedRetiredTaskCount += 1
+		}
 	}
 
 	/**
@@ -308,14 +401,29 @@ export class FilesystemPermissionObservationRuntime {
 	 *
 	 * Only this re-opens a task retired by {@link clearTask}. Without it, a
 	 * late delivery would resurrect state the operator explicitly cleared.
+	 *
+	 * The cleared state is GONE — `beginTask` re-opens the identity, it does
+	 * not restore observations — so the task starts with fresh accounting.
 	 */
 	beginTask(taskId: string): void {
 		this.retiredTasks.delete(taskId)
+		this.observedCommands.delete(taskId)
+		this.lostOutput.delete(taskId)
+		// Re-open through the store's authorized lifecycle: the cleared state is
+		// gone, and the fresh bucket is the marker that this identity was
+		// ADMITTED — so a later delivery for it is a known task, not an id the
+		// bounded retired-task memory may have forgotten.
+		this.store.beginTask(taskId)
 	}
 
 	/** Whether a task has been cleared and not re-opened. */
 	isRetired(taskId: string): boolean {
 		return this.retiredTasks.has(taskId)
+	}
+
+	/** How many retired identities the bound has dropped. */
+	evictedRetiredTaskCountForDiagnostics(): number {
+		return this.evictedRetiredTaskCount
 	}
 }
 

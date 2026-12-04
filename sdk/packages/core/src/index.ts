@@ -1372,6 +1372,7 @@ export {
 // receipt bound makes the per-task retention bounded.
 export {
 	FILESYSTEM_PERMISSION_MAX_RECEIPTS,
+	FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES,
 	FILESYSTEM_PERMISSION_MAX_SCANNED_LINES,
 	type FilesystemPermissionScanResult,
 	scanFilesystemPermissionErrors,

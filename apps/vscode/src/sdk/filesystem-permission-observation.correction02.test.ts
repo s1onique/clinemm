@@ -29,7 +29,11 @@
  *   O5 COVERAGE CONSERVATION — `partial` and `unavailable` stay EXPLICIT.
  */
 
-import { type FilesystemPermissionObservation, FilesystemPermissionObservationStore } from "@cline/core"
+import {
+	FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES,
+	type FilesystemPermissionObservation,
+	FilesystemPermissionObservationStore,
+} from "@cline/core"
 import { describe, expect, it } from "vitest"
 import { FilesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 
@@ -332,5 +336,116 @@ describe("O5: explicit partial and unavailable coverage", () => {
 		}
 		expect(store.evictedReceiptCountFor(TASK)).toBeGreaterThan(0)
 		expect(store.coverageFor(TASK, { observedCommands: 1, lostOutput: false })).toBe("partial")
+	})
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F2 continuation)
+	 *
+	 * BOUNDED STATE + EXPLICIT PARTIAL COVERAGE.
+	 *
+	 * THE GAP
+	 * -------
+	 * The predecessor's correction bounded the RECEIPT set but left three
+	 * structures growing without a bound:
+	 *
+	 *   - `retiredTasks` (the identities cleared through `clearTask`) grew once
+	 *     per cleared task for the whole extension-host lifetime, because a
+	 *     retired identity never comes back on its own;
+	 *   - `observedCommands` / `lostOutput` were only released by `clearTask`;
+	 *   - the store's `retainedIdentities` (the DEDUPLICATION authority) was
+	 *     unbounded per task.
+	 *
+	 * Bounding them is only acceptable if the loss is never silent: once the
+	 * runtime can no longer PROVE that a re-delivered command is a duplicate — or
+	 * that an unknown task id was never retired and evicted — the coverage must
+	 * be reported as `partial`, not `available`.
+	 *
+	 * These witnesses drive the REAL runtime and the REAL store.
+	 */
+	describe("F2: retired-task and deduplication memories are BOUNDED", () => {
+		/** Retire more identities than the runtime is allowed to remember. */
+		function retireMany(runtime: FilesystemPermissionObservationRuntime, count: number): string[] {
+			const ids: string[] = []
+			for (let i = 0; i < count; i++) {
+				const taskId = `retired-${i}`
+				runtime.captureCommandOutput({ taskId, commandId: "cmd-1", output: TEXT_DENIAL })
+				runtime.clearTask(taskId)
+				ids.push(taskId)
+			}
+			return ids
+		}
+
+		it("the retired-task memory is bounded and the eviction is EXPOSED", () => {
+			const runtime = new FilesystemPermissionObservationRuntime()
+			const ids = retireMany(runtime, 130)
+
+			expect(runtime.evictedRetiredTaskCountForDiagnostics()).toBeGreaterThan(0)
+			// The OLDEST retired identity is what the FIFO bound dropped.
+			const oldest = ids[0]!
+			expect(runtime.isRetired(oldest)).toBe(false)
+
+			// The delivery is ACCEPTED — a live task must keep working — but the
+			// runtime cannot prove the id was never retired, so coverage is
+			// EXPOSED as partial rather than claimed available.
+			const accepted = runtime.captureCommandOutput({
+				taskId: oldest,
+				commandId: "cmd-late",
+				output: TEXT_DENIAL,
+			})
+			expect(accepted.length).toBe(1)
+			expect(runtime.coverageFor(oldest)).toBe("partial")
+		})
+
+		it("the MOST RECENT retired identity is still refused", () => {
+			const runtime = new FilesystemPermissionObservationRuntime()
+			retireMany(runtime, 130)
+
+			const newest = "retired-129"
+			expect(runtime.isRetired(newest)).toBe(true)
+			const late = runtime.captureCommandOutput({
+				taskId: newest,
+				commandId: "cmd-late",
+				output: TEXT_DENIAL,
+			})
+			expect(late.length).toBe(0)
+			expect(runtime.observationsFor(newest).length).toBe(0)
+			expect(runtime.coverageFor(newest)).toBe("unavailable")
+		})
+
+		it("beginTask re-opens a retired identity as a first-class task", () => {
+			const runtime = new FilesystemPermissionObservationRuntime()
+			const ids = retireMany(runtime, 130)
+			const oldest = ids[0]!
+			// The bound already forgot it; the AUTHORIZED lifecycle re-establishes
+			// it, and the fresh accounting is exact again.
+			runtime.beginTask(oldest)
+			expect(runtime.isRetired(oldest)).toBe(false)
+			expect(runtime.captureCommandOutput({ taskId: oldest, commandId: "cmd-2", output: TEXT_DENIAL }).length).toBe(1)
+			expect(runtime.coverageFor(oldest)).toBe("available")
+		})
+
+		it("the deduplication memory is bounded, keeps its observations and EXPOSES the loss", () => {
+			const store = new FilesystemPermissionObservationStore()
+			const total = FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES + 5
+			for (let i = 0; i < total; i++) {
+				store.record([
+					{
+						taskId: TASK,
+						commandId: `cmd-${i}`,
+						observedAt: i,
+						errno: "EPERM",
+						attribution: "unknown",
+						evidence: "structured",
+						excerpt: "EPERM",
+					},
+				])
+			}
+
+			// Exactly the overflow was evicted from the DEDUPLICATION memory...
+			expect(store.evictedIdentityCountFor(TASK)).toBe(5)
+			// ...no RETAINED observation was discarded by that eviction...
+			expect(store.observationsFor(TASK).length).toBeGreaterThan(0)
+			// ...and the resulting inability to recognise a replay is exposed.
+			expect(store.coverageFor(TASK, { observedCommands: total, lostOutput: false })).toBe("partial")
+		})
 	})
 })

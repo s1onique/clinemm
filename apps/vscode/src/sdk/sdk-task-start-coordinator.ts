@@ -145,6 +145,22 @@ export interface SdkTaskStartCoordinatorOptions {
 	 * `setTurnPhase` is a construction error, not a runtime fallback.
 	 */
 	setTurnPhase: (phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId) => void
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (F2
+	 * continuation): the AUTHORIZED task-admission lifecycle notification.
+	 *
+	 * `initTask` is where a task identity is ADMITTED — it is the only place
+	 * that mints or adopts the session id a task will run under. The
+	 * host-owned filesystem-permission observation runtime retires a task's
+	 * state on `clearTask`, and it must be RE-OPENED by exactly this
+	 * lifecycle event; without this hook `beginTask` had no production caller
+	 * at all, so a cleared identity could never legitimately come back and any
+	 * resumed task's observations would be refused.
+	 *
+	 * Optional so the existing hand-built coordinator harnesses keep
+	 * compiling; production always supplies it.
+	 */
+	beginTaskObservationLifecycle?: (taskId: string) => void
 }
 
 export class SdkTaskStartCoordinator {
@@ -393,6 +409,14 @@ export class SdkTaskStartCoordinator {
 					)
 					return undefined
 				}
+
+				// ACT-...-CORRECTION-01 (F2 continuation): this is the
+				// AUTHORIZED admission of the task identity. Re-open the
+				// host-owned observation state for it BEFORE the task is
+				// installed, so the first command the task runs is already
+				// covered. A cleared identity is released here; a fresh one
+				// simply starts empty.
+				this.options.beginTaskObservationLifecycle?.(taskSessionId)
 
 				const task = this.createAndSetTask(taskSessionId)
 				this.emitInitialTaskMessage(taskSessionId, prompt ?? "", images, files)
