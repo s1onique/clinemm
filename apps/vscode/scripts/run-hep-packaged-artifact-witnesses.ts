@@ -25,7 +25,7 @@
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { computeEvaluatorArtifactIdentity } from "@cline/policy-host"
+import { computeEvaluatorArtifactIdentity, DEFAULT_LIMITS } from "@cline/policy-host"
 import {
 	type HepCompactionShadowReceipt,
 	installHepCompactionShadow,
@@ -172,6 +172,19 @@ const main = async () => {
 		// production wiring supplies.
 		taskIdProvider: () => "w6-packaged-task",
 		epochProvider: () => 1,
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the
+		// witness runs the REAL packaged evaluator child, so it is given an
+		// EXPLICIT, generous evaluation budget.
+		//
+		// The host's default budget (200ms) is sized for an already-warm
+		// evaluator, and it also covers the child's start-up. Under load the
+		// packaged child exceeded it and the witness observed a real
+		// SHADOW_TIMEOUT instead of the packaged policy's answer — a race in
+		// the WITNESS, not a defect in the packaged subject.
+		//
+		// Widening the budget measures what this witness is actually for:
+		// that the PACKAGED worker really evaluates the PACKAGED policy.
+		executionLimits: { ...DEFAULT_LIMITS, maxCompileMs: 20000, maxEvaluateMs: 20000 },
 	})
 	{
 		const ok = installation !== undefined

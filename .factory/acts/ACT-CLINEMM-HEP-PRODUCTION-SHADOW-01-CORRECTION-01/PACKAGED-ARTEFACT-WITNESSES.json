@@ -14,15 +14,15 @@
       "boundary": "the packaged asset directory",
       "evidence": "the packaged worker, schema, policy, approval record and CEL implementation are present where the extension activation looks for them",
       "detail": {
-        "extensionRoot": "/tmp/vsix-extract/extension",
+        "extensionRoot": "/tmp/vsix-extract2/extension",
         "resolved": true,
         "required": {
-          "worker": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
-          "schema": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/schemas.json",
-          "policy": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
-          "approval": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
-          "registry": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/registry",
-          "cel": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/node_modules/@marcbachmann/cel-js/package.json"
+          "worker": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
+          "schema": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/schemas.json",
+          "policy": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
+          "approval": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
+          "registry": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/registry",
+          "cel": "/tmp/vsix-extract2/extension/dist/runtime-assets/hep-compaction-shadow/node_modules/@marcbachmann/cel-js/package.json"
         },
         "missing": []
       }

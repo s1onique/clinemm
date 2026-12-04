@@ -1,12 +1,12 @@
 {
   "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01",
   "workItem": "W4 exact-head dogfood VSIX and artifact identity",
-  "DOGFOOD_SOURCE_HEAD": "b6c55deedb0a71a879f60313b1f5f3c90c42c190",
+  "DOGFOOD_SOURCE_HEAD": "06cbba46c44275246ad53b85239021dba8f1e9f5",
   "version": "4.1.26",
-  "dogfoodVersion": "4.1.26-b6c55deed",
-  "artifact": "dist/dogfood/clinemm-4.1.26-b6c55deed.vsix",
-  "bytes": 49724739,
-  "sha256": "a58e2fd7b20fb4f2770b126fa9d6692d962a39f9d24a3719e9c075f50098c216",
+  "dogfoodVersion": "4.1.26-06cbba46c",
+  "artifact": "dist/dogfood/clinemm-4.1.26-06cbba46c.vsix",
+  "bytes": 49724743,
+  "sha256": "90f104af238f6d7a0c3c9b46b1db108e412cee91a60a4f76734a9eb9b74aa0bb",
   "build": {
     "builder": "scripts/build-dogfood-vsix.py (canonical dogfood builder)",
     "skipTypecheck": false,
@@ -21,7 +21,7 @@
     "bytes": 50329095,
     "sha256": "283ec966a02eff26cfd8866db299317a62b76df4a1c995ce6fff28a2dc469869",
     "sourceHead": "ef71c99ac2160ba8891396c888005bc1dcdf92f2",
-    "reason": "the predecessor artifact predates the W1-W3 corrections: the observation identity was not captured at the observation boundary, the packaged approval was minted from arbitrary current bytes, the shadow installation was never released, the evaluation preflight ran inline on the production path and the timeout/cancellation classes were not typed. This artifact carries the corrected production wiring."
+    "reason": "the predecessor artifact predates the W1-W3 corrections: the observation identity was not captured at the observation boundary, the packaged approval was minted from arbitrary current bytes, the shadow installation was never released, the evaluation preflight ran inline on the production path, and the timeout/cancellation classes were not typed."
   },
   "packagedShadowAssets": {
     "location": "extension/dist/runtime-assets/hep-compaction-shadow/",
@@ -43,7 +43,9 @@
     "evaluatorClosureDigestMatchesManifest": true,
     "hookContractMatchesManifest": true,
     "verificationDomainMatchesManifest": true,
-    "invariantContractMatchesManifest": true
+    "invariantContractMatchesManifest": true,
+    "approvalState": "approved",
+    "authority": "hep-production-shadow-operator"
   },
   "extractedArtifactWitnesses": {
     "source": ".factory/acts/ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01/PACKAGED-ARTEFACT-WITNESSES.json",
