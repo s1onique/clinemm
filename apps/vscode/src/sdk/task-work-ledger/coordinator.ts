@@ -44,6 +44,7 @@ import {
 	defaultVerificationDeps,
 	deriveEffectiveAssurance,
 	effectiveObservationRoots,
+	findInvalidlySettledItems,
 	TWL_MACHINE_CONDITION_SYNTAX,
 	type TWLAdmissionScan,
 	type TWLArtifactAdmissibility,
@@ -558,7 +559,66 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	evaluateCompletion(): Promise<TWLOpOutcome> {
+		// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2).
+		//
+		// A RESTORED obligation that was verified under a condition the
+		// corrected grammar now REFUSES keeps its historical receipt (nothing is
+		// rewritten and no completed session is reopened), but it must not
+		// contribute NEW parent-completion authority: the kernel counts a
+		// `verified` item as settled, and the host can no longer decide that
+		// condition at all.
+		//
+		// The host refuses the completion AUTHORIZATION here rather than
+		// rewriting any state — the same seam that already refuses a malformed
+		// settlement. The refusal names the offending obligation.
+		const invalidlySettled = this.invalidlySettledObligations()
+		if (invalidlySettled.length > 0) {
+			return Promise.resolve({
+				kind: "refused",
+				violation: `invalidly_settled_condition_blocks_completion:${invalidlySettled.join(",")}`,
+				model: this.committed,
+				projection: this.projection,
+			})
+		}
 		return this.run({ tag: "evaluate_completion" })
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2) — THE OBLIGATIONS WHOSE
+	 * SETTLEMENT NO LONGER RESTS ON A DECIDABLE CONDITION.
+	 *
+	 * These are the item identities whose committed condition the canonical
+	 * classifier now refuses, while the item is already `verified`. Their
+	 * historical receipt is preserved; only their authority to settle an
+	 * ANCESTOR is withheld.
+	 */
+	private invalidlySettledObligations(): string[] {
+		return findInvalidlySettledItems(this.committed.items)
+	}
+
+	/**
+	 * The invalidly settled obligations that DESCEND from `itemId`.
+	 *
+	 * An item may not be settled on the strength of a descendant whose
+	 * condition the host can no longer decide: that descendant's historical
+	 * receipt is preserved, but it cannot decide the ancestor's completion.
+	 */
+	private invalidlySettledDescendantsOf(itemId: string): string[] {
+		const invalid = new Set(this.invalidlySettledObligations())
+		if (invalid.size === 0) return []
+		const byId = new Map(this.committed.items.map((item) => [item.itemId, item]))
+		const descendants: string[] = []
+		for (const candidate of invalid) {
+			let cursor = byId.get(candidate)?.parentItemId ?? null
+			while (cursor !== null) {
+				if (cursor === itemId) {
+					descendants.push(candidate)
+					break
+				}
+				cursor = byId.get(cursor)?.parentItemId ?? null
+			}
+		}
+		return descendants
 	}
 
 	cancel(reason: string): Promise<TWLOpOutcome> {
@@ -694,6 +754,22 @@ export class TaskWorkLedgerCoordinator {
 			return {
 				kind: "refused",
 				violation: `malformed_machine_condition_not_attestable:${input.itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2).
+		//
+		// An item may not be settled on the strength of a DESCENDANT whose
+		// committed condition the corrected grammar now refuses. The
+		// descendant's historical receipt is preserved exactly as committed;
+		// what is refused is a NEW settlement of the ancestor that would rely
+		// on a condition the host can no longer decide.
+		const invalidDescendants = this.invalidlySettledDescendantsOf(input.itemId)
+		if (invalidDescendants.length > 0) {
+			return {
+				kind: "refused",
+				violation: `invalidly_settled_condition_blocks_completion:${invalidDescendants.join(",")}`,
 				model: this.committed,
 				projection: this.projection,
 			}

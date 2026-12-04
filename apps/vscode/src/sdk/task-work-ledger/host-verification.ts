@@ -34,6 +34,7 @@ import {
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "./contracts"
+import { isCompoundMachineCondition, TWL_RESERVED_MACHINE_CONDITION_PREFIX } from "./machine-condition-grammar"
 
 export type TWLVerificationContract =
 	| { kind: "artifact_exists"; path: string }
@@ -560,18 +561,20 @@ export function contractDigest(contract: TWLVerificationContract): string {
  * MACHINE intent, so a string that opens with one and fails the grammar is
  * MALFORMED RESERVED SYNTAX — never prose.
  *
- * The token and its case handling are taken from the parser itself: the parser
- * trims the condition and matches `^exists:` / `^structure:` case-insensitively,
- * so this recognizes the same tokens the same way. Whitespace between the token
- * and its separator is tolerated HERE because it is the one deviation that still
- * reads as reserved syntax (`exists : x`) while the parser rejects it — which is
- * exactly the malformed case, not prose.
+ * The reserved token, its boundaries and its case handling live in the ONE
+ * authority module (`machine-condition-grammar.ts`); this file re-exports the
+ * prefix so the existing import sites keep working, and the classifier and the
+ * parser both read the SAME token list, so they cannot drift apart.
  *
  * This is ANCHORED at the start. Arbitrary prose that merely CONTAINS a reserved
  * word ("the audit records which files exist: all of them") is not reserved
  * syntax and keeps its semantic policy semantics.
  */
-export const TWL_RESERVED_MACHINE_CONDITION_PREFIX = /^(exists|structure)\s*:/i
+export {
+	isCompoundMachineCondition,
+	TWL_RESERVED_MACHINE_CONDITION_PREFIX,
+	TWL_RESERVED_MACHINE_CONDITION_TOKEN,
+} from "./machine-condition-grammar"
 
 /**
  * The accepted machine-verification syntax, stated ONCE.
@@ -584,6 +587,9 @@ export const TWL_MACHINE_CONDITION_SYNTAX =
 	"'exists:/authorized/path/evidence.txt' — the artifact is present; " +
 	"'structure:/authorized/path/evidence.txt:HEAD|expected-sha' — the artifact contains each marker at least once. " +
 	"A path may be workspace-relative ('exists:reports/phase0.txt') or absolute. " +
+	"ONE machine predicate per condition: a condition must not chain machine predicates " +
+	"('exists:A|exists:B', 'exists:A&exists:B', 'exists:exists:A' are REFUSED as malformed). " +
+	"To require several artifacts, submit SEPARATE mandatory child obligations, each with its own single predicate. " +
 	"Any text that does NOT open with 'exists:' or 'structure:' is a SEMANTIC condition."
 
 /**
@@ -611,17 +617,59 @@ export function classifyVerificationCondition(condition: string | null): TWLCond
 	if (trimmed.length === 0) return { kind: "absent" }
 	const reserved = TWL_RESERVED_MACHINE_CONDITION_PREFIX.exec(trimmed)
 	if (reserved) {
+		// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W2.2). The grammar is atomic:
+		// ONE machine predicate per condition. A compound-shaped condition
+		// (`exists:A|exists:B`, `exists:A&exists:B`, `exists:exists:A`) — an
+		// unsupported form the former permissive parser read as ONE literal path
+		// — is MALFORMED reserved syntax: never prose, never a literal operand.
+		// `parseMachineCheckableCondition` is the single authority that decides
+		// this, so the classifier cannot drift from the parser.
 		const parsed = parseMachineCheckableCondition(trimmed)
 		if (parsed === null) {
 			return {
 				kind: "malformed_machine_condition",
 				condition,
-				reservedPrefix: `${reserved[1].toLowerCase()}:`,
+				// The reserved prefix is derived from the MATCHED TEXT, so the
+				// classifier never depends on a capture-group index.
+				reservedPrefix: `${reserved[0].trim().replace(/:\s*$/, "").toLowerCase()}:`,
 			}
 		}
 		return { kind: "machine_checkable", contract: parsed }
 	}
 	return { kind: "semantic_claim", condition }
+}
+
+/**
+ * ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2) — INVALIDLY SETTLED ITEMS.
+ *
+ * A LEGACY obligation that was verified under a condition the corrected
+ * grammar now REFUSES is a defect that is already COMMITTED: its receipt is a
+ * historical fact and is preserved exactly as committed (nothing is rewritten,
+ * and no completed historical session is reopened). But it must not contribute
+ * NEW completion authority to the ledger.
+ *
+ * ONLY a `verified` item can be in this position: the compound-shaped forms
+ * were accepted as machine-checkable before the repair, so they could carry a
+ * receipt. A malformed condition that was never verifiable could not.
+ *
+ * The HOST decides this, because the canonical classifier is the host's
+ * authority over the verification contract — the same authority that refuses
+ * these conditions at admission and at verification.
+ */
+export function findInvalidlySettledItems(
+	items: readonly {
+		readonly itemId: string
+		readonly state: string
+		readonly verificationCondition: string | null
+	}[],
+): string[] {
+	const invalidlySettled: string[] = []
+	for (const item of items) {
+		if (item.state !== "verified") continue
+		if (classifyVerificationCondition(item.verificationCondition).kind !== "malformed_machine_condition") continue
+		invalidlySettled.push(item.itemId)
+	}
+	return invalidlySettled
 }
 
 /**
@@ -673,6 +721,13 @@ export function contractForItem(item: {
  */
 export function parseMachineCheckableCondition(condition: string): TWLVerificationContract | null {
 	const trimmed = condition.trim()
+	// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W2.2). The grammar is ATOMIC:
+	// one machine predicate per condition. A compound-shaped condition
+	// (`exists:A|exists:B`, `exists:A&exists:B`, `exists:exists:A`) is NOT a
+	// literal path — the former permissive parser read it as one, which let an
+	// unsupported form obtain host verification through a literal composite
+	// artifact. Such a condition is not machine-checkable at all.
+	if (isCompoundMachineCondition(trimmed)) return null
 	const exists = /^exists:\s*(.+)$/i.exec(trimmed)
 	if (exists) {
 		const candidatePath = exists[1].trim()
