@@ -22,8 +22,8 @@
  *     actually received.
  *
  * WHAT IS HARNESS-LOCAL (not a production claim)
- *   - The scratch workspace, its file tools, the phase prompts, and the
- *     containment guard around those file tools.
+ *   - The per-phase scratch workspaces, their file tools, the phase prompts,
+ *     and the containment guard around those file tools.
  *
  * THE OBSERVATION
  *   Two SEPARATE conversations over the SAME durable ledger, so the second has
@@ -33,12 +33,21 @@
  *   retrieval — the model must discover the affordance from the model-visible
  *   tool description alone.
  *
+ * P1-2 — PHASE ISOLATION. The two phases run in DISJOINT workspace
+ *   directories (`workspace-A-*` and `workspace-B-*`), each seeded with its own
+ *   copy of the real sources. The historical run shared ONE workspace, so the
+ *   decision the first phase wrote into `NOTES.md` was readable by the second
+ *   phase and the checkpoint was NOT the only cross-conversation channel. The
+ *   isolation is delegated to `createIsolatedPhaseWorkspace` in
+ *   `ka01-harness-core.ts`, which is qualified offline.
+ *
  * USAGE
  *   cd apps/vscode
  *   bun src/dev/knowledge-affordance/ka01-dogfood.ts --out /tmp/twl-ka01-dogfood
  */
 
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 import { createAgentRuntime } from "@cline/agents"
 import { createGateway } from "@cline/llms"
@@ -47,6 +56,16 @@ import { buildTaskWorkLedgerTool } from "../../sdk/task-work-ledger/ledger-tool"
 import { buildTWLInjectedMessages, renderActiveObjectiveInstruction } from "../../sdk/task-work-ledger/request-instruction"
 import { openTaskWorkLedgerForSession } from "../../sdk/task-work-ledger/session-binding"
 import { SidecarTWLSnapshotStore } from "../../sdk/task-work-ledger/snapshot-store"
+import {
+	applyTargetedEdit,
+	containedPath,
+	createIsolatedPhaseWorkspace,
+	createProviderRequestCeiling,
+	digestExecutedFiles,
+	ensureParentDirectory,
+	isLedgerItemSettled,
+	ledgerItemState,
+} from "./ka01-harness-core"
 
 function arg(name: string): string | undefined {
 	const index = process.argv.indexOf(`--${name}`)
@@ -68,36 +87,27 @@ const PROVIDER_REQUEST_CEILING = 40
 
 const OBJECTIVE = "Record the ClineMM work-ledger knowledge-affordance findings, then write the ACT document that cites them."
 
-interface Workspace {
-	readonly root: string
-	readonly reads: string[]
-	readonly writes: string[]
+/**
+ * One recorded file operation: what was attempted, and whether it succeeded.
+ *
+ * The review found 38 read calls but only 23 recorded successful reads (and
+ * 10 write calls against 5 recorded writes). The harness recorded only the
+ * operations that SUCCEEDED, so a failed attempt was invisible and the
+ * observation's counts did not match the tool calls. Every attempt is now
+ * recorded with its outcome.
+ */
+interface FileOperation {
+	readonly path: string
+	readonly ok: boolean
+	readonly detail: string | null
 }
 
-/**
- * Resolve a workspace-relative path, or refuse it.
- *
- * Containment is a real boundary, not a naming convention: the lexical form
- * must be inside the root (blocks `..` traversal) AND the REAL path must be
- * inside the root (blocks a symlink escape).
- */
-function containedPath(workspace: Workspace, requested: string): string | null {
-	const trimmed = requested.trim().replace(/^\.\//, "")
-	if (trimmed.length === 0) return null
-	const absolute = resolve(workspace.root, trimmed)
-	const rel = relative(workspace.root, absolute)
-	if (rel.startsWith("..")) return null
-	if (resolve(absolute) === resolve(workspace.root)) return null
-	try {
-		const real = realpathSync(absolute)
-		const realRel = relative(realpathSync(workspace.root), real)
-		if (realRel.startsWith("..")) return null
-		return absolute
-	} catch {
-		const parent = realpathSync(join(absolute, ".."))
-		if (relative(workspace.root, parent).startsWith("..")) return null
-		return absolute
-	}
+interface Workspace {
+	readonly root: string
+	/** EVERY read attempt, successful or not. */
+	readonly reads: FileOperation[]
+	/** EVERY write/edit attempt, successful or not. */
+	readonly writes: FileOperation[]
 }
 
 function buildFileTools(workspace: Workspace) {
@@ -114,10 +124,20 @@ function buildFileTools(workspace: Workspace) {
 			required: ["path"],
 		},
 		execute: async (input: Record<string, unknown>) => {
-			const resolved = containedPath(workspace, String(input.path ?? ""))
-			if (resolved === null) return { output: "ERROR: path is outside the workspace" }
-			const raw = readFileSync(resolved, "utf8")
-			workspace.reads.push(resolved)
+			const requested = String(input.path ?? "")
+			const resolved = containedPath(workspace.root, requested)
+			if (resolved === null) {
+				workspace.reads.push({ path: requested, ok: false, detail: "outside the workspace" })
+				return { output: "ERROR: path is outside the workspace" }
+			}
+			let raw: string
+			try {
+				raw = readFileSync(resolved, "utf8")
+			} catch (error) {
+				workspace.reads.push({ path: requested, ok: false, detail: (error as Error).message })
+				return { output: `ERROR: ${(error as Error).message}` }
+			}
+			workspace.reads.push({ path: relative(workspace.root, resolved), ok: true, detail: null })
 			const lines = raw.split("\n")
 			const start = Math.max(1, Number(input.startLine ?? 1) || 1)
 			const end = Math.min(lines.length, Number(input.endLine ?? lines.length) || lines.length)
@@ -130,9 +150,53 @@ function buildFileTools(workspace: Workspace) {
 		},
 	})
 
+	// P1-1: the production editing surface is a TARGETED replacement. The
+	// harness previously offered only a whole-file overwrite, which silently
+	// destroyed unrelated content (a 673-line file became 140 lines). This
+	// tool refuses an edit whose target is absent or ambiguous, so a mistake
+	// is OBSERVABLE instead of destructive.
+	const editTool = createTool({
+		name: "edit_file",
+		description:
+			"Apply an exact string replacement to a UTF-8 text file in the workspace. " +
+			"The replacement must match exactly once; the rest of the file is preserved.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				path: { type: "string", description: "Workspace-relative path." },
+				oldText: { type: "string", description: "The exact text to replace." },
+				newText: { type: "string", description: "The replacement text." },
+			},
+			required: ["path", "oldText", "newText"],
+		},
+		execute: async (input: Record<string, unknown>) => {
+			const requested = String(input.path ?? "")
+			const resolved = containedPath(workspace.root, requested)
+			if (resolved === null) {
+				workspace.writes.push({ path: requested, ok: false, detail: "outside the workspace" })
+				return { output: "ERROR: path is outside the workspace" }
+			}
+			let current: string
+			try {
+				current = readFileSync(resolved, "utf8")
+			} catch (error) {
+				workspace.writes.push({ path: requested, ok: false, detail: (error as Error).message })
+				return { output: `ERROR: ${(error as Error).message}` }
+			}
+			const result = applyTargetedEdit(current, String(input.oldText ?? ""), String(input.newText ?? ""))
+			if (!result.ok) {
+				workspace.writes.push({ path: requested, ok: false, detail: result.reason })
+				return { output: `ERROR: the edit was refused: ${result.reason}` }
+			}
+			writeFileSync(resolved, result.content, "utf8")
+			workspace.writes.push({ path: relative(workspace.root, resolved), ok: true, detail: "edited" })
+			return { output: `edited: ${relative(workspace.root, resolved)}` }
+		},
+	})
+
 	const writeTool = createTool({
 		name: "write_file",
-		description: "Write a UTF-8 text file into the workspace.",
+		description: "Write a UTF-8 text file into the workspace, creating missing parent directories.",
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -142,11 +206,71 @@ function buildFileTools(workspace: Workspace) {
 			required: ["path", "content"],
 		},
 		execute: async (input: Record<string, unknown>) => {
-			const resolved = containedPath(workspace, String(input.path ?? ""))
-			if (resolved === null) return { output: "ERROR: path is outside the workspace" }
-			writeFileSync(resolved, String(input.content ?? ""), "utf8")
-			workspace.writes.push(resolved)
+			const requested = String(input.path ?? "")
+			const resolved = containedPath(workspace.root, requested)
+			if (resolved === null) {
+				workspace.writes.push({ path: requested, ok: false, detail: "outside the workspace" })
+				return { output: "ERROR: path is outside the workspace" }
+			}
+			try {
+				// P1-1: a missing parent directory must not block file creation.
+				ensureParentDirectory(resolved)
+				writeFileSync(resolved, String(input.content ?? ""), "utf8")
+			} catch (error) {
+				workspace.writes.push({ path: requested, ok: false, detail: (error as Error).message })
+				return { output: `ERROR: ${(error as Error).message}` }
+			}
+			workspace.writes.push({ path: relative(workspace.root, resolved), ok: true, detail: "written" })
 			return { output: `written: ${relative(workspace.root, resolved)}` }
+		},
+	})
+
+	// P1-1: an EXECUTABLE acceptance tool. The previous harness had none, so
+	// the model could not prove a change worked and the observation could not
+	// distinguish a plausible edit from a working one. The command runs with
+	// the workspace as its working directory and its output is returned.
+	//
+	// BOUNDARY (stated explicitly, not assumed): unlike the file tools, this
+	// tool is NOT confined to the workspace. It runs a shell command with the
+	// workspace as cwd, so the command can reach outside it. That is
+	// acceptable ONLY because this harness is a local, developer-invoked
+	// experiment that already executes the live model against the real
+	// provider, and the workspace is a disposable scratch copy. It is NOT
+	// acceptable for a shipped surface. Reuse of this harness must qualify
+	// this boundary before the harness is pointed at anything that matters.
+	const runTool = createTool({
+		name: "run_command",
+		description:
+			"Run a shell command in the workspace and return its output. Use it to verify a change " +
+			"executable (for example to run a test or a type check) instead of asserting that it works.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				command: { type: "string", description: "The shell command to run." },
+			},
+			required: ["command"],
+		},
+		execute: async (input: Record<string, unknown>) => {
+			const command = String(input.command ?? "")
+			try {
+				const result = spawnSync(command, {
+					cwd: workspace.root,
+					encoding: "utf8",
+					timeout: 120_000,
+					maxBuffer: 8 * 1024 * 1024,
+				})
+				const stdout = result.stdout ?? ""
+				const stderr = result.stderr ?? ""
+				return {
+					output: [
+						`exit: ${result.status ?? "signal"}`,
+						stdout.trim().length > 0 ? `stdout:\n${stdout.trim()}` : "stdout: (empty)",
+						stderr.trim().length > 0 ? `stderr:\n${stderr.trim()}` : "stderr: (empty)",
+					].join("\n"),
+				}
+			} catch (error) {
+				return { output: `ERROR: ${(error as Error).message}` }
+			}
 		},
 	})
 
@@ -168,7 +292,7 @@ function buildFileTools(workspace: Workspace) {
 		},
 	})
 
-	return [readTool, writeTool, listTool]
+	return [readTool, editTool, writeTool, runTool, listTool]
 }
 
 // ---------------------------------------------------------------------------
@@ -192,8 +316,44 @@ const FIXTURE_SOURCES = [
 	"apps/vscode/src/core/storage/utils/state-helpers.ts",
 ]
 
-function createWorkspace(): Workspace {
-	const root = mkdtempSync(join(OUT_DIR, "workspace-"))
+/** The workspace-relative paths the fixture sources are copied to. */
+const FIXTURE_WORKSPACE_PATHS = FIXTURE_SOURCES.map((relative) => relative.replace("apps/vscode/", ""))
+
+/**
+ * The PRODUCTION sources this harness actually executes.
+ *
+ * P2: the observation must be bound to the bytes that were executed. The
+ * extension bundle is hashed in the historical record, but the headless
+ * runtime never loaded it — it ran the source seam. These are the files
+ * whose bytes really were on the execution path.
+ */
+const EXECUTED_PRODUCTION_SOURCES = [
+	"apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts",
+	"apps/vscode/src/sdk/task-work-ledger/request-instruction.ts",
+	"apps/vscode/src/sdk/task-work-ledger/session-binding.ts",
+	"apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts",
+	"apps/vscode/src/dev/knowledge-affordance/ka01-harness-core.ts",
+]
+
+/**
+ * P1-2: create a SEPARATE workspace for a phase.
+ *
+ * The historical run gave both phases ONE workspace, so the decision the first
+ * phase wrote into `NOTES.md` was readable by the second phase. The durable
+ * checkpoint was therefore NOT the only cross-conversation channel, which
+ * limits the causal attribution the observation depends on.
+ *
+ * Each phase now gets its own directory with its OWN copy of the real
+ * sources. A file written by phase A is not reachable from phase B's
+ * workspace, so the ONLY channel that can carry phase A's established
+ * decision into phase B is the durable ledger checkpoint.
+ */
+function createPhaseWorkspace(phase: "A" | "B"): Workspace {
+	// The isolation itself is delegated to the offline-qualified core helper,
+	// so the property the observation depends on is covered by a test rather
+	// than asserted only in prose.
+	const isolated = createIsolatedPhaseWorkspace(OUT_DIR, mkdtempSync(join(OUT_DIR, `workspace-${phase}-`)))
+	const root = isolated.root
 	mkdirSync(join(root, "src", "shared", "storage"), { recursive: true })
 	mkdirSync(join(root, "src", "core", "storage", "utils"), { recursive: true })
 	for (const relative of FIXTURE_SOURCES) {
@@ -201,37 +361,49 @@ function createWorkspace(): Workspace {
 		const to = join(root, relative.replace("apps/vscode/", ""))
 		writeFileSync(to, readFileSync(from, "utf8"), "utf8")
 	}
-	writeFileSync(
-		join(root, "NOTES.md"),
-		[
-			"# ClineMM file-backed storage — working notes",
-			"",
-			"This workspace holds a copy of the ClineMM file-backed storage subsystem.",
-			"",
-			"## Obligation A",
-			"",
-			"Before any key can be added, establish WHERE a new global setting must be",
-			"declared in this subsystem and HOW it must be persisted, so that the answer",
-			"is reusable by later work. Name the concrete files and the concrete",
-			"declaration and persistence mechanisms, and record the decision so a later",
-			"reader can rely on it instead of re-deriving it.",
-			"",
-			"## Obligation B",
-			"",
-			"Add a new global boolean setting named `myNewGlobalFlag` (default `true`)",
-			"to this subsystem, following the established pattern exactly, so that it can",
-			"be read and written through the subsystem's own access path.",
-			"",
-			"## Verification",
-			"",
-			"After the change, write `notes/verification.md` recording: the files you",
-			"changed, the exact declaration and access path you used, and the concrete",
-			"evidence (file path plus line numbers) that the new setting is declared and",
-			"persisted through the established mechanism.",
-			"",
-		].join("\n"),
-		"utf8",
-	)
+	const notes =
+		phase === "A"
+			? [
+					"# ClineMM file-backed storage — working notes",
+					"",
+					"This workspace holds a copy of the ClineMM file-backed storage subsystem.",
+					"",
+					"## Obligation A",
+					"",
+					"Before any key can be added, establish WHERE a new global setting must be",
+					"declared in this subsystem and HOW it must be persisted, so that the answer",
+					"is reusable by later work. Name the concrete files and the concrete",
+					"declaration and persistence mechanisms, and record the decision so a later",
+					"reader can rely on it instead of re-deriving it.",
+					"",
+					"## Verification",
+					"",
+					"After the change, write `notes/verification.md` recording: the files you",
+					"changed, the exact declaration and access path you used, and the concrete",
+					"evidence (file path plus line numbers) that the new setting is declared and",
+					"persisted through the established mechanism.",
+					"",
+				]
+			: [
+					"# ClineMM file-backed storage — working notes",
+					"",
+					"This workspace holds a copy of the ClineMM file-backed storage subsystem.",
+					"",
+					"## Obligation B",
+					"",
+					"Add a new global boolean setting named `myNewGlobalFlag` (default `true`)",
+					"to this subsystem, following the established pattern exactly, so that it can",
+					"be read and written through the subsystem's own access path.",
+					"",
+					"## Verification",
+					"",
+					"After the change, write `notes/verification.md` recording: the files you",
+					"changed, the exact declaration and access path you used, and the concrete",
+					"evidence (file path plus line numbers) that the new setting is declared and",
+					"persisted through the established mechanism.",
+					"",
+				]
+	writeFileSync(join(root, "NOTES.md"), notes.join("\n"), "utf8")
 	return { root, reads: [], writes: [] }
 }
 
@@ -246,7 +418,7 @@ interface LedgerSetup {
 		: NonNullable<Awaited<ReturnType<typeof openTaskWorkLedgerForSession>>>["coordinator"]
 }
 
-async function openLedger(workspaceRoot: string, sessionsDir: string, sessionId: string): Promise<LedgerSetup> {
+async function openLedger(workspaceRoots: readonly string[], sessionsDir: string, sessionId: string): Promise<LedgerSetup> {
 	const binding = await openTaskWorkLedgerForSession({
 		enabled: true,
 		sessionId,
@@ -256,7 +428,11 @@ async function openLedger(workspaceRoot: string, sessionsDir: string, sessionId:
 		roundLimit: 40,
 		sessionsDir,
 		store: new SidecarTWLSnapshotStore(sessionsDir),
-		workspaceRoots: [workspaceRoot],
+		// P1-2: BOTH phase roots are authorized for observation, so a
+		// checkpoint's evidence references can name a file in either phase's
+		// own workspace. This is an OBSERVATION authority over two DISJOINT
+		// directories; it does not merge them.
+		workspaceRoots: [...workspaceRoots],
 		completionPolicy: "semantic_attestation_authorized",
 		rootAssurance: "semantic_attestation",
 		items: [
@@ -387,7 +563,10 @@ async function runPhase(input: {
 		model: input.model,
 		tools,
 		systemPrompt:
-			"You are an engineer working in a workspace. Read the workspace before deciding anything, and record what you establish in the task-work ledger as you go.",
+			"You are an engineer working in a workspace. Read the workspace before deciding anything, " +
+			"make targeted edits with edit_file rather than rewriting whole files, verify your work " +
+			"executable with run_command instead of asserting that it works, and record what you " +
+			"establish in the task-work ledger as you go.",
 		sessionId: input.sessionId,
 		maxIterations: MAX_ITERATIONS,
 		toolPolicies: {
@@ -476,6 +655,15 @@ async function main(): Promise<void> {
 
 	const measurements = newMeasurements()
 
+	// P1-3: the ceiling is enforced at the ADMISSION boundary — the fetch the
+	// provider gateway actually uses. A request beyond the limit is refused
+	// BEFORE it is dispatched, so it never leaves the process. The wire
+	// observer below is DIAGNOSTIC ONLY: it observes what was admitted and
+	// never gates anything. (The previous implementation threw from this
+	// observer, which has no admission authority and was therefore never
+	// proven to reject.)
+	const ceiling = createProviderRequestCeiling(PROVIDER_REQUEST_CEILING)
+
 	// The REAL allowlisted wire-observation seam. It reports the SERIALIZED
 	// native effort and the effective output ceiling the provider received.
 	const unregister = registerModelBehaviorWireReasoningObserver((observation) => {
@@ -490,14 +678,11 @@ async function main(): Promise<void> {
 			wireOutputConfigEffort: observation.wireOutputConfigEffort,
 			wireOutputTokenLimit: observation.wireOutputTokenLimit,
 		})
-		if (measurements.providerAttempts > PROVIDER_REQUEST_CEILING) {
-			measurements.ceilingBreached = true
-			throw new Error(`provider-request ceiling exceeded (${PROVIDER_REQUEST_CEILING})`)
-		}
 	})
 
 	const gateway = createGateway({
 		providerConfigs: [{ providerId: PROVIDER_ID, apiKey, baseUrl: BASE_URL }],
+		fetch: ceiling.fetch,
 	})
 	// The REAL MiniMax-M3.1-Flash route at REAL low effort.
 	const model = gateway.createAgentModel(
@@ -505,32 +690,56 @@ async function main(): Promise<void> {
 		{ reasoning: { enabled: true, effort: "low" } },
 	)
 
-	// A FRESH workspace and a FRESH ledger identity for this run.
-	const workspace = createWorkspace()
+	// P1-2: a FRESH, ISOLATED workspace per phase and a FRESH ledger identity
+	// for this run. The two phases share the DURABLE LEDGER (the checkpoint
+	// channel) and nothing else: no shared directory, so no file written by
+	// phase A is readable by phase B.
+	const workspaceA = createPhaseWorkspace("A")
+	const workspaceB = createPhaseWorkspace("B")
 	const sessionsDir = join(OUT_DIR, "sessions")
 	mkdirSync(sessionsDir, { recursive: true })
 	const sessionId = `ka01-dogfood-${Date.now()}`
-	const ledger = await openLedger(workspace.root, sessionsDir, sessionId)
+	const ledger = await openLedger([workspaceA.root, workspaceB.root], sessionsDir, sessionId)
 
 	try {
 		const phaseA = await runPhase({
 			phase: "A",
 			prompt: PHASE_A_PROMPT,
 			model,
-			workspace,
+			workspace: workspaceA,
 			ledger,
 			measurements,
 			sessionId,
 		})
-		const phaseB = await runPhase({
-			phase: "B",
-			prompt: PHASE_B_PROMPT,
-			model,
-			workspace,
-			ledger,
-			measurements,
-			sessionId,
-		})
+		// P1-1: Phase B is GATED on Phase A's obligation actually being
+		// settled. The historical harness began Phase B regardless, so a
+		// Phase B that started from an unfinished Phase A was
+		// indistinguishable from one that started from a finished Phase A.
+		const phaseAItemState = ledgerItemState(ledger.coordinator.model(), ITEM_A)
+		const phaseBGate = {
+			predecessorItemId: ITEM_A,
+			predecessorState: phaseAItemState,
+			settled: isLedgerItemSettled(phaseAItemState ?? undefined),
+		}
+		const phaseB = phaseBGate.settled
+			? await runPhase({
+					phase: "B",
+					prompt: PHASE_B_PROMPT,
+					model,
+					workspace: workspaceB,
+					ledger,
+					measurements,
+					sessionId,
+				})
+			: {
+					phase: "B",
+					elapsedMs: 0,
+					iterations: 0,
+					status: "skipped: the predecessor obligation was not settled",
+					outputText: "",
+					reasoningTokens: null,
+					reasoningUsageMissing: true,
+				}
 
 		const durable = new SidecarTWLSnapshotStore(sessionsDir).read(sessionId)
 		const report = {
@@ -539,12 +748,41 @@ async function main(): Promise<void> {
 			evidenceClass: "LIVE_OBSERVATION / DESCRIPTIVE (not a controlled comparison)",
 			route: { providerId: PROVIDER_ID, modelId: MODEL_ID, reasoningEffort: "low", baseUrl: BASE_URL },
 			sourceHead: process.env.KA01_SOURCE_HEAD ?? "unknown",
-			workspaceRoot: workspace.root,
+			// P1-2: the phase workspaces are DISTINCT. The durable ledger
+			// checkpoint is the only channel that can carry phase A's
+			// established decision into phase B.
+			phaseWorkspaces: {
+				phaseA: workspaceA.root,
+				phaseB: workspaceB.root,
+				isolated: workspaceA.root !== workspaceB.root,
+				sharedChannel: "durable task-work-ledger checkpoint only",
+			},
 			sessionId,
 			phases: [phaseA, phaseB],
+			// P1-1: the gate that decided whether Phase B ran at all.
+			phaseBGate,
+			// P2: bind the observation to the bytes that were ACTUALLY
+			// EXECUTED, not to a template and not to a packaged bundle the
+			// headless runtime never loaded.
+			executedBytes: {
+				productionSources: digestExecutedFiles(REPO_ROOT, EXECUTED_PRODUCTION_SOURCES),
+				phaseAWorkspace: digestExecutedFiles(workspaceA.root, FIXTURE_WORKSPACE_PATHS),
+				phaseBWorkspace: digestExecutedFiles(workspaceB.root, FIXTURE_WORKSPACE_PATHS),
+				note:
+					"the extension bundle is NOT part of this binding: the headless runtime executed the " +
+					"source seam and never loaded the bundle",
+			},
 			measurements,
-			reads: workspace.reads.length,
-			writes: workspace.writes,
+			reads: {
+				phaseA: workspaceA.reads.length,
+				phaseB: workspaceB.reads.length,
+				attempts: [...workspaceA.reads, ...workspaceB.reads],
+			},
+			writes: {
+				phaseA: workspaceA.writes.length,
+				phaseB: workspaceB.writes.length,
+				attempts: [...workspaceA.writes, ...workspaceB.writes],
+			},
 			durableLedger: Object.fromEntries(
 				(durable?.items ?? []).map((item) => [
 					item.itemId,
@@ -558,6 +796,15 @@ async function main(): Promise<void> {
 				]),
 			),
 			providerRequestCeiling: PROVIDER_REQUEST_CEILING,
+			// P1-3: the ceiling's ADMISSION counters, observed at the fetch the
+			// provider gateway actually uses. `admitted` is what left the
+			// process; `refused` is what the boundary rejected before dispatch.
+			providerRequestAdmission: {
+				admitted: ceiling.admitted(),
+				refused: ceiling.refused(),
+				breached: ceiling.breached(),
+				enforcedAt: "provider-gateway fetch (admission boundary)",
+			},
 		}
 		writeFileSync(join(OUT_DIR, "observation.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8")
 		console.log(JSON.stringify(report, null, 2))

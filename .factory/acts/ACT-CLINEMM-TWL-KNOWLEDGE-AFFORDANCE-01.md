@@ -197,9 +197,13 @@ copied into a fresh scratch workspace: add a new global setting to the
 file-backed storage subsystem. Obligation A establishes WHERE the setting must
 be declared and HOW it must be persisted; Obligation B applies that decision.
 The two obligations ran as SEPARATE conversations over the SAME durable ledger,
-so the second conversation had NO conversation memory of the first: the durable
-checkpoint was the only channel that could carry the established decision
-across.
+so the second conversation had NO conversation memory of the first. The durable
+checkpoint was INTENDED to be the only channel that could carry the established
+decision across; the review found that the shared scratch workspace was a
+SECOND such channel, because the first phase wrote its decision into
+`NOTES.md` and the second phase could read it there. The checkpoint adoption
+observation stands; the EXCLUSIVITY of the channel does not. See the correction
+note below.
 
 **The prompts prescribed NO checkpoint call.** They named the engineering task
 and the work item, and mentioned neither checkpoints nor ledger operations nor
@@ -210,7 +214,9 @@ the model-visible tool description alone.
 workspace: every path is resolved and must land inside the workspace root both
 lexically (blocking `..` traversal) and by REAL path (blocking a symlink
 escape). The run used a fresh workspace, a fresh sessions directory and a fresh
-ledger identity, and an enforced outbound provider-request ceiling.
+ledger identity, and an outbound provider-request ceiling of 40 that was NOT
+breached. See the correction note below for what that ceiling did and did not
+enforce.
 
 ### Observations
 
@@ -301,3 +307,59 @@ rule.
   correctness is UNPROVEN by this observation (both phases hit the iteration
   ceiling and the harness's whole-file overwrite lost content in a way that is
   a harness artifact, not a production claim).
+
+## §14.1 — Correction note (Factory causal reviewer — P1/P2 harness hygiene)
+
+A causal review of the W3 observation found defects in the HARNESS and in this
+document's claims about it. The production change (the corrected
+model-visible advertisement) is UNAFFECTED: it is the same one-line description
+correction, and every W2 qualification still holds. What follows corrects the
+W3 record and the harness.
+
+**The observation record is the historical record and is NOT modified.**
+`.factory/evidence/ACT-CLINEMM-TWL-KNOWLEDGE-AFFORDANCE-01/w3-dogfood-observation.json`
+still describes the run as it happened. The corrections below change the
+harness that produced it, and the CLAIMS made about it; they never rewrite
+what was observed.
+
+**P1-1 — the harness distorted model behaviour.** It offered only a whole-file
+overwrite (a 673-line file became 140 lines), a missing parent directory could
+block file creation, there was no executable acceptance tool, the system
+prompt and tool inventory were simplified, and Phase B began regardless of
+Phase A's completion status. It also recorded only SUCCESSFUL file
+operations, so the 38 read calls appeared as 23 reads and the 10 write calls
+as 5 writes. The harness now provides a targeted `edit_file` that refuses an
+absent or ambiguous target, creates missing parents, exposes `run_command`
+for executable acceptance, gates Phase B on the predecessor item actually
+being SETTLED, and records every attempt with its outcome.
+
+**P1-2 — the checkpoint was NOT the exclusive cross-conversation channel.**
+Both phases shared one workspace and the first phase wrote its decision into
+`NOTES.md`, so the second phase could read the decision there. The phases now
+run in DISJOINT workspace directories, which restores the durable checkpoint
+as the only channel. The OBSERVED checkpoint adoption stands; the EXCLUSIVITY
+claim did not, and is corrected in the body above.
+
+**P1-3 — the provider-request ceiling had no admission authority.** It was
+enforced by throwing from the DIAGNOSTIC wire observer, which only observes.
+The historical run made 36 requests against a limit of 40 and therefore never
+reached the boundary, so the rejection was never exercised. The ceiling is now
+enforced at the ADMISSION boundary — the fetch the provider gateway actually
+uses — and the (limit+1)-th request is refused BEFORE dispatch. The refusal is
+proven offline, with no provider request and no network.
+
+**P2 — the remaining hygiene findings.**
+
+| Finding | Disposition |
+| --- | --- |
+| Historical git-blob test silently returns if the blob is unavailable | FIXED. The differential now FAILS LOUDLY, naming the blob and the remedy, instead of reporting a pass while asserting nothing. |
+| Extension bundle hashed but not exercised by the headless runtime | CORRECTED. The observation is now bound to the bytes that were EXECUTED (the production sources on the execution path and the retained per-phase workspace bytes). The extension bundle is explicitly NOT part of that binding, because the headless runtime never loaded it. |
+| Historical fixture integrity checked against templates, not retained executed workspace bytes | FIXED. The digests are taken of the bytes on disk in each phase's workspace, so a workspace that diverged from the template no longer satisfies the template's digest. An absent file is recorded as evidence rather than throwing. |
+| One EOF whitespace diagnostic | NOT REPRODUCIBLE. Every file in the ACT's scope (this document, the observation record, and the harness) has no trailing whitespace and ends with a newline. |
+| Invalid Leamas gate summary | EXISTING UNRELATED BACKLOG. `.factory/gate-summary.json` belongs to `ACT-CLINEMM-SEATBELT-SSH-AGENT-AUTHORITY-IMPLEMENTATION01`, reports `source_status: valid` with no warning codes, and `leamas ledger validate` PASSES. Regenerating another ACT's canonical gate record is outside this ACT's scope and is not attempted. |
+
+**Scope freeze.** This correction changes the EXPERIMENTAL HARNESS and the
+claims made about one observation. It changes NO production behaviour, NO
+tool schema, NO persisted field, NO Elm transition, NO scheduling rule and NO
+model-visible description. The corrected advertisement — the actual production
+delta — is unchanged and remains the only production change.

@@ -568,14 +568,29 @@ describe("KA-01 — knowledge affordance is discoverable and remains optional", 
 				stdio: ["ignore", "pipe", "ignore"],
 			})
 		} catch {
-			// A checkout without the historical object cannot establish the
-			// differential; the live assertions still hold.
 			return null
 		}
 	}
 
+	/**
+	 * P2: the PRE-CORRECTION differential must FAIL LOUDLY when the historical
+	 * object is unavailable, not silently return.
+	 *
+	 * The previous implementation returned early, so a checkout without the
+	 * blob reported the differential as PASSED while asserting NOTHING. That
+	 * is a silent pass: the differential simply disappeared from the report
+	 * and nobody could tell it had not run. A missing historical object is a
+	 * broken precondition for THIS test, so it is now an explicit failure
+	 * naming the blob and the remedy (a full-history checkout).
+	 */
 	it("W2-1 the PRE-CORRECTION advertisement omitted the supported checkpoint fields", () => {
 		const source = preCorrectionSource()
+		expect(
+			source,
+			`the PRE-CORRECTION blob ${PRE_CORRECTION_BLOB} must be available to establish the ` +
+				"differential; check out the full history (git fetch --unshallow) — this test refuses " +
+				"to pass silently without it",
+		).not.toBeNull()
 		if (source === null) return
 		// The original clause named ONLY the three required arguments.
 		expect(source).toContain(
