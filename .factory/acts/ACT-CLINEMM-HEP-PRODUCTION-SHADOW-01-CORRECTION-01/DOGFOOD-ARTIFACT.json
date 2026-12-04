@@ -1,0 +1,57 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01",
+  "workItem": "W4 exact-head dogfood VSIX and artifact identity",
+  "DOGFOOD_SOURCE_HEAD": "b6c55deedb0a71a879f60313b1f5f3c90c42c190",
+  "version": "4.1.26",
+  "dogfoodVersion": "4.1.26-b6c55deed",
+  "artifact": "dist/dogfood/clinemm-4.1.26-b6c55deed.vsix",
+  "bytes": 49724739,
+  "sha256": "a58e2fd7b20fb4f2770b126fa9d6692d962a39f9d24a3719e9c075f50098c216",
+  "build": {
+    "builder": "scripts/build-dogfood-vsix.py (canonical dogfood builder)",
+    "skipTypecheck": false,
+    "isolatedBuild": "detached worktree at exact HEAD",
+    "elmVersion": "0.19.2",
+    "elmBin": "/opt/homebrew/bin/elm",
+    "published": false
+  },
+  "supersedes": {
+    "dogfoodVersion": "4.1.26-ef71c99ac",
+    "artifact": "dist/dogfood/clinemm-4.1.26-ef71c99ac.vsix",
+    "bytes": 50329095,
+    "sha256": "283ec966a02eff26cfd8866db299317a62b76df4a1c995ce6fff28a2dc469869",
+    "sourceHead": "ef71c99ac2160ba8891396c888005bc1dcdf92f2",
+    "reason": "the predecessor artifact predates the W1-W3 corrections: the observation identity was not captured at the observation boundary, the packaged approval was minted from arbitrary current bytes, the shadow installation was never released, the evaluation preflight ran inline on the production path and the timeout/cancellation classes were not typed. This artifact carries the corrected production wiring."
+  },
+  "packagedShadowAssets": {
+    "location": "extension/dist/runtime-assets/hep-compaction-shadow/",
+    "contents": [
+      "worker.mjs",
+      "schemas.json",
+      "policies/compaction-shadow-v1.cel",
+      "policies/compaction-shadow-v1.admission.json",
+      "registry/compaction-shadow-v1.admission.json",
+      "node_modules/@marcbachmann/cel-js/**"
+    ]
+  },
+  "packagedSubjectBinding": {
+    "note": "The packaged admission binds the OPERATOR-APPROVED subject, not arbitrary current bytes. Verified against the EXTRACTED artifact.",
+    "packagedPolicySha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+    "approvedSubjectManifestSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+    "packagedAdmissionBindsSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+    "allThreeAgree": true,
+    "evaluatorClosureDigestMatchesManifest": true,
+    "hookContractMatchesManifest": true,
+    "verificationDomainMatchesManifest": true,
+    "invariantContractMatchesManifest": true
+  },
+  "extractedArtifactWitnesses": {
+    "source": ".factory/acts/ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01/PACKAGED-ARTEFACT-WITNESSES.json",
+    "summary": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "note": "The five witnesses were run against the EXTRACTED dogfood VSIX, not against the source tree."
+  }
+}

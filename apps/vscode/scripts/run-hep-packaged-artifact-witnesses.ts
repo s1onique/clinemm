@@ -160,6 +160,18 @@ const main = async () => {
 			publishHepCompactionShadowReceipt(receipt)
 		},
 		env: { CLINEMM_EXPERIMENTAL_HEP_SHADOW: "1" },
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+		// authoritative TASK and EPOCH identities, resolved exactly as the
+		// production session host resolves them.
+		//
+		// The predecessor shadow reported an observation without them, which
+		// the correction now refuses: an observation that cannot be
+		// attributed is reported as SHADOW_UNATTRIBUTABLE and is NOT
+		// evaluated, because the host's scoped invocation is keyed by the
+		// task. The witness therefore supplies the same identities the
+		// production wiring supplies.
+		taskIdProvider: () => "w6-packaged-task",
+		epochProvider: () => 1,
 	})
 	{
 		const ok = installation !== undefined

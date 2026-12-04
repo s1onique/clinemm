@@ -1,0 +1,80 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W6 packaged artefact witnesses",
+  "summary": {
+    "total": 5,
+    "pass": 5,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W6-A",
+      "property": "the packaged asset directory resolves every packaged artefact, including the CEL implementation",
+      "status": "PASS",
+      "boundary": "the packaged asset directory",
+      "evidence": "the packaged worker, schema, policy, approval record and CEL implementation are present where the extension activation looks for them",
+      "detail": {
+        "extensionRoot": "/tmp/vsix-extract/extension",
+        "resolved": true,
+        "required": {
+          "worker": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
+          "schema": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/schemas.json",
+          "policy": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
+          "approval": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
+          "registry": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/registry",
+          "cel": "/tmp/vsix-extract/extension/dist/runtime-assets/hep-compaction-shadow/node_modules/@marcbachmann/cel-js/package.json"
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "W6-D",
+      "property": "the packaged operator approval admits the packaged policy bytes",
+      "status": "PASS",
+      "boundary": "the packaged approval record",
+      "evidence": "the approval record is APPROVED and its policy digest matches the packaged policy bytes",
+      "detail": {
+        "approvalState": "approved",
+        "recordedPolicySha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+        "actualPolicySha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+        "ok": true
+      }
+    },
+    {
+      "id": "W6-B",
+      "property": "the packaged worker is installed from the packaged assets and the shadow is armed",
+      "status": "PASS",
+      "boundary": "the packaged evaluator child",
+      "evidence": "the shadow was installed from the packaged assets, so the packaged worker and its packaged CEL closure are the ones that will run",
+      "detail": {
+        "installed": true
+      }
+    },
+    {
+      "id": "W6-C",
+      "property": "the packaged worker evaluates the packaged policy in a separate process and returns a real candidate",
+      "status": "PASS",
+      "boundary": "the packaged evaluator child",
+      "evidence": "the packaged worker compiled and evaluated the packaged policy against the packaged schema, and the candidate is the policy's own answer",
+      "detail": {
+        "candidate": "COMPACT",
+        "disposition": "SHADOW_DISAGREEMENT",
+        "incumbent": "NO_COMPACT",
+        "ok": true
+      }
+    },
+    {
+      "id": "W6-E",
+      "property": "the evaluator closure digest recomputed from the packaged assets equals the digest the packaged approval was minted against",
+      "status": "PASS",
+      "boundary": "the packaged approval record",
+      "evidence": "the closure recomputed from the packaged assets is the closure the operator approved",
+      "detail": {
+        "recorded": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+        "live": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+        "implementation": "@marcbachmann/cel-js@8.0.0",
+        "ok": true
+      }
+    }
+  ]
+}
