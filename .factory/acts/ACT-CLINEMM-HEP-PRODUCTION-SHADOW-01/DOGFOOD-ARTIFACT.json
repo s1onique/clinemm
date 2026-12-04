@@ -1,18 +1,27 @@
 {
   "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
   "workItem": "W6 exact-head dogfood VSIX packaging and artifact identity",
-  "DOGFOOD_SOURCE_HEAD": "25c2da8d9056dd1cc379bdb3111f4a7707be73a1",
+  "DOGFOOD_SOURCE_HEAD": "ef71c99ac2160ba8891396c888005bc1dcdf92f2",
   "version": "4.1.26",
-  "dogfoodVersion": "4.1.26-25c2da8d9",
-  "artifact": "dist/dogfood/clinemm-4.1.26-25c2da8d9.vsix",
-  "bytes": 50328748,
-  "sha256": "4eba115b821c579766b48f25e5860ab7c1fd521f4cc6c737a2deb9ee3329c370",
+  "dogfoodVersion": "4.1.26-ef71c99ac",
+  "artifact": "dist/dogfood/clinemm-4.1.26-ef71c99ac.vsix",
+  "bytes": 50329095,
+  "sha256": "283ec966a02eff26cfd8866db299317a62b76df4a1c995ce6fff28a2dc469869",
   "build": {
     "builder": "scripts/build-dogfood-vsix.py (canonical dogfood builder)",
     "skipTypecheck": false,
     "isolatedBuild": "detached worktree at exact HEAD",
     "elmVersion": "0.19.2",
+    "elmBin": "/opt/homebrew/bin/elm",
     "published": false
+  },
+  "supersedes": {
+    "dogfoodVersion": "4.1.26-25c2da8d9",
+    "artifact": "dist/dogfood/clinemm-4.1.26-25c2da8d9.vsix",
+    "bytes": 50328748,
+    "sha256": "4eba115b821c579766b48f25e5860ab7c1fd521f4cc6c737a2deb9ee3329c370",
+    "sourceHead": "25c2da8d9056dd1cc379bdb3111f4a7707be73a1",
+    "reason": "the W6 build preceded the W7 witness-suite edits. The shipped-code paths (apps/vscode/src, sdk, apps/vscode/elm, apps/vscode/webview-ui) are byte-identical between 25c2da8d9 and ef71c99ac; the intervening commits touch only .factory evidence, the witness scripts and the new installed-bundle harness, none of which is packaged into the extension. The artifact was nevertheless REBUILT at the exact HEAD so that the recorded source head is the head that was actually qualified."
   },
   "packagedShadowAssets": {
     "location": "extension/dist/runtime-assets/hep-compaction-shadow/",
