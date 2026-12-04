@@ -154,3 +154,137 @@ observation store) and ONE approved shared cache:
 
 Receipt: `evidence/w3-cache-reuse-receipt.json`; the driver is retained as an
 executable witness at `evidence/w3-cache-reuse-qualification.ts`.
+
+---
+
+# BOUNDED CONTINUATION (F1 + F2) — appended report
+
+## C1. Terminal disposition (UNCHANGED)
+
+**`SOURCE_READY_LIVE_PENDING`.** The source, its witnesses and the packaged artifact are
+corrected and verified, but kernel-enforced Seatbelt denial/success and the GUI-hosted
+operator dogfood remain unobservable on this substrate
+(`/usr/bin/sandbox-exec: sandbox_apply: Operation not permitted`; the GUI host does not
+start). The live obligation is CONSERVED, not discharged. Everything in §1-§8 above is
+preserved unchanged.
+
+## C2. Continuation source and artifact identity
+
+| Field | Value |
+|---|---|
+| HEAD | `a3021f5434d0947c1e6d23d5931de6e9fd378249` |
+| TREE | `bf3eb43280773108bd14bb9b0d0dcde3e03e8c78` |
+| Subject | `fix(sandbox): positive cache authorization and observation conservation (CORRECTION01 continuation)` |
+| Worktree at packaging | clean (no source change between commit and packaging) |
+| VSIX | `dist/clinemm-corr01-cont2.vsix` |
+| VSIX_SIZE_BYTES | `50314064` |
+| VSIX_SHA256 | `684a0a6f65e2dcc014f500eef10dc14067e4253ecabebb7205908400d5317539` |
+| Receipt | `evidence/w4-continuation-vsix-receipt.json` |
+
+Marker counts inside the shipped bundle: `rejected-contains-protected-descendant` = **0**
+(the scan-derived authorization input is GONE), `rejected-protected-credential-location` = 1,
+`rejected-cache-root-identity-changed` = 1, `evictedReceiptCount` = 1, `beginTask` = 1.
+The predecessor receipt's count of 1 for `rejected-contains-protected-descendant` describes
+the SUPERSEDED artifact and is not a property of this one.
+
+## C3. F0 — Reconciliation before mutation
+
+The only unreconciled tracked modification at entry was an INCOHERENT PARTIAL EDIT of
+`sdk/packages/core/src/runtime/sandbox/toolchain-cache-roots.ts` (worktree sha256
+`ee1d15a9…`): the scan body had been deleted, its doc comment truncated mid-sentence
+(`That scan/**`), and the call site left in place, so the file could not compile. Its
+88-line diff was captured and the file RESTORED to HEAD (sha256 `08db8263…`), because a
+half-edit is not the intended repair. The TWO documented test-generated tracked
+modifications are the adversarial witness files named in §4 —
+`seatbelt-toolchain-cache-boundary.test.ts` (S07 replaced) and
+`seatbelt-toolchain-cache-authority02.test.ts` (added) — and they were already reconciled
+by commit `5a172525a`, matching HEAD byte-for-byte. Executable confirmation that no
+further reconciliation was owed: the five targeted suites ran 53/53 and produced no
+tracked modification. Record: `evidence/f0-reconciliation.json`.
+
+## C4. F1 (P0) — positive cache authorization
+
+The bounded protected-descendant scan was found to FAIL OPEN in four independent ways
+(depth exhaustion, entry-budget exhaustion, unreadable directories, stale memoization):
+authorization was a function of incidental subtree content. RED witnesses were obtained
+against the REAL resolver and the REAL profile generator (5 failed | 5 passed, exit=1;
+`evidence/f1-red-witness-output.txt`), then the scan was REMOVED FROM THE AUTHORIZATION
+DECISION — not replaced by an unbounded walk; the module now performs no directory
+enumeration at all.
+
+Authorization is POSITIVE: a root is authorized because it is a dedicated standard root
+(constructed from the trusted home by this module) or a trusted host-configured root
+declared in the trusted host environment. Absence of a scan finding is never
+authorization. Explicit protected-path exclusions are PRESERVED and static (not absolute,
+path traversal, home-or-home-ancestor, filesystem root, root IS/traverses a protected
+credential location).
+
+The deleted scan was also REDUNDANT for real credential stores: every real credential
+location is a FIXED home-relative path, so any root that could CONTAIN one is necessarily
+the home directory or an ancestor of it and is already refused as
+`rejected-home-or-home-ancestor` — asserted by a dedicated witness.
+
+Preserved: the sticky canonical-identity registry (`rejected-cache-root-identity-changed`,
+symlink-retarget refusal), the corrected FULL GOMODCACHE grant, the Go download-cache
+grant, every standard root, and the profile generator itself (untouched — network rules,
+readonlyRoots denies, createOnlyRoots and read rules are byte-identical).
+
+The consumed witness `C3: a cache root containing protected descendants is rejected` was
+REFINED (not dropped) to the corrected contract, with its rationale at the witness.
+GREEN: 65/65 (`evidence/f1-green-witness-output.txt`).
+
+## C5. F2 (P1) — observation conservation
+
+Five defects, each witnessed RED then GREEN at the production seams (11 failed | 5 passed
+→ 38/38; `evidence/f2-red-witness-output.txt`, `evidence/f2-green-witness-output.txt`):
+
+| # | Defect | Repair |
+|---|---|---|
+| O1 | the structured capture path's retained set was DISCARDED at the call site, so a structured denial reached the completion report but never the Flight Recorder | one private `retain()` boundary in the host runtime; both paths forward exactly the newly retained observations through one `permissionObservationForwarder(metadata)` |
+| O2 | `EACCES`/`EPERM` named the HOST as the responsible authority from the errno alone (Seatbelt surfaces a sandbox denial as `EPERM`) | the authority is the honest `unknown`; `EROFS` stays `read_only_filesystem`; an authority is claimed only from caller-supplied structured evidence |
+| O3 | receipt eviction incremented the OMISSION counter and destroyed de-duplication memory, so a replayed receipt could duplicate an observation | per-task `retainedIdentities` is the deduplication authority, independent of the bounded receipt map; `evictedReceiptCount` is its own fact; `coverageFor` reports `partial` for it separately |
+| O4 | a late delivery RESURRECTED a cleared task's state | `clearTask` RETIRES the task; every capture path refuses a retired task before touching any counter; only the authorized lifecycle `beginTask()` re-opens it |
+| O5 | coverage could over-claim | `unavailable` / `partial` / `available` stay EXPLICIT, including for dropped output, omitted observations and evicted receipts |
+
+The consumed witness `W2 D8` was REFINED to the corrected errno contract plus a positive
+`EROFS` witness. No new telemetry subsystem: the store is the same in-process, task-scoped
+structure, and cross-process-restart recovery remains an EXPLICIT LIMITATION (R11).
+
+## C6. Gates (executed)
+
+| Gate | Result |
+|---|---|
+| F1 witnesses (6 files) | **65/65**, exit=0 |
+| F2 witnesses (3 files) | **38/38**, exit=0 |
+| core `tsc -p tsconfig.dev.json --noEmit` | ZERO diagnostics in `runtime/sandbox` and in every ACT-owned file |
+| apps/vscode `tsc -p tsconfig.json --noEmit` | ZERO diagnostics for every ACT-owned file (this gate first CAUGHT stale SDK dist types — hence the SDK rebuild) |
+| `bun run build:sdk` | **exit=0** |
+| `bun run build:webview` | **exit=0** (13.68 s) |
+| `bun esbuild.mjs --production` | **exit=0**, 0 ERROR lines, `dist/extension.js` 27,069,129 bytes |
+| `vitest run src/runtime/sandbox` | 214 passed, 34 skipped, **7 failed — ALL pre-existing** |
+
+The 7 failures are substrate/availability/ssh-agent/host-helper/temp-cleanup tests, none in
+toolchain-cache. PROVEN not caused by this ACT: stashing ONLY
+`toolchain-cache-roots.ts` and re-running the same four files gave 6 failed | 27 passed;
+restoring the stash and re-running the SAME four files gave the identical 6 failed | 27
+passed. The change contributes ZERO failures.
+
+Three build blockers were PRE-EXISTING incomplete-install damage, repaired with NO
+manifest/lockfile/source change: the locked-and-declared `@marcbachmann/cel-js@8.0.0`
+restored from the local bun cache (`bun.lock` byte-unchanged), the missing
+`apps/vscode/node_modules/@cline/policy-host` workspace symlink recreated, and a
+bun-backed `npm` shim used only because `vsce` shells out to `npm run vscode:prepublish`
+while this host has no npm (`bun install` itself is refused by a host EPERM).
+
+## C7. Scope discipline
+
+No npm/Bun/Go cache-reuse experiment was repeated (the §6 receipt stands). No new telemetry
+subsystem. No HEP activation (the HEP shadow asset was only BUILT, which the production
+bundle already requires; the rendered profile still carries no HEP reference). No sandbox
+redesign. No cache cleanup. No unrelated refactoring. **No push.**
+
+## C8. Conserved obligation
+
+Kernel-enforced Seatbelt denial/success and the GUI-hosted completion footer remain PENDING
+for an operator on a substrate that supports both. This continuation does NOT discharge
+them and makes no claim of live qualification.

@@ -1,0 +1,38 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "workItem": "CONTINUATION-VSIX",
+  "generatedAt": "2026-04-12T00:00:00.000Z",
+  "sourceIdentity": {
+    "head": "a3021f5434d0947c1e6d23d5931de6e9fd378249",
+    "tree": "bf3eb43280773108bd14bb9b0d0dcde3e03e8c78",
+    "commitSubject": "fix(sandbox): positive cache authorization and observation conservation (CORRECTION01 continuation)",
+    "worktreeAtPackaging": "clean (git status --porcelain empty) — no source file changed between the commit and the packaging run",
+    "note": "A pre-commit lint-staged/biome pass reformatted staged files with semicolons:as-needed; the F1 witness suite was re-run AFTER that formatting and still passed 65/65."
+  },
+  "installedArtifact": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/dist/clinemm-corr01-cont2.vsix",
+    "byteSize": 50314064,
+    "sha256": "684a0a6f65e2dcc014f500eef10dc14067e4253ecabebb7205908400d5317539",
+    "fileCount": 389,
+    "packagingCommand": "cd apps/vscode && PATH=<bun-npm-shim>:$PATH bun x @vscode/vsce package --no-dependencies --out ../../dist/clinemm-corr01-cont2.vsix",
+    "boundToSourceHead": "a3021f5434d0947c1e6d23d5931de6e9fd378249",
+    "prepublishScript": "bun run package (invoked by vsce as `npm run vscode:prepublish`; `npm` is absent in this bun-tooled host, so a shim forwarding to bun was used — no manifest or source change)"
+  },
+  "markerChecks": {
+    "note": "Counted with `unzip -p <vsix> extension/dist/extension.js | grep -c <marker>`.",
+    "rejected-contains-protected-descendant": 0,
+    "rejected-protected-credential-location": 1,
+    "rejected-cache-root-identity-changed": 1,
+    "evictedReceiptCount": 1,
+    "beginTask": 1
+  },
+  "markerInterpretation": {
+    "rejected-contains-protected-descendant": "0 is the EXPECTED value for the corrected artifact: the scan-derived diagnostic was removed from the authorization decision. The predecessor receipt's count of 1 for this string describes the SUPERSEDED VSIX and must not be read as a property of this artifact.",
+    "rejected-protected-credential-location": "the explicit protected-path exclusion is still present (preserved, not removed)",
+    "rejected-cache-root-identity-changed": "the sticky canonical-identity / symlink-retarget refusal is preserved",
+    "evictedReceiptCount": "the separated receipt-eviction accounting shipped",
+    "beginTask": "the authorized task lifecycle that re-opens a cleared task shipped"
+  },
+  "terminalDisposition": "SOURCE_READY_LIVE_PENDING",
+  "retainedObligation": "Kernel-enforced Seatbelt denial/success and GUI-hosted operator dogfood remain unobservable on this substrate (/usr/bin/sandbox-exec: sandbox_apply Operation not permitted; the GUI host does not start). The live obligation is conserved, NOT discharged."
+}
