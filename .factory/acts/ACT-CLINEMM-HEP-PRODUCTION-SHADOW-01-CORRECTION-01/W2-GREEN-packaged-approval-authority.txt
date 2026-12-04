@@ -1,0 +1,29 @@
+ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2) — GREEN: the build VERIFIES the fixed operator-approved subject manifest.
+
+The fixed manifest: sdk/packages/policy-host/policies/compaction-shadow-v1.approved-subject.json
+The reviewed receipt: sdk/packages/policy-host/policies/compaction-shadow-v1.verification-receipt.json
+
+CASE 1 — the packaged subject IS the approved subject (unmodified tree):
+  build exit              : 0
+  dist/policies contents  : compaction-shadow-v1.admission.json compaction-shadow-v1.cel
+  -> the admission is minted, and it is bound to the approved bytes.
+
+CASE 2 — the packaged CEL policy was MUTATED and the package was rebuilt FROM CLEAN:
+  build exit              : 1
+  dist/policies contents  : compaction-shadow-v1.cel
+  admission written?      : NO — the build wrote NO admission record (fail closed)
+  build error             : the packaged subject is NOT the operator-approved subject:
+                            policy_source_mismatch (the live policy is 89bf9ec19792,
+                            the approved policy is 5157f3dedce6); refusing to mint an admission.
+
+
+BINDINGS the manifest fixes, each verified by the build:
+  - the exact policy source (sha256 and byte size)
+  - the evaluator implementation and its artefact closure digest
+  - the hook contract identity (hook@contractVersion#schemaDigest)
+  - the verification domain and the invariant contract
+  - the successful verification receipt (status VERIFIED, self-identity intact)
+
+Changing any one of those components now requires an explicit requalification and a
+renewed operator approval (a change to the manifest and to the receipt it names).
+This is NOT a claim of adversarial same-user filesystem protection.

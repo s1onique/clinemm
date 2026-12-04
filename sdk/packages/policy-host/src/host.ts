@@ -65,6 +65,7 @@ import {
 	contractIdentity,
 	type ExecutionLimits,
 	type HookId,
+	type TransportFailureReason,
 } from "./transport"
 
 /**
@@ -170,6 +171,15 @@ export interface HostDecision {
 	readonly elapsedMs: number
 	/** The evaluator's own execution time, when the evaluator reported one. */
 	readonly evaluatorMs: number | null
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the TYPED
+	 * transport failure reason, when the attempt failed.
+	 *
+	 * It is carried as a TYPE rather than only as prose in `reason`, so a
+	 * caller classifies a timeout and a cancellation by their identity and
+	 * never by matching a substring of a human-readable message.
+	 */
+	readonly transportFailureReason?: TransportFailureReason
 }
 
 export interface PolicyHostOptions {
@@ -576,6 +586,7 @@ export class TrustedPolicyHost {
 				applied: false,
 				candidate: null,
 				reason: `admission-time compile refused: ${compiled.reason ?? "unknown"}`,
+				transportFailureReason: compiled.reason,
 				invocation,
 				elapsedMs: performance.now() - started,
 				evaluatorMs: compiled.child.evaluatorMs,
@@ -595,6 +606,7 @@ export class TrustedPolicyHost {
 				reason: disposed
 					? "the host was disposed while the evaluation was running"
 					: `the evaluation failed: ${evaluated.reason ?? "unknown"}`,
+				transportFailureReason: evaluated.reason,
 				invocation,
 				elapsedMs: performance.now() - started,
 				evaluatorMs: evaluated.child.evaluatorMs,
@@ -758,6 +770,7 @@ export class TrustedPolicyHost {
 				applied: false,
 				candidate: null,
 				reason: `admission-time compile refused: ${compiled.reason ?? "unknown"}`,
+				transportFailureReason: compiled.reason,
 				invocation,
 				elapsedMs: performance.now() - started,
 				evaluatorMs: compiled.child.evaluatorMs,
@@ -775,6 +788,7 @@ export class TrustedPolicyHost {
 				reason: disposed
 					? "the host was disposed while the evaluation was running"
 					: `the evaluation failed: ${evaluated.reason ?? "unknown"}`,
+				transportFailureReason: evaluated.reason,
 				invocation,
 				elapsedMs: performance.now() - started,
 				evaluatorMs: evaluated.child.evaluatorMs,

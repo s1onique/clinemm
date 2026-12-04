@@ -17,6 +17,20 @@ export {
 } from "./admission"
 
 export {
+	APPROVED_SUBJECT_MANIFEST_VERSION,
+	readApprovedSubjectManifest,
+	readApprovedSubjectReceipt,
+	receiptIdentityOf,
+	subjectDigest,
+	verifyApprovedSubject,
+	type ApprovedSubjectLiveIdentities,
+	type ApprovedSubjectManifest,
+	type ApprovedSubjectReceipt,
+	type ApprovedSubjectRejectionReason,
+	type ApprovedSubjectVerdict,
+} from "./approved-subject"
+
+export {
 	TrustedPolicyHost,
 	type Disposition,
 	type DomainOutcome,

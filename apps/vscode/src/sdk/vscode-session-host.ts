@@ -65,6 +65,7 @@ import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-teleme
 // shadow installation and its receipt publisher.
 import {
 	getHepCompactionShadowAssets,
+	type HepCompactionShadowInstallation,
 	installHepCompactionShadow,
 	publishHepCompactionShadowReceipt,
 	publishHepCompactionShadowReceiptToFlightRecorder,
@@ -318,18 +319,34 @@ export class VscodeSessionHost implements SdkSessionHost {
 
 	private readonly prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>
 	private readonly gitTelemetry: VscodeGitTelemetryManager
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the shadow
+	 * installation this host OWNS.
+	 *
+	 * The compaction shadow is installed per session, inside
+	 * `prepareStartSessionInput`. The predecessor kept the installation in a
+	 * local variable, so nothing ever released it: the evaluator children
+	 * it owns outlived the session that created them.
+	 *
+	 * The holder is shared with the session-start closure, so the host can
+	 * release the CURRENT installation when a new session replaces it and
+	 * when the host itself is torn down.
+	 */
+	private readonly shadowInstallation: { current?: HepCompactionShadowInstallation }
 
 	private constructor(
 		inner: ClineCore,
 		commandJobManager: CommandJobManager,
 		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
 		options: VscodeSessionHostOptions,
+		shadowInstallation: { current?: HepCompactionShadowInstallation },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
 		this.runtimeAddress = inner.runtimeAddress
 		this.prepareStartSessionInput = prepareStartSessionInput
 		this.gitTelemetry = new VscodeGitTelemetryManager(options.telemetry)
+		this.shadowInstallation = shadowInstallation
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
 		return this.inner.updateSessionModel(sessionId, modelId)
@@ -417,6 +434,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// at `definitions.ts:1148`, so an unused submit executor is
 		// harmless when the capability is OFF.
 		toolExecutors.submit = options.submitExecutor ?? createVscodeSubmitExecutor()
+
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the
+		// holder that gives the host OWNERSHIP of the compaction shadow.
+		//
+		// The shadow is installed per session, inside the session-start
+		// closure below. Without a holder the installation was a local
+		// variable, so nothing ever released it and its evaluator children
+		// outlived the session that created them.
+		const shadowInstallation: { current?: HepCompactionShadowInstallation } = {}
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -551,17 +577,40 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// carries the real task and the Flight Recorder can scope
 				// it correctly.
 				taskIdProvider: () => options.resolveActiveOwner?.()?.taskId,
+				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1):
+				// the AUTHORITATIVE execution epoch is resolved by the
+				// SAME authority the production records use, and it is
+				// resolved AT OBSERVATION TIME — inside the runtime — so
+				// a late receipt is scoped to the epoch it was observed in.
+				//
+				// It is deliberately NOT read in the publisher below: a
+				// receipt published after the epoch advanced must still
+				// belong to the epoch it was observed in.
+				epochProvider: () => options.currentEpoch?.(),
 				publisher: (receipt) => {
 					// The in-process ring first: the receipt is published
 					// whether or not the epoch-scoped recorder can
 					// attribute it.
 					publishHepCompactionShadowReceipt(receipt)
-					const epoch = options.currentEpoch?.()
-					if (typeof epoch === "number") {
-						publishHepCompactionShadowReceiptToFlightRecorder(receipt, epoch)
-					}
+					// The epoch travels WITH the receipt, so the record is
+					// scoped to the OBSERVED epoch. A receipt whose epoch
+					// was not resolved is not recorded with a stand-in.
+					publishHepCompactionShadowReceiptToFlightRecorder(receipt)
 				},
 			})
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the
+			// host takes OWNERSHIP of the installation, and the installation
+			// it REPLACES is released.
+			//
+			// The shadow is per session, so a new session must not leave the
+			// previous session's evaluator children running. The release is
+			// awaited so the previous session's children are really gone
+			// before the new session's shadow starts.
+			const previousShadow = shadowInstallation.current
+			shadowInstallation.current = hepCompactionShadow
+			if (previousShadow) {
+				await previousShadow.dispose()
+			}
 			const config: ClineCoreStartInput["config"] = {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
@@ -664,7 +713,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// (inner, commandJobManager, prepareStartSessionInput, options) so the
 		// fork's command-job manager AND upstream's git telemetry are both
 		// persisted on the host instance.
-		const host = new VscodeSessionHost(inner, commandJobManager, prepareStartSessionInput, options)
+		const host = new VscodeSessionHost(inner, commandJobManager, prepareStartSessionInput, options, shadowInstallation)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
 		// host instance exists so `getDiagnosticHostId(host)` can
@@ -917,6 +966,25 @@ export class VscodeSessionHost implements SdkSessionHost {
 			)
 		}
 		this.gitTelemetry.dispose()
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): release
+		// the compaction shadow this host OWNS.
+		//
+		// The shadow is installed per session, but its evaluator children
+		// are process-scoped, so a host that is torn down while a shadow is
+		// installed would otherwise leave those children running. The
+		// release is AWAITED: the teardown does not report itself complete
+		// until the children are actually gone.
+		const ownedShadow = this.shadowInstallation.current
+		this.shadowInstallation.current = undefined
+		if (ownedShadow) {
+			try {
+				await ownedShadow.dispose()
+			} catch (error) {
+				Logger.warn(
+					`[VscodeSessionHost] the compaction shadow disposal failed: ${error instanceof Error ? error.message : String(error)}`,
+				)
+			}
+		}
 		return this.inner.dispose(reason)
 	}
 

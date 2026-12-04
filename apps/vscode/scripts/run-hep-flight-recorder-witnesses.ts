@@ -124,12 +124,20 @@ const main = async () => {
 		// extension wires it.
 		publisher: (receipt) => {
 			publishHepCompactionShadowReceipt(receipt)
-			publishHepCompactionShadowReceiptToFlightRecorder(receipt, EPOCH)
+			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+			// epoch travels WITH the receipt — it is the epoch captured at
+			// observation time — so the record is scoped to the observed
+			// epoch and never to the epoch that happened to be current when
+			// the evaluation finished.
+			publishHepCompactionShadowReceiptToFlightRecorder(receipt)
 		},
 		env: ARMED_ENV,
 		// The extension-owned TASK identity, exactly as the session host
 		// resolves it.
 		taskIdProvider: () => "task-w4",
+		// The AUTHORITATIVE execution epoch, exactly as the session host
+		// resolves it.
+		epochProvider: () => EPOCH,
 	})
 	if (!installation) {
 		record(

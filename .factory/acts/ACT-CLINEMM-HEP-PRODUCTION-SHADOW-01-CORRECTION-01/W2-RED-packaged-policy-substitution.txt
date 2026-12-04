@@ -1,0 +1,15 @@
+ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2) — RED: the packaged policy was mutated and the package was rebuilt.
+
+mutation: a comment line was appended to policies/compaction-shadow-v1.cel
+mutated policy sha256 : 3fab81bcd8db9a27583d67a019eb49025819e930562cee83300cd2cceb23a847
+rebuilt admission policySourceSha256 : 3fab81bcd8db9a27583d67a019eb49025819e930562cee83300cd2cceb23a847
+rebuilt admission approvalState     : approved
+rebuilt admission approvedAt         : 1970-01-01T00:00:00.000Z
+rebuilt admission authority.id       : hep-production-shadow-operator
+
+OBSERVATION: the rebuilt admission is approvalState=approved and binds the MUTATED policy bytes 3fab81bcd8db9a27.
+DEFECT: changing the packaged CEL policy and rebuilding automatically produced a NEW APPROVED admission
+without any renewed operator approval and without any verification of the new bytes.
+
+This is the RED witness. The repair must make the build VERIFY a fixed operator-approved
+subject manifest and fail closed instead of minting approval from the current bytes.

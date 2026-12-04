@@ -34,6 +34,7 @@ import {
 	type AdmissionRegistry,
 	type ExecutionLimits,
 	type ProductionCompactionState,
+	type TransportFailureReason,
 	TrustedPolicyHost,
 } from "@cline/policy-host"
 import type { CompactionShadowObservation, CompactionShadowSink } from "@cline/shared"
@@ -94,7 +95,64 @@ export type HepCompactionShadowDisposition =
 	| "SHADOW_DISAGREEMENT"
 	| "SHADOW_REJECTED"
 	| "SHADOW_TIMEOUT"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the
+	 * evaluation was CANCELLED — the host was disposed, or the transport
+	 * reported a cancellation.
+	 *
+	 * It is a distinct class from a timeout: a timeout means the budget ran
+	 * out, a cancellation means the work was withdrawn.
+	 */
+	| "SHADOW_CANCELLED"
 	| "SHADOW_DROPPED"
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * observation could NOT be attributed to an authoritative task and
+	 * session, so no evaluation was performed and no identity was
+	 * fabricated.
+	 *
+	 * It is EXPLICIT rather than silent: a receipt that cannot be
+	 * attributed says so, instead of carrying a stand-in identifier that
+	 * would place it in somebody else's evidence.
+	 */
+	| "SHADOW_UNATTRIBUTABLE"
+
+/**
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the identity
+ * captured AT OBSERVATION TIME.
+ *
+ * It is captured ONCE, at the decision boundary, and carried UNCHANGED
+ * through the evaluation, the queued receipt, the dropped receipt and the
+ * completed receipt. It is never re-read at publication time, so a
+ * receipt can never be attributed to an identity that was current only
+ * when the evaluation happened to finish.
+ *
+ * Every field is OPTIONAL because the identity is only ever as
+ * authoritative as the production authority that resolved it. A missing
+ * field is reported as missing; it is NEVER replaced with a stand-in.
+ */
+export interface HepCompactionShadowObservationIdentity {
+	/** The authoritative task the observation belongs to, when one was resolved. */
+	readonly taskId: string | undefined
+	/** The authoritative session the observation belongs to, when one was resolved. */
+	readonly sessionId: string | undefined
+	/** The authoritative execution epoch AT OBSERVATION TIME, when one was resolved. */
+	readonly epoch: number | undefined
+	/** The opaque decision identity, when the seam minted one. */
+	readonly decisionId: string | undefined
+	/** The per-session monotonic decision ordinal, when the seam minted one. */
+	readonly decisionOrdinal: number | undefined
+}
+
+/**
+ * Whether a captured identity can be attributed to a task.
+ *
+ * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the TASK and
+ * SESSION identities are what the Flight Recorder scopes a record by, so
+ * an observation without them cannot be attributed to an evidence capsule.
+ */
+export const isAttributableHepShadowIdentity = (identity: HepCompactionShadowObservationIdentity): boolean =>
+	identity.taskId !== undefined && identity.sessionId !== undefined
 
 /**
  * The correlated receipt one shadow observation produces.
@@ -108,6 +166,15 @@ export interface HepCompactionShadowReceipt {
 	readonly taskId: string | undefined
 	readonly sessionId: string | undefined
 	readonly decisionId: string | undefined
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * authoritative execution epoch AT OBSERVATION TIME.
+	 *
+	 * It travels WITH the receipt, so the record is scoped to the epoch
+	 * the decision was OBSERVED in — not to the epoch that happened to be
+	 * current when the evaluation finished.
+	 */
+	readonly epoch: number | undefined
 	readonly hookName: string
 	readonly invocationRevision: number
 	/** THE INCUMBENT: the production decision, unchanged. */
@@ -163,15 +230,13 @@ export interface HepCompactionShadowEvaluationInput {
 	/** The packaged policy source. */
 	readonly source: string
 	/**
-	 * The scoped identity of the invocation.
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the identity
+	 * captured AT OBSERVATION TIME.
 	 *
-	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01: the TASK identity is owned by
-	 * the EXTENSION side (the core seam has no `taskId`), so the receipt
-	 * carries the task the extension resolved, not a stand-in. It falls
-	 * back to the session id only when the extension resolved no task.
+	 * It travels with the work item unchanged, so the receipt describes the
+	 * observation and not the moment the evaluation happened to finish.
 	 */
-	readonly taskId: string
-	readonly sessionId: string
+	readonly identity: HepCompactionShadowObservationIdentity
 	readonly hookName: string
 	readonly revision: number
 	/** The authoritative incumbent, as production computed it. */
@@ -254,11 +319,29 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	private readonly identities: HepCompactionShadowIdentities
 	/** The extension-owned TASK identity, when it was resolved. */
 	private readonly taskIdProvider: (() => string | undefined) | undefined
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * AUTHORITATIVE execution epoch.
+	 *
+	 * It is read AT OBSERVATION TIME — inside `observeCompactionDecision` —
+	 * and carried with the work item, so a receipt is scoped to the epoch
+	 * the decision was OBSERVED in rather than the epoch that happened to
+	 * be current when the evaluation finished.
+	 */
+	private readonly epochProvider: (() => number | undefined) | undefined
 	private readonly queue: HepCompactionShadowEvaluationInput[] = []
 	private active = 0
 	private disposed = false
 	private droppedCount = 0
 	private completedCount = 0
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): whether a
+	 * deferred pump is already scheduled.
+	 *
+	 * It keeps the deferred start a ONE-SHOT timer: concurrent observations
+	 * coalesce into a single scheduled pump rather than one timer each.
+	 */
+	private pumpScheduled = false
 
 	constructor(options: {
 		host: TrustedPolicyHost
@@ -280,6 +363,13 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		 * Flight Recorder scope the receipt to the right task.
 		 */
 		taskIdProvider?: () => string | undefined
+		/**
+		 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+		 * AUTHORITATIVE execution epoch resolver.
+		 *
+		 * It is consulted AT OBSERVATION TIME and never at publication time.
+		 */
+		epochProvider?: () => number | undefined
 		publisher: HepCompactionShadowReceiptPublisher
 		limits?: HepCompactionShadowLimits
 	}) {
@@ -287,6 +377,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		this.policySource = options.policySource
 		this.identities = options.identities
 		this.taskIdProvider = options.taskIdProvider
+		this.epochProvider = options.epochProvider
 		this.publisher = options.publisher
 		this.limits = options.limits ?? DEFAULT_HEP_COMPACTION_SHADOW_LIMITS
 	}
@@ -319,18 +410,35 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	 * evaluation.
 	 */
 	observeCompactionDecision(observation: CompactionShadowObservation): void {
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+		// identity is captured HERE, at the observation boundary, and is
+		// carried unchanged from here on.
+		//
+		// It is NEVER re-read later: reading the task or the epoch at
+		// publication time would attribute the receipt to whichever
+		// identity happened to be current when the evaluation finished,
+		// which is a DIFFERENT observation from the one that was made.
+		const identity = this.captureIdentity(observation)
 		if (this.disposed) {
 			// A disposed runtime refuses the work. The observation is
 			// reported as dropped so the refusal is visible.
-			this.publishDrop(observation, "the shadow runtime is disposed")
+			this.publishDrop(identity, observation, "the shadow runtime is disposed")
+			return
+		}
+		if (!isAttributableHepShadowIdentity(identity)) {
+			// The authoritative task or session identity was NOT resolved.
+			//
+			// The observation is still reported, but EXPLICITLY as
+			// unattributable: no stand-in identifier is substituted, so
+			// the receipt can never be filed under somebody else's task.
+			this.publishUnattributable(identity, observation)
 			return
 		}
 		const input: HepCompactionShadowEvaluationInput = {
 			source: this.policySource,
-			taskId: this.taskIdProvider?.() ?? observation.sessionId ?? "unknown-session",
-			sessionId: observation.sessionId ?? "unknown-session",
+			identity,
 			hookName: "compaction",
-			revision: observation.decisionOrdinal ?? 0,
+			revision: identity.decisionOrdinal ?? 0,
 			incumbent: observation.compactionInitiated ? "COMPACT" : "NO_COMPACT",
 			observation,
 		}
@@ -338,7 +446,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			// The queue is exhausted. The observation is DROPPED, and the
 			// drop is reported explicitly. Production is never delayed.
 			this.droppedCount += 1
-			this.publishDrop(observation, "the shadow queue is saturated")
+			this.publishDrop(identity, observation, "the shadow queue is saturated")
 			return
 		}
 		this.queue.push(input)
@@ -346,12 +454,61 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	}
 
 	/**
+	 * Capture the authoritative identity of ONE observation.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): every field
+	 * is resolved exactly ONCE, here, at the observation boundary.
+	 *
+	 * The TASK identity comes from the extension-side resolver and the
+	 * EPOCH comes from the authoritative epoch resolver. When either is
+	 * ABSENT it stays ABSENT: it is never replaced with the session id, a
+	 * placeholder, or any other stand-in.
+	 */
+	private captureIdentity(observation: CompactionShadowObservation): HepCompactionShadowObservationIdentity {
+		return {
+			taskId: this.taskIdProvider?.(),
+			sessionId: observation.sessionId,
+			epoch: this.epochProvider?.(),
+			decisionId: observation.decisionId,
+			decisionOrdinal: observation.decisionOrdinal,
+		}
+	}
+
+	/**
 	 * Start as many evaluations as the concurrency bound allows.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the work is
+	 * NOT started inline.
+	 *
+	 * The predecessor started the evaluation synchronously, inside the
+	 * seam's observation callback. The host's PREFLIGHT — the admission
+	 * check and the derivation of the live identities, which hashes the
+	 * evaluator closure — therefore ran ON the production path, inside the
+	 * compaction decision boundary.
+	 *
+	 * The start is now deferred to a MACROTASK, so the production seam
+	 * returns from its synchronous callback before any shadow work begins.
+	 * It is a plain one-shot timer: no pool, no scheduler and no new
+	 * general-purpose facility is introduced.
+	 */
+	private pump(): void {
+		if (this.pumpScheduled) {
+			return
+		}
+		this.pumpScheduled = true
+		setTimeout(() => {
+			this.pumpScheduled = false
+			this.pumpNow()
+		}, 0)
+	}
+
+	/**
+	 * Start as many evaluations as the concurrency bound allows, NOW.
 	 *
 	 * The work is started, not awaited: the pump returns immediately and
 	 * the evaluation completes on its own schedule.
 	 */
-	private pump(): void {
+	private pumpNow(): void {
 		while (this.active < this.limits.maxConcurrent && this.queue.length > 0) {
 			const input = this.queue.shift()
 			if (!input) {
@@ -361,7 +518,7 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 			void this.evaluate(input).finally(() => {
 				this.active -= 1
 				if (!this.disposed) {
-					this.pump()
+					this.pumpNow()
 				}
 			})
 		}
@@ -375,26 +532,30 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	 */
 	private async evaluate(input: HepCompactionShadowEvaluationInput): Promise<void> {
 		const started = performance.now()
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+		// receipt is built from the identity captured AT OBSERVATION TIME.
+		const identity = input.identity
 		let receipt: HepCompactionShadowReceipt
 		try {
 			const result = await this.host.observe({
 				source: input.source,
 				state: HepCompactionShadowRuntime.toProductionState(input.observation),
 				invocation: {
-					taskId: input.taskId,
-					sessionId: input.sessionId,
+					taskId: identity.taskId as string,
+					sessionId: identity.sessionId as string,
 					hookName: input.hookName,
 					revision: input.revision,
 				},
 				incumbent: input.incumbent as never,
 			})
 			const candidate = typeof result.candidate === "string" ? result.candidate : null
-			const disposition = this.classify(result.disposition, candidate, input.incumbent)
+			const disposition = this.classify(result.disposition, candidate, input.incumbent, result.transportFailureReason)
 			receipt = {
 				disposition,
-				taskId: input.taskId,
-				sessionId: input.sessionId,
-				decisionId: input.observation.decisionId,
+				taskId: identity.taskId,
+				sessionId: identity.sessionId,
+				decisionId: identity.decisionId,
+				epoch: identity.epoch,
 				hookName: input.hookName,
 				invocationRevision: input.revision,
 				incumbent: input.incumbent,
@@ -414,9 +575,10 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 		} catch (error) {
 			receipt = {
 				disposition: "SHADOW_REJECTED",
-				taskId: input.taskId,
-				sessionId: input.sessionId,
-				decisionId: input.observation.decisionId,
+				taskId: identity.taskId,
+				sessionId: identity.sessionId,
+				decisionId: identity.decisionId,
+				epoch: identity.epoch,
 				hookName: input.hookName,
 				invocationRevision: input.revision,
 				incumbent: input.incumbent,
@@ -477,26 +639,55 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	 * DISAGREEMENT. It is NEVER classified as an applied production
 	 * decision, because it was not applied.
 	 */
-	private classify(disposition: string, candidate: string | null, incumbent: string): HepCompactionShadowDisposition {
+	private classify(
+		disposition: string,
+		candidate: string | null,
+		incumbent: string,
+		transportFailureReason: TransportFailureReason | undefined,
+	): HepCompactionShadowDisposition {
 		if (disposition === "CANDIDATE_OBSERVED" && candidate !== null) {
 			return candidate === incumbent ? "SHADOW_AGREEMENT" : "SHADOW_DISAGREEMENT"
 		}
-		if (disposition.includes("TIMEOUT") || disposition.includes("BUDGET")) {
+		// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the
+		// failure classes are decided by the TYPED transport reason.
+		//
+		// The predecessor matched substrings of the host's DISPOSITION
+		// string ("TIMEOUT", "BUDGET"), but that vocabulary contains no such
+		// member — the budget exhaustion lived in the transport's typed
+		// reason, which the host collapsed into prose. Every timeout was
+		// therefore classified as a plain rejection, and a cancellation was
+		// indistinguishable from it.
+		if (transportFailureReason === "evaluation_budget_exhausted" || transportFailureReason === "compile_budget_exhausted") {
 			return "SHADOW_TIMEOUT"
+		}
+		if (transportFailureReason === "cancelled") {
+			return "SHADOW_CANCELLED"
 		}
 		return "SHADOW_REJECTED"
 	}
 
-	/** Publish an explicit drop receipt. */
-	private publishDrop(observation: CompactionShadowObservation, reason: string): void {
+	/**
+	 * Publish an explicit drop receipt.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): it carries
+	 * the identity captured AT OBSERVATION TIME, so a dropped receipt is
+	 * attributed to the same observation the queued and completed receipts
+	 * of that observation are attributed to.
+	 */
+	private publishDrop(
+		identity: HepCompactionShadowObservationIdentity,
+		observation: CompactionShadowObservation,
+		reason: string,
+	): void {
 		const incumbent = observation.compactionInitiated ? "COMPACT" : "NO_COMPACT"
 		this.publisher({
 			disposition: "SHADOW_DROPPED",
-			taskId: this.taskIdProvider?.() ?? observation.sessionId ?? "unknown-session",
-			sessionId: observation.sessionId,
-			decisionId: observation.decisionId,
+			taskId: identity.taskId,
+			sessionId: identity.sessionId,
+			decisionId: identity.decisionId,
+			epoch: identity.epoch,
 			hookName: "compaction",
-			invocationRevision: observation.decisionOrdinal ?? 0,
+			invocationRevision: identity.decisionOrdinal ?? 0,
 			incumbent,
 			effectiveDecision: incumbent,
 			candidate: null,
@@ -514,18 +705,82 @@ export class HepCompactionShadowRuntime implements CompactionShadowSink {
 	}
 
 	/**
+	 * Publish an EXPLICIT unattributable receipt.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * authoritative task or session identity was not resolved at the
+	 * observation boundary.
+	 *
+	 * The receipt says so explicitly and carries NO stand-in identifier, so
+	 * it can never be filed under another task's evidence. The incumbent is
+	 * still reported: the observation itself was truthful, and only its
+	 * attribution is missing.
+	 */
+	private publishUnattributable(
+		identity: HepCompactionShadowObservationIdentity,
+		observation: CompactionShadowObservation,
+	): void {
+		const incumbent = observation.compactionInitiated ? "COMPACT" : "NO_COMPACT"
+		const missing = [
+			identity.taskId === undefined ? "task" : undefined,
+			identity.sessionId === undefined ? "session" : undefined,
+		].filter((entry): entry is string => entry !== undefined)
+		this.publisher({
+			disposition: "SHADOW_UNATTRIBUTABLE",
+			taskId: identity.taskId,
+			sessionId: identity.sessionId,
+			decisionId: identity.decisionId,
+			epoch: identity.epoch,
+			hookName: "compaction",
+			invocationRevision: identity.decisionOrdinal ?? 0,
+			incumbent,
+			effectiveDecision: incumbent,
+			candidate: null,
+			evaluatorMs: null,
+			hostVisibleMs: 0,
+			reason: `the authoritative ${missing.join(" and ")} identity was not resolved at observation time; no evaluation was performed and no identifier was substituted`,
+			...this.identityFields(),
+			admissionDisposition: "not_evaluated",
+			guardDisposition: "not_evaluated",
+			queueDisposition: "unattributable",
+			executionMode: "shadow",
+			evidenceClassification: "compaction_shadow_observation",
+			inputProvenance: inputProvenanceOf(observation),
+		})
+	}
+
+	/**
 	 * Dispose the runtime.
 	 *
-	 * The queued work is INVALIDATED, and the host's evaluator children are
-	 * terminated. Work already in flight is not waited for.
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): the queued
+	 * work is INVALIDATED EXPLICITLY.
+	 *
+	 * The predecessor emptied the queue silently, so an observation that
+	 * was waiting for a worker vanished without a receipt: its identity was
+	 * lost and nothing recorded that it was ever seen. Every queued
+	 * observation now receives an explicit drop receipt that carries the
+	 * identity captured at observation time.
+	 *
+	 * The host's evaluator children are terminated and AWAITED, so the
+	 * disposal really has released them by the time it resolves. Work
+	 * already in flight is not waited for: it observes the disposed host
+	 * and publishes its own receipt.
 	 */
-	dispose(): void {
+	async dispose(): Promise<void> {
 		if (this.disposed) {
 			return
 		}
 		this.disposed = true
-		this.queue.length = 0
-		void this.host.dispose()
+		const queued = this.queue.splice(0, this.queue.length)
+		for (const input of queued) {
+			this.droppedCount += 1
+			this.publishDrop(
+				input.identity,
+				input.observation,
+				"the shadow runtime was disposed while the observation was queued",
+			)
+		}
+		await this.host.dispose()
 	}
 }
 
@@ -587,8 +842,14 @@ export interface HepCompactionShadowInstallation {
 	readonly sink: CompactionShadowSink
 	/** The runtime, for inspection and disposal. */
 	readonly runtime: HepCompactionShadowRuntime
-	/** Release the shadow and every evaluator child it owns. */
-	readonly dispose: () => void
+	/**
+	 * Release the shadow and every evaluator child it owns.
+	 *
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W3): it resolves
+	 * only once the release has actually happened, so a teardown that
+	 * awaits it really has released the evaluator children.
+	 */
+	readonly dispose: () => Promise<void>
 }
 
 /**
@@ -618,6 +879,14 @@ export function installHepCompactionShadow(options: {
 	readonly publisher: HepCompactionShadowReceiptPublisher
 	/** The extension-owned TASK identity resolver. */
 	readonly taskIdProvider?: () => string | undefined
+	/**
+	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the
+	 * AUTHORITATIVE execution epoch resolver.
+	 *
+	 * It is consulted AT OBSERVATION TIME, so the receipt is scoped to the
+	 * epoch the decision was observed in.
+	 */
+	readonly epochProvider?: () => number | undefined
 	/**
 	 * The EVALUATOR's execution limits.
 	 *
@@ -711,6 +980,7 @@ export function installHepCompactionShadow(options: {
 			invariantContract: live.invariantContract,
 		},
 		taskIdProvider: options.taskIdProvider,
+		epochProvider: options.epochProvider,
 		publisher: options.publisher,
 		limits: options.limits,
 	})
@@ -865,7 +1135,22 @@ export function getHepCompactionShadowDroppedReceipts(): number {
  * NOTHING private is recorded: no reasoning, no message text, no prompt,
  * no tool result and no credential.
  */
-export function publishHepCompactionShadowReceiptToFlightRecorder(receipt: HepCompactionShadowReceipt, epoch: number): void {
+export function publishHepCompactionShadowReceiptToFlightRecorder(receipt: HepCompactionShadowReceipt): void {
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W1): the epoch is
+	// the one captured AT OBSERVATION TIME and carried with the receipt.
+	//
+	// The epoch is NEVER read again here: reading the CURRENT epoch at
+	// publication time would file a late receipt under the epoch that
+	// happened to be current when the evaluation finished, which is a
+	// DIFFERENT observation.
+	const epoch = receipt.epoch
+	if (epoch === undefined) {
+		// The authoritative epoch was not resolved at observation time, so
+		// the receipt cannot be attributed to an epoch-scoped capsule. It
+		// is NOT recorded with a stand-in epoch: it stays in the in-process
+		// ring, where its unattributable disposition is explicit.
+		return
+	}
 	recordCompletionIncident({
 		stage: "compaction_shadow",
 		// The disposition is the SHADOW disposition. It is NEVER a claim

@@ -1,0 +1,476 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W2 packaged policy verification",
+  "status": "VERIFIED",
+  "policy": {
+    "id": "compaction-shadow-v1",
+    "packagedPath": "sdk/packages/policy-host/policies/compaction-shadow-v1.cel",
+    "sourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+    "sourceBytes": 2488,
+    "role": "shadow candidate only; the production incumbent remains exclusively authoritative",
+    "inputs": [
+      "requestInputTokens",
+      "requestTriggerTokens",
+      "maxInputTokens",
+      "underestimateFactor",
+      "effectiveMode",
+      "shouldCompact",
+      "compactionInitiated"
+    ],
+    "note": "the policy does not read shouldCompact or compactionInitiated, so it is an independent observation rather than a restatement of the incumbent"
+  },
+  "identities": {
+    "hookContractIdentity": "compactionProduction@hep-compaction-contract-v1#37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
+    "evaluatorImplementation": "@marcbachmann/cel-js@8.0.0",
+    "evaluatorClosureDigest": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+    "evaluatorClosureEntries": [
+      {
+        "path": "cel/LICENSE",
+        "sha256": "4b70ef5f828132a9ac1c550d40e2144b93fe361f92f4c2c1ed29985fb0611694",
+        "bytes": 1070
+      },
+      {
+        "path": "cel/README.md",
+        "sha256": "ae558615e8962339a45a7dcebde25708925a0160d023e068a8e4206e5822b007",
+        "bytes": 27504
+      },
+      {
+        "path": "cel/bin/cel-evaluate.js",
+        "sha256": "2a35a3a2171c1d45953352ab82b92f27791daf491db9c521dd79afbac4f8aae5",
+        "bytes": 1003
+      },
+      {
+        "path": "cel/lib/errors.js",
+        "sha256": "b91118f45f2f52a7162698a5b7bf973051c035af3e9012b9e7df422f15f16de9",
+        "bytes": 3412
+      },
+      {
+        "path": "cel/lib/evaluator.d.ts",
+        "sha256": "58b393a2ad77dbe9888f747b0f28f997e7b9bb65e4e6cacffe8687409457824d",
+        "bytes": 439
+      },
+      {
+        "path": "cel/lib/evaluator.js",
+        "sha256": "d820500d71a8616042ea18cff9a01cc0d295b668615fb600fd89325b0986b1e6",
+        "bytes": 5179
+      },
+      {
+        "path": "cel/lib/functions.d.ts",
+        "sha256": "ff5bc336f90f747e61af2d25bad1d73106304252e2f5acd0c5beda1866f5466d",
+        "bytes": 2164
+      },
+      {
+        "path": "cel/lib/functions.js",
+        "sha256": "c3d7109952ad08977a1db5c9aad5279a270a9cccb58d909fb0052c052ff2f900",
+        "bytes": 18376
+      },
+      {
+        "path": "cel/lib/globals.js",
+        "sha256": "89af10caae76dfb674be57377e0de39be8822874fd40c9e99e066bd153b1841f",
+        "bytes": 805
+      },
+      {
+        "path": "cel/lib/index.d.ts",
+        "sha256": "991255ec1250fa008e9cfb96843b0ec98da14d7cee2d1f1126c39d3992583c2f",
+        "bytes": 18531
+      },
+      {
+        "path": "cel/lib/index.js",
+        "sha256": "f5ba7a0848d9ed2c67e5cfe7dac0b2377cbcc121c87b5fda1e86c9628d9a784d",
+        "bytes": 456
+      },
+      {
+        "path": "cel/lib/macros.js",
+        "sha256": "6a8a5e56d96a254492faa31015eeb48287aedc9575d797655fdbeab7d1fd2489",
+        "bytes": 7514
+      },
+      {
+        "path": "cel/lib/operators.js",
+        "sha256": "38f6440ba234923279478b51b87beb3530d952b011124455edb546c280ee3b87",
+        "bytes": 25038
+      },
+      {
+        "path": "cel/lib/optional.js",
+        "sha256": "d19cd3240d64e5fe6e100e209139f1817e1b2360dfb3ab282dc3866ea533ef3d",
+        "bytes": 5661
+      },
+      {
+        "path": "cel/lib/options.js",
+        "sha256": "2d219bcf3921d8ad2a61889ac636e588a329a1c7043653294ab7188ab6644f94",
+        "bytes": 1393
+      },
+      {
+        "path": "cel/lib/overloads.js",
+        "sha256": "f068a0bcf265661782d155fc662dfe463bd3b3011e8ca5250384060a9c5f8554",
+        "bytes": 7865
+      },
+      {
+        "path": "cel/lib/parser.js",
+        "sha256": "f6072f45873bdc457075f56fdb7a9108c2130e99bc4c36ec78d4ead8c44a2b31",
+        "bytes": 27922
+      },
+      {
+        "path": "cel/lib/registry.d.ts",
+        "sha256": "558df7cb1342469151d0559647d8e387efbc916bd608fb42ba8ac4baeb8d3609",
+        "bytes": 13025
+      },
+      {
+        "path": "cel/lib/registry.js",
+        "sha256": "5ab62b80b17c9c2ca711ceafb1644316e3bb8783b601d710a5b4ec11b1e5b5e3",
+        "bytes": 47828
+      },
+      {
+        "path": "cel/lib/serialize.d.ts",
+        "sha256": "47a68213fd3d57de6adaf01b93799148a5312977ad38f32e2f3a3f7cccbc6199",
+        "bytes": 212
+      },
+      {
+        "path": "cel/lib/serialize.js",
+        "sha256": "8b5e6061cf18e54a15d9641912280fc895c12ee0b73f3f002402b9ec08161cb3",
+        "bytes": 7041
+      },
+      {
+        "path": "cel/lib/type-checker.js",
+        "sha256": "32807fd5548bca3e353a5b337107f369fab21702df2733236a557541ba26fe1f",
+        "bytes": 2918
+      },
+      {
+        "path": "cel/package.json",
+        "sha256": "813526ecae57bc28001f452ecc6bd2ed5613ff7360073b3e3a38030097f3bf9b",
+        "bytes": 2067
+      },
+      {
+        "path": "schemas.json",
+        "sha256": "37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
+        "bytes": 1116
+      },
+      {
+        "path": "worker.mjs",
+        "sha256": "8d59f0507489e013a6cf134439aa73c789ac14558d1341a06ae32e9679317f62",
+        "bytes": 8693
+      }
+    ],
+    "verificationDomain": "a67a76a5f0a8630ba6b25d1ec38ca18e2fa95acecd4797c10bcd464bb493dec5",
+    "invariantContract": "42229b20de8382a1c21dd1f2e85969570c1d3ee9c08956e4e9396459afedc9ae",
+    "contractVersion": "hep-compaction-contract-v1"
+  },
+  "approval": {
+    "authority": {
+      "id": "hep-production-shadow-operator",
+      "description": "the operator who approved the first packaged compaction shadow policy"
+    },
+    "approvalState": "approved",
+    "approvedAt": "1970-01-01T00:00:00.000Z",
+    "admissionRecordDigest": "b52bdb57e613ce9098929291f02e8a6408f0f3d34036822790b2bd14085cf760",
+    "admissionBindsSourceSha256": true,
+    "admissionBindsHookContract": true,
+    "admissionBindsVerificationDomain": true,
+    "admissionBindsInvariantContract": true,
+    "admissionBindsEvaluatorClosure": true
+  },
+  "domain": {
+    "identity": "a67a76a5f0a8630ba6b25d1ec38ca18e2fa95acecd4797c10bcd464bb493dec5",
+    "size": 18,
+    "exhaustive": true,
+    "note": "every state of the declared finite domain was evaluated through the real evaluator"
+  },
+  "results": {
+    "agreements": 17,
+    "disagreements": 1,
+    "inadmissibleCandidates": 0,
+    "failedEvaluations": 0,
+    "declinedMandatoryCompaction": 0,
+    "allCandidatesAdmissible": true
+  },
+  "states": [
+    {
+      "stateId": "m=auto,s=0,i=0,t=0",
+      "state": {
+        "requestInputTokens": 0,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": false,
+        "compactionInitiated": false
+      },
+      "incumbent": "NO_COMPACT",
+      "candidate": "NO_COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=auto,s=0,i=0,t=800",
+      "state": {
+        "requestInputTokens": 800,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": false,
+        "compactionInitiated": false
+      },
+      "incumbent": "NO_COMPACT",
+      "candidate": "NO_COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=auto,s=0,i=0,t=870",
+      "state": {
+        "requestInputTokens": 870,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": false,
+        "compactionInitiated": false
+      },
+      "incumbent": "NO_COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "disagreement"
+    },
+    {
+      "stateId": "m=auto,s=1,i=1,t=900",
+      "state": {
+        "requestInputTokens": 900,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=auto,s=1,i=1,t=1000",
+      "state": {
+        "requestInputTokens": 1000,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=auto,s=1,i=1,t=1100",
+      "state": {
+        "requestInputTokens": 1100,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "auto",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=0,i=1,t=0",
+      "state": {
+        "requestInputTokens": 0,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=0,i=1,t=800",
+      "state": {
+        "requestInputTokens": 800,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=0,i=1,t=870",
+      "state": {
+        "requestInputTokens": 870,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=1,i=1,t=900",
+      "state": {
+        "requestInputTokens": 900,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=1,i=1,t=1000",
+      "state": {
+        "requestInputTokens": 1000,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=manual,s=1,i=1,t=1100",
+      "state": {
+        "requestInputTokens": 1100,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "manual",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=0,i=1,t=0",
+      "state": {
+        "requestInputTokens": 0,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=0,i=1,t=800",
+      "state": {
+        "requestInputTokens": 800,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=0,i=1,t=870",
+      "state": {
+        "requestInputTokens": 870,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": false,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=1,i=1,t=900",
+      "state": {
+        "requestInputTokens": 900,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=1,i=1,t=1000",
+      "state": {
+        "requestInputTokens": 1000,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "m=overflow_recovery,s=1,i=1,t=1100",
+      "state": {
+        "requestInputTokens": 1100,
+        "requestTriggerTokens": 900,
+        "maxInputTokens": 1000,
+        "underestimateFactor": 1,
+        "effectiveMode": "overflow_recovery",
+        "shouldCompact": true,
+        "compactionInitiated": true
+      },
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "guard": "admissible",
+      "agreement": "agreement"
+    }
+  ],
+  "receiptIdentity": "7df23466a735eafc7a0c1d17a0861a5857a5dc737f9ac1dc4a7d3c678c22fe1b"
+}

@@ -61,31 +61,98 @@ await cp(
 	join(outdir, "policies", "compaction-shadow-v1.cel"),
 );
 
-// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2/W3): the OPERATOR APPROVAL
-// RECORD is minted HERE, from the bytes that are ACTUALLY shipped.
+// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the OPERATOR
+// APPROVAL RECORD is minted HERE, but it is minted ONLY for a subject that
+// IS the operator-approved subject.
 //
-// It is minted at BUILD time rather than committed, so the approval is
-// always bound to the exact worker, schema and policy bytes this build
-// produces. A record committed to the repository would drift from the
-// shipped bytes the moment any of them changed.
-const { createAdmissionRecord } = await import("./src/admission.ts");
+// The predecessor minted the approval from whatever bytes were on disk, so
+// changing the packaged CEL policy and rebuilding produced a NEW APPROVED
+// admission for the new bytes, with no renewed operator approval. Approval
+// was a function of the build rather than of an operator's decision.
+//
+// The approval is now FIXED in the operator-approved SUBJECT MANIFEST, and
+// the build VERIFIES the live bytes against it:
+//
+//   - the exact policy source (digest and size);
+//   - the evaluator implementation and its artefact closure;
+//   - the hook contract identity;
+//   - the verification domain and the invariant contract;
+//   - the SUCCESSFUL VERIFICATION RECEIPT that qualified the subject.
+//
+// The build FAILS CLOSED when any bound component differs. Changing an
+// approved component therefore requires an explicit requalification and a
+// renewed operator approval — which is a change to the manifest and to the
+// receipt it names — not a rebuild.
+//
+// This is NOT adversarial same-user filesystem protection: the manifest and
+// the receipt live beside the policy, so a party who can edit all of them
+// can also edit the manifest. What it establishes is that approval is a
+// deliberate, reviewed artefact rather than a build side-effect.
+const {
+	createAdmissionRecord,
+	invariantContractIdentityFor,
+	sourceDigest,
+	verificationDomainIdentityFor,
+} = await import("./src/admission.ts");
 const { computeEvaluatorArtifactIdentity } = await import("./src/artifacts.ts");
-const { CONTRACT_VERSION } = await import("./src/transport.ts");
+const { CONTRACT_VERSION, contractIdentity } = await import("./src/transport.ts");
+const {
+	readApprovedSubjectManifest,
+	readApprovedSubjectReceipt,
+	verifyApprovedSubject,
+} = await import("./src/approved-subject.ts");
+
+const HOOK = "compactionProduction" as const;
+
+const manifestRead = readApprovedSubjectManifest(
+	join(here, "policies", "compaction-shadow-v1.approved-subject.json"),
+);
+if (!manifestRead.approved || !manifestRead.manifest) {
+	throw new Error(
+		`[policy-host] the operator-approved subject manifest is unusable: ${manifestRead.reason} (${manifestRead.detail}); refusing to ship an admission`,
+	);
+}
+const approvedSubject = manifestRead.manifest;
+
+const receiptRead = readApprovedSubjectReceipt(join(here, approvedSubject.verificationReceipt.path));
+if (!receiptRead.approved || !receiptRead.receipt) {
+	throw new Error(
+		`[policy-host] the verification receipt is unusable: ${receiptRead.reason} (${receiptRead.detail}); refusing to ship an admission`,
+	);
+}
 
 const packagedPolicySource = await Bun.file(join(outdir, "policies", "compaction-shadow-v1.cel")).text();
+const liveEvaluatorArtifact = computeEvaluatorArtifactIdentity({
+	workerPath: join(outdir, "worker.mjs"),
+	schemaPath: join(outdir, "schemas.json"),
+});
+
+const verdict = verifyApprovedSubject(approvedSubject, receiptRead.receipt, {
+	policySourceSha256: sourceDigest(packagedPolicySource),
+	policySourceBytes: Buffer.byteLength(packagedPolicySource, "utf8"),
+	evaluatorImplementation: liveEvaluatorArtifact.implementation,
+	evaluatorClosureDigest: liveEvaluatorArtifact.closureDigest,
+	hookContractDigest: contractIdentity(HOOK, CONTRACT_VERSION),
+	verificationDomain: verificationDomainIdentityFor(HOOK),
+	invariantContract: invariantContractIdentityFor(HOOK),
+});
+if (!verdict.approved) {
+	throw new Error(
+		`[policy-host] the packaged subject is NOT the operator-approved subject: ${verdict.reason} (${verdict.detail}); refusing to mint an admission. Changing an approved component requires an explicit requalification and a renewed operator approval.`,
+	);
+}
+
 const packagedApproval = createAdmissionRecord({
 	source: packagedPolicySource,
-	hook: "compactionProduction",
+	hook: HOOK,
 	contractVersion: CONTRACT_VERSION,
-	authority: {
-		id: "hep-production-shadow-operator",
-		description: "the operator who approved the first packaged compaction shadow policy",
-	},
-	verifierIdentity: "hep-production-shadow-verifier-v1",
-	evaluatorArtifact: computeEvaluatorArtifactIdentity({
-		workerPath: join(outdir, "worker.mjs"),
-		schemaPath: join(outdir, "schemas.json"),
-	}),
+	// The authority, the approval time and the verifier identity come from
+	// the FIXED manifest, so the build can never restate or renew them.
+	authority: approvedSubject.authority,
+	verifierIdentity: approvedSubject.verifierIdentity,
+	approvalState: "approved",
+	approvedAt: approvedSubject.approvedAt,
+	evaluatorArtifact: liveEvaluatorArtifact,
 });
 await Bun.write(
 	join(outdir, "policies", "compaction-shadow-v1.admission.json"),
