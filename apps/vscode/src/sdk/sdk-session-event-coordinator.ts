@@ -1673,6 +1673,50 @@ export class SdkSessionEventCoordinator {
 		// can re-drive the same continuation.
 		const ownerStillRunning = this.options.hasRunningBackgroundJobForOwner?.(activeSession.sessionId) ?? false
 		if (ownerStillRunning) return
+		// ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01
+		// (EOC02-C01): OWNER-SCOPE FAIL-CLOSED AT THE DISCHARGE BOUNDARY.
+		//
+		// Rule 3 above answers "is there a RUNNING job whose owner
+		// EQUALS this session?". That is the correct question for
+		// releasing ownership ONLY when every running job has a
+		// KNOWN owner. For a job stamped `ownerSessionId === undefined`
+		// (no `AgentToolContext.sessionId` at admission,
+		// command-job-manager.ts:2566) the exact-owner lookup is
+		// unsatisfiable, so it answers `false` while a managed
+		// process is still running.
+		//
+		// The terminal-idle trigger that reaches this method is
+		// derived from the CONTROLLER'S per-job projection, not from
+		// the manager's active map (SdkController.ts:7385-7422), so
+		// the two can legitimately disagree: a second job whose start
+		// publication never reached the projection is invisible to
+		// the `>0 -> 0` computation while still alive here. Releasing
+		// the handoff in that window hands the user the turn while a
+		// process this session may own is still running — the same
+		// unjustified relinquishment the `done` boundary no longer
+		// makes (the `unattributableRunningJob` term there).
+		//
+		// The posture is the one this module ALREADY applies to an
+		// unknown owner on the containment path ("cannot be proven to
+		// belong to another session, so it is RETAINED (fail
+		// closed)"). A job provably owned by a DIFFERENT session is
+		// still excluded, so BTCONT-CTL-05 cross-session isolation is
+		// unchanged.
+		//
+		// The deferred marker is PRESERVED (a bare `return`), exactly
+		// as rule 3 does, so the last relevant terminal event can
+		// re-drive the same continuation. No new state, no polling,
+		// no second decision-maker: this reads the EXISTING
+		// authoritative active-map projection.
+		const unattributableRunningJob = (this.options.getActiveJobOwnershipSnapshot?.() ?? []).some(
+			(job) => job.state === "running" && job.ownerSessionId == null,
+		)
+		if (unattributableRunningJob) {
+			Logger.warn(
+				`[SdkController] background job terminal idle NOT releasing deferred Q5 completion for session ${activeSession.sessionId}: an UNATTRIBUTABLE running job remains in the active map (EOC02-C01 owner-scope fail-closed)`,
+			)
+			return
+		}
 		// ACT-CLINEMM-P0-PREMATURE-HANDOFF-CONTAINMENT-FAILURE01
 		// (PHCF01 / PHCF02 / PHCF03 / PHCF13): the ACTIVE-MAP
 		// emptiness proven by the `>0 -> 0` cardinal transition is
@@ -5957,6 +6001,53 @@ export class SdkSessionEventCoordinator {
 							// unchanged: unconditional `awaiting_followup`.
 							const ownerStillRunning =
 								this.options.hasRunningBackgroundJobForOwner?.(activeSession.sessionId) ?? false
+							// ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02 (EOC02):
+							// OWNER-SCOPE FAIL-CLOSED FOR RUNNING BACKGROUND JOBS.
+							//
+							// `hasRunningBackgroundJobForOwner` answers "is there a
+							// RUNNING job whose ownerSessionId EQUALS this session?".
+							// It therefore answers `false` for TWO different worlds:
+							//   (a) no running job at all, and
+							//   (b) a running job whose owner is UNATTRIBUTABLE
+							//       (`ownerSessionId === undefined`, stamped at
+							//       command-job-manager.ts:2566 from the OPTIONAL
+							//       `context?.sessionId`).
+							//
+							// Collapsing (a) and (b) is what let this boundary
+							// relinquish autonomous execution ownership while a
+							// managed CommandJob was still running: this branch's
+							// writer committed `awaiting_followup` on MISSING
+							// EVIDENCE OF AN OWNER rather than on EVIDENCE OF NO
+							// RUNNING WORK. The worker kept running with no owner
+							// while the task advertised "Your turn".
+							//
+							// The SAME module already applies the correct posture to
+							// this exact unknown-owner fact on the containment path
+							// (`reevaluateDeferredContinuation`, "OWNER-SCOPE
+							// FAIL-CLOSED: ... cannot be proven to belong to another
+							// session, so it is RETAINED (fail closed)"). This term
+							// restores that same posture at the LHOWA01 boundary so
+							// the two paths can no longer disagree about an unknown
+							// owner.
+							//
+							// SCOPE -- deliberately narrow:
+							//   * `ownerSessionId == null` (undefined/null) ONLY, i.e.
+							//     an UNATTRIBUTABLE owner. A job provably owned by a
+							//     DIFFERENT session must NOT block this session
+							//     (BTCONT-CTL-05 cross-session isolation).
+							//   * a job owned by THIS session is already covered by
+							//     `ownerStillRunning`; this is not a duplicate.
+							//   * `state === "running"` ONLY: a settled job owns no
+							//     execution and must not defer the handoff.
+							//
+							// No new state, no new wire/protocol field, no second
+							// decision-maker: this reads the EXISTING authoritative
+							// active-map projection through the very option the BOCOR
+							// capture below already consults.
+							const activeJobOwnershipSnapshot = this.options.getActiveJobOwnershipSnapshot?.() ?? []
+							const unattributableRunningJob = activeJobOwnershipSnapshot.some(
+								(job) => job.state === "running" && job.ownerSessionId == null,
+							)
 							// ACT-CLINEMM-LONG-HORIZON-OUTSTANDING-WORK-AUTHORITY01 /
 							// CORRECTION01:
 							// Read the two NEW canonical projections of
@@ -6008,6 +6099,7 @@ export class SdkSessionEventCoordinator {
 							const pendingPromptAuthorityUnknown = pendingPromptCountRead.available === false
 							const outstandingAutonomousWork =
 								ownerStillRunning ||
+								unattributableRunningJob ||
 								pendingPromptAuthorityUnknown ||
 								pendingPromptsKnown > 0 ||
 								activeNotifyCount > 0
@@ -6055,7 +6147,7 @@ export class SdkSessionEventCoordinator {
 								guardAvailable: typeof this.options.hasRunningBackgroundJobForOwner === "function",
 								queriedOwnerSessionId: activeSession.sessionId,
 								guardResult: typeof ownerStillRunning === "boolean" ? ownerStillRunning : null,
-								activeJobs: this.options.getActiveJobOwnershipSnapshot?.() ?? [],
+								activeJobs: activeJobOwnershipSnapshot,
 								candidateWriterId: "session-event-turn-complete-resumable-straggler-preserve",
 								// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 								// BJLA diagnostic enrichment — add managerInstance /
