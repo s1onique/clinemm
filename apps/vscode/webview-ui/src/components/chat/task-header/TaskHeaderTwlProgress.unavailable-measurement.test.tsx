@@ -137,7 +137,11 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / unavailable measure
 		expect(progress.settlement.status).toBe("known")
 		render(<TaskHeaderTwlProgress progress={progress} />)
 		expect(screen.getByTestId("twl-progress-summary").textContent).toBe("TWL 2/4")
-		expect(screen.getByTestId("twl-progress-segment-verified").style.width).toBe("25%")
-		expect(screen.getByTestId("twl-progress-segment-attested").style.width).toBe("25%")
+		// The honest case renders the DISCRETE cells: one cell per
+		// obligation (1 verified + 1 attested + 2 outstanding = 4 cells).
+		const cells = Array.from(document.querySelectorAll(`[data-testid="twl-progress-cell"]`))
+		expect(cells).toHaveLength(4)
+		expect(document.querySelectorAll(`[data-twl-cell="verified"]`)).toHaveLength(1)
+		expect(document.querySelectorAll(`[data-twl-cell="attested"]`)).toHaveLength(1)
 	})
 })
