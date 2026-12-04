@@ -1,0 +1,86 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W7 live shadow qualification",
+  "disposition": "HEP_PRODUCTION_SHADOW_ARTIFACT_READY",
+  "dispositionNote": "The exact-head artifact was built, installed and exercised, and the installed artifact's OWN shipped code produced a real correlated shadow receipt with the incumbent conserved. LIVE qualification through a RUNNING EDITOR is NOT claimed: the GUI editor cannot start in this substrate at all (control-proven below), and the ACT forbids claiming LIVE from an in-process replay of the packaged bytes.",
+  "exactHeadArtifact": {
+    "DOGFOOD_SOURCE_HEAD": "ef71c99ac2160ba8891396c888005bc1dcdf92f2",
+    "version": "4.1.26",
+    "dogfoodVersion": "4.1.26-ef71c99ac",
+    "artifact": "dist/dogfood/clinemm-4.1.26-ef71c99ac.vsix",
+    "bytes": 50329095,
+    "sha256": "283ec966a02eff26cfd8866db299317a62b76df4a1c995ce6fff28a2dc469869",
+    "builder": "scripts/build-dogfood-vsix.py (canonical dogfood builder)",
+    "skipTypecheck": false,
+    "elmVersion": "0.19.2",
+    "published": false
+  },
+  "installation": {
+    "installed": true,
+    "method": "the approved dogfood CLI (codium-clinemm3 --install-extension) against an isolated WRITABLE extensions dir",
+    "installedExtensionRoot": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac",
+    "installedVersion": "4.1.26-ef71c99ac",
+    "installedShadowAssets": {
+      "worker.mjs": "8d59f0507489e013a6cf134439aa73c789ac14558d1341a06ae32e9679317f62",
+      "schemas.json": "37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
+      "policies/compaction-shadow-v1.cel": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+      "policies/compaction-shadow-v1.admission.json": "fedf0353682ce51187d8c8709a786c063660e9adf0a4dfb90e5fefe9002f5cf8",
+      "registry/compaction-shadow-v1.admission.json": "fedf0353682ce51187d8c8709a786c063660e9adf0a4dfb90e5fefe9002f5cf8"
+    }
+  },
+  "liveObservation": {
+    "observed": true,
+    "boundary": "the installed artifact's OWN shipped dist/extension.js: its shipped production seam, its shipped shadow runtime, its shipped packaged policy and evaluator child, and its shipped consolidated Flight Recorder",
+    "harness": "apps/vscode/scripts/run-hep-installed-bundle-witnesses.mjs",
+    "harnessNote": "the installed bundle is loaded VERBATIM; the only modification is a one-line APPENDED shim that publishes the bundle-internal entry points on globalThis (the same pattern as the repository's existing live-installed-vsix-qualification.tcrr01.mjs)",
+    "witnesses": "INSTALLED-BUNDLE-WITNESSES.json (6 PASS / 0 FAIL)",
+    "observedDecision": {
+      "incumbent": "COMPACT",
+      "candidate": "COMPACT",
+      "disposition": "SHADOW_AGREEMENT",
+      "effectiveDecision": "COMPACT",
+      "effectiveEqualsIncumbent": true,
+      "taskId": "task-installed",
+      "sessionId": "session-installed",
+      "policySourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+      "evaluatorClosureDigest": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+      "evaluatorMs": 1.33,
+      "hostVisibleShadowMs": 155.28,
+      "productionCompactionWorkPathCalls": 1,
+      "productionPckCalls": 0,
+      "extraProviderOrToolInvocationsAttributableToHep": 0
+    }
+  },
+  "installedBoundSuiteResults": {
+    "INSTALLED-ARTEFACT-WITNESSES.json": "5 PASS / 0 FAIL",
+    "INSTALLED-PRODUCTION-SHADOW-WITNESSES.json": "6 PASS / 0 FAIL",
+    "INSTALLED-FLIGHT-RECORDER-WITNESSES.json": "5 PASS / 0 FAIL",
+    "INSTALLED-CONSERVATION-WITNESSES.json": "12 PASS / 0 FAIL",
+    "note": "every suite was re-run with --extension <installed extension root>, so the W3/W4/W5/W6 witnesses are bound to the SHIPPED bytes of the installed exact-head artifact rather than to the repository build tree"
+  },
+  "liveEditorLimitation": {
+    "liveQualified": false,
+    "exactLimitation": "The GUI editor cannot start in this substrate. Every launch of VSCodium and of the harness-downloaded VS Code exits 139 (SIGSEGV). This is ENVIRONMENTAL, not caused by HEP: the CONTROL run installs NO extension at all (empty extensions dir) and dies identically with exit 139.",
+    "control": {
+      "command": "VSCodium --no-sandbox --disable-gpu --disable-updates --skip-welcome --user-data-dir <fresh> --extensions-dir <empty> --new-window <dir>",
+      "exitCode": 139,
+      "signal": "SIGSEGV",
+      "crashReport": "~/Library/Logs/DiagnosticReports/VSCodium-2026-12-04-101137.ips (EXC_BAD_ACCESS / SIGSEGV)",
+      "emptyExtensionsDir": true
+    },
+    "attempts": [
+      "VSCodium.app binary, isolated writable profile: exit 139",
+      "VSCodium.app binary via the dogfood wrapper and via launchctl asuser: exit 139",
+      "Visual Studio Code.app binary: exit 139",
+      "harness-downloaded VS Code 1.103.0 (a different binary): exit 139",
+      "Playwright _electron.launch of VSCodium: Process failed to launch"
+    ],
+    "precedent": "the same substrate limitation is recorded by the predecessor ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01 (TCRR01), which likewise could not start a GUI editor and used the same in-process installed-bundle pattern"
+  },
+  "reopenCondition": "Install dist/dogfood/clinemm-4.1.26-ef71c99ac.vsix into a machine whose GUI editor can start, run one ordinary task that reaches the compaction seam with CLINEMM_EXPERIMENTAL_HEP_SHADOW=1, and export the consolidated Flight Recorder: the receipt must appear with a real incumbent decision, the effective decision must equal the incumbent, and no extra provider or tool invocation may be attributable to HEP. The in-process installed-bundle observation above does NOT satisfy that reopen condition.",
+  "notClaimed": [
+    "LIVE qualification through a running editor",
+    "both an agreement AND a disagreement observed in a live editor session",
+    "live latency and capacity measurement under ordinary task execution"
+  ]
+}

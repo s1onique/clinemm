@@ -14,15 +14,15 @@
       "boundary": "the packaged asset directory",
       "evidence": "the packaged worker, schema, policy, approval record and CEL implementation are present where the extension activation looks for them",
       "detail": {
-        "extensionRoot": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9",
+        "extensionRoot": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac",
         "resolved": true,
         "required": {
-          "worker": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
-          "schema": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/schemas.json",
-          "policy": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
-          "approval": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
-          "registry": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/registry",
-          "cel": "/tmp/hep-live/ext/s1onique.clinemm-4.1.26-25c2da8d9/dist/runtime-assets/hep-compaction-shadow/node_modules/@marcbachmann/cel-js/package.json"
+          "worker": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
+          "schema": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/schemas.json",
+          "policy": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
+          "approval": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
+          "registry": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/registry",
+          "cel": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/node_modules/@marcbachmann/cel-js/package.json"
         },
         "missing": []
       }

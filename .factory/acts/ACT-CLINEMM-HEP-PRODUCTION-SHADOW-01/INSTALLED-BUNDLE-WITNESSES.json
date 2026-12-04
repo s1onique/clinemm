@@ -1,0 +1,132 @@
+{
+  "act": "ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01",
+  "workItem": "W7 live shadow qualification against the installed exact-head artifact",
+  "extensionRoot": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac",
+  "summary": {
+    "total": 6,
+    "pass": 6,
+    "fail": 0
+  },
+  "witnesses": [
+    {
+      "id": "W7-I1",
+      "property": "the installed bundle ships the production seam, the shadow runtime and the consolidated Flight Recorder, and its own resolver finds the packaged assets",
+      "status": "PASS",
+      "boundary": "the installed dist/extension.js",
+      "evidence": "the installed bundle's own resolver located the packaged policy, approval record, worker, schema and registry",
+      "detail": {
+        "extensionRoot": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac",
+        "assetsResolved": true,
+        "worker": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/worker.mjs",
+        "policy": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.cel",
+        "approval": "/tmp/hep-live2/ext/s1onique.clinemm-4.1.26-ef71c99ac/dist/runtime-assets/hep-compaction-shadow/policies/compaction-shadow-v1.admission.json",
+        "seamPresent": true,
+        "shadowInstallPresent": true,
+        "recorderPresent": true
+      }
+    },
+    {
+      "id": "W7-I2",
+      "property": "the installed artifact produces a real incumbent compaction decision and a correlated shadow receipt through its OWN shipped code",
+      "status": "PASS",
+      "boundary": "the installed bundle's shipped seam, shadow runtime and packaged evaluator",
+      "evidence": "the installed bundle's own seam ran a manual compaction and its own shadow runtime published a receipt for it",
+      "detail": {
+        "installed": true,
+        "production": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disposition": "SHADOW_AGREEMENT",
+        "incumbent": "COMPACT",
+        "candidate": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "taskId": "task-installed",
+        "sessionId": "session-installed",
+        "policySourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+        "evaluatorClosureDigest": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+        "evaluatorMs": 1.3344589999999954,
+        "hostVisibleShadowMs": 155.28025000000002
+      }
+    },
+    {
+      "id": "W7-I3",
+      "property": "the effective decision is IDENTICAL to the incumbent; an accepted shadow candidate is never applied",
+      "status": "PASS",
+      "boundary": "the installed bundle's shadow receipt",
+      "evidence": "the receipt's effective decision equals the incumbent, and the candidate is reported separately",
+      "detail": {
+        "incumbent": "COMPACT",
+        "candidate": "COMPACT",
+        "effectiveDecision": "COMPACT",
+        "equal": true
+      }
+    },
+    {
+      "id": "W7-I4",
+      "property": "the installed artifact's consolidated Flight Recorder captured the correlated shadow receipt",
+      "status": "PASS",
+      "boundary": "the installed bundle's own consolidated Flight Recorder",
+      "evidence": "the shipped recorder holds a compaction_shadow record for the observed decision",
+      "detail": {
+        "totalRecords": 1,
+        "shadowRecords": 1,
+        "outcome": "SHADOW_AGREEMENT",
+        "sessionId": "session-installed",
+        "taskId": "task-installed",
+        "epoch": 11,
+        "effectiveDecisionEqualsIncumbent": true
+      }
+    },
+    {
+      "id": "W7-I5",
+      "property": "with HEP disabled the installed artifact constructs no shadow, publishes no receipt, and the production behaviour is unchanged",
+      "status": "PASS",
+      "boundary": "the installed bundle's shipped shadow installation and seam",
+      "evidence": "the opt-in was absent, so the shipped shadow was not installed and no receipt was published",
+      "detail": {
+        "installed": false,
+        "receiptsBefore": 1,
+        "receiptsAfter": 1,
+        "enabledProduction": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "disabledProduction": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        }
+      }
+    },
+    {
+      "id": "W7-I6",
+      "property": "disposing the installed shadow stops further shadow EVALUATION: the refusal is classified and the production behaviour is unchanged",
+      "status": "PASS",
+      "boundary": "the installed bundle's shipped shadow runtime and seam",
+      "evidence": "after the disposal the shipped seam's observation was refused with a classified SHADOW_DROPPED receipt and no candidate was evaluated, and the compaction work path was unchanged",
+      "detail": {
+        "receiptsBefore": 1,
+        "receiptsAfter": 2,
+        "refusalDispositions": [
+          "SHADOW_DROPPED"
+        ],
+        "refusalCandidates": [
+          null
+        ],
+        "productionBeforeDisable": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        },
+        "productionAfterDisable": {
+          "compactCalls": 1,
+          "pckCalls": 0,
+          "returnedCompaction": true
+        }
+      }
+    }
+  ]
+}
