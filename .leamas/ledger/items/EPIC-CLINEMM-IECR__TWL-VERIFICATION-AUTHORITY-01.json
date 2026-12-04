@@ -9,7 +9,7 @@
   "acceptance": "accepted",
   "priority": "P0",
   "evidence_quality": "verified",
-  "revision": 31,
+  "revision": 32,
   "acceptance_criteria": [
     "A compound-shaped machine condition (exists:A|exists:B|exists:C, exists:A\u0026exists:B, exists:exists:A and mixed/case/whitespace variants) is refused at admission as malformed_machine_condition and nothing is committed",
     "No compound-shaped condition can reach a verified verdict or an obligation state of Verified, whether or not a matching literal composite artifact exists",
@@ -76,6 +76,12 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "The new restriction is load-bearing: with only it disabled the historical regression reappears"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01-PREEXISTING-FAILURES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Typecheck is clean, scoped lint reports no findings, and the focused TWL verification suites pass against the exact tested source"
     }
   ],
   "accepted_by": "ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01",
