@@ -365,7 +365,7 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 	// `incident.identity` but NEVER the acquisition subject, so every
 	// session-only production record (the model-behavior trace) was
 	// excluded for an execution the host had just proven.
-	const session = resolveCapturedSession(input, identityResolution)
+	const session = resolveCapturedSession(input, identityResolution, capturedTaskId)
 	return {
 		operatorObservedTaskId: observedTaskId,
 		operatorObservedSessionId: input.operatorObservedSessionId,
@@ -411,6 +411,7 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 function resolveCapturedSession(
 	input: ManualCaptureInput,
 	identityResolution: ManualIncidentIdentityResolution,
+	capturedTaskId: string | undefined,
 ): {
 	readonly sessionId: string | undefined
 	readonly provenance: ManualIncidentSessionProvenance
@@ -418,10 +419,29 @@ function resolveCapturedSession(
 } {
 	const nonEmpty = (value: string | undefined): string | undefined =>
 		typeof value === "string" && value.length > 0 ? value : undefined
-	const liveSession = identityResolution.kind === "live" ? nonEmpty(identityResolution.sessionId) : undefined
-	const historicalSession = identityResolution.kind === "historical" ? nonEmpty(identityResolution.sessionId) : undefined
-	const observedSession = nonEmpty(input.operatorObservedSessionId)
-	const hostSession = nonEmpty(input.hostResolvedSessionId)
+	// ACT-CLINEMM-TEL-04 — bounded continuation (A2).
+	//
+	// A SESSION IS ATTRIBUTED TO THE TASK THAT OWNED IT.
+	//
+	// A session observed under ANOTHER task is WITHHELD, never bound: the
+	// session scopes WHICH records are sealed, so binding the session of a
+	// different task would attribute that execution's records to this
+	// incident. The operator-selected subject wins over the host-resolved
+	// one, so a host that resolved a DIFFERENT task (the operator's task
+	// changed between the click and the request) describes a foreign
+	// execution and contributes no session.
+	const ownedBySubject = (taskId: string | undefined, session: string | undefined): string | undefined =>
+		capturedTaskId !== undefined && taskId === capturedTaskId ? session : undefined
+	const liveSession =
+		identityResolution.kind === "live" && identityResolution.taskId === capturedTaskId
+			? nonEmpty(identityResolution.sessionId)
+			: undefined
+	const historicalSession =
+		identityResolution.kind === "historical" && identityResolution.taskId === capturedTaskId
+			? nonEmpty(identityResolution.sessionId)
+			: undefined
+	const observedSession = ownedBySubject(input.operatorObservedTaskId, nonEmpty(input.operatorObservedSessionId))
+	const hostSession = ownedBySubject(input.hostResolvedTaskId, nonEmpty(input.hostResolvedSessionId))
 
 	// A contradiction is ANY pair of established sessions that disagree.
 	// It is reported whichever authority then wins, so a real

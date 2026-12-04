@@ -213,20 +213,75 @@ const LOSS_COUNTERS: readonly { readonly key: LossCounterKey; readonly label: st
 /**
  * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ACTUAL record-loss
  * accounting of a retained incident.
+ *
+ * BOUNDED CONTINUATION: the accounting is an EXPLICIT TRI-STATE, because
+ * a legacy `loss: true` boolean cannot name what it observed.
+ *
+ *   established  — a NAMED counter, or a canonical source, reported
+ *                  record destruction;
+ *   unclassified — loss was REPORTED (the legacy boolean, or a legacy
+ *                  `loss: true` with no named counter) but no cause can
+ *                  be named, so neither destruction NOR its absence is
+ *                  established;
+ *   neither      — nothing reported loss, and nothing reported that a
+ *                  loss was observed.
+ *
+ * Collapsing `unclassified` into either of the other two would be a
+ * lie in one direction or the other, so it is its own state.
  */
 export interface IncidentRecordLoss {
+	/** Record destruction is ESTABLISHED by a named cause. */
 	readonly established: boolean
+	/** How many lost records the counters actually QUANTIFY. */
 	readonly recordCount: number
+	/** The established causes, one per distinct named counter/source. */
 	readonly reasons: readonly string[]
+	/**
+	 * Loss was REPORTED but cannot be classified: the incident says a
+	 * loss happened without naming what happened.
+	 *
+	 * It is NOT established destruction and it is NOT established
+	 * absence of destruction.
+	 */
+	readonly unclassified: boolean
+	/** Why the reported loss is unclassified, when it is. */
+	readonly unclassifiedReason: string | undefined
 }
 
 /**
- * Derive the ACTUAL record loss from the counter that OWNS it.
+ * Derive the ACTUAL record loss from the sources that OWN it.
  *
- * The counters are the existing serialized loss accounting, so this is
- * not a second omission counter: it is the one interpretation of the
- * loss axis. `loss: true` without a named counter is reported rather
- * than concealed.
+ * The authority is the EXISTING serialized accounting: the loss counters
+ * (each of which names its own source) plus the RETAINED canonical
+ * inventory's per-source loss disposition. This is not a second
+ * omission counter — it is the one interpretation of the loss axis.
+ *
+ * TWO RULES THIS ENFORCES
+ * -----------------------
+ *
+ *   1. The legacy `loss: true` boolean NEVER establishes destruction on
+ *      its own. It is a summary flag with no named source: it is
+ *      reported as `unclassified`, because reading it as destruction
+ *      would invent a cause and reading it as silence would deny a loss
+ *      the incident explicitly reported.
+ *   2. A canonical source that reports loss establishes loss even when
+ *      EVERY aggregate counter is zero, so the structured
+ *      interpretation, the summary, the manifest and the acknowledgement
+ *      cannot disagree about the same incident.
+ *
+ * NO DOUBLE COUNTING
+ * ------------------
+ *
+ * `recordCount` sums ONLY the counters that quantify RECORDS
+ * (`countsRecords`). Two overlaps are deliberately never summed:
+ *
+ *   - capsule-level counters (a capsule eviction drops the records
+ *     inside it) quantify CAPSULES, and those records are the same
+ *     events the record counters name;
+ *   - a per-source loss flag names a SOURCE and carries no quantity, so
+ *     it contributes a reason but never a record count — adding it would
+ *     count the same evicted records twice when the counter for that
+ *     source is non-zero.
  */
 export function buildIncidentRecordLoss(incident: AutomaticIncident): IncidentRecordLoss {
 	const reasons: string[] = []
@@ -241,10 +296,23 @@ export function buildIncidentRecordLoss(incident: AutomaticIncident): IncidentRe
 			recordCount += value
 		}
 	}
-	if (reasons.length === 0 && incident.loss.loss) {
-		reasons.push("the incident reported record loss without a named counter")
+	// A canonical source's own loss disposition. It names the SOURCE, so
+	// it never adds a quantity: the counters own the quantities.
+	for (const gap of buildIncidentGapReport(incident)) {
+		if (gap.recordLoss) {
+			reasons.push(`${gap.sourceId} reported record loss (${gap.availability})`)
+		}
 	}
-	return { established: reasons.length > 0, recordCount, reasons }
+	const unclassified = reasons.length === 0 && incident.loss.loss
+	return {
+		established: reasons.length > 0,
+		recordCount,
+		reasons,
+		unclassified,
+		unclassifiedReason: unclassified
+			? "the incident reported record loss without a named counter or a canonical source, so the cause is unclassified"
+			: undefined,
+	}
 }
 
 /**
@@ -309,12 +377,17 @@ export function buildIncidentCaptureCoverage(incident: AutomaticIncident): Incid
 		recordLoss,
 		// Missing inventory means the coverage details are UNAVAILABLE.
 		// It never establishes that there were zero gaps.
+		//
+		// BOUNDED CONTINUATION: an UNCLASSIFIED loss report is not an
+		// established loss AND not an established clean capture, so it also
+		// keeps completeness unestablished.
 		complete:
 			inventoryAvailable &&
 			omissions.length === 0 &&
 			acquisitionFailures.length === 0 &&
 			recordLossGaps.length === 0 &&
-			!recordLoss.established,
+			!recordLoss.established &&
+			!recordLoss.unclassified,
 	}
 }
 
@@ -409,7 +482,10 @@ export function buildIncidentGapAcknowledgement(
 ): IncidentGapAcknowledgement {
 	const coverage = buildIncidentCaptureCoverage(incident)
 	const gapCount = coverage.omissions.length
-	const lost = coverage.recordLoss.established || coverage.recordLossGaps.length > 0
+	// ONE interpretation: `buildIncidentRecordLoss` already consumes the
+	// per-source loss disposition of the retained inventory, so the
+	// acknowledgement cannot disagree with the summary or the manifest.
+	const lost = coverage.recordLoss.established
 	const suffix = options?.bytes !== undefined ? ` Persisted (${options.bytes} bytes).` : ""
 	const conditions: string[] = []
 	if (gapCount > 0) {
@@ -417,6 +493,12 @@ export function buildIncidentGapAcknowledgement(
 	}
 	if (lost) {
 		conditions.push("record loss")
+	}
+	// BOUNDED CONTINUATION: a REPORTED but UNCLASSIFIED loss is announced
+	// in the headline. It is neither established destruction nor a clean
+	// capture, so it can never be read as either.
+	if (coverage.recordLoss.unclassified) {
+		conditions.push("an unclassified reported record loss")
 	}
 	if (coverage.acquisitionFailures.length > 0) {
 		conditions.push(
@@ -452,6 +534,14 @@ export function buildIncidentGapAcknowledgement(
 				`The legacy export recorded ${incident.loss.exportOmissions} omission(s); without a canonical inventory the omitted sources cannot be named.`,
 			)
 		}
+	}
+	// BOUNDED CONTINUATION: ambiguity is stated EXPLICITLY, in both
+	// directions — a legacy `loss: true` with no named cause neither
+	// proves destruction nor proves its absence.
+	if (coverage.recordLoss.unclassified) {
+		coverageLines.push(
+			`Record loss was REPORTED but is UNCLASSIFIED: ${coverage.recordLoss.unclassifiedReason ?? "no cause could be named"}. Record destruction is neither established nor excluded.`,
+		)
 	}
 	const notGapLines = coverage.notGaps.map(
 		(gap) => `${gap.sourceId}: not a capture gap (${gap.armed ? "armed" : "disabled"}; ${gap.availability}).`,
