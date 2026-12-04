@@ -45,6 +45,44 @@ import { UiServiceClient } from "@/services/grpc-client"
  * The recording status (recording active / partial diagnostic
  * availability) comes from the host through the existing state surface.
  */
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the EXPLICIT response-status
+ * mapping.
+ *
+ * The pre-correction code treated every status other than
+ * `persistence_failed` and `partial_capture` as a SUCCESS, so
+ * `snapshot_acquired` (sealed but NOT durable), `capture_initiated` and
+ * any UNRECOGNIZED status were rendered as "Capture retained (id)".
+ * Only `persisted` may claim a retained, durable capture.
+ */
+function acknowledgementFor(response: { readonly status?: string; readonly incidentId?: string; readonly message?: string }): {
+	headline: string
+	details: string
+} {
+	const message = response.message ?? ""
+	const details = message.length > 0 ? message : `Capture returned ${response.status}`
+	const hostHeadline = message.split("\n")[0] || details
+	switch (response.status) {
+		case "persisted":
+			return { headline: `Capture retained (${response.incidentId})`, details }
+		case "partial_capture":
+			return { headline: hostHeadline, details }
+		case "persistence_failed":
+			return { headline: `Capture failed: ${response.message}`, details }
+		case "snapshot_acquired":
+			// Sealed in memory ONLY: this is NOT a durable capture.
+			return { headline: `Capture NOT durable: ${hostHeadline}`, details }
+		case "capture_initiated":
+			return { headline: `Capture started but not retained: ${hostHeadline}`, details }
+		default:
+			// An UNRECOGNIZED status is never a success.
+			return {
+				headline: `Capture outcome unrecognized (${String(response.status)}): ${hostHeadline}`,
+				details,
+			}
+	}
+}
+
 const ReportTaskProblemButton: React.FC<{
 	className?: string
 }> = ({ className }) => {
@@ -88,21 +126,12 @@ const ReportTaskProblemButton: React.FC<{
 				// loss is established. The headline is therefore taken
 				// VERBATIM from the host, so the gap count the operator
 				// reads can never disagree with the archive.
-				const message = response.message ?? ""
-				const details = message.length > 0 ? message : `Capture returned ${response.status}`
-				setAcknowledgement({
-					taskId: observedTaskId,
-					headline:
-						response.status === "persistence_failed"
-							? `Capture failed: ${response.message}`
-							: response.status === "partial_capture"
-								? message.split("\n")[0] || details
-								: // A COMPLETE capture keeps the existing
-									// operator-facing phrasing; the host's
-									// fuller statement is the disclosure.
-									`Capture retained (${response.incidentId})`,
-					details,
-				})
+				//
+				// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the status
+				// mapping is EXPLICIT. Only `persisted` may claim a
+				// retained capture; every other status — including an
+				// UNRECOGNIZED one — keeps its own truthful wording.
+				setAcknowledgement({ taskId: observedTaskId, ...acknowledgementFor(response) })
 			})
 			.catch((err) => {
 				console.error("[TEL02] report task problem request failed", err)
@@ -168,14 +197,12 @@ const ReportTaskProblemButton: React.FC<{
 					    does not have to find a diagnostics surface to learn
 					    WHAT is missing and WHY. */}
 					{visibleAcknowledgement.details.includes("\n") && (
-						<>
-							<details className="mt-1">
-								<summary className="cursor-pointer opacity-80">Capture gaps</summary>
-								<pre className="whitespace-pre-wrap text-xs" data-testid="report-task-problem-gap-report">
-									{visibleAcknowledgement.details}
-								</pre>
-							</details>
-						</>
+						<details className="mt-1">
+							<summary className="cursor-pointer opacity-80">Capture gaps</summary>
+							<pre className="whitespace-pre-wrap text-xs" data-testid="report-task-problem-gap-report">
+								{visibleAcknowledgement.details}
+							</pre>
+						</details>
 					)}
 				</span>
 			)}

@@ -63,6 +63,7 @@ import { dirname, normalize, sep } from "node:path"
 import archiver from "archiver"
 import { type AutomaticIncident, buildAutomaticIncidentSummary, utf8ByteLength } from "./automatic-incident-capture"
 import { type EvidenceInventory } from "./incident-evidence-inventory"
+import { buildIncidentCaptureCoverage } from "./incident-gap-report"
 
 /**
  * The export schema version.
@@ -607,6 +608,10 @@ export function buildAutomaticIncidentExportBundle(input: {
 		incidentId: incident.incidentId,
 		generatedAt: new Date().toISOString(),
 		incidentIdentity: incident.identity,
+		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the resolution's SCOPE is
+		// exported beside the incident identity, so a historical or
+		// task-scoped binding can never be read as a current execution.
+		identityResolution: incident.identityResolution,
 		trigger: incident.trigger,
 		openedAt: incident.openedAt,
 		updatedAt: incident.updatedAt,
@@ -629,6 +634,10 @@ export function buildAutomaticIncidentExportBundle(input: {
 		// the manifest and the summary state the SAME fact at their
 		// respective scopes: "UNOBSERVED" is not "false".
 		completionCommittedObservation: summary.completionCommitted,
+		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the manifest consumes the
+		// ONE capture-coverage interpretation, so a reader can never infer
+		// completeness the retained inventory does not establish.
+		captureCoverage: buildIncidentCaptureCoverage(incident),
 		files: files.map((file) => ({
 			file: file.path,
 			sha256: hashes[file.path],

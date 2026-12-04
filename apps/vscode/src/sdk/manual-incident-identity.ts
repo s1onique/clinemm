@@ -168,6 +168,14 @@ export interface ManualIncidentIdentityResolution {
 	readonly extensionHostInstanceId: string | undefined
 	/** A truthful, operator-facing explanation of the resolution. */
 	readonly reason: string
+	/**
+	 * The SECONDARY identity dimensions the retained evidence
+	 * CONTRADICTED. Such a dimension is left unresolved rather than
+	 * filled with an arbitrary candidate, and the contradiction is
+	 * reported here so a reader never mistakes the resolution for a
+	 * complete identity.
+	 */
+	readonly contradictions: readonly string[]
 	/** Every execution epoch the retained evidence named. */
 	readonly candidateEpochs: readonly number[]
 }
@@ -208,16 +216,34 @@ export interface ManualIncidentIdentityInput {
 }
 
 /**
- * The distinct executions the retained evidence named.
+ * One DISTINCT execution of the subject task, aggregated across every
+ * retained candidate that named it.
  *
- * The key is the (session, epoch) PAIR: two records of the same task
+ * The execution identity is the (session, epoch) PAIR. The SECONDARY
+ * dimensions (coordinator, barrier) are aggregated as SETS, so a
+ * contradiction is visible instead of being flattened to whichever
+ * candidate happened to arrive first.
+ */
+interface AggregatedExecution {
+	readonly sessionId: string
+	readonly epoch: number
+	readonly coordinators: ReadonlySet<string>
+	readonly barriers: ReadonlySet<string>
+}
+
+/**
+ * Group the candidates by DISTINCT execution.
+ *
+ * The key is the (sessionId, epoch) PAIR: two records of the same task
  * with the same epoch but different sessions are TWO executions and are
  * NOT collapsed.
+ *
+ * The aggregation is ORDER-INDEPENDENT by construction: the sets of
+ * secondary identities do not depend on the order the candidates were
+ * supplied in, so reversing them cannot change the outcome.
  */
-function distinctExecutions(
-	candidates: readonly ManualIncidentIdentityCandidate[],
-): Map<string, ManualIncidentIdentityCandidate> {
-	const byExecution = new Map<string, ManualIncidentIdentityCandidate>()
+function distinctExecutions(candidates: readonly ManualIncidentIdentityCandidate[]): Map<string, AggregatedExecution> {
+	const byExecution = new Map<string, AggregatedExecution>()
 	for (const candidate of candidates) {
 		if (typeof candidate.sessionId !== "string" || candidate.sessionId.length === 0) {
 			continue
@@ -226,9 +252,21 @@ function distinctExecutions(
 			continue
 		}
 		const key = `${candidate.sessionId}|${candidate.epoch}`
-		if (!byExecution.has(key)) {
-			byExecution.set(key, candidate)
+		const existing = byExecution.get(key)
+		const coordinators = new Set(existing?.coordinators ?? [])
+		const barriers = new Set(existing?.barriers ?? [])
+		if (typeof candidate.coordinatorInstanceId === "string" && candidate.coordinatorInstanceId.length > 0) {
+			coordinators.add(candidate.coordinatorInstanceId)
 		}
+		if (typeof candidate.barrierId === "string" && candidate.barrierId.length > 0) {
+			barriers.add(candidate.barrierId)
+		}
+		byExecution.set(key, {
+			sessionId: candidate.sessionId,
+			epoch: candidate.epoch,
+			coordinators,
+			barriers,
+		})
 	}
 	return byExecution
 }
@@ -274,6 +312,7 @@ export function resolveManualIncidentIdentity(input: ManualIncidentIdentityInput
 			barrierId: undefined,
 			extensionHostInstanceId: undefined,
 			reason: "no subject task was established: the operator-observed and the host-resolved task ids were both absent, so no execution identity could be bound",
+			contradictions: [],
 			candidateEpochs,
 		}
 	}
@@ -301,6 +340,7 @@ export function resolveManualIncidentIdentity(input: ManualIncidentIdentityInput
 			barrierId: live.barrierId,
 			extensionHostInstanceId: live.extensionHostInstanceId,
 			reason: "the subject's execution identity was established by the host's current execution authority",
+			contradictions: [],
 			candidateEpochs,
 		}
 	}
@@ -309,22 +349,48 @@ export function resolveManualIncidentIdentity(input: ManualIncidentIdentityInput
 	const executions = distinctExecutions(candidates)
 	if (executions.size === 1) {
 		const only = [...executions.values()][0]
+		// A SECONDARY dimension is preserved ONLY when the retained
+		// evidence agrees on it. A contradiction is CLASSIFIED: the
+		// established (session, epoch) pair stays bound, and the
+		// contradicted dimension is left unresolved instead of being
+		// filled with whichever candidate was supplied first.
+		const coordinators = [...only.coordinators].sort()
+		const coordinatorInstanceId = coordinators.length === 1 ? coordinators[0] : undefined
+		const contradictions: string[] = []
+		if (coordinators.length > 1) {
+			contradictions.push(
+				`the retained evidence contradicted itself on the coordinator instance (${coordinators.join(", ")}), so that secondary dimension remains unresolved`,
+			)
+		}
+		// A historical task normally has SEVERAL completion barriers and
+		// NONE of them may be picked: the barrier is never bound from
+		// historical evidence, even when the retained evidence agrees.
+		if (only.barriers.size > 0) {
+			contradictions.push(
+				`the retained evidence named ${only.barriers.size} completion barrier(s), so no barrier is bound from historical evidence`,
+			)
+		}
 		return {
 			kind: "historical",
 			scope: "HISTORICAL_EXECUTION",
 			taskId,
 			sessionId: only.sessionId,
 			epoch: only.epoch,
-			coordinatorInstanceId: only.coordinatorInstanceId,
+			coordinatorInstanceId,
 			// A historical task normally has SEVERAL completion barriers.
 			// One of them is never picked arbitrarily.
 			barrierId: undefined,
 			extensionHostInstanceId: undefined,
-			reason: "the subject's execution identity was established from retained authoritative evidence that named exactly one execution of this task; it is a historical identity, not the current execution authority",
+			reason: [
+				"the subject's execution identity was established from retained authoritative evidence that named exactly one execution of this task; it is a historical identity, not the current execution authority",
+				...contradictions,
+			].join("; "),
 			candidateEpochs,
+			contradictions,
 		}
 	}
 	if (executions.size > 1) {
+		const named = [...executions.values()].map((execution) => `${execution.sessionId}@epoch ${execution.epoch}`).sort()
 		return {
 			kind: "ambiguous",
 			scope: "TASK_SCOPED",
@@ -334,8 +400,9 @@ export function resolveManualIncidentIdentity(input: ManualIncidentIdentityInput
 			coordinatorInstanceId: undefined,
 			barrierId: undefined,
 			extensionHostInstanceId: undefined,
-			reason: `the retained authoritative evidence named ${executions.size} distinct executions of this task (epochs ${candidateEpochs.join(", ")}), so no execution identity was selected: the subject keeps its task-scoped scope`,
+			reason: `the retained authoritative evidence named ${executions.size} distinct executions of this task (${named.join(", ")}), so no execution identity was selected: the subject keeps its task-scoped scope`,
 			candidateEpochs,
+			contradictions: [],
 		}
 	}
 
@@ -350,6 +417,7 @@ export function resolveManualIncidentIdentity(input: ManualIncidentIdentityInput
 		barrierId: undefined,
 		extensionHostInstanceId: undefined,
 		reason: "no authoritative evidence named an execution of this task, so only the task identity is established: the subject keeps its task-scoped scope",
+		contradictions: [],
 		candidateEpochs,
 	}
 }

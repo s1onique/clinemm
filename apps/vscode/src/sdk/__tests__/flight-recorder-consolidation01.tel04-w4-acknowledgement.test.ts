@@ -59,10 +59,21 @@ afterEach(() => {
 	clearManualIncidents()
 })
 
+type CapturedResult = Awaited<ReturnType<typeof captureManualIncident>>
+
+const requireDefined = <T>(value: T | undefined, what: string): T => {
+	if (value === undefined) {
+		throw new Error(`expected ${what} to be defined`)
+	}
+	return value
+}
+
+const requireIncident = (captured: CapturedResult) => requireDefined(captured.incident, "a captured incident")
+
 describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 	it("a capture WITH gaps states the count and names every source", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const incident = captured.incident!
+		const incident = requireIncident(captured)
 		const ack = buildIncidentGapAcknowledgement(incident, { bytes: 4242 })
 
 		const omissions = buildIncidentOmissions(incident)
@@ -90,7 +101,7 @@ describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 
 	it("the host MESSAGE is the same authoritative text the UI renders", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const ack = buildIncidentGapAcknowledgement(captured.incident!, { bytes: 4242 })
+		const ack = buildIncidentGapAcknowledgement(requireIncident(captured), { bytes: 4242 })
 		// The message the webview receives is the projection's own text.
 		expect(captured.message).toBe(ack.text)
 		expect(captured.stage).toBe("partial_capture")
@@ -99,7 +110,7 @@ describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 	it("a DISABLED collector is presented SEPARATELY from the gaps", async () => {
 		disableTurnStateWriterProvenanceDiagnostic()
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const ack = buildIncidentGapAcknowledgement(captured.incident!, { bytes: 1 })
+		const ack = buildIncidentGapAcknowledgement(requireIncident(captured), { bytes: 1 })
 
 		const disabledLine = ack.notGapLines.find((l) => l.startsWith("turn_state_writer_provenance:"))
 		expect(disabledLine).toBeDefined()
@@ -118,7 +129,7 @@ describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 			epoch: 2,
 		})
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const ack = buildIncidentGapAcknowledgement(captured.incident!, { bytes: 1 })
+		const ack = buildIncidentGapAcknowledgement(requireIncident(captured), { bytes: 1 })
 		// It produced records, so it is neither an omission nor a gap.
 		expect(ack.gapLines.some((l) => l.startsWith("completion_incident_flight_recorder:"))).toBe(false)
 		expect(ack.notGapLines.some((l) => l.startsWith("completion_incident_flight_recorder:"))).toBe(true)
@@ -126,7 +137,7 @@ describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 
 	it("an ESTABLISHED record loss is stated as loss, never as an omission", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const incident = captured.incident!
+		const incident = requireIncident(captured)
 		const evicted = {
 			...incident,
 			sealedEvidence: incident.sealedEvidence
@@ -147,15 +158,27 @@ describe("TEL-04 W4 — the acknowledgement names its gaps", () => {
 				: undefined,
 		}
 		const ack = buildIncidentGapAcknowledgement(evicted, { bytes: 1 })
-		expect(ack.gapLines.some((l) => l.includes("record loss established") && !l.includes("no record loss"))).toBe(true)
+		// The loss is stated on the RECORD-LOSS axis...
+		expect(ack.lossLines.some((l) => l.includes("record loss established"))).toBe(true)
+		expect(ack.headline).toContain("record loss")
+		// ...and is never presented as an OMISSION.
+		expect(ack.gapLines.some((l) => l.includes("record loss established") && !l.includes("no record loss established"))).toBe(
+			false,
+		)
 	})
 
-	it("a capture with NO retainable inventory claims no gaps", async () => {
+	it("a capture with NO retainable inventory reports UNAVAILABLE coverage, not zero established gaps", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistOk })
-		const withoutInventory = { ...captured.incident!, sealedEvidence: undefined }
-		const ack = buildIncidentGapAcknowledgement(withoutInventory as never, { bytes: 7 })
+		const withoutInventory = { ...requireIncident(captured), sealedEvidence: undefined }
+		const ack = buildIncidentGapAcknowledgement(withoutInventory, { bytes: 7 })
+		// No source can be NAMED, so no gap COUNT can be asserted...
 		expect(ack.gapCount).toBe(0)
-		expect(ack.headline).toBe(`Capture retained (${withoutInventory.incidentId}). Persisted (7 bytes).`)
-		expect(ack.text).toBe(ack.headline)
+		// ...and completeness is explicitly NOT established: missing
+		// inventory means the coverage details are unavailable.
+		expect(ack.inventoryAvailable).toBe(false)
+		expect(ack.complete).toBe(false)
+		expect(ack.headline).toContain("Evidence coverage unavailable")
+		expect(ack.headline).not.toBe(`Capture retained (${withoutInventory.incidentId}). Persisted (7 bytes).`)
+		expect(ack.coverageLines.join(" ")).toContain("coverage details are unavailable")
 	})
 })

@@ -52,7 +52,12 @@
  */
 
 import type { TurnPhase } from "@shared/ExtensionMessage"
-import { buildIncidentGapReport, type IncidentGap } from "./incident-gap-report"
+import {
+	buildIncidentCaptureCoverage,
+	buildIncidentGapReport,
+	type IncidentGap,
+	type IncidentRecordLoss,
+} from "./incident-gap-report"
 import { buildHistoricalTaskEvidence, type HistoricalTaskEvidence } from "./incident-historical-evidence"
 import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
 
@@ -232,6 +237,17 @@ export interface AutomaticIncidentSummary {
 	readonly evidence: {
 		readonly classification: "CAPTURE_SUFFICIENT" | "CAPTURE_INSUFFICIENT"
 		readonly loss: boolean
+		/**
+		 * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ONE capture-coverage
+		 * interpretation. Completeness is established ONLY from the
+		 * retained canonical inventory.
+		 */
+		readonly captureCoverage: {
+			readonly complete: boolean
+			readonly inventoryAvailable: boolean
+			readonly omissionCount: number
+			readonly recordLoss: IncidentRecordLoss
+		}
 	}
 	/**
 	 * ACT-CLINEMM-TEL-04 (W2): the HISTORICAL TASK-SCOPED evidence.
@@ -313,6 +329,39 @@ export interface AutomaticIncident {
 	 * unobserved ledger from being reported as a DISABLED one.
 	 */
 	readonly twlAllocationAbsence?: import("./task-work-ledger/allocation-evidence").TwlAllocationAbsence
+	/**
+	 * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the OWNED execution-identity
+	 * resolution of the captured subject.
+	 *
+	 * It is carried WITH the incident — not only on the in-memory capture
+	 * result — so its explicitly WEAKER scope (`HISTORICAL_EXECUTION`,
+	 * `TASK_SCOPED`, `UNBOUND`) survives persistence, reopen and export.
+	 * It is additive: an incident persisted before this correction simply
+	 * has no resolution, and absence is never read as "current".
+	 */
+	readonly identityResolution?: AutomaticIncidentIdentityResolution
+}
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the durable, structurally
+ * typed identity resolution.
+ *
+ * It mirrors `ManualIncidentIdentityResolution` structurally so this
+ * module does not depend on the manual capture, and so an older reader
+ * that does not know the field keeps working.
+ */
+export interface AutomaticIncidentIdentityResolution {
+	readonly kind: string
+	readonly scope: string
+	readonly taskId: string | undefined
+	readonly sessionId: string | undefined
+	readonly epoch: number | undefined
+	readonly coordinatorInstanceId: string | undefined
+	readonly barrierId: string | undefined
+	readonly extensionHostInstanceId: string | undefined
+	readonly reason: string
+	readonly contradictions: readonly string[]
+	readonly candidateEpochs: readonly number[]
 }
 
 /**
@@ -1625,7 +1674,15 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 	}
 	notEstablished.push("Whether the original process groups are alive now was not established by this report.")
 
-	const evidenceSufficient = incident.loss.loss === false && unknown === 0 && incident.coverage.length > 0
+	// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the summary consumes the ONE
+	// capture-coverage interpretation.
+	//
+	// Completeness is an ADDITIONAL requirement for sufficiency, never a
+	// substitute for it: a missing inventory, an omission or established
+	// record loss keeps the capture INSUFFICIENT.
+	const captureCoverage = buildIncidentCaptureCoverage(incident)
+	const evidenceSufficient =
+		incident.loss.loss === false && unknown === 0 && incident.coverage.length > 0 && captureCoverage.complete
 	return {
 		schemaVersion: AUTOMATIC_INCIDENT_SCHEMA_VERSION,
 		incidentId: incident.incidentId,
@@ -1641,6 +1698,12 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 		evidence: {
 			classification: evidenceSufficient ? "CAPTURE_SUFFICIENT" : "CAPTURE_INSUFFICIENT",
 			loss: incident.loss.loss,
+			captureCoverage: {
+				complete: captureCoverage.complete,
+				inventoryAvailable: captureCoverage.inventoryAvailable,
+				omissionCount: captureCoverage.omissions.length,
+				recordLoss: captureCoverage.recordLoss,
+			},
 		},
 		...(historical ? { historicalTaskEvidence: historical } : {}),
 		gaps: buildIncidentGapReport(incident),

@@ -111,6 +111,17 @@ afterEach(() => {
 // ===========================================================================
 // W5 — ONE bounded incident object
 // ===========================================================================
+type CapturedResult = Awaited<ReturnType<typeof captureManualIncident>>
+
+const requireDefined = <T>(value: T | undefined, what: string): T => {
+	if (value === undefined) {
+		throw new Error(`expected ${what} to be defined`)
+	}
+	return value
+}
+
+const requireIncident = (captured: CapturedResult) => requireDefined(captured.incident, "a captured incident")
+
 describe("W5 — one bounded incident object", () => {
 	it("W5-GREEN — the RETAINED, PERSISTED and RETURNED snapshots are the SAME bounded object", async () => {
 		seedOversizedEvidence()
@@ -119,8 +130,13 @@ describe("W5 — one bounded incident object", () => {
 			operatorObservedTaskId: TASK_A,
 			persist: persistToDisk,
 		})
-		expect(captured.stage).toBe("persisted")
-		const incidentId = captured.incident!.incidentId
+		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the snapshot was TRUNCATED
+		// to fit the byte bound, so the capture is durable but NOT
+		// complete. The stage states that instead of claiming a clean
+		// `persisted`.
+		expect(captured.stage).toBe("partial_capture")
+		expect(requireIncident(captured).loss.incidentSnapshotTruncations).toBeGreaterThan(0)
+		const incidentId = requireIncident(captured).incidentId
 
 		const retained = getManualIncidents().find((i) => i.incidentId === incidentId)
 		const persisted = JSON.parse(
@@ -134,8 +150,10 @@ describe("W5 — one bounded incident object", () => {
 		const persistedEntries = persisted.sealedEvidence?.sources?.inventory?.entries
 		expect(captured.incident?.sealedEvidence?.sources.inventory?.entries.length).toBe(persistedEntries?.length)
 		// And the object respects the documented budget.
-		expect(automaticIncidentByteLength(captured.incident!)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
-		expect(automaticIncidentByteLength(retained!)).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
+		expect(automaticIncidentByteLength(requireIncident(captured))).toBeLessThanOrEqual(MAX_INCIDENT_BYTES)
+		expect(automaticIncidentByteLength(requireDefined(retained, "the retained incident"))).toBeLessThanOrEqual(
+			MAX_INCIDENT_BYTES,
+		)
 	})
 
 	it("W5-GREEN — a truncated snapshot REPORTS the loss: it never claims durable completeness", async () => {
@@ -145,7 +163,7 @@ describe("W5 — one bounded incident object", () => {
 			operatorObservedTaskId: TASK_A,
 			persist: persistToDisk,
 		})
-		const incident = captured.incident!
+		const incident = requireIncident(captured)
 		// The truncation is explicit.
 		expect(incident.loss.incidentSnapshotTruncations).toBeGreaterThan(0)
 		expect(incident.loss.loss).toBe(true)
@@ -235,7 +253,7 @@ describe("W1 — the trim conserves the source projections", () => {
 		seedOversizedEvidence()
 
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A })
-		const retained = getManualIncidents().find((i) => i.incidentId === captured.incident!.incidentId)
+		const retained = getManualIncidents().find((i) => i.incidentId === requireIncident(captured).incidentId)
 		const entries = retained?.sealedEvidence?.sources.inventory?.entries ?? []
 
 		// The trim really happened.
@@ -369,7 +387,7 @@ describe("W5 — explicit deletion", () => {
 
 	it("W5-GREEN — after the deletion, NOTHING is restorable and NOTHING is exportable", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistToDisk })
-		const incidentId = captured.incident!.incidentId
+		const incidentId = requireIncident(captured).incidentId
 		await deleteAllRetainedIncidents(context())
 
 		const restored = await restoreAutomaticIncidents(context())
@@ -391,7 +409,7 @@ describe("W5 — explicit deletion", () => {
 describe("W5 — the export preserves the evidence", () => {
 	it("W5-GREEN — exporting an incident does NOT delete it", async () => {
 		const captured = await captureManualIncident({ operatorObservedTaskId: TASK_A, persist: persistToDisk })
-		const incidentId = captured.incident!.incidentId
+		const incidentId = requireIncident(captured).incidentId
 
 		const prepared = await prepareAutomaticIncidentExport({
 			context: context(),

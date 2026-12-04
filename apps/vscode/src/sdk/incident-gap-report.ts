@@ -58,6 +58,12 @@ export interface IncidentGap {
 	 * truncation). An omission is NOT a loss.
 	 */
 	readonly recordLoss: boolean
+	/**
+	 * True when the ACQUISITION could not read the source. That is a
+	 * real failure, distinct from an omission and from intentional
+	 * unavailability.
+	 */
+	readonly acquisitionFailure: boolean
 	/** The archive member the source's records are written to. */
 	readonly memberPath: string | undefined
 }
@@ -69,6 +75,60 @@ export interface IncidentGap {
  * source never carry the subject, so their emptiness is not a gap.
  */
 const SUBJECT_SCOPED = new Set(["EXACT_SUBJECT", "TASK_SCOPED"])
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ONE omission rule.
+ *
+ * A source is an OMISSION when it was ARMED, belongs to the canonical
+ * archive, was actually ACQUIRED for this subject (its acquisition
+ * produced `ENABLED_NO_EVENTS`), is subject-attributable and produced NO
+ * record. The seal, the capture stage and the gap report all consume
+ * THIS predicate, so there is exactly one omission rule and no second
+ * counter can drift from it.
+ *
+ * A DISABLED, NOT_APPLICABLE or LIVE_UNOBSERVABLE source is
+ * INTENTIONALLY unavailable and is never an omission. A CAPTURE_FAILED
+ * source is an ACQUISITION FAILURE, reported on its own axis.
+ */
+export function isSubjectScopedOmission(entry: {
+	readonly membership: string
+	readonly armed: boolean
+	readonly availability: string
+	readonly selectedRecordCount: number
+	readonly identityScope: string
+}): boolean {
+	return (
+		entry.membership === "canonical" &&
+		entry.armed &&
+		entry.availability === "ENABLED_NO_EVENTS" &&
+		entry.selectedRecordCount === 0 &&
+		SUBJECT_SCOPED.has(entry.identityScope)
+	)
+}
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): a source the acquisition could
+ * NOT read. It is a real failure, never an omission and never an
+ * intentional unavailability.
+ */
+export function isSubjectScopedAcquisitionFailure(entry: {
+	readonly membership: string
+	readonly armed: boolean
+	readonly availability: string
+	readonly identityScope: string
+}): boolean {
+	return (
+		entry.membership === "canonical" &&
+		entry.armed &&
+		entry.availability === "CAPTURE_FAILED" &&
+		SUBJECT_SCOPED.has(entry.identityScope)
+	)
+}
+
+/** Whether a canonical source reports ACTUAL record loss. */
+function isRecordLossGap(entry: { readonly membership: string; readonly loss: boolean; readonly availability: string }): boolean {
+	return entry.membership === "canonical" && (entry.loss || entry.availability === "EVICTED")
+}
 
 /**
  * Build the gap report of a retained incident.
@@ -88,7 +148,7 @@ export function buildIncidentGapReport(incident: AutomaticIncident): readonly In
 			// have contributed a record in the first place.
 			continue
 		}
-		const omission = entry.armed && entry.selectedRecordCount === 0 && SUBJECT_SCOPED.has(entry.identityScope)
+		const omission = isSubjectScopedOmission(entry)
 		gaps.push({
 			sourceId: entry.sourceId,
 			availability: entry.availability,
@@ -98,7 +158,8 @@ export function buildIncidentGapReport(incident: AutomaticIncident): readonly In
 			selectedRecordCount: entry.selectedRecordCount,
 			reason: entry.reason,
 			omission,
-			recordLoss: entry.loss,
+			recordLoss: isRecordLossGap(entry),
+			acquisitionFailure: isSubjectScopedAcquisitionFailure(entry),
 			memberPath: entry.memberPath,
 		})
 	}
@@ -114,6 +175,79 @@ export function buildIncidentOmissions(incident: AutomaticIncident): readonly In
 }
 
 /**
+ * The loss counters that establish ACTUAL record loss.
+ *
+ * `persistenceFailures` and `exportOmissions` are deliberately NOT
+ * record loss: a persistence failure is a durability failure and an
+ * export omission is evidence that was never acquired. Each of them is
+ * reported on its own axis.
+ */
+type LossCounterKey = Exclude<keyof AutomaticIncident["loss"], "loss" | "persistenceFailures" | "exportOmissions">
+
+const LOSS_COUNTERS: readonly { readonly key: LossCounterKey; readonly label: string; readonly countsRecords: boolean }[] = [
+	{ key: "cifrEvictedCapsules", label: "CIFR evicted capsules", countsRecords: false },
+	{ key: "cifrEvictedRecords", label: "CIFR evicted records", countsRecords: true },
+	{ key: "cifrCapsuleDroppedRecords", label: "CIFR records dropped inside a capsule", countsRecords: true },
+	{
+		key: "cifrCheckpointTruncatedCapsules",
+		label: "CIFR capsules dropped by the checkpoint byte bound",
+		countsRecords: false,
+	},
+	{
+		key: "cifrCheckpointTruncatedRecords",
+		label: "CIFR records dropped by the checkpoint byte bound",
+		countsRecords: true,
+	},
+	{
+		key: "bjlaProtectedProvenanceEvictions",
+		label: "BJLA protected-provenance evictions",
+		countsRecords: true,
+	},
+	{
+		key: "incidentSnapshotTruncations",
+		label: "records dropped by this incident's own snapshot byte bound",
+		countsRecords: true,
+	},
+]
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ACTUAL record-loss
+ * accounting of a retained incident.
+ */
+export interface IncidentRecordLoss {
+	readonly established: boolean
+	readonly recordCount: number
+	readonly reasons: readonly string[]
+}
+
+/**
+ * Derive the ACTUAL record loss from the counter that OWNS it.
+ *
+ * The counters are the existing serialized loss accounting, so this is
+ * not a second omission counter: it is the one interpretation of the
+ * loss axis. `loss: true` without a named counter is reported rather
+ * than concealed.
+ */
+export function buildIncidentRecordLoss(incident: AutomaticIncident): IncidentRecordLoss {
+	const reasons: string[] = []
+	let recordCount = 0
+	for (const counter of LOSS_COUNTERS) {
+		const value = incident.loss[counter.key]
+		if (typeof value !== "number" || value <= 0) {
+			continue
+		}
+		reasons.push(`${counter.label}: ${value}`)
+		if (counter.countsRecords) {
+			recordCount += value
+		}
+	}
+	if (reasons.length === 0 && incident.loss.loss) {
+		reasons.push("the incident reported record loss without a named counter")
+	}
+	return { established: reasons.length > 0, recordCount, reasons }
+}
+
+/**
  * Whether the incident reports ACTUAL record loss.
  *
  * It is TRUE only when a source reported eviction or truncation, or
@@ -121,10 +255,67 @@ export function buildIncidentOmissions(incident: AutomaticIncident): readonly In
  * never establishes a loss.
  */
 export function hasActualRecordLoss(incident: AutomaticIncident): boolean {
-	if (incident.loss.loss && incident.loss.incidentSnapshotTruncations > 0) {
+	if (buildIncidentRecordLoss(incident).established) {
 		return true
 	}
 	return buildIncidentGapReport(incident).some((gap) => gap.recordLoss)
+}
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ONE authoritative
+ * capture-coverage interpretation.
+ *
+ * The omission axis, the record-loss axis and the inventory
+ * availability are reconciled here, ONCE, so the capture status, the
+ * summary, the manifest and the acknowledgement cannot disagree:
+ *
+ *   complete   — the canonical inventory was acquired, NO armed
+ *                subject-scoped source was omitted, and NO actual
+ *                record loss was established;
+ *   omissions  — armed, subject-scoped sources that produced no record;
+ *   recordLoss — the existing loss counters and per-source loss flags;
+ *   inventoryAvailable — false when the incident retained no canonical
+ *                inventory at all, in which case the coverage DETAILS
+ *                are unavailable and completeness is NOT established.
+ */
+export interface IncidentCaptureCoverage {
+	readonly inventoryAvailable: boolean
+	readonly omissions: readonly IncidentGap[]
+	readonly acquisitionFailures: readonly IncidentGap[]
+	readonly recordLossGaps: readonly IncidentGap[]
+	readonly notGaps: readonly IncidentGap[]
+	readonly recordLoss: IncidentRecordLoss
+	readonly complete: boolean
+}
+
+/**
+ * Reconcile the omission, acquisition-failure, loss and availability
+ * axes of a retained incident.
+ */
+export function buildIncidentCaptureCoverage(incident: AutomaticIncident): IncidentCaptureCoverage {
+	const report = buildIncidentGapReport(incident)
+	const omissions = report.filter((gap) => gap.omission)
+	const acquisitionFailures = report.filter((gap) => gap.acquisitionFailure)
+	const recordLossGaps = report.filter((gap) => gap.recordLoss)
+	const notGaps = report.filter((gap) => !gap.omission && !gap.acquisitionFailure && !gap.recordLoss)
+	const recordLoss = buildIncidentRecordLoss(incident)
+	const inventoryAvailable = incident.sealedEvidence?.sources.inventory !== undefined
+	return {
+		inventoryAvailable,
+		omissions,
+		acquisitionFailures,
+		recordLossGaps,
+		notGaps,
+		recordLoss,
+		// Missing inventory means the coverage details are UNAVAILABLE.
+		// It never establishes that there were zero gaps.
+		complete:
+			inventoryAvailable &&
+			omissions.length === 0 &&
+			acquisitionFailures.length === 0 &&
+			recordLossGaps.length === 0 &&
+			!recordLoss.established,
+	}
 }
 
 /**
@@ -169,6 +360,24 @@ export interface IncidentGapAcknowledgement {
 	readonly gapLines: readonly string[]
 	/** Sources that are deliberately not a gap, stated separately. */
 	readonly notGapLines: readonly string[]
+	/**
+	 * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): whether the canonical
+	 * inventory was acquired at the capture boundary. When false, the
+	 * coverage DETAILS are unavailable and completeness is not
+	 * established.
+	 */
+	readonly inventoryAvailable: boolean
+	/** The ACTUAL record loss the incident established, if any. */
+	readonly recordLoss: IncidentRecordLoss
+	/** One line per established record-loss cause. */
+	readonly lossLines: readonly string[]
+	/** Statements about coverage that can NOT be derived from sources. */
+	readonly coverageLines: readonly string[]
+	/**
+	 * True only when the inventory was acquired, no armed subject-scoped
+	 * source was omitted and no actual record loss was established.
+	 */
+	readonly complete: boolean
 	/** The complete report, privacy-safe: identifiers and counts only. */
 	readonly text: string
 }
@@ -188,31 +397,83 @@ function renderGapLine(gap: IncidentGap): string {
 
 /**
  * Build the gap acknowledgement of a retained incident.
+ *
+ * The projection consumes the ONE coverage interpretation, so the
+ * headline can never claim completeness an incident did not establish:
+ * an omission, ACTUAL record loss and an unavailable inventory each
+ * change the headline, and each is explained in the body.
  */
 export function buildIncidentGapAcknowledgement(
 	incident: AutomaticIncident,
 	options?: { readonly bytes?: number },
 ): IncidentGapAcknowledgement {
-	const report = buildIncidentGapReport(incident)
-	const gaps = report.filter((gap) => gap.omission || gap.recordLoss)
-	const notGaps = report.filter((gap) => !gap.omission && !gap.recordLoss)
-	const gapCount = gaps.filter((gap) => gap.omission).length
+	const coverage = buildIncidentCaptureCoverage(incident)
+	const gapCount = coverage.omissions.length
+	const lost = coverage.recordLoss.established || coverage.recordLossGaps.length > 0
 	const suffix = options?.bytes !== undefined ? ` Persisted (${options.bytes} bytes).` : ""
-	const headline =
-		gapCount === 0
-			? `Capture retained (${incident.incidentId}).${suffix}`
-			: `Capture retained with ${gapCount} gap${gapCount === 1 ? "" : "s"} (${incident.incidentId}).${suffix}`
-	const gapLines = gaps.map(renderGapLine)
-	const notGapLines = notGaps.map(
+	const conditions: string[] = []
+	if (gapCount > 0) {
+		conditions.push(`${gapCount} gap${gapCount === 1 ? "" : "s"}`)
+	}
+	if (lost) {
+		conditions.push("record loss")
+	}
+	if (coverage.acquisitionFailures.length > 0) {
+		conditions.push(
+			`${coverage.acquisitionFailures.length} acquisition failure${coverage.acquisitionFailures.length === 1 ? "" : "s"}`,
+		)
+	}
+	const base =
+		conditions.length > 0
+			? `Capture retained with ${conditions.join(" and ")} (${incident.incidentId}).${suffix}`
+			: `Capture retained (${incident.incidentId}).${suffix}`
+	// And missing inventory is stated in the HEADLINE, so it can never be
+	// read as a clean capture whose coverage was simply complete.
+	const headline = coverage.inventoryAvailable
+		? base
+		: `${base} Evidence coverage unavailable: no canonical inventory was retained.`
+
+	const gapLines = coverage.omissions.map(renderGapLine)
+	const lossLines = [
+		...coverage.recordLoss.reasons.map((reason) => `Record loss: ${reason}.`),
+		...coverage.recordLossGaps.map(renderGapLine),
+	]
+	const failureLines = coverage.acquisitionFailures.map(
+		(gap) =>
+			`${gap.sourceId}: the acquisition FAILED (${gap.availability}); identity scope ${gap.identityScope}; reason: ${gap.reason && gap.reason.length > 0 ? gap.reason : "unknown"}.`,
+	)
+	const coverageLines: string[] = []
+	if (!coverage.inventoryAvailable) {
+		coverageLines.push(
+			"Evidence coverage details are unavailable: the incident retained no canonical inventory, so completeness is NOT established.",
+		)
+		if (incident.loss.exportOmissions > 0) {
+			coverageLines.push(
+				`The legacy export recorded ${incident.loss.exportOmissions} omission(s); without a canonical inventory the omitted sources cannot be named.`,
+			)
+		}
+	}
+	const notGapLines = coverage.notGaps.map(
 		(gap) => `${gap.sourceId}: not a capture gap (${gap.armed ? "armed" : "disabled"}; ${gap.availability}).`,
 	)
-	const text =
-		gapLines.length === 0 && notGapLines.length === 0
-			? headline
-			: [
-					headline,
-					...(gapLines.length > 0 ? ["", ...gapLines] : []),
-					...(notGapLines.length > 0 ? ["", "Not gaps:", ...notGapLines] : []),
-				].join("\n")
-	return { gapCount, headline, gapLines, notGapLines, text }
+	const body = [
+		...(gapLines.length > 0 ? ["", ...gapLines] : []),
+		...(lossLines.length > 0 ? ["", "Record loss:", ...lossLines] : []),
+		...(failureLines.length > 0 ? ["", "Acquisition failures:", ...failureLines] : []),
+		...(coverageLines.length > 0 ? ["", ...coverageLines] : []),
+		...(notGapLines.length > 0 ? ["", "Not gaps:", ...notGapLines] : []),
+	]
+	const text = body.length === 0 ? headline : [headline, ...body].join("\n")
+	return {
+		gapCount,
+		headline,
+		gapLines,
+		notGapLines,
+		inventoryAvailable: coverage.inventoryAvailable,
+		recordLoss: coverage.recordLoss,
+		lossLines,
+		coverageLines,
+		complete: coverage.complete,
+		text,
+	}
 }

@@ -37,6 +37,8 @@
  */
 
 import { captureEvidenceInventory } from "./incident-evidence-inventory"
+// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the ONE omission rule.
+import { isSubjectScopedOmission } from "./incident-gap-report"
 import type {
 	AutomaticIncidentSealedEvidence,
 	SealedEvidenceInventory,
@@ -197,10 +199,10 @@ export function countSealedSources(sealed: AutomaticIncidentSealedEvidence): {
 	// no subject, so its absence is never a subject gap; and an
 	// excluded source is excluded by the privacy contract, so it is
 	// never a gap either.
-	const subjectScoped = new Set(["EXACT_SUBJECT", "TASK_SCOPED"])
 	const sealedCount = inventory.entries.filter((e) => e.membership === "canonical" && e.availability === "AVAILABLE").length
-	const gapCount = inventory.entries.filter(
-		(e) => e.membership === "canonical" && e.armed && e.selectedRecordCount === 0 && subjectScoped.has(e.identityScope),
-	).length
+	// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the omission rule is the ONE
+	// shared predicate. The seal does not carry a second, drifting
+	// definition of what an omission is.
+	const gapCount = inventory.entries.filter(isSubjectScopedOmission).length
 	return { sealed: sealedCount, unavailable: gapCount }
 }

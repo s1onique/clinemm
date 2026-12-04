@@ -146,3 +146,71 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 		expect(report).not.toContain("record loss established;")
 	})
 })
+
+describe("TEL-04 CORRECTION-01 W2 — EVERY capture response status has its own truthful wording", () => {
+	const acknowledges = async (response: { status: string; incidentId: string; message: string }): Promise<string> => {
+		reportTaskProblem.mockResolvedValueOnce(response)
+		render(<ReportTaskProblemButton />)
+		await clickAndSettle()
+		await waitFor(() => expect(screen.getByTestId("report-task-problem-acknowledgement")).toBeTruthy())
+		return screen.getByTestId("report-task-problem-acknowledgement").textContent ?? ""
+	}
+
+	it("S-01 `persisted` is the ONLY status that claims a retained capture", async () => {
+		const text = await acknowledges({
+			status: "persisted",
+			incidentId: "manual-incident-ok",
+			message: "Incident manual-incident-ok captured and persisted (10 bytes).",
+		})
+		expect(text).toContain("Capture retained (manual-incident-ok)")
+	})
+
+	it("S-02 `partial_capture` renders the host headline, never a bare success", async () => {
+		const text = await acknowledges({
+			status: "partial_capture",
+			incidentId: "manual-incident-partial",
+			message: "Capture retained with 2 gaps (manual-incident-partial). Persisted (5 bytes).",
+		})
+		expect(text).toContain("Capture retained with 2 gaps (manual-incident-partial).")
+	})
+
+	it("S-03 `persistence_failed` is a failure, never a success", async () => {
+		const text = await acknowledges({
+			status: "persistence_failed",
+			incidentId: "manual-incident-fail",
+			message: "the durable store refused the snapshot",
+		})
+		expect(text).toContain("Capture failed:")
+		expect(text).not.toContain("Capture retained")
+	})
+
+	it("S-04 `snapshot_acquired` is NOT durable and never claims retention", async () => {
+		const text = await acknowledges({
+			status: "snapshot_acquired",
+			incidentId: "manual-incident-memory",
+			message: "Incident manual-incident-memory sealed in memory.",
+		})
+		expect(text).toContain("Capture NOT durable:")
+		expect(text).not.toContain("Capture retained")
+	})
+
+	it("S-05 `capture_initiated` is NOT retention", async () => {
+		const text = await acknowledges({
+			status: "capture_initiated",
+			incidentId: "manual-incident-started",
+			message: "capture initiated",
+		})
+		expect(text).toContain("Capture started but not retained:")
+		expect(text).not.toContain("Capture retained")
+	})
+
+	it("S-06 an UNRECOGNIZED status is never a success", async () => {
+		const text = await acknowledges({
+			status: "some_future_status",
+			incidentId: "manual-incident-unknown",
+			message: "host said something unexpected",
+		})
+		expect(text).toContain("Capture outcome unrecognized (some_future_status):")
+		expect(text).not.toContain("Capture retained")
+	})
+})

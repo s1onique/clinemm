@@ -67,6 +67,32 @@ import {
 } from "./manual-incident-identity"
 
 /**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): how the CAPTURED session — the
+ * session the evidence is acquired against — was established.
+ *
+ * The distinction is load-bearing: a session selects WHICH records are
+ * SEALED as this incident's evidence, so a weaker provenance may never
+ * be presented as the current execution authority.
+ */
+export type ManualIncidentSessionProvenance =
+	/** The validated LIVE execution authority named it. */
+	| "CURRENT_EXECUTION"
+	/** The operator carried a session at click time. */
+	| "OBSERVED"
+	/** The host resolved a session when it processed the request. */
+	| "HOST_RESOLVED"
+	/** The observed and host-resolved sessions CONTRADICTED each other. */
+	| "CONFLICTING"
+	/**
+	 * A HISTORICAL session was established, but the seal contract cannot
+	 * represent that provenance, so it is deliberately WITHHELD from
+	 * acquisition and reported as classified unavailability.
+	 */
+	| "HISTORICAL_WITHHELD"
+	/** No session could be established at all. */
+	| "UNOBSERVED"
+
+/**
  * The subject a manual report is bound to.
  *
  * The identities are DISTINCT on purpose:
@@ -103,6 +129,18 @@ export interface ManualIncidentSubject {
 	 * why none could be named.
 	 */
 	readonly identityResolution: ManualIncidentIdentityResolution
+	/**
+	 * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): how the CAPTURED (sealed)
+	 * session — the one evidence is acquired against — was established.
+	 */
+	readonly sessionProvenance: ManualIncidentSessionProvenance
+	/**
+	 * True when the sessions the operator observed, the host resolved and
+	 * the live authority validated CONTRADICT one another. The
+	 * contradiction is PRESERVED and classified; it is never silently
+	 * combined into one value.
+	 */
+	readonly sessionContradiction: boolean
 }
 
 /**
@@ -318,24 +356,23 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 		live: input.liveIdentity,
 		historicalCandidates: collectRetainedIdentityCandidates(capturedTaskId),
 	})
-	// The OBSERVED session wins when the operator carried one; the
-	// host-resolved session is the fallback for a subject whose session
-	// was not observed at click time.
+	// ACT-CLINEMM-TEL-04 (W1), CORRECTION-01 (W1): the session the
+	// evidence is acquired against is the resolution's own CURRENT
+	// EXECUTION when the live authority established one.
 	//
-	// ACT-CLINEMM-TEL-04 (W1): a HISTORICALLY reconstructed session is
-	// deliberately NOT used here. The session selects which evidence is
-	// SEALED, and sealing a reconstructed session's records would
-	// present them as this incident's own evidence. The historical
-	// binding is exposed on `identityResolution` instead, where its
-	// scope is explicit.
-	const capturedSessionId = input.operatorObservedSessionId ?? input.hostResolvedSessionId
+	// Before this correction the captured session was `operatorObserved
+	// ?? hostResolved` - the validated live session reached
+	// `incident.identity` but NEVER the acquisition subject, so every
+	// session-only production record (the model-behavior trace) was
+	// excluded for an execution the host had just proven.
+	const session = resolveCapturedSession(input, identityResolution)
 	return {
 		operatorObservedTaskId: observedTaskId,
 		operatorObservedSessionId: input.operatorObservedSessionId,
 		hostResolvedTaskId: hostTaskId,
 		hostResolvedSessionId: input.hostResolvedSessionId,
 		capturedTaskId,
-		capturedSessionId,
+		capturedSessionId: session.sessionId,
 		subjectMismatch: mismatch,
 		// The provenance stays truthful about HOW the SUBJECT was
 		// established: the live execution authority is authoritative;
@@ -347,7 +384,70 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 					? "authoritative"
 					: "derived_from_live_ring",
 		identityResolution,
+		sessionProvenance: session.provenance,
+		sessionContradiction: session.contradiction,
 	}
+}
+
+/**
+ * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): resolve the CAPTURED session.
+ *
+ * The order of authority is explicit and none of these steps "combines"
+ * two disagreeing values:
+ *
+ *   1. the validated LIVE execution authority — the only CURRENT
+ *      EXECUTION scope, and the only source that may drive
+ *      incident-exact acquisition;
+ *   2. the operator-observed and host-resolved sessions — used only when
+ *      they AGREE with each other (and with the live authority when one
+ *      exists);
+ *   3. otherwise the session is left UNBOUND and the contradiction is
+ *      classified, so a contradictory observation never becomes a
+ *      silently chosen scope;
+ *   4. a HISTORICAL session is deliberately WITHHELD: it is bound for
+ *      historical attribution only, and the existing seal contract has
+ *      no provenance value that could carry it truthfully.
+ */
+function resolveCapturedSession(
+	input: ManualCaptureInput,
+	identityResolution: ManualIncidentIdentityResolution,
+): {
+	readonly sessionId: string | undefined
+	readonly provenance: ManualIncidentSessionProvenance
+	readonly contradiction: boolean
+} {
+	const nonEmpty = (value: string | undefined): string | undefined =>
+		typeof value === "string" && value.length > 0 ? value : undefined
+	const liveSession = identityResolution.kind === "live" ? nonEmpty(identityResolution.sessionId) : undefined
+	const historicalSession = identityResolution.kind === "historical" ? nonEmpty(identityResolution.sessionId) : undefined
+	const observedSession = nonEmpty(input.operatorObservedSessionId)
+	const hostSession = nonEmpty(input.hostResolvedSessionId)
+
+	// A contradiction is ANY pair of established sessions that disagree.
+	// It is reported whichever authority then wins, so a real
+	// disagreement is never erased by the acquisition choice.
+	const established = [liveSession, observedSession, hostSession].filter((s): s is string => s !== undefined)
+	const contradiction = new Set(established).size > 1
+
+	if (liveSession !== undefined) {
+		return { sessionId: liveSession, provenance: "CURRENT_EXECUTION", contradiction }
+	}
+	if (observedSession !== undefined && hostSession !== undefined && observedSession !== hostSession) {
+		// Neither observed nor host-resolved session is authoritative over
+		// the other: the acquisition binds NO session and the
+		// contradiction stays classified.
+		return { sessionId: undefined, provenance: "CONFLICTING", contradiction: true }
+	}
+	if (observedSession !== undefined) {
+		return { sessionId: observedSession, provenance: "OBSERVED", contradiction }
+	}
+	if (hostSession !== undefined) {
+		return { sessionId: hostSession, provenance: "HOST_RESOLVED", contradiction }
+	}
+	if (historicalSession !== undefined) {
+		return { sessionId: undefined, provenance: "HISTORICAL_WITHHELD", contradiction }
+	}
+	return { sessionId: undefined, provenance: "UNOBSERVED", contradiction: false }
 }
 
 /**
@@ -633,6 +733,10 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		completionCommitted: false,
 		reconciliationTimeline: [],
 		sealedEvidence: sealed,
+		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the OWNED resolution
+		// travels WITH the durable incident, so its weaker scope is not
+		// lost at the persistence / reopen / export boundaries.
+		identityResolution: subject.identityResolution,
 	}
 
 	// The sealed evidence is part of the incident, so it is accounted
@@ -678,7 +782,6 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 			message: `Incident ${bounded.incidentId} sealed in memory. It is NOT durable yet: no persister was supplied, so a host restart would lose it.`,
 		}
 	}
-
 	let persistence: ManualCaptureResult["persistence"]
 	try {
 		const result = await input.persist(bounded)
@@ -707,8 +810,16 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		}
 	}
 
+	// ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the capture STATUS consumes
+	// the ONE coverage interpretation.
+	//
+	// The pre-correction stage was derived from the OMISSION count alone,
+	// so a capture with ESTABLISHED record loss (an evicted source, a
+	// truncated snapshot) and zero omissions was announced as
+	// `persisted` — a successful-looking retention of a lossy capture.
+	const acknowledgement = buildIncidentGapAcknowledgement(bounded, { bytes: persistence.bytes })
 	return {
-		stage: unavailableCount > 0 ? "partial_capture" : "persisted",
+		stage: acknowledgement.complete ? "persisted" : "partial_capture",
 		incident: bounded,
 		subject,
 		sealedSourceCount: sealedCount,
@@ -721,17 +832,11 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		// incident it describes, so it can never be read as the
 		// outcome of some other (older) capture.
 		// ACT-CLINEMM-TEL-04 (W4): the acknowledgement NAMES the gaps.
-		//
-		// The pre-correction message counted the sources that had no
-		// records but never named them and never said why they were
-		// empty, so the operator saw only "Capture retained with gaps".
-		//
-		// The text is the ONE authoritative projection of the retained
-		// incident's own canonical inventory, so the count the operator
-		// sees cannot disagree with the archive.
-		message:
-			unavailableCount > 0
-				? buildIncidentGapAcknowledgement(bounded, { bytes: persistence.bytes }).text
-				: `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes).`,
+		// CORRECTION-01 (W2): it also names RECORD LOSS and reports an
+		// UNAVAILABLE inventory as unavailable coverage, never as zero
+		// established gaps.
+		message: acknowledgement.complete
+			? `Incident ${bounded.incidentId} captured and persisted (${persistence.bytes} bytes).`
+			: acknowledgement.text,
 	}
 }
