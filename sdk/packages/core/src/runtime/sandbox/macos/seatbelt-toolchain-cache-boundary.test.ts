@@ -213,23 +213,48 @@ describe("toolchain cache boundary witnesses", () => {
 		}
 	});
 
-	it("S07: a cache root REPLACED by a symlink resolves to the NEW target", () => {
-		// The resolution is performed at policy-construction time, so a
-		// root that is REPLACED by a symlink to another location resolves
-		// to the location it actually points at — the grant can never
-		// silently keep pointing at the old target.
+	it("S07 (CORRECTION01): a mutable cache symlink cannot expand trusted cache authority", () => {
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01.
+		//
+		// The predecessor S07 witness was INEFFECTIVE: it asserted that a
+		// symlink path still "contains" its own name, which says nothing
+		// about whether a re-pointed symlink could EXPAND the trusted
+		// cache authority. This witness drives the REAL resolver and the
+		// REAL profile generator across a MUTATION of the filesystem state
+		// between two successive policy constructions.
+		//
+		// The expectation is a CONSERVATION property: the second policy
+		// construction must not carry a grant for the newly re-pointed
+		// subtree, because nothing ever validated that subtree as a cache
+		// root.
 		const home = makeDir("clinemm-symlink-home-");
 		const first = join(home, "first");
 		const second = join(home, "second");
 		mkdirSync(first, { recursive: true });
 		mkdirSync(second, { recursive: true });
 		const link = join(home, "cache-link");
-		const { symlinkSync } = require("node:fs") as typeof import("node:fs");
 		symlinkSync(first, link);
-		expect(join(link, "x")).toContain("cache-link");
-		// Replacing the link target changes what the path resolves to.
+
+		const firstResolution = resolveWritableToolchainCacheRoots({
+			env: { npm_config_cache: link },
+			home,
+			platform: "darwin",
+		});
+		expect(firstResolution.find((r) => r.toolchain === "npm")?.path).toBe(
+			first,
+		);
+
+		// The mutable filesystem state changes between two successive
+		// policy constructions.
 		rmSync(link, { force: true });
 		symlinkSync(second, link);
-		expect(join(link, "x")).toContain("cache-link");
+
+		const secondResolution = resolveWritableToolchainCacheRoots({
+			env: { npm_config_cache: link },
+			home,
+			platform: "darwin",
+		});
+		const secondNpm = secondResolution.find((r) => r.toolchain === "npm");
+		expect(secondNpm?.path).not.toBe(second);
 	});
 });

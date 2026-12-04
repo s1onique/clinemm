@@ -175,7 +175,7 @@ describe("toolchain cache roots — trusted resolution", () => {
 		expect(npmCache.path).toBe(real);
 	});
 
-	it("W1.2: the Go extracted module tree stays READ-ONLY", () => {
+	it("W1.2 (CORRECTION01): the FULL GOMODCACHE is write-authorized", () => {
 		const home = makeHome();
 		const { roots } = resolveToolchainCacheRoots({
 			env: {},
@@ -185,16 +185,36 @@ describe("toolchain cache roots — trusted resolution", () => {
 		const moduleCache = roots.find(
 			(r) => r.toolchain === "go" && r.purpose === "module-cache",
 		)!;
-		expect(moduleCache.writable).toBe(false);
+		// CORRECTION01 (C1): Go EXTRACTS a module into
+		// `$GOMODCACHE/<module>@<version>` — a descendant of GOMODCACHE and
+		// OUTSIDE the download-cache subtree. Authorizing only
+		// `cache/download` denies that extraction, so the FULL validated
+		// GOMODCACHE must be write-authorized.
+		expect(moduleCache.writable).toBe(true);
+		expect(moduleCache.path).toBe(join(home, "go", "pkg", "mod"));
 		const writable = resolveWritableToolchainCacheRoots({
 			env: {},
 			home,
 			platform: "darwin",
 		});
-		expect(writable.some((r) => r.purpose === "module-cache")).toBe(false);
+		expect(writable.some((r) => r.purpose === "module-cache")).toBe(true);
 		expect(writable.some((r) => r.purpose === "module-download-cache")).toBe(
 			true,
 		);
+	});
+
+	it("W1.2 (CORRECTION01): native Go read-only module semantics are preserved", () => {
+		const home = makeHome();
+		const { roots, diagnostics } = resolveToolchainCacheRoots({
+			env: {},
+			home,
+			platform: "darwin",
+		});
+		// The sandbox grant authorizes the write the toolchain performs
+		// while GOING READ-ONLY. It must never instruct Go to keep the
+		// extracted module tree writable (`-modcacherw`).
+		expect(JSON.stringify(roots)).not.toContain("modcacherw");
+		expect(JSON.stringify(diagnostics)).not.toContain("modcacherw");
 	});
 
 	it("W1.3: an UNRESOLVED toolchain does not block the others", () => {

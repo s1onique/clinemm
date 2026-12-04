@@ -1,0 +1,95 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "workItem": "W3",
+  "generatedAt": "2026-12-04T07:36:20.791Z",
+  "approvedCacheRoots": {
+    "npm": true,
+    "bun": true,
+    "go": true,
+    "diagnostics": [
+      {
+        "toolchain": "node",
+        "purpose": "compile-cache",
+        "reason": "unresolved-not-configured"
+      }
+    ]
+  },
+  "sharedCaches": {
+    "npm": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eRWaKi/clinemm-w3-cache-reuse-Gwg0QK/npm-cache",
+    "bun": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eRWaKi/clinemm-w3-cache-reuse-Gwg0QK/bun-cache",
+    "goModCache": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eRWaKi/clinemm-w3-cache-reuse-Gwg0QK/gomodcache"
+  },
+  "taskIdentities": {
+    "A": "task-w3-A",
+    "B": "task-w3-B"
+  },
+  "workspaces": {
+    "A": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eRWaKi/clinemm-w3-cache-reuse-Gwg0QK/workspace-A",
+    "B": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eRWaKi/clinemm-w3-cache-reuse-Gwg0QK/workspace-B"
+  },
+  "npm": {
+    "taskA": {
+      "exitCode": 0,
+      "output": "added 1 package in 1s\n\n(node:88747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nnpm notice\nnpm notice New major version of npm available! 11.12.1 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice"
+    },
+    "taskBOffline": {
+      "exitCode": 0,
+      "output": "added 1 package in 135ms\n\n(node:88839) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    },
+    "cacheEntries": {
+      "before": 0,
+      "afterA": 16,
+      "afterB": 16
+    },
+    "reuseProven": true,
+    "reason": "the second workspace installed OFFLINE (network impossible) from the shared cache"
+  },
+  "bun": {
+    "taskA": {
+      "exitCode": 0,
+      "output": "\u001b[0m\u001b[1mbun install \u001b[0m\u001b[2mv1.3.14 (0d9b296a)\u001b[0m\n\n\u001b[0m\u001b[32m+\u001b[0m \u001b[1mis-number\u001b[0m\u001b[2m@7.0.0\u001b[0m\n\n\u001b[32m1\u001b[0m package\u001b[0m installed \u001b[0m\u001b[2m[\u001b[1m505.00ms\u001b[0m\u001b[2m]\u001b[0m\u001b[0m\n\nResolving dependencies\nResolved, downloaded and extracted [4]\nSaved lockfile"
+    },
+    "taskBUnreachableNetwork": {
+      "exitCode": 0,
+      "output": "\u001b[0m\u001b[1mbun install \u001b[0m\u001b[2mv1.3.14 (0d9b296a)\u001b[0m\n\n\u001b[0m\u001b[32m+\u001b[0m \u001b[1mis-number\u001b[0m\u001b[2m@7.0.0\u001b[0m\n\n\u001b[32m1\u001b[0m package\u001b[0m installed \u001b[0m\u001b[2m[\u001b[1m1.00ms\u001b[0m\u001b[2m]\u001b[0m\u001b[0m"
+    },
+    "controlEmptyCacheUnreachableNetwork": {
+      "exitCode": 1,
+      "output": "\u001b[0m\u001b[1mbun install \u001b[0m\u001b[2mv1.3.14 (0d9b296a)\u001b[0m\n\n\u001b[31merror\u001b[0m\u001b[2m: \u001b[0m\u001b[1mConnectionRefused downloading tarball \u001b[1mis-number@7.0.0\u001b[0m\u001b[0m"
+    },
+    "cacheEntries": {
+      "afterA": 12,
+      "afterB": 12
+    },
+    "reuseProven": true,
+    "reason": "the second workspace installed with EVERY network route unreachable and succeeded, while the CONTROL (same unreachable network, EMPTY cache) FAILED — so the success came from the shared cache"
+  },
+  "go": {
+    "download": {
+      "exitCode": 0,
+      "output": ""
+    },
+    "downloadedZipExists": true,
+    "workspaceBInit": {
+      "exitCode": 0,
+      "output": "go: creating new go.mod: module example.com/w3/workspaceB\ngo: to add module requirements and sums:\n\tgo mod tidy"
+    },
+    "offlineResolve": {
+      "exitCode": 0,
+      "output": ""
+    },
+    "buildOffline": {
+      "exitCode": 0,
+      "output": ""
+    },
+    "extractedModuleDirs": [
+      "text@v0.3.8"
+    ],
+    "extractedEntryCount": {
+      "before": 0,
+      "after": 626
+    },
+    "reuseProven": true,
+    "reason": "the module ZIP was downloaded into cache/download ONLY, the extracted tree was removed, and the second workspace's GOPROXY=off build EXTRACTED it into $GOMODCACHE/<module>@<version> — outside the download-cache subtree"
+  }
+}

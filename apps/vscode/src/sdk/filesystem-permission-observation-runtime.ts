@@ -26,12 +26,12 @@
  */
 
 import {
-	detectFilesystemPermissionErrors,
 	type FilesystemPermissionAttribution,
 	type FilesystemPermissionCoverage,
 	type FilesystemPermissionObservation,
 	FilesystemPermissionObservationStore,
 	observationFromError,
+	scanFilesystemPermissionErrors,
 } from "@cline/core"
 import type { ClineFilesystemPermissionReport } from "@shared/ExtensionMessage"
 import {
@@ -65,19 +65,45 @@ export class FilesystemPermissionObservationRuntime {
 	 */
 	captureCommandOutput(input: {
 		readonly taskId: string
+		/**
+		 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D4):
+		 * the AUTHORITATIVE task identity captured at COMMAND ADMISSION.
+		 *
+		 * The task that owns the command is decided when the command is
+		 * admitted, not when its output is delivered. Between admission and
+		 * delivery the active task can change (a task switch, a resumed
+		 * task); filing the observation under the DELIVERY-time owner would
+		 * attribute the command's failure to a task that never ran it.
+		 *
+		 * When present, this identity WINS over `taskId`.
+		 */
+		readonly admittedTaskId?: string
 		readonly commandId: string
 		readonly output: string
 		readonly structuredAttribution?: FilesystemPermissionAttribution
 		readonly structuredErrno?: string
+		/**
+		 * Whether the host already knows that part of this command's output
+		 * was dropped before the observation seam could see it.
+		 */
+		readonly outputDropped?: boolean
 	}): readonly FilesystemPermissionObservation[] {
-		const observations = detectFilesystemPermissionErrors(input.output, {
-			taskId: input.taskId,
+		const taskId = input.admittedTaskId ?? input.taskId
+		const scan = scanFilesystemPermissionErrors(input.output, {
+			taskId,
 			commandId: input.commandId,
 			...(input.structuredAttribution !== undefined ? { structuredAttribution: input.structuredAttribution } : {}),
 			...(input.structuredErrno !== undefined ? { structuredErrno: input.structuredErrno } : {}),
 		})
-		this.observedCommands.set(input.taskId, (this.observedCommands.get(input.taskId) ?? 0) + 1)
-		return this.store.record(observations)
+		this.observedCommands.set(taskId, (this.observedCommands.get(taskId) ?? 0) + 1)
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D3):
+		// output that was NOT fully seen is NOT "no failures found". The
+		// coverage is marked `partial` so the report never claims a
+		// completeness it does not have.
+		if (scan.truncated || input.outputDropped === true) {
+			this.lostOutput.set(taskId, true)
+		}
+		return this.store.record(scan.observations)
 	}
 
 	/**
@@ -106,6 +132,44 @@ export class FilesystemPermissionObservationRuntime {
 		if (!observation) return []
 		this.observedCommands.set(input.taskId, (this.observedCommands.get(input.taskId) ?? 0) + 1)
 		return this.store.record([observation])
+	}
+
+	/**
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+	 * capture a permission failure from a REAL structured EXECUTION error,
+	 * with the attribution derived from the error's OWN errno.
+	 *
+	 * The attribution is NEVER asserted by the caller here: it is derived
+	 * from the structured error object itself, so a caller cannot label a
+	 * host filesystem failure as a sandbox denial.
+	 *
+	 *   - `EROFS`                       → `read_only_filesystem`
+	 *   - `EACCES` / `EPERM`            → `host_permission_confirmed`
+	 *
+	 * Anything else produces no observation at all.
+	 */
+	captureStructuredExecutionError(input: {
+		readonly taskId: string
+		readonly admittedTaskId?: string
+		readonly commandId: string
+		readonly error: unknown
+	}): readonly FilesystemPermissionObservation[] {
+		const taskId = input.admittedTaskId ?? input.taskId
+		const code = (input.error as { code?: unknown; errno?: unknown } | undefined)?.code
+		const errno = typeof code === "string" ? code : undefined
+		let attribution: FilesystemPermissionAttribution | undefined
+		if (errno === "EROFS") {
+			attribution = "read_only_filesystem"
+		} else if (errno === "EACCES" || errno === "EPERM") {
+			attribution = "host_permission_confirmed"
+		}
+		if (!attribution) return []
+		return this.captureStructuredError({
+			taskId,
+			commandId: input.commandId,
+			error: input.error,
+			attribution,
+		})
 	}
 
 	/**

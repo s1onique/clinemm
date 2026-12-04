@@ -215,12 +215,16 @@ export {
 	detectFilesystemPermissionErrors,
 	FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS,
 	FILESYSTEM_PERMISSION_MAX_OBSERVATIONS,
+	FILESYSTEM_PERMISSION_MAX_RECEIPTS,
+	FILESYSTEM_PERMISSION_MAX_SCANNED_LINES,
 	type FilesystemPermissionAttribution,
 	type FilesystemPermissionCoverage,
 	type FilesystemPermissionEvidence,
 	type FilesystemPermissionObservation,
 	FilesystemPermissionObservationStore,
+	type FilesystemPermissionScanResult,
 	observationFromError,
+	scanFilesystemPermissionErrors,
 } from "../../../../sdk/packages/core/src/extensions/tools/executors/filesystem-permission-observation"
 // ACT-CLINEMM-SEATBELT-ALL-WORKSPACE-REALPATH-AUTHORITY-CORRECTION02:
 // structural input-shape probe needs `normalizeRunCommandsInput` from

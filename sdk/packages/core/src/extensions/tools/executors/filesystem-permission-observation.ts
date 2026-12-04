@@ -115,6 +115,15 @@ export const FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS = 240;
 export const FILESYSTEM_PERMISSION_MAX_OBSERVATIONS = 200;
 
 /**
+ * The maximum number of DISTINCT command RECEIPTS retained per task.
+ *
+ * The receipt set is the de-duplication authority, so it must be bounded
+ * exactly like the observation set: an unbounded receipt set is an
+ * unbounded per-task memory growth for a long-running task.
+ */
+export const FILESYSTEM_PERMISSION_MAX_RECEIPTS = 512;
+
+/**
  * The recognised errno tokens.
  */
 const RECOGNISED_ERRNOS = ["EACCES", "EPERM", "EROFS"] as const;
@@ -132,8 +141,13 @@ const RECOGNISED_TEXT_MARKERS = [
 /**
  * The maximum number of lines scanned for a marker. A pathological
  * output must not turn detection into a quadratic cost.
+ *
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01: the bound is
+ * EXPORTED so the host can tell whether the detector actually saw the
+ * whole output. Output beyond the bound was NOT observed, and the task's
+ * coverage must say so instead of claiming "available".
  */
-const MAX_SCANNED_LINES = 500;
+export const FILESYSTEM_PERMISSION_MAX_SCANNED_LINES = 500;
 
 /**
  * A bounded excerpt of the text around a recognised marker.
@@ -193,9 +207,44 @@ export function detectFilesystemPermissionErrors(
 		readonly structuredErrno?: string;
 	},
 ): FilesystemPermissionObservation[] {
-	if (typeof text !== "string" || text.length === 0) return [];
+	return [...scanFilesystemPermissionErrors(text, options).observations]
+}
+
+/**
+ * The result of a scan: the observations AND whether the whole output was
+ * actually seen.
+ *
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D3):
+ * output that was DROPPED before detection is not "no failures found" —
+ * it is "unknown". `truncated` is the truthful signal the host needs to
+ * mark the task's capture coverage `partial` instead of `available`.
+ */
+export interface FilesystemPermissionScanResult {
+	readonly observations: readonly FilesystemPermissionObservation[];
+	/** True when the output exceeded the scanned-line bound. */
+	readonly truncated: boolean;
+}
+
+/**
+ * Scan command output for filesystem permission failures AND report
+ * whether the whole output was seen.
+ */
+export function scanFilesystemPermissionErrors(
+	text: string,
+	options: {
+		readonly taskId: string;
+		readonly commandId: string;
+		readonly observedAt?: number;
+		readonly structuredAttribution?: FilesystemPermissionAttribution;
+		readonly structuredErrno?: string;
+	},
+): FilesystemPermissionScanResult {
+	if (typeof text !== "string" || text.length === 0) {
+		return { observations: [], truncated: false }
+	}
 	const lines = text.split("\n");
-	const limit = Math.min(lines.length, MAX_SCANNED_LINES);
+	const limit = Math.min(lines.length, FILESYSTEM_PERMISSION_MAX_SCANNED_LINES);
+	const truncated = lines.length > FILESYSTEM_PERMISSION_MAX_SCANNED_LINES;
 	const observations: FilesystemPermissionObservation[] = [];
 	const seen = new Set<string>();
 
@@ -249,7 +298,7 @@ export function detectFilesystemPermissionErrors(
 			excerpt: buildExcerpt(lines, i),
 		});
 	}
-	return observations;
+	return { observations, truncated }
 }
 
 /**
@@ -347,16 +396,45 @@ export class FilesystemPermissionObservationStore {
 		string,
 		{
 			readonly observations: FilesystemPermissionObservation[];
-			readonly receiptIds: Set<string>;
+			/**
+			 * The retained receipts, keyed by `<task>::<command>`. The value
+			 * is the set of DISTINCT observation identities already retained
+			 * for that receipt.
+			 *
+			 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01
+			 * (W2 D1/D2): the predecessor keyed the receipt set by receipt
+			 * ALONE, so the SECOND distinct observation of the SAME command
+			 * receipt was silently dropped — one command could never
+			 * contribute more than one observation. The receipt identity
+			 * AND the observation identity are both required now.
+			 */
+			readonly receipts: Map<string, Set<string>>;
 			omittedCount: number;
 		}
 	>();
 
 	/**
+	 * The identity of ONE observation within a receipt. Two observations of
+	 * the same command that differ in errno / operation / path /
+	 * attribution are DISTINCT observations and are both retained.
+	 */
+	private static observationIdentity(
+		observation: FilesystemPermissionObservation,
+	): string {
+		return [
+			observation.errno ?? "",
+			observation.operation ?? "",
+			observation.path ?? "",
+			observation.attribution,
+			observation.evidence,
+		].join("|");
+	}
+
+	/**
 	 * File observations for a task. Returns the observations actually
-	 * retained (deduplicated against the receipt identity), so the caller
-	 * can forward exactly those to the Flight Recorder — the recorder and
-	 * the completion report then carry the SAME set.
+	 * retained (deduplicated against the receipt + observation identity),
+	 * so the caller can forward exactly those to the Flight Recorder — the
+	 * recorder and the completion report then carry the SAME set.
 	 */
 	record(
 		observations: readonly FilesystemPermissionObservation[],
@@ -365,16 +443,37 @@ export class FilesystemPermissionObservationStore {
 		const taskId = observations[0]!.taskId;
 		let bucket = this.byTask.get(taskId);
 		if (!bucket) {
-			bucket = { observations: [], receiptIds: new Set<string>(), omittedCount: 0 };
+			bucket = {
+				observations: [],
+				receipts: new Map<string, Set<string>>(),
+				omittedCount: 0,
+			};
 			this.byTask.set(taskId, bucket);
 		}
 		const added: FilesystemPermissionObservation[] = [];
 		for (const observation of observations) {
-			// A receipt is identified by (task, command). Re-processing the
-			// same receipt must not double-count.
+			// A receipt is identified by (task, command); an observation
+			// within it by its own identity. Re-processing the SAME
+			// observation must not double-count, but a SECOND DISTINCT
+			// observation of the SAME command must be retained.
 			const receiptKey = `${observation.taskId}::${observation.commandId}`;
-			if (bucket.receiptIds.has(receiptKey)) continue;
-			bucket.receiptIds.add(receiptKey);
+			const observationIdentity =
+				FilesystemPermissionObservationStore.observationIdentity(observation);
+			let retained = bucket.receipts.get(receiptKey);
+			if (!retained) {
+				retained = new Set<string>();
+				bucket.receipts.set(receiptKey, retained);
+				// The receipt set is bounded: an unbounded receipt set is an
+				// unbounded per-task memory growth.
+				while (bucket.receipts.size > FILESYSTEM_PERMISSION_MAX_RECEIPTS) {
+					const oldest = bucket.receipts.keys().next();
+					if (oldest.done) break;
+					bucket.receipts.delete(oldest.value);
+					bucket.omittedCount += 1;
+				}
+			}
+			if (retained.has(observationIdentity)) continue;
+			retained.add(observationIdentity);
 			if (
 				bucket.observations.length >= FILESYSTEM_PERMISSION_MAX_OBSERVATIONS
 			) {
@@ -385,6 +484,15 @@ export class FilesystemPermissionObservationStore {
 			added.push(observation);
 		}
 		return added;
+	}
+
+	/**
+	 * How many DISTINCT command receipts are retained for a task.
+	 *
+	 * Bounded by {@link FILESYSTEM_PERMISSION_MAX_RECEIPTS}.
+	 */
+	retainedReceiptCountFor(taskId: string): number {
+		return this.byTask.get(taskId)?.receipts.size ?? 0;
 	}
 
 	/** The retained observations for a task (empty when none). */

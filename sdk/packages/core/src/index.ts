@@ -1367,6 +1367,15 @@ export {
 	type FilesystemPermissionObservation,
 	observationFromError,
 } from "./extensions/tools/executors/filesystem-permission-observation";
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01: the scan
+// result carries the TRUTHFUL "was the whole output seen" signal, and the
+// receipt bound makes the per-task retention bounded.
+export {
+	FILESYSTEM_PERMISSION_MAX_RECEIPTS,
+	FILESYSTEM_PERMISSION_MAX_SCANNED_LINES,
+	type FilesystemPermissionScanResult,
+	scanFilesystemPermissionErrors,
+} from "./extensions/tools/executors/filesystem-permission-observation";
 // ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 // Trusted resolution of the approved development toolchain cache /
 // module-store roots. Exported so the effective policy is OBSERVABLE

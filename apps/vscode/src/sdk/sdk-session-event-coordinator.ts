@@ -127,6 +127,7 @@ import {
 } from "./extension-host-hotloop-diagnostic"
 import { shouldEmitExtensionHostQueueLog } from "./extension-host-queue-log-policy"
 import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
+import { buildUnavailableFilesystemPermissionReport } from "./filesystem-permission-report"
 import {
 	type LifecycleTransitionTraceContext,
 	lifecycleTransitionTraceRecord,
@@ -1957,17 +1958,24 @@ export class SdkSessionEventCoordinator {
 		// from the host's own observation set at the command execution
 		// boundary, and the same set is what the consolidated Flight
 		// Recorder carries — so the two agree for this task.
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D5):
+		// a MISSING capture authority at completion must render an EXPLICIT
+		// unavailable state. The predecessor left the field ABSENT, which
+		// rendered no section at all and silently presented a capture
+		// failure as "nothing to report". An absent task identity and a
+		// throwing capture are both reported as `unavailable`.
 		try {
 			const taskId = this.options.getTask?.()?.taskId
-			if (taskId) {
-				promoted.filesystemPermissionReport = filesystemPermissionObservationRuntime.reportFor(taskId)
-			}
+			promoted.filesystemPermissionReport = taskId
+				? filesystemPermissionObservationRuntime.reportFor(taskId)
+				: buildUnavailableFilesystemPermissionReport()
 		} catch (err) {
 			Logger.warn(
 				`[SdkController] Filesystem permission report unavailable at the completion publication seam; the outcome is unaffected: ${
 					err instanceof Error ? err.message : String(err)
 				}`,
 			)
+			promoted.filesystemPermissionReport = buildUnavailableFilesystemPermissionReport()
 		}
 		try {
 			// The established "update a message" channel

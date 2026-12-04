@@ -55,6 +55,7 @@ import {
 } from "./command-job-manager"
 import { triggerExtensionHostAllocationProfilerOnFirstQualifyingJob } from "./extension-host-allocation-profiler"
 import { triggerExtensionHostCpuProfilerOnFirstQualifyingJob } from "./extension-host-cpu-profiler"
+import { composeDelayedBackgroundOutput } from "./filesystem-permission-background-capture"
 import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
@@ -491,8 +492,13 @@ export async function executeForeground(
 	 *
 	 * The callback is a pure observer: it may not alter the command's
 	 * exit classification, its output, or its approval semantics.
+	 *
+	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D3):
+	 * `outputDropped` reports that the host already DROPPED part of this
+	 * command's output before the observation seam could see it. The
+	 * coverage is then `partial`, never `available`.
 	 */
-	captureRawOutput?: (rawOutput: string) => void,
+	captureRawOutput?: (rawOutput: string, outputDropped?: boolean) => void,
 ): Promise<string> {
 	const terminalCommand = formatCommandForTerminal(command)
 
@@ -704,7 +710,7 @@ export async function executeForeground(
 			// host-side read of the command's own output; it does not
 			// change the command's exit classification, its approval
 			// semantics, or the output the model receives.
-			captureRawOutput?.(bufferedOutput)
+			captureRawOutput?.(bufferedOutput, droppedLines > 0)
 			const output = truncateCommandOutput(bufferedOutput.trim(), {
 				maxChars: maxOutputChars,
 			})
@@ -888,12 +894,74 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 	//     command's positional index, so the SAME receipt is never
 	//     counted twice.
 	//
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+	// the identity of ONE command receipt, derived from the runtime-stamped
+	// tool-call identity plus the command's positional index.
+	const resolveCommandId = (metadata: Record<string, unknown> | undefined): string | undefined => {
+		const identity = metadata?.[EDIT_OBSERVATION_IDENTITY_METADATA_KEY] as Record<string, unknown> | undefined
+		const toolCallId = typeof identity?.toolCallId === "string" ? identity.toolCallId : undefined
+		const rawIndex = metadata?.[COMMAND_PROCESS_OBSERVATION_INDEX_METADATA_KEY]
+		const commandIndex = typeof rawIndex === "number" ? rawIndex : undefined
+		return toolCallId
+			? commandIndex !== undefined
+				? `${toolCallId}#${commandIndex}`
+				: toolCallId
+			: commandIndex !== undefined
+				? `command#${commandIndex}`
+				: undefined
+	}
+
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+	// capture a REAL structured EXECUTION error (a host filesystem error
+	// carrying a real errno) as a structured permission observation.
+	//
+	// The attribution is derived from the error's OWN errno inside the
+	// runtime — never asserted here — so this hook cannot mislabel a host
+	// filesystem failure as a sandbox denial.
+	const captureStructuredFailure = (
+		error: unknown,
+		context?: { metadata?: Record<string, unknown> },
+		admittedTaskId?: string,
+	): void => {
+		try {
+			const taskId = admittedTaskId ?? options.resolveActiveOwner?.()?.taskId
+			if (!taskId) return
+			const commandId = resolveCommandId(context?.metadata)
+			if (!commandId) return
+			filesystemPermissionObservationRuntime.captureStructuredExecutionError({
+				taskId,
+				admittedTaskId,
+				commandId,
+				error,
+			})
+		} catch {
+			// An observation failure must never affect command execution.
+		}
+	}
+
 	// The capture NEVER throws into the command path: a failure to
 	// observe must not break command execution.
-	const captureRawOutput = (rawOutput: string, context?: { metadata?: Record<string, unknown> }): void => {
+	//
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D4):
+	// the observation is filed under the task that OWNED the command at
+	// ADMISSION. `admittedTaskId` is that identity; it is captured by the
+	// caller BEFORE the command starts and is therefore immune to a task
+	// switch between admission and delivery. The delivery-time owner is
+	// used ONLY as a fallback when no admission identity was captured.
+	//
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D2):
+	// only the observations NEWLY retained by this capture are forwarded
+	// to the Flight Recorder. The predecessor re-forwarded every retained
+	// observation of the command on every capture, so a replayed receipt
+	// was forwarded twice.
+	const captureRawOutput = (
+		rawOutput: string,
+		context?: { metadata?: Record<string, unknown> },
+		admitted?: { taskId?: string; outputDropped?: boolean },
+	): void => {
 		try {
 			const owner = options.resolveActiveOwner?.()
-			const taskId = owner?.taskId
+			const taskId = admitted?.taskId ?? owner?.taskId
 			if (!taskId) {
 				// Un-ownable observation: skip rather than mis-file it.
 				return
@@ -915,23 +983,28 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// de-duplicated, so nothing is filed.
 				return
 			}
-			filesystemPermissionObservationRuntime.captureCommandOutput({
+			const added = filesystemPermissionObservationRuntime.captureCommandOutput({
 				taskId,
+				admittedTaskId: admitted?.taskId,
 				commandId,
 				output: rawOutput,
+				...(admitted?.outputDropped === true ? { outputDropped: true } : {}),
 			})
 			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 			//
 			// The SAME retained observations are reported to the
 			// consolidated Flight Recorder through the EXISTING
-			// command-process observation channel (the same sink, the same
-			// runtime-stamped identity, the same recorder).
+			// command-process observation channel (the same sink, the
+			// same runtime-stamped identity, the same recorder).
 			//
 			// Because the recorder and the completion report carry the SAME
 			// set, they agree for the same task by construction — no second
 			// export mechanism is introduced.
-			for (const observation of filesystemPermissionObservationRuntime.retainedObservations(taskId)) {
-				if (observation.commandId !== commandId) continue
+			//
+			// CORRECTION01 (W2 D2): ONLY the newly retained observations
+			// are forwarded. Forwarding the whole retained set on every
+			// capture double-counted a replayed receipt.
+			for (const observation of added) {
 				reportFilesystemPermissionObservation(metadata, {
 					...(observation.errno !== undefined ? { errno: observation.errno } : {}),
 					...(observation.operation !== undefined ? { operation: observation.operation } : {}),
@@ -964,6 +1037,17 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 		// Execute with the shell named in the model request that produced this
 		// tool call, not the setting's current value (see createVscodeRunCommandsTool).
 		const { profileId, shell } = state.snapshot
+
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D4):
+		// the AUTHORITATIVE owner of this command, resolved at ADMISSION.
+		//
+		// The task that owns a command is decided when the command is
+		// admitted. Between admission and delivery the active task can
+		// change (a task switch, a resumed task, a cleared task). Filing the
+		// observation under the DELIVERY-time owner would attribute the
+		// command's failure to a task that never ran it.
+		const admittedOwner = options.resolveActiveOwner?.()
+		const admittedTaskId = admittedOwner?.taskId
 
 		if (executionMode === "backgroundExec") {
 			// Background path — host-owned supervised execution.
@@ -1218,7 +1302,10 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// HERE — from the RAW stdout/stderr of the supervised job,
 				// before any model-visible transformation. A permission
 				// failure is observed even when the command exits 0.
-				captureRawOutput(combinedOutput, context)
+				//
+				// CORRECTION01 (W2 D4): the observation is filed under the
+				// task that owned the command at ADMISSION.
+				captureRawOutput(combinedOutput, context, { taskId: admittedTaskId })
 				// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
 				// fast-path terminal in-band: the command finished within
 				// the wait budget, the model receives the terminal result
@@ -1864,6 +1951,34 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							// authority and forward it as the
 							// `isContainmentFailed` flag.
 							const isContainmentFailed = terminalState === "containment_failed"
+							// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01
+							// (W2): PERMISSION FAILURE DURING A DELAYED SUPERVISED
+							// BACKGROUND COMPLETION.
+							//
+							// The fast-path capture above only sees the output that
+							// existed when the job was ADMITTED. A job that outlives
+							// the wait budget produces its output LATER — after the
+							// tool call already returned — so a permission failure
+							// in that late output was never observed at all.
+							//
+							// The terminal snapshot is the AUTHORITATIVE output of
+							// the completed job, so the permission observation is
+							// captured here, from that snapshot, under the task
+							// that owned the command at ADMISSION.
+							//
+							// The capture is a PURE OBSERVER: it cannot change the
+							// terminal classification, the notification, or the
+							// completion outcome.
+							const delayed = composeDelayedBackgroundOutput(snapshot)
+							if (delayed.output.length > 0) {
+								captureRawOutput(delayed.output, context, {
+									taskId: admittedTaskId,
+									// The snapshot is BOUNDED by the job manager's
+									// retained-output cap, so the observation must
+									// not claim to have seen everything.
+									outputDropped: delayed.outputDropped,
+								})
+							}
 							// ACT-CLINEMM-ELM-SEAM03-BACKGROUND-NOTIFY-AUTHORITY:
 							// NEEDS-EXPLICIT-CUTOVER. The Elm kernel shadow
 							// (apps/vscode/elm/background-notify-authority) is
@@ -2228,6 +2343,11 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 						: `[Command exited with code ${start.exitCode ?? 1}]`,
 				)
 			} catch (error) {
+				// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+				// capture a REAL structured execution error (a host filesystem
+				// error carrying a real errno) before it is re-thrown. The
+				// observation never changes the error or the outcome.
+				captureStructuredFailure(error, context, admittedTaskId)
 				// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION
 				// (CORR-POST-START-TIMEOUT-01): when the
 				// `failClosedPostLaunch` helper throws, the
@@ -2324,22 +2444,36 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 		if (!terminalManager) {
 			terminalManager = getTerminalManager()
 		}
-		return await executeForeground(
-			command,
-			commandCwd || cwd,
-			terminalManager,
-			MAX_COMMAND_OUTPUT_CHARS,
-			context.signal,
-			options.foregroundCommands,
-			profileId,
-			// ACT-CLINEMM-COMMAND-PROCESS-OUTCOME-TRACE-BRIDGE01: the
-			// foreground terminal's completion details are the ONLY
-			// authority for this command's process outcome.
-			context.metadata,
-			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the raw-output
-			// observer for the filesystem-permission capture. It receives
-			// the command's output BEFORE the model-visible truncation.
-			(rawOutput: string) => captureRawOutput(rawOutput, context),
-		)
+		try {
+			return await executeForeground(
+				command,
+				commandCwd || cwd,
+				terminalManager,
+				MAX_COMMAND_OUTPUT_CHARS,
+				context.signal,
+				options.foregroundCommands,
+				profileId,
+				// ACT-CLINEMM-COMMAND-PROCESS-OUTCOME-TRACE-BRIDGE01: the
+				// foreground terminal's completion details are the ONLY
+				// authority for this command's process outcome.
+				context.metadata,
+				// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the raw-output
+				// observer for the filesystem-permission capture. It receives
+				// the command's output BEFORE the model-visible truncation, and
+				// reports whether the host already dropped part of it.
+				//
+				// CORRECTION01 (W2 D4): the observation is filed under the task
+				// that owned the command at ADMISSION.
+				(rawOutput: string, outputDropped?: boolean) =>
+					captureRawOutput(rawOutput, context, { taskId: admittedTaskId, outputDropped }),
+			)
+		} catch (error) {
+			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+			// capture a REAL structured execution error before it is
+			// re-thrown. The observation never changes the error or the
+			// outcome.
+			captureStructuredFailure(error, context, admittedTaskId)
+			throw error
+		}
 	}
 }

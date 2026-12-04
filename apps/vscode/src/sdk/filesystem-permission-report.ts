@@ -216,6 +216,25 @@ export function groupFilesystemPermissionObservations(
  * The two are produced from ONE computation, so the displayed section and
  * the exported payload can never disagree.
  */
+/**
+ * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2 D5):
+ * the EXPLICIT unavailable payload.
+ *
+ * When the completion-report capture FAILS (no capture authority at the
+ * completion seam, a throwing observation store, a missing task identity),
+ * the row must render an explicit "unavailable" state. It must NEVER fall
+ * back to the "None observed." rendering: that would present a capture
+ * failure as a clean bill of health.
+ */
+export function buildUnavailableFilesystemPermissionReport(): ClineFilesystemPermissionReport {
+	return {
+		markdown: "Filesystem permission errors: Observation unavailable.",
+		availability: "unavailable",
+		totalObservations: 0,
+		omittedObservations: 0,
+	}
+}
+
 export function buildFilesystemPermissionReport(input: {
 	readonly observations: readonly FilesystemPermissionObservation[]
 	readonly coverage: FilesystemPermissionCoverage

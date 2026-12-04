@@ -61,7 +61,7 @@ describe("ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: toolchain cache authority
 		}
 	});
 
-	it("A07: the Go module DOWNLOAD cache is granted, the module tree is not", () => {
+	it("A07 (CORRECTION01): the Go module cache is granted the FULL GOMODCACHE subtree", () => {
 		const profile = generateSeatbeltProfile(minimalCap);
 		const roots = resolveWritableToolchainCacheRoots();
 		const download = roots.find(
@@ -69,11 +69,19 @@ describe("ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: toolchain cache authority
 		);
 		expect(download).toBeDefined();
 		expect(profile).toContain(`(subpath "${download!.path}")`);
-		// The extracted module tree is READ-ONLY: it is NOT granted write.
+		// CORRECTION01 (C1): the EXTRACTED module tree lives at
+		// `$GOMODCACHE/<module>@<version>` — OUTSIDE the download-cache
+		// subtree — so the full GOMODCACHE must be granted, otherwise the
+		// extraction of a previously unextracted dependency is denied.
 		const moduleTree = roots.find(
 			(r) => r.toolchain === "go" && r.purpose === "module-cache",
 		);
-		expect(moduleTree).toBeUndefined();
+		expect(moduleTree).toBeDefined();
+		expect(profile).toContain(`(subpath "${moduleTree!.path}")`);
+		// Native Go read-only module semantics are preserved by NOT
+		// setting `-modcacherw`: the grant authorizes the write Go performs
+		// while going read-only.
+		expect(profile).not.toContain("modcacherw");
 	});
 
 	it("W1.2: the grant covers cache OPERATIONS (file-write*, not create-only)", () => {

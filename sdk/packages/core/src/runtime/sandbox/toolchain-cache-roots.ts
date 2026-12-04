@@ -79,7 +79,7 @@
  * semantics" are therefore preserved, not widened.
  */
 
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, sep } from "node:path";
 
@@ -189,6 +189,114 @@ function isHomeOrHomeAncestor(candidate: string, canonicalHome: string): boolean
 	return canonicalHome.startsWith(`${candidate}${sep}`);
 }
 
+/**
+ * True when `candidate` IS the filesystem root.
+ *
+ * The filesystem root is an ancestor of EVERY path, including the home
+ * directory and every credential location. Granting write authority over
+ * it is equivalent to granting the whole filesystem, so it is rejected
+ * outright and reported with its OWN diagnostic reason (a distinct reason
+ * matters: it separates "the operator pointed at the root" from "the
+ * operator pointed at their home directory").
+ */
+function isFilesystemRoot(candidate: string): boolean {
+	return candidate === sep || candidate === "/";
+}
+
+/**
+ * The maximum DEPTH the protected-descendant scan descends into a
+ * candidate root. The scan is a DEFENCE-IN-DEPTH check on an already
+ * validated root; it is deliberately bounded so a pathological cache
+ * cannot turn policy construction into an unbounded filesystem walk.
+ */
+const PROTECTED_DESCENDANT_SCAN_DEPTH = 3;
+
+/**
+ * The maximum number of directory ENTRIES the protected-descendant scan
+ * visits. Exceeding the budget stops the scan (and does NOT reject the
+ * root) — an incomplete scan must not invent a rejection.
+ */
+const PROTECTED_DESCENDANT_SCAN_MAX_ENTRIES = 2000;
+
+/**
+ * Memoized results of the protected-descendant scan, keyed by the
+ * canonical root. The scan is filesystem-shaped and the policy is
+ * constructed repeatedly, so the result is cached per root for the life
+ * of the process.
+ */
+const protectedDescendantScanCache = new Map<string, boolean>();
+
+/**
+ * True when the subtree under `root` contains a path segment that is a
+ * protected credential location.
+ *
+ * A cache root that CONTAINS a credential location must not be granted
+ * wholesale: the grant is a SUBPATH grant, so it would hand write
+ * authority over the credential store as well.
+ *
+ * The scan is bounded in both depth and entry count, and it does NOT
+ * follow symlinks (a symlinked directory is a link, not a containment
+ * relationship — symlink retargeting is handled separately).
+ */
+function containsProtectedDescendant(root: string): boolean {
+	const cached = protectedDescendantScanCache.get(root);
+	if (cached !== undefined) return cached;
+	let found = false;
+	let visited = 0;
+	const stack: { path: string; depth: number }[] = [{ path: root, depth: 0 }];
+	while (stack.length > 0 && !found) {
+		const current = stack.pop()!;
+		if (current.depth >= PROTECTED_DESCENDANT_SCAN_DEPTH) continue;
+		let entries: import("node:fs").Dirent[];
+		try {
+			entries = readdirSync(current.path, { withFileTypes: true });
+		} catch {
+			continue;
+		}
+		for (const entry of entries) {
+			visited += 1;
+			if (visited > PROTECTED_DESCENDANT_SCAN_MAX_ENTRIES) {
+				stack.length = 0;
+				break;
+			}
+			if (PROTECTED_PATH_SEGMENTS.includes(entry.name)) {
+				found = true;
+				break;
+			}
+			if (entry.isDirectory()) {
+				stack.push({
+					path: join(current.path, entry.name),
+					depth: current.depth + 1,
+				});
+			}
+		}
+	}
+	protectedDescendantScanCache.set(root, found);
+	return found;
+}
+
+/**
+ * The PROCESS-WIDE identity of every approved cache root.
+ *
+ * Key: `<toolchain>:<purpose>:<raw configured path>`; value: the
+ * canonical path that was validated for it.
+ *
+ * WHY THIS EXISTS (ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01)
+ * ---------------------------------------------------------------------------
+ * A cache root may be a SYMLINK. The filesystem is MUTABLE: between two
+ * successive policy constructions the link can be re-pointed at a
+ * different subtree. Without this registry, the mutable filesystem state
+ * would INDEPENDENTLY expand the trusted cache authority — the sandbox
+ * would grant a subtree nobody ever validated.
+ *
+ * The registry makes the validated identity STICKY: the first validated
+ * canonical path for a configured root is the ONLY canonical path that
+ * configuration may ever carry. A later resolution to a DIFFERENT
+ * canonical path is refused with a diagnostic, so the authority never
+ * expands through a mutable symlink.
+ */
+const approvedCacheRootIdentities = new Map<string, string>();
+
 export interface ToolchainCacheResolutionOptions {
 	/** The trusted host environment. Defaults to `process.env`. */
 	readonly env?: NodeJS.ProcessEnv;
@@ -295,6 +403,14 @@ export function resolveToolchainCacheRoots(
 			});
 			return;
 		}
+		if (isFilesystemRoot(canonical)) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-filesystem-root",
+			});
+			return;
+		}
 		if (isProtectedLocation(canonical)) {
 			diagnostics.push({
 				toolchain,
@@ -303,6 +419,30 @@ export function resolveToolchainCacheRoots(
 			});
 			return;
 		}
+		if (containsProtectedDescendant(canonical)) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-contains-protected-descendant",
+			});
+			return;
+		}
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (C4):
+		// the validated identity of a configured cache root is STICKY.
+		// A mutable filesystem state (a re-pointed symlink) must never
+		// independently expand the trusted cache authority: the second
+		// resolution to a DIFFERENT canonical path is refused.
+		const identityKey = `${toolchain}:${purpose}:${raw}`;
+		const approved = approvedCacheRootIdentities.get(identityKey);
+		if (approved !== undefined && approved !== canonical) {
+			diagnostics.push({
+				toolchain,
+				purpose,
+				reason: "rejected-cache-root-identity-changed",
+			});
+			return;
+		}
+		approvedCacheRootIdentities.set(identityKey, canonical);
 		roots.push({ toolchain, purpose, path: canonical, writable, source });
 	};
 
@@ -428,8 +568,22 @@ export function resolveToolchainCacheRoots(
 		join(goModCache, "cache", "download"),
 		true,
 	);
-	// The extracted module tree stays READ-ONLY (Go's own semantics).
-	acceptWithOverride("go", "module-cache", env.GOMODCACHE, goModCache, false);
+	// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (C1):
+	// the FULL validated GOMODCACHE is write-authorized.
+	//
+	// The predecessor granted ONLY `$GOMODCACHE/cache/download`. Go
+	// EXTRACTS a downloaded module into `$GOMODCACHE/<module>@<version>` —
+	// a DIRECT descendant of GOMODCACHE and OUTSIDE the download-cache
+	// subtree — so authorizing only the download subtree denies the
+	// extraction of a previously unextracted external dependency.
+	//
+	// NATIVE GO READ-ONLY MODULE SEMANTICS ARE PRESERVED: Go itself makes
+	// the extracted module tree read-only (0555 directories, 0444 files) as
+	// part of its own extraction protocol. That behaviour is preserved by
+	// NOT setting `-modcacherw` — the sandbox grant authorizes the WRITE
+	// the toolchain performs while GOING READ-ONLY, it does not instruct
+	// Go to keep the tree writable.
+	acceptWithOverride("go", "module-cache", env.GOMODCACHE, goModCache, true);
 
 	return { roots, diagnostics };
 }

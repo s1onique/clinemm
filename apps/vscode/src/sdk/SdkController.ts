@@ -156,6 +156,7 @@ import {
 	resolveEffectiveDiagnosticKnobs,
 } from "./dogfood-diagnostic-profile"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
+import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 import { captureFromActiveSession as captureHostOwnershipFactsAtStatePost } from "./host-ownership-capture"
 import { isHostOwnershipDiagnosticWorkspaceEnabled } from "./host-ownership-diagnostic-runtime"
 import { MessageTranslatorState, reshapeErrorForWebview } from "./message-translator"
@@ -5595,6 +5596,20 @@ export class Controller {
 
 	async clearTask(): Promise<void> {
 		this.pendingClineAuthRetryPrompt = undefined
+		// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):
+		// RECLAIM the task-scoped filesystem-permission observation state
+		// through the EXISTING task lifecycle.
+		//
+		// `clearTask` is the universal task-terminating choke-point, so it
+		// is the correct place to drop the previous task's observations. The
+		// observation set is task-scoped and in-process; without this the
+		// set would survive the task that produced it.
+		//
+		// The task id is captured BEFORE the task is torn down.
+		const clearedTaskId = this.task?.taskId
+		if (clearedTaskId) {
+			filesystemPermissionObservationRuntime.clearTask(clearedTaskId)
+		}
 		// ACT-CLINEMM-MYC-REAL-WORKFLOW-AUTOCAPTURE01: record the TASK
 		// END at the canonical task owner (`clearTask` is the universal
 		// choke-point for every task-terminating path). The recorder is
