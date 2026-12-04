@@ -89,7 +89,8 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 	it("R-02: the settled/total obligations are rendered verbatim", () => {
 		render(<TaskHeaderTwlProgress progress={progress()} />)
 		expect(screen.getByTestId("twl-progress-summary").textContent).toBe("TWL 2/4")
-		expect(screen.getByTestId("twl-progress-percent").textContent).toBe("50%")
+		// The compact row carries NO separate percentage label.
+		expect(screen.queryByTestId("twl-progress-percent")).toBeNull()
 	})
 
 	it("R-03: the verified and the attested segments are DISTINGUISHABLE", () => {
@@ -121,6 +122,7 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 						decomposed: known(0),
 					},
 					settlement: { status: "known", ratio: 0.25, percent: 25 },
+					currentItem: null,
 				})}
 			/>,
 		)
@@ -156,8 +158,8 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		expect(screen.queryByTestId("twl-progress-segment-outstanding")).toBeNull()
 		// The track itself is still there, and it is EMPTY.
 		expect(screen.getByTestId("twl-progress-track").children.length).toBe(0)
-		// No percentage is claimed.
-		expect(screen.getByTestId("twl-progress-percent").textContent).toBe("—")
+		// No percentage is claimed: the compact row has no percentage label.
+		expect(screen.queryByTestId("twl-progress-percent")).toBeNull()
 		// And NO `aria-valuenow` value claim is published.
 		const bar = screen.getByTestId("twl-progress")
 		expect(bar.getAttribute("role")).toBe("progressbar")
@@ -181,18 +183,18 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 				progress={progress({ quantum: { roundsUsed: known(3), roundLimit: known(8), roundsRemaining: 5 } })}
 			/>,
 		)
-		expect(screen.getByTestId("twl-progress-quantum").textContent).toContain("round 3 of 8")
+		expect(screen.getByTestId("twl-progress-quantum").textContent).toBe("Q 3/8")
 		// The settlement is untouched by the quantum.
-		expect(screen.getByTestId("twl-progress-percent").textContent).toBe("50%")
+		expect(screen.getByTestId("twl-progress-summary").textContent).toBe("TWL 2/4")
 	})
 
 	it("R-08: the suspended and the terminal dispositions are rendered", () => {
 		const { unmount } = render(<TaskHeaderTwlProgress progress={progress({ phase: "suspended" })} />)
-		expect(screen.getByTestId("twl-progress-quantum").textContent).toContain("suspended")
+		expect(screen.getByTestId("twl-progress-disposition").textContent).toContain("suspended")
 		expect(screen.getByTestId("twl-progress").getAttribute("data-twl-progress-phase")).toBe("suspended")
 		unmount()
 		render(<TaskHeaderTwlProgress progress={progress({ phase: "terminal", terminal: "objective_complete" })} />)
-		expect(screen.getByTestId("twl-progress-quantum").textContent).toContain("terminal: objective_complete")
+		expect(screen.getByTestId("twl-progress-disposition").textContent).toContain("terminal: objective_complete")
 		expect(screen.getByTestId("twl-progress").getAttribute("data-twl-progress-phase")).toBe("terminal")
 	})
 
@@ -239,8 +241,10 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		// The track is fluid (full width of its container), never a fixed
 		// pixel width.
 		expect(track.className).toContain("w-full")
-		expect(track.className).not.toMatch(/w-\d/)
-		expect(track.className).not.toMatch(/\[\d+px\]/)
+		expect(track.className).not.toMatch(/(^|\s)w-\d/)
+		// The track has no fixed WIDTH in pixels. (Its fixed HEIGHT is part of
+		// the approved compact design and is pinned by R-17.)
+		expect(track.className).not.toMatch(/w-\[\d+px\]/)
 		// The row itself does not force a minimum width either.
 		expect(row.className).not.toMatch(/min-w-\[\d+px\]/)
 		// The summary text truncates instead of overflowing.
@@ -261,5 +265,84 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		// ...and they are DISTINCT (verified vs attested), so the two
 		// dispositions remain distinguishable in either theme.
 		expect(verified.style.backgroundColor).not.toBe(attested.style.backgroundColor)
+	})
+
+	it("R-15: the settlement, the track, the current item and the quantum share ONE compact row", () => {
+		render(<TaskHeaderTwlProgress progress={progress()} />)
+		const row = screen.getByTestId("twl-progress")
+		// The row is a single HORIZONTAL line.
+		expect(row.className).toContain("flex")
+		expect(row.className).toContain("items-center")
+		// There is NO separate percentage label and NO separate
+		// quantum/status line.
+		expect(screen.queryByTestId("twl-progress-percent")).toBeNull()
+		expect(screen.queryByTestId("twl-progress-status")).toBeNull()
+		// Every part is a DIRECT child of that one row.
+		for (const id of ["twl-progress-summary", "twl-progress-track", "twl-progress-current", "twl-progress-quantum"]) {
+			expect(row.querySelector(`[data-testid="${id}"]`)).toBeTruthy()
+		}
+		// The current item is the AUTHORITATIVE one the host published.
+		expect(screen.getByTestId("twl-progress-current").textContent).toBe("child")
+		// The quantum is the compact `Q used/limit` form.
+		expect(screen.getByTestId("twl-progress-quantum").textContent).toBe("Q 1/8")
+		// The ordinary running phase is NEVER spelled out.
+		expect(screen.queryByTestId("twl-progress-disposition")).toBeNull()
+		expect(row.textContent).not.toContain("active")
+	})
+
+	it("R-16: the segments use the APPROVED palette", () => {
+		const obligations = {
+			total: known(6),
+			settled: known(2),
+			verified: known(1),
+			attested: known(1),
+			withdrawn: known(1),
+			outstanding: known(3),
+			blocked: known(1),
+			decomposed: known(0),
+		}
+		render(
+			<TaskHeaderTwlProgress
+				progress={progress({ obligations, settlement: { status: "known", ratio: 1 / 3, percent: 33.3 } })}
+			/>,
+		)
+		// Verified is GREEN, attested is BLUE.
+		expect(screen.getByTestId("twl-progress-segment-verified").style.backgroundColor).toContain("charts-green")
+		expect(screen.getByTestId("twl-progress-segment-attested").style.backgroundColor).toContain("charts-blue")
+		// The active classification is PURPLE.
+		expect(screen.getByTestId("twl-progress-segment-active").style.backgroundColor).toContain("charts-purple")
+		// Blocked is RED.
+		expect(screen.getByTestId("twl-progress-segment-blocked").style.backgroundColor).toContain("charts-red")
+		// The ordinary outstanding scope is MUTED GREY, never orange.
+		const outstanding = screen.getByTestId("twl-progress-segment-outstanding")
+		expect(outstanding.style.backgroundColor).toContain("descriptionForeground")
+		expect(outstanding.style.backgroundColor).not.toContain("orange")
+		// The withdrawn scope is SUBDUED, but still DISTINGUISHABLE from a
+		// successful settlement.
+		const withdrawn = screen.getByTestId("twl-progress-segment-withdrawn")
+		expect(withdrawn.style.backgroundColor).toContain("charts-yellow")
+		expect(withdrawn.style.opacity).toBe("0.55")
+		expect(withdrawn.style.backgroundColor).not.toBe(
+			screen.getByTestId("twl-progress-segment-verified").style.backgroundColor,
+		)
+	})
+
+	it("R-17: the track is a THIN, GAPPED, fluid band", () => {
+		render(<TaskHeaderTwlProgress progress={progress()} />)
+		const track = screen.getByTestId("twl-progress-track")
+		// The track is approximately 6-8 CSS pixels high.
+		const height = Number(track.className.match(/h-\[(\d)px\]/)?.[1])
+		expect(height).toBeGreaterThanOrEqual(6)
+		expect(height).toBeLessThanOrEqual(8)
+		// There are small gaps BETWEEN the segments.
+		expect(track.className).toContain("gap-")
+	})
+
+	it("R-18: the ACTIVE classification appears ONLY when the host published an authoritative current item", () => {
+		const { unmount } = render(<TaskHeaderTwlProgress progress={progress()} />)
+		expect(screen.getByTestId("twl-progress-segment-active")).toBeTruthy()
+		unmount()
+		render(<TaskHeaderTwlProgress progress={progress({ currentItem: null })} />)
+		expect(screen.queryByTestId("twl-progress-segment-active")).toBeNull()
 	})
 })

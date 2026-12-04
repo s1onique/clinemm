@@ -72,8 +72,8 @@ function expectNoDeterminateFill() {
 	expect(screen.getByTestId("twl-progress-track").children.length).toBe(0)
 	expect(screen.queryByTestId("twl-progress-segment-verified")).toBeNull()
 	expect(screen.queryByTestId("twl-progress-segment-outstanding")).toBeNull()
-	// NO percentage is claimed.
-	expect(screen.getByTestId("twl-progress-percent").textContent).toBe("—")
+	// NO percentage is claimed: the compact row has no percentage label.
+	expect(screen.queryByTestId("twl-progress-percent")).toBeNull()
 	expect(screen.getByTestId("twl-progress-summary").textContent).toBe("TWL —")
 	// NO `aria-valuenow` value claim is published.
 	const bar = screen.getByTestId("twl-progress")
@@ -136,7 +136,7 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / unavailable measure
 		const progress = deriveTwlProgress(baseProjection())
 		expect(progress.settlement.status).toBe("known")
 		render(<TaskHeaderTwlProgress progress={progress} />)
-		expect(screen.getByTestId("twl-progress-percent").textContent).toBe("50%")
+		expect(screen.getByTestId("twl-progress-summary").textContent).toBe("TWL 2/4")
 		expect(screen.getByTestId("twl-progress-segment-verified").style.width).toBe("25%")
 		expect(screen.getByTestId("twl-progress-segment-attested").style.width).toBe("25%")
 	})

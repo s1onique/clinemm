@@ -50,6 +50,8 @@ interface Segment {
 	readonly count: number
 	/** The theme colour of the segment's fill. */
 	readonly fill: string
+	/** Optional reduced opacity — a subdued fill that stays DISTINCT. */
+	readonly opacity?: number
 }
 
 /**
@@ -72,12 +74,28 @@ function segmentsOf(progress: TwlProgress): readonly Segment[] {
 		return []
 	}
 	const remaining = Math.max(0, outstanding - blocked)
+	// THE ACTIVE CLASSIFICATION. It is available ONLY when the host published
+	// an authoritative current item while the ledger is still running; it
+	// then accounts for exactly ONE obligation. Everything else in the
+	// outstanding scope is ordinary outstanding work (muted grey). No
+	// per-item infrastructure is introduced — the classification is read from
+	// the projection the host already publishes.
+	const activeCount = progress.phase === "active" && progress.currentItem !== null && remaining > 0 ? 1 : 0
 	const segments: Segment[] = [
 		{ key: "verified", label: "verified", count: verified, fill: "var(--vscode-charts-green)" },
 		{ key: "attested", label: "attested", count: attested, fill: "var(--vscode-charts-blue)" },
-		{ key: "withdrawn", label: "withdrawn", count: withdrawn, fill: "var(--vscode-charts-purple)" },
+		// Withdrawn is subdued, but it stays DISTINGUISHABLE from a successful
+		// settlement (it is never green or blue).
+		{ key: "withdrawn", label: "withdrawn", count: withdrawn, fill: "var(--vscode-charts-yellow)", opacity: 0.55 },
+		{ key: "active", label: "active", count: activeCount, fill: "var(--vscode-charts-purple)" },
+		{
+			key: "outstanding",
+			label: "outstanding",
+			count: remaining - activeCount,
+			fill: "var(--vscode-descriptionForeground)",
+			opacity: 0.65,
+		},
 		{ key: "blocked", label: "blocked", count: blocked, fill: "var(--vscode-charts-red)" },
-		{ key: "outstanding", label: "outstanding", count: remaining, fill: "var(--vscode-charts-orange)" },
 	]
 	return segments.filter((segment) => segment.count > 0)
 }
@@ -129,15 +147,38 @@ function quantumLabel(progress: TwlProgress): string {
 	return `round ${used} of ${limit}`
 }
 
-/** The DISPOSITION description — the ledger's own lifecycle phase. */
-function dispositionLabel(progress: TwlProgress): string {
+/**
+ * The COMPACT quantum indicator of the row: `Q used/limit`.
+ *
+ * It is the same measurement the detailed label phrases, in the compact form
+ * the approved layout requires. An unavailable measurement is shown as `Q —`,
+ * never as a fabricated zero.
+ */
+function quantumCompact(progress: TwlProgress): string {
+	const used = countValue(progress.quantum.roundsUsed)
+	const limit = countValue(progress.quantum.roundLimit)
+	if (used === null || limit === null) {
+		return "Q —"
+	}
+	return `Q ${used}/${limit}`
+}
+
+/**
+ * The DISPOSITION description — the ledger's own lifecycle phase.
+ *
+ * The ORDINARY running phase is NOT described: "active" is the absence of a
+ * disposition, so printing it would be redundant text on a compact row. The
+ * SUSPENDED and TERMINAL dispositions are returned, because they are
+ * exceptional states a reader must be told about.
+ */
+function dispositionLabel(progress: TwlProgress): string | null {
 	if (progress.terminal !== null) {
 		return `terminal: ${progress.terminal}`
 	}
 	if (progress.phase === "suspended") {
 		return "suspended"
 	}
-	return "active"
+	return null
 }
 
 const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
@@ -161,6 +202,8 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 	const segments = hasMeasurement ? segmentsOf(progress) : []
 	const label = settlementLabel(progress)
 	const phaseLabel = progress.phase
+	const disposition = dispositionLabel(progress)
+	const quantum = quantumCompact(progress)
 
 	// ACCESSIBLE PROGRESS SEMANTICS. A determinate bar publishes its value
 	// through `aria-valuenow`/`aria-valuemin`/`aria-valuemax`; an
@@ -197,34 +240,38 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 						{countValue(progress.obligations.outstanding) ?? "—"}
 					</span>
 					<span>{quantumLabel(progress)}</span>
-					<span>{dispositionLabel(progress)}</span>
+					{disposition !== null && <span>{disposition}</span>}
 					{progress.currentItem && <span>current: {progress.currentItem}</span>}
 					{progress.anomalies.length > 0 && <span>accounting anomalies: {progress.anomalies.join(", ")}</span>}
 				</div>
 			</TooltipContent>
-			<TooltipTrigger className="flex items-center min-w-0">
+			{/* THE COMPACT ROW. Everything the approved design asks for lives on
+			    ONE horizontal row: the settlement on the left, the segmented
+			    track in the middle, and the current item plus the quantum on the
+			    right. There is NO separate percentage label and NO separate
+			    quantum/status line. */}
+			<TooltipTrigger className="flex items-center min-w-0 w-full">
 				<span
 					{...progressBarProps}
-					className="flex flex-col gap-1 w-full min-w-0"
+					className="flex items-center gap-2 w-full min-w-0"
 					data-testid="twl-progress"
 					data-twl-progress-phase={phaseLabel}>
-					<div className="flex items-center justify-between gap-2 min-w-0">
-						<span
-							aria-hidden
-							className="font-mono text-[0.7rem] opacity-80 truncate"
-							data-testid="twl-progress-summary">
-							{percent === null ? "TWL —" : `TWL ${settled ?? "—"}/${total ?? "—"}`}
-						</span>
-						<span aria-hidden className="font-mono text-[0.7rem] opacity-80" data-testid="twl-progress-percent">
-							{percent === null ? "—" : `${percent}%`}
-						</span>
-					</div>
-					{/* The AGGREGATE stacked bar. The TRACK is a distinct theme
-					    colour from the FILLS, so an empty (unknown) bar is
-				    visibly different from a zero-progress bar. */}
+					{/* LEFT — the settled/total settlement. */}
 					<span
 						aria-hidden
-						className="flex h-1 w-full overflow-hidden rounded-full bg-(--vscode-editorWidget-background, rgba(255,255,255,0.15))"
+						className="font-mono text-[0.7rem] opacity-80 truncate shrink-0"
+						data-testid="twl-progress-summary">
+						{percent === null ? "TWL —" : `TWL ${settled ?? "—"}/${total ?? "—"}`}
+					</span>
+					{/* CENTRE — the fluid-width segmented track. The TRACK is a
+					    distinct theme colour from the FILLS, so an empty (unknown)
+					    bar is visibly different from a zero-progress bar. The small
+					    gaps between the segments are part of the approved design;
+					    the segments FLEX-SHRINK so the gaps never push the fill
+					    past the track. */}
+					<span
+						aria-hidden
+						className="flex h-[7px] w-full flex-1 min-w-0 gap-[2px] overflow-hidden rounded-full bg-(--vscode-editorWidget-background, rgba(255,255,255,0.15))"
 						data-testid="twl-progress-track">
 						{segments.map((segment) => (
 							<span
@@ -233,16 +280,37 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 								key={segment.key}
 								style={{
 									width: `${total === null || total <= 0 ? 0 : (segment.count / total) * 100}%`,
+									minWidth: 0,
+									flexShrink: 1,
 									backgroundColor: segment.fill,
+									opacity: segment.opacity,
 								}}
 							/>
 						))}
 					</span>
-					{/* The QUANTUM is reported independently of the settlement,
-					    so a charged round can never look like engineering
-					    progress. */}
-					<span aria-hidden className="font-mono text-[0.7rem] opacity-70" data-testid="twl-progress-quantum">
-						{quantumLabel(progress)} · {dispositionLabel(progress)}
+					{/* RIGHT — the exceptional disposition, when there is one. The
+					    ordinary running phase is never spelled out. */}
+					{disposition !== null && (
+						<span
+							aria-hidden
+							className="font-mono text-[0.7rem] opacity-80 truncate shrink-0 max-w-[8rem]"
+							data-testid="twl-progress-disposition">
+							{disposition}
+						</span>
+					)}
+					{/* RIGHT — the AUTHORITATIVE current item. Nothing is invented
+					    when the host published none. */}
+					<span
+						aria-hidden
+						className="font-mono text-[0.7rem] opacity-80 truncate min-w-0 max-w-[10rem]"
+						data-testid="twl-progress-current">
+						{progress.currentItem ?? ""}
+					</span>
+					{/* RIGHT — the compact quantum indicator. It is reported
+					    independently of the settlement, so a charged round can never
+					    look like engineering progress. */}
+					<span aria-hidden className="font-mono text-[0.7rem] opacity-80 shrink-0" data-testid="twl-progress-quantum">
+						{quantum}
 					</span>
 				</span>
 			</TooltipTrigger>
