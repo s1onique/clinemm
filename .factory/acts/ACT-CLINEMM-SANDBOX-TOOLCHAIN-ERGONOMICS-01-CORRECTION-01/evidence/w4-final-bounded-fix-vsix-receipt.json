@@ -1,0 +1,97 @@
+{
+  "act": "ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01",
+  "workItem": "FINAL-BOUNDED-FIX-BEFORE-DOGFOOD",
+  "generatedAt": "2026-04-12T00:00:00.000Z",
+  "sourceIdentity": {
+    "head": "51b68f09825a794cc07d36458d90029e8c3bc83e",
+    "tree": "6fdca54fd0492a90116e90352507ef14d643140c",
+    "commitSubject": "fix(sandbox): positive cache symlink authorization witness and bounded observation state (CORRECTION01 continuation)",
+    "worktreeAtPackaging": "clean (git status --porcelain empty) — no source file changed between the commit and the packaging run",
+    "note": "A pre-commit lint-staged/biome pass (semicolons:as-needed) reformatted the staged files; the committed content is what was packaged, and the focused suites below were executed against it."
+  },
+  "installedArtifact": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-second/dist/clinemm-4.1.26-51b68f098.vsix",
+    "byteSize": 49652503,
+    "sha256": "186e2edaca8f830103a8387b6b097cc985d80a3a52fc936f9e231a68c0fa2a21",
+    "fileCount": 389,
+    "packagingCommand": "cd apps/vscode && PATH=/opt/homebrew/bin:$HOME/.bun/bin:$PATH ./node_modules/.bin/vsce package --allow-package-all-secrets --no-dependencies --out ../../dist/clinemm-4.1.26-51b68f098.vsix",
+    "boundToSourceHead": "51b68f09825a794cc07d36458d90029e8c3bc83e",
+    "environmentNote": "This host has no `node` on the default PATH (it lives at /opt/homebrew/bin/node) and no `bun` on the default PATH (it lives at ~/.bun/bin/bun). Both directories must be prepended or the `vscode:prepublish` lifecycle cannot start (`env: node: No such file or directory`, vsce exit 127). No manifest or source change was needed.",
+    "prepublishScript": "bun run package (sync-parser-helper, check-types, build:webview, lint, esbuild --production) — invoked by vsce as `npm run vscode:prepublish`, exit 0"
+  },
+  "f1PositiveCanonicalTargetAuthorization": {
+    "witness": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-toolchain-cache-authority03.test.ts — describe(\"F1: a configured cache symlink is authorized at its CANONICAL TARGET\")",
+    "obligation": "A host-configured cache symlink to an otherwise UNAUTHORIZED, UNRELATED directory (a separate canary root outside the home tree) must be authorized at its RESOLVED target, and the rendered Seatbelt profile must grant write authority there.",
+    "asserted": [
+      "resolver: npm root source=host_env, writable, no npm diagnostic, path === realpathSync(link) and path !== link",
+      "profile: (subpath \"<canonical target>\") present and (subpath \"<link path>\") absent, confirmed by last-match-wins evaluation of the emitted file-write rules",
+      "no recursive scanning: a .ssh-named descendant buried inside the target leaves the decision unchanged and diagnostic-free",
+      "conservation: standard caches (bun install + runtime-transpiler, pnpm store + metadata, yarn, corepack, go build-cache) stay writable; the FULL GOMODCACHE is authorized and distinct from $GOMODCACHE/cache/download"
+    ],
+    "whyTheExistingSshWitnessWasInsufficient": "The predecessor witness only proved the NEGATIVE direction (a symlink INTO a protected location is refused). A resolver that refused EVERY symlink would have satisfied it, so the positive obligation had no witness."
+  },
+  "f2BoundedStateAndLifecycle": {
+    "obligation": "Bound the deduplication and retired-task memories, connect beginTask to the authorized lifecycle, and expose partial coverage when exact replay accounting cannot be guaranteed.",
+    "bounds": {
+      "FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES": 1024,
+      "FILESYSTEM_PERMISSION_MAX_RETIRED_TASKS": 128,
+      "FILESYSTEM_PERMISSION_MAX_AUXILIARY_TASKS": 256
+    },
+    "exposedPartialCoverage": [
+      "evicted deduplication identities -> coverageFor partial (evictedIdentityCount per task)",
+      "evicted auxiliary counters -> the affected task is marked replay-accounting-inexact -> partial",
+      "evicted retired identity -> a later delivery for the unknown id is ACCEPTED but reported partial, never claimed available",
+      "the inexact check precedes the observedCommands===0 branch, so a lost counter can never masquerade as 'no observation channel'"
+    ],
+    "authorizedLifecycleWiring": "SdkTaskStartCoordinatorOptions.beginTaskObservationLifecycle is invoked in initTask immediately before createAndSetTask(taskSessionId) — the only place that mints/adopts a task's session id — and SdkController wires it to filesystemPermissionObservationRuntime.beginTask, pairing with the pre-existing clearTask retirement seam."
+  },
+  "verification": {
+    "coreFocusedSuites": {
+      "command": "cd sdk/packages/core && bun x vitest run seatbelt-toolchain-cache-authority01/02/03 + seatbelt-toolchain-cache-boundary + toolchain-cache-roots + filesystem-permission-observation",
+      "result": "6 files passed, 80 tests passed / 80"
+    },
+    "appsVscodeFocusedSuites": {
+      "command": "cd apps/vscode && bun x vitest run filesystem-permission-observation.correction01 + .correction02 + sdk-task-start-coordinator + filesystem-permission-report",
+      "result": "4 files passed, 64 tests passed / 64"
+    },
+    "sdkBuild": {
+      "command": "bun run build:sdk",
+      "result": "exit 0 (@cline/core tsc -p tsconfig.build.json clean)"
+    },
+    "appsVscodeTypecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "result": "exit 0, zero 'error TS' diagnostics (protos + tsc --noEmit + check-types:compat + webview tsc)",
+      "gotcha": "apps/vscode typechecks against @cline/core compiled dist/ types, so build:sdk MUST run after an SDK source change or the new members report as missing."
+    },
+    "packaging": {
+      "command": "cd apps/vscode && ./node_modules/.bin/vsce package ... --out ../../dist/clinemm-4.1.26-51b68f098.vsix",
+      "result": "VSCE_EXIT=0, 389 files, 47.35 MB"
+    }
+  },
+  "markerChecks": {
+    "note": "Counted with `unzip -p <vsix> extension/dist/extension.js | grep -c <marker>`.",
+    "rejected-contains-protected-descendant": 0,
+    "rejected-protected-credential-location": 1,
+    "rejected-cache-root-identity-changed": 1,
+    "evictedReceiptCount": 1,
+    "evictedIdentityCount": 1,
+    "beginTask": 4
+  },
+  "markerInterpretation": {
+    "rejected-contains-protected-descendant": "0 is the EXPECTED value: the scan-derived diagnostic remains removed from the authorization decision (no recursive scanning participates in authorization).",
+    "rejected-protected-credential-location": "the explicit protected-path exclusion is present (preserved, not removed)",
+    "rejected-cache-root-identity-changed": "the sticky canonical-identity / symlink-retarget refusal is preserved",
+    "evictedReceiptCount": "separated receipt-eviction accounting shipped",
+    "evictedIdentityCount": "the NEW bounded deduplication accounting shipped",
+    "beginTask": "the authorized admission lifecycle is now reachable from production (definition + coordinator option + call site + SdkController wiring)"
+  },
+  "terminalDisposition": "SOURCE_READY_LIVE_PENDING",
+  "retainedObligation": "Kernel-enforced Seatbelt denial/success and GUI-hosted operator dogfood remain unobservable on this substrate. The live obligation is conserved, NOT discharged. No push, no PR.",
+  "outOfScopeConfirmed": [
+    "no workload re-qualification",
+    "no sandbox redesign",
+    "no TWL investigation",
+    "no historical evidence regeneration",
+    "no documentary review cycle"
+  ]
+}
