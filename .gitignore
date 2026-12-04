@@ -212,3 +212,8 @@ tools/macos-host-helper/native/helper
 .leamas/ledger/*.sqlite3
 /leamas-ledger-workspace/
 /.leamas-ledger-migration-workspace/
+
+# Factory staging/backup siblings (µC-3 round 7 atomic publish)
+.factory-staging-*
+.factory-backup-*
+.factory-leamas-staging-*
