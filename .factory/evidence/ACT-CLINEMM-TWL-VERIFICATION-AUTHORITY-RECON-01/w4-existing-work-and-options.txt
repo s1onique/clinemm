@@ -23,15 +23,24 @@ b) HEP (declarative policy, CEL)
      CEL / cel-js 0.8.2 selected over CUE and Dhall; explicitly NOT production-ready, no production activation.
    - ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01(-CORRECTION-01): HEP_PRODUCTION_SHADOW_ARTIFACT_READY — shadow only;
      the production INCUMBENT remained exclusively authoritative on all 79 witnesses.
-   - Production code: apps/vscode/src/sdk/hep-compaction-shadow.ts + tools/hep-qualification/ (cel-js 0.8.2 lives
-     ONLY in tools/hep-qualification/package.json; it is NOT a dependency of apps/vscode or the extension bundle).
+   - Production code: apps/vscode/src/sdk/hep-compaction-shadow.ts + tools/hep-qualification/.
+   - CEL RUNTIME REACHABILITY (verified, corrected): the HEP qualification harness uses cel-js 0.8.2 in
+     tools/hep-qualification/package.json, but the EXTENSION BUNDLE also carries a CEL evaluator through a
+     DIFFERENT package: sdk/packages/policy-host ("@cline/policy-host", a workspace:* dependency of apps/vscode)
+     depends on "@marcbachmann/cel-js" 8.0.0 and uses it in its worker.mjs, and apps/vscode/dist/extension.js
+     contains the @marcbachmann/cel-js module. A CEL evaluator IS therefore production-reachable in the shipped
+     bundle via the trusted policy host. This changes the COST half of the Option C assessment (no new dependency
+     installation would be needed) but NOT the verdict: the policy host is a DIFFERENT authority and is not a
+     completed-evidence verifier.
    - AUTHORITY BOUNDARY: HEP evaluates EXECUTION/RETAINMENT POLICY (shouldCompact, retention, scheduling) over
-     typed host facts. TWL verification evaluates COMPLETED EVIDENCE (did this artifact exist / contain these
-     markers). Different authority, different operand, different failure semantics. They must NOT be merged merely
-     because both could use predicates.
-   - REUSE VERDICT: the cel-js runtime is a shadow-only qualification dependency outside the extension bundle;
-     adopting it for TWL verification would require a NEW dependency in the production bundle, a new fact model
-     (host-observed facts), and migration of every existing evidence condition. NOT justified by the evidence.
+     typed host facts, under operator-approved packaged policies only. TWL verification evaluates COMPLETED
+     EVIDENCE (did this artifact exist / contain these markers) for obligations proposed by the acting agent.
+     Different authority, different operand, different failure semantics, and opposite authorship. They must NOT be
+     merged merely because both could use predicates.
+   - REUSE VERDICT: a CEL evaluator is already reachable in the shipped bundle via @cline/policy-host, so no new
+     dependency would be required; but adopting it for TWL verification would still require a new fact model, a new
+     admission contract, and migration of every existing evidence condition, and it would merge two distinct
+     authorities. NOT justified by the evidence.
 
 c) Leamas durable evidence verification
    - `leamas ledger evidence add / close / accept` bind DECLARED artifacts to durable ledger criteria and record
@@ -67,9 +76,13 @@ Option B — Structured predicate representation (typed allOf/anyOf schema)
    strings. Larger delta than the demonstrated defect requires.
 
 Option C — Reuse CEL (or an equivalent declarative evaluator)
-   cel-js is shadow-only and lives outside the extension bundle; integrating it means a new production dependency,
-   a typed host-fact model and a migration path for existing conditions. "No new language runtime or dependency
-   installation is authorized" also applies. Cost and risk exceed the defect.
+   A CEL evaluator IS already reachable in the shipped extension bundle through @cline/policy-host
+   (@marcbachmann/cel-js 8.0.0), so the dependency cost is lower than first assessed. It is nevertheless a
+   DIFFERENT authority: the policy host evaluates execution/retention policy over typed host facts under
+   operator-approved packaged policies, while TWL verification evaluates completed evidence for obligations the
+   acting agent proposes. Adopting it would still require a typed host-fact model, a new admission contract and a
+   migration path for every committed condition string, and it would merge two distinct authorities. Cost and risk
+   exceed the defect.
 
 Option D — No implementation needed
    REJECTED: the H04 witness shows an agent-created artifact satisfying the literal implementation while every
