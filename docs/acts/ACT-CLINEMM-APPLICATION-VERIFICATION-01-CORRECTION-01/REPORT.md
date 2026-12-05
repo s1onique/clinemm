@@ -178,3 +178,45 @@ and the retired Markdown board was not restored, rewritten or hand-edited.
   successful export.
 - The operator's installed extension, `~/.cline` data, shared session and configured production
   model were not touched; the destructive counterexamples used exclusively test-owned sentinels.
+
+## 9. Executable gates — observed results
+
+| Gate | Result |
+|---|---|
+| Dedicated `verify-clinemm` witness suite (`vitest.config.verify-clinemm.ts`) | **28 passed (28)**, 2 files passed, exit `0` |
+| Feature-map consistency check | `OK (3 features, 3 ids)`, exit `0` |
+| Feature-map negative witness (SYNTHETIC drift fixture) | DRIFT detected, exit `1` — `evidence/feature-map-negative-witness.txt` |
+| TypeScript typecheck (`apps/vscode`, `tsc --noEmit`) | exit `0` |
+| Git diff check | `git status --porcelain` empty; working tree clean at the closing commit |
+| Evidence hash and identity verification | all five registered artifacts re-hashed and byte-size checked against the ledger records: **ALL EVIDENCE HASHES VERIFIED** |
+| Leamas ledger validation | `ledger validation PASSED`; the generated board projection passes its `--check` gate |
+| Relevant existing production-seam bridge tests (`vitest.config.c2-4-c-bridge.ts`) | **14 failed files / 25 failed tests** — **pre-existing, not caused by this ACT** (see below) |
+
+### The bridge-suite failures are pre-existing
+
+The bridge suite fails on this repository **before and after** the correction, so it is recorded
+as a pre-existing condition rather than as a qualification of this ACT. The evidence:
+
+1. The failing files all live in `src/sdk/__tests__/**`, `src/sdk/instance-store/**`,
+   `src/core/storage/**` and `src/shared/storage/**`. This ACT changed **only**
+   `apps/vscode/src/dev/verify-clinemm/**`, `.cline/skills/verify-clinemm/**` and `docs/**` —
+   and the bridge config's include set does not contain the verification harness at all.
+2. The identical suite was run on the **predecessor commit** (`c12b7a105`, a detached worktree
+   with the same SDK build, the same dependencies and its protos regenerated): **26 failed files
+   / 28 failed tests** — the predecessor fails *more* than the corrected tree (14 / 25).
+3. The failing-file sets were compared directly. Exactly one file fails only in the corrected
+   run — `pending-prompt-drain-after-completing-run.pprd01.c24-c-bridge.test.ts`. It is a
+   timing-sensitive pending-prompt test that **passes in isolation on both trees**
+   (2 passed / 2 passed on the corrected tree and on the predecessor), and it also failed in
+   the predecessor's first run. It is a load-sensitive flake, not a regression.
+
+### Environment artifacts found (not subject defects)
+
+1. The inherited `TMPDIR` can be a **sandbox-synthesized temp root that is removed while the run
+   is in flight**. Every child process that then derives a path from it fails with `ENOENT` — in
+   the bridge suite this appeared as 64 files failing to collect. The qualification runner
+   therefore owns a stable temp root under `/tmp`, and the bridge suite passes with the same
+   treatment. No product code was changed for this.
+2. The main working tree's `sdk/packages/*/dist` was **stale** relative to the committed
+   source; the qualification rebuilt the SDK inside the clean checkout so the recorded SDK build
+   identity is the source-bound one.
