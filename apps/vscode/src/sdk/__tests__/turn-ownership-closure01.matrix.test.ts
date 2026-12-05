@@ -18,8 +18,10 @@
  *   T01 incident reproduction ................ T01 (here)
  *   T02 job settles BEFORE turn termination .. T02 (here)
  *   T03 job settles AFTER turn termination ... T03 (here)
- *   T04 two jobs settle in reverse order ..... T04 (here)
- *   T05 dropped intermediate running publ. ... T05 (here)
+ *   T04 repeated terminal settlement ......... T04 (here)
+ *        (NOT two-job ordering — see below)
+ *   T05 deferral preserved while owner runs .. T05 (here)
+ *        (NOT a dropped-publication case — see below)
  *   T06 duplicate terminal event ............. T06 (here)
  *   T07 stale epoch settlement ............... T07 (here)
  *   T08 explicit operator cancellation ....... T08 (here)
@@ -28,24 +30,50 @@
  *   T11 internal resumable abort ............ T11 (here)
  *   T12 non-resumable runtime failure ....... T12 (here)
  *   T13 missing ownership evidence .......... T13 (here)
- *   T14 header / waiting-clock projection .... T14 (here)
+ *   T14 task-header label projection ......... T14 (here)
+ *        (header label only — NOT a waiting-clock case — see below)
  *   T15 existing completion-barrier suite ... `turn-phase-contract01.tpc01`
  *                                                + the BCB suites
  *   PA01 ordinary operator pause ............ PA01 (here)
- *   PA02 cancellation never auto-resumes ..... PA02 (here)
+ *   PA02 cancellation never auto-resumes ..... T08 (here)
+ *        (phase-write cardinality only — NOT a dispatch-count case)
  *   PA03 recoverable internal interruption ... PA03 (here)
  *   PA04 unknown containment is unsafe ...... red-b witness + A2 fixture
- *   PA05 proven containment permits recovery  red-b witness
+ *   PA05 proven containment permits recovery  A2 fixture
  *   PA06 live descendant not mistaken for OK  A2 fixture (F4/F6)
  *   PA07 exited parent != containment ....... A2 fixture (F2)
  *   PA08 duplicate terminal publication ...... T06 (here)
  *   PA09 stale job settlement ................ T07 (here)
- *   PA10 reconciliation exhaustion .......... red-b witness
- *   PA11 manual resume cannot bypass safety .. red-b witness
+ *   PA10 reconciliation exhaustion .......... A2 fixture
+ *   PA11 manual resume cannot bypass safety .. NOT COVERED here — see below
  *   PA12 original `Your turn` witness GREEN .. red-a witness (same run)
  *   PA13 legitimate user-input handoff ....... T09 (here)
  *   PA14 completion authority conserved ...... T10 (here)
  *   PA15 task-header state reflects dispos. .. T14 (here)
+ *
+ * COVERAGE LIMITS (asserted-vs-claimed, CORRECTION-01)
+ * ---------------------------------------------------
+ * The rows above describe what each case ACTUALLY asserts. Three former
+ * claims are withdrawn because no assertion in this file (or in the red-b
+ * witness) supports them:
+ *
+ *   - TWO-JOB ORDERING is NOT covered. T04 exercises REPEATED terminal
+ *     settlement of a SINGLE deferral through a single-owner predicate; it
+ *     does not drive two distinct jobs and does not assert an ordering
+ *     between two job settlements.
+ *   - DROPPED-PUBLICATION coverage is NOT claimed. T05 asserts that a
+ *     deferral SURVIVES a re-evaluation that still sees a running owner; it
+ *     does not drop an intermediate `running` publication.
+ *   - WAITING-CLOCK qualification is NOT claimed. T14 asserts the
+ *     `taskHeaderPhaseLabel` projection of the authoritative phase only; it
+ *     does not observe any clock, timer or elapsed-time qualification.
+ *
+ * Additionally, PA11 (a MANUAL resume bypassing containment safety) is NOT
+ * covered by the red-b witness: the red-b cases assert the phase-write
+ * outcome of the containment-failure writer, not the behaviour of an
+ * operator-initiated manual resume. PA11 is therefore recorded as
+ * NOT COVERED in this suite rather than delegated to a suite that does not
+ * witness it.
  *
  * REAL PRODUCTION CODE UNDER TEST
  *   - `SdkSessionEventCoordinator` (the phase authority),

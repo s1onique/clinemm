@@ -132,7 +132,8 @@ recorded here because it is a real constraint of that test, not a transient.
   installed extension's bundle SHA-256 byte-identical to the packaged bundle.
 * **The GUI live dogfood was NOT performed** (the Electron process dies with
   `SIGSEGV` on this substrate and no provider credential is configured), but a
-  **live-equivalent qualification against the INSTALLED exact-head VSIX PASSED**
+  **packaged-artifact SYNTHETIC_REAL qualification against the INSTALLED
+  exact-head VSIX PASSED**
   (exit 0, `ALL CHECKS PASSED`): the SHIPPED coordinator commits the truthful
   `resumable` stop for an interrupted turn and never commits `awaiting_followup`,
   while a genuine user-owned yield still commits `awaiting_followup`. The

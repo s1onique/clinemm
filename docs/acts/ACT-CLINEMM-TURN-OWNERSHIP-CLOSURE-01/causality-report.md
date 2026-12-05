@@ -8,6 +8,82 @@
 
 ---
 
+## 0. CORRECTION-01 (bounded final) — the historical site attribution is UNRESOLVED
+
+**This section is the authoritative correction of the causal claim in §3 and §4
+below. The production repair at `fb2de599` is NOT reopened; the executable
+RED/GREEN result is unaffected and is preserved verbatim.**
+
+### 0.1 The defect in the historical evidence
+
+§3 step 6 and §4 (and `recon-report.md` R3/R4) relied on the incident counter
+family `markerPresent: 0 / markerMissing: 130` as the discriminator between
+**site A** (the `done` handler, `6204-6208`) and **site B**
+(`reevaluateDeferredContinuation()`, `1830`).
+
+**That counter family does NOT observe the coordinator's Q5 deferred-continuation
+marker.** It observes a DIFFERENT field on the SAME coordinator instance:
+
+| | Q5 deferred continuation | BCB barrier |
+|---|---|---|
+| Field | `this.deferredContinuation` | `this.deferredCompletionBarrier` |
+| Declared | `sdk-session-event-coordinator.ts:998` | `sdk-session-event-coordinator.ts:1007` |
+| Read by | `reevaluateDeferredContinuation()` — `:1626-1627` | `reevaluateDeferredCompletionBarrier()` — `:2566` |
+| Read by | the Q5 release path | the BCB re-evaluation path |
+| Counter instrumentation | **none** | `recordMarkerPresent()` / `recordMarkerMissing()` (`completion-continuation-upstream-runtime.ts:315-326`) |
+
+The `markerPresent` / `markerMissing` counters are incremented **only** inside
+`reevaluateDeferredCompletionBarrier()`, against `this.deferredCompletionBarrier`.
+They are **never** incremented from `reevaluateDeferredContinuation()`, and they
+never read `this.deferredContinuation`.
+
+Two further limits on that counter family, independent of the field mismatch:
+
+* It is **default-OFF**: every `record*()` short-circuits unless the dogfood
+  diagnostic profile enabled it (`completion-continuation-upstream-runtime.ts:277-281`),
+  so a zero is indistinguishable between "absent" and "not instrumented".
+* It counts the **BCB** completion barrier (armed when a completion is
+  attempted), not the Q5 obligation.
+
+### 0.2 Consequence: the historical A-versus-B attribution is UNRESOLVED
+
+Because the discriminator does not observe the marker it is claimed to observe,
+the inference "no Q5 marker existed ⇒ the commit came from site A" is
+**INVALID**. The 1 ms archive ordering between the phase transition
+(`08:28:24.602`) and the controller publication (`08:28:24.603`) does **not**
+discriminate the committing writer either: both are consequences of the same
+commit, and the writer identity of the historical commit was not captured.
+
+**Classification: the historical site A versus site B attribution is
+UNRESOLVED.** It is NOT classified as site A. The historical `markerMissing`
+fingerprint is **withdrawn** as evidence for either site.
+
+This is a correction of the *historical narrative only*. It does not reopen the
+production repair, and it does not weaken the current-source evidence.
+
+### 0.3 What IS preserved (current source, both sites)
+
+The current-source executable result for **both** sites is preserved and
+remains the qualification basis:
+
+| Site | Production path | Current-source witness | RED (pre-repair) | GREEN (post-repair) |
+|---|---|---|---|---|
+| **A** | `done` handler, "no committed terminal response" branch, `outstandingAutonomousWork === false` (`6204-6208`) | `turn-ownership-closure01.red-a.test.ts` → RED-A-01 | FAILS (`awaiting_followup` where `resumable` is required) | PASSES (`resumable` via `session-event-turn-complete-interrupted-resumable`) |
+| **B** | `reevaluateDeferredContinuation()` — the Q5 terminal-settlement release (`1830`) | `turn-ownership-closure01.red-a.test.ts` → RED-A-03 | FAILS (the release commits `awaiting_followup`) | PASSES (the release commits `resumable`) |
+
+Both sites were repaired by the **same** bounded change and both are proven
+RED→GREEN at the production seam. The correction therefore changes only the
+*historical attribution* (A vs B), not the *repair*, its scope, or its
+disposition.
+
+### 0.4 What remains open
+
+The abort ORIGIN and the containment authorization are still open (see
+`artifact-binding.md` §2.5). No automatic resume is authorized by this
+correction.
+
+---
+
 ## 1. The exact production seam
 
 The responsible writer is `session-event-turn-complete-resumable-straggler-preserve`,
@@ -65,12 +141,14 @@ interrupted the run".
 5. **No continuation obligation exists** — the deferred marker was never
    registered (D1). When the job's terminal state is published 1 ms later,
    the re-drive boundary fires (D3) but has nothing to re-drive.
-6. The task is structurally stranded in "Your turn". This matches the
-   incident's `markerMissing: 130, markerPresent: 0,
-   enqueueCompletionContinuationInvoked: 0` — the BCB marker family
-   (`completion-continuation-upstream-runtime.ts`; recorded at
-   `sdk-session-event-coordinator.ts:2531-2549`) was never armed because no
-   completion was ever attempted.
+6. The task is structurally stranded in "Your turn". The incident's
+   `markerMissing: 130, markerPresent: 0,
+   enqueueCompletionContinuationInvoked: 0` (the BCB marker family —
+   `completion-continuation-upstream-runtime.ts`; recorded at
+   `sdk-session-event-coordinator.ts:2531-2549`) is consistent with no
+   completion having been attempted. **It is NOT evidence about the Q5
+   marker and is NOT used here to attribute the commit to site A — see
+   CORRECTION-01 §0.1/§0.2.**
 
 **The defect is a classification loss at the translator boundary, surfacing
 at the straggler writer.** It is NOT a missing re-drive trigger (D3), NOT a
@@ -78,13 +156,21 @@ missing marker (D2 shows the marker cannot carry the fact), and NOT a React
 or task-header presentation problem (the writer commits the phase; the header
 merely projects it).
 
-## 4. The single unresolved sub-discriminator (honest remainder)
+## 4. The unresolved historical site attribution (honest remainder)
+
+**CORRECTION-01 (§0.1/§0.2): the historical site A versus site B attribution
+is UNRESOLVED.** The counter-based discriminator is withdrawn (it observes
+`this.deferredCompletionBarrier`, not the Q5 `this.deferredContinuation`), and
+the 1 ms archive ordering below does not discriminate the committing writer
+either — the phase transition and the controller publication are two
+consequences of the SAME commit, and the historical commit's writer identity
+was not captured.
 
 The archive shows the transition at `08:28:24.602` and the Vitest terminal
-publication at `08:28:24.603` — the phase commit **precedes** the terminal
-publication, which points at **site A** (the `done` handler), since site B
-requires the settlement first. For site A to take the `else` branch, the
-ownership predicate must have seen no running owned job at that instant.
+publication at `08:28:24.603`. Both orderings remain possible. For site A to
+take the `else` branch, the ownership predicate must have seen no running
+owned job at that instant; for site B, a Q5 marker must have existed and the
+settlement must have driven its release.
 
 The remaining unproven detail is **which** of two production readings applied:
 

@@ -23,6 +23,15 @@
  *   the straggler writer, with NO continuation obligation registered
  *   and NO successor dispatched.
  *
+ *   PRECISION (CORRECTION-01): the historical incident anchor above is
+ *   quoted as recorded. This witness asserts the PHASE-WRITE OUTCOME at the
+ *   production seam; it does NOT observe a continuation-dispatch channel,
+ *   so it does NOT witness an exact dispatch cardinality. The historical
+ *   attribution of the incident to site A versus site B is UNRESOLVED (see
+ *   `docs/acts/ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01/causality-report.md`
+ *   CORRECTION-01 §0); this witness covers BOTH current-source sites —
+ *   RED-A-01 (site A) and RED-A-03 (site B).
+ *
  * THE CONTRACT UNDER TEST (ACT W2, "RED-A: False user handoff")
  *
  *   Given:

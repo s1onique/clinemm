@@ -40,33 +40,42 @@ event, with the controller publication landing 1 ms later. Both hypotheses
 (`1830` vs `6207`) remain live; the *continuation counters* discriminate
 (see R3).
 
-**FINDING R3 (the decisive counter).** The incident counters are
+**FINDING R3 (WITHDRAWN as an A-versus-B discriminator — see
+`causality-report.md` CORRECTION-01 §0.1/§0.2).** The incident counters are
 `reevaluateEntered: 130, markerMissing: 130, markerPresent: 0,
-enqueueCompletionContinuationInvoked: 0`. The deferred re-evaluation at
-`reevaluateDeferredContinuation()` returns immediately when the marker is
-absent (`sdk-session-event-coordinator.ts:1613-1614`), so a commit at `1830`
-**requires** a marker to have existed at that instant. `markerPresent: 0`
-across every re-evaluation means **no deferred continuation marker was ever
-present**. Therefore:
+enqueueCompletionContinuationInvoked: 0`.
 
-* the `awaiting_followup` commit was **not** produced by the deferred
-  re-evaluation path (which cannot commit without a marker), and
-* the commit came from the **`done` handler at `6204-6208`** — the branch
-  that commits `awaiting_followup` when
-  `outstandingAutonomousWork === false` (`6100-6105`, `6178-6210`).
+**These counters do NOT observe the coordinator's Q5 deferred-continuation
+marker.** `markerPresent` / `markerMissing` are incremented only inside
+`reevaluateDeferredCompletionBarrier()` (`sdk-session-event-coordinator.ts:2566`),
+against `this.deferredCompletionBarrier` — a DIFFERENT field from the Q5
+`this.deferredContinuation` (`:998`), which is read only by
+`reevaluateDeferredContinuation()` (`:1626-1627`). The counter family is also
+default-OFF (dogfood-profile gated,
+`completion-continuation-upstream-runtime.ts:277-281`), so a zero is
+indistinguishable between "absent" and "not instrumented".
 
-**FINDING R4 (the stranded obligation).** The `done` handler commits
+The original inference — "`markerPresent: 0` ⇒ no Q5 marker existed ⇒ the
+commit came from the `done` handler at `6204-6208`" — is therefore **INVALID**
+and is **withdrawn**. The historical site A versus site B attribution is
+**UNRESOLVED**. What the counters DO establish, and what is retained, is the
+BCB-family fact: no completion was ever attempted
+(`enqueueCompletionContinuationInvoked: 0`).
+
+**FINDING R4 (the stranded obligation — retained as a CANDIDATE cause, no
+longer as an established one).** The `done` handler commits
 `awaiting_followup` at `6207` **only** in the `else` branch of
 `outstandingAutonomousWork` (`6200`). In the `if` branch it registers the
 bounded deferred-continuation marker (`6194-6199`) and suppresses the handoff.
-So the `done` handler asserted, at `08:28:24.602`, that **no owned autonomous
-work was outstanding** — while the vitest job was still running and published
-its terminal state 1 ms later. The false-negative of that predicate is the
-**narrowest candidate cause** of incident A: the task was told "Your turn"
-because the ownership predicate said "nothing is running", and because the
-suppressed branch was **not** taken, **no marker existed to re-drive** the
-handoff when the job later settled. `markerMissing: 130` is exactly the
-fingerprint of that loss: the machinery ran 130 times with nothing to do.
+So *if* the commit was produced by site A, the `done` handler asserted, at
+`08:28:24.602`, that **no owned autonomous work was outstanding** — while the
+vitest job was still running and published its terminal state 1 ms later. The
+false-negative of that predicate is a **candidate** cause of incident A: the
+task would have been told "Your turn" because the ownership predicate said
+"nothing is running", and because the suppressed branch was **not** taken, **no
+marker existed to re-drive** the handoff when the job later settled. The
+`markerMissing: 130` figure is **no longer cited** as the fingerprint of that
+loss, because it does not observe the Q5 marker.
 
 Candidate false-negative sources (all in the same predicate,
 `sdk-session-event-coordinator.ts:6002-6105`):
@@ -188,7 +197,12 @@ production module and the same *turn-termination* authority
 deferred re-evaluation at `1612`+). But the two incidents differ in the
 predicate that decided:
 * incident A → `awaiting_followup` via the `done` handler (`6207`) after a
-  **false-negative ownership predicate** (`6100-6105`);
+  **false-negative ownership predicate** (`6100-6105`) — *if* incident A was
+  committed by the `done` handler. **CORRECTION-01: the historical
+  attribution of incident A to the `done` handler (`6207`) versus the
+  deferred re-evaluation (`1830`) is UNRESOLVED** (the counter discriminator
+  is withdrawn — see R3 above), so this bullet states a CANDIDATE reading,
+  not an established one;
 * incident B → `resumable` via the deferred re-evaluation (`1818`) after a
   **proven containment failure**.
 Shared root cause is therefore **not yet established**; A4 must not claim it
@@ -204,7 +218,7 @@ without an ablation showing one mechanism accounts for both.
 | D2 | Is that obligation retained until settlement? | Marker is `deferredContinuation`; cleared at `1817`/`1829` on commit |
 | D3 | Does terminal settlement reach the re-drive boundary? | `maybeReevaluateDeferredContinuationOnTerminalSettlement` (`7537`) fires only on `command_job_terminal_committed` |
 | D4 | Does the re-drive find the right task/session/epoch? | Identity triple checked at `1620-1644` |
-| D5 | Can a runtime abort bypass marker registration? | Yes — if the ownership predicate is false-negative at `6100` |
+| D5 | Can a runtime abort bypass marker registration? | Yes — if the ownership predicate is false-negative at `6100`. **CORRECTION-01:** the historical A-versus-B attribution that this discriminator supported is UNRESOLVED (see R3); D5 remains valid as a statement about the *current* source, which the RED-A witness exercises for **both** sites (RED-A-01 = `done` handler; RED-A-03 = deferred release). |
 | D6 | Does a real user cancellation suppress continuation? | Yes — cancel path writes `resumable` and the straggler guard preserves it (`4986-4987`) |
 
 **W2 RED must therefore target the `done` handler at `6204-6208` with a

@@ -72,7 +72,7 @@ lint-clean tree.
 | Live-EQUIVALENT qualification against the **INSTALLED exact-head VSIX** | **PASSED — exit 0, `ALL CHECKS PASSED`.** This is the strongest qualification this substrate permits, and it follows the established precedent of the sibling `live-installed-vsix-qualification.tcrr01.mjs`. |
 | End-to-end agentic run (a real model request being interrupted) | **NOT POSSIBLE** — no provider credential is configured (`ANTHROPIC_API_KEY`, `CLINE_API_KEY`, `OPENROUTER_API_KEY` are all unset) and the only local model is `qwen2.5:0.5b`, which cannot drive a real tool-using autonomous turn. |
 
-### 2.2 The live-equivalent qualification that was executed
+### 2.2 The packaged-artifact qualification that was executed
 
 Driver: `apps/vscode/src/dev/debug-harness/live-turn-ownership-qualification.toc01.mjs`
 
@@ -93,7 +93,13 @@ node apps/vscode/src/dev/debug-harness/live-turn-ownership-qualification.toc01.m
 # exit 0
 ```
 
-**What makes this a LIVE qualification rather than another unit test.**
+**What this evidence class is (CORRECTION-01).** This is **packaged-artifact
+SYNTHETIC_REAL** evidence: the bytes under test are the installed candidate's
+own shipped bytes and the shipped classes are driven directly, but the run is
+**scripted** — no provider is invoked and no real runtime interruption occurs.
+It is **NOT** provider-driven LIVE execution, and it is **NOT** the GUI
+dogfood. That is why the aggregate disposition remains
+`..._SOURCE_QUALIFIED_LIVE_PENDING`.
 
 * The bytes under test are the **installed candidate's own bytes**: the driver
   reads `dist/extension.js` from
@@ -129,14 +135,22 @@ node apps/vscode/src/dev/debug-harness/live-turn-ownership-qualification.toc01.m
 
 | Incident path | Disposition | Basis |
 |---|---|---|
-| **awaiting_followup** (incident 1, `manual-incident-mxa5rjcl-1-9ikgbj`) | `SOURCE_QUALIFIED` + **live-equivalent qualified against the installed exact-head candidate** | RED reproduced at the production seam and ablated back to RED with the repair reverted; GREEN after the repair; the repaired boundary is witnessed in the SHIPPED, INSTALLED bytes (L1) and the genuine handoff is preserved there (L2). The full GUI dogfood remains **live-pending** because the GUI cannot start on this substrate (SIGSEGV) and no provider credential is configured. |
-| **containment-failure** (incident 2, `manual-incident-mxa64du6-1-ia321v`) | `CONTAINMENT_SAFETY_STOP_CONSERVED` / RED-B `NOT_REPRODUCED` | The RED-B witness exercises the REAL containment-failure phase writer and passes 4/4: the containment-failure writer commits the truthful `resumable` stop, the committed writer identity distinguishes the containment-blocked stop from an intentional operator pause, the containment verdict takes precedence over the interruption classification, and the safety stop is retained with no automatic resume. Per ACT A3, a legitimate containment safety stop is NOT a defect merely because execution does not resume. The real-process topologies are separately established by the A2 fixture (7/7 GREEN). |
+| **awaiting_followup** (incident 1, `manual-incident-mxa5rjcl-1-9ikgbj`) | `SOURCE_QUALIFIED` + **packaged-artifact SYNTHETIC_REAL qualification against the installed exact-head candidate** | RED reproduced at the production seam and ablated back to RED with the repair reverted; GREEN after the repair; the repaired boundary is witnessed in the SHIPPED, INSTALLED bytes (L1) and the genuine handoff is preserved there (L2). The full GUI dogfood remains **live-pending** because the GUI cannot start on this substrate (SIGSEGV) and no provider credential is configured. **CORRECTION-01:** the historical site A vs B attribution is **UNRESOLVED** (see §2.4.3); the current-source RED/GREEN result for **both** sites is preserved. |
+| **containment-failure** (incident 2, `manual-incident-mxa64du6-1-ia321v`) | `CONTAINMENT_SAFETY_STOP_CONSERVED` / RED-B `NOT_REPRODUCED` | The RED-B witness exercises the REAL containment-failure phase writer and passes 4/4: the containment-failure writer commits the truthful `resumable` stop, the committed writer identity distinguishes the containment-blocked stop from an intentional operator pause, the containment verdict takes precedence over the interruption classification, and exactly ONE phase write is committed with no further phase. Per ACT A3, a legitimate containment safety stop is NOT a defect merely because execution does not resume. The real-process topologies are separately established by the A2 fixture (7/7 GREEN). **CORRECTION-01 precision:** the RED-B witness asserts the PHASE-WRITE outcome; it does **not** observe a resume DISPATCH channel and does **not** exercise an operator-initiated MANUAL RESUME (matrix row PA11 is therefore NOT COVERED). |
 
 ### 2.4 Aggregate ACT disposition
 
 ```
 AUTONOMOUS_TURN_OWNERSHIP_AND_CONTAINMENT_RECOVERY_SOURCE_QUALIFIED_LIVE_PENDING
 ```
+
+**The disposition is preserved unchanged by CORRECTION-01.** The installed-bundle
+qualification (L1/L2) is **packaged-artifact SYNTHETIC_REAL** evidence: it
+drives the SHIPPED classes out of the installed candidate's own
+`dist/extension.js` bytes with a scripted event, but it is **NOT**
+provider-driven LIVE execution — no model request is issued and no real
+runtime interruption occurs. It is the strongest qualification the substrate
+permits, and it is labelled exactly for what it is.
 
 **Why not `..._LIVE_QUALIFIED`:** the ACT requires the live run to exercise the
 repaired boundary **in the installed candidate**. The repaired boundary IS
@@ -145,8 +159,58 @@ GUI-driven dogfood — a real task, a real asynchronous command outliving a tool
 response, and a real runtime interruption — could not be performed on this
 substrate (Electron `SIGSEGV`) and no provider credential is configured. The
 honest disposition therefore records the source gates and the
-installed-candidate live-equivalent qualification as passed, and the GUI live
-dogfood as **live-pending**.
+installed-candidate qualification as passed, and the GUI live dogfood as
+**live-pending**.
+
+### 2.4.1 CORRECTION-01 — the qualification driver is now FAIL-CLOSED
+
+The driver `apps/vscode/src/dev/debug-harness/live-turn-ownership-qualification.toc01.mjs`
+previously returned from `main()` on a failed precondition, which meant the
+process still exited **0** — a failed precondition was indistinguishable from
+a pass. The driver now distinguishes **preconditions** (the qualification did
+not run) from **assertions** (the qualification ran and failed):
+
+* A failed precondition terminates the process immediately with a **nonzero**
+  exit status (`precondition()` → `process.exit(1)`).
+* Failed assertions are still collected and reported, and the process still
+  exits **nonzero** at the end.
+
+Executed witnesses (all with the installed candidate of §1):
+
+| Witness | Invocation | Observed | Exit |
+|---|---|---|---|
+| **Negative — missing extension** | `TOC01_EXT_DIR=/tmp/toc01-neg-ext` (empty dir) | `FAIL (precondition): exactly one installed clinemm extension {"found":0}` | **1** |
+| **Negative — missing bundle** | `TOC01_EXT_DIR=/tmp/toc01-neg-bundle` (extension dir without `dist/extension.js`) | `FAIL (precondition): installed extension has dist/extension.js` | **1** |
+| **Positive — installed candidate** | default (`/tmp/toc01-vscode-exts`) | `ALL CHECKS PASSED` (L1 + L2 as in §2.2) | **0** |
+
+Before CORRECTION-01, both negative witnesses would have exited **0**. They now
+fail closed.
+
+### 2.4.2 CORRECTION-01 — nonblocking tooling residue: the Leamas gate-summary binding
+
+The historical Leamas gate-summary binding (`.factory/gate-summary.json` /
+`.factory/gate-summary.leamas.json`) is **INVALID / UNBOUND**. It is recorded
+here as **nonblocking tooling residue**:
+
+| Fact | Value |
+|---|---|
+| Residue | The Leamas gate-summary binding is invalid/unbound — it does not bind to the gate results of this ACT. |
+| Blocking? | **NO.** It is a packaging/metadata artifact, not executable gate evidence. |
+| Why it does not block | The authoritative evidence for every gate in this ACT is the **command exit code** of the command that produced it (§3), re-executed in §2.4.1 for the qualification driver. |
+| Action | **LEAVE ALONE.** It was NOT repaired and NOT rewritten by this ACT, consistent with the established repository convention for this residue. No new gate summary was written for this ACT. |
+
+### 2.4.3 CORRECTION-01 — the historical site attribution is UNRESOLVED
+
+The historical attribution of incident A to **site A** versus **site B** is
+**UNRESOLVED**, because the counter family cited for it
+(`markerPresent` / `markerMissing`) observes
+`this.deferredCompletionBarrier` — the **BCB** barrier — and NOT the Q5
+`this.deferredContinuation` marker it was claimed to observe. Full detail and
+the preserved current-source RED/GREEN result for **both** sites:
+`causality-report.md` CORRECTION-01 §0.
+
+This does not change the aggregate disposition: the repair, its scope and both
+current-source RED/GREEN results are unchanged.
 
 ### 2.5 What remains outstanding
 

@@ -56,6 +56,25 @@ function check(cond, msg, detail) {
 }
 
 /**
+ * FAIL-CLOSED PRECONDITION.
+ *
+ * A precondition that does not hold means the qualification DID NOT RUN.
+ * Reporting that as "0 failures" would be a false pass, so a failed
+ * precondition terminates the process immediately with a NONZERO exit
+ * status. (Assertion failures are collected and reported at the end, also
+ * with a nonzero exit status.)
+ */
+function precondition(cond, msg, detail) {
+	if (cond) {
+		log("PASS:", msg)
+		return true
+	}
+	log("FAIL (precondition):", msg, detail === undefined ? "" : JSON.stringify(detail))
+	failures.push(`precondition: ${msg}`)
+	process.exit(1)
+}
+
+/**
  * A permissive `vscode` stub: the packaged bundle initializes against the
  * real VS Code API, and this stub only has to be complete enough for the
  * bundle's module-level initialization. Unknown members return a callable
@@ -277,16 +296,19 @@ async function main() {
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 
 	// ---- 1. locate the INSTALLED extension ----------------------------
+	// Every step below is a PRECONDITION: if it does not hold, the
+	// qualification did NOT run and the process must exit nonzero.
+	precondition(fs.existsSync(EXT_DIR), "the extensions directory exists", { EXT_DIR })
 	const extDirs = fs
 		.readdirSync(EXT_DIR, { withFileTypes: true })
 		.filter((d) => d.isDirectory() && d.name.startsWith("s1onique.clinemm-"))
 		.map((d) => path.join(EXT_DIR, d.name))
-	if (!check(extDirs.length === 1, "exactly one installed clinemm extension", { found: extDirs.length })) return
+	precondition(extDirs.length === 1, "exactly one installed clinemm extension", { found: extDirs.length })
 	const installedDir = extDirs[0]
 	const bundle = path.join(installedDir, "dist", "extension.js")
-	if (!check(fs.existsSync(bundle), "installed extension has dist/extension.js")) return
+	precondition(fs.existsSync(bundle), "installed extension has dist/extension.js", { bundle })
 	const bundleText = fs.readFileSync(bundle, "utf-8")
-	check(
+	precondition(
 		bundleText.includes("session-event-turn-complete-interrupted-resumable"),
 		"installed bundle contains the interrupted-run writer identity",
 	)
@@ -309,7 +331,7 @@ async function main() {
 		Module._load = originalLoad
 	}
 	const classes = globalThis.__TOC01_CLASSES__
-	if (!check(!!classes, "the packaged bundle published its classes", globalThis.__TOC01_SHIM_ERR__)) return
+	precondition(!!classes, "the packaged bundle published its classes", globalThis.__TOC01_SHIM_ERR__)
 
 	// ---- 3. L1: the INTERRUPTED turn must NOT hand over the turn ------
 	const interrupted = await runScenario(classes, "aborted")

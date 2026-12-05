@@ -48,10 +48,21 @@
  *              TOC01 repair introduced at the deferred-release boundary,
  *              pinned here so a future change cannot let a containment
  *              failure be masked by the interruption verdict.
- *   RED-B-04  The safety stop is RETAINED: no automatic resume is
- *              dispatched. Per ACT A3, a legitimate containment safety
- *              stop is NOT a defect merely because execution does not
- *              resume, so this is asserted as REQUIRED behaviour.
+ *   RED-B-04  The safety stop is RETAINED: the containment-failure writer
+ *              commits EXACTLY ONE phase write and no further phase
+ *              follows (no `completed`, no `awaiting_followup`). Per ACT
+ *              A3, a legitimate containment safety stop is NOT a defect
+ *              merely because execution does not resume, so this is
+ *              asserted as REQUIRED behaviour.
+ *
+ *              PRECISION (CORRECTION-01): this case asserts the PHASE-WRITE
+ *              OUTCOME of the containment-failure writer. It does NOT
+ *              observe a resume/continuation DISPATCH channel, so it does
+ *              NOT witness "no automatic resume is dispatched" as a dispatch
+ *              count. It also does NOT exercise an OPERATOR-INITIATED
+ *              MANUAL RESUME, so it does NOT witness manual-resume
+ *              containment safety (matrix row PA11 is NOT COVERED by this
+ *              witness).
  *
  * REPRODUCTION CLASS: SYNTHETIC_REAL.
  *
@@ -341,7 +352,7 @@ describe("ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 / A3 RED-B", () => {
 		}
 	})
 
-	it("RED-B-04: the containment safety stop is retained - no automatic resume is dispatched", async () => {
+	it("RED-B-04: the containment safety stop is retained - exactly one phase write, no further phase", async () => {
 		const h = makeHarness()
 		try {
 			const start = await startOwnedBackgroundJob(h)
@@ -357,6 +368,10 @@ describe("ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 / A3 RED-B", () => {
 			// RETAINED: exactly ONE phase is committed, and it is the
 			// containment-failure verdict. No `completed` is fabricated and no
 			// second, spurious phase follows.
+			//
+			// PRECISION (CORRECTION-01): this asserts the PHASE-WRITE OUTCOME
+			// only. It does not observe a resume DISPATCH channel and it does
+			// not exercise an operator-initiated MANUAL RESUME.
 			const writes = h.phaseWrites()
 			expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
 			expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
