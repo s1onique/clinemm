@@ -8,10 +8,24 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1,
+  "evidence_quality": "verified",
+  "revision": 3,
   "workstream": "distribution-ci",
   "source_fingerprint": "8384d19a41f13d0df9ab05af07d9f14155d02f4d947cfe3e49b0c91b440a16b7",
+  "evidence": [
+    {
+      "evidence_id": "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01-ACT-RECORD",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "SOURCE_QUALIFIED requires the canonical source-delivery gate to have passed on the delivered source; focused test success alone is BEHAVIOR_QUALIFIED and never authorizes it"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01-SOURCE-QUALIFIED-ARTIFACT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "The delivered artifact is SOURCE_QUALIFIED and ARTIFACT_QUALIFIED: its bytes are bound to source HEAD 8a197853c62dc2a3380d3d6a3132874dfcdc3fa1 (tree 127f4edb1ade920f28d5941075bac5f6bfa24fde) and its own build-provenance.json records sourceQualification=SOURCE_QUALIFIED with the canonical gate and checks"
+    }
+  ],
   "provenance": {
     "source": "clinemm",
     "source_id": "EXTENSION-PUBLISHING01",

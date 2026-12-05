@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01-SOURCE-QUALIFIED-ARTIFACT",
+  "kind": "file",
+  "title": "Dogfood VSIX produced from the exact source HEAD through the canonical source-delivery gate (bun run vscode:prepublish) — artifact build-provenance.json states SOURCE_QUALIFIED",
+  "relative_path": "dist/dogfood/clinemm-4.1.26-8a197853c.vsix",
+  "sha256": "6f69a3d5bf48e5cb16eb6b59ac3d1e62ec9ea7ba7bb84a3049bd4532f1e797c0",
+  "item_id": "EPIC-CLINEMM-DISTRIBUTION-CI/EXTENSION-PUBLISHING01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The delivered artifact is SOURCE_QUALIFIED and ARTIFACT_QUALIFIED: its bytes are bound to source HEAD 8a197853c62dc2a3380d3d6a3132874dfcdc3fa1 (tree 127f4edb1ade920f28d5941075bac5f6bfa24fde) and its own build-provenance.json records sourceQualification=SOURCE_QUALIFIED with the canonical gate and checks",
+  "byte_size": 49752781,
+  "source_head": "8a197853c62dc2a3380d3d6a3132874dfcdc3fa1",
+  "verified": true
+}
