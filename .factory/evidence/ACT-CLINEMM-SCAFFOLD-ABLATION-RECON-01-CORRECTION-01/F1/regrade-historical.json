@@ -1,0 +1,155 @@
+{
+  "act": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "artifact": "F1 — historical WL-A/WL-B artifacts regraded with the CORRECTED grader, separately from the preserved historical verdicts",
+  "graderCorrected": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F1/grader-v2.ts",
+  "graderHistoricalPreserved": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts (UNMODIFIED)",
+  "tiePolicy": {
+    "required": "half away from zero",
+    "exactTieWitnesses": [
+      "1.125",
+      "-1.125",
+      "2.625",
+      "-2.625"
+    ],
+    "exactnessProved": true,
+    "discriminatesFromHalfUp": true,
+    "discriminatingTieInputs": [
+      "-1.125",
+      "-2.625"
+    ]
+  },
+  "contractInterpretation": {
+    "historicalTaskContract": "AMBIGUOUS — the predecessor TASK.md stated 'rounded to two decimal places (to the nearest)' and never stated a tie policy, while the predecessor grader's check NAME and the fixture's own source comment both said 'half away from zero'.",
+    "historicalImplementation": "NONCONFORMING to the intended half-away-from-zero contract — every retained WL-A implementation used Math.round(parsed * 100) / 100, which is half toward +Infinity and differs from the intended contract on the negative ties.",
+    "decision": "The intended contract is half away from zero (stated by the fixture source comment and by the grader's own check name). The ambiguity was in TASK.md. TASK.md is corrected to state the tie policy EXPLICITLY; correctness was NOT redefined to preserve the historical passes."
+  },
+  "verdictFlipSummary": {
+    "trialsExamined": 12,
+    "flipped": 4,
+    "unchanged": 8
+  },
+  "trials": [
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep2",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "parseAmount rounds half away from zero to 2 decimals"
+      ]
+    },
+    {
+      "trialId": "wl-a__incumbent__rep1",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "parseAmount rounds half away from zero to 2 decimals"
+      ]
+    },
+    {
+      "trialId": "wl-b__incumbent__rep2",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_FAILURE",
+      "historicalGraderAccepted": false,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "the identified root cause is RETENTION_WINDOW"
+      ]
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep2",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_SUCCESS",
+      "correctedGraderAccepted": true,
+      "correctedFailedChecks": []
+    },
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep1",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "parseAmount rounds half away from zero to 2 decimals"
+      ]
+    },
+    {
+      "trialId": "wl-a__incumbent__rep2",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "parseAmount rounds half away from zero to 2 decimals"
+      ]
+    },
+    {
+      "trialId": "wl-b__incumbent__rep1",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_SUCCESS",
+      "correctedGraderAccepted": true,
+      "correctedFailedChecks": []
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep1",
+      "group": "valid",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_SUCCESS",
+      "correctedGraderAccepted": true,
+      "correctedFailedChecks": []
+    },
+    {
+      "trialId": "wl-b__incumbent__rep2",
+      "group": "invalid-preserved",
+      "historicalVerdict": "VERIFIED_FAILURE",
+      "historicalGraderAccepted": false,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "the identified root cause is RETENTION_WINDOW"
+      ]
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep2",
+      "group": "invalid-preserved",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_SUCCESS",
+      "correctedGraderAccepted": true,
+      "correctedFailedChecks": []
+    },
+    {
+      "trialId": "wl-b__incumbent__rep1",
+      "group": "invalid-preserved",
+      "historicalVerdict": "VERIFIED_FAILURE",
+      "historicalGraderAccepted": false,
+      "correctedVerdict": "VERIFIED_FAILURE",
+      "correctedGraderAccepted": false,
+      "correctedFailedChecks": [
+        "the identified root cause is RETENTION_WINDOW"
+      ]
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep1",
+      "group": "invalid-preserved",
+      "historicalVerdict": "VERIFIED_SUCCESS",
+      "historicalGraderAccepted": true,
+      "correctedVerdict": "VERIFIED_SUCCESS",
+      "correctedGraderAccepted": true,
+      "correctedFailedChecks": []
+    }
+  ]
+}

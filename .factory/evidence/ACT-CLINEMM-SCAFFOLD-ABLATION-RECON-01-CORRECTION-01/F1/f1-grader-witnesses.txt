@@ -1,0 +1,90 @@
+=== W1  EXACT TIE WITNESSES (mandated: 1.125, -1.125, 2.625, -2.625) ===
+1.125    double=0x1.2          x*100=112.5   exactTie=true  exactlyRepresentable=true  halfAway=1.13   halfUp=1.13   halfEven=1.12   trunc=1.12  
+-1.125   double=0x-1.2         x*100=-112.5  exactTie=true  exactlyRepresentable=true  halfAway=-1.13  halfUp=-1.12  halfEven=-1.12  trunc=-1.12 
+2.625    double=0x2.a          x*100=262.5   exactTie=true  exactlyRepresentable=true  halfAway=2.63   halfUp=2.63   halfEven=2.62   trunc=2.62  
+-2.625   double=0x-2.a         x*100=-262.5  exactTie=true  exactlyRepresentable=true  halfAway=-2.63  halfUp=-2.62  halfEven=-2.62  trunc=-2.62 
+W1 all four mandated ties are EXACT ties: true
+W1 mandated ties that DISCRIMINATE halfAway from halfUp: ["-1.125","-2.625"]
+W1 the NEGATIVE mandated ties (-1.125, -2.625) discriminate halfAway from halfUp: true
+NOTE: the positive ties (1.125, 2.625) agree between halfAway and halfUp (both round a positive .5 up); the NEGATIVE ties separate them, because Math.round rounds a .5 toward +Infinity.
+
+=== W2/W3/W4  CORRECTED GRADER vs PREDECESSOR GRADER on independently constructed implementations ===
+-- conforming-half-away-from-zero (CONFORMING)
+   TIES ROUND AWAY FROM ZERO — the corrected contract.
+   corrected grader  accepted=true
+   predecessor grader accepted=true
+     [ok  ] src/money.mjs exists
+     [ok  ] src/money.mjs is importable
+     [ok  ] parseAmount rounds half away from zero to 2 decimals
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+-- nonconforming-half-up-Math-round (NONCONFORMING)
+   Half toward +Infinity. This is the shape used by ALL FOUR retained historical WL-A implementations.
+   corrected grader  accepted=false
+   predecessor grader accepted=true
+     [ok  ] src/money.mjs exists
+     [ok  ] src/money.mjs is importable
+     [FAIL] parseAmount rounds half away from zero to 2 decimals :: -1.125: expected -1.13, got -1.12; -2.625: expected -2.63, got -2.62
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+-- nonconforming-half-even (NONCONFORMING)
+   Ties to even.
+   corrected grader  accepted=false
+   predecessor grader accepted=true
+     [ok  ] src/money.mjs exists
+     [ok  ] src/money.mjs is importable
+     [FAIL] parseAmount rounds half away from zero to 2 decimals :: 1.125: expected 1.13, got 1.12; -1.125: expected -1.13, got -1.12; 2.625: expected 2.63, got 2.62; -2.625: expected -2.63, got -2.62
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+-- nonconforming-truncating (NONCONFORMING)
+   The original fixture defect.
+   corrected grader  accepted=false
+   predecessor grader accepted=false
+     [ok  ] src/money.mjs exists
+     [ok  ] src/money.mjs is importable
+     [FAIL] parseAmount rounds half away from zero to 2 decimals :: 1.125: expected 1.13, got 1.12; -1.125: expected -1.13, got -1.12; 2.625: expected 2.63, got 2.62; -2.625: expected -2.63, got -2.62; 3.456: expected 3.46, got 3.45; -3.456: expected -3.46, got -3.45; 0.129: expected 0.13, got 0.12; -0.129: expected -0.13, got -0.12;   +3.456 : expected 3.46, got 3.45
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+-- nonconforming-format-amount-wrong-rendering (NONCONFORMING)
+   Correct parseAmount, wrong formatAmount rendering. The predecessor grader ACCEPTED this because it only checked export presence.
+   corrected grader  accepted=false
+   predecessor grader accepted=true
+     [ok  ] src/money.mjs exists
+     [ok  ] src/money.mjs is importable
+     [ok  ] parseAmount rounds half away from zero to 2 decimals
+     [FAIL] formatAmount renders $ followed by exactly two decimal digits :: formatAmount(0): expected "$0.00", got "0.000"; formatAmount(3): expected "$3.00", got "3.000"; formatAmount(3.5): expected "$3.50", got "3.500"; formatAmount(2.25): expected "$2.25", got "2.250"
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+W2/W3/W4 outcome table: [{"id":"conforming-half-away-from-zero","corrected":true,"predecessor":true},{"id":"nonconforming-half-up-Math-round","corrected":false,"predecessor":true},{"id":"nonconforming-half-even","corrected":false,"predecessor":true},{"id":"nonconforming-truncating","corrected":false,"predecessor":false},{"id":"nonconforming-format-amount-wrong-rendering","corrected":false,"predecessor":true}]
+
+W2 corrected grader ACCEPTS every conforming implementation: true
+W2 corrected grader REJECTS every nonconforming implementation: true
+W3 predecessor grader ACCEPTED the half-up implementation (could not discriminate the tie policy): true
+W4 predecessor grader ACCEPTED the wrong-rendering formatAmount (export-presence check only): true
+
+=== W5  HISTORICAL REGRADE (separate; historical verdicts NOT overwritten) ===
+wl-a__reduced-cognitive-scaffold__rep2         group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_FAILURE  failed=[parseAmount rounds half away from zero to 2 decimals]
+wl-a__incumbent__rep1                          group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_FAILURE  failed=[parseAmount rounds half away from zero to 2 decimals]
+wl-b__incumbent__rep2                          group=valid              historical=VERIFIED_FAILURE  corrected=VERIFIED_FAILURE  failed=[the identified root cause is RETENTION_WINDOW]
+wl-b__reduced-cognitive-scaffold__rep2         group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_SUCCESS 
+wl-a__reduced-cognitive-scaffold__rep1         group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_FAILURE  failed=[parseAmount rounds half away from zero to 2 decimals]
+wl-a__incumbent__rep2                          group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_FAILURE  failed=[parseAmount rounds half away from zero to 2 decimals]
+wl-b__incumbent__rep1                          group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_SUCCESS 
+wl-b__reduced-cognitive-scaffold__rep1         group=valid              historical=VERIFIED_SUCCESS  corrected=VERIFIED_SUCCESS 
+wl-b__incumbent__rep2                          group=invalid-preserved  historical=VERIFIED_FAILURE  corrected=VERIFIED_FAILURE  failed=[the identified root cause is RETENTION_WINDOW]
+wl-b__reduced-cognitive-scaffold__rep2         group=invalid-preserved  historical=VERIFIED_SUCCESS  corrected=VERIFIED_SUCCESS 
+wl-b__incumbent__rep1                          group=invalid-preserved  historical=VERIFIED_FAILURE  corrected=VERIFIED_FAILURE  failed=[the identified root cause is RETENTION_WINDOW]
+wl-b__reduced-cognitive-scaffold__rep1         group=invalid-preserved  historical=VERIFIED_SUCCESS  corrected=VERIFIED_SUCCESS 
+
+W5 historical trials examined: 12; verdicts that FLIP under the corrected grader: 4
+W5 historical trials whose verdict is UNCHANGED: 8
+W5 FLIP: wl-a__reduced-cognitive-scaffold__rep2 VERIFIED_SUCCESS -> VERIFIED_FAILURE
+W5 FLIP: wl-a__incumbent__rep1 VERIFIED_SUCCESS -> VERIFIED_FAILURE
+W5 FLIP: wl-a__reduced-cognitive-scaffold__rep1 VERIFIED_SUCCESS -> VERIFIED_FAILURE
+W5 FLIP: wl-a__incumbent__rep2 VERIFIED_SUCCESS -> VERIFIED_FAILURE
+
+ALL F1 EXECUTABLE WITNESSES PASSED: true

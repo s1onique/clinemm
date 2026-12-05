@@ -1,0 +1,40 @@
+=== W1  THE TRIAL RECORD BINDS ITS IDENTITY AT EXECUTION TIME ===
+  provenanceVersion    bound: true
+  trialId              bound: true
+  runtime              bound: true
+  fixture              bound: true
+  treatment            bound: true
+  grader               bound: true
+  harness              bound: true
+  modelConfiguration   bound: true
+  sessionIdentity      bound: true
+[PASS] W1a every identity dimension is bound in the record :: provenanceVersion=true, trialId=true, runtime=true, fixture=true, treatment=true, grader=true, harness=true, modelConfiguration=true, sessionIdentity=true
+[PASS] W1b the recorded grader identity is the digest of the recorded file :: recorded=d2cb25c64fde8853
+
+=== W2  THE FINAL ARTEFACT HASHES ARE RETAINED ===
+recorded final artefact files: [".system-prompt.used.txt","TASK.md","src/money.mjs"]
+[PASS] W2a the retained final artefact hashes describe the artefacts on disk :: recorded=.system-prompt.used.txt,TASK.md,src/money.mjs onDisk=.system-prompt.used.txt,TASK.md,src/money.mjs
+[PASS] W2b the final artefacts include the submitted implementation :: files=.system-prompt.used.txt,TASK.md,src/money.mjs
+
+=== W3  THE MANIFEST CONSUMES THE RECORDED IDENTITIES ===
+[PASS] W3a the generator ran successfully :: status=0 stderr=
+the manifest reports the grader digest: d2cb25c64fde8853
+[PASS] W3b the manifest reports the RECORDED (historical) grader identity :: reported=d2cb25c64fde8853 recorded=d2cb25c64fde8853
+the recorded source changed after the trial: d2cb25c64fde8853 -> 1160e5e7d79c2954
+after the change the manifest reports: d2cb25c64fde8853
+[PASS] W3c the manifest STILL reports the historical identity after the source changed :: reported=d2cb25c64fde8853 expected=d2cb25c64fde8853
+[PASS] W3d the manifest did NOT substitute the current source identity :: reported=d2cb25c64fde8853 current=1160e5e7d79c2954
+
+=== W4  THE GENERATOR NEVER OVERWRITES AN EXISTING TRIAL DIRECTORY ===
+[PASS] W4a the trial directory contents are unchanged by generation :: .system-prompt.used.txt,TASK.md,src,trial-record.json -> .system-prompt.used.txt,TASK.md,src,trial-record.json
+[PASS] W4b the trial record is unchanged by generation :: trial-record.json byte-identical
+
+=== W5  INVALID TRIAL RECORDS CANNOT SILENTLY ENTER THE VALID MATRIX ===
+admitted: 1, rejected: 2
+rejected: [{"trialId":"wl-a__missing__rep9","reasons":["MISSING_TRIAL_RECORD"]},{"trialId":"wl-a__malformed__rep9","reasons":["MALFORMED_RECORD"]}]
+[PASS] W5a the malformed record is excluded from the valid matrix :: validTrials=wl-a__incumbent__f5probe
+[PASS] W5b the missing record is excluded from the valid matrix :: validTrials=wl-a__incumbent__f5probe
+[PASS] W5c every exclusion carries a REASON :: [{"trialId":"wl-a__missing__rep9","reasons":["MISSING_TRIAL_RECORD"]},{"trialId":"wl-a__malformed__rep9","reasons":["MALFORMED_RECORD"]}]
+
+F5 witnesses executed: 13; passed: 13; failed: 0
+ALL F5 EXECUTABLE WITNESSES PASSED: true

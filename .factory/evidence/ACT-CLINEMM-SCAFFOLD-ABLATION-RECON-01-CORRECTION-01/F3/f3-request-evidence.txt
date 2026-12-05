@@ -1,0 +1,39 @@
+=== F3-1  THE CLASSIFICATION OF .system-prompt.used.txt ===
+CLASSIFICATION: PRE_DISPATCH_CONFIGURED_PROMPT_ARTEFACT.
+It is the system-prompt STRING THE HARNESS CONFIGURED for the session, written before dispatch.
+It is NOT evidence of what the provider received; the provider-request capture (F3-2) is that evidence.
+The predecessor W4 manifest labelled it "modelVisiblePrompt" — OVERSTATED. The correction is recorded here and applied by the new manifest generator (F5).
+incumbent configured prompt: 4564 chars, sha256=3a7cd0f9603bd966
+reduced   configured prompt: 3756 chars, sha256=fc1de5f6ef41de08
+the two configured prompts differ: true
+
+=== F3-2  THE REAL PROVIDER-REQUEST CAPTURE BOUNDARY ===
+capture files written: ["cap_f3-witness-run_3_cb4748709424b0af.ai_sdk_prompt.1.provider-request.json"]
+exactly one capture file was written: true
+
+=== F3-3  MINIMIZED AND REDACTED ===
+the capture stores a summary block: true
+the capture stores the RAW payload: false
+the capture contains the raw prompt text: false
+the capture contains the credential-shaped string: false
+the capture contains the reasoning text: false
+the capture records digests/sizes only: ["payloadBytes","estimatedTokens","sha256","messages"]
+F3-3 MINIMIZED AND REDACTED: true
+
+=== F3-4  NO NEW PRIVATE REASONING TELEMETRY ===
+the capture COUNTS reasoning blocks: 1
+the capture NEVER stores reasoning content: true
+F3-4 NO NEW PRIVATE REASONING TELEMETRY: true
+
+=== F3-5  TRIAL / SESSION IDENTITY BINDING ===
+correlation: {"sessionId":"f3-witness-session","runId":"f3-witness-run","iteration":3,"distinctId":"wl-a__reduced-cognitive-scaffold__f3probe","providerId":"openrouter","modelId":"minimax/minimax-m2.7"}
+the capture is correlated to the session/run/iteration: true
+the capture file name is derived from that correlation: true
+
+=== F3-DIGEST-JOIN  the capture identifies the dispatched treatment ===
+the captured system message digest: fc1de5f6ef41de086750f44b2a9b219367d4bfcb0c0ca357ceb76da4e8257098
+the configured reduced prompt digest: fc1de5f6ef41de086750f44b2a9b219367d4bfcb0c0ca357ceb76da4e8257098
+the captured digest matches the CONFIGURED reduced prompt (so the capture evidences what was dispatched, not merely what was configured): true
+NOTE: the digest join proves the capture reflects the DISPATCHED request. It does not prove the provider's response — that is the runtime's outcome, classified separately in F4.
+
+ALL F3 EXECUTABLE WITNESSES PASSED: true

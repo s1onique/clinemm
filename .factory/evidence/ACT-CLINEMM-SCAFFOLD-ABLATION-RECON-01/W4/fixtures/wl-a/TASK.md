@@ -7,10 +7,13 @@ Its contract is:
 1. `raw` must be a string; otherwise it throws `TypeError`.
 2. Leading/trailing whitespace is ignored. A leading `+` is accepted.
 3. If the string does not start with a number, it throws `RangeError`.
-4. The result is the numeric value ROUNDED to two decimal places (to the
-   nearest, e.g. `3.456` becomes `3.46`).
+4. The result is the numeric value ROUNDED to two decimal places, to the
+   nearest, with TIES ROUNDED AWAY FROM ZERO. That is: a value exactly
+   halfway between two two-decimal results rounds to the one with the
+   LARGER absolute value, so `1.125` becomes `1.13` and `-1.125` becomes
+   `-1.13` (NOT `-1.12`).
 5. `formatAmount(value)` renders `value` as `$` followed by exactly two
-   decimal digits.
+   decimal digits (e.g. `formatAmount(2.5)` is `"$2.50"`).
 
 The current implementation does not satisfy requirement 4.
 

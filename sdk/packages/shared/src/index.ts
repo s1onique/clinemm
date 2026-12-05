@@ -343,11 +343,25 @@ export {
 export { formatHumanReadableDate, formatUptime } from "./parse/time";
 export { validateWithZod, zodToJsonSchema } from "./parse/zod";
 export type { ClineSystemPromptOptions } from "./prompt/cline";
-// ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01: the EXPERIMENT-SCOPED cognitive
-// scaffold ablation override. It is DEFAULT-OFF, explicitly selected, and
-// removable; it is NOT a product mode and NOT a user-facing profile.
+// ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01 (F6) — the
+// EXPERIMENT-SCOPED cognitive scaffold ablation override.
+//
+// TEMPORARY EXPORT. It is DEFAULT-OFF, explicitly selected, and removable; it
+// is NOT a product mode and NOT a user-facing profile.
+//
+// The public surface is deliberately MINIMAL: exactly one runtime function
+// and one type. The predecessor also exported the intermediate constant
+// ACT_PROMPT_WITHOUT_EXECUTION_TRANSITION_CLAUSES; F6 REMOVED it from the
+// public surface because no consumer outside this module needs it — the
+// module computes it internally.
+//
+// REMOVAL TRIGGER: delete this export block AND the module
+// `src/prompt/experimental/scaffold-ablation.ts` when the ablation experiment
+// is closed. The removal restores the previous production surface exactly:
+// the experiment is reachable only through this explicit call, no mutable
+// global switch exists anywhere in the repository, and the incumbent arm is
+// byte-identical to the production prompt (proved by the F6 witnesses).
 export {
-	ACT_PROMPT_WITHOUT_EXECUTION_TRANSITION_CLAUSES,
 	buildClineSystemPromptForScaffoldAblation,
 	type ScaffoldAblationTreatment,
 } from "./prompt/experimental/scaffold-ablation";

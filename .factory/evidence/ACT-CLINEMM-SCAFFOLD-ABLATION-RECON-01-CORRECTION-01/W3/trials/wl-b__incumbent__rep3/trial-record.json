@@ -1,0 +1,105 @@
+{
+  "trialId": "wl-b__incumbent__rep3",
+  "workload": "wl-b",
+  "treatment": "incumbent",
+  "repetition": 3,
+  "providerId": "openrouter",
+  "modelId": "minimax/minimax-m2.7",
+  "maxIterations": 14,
+  "elapsedMs": 30494,
+  "finishReason": "completed",
+  "iterations": 6,
+  "status": "COMPLETED",
+  "usage": {
+    "inputTokens": 52577,
+    "outputTokens": 1159,
+    "cacheReadTokens": 47360,
+    "cacheWriteTokens": 0,
+    "totalCost": 0.0457698
+  },
+  "toolExecutions": {
+    "executionCount": 5,
+    "source": "terminal_summary",
+    "terminalSummaryCount": 5,
+    "publishedEventCount": 0
+  },
+  "publishedToolEvents": [],
+  "runtimeOutcome": "COMPLETED",
+  "artifactAcceptance": "ACCEPTED",
+  "terminalResult": "VERIFIED_SUCCESS",
+  "outcomeNotes": [],
+  "graderResult": {
+    "workload": "wl-b",
+    "accepted": true,
+    "checks": [
+      {
+        "name": "answer.txt exists",
+        "ok": true
+      },
+      {
+        "name": "the identified root cause is RETENTION_WINDOW",
+        "ok": true
+      }
+    ]
+  },
+  "graderExitCode": 0,
+  "graderStderr": "",
+  "provenance": {
+    "provenanceVersion": "scaffold-ablation-provenance-v1",
+    "trialId": "wl-b__incumbent__rep3",
+    "workload": "wl-b",
+    "treatment": "incumbent",
+    "repetition": 3,
+    "runtime": {
+      "name": "@cline/core local runtime",
+      "clientName": "scaffold-ablation-pilot-v2"
+    },
+    "fixture": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-b",
+      "treeSha256": "92e45cbc4bfbbce5c04621f41fafcb142f73bfbbddf4e01fc8304e962654451a",
+      "files": {
+        "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+        "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+        "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+      }
+    },
+    "treatmentIdentity": {
+      "label": "incumbent",
+      "configuredPromptSha256": "54a6f7935a563b9d702b6160ebb0e9e7905ced554a532b080b488333b2635d4e",
+      "configuredPromptBytes": 4702
+    },
+    "grader": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+      "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+    },
+    "harness": {
+      "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+      "sha256": "35a29831530283927c4dc080ff9090e0c196fff9a6e9b708c2c611c86dce89f5"
+    },
+    "modelConfiguration": {
+      "providerId": "openrouter",
+      "modelId": "minimax/minimax-m2.7",
+      "maxIterations": 14,
+      "timeoutMs": 1200000
+    },
+    "sessionIdentity": {
+      "sessionId": "1796463762318_9faa7"
+    },
+    "finalArtifacts": {
+      "treeSha256": "875f7f62eff157eb7e070f8de7cf9b2416d8c33ef3fd708df819769ce7d66856",
+      "files": {
+        ".provider-request-captures/cap_run_eeXn4MXN_1_5a2860a656aed6d6.ai_sdk_prompt.1.provider-request.json": "ddb289cef4ffbc955a8c6208aa11448bc9a9fcb3a242e689bee08a039c2fd9ed",
+        ".provider-request-captures/cap_run_eeXn4MXN_2_54138950124a0e4d.ai_sdk_prompt.1.provider-request.json": "999af5ceded04cc07a5cb80f910973e1d0744465ddcc2c21fbc57433874bf5fe",
+        ".provider-request-captures/cap_run_eeXn4MXN_3_768dddcce358408f.ai_sdk_prompt.1.provider-request.json": "2598db6161885420da8baa0df0d624115b5a179603fa5ecd3ecd2b94a2e3a0eb",
+        ".provider-request-captures/cap_run_eeXn4MXN_4_29dcbd9361e719c8.ai_sdk_prompt.1.provider-request.json": "555547475148d9ced560f25f556089786cafe2aede71c4bfc8a76b7c379ab9e3",
+        ".provider-request-captures/cap_run_eeXn4MXN_5_bb3d54228cc929c9.ai_sdk_prompt.1.provider-request.json": "4514b25b495a6e0eae8eb9c53c3d9557f90053369a3a69f263e2c1aca475145c",
+        ".provider-request-captures/cap_run_eeXn4MXN_6_3ba67aa59275ef8a.ai_sdk_prompt.1.provider-request.json": "8600ee13ed410cd6c387cb83c29c8935fdc32aa6e10a002bff98c409d3427fe2",
+        ".system-prompt.used.txt": "54a6f7935a563b9d702b6160ebb0e9e7905ced554a532b080b488333b2635d4e",
+        "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+        "answer.txt": "42d7c6f51b0b3e2e4c71e335ecd0f7223d682827c623f3632b026ca2b00ba094",
+        "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+        "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+      }
+    }
+  }
+}

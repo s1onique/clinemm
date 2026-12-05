@@ -1,0 +1,47 @@
+=== W1  THE PUBLIC SURFACE IS MINIMAL ===
+ablation-related exports on the built package: ["buildClineSystemPromptForScaffoldAblation"]
+[PASS] W1a the experiment's runtime function IS exported :: buildClineSystemPromptForScaffoldAblation=true
+[PASS] W1b the unnecessary intermediate constant is NO LONGER exported :: ACT_PROMPT_WITHOUT_EXECUTION_TRANSITION_CLAUSES exported=false
+[PASS] W1c exactly ONE runtime symbol is exported for the experiment :: exports=["buildClineSystemPromptForScaffoldAblation"]
+
+=== W2  THE EXPORT MAP WAS NOT WIDENED ===
+@cline/shared export map keys: [".","./browser","./types","./storage","./db","./node","./automation","./remote-config"]
+[PASS] W2a no new public subpath export was added :: added=[]
+[PASS] W2b the temporary export is DOCUMENTED at its export site :: the export block carries the TEMPORARY EXPORT and REMOVAL TRIGGER notes
+
+=== W3  THE MECHANISM IS DEFAULT-OFF AND DOES NOT ALTER PRODUCTION ===
+production prompt bytes: 4564
+incumbent prompt bytes: 4564
+reduced prompt bytes: 3756
+[PASS] W3a the incumbent arm is BYTE-IDENTICAL to the production prompt :: identical=true
+[PASS] W3b the reduced arm is NOT the production prompt :: identical=false
+[PASS] W3c the reduced arm is SHORTER than the production prompt :: reduced=3756 production=4564
+
+=== W4  IT FAILS CLOSED ON AN UNRECOGNISED TREATMENT ===
+unrecognised treatment -> Unknown scaffold ablation treatment: not-a-treatment. Expected "incumbent" or "reduced-cognitive-scaffold".
+[PASS] W4a an unrecognised treatment THROWS :: Unknown scaffold ablation treatment: not-a-treatment. Expected "incumbent" or "reduced-cognitive-scaffold".
+[PASS] W4b the error names the unrecognised treatment :: Unknown scaffold ablation treatment: not-a-treatment. Expected "incumbent" or "reduced-cognitive-scaffold".
+
+=== W5  THE MECHANISM IS EXPERIMENT-SCOPED ===
+importers of the experimental module: []
+PRODUCTION importers: []
+[PASS] W5a no PRODUCTION entry point imports the experimental module :: productionImporters=[]
+[PASS] W5b the production prompt assembly contains NO reference to the experiment :: src/prompt/cline.ts has no experiment reference
+
+=== W6  NO PRODUCTION DEFAULT CHANGED ===
+[PASS] W6a there is NO mutable global switch for the experiment :: switches=[]
+[PASS] W6b the production Act-mode prompt constant does not IMPORT the experiment :: src/prompt/system/act.ts has no import/export statement for the experiment (only a documentation comment)
+the production Act-mode prompt constant's import/export statements: ["export const ACT_PROMPT_EXECUTION_TRANSITION_CLAUSES = `Gather the minimum context sufficient for the next correct action. Once the relevant production seam is identified, stop broad reconnaissance and execute the smallest useful experiment or edit.","export const CLINE_SYSTEM_PROMPT_ACT_MODE = ["]
+
+F6 witnesses executed: 14; passed: 14; failed: 0
+ALL F6 EXECUTABLE WITNESSES PASSED: true
+
+DOCUMENTED TEMPORARY EXPORT AND ITS REMOVAL TRIGGER
+  surface: the @cline/shared root export of buildClineSystemPromptForScaffoldAblation
+           and the type ScaffoldAblationTreatment (one runtime symbol).
+  removal trigger: delete the export block in sdk/packages/shared/src/index.ts
+           and the module sdk/packages/shared/src/prompt/experimental/scaffold-ablation.ts
+           when the ablation experiment is closed. The removal restores the
+           previous production surface exactly: the incumbent arm is
+           byte-identical to the production prompt and no production default
+           depends on the experiment.

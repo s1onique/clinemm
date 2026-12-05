@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F6",
+  "kind": "file",
+  "title": "F6 — export boundary witnesses (verified)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F6/f6-export-boundary.txt",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "F6 the experimental export is experiment-scoped, removable and minimally exposed"
+}

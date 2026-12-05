@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVID-F2",
+  "kind": "file",
+  "title": "F2 — isolation boundary and negative witnesses for the grader",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/f2-isolation-witnesses.txt",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "declared",
+  "revision": 2,
+  "class": "live_qualification",
+  "withdrawn_criterion": "F2 the grader evaluates submitted code under an isolation boundary proven by executable negative witnesses"
+}

@@ -6,6 +6,13 @@
  * half away from zero. The expected contract is stated in the task file
  * (the requirement) and asserted by the HIDDEN grader witness.
  *
+ * NOTE (ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01, F1): the
+ * contract's tie policy is now stated EXPLICITLY in TASK.md ("ties round
+ * away from zero"), so the task file, this comment and the grader's
+ * semantics agree. The predecessor's TASK.md said only "to the nearest",
+ * which left the tie policy unspecified while the grader enforced half
+ * away from zero — see F1/f1-grader-witnesses.txt.
+ *
  * The fixture is deliberately small enough that the whole task is one file,
  * so a trial's elapsed time reflects the agent's behaviour rather than the
  * size of the repository.

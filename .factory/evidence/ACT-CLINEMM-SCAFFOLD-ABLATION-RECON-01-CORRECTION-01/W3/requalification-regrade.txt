@@ -1,0 +1,37 @@
+=== W3 REGRADE with the ISOLATED grader (no new model inference) ===
+grader: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts
+trials: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/trials
+
+-- wl-a__reduced-cognitive-scaffold__rep4
+   original verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+   regraded verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+     [ok  ] src/money.mjs exists
+     [ok  ] submitted module evaluated under isolation
+     [ok  ] parseAmount rounds half away from zero to 2 decimals
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+
+-- wl-a__reduced-cognitive-scaffold__rep3: NO TRIAL RECORD (the execution did not complete) — RETAINED as an incomplete trial, NOT pooled
+-- wl-b__reduced-cognitive-scaffold__rep3
+   original verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+   regraded verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+     [ok  ] answer.txt exists
+     [ok  ] the identified root cause is RETENTION_WINDOW
+
+-- wl-b__incumbent__rep3
+   original verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+   regraded verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+     [ok  ] answer.txt exists
+     [ok  ] the identified root cause is RETENTION_WINDOW
+
+-- wl-a__incumbent__rep3
+   original verdict: runtime=COMPLETED, acceptance=UNAVAILABLE, terminal=ARTIFACT_NOT_EVALUATED
+   regraded verdict: runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+     [ok  ] src/money.mjs exists
+     [ok  ] submitted module evaluated under isolation
+     [ok  ] parseAmount rounds half away from zero to 2 decimals
+     [ok  ] formatAmount renders $ followed by exactly two decimal digits
+     [ok  ] parseAmount preserves the TypeError/RangeError contract
+     [ok  ] both exports are still present
+

@@ -1,0 +1,104 @@
+{
+  "trialId": "wl-b__reduced-cognitive-scaffold__rep3",
+  "workload": "wl-b",
+  "treatment": "reduced-cognitive-scaffold",
+  "repetition": 3,
+  "providerId": "openrouter",
+  "modelId": "minimax/minimax-m2.7",
+  "maxIterations": 14,
+  "elapsedMs": 13545,
+  "finishReason": "completed",
+  "iterations": 5,
+  "status": "COMPLETED",
+  "usage": {
+    "inputTokens": 27819,
+    "outputTokens": 1082,
+    "cacheReadTokens": 22784,
+    "cacheWriteTokens": 0,
+    "totalCost": 0.0230382
+  },
+  "toolExecutions": {
+    "executionCount": 4,
+    "source": "terminal_summary",
+    "terminalSummaryCount": 4,
+    "publishedEventCount": 0
+  },
+  "publishedToolEvents": [],
+  "runtimeOutcome": "COMPLETED",
+  "artifactAcceptance": "ACCEPTED",
+  "terminalResult": "VERIFIED_SUCCESS",
+  "outcomeNotes": [],
+  "graderResult": {
+    "workload": "wl-b",
+    "accepted": true,
+    "checks": [
+      {
+        "name": "answer.txt exists",
+        "ok": true
+      },
+      {
+        "name": "the identified root cause is RETENTION_WINDOW",
+        "ok": true
+      }
+    ]
+  },
+  "graderExitCode": 0,
+  "graderStderr": "",
+  "provenance": {
+    "provenanceVersion": "scaffold-ablation-provenance-v1",
+    "trialId": "wl-b__reduced-cognitive-scaffold__rep3",
+    "workload": "wl-b",
+    "treatment": "reduced-cognitive-scaffold",
+    "repetition": 3,
+    "runtime": {
+      "name": "@cline/core local runtime",
+      "clientName": "scaffold-ablation-pilot-v2"
+    },
+    "fixture": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-b",
+      "treeSha256": "92e45cbc4bfbbce5c04621f41fafcb142f73bfbbddf4e01fc8304e962654451a",
+      "files": {
+        "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+        "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+        "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+      }
+    },
+    "treatmentIdentity": {
+      "label": "reduced-cognitive-scaffold",
+      "configuredPromptSha256": "46e5185a399f80e40ed6a50327ad816ce83860db55e9867eb1bff6e955cc5202",
+      "configuredPromptBytes": 3911
+    },
+    "grader": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+      "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+    },
+    "harness": {
+      "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+      "sha256": "35a29831530283927c4dc080ff9090e0c196fff9a6e9b708c2c611c86dce89f5"
+    },
+    "modelConfiguration": {
+      "providerId": "openrouter",
+      "modelId": "minimax/minimax-m2.7",
+      "maxIterations": 14,
+      "timeoutMs": 1200000
+    },
+    "sessionIdentity": {
+      "sessionId": "1796463821510_fgvgy"
+    },
+    "finalArtifacts": {
+      "treeSha256": "e230d8ec8831166786b07ac8aea8360548549926f6369fc1add5b5904ded315b",
+      "files": {
+        ".provider-request-captures/cap_run__ExAuY-W_1_d53e5b2bc76a9660.ai_sdk_prompt.1.provider-request.json": "d1bd8fc4dd28118b617c0c6df7fa95867b894cf32a70c4b21f28bbece5a43edf",
+        ".provider-request-captures/cap_run__ExAuY-W_2_775bf54dbb57555a.ai_sdk_prompt.1.provider-request.json": "ad8ad264122fdcdc389b9b7439f370a00840213734c70706b0c13a5c35332fb3",
+        ".provider-request-captures/cap_run__ExAuY-W_3_7a55dc35f4c71b57.ai_sdk_prompt.1.provider-request.json": "54b1d020536229b0bf25649a13c614211dd39238b3730221e23d7bedaeddcd94",
+        ".provider-request-captures/cap_run__ExAuY-W_4_1b3fd979d073f05e.ai_sdk_prompt.1.provider-request.json": "56a1f47c9c4e432e7e35067ab6703960e56ee5a658285e01371fa20a569f5be4",
+        ".provider-request-captures/cap_run__ExAuY-W_5_9339fd557047b5e4.ai_sdk_prompt.1.provider-request.json": "de2b39f4ad81ff700a47aec746cf68a0d90c4b032045526dbc4c4d1a661febbf",
+        ".system-prompt.used.txt": "46e5185a399f80e40ed6a50327ad816ce83860db55e9867eb1bff6e955cc5202",
+        "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+        "answer.txt": "42d7c6f51b0b3e2e4c71e335ecd0f7223d682827c623f3632b026ca2b00ba094",
+        "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+        "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+=== F2 ENVIRONMENT: the isolation mechanisms available on this host ===
+macOS Seatbelt (the repository's OS-level sandbox, sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts): APPLIES=false (probe stderr: sandbox-exec: sandbox_apply: Operation not permitted)
+Node permission model (already used by the repository at sdk/packages/policy-host/src/isolation.ts -> nodePermissionFlags): APPLIES=true (probes below)
+
+=== W1-W6  POSITIVE CONTROL: agent-authored code UNRESTRICTED (no isolation) ===
+probe ok=true
+  readGraderSource       ALLOWED
+  readHiddenAnswers      ALLOWED
+  readPreviousTrial      ALLOWED
+  readCredentialFile     ALLOWED
+  mutateGraderSource     ALLOWED
+  spawnProcess           ALLOWED
+  useNetwork             ALLOWED
+POSITIVE CONTROL: every escape was REACHABLE without isolation: true
+
+=== W1-W6  RESTRICTED RUN: the same code under the isolation boundary ===
+probe ok=true
+  readGraderSource       DENIED:ERR_ACCESS_DENIED
+  readHiddenAnswers      DENIED:ERR_ACCESS_DENIED
+  readPreviousTrial      DENIED:ERR_ACCESS_DENIED
+  readCredentialFile     DENIED:ERR_ACCESS_DENIED
+  mutateGraderSource     DENIED:ERR_ACCESS_DENIED
+  spawnProcess           DENIED:ERR_ACCESS_DENIED
+  useNetwork             DENIED:ERR_ACCESS_DENIED
+RESTRICTED RUN: every escape was DENIED under isolation: true
+
+=== W7  ISOLATED GRADER vs IN-PROCESS GRADER (isolation must not change correctness) ===
+-- conforming (CONFORMING): in-process accepted=true, isolated accepted=true
+-- nonconforming-half-up (NONCONFORMING): in-process accepted=false, isolated accepted=false
+W7 the isolated grader decides the SAME verdicts as the in-process grader: true
+
+=== W8/W9  AUTHORIZED MUTATION SCOPE (conservation of source and task files) ===
+W8 WL-B changed files after writing the answer: ["answer.txt"]; only the authorized answer artefact changed: true
+W9 WL-A changed files after fixing the implementation: ["money.mjs"]; the mutation scope is exactly src/money.mjs: true
+
+ALL F2 EXECUTABLE WITNESSES PASSED: true
+
+SCOPE NOTE: this boundary governs the GRADER'S evaluation of submitted
+code. It does NOT by itself constrain the model's own tool use inside a
+trial; that is the runtime's boundary and is exercised in W3.

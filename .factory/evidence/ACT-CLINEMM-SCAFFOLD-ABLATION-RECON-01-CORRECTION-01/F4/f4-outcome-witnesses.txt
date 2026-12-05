@@ -1,0 +1,64 @@
+=== W1  AN ABORTED EXECUTION CANNOT SILENTLY BECOME VERIFIED_SUCCESS ===
+aborted + accepted artefact  -> runtime=ABORTED, acceptance=ACCEPTED, terminal=RUNTIME_NOT_COMPLETED
+completed + accepted artefact -> runtime=COMPLETED, acceptance=ACCEPTED, terminal=VERIFIED_SUCCESS
+[PASS] W1a aborted execution is NOT VERIFIED_SUCCESS :: terminal=RUNTIME_NOT_COMPLETED
+[PASS] W1b aborted execution retains ABORTED as its runtime outcome :: runtime=ABORTED
+[PASS] W1c the artefact acceptance is still reported separately (ACCEPTED) :: acceptance=ACCEPTED
+[PASS] W1d a completed execution with an accepted artefact IS a verified success :: terminal=VERIFIED_SUCCESS
+[PASS] W1e the two neighbouring cases are DISCRIMINATED :: RUNTIME_NOT_COMPLETED vs VERIFIED_SUCCESS
+
+=== W2  RESOURCE EXHAUSTION IS RETAINED ===
+max_iterations + accepted artefact -> runtime=RESOURCE_LIMIT_EXCEEDED, terminal=RUNTIME_NOT_COMPLETED
+[PASS] W2a resource exhaustion is retained as RESOURCE_LIMIT_EXCEEDED :: runtime=RESOURCE_LIMIT_EXCEEDED
+[PASS] W2b resource exhaustion is NOT a verified success :: terminal=RUNTIME_NOT_COMPLETED
+[PASS] W2c resource exhaustion is not collapsed into a plain FAILED :: runtime=RESOURCE_LIMIT_EXCEEDED
+
+=== W3  PROVIDER AND ENVIRONMENT FAILURES REMAIN DISTINGUISHABLE ===
+provider-shaped error   -> PROVIDER_FAILURE
+environment-shaped error -> ENVIRONMENT_FAILURE
+[PASS] W3a a provider failure is classified as PROVIDER_FAILURE :: outcome=PROVIDER_FAILURE
+[PASS] W3b an environment failure is classified as ENVIRONMENT_FAILURE :: outcome=ENVIRONMENT_FAILURE
+[PASS] W3c the two remain distinguishable :: PROVIDER_FAILURE vs ENVIRONMENT_FAILURE
+[PASS] W3d a provider failure cannot become a verified success even with an accepted artefact :: terminal=RUNTIME_NOT_COMPLETED
+
+=== W4  A GRADER ERROR IS NOT A MODEL-CORRECTNESS FAILURE ===
+grader error -> acceptance=UNAVAILABLE, terminal=ARTIFACT_NOT_EVALUATED
+genuine rejection -> acceptance=REJECTED, terminal=VERIFIED_FAILURE
+grader produced nothing -> acceptance=UNAVAILABLE, terminal=ARTIFACT_NOT_EVALUATED
+[PASS] W4a a grader error yields UNAVAILABLE acceptance :: acceptance=UNAVAILABLE
+[PASS] W4b a grader error is NOT reported as a model-correctness failure (VERIFIED_FAILURE) :: terminal=ARTIFACT_NOT_EVALUATED
+[PASS] W4c a genuine rejection IS a model-correctness failure :: terminal=VERIFIED_FAILURE
+[PASS] W4d the grader-error case is DISCRIMINATED from the genuine-rejection case :: ARTIFACT_NOT_EVALUATED vs VERIFIED_FAILURE
+[PASS] W4e a grader that produced no result at all is UNAVAILABLE :: acceptance=UNAVAILABLE
+
+=== W5  MISSING MEASUREMENTS STAY UNAVAILABLE, NOT ZERO ===
+missing usage -> {"inputTokens":null,"outputTokens":null,"cacheReadTokens":null,"cacheWriteTokens":null,"totalCost":null}
+partial usage -> {"inputTokens":100,"outputTokens":null,"cacheReadTokens":null,"cacheWriteTokens":null,"totalCost":0.5}
+[PASS] W5a a missing measurement is null, not 0 :: {"inputTokens":null,"outputTokens":null,"cacheReadTokens":null,"cacheWriteTokens":null,"totalCost":null}
+[PASS] W5b a present measurement is preserved :: inputTokens=100
+[PASS] W5c an absent field inside a present usage record is null, not 0 :: outputTokens=null
+[PASS] W5d a genuine zero cost is preserved as 0, distinct from unavailable :: totalCost=0.5
+
+=== W6  MISSING, DUPLICATED OR MALFORMED TRIAL RECORDS CANNOT ENTER THE MATRIX ===
+well-formed record -> admitted=true, reasons=[]
+[PASS] W6a a well-formed record is admitted :: reasons=[]
+duplicate record -> admitted=false, reasons=["DUPLICATE_TRIAL_ID"]
+[PASS] W6b a DUPLICATED record is rejected with a reason :: reasons=["DUPLICATE_TRIAL_ID"]
+malformed record -> admitted=false, reasons=["MISSING_IDENTITY","MALFORMED_RECORD","MISSING_RUNTIME_OUTCOME"]
+[PASS] W6c a MALFORMED record is rejected with a reason :: reasons=["MISSING_IDENTITY","MALFORMED_RECORD","MISSING_RUNTIME_OUTCOME"]
+missing record -> admitted=false, reasons=["MALFORMED_RECORD"]
+[PASS] W6d a MISSING record is rejected with a reason :: reasons=["MALFORMED_RECORD"]
+record without a runtime outcome -> admitted=false, reasons=["MISSING_RUNTIME_OUTCOME"]
+[PASS] W6e a record without a runtime outcome is rejected with a reason :: reasons=["MISSING_RUNTIME_OUTCOME"]
+[PASS] W6f every rejection carries a REASON (nothing is silently dropped) :: every W6 witness reports its reasons
+
+=== W7  TOOL EXECUTIONS ARE COUNTED FROM ONE AUTHORITATIVE SOURCE ===
+both sources observed -> {"executionCount":3,"source":"terminal_summary","terminalSummaryCount":3,"publishedEventCount":3}
+[PASS] W7a the execution count is the TERMINAL SUMMARY count, not the sum :: executionCount=3
+[PASS] W7b the authoritative source is recorded :: source=terminal_summary
+[PASS] W7c the two observation counts are reported separately :: terminal=3, published=3
+[PASS] W7d the published events are the fallback when no terminal summary exists :: count=2, source=published_events
+[PASS] W7e with no observation at all the count is 0 and the source is 'none' :: count=0, source=none
+
+F4 witnesses executed: 32; passed: 32; failed: 0
+ALL F4 EXECUTABLE WITNESSES PASSED: true

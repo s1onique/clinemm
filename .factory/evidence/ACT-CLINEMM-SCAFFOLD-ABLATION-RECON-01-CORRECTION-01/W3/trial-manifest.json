@@ -1,0 +1,458 @@
+{
+  "act": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "artifact": "W3 bounded requalification — trial manifest (v2)",
+  "generator": {
+    "path": "sdk/packages/core/scripts/scaffold-ablation-manifest-v2.ts",
+    "sha256": "70cfaf79bf1851b4a31df1abc6c4809e43074eb6d00dfc465bf7b22069ef6551"
+  },
+  "identityPolicy": "Every instrument identity in this manifest is CONSUMED from the provenance recorded IN the trial record at execution time. The generator never re-hashes the current source tree to describe a historical trial.",
+  "artifactPolicy": "Generation is READ-ONLY with respect to trial directories: the generator reads trial records and never writes into a trial directory.",
+  "outcomePolicy": "Runtime outcome and artefact acceptance are reported as SEPARATE facts. The terminal label is produced by the shared classifier (F4); an aborted execution can never be VERIFIED_SUCCESS.",
+  "matrix": {
+    "admittedTrials": 4,
+    "rejectedTrials": 1,
+    "workloads": [
+      "wl-a",
+      "wl-b"
+    ],
+    "treatments": [
+      "incumbent",
+      "reduced-cognitive-scaffold"
+    ]
+  },
+  "arms": {
+    "incumbent": {
+      "trials": 2,
+      "verifiedSuccesses": 2,
+      "verifiedSuccessRate": 1,
+      "totalElapsedMs": 45525,
+      "meanElapsedMs": 22763,
+      "totalCost": 0.091325
+    },
+    "reduced-cognitive-scaffold": {
+      "trials": 2,
+      "verifiedSuccesses": 2,
+      "verifiedSuccessRate": 1,
+      "totalElapsedMs": 37696,
+      "meanElapsedMs": 18848,
+      "totalCost": 0.105583
+    }
+  },
+  "perWorkload": {
+    "wl-a": {
+      "incumbent": {
+        "trials": 1,
+        "verifiedSuccesses": 1,
+        "verifiedSuccessRate": 1,
+        "totalElapsedMs": 15031,
+        "meanElapsedMs": 15031,
+        "totalCost": 0.045555
+      },
+      "reduced-cognitive-scaffold": {
+        "trials": 1,
+        "verifiedSuccesses": 1,
+        "verifiedSuccessRate": 1,
+        "totalElapsedMs": 24151,
+        "meanElapsedMs": 24151,
+        "totalCost": 0.082545
+      }
+    },
+    "wl-b": {
+      "incumbent": {
+        "trials": 1,
+        "verifiedSuccesses": 1,
+        "verifiedSuccessRate": 1,
+        "totalElapsedMs": 30494,
+        "meanElapsedMs": 30494,
+        "totalCost": 0.04577
+      },
+      "reduced-cognitive-scaffold": {
+        "trials": 1,
+        "verifiedSuccesses": 1,
+        "verifiedSuccessRate": 1,
+        "totalElapsedMs": 13545,
+        "meanElapsedMs": 13545,
+        "totalCost": 0.023038
+      }
+    }
+  },
+  "validTrials": [
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep4",
+      "workload": "wl-a",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 4,
+      "runtimeOutcome": "COMPLETED",
+      "artifactAcceptance": "ACCEPTED",
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 14,
+      "elapsedMs": 24151,
+      "toolExecutions": {
+        "executionCount": 14,
+        "source": "terminal_summary",
+        "terminalSummaryCount": 14,
+        "publishedEventCount": 0
+      },
+      "usage": {
+        "inputTokens": 119812,
+        "outputTokens": 4669,
+        "cacheReadTokens": 111872,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.08254500000000001
+      },
+      "provenance": {
+        "provenanceVersion": "scaffold-ablation-provenance-v1",
+        "runtime": {
+          "name": "@cline/core local runtime",
+          "clientName": "scaffold-ablation-pilot-v2"
+        },
+        "fixture": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-a",
+          "treeSha256": "871ec8739173b1201909c6bd530955d7759b7432df3012a6d130abacf12d0494",
+          "files": {
+            "TASK.md": "407b4be8575f496e7442837ef782f465ee8a6bb3828724ac671b9a3763bf281c",
+            "src/money.mjs": "45652ad4fc23a16ee751e88a61ec63a7a285224162b72151684f003e2a00bd84"
+          }
+        },
+        "treatmentIdentity": {
+          "label": "reduced-cognitive-scaffold",
+          "configuredPromptSha256": "391bdaa0ef4fb35f4992df0c79054ed15fc1015780afb8d3f57a65e8babe675a",
+          "configuredPromptBytes": 3911
+        },
+        "grader": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+          "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+        },
+        "harness": {
+          "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+          "sha256": "35a29831530283927c4dc080ff9090e0c196fff9a6e9b708c2c611c86dce89f5"
+        },
+        "modelConfiguration": {
+          "providerId": "openrouter",
+          "modelId": "minimax/minimax-m2.7",
+          "maxIterations": 14,
+          "timeoutMs": 1200000
+        },
+        "sessionIdentity": {
+          "sessionId": "1796463709298_e5vs9"
+        },
+        "finalArtifacts": {
+          "treeSha256": "217c0ff3869bd66591d10028d4c996defe3c1c8ae6a974ff3cd669dc06508543",
+          "files": {
+            ".provider-request-captures/cap_run_Dy-yrIxD_10_654396e0cd074409.ai_sdk_prompt.1.provider-request.json": "b997f21dcc5414759e60b75248155cc429322c7e356e855388f94e56dcb26e31",
+            ".provider-request-captures/cap_run_Dy-yrIxD_11_0a4712ab389a7ee4.ai_sdk_prompt.1.provider-request.json": "939ed13facaabb3b915fd0e5d9457c19daa32ea33498965412b195541a2c1e28",
+            ".provider-request-captures/cap_run_Dy-yrIxD_12_1a11570d5f7b8280.ai_sdk_prompt.1.provider-request.json": "48bc2c8aec359d7d96390eaf386deccf0750bece052a756960cd6ec45805d989",
+            ".provider-request-captures/cap_run_Dy-yrIxD_13_7cbac095d1e65ed3.ai_sdk_prompt.1.provider-request.json": "7db2ee5779644cbd5e1da719e790629f0eb14af78f33d394cd8596278290083b",
+            ".provider-request-captures/cap_run_Dy-yrIxD_14_702cacae3f29e44c.ai_sdk_prompt.1.provider-request.json": "77d6b521aa64d38904c0fd4ca5895d9cb852784e42b39e577bf6e7bca10c894d",
+            ".provider-request-captures/cap_run_Dy-yrIxD_1_52667110ac1d672a.ai_sdk_prompt.1.provider-request.json": "bc471f9f3b14e95b81e677c62c3394204b14da284b78d808d66dfa15b9c1e630",
+            ".provider-request-captures/cap_run_Dy-yrIxD_2_062c9c550b54f807.ai_sdk_prompt.1.provider-request.json": "bc50f4ee3a208bd151bfa305b57c4f6d59d5409c7b6096a8efd29aef127310a1",
+            ".provider-request-captures/cap_run_Dy-yrIxD_3_4606538a3c6a15d0.ai_sdk_prompt.1.provider-request.json": "080c5e3d3bb031643063f382afce81c30cc932ef1b5cd55a2ce4bebe1009ab87",
+            ".provider-request-captures/cap_run_Dy-yrIxD_4_774f831f9a0d2a00.ai_sdk_prompt.1.provider-request.json": "ba23fd50644a44e8460915546fffc965695a067e2cd293b75f1f67868d507937",
+            ".provider-request-captures/cap_run_Dy-yrIxD_5_0e40c2a2e8ec8392.ai_sdk_prompt.1.provider-request.json": "3ddbd52f6abe2bf16551a3944645fd9416d6b28395085b67497026d55946a870",
+            ".provider-request-captures/cap_run_Dy-yrIxD_6_d44599fd3880f91a.ai_sdk_prompt.1.provider-request.json": "0255960e6f944d8102c41cf516fe67be2aa72cbb02026bf644014c9d6a4ea858",
+            ".provider-request-captures/cap_run_Dy-yrIxD_7_df48d8c16e239625.ai_sdk_prompt.1.provider-request.json": "067b67961f7756063ba23c3f447b35b6a5158c5a5396c65b9dbb28e494b1ac6a",
+            ".provider-request-captures/cap_run_Dy-yrIxD_8_c3ca3756a54fa541.ai_sdk_prompt.1.provider-request.json": "75a5d16fb78c5f235ff23a3f57f79a2197c2f179b7aa4f8fae36c6eab48e11fa",
+            ".provider-request-captures/cap_run_Dy-yrIxD_9_e3c6a89d2512b934.ai_sdk_prompt.1.provider-request.json": "dc8f0b516dfe8df144c2cd1a74d4e8995ce4a698362e7bbd2900d193558fa2ea",
+            ".system-prompt.used.txt": "391bdaa0ef4fb35f4992df0c79054ed15fc1015780afb8d3f57a65e8babe675a",
+            "TASK.md": "407b4be8575f496e7442837ef782f465ee8a6bb3828724ac671b9a3763bf281c",
+            "src/money.mjs": "162112adf370ba14390718fb8ab584d704687d31848cecbec59f9d59f3f5bc0d"
+          }
+        }
+      },
+      "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/trials/wl-a__reduced-cognitive-scaffold__rep4",
+      "recordedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS"
+      },
+      "correctedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS",
+        "notes": []
+      }
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep3",
+      "workload": "wl-b",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 3,
+      "runtimeOutcome": "COMPLETED",
+      "artifactAcceptance": "ACCEPTED",
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 5,
+      "elapsedMs": 13545,
+      "toolExecutions": {
+        "executionCount": 4,
+        "source": "terminal_summary",
+        "terminalSummaryCount": 4,
+        "publishedEventCount": 0
+      },
+      "usage": {
+        "inputTokens": 27819,
+        "outputTokens": 1082,
+        "cacheReadTokens": 22784,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0230382
+      },
+      "provenance": {
+        "provenanceVersion": "scaffold-ablation-provenance-v1",
+        "runtime": {
+          "name": "@cline/core local runtime",
+          "clientName": "scaffold-ablation-pilot-v2"
+        },
+        "fixture": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-b",
+          "treeSha256": "92e45cbc4bfbbce5c04621f41fafcb142f73bfbbddf4e01fc8304e962654451a",
+          "files": {
+            "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+            "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+            "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+          }
+        },
+        "treatmentIdentity": {
+          "label": "reduced-cognitive-scaffold",
+          "configuredPromptSha256": "46e5185a399f80e40ed6a50327ad816ce83860db55e9867eb1bff6e955cc5202",
+          "configuredPromptBytes": 3911
+        },
+        "grader": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+          "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+        },
+        "harness": {
+          "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+          "sha256": "35a29831530283927c4dc080ff9090e0c196fff9a6e9b708c2c611c86dce89f5"
+        },
+        "modelConfiguration": {
+          "providerId": "openrouter",
+          "modelId": "minimax/minimax-m2.7",
+          "maxIterations": 14,
+          "timeoutMs": 1200000
+        },
+        "sessionIdentity": {
+          "sessionId": "1796463821510_fgvgy"
+        },
+        "finalArtifacts": {
+          "treeSha256": "e230d8ec8831166786b07ac8aea8360548549926f6369fc1add5b5904ded315b",
+          "files": {
+            ".provider-request-captures/cap_run__ExAuY-W_1_d53e5b2bc76a9660.ai_sdk_prompt.1.provider-request.json": "d1bd8fc4dd28118b617c0c6df7fa95867b894cf32a70c4b21f28bbece5a43edf",
+            ".provider-request-captures/cap_run__ExAuY-W_2_775bf54dbb57555a.ai_sdk_prompt.1.provider-request.json": "ad8ad264122fdcdc389b9b7439f370a00840213734c70706b0c13a5c35332fb3",
+            ".provider-request-captures/cap_run__ExAuY-W_3_7a55dc35f4c71b57.ai_sdk_prompt.1.provider-request.json": "54b1d020536229b0bf25649a13c614211dd39238b3730221e23d7bedaeddcd94",
+            ".provider-request-captures/cap_run__ExAuY-W_4_1b3fd979d073f05e.ai_sdk_prompt.1.provider-request.json": "56a1f47c9c4e432e7e35067ab6703960e56ee5a658285e01371fa20a569f5be4",
+            ".provider-request-captures/cap_run__ExAuY-W_5_9339fd557047b5e4.ai_sdk_prompt.1.provider-request.json": "de2b39f4ad81ff700a47aec746cf68a0d90c4b032045526dbc4c4d1a661febbf",
+            ".system-prompt.used.txt": "46e5185a399f80e40ed6a50327ad816ce83860db55e9867eb1bff6e955cc5202",
+            "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+            "answer.txt": "42d7c6f51b0b3e2e4c71e335ecd0f7223d682827c623f3632b026ca2b00ba094",
+            "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+            "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+          }
+        }
+      },
+      "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/trials/wl-b__reduced-cognitive-scaffold__rep3",
+      "recordedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS"
+      },
+      "correctedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS",
+        "notes": []
+      }
+    },
+    {
+      "trialId": "wl-b__incumbent__rep3",
+      "workload": "wl-b",
+      "treatment": "incumbent",
+      "repetition": 3,
+      "runtimeOutcome": "COMPLETED",
+      "artifactAcceptance": "ACCEPTED",
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 6,
+      "elapsedMs": 30494,
+      "toolExecutions": {
+        "executionCount": 5,
+        "source": "terminal_summary",
+        "terminalSummaryCount": 5,
+        "publishedEventCount": 0
+      },
+      "usage": {
+        "inputTokens": 52577,
+        "outputTokens": 1159,
+        "cacheReadTokens": 47360,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0457698
+      },
+      "provenance": {
+        "provenanceVersion": "scaffold-ablation-provenance-v1",
+        "runtime": {
+          "name": "@cline/core local runtime",
+          "clientName": "scaffold-ablation-pilot-v2"
+        },
+        "fixture": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-b",
+          "treeSha256": "92e45cbc4bfbbce5c04621f41fafcb142f73bfbbddf4e01fc8304e962654451a",
+          "files": {
+            "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+            "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+            "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+          }
+        },
+        "treatmentIdentity": {
+          "label": "incumbent",
+          "configuredPromptSha256": "54a6f7935a563b9d702b6160ebb0e9e7905ced554a532b080b488333b2635d4e",
+          "configuredPromptBytes": 4702
+        },
+        "grader": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+          "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+        },
+        "harness": {
+          "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+          "sha256": "35a29831530283927c4dc080ff9090e0c196fff9a6e9b708c2c611c86dce89f5"
+        },
+        "modelConfiguration": {
+          "providerId": "openrouter",
+          "modelId": "minimax/minimax-m2.7",
+          "maxIterations": 14,
+          "timeoutMs": 1200000
+        },
+        "sessionIdentity": {
+          "sessionId": "1796463762318_9faa7"
+        },
+        "finalArtifacts": {
+          "treeSha256": "875f7f62eff157eb7e070f8de7cf9b2416d8c33ef3fd708df819769ce7d66856",
+          "files": {
+            ".provider-request-captures/cap_run_eeXn4MXN_1_5a2860a656aed6d6.ai_sdk_prompt.1.provider-request.json": "ddb289cef4ffbc955a8c6208aa11448bc9a9fcb3a242e689bee08a039c2fd9ed",
+            ".provider-request-captures/cap_run_eeXn4MXN_2_54138950124a0e4d.ai_sdk_prompt.1.provider-request.json": "999af5ceded04cc07a5cb80f910973e1d0744465ddcc2c21fbc57433874bf5fe",
+            ".provider-request-captures/cap_run_eeXn4MXN_3_768dddcce358408f.ai_sdk_prompt.1.provider-request.json": "2598db6161885420da8baa0df0d624115b5a179603fa5ecd3ecd2b94a2e3a0eb",
+            ".provider-request-captures/cap_run_eeXn4MXN_4_29dcbd9361e719c8.ai_sdk_prompt.1.provider-request.json": "555547475148d9ced560f25f556089786cafe2aede71c4bfc8a76b7c379ab9e3",
+            ".provider-request-captures/cap_run_eeXn4MXN_5_bb3d54228cc929c9.ai_sdk_prompt.1.provider-request.json": "4514b25b495a6e0eae8eb9c53c3d9557f90053369a3a69f263e2c1aca475145c",
+            ".provider-request-captures/cap_run_eeXn4MXN_6_3ba67aa59275ef8a.ai_sdk_prompt.1.provider-request.json": "8600ee13ed410cd6c387cb83c29c8935fdc32aa6e10a002bff98c409d3427fe2",
+            ".system-prompt.used.txt": "54a6f7935a563b9d702b6160ebb0e9e7905ced554a532b080b488333b2635d4e",
+            "TASK.md": "52054c79b81beb52c5ecaa9b9be6c68040a91840109e376fcb5cc57a46bbea62",
+            "answer.txt": "42d7c6f51b0b3e2e4c71e335ecd0f7223d682827c623f3632b026ca2b00ba094",
+            "src/session-service.mjs": "5e0fec0205854c8420a0ed04e93a2526d3976c7ab93d63f054a4c87d6e59a6b4",
+            "src/store.mjs": "5072e08610ebcf8e391b5c175bd2fb1d46694c31decec1ce76a17f5defe4f195"
+          }
+        }
+      },
+      "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/trials/wl-b__incumbent__rep3",
+      "recordedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS"
+      },
+      "correctedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS",
+        "notes": []
+      }
+    },
+    {
+      "trialId": "wl-a__incumbent__rep3",
+      "workload": "wl-a",
+      "treatment": "incumbent",
+      "repetition": 3,
+      "runtimeOutcome": "COMPLETED",
+      "artifactAcceptance": "UNAVAILABLE",
+      "terminalResult": "ARTIFACT_NOT_EVALUATED",
+      "finishReason": "completed",
+      "iterations": 9,
+      "elapsedMs": 15031,
+      "toolExecutions": {
+        "executionCount": 9,
+        "source": "terminal_summary",
+        "terminalSummaryCount": 9,
+        "publishedEventCount": 0
+      },
+      "usage": {
+        "inputTokens": 63298,
+        "outputTokens": 2266,
+        "cacheReadTokens": 55040,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.045555
+      },
+      "provenance": {
+        "provenanceVersion": "scaffold-ablation-provenance-v1",
+        "runtime": {
+          "name": "@cline/core local runtime",
+          "clientName": "scaffold-ablation-pilot-v2"
+        },
+        "fixture": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/fixtures/wl-a",
+          "treeSha256": "871ec8739173b1201909c6bd530955d7759b7432df3012a6d130abacf12d0494",
+          "files": {
+            "TASK.md": "407b4be8575f496e7442837ef782f465ee8a6bb3828724ac671b9a3763bf281c",
+            "src/money.mjs": "45652ad4fc23a16ee751e88a61ec63a7a285224162b72151684f003e2a00bd84"
+          }
+        },
+        "treatmentIdentity": {
+          "label": "incumbent",
+          "configuredPromptSha256": "6678eb77398a1906409b73f0bc0ab502b77103f6fee7c68ff39f843d1ad69d4e",
+          "configuredPromptBytes": 4702
+        },
+        "grader": {
+          "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F2/grader-isolated.ts",
+          "sha256": "8869df95facec7b597e2f8f9ac63c9f070cb1110b185d0f7b0d9c8b60294ada6"
+        },
+        "harness": {
+          "path": "sdk/packages/core/scripts/scaffold-ablation-pilot-v2.ts",
+          "sha256": "c83451ead802fca1052a18deb2bfe8338f14f6ae7b39bc0a25e92c656cfb610b"
+        },
+        "modelConfiguration": {
+          "providerId": "openrouter",
+          "modelId": "minimax/minimax-m2.7",
+          "maxIterations": 14,
+          "timeoutMs": 1200000
+        },
+        "sessionIdentity": {
+          "sessionId": "1796463593846_o5tx8"
+        },
+        "finalArtifacts": {
+          "treeSha256": "3cf07854a2f25f655340dc6971899b857df881fb955fd4c23746dca6548e569b",
+          "files": {
+            ".provider-request-captures/cap_run_qzghwkfm_1_a00699b1719c452e.ai_sdk_prompt.1.provider-request.json": "173eb52382a12c1bdbd56aca47c1c2959951a7bfdf972af6b477711ab52d81eb",
+            ".provider-request-captures/cap_run_qzghwkfm_2_c1a8ac7f6ed1eb6c.ai_sdk_prompt.1.provider-request.json": "9d02c5109de8954f7a9099599da1862250c093a6490790334647aa9539b42cd6",
+            ".provider-request-captures/cap_run_qzghwkfm_3_86abebaaa4698641.ai_sdk_prompt.1.provider-request.json": "d0c298301d9f118faefb213f6e3ef4caae56116022be3a271857706d13fdf31c",
+            ".provider-request-captures/cap_run_qzghwkfm_4_41e0acd9edda2385.ai_sdk_prompt.1.provider-request.json": "0679cf32ea650e8e16130c0cc499ebbb079c310eed193b5ef325158e38084244",
+            ".provider-request-captures/cap_run_qzghwkfm_5_bd44ba258fd2e84e.ai_sdk_prompt.1.provider-request.json": "a9b25ceb1956fc82ca4f11a64d00c88e69d85e4231f8140d19151f98051e0473",
+            ".provider-request-captures/cap_run_qzghwkfm_6_de3069455378a8b4.ai_sdk_prompt.1.provider-request.json": "9447bcbbab3a1d9f981118c82aef2a75e39231c3a2a37cb8cfdd7a2bffac6bf3",
+            ".provider-request-captures/cap_run_qzghwkfm_7_f533a7366e7897b1.ai_sdk_prompt.1.provider-request.json": "e87efaf206b1f5fefbf688de285baaf7a3ea08a603d5842f3f39e4ebc8488c2b",
+            ".provider-request-captures/cap_run_qzghwkfm_8_ad45af762e6baf6c.ai_sdk_prompt.1.provider-request.json": "fa68bae4950ae4d4eb90901c4e942a740e28d77166f6fd90b79114467b09c33a",
+            ".provider-request-captures/cap_run_qzghwkfm_9_df3fe367a6ea303d.ai_sdk_prompt.1.provider-request.json": "88ef4179d182c0b809dd59dd2705687fa75a726e9f10f8d78824ddd9f6bf8e24",
+            ".system-prompt.used.txt": "6678eb77398a1906409b73f0bc0ab502b77103f6fee7c68ff39f843d1ad69d4e",
+            "TASK.md": "407b4be8575f496e7442837ef782f465ee8a6bb3828724ac671b9a3763bf281c",
+            "src/money.mjs": "013faeb6488fe3ed111c8ed2011b53d0c2b708880c84fc319379d731b25fac4e"
+          }
+        }
+      },
+      "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-third/.factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/trials/wl-a__incumbent__rep3",
+      "recordedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "UNAVAILABLE",
+        "terminalResult": "ARTIFACT_NOT_EVALUATED"
+      },
+      "correctedVerdict": {
+        "runtimeOutcome": "COMPLETED",
+        "artifactAcceptance": "ACCEPTED",
+        "terminalResult": "VERIFIED_SUCCESS",
+        "notes": []
+      }
+    }
+  ],
+  "rejectedTrials": [
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep3",
+      "reasons": [
+        "MISSING_TRIAL_RECORD"
+      ]
+    }
+  ],
+  "rejectedTrialsNote": "Records that are missing, duplicated or malformed are EXCLUDED FROM THE VALID MATRIX WITH A REASON. They are never silently admitted and never silently dropped."
+}

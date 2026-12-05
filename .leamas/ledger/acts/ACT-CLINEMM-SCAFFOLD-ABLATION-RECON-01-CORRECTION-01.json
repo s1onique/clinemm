@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "item_ids": [
+    "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01"
+  ],
+  "title": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01 — experimental instrument validity and authority closure",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "SCAFFOLD_EVAL_INSTRUMENT_QUALIFIED",
+  "retained_obligation": "pending",
+  "note": "Terminal disposition SCAFFOLD_EVAL_INSTRUMENT_QUALIFIED. F1 the WL-A tie policy is now explicit and enforced (the negative ties -1.125/-2.625 discriminate half-away-from-zero from Math.round half-up); four historical WL-A verdicts flip VERIFIED_SUCCESS -\u003e VERIFIED_FAILURE and are recorded in a SEPARATE regrade, never overwritten. F2 submitted code is evaluated by the grader in a separate process under an isolation boundary; all seven escapes were reachable unrestricted and denied restricted (macOS Seatbelt cannot be applied on this host; the Node permission model is the boundary proven). F3 the configured-prompt artefact is reclassified as pre-dispatch and the delivered request is evidenced by the existing provider-request capture boundary. F4 runtime outcome and artefact acceptance are separated. F5 provenance is bound at execution time and the manifest consumes recorded identities. F6 the experimental export is narrowed to one runtime symbol with a documented removal trigger. Four fresh matched trials, one per workload/treatment cell, all VERIFIED_SUCCESS; two failures retained and not pooled. No production default changed. The cross-model evaluation matrix was NOT started; the successor ACT-CLINEMM-CROSS-MODEL-SCAFFOLD-EVAL-01 is authorised but not implemented here."
+}
