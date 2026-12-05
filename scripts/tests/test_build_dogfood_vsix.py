@@ -680,6 +680,7 @@ class TestVersionProvenanceIdentity(unittest.TestCase):
                 source_package_sha256=compute_sha256(source_pkg),
                 source_package_bytes=source_pkg.stat().st_size,
                 bundled_extension_sha256=compute_sha256(bundle),
+                source_tree="07074d15eacce79a3d1adbca659dd216ec23ff5d",
             )
             provenance = json.loads(output.read_text())
             self.assertEqual(

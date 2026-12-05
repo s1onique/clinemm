@@ -190,7 +190,7 @@ def write_build_provenance(
     source_package_sha256: str,
     source_package_bytes: int,
     bundled_extension_sha256: str,
-    source_tree: str | None = None,
+    source_tree: str,
 ) -> Path:
     """Write the existing build-provenance artifact into the staged extension.
 
@@ -204,6 +204,14 @@ def write_build_provenance(
     its own statement of HOW it was qualified, so a consumer can distinguish
     a source-qualified artifact from an unqualified one without consulting
     an external report.
+
+    ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01-CORRECTION01 (C1 P1.1):
+    ``source_tree`` is now REQUIRED. A source-qualified artifact must bind
+    itself to the exact source tree whose bytes passed the canonical gate;
+    an optional tree made the qualification statement partially
+    unconditional. The writer is only ever reached from the orchestrator
+    AFTER ``run_canonical_build`` returned successfully, so the required
+    argument is always available there.
     """
     provenance = {
         "schemaVersion": 1,
@@ -218,9 +226,11 @@ def write_build_provenance(
         "sourceQualification": "SOURCE_QUALIFIED",
         "sourceQualificationGate": CANONICAL_SOURCE_DELIVERY_GATE,
         "sourceQualificationChecks": list(CANONICAL_SOURCE_DELIVERY_CHECKS),
+        # ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01-CORRECTION01 (C1 P1.1):
+        # the source tree is unconditionally bound, so a qualified artifact
+        # can never omit the identity of the tree that was qualified.
+        "sourceTree": source_tree,
     }
-    if source_tree:
-        provenance["sourceTree"] = source_tree
     output = stage_apps_vscode / "build-provenance.json"
     output.write_text(json.dumps(provenance, indent=2) + "\n")
     return output
