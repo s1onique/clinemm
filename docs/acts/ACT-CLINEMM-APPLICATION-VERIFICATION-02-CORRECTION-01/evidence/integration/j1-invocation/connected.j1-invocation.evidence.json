@@ -1,0 +1,128 @@
+{
+  "invocationId": "j1-invocation",
+  "evidenceNamespace": "/tmp/av2-int-cj/j1-invocation",
+  "runId": "j1-positive",
+  "sessionId": "SESSION-AV2-j1-invocation",
+  "taskId": "TASK-AV2-j1-invocation",
+  "toolCalls": [
+    {
+      "toolCallId": "c-twl-inspect",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-propose",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-select",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-run-commands",
+      "toolName": "run_commands",
+      "jobId": "cmd_mxankm8shnjqk7js",
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-command-status",
+      "toolName": "command_status",
+      "jobId": null,
+      "observedJobId": "cmd_mxankm8shnjqk7js",
+      "terminalState": "exited",
+      "exitCode": 0
+    },
+    {
+      "toolCallId": "c-twl-verify",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-attest-root",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    }
+  ],
+  "command": {
+    "jobId": "cmd_mxankm8shnjqk7js",
+    "initialState": "running",
+    "terminalState": "exited",
+    "exitCode": 0,
+    "artifactPath": "/tmp/av2-int-cj/j1-invocation/connected-artifact.txt",
+    "artifactSha256": "9ee41cc52748f6ccfa96a64120949d64f940fbe26ac7acc8706370def06fa1aa",
+    "marker": "AV2-j1-invocation"
+  },
+  "twl": {
+    "itemId": "av2-connected-artifact",
+    "verdict": "verified",
+    "itemState": "verified",
+    "committedRevision": 9,
+    "receiptCount": 1,
+    "durable": {
+      "available": true,
+      "revision": 9,
+      "itemState": "verified",
+      "snapshotPath": "/tmp/av2-int-cj/j1-invocation/twl-durable-snapshot.json",
+      "snapshotSha256": "dbbbe96b1cf6109f064bea7163caa7688106b9d82681f943bb5b20ed6f56fb15"
+    }
+  },
+  "application": {
+    "runtimeStatus": "completed",
+    "finishReason": "parent_completion_authorized",
+    "completionHeld": false,
+    "completionHold": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "completionAccepted": true,
+    "terminalDisposition": "completed",
+    "terminalReason": "parent_completion_authorized",
+    "holdObservedAtModelBoundary": true,
+    "holdMessageText": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "holdLedgerState": {
+      "outstanding": [
+        "root"
+      ],
+      "rootState": "in_progress",
+      "childState": "verified"
+    }
+  },
+  "modelVisibleToolResults": [
+    "c-twl-inspect",
+    "c-twl-propose",
+    "c-twl-select",
+    "c-run-commands",
+    "c-command-status",
+    "c-twl-verify",
+    "c-twl-attest-root"
+  ],
+  "subject": {
+    "sourceHead": "dcc53cb977c1b70743badf383540a365b5cdd860",
+    "extensionVersion": "4.1.26",
+    "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+    "sdkBuildSha256": "b134f081d2a915e77bf3e6a460a5526f7f27934109f6ea7fb7050cf1d72e0c32"
+  },
+  "cleanup": {
+    "errors": []
+  },
+  "timings": {
+    "driveMs": 756,
+    "cleanupMs": 0
+  }
+}
