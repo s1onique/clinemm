@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-WITNESSES",
+  "kind": "file",
+  "title": "W3 executable conservation witnesses (byte-equality, contrast, protected content, runtime, adversarial)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W3-witnesses.md",
+  "sha256": "d747b6312791e57632f006ca5a3129d9905588e435e84b4d305b0d3225904138",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Executable conservation witnesses prove the incumbent prompt is byte-identical and the protected surface is unchanged in both arms",
+  "byte_size": 9374,
+  "source_head": "aa7835cb0e443a128c125756fc35a5464903c5e7",
+  "verified": true
+}

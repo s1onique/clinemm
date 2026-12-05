@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-INVENTORY",
+  "kind": "file",
+  "title": "W1 production scaffold inventory (20 mechanisms, source-backed)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W1-scaffold-inventory.json",
+  "sha256": "cd45d3c139eb211a8e63fbc81bf845fc6f5b8c0cfa779bfa9e4ab901bb687b4f",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A source-backed scaffold inventory classifies every located mechanism with authority origin, protected invariant, observability and ablation eligibility",
+  "byte_size": 34377,
+  "source_head": "aa7835cb0e443a128c125756fc35a5464903c5e7",
+  "verified": true
+}

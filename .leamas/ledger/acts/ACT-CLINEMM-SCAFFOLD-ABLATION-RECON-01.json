@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "item_ids": [
+    "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01"
+  ],
+  "title": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "SCAFFOLD_ABLATION_PILOT_COMPLETE",
+  "retained_obligation": "pending",
+  "note": "Pilot conclusion MIXED_WORKLOAD_DEPENDENT. Successor: ACT-CLINEMM-CROSS-MODEL-SCAFFOLD-EVAL-01. No production default changed; the experimental seam is default-off and removable."
+}

@@ -8,13 +8,39 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1,
+  "evidence_quality": "verified",
+  "revision": 5,
   "acceptance_criteria": [
     "A source-backed scaffold inventory classifies every located mechanism with authority origin, protected invariant, observability and ablation eligibility",
     "A bounded A/B contrast is established and its positive witness proves the treatment differs at the authoritative request boundary",
     "Executable conservation witnesses prove the incumbent prompt is byte-identical and the protected surface is unchanged in both arms",
     "A matched model-backed pilot produces per-trial terminal results with an honest preserved invalid arm",
     "A terminal report answers Q1-Q5, gives a scaffold disposition matrix, a post-AGI survivability analysis, exactly one successor ACT and a terminal disposition"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-INVENTORY",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A source-backed scaffold inventory classifies every located mechanism with authority origin, protected invariant, observability and ablation eligibility"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-WITNESSES",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Executable conservation witnesses prove the incumbent prompt is byte-identical and the protected surface is unchanged in both arms"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-PILOT",
+      "quality": "verified",
+      "class": "live_qualification",
+      "criterion": "A matched model-backed pilot produces per-trial terminal results with an honest preserved invalid arm"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-REPORT",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A terminal report answers Q1-Q5, gives a scaffold disposition matrix, a post-AGI survivability analysis, exactly one successor ACT and a terminal disposition"
+    }
   ]
 }

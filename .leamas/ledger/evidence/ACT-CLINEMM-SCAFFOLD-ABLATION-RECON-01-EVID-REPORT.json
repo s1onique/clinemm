@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-REPORT",
+  "kind": "file",
+  "title": "W5 terminal report: Q1-Q5, disposition matrix, survivability, successor ACT, terminal disposition",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01.md",
+  "sha256": "1bc747f9678f91e72302c524bd3e5b7e386099e8bb008830fd901068f7d0aae8",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A terminal report answers Q1-Q5, gives a scaffold disposition matrix, a post-AGI survivability analysis, exactly one successor ACT and a terminal disposition",
+  "byte_size": 33605,
+  "source_head": "d8f9d5e801f45a63ad817c801e7cf0b6d0988fac",
+  "verified": true
+}
