@@ -1,0 +1,23 @@
+{
+  "sourceHead": "a5e9fac275dd12c765dabfd34bac28075c2915fc",
+  "sourceHeadParent": "832855cc51770cac7c71351b92d0f274f2aaaf59",
+  "sourceVersion": "4.1.26",
+  "dogfoodVersion": "4.1.26-a5e9fac27",
+  "vsixPath": "dist/dogfood/clinemm-4.1.26-a5e9fac27.vsix",
+  "vsixBytes": 50361414,
+  "vsixSha256": "e8450a6a59bf83d0ffdfbcfcc50279b9c297438ed6ecaad6bf2c3603d0cee27c",
+  "skipTypecheck": false,
+  "elmVersion": "0.19.2",
+  "elmBinSha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+  "installedExtensionDir": "/tmp/act-abort-origin/probe-stage/extensions/s1onique.clinemm-4.1.26-a5e9fac27",
+  "installedDistExtensionJsSha256": "3de51097ffd2d87ea971e5d336e4c0db27b98663ff5ab1556d370003f7a0a447",
+  "requiredAncestor": "8bd1ec6eb",
+  "requiredAncestorPatchId": "87a92bb07a25beb6912cf84fd0eb1f5e5d2718f0",
+  "onBranchEquivalentCommit": "a069bdc89adb6843a7ddca7ebed68358ab5c2fc4",
+  "onBranchEquivalentPatchId": "87a92bb07a25beb6912cf84fd0eb1f5e5d2718f0",
+  "bundleMarkers": {
+    "explicit_abort_request": 2,
+    "run_abort_requested": 4,
+    "session-event-turn-complete-interrupted-resumable": 1
+  }
+}

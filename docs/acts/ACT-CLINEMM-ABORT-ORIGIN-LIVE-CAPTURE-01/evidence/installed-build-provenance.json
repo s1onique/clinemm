@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "a5e9fac275dd12c765dabfd34bac28075c2915fc",
+  "extensionVersion": "4.1.26-a5e9fac27",
+  "sourcePackagePath": "apps/vscode/package.json",
+  "sourcePackageSha256": "9c1252379bd4f32a9a4edcb49628eb736fe3d5909c75ac5eebc0696e3c126efa",
+  "sourcePackageBytes": 27849,
+  "bundledExtensionSha256": "3de51097ffd2d87ea971e5d336e4c0db27b98663ff5ab1556d370003f7a0a447"
+}
