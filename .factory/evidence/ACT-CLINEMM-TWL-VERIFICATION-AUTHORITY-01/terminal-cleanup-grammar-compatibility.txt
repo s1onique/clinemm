@@ -1,0 +1,89 @@
+ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 — TERMINAL CLEANUP: GRAMMAR COMPATIBILITY CONTRACT
+
+SCOPE
+  One bounded cleanup of the reserved-prefix-shaped LITERAL STRUCTURE MARKER
+  contract, plus a strengthening of the existing V10 witness. No new ACT, no
+  ledger-architecture change, no packaging, no installed-runtime qualification.
+
+1. THE QUESTION
+  Two condition shapes were checked against the PREDECESSOR parser (before
+  commit 0e92849f5) and against the CORRECTED parser (0e92849f5..df0c52aca):
+
+    structure:report.txt:exists:present.txt
+    structure:report.txt:HEAD|exists:present.txt
+
+  PREDECESSOR (permissive): BOTH were read as ONE structure predicate whose
+  MARKER TEXT is literal — the marker list was split on "|" and the remaining
+  text was never re-examined for a reserved token.
+
+  CORRECTED (df0c52aca): the compound detector treated ANY second reserved
+  token attached by a COLON as compound-shaped, so BOTH were refused as
+  malformed_machine_condition. For the FIRST shape that refusal was an
+  OVER-refusal: the marker region of a structure condition is the whole
+  remainder after the grammar's own path/marker separator, and the marker text
+  there is literal — the same reading the predecessor gave it.
+
+2. THE RECONCILED CONTRACT (implemented in machine-condition-grammar.ts)
+  PRESERVED (unambiguous legitimate operand — restored to the predecessor's
+  meaning):
+    structure:report.txt:exists:present.txt
+      One structure predicate: path "report.txt", required marker
+      "exists:present.txt" read LITERALLY. The colon is the grammar's own
+      path/marker separator, not a chain, and the marker region contains no
+      logical separator.
+
+  INTENTIONALLY RESERVED (ambiguous — refused, deliberately not given a
+  meaning):
+    structure:report.txt:HEAD|exists:present.txt
+      A "|"-separated element that begins with a reserved token is
+      INDISTINGUISHABLE from a chained second predicate — the very shape the
+      correction refuses (structure:A:M1|structure:B:M2). The "&" separator is
+      reserved in the same way.
+    exists:A:exists:B
+      The "exists:" grammar has no defined role for a second COLON, so the
+      operand is indistinguishable from exists:A chained with exists:B. The
+      predecessor's literal-path reading is deliberately NOT restored: it is
+      the same literal-composite-artifact shape the correction closed.
+
+  NO composition syntax and NO second evaluator were introduced. The grammar
+  remains ATOMIC (one machine predicate per condition) and the reserved token
+  still lives in ONE authority module, from which both the anchored prefix and
+  the unanchored token are derived.
+
+3. VERIFICATION OF THE CONTRACT (production module, direct probe)
+  false  structure:report.txt:exists:present.txt      <- preserved
+  true   structure:report.txt:HEAD|exists:present.txt  <- reserved (refused)
+  true   structure:report.txt:HEAD&exists:present.txt  <- reserved (refused)
+  true   exists:A|exists:B|exists:C                    <- refused
+  true   exists:A&exists:B                             <- refused
+  true   exists:exists:A                               <- refused
+  true   exists:A:exists:B                             <- reserved (refused)
+  false  exists:docs/structure:notes.txt               <- preserved
+  false  structure:report.txt:M1|M2                    <- preserved
+  true   structure:A:M1|exists:B                       <- refused
+  true   structure:A:M1|structure:B:M2                 <- refused
+  true   structure:exists:notes.txt                    <- refused
+  true   EXISTS:A|EXISTS:B / Exists:A | Exists:B / exists : A | exists : B
+
+4. WITNESS COVERAGE
+  task-work-ledger.verification-compound-condition.characterization01.test.ts
+    V05: a reserved-prefix-shaped LITERAL structure marker is preserved
+      -> parses to { artifact_structure, path, requiredMarkers:
+         ["exists:present.txt"] } and verifies against a real report artifact.
+    V05: a reserved-prefix-shaped marker ATTACHED BY A SEPARATOR is refused
+      -> both "|" and "&" forms parse to null and classify as
+         malformed_machine_condition.
+
+  task-work-ledger.verification-authority01.test.ts (V10 STRENGTHENED)
+    The LITERAL COMPOSITE ARTIFACT ("A|exists:B|exists:C") is now created in
+    the disposable workspace BEFORE the verification request, and every
+    INTENDED artifact (A, B, C) is asserted absent. The EXACT host observation
+    is asserted: verdict "unavailable" with a malformed-condition cause — not
+    "verified" and not "unverified". NO NEW SETTLEMENT AUTHORITY is asserted:
+    verifiedCount 0, attestedCount 0, terminal null, and the obligation still
+    listed in mandatoryOutstanding.
+
+5. SOURCE IDENTITY
+  The production change and every witness above were exercised against the
+  working tree at HEAD df0c52aca4bc863745a756c80ea0ab4d9643069e plus this
+  cleanup's own diff. The receipts in this directory bind to that source.

@@ -138,6 +138,55 @@ ownership recovery.
 
 Evidence: `.factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/`.
 
+## W7 — Bounded terminal cleanup (grammar compatibility contract)
+
+A single bounded cleanup pass reconciled the reserved-prefix-shaped **literal
+structure marker** contract, which the W2 statement had left ambiguous. The
+terminal disposition of W6 is UNCHANGED.
+
+**W7.1 The two shapes, checked against both parsers.**
+
+| Shape | Predecessor parser | Corrected parser (before this cleanup) | Now |
+| --- | --- | --- | --- |
+| `structure:report.txt:exists:present.txt` | one structure predicate, marker text literal | refused (`malformed_machine_condition`) — an OVER-refusal | **PRESERVED** — one structure predicate, marker `exists:present.txt` read literally |
+| `structure:report.txt:HEAD\|exists:present.txt` | one structure predicate, marker text literal | refused | **INTENTIONALLY RESERVED** — refused as `malformed_machine_condition` |
+
+**W7.2 The reconciled contract.** The marker region of a `structure:` condition
+is the whole remainder after the grammar's own path/marker separator, and the
+marker text there is literal. So a reserved-prefix-shaped marker is a
+legitimate operand when no logical separator attaches it, and it is
+INTENTIONALLY RESERVED (refused, not given a meaning) when a `|`/`&` separator
+attaches it — such an element is indistinguishable from a chained second
+predicate. One further ambiguous form stays reserved: `exists:A:exists:B`,
+because the `exists:` grammar gives a second colon no defined role, and the
+predecessor's literal-path reading of it is the same literal-composite-artifact
+shape this ACT closed. The grammar remains ATOMIC; no composition syntax and
+no second evaluator were introduced; the reserved token still lives in ONE
+authority module.
+
+**W7.3 V10 strengthened.** The V10 witness now creates the LITERAL COMPOSITE
+ARTIFACT in the disposable workspace BEFORE requesting verification of the
+restored malformed condition, asserts every intended artifact absent, asserts
+the EXACT host observation (`unavailable` with a malformed-condition cause, not
+`verified` and not `unverified`), and asserts the absence of new settlement
+authority (`verifiedCount` 0, `attestedCount` 0, `terminal` null, the
+obligation still in `mandatoryOutstanding`).
+
+**W7.4 Receipts.** Focused verification suites **11 files / 107 tests passed**;
+`bun run check-types` → **exit 0**; scoped `biome check` over the three touched
+files → **0 errors, 13 infos** (all pre-existing style infos in the two witness
+test files; the production module reports no finding at all). The 13 infos are
+classified truthfully in
+`.factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/terminal-cleanup-run-receipt-lint.txt`.
+No Elm gate was executed: the production change touches no Elm contract. No
+packaging and no installed-runtime qualification were performed.
+
+Evidence:
+`.factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/terminal-cleanup-grammar-compatibility.txt`,
+`…/terminal-cleanup-run-receipt-focused-suites.txt`,
+`…/terminal-cleanup-run-receipt-typecheck.txt`,
+`…/terminal-cleanup-run-receipt-lint.txt`.
+
 ## W6 — Terminal disposition
 
 **`TWL_VERIFICATION_AUTHORITY_SOURCE_QUALIFIED_LIVE_PENDING`**

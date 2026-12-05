@@ -1,0 +1,22 @@
+ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 — TERMINAL CLEANUP: FOCUSED VERIFICATION SUITES
+
+COMMAND (apps/vscode):
+  bunx vitest run --config vitest.config.ts <11 focused verification files>
+
+SCOPE: only the existing focused verification suites were run. No unrelated
+regression sweep, no packaging, no installation.
+
+ ✓ src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts (9 tests) 25ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-authority01.necessity.test.ts (1 test) 240ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts (3 tests) 1133ms
+ ✓ src/sdk/__tests__/task-work-ledger.snapshot-authority.test.ts (6 tests) 1360ms
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.legacy-settlement.correction01.test.ts (8 tests) 1416ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts (9 tests) 1717ms
+ ✓ src/sdk/__tests__/task-work-ledger.verification-admissibility01.test.ts (13 tests) 1844ms
+ ✓ src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.test.ts (23 tests) 2104ms
+ ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 2242ms
+ ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 2101ms
+ ✓ src/sdk/__tests__/task-work-ledger.failed-verification-ownership-recovery.test.ts (10 tests) 2575ms
+ Test Files  11 passed (11)
+      Tests  107 passed (107)
+   Duration  9.35s (transform 31.42s, setup 66.71s, import 2.43s, tests 16.76s, environment 1ms)

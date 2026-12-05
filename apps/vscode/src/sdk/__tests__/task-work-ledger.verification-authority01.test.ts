@@ -286,6 +286,15 @@ describe("V10/V11 — restored active-session authority", () => {
 		expect(restoredChild?.verificationCondition).toBe(COMPOUND)
 		expect(restoredChild?.state).not.toBe("verified")
 
+		// The LITERAL COMPOSITE ARTIFACT — the exact file the former permissive
+		// parser would have read as ONE path — is created in the disposable
+		// workspace BEFORE the verification request. Its presence must change
+		// NOTHING: the condition is still not machine-checkable.
+		const literalComposite = path.join(workspace, "A|exists:B|exists:C")
+		fs.writeFileSync(literalComposite, "literal composite witness")
+		// Every INTENDED artifact is still absent.
+		for (const name of ["A", "B", "C"]) expect(fs.existsSync(path.join(workspace, name))).toBe(false)
+
 		// The restored obligation CANNOT obtain a new verified receipt: the
 		// canonical classifier refuses the condition, so the host observation is
 		// `unavailable` and the item stays outstanding.
@@ -295,9 +304,20 @@ describe("V10/V11 — restored active-session authority", () => {
 			itemId: "compound",
 		})
 		expect(verification.ok).toBe(true)
+		// The EXACT host observation is asserted: `unavailable`, with the
+		// malformed-condition cause — not `verified` and not `unverified`.
+		expect(verification.verification?.verdict).toBe("unavailable")
+		expect(verification.verification?.cause).toContain("malformed machine-verification condition")
 		const after = item(restored, "compound")
 		expect(after?.state).not.toBe("verified")
 		expect(after?.receipts.every((receipt) => receipt.verdict !== "verified")).toBe(true)
+		// And NO NEW SETTLEMENT AUTHORITY: the obligation stays outstanding and
+		// the ledger's verified count does not move.
+		const projection = restored.projection()
+		expect(projection.verifiedCount).toBe(0)
+		expect(projection.attestedCount).toBe(0)
+		expect(projection.terminal).toBeNull()
+		expect(projection.mandatoryOutstanding).toContain("compound")
 
 		// And it cannot be discharged by a semantic attestation either.
 		const attested = await invokeTool(restored, {

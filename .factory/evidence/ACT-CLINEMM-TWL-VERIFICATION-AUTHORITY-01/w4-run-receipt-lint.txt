@@ -1,12 +1,12 @@
   i Forbidden non-null assertion.
-  
+
     171 │ 		fs.writeFileSync(path.join(root, "present.txt"), "x")
     172 │ 		const present = parseMachineCheckableCondition("exists:present.txt")
   > 173 │ 		expect(verifyItemContract("present", present!, deps).verdict).toBe("verified")
         │ 		                                     ^^^^^^^^
     174 │ 	})
     175 │ })
-  
+
 
 Checked 7 files in 64ms. No fixes applied.
 Found 13 infos.

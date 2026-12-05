@@ -1,0 +1,204 @@
+ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 — TERMINAL CLEANUP: SCOPED LINT
+
+COMMAND (apps/vscode):
+  bunx biome check --config-path ./biome.jsonc --no-errors-on-unmatched \
+    --files-ignore-unknown=true <3 touched files>
+
+RESULT: 0 ERRORS, 13 informational findings (infos).
+
+TRUTHFUL CLASSIFICATION OF THE 13 INFOS
+  All 13 are PRE-EXISTING style infos in the two WITNESS test files; none is in
+  the production module and none was introduced by this cleanup:
+
+  lint/suspicious/noExplicitAny — 6 occurrences, all in
+    task-work-ledger.verification-authority01.test.ts (lines 91, 275, 276, 367, 368, 373)
+    These are the file's existing helper signatures (invokeTool's Record<string,
+    unknown> return, the persisted-sidecar JSON read) and predate this cleanup.
+
+  lint/style/noNonNullAssertion — 7 occurrences, all in
+    task-work-ledger.verification-compound-condition.characterization01.test.ts
+    (lines 134, 149, 159, 162, 179, 203, 206)
+    Six are pre-existing (the V02/V05/V06 witnesses). ONE (line 179) is in the
+    NEW reserved-prefix-shaped-marker witness added by this cleanup, and it
+    follows the file's established convention: the witness asserts a parsed
+    contract is non-null, which parseMachineCheckableCondition's own return type
+    cannot express. It is an INFO, not an error, and the file's lint posture
+    is unchanged by it.
+
+  The PRODUCTION module (machine-condition-grammar.ts) reports NO finding at
+  all: no lint diagnostic and no formatting diagnostic.
+
+  ERROR-LEVEL GATE (the repository lint gate) also passes:
+    bunx biome lint --diagnostic-level=error <3 touched files>  -> no output, exit 0
+
+  VERBATIM BIOME OUTPUT
+  ---------------------------------------------
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:91:107 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    89 │ }
+    90 │
+  > 91 │ async function invokeTool(binding: TaskWorkLedgerSessionBinding, input: Record<string, unknown>): Promise<any> {
+       │                                                                                                           ^^^
+    92 │ 	const tool = buildTaskWorkLedgerTool(binding, () => true)
+    93 │ 	const raw = await tool.execute(input, {} as never)
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:275:69 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    274 │ 		const sidecar = path.join(sessionsDir, `${sessionId}.work-ledger.json`)
+  > 275 │ 		const persisted = JSON.parse(fs.readFileSync(sidecar, "utf8")) as any
+        │ 		                                                                  ^^^
+    276 │ 		const child = persisted.items.find((entry: any) => entry.itemId === "compound")
+    277 │ 		expect(child).toBeDefined()
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:276:46 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    274 │ 		const sidecar = path.join(sessionsDir, `${sessionId}.work-ledger.json`)
+    275 │ 		const persisted = JSON.parse(fs.readFileSync(sidecar, "utf8")) as any
+  > 276 │ 		const child = persisted.items.find((entry: any) => entry.itemId === "compound")
+        │ 		                                           ^^^
+    277 │ 		expect(child).toBeDefined()
+    278 │ 		child.verificationCondition = COMPOUND
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:367:69 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    365 │ 		// condition identity.
+    366 │ 		const sidecar = path.join(sessionsDir, `${sessionId}.work-ledger.json`)
+  > 367 │ 		const persisted = JSON.parse(fs.readFileSync(sidecar, "utf8")) as any
+        │ 		                                                                  ^^^
+    368 │ 		const child = persisted.items.find((entry: any) => entry.itemId === "child")
+    369 │ 		const legacyContract = { kind: "artifact_exists", path: "A|exists:B|exists:C" } as const
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:368:46 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    366 │ 		const sidecar = path.join(sessionsDir, `${sessionId}.work-ledger.json`)
+    367 │ 		const persisted = JSON.parse(fs.readFileSync(sidecar, "utf8")) as any
+  > 368 │ 		const child = persisted.items.find((entry: any) => entry.itemId === "child")
+        │ 		                                           ^^^
+    369 │ 		const legacyContract = { kind: "artifact_exists", path: "A|exists:B|exists:C" } as const
+    370 │ 		const legacyReceiptId = `host:child:artifact_exists:${contractDigest(legacyContract)}:1`
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts:373:49 lint/suspicious/noExplicitAny ━━━━━━━━━━
+
+  i Unexpected any. Specify a different type.
+
+    371 │ 		child.verificationCondition = COMPOUND
+    372 │ 		child.conditionId = `cond:${COMPOUND}`
+  > 373 │ 		child.receipts = child.receipts.map((receipt: any) => ({
+        │ 		                                              ^^^
+    374 │ 			...receipt,
+    375 │ 			receiptId: legacyReceiptId,
+
+  i any disables many type checking rules. Its use should be avoided.
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:134:37 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    132 │ 		const contract = parseMachineCheckableCondition(`exists:${pipeName}`)
+    133 │ 		expect(contract).toEqual({ kind: "artifact_exists", path: pipeName })
+  > 134 │ 		expect(verifyItemContract("pipe", contract!, deps).verdict).toBe("verified")
+        │ 		                                  ^^^^^^^^^
+    135 │ 	})
+    136 │
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:149:38 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    147 │ 		const contract = parseMachineCheckableCondition(condition)
+    148 │ 		expect(contract).toEqual({ kind: "artifact_exists", path: colonName })
+  > 149 │ 		expect(verifyItemContract("colon", contract!, deps).verdict).toBe("verified")
+        │ 		                                   ^^^^^^^^^
+    150 │ 	})
+    151 │
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:159:42 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    157 │ 		const contract = parseMachineCheckableCondition(`structure:${report}:M1|M2`)
+    158 │ 		expect(contract).toEqual({ kind: "artifact_structure", path: report, requiredMarkers: ["M1", "M2"] })
+  > 159 │ 		expect(verifyItemContract("structure", contract!, deps).verdict).toBe("verified")
+        │ 		                                       ^^^^^^^^^
+    160 │ 		// A missing marker still fails.
+    161 │ 		const missing = parseMachineCheckableCondition(`structure:${report}:M1|M3`)
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:162:50 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    160 │ 		// A missing marker still fails.
+    161 │ 		const missing = parseMachineCheckableCondition(`structure:${report}:M1|M3`)
+  > 162 │ 		expect(verifyItemContract("structure-missing", missing!, deps).verdict).toBe("unverified")
+        │ 		                                               ^^^^^^^^
+    163 │ 	})
+    164 │
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:179:39 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    177 │ 			requiredMarkers: ["exists:present.txt"],
+    178 │ 		})
+  > 179 │ 		expect(verifyItemContract("marker", contract!, deps).verdict).toBe("verified")
+        │ 		                                    ^^^^^^^^^
+    180 │ 		expect(classifyVerificationCondition(`structure:${report}:exists:present.txt`).kind).toBe("machine_checkable")
+    181 │ 	})
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:203:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    201 │ 		const missing = parseMachineCheckableCondition("exists:absent.txt")
+    202 │ 		expect(missing).toEqual({ kind: "artifact_exists", path: "absent.txt" })
+  > 203 │ 		expect(verifyItemContract("missing", missing!, deps).verdict).toBe("unverified")
+        │ 		                                     ^^^^^^^^
+    204 │ 		fs.writeFileSync(path.join(root, "present.txt"), "x")
+    205 │ 		const present = parseMachineCheckableCondition("exists:present.txt")
+
+
+src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts:206:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+
+    204 │ 		fs.writeFileSync(path.join(root, "present.txt"), "x")
+    205 │ 		const present = parseMachineCheckableCondition("exists:present.txt")
+  > 206 │ 		expect(verifyItemContract("present", present!, deps).verdict).toBe("verified")
+        │ 		                                     ^^^^^^^^
+    207 │ 	})
+    208 │ })
+
+
+Checked 3 files in 86ms. No fixes applied.
+Found 13 infos.

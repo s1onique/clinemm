@@ -162,6 +162,39 @@ describe("TWL verification condition grammar — corrected contract", () => {
 		expect(verifyItemContract("structure-missing", missing!, deps).verdict).toBe("unverified")
 	})
 
+	test("V05: a reserved-prefix-shaped LITERAL structure marker is preserved", () => {
+		const root = tempRoot()
+		const report = path.join(root, "report.txt")
+		// The marker text itself begins with a reserved token.
+		fs.writeFileSync(report, "exists:present.txt\nbody\n")
+		const deps = defaultVerificationDeps([root])
+		// The condition is a SINGLE structure predicate: the marker region is
+		// the whole remainder after the path, and the marker is read LITERALLY.
+		const contract = parseMachineCheckableCondition(`structure:${report}:exists:present.txt`)
+		expect(contract).toEqual({
+			kind: "artifact_structure",
+			path: report,
+			requiredMarkers: ["exists:present.txt"],
+		})
+		expect(verifyItemContract("marker", contract!, deps).verdict).toBe("verified")
+		expect(classifyVerificationCondition(`structure:${report}:exists:present.txt`).kind).toBe("machine_checkable")
+	})
+
+	test("V05: a reserved-prefix-shaped marker ATTACHED BY A SEPARATOR is refused", () => {
+		const root = tempRoot()
+		const report = path.join(root, "report.txt")
+		fs.writeFileSync(report, "HEAD\n")
+		// `|`-separated: the second element is INDISTINGUISHABLE from a chained
+		// second predicate, so the form is INTENTIONALLY RESERVED (refused).
+		const reserved = `structure:${report}:HEAD|exists:present.txt`
+		expect(parseMachineCheckableCondition(reserved)).toBeNull()
+		expect(classifyVerificationCondition(reserved).kind).toBe("malformed_machine_condition")
+		// The `&` separator is reserved in the same way.
+		const reservedAmp = `structure:${report}:HEAD&exists:present.txt`
+		expect(parseMachineCheckableCondition(reservedAmp)).toBeNull()
+		expect(classifyVerificationCondition(reservedAmp).kind).toBe("malformed_machine_condition")
+	})
+
 	test("V06: a normal exists predicate keeps its positive and negative outcomes", () => {
 		const root = tempRoot()
 		const deps = defaultVerificationDeps([root])

@@ -1,8 +1,3 @@
-
-
-
-
-
  ✓ src/sdk/__tests__/task-work-ledger.host-assurance-authority.test.ts (13 tests) 2282ms
      ✓ failed structure predicate cannot be disposed of by unrelated evidence  344ms
  ✓ src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts (12 tests) 2192ms
