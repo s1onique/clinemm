@@ -2106,6 +2106,32 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-COMPLETION-HELD-RESULT-PROGRESS-01 (CHRP-01):
+	 *
+	 * Is a terminal notification for `jobId` PARKED in the held queue?
+	 *
+	 * The held queue is the ONLY representation of a `held` consume-terminal
+	 * verdict (the `Policy.elm` P4 `Held` branch parks the notification and
+	 * the live marker is gone). This predicate is the discriminator that
+	 * separates a PARKED obligation (whose owner observed the terminal fact
+	 * and MUST settle it) from an obligation whose terminal verdict is
+	 * still being decided by Path A (which has not parked anything yet).
+	 *
+	 * Read-only. It never mutates the queue and never inspects a sibling's
+	 * identity.
+	 */
+	private heldTerminalResultsHasJob(jobId: string): boolean {
+		for (const list of this.heldTerminalResults.values()) {
+			for (const held of list) {
+				if (held.jobId === jobId) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+
+	/**
 	 * ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P0):
 	 *
 	 * Drop the HELD notification of a settled obligation.
@@ -4036,6 +4062,54 @@ export class BackgroundNotifyCoordinator {
 			// `command_status` for this jobId will see no held
 			// obligation and will not need the receipt.
 		}
+		// ACT-CLINEMM-COMPLETION-HELD-RESULT-PROGRESS-01 (CHRP-01):
+		//
+		// The PARKED obligation class. Path A (`consumeTerminal`) may
+		// already have consumed this job's terminal fact and PARKED it
+		// in the held queue — the `Held` verdict (`Policy.elm` P4:
+		// `remainingNotify > 0 -> Held`). In that state the LIVE
+		// notification marker is gone (it was moved to
+		// `reservedMarkers` at Path A entry), so the block above is
+		// skipped and the obligation is NOT settled — yet the owner's
+		// canonical observation of the terminal fact MUST settle it.
+		// The parked held notification, the reserved marker and the
+		// compact receipt are three representations of ONE logical
+		// obligation; leaving them behind keeps the BCB's unconsumed
+		// terminal count above zero and holds the completion forever.
+		//
+		// The repair routes the observation into the SAME single
+		// authoritative settlement path (`settleObligationCredit`), so
+		// every representation is released together and the count can
+		// reach 0.
+		//
+		// Boundedness / conservation:
+		//   - It fires ONLY for the OBSERVED jobId — never a sibling.
+		//   - It fires ONLY for a jobId that is actually PARKED in the
+		//     held queue. During Path A's in-flight decision window the
+		//     held queue has no entry for the jobId yet, so the repair
+		//     cannot settle an obligation whose terminal verdict is
+		//     still being decided (no race with the effect
+		//     interpreter's held-queue push).
+		//   - The owner-isolation guard uses the RESERVED marker's
+		//     launch-time owner triple — the same identity semantics
+		//     as the live-marker guard above.
+		//   - It does NOT release the completion barrier: the barrier
+		//     still holds while ANY owned unconsumed terminal result
+		//     remains.
+		let parkedObligationSettled = false
+		if (!marker) {
+			const reserved = this.reservedMarkers.get(input.jobId)
+			if (reserved && this.heldTerminalResultsHasJob(input.jobId)) {
+				if (reserved.sessionId !== input.sessionId || reserved.taskId !== input.taskId) {
+					return { kind: "no_marker", jobId: input.jobId }
+				}
+				this.settleObligationCredit(input.jobId)
+				if (!this.wakeEnqueuedJobIds.has(input.jobId)) {
+					this.wakeAuthoritySettledJobIds.add(input.jobId)
+				}
+				parkedObligationSettled = true
+			}
+		}
 
 		// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01 /
 		// CORRECTION02: dual-delivery arbitration.
@@ -4102,7 +4176,11 @@ export class BackgroundNotifyCoordinator {
 		//   - marker gone, wake discarded → "resolved" (semantically
 		//     the obligation IS resolved: the wake was the OTHER path's
 		//     delivery, and we just superseded it)
-		if (marker) {
+		//   - marker gone, PARKED obligation settled by this
+		//     observation → "resolved" (the owner observed the terminal
+		//     fact; the obligation is settled through the single
+		//     authoritative settlement path)
+		if (marker || parkedObligationSettled) {
 			return {
 				kind: "resolved",
 				jobId: input.jobId,
