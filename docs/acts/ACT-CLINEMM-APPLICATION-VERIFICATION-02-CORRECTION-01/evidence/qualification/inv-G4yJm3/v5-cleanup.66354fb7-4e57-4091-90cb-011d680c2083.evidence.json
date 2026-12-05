@@ -1,0 +1,55 @@
+{
+  "runId": "v5-cleanup",
+  "invocationId": "66354fb7-4e57-4091-90cb-011d680c2083",
+  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/inv-G4yJm3",
+  "subject": {
+    "entryHead": "f5f96fc0c835e97d417a08c62a8ee47152bbda23",
+    "sourceHead": "f5f96fc0c835e97d417a08c62a8ee47152bbda23",
+    "build": {
+      "extensionVersion": "4.1.26",
+      "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+      "sdkBuildSha256": "0d2cea2999890011b2a8bb60603ff227a654183a2820ccd9a1669d602b121013",
+      "missingSdkBuildEntries": []
+    }
+  },
+  "instance": {
+    "sessionId": "SESSION-VERIFY-v5-cleanup",
+    "taskId": "TASK-VERIFY-v5-cleanup",
+    "jobId": "cmd_mxajwxa9d9b0k8jc"
+  },
+  "command": {
+    "terminalState": "exited",
+    "exitCode": 0,
+    "stdout": "",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/inv-G4yJm3/workspace/pilot-artifact.txt",
+    "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+  },
+  "twl": {
+    "verdict": "verified",
+    "itemId": "pilot-artifact",
+    "ledgerRevision": 5,
+    "itemState": "verified",
+    "durable": {
+      "available": true,
+      "revision": 5,
+      "itemState": "verified",
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/inv-G4yJm3/twl-durable-snapshot.json",
+      "snapshotSha256": "d04eada899acc8c2f469ff1559e872a4f6514b9bdbd8a143bd0cc8b14c4a8c94"
+    }
+  },
+  "incident": {
+    "classification": "missing",
+    "reason": "No retained incident is available for this task."
+  },
+  "cleanup": {
+    "runOwnedRootRemoved": true,
+    "evidenceRetained": true,
+    "environmentRestored": true,
+    "cleanupErrors": []
+  },
+  "timings": {
+    "driveMs": 76,
+    "evidenceMs": 0,
+    "cleanupMs": 0
+  }
+}
