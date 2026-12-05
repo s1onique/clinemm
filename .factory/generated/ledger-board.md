@@ -146,6 +146,7 @@
 ## EPIC-CLINEMM-POST-AGI-ARCHITECTURE — Post-AGI architecture
 
 - `EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01` [task] ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility — closed
+- `EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01` [task] ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01 — experimental instrument validity and authority closure — closed
 
 ## EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING — Product config / branding
 
