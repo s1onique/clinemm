@@ -18,7 +18,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -70,14 +70,21 @@ beforeAll(async () => {
 	await StateManager.initialize(
 		createStorageContext({ clineDir: join(hostRoot, ".cline"), workspacePath: hostRoot }),
 	)
-	evidenceDir = execFileSync("mktemp", ["-d", join(tmpdir(), "clinemm-av2-cj-evidence-XXXXXX")], {
+	// `VERIFY_CLINEMM_EVIDENCE_DIR` pins the evidence destination to a durable,
+	// repository-owned location so a qualification run leaves a reviewable artifact
+	// behind; otherwise the destination is a per-suite temporary directory.
+	const pinnedEvidenceDir = process.env.VERIFY_CLINEMM_EVIDENCE_DIR
+	evidenceDir = pinnedEvidenceDir ?? execFileSync("mktemp", ["-d", join(tmpdir(), "clinemm-av2-cj-evidence-XXXXXX")], {
 		encoding: "utf8",
 	}).trim()
+	mkdirSync(evidenceDir, { recursive: true })
 })
 
 afterAll(() => {
 	rmSync(hostRoot, { recursive: true, force: true })
-	rmSync(evidenceDir, { recursive: true, force: true })
+	if (!process.env.VERIFY_CLINEMM_EVIDENCE_DIR) {
+		rmSync(evidenceDir, { recursive: true, force: true })
+	}
 })
 
 /** Run ONE connected journey with a caller-allocated invocation identity and namespace. */
