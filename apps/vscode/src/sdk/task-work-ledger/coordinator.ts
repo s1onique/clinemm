@@ -30,6 +30,7 @@ import {
 	type TWLOpenOptions,
 	type TWLOpOutcome,
 } from "./contracts"
+import type { TWLWorkItemJson } from "./elm-bridge"
 import {
 	loadTaskWorkLedgerKernel,
 	type TaskWorkLedgerKernel,
@@ -54,6 +55,13 @@ import {
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
+import {
+	countQualifyingObservations,
+	decideTwlRenewal,
+	type ProgressSensitiveRenewalPolicy,
+	resolveProgressSensitiveRenewalPolicy,
+	type TWLRenewalDecision,
+} from "./renewal-policy"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export type { TWLItemSpecInput, TWLOpenOptions, TWLOpOutcome } from "./contracts"
@@ -149,6 +157,15 @@ export class TaskWorkLedgerCoordinator {
 		private projection: TWLProjectionJson,
 		/** True when the ledger was restored from a durable snapshot. */
 		readonly restored: boolean,
+		/**
+		 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3): the EFFECTIVE
+		 * progress-sensitive renewal policy.
+		 *
+		 * It is established by the HOST when the ledger is opened and is never
+		 * a model proposal. Its DEFAULT is DISABLED, so an unmodified
+		 * deployment produces byte-identical allocation decisions.
+		 */
+		private readonly renewalPolicy: ProgressSensitiveRenewalPolicy,
 	) {}
 
 	/** Serializes operations: exactly one may be in flight at a time. */
@@ -179,6 +196,60 @@ export class TaskWorkLedgerCoordinator {
 		if (this.lastObservation.itemId !== itemId) return null
 		const { verdict, cause, receiptId } = this.lastObservation
 		return { verdict, cause, receiptId }
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W6): the LAST renewal
+	 * decision this coordinator made, and the EXACT committed outcome.
+	 *
+	 * It is bounded (one entry), in-memory and non-durable on purpose, and it
+	 * mirrors the existing `lastObservation` discipline: it is FEEDBACK about
+	 * a decision the host just made, not engineering state, so it can never
+	 * become an alternative record of what the ledger decided.
+	 *
+	 * The distinction the ACT requires is preserved exactly: `proposed` is a
+	 * decision ATTEMPT, `committed` is the OUTCOME that actually happened.
+	 */
+	private lastRenewalDecision: {
+		readonly itemId: string
+		readonly decision: string
+		readonly classification: string
+		readonly reason: string
+		readonly committed: boolean
+		readonly policyMode: string
+	} | null = null
+
+	/** The last renewal decision, or `null` when none has been made. */
+	lastRenewalDecisionFor(itemId: string): {
+		decision: string
+		classification: string
+		reason: string
+		committed: boolean
+		policyMode: string
+	} | null {
+		const record = this.lastRenewalDecision
+		if (record === null) return null
+		if (record.itemId !== itemId) return null
+		const { decision, classification, reason, committed, policyMode } = record
+		return { decision, classification, reason, committed, policyMode }
+	}
+
+	/**
+	 * The last renewal decision of ANY item, including the item identity.
+	 *
+	 * A REFUSED renewal leaves no active item behind (the quantum is still
+	 * expired), so a reader that only knew the active item would miss exactly
+	 * the decision that matters most.
+	 */
+	lastRenewalDecisionRecord(): {
+		itemId: string
+		decision: string
+		classification: string
+		reason: string
+		committed: boolean
+		policyMode: string
+	} | null {
+		return this.lastRenewalDecision
 	}
 
 	/**
@@ -266,7 +337,15 @@ export class TaskWorkLedgerCoordinator {
 			if (step.effect.kind === "refuse_transition") {
 				throw new TWLIdentityError(`kernel refused snapshot restore: ${step.effect.violation}`)
 			}
-			const restored = new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, true)
+			const restored = new TaskWorkLedgerCoordinator(
+				kernel,
+				options.store,
+				deps,
+				step.model,
+				step.projection,
+				true,
+				options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
+			)
 			// Adopting durable state establishes the engineering baseline.
 			restored.engineeringRevision = step.model.revision
 			return restored
@@ -351,7 +430,15 @@ export class TaskWorkLedgerCoordinator {
 		if (step.effect.kind === "refuse_transition") {
 			throw new TWLIdentityError(`kernel refused initialization: ${step.effect.violation}`)
 		}
-		const coordinator = new TaskWorkLedgerCoordinator(kernel, options.store, deps, step.model, step.projection, false)
+		const coordinator = new TaskWorkLedgerCoordinator(
+			kernel,
+			options.store,
+			deps,
+			step.model,
+			step.projection,
+			false,
+			options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
+		)
 		// Initialization itself is a persistence obligation.
 		const committed = coordinator.commitCandidate(step, true)
 		if (committed) {
@@ -486,7 +573,158 @@ export class TaskWorkLedgerCoordinator {
 	 * explicitly; a model proposal keeps using the token it was given.
 	 */
 	selectItem(itemId: string, options?: { readonly runtimeOwnedScheduling?: boolean }): Promise<TWLOpOutcome> {
-		return this.run({ tag: "select_item", itemId }, options?.runtimeOwnedScheduling === true)
+		const decision = this.renewalDecisionFor(itemId)
+		if (decision !== null && decision.kind === "stagnation_exhausted") {
+			this.lastRenewalDecision = {
+				itemId,
+				decision: decision.kind,
+				classification: decision.classification,
+				reason: decision.reason,
+				committed: false,
+				policyMode: "enabled",
+			}
+			return Promise.resolve({
+				kind: "refused",
+				violation: `stagnation_budget_exhausted:${itemId}`,
+				model: this.committed,
+				projection: this.projection,
+			})
+		}
+		const outcome = this.run({ tag: "select_item", itemId }, options?.runtimeOwnedScheduling === true)
+		if (decision !== null) {
+			const record = {
+				itemId,
+				decision: decision.kind,
+				classification: decision.classification,
+				reason: decision.reason,
+				policyMode: "enabled",
+			}
+			void outcome.then(
+				(result) => {
+					// A COMMITTED renewal is the outcome that actually happened;
+					// a refused kernel transition is not. The two are never
+					// conflated.
+					this.lastRenewalDecision = { ...record, committed: result.kind === "committed" }
+				},
+				() => {
+					this.lastRenewalDecision = { ...record, committed: false }
+				},
+			)
+		}
+		return outcome
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W4): the renewal gate.
+	 *
+	 * `selectItem` is the ONE choke point every same-item renewal commits
+	 * through — the model's `select` proposal AND the host's own bounded
+	 * continuation both arrive here — so this is the committed allocation
+	 * boundary the policy belongs at.
+	 *
+	 * It returns a REFUSAL only for a SAME-ITEM RENEWAL whose bounded budget
+	 * is exhausted. An ordinary allocation (a first selection, or a selection
+	 * of a different item) is never refused here: the policy governs RENEWAL,
+	 * not ownership. It never schedules, never commits, and never overrides an
+	 * earlier authoritative decision.
+	 *
+	 * A renewal is recognised by the kernel's OWN durable marker: the target
+	 * item's `renewalPending` is set when its allocation ended in an expiry,
+	 * and the kernel consumes it on the next `select_item` of that same item.
+	 * Reading the committed marker means this gate and the kernel agree on
+	 * what a renewal is — there is no second notion of "renewal".
+	 */
+	private renewalDecisionFor(itemId: string): TWLRenewalDecision | null {
+		const policy = this.renewalPolicy
+		if (!policy.enabled) return null
+		const item = this.committed.items.find((candidate) => candidate.itemId === itemId)
+		if (!item) return null
+		// NOT a renewal: the item's allocation did not end in an expiry.
+		if (item.renewalPending !== true) return null
+		const scope = this.renewalScopeOf(itemId)
+		return decideTwlRenewal(
+			{
+				committedRenewals: scope.reduce((total, member) => total + (member.renewalCount ?? 0), 0),
+				qualifyingObservations: scope.reduce((total, member) => total + countQualifyingObservations(member), 0),
+				coverage: this.renewalCoverageOf(scope),
+				ownedWait: item.pendingRequestRevision !== null,
+				externalBlocker: item.blockers.length > 0,
+			},
+			policy,
+		)
+	}
+
+	/**
+	 * The item's RECOVERY SCOPE: its ancestors, itself and its descendants.
+	 *
+	 * The kernel's own `parentItemId` IS the lineage identity, so no
+	 * obligation-equivalence oracle is introduced. Two properties follow from
+	 * using it:
+	 *
+	 *   - a decomposed obligation and its children share ONE recovery budget,
+	 *     so repeatedly creating equivalent children cannot replenish the
+	 *     aggregate budget for the same unresolved purpose;
+	 *   - a child's budget is charged against its ancestors' consumed
+	 *     renewals, so moving the same work into a fresh child does not buy
+	 *     fresh budget.
+	 *
+	 * A SIBLING is deliberately NOT in scope: it is a genuinely independent
+	 * obligation and may receive its own ordinary allocation.
+	 */
+	private renewalScopeOf(itemId: string): TWLWorkItemJson[] {
+		const items = this.committed.items
+		const byId = new Map(items.map((candidate) => [candidate.itemId, candidate]))
+		const scope = new Set<string>([itemId])
+		// DESCENDANTS: the item's own decomposition. A decomposed obligation
+		// and its children share ONE recovery budget.
+		let grew = true
+		while (grew) {
+			grew = false
+			for (const candidate of items) {
+				if (scope.has(candidate.itemId)) continue
+				const parent = candidate.parentItemId
+				if (parent !== null && parent !== undefined && scope.has(parent)) {
+					scope.add(candidate.itemId)
+					grew = true
+				}
+			}
+		}
+		// ANCESTORS: the chain above the item. A child's recovery budget is
+		// charged against its ancestors' consumed renewals, so moving the same
+		// work into a fresh child does not buy fresh budget.
+		let cursor = byId.get(itemId)?.parentItemId ?? null
+		while (cursor !== null && cursor !== undefined && !scope.has(cursor)) {
+			scope.add(cursor)
+			cursor = byId.get(cursor)?.parentItemId ?? null
+		}
+		return items.filter((candidate) => scope.has(candidate.itemId))
+	}
+
+	/**
+	 * Whether the host can OBSERVE the relevant evidence of this scope.
+	 *
+	 * An item whose authorized condition is machine-checkable has an
+	 * observation channel: the host can establish a verdict about it, so the
+	 * ABSENCE of a fresh verdict establishes the absence of progress. An item
+	 * whose condition is purely semantic has NO such channel, so the absence of
+	 * an observation establishes NOTHING and the coverage is UNKNOWN.
+	 *
+	 * Unknown coverage is not evidence of stagnation, so the existing
+	 * behaviour is preserved for such an item and the uncertainty is disclosed.
+	 *
+	 * The scope is COVERED when AT LEAST ONE member has an observation channel
+	 * and the ledger's allocation accounting is complete from initialization
+	 * (so the consumed-renewal count the budget derives from is knowable and
+	 * not a fabricated zero).
+	 */
+	private renewalCoverageOf(scope: readonly TWLWorkItemJson[]): "covered" | "unknown" {
+		if (this.committed.allocationHistoryComplete !== true) return "unknown"
+		for (const member of scope) {
+			const condition = member.verificationCondition
+			if (condition === null || condition.trim().length === 0) continue
+			if (classifyVerificationCondition(condition).kind === "machine_checkable") return "covered"
+		}
+		return "unknown"
 	}
 
 	observeProgress(itemId: string, evidenceRefs: string[], evidenceBearing: boolean): Promise<TWLOpOutcome> {

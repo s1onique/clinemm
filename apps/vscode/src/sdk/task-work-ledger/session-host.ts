@@ -544,6 +544,33 @@ export interface TWLTaskWorkLedgerRuntimeObservations {
 	 */
 	readonly ownerlessRoundObservations: number
 	/**
+	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W6): the LAST
+	 * progress-sensitive renewal decision the host made, and the EXACT
+	 * committed outcome.
+	 *
+	 * It reuses this EXISTING runtime-observation surface — no new recorder,
+	 * no new export archive, no new metrics subsystem — and it keeps the
+	 * distinctions the ACT requires apart:
+	 *
+	 *   - `policyMode` says whether the policy was even enabled;
+	 *   - `decision` and `classification` are the DECISION ATTEMPT;
+	 *   - `committed` says whether that attempt actually committed. A refused
+	 *     renewal is NOT a committed yield, stop or allocation;
+	 *   - `reason` names the exact classification that produced it.
+	 *
+	 * It is `null` when no renewal decision has been made (a session whose
+	 * policy is disabled makes none), and it is NOT durable: like the other
+	 * fields here, it covers the CURRENT BINDING's lifetime only.
+	 */
+	readonly renewalDecision: {
+		readonly itemId: string
+		readonly decision: string
+		readonly classification: string
+		readonly reason: string
+		readonly committed: boolean
+		readonly policyMode: string
+	} | null
+	/**
 	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01-CORRECTION-01 (W3).
 	 *
 	 * The SCOPE of both numbers, stated in the payload rather than only in the
@@ -567,8 +594,20 @@ export function getTaskWorkLedgerRuntimeObservations(sessionId: string): TWLTask
 	return {
 		ownerlessRounds: state.ownerlessRounds,
 		ownerlessRoundObservations: state.ownerlessRoundObservations,
+		renewalDecision: renewalDecisionForSession(sessionId),
 		window: "binding_lifetime",
 	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W6): the last renewal
+ * decision of this session, read from the COORDINATOR (the authority that
+ * made it), or `null` when none has been made.
+ */
+function renewalDecisionForSession(sessionId: string): TWLTaskWorkLedgerRuntimeObservations["renewalDecision"] {
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	return binding.coordinator.lastRenewalDecisionRecord()
 }
 
 /**
