@@ -1,0 +1,157 @@
+{
+  "act": "ACT-CLINEMM-ABORT-ORIGIN-LIVE-CAPTURE-01",
+  "section": "W2 positive live control",
+  "evidenceClass": "REAL_PROVIDER / REAL_PRODUCTION_SEAM",
+  "evidenceClassNote": "The provider transport, session orchestrator, agent runtime, observation sink, recorder, abort-cause retention, ABOC01 export projection and incident archive writer are ALL the production implementations. The VS Code GUI could not be launched on this substrate (every Electron launch path SIGSEGVs), so the control exercises the identical production code below the GUI seam. It is a positive control for OBSERVABILITY, not a reproduction of the historical spontaneous interruption.",
+  "sessionId": "abort-origin-control-1796480138683",
+  "candidateIdentity": {
+    "sourceHead": "a5e9fac275dd12c765dabfd34bac28075c2915fc",
+    "sourceHeadParent": "832855cc51770cac7c71351b92d0f274f2aaaf59",
+    "sourceVersion": "4.1.26",
+    "dogfoodVersion": "4.1.26-a5e9fac27",
+    "vsixPath": "dist/dogfood/clinemm-4.1.26-a5e9fac27.vsix",
+    "vsixBytes": 50361414,
+    "vsixSha256": "e8450a6a59bf83d0ffdfbcfcc50279b9c297438ed6ecaad6bf2c3603d0cee27c",
+    "skipTypecheck": false,
+    "elmVersion": "0.19.2",
+    "elmBinSha256": "3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "installedExtensionDir": "/tmp/act-abort-origin/probe-stage/extensions/s1onique.clinemm-4.1.26-a5e9fac27",
+    "installedDistExtensionJsSha256": "3de51097ffd2d87ea971e5d336e4c0db27b98663ff5ab1556d370003f7a0a447",
+    "requiredAncestor": "8bd1ec6eb",
+    "requiredAncestorPatchId": "87a92bb07a25beb6912cf84fd0eb1f5e5d2718f0",
+    "onBranchEquivalentCommit": "a069bdc89adb6843a7ddca7ebed68358ab5c2fc4",
+    "onBranchEquivalentPatchId": "87a92bb07a25beb6912cf84fd0eb1f5e5d2718f0",
+    "bundleMarkers": {
+      "explicit_abort_request": 2,
+      "run_abort_requested": 4,
+      "session-event-turn-complete-interrupted-resumable": 1
+    }
+  },
+  "archivePath": "/tmp/act-abort-origin/control/abort-origin-control-incident.zip",
+  "archiveBytes": 7654,
+  "archiveSha256": "d06696f45e3bfcf28540e166b3b5405fefb6a94fc719fcff3a3d30bf1d66d886",
+  "exportedMember": "evidence-model-behavior-trace.jsonl",
+  "exportedRecords": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-05T14:15:38.700Z",
+      "event": "model_request_start",
+      "evidenceBoundary": "partial_identity",
+      "sessionId": "abort-origin-control-1796480138683",
+      "runId": "run_Y-aJdn3R",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "modelRequestId": "model_request_569E8jkANelXPGSAEAEaR",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "iteration": 1,
+      "payload": {
+        "messageCount": 1,
+        "toolSchemaCount": 0,
+        "systemPromptChars": 28,
+        "requestJsonChars": 575,
+        "visibleTextChars": 89,
+        "estimatedTextTokens": 30,
+        "toolResultCount": 0,
+        "toolResultChars": 0,
+        "maxToolResultChars": 0,
+        "requestedThinking": "unset",
+        "reasoningEffortAdvertised": false
+      }
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-05T14:15:38.745Z",
+      "event": "run_abort_requested",
+      "evidenceBoundary": "partial_identity",
+      "sessionId": "abort-origin-control-1796480138683",
+      "runId": "run_Y-aJdn3R",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "modelRequestId": "model_request_569E8jkANelXPGSAEAEaR",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "iteration": 1,
+      "payload": {
+        "abortOrigin": "explicit_abort_request"
+      }
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-05T14:15:38.751Z",
+      "event": "run_terminated",
+      "evidenceBoundary": "observed",
+      "sessionId": "abort-origin-control-1796480138683",
+      "taskId": "conv_1796480138687_j1l3fwh",
+      "runId": "run_1796480138687_gpezjt",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "payload": {
+        "finishReason": "aborted",
+        "durationMs": 61,
+        "iterations": 1,
+        "status": "aborted",
+        "terminalPath": "observed_cancellation"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run_abort_requested present",
+      "ok": true,
+      "detail": "run_abort_requested"
+    },
+    {
+      "name": "abortOrigin === explicit_abort_request",
+      "ok": true,
+      "detail": "explicit_abort_request"
+    },
+    {
+      "name": "terminal record present",
+      "ok": true,
+      "detail": "aborted"
+    },
+    {
+      "name": "exported member carries abortOrigin",
+      "ok": true,
+      "detail": "explicit_abort_request"
+    },
+    {
+      "name": "exported member carries the terminal status and path",
+      "ok": true,
+      "detail": {
+        "status": "aborted",
+        "terminalPath": "observed_cancellation"
+      }
+    },
+    {
+      "name": "origin/request/terminal share one sessionId",
+      "ok": true,
+      "detail": {
+        "origin": "abort-origin-control-1796480138683",
+        "request": "abort-origin-control-1796480138683",
+        "terminal": "abort-origin-control-1796480138683"
+      }
+    },
+    {
+      "name": "origin/request share one agent runId and modelRequestId",
+      "ok": true,
+      "detail": {
+        "originRunId": "run_Y-aJdn3R",
+        "requestRunId": "run_Y-aJdn3R",
+        "originModelRequestId": "model_request_569E8jkANelXPGSAEAEaR",
+        "requestModelRequestId": "model_request_569E8jkANelXPGSAEAEaR"
+      }
+    },
+    {
+      "name": "no automatic continuation (single model_request_start)",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "candidate build identity bound to the archive",
+      "ok": true,
+      "detail": "3de51097ffd2d87ea971e5d336e4c0db27b98663ff5ab1556d370003f7a0a447"
+    }
+  ],
+  "passed": true
+}

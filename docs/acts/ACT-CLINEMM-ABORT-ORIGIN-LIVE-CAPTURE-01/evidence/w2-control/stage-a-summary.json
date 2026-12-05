@@ -1,0 +1,18 @@
+{
+  "section": "W2 stage A (live execution)",
+  "evidenceClass": "REAL_PROVIDER / REAL_PRODUCTION_SEAM",
+  "provider": {
+    "providerId": "minimax",
+    "modelId": "MiniMax-M3.1-Flash"
+  },
+  "sessionId": "abort-origin-control-1796480138683",
+  "outcome": {
+    "aborted": true
+  },
+  "recordEvents": [
+    "model_request_start",
+    "run_abort_requested",
+    "run_terminated"
+  ],
+  "recordCount": 3
+}

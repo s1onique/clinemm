@@ -1,0 +1,69 @@
+{
+  "sessionId": "abort-origin-control-1796480138683",
+  "records": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-05T14:15:38.700Z",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "event": "model_request_start",
+      "evidenceBoundary": "partial_identity",
+      "sessionId": "abort-origin-control-1796480138683",
+      "runId": "run_Y-aJdn3R",
+      "iteration": 1,
+      "modelRequestId": "model_request_569E8jkANelXPGSAEAEaR",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "payload": {
+        "messageCount": 1,
+        "toolSchemaCount": 0,
+        "systemPromptChars": 28,
+        "requestJsonChars": 575,
+        "visibleTextChars": 89,
+        "estimatedTextTokens": 30,
+        "toolResultCount": 0,
+        "toolResultChars": 0,
+        "maxToolResultChars": 0,
+        "requestedThinking": "unset",
+        "reasoningEffortAdvertised": false
+      }
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-05T14:15:38.745Z",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "event": "run_abort_requested",
+      "evidenceBoundary": "partial_identity",
+      "sessionId": "abort-origin-control-1796480138683",
+      "runId": "run_Y-aJdn3R",
+      "iteration": 1,
+      "modelRequestId": "model_request_569E8jkANelXPGSAEAEaR",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "payload": {
+        "abortOrigin": "explicit_abort_request",
+        "initiator": "agent_runtime",
+        "abortReason": "operator cancelled the request",
+        "abortErrorName": "AgentRuntimeAbortError"
+      }
+    },
+    {
+      "seq": 3,
+      "timestamp": "2026-12-05T14:15:38.751Z",
+      "traceId": "mbt_54b60fc99e1934657f175d81",
+      "event": "run_terminated",
+      "evidenceBoundary": "observed",
+      "sessionId": "abort-origin-control-1796480138683",
+      "taskId": "conv_1796480138687_j1l3fwh",
+      "runId": "run_1796480138687_gpezjt",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3.1-Flash",
+      "payload": {
+        "finishReason": "aborted",
+        "durationMs": 61,
+        "iterations": 1,
+        "status": "aborted",
+        "terminalPath": "observed_cancellation"
+      }
+    }
+  ]
+}
