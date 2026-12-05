@@ -504,6 +504,52 @@ export class MessageTranslatorState {
 	/** Whether a provider/agent error surfaced in this turn (ask:"api_req_failed" emitted) */
 	private errorSeen = false
 
+	/**
+	 * ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):
+	 * Whether this turn was INTERRUPTED by the runtime rather than YIELDED
+	 * to the operator.
+	 *
+	 * The runtime dispatches `done` with `reason: "aborted"` when a run is
+	 * interrupted (`runtime-event-adapter.ts` maps the aborted finish
+	 * status to the `"aborted"` reason). The translator's `done` case
+	 * handled `reason === "error"` and `reason === "completed"` and had NO
+	 * branch for `"aborted"`, so the INTERRUPTION classification was
+	 * DROPPED at this boundary: every field the session-event coordinator
+	 * consults (`turnComplete`, `sessionEnded`, `wasErrorSeen()`,
+	 * `wasAttemptCompletionSeen()`, `wasTerminalResponseCommittedThisTurn()`)
+	 * was IDENTICAL for an interrupted run and for a genuine user-owned
+	 * yield. The coordinator therefore could not distinguish "the agent
+	 * stopped and handed the turn over" from "the runtime abandoned the
+	 * run", and committed the USER-OWNED `awaiting_followup` phase ("Your
+	 * turn") for the latter -- a false handoff.
+	 *
+	 * This flag carries the classification to the coordinator, which owns
+	 * the phase decision. It is scoped to the whole turn exactly like
+	 * `errorSeen` / `attemptCompletionSeen`: it survives the per-iteration
+	 * `reset()` and is cleared only by `clearTurnOutcome()` at the next
+	 * user-turn boundary.
+	 */
+	private turnInterrupted = false
+
+	/**
+	 * Record whether this turn was interrupted by the runtime
+	 * (`done` reason "aborted"). Assigned per `done` event so it always
+	 * describes the current termination.
+	 */
+	setTurnInterrupted(interrupted: boolean): void {
+		this.turnInterrupted = interrupted
+	}
+
+	/**
+	 * Whether this turn was interrupted by the runtime rather than yielded
+	 * to the operator. Drives the coordinator's decision to publish the
+	 * TRUTHFUL stopped phase (`resumable`) instead of the user-owned
+	 * handoff phase (`awaiting_followup`).
+	 */
+	wasTurnInterrupted(): boolean {
+		return this.turnInterrupted
+	}
+
 	/** Mark that this turn surfaced an error */
 	setErrorSeen(): void {
 		this.errorSeen = true
@@ -716,6 +762,7 @@ export class MessageTranslatorState {
 		this.attemptCompletionSeen = false
 		this.errorSeen = false
 		this.terminalResponseCommittedThisTurn = false
+		this.turnInterrupted = false
 		this.launchedBackgroundJobIds.clear()
 	}
 }
@@ -2406,6 +2453,29 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 			// used this turn, otherwise awaiting_followup) — never from the message tail.
 			// A compaction divider still open here means the turn was aborted mid-compaction.
 			finalizeDanglingCompaction(state, messages, "cancelled")
+
+			// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01): PRESERVE the
+			// INTERRUPTION classification.
+			//
+			// The runtime dispatches `done` with `reason: "aborted"` when a
+			// run is interrupted (the adapter maps the aborted finish status
+			// to that reason). The `done` case below handled `reason ===
+			// "error"` and `reason === "completed"` and had NO branch for
+			// `"aborted"`, so the interruption was DROPPED here: the
+			// coordinator could not tell "the agent yielded to the
+			// operator" from "the runtime abandoned the run", and committed
+			// the USER-OWNED `awaiting_followup` phase ("Your turn") for
+			// the latter -- the false handoff.
+			//
+			// Recording it here is the minimal change that restores the
+			// classification at the authority that owns the phase decision.
+			// It is scoped to the turn exactly like `errorSeen`.
+			// The flag is ASSIGNED (not merely set) so it always describes
+			// THIS `done` event exactly: an interrupted turn is `true`, every
+			// other termination reason is `false`. A stale `true` left over
+			// from an earlier turn could otherwise mis-classify a genuine
+			// user-owned yield.
+			state.setTurnInterrupted(event.reason === "aborted")
 
 			// A turn can terminate with done(reason:"error") without a separate
 			// "error" event: a Hub-hosted (cloud) session forwards only the run's

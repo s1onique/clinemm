@@ -69,6 +69,25 @@ export type TurnStateWriterId =
 	| "session-event-turn-complete-awaiting-followup"
 	| "session-event-turn-complete-awaiting-followup-liveness"
 	| "session-event-turn-complete-resumable-straggler-preserve"
+	// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01): host authority for
+	// the TRUTHFUL stopped phase published when the runtime INTERRUPTED
+	// the run (agent event `done` with an aborted reason) and the turn
+	// ended WITHOUT a committed terminal response.
+	//
+	// The straggler writer
+	// (`session-event-turn-complete-resumable-straggler-preserve`) used
+	// to commit the USER-OWNED `awaiting_followup` phase for that case,
+	// which advertised "Your turn" for a run that was ABANDONED rather
+	// than yielded. `resumable` is the EXISTING production affordance
+	// for "the run was abandoned before it produced a terminal
+	// response" -- the same phase the cancel path
+	// (`controller-cancel-task`), the containment-failure hold
+	// (`session-event-turn-complete-containment-failed-resumable`) and
+	// the BCB hold (`session-event-bcb-hold-resumable`) publish. The
+	// operator keeps the Resume affordance and the task is NOT falsely
+	// handed over. NO automatic continuation is introduced and NO
+	// `completed` is fabricated.
+	| "session-event-turn-complete-interrupted-resumable"
 	// ACT-CLINEMM-P0-PREMATURE-HANDOFF-CONTAINMENT-FAILURE01
 	// (PHCF01): host authority for the RECOVERY phase published when
 	// an owned background command's process-group containment FAILED

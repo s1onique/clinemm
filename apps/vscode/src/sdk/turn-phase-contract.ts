@@ -436,6 +436,18 @@ export const TURN_PHASE_WRITER_MAP: Readonly<Record<TurnPhaseValue, readonly str
 		// (`reevaluateDeferredCompletionBarrier`) remains the ONLY
 		// writer of a terminal phase for the held obligation.
 		"session-event-bcb-hold-resumable",
+		// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01): host authority
+		// for the TRUTHFUL stopped phase published when the runtime
+		// INTERRUPTED the run (`done` with reason "aborted") and the
+		// turn ended without a committed terminal response. The
+		// straggler writer used to commit the USER-OWNED
+		// `awaiting_followup` phase for that case, advertising "Your
+		// turn" for a run that was ABANDONED rather than yielded.
+		// `resumable` is the EXISTING affordance for "the run was
+		// abandoned before it produced a terminal response" -- the same
+		// phase the cancel path, the containment-failure hold and the
+		// BCB hold publish. NO automatic continuation is introduced.
+		"session-event-turn-complete-interrupted-resumable",
 	],
 }
 

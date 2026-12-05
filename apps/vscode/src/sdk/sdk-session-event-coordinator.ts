@@ -854,6 +854,20 @@ interface DeferredContinuation {
 	readonly taskId: string | undefined
 	readonly epoch: number
 	readonly deferredAt: number
+	/**
+	 * ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):
+	 * Whether the turn that registered this deferral was INTERRUPTED by
+	 * the runtime (`done` with reason "aborted") rather than YIELDED to
+	 * the operator.
+	 *
+	 * The marker MUST carry the classification: the translator's turn-scoped
+	 * flag is cleared by `clearTurnOutcome()` at the next user-turn
+	 * boundary, which can happen before the deferred release fires. Without
+	 * it, the release path cannot distinguish an abandoned run from a
+	 * genuine handoff and commits the USER-OWNED `awaiting_followup` phase
+	 * ("Your turn") for the former.
+	 */
+	readonly interrupted: boolean
 }
 
 /**
@@ -1827,7 +1841,27 @@ export class SdkSessionEventCoordinator {
 			`[SdkController] background job terminal idle re-evaluating deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch})`,
 		)
 		this.deferredContinuation = undefined
-		this.options.setTurnPhase?.("awaiting_followup", undefined, "session-event-turn-complete-resumable-straggler-preserve")
+		if (marker.interrupted) {
+			// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01): the deferred
+			// turn was INTERRUPTED by the runtime (`done` with reason
+			// "aborted"), not yielded to the operator. The marker carries
+			// that classification because the translator's turn-scoped flag
+			// is cleared at the next user-turn boundary, which can happen
+			// before this release fires. Committing `awaiting_followup` here
+			// would hand the turn to the operator for a run that was
+			// ABANDONED -- the false "Your turn" handoff. Publish the
+			// EXISTING truthful stopped phase instead.
+			Logger.warn(
+				`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was INTERRUPTED (abandoned, not yielded); publishing resumable (not awaiting_followup)`,
+			)
+			this.options.setTurnPhase?.("resumable", undefined, "session-event-turn-complete-interrupted-resumable")
+		} else {
+			this.options.setTurnPhase?.(
+				"awaiting_followup",
+				undefined,
+				"session-event-turn-complete-resumable-straggler-preserve",
+			)
+		}
 		this.bcbHoldResumablePublished = false
 	}
 
@@ -6196,6 +6230,47 @@ export class SdkSessionEventCoordinator {
 									taskId: this.options.getTask?.()?.taskId,
 									epoch: this.options.messageTranslatorState.getMinter().epoch,
 									deferredAt: Date.now(),
+									interrupted: this.options.messageTranslatorState.wasTurnInterrupted(),
+								}
+							} else if (this.options.messageTranslatorState.wasTurnInterrupted()) {
+								// ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01 (TOC01):
+								// The runtime INTERRUPTED this run (`done` with reason
+								// "aborted") and the turn ended WITHOUT a committed
+								// terminal response. The operator never asked for the
+								// turn and the run was ABANDONED, not yielded -- so
+								// committing `awaiting_followup` ("Your turn") here is
+								// a FALSE handoff, and the task is structurally
+								// stranded: nothing owns the next step.
+								//
+								// `resumable` is the EXISTING production affordance for
+								// "the run was abandoned before it produced a terminal
+								// response" -- the same phase the cancel path, the
+								// containment-failure hold and the BCB hold publish.
+								// The operator keeps the Resume affordance and NO
+								// automatic continuation is introduced (the abort
+								// origin is NOT classified here, so authorizing a
+								// resume would be unsafe).
+								// Do NOT clobber an AUTHORITATIVE terminal phase that is
+								// already committed (PHCF01 straggler guard, the same
+								// posture the deferred-release path applies): an explicit
+								// operator cancellation commits `resumable` BEFORE the
+								// abort, and the BCB hold commits `resumable` for a
+								// completion the runtime will never deliver. In both
+								// cases the phase and its seq MUST be preserved (T-06)
+								// and this branch must write NOTHING.
+								const committedPhase = this.options.getTurnPhase?.()
+								const authoritativeTerminal =
+									committedPhase === "resumable" || committedPhase === "error" || committedPhase === "completed"
+								if (!authoritativeTerminal) {
+									Logger.warn(
+										"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
+									)
+									this.options.setTurnPhase?.(
+										"resumable",
+										undefined,
+										"session-event-turn-complete-interrupted-resumable",
+									)
+									this.bcbHoldResumablePublished = false
 								}
 							} else {
 								Logger.warn(
