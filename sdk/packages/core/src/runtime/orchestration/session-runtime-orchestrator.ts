@@ -443,6 +443,16 @@ export class SessionRuntime {
 	 * exists for API compatibility but is never fed.
 	 */
 	private readonly loopDetectionDisabled: boolean;
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01).
+	 *
+	 * The host-supplied authoritative eligibility predicate, or `undefined`
+	 * when the host supplied none. `undefined` means NOT eligible — the
+	 * detector must never invent an exemption (I11).
+	 */
+	private readonly isAuthorizedBoundedObservation:
+		| ((call: { name: string; input: unknown }) => boolean)
+		| undefined;
 	// Host-owned provider request preparation. This runs immediately
 	// before the model call so every loop iteration sees extension
 	// message builders and API-safe normalization.
@@ -726,6 +736,12 @@ export class SessionRuntime {
 				? undefined
 				: loopDetectionInput;
 		this.loopTracker = new LoopDetectionTracker(loopConfig);
+		// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): retain the
+		// host-supplied authoritative eligibility predicate. `undefined` means
+		// the host supplied none, which means NOT eligible — the detector must
+		// never invent an exemption (I11).
+		this.isAuthorizedBoundedObservation =
+			config.execution?.isAuthorizedBoundedObservation;
 	}
 
 	// -------------------------------------------------------------------
@@ -2530,6 +2546,49 @@ export class SessionRuntime {
 	private inspectLoopForToolCall(toolName: string, input: unknown): void {
 		if (this.trackerAbortInFlight || this.loopDetectionDisabled) {
 			return;
+		}
+		// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01).
+		//
+		// Separate "repeated attempts to perform an action" from "repeated
+		// attempts to learn the outcome of an action that is already authorized
+		// and executing". The latter is NOT pathological repetition, and
+		// classifying it from syntactic identity alone is the defect.
+		//
+		// The classification is AUTHORITATIVE, not syntactic: only the
+		// host-supplied predicate may grant eligibility, and only from existing
+		// job/ownership/lifecycle/deadline authorities. Tool name, model-supplied
+		// fields and prior success are never sufficient (I03).
+		//
+		// DETECTOR-STATE CONSERVATION (I10): an eligible call is NOT fed to the
+		// tracker at all, so `lastToolName`, `lastToolSignature` and
+		// `consecutiveIdenticalCount` are left exactly as they were. It neither
+		// advances nor resets ordinary counters, so inserting a legitimate
+		// observation cannot launder an ordinary repetition. No separate
+		// unbounded polling counter is introduced.
+		//
+		// FAIL CLOSED (I11): a missing predicate, a `false` result, or a throwing
+		// predicate all mean NOT eligible, so behavior is exactly incumbent.
+		//
+		// NO TOCTOU GAP (W3.1): this is a pre-dispatch classification consulted
+		// at adjudication ONLY. It does not replace authoritative execution-time
+		// ownership and lifecycle validation inside the observation operation,
+		// and it grants no permission to bypass that validation (I05/I08).
+		if (this.isAuthorizedBoundedObservation !== undefined) {
+			let eligible = false;
+			try {
+				eligible =
+					this.isAuthorizedBoundedObservation({ name: toolName, input }) ===
+					true;
+			} catch {
+				// A failing authority probe must never grant eligibility.
+				eligible = false;
+			}
+			if (eligible) {
+				// No verdict is computed for an eligible observation, so none is
+				// observed: the observation sink is never given a fabricated
+				// verdict.
+				return;
+			}
 		}
 		const verdict = this.loopTracker.inspect({ name: toolName, input });
 		// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: report the PRODUCTION loop

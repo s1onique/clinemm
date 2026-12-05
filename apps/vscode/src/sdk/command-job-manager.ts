@@ -3638,6 +3638,79 @@ export class CommandJobManager {
 	}
 
 	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01).
+	 *
+	 * The SINGLE authoritative answer to "is this jobId an authorized, bounded
+	 * observation target for the given owner session?".
+	 *
+	 * WHY THIS IS A NARROW SYNCHRONOUS READ
+	 * -------------------------------------
+	 * The loop adjudicator consults eligibility synchronously at the
+	 * `tool-started` boundary, so the authority must be synchronous, allocation
+	 * free and I/O free — the same discipline `isJobActive` already follows.
+	 *
+	 * It reuses the EXISTING lifecycle authority fields (`active` map,
+	 * `job.state`, `job.ownerSessionId`, `job.deadlineAtMs`). No parallel
+	 * registry, no second source of truth, no new persistent state.
+	 *
+	 * IT GRANTS LOOP-TREATMENT ONLY
+	 * -----------------------------
+	 * Eligibility never extends a command deadline, an observation deadline, a
+	 * maximum execution duration, an existing resource limit, explicit
+	 * cancellation, or existing TWL enforcement. Execution-time ownership and
+	 * lifecycle validation inside `command_status` remains authoritative and
+	 * unchanged, so no time-of-check/time-of-use authorization gap is created.
+	 *
+	 * EVERY PREDICATE FAILS CLOSED
+	 * ----------------------------
+	 * An unknown, evicted, reclaimed, terminal, foreign-owned or
+	 * past-deadline job is NOT eligible. Absent authority must never produce an
+	 * exemption.
+	 *
+	 * TERMINAL TRANSITION IS CONSERVED WITHOUT SPECIAL TREATMENT
+	 * ---------------------------------------------------------
+	 * Only a genuinely `running` job is eligible. When the job becomes terminal
+	 * between observations, the terminal observation is NOT eligible and is
+	 * adjudicated ordinarily. The agent still obtains its legitimate terminal
+	 * result because eligible polls never advance the ordinary counter, so the
+	 * terminal observation starts from the incumbent base rather than from an
+	 * inflated count. Repeated already-consumed terminal observations therefore
+	 * accumulate normally and retain incumbent escalation — no unlimited
+	 * continuation privilege.
+	 *
+	 * @param jobId the job identifier supplied by the observation call
+	 * @param ownerSessionId the ACTIVE session identity; ownership must match
+	 * @returns true only for a live, owned, in-budget, genuinely running job
+	 */
+	isAuthorizedBoundedObservationTarget(jobId: string, ownerSessionId: string | undefined): boolean {
+		if (typeof jobId !== "string" || jobId.length === 0) {
+			return false
+		}
+		// Unknown / evicted / reclaimed: no job in the authoritative active map.
+		const job = this.active.get(jobId)
+		if (!job) {
+			return false
+		}
+		// Legitimate observable lifecycle state: only a genuinely running job.
+		if (job.state !== "running") {
+			return false
+		}
+		// Authorized ownership: the launch-time owner must match the caller.
+		// An absent caller identity can never authorize an observation.
+		if (typeof ownerSessionId !== "string" || ownerSessionId.length === 0) {
+			return false
+		}
+		if (job.ownerSessionId !== ownerSessionId) {
+			return false
+		}
+		// Applicable deadline/budget validity: an expired job is not observable.
+		if (!(job.deadlineAtMs - Date.now() > 0)) {
+			return false
+		}
+		return true
+	}
+
+	/**
 	 * Cancel a running job. Idempotent: re-cancelling a terminal or
 	 * already-cancelled job is a no-op.
 	 *

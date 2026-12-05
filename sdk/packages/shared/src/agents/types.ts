@@ -329,6 +329,55 @@ export interface AgentExecutionConfig {
 	 * The CLI enables this by default with `{ softThreshold: 3, hardThreshold: 5 }`.
 	 */
 	loopDetection?: false | Partial<LoopDetectionConfig>;
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01).
+	 *
+	 * Host-supplied AUTHORITATIVE predicate that decides whether a tool call is
+	 * an authorized, bounded observation of an already-executing background job
+	 * rather than an ordinary repeated attempt to perform an action.
+	 *
+	 * WHY THIS IS HOST-SUPPLIED
+	 * -------------------------
+	 * The job lifecycle authority (`CommandJobManager`) lives in the host, not
+	 * in this package. The loop detector therefore cannot consult job authority
+	 * directly across the package boundary, and it must never invent eligibility
+	 * itself (I11).
+	 *
+	 * THE PREDICATE MUST BE AUTHORITY-DERIVED
+	 * ---------------------------------------
+	 * It may return `true` ONLY when the runtime can establish, from existing
+	 * authorities: recognized observation operation AND authoritative job
+	 * identity AND authorized ownership AND legitimate observable lifecycle
+	 * state AND applicable deadline/budget validity AND no applicable
+	 * cancellation or terminal prohibition.
+	 *
+	 * Insufficient (and therefore prohibited) bases: tool name alone;
+	 * model-generated descriptions; a model-supplied `status: running` field;
+	 * arbitrary strings resembling job IDs; words such as `wait`/`poll`/
+	 * `observe`; prior successful tool execution; the model's stated intention.
+	 *
+	 * SEMANTICS WHEN ELIGIBLE
+	 * -----------------------
+	 * An eligible call is NOT fed to the ordinary loop tracker at all, so
+	 * detector state (`lastToolName`, `lastToolSignature`,
+	 * `consecutiveIdenticalCount`) is left exactly as it was. It neither
+	 * advances nor resets ordinary counters, so inserting a legitimate
+	 * observation cannot launder an ordinary repetition (I10).
+	 *
+	 * This grants loop-treatment ONLY. It never extends a command deadline, an
+	 * observation deadline, a maximum execution duration, an existing resource
+	 * limit, explicit cancellation, or existing TWL enforcement (I05/I08/I09).
+	 * It is consulted at adjudication only and does NOT replace authoritative
+	 * execution-time ownership and lifecycle validation, so it introduces no
+	 * time-of-check/time-of-use authorization gap.
+	 *
+	 * Omitted, or returning `false` / throwing, means NOT eligible: behavior is
+	 * exactly incumbent (fail closed).
+	 */
+	isAuthorizedBoundedObservation?: (call: {
+		name: string;
+		input: unknown;
+	}) => boolean;
 }
 
 // =============================================================================

@@ -469,6 +469,41 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// but a stray whitespace from an older session payload would silently
 			// collapse to the static fallback path. Empty string falls through.
 			const sessionIdForMcp = inputWithRemoteConfig.config.sessionId?.trim()
+			// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01).
+			//
+			// Supply the AUTHORITATIVE eligibility predicate to the loop
+			// adjudicator. Without this the core-side repair is inert: absent
+			// authority must never produce an exemption (I11), so the runtime
+			// would keep the incumbent behavior and the incident would persist.
+			//
+			// The predicate is authority-derived, not syntactic. The tool-name
+			// check is NECESSARY but never SUFFICIENT — every real predicate is
+			// answered by `CommandJobManager`, which owns job identity, the
+			// launch-time owner, the observable lifecycle state and the
+			// deadline. An unknown / evicted / terminal / foreign-owned /
+			// past-deadline job fails closed.
+			//
+			// This grants loop-treatment ONLY. It does not extend any deadline
+			// or budget, and it does not replace execution-time validation
+			// inside `command_status`.
+			const aol01ObservationEligibility = {
+				isAuthorizedBoundedObservation: (call: { name: string; input: unknown }): boolean => {
+					if (call.name !== "command_status") {
+						return false
+					}
+					const observationInput = call.input
+					if (typeof observationInput !== "object" || observationInput === null) {
+						return false
+					}
+					const observedJobId = (observationInput as { jobId?: unknown }).jobId
+					if (typeof observedJobId !== "string" || observedJobId.length === 0) {
+						return false
+					}
+					// An absent session identity can never authorize an
+					// observation; the manager fails closed on it.
+					return commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionIdForMcp)
+				},
+			}
 			// ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 (W2/A1):
 			// attach the work ledger at the AUTHORITATIVE identity boundary —
 			// after the runtime allocated the session id, before autonomous
@@ -615,6 +650,19 @@ export class VscodeSessionHost implements SdkSessionHost {
 				...inputWithRemoteConfig.config,
 				telemetry: inputWithRemoteConfig.config.telemetry ?? options.telemetry,
 				extraTools: [...(inputWithRemoteConfig.config.extraTools ?? []), ...extraTools],
+				// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01):
+				// attach the authoritative eligibility predicate to the
+				// EXISTING `execution` block, preserving any incumbent
+				// execution settings (notably `loopDetection`) unchanged.
+				//
+				// No threshold is altered here and no detector is disabled: the
+				// incumbent `loopDetection` config passes through verbatim, and
+				// the predicate only decides whether a call is an authorized
+				// bounded observation rather than an ordinary repeated action.
+				execution: {
+					...inputWithRemoteConfig.config.execution,
+					...aol01ObservationEligibility,
+				},
 				// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: attach the read-only
 				// model behavior observation sink. The SDK reports its
 				// real model-request / tool / loop / compaction boundaries
