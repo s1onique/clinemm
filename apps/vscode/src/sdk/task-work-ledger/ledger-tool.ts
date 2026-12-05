@@ -1037,6 +1037,28 @@ function refusalGuidance(
 		// separator out loud. It deliberately does NOT suggest dropping the
 		// machine-condition prefix: doing so would trade a host-verification
 		// obligation for an attestable one, which is the defect this ACT repairs.
+		case "stagnation_budget_exhausted": {
+			// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3.6): the ONE
+			// concise, actionable model-facing intervention at the
+			// strategy-recovery boundary.
+			//
+			// It states only OBSERVABLE FACTS: this item's execution strategy
+			// exhausted its bounded progress budget, and the obligation REMAINS
+			// OUTSTANDING (nothing was withdrawn, completed or abandoned). It
+			// never asserts that progress was made, never claims the work is
+			// finished, and never impersonates the user.
+			return {
+				currentItem: active,
+				nextStep:
+					`The execution strategy for "${subject}" has exhausted its bounded progress budget. ` +
+					`The item was returned to the parent as UNFINISHED work and remains outstanding: ` +
+					"expiry is not completion, not abandonment and not cancellation, and no scope was withdrawn. " +
+					"Do not repeat the preceding strategy. Use the existing evidence to select the smallest unresolved " +
+					"discriminator, execute one bounded experiment, or decompose the obligation into independently " +
+					"verifiable work. If an external prerequisite prevents progress, report the actual blocker " +
+					"instead of renewing the same investigation.",
+			}
+		}
 		case "malformed_machine_verification_condition": {
 			const malformed = extra?.malformedConditions ?? []
 			const listed = malformed

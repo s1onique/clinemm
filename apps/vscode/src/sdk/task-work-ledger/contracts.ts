@@ -9,6 +9,7 @@
 
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
+import type { ProgressSensitiveRenewalPolicy } from "./renewal-policy"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export const TWL_ASSURANCE_HOST_VERIFICATION = "host_verification"
@@ -52,6 +53,15 @@ export interface TWLOpenOptions {
 	readonly kernelPath?: string
 	readonly store: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
+	/**
+	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3): the EFFECTIVE
+	 * progress-sensitive renewal policy.
+	 *
+	 * Omitted means "resolve the experimental default", which is DISABLED.
+	 * The policy is a HOST-established experimental parameter, never a model
+	 * proposal: the model cannot grant itself renewal budget.
+	 */
+	readonly renewalPolicy?: ProgressSensitiveRenewalPolicy
 }
 
 export type TWLOpOutcome =
