@@ -69,6 +69,28 @@ export const OBSERVATION_CAPACITY_UNAVAILABLE_REASON =
 	"no live observation-capacity coordinator was available at the capture boundary, so the capacity and recovery state was not observed"
 
 /**
+ * The truthful reason published when the diagnostic was NOT CAPTURED
+ * for this incident at all.
+ *
+ * ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the two facts are DIFFERENT
+ * and are never conflated:
+ *
+ *   - "no live coordinator was available at the capture boundary" is a
+ *     statement about the CAPTURE MOMENT: the acquisition was
+ *     attempted and it observed no coordinator; and
+ *   - "the diagnostic was not captured" is a statement about the
+ *     INCIDENT: the acquisition never happened for it, so the
+ *     coordinator's presence at that moment was never observed.
+ *
+ * A HISTORICAL incident that predates the canonical capacity
+ * acquisition belongs to the second class. Reporting the first class
+ * for it would claim that the coordinator was ABSENT when the
+ * historical incident was captured — a claim nothing observed.
+ */
+export const OBSERVATION_CAPACITY_NOT_CAPTURED_REASON =
+	"the observation-capacity diagnostic was not captured for this incident, so the capacity and recovery state was never observed for it"
+
+/**
  * Capture the observation-capacity diagnostic ONCE, at the capture
  * boundary.
  *

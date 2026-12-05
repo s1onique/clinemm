@@ -101,6 +101,33 @@ function subscribe(listener: () => void): () => void {
 	}
 }
 
+/**
+ * Evict the oldest entries until the store is bounded again.
+ *
+ * ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE DISCLOSURE STATE IS
+ * EVICTED WITH ITS ACKNOWLEDGEMENT.
+ *
+ * The disclosure-open state is TRANSIENT PRESENTATION STATE for ONE
+ * acknowledgement. When that acknowledgement is evicted, its disclosure
+ * state must go with it: a disclosure that survives its subject is
+ * presentation state with no subject — an unbounded leak that also
+ * re-opens a panel for a capture the operator can no longer see.
+ *
+ * THE PENDING-REQUEST POLICY
+ * --------------------------
+ *
+ * A PENDING request is evicted on exactly the same terms as a settled
+ * one: oldest-first, by the same bound, with no special exemption. A
+ * pending entry is the oldest presentation state the store holds, and
+ * exempting it would let the bound be exceeded by requests alone.
+ *
+ * The consequence is stated, not hidden: an evicted pending request
+ * LOSES ITS PRESENTATION. Its late response is then IGNORED (the entry
+ * no longer carries its request identity), so the operator is not shown
+ * an acknowledgement for a capture whose presentation was evicted. The
+ * HOST remains the authority on what was captured — the webview only
+ * stops presenting an entry it no longer holds.
+ */
 function evictIfNeeded(): void {
 	while (store.entries.size > MAX_ENTRIES) {
 		let oldestKey: string | undefined
@@ -115,6 +142,10 @@ function evictIfNeeded(): void {
 			return
 		}
 		store.entries.delete(oldestKey)
+		// The disclosure state goes with the acknowledgement it belongs
+		// to. The presentation memory therefore stays BOUNDED by the
+		// same bound as the acknowledgements themselves.
+		store.disclosureOpen.delete(oldestKey)
 	}
 }
 
@@ -177,6 +208,16 @@ export function settleIncidentCapture(
 	if (!current || current.requestId !== requestId) {
 		return
 	}
+	// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): the FIRST settlement of a
+	// request wins.
+	//
+	// A request settles ONCE. A second settle for the same request id —
+	// for example an error escaping the success path after the response
+	// was already recorded — must never rewrite the outcome the operator
+	// was already shown.
+	if (current.state === "settled") {
+		return
+	}
 	store.entries.set(taskId, {
 		...current,
 		state: "settled",
@@ -207,6 +248,20 @@ export function isIncidentCaptureDisclosureOpen(taskId: string | undefined): boo
  *
  * This is TRANSIENT PRESENTATION STATE: it is never persisted, and it
  * never triggers a capture.
+ *
+ * ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE DISCLOSURE STATE IS
+ * BOUNDED BY THE ACKNOWLEDGEMENTS IT BELONGS TO.
+ *
+ * The disclosure state exists FOR ONE acknowledgement. Opening it for
+ * a task that holds no acknowledgement would be presentation state
+ * with no subject — and, because such an entry has no acknowledgement
+ * to be evicted WITH, it would never be reclaimed. The disclosure set
+ * would then grow without bound.
+ *
+ * So the disclosure set is a SUBSET of the acknowledgement keys: it is
+ * bounded by `MAX_ENTRIES`, exactly like the acknowledgements
+ * themselves, and every disclosure entry is reclaimed together with
+ * its acknowledgement (see `evictIfNeeded`).
  */
 export function setIncidentCaptureDisclosureOpen(taskId: string, open: boolean): void {
 	const changed = open ? !store.disclosureOpen.has(taskId) : store.disclosureOpen.has(taskId)
@@ -214,6 +269,10 @@ export function setIncidentCaptureDisclosureOpen(taskId: string, open: boolean):
 		return
 	}
 	if (open) {
+		// There is no subject to disclose without an acknowledgement.
+		if (!store.entries.has(taskId)) {
+			return
+		}
 		store.disclosureOpen.add(taskId)
 	} else {
 		store.disclosureOpen.delete(taskId)

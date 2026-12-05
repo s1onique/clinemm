@@ -478,7 +478,36 @@ export interface IncidentGapAcknowledgement {
 function renderGapLine(gap: IncidentGap): string {
 	const reason = gap.reason && gap.reason.length > 0 ? gap.reason : "unknown"
 	const loss = gap.recordLoss ? "record loss established" : "no record loss established"
-	return `${gap.sourceId}: ${gap.availability}; identity scope ${gap.identityScope}; ${gap.selectedRecordCount} of ${gap.recordCount} retained records; reason: ${reason}; ${loss}.`
+	// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE RING-GLOBAL EVICTION IS
+	// EXPOSED IN THE OPERATOR'S OWN EXPLANATION.
+	//
+	// The four retention states are now DISTINGUISHABLE in the text the
+	// operator reads:
+	//
+	//   - no records were RETAINED          -> "no_records";
+	//   - records were retained, none of them
+	//     belongs to this subject           -> "no_matching_records";
+	//   - the recorder HAS evicted records   -> the eviction clause; and
+	//   - the SUBJECT-SPECIFIC loss          -> explicitly UNKNOWN,
+	//     because an evicted record's identity is gone.
+	//
+	// The eviction count is RING-GLOBAL. It never establishes that this
+	// subject lost a record, and it never claims that the subject
+	// produced none.
+	const eviction =
+		gap.evictedRecordCount !== undefined && gap.evictedRecordCount > 0
+			? ` the recorder has evicted ${gap.evictedRecordCount} record(s) (ring-global; whether any belonged to this subject is unknown, so no subject-specific loss is established);`
+			: ""
+	// ZERO RETAINED RECORDS NEVER CLAIMS ZERO EMITTED EVENTS.
+	//
+	// The retained count describes what the ring still holds. It says
+	// nothing about what the subject ever produced, so the line states
+	// that explicitly instead of letting a reader infer it.
+	const zeroRetained =
+		gap.recordCount === 0 && gap.selectedRecordCount === 0
+			? " zero retained records does not establish that no record was emitted;"
+			: ""
+	return `${gap.sourceId}: ${gap.availability}; identity scope ${gap.identityScope}; ${gap.selectedRecordCount} of ${gap.recordCount} retained records; reason: ${reason};${eviction}${zeroRetained} ${loss}.`
 }
 
 /**

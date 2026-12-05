@@ -250,7 +250,11 @@ import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./mod
 // export can never attach a newer coordinator state to an older
 // incident. A capture that carries no capacity evidence yields an
 // EXPLICIT unavailability, never a silent absence.
-import { OBSERVATION_CAPACITY_UNAVAILABLE_REASON, type ObservationCapacityCaptureResult } from "./observation-capacity-capture"
+import {
+	OBSERVATION_CAPACITY_NOT_CAPTURED_REASON,
+	OBSERVATION_CAPACITY_UNAVAILABLE_REASON,
+	type ObservationCapacityCaptureResult,
+} from "./observation-capacity-capture"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
 import type { TwlAllocationCaptureResult } from "./task-work-ledger/allocation-evidence"
@@ -1224,6 +1228,17 @@ const CANONICAL_SOURCE_CATALOGUE: readonly {
 	// partial seal never acquired it, so its historical evidence REMAINS
 	// UNAVAILABLE and is never reconstructed from a live ledger.
 	{ sourceId: TWL_ALLOCATION_TEVIDENCE_SOURCE_ID, memberPath: TWL_ALLOCATION_TEVIDENCE_MEMBER },
+	// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the observation-capacity
+	// diagnostic. A legacy partial seal never acquired it, so its
+	// historical capacity state REMAINS UNAVAILABLE and is never
+	// reconstructed from a live coordinator.
+	//
+	// The catalogue entry matters for CONSERVATION: without it the
+	// legacy path would name NO capacity source at all, so the archive's
+	// `evidence-index.json` would silently omit a source whose member
+	// the archive still writes. The source is named with an explicit
+	// unavailability instead.
+	{ sourceId: OBSERVATION_CAPACITY_SOURCE_ID, memberPath: OBSERVATION_CAPACITY_MEMBER },
 ]
 
 /**
@@ -1893,15 +1908,31 @@ function collectLiveEvidenceInventory(
 				excludedCount: 0,
 				identityScope: "HOST_SCOPED",
 				acquiredAt,
-				reason: "the observation-capacity diagnostic carries runtime-wide capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
+				reason: "the observation-capacity diagnostic carries the live observation-capacity coordinator's own capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
 				memberPath: OBSERVATION_CAPACITY_MEMBER,
 			}),
 		)
 	} else {
-		// ACT-CLINEMM-TEL-05 (W5.2): the LIVE coordinator only. There
-		// is NO historical latest-snapshot fallback and NO foreign
-		// coordinator substitution: when no live coordinator exists the
-		// state is EXPLICITLY unavailable, never a stale value.
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): THE TWO ABSENCES ARE
+		// DISTINCT.
+		//
+		//   - an explicit CAPTURED ABSENCE means the acquisition was
+		//     attempted at the capture boundary and it observed no live
+		//     coordinator; and
+		//   - NO CAPTURE AT ALL means the acquisition never happened for
+		//     this incident (a HISTORICAL incident predating the
+		//     canonical capacity acquisition).
+		//
+		// The pre-correction code reported the SECOND class with the
+		// FIRST class's reason, which claimed that the coordinator was
+		// ABSENT when the historical incident was captured — a claim
+		// nothing observed. The two are now stated separately, and
+		// neither ever claims the capacity was ZERO.
+		//
+		// There is NO historical latest-snapshot fallback and NO foreign
+		// coordinator substitution: when no live coordinator existed at
+		// the capture boundary, the state is EXPLICITLY unavailable,
+		// never a stale value.
 		entries.push({
 			sourceId: OBSERVATION_CAPACITY_SOURCE_ID,
 			armed: false,
@@ -1913,7 +1944,11 @@ function collectLiveEvidenceInventory(
 			selectedRecordCount: 0,
 			excludedRecordCount: 0,
 			loss: false,
-			reason: OBSERVATION_CAPACITY_UNAVAILABLE_REASON,
+			reason:
+				capacityCapture?.absence?.reason ??
+				(capacityCapture === undefined
+					? OBSERVATION_CAPACITY_NOT_CAPTURED_REASON
+					: OBSERVATION_CAPACITY_UNAVAILABLE_REASON),
 			memberPath: OBSERVATION_CAPACITY_MEMBER,
 		})
 	}

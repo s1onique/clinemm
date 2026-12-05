@@ -66,6 +66,7 @@ import {
 	isSubjectScopedOmission,
 } from "@/sdk/incident-gap-report"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
+import { createTaskProxy } from "@/sdk/task-proxy"
 
 vi.mock("@shared/services/Logger", () => ({
 	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
@@ -230,10 +231,12 @@ describe("TEL-05 E03-E04 — the selection never crosses an identity boundary", 
 // E05 / E06 / E07 — the retention boundary is observable and never fabricated
 // ===========================================================================
 describe("TEL-05 E05-E07 — the retention boundary is distinguishable", () => {
-	it("E05 matching records that CROSS the retention limit are evicted, and the eviction is observable", () => {
-		setBackgroundJobLivenessAuthorityCaptureBufferSize(4)
+	it("E05 matching records that CROSS the PRODUCTION retention limit are evicted, and the eviction is observable", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): the ACTUAL PRODUCTION
+		// boundary, not a shrunken test seam. The liveness ring holds 256
+		// records in production, so the boundary is exercised at 256.
 		seedLiveness(SESSION_A, TASK_A, "job-a")
-		for (let i = 0; i < 8; i++) {
+		for (let i = 0; i < 300; i++) {
 			seedLiveness(SESSION_B, TASK_B, `job-b-${i}`)
 		}
 		// The subject's OWN record was evicted by the later foreign ones.
@@ -243,15 +246,33 @@ describe("TEL-05 E05-E07 — the retention boundary is distinguishable", () => {
 		// The eviction is PUBLISHED, so the reader knows the absence is
 		// not a proof that no record was ever produced.
 		expect(entry?.evictedRecordCount).toBeGreaterThan(0)
+
+		// The HOST-GENERATED GAP EXPLANATION exposes the ring-global
+		// eviction, so the operator reads it too.
+		const captured = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 3 },
+			persist: async () => ({ succeeded: true, bytes: 2048 }),
+		})
+		const incident = captured.incident
+		if (!incident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		const acknowledgement = buildIncidentGapAcknowledgement(incident, { bytes: 2048 })
+		expect(acknowledgement.text).toContain("ring-global")
+		expect(acknowledgement.text).toContain("evicted")
+		// The SUBJECT-SPECIFIC loss stays UNKNOWN: the explanation never
+		// claims that this subject lost a record.
+		expect(acknowledgement.text).not.toContain("subject-specific loss established")
 	})
 
-	it("E06 a saturated store of FOREIGN records fabricates NO task-specific loss", () => {
-		setBackgroundJobLivenessAuthorityCaptureBufferSize(4)
-		for (let i = 0; i < 8; i++) {
+	it("E06 a saturated store of FOREIGN records fabricates NO task-specific loss", async () => {
+		// The ACTUAL PRODUCTION boundary: the ring holds 256 records.
+		for (let i = 0; i < 300; i++) {
 			seedLiveness(SESSION_B, TASK_B, `job-b-${i}`)
 		}
 		const entry = entryOf(TASK_A, SESSION_A, "background_job_liveness_authority")
-		expect(entry?.recordCount).toBe(4)
+		expect(entry?.recordCount).toBe(256)
 		expect(entry?.selectedRecordCount).toBe(0)
 		// NO loss is established: the eviction is not attributable to
 		// this subject.
@@ -288,6 +309,69 @@ describe("TEL-05 E05-E07 — the retention boundary is distinguishable", () => {
 		const entry = entryOf(TASK_A, SESSION_A, "background_owner_correlation")
 		expect(entry?.evictedRecordCount).toBeGreaterThan(0)
 		expect(entry?.loss).toBe(false)
+	})
+
+	it("E07 the recorder RESET semantics are CONSISTENT across the two rings", () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE TEST-ONLY RESET
+		// IS CONSISTENT.
+		//
+		// The eviction counter is part of the ring's observable state: it
+		// is what separates a legitimate absence from an unknown one. A
+		// reset that cleared the records but LEFT the counter behind
+		// would make a freshly cleared ring report evictions that never
+		// happened, and would let one test's evictions leak into the
+		// next one's report.
+		//
+		// Both rings must therefore behave IDENTICALLY: a clear() drops
+		// the records AND the counter.
+		//
+		// The rings are shrunk FIRST (while they are empty, so the
+		// truncation drops nothing) so that the PRODUCTION boundary is
+		// actually crossed by the seeding below.
+		setBackgroundJobLivenessAuthorityCaptureBufferSize(2)
+		setBackgroundOwnerCorrelationCaptureBufferSize(2)
+		for (let i = 0; i < 6; i++) {
+			seedLiveness(SESSION_B, TASK_B, `job-b-${i}`)
+		}
+		for (let i = 0; i < 6; i++) {
+			seedOwnerCorrelation(TASK_B, SESSION_B)
+		}
+		expect(getBackgroundJobLivenessAuthorityRingEvictedRecordCount()).toBeGreaterThan(0)
+		expect(getBackgroundOwnerCorrelationRingEvictedRecordCount()).toBeGreaterThan(0)
+
+		clearBackgroundJobLivenessAuthorityCaptureRecords()
+		clearBackgroundOwnerCorrelationCaptureRecords()
+
+		// Both counters are ZERO after the reset...
+		expect(getBackgroundJobLivenessAuthorityRingEvictedRecordCount()).toBe(0)
+		expect(getBackgroundOwnerCorrelationRingEvictedRecordCount()).toBe(0)
+		// ...and the published inventory agrees: no eviction is claimed
+		// for a freshly cleared ring.
+		const liveness = entryOf(TASK_A, SESSION_A, "background_job_liveness_authority")
+		const correlation = entryOf(TASK_A, SESSION_A, "background_owner_correlation")
+		expect(liveness?.evictedRecordCount).toBe(0)
+		expect(correlation?.evictedRecordCount).toBe(0)
+		// The absence is a LEGITIMATE one, not an unknown one.
+		expect(liveness?.reason).toBe("no_records")
+		expect(liveness?.loss).toBe(false)
+	})
+
+	it("E07 SHRINKING a ring is an ACCOUNTED eviction, not a silent drop", () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): a truncation DROPS
+		// records, so it must be counted as an eviction. An unaccounted
+		// drop would leave a legitimate absence indistinguishable from
+		// an unknown one.
+		seedLiveness(SESSION_B, TASK_B, "job-b-0")
+		seedLiveness(SESSION_B, TASK_B, "job-b-1")
+		seedLiveness(SESSION_B, TASK_B, "job-b-2")
+		expect(getBackgroundJobLivenessAuthorityRingEvictedRecordCount()).toBe(0)
+
+		// Shrink the ring below the retained count: one record is dropped.
+		setBackgroundJobLivenessAuthorityCaptureBufferSize(2)
+		expect(getBackgroundJobLivenessAuthorityRingEvictedRecordCount()).toBe(1)
+		const entry = entryOf(TASK_A, SESSION_A, "background_job_liveness_authority")
+		expect(entry?.recordCount).toBe(2)
+		expect(entry?.evictedRecordCount).toBe(1)
 	})
 })
 
@@ -372,6 +456,127 @@ describe("TEL-05 E10 — the acknowledgement agrees with the canonical inventory
 		}
 		expect(coverage.recordLoss.established).toBe(false)
 		expect(coverage.recordLoss.unclassified).toBe(false)
+	})
+
+	it("E11 the FOUR retention states are distinguishable in the host explanation", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): the operator's own
+		// explanation must distinguish FOUR states that are genuinely
+		// different facts:
+		//
+		//   1. NO RETAINED RECORDS          - the recorder holds nothing;
+		//   2. NO MATCHING RETAINED RECORDS - it holds records, but none
+		//                                    belongs to this subject;
+		//   3. GLOBAL RECORDER EVICTION     - the ring HAS dropped
+		//                                    records (ring-global);
+		//   4. UNKNOWN SUBJECT-SPECIFIC LOSS- whether any dropped record
+		//                                    belonged to this subject is
+		//                                    UNKNOWN.
+		//
+		// (1) and (2) are distinguished by the canonical reason
+		// vocabulary; (3) and (4) by the eviction clause.
+		const captured = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 3 },
+			persist: async () => ({ succeeded: true, bytes: 2048 }),
+		})
+		const incident = captured.incident
+		if (!incident) {
+			throw new Error("the manual capture produced no incident")
+		}
+
+		// (1) NO RETAINED RECORDS. The liveness ring is empty, so the
+		// reason is `no_records` — and the explanation states that zero
+		// RETAINED records does not establish that no record was ever
+		// EMITTED.
+		const emptyRing = buildIncidentGapReport(incident).find((g) => g.sourceId === "background_job_liveness_authority")
+		expect(emptyRing?.recordCount).toBe(0)
+		expect(emptyRing?.selectedRecordCount).toBe(0)
+		expect(emptyRing?.reason).toBe("no_records")
+		const emptyAcknowledgement = buildIncidentGapAcknowledgement(incident, { bytes: 2048 })
+		const emptyLine = emptyAcknowledgement.gapLines.find((l) => l.startsWith("background_job_liveness_authority:"))
+		expect(emptyLine).toBeDefined()
+		expect(emptyLine).toContain("no_records")
+		// Zero retained records never claims zero emitted events.
+		expect(emptyLine).toContain("does not establish that no record was emitted")
+		expect(emptyLine).not.toContain("emitted no record")
+	})
+
+	it("E12 the eviction and the UNKNOWN subject-specific loss are both stated", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): (3) GLOBAL RECORDER
+		// EVICTION and (4) UNKNOWN SUBJECT-SPECIFIC LOSS must both be
+		// stated, and neither may be confused with the other.
+		seedLiveness(SESSION_A, TASK_A, "job-a")
+		for (let i = 0; i < 300; i++) {
+			seedLiveness(SESSION_B, TASK_B, `job-b-${i}`)
+		}
+		const captured = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 3 },
+			persist: async () => ({ succeeded: true, bytes: 2048 }),
+		})
+		const incident = captured.incident
+		if (!incident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		const gap = buildIncidentGapReport(incident).find((g) => g.sourceId === "background_job_liveness_authority")
+		// (3) The eviction is PUBLISHED and is ring-global.
+		expect(gap?.evictedRecordCount).toBeGreaterThan(0)
+		// (4) The subject-specific loss is UNKNOWN: no loss is
+		// established, and none is denied. The gap's OWN disposition is
+		// `recordLoss` — it is false because no subject-specific loss is
+		// established.
+		expect(gap?.recordLoss).toBe(false)
+		expect(gap?.omission).toBe(true)
+
+		const acknowledgement = buildIncidentGapAcknowledgement(incident, { bytes: 2048 })
+		const line = acknowledgement.gapLines.find((l) => l.startsWith("background_job_liveness_authority:"))
+		expect(line).toBeDefined()
+		expect(line).toContain("evicted")
+		expect(line).toContain("ring-global")
+		expect(line).toContain("unknown")
+		expect(line).not.toContain("subject-specific loss established")
+		// Records ARE retained here (they belong to other subjects), so
+		// the zero-retained clause does NOT apply — the absence is a
+		// "no matching retained records" absence, not a "nothing
+		// retained" one.
+		expect(line).toContain("no_matching_records")
+		expect(line).not.toContain("does not establish that no record was emitted")
+	})
+
+	it("E13 the owner-session identity CANNOT span multiple task identities in production", () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE TASK/SESSION
+		// ATTRIBUTION CONTRACT.
+		//
+		// The liveness source binds records by their OWNER SESSION (no
+		// production producer stamps a task id). Whether that binding
+		// preserves TASK attribution depends on whether one owner
+		// session can span MULTIPLE task identities in production.
+		//
+		// THE PRODUCTION FACT: it cannot. In the VS Code host the task
+		// identity IS the session identity: `createTaskProxy` derives
+		// `taskId` from the session id it is constructed with, and
+		// `SdkTaskStartCoordinator` constructs it with the STARTED
+		// session's id. So a task's id and its owner session are the
+		// SAME value, and an owner session therefore names exactly ONE
+		// task.
+		//
+		// Witnessed against the REAL production factory rather than
+		// asserted in prose.
+		const proxy = createTaskProxy(
+			SESSION_A,
+			async () => undefined,
+			async () => undefined,
+		)
+		expect(proxy.taskId).toBe(SESSION_A)
+		expect(proxy.ulid).toBe(SESSION_A)
+
+		// CONSEQUENCE: the owner-session binding preserves TASK
+		// attribution, so the source's TASK_SCOPED label is truthful and
+		// no session-scoped relabelling is required.
+		seedLiveness(SESSION_A)
+		const entry = entryOf(TASK_A, SESSION_A, "background_job_liveness_authority")
+		expect(entry?.identityScope).toBe("TASK_SCOPED")
+		expect(entry?.selectedRecordCount).toBe(1)
 	})
 
 	it("E10 a capture whose subject HAS matching records reports them, not a gap", async () => {

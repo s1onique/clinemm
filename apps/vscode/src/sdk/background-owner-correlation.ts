@@ -227,6 +227,15 @@ export function getBackgroundOwnerCorrelationCaptureRecords(): readonly Backgrou
  */
 export function clearBackgroundOwnerCorrelationCaptureRecords(): void {
 	buffer.length = 0
+	// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE TEST-ONLY RESET IS
+	// CONSISTENT WITH THE LIVENESS RING.
+	//
+	// The eviction counter is part of the ring's observable state: it is
+	// what separates a legitimate absence from an unknown one. A reset
+	// that cleared the records but LEFT the counter behind would make a
+	// freshly cleared ring report evictions that never happened, and
+	// would let one test's evictions leak into the next one's report.
+	ringEvictedRecordCount = 0
 }
 
 /**
@@ -237,6 +246,12 @@ export function setBackgroundOwnerCorrelationCaptureBufferSize(size: number): vo
 	const clamped = Math.max(0, Math.floor(size))
 	bufferSize = clamped
 	if (buffer.length > bufferSize) {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): SHRINKING THE RING IS
+		// AN EVICTION AND IS ACCOUNTED AS ONE — the same contract as the
+		// liveness ring's setter and its FIFO path. An unaccounted drop
+		// would make a legitimate absence indistinguishable from an
+		// unknown one.
+		ringEvictedRecordCount += buffer.length - bufferSize
 		buffer.length = bufferSize
 	}
 }

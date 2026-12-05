@@ -36,6 +36,7 @@ import { readContainmentProvenanceForBlockingJobs } from "./automatic-incident-c
 import {
 	type AutomaticIncidentBuildIdentity,
 	type AutomaticIncidentExportBundle,
+	type AutomaticIncidentExportSourceAvailabilityEntry,
 	buildAutomaticIncidentExportBundle,
 	writeAutomaticIncidentZip,
 } from "./automatic-incident-export"
@@ -45,8 +46,9 @@ import {
 	readAutomaticIncidentIndex,
 	readPersistedIncidentArtifact,
 } from "./automatic-incident-persistence"
-import { collectEvidenceInventory } from "./incident-evidence-inventory"
+import { collectEvidenceInventory, OBSERVATION_CAPACITY_SOURCE_ID } from "./incident-evidence-inventory"
 import { getManualIncidentById, getManualIncidentForTask, getManualIncidents } from "./manual-incident-capture"
+import { OBSERVATION_CAPACITY_NOT_CAPTURED_REASON } from "./observation-capacity-capture"
 
 /**
  * The result of preparing an export.
@@ -380,6 +382,46 @@ export async function prepareAutomaticIncidentExport(input: {
 					? { absence: incident.observationCapacityAbsence }
 					: undefined
 		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence, twlCapture, capacityCapture)
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): THE RESOLVED CANONICAL
+		// INVENTORY IS THE AVAILABILITY AUTHORITY.
+		//
+		// The pre-correction code derived the capacity member's manifest
+		// availability from the incident's TOP-LEVEL capacity fields
+		// (`incident.observationCapacity` / `observationCapacityAbsence`).
+		// The MANUAL route carries its capacity EXCLUSIVELY inside the
+		// authoritative SEAL, so those fields are absent there and the
+		// manifest reported an UNAVAILABLE, zero-record member for an
+		// archive whose member carried the snapshot and whose
+		// `evidence-index.json` reported it AVAILABLE with one record.
+		//
+		// The availability and the record count are now read from the ONE
+		// resolved inventory — the same projection the index and the
+		// member are written from — so the three can never disagree. The
+		// transport-specific fields are NOT an independent availability
+		// source, and the live coordinator is NEVER reread here.
+		const capacityEntry = inventory.entries.find((e) => e.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)
+		const capacityAvailability: AutomaticIncidentExportSourceAvailabilityEntry = capacityEntry
+			? {
+					availability: capacityEntry.availability === "AVAILABLE" ? "available" : "unavailable",
+					// The reason is published ONLY for an unavailability: it
+					// states WHY the source is unavailable and never
+					// claims that nothing happened.
+					...(capacityEntry.availability === "AVAILABLE" ? {} : { reason: capacityEntry.reason }),
+					// The count of the records the member actually
+					// carries, so it agrees with the member's content and
+					// with the index entry.
+					recordCount: capacityEntry.selectedRecordCount,
+				}
+			: {
+					// The resolved inventory names NO capacity source: the
+					// incident predates the canonical capacity acquisition.
+					// The diagnostic was NOT CAPTURED for it — which is
+					// NOT the same as claiming the coordinator was absent
+					// when the historical incident was captured.
+					availability: "unavailable",
+					reason: OBSERVATION_CAPACITY_NOT_CAPTURED_REASON,
+					recordCount: 0,
+				}
 		const bundle = buildAutomaticIncidentExportBundle({
 			incident,
 			buildIdentity: input.buildIdentity,
@@ -389,21 +431,12 @@ export async function prepareAutomaticIncidentExport(input: {
 			evidenceInventory: inventory,
 			sourceAvailability: {
 				"phase-writers.jsonl": sources.phaseWriterStatus,
-				// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01
-				// (W5.4): the capacity member's availability is stated
-				// EXPLICITLY, so an archive can distinguish an observed
-				// capacity from an UNOBSERVED one. It is never inferred
-				// from the member's content length, and it never claims
-				// the capacity was zero.
-				"evidence-observation-capacity.jsonl": {
-					availability: capacityCapture?.evidence !== undefined ? "available" : "unavailable",
-					reason:
-						capacityCapture?.absence?.reason ??
-						(capacityCapture === undefined
-							? "no observation-capacity diagnostic was captured for this incident"
-							: undefined),
-					recordCount: capacityCapture?.evidence !== undefined ? 1 : 0,
-				},
+				// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the capacity
+				// member's availability and record count come from the
+				// RESOLVED CANONICAL INVENTORY (see above), so the
+				// manifest, the `evidence-index.json` entry and the
+				// member's own content can never disagree.
+				"evidence-observation-capacity.jsonl": capacityAvailability,
 				"continuation-summary.json": {
 					availability: sources.continuationSummary.status,
 					reason: sources.continuationSummary.reason,

@@ -73,38 +73,57 @@ const ReportTaskProblemButton: React.FC<{
 	const observedTaskId = currentTaskItem?.id
 	const acknowledgement = useIncidentCaptureAcknowledgement(observedTaskId)
 
-	// ACT-CLINEMM-TEL-05 (W2.3): the in-flight flag is PER OBSERVED TASK.
+	// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): THE IN-FLIGHT FLAG IS
+	// REQUEST-SCOPED AND IT IS SETTLED BY THE REQUEST'S OWN OUTCOME.
 	//
-	// The predecessor kept one boolean for the whole component, so a
-	// capture for task A kept the button disabled after the operator
-	// switched to task B. The flag is now reset when the observed task
-	// changes, so the operator can capture for whichever task they are
-	// looking at.
+	// The predecessor kept ONE boolean for the whole component and
+	// cleared it ONLY when the OBSERVED TASK changed. A request that
+	// SUCCEEDED or FAILED therefore left the button DISABLED for the
+	// rest of that task's lifetime: the operator could capture once and
+	// never again, without switching tasks. The button must become
+	// available again as soon as ITS OWN request settles.
+	//
+	// The flag now carries the REQUEST IDENTITY, and the request's own
+	// settlement clears it. A LATE response for an OLDER request clears
+	// nothing: it can neither re-enable nor disable a NEWER request's
+	// state, because the identity does not match.
 	//
 	// It stays LOCAL (not store-derived) on purpose: the store keeps the
 	// PENDING state across a header collapse, so a store-derived flag
 	// would lock the operator out of a fresh capture for a task whose
 	// previous request never settled. The stale-response guard lives in
 	// the store (the request identity), not in this flag.
-	const [inFlightTaskId, setInFlightTaskId] = useState<string | undefined>(undefined)
-	const inFlight = inFlightTaskId !== undefined && inFlightTaskId === observedTaskId
+	const [inFlightRequest, setInFlightRequest] = useState<{ readonly taskId: string; readonly requestId: string } | undefined>(
+		undefined,
+	)
+	const inFlight = inFlightRequest !== undefined && inFlightRequest.taskId === observedTaskId
 
 	useEffect(() => {
 		// The observed task changed: the previous task's request is no
 		// longer the operator's subject.
-		setInFlightTaskId(undefined)
+		setInFlightRequest(undefined)
 	}, [observedTaskId])
+
+	// Settle the in-flight flag for ONE request.
+	//
+	// The identity check is what makes the settlement REQUEST-SCOPED: a
+	// late response for an older request leaves a newer request's
+	// in-flight state untouched.
+	const settleInFlight = useCallback((requestId: string) => {
+		setInFlightRequest((current) => (current?.requestId === requestId ? undefined : current))
+	}, [])
 
 	const handleClick = useCallback(() => {
 		if (inFlight) {
 			return
 		}
-		setInFlightTaskId(observedTaskId ?? "")
+		const taskId = observedTaskId ?? ""
 		// The request identity is minted BEFORE the request is sent, so
 		// a LATE response for an OLDER request can never overwrite the
 		// newer acknowledgement.
-		const { requestId } = beginIncidentCapture(observedTaskId ?? "")
-		void UiServiceClient.reportTaskProblem({ observedTaskId: observedTaskId ?? "" })
+		const { requestId } = beginIncidentCapture(taskId)
+		setInFlightRequest({ taskId, requestId })
+		void UiServiceClient.reportTaskProblem({ observedTaskId: taskId })
 			.then((response) => {
 				// The acknowledgement is the HOST's truthful statement of
 				// what happened. It is never embellished here.
@@ -121,7 +140,7 @@ const ReportTaskProblemButton: React.FC<{
 				// retained capture; every other status — including an
 				// UNRECOGNIZED one — keeps its own truthful wording.
 				const text = acknowledgementFor(response)
-				settleIncidentCapture(observedTaskId ?? "", requestId, {
+				settleIncidentCapture(taskId, requestId, {
 					status: response.status,
 					incidentId: response.incidentId,
 					gapCount: response.gapCount,
@@ -131,13 +150,24 @@ const ReportTaskProblemButton: React.FC<{
 			})
 			.catch((err) => {
 				console.error("[TEL02] report task problem request failed", err)
-				settleIncidentCapture(observedTaskId ?? "", requestId, {
+				// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): a REJECTED RPC
+				// is an EXPLICIT failure, not an unrecognized outcome. It
+				// uses the SAME status mapping as every other outcome, so
+				// the compact label is derived from the mapping rather
+				// than from a second, drifting vocabulary.
+				const text = acknowledgementFor({ status: "request_failed" })
+				settleIncidentCapture(taskId, requestId, {
 					status: "request_failed",
-					headline: "Capture failed: the request could not be delivered",
-					details: "Capture failed: the request could not be delivered",
+					headline: text.headline,
+					details: text.details,
 				})
 			})
-	}, [inFlight, observedTaskId])
+			.finally(() => {
+				// The request SETTLED — successfully or not. The SAME
+				// mounted button is available again.
+				settleInFlight(requestId)
+			})
+	}, [inFlight, observedTaskId, settleInFlight])
 
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
 	// "Recording active" is claimed ONLY when the host says the

@@ -760,11 +760,25 @@ export function clearBackgroundJobLivenessAuthorityCaptureRecords(): void {
 /**
  * Test-only: override the ring buffer size. Mirrors the BOCOR
  * buffer-size setter.
+ *
+ * ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): SHRINKING THE RING IS AN
+ * EVICTION AND IS ACCOUNTED AS ONE.
+ *
+ * Truncating the buffer DROPS records. An unaccounted drop is exactly
+ * the D3 defect the eviction counter exists to close: the capture
+ * would see fewer retained records with no published evidence that
+ * anything was lost, so a legitimate absence would be
+ * indistinguishable from an unknown one.
+ *
+ * So the truncation counts the dropped records as evictions, exactly
+ * as the ordinary FIFO path does. The count stays RING-GLOBAL: it
+ * never attributes a dropped record to a subject.
  */
 export function setBackgroundJobLivenessAuthorityCaptureBufferSize(size: number): void {
 	const clamped = Math.max(0, Math.floor(size))
 	bufferSize = clamped
 	if (buffer.length > bufferSize) {
+		ringEvictedRecordCount += buffer.length - bufferSize
 		buffer.length = bufferSize
 	}
 }

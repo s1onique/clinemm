@@ -71,6 +71,14 @@ export function acknowledgementFor(response: IncidentCaptureResponseLike): Incid
 			return { headline: `Capture NOT durable: ${hostHeadline}`, details }
 		case "capture_initiated":
 			return { headline: `Capture started but not retained: ${hostHeadline}`, details }
+		case "request_failed":
+			// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): a REJECTED RPC is an
+			// EXPLICIT failure. It is not an "unrecognized outcome": the
+			// webview KNOWS the request was rejected, so it says so.
+			return {
+				headline: "Capture failed: the request could not be delivered",
+				details: "Capture failed: the request could not be delivered",
+			}
 		default:
 			// An UNRECOGNIZED status is never a success.
 			return {
@@ -101,6 +109,12 @@ export function compactLabelFor(response: IncidentCaptureResponseLike): Incident
 			return "Capture details"
 		}
 		case "persistence_failed":
+			return "Capture failed"
+		case "request_failed":
+			// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): a REJECTED RPC maps to
+			// an EXPLICIT compact failure label. It is never reported as
+			// a generic "Capture details": the webview knows the request
+			// was rejected, so the operator is told the capture FAILED.
 			return "Capture failed"
 		case "snapshot_acquired":
 		case "capture_initiated":

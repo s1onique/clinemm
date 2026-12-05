@@ -44,6 +44,11 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+	captureAutomaticIncident,
+	clearAutomaticIncidents,
+	setAutomaticIncidentCaptureEnabled,
+} from "@/sdk/automatic-incident-capture"
 import { prepareAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import {
 	automaticIncidentDirectory,
@@ -53,7 +58,7 @@ import {
 import { BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
 import { OBSERVATION_CAPACITY_MEMBER, OBSERVATION_CAPACITY_SOURCE_ID } from "@/sdk/incident-evidence-inventory"
 import { buildIncidentCaptureCoverage, buildIncidentGapAcknowledgement } from "@/sdk/incident-gap-report"
-import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
+import { adoptManualIncident, captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 
 vi.mock("@shared/services/Logger", () => ({
 	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
@@ -85,7 +90,12 @@ const context = () => ({ globalStorageUri: { fsPath: tmp } })
 const newCoordinator = (maxObservationCapacity = 4) =>
 	new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => OWNER,
-		enqueueTerminalWake: () => undefined,
+		// ACT-CLINEMM-TEL-05-CORRECTION-01: the wake seam carries a
+		// TYPED outcome. The stub returns the fail-closed
+		// `session_gone` outcome: these witnesses never enqueue a
+		// terminal wake, and a stub that reported `undefined` was no
+		// longer a member of the contract.
+		enqueueTerminalWake: async () => ({ kind: "session_gone" as const }),
 		now: () => Date.now(),
 		maxObservationCapacity,
 		consumeTerminalAuthority: async () => ({
@@ -114,6 +124,83 @@ const occupyCapacity = (coordinator: BackgroundNotifyCoordinator, jobId: string)
 	if (attached.kind !== "attached") {
 		throw new Error(`attach refused: ${attached.kind}`)
 	}
+}
+
+/**
+ * The archive states the observation-capacity fact in FOUR places: the
+ * member's CONTENT, the evidence-index ENTRY, the manifest's
+ * SOURCE-AVAILABILITY entry and the REPORTED RECORD COUNT.
+ *
+ * A reader may take any one of them as authoritative, so they must not
+ * disagree. This helper extracts all four so a witness can assert their
+ * SEMANTIC agreement — not merely that the manifest's byte size and
+ * SHA-256 match the member.
+ */
+type CapacityArchiveAgreement = {
+	readonly memberRecords: number
+	readonly indexAvailability: string | undefined
+	readonly indexRecordCount: number | undefined
+	readonly indexSelectedRecordCount: number | undefined
+	readonly indexMemberPath: string | undefined
+	readonly indexReason: string | undefined
+	readonly manifestStatus: string | undefined
+	readonly manifestRecordCount: number | undefined
+	readonly manifestReason: string | undefined
+}
+
+const capacityAgreementOf = (members: Record<string, string>): CapacityArchiveAgreement => {
+	const index = JSON.parse(members["evidence-index.json"]) as {
+		entries: Array<{
+			sourceId: string
+			availability: string
+			recordCount: number
+			selectedRecordCount: number
+			memberPath?: string
+			reason?: string
+		}>
+	}
+	const manifest = JSON.parse(members["manifest.json"]) as {
+		sources: Array<{ file: string; status: string; recordCount?: number; availabilityReason?: string }>
+	}
+	const indexEntry = index.entries.find((e) => e.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)
+	const manifestEntry = manifest.sources.find((s) => s.file === OBSERVATION_CAPACITY_MEMBER)
+	const memberText = (members[OBSERVATION_CAPACITY_MEMBER] ?? "").trim()
+	return {
+		memberRecords: memberText.length === 0 ? 0 : memberText.split("\n").length,
+		indexAvailability: indexEntry?.availability,
+		indexRecordCount: indexEntry?.recordCount,
+		indexSelectedRecordCount: indexEntry?.selectedRecordCount,
+		indexMemberPath: indexEntry?.memberPath,
+		indexReason: indexEntry?.reason,
+		manifestStatus: manifestEntry?.status,
+		manifestRecordCount: manifestEntry?.recordCount,
+		manifestReason: manifestEntry?.availabilityReason,
+	}
+}
+
+/**
+ * Assert that the archive's four statements of the capacity fact AGREE.
+ *
+ * The member's CONTENT is the fact: the capacity was observed, or it
+ * was not. The index and the manifest must state the same thing, and
+ * the reported record count must be the same count in every place.
+ */
+const expectCapacityAgreement = (members: Record<string, string>): CapacityArchiveAgreement => {
+	const agreement = capacityAgreementOf(members)
+	const memberPresent = agreement.memberRecords > 0
+	// The index states the same fact as the member's content.
+	expect(agreement.indexAvailability === "AVAILABLE", "the index entry must agree with the member content").toBe(memberPresent)
+	// The manifest states the same fact as the member's content.
+	expect(agreement.manifestStatus === "available", "the manifest source entry must agree with the member content").toBe(
+		memberPresent,
+	)
+	// The REPORTED RECORD COUNT is the same count everywhere.
+	expect(agreement.manifestRecordCount).toBe(agreement.memberRecords)
+	expect(agreement.indexSelectedRecordCount).toBe(agreement.memberRecords)
+	expect(agreement.indexRecordCount).toBe(agreement.memberRecords)
+	// The index names the member the manifest names.
+	expect(agreement.indexMemberPath).toBe(OBSERVATION_CAPACITY_MEMBER)
+	return agreement
 }
 
 const membersOf = async (incidentId: string, activeTaskId?: string) => {
@@ -192,6 +279,20 @@ describe("TEL-05 A01-A03 — the canonical archive carries the capacity diagnost
 		// capture-gap count.
 		const coverage = buildIncidentCaptureCoverage(incident)
 		expect(coverage.omissions.some((g) => g.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)).toBe(false)
+
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the member's CONTENT, the
+		// evidence-index ENTRY, the manifest's SOURCE-AVAILABILITY entry and
+		// the REPORTED RECORD COUNT must AGREE.
+		//
+		// The pre-correction exporter derived the manifest's availability
+		// from the incident's TOP-LEVEL capacity fields, while the manual
+		// route carries the capacity exclusively INSIDE the authoritative
+		// seal. The manifest therefore reported an UNAVAILABLE, zero-record
+		// member for an archive whose member carried the snapshot and whose
+		// index reported it AVAILABLE with one record.
+		const agreement = expectCapacityAgreement(exported.members)
+		expect(agreement.memberRecords).toBe(1)
+		expect(agreement.manifestRecordCount).toBe(1)
 	})
 
 	it("A02 a DISPOSED provider yields EXPLICIT unavailability, never a stale historical snapshot", async () => {
@@ -233,13 +334,40 @@ describe("TEL-05 A01-A03 — the canonical archive carries the capacity diagnost
 		expect(entry?.reason).toContain("no live observation-capacity coordinator")
 		// It never claims the capacity was ZERO.
 		expect(entry?.reason).not.toContain("zero")
+
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the UNAVAILABLE case must
+		// AGREE as well. The manifest may not report an available member
+		// for an empty member, and the reported record count must be zero
+		// in every place.
+		const agreement = expectCapacityAgreement(exported.members)
+		expect(agreement.memberRecords).toBe(0)
+		expect(agreement.manifestStatus).toBe("unavailable")
+		expect(agreement.manifestRecordCount).toBe(0)
 	})
 
-	it("A03 a FOREIGN coordinator is never substituted for the subject's own", async () => {
-		// A coordinator for a DIFFERENT owner exists and is live.
+	it("A03 the captured capacity carries the LIVE COORDINATOR's own values and provenance", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): A03 asserts the ACTUAL
+		// captured values and the PROVENANCE of the capture, not only the
+		// HOST_SCOPED label.
+		//
+		// THE COORDINATOR AUTHORITY
+		// ------------------------
+		//
+		// `liveObservationCapacityCoordinator` is a SINGLE module-level
+		// slot: it is set when a coordinator is constructed and cleared
+		// when that coordinator is disposed (and only then). There is
+		// therefore exactly ONE authoritative live coordinator reference
+		// at any moment, by construction — not an aggregate over several
+		// coordinators. A coordinator constructed later REPLACES the
+		// registered one.
+		//
+		// The captured capacity is therefore THE HOST's single live
+		// coordinator's own state. It is never attributed to a task: it
+		// carries no task identity, so the archive states host-scoped
+		// provenance and never claims a task-specific capacity.
 		const foreign = new BackgroundNotifyCoordinator({
 			resolveActiveOwner: () => ({ sessionId: "session-other", taskId: "task-other" }),
-			enqueueTerminalWake: () => undefined,
+			enqueueTerminalWake: async () => ({ kind: "session_gone" as const }),
 			now: () => Date.now(),
 			maxObservationCapacity: 9,
 			consumeTerminalAuthority: async () => ({
@@ -264,14 +392,130 @@ describe("TEL-05 A01-A03 — the canonical archive carries the capacity diagnost
 		if (!exported.ok) {
 			return
 		}
+		// The member carries the ACTUAL captured values of the live
+		// coordinator: its own limit, and its own occupancy.
+		const capacity = JSON.parse(exported.members[OBSERVATION_CAPACITY_MEMBER]) as {
+			capacity: { limit: number; used: number }
+		}
+		expect(capacity.capacity.limit).toBe(9)
+		expect(capacity.capacity.used).toBe(0)
+
 		const index = JSON.parse(exported.members["evidence-index.json"]) as {
-			entries: Array<{ sourceId: string; identityScope: string }>
+			entries: Array<{ sourceId: string; identityScope: string; reason?: string }>
 		}
 		const entry = index.entries.find((e) => e.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)
-		// The foreign coordinator's capacity is never presented as the
-		// SUBJECT's own evidence: the scope says host-scoped.
+		// The coordinator's capacity is never presented as the SUBJECT's
+		// own evidence: the scope says host-scoped.
 		expect(entry?.identityScope).toBe("HOST_SCOPED")
+		// The PROVENANCE is stated: the values are the LIVE
+		// COORDINATOR'S OWN counts.
+		expect(entry?.reason).toContain("live observation-capacity coordinator")
+		// It is NEVER described as a host-wide AGGREGATE: no aggregation
+		// across coordinators is implemented, so the archive must not
+		// claim one.
+		expect(entry?.reason).not.toContain("runtime-wide")
+
+		// THE SINGLE LIVE IDENTITY, DISCRIMINATED.
+		//
+		// `liveObservationCapacityCoordinator` is ONE module-level
+		// registration slot. The questions this must answer are:
+		//
+		//   (a) is a coordinator's capacity ever an AGGREGATE over
+		//       several coordinators? NO: the slot holds ONE
+		//       coordinator, and a newly constructed coordinator
+		//       REPLACES the registration rather than joining it;
+		//   (b) does disposing a SUPERSEDED coordinator unregister the
+		//       live one? NO: `dispose()` clears the slot only when the
+		//       disposed coordinator IS the registered one.
+		//
+		// Both are witnessed here against the live slot, so the proof is
+		// behavioural rather than a claim about the source.
+		const superseded = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: "session-superseded", taskId: "task-superseded" }),
+			enqueueTerminalWake: async () => ({ kind: "session_gone" as const }),
+			now: () => Date.now(),
+			maxObservationCapacity: 5,
+			consumeTerminalAuthority: async () => ({
+				kind: "directive" as const,
+				value: { kind: "drained" as const, jobId: "J", drainedCount: 1 },
+				summary: "test",
+				requestId: null,
+			}),
+		})
+		// The NEW coordinator REPLACES the registration. Its own limit
+		// (5) is now the authoritative one; the replaced one (9) is not
+		// aggregated with it.
+		const afterReplace = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 2 },
+			persist: async () => ({ succeeded: true, bytes: 1024 }),
+		})
+		const replacedIncident = afterReplace.incident
+		if (!replacedIncident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		const replacedExport = await membersOf(replacedIncident.incidentId, TASK_A)
+		expect(replacedExport.ok).toBe(true)
+		if (!replacedExport.ok) {
+			return
+		}
+		const replacedCapacity = JSON.parse(replacedExport.members[OBSERVATION_CAPACITY_MEMBER]) as {
+			capacity: { limit: number }
+		}
+		// The captured limit is the REGISTERED coordinator's own limit —
+		// never a sum or a maximum over coordinators.
+		expect(replacedCapacity.capacity.limit).toBe(5)
+
+		// Disposing the SUPERSEDED coordinator does NOT unregister the
+		// live one: the live coordinator's state is still observable.
 		foreign.dispose()
+		const afterSupersededDispose = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 2 },
+			persist: async () => ({ succeeded: true, bytes: 1024 }),
+		})
+		const liveIncident = afterSupersededDispose.incident
+		if (!liveIncident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		const liveExport = await membersOf(liveIncident.incidentId, TASK_A)
+		expect(liveExport.ok).toBe(true)
+		if (!liveExport.ok) {
+			return
+		}
+		const liveCapacity = JSON.parse(liveExport.members[OBSERVATION_CAPACITY_MEMBER]) as {
+			capacity: { limit: number }
+		}
+		expect(liveCapacity.capacity.limit).toBe(5)
+
+		// Once the REGISTERED coordinator is disposed, the accessor
+		// yields EXPLICIT unavailability: the exported incident's
+		// diagnostic is never reconstructed from a disposed coordinator
+		// and never from a historical snapshot.
+		superseded.dispose()
+		const afterDispose = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 2 },
+			persist: async () => ({ succeeded: true, bytes: 1024 }),
+		})
+		const afterIncident = afterDispose.incident
+		if (!afterIncident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		const afterExport = await membersOf(afterIncident.incidentId, TASK_A)
+		expect(afterExport.ok).toBe(true)
+		if (!afterExport.ok) {
+			return
+		}
+		const afterIndex = JSON.parse(afterExport.members["evidence-index.json"]) as {
+			entries: Array<{ sourceId: string; availability: string; reason?: string }>
+		}
+		const afterEntry = afterIndex.entries.find((e) => e.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)
+		expect(afterEntry?.availability).toBe("LIVE_UNOBSERVABLE")
+		expect(afterEntry?.reason).toContain("no live observation-capacity coordinator")
+		// The NO-HISTORICAL-FALLBACK rule holds: the earlier live
+		// coordinator's values are not resurrected.
+		expect(afterExport.members[OBSERVATION_CAPACITY_MEMBER] ?? "").not.toContain('"limit":9')
 	})
 })
 
@@ -384,6 +628,19 @@ describe("TEL-05 A04-A06 — the exported archive conserves the sealed capacity 
 		}
 		// The capacity member IS manifest-bound.
 		expect(manifest.files.some((f) => f.file === OBSERVATION_CAPACITY_MEMBER)).toBe(true)
+
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the manifest's INTEGRITY
+		// contract is NECESSARY but NOT SUFFICIENT.
+		//
+		// Byte size and SHA-256 prove that the member was not corrupted
+		// in transit. They say NOTHING about whether the member's
+		// CONTENT agrees with the availability the manifest REPORTS for
+		// it. The archive must ALSO be semantically consistent, so the
+		// capacity member's content, the evidence-index entry and the
+		// manifest's source-availability entry state the SAME fact.
+		const agreement = expectCapacityAgreement(exported.members)
+		expect(agreement.memberRecords).toBe(1)
+		expect(agreement.manifestRecordCount).toBe(1)
 	})
 })
 
@@ -449,5 +706,127 @@ describe("TEL-05 A07-A08 — the acknowledgement and the historical authority", 
 		// completion did not commit".
 		expect(manifest.completionCommittedObservation).toBe("UNOBSERVED")
 		expect(manifest.completionCommitted).toBe(false)
+	})
+
+	// =====================================================================
+	// A09 / A10 — the OTHER ROUTE, and the historical pre-acquisition case
+	// =====================================================================
+	it("A09 the AUTOMATIC capture route agrees across member, index and manifest", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the AUTOMATIC route
+		// carries the captured capacity ON the incident (it is
+		// deliberately not sealed). The availability must still be
+		// derived from the RESOLVED INVENTORY, so the three statements
+		// agree here exactly as they do on the manual route.
+		const coordinator = newCoordinator(4)
+		occupyCapacity(coordinator, "job-1")
+		setAutomaticIncidentCaptureEnabled(true)
+		try {
+			const incident = captureAutomaticIncident({
+				identity: {
+					sessionId: SESSION_A,
+					taskId: TASK_A,
+					epoch: 2,
+					barrierId: "barrier-tel05-auto",
+					coordinatorInstanceId: "coord-tel05-auto",
+					extensionHostInstanceId: "host-tel05-auto",
+				},
+				stage: "completion_held",
+				outcome: "unresolved_containment_failure",
+			})
+			expect(incident).toBeDefined()
+			if (!incident) {
+				return
+			}
+			// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): the CAPTURE-TIME
+			// evidence stays IMMUTABLE during a later export. The
+			// coordinator's state changes AFTER the incident was
+			// captured, and the export still carries the captured copy.
+			occupyCapacity(coordinator, "job-2")
+			const exported = await membersOf(incident.incidentId, TASK_A)
+			expect(exported.ok).toBe(true)
+			if (!exported.ok) {
+				return
+			}
+			// The member carries the CAPTURED capacity (used 1), never the
+			// coordinator's later state (used 2).
+			const capacity = JSON.parse(exported.members[OBSERVATION_CAPACITY_MEMBER]) as {
+				capacity: { limit: number; used: number }
+			}
+			expect(capacity.capacity.limit).toBe(4)
+			expect(capacity.capacity.used).toBe(1)
+			// The three statements AGREE.
+			const agreement = expectCapacityAgreement(exported.members)
+			expect(agreement.memberRecords).toBe(1)
+			expect(agreement.manifestRecordCount).toBe(1)
+		} finally {
+			setAutomaticIncidentCaptureEnabled(false)
+			clearAutomaticIncidents()
+		}
+	})
+
+	it("A10 a HISTORICAL incident predating the capacity acquisition reports NOT CAPTURED, never an absent coordinator", async () => {
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): a HISTORICAL incident
+		// that predates the canonical capacity acquisition never had the
+		// diagnostic acquired for it.
+		//
+		// The archive must say the diagnostic was NOT CAPTURED. It must
+		// NOT claim that the coordinator was ABSENT when the historical
+		// incident was captured: nothing observed that, and the
+		// coordinator may well have been alive.
+		const coordinator = newCoordinator(4)
+		occupyCapacity(coordinator, "job-1")
+		const captured = await captureManualIncident({
+			operatorObservedTaskId: TASK_A,
+			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 2 },
+			persist: async () => ({ succeeded: true, bytes: 1024 }),
+		})
+		const incident = captured.incident
+		if (!incident) {
+			throw new Error("the manual capture produced no incident")
+		}
+		// The LEGACY shape: a seal that carries the per-source member
+		// statuses but NO complete canonical inventory — exactly what the
+		// predecessor produced, and exactly what an incident captured
+		// before the capacity acquisition carries.
+		const sealed = incident.sealedEvidence
+		if (!sealed) {
+			throw new Error("the manual capture produced no seal")
+		}
+		const legacyIncident = {
+			...incident,
+			sealedEvidence: {
+				...sealed,
+				sources: {
+					...sealed.sources,
+					inventory: undefined,
+					members: sealed.sources.members?.slice(0, 3),
+				},
+			},
+		}
+		adoptManualIncident(legacyIncident)
+
+		const exported = await membersOf(incident.incidentId, TASK_A)
+		expect(exported.ok).toBe(true)
+		if (!exported.ok) {
+			return
+		}
+		const index = JSON.parse(exported.members["evidence-index.json"]) as {
+			entries: Array<{ sourceId: string; availability: string; reason?: string }>
+		}
+		const entry = index.entries.find((e) => e.sourceId === OBSERVATION_CAPACITY_SOURCE_ID)
+		// The source is NAMED (it is never silently omitted).
+		expect(entry).toBeDefined()
+		expect(entry?.availability).toBe("LIVE_UNOBSERVABLE")
+		// The reason states that the diagnostic was NOT ACQUIRED for this
+		// incident. It never claims the coordinator was absent.
+		expect(entry?.reason).toContain("acquire")
+		expect(entry?.reason).not.toContain("no live observation-capacity coordinator")
+		expect(entry?.reason).not.toContain("coordinator was absent")
+
+		// The manifest agrees with the index and with the member.
+		const agreement = expectCapacityAgreement(exported.members)
+		expect(agreement.memberRecords).toBe(0)
+		expect(agreement.manifestStatus).toBe("unavailable")
+		expect(agreement.manifestRecordCount).toBe(0)
 	})
 })
