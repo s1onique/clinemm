@@ -5,11 +5,11 @@
   "title": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility",
   "summary": "Inventory the production cognitive scaffolding surface, establish a bounded observable ablation contrast with executable conservation witnesses, and run a matched model-backed pilot.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 5,
+  "revision": 7,
   "acceptance_criteria": [
     "A source-backed scaffold inventory classifies every located mechanism with authority origin, protected invariant, observability and ablation eligibility",
     "A bounded A/B contrast is established and its positive witness proves the treatment differs at the authoritative request boundary",
@@ -41,6 +41,15 @@
       "quality": "verified",
       "class": "structural",
       "criterion": "A terminal report answers Q1-Q5, gives a scaffold disposition matrix, a post-AGI survivability analysis, exactly one successor ACT and a terminal disposition"
+    },
+    {
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-CONTRAST",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A bounded A/B contrast is established and its positive witness proves the treatment differs at the authoritative request boundary"
     }
-  ]
+  ],
+  "accepted_by": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "acceptance_basis": "All five acceptance criteria are satisfied by bound evidence: source-backed inventory (20 mechanisms); a bounded contrast with a proven positive witness at the authoritative request boundary; executable conservation witnesses proving byte-identical incumbent and an unchanged protected surface; a matched model-backed pilot with per-trial terminal results and a preserved invalid arm; and a terminal report answering Q1-Q5 with a disposition matrix, survivability analysis, exactly one successor ACT and the terminal disposition SCAFFOLD_ABLATION_PILOT_COMPLETE. No production default was changed; the experimental seam is default-off and removable.",
+  "acceptance_source_head": "3af9a56cbbc5435c27f82b4e7b3679d63a110060"
 }

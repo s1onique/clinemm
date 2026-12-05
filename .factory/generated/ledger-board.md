@@ -145,7 +145,7 @@
 
 ## EPIC-CLINEMM-POST-AGI-ARCHITECTURE — Post-AGI architecture
 
-- `EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01` [task] ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility — open
+- `EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01` [task] ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility — closed
 
 ## EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING — Product config / branding
 
@@ -249,7 +249,6 @@
 - `EPIC-CLINEMM-IECR/RC-07` [task] MiniMax native tool-protocol leakage
 - `EPIC-CLINEMM-IECR/TWL-ACTIVATION-AUTHORITY-CORRECTION01` [task] TWL model-default activation authority — conserve ONE execution-activation decision (MODEL-DEFAULTS-01 CORRECTION-01)
 - `EPIC-CLINEMM-IECR/TWL-TERMINAL-TELEMETRY` [task] TWL terminal telemetry — host-generated closing-report telemetry for every terminal runtime outcome
-- `EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01` [task] ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility
 - `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/BRANDING01` [task] EPIC-CLINEMM-BRANDING01 — visible branding umbrella
 - `EPIC-CLINEMM-PRODUCT-CONFIG-BRANDING/TOOL-EXECUTION-SEMANTICS01` [task] EPIC-CLINEMM-TOOL-EXECUTION-SEMANTICS01 — tool-execution semantics telemetry umbrella
 - `EPIC-CLINEMM-QUALITY-SUBSTRATE/CODE-COVERAGE-BASELINE01` [task] CODE-COVERAGE-BASELINE01 — code-coverage baseline

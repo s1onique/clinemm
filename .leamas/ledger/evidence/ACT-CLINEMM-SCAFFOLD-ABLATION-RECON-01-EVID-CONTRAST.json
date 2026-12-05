@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-EVID-CONTRAST",
+  "kind": "file",
+  "title": "W2 bounded A/B experiment contract and the W3.2 positive contrast witness",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W2-experiment-contract.md",
+  "sha256": "547362dedf0e04deaa218ba5f54f42c0161d556d3bd15e59fcef9669fbd2247a",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A bounded A/B contrast is established and its positive witness proves the treatment differs at the authoritative request boundary",
+  "byte_size": 11604,
+  "source_head": "aa7835cb0e443a128c125756fc35a5464903c5e7",
+  "verified": true
+}
