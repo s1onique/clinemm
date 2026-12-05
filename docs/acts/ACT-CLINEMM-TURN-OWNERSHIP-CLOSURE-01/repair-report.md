@@ -124,14 +124,21 @@ recorded here because it is a real constraint of that test, not a transient.
 
 ## 6. What is NOT done (live qualification)
 
-* **No VSIX was built and nothing was packaged** (the ACT forbids packaging
-  intermediate candidates, and the parent ACT's live-qualification step was not
-  authorised in this session).
-* **No live/dogfood run was performed.** The live boundary (an asynchronous
-  command that outlives a tool response, followed by a runtime interruption)
-  has therefore **not** been exercised against a built candidate. The ACT's
-  rule applies: *if the live run never exercises the repaired boundary, it is
-  not live qualification* — so this path is explicitly **live-pending**.
+* **SUPERSEDED BY W7 (see `artifact-binding.md`).** This report was written
+  before the W7 step. The candidate HAS since been built and bound: source HEAD
+  `faf9ad9e2086413b1fc6c14c0aa33ba6b320451a`, extension version `4.1.26`,
+  candidate `dist/clinemm-4.1.26-faf9ad9e.vsix`, 50,322,081 bytes, SHA-256
+  `349b8d4b54f4b493a23a3cadcf597f7a28bfd5af3659fe672769e1f6982601d6`, with the
+  installed extension's bundle SHA-256 byte-identical to the packaged bundle.
+* **The GUI live dogfood was NOT performed** (the Electron process dies with
+  `SIGSEGV` on this substrate and no provider credential is configured), but a
+  **live-equivalent qualification against the INSTALLED exact-head VSIX PASSED**
+  (exit 0, `ALL CHECKS PASSED`): the SHIPPED coordinator commits the truthful
+  `resumable` stop for an interrupted turn and never commits `awaiting_followup`,
+  while a genuine user-owned yield still commits `awaiting_followup`. The
+  aggregate disposition is therefore
+  `AUTONOMOUS_TURN_OWNERSHIP_AND_CONTAINMENT_RECOVERY_SOURCE_QUALIFIED_LIVE_PENDING`.
+  See `artifact-binding.md` for the full binding and the per-path dispositions.
 * **The containment-failure branch (Amendment A, RED-B) is NOT addressed by
   this repair.** That branch already commits `resumable` through
   `session-event-turn-complete-containment-failed-resumable` and is a
