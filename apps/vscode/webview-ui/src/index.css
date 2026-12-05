@@ -9,6 +9,26 @@
 @custom-variant dark (&:is(.dark *));
 
 /**
+ * SHARED TASK-HEADER PROGRESS GEOMETRY.
+ *
+ * The context utilization bar and the task work ledger bar are two separate
+ * renderers stacked in the same header column. They share ONE horizontal
+ * geometry so their tracks begin and end on the same edges: a fixed LEADING
+ * slot, a flexible TRACK slot and a fixed TRAILING slot.
+ */
+:root {
+	--cline-track-lead: 5.5rem;
+	--cline-track-trail: 8.5rem;
+	/*
+	 * THE NEUTRAL UNFILLED-TRACK COLOUR — the colour the context utilization
+	 * bar paints its EMPTY track with (the editor foreground at low alpha).
+	 * Ordinary outstanding obligations borrow exactly this neutral, so
+	 * "not yet settled" reads as "not yet filled" in both bars.
+	 */
+	--cline-neutral-track: color-mix(in srgb, var(--vscode-editor-foreground) 20%, transparent);
+}
+
+/**
  * The default styles for each defined element.
  * This ensures all the elements are rendered with the expected styles consistently without affecting by the parent element / host.
  */

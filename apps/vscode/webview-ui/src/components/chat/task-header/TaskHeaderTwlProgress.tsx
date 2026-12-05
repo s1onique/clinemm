@@ -42,6 +42,15 @@
  */
 import type { TwlMeasurement, TwlProgress } from "@shared/twl-progress"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+	MAX_QUANTUM_TICKS,
+	NEUTRAL_UNFILLED_TRACK_FILL,
+	PROGRESS_TRACK_LEAD_CLASS,
+	PROGRESS_TRACK_ROW_CLASS,
+	PROGRESS_TRACK_TRAIL_CLASS,
+	QUANTUM_METER_CLASS,
+	QUANTUM_TICK_CLASS,
+} from "./progressTrackLayout"
 
 interface TaskHeaderTwlProgressProps {
 	/**
@@ -81,9 +90,35 @@ const CELL_FILLS: Record<CellKind, string> = {
 	attested: "var(--vscode-charts-blue)",
 	withdrawn: "var(--vscode-charts-yellow)",
 	blocked: "var(--vscode-charts-red)",
-	outstanding: "var(--vscode-descriptionForeground)",
+	// The ordinary outstanding scope borrows the CONTEXT UTILIZATION BAR's
+	// neutral UNFILLED-TRACK colour, so "not settled" reads as "not filled"
+	// in both bars. It is NOT `descriptionForeground`: that is a TEXT colour
+	// and must never be the authority for a filled region.
+	outstanding: NEUTRAL_UNFILLED_TRACK_FILL,
 	active: "var(--vscode-charts-purple)",
 }
+
+/**
+ * THE CANONICAL PRESENTATION ORDER of the classifications.
+ *
+ * ONE order governs BOTH the discrete cells and the aggregate bands:
+ *
+ *   verified → attested → active → outstanding → blocked → withdrawn
+ *
+ * The ACTIVE classification sits at the SETTLEMENT FRONTIER — directly
+ * after the settled dispositions and BEFORE ordinary outstanding work. It is
+ * never drawn after the outstanding scope: an active obligation is the work
+ * currently being settled, so it belongs immediately at the frontier, not
+ * beyond the work that has not started.
+ */
+const CANONICAL_CLASSIFICATION_ORDER: readonly CellKind[] = [
+	"verified",
+	"attested",
+	"active",
+	"outstanding",
+	"blocked",
+	"withdrawn",
+]
 
 /**
  * One drawn cell — a CLASSIFICATION, never an item identity.
@@ -144,21 +179,32 @@ function cellsOf(progress: TwlProgress): readonly Cell[] | null {
 	// cells would carry; it is not a second source of truth.
 	const cellCount = verified + attested + withdrawn + blocked + remaining
 	if (cellCount > MAX_DISCRETE_CELLS) return null
+	// THE COUNT PER CLASSIFICATION. The host published the counts; this is
+	// only their arrangement by classification.
+	const counts: Record<CellKind, number> = {
+		verified,
+		attested,
+		// The ACTIVE cell is at the SETTLEMENT FRONTIER: it replaces one
+		// ordinary outstanding cell, so it is drawn where the settlement is
+		// happening — not after the work that has not started.
+		active: activeCount,
+		// The ordinary outstanding scope is the NEUTRAL unfilled track.
+		outstanding: remaining - activeCount,
+		blocked,
+		withdrawn,
+	}
 	const cells: Cell[] = []
-	const push = (kind: CellKind, count: number, opacity?: number) => {
-		for (let index = 0; index < count; index++) {
+	// THE CANONICAL ORDER IS THE AUTHORITY. The cells are laid out by
+	// iterating THE order, so the discrete rendering and the aggregate
+	// rendering can never disagree about where a classification sits.
+	for (const kind of CANONICAL_CLASSIFICATION_ORDER) {
+		// Withdrawn is subdued, but it stays DISTINGUISHABLE from a
+		// successful settlement (it is never green or blue).
+		const opacity = kind === "withdrawn" ? 0.55 : undefined
+		for (let index = 0; index < counts[kind]; index++) {
 			cells.push(opacity === undefined ? { kind, fill: CELL_FILLS[kind] } : { kind, fill: CELL_FILLS[kind], opacity })
 		}
 	}
-	push("verified", verified)
-	push("attested", attested)
-	// Withdrawn is subdued, but it stays DISTINGUISHABLE from a successful
-	// settlement (it is never green or blue).
-	push("withdrawn", withdrawn, 0.55)
-	push("blocked", blocked)
-	// The ordinary outstanding scope is a MUTED NEUTRAL.
-	push("outstanding", remaining - activeCount, 0.4)
-	push("active", activeCount)
 	return cells
 }
 
@@ -190,15 +236,25 @@ function segmentsOf(progress: TwlProgress): readonly Segment[] {
 	}
 	const remaining = Math.max(0, outstanding - blocked)
 	const activeCount = progress.phase === "active" && progress.currentItem !== null && remaining > 0 ? 1 : 0
-	const segments: Segment[] = [
-		{ key: "verified", count: verified, fill: CELL_FILLS.verified },
-		{ key: "attested", count: attested, fill: CELL_FILLS.attested },
-		{ key: "withdrawn", count: withdrawn, fill: CELL_FILLS.withdrawn, opacity: 0.55 },
-		{ key: "active", count: activeCount, fill: CELL_FILLS.active },
-		{ key: "outstanding", count: remaining - activeCount, fill: CELL_FILLS.outstanding, opacity: 0.4 },
-		{ key: "blocked", count: blocked, fill: CELL_FILLS.blocked },
-	]
-	return segments.filter((segment) => segment.count > 0)
+	// THE COUNT PER CLASSIFICATION — the same published counts the
+	// discrete cells carry.
+	const counts: Record<CellKind, number> = {
+		verified,
+		attested,
+		active: activeCount,
+		outstanding: remaining - activeCount,
+		blocked,
+		withdrawn,
+	}
+	// THE SAME CANONICAL ORDER as the discrete cells, driven by THE SAME
+	// constant: the aggregate bands and the discrete cells can therefore
+	// never disagree about where a classification sits.
+	return CANONICAL_CLASSIFICATION_ORDER.map((kind) => ({
+		count: counts[kind],
+		fill: CELL_FILLS[kind],
+		key: kind,
+		opacity: kind === "withdrawn" ? 0.55 : undefined,
+	})).filter((segment) => segment.count > 0)
 }
 
 /**
@@ -282,10 +338,7 @@ function compactItemLabel(title: string): string {
 }
 
 /**
- * The QUANTUM utilization ratio — the SCHEDULING budget consumed.
- *
- * `null` when the measurement is unavailable: an unknown ratio never draws
- * a determinate fill.
+ * The QUANTUM measurement, or `null` when it is unavailable or INVALID.
  *
  * INVALID QUANTUM ACCOUNTING IS NEVER CLAMPED INTO A VALID METER. A used
  * count below zero, or one that EXCEEDS the published limit, is an
@@ -294,13 +347,22 @@ function compactItemLabel(title: string): string {
  * projection gets NO determinate fill — the same honest treatment as an
  * unavailable measurement.
  */
-function quantumUtilization(progress: TwlProgress): number | null {
+function quantumMeasurement(progress: TwlProgress): { used: number; limit: number } | null {
 	const used = countValue(progress.quantum.roundsUsed)
 	const limit = countValue(progress.quantum.roundLimit)
 	if (used === null || limit === null || limit <= 0) return null
 	if (used < 0 || used > limit) return null
-	return used / limit
+	return { limit, used }
 }
+
+/**
+ * The MAXIMUM number of ROUND TICKS the miniature meter may allocate comes
+ * from the SHARED layout geometry (`MAX_QUANTUM_TICKS`).
+ *
+ * The ticks are BOUNDED: a ledger with a hundred available rounds must not
+ * turn the compact row into a hundred dots. Beyond this bound the meter
+ * falls back to the CONTINUOUS fill, which stays readable at any size.
+ */
 
 /**
  * The DISPOSITION description — the ledger's own lifecycle phase.
@@ -348,7 +410,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 	const phaseLabel = progress.phase
 	const disposition = dispositionLabel(progress)
 	const quantum = quantumCompact(progress)
-	const quantumUsed = quantumUtilization(progress)
+	const quantumReading = quantumMeasurement(progress)
 	const currentItemTitle = progress.currentItem
 	const currentItemCompact = currentItemTitle !== null ? compactItemLabel(currentItemTitle) : ""
 
@@ -400,7 +462,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 			<TooltipTrigger className="flex items-center min-w-0 w-full">
 				<span
 					{...progressBarProps}
-					className="flex items-center gap-2 w-full min-w-0"
+					className={PROGRESS_TRACK_ROW_CLASS}
 					data-testid="twl-progress"
 					data-twl-progress-phase={phaseLabel}>
 					{/* LEFT — the settled/total settlement. It occupies a FIXED
@@ -411,7 +473,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 					    horizontal alignment. */}
 					<span
 						aria-hidden
-						className="font-mono text-[0.7rem] opacity-80 truncate shrink-0 w-[4.75rem]"
+						className={`${PROGRESS_TRACK_LEAD_CLASS} font-mono text-[0.7rem] opacity-80 truncate`}
 						data-testid="twl-progress-summary">
 						{percent === null ? "TWL —" : `TWL ${settled ?? "—"}/${total ?? "—"}`}
 					</span>
@@ -431,7 +493,7 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 					    nor shrinks when the current item appears or disappears. */}
 					<span
 						aria-hidden
-						className="flex h-[7px] w-full flex-1 min-w-[3rem] items-stretch gap-[2px] overflow-hidden rounded-full bg-(--vscode-editorWidget-background, rgba(255,255,255,0.15))"
+						className="flex h-[7px] w-full flex-1 min-w-[3rem] items-stretch gap-[2px] overflow-hidden rounded-full bg-(--cline-neutral-track)"
 						data-testid="twl-progress-track"
 						data-twl-progress-mode={useCells ? "cells" : "aggregate"}>
 						{useCells
@@ -463,52 +525,88 @@ const TaskHeaderTwlProgress = ({ progress }: TaskHeaderTwlProgressProps) => {
 									/>
 								))}
 					</span>
-					{/* RIGHT — the exceptional disposition, when there is one. The
-					    ordinary running phase is never spelled out. */}
-					{disposition !== null && (
+					{/* RIGHT — the shared TRAILING slot: the exceptional disposition,
+	the compact current item and the quantum indicator. Its width
+	comes from the SHARED layout geometry, so the TWL track's
+	trailing edge lines up with the CONTEXT UTILIZATION BAR's
+	trailing edge by construction. */}
+					<span className={PROGRESS_TRACK_TRAIL_CLASS}>
+						{/* RIGHT — the exceptional disposition, when there is one. The
+		ordinary running phase is never spelled out. */}
+						{disposition !== null && (
+							<span
+								aria-hidden
+								className="font-mono text-[0.7rem] opacity-80 truncate shrink min-w-0"
+								data-testid="twl-progress-disposition">
+								{disposition}
+							</span>
+						)}
+						{/* RIGHT — the AUTHORITATIVE current item, shown COMPACTLY. Its
+		footprint is deliberately SMALL: a narrow slot with a
+		truncating text. The FULL title stays in the tooltip and in
+		the element's own title, so nothing is lost. Nothing is
+		invented when the host published none. */}
 						<span
 							aria-hidden
-							className="font-mono text-[0.7rem] opacity-80 truncate shrink-0 max-w-[8rem]"
-							data-testid="twl-progress-disposition">
-							{disposition}
+							className="font-mono text-[0.7rem] opacity-80 truncate min-w-0 w-[4.5rem] max-w-[4.5rem] shrink overflow-hidden"
+							data-testid="twl-progress-current"
+							title={currentItemTitle ?? undefined}>
+							{currentItemCompact}
 						</span>
-					)}
-					{/* RIGHT — the AUTHORITATIVE current item, shown COMPACTLY. The
-					    full title stays in the tooltip. The slot has a FIXED
-					    width, so the track's width is stable whether the current
-					    item is present or absent. Nothing is invented when the
-					    host published none. */}
-					<span
-						aria-hidden
-						className="font-mono text-[0.7rem] opacity-80 truncate min-w-0 w-[7.5rem] max-w-[7.5rem] shrink overflow-hidden"
-						data-testid="twl-progress-current"
-						title={currentItemTitle ?? undefined}>
-						{currentItemCompact}
-					</span>
-					{/* RIGHT — the compact quantum indicator, with a MINIATURE
-					    utilization meter BENEATH the counter. The meter is
-					    SCHEDULING accounting, reported independently of the
-					    settlement, so a charged round can never look like
-					    engineering progress. It is drawn ABSOLUTE and tight,
-					    so the row's height does not grow. */}
-					<span
-						aria-hidden
-						className="font-mono text-[0.7rem] opacity-80 shrink-0 flex flex-col items-end leading-none"
-						data-testid="twl-progress-quantum">
-						<span>{quantum}</span>
+						{/* RIGHT — the compact quantum indicator, with a MINIATURE
+		utilization meter BENEATH the counter. The meter is
+		SCHEDULING accounting, reported independently of the
+		settlement, so a charged round can never look like
+		engineering progress. It is drawn ABSOLUTE and tight, so the
+		row's height does not grow.
+
+		For an ORDINARY-SIZED quantum limit the meter is drawn as
+		DISCRETE ROUND TICKS — one tick per available round, the
+		consumed ones filled — so the reader can see how many rounds
+		remain. The tick allocation is BOUNDED (a ledger with a
+		hundred rounds falls back to the continuous fill), and
+		INVALID accounting still draws NO determinate fill. */}
 						<span
-							className="mt-[1px] block h-[2px] w-[2.25rem] overflow-hidden rounded-full bg-(--vscode-editorWidget-background, rgba(255,255,255,0.15))"
-							data-testid="twl-progress-quantum-meter">
-							{quantumUsed !== null && (
-								<span
-									className="block h-full rounded-full"
-									data-testid="twl-progress-quantum-meter-fill"
-									style={{
-										width: `${quantumUsed * 100}%`,
-										backgroundColor: "var(--vscode-charts-orange)",
-									}}
-								/>
-							)}
+							aria-hidden
+							className="font-mono text-[0.7rem] opacity-80 shrink-0 flex flex-col items-end leading-none"
+							data-testid="twl-progress-quantum">
+							<span>{quantum}</span>
+							<span className={QUANTUM_METER_CLASS} data-testid="twl-progress-quantum-meter">
+								{quantumReading !== null &&
+									(quantumReading.limit <= MAX_QUANTUM_TICKS ? (
+										// THE DISCRETE TICKS: one round tick per available
+										// round, the CONSUMED ones filled.
+										Array.from({ length: quantumReading.limit }, (_unused, index) => (
+											<span
+												className={QUANTUM_TICK_CLASS}
+												data-testid="twl-progress-quantum-tick"
+												data-twl-quantum-tick={index < quantumReading.used ? "used" : "remaining"}
+												key={index}
+												style={{
+													backgroundColor:
+														index < quantumReading.used
+															? "var(--vscode-charts-orange)"
+															: "transparent",
+													border:
+														index < quantumReading.used
+															? "none"
+															: "1px solid var(--vscode-editor-foreground)",
+												}}
+											/>
+										))
+									) : (
+										// A LARGE quantum limit falls back to the CONTINUOUS
+										// fill, which stays readable at any size.
+										<span
+											className="block h-[2px] rounded-full"
+											data-testid="twl-progress-quantum-meter-fill"
+											style={{
+												width: `${(quantumReading.used / quantumReading.limit) * 100}%`,
+												backgroundColor: "var(--vscode-charts-orange)",
+											}}
+										/>
+									))}
+							</span>
 						</span>
 					</span>
 				</span>

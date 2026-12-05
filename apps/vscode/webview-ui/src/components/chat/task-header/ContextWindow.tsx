@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { formatLargeNumber as formatTokenNumber } from "@/utils/format"
 import CompactTaskButton from "./buttons/CompactTaskButton"
 import { ContextWindowSummary } from "./ContextWindowSummary"
+import { PROGRESS_TRACK_LEAD_CLASS, PROGRESS_TRACK_ROW_CLASS, PROGRESS_TRACK_TRAIL_CLASS } from "./progressTrackLayout"
 
 // Type definitions
 interface ContextWindowInfoProps {
@@ -287,8 +288,14 @@ const ContextWindow: React.FC<ContextWindowProgressProps> = ({
 
 	return (
 		<div className="flex flex-col mt-1.5" onMouseLeave={debounceCloseHover}>
-			<div className="flex gap-1 flex-row @max-xs:flex-col @max-xs:items-start items-center text-sm">
-				<div className="flex items-center gap-1.5 flex-1 whitespace-nowrap">
+			{/* THE SHARED PROGRESS ROW. The context utilization bar and the
+			    TASK WORK LEDGER bar below it are read as one instrument, so
+			    they share ONE layout geometry: a LEADING slot, a flexible
+			    TRACK slot and a TRAILING slot (see `progressTrackLayout.ts`).
+			    Their tracks therefore begin and end on the same edges by
+			    construction, rather than by an unrelated fixed-width label. */}
+			<div className={`${PROGRESS_TRACK_ROW_CLASS} @max-xs:flex-col @max-xs:items-start text-sm`}>
+				<div className={`${PROGRESS_TRACK_LEAD_CLASS} whitespace-nowrap`}>
 					<span
 						aria-label={tokenData.authority.ariaLabel}
 						className="cursor-pointer text-sm"
@@ -308,45 +315,53 @@ const ContextWindow: React.FC<ContextWindowProgressProps> = ({
 						</TooltipTrigger>
 						<TooltipContent side="bottom">{tokenData.authority.title}</TooltipContent>
 					</Tooltip>
-					<div className="flex relative items-center gap-1 flex-1 w-full h-full" onMouseEnter={() => setIsOpened(true)}>
-						<HoverCard>
-							<HoverCardContent className="bg-menu rounded-xs shadow-sm">
-								<ContextWindowSummary
-									cacheReads={cacheReads}
-									cacheWrites={cacheWrites}
-									contextWindow={tokenData.max}
-									percentage={tokenData.percentage}
-									providerInputTokens={providerObservation?.value}
-									tokensIn={tokensIn}
-									tokensOut={tokensOut}
-									tokenUsed={tokenData.used}
-									usageLabel={tokenData.authority.label}
-									usageTitle={tokenData.authority.title}
-									workingContextEstimate={estimate?.value}
-								/>
-							</HoverCardContent>
-							<HoverCardTrigger asChild>
-								{/* TODO: Re-add role="slider", aria-value*, onKeyDown, onClick, and tabIndex
+				</div>
+				{/* THE TRACK SLOT — the flexible middle. It holds the context
+				    utilization bar itself. */}
+				<div
+					className="flex relative items-center gap-1 flex-1 min-w-0 w-full h-full"
+					onMouseEnter={() => setIsOpened(true)}>
+					<HoverCard>
+						<HoverCardContent className="bg-menu rounded-xs shadow-sm">
+							<ContextWindowSummary
+								cacheReads={cacheReads}
+								cacheWrites={cacheWrites}
+								contextWindow={tokenData.max}
+								percentage={tokenData.percentage}
+								providerInputTokens={providerObservation?.value}
+								tokensIn={tokensIn}
+								tokensOut={tokensOut}
+								tokenUsed={tokenData.used}
+								usageLabel={tokenData.authority.label}
+								usageTitle={tokenData.authority.title}
+								workingContextEstimate={estimate?.value}
+							/>
+						</HoverCardContent>
+						<HoverCardTrigger asChild>
+							{/* TODO: Re-add role="slider", aria-value*, onKeyDown, onClick, and tabIndex
 								    when click-to-set-threshold is implemented. See PR #9348 for context. */}
-								<div
-									className="relative w-full text-foreground context-window-progress brightness-100"
-									onFocus={handleFocus}
-									ref={progressBarRef}>
-									<Progress
-										aria-label="Context window usage progress"
-										color="success"
-										value={tokenData.percentage}
-									/>
-									{isOpened}
-								</div>
-							</HoverCardTrigger>
-						</HoverCard>
-					</div>
-					<span className="cursor-pointer text-sm" title="Maximum context window size for this model">
+							<div
+								className="relative w-full text-foreground context-window-progress brightness-100"
+								onFocus={handleFocus}
+								ref={progressBarRef}>
+								<Progress
+									aria-label="Context window usage progress"
+									color="success"
+									value={tokenData.percentage}
+								/>
+								{isOpened}
+							</div>
+						</HoverCardTrigger>
+					</HoverCard>
+				</div>
+				{/* THE TRAILING SLOT — the maximum context size. It shares the
+				    trailing basis with the TASK WORK LEDGER row below. */}
+				<div className={`${PROGRESS_TRACK_TRAIL_CLASS}`}>
+					<span className="cursor-pointer text-sm truncate" title="Maximum context window size for this model">
 						{formatTokenNumber(tokenData.max)}
 					</span>
+					<CompactTaskButton disabled={compactDisabled} onClick={handleCompactClick} />
 				</div>
-				<CompactTaskButton disabled={compactDisabled} onClick={handleCompactClick} />
 			</div>
 			{confirmationNeeded && <ConfirmationDialog onCancel={handleCancel} onConfirm={handleConfirm} />}
 		</div>

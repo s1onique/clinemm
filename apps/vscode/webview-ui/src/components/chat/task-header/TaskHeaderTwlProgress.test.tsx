@@ -329,9 +329,11 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		expect(cellOfKind("active").style.backgroundColor).toContain("charts-purple")
 		// Blocked is RED.
 		expect(cellOfKind("blocked").style.backgroundColor).toContain("charts-red")
-		// The ordinary outstanding scope is MUTED GREY, never orange.
+		// The ordinary outstanding scope borrows the CONTEXT UTILIZATION BAR's
+		// neutral UNFILLED-TRACK colour — never a TEXT colour, never orange.
 		const outstanding = cellOfKind("outstanding")
-		expect(outstanding.style.backgroundColor).toContain("descriptionForeground")
+		expect(outstanding.style.backgroundColor).toContain("cline-neutral-track")
+		expect(outstanding.style.backgroundColor).not.toContain("descriptionForeground")
 		expect(outstanding.style.backgroundColor).not.toContain("orange")
 		// The withdrawn scope is SUBDUED, but still DISTINGUISHABLE from a
 		// successful settlement.
@@ -388,10 +390,11 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		const withoutItem = render(<TaskHeaderTwlProgress progress={progress({ currentItem: null })} />)
 		const cellsWithoutItem = withoutItem.container.querySelectorAll(`[data-testid="twl-progress-cell"]`).length
 		expect(cellsWithItem).toBe(cellsWithoutItem)
-		// The right-hand slots are FIXED width, so the track's own box does
+		// The leading and trailing slots come from the SHARED layout
+		// geometry (one basis, declared once), so the track's own box does
 		// not move when the current item comes or goes.
-		expect(screen.getByTestId("twl-progress-current").className).toContain("w-[7.5rem]")
-		expect(screen.getByTestId("twl-progress-summary").className).toContain("w-[4.75rem]")
+		expect(screen.getByTestId("twl-progress-current").className).toContain("w-[4.5rem]")
+		expect(screen.getByTestId("twl-progress-summary").className).toContain("basis-[var(--cline-track-lead)]")
 	})
 
 	it("R-21: a LARGE ledger degrades GRACEFULLY to the aggregate rendering", () => {
@@ -444,10 +447,17 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		// The meter is BENEATH the counter and shows the utilization ratio.
 		const meter = screen.getByTestId("twl-progress-quantum-meter")
 		expect(quantum.contains(meter)).toBe(true)
-		expect(screen.getByTestId("twl-progress-quantum-meter-fill").style.width).toBe("37.5%")
+		// An ORDINARY-SIZED limit is drawn as DISCRETE ROUND TICKS: one
+		// tick per available round, the CONSUMED ones filled.
+		const ticks = Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="twl-progress-quantum-tick"]`))
+		expect(ticks).toHaveLength(8)
+		expect(ticks.filter((tick) => tick.getAttribute("data-twl-quantum-tick") === "used")).toHaveLength(3)
+		expect(ticks.filter((tick) => tick.getAttribute("data-twl-quantum-tick") === "remaining")).toHaveLength(5)
+		// The ticks are ROUND and the allocation is BOUNDED.
+		expect(ticks.every((tick) => tick.className.includes("rounded-full"))).toBe(true)
 		// It does NOT increase the overall row height: the meter is a
 		// hairline inside the compact counter.
-		expect(meter.className).toContain("h-[2px]")
+		expect(meter.className).toContain("h-[4px]")
 	})
 
 	it("R-25: the cell cap is checked against the AUTHORITATIVE TOTAL, before any cell is allocated", () => {
@@ -498,7 +508,7 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 / TaskHeaderTwlProgre
 		const current = screen.getByTestId("twl-progress-current")
 		expect(current.className).toContain("shrink")
 		expect(current.className).toContain("min-w-0")
-		expect(current.className).toContain("max-w-[7.5rem]")
+		expect(current.className).toContain("max-w-[4.5rem]")
 	})
 
 	it("R-27: INVALID quantum accounting is NOT clamped into a valid miniature meter", () => {
