@@ -40,8 +40,10 @@ import { join } from "node:path"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
+import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import {
 	attachTaskWorkLedgerForStartedSession,
+	consumeTaskWorkLedgerSchedulingNotice,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
 	getTaskWorkLedgerBinding,
@@ -288,6 +290,28 @@ interface Measurement {
 	unexpectedError: string | null
 	/** Whether the asynchronous production round feed actually settled. */
 	drainBoundary: DrainBoundary
+	/**
+	 * SECOND — the allocation owner at PROPOSAL, i.e. after the model finished
+	 * streaming and before any tool call in that response was prepared.
+	 */
+	ownerAtProposal: Array<string | null>
+	/**
+	 * SECOND — the ADMISSION boundary, per tool call.
+	 *
+	 * `AgentRuntime.executeToolCalls` prepares EVERY call in a response (running
+	 * the `beforeTool` admission hooks) BEFORE dispatching any of them. So a
+	 * response that both changes the allocation and proposes ordinary work
+	 * admits the ordinary work under the allocation that existed when the
+	 * response was formed, while its DISPATCH happens after the change. These
+	 * entries record the owner at admission, the owner after the production
+	 * completion authority settled, and the notice the authority published.
+	 */
+	admissions: Array<{
+		toolName: string
+		ownerAtAdmission: string | null
+		ownerAfterSettlement: string | null
+		notice: string | null
+	}>
 	/** What actually terminated the run. */
 	terminationAuthority: TerminationAuthority
 	/** The active allocation owner at the moment of each probe entry. */
@@ -315,7 +339,10 @@ async function attach(sessionId: string) {
  * Drive the REAL runtime against the REAL ledger and measure what actually
  * happens after a refused renewal.
  */
-async function drive(sessionId: string, opts: { readonly ownerlessProbe?: boolean } = {}): Promise<Measurement> {
+async function drive(
+	sessionId: string,
+	opts: { readonly ownerlessProbe?: boolean; readonly interleaving?: boolean } = {},
+): Promise<Measurement> {
 	// NOTE (P1 correction): the coordinator captures `renewalPolicy` at
 	// CONSTRUCTION (`options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy()`),
 	// so the PSR01 environment switch MUST be set before `attach()`. It is
@@ -349,6 +376,8 @@ async function drive(sessionId: string, opts: { readonly ownerlessProbe?: boolea
 		invocationsSeen: 0,
 		/** Invocations strictly AFTER the refusal-returning one. */
 		postRefusalInvocations: 0,
+		/** SECOND — whether the interleaving response has already been emitted. */
+		interleavingEmitted: false,
 		unexpectedError: null as string | null,
 		stoppedBy: "not_started" as TerminationAuthority,
 	}
@@ -529,6 +558,64 @@ async function drive(sessionId: string, opts: { readonly ownerlessProbe?: boolea
 					}))
 			}
 		}
+		if (opts.interleaving) {
+			// SECOND — the missing interleaving, EXECUTED:
+			//   operation proposed under allocation A
+			//   -> allocation CHANGES (the model's own `select`, in the SAME response)
+			//   -> actual tool admission and dispatch.
+			//
+			// `AgentRuntime.executeToolCalls` prepares EVERY call in a response
+			// (running the `beforeTool` admission hooks) BEFORE dispatching any of
+			// them, so the ordinary probe is ADMITTED under the allocation that
+			// existed when the response was formed, while it is DISPATCHED after the
+			// `select` has already changed ownership.
+			if (!phase.setupDone) {
+				if (index === 0) {
+					return toolCall(`il-inspect-${index}`, TASK_WORK_LEDGER_TOOL_NAME, () => ({ operation: "inspect" }))
+				}
+				phase.setupDone = true
+				return toolCall(`il-breakdown-${index}`, TASK_WORK_LEDGER_TOOL_NAME, () => ({
+					operation: "propose_breakdown",
+					parentItemId: "root",
+					expectedRevision: phase.mirrorRevision,
+					items: [
+						{ itemId: ITEM, title: "the obligation under test", verificationCondition: ITEM_CONDITION },
+						{ itemId: SIBLING, title: "an independent obligation", verificationCondition: SIBLING_CONDITION },
+					],
+				}))
+			}
+			if (binding.coordinator.model().activeItemId === null) {
+				return toolCall(`il-select-${index}`, TASK_WORK_LEDGER_TOOL_NAME, () => ({
+					operation: "select",
+					itemId: ITEM,
+					expectedRevision: phase.mirrorRevision,
+				}))
+			}
+			if (!phase.interleavingEmitted) {
+				phase.interleavingEmitted = true
+				// ONE response: the allocation change AND the ordinary work proposal.
+				return [
+					{
+						type: "tool-call-delta",
+						toolCallId: `il-select-sibling-${index}`,
+						toolName: TASK_WORK_LEDGER_TOOL_NAME,
+						inputText: JSON.stringify({
+							operation: "select",
+							itemId: SIBLING,
+							expectedRevision: phase.mirrorRevision,
+						}),
+					},
+					{
+						type: "tool-call-delta",
+						toolCallId: `il-probe-${index}`,
+						toolName: PROBE_TOOL_NAME,
+						inputText: JSON.stringify({ path: artifact }),
+					},
+					{ type: "finish", reason: "tool-calls" },
+				]
+			}
+			return finish("interleaving observed")
+		}
 		// SETUP: establish the machine-checkable obligations through the REAL tool.
 		if (!phase.setupDone) {
 			if (index === 0) {
@@ -572,8 +659,54 @@ async function drive(sessionId: string, opts: { readonly ownerlessProbe?: boolea
 	} as never
 
 	const { AgentRuntime } = await import("@cline/agents")
+
+	// SECOND — the ACTUAL production before-model composition, plus the relevant
+	// production completion authority. No second runtime is constructed: these
+	// hooks ride the SAME AgentRuntime the other cases use.
+	//
+	// `consumeTaskWorkLedgerSchedulingNotice` is the production authority that
+	// awaits the pending round charge (`state.charge`, set by
+	// `feedTaskWorkLedgerRuntimeRound`), so awaiting it at the admission
+	// boundary settles any quantum expiry deterministically BETWEEN the proposal
+	// and the admission decision — which is exactly the interleaving under
+	// qualification. The fixture observes; it returns `undefined` from
+	// `beforeTool`, so it adds and removes NO enforcement.
+	const hookTrace = {
+		ownerAtProposal: [] as Array<string | null>,
+		admissions: [] as Array<{
+			toolName: string
+			ownerAtAdmission: string | null
+			ownerAfterSettlement: string | null
+			notice: string | null
+		}>,
+	}
+	const interleavingHooks =
+		opts.interleaving === true
+			? composeTaskWorkLedgerBeforeModel({
+					afterModel: async () => {
+						hookTrace.ownerAtProposal.push(binding.coordinator.model().activeItemId)
+						return undefined
+					},
+					beforeTool: async (context: { toolCall: { toolName: string } }) => {
+						const ownerAtAdmission = binding.coordinator.model().activeItemId
+						const notice = await consumeTaskWorkLedgerSchedulingNotice(sessionId)
+						hookTrace.admissions.push({
+							toolName: context.toolCall.toolName,
+							ownerAtAdmission,
+							ownerAfterSettlement: binding.coordinator.model().activeItemId,
+							notice,
+						})
+						return undefined
+					},
+				})
+			: undefined
+
 	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
-	const runtime = new (AgentRuntime as any)({ model, tools: [ledgerTool, probeTool] })
+	const runtime = new (AgentRuntime as any)({
+		model,
+		tools: [ledgerTool, probeTool],
+		...(interleavingHooks === undefined ? {} : { hooks: interleavingHooks }),
+	})
 
 	// The REAL production event path — this is what feeds the TWL round.
 	const unsubscribe = subscribeCanonicalRuntimeEventsToShadow(
@@ -644,6 +777,8 @@ async function drive(sessionId: string, opts: { readonly ownerlessProbe?: boolea
 		siblingPresent: committed.items.some((entry) => entry.itemId === SIBLING),
 		unexpectedError: phase.unexpectedError,
 		drainBoundary,
+		ownerAtProposal: hookTrace.ownerAtProposal,
+		admissions: hookTrace.admissions,
 		terminationAuthority: phase.stoppedBy,
 		probeOwners,
 		postRefusalModelInvocations: phase.refusedAtInvocation < 0 ? 0 : model.requests.length - phase.refusedAtInvocation,
@@ -867,6 +1002,64 @@ describe("ACT-CLINEMM-TWL-ALLOCATION-EXECUTION-COUPLING-01 / W1", () => {
 					siblingPresent: m.siblingPresent,
 					probeOwners: m.probeOwners,
 					drainBoundary: m.drainBoundary,
+					terminationAuthority: m.terminationAuthority,
+				},
+				null,
+				2,
+			),
+		)
+	})
+
+	it("SECOND — interleaving: proposed under allocation A, allocation changes, then admission and dispatch", async () => {
+		const sessionId = "SESSION-AEC01-INTERLEAVING"
+		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
+		const binding = await attach(sessionId)
+		expect(binding).not.toBeNull()
+		if (!binding) return
+
+		const m = await drive(sessionId, { interleaving: true })
+
+		// The interleaving actually executed: ONE response carried both the
+		// allocation change and the ordinary work proposal, and the ordinary work
+		// really dispatched.
+		expect(m.probeEntries).toBe(1)
+		expect(m.terminationAuthority).not.toBe("unexpected_error")
+		expect(m.unexpectedError).toBeNull()
+		expect(m.drainBoundary).toBe("settled")
+		// The allocation really CHANGED: the sibling was committed by the model.
+		expect(m.committedSelectionItemIds).toContain(SIBLING)
+
+		// SECOND — the QUALIFIED EXECUTION BOUNDARY.
+		//
+		// The response was formed while allocation A (w1) owned the quantum, and
+		// that is the owner the admission boundary saw.
+		expect(m.ownerAtProposal).toContain(ITEM)
+		const probeAdmission = m.admissions.find((entry) => entry.toolName === PROBE_TOOL_NAME)
+		expect(probeAdmission).toBeDefined()
+		// The operation WAS ALREADY ADMITTED before the allocation changed, and it
+		// was admitted under allocation A. The production completion authority
+		// settled nothing new at that boundary (no expiry notice).
+		expect(probeAdmission?.ownerAtAdmission).toBe(ITEM)
+		expect(probeAdmission?.ownerAfterSettlement).toBe(ITEM)
+		expect(probeAdmission?.notice).toBeNull()
+		// ... but it DISPATCHED under the allocation the model's own `select`
+		// committed in the SAME response. Admission identity and dispatch ownership
+		// are therefore SPLIT: `executeToolCalls` prepares every call in a response
+		// before dispatching any of them, so `beforeTool` decides under the
+		// pre-change owner and cannot observe the post-change one.
+		expect(m.probeOwners).toEqual([SIBLING])
+
+		// eslint-disable-next-line no-console
+		console.log(
+			"[AEC01/Interleaving]",
+			JSON.stringify(
+				{
+					ownerAtProposal: m.ownerAtProposal,
+					admissions: m.admissions,
+					probeOwners: m.probeOwners,
+					committedSelectionItemIds: m.committedSelectionItemIds,
+					probeEntries: m.probeEntries,
+					modelInvocations: m.modelInvocations,
 					terminationAuthority: m.terminationAuthority,
 				},
 				null,
