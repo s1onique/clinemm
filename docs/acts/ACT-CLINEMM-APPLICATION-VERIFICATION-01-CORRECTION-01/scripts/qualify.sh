@@ -20,7 +20,11 @@ export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 # was already removed by the time this run starts. A stale TMPDIR makes every child
 # process that writes a temp file fail with ENOENT, which is a HARNESS artifact and not
 # an observation about the subject. The run therefore owns a real temp root.
-RUN_TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/clinemm-qualify-tmp-XXXXXX")"
+# The root must NOT be nested under the inherited TMPDIR: that path can be a
+# sandbox-SYNTHESIZED temp root which is REMOVED while the run is in flight, which
+# invalidates every nested path a child process derives from it (observed as an ENOENT
+# on a Vitest SSR temp file). `/tmp` is a stable location on this platform.
+RUN_TMPDIR="$(mktemp -d "/tmp/clinemm-qualify-tmp-XXXXXX")"
 export TMPDIR="$RUN_TMPDIR"
 export TMP="$RUN_TMPDIR"
 export TEMP="$RUN_TMPDIR"
