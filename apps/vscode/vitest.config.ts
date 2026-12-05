@@ -505,6 +505,14 @@ export default defineConfig({
 			// not export the real host). Runs under
 			// `vitest.config.c2-4-c-bridge.ts` instead.
 			"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
+			// epoch-propagation witness. It imports the REAL
+			// `@cline/core` compaction observation seam through the
+			// `@cline-internal/core/extensions/context/compaction`
+			// alias, which resolves under
+			// `vitest.config.c2-4-c-bridge.ts` only. Excluded here so the
+			// base `@cline/core` stub alias stays in scope.
+			"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

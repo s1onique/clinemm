@@ -561,6 +561,15 @@ export default defineConfig({
 			// with the PRODUCED policy. Needs the `@cline-internal/core/...`
 			// aliases declared only here.
 			"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
+			// epoch-propagation witness. It drives the REAL production
+			// session wiring (SdkSessionLifecycle -> VscodeSessionHost
+			// options), the REAL `@cline/core` compaction observation
+			// seam, the REAL packaged shadow install and the REAL
+			// epoch-scoped Flight Recorder. It needs the
+			// `@cline-internal/core/extensions/context/compaction` alias
+			// declared only here.
+			"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
 		],
 		testTimeout: 30_000,
 	},

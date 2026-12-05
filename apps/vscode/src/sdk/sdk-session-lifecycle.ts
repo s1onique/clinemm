@@ -265,6 +265,25 @@ export interface SdkSessionLifecycleOptions {
 	 * fire-and-forget behavior with zero state delta.
 	 */
 	recordLaunchedBackgroundJob?: (jobId: string) => void
+	/**
+	 * ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1): the AUTHORITATIVE
+	 * execution epoch, forwarded to the shared host.
+	 *
+	 * The shared host built by `getOrCreateSharedHost` is the LIVE
+	 * primary-session host: every active task runs on it. The HEP
+	 * compaction shadow is installed by that host, and its receipt is
+	 * scoped to the execution epoch the decision was OBSERVED in.
+	 *
+	 * The epoch authority itself lives on the `SdkController` (the
+	 * message translator's minter), exactly as it does for the six
+	 * temp-host callsites — so this option is a pass-through of the SAME
+	 * authority, never a second counter and never a default.
+	 *
+	 * When it is ABSENT the shadow receipt carries NO epoch: the
+	 * observation is reported as `EPOCH_UNRESOLVED` rather than being
+	 * filed under a fabricated epoch.
+	 */
+	currentEpoch?: () => number | undefined
 }
 
 function toSessionMode(mode: string | undefined): Mode | undefined {
@@ -1004,6 +1023,16 @@ export class SdkSessionLifecycle {
 				// `start.state === "running" onRuntimeError: this.options.onRuntimeError,onRuntimeError: this.options.onRuntimeError, notifyOnCompletion === true`.
 				backgroundNotifyCoordinator: this.options.backgroundNotifyCoordinator,
 				resolveActiveOwner: this.options.resolveActiveOwner,
+				// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1): forward
+				// the AUTHORITATIVE execution epoch to the LIVE
+				// primary-session host.
+				//
+				// The six temp-host callsites in `SdkController.ts` already
+				// forward it, but the shared host — the host every active
+				// task actually runs on — did not, so every live HEP
+				// observation was classified EPOCH_UNRESOLVED and never
+				// reached the epoch-scoped Flight Recorder.
+				currentEpoch: this.options.currentEpoch,
 				// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
 				// forward the per-turn ownership-recording hook.
 				recordLaunchedBackgroundJob: this.options.recordLaunchedBackgroundJob,

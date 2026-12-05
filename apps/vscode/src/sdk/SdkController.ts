@@ -2390,6 +2390,22 @@ export class Controller {
 			// command_containment_failed incidents to the host-owned
 			// TaskTelemetryTracker (matching the 6 temp-host callsites).
 			onRuntimeError: this.handleTaskRuntimeError,
+			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1): the
+			// AUTHORITATIVE execution epoch for the LIVE
+			// primary-session host.
+			//
+			// The six temp-host callsites already forward the SAME
+			// authority (the message translator's minter epoch). The
+			// shared host — the host every active task runs on — did
+			// not, so every live HEP compaction observation was
+			// classified EPOCH_UNRESOLVED and was therefore excluded
+			// from the epoch-scoped Flight Recorder.
+			//
+			// It is read AT OBSERVATION TIME by the shadow runtime, so a
+			// receipt is scoped to the epoch the decision was observed in
+			// and never to the epoch that happened to be current when the
+			// evaluation finished.
+			currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 			onSessionEvent: (event) => {
 				this.sessionEvents.handleSessionEvent(event).catch((err) => {
 					Logger.error("[SdkController] Failed to handle session event:", err)

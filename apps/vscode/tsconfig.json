@@ -397,6 +397,14 @@
 		// config so the base `@cline/core` stub alias stays in scope for
 		// other tests.
 		"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
+		// epoch-propagation witness. It imports the REAL `@cline/core`
+		// compaction observation seam through the
+		// `@cline-internal/core/extensions/context/compaction` alias,
+		// which resolves under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so the base `@cline/core` stub alias stays in
+		// scope for the other tests.
+		"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
 		// the runtime-control witness. It imports the REAL AgentRuntime
 		// source (`sdk/packages/agents/src/agent-runtime`) so the typed

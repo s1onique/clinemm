@@ -240,6 +240,13 @@
 		// the PRODUCED policy. The bridge aliases resolve the production
 		// SDK classes for typecheck.
 		"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
+		// epoch-propagation witness. It imports the REAL `@cline/core`
+		// compaction observation seam through the
+		// `@cline-internal/core/extensions/context/compaction` alias,
+		// which resolves under this project only. The bridge aliases
+		// resolve the production SDK classes for typecheck.
+		"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01 (W3/W4): the primary
 		// production lifecycle witness and its AMENDMENT-01 connected successor.
 		// Both were previously absent from the bridge typecheck path, so they were
