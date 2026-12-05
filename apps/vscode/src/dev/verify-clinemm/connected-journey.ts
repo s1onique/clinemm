@@ -161,8 +161,15 @@ export interface ConnectedJourneyEvidence {
 		readonly twlKernelSha256: string | null
 		readonly sdkBuildSha256: string | null
 	}
-	/** The cleanup obligations the run could not complete. */
-	readonly cleanup: {
+	/**
+	 * The cleanup obligations the run could not complete.
+	 *
+	 * ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2): OPTIONAL on
+	 * purpose — a record with NO cleanup evidence must be representable, so the
+	 * verifier can refuse it instead of reading an absent record as a
+	 * successful cleanup.
+	 */
+	readonly cleanup?: {
 		readonly errors: readonly string[]
 	}
 	/** The application terminal state. */
@@ -609,6 +616,29 @@ export function verifyConnectedJourneyEvidence(
 			if (!statusCall.terminalState) {
 				fail("MISSING_OBSERVABLE", "the terminal observation carries no terminal state")
 			}
+			// ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2).
+			//
+			// THE TERMINAL OBSERVATION MUST AGREE WITH THE RECORDED COMMAND
+			// OUTCOME.
+			//
+			// The predecessor checked the terminal state and the exit code of the
+			// RECORDED command, and separately required that a status call
+			// existed — but never compared the two. A record whose status call
+			// reported a DIFFERENT settlement than the recorded command outcome
+			// therefore passed. The two observations are independent facts about
+			// the same command, so they must agree.
+			if (statusCall.terminalState && statusCall.terminalState !== terminalState) {
+				fail(
+					"CONTRADICTION",
+					`the terminal observation settled as ${statusCall.terminalState}, but the recorded command outcome settled as ${terminalState}`,
+				)
+			}
+			if (statusCall.exitCode !== exitCode) {
+				fail(
+					"CONTRADICTION",
+					`the terminal observation reported exit code ${statusCall.exitCode}, but the recorded command outcome reported ${exitCode}`,
+				)
+			}
 		}
 
 		// THE RUN COMMAND CALL MUST EXIST and carry the job identity.
@@ -902,13 +932,29 @@ export function verifyConnectedJourneyEvidence(
 				`the executed extension version (${evidence.subject.extensionVersion}) disagrees with the expected version (${expectations.subject.extensionVersion})`,
 			)
 		}
-		if (evidence.subject.twlKernelSha256 !== expectations.subject.twlKernelSha256) {
+		// ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2).
+		//
+		// A REQUIRED build digest that is ABSENT is not an identity: two nulls
+		// are equal, so comparing them would let an unbuilt kernel or SDK
+		// satisfy the identity check by the mere absence of evidence. The
+		// digests are REQUIRED, so a missing one is refused outright.
+		if (evidence.subject.twlKernelSha256 === null || expectations.subject.twlKernelSha256 === null) {
+			fail(
+				"MISSING_OBSERVABLE",
+				"the required TWL kernel build digest is missing, so the executed build identity cannot be established",
+			)
+		} else if (evidence.subject.twlKernelSha256 !== expectations.subject.twlKernelSha256) {
 			fail(
 				"IDENTITY_MISMATCH",
 				"the executed TWL kernel digest disagrees with the expected kernel digest",
 			)
 		}
-		if (evidence.subject.sdkBuildSha256 !== expectations.subject.sdkBuildSha256) {
+		if (evidence.subject.sdkBuildSha256 === null || expectations.subject.sdkBuildSha256 === null) {
+			fail(
+				"MISSING_OBSERVABLE",
+				"the required SDK build digest is missing, so the executed build identity cannot be established",
+			)
+		} else if (evidence.subject.sdkBuildSha256 !== expectations.subject.sdkBuildSha256) {
 			fail("IDENTITY_MISMATCH", "the executed SDK build digest disagrees with the expected SDK build digest")
 		}
 	}
@@ -916,6 +962,16 @@ export function verifyConnectedJourneyEvidence(
 	// --- THE CLEANUP OBLIGATIONS --------------------------------------------
 	// A run that could not clean up after itself has not discharged its
 	// obligations, so it cannot carry a qualified completion receipt.
+	//
+	// ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2): MISSING
+	// cleanup evidence is not successful cleanup. The predecessor read
+	// `evidence.cleanup?.errors ?? []`, so a record with NO cleanup evidence at
+	// all was indistinguishable from a run whose cleanup succeeded. The
+	// cleanup record is now REQUIRED: its absence is a missing observable, not
+	// an empty error list.
+	if (!evidence.cleanup) {
+		fail("MISSING_OBSERVABLE", "the run did not report its cleanup obligations")
+	}
 	const cleanupErrors = evidence.cleanup?.errors ?? []
 	if (cleanupErrors.length > 0) {
 		fail("ASSERTION_FAILED", `the run did not complete its cleanup obligations: ${cleanupErrors.join("; ")}`)
@@ -1126,7 +1182,23 @@ export async function runConnectedJourney(
 
 	const cleanupErrors: string[] = []
 	const evidenceNamespace = options.evidenceNamespace
-	mkdirSync(evidenceNamespace, { recursive: true })
+	// ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2).
+	//
+	// EXCLUSIVE CREATION OF THE INVOCATION NAMESPACE.
+	//
+	// `mkdirSync(..., { recursive: true })` silently ADOPTS an existing
+	// directory, so a namespace that already held another invocation's
+	// evidence would be reused: the new run's evidence would be written into
+	// (and could overwrite) a namespace that was not allocated to it. The
+	// namespace is EXCLUSIVELY created here: an existing namespace is refused
+	// rather than adopted or overwritten.
+	mkdirSync(options.evidenceDir, { recursive: true })
+	if (existsSync(evidenceNamespace)) {
+		throw new Error(
+			`the invocation evidence namespace ${evidenceNamespace} already exists; it must be exclusively created, not adopted`,
+		)
+	}
+	mkdirSync(evidenceNamespace)
 	const evidencePath = join(evidenceNamespace, `connected.${options.invocationId}.evidence.json`)
 
 	/** The run-unique marker: an earlier artifact can never satisfy this run. */

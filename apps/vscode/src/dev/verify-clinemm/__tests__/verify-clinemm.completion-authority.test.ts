@@ -25,7 +25,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -343,5 +343,103 @@ describe("W3 — C7: a failed cleanup cannot produce a qualified completion rece
 		expect(result.failures.some((failure) => failure.message.includes("did not complete its cleanup obligations"))).toBe(
 			true,
 		)
+	})
+
+	it("C7.2 MISSING cleanup evidence is not interpreted as a successful cleanup (SYNTHETIC mutation)", () => {
+		const { evidence, expectations } = liveRecord()
+		const { cleanup: _omittedCleanup, ...withoutCleanup } = evidence
+		const mutated: ConnectedJourneyEvidence = withoutCleanup
+		const result = verifyConnectedJourneyEvidence(mutated, expectations)
+		expect(result.result).toBe("FAIL")
+		expect(
+			result.failures.some((failure) => failure.message.includes("did not report its cleanup obligations")),
+		).toBe(true)
+	})
+})
+
+describe("W2 — C8: a missing REQUIRED build digest cannot satisfy the identity equality", () => {
+	it("C8.1 a MISSING SDK build digest on both sides is refused, not treated as equal (SYNTHETIC mutation)", () => {
+		const { evidence, expectations } = liveRecord()
+		const mutated: ConnectedJourneyEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, sdkBuildSha256: null },
+		}
+		const nullExpectations: ConnectedJourneyExpectations = {
+			...expectations,
+			subject: { ...expectations.subject, sdkBuildSha256: null },
+		}
+		const result = verifyConnectedJourneyEvidence(mutated, nullExpectations)
+		expect(result.result).toBe("FAIL")
+		expect(
+			result.failures.some((failure) => failure.message.includes("required SDK build digest is missing")),
+		).toBe(true)
+	})
+
+	it("C8.2 a MISSING TWL kernel digest on both sides is refused, not treated as equal (SYNTHETIC mutation)", () => {
+		const { evidence, expectations } = liveRecord()
+		const mutated: ConnectedJourneyEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, twlKernelSha256: null },
+		}
+		const nullExpectations: ConnectedJourneyExpectations = {
+			...expectations,
+			subject: { ...expectations.subject, twlKernelSha256: null },
+		}
+		const result = verifyConnectedJourneyEvidence(mutated, nullExpectations)
+		expect(result.result).toBe("FAIL")
+		expect(
+			result.failures.some((failure) => failure.message.includes("required TWL kernel build digest is missing")),
+		).toBe(true)
+	})
+})
+
+describe("W2 — C10: an invocation namespace is exclusively created, never adopted", () => {
+	it("C10.1 a run whose evidence namespace ALREADY EXISTS is refused, not adopted", async () => {
+		const invocationId = "c-existing-namespace-invocation"
+		const namespace = join(evidenceDir, invocationId)
+		// The namespace is pre-created by someone else: adopting it would let the
+		// new run write into (and overwrite) evidence it was not allocated.
+		mkdirSync(namespace, { recursive: true })
+		writeFileSync(join(namespace, "foreign-evidence.txt"), "not this invocation's evidence", "utf8")
+		await expect(
+			runConnectedJourney({
+				runId: "c-existing-namespace-run",
+				invocationId,
+				evidenceNamespace: namespace,
+				sessionId: `SESSION-AV2C01-${invocationId}`,
+				taskId: `TASK-AV2C01-${invocationId}`,
+				evidenceDir,
+			}),
+		).rejects.toThrow(/exclusively created/)
+		// The pre-existing content was NOT overwritten.
+		expect(readFileSync(join(namespace, "foreign-evidence.txt"), "utf8")).toBe("not this invocation's evidence")
+	}, 300_000)
+})
+
+describe("W2 — C9: the terminal observation must agree with the recorded command outcome", () => {
+	it("C9.1 a status call reporting a DIFFERENT terminal state is refused (SYNTHETIC mutation)", () => {
+		const { evidence, expectations } = liveRecord()
+		const mutated: ConnectedJourneyEvidence = {
+			...evidence,
+			toolCalls: evidence.toolCalls.map((call) =>
+				call.toolName === "command_status" ? { ...call, terminalState: "running" } : call,
+			),
+		}
+		const result = verifyConnectedJourneyEvidence(mutated, expectations)
+		expect(result.result).toBe("FAIL")
+		expect(result.failures.some((failure) => failure.message.includes("settled as running"))).toBe(true)
+	})
+
+	it("C9.2 a status call reporting a DIFFERENT exit code is refused (SYNTHETIC mutation)", () => {
+		const { evidence, expectations } = liveRecord()
+		const mutated: ConnectedJourneyEvidence = {
+			...evidence,
+			toolCalls: evidence.toolCalls.map((call) =>
+				call.toolName === "command_status" ? { ...call, exitCode: 7 } : call,
+			),
+		}
+		const result = verifyConnectedJourneyEvidence(mutated, expectations)
+		expect(result.result).toBe("FAIL")
+		expect(result.failures.some((failure) => failure.message.includes("reported exit code 7"))).toBe(true)
 	})
 })
