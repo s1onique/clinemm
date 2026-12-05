@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "provenanceVerification": "VERIFIED",
+  "build": {
+    "schemaVersion": 1,
+    "sourceHead": "6cac6db7567994a63369004fbc9666b1009131a3",
+    "extensionVersion": "4.1.26-6cac6db75",
+    "sourcePackagePath": "apps/vscode/package.json",
+    "sourcePackageSha256": "8308a0c7618d692021bb36f0ba477885fca483024fab5c246c5702223915d6b5",
+    "sourcePackageBytes": 27849,
+    "bundledExtensionSha256": "9bdc8a1d899367e07bba3491b0c5c243f78cfb3a1b521decf1dd7b320cf2284f"
+  },
+  "runtime": {
+    "runtimeInstanceId": "extension-host-49077-mxa1n54m",
+    "extensionVersion": "4.1.26-6cac6db75",
+    "hostPlatform": "darwin",
+    "hostArchitecture": "arm64",
+    "onDiskBundleSha256": "9bdc8a1d899367e07bba3491b0c5c243f78cfb3a1b521decf1dd7b320cf2284f"
+  }
+}

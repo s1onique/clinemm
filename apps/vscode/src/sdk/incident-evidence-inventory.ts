@@ -228,6 +228,7 @@ import {
 	isExtensionHostHotloopDiagnosticEnabled,
 } from "./extension-host-hotloop-diagnostic"
 import { getHepCompactionShadowAvailability } from "./hep-compaction-shadow"
+import { projectMbtRecord } from "./incident-evidence-mbt-facts"
 import { safeTurnPhase } from "./incident-evidence-privacy"
 import type {
 	AutomaticIncidentSealedEvidence,
@@ -1046,27 +1047,11 @@ function projectPtad(record: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * The privacy-safe projection of one model-behavior-trace record.
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W1): the model-behavior-trace record
+ * projection lives in the SHARED module
+ * (`incident-evidence-mbt-facts.ts`), which owns the envelope, the
+ * record-level identity and the payload rules.
  */
-const MBT_KEYS = ["seq", "timestamp", "event", "evidenceBoundary", "sessionId", "taskId", "runId"] as const
-
-/**
- * The ALLOWED numeric facts of a model-behavior-trace payload.
- *
- * These are the numeric and boolean facts the model-behavior trace
- * actually records. A payload key that is not one of them is not a
- * fact of this source: it is dropped rather than forwarded under its
- * own (free-form) name.
- */
-const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
-	"toolCount",
-	"thinkingEnabled",
-	"maxOutputTokens",
-	"attempt",
-	"wireReasoningEnabled",
-	"wireReasoningExcluded",
-	"wireOutputTokenLimit",
-])
 
 /**
  * The privacy-safe projection of one background-owner-correlation record.
@@ -1644,7 +1629,19 @@ function collectLiveEvidenceInventory(
 	// excluded every production record of every task.
 	const mbtSelected = mbtAll
 		.filter((r) => matchesSubjectBySession(r, subject))
-		.map((r) => ({ ...pick(r, MBT_KEYS), payload: numericFacts(r.payload, MBT_NUMERIC_FACT_KEYS) }))
+		// ACT-CLINEMM-MODEL-CONVERGENCE-01A (W1/W3): the whole record is
+		// projected through the SHARED projection, so the operational
+		// metadata the recorder actually held (sizes, counts, durations,
+		// token accounting, the closed classification facts and the opaque
+		// correlation identities) AND the producer-stamped RECORD-LEVEL
+		// IDENTITY survive the export boundary.
+		//
+		// The identity (modelRequestId, providerId, modelId, iteration,
+		// traceId) is read ONLY from the record's own top-level slots —
+		// the ones the recorder stamps from the producer's observation —
+		// so a payload can never forge an invocation identity, and an
+		// inherited property can never supply one.
+		.map((r) => projectMbtRecord(r))
 	const mbtSubjectSession = typeof subject.sessionId === "string" && subject.sessionId.length > 0
 	entries.push(
 		entry({

@@ -1,0 +1,603 @@
+/**
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (MC-01A) — W3.
+ *
+ * THE PRIVACY-SAFE PROJECTION OF A MODEL-BEHAVIOR-TRACE PAYLOAD.
+ *
+ * WHY THIS MODULE EXISTS
+ * ----------------------
+ * The canonical incident collector projects the model-behavior trace with
+ * `numericFacts(payload, MBT_NUMERIC_FACT_KEYS)` — an allowlist of SEVEN
+ * numeric keys. Everything else the recorder actually held was DROPPED:
+ *
+ *   upstream payload (real production trace) -> ~60 populated keys
+ *   exported member  (incident ZIP)           ->  5 populated keys
+ *
+ * The loss boundary is the EXPORT PROJECTION, not the producer, not the
+ * recorder and not the ZIP writer. The metadata is AVAILABLE upstream.
+ *
+ * THE PROJECTION RULES (each one is a carrier rule, not a taste rule)
+ * -------------------------------------------------------------------
+ * 1. NUMERIC / BOOLEAN FACT — copied when the KEY is on an explicit
+ *    allowlist. A number or a boolean cannot carry text, so the value slot
+ *    is safe; the KEY name is the carrier risk, hence the allowlist.
+ * 2. CLOSED-VOCABULARY FACT — a string value is copied only when it is a
+ *    member of the closed set declared for that key. A value outside the
+ *    set is DROPPED, never redacted, never replaced: it can never become a
+ *    covert channel for free-form text.
+ * 3. OPAQUE IDENTITY — an opaque identifier is copied only when it matches
+ *    the structural shape declared for that key (a locally minted id, an
+ *    HMAC fingerprint, a provider request id). These carry the CORRELATION
+ *    the convergence evidence needs (model request -> tool call -> edit).
+ * 4. FREE-FORM NAME — a tool NAME is never copied. A tool name is chosen by
+ *    whoever registered the tool (an MCP server is a third party), so the
+ *    name is free-form text. The CLOSED coarse category is copied instead,
+ *    computed by the SDK's own name-only classifier.
+ * 5. STRUCTURE — arrays and objects (tool name lists, file mutations,
+ *    checkpoint targets) are never copied.
+ *
+ * NOTHING here re-derives a fact, invents a value, or substitutes a
+ * default: an absent fact stays ABSENT. Missing is never zero.
+ */
+import { categorizeTraceTool, UNAVAILABLE_FROM_TRACE } from "@cline/shared"
+
+/**
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W1/W2): the producer's own
+ * UNAVAILABLE marker.
+ *
+ * A field whose producer type is `number | string` is written as this
+ * EXACT literal when the value was not observable. It is NOT free-form
+ * text and NOT zero: it is the SDK's own closed vocabulary for
+ * "unavailable", so it is preserved as a STRING of its own type and never
+ * coerced into a number.
+ *
+ * It is imported from the SDK so the export and the producer can never
+ * drift apart.
+ */
+const PRODUCER_UNAVAILABLE = UNAVAILABLE_FROM_TRACE
+
+/**
+ * The ALLOWED numeric and boolean facts of a model-behavior-trace payload.
+ *
+ * Every key below is a scalar the SDK's own producer writes. They are the
+ * SIZE, COUNT and DURATION facts of the observed execution.
+ *
+ * A key listed here may carry EITHER a finite number OR the producer's
+ * UNAVAILABLE marker; the value keeps its own type.
+ */
+export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
+	// tool / request shape
+	"toolCount",
+	"toolCallCount",
+	"invalidToolCallCount",
+	"messageCount",
+	"toolSchemaCount",
+	"toolResultCount",
+	// sizes (never content)
+	"systemPromptChars",
+	"requestJsonChars",
+	"visibleTextChars",
+	"toolResultChars",
+	"maxToolResultChars",
+	"estimatedTextTokens",
+	"outputSizeChars",
+	"reasoningContentBytes",
+	// provider token accounting
+	"inputTokens",
+	"outputTokens",
+	"cacheReadTokens",
+	"cacheWriteTokens",
+	// ACT-CLINEMM-MODEL-CONVERGENCE-01A (W2): the PROVIDER-REPORTED
+	// reasoning token count. It is written only when the provider
+	// actually reported one, so an absent field means "not reported",
+	// never "zero reasoning".
+	"providerReportedReasoningTokens",
+	// the sampling controls of the effective model configuration
+	"temperature",
+	"topP",
+	// request preparation / budget
+	"maxInputTokens",
+	"userContextCeiling",
+	"effectiveMaxInputTokens",
+	"requestInputTokens",
+	"requestTriggerTokens",
+	"maxOutputTokens",
+	"wireOutputTokenLimit",
+	// timing
+	"durationMs",
+	"requestDurationMs",
+	// wire attempts
+	"attempt",
+	// compaction
+	"messagesBefore",
+	"messagesAfter",
+	"tokensBefore",
+	"tokensAfter",
+	"tokensSaved",
+	"shouldCompact",
+	"usedFallbackBudget",
+	// edit shape
+	"targetCount",
+	"requestedChars",
+	"requestedFileCount",
+	"mutatedFileCount",
+	"unmutatedFileCount",
+	"observedTargetCount",
+	"readBytesRequested",
+	"iterations",
+	// boolean facts
+	"thinkingEnabled",
+	"wireReasoningEnabled",
+	"wireReasoningExcluded",
+	"reasoningContentPresent",
+	"reasoningEffortAdvertised",
+	"executionInvoked",
+	"hasMessage",
+	"noOp",
+	"writeReturned",
+	"readbackAttempted",
+	"readbackMatched",
+	"fileExistsAfterWrite",
+	"canonicalized",
+	"destinationExistedBefore",
+	"contextWindow",
+])
+
+/**
+ * The CLOSED vocabularies of the string-valued facts.
+ *
+ * A string value is copied ONLY when it is a member of the set declared for
+ * its key. A value outside the set is DROPPED — never redacted, never
+ * replaced — so a string fact can never become a covert channel.
+ *
+ * Every set below is the SDK's OWN vocabulary, not a list invented here:
+ * the edit vocabulary is `ModelBehaviorTraceEditOperation` /
+ * `ModelBehaviorTraceEditApprovalOutcome` / `ModelBehaviorTraceEditFailureCategory`,
+ * the budget vocabulary is `ModelBehaviorTraceBudgetSource`, the
+ * provenance vocabulary is `ModelBehaviorTraceEvidenceProvenance`, the
+ * finish vocabulary is `AgentModelFinishReason`, and the reasoning
+ * vocabulary is `ReasoningLevel`.
+ */
+export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<string>>> = {
+	// ModelBehaviorTraceEditOperation
+	operation: new Set<string>(["create", "replace", "insert", "update", "delete", "move"]),
+	// ModelBehaviorTraceEditApprovalOutcome
+	approvalOutcome: new Set<string>(["approved", "rejected", "skipped", "unavailable"]),
+	// ModelBehaviorTraceEditFailureCategory
+	failureCategory: new Set<string>([
+		"text_not_found",
+		"multiple_matches",
+		"invalid_patch",
+		"hunk_mismatch",
+		"path_rejected",
+		"permission_denied",
+		"approval_rejected",
+		"timeout",
+		"runtime_abort",
+		"unknown",
+	]),
+	// ModelBehaviorTraceEditApplicationOutcome + the tool outcome vocabulary
+	outcome: new Set<string>(["success", "error", "applied", "rejected", "failed", "timed_out"]),
+	// the production loop detector's verdict
+	verdict: new Set<string>(["ok", "soft", "hard"]),
+	// AgentModelFinishReason
+	finishReason: new Set<string>([
+		"unknown",
+		"stop",
+		"tool-calls",
+		"max-tokens",
+		"content-filter",
+		"aborted",
+		"error",
+		"completed",
+	]),
+	// ModelBehaviorTraceBudgetSource
+	inputBudgetSource: new Set<string>(["modelMaxInputTokens", "contextWindow", "userCeiling", "fallback_128k"]),
+	// ModelBehaviorTraceEvidenceProvenance
+	provenance: new Set<string>(["REAL_PRODUCTION_SEAM", "INFERRED"]),
+	// ModelBehaviorTraceEditDestinationScope
+	destinationScope: new Set<string>(["active_workspace", "other_workspace", "outside_workspace", "unknown"]),
+	// ModelBehaviorTraceEditPathInputKind
+	inputPathKind: new Set<string>(["relative", "absolute"]),
+	// the write-verification skip reasons
+	measurementSkippedReason: new Set<string>([
+		"MEASUREMENT_SKIPPED_SIZE_LIMIT",
+		"READBACK_UNAVAILABLE",
+		"READBACK_NOT_ATTEMPTED",
+	]),
+	// the runtime mode
+	mode: new Set<string>(["act", "plan", "yolo", "zen", "auto"]),
+	// the compaction strategy
+	strategy: new Set<string>(["basic", "agentic"]),
+	// the serialized wire thinking mode
+	wireThinkingMode: new Set<string>(["adaptive", "disabled", "enabled"]),
+	// the persisted thinking selection
+	requestedThinking: new Set<string>(["on", "off", "unset"]),
+	// the tool call origin
+	origin: new Set<string>(["model_requested"]),
+	// the serialized HTTP method
+	httpMethod: new Set<string>(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]),
+	// ReasoningLevel + the SDK's own unavailable markers
+	reasoningEffort: new Set<string>([
+		"none",
+		"minimal",
+		"low",
+		"medium",
+		"high",
+		"xhigh",
+		"max",
+		"default",
+		"UNAVAILABLE_FROM_TRACE",
+	]),
+	wireReasoningEffort: new Set<string>([
+		"none",
+		"minimal",
+		"low",
+		"medium",
+		"high",
+		"xhigh",
+		"max",
+		"default",
+		"UNAVAILABLE_FROM_TRACE",
+	]),
+	wireOutputConfigEffort: new Set<string>([
+		"none",
+		"minimal",
+		"low",
+		"medium",
+		"high",
+		"xhigh",
+		"max",
+		"default",
+		"UNAVAILABLE_FROM_TRACE",
+	]),
+}
+
+/**
+ * The OPAQUE identity facts and the STRUCTURAL SHAPE each must match.
+ *
+ * These carry the CORRELATION the convergence evidence needs (one model
+ * request -> its tool calls -> its edits) and each is an identifier the
+ * SYSTEM minted or a keyed fingerprint — never user text. The shape is
+ * enforced so a value that carries free-form text is dropped rather than
+ * exported.
+ */
+export const MBT_OPAQUE_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
+	// the runtime's tool-call identity
+	toolCallId: /^[A-Za-z0-9_-]{1,64}$/,
+	// the provider's request identity (the wire attempt's own id)
+	requestId: /^[A-Za-z0-9_-]{1,64}$/,
+	// the keyed fingerprints (file identity, argument fingerprint)
+	fileIdentity: /^[0-9a-f]{16,64}$/,
+	argumentFingerprint: /^[0-9a-f]{16,64}$/,
+	actualContentFingerprint: /^[0-9a-f]{16,64}$/,
+	intendedContentFingerprint: /^[0-9a-f]{16,64}$/,
+	executorCwdIdentity: /^[0-9a-f]{16,64}$/,
+}
+
+/**
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W2): the CONFIGURED identity facts
+ * the producer writes into the effective-model-configuration payload.
+ *
+ * The SDK deliberately distinguishes FOUR identities for the same model:
+ *
+ *   selectedProviderId / selectedModelId   - what the user chose
+ *   runtimeProviderId  / runtimeModelId    - what the SDK resolved
+ *   providerConfirmedModelId               - what the SERVER reported
+ *
+ * Each is exported under ITS OWN NAME, so a reader can never mistake the
+ * user selection for the provider-confirmed identity. That distinction is
+ * the SDK's own, and it is preserved here rather than flattened.
+ *
+ * The shape is a bounded identifier: no whitespace, no free-form text.
+ */
+export const MBT_CONFIGURED_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
+	selectedProviderId: /^[A-Za-z0-9._:-]{1,128}$/,
+	selectedModelId: /^[A-Za-z0-9._:-]{1,128}$/,
+	runtimeProviderId: /^[A-Za-z0-9._:-]{1,128}$/,
+	runtimeModelId: /^[A-Za-z0-9._:-]{1,128}$/,
+	providerConfirmedModelId: /^[A-Za-z0-9._:-]{1,128}$/,
+}
+
+/**
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W2): the BUILD identity facts.
+ *
+ * They bind an observation to the artifact that produced it: the source
+ * head, the extension version and the SHA-256 of the installed bundle
+ * bytes. A git head and a bundle digest carry no free-form text.
+ */
+export const MBT_BUILD_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
+	sourceHead: /^[0-9a-f]{7,64}$/,
+	extensionBundleSha256: /^[0-9a-f]{64}$/,
+	extensionVersion: /^[A-Za-z0-9.+-]{1,64}$/,
+}
+
+/**
+ * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W1): the RECORD-LEVEL identity.
+ *
+ * PROVENANCE, NOT JUST SHAPE
+ * --------------------------
+ * A shape alone cannot establish that an identifier is authoritative: any
+ * producer could put a well-shaped string in a payload. The provenance of
+ * these facts is therefore established by WHERE they are read from:
+ *
+ *   - they are read ONLY from the record's OWN top-level properties, the
+ *     slots the recorder stamps from the producer's observation, and
+ *   - a payload-borne value of the same name is NEVER promoted to an
+ *     identity (the payload projection carries no invocation identity at
+ *     all), and
+ *   - an INHERITED property is never read, so a prototype cannot supply
+ *     an identity.
+ *
+ * The class of each fact is fixed by its producer:
+ *
+ *   traceId        RECORDER_MINTED   - one id per recorder instance
+ *   modelRequestId PRODUCER_MINTED   - one id per issued provider attempt
+ *   providerId     CONFIGURED        - the configured provider identity
+ *   modelId        CONFIGURED        - the configured model identity
+ *   iteration      PRODUCER_COUNTER  - the agent iteration number
+ */
+export type MbtIdentityClass = "RECORDER_MINTED" | "PRODUCER_MINTED" | "CONFIGURED" | "PRODUCER_COUNTER"
+
+interface MbtIdentityRule {
+	readonly identityClass: MbtIdentityClass
+	readonly shape: RegExp
+	readonly maxLength: number
+}
+
+/**
+ * The RECORD-LEVEL identity rules.
+ *
+ * The shapes are the PRODUCERS' OWN mint formats, measured from the
+ * production source (`mintTraceId()` and `createUID("model_request", …)`),
+ * so an identifier that does not match them is dropped rather than
+ * exported.
+ */
+export const MBT_RECORD_IDENTITY_RULES: Readonly<Record<string, MbtIdentityRule>> = {
+	// mintTraceId(): `mbt_` + 24 hex characters
+	traceId: { identityClass: "RECORDER_MINTED", shape: /^mbt_[0-9a-f]{24}$/, maxLength: 64 },
+	// createUID("model_request", 21): `model_request_` + 21 nanoid chars
+	modelRequestId: { identityClass: "PRODUCER_MINTED", shape: /^model_request_[A-Za-z0-9_-]{1,64}$/, maxLength: 96 },
+	// the configured provider identity (a bounded identifier)
+	providerId: { identityClass: "CONFIGURED", shape: /^[A-Za-z0-9._:-]{1,128}$/, maxLength: 128 },
+	// the configured model identity (a bounded identifier)
+	modelId: { identityClass: "CONFIGURED", shape: /^[A-Za-z0-9._:-]{1,128}$/, maxLength: 128 },
+}
+
+/**
+ * The identity class of every exported record-level identity.
+ *
+ * It is exported so a CONSUMER can qualify the provenance of what it
+ * reads: `RECORDER_MINTED` and `PRODUCER_MINTED` are system-minted
+ * correlation identities, `CONFIGURED` are the configured provider/model
+ * identities, and `PRODUCER_COUNTER` is an observed counter.
+ */
+export const MBT_RECORD_IDENTITY_CLASSES: Readonly<Record<string, MbtIdentityClass>> = Object.freeze(
+	Object.fromEntries(Object.entries(MBT_RECORD_IDENTITY_RULES).map(([key, rule]) => [key, rule.identityClass])),
+)
+
+/**
+ * Read ONE own, plain data property, safely.
+ *
+ * An inherited property is never read: a prototype cannot supply an
+ * identity. An accessor property is refused: the export never invokes a
+ * getter.
+ */
+function ownValue(record: Record<string, unknown>, key: string): unknown {
+	if (!Object.hasOwn(record, key)) {
+		return undefined
+	}
+	const descriptor = Object.getOwnPropertyDescriptor(record, key)
+	if (descriptor === undefined || !("value" in descriptor)) {
+		return undefined
+	}
+	return descriptor.value
+}
+
+/**
+ * Project the RECORD-LEVEL identity of one model-behavior-trace record.
+ *
+ * The result carries ONLY the identities that are present, and each one
+ * only when it is an own, plain, well-shaped value of the producer's own
+ * mint format. An absent identity stays ABSENT — it is never defaulted,
+ * never inferred from a timestamp and never borrowed from a payload.
+ */
+export function projectMbtIdentity(record: unknown): Record<string, unknown> {
+	if (!record || typeof record !== "object" || Array.isArray(record)) {
+		return {}
+	}
+	const source = record as Record<string, unknown>
+	const out: Record<string, unknown> = {}
+
+	for (const [key, rule] of Object.entries(MBT_RECORD_IDENTITY_RULES)) {
+		const value = ownValue(source, key)
+		if (typeof value !== "string") {
+			continue
+		}
+		if (value.length > rule.maxLength || !rule.shape.test(value)) {
+			continue
+		}
+		out[key] = value
+	}
+
+	// `iteration` is a PRODUCER COUNTER: it stays a NUMBER. It is never
+	// coerced into a string and never zeroed when absent.
+	const iteration = ownValue(source, "iteration")
+	if (typeof iteration === "number" && Number.isFinite(iteration) && Number.isInteger(iteration) && iteration >= 0) {
+		out.iteration = iteration
+	}
+
+	return out
+}
+
+/**
+ * The ENVELOPE fields of one model-behavior-trace record.
+ *
+ * They are the record's own bookkeeping: the sequence number, the
+ * timestamp, the event kind, the evidence-boundary classification and the
+ * three identity slots the recorder stamps.
+ *
+ * `event` and `evidenceBoundary` are VALUE-bearing slots, so they are
+ * validated against CLOSED vocabularies: an out-of-set value is DROPPED,
+ * never redacted and never replaced.
+ */
+export const MBT_ENVELOPE_VOCABULARIES: Readonly<Record<string, ReadonlySet<string>>> = {
+	// ModelBehaviorTraceEvidenceBoundary
+	evidenceBoundary: new Set<string>(["observed", "partial_identity", "no_identity", "synthesized", "inferred_budget"]),
+}
+
+/**
+ * The event kinds the producer emits.
+ *
+ * The set is the SDK's OWN `ModelBehaviorTraceEvent` union, mirrored as a
+ * runtime vocabulary so an event slot can never become a covert channel
+ * for free-form text.
+ */
+export const MBT_EVENT_KINDS: ReadonlySet<string> = new Set<string>([
+	"model_config",
+	"effective_model_config",
+	"model_request_start",
+	"model_request_finish",
+	"model_request_error",
+	"model_request_abort",
+	"model_wire_reasoning",
+	"tool_start",
+	"tool_finish",
+	"edit_attempt",
+	"edit_application",
+	"edit_failure",
+	"edit_target_resolved",
+	"edit_write_verification",
+	"edit_checkpoint_observation",
+	"process_observation",
+	"loop_verdict",
+	"compaction_diagnostics",
+	"compaction_completed",
+	"run_abort_requested",
+	"run_terminated",
+	"filesystem_permission_observation",
+])
+
+/**
+ * The ENVELOPE projection of one record.
+ *
+ * Every value is read as an OWN, plain data property: an inherited
+ * property is never read and a getter is never invoked.
+ */
+function projectMbtEnvelope(record: Record<string, unknown>): Record<string, unknown> {
+	const out: Record<string, unknown> = {}
+
+	const seq = ownValue(record, "seq")
+	if (typeof seq === "number" && Number.isFinite(seq)) {
+		out.seq = seq
+	}
+
+	const timestamp = ownValue(record, "timestamp")
+	if (typeof timestamp === "string" && timestamp.length > 0 && timestamp.length <= 64) {
+		out.timestamp = timestamp
+	}
+
+	const event = ownValue(record, "event")
+	if (typeof event === "string" && MBT_EVENT_KINDS.has(event)) {
+		out.event = event
+	}
+
+	const boundary = ownValue(record, "evidenceBoundary")
+	if (typeof boundary === "string" && MBT_ENVELOPE_VOCABULARIES.evidenceBoundary?.has(boundary)) {
+		out.evidenceBoundary = boundary
+	}
+
+	for (const key of ["sessionId", "taskId", "runId"]) {
+		const value = ownValue(record, key)
+		if (typeof value === "string" && value.length > 0 && value.length <= 256) {
+			out[key] = value
+		}
+	}
+
+	return out
+}
+
+/**
+ * Project ONE model-behavior-trace RECORD into its privacy-safe form.
+ *
+ * The result is the ENVELOPE (the record's bookkeeping), the RECORD-LEVEL
+ * IDENTITY (the producer-stamped correlation facts) and the PROJECTED
+ * PAYLOAD. Nothing else reaches the export.
+ */
+export function projectMbtRecord(record: unknown): Record<string, unknown> {
+	if (!record || typeof record !== "object" || Array.isArray(record)) {
+		return {}
+	}
+	const source = record as Record<string, unknown>
+	return {
+		...projectMbtEnvelope(source),
+		...projectMbtIdentity(source),
+		payload: projectMbtPayload(source.payload),
+	}
+}
+
+/**
+ * Project ONE model-behavior-trace payload into its privacy-safe form.
+ *
+ * The result carries the OPERATIONAL metadata the convergence evidence
+ * needs — the sizes, counts, durations, token accounting, the closed
+ * classification facts and the opaque correlation identities — and nothing
+ * that can carry user text.
+ *
+ * An absent fact stays ABSENT. Nothing is defaulted and nothing is zeroed.
+ */
+export function projectMbtPayload(payload: unknown): Record<string, unknown> {
+	if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+		return {}
+	}
+	const source = payload as Record<string, unknown>
+	const out: Record<string, unknown> = {}
+
+	for (const [key, value] of Object.entries(source)) {
+		// (1) NUMERIC / BOOLEAN FACT, on the explicit allowlist.
+		if (typeof value === "boolean") {
+			if (MBT_NUMERIC_FACT_KEYS.has(key)) {
+				out[key] = value
+			}
+			continue
+		}
+		if (typeof value === "number") {
+			if (MBT_NUMERIC_FACT_KEYS.has(key) && Number.isFinite(value)) {
+				out[key] = value
+			}
+			continue
+		}
+		if (typeof value !== "string") {
+			// (5) STRUCTURE: arrays and objects are never copied.
+			continue
+		}
+		// (2) CLOSED-VOCABULARY FACT.
+		const vocabulary = MBT_STRING_FACT_VOCABULARIES[key]
+		if (vocabulary !== undefined) {
+			if (vocabulary.has(value)) {
+				out[key] = value
+			}
+			continue
+		}
+		// (3) OPAQUE IDENTITY, on the declared structural shape.
+		const shape = MBT_OPAQUE_IDENTITY_SHAPES[key]
+		if (shape !== undefined && shape.test(value)) {
+			out[key] = value
+			continue
+		}
+		// (3b) CONFIGURED identity (the SDK's own selected/runtime/confirmed
+		// model identities) and BUILD identity (the source head, the
+		// extension version and the bundle digest).
+		const configured = MBT_CONFIGURED_IDENTITY_SHAPES[key] ?? MBT_BUILD_IDENTITY_SHAPES[key]
+		if (configured !== undefined && configured.test(value)) {
+			out[key] = value
+			continue
+		}
+		// (4) FREE-FORM NAME: never copied. The closed coarse category is
+		// copied instead, computed by the SDK's own NAME-ONLY classifier.
+		if (key === "toolName") {
+			out.toolCategory = categorizeTraceTool(value)
+		}
+	}
+
+	return out
+}

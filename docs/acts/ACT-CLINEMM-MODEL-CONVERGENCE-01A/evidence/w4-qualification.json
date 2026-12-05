@@ -1,0 +1,315 @@
+{
+  "act": "ACT-CLINEMM-MODEL-CONVERGENCE-01A",
+  "artifact": "MC-01A W4 qualification of the normalized execution trajectory",
+  "bundleArtifact": {
+    "path": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01A/evidence/incident-bundle.zip",
+    "sha256": "6374b82664d0011d382aa0e8d0b209e64a03c8cfe141993f33b17d7436cd2b68"
+  },
+  "checks": [
+    {
+      "check": "identity.subject_matches_retained_manifest",
+      "detail": {
+        "manifestIdentity": {
+          "barrierId": "UNOBSERVED",
+          "coordinatorInstanceId": "coord-1",
+          "epoch": 2,
+          "extensionHostInstanceId": "extension-host-49077-mxa1n54m",
+          "sessionId": "1796452877387_95ljn",
+          "taskId": "1796452877387_95ljn"
+        },
+        "subject": {
+          "epoch": 2,
+          "incidentId": "manual-incident-mxa2l3z0-1-3cux01",
+          "sessionId": "1796452877387_95ljn",
+          "taskId": "1796452877387_95ljn"
+        }
+      },
+      "ok": true
+    },
+    {
+      "check": "identity.every_row_carries_its_request_identity",
+      "detail": {
+        "rows": 137
+      },
+      "ok": true
+    },
+    {
+      "check": "identity.request_ids_are_one_to_one_with_the_usage_observations",
+      "detail": {
+        "trajectoryIds": 137,
+        "usageIds": 137
+      },
+      "ok": true
+    },
+    {
+      "check": "identity.provider_and_model_are_conserved",
+      "detail": {
+        "trajectory": [
+          [
+            "minimax",
+            "MiniMax-M3.1-Flash"
+          ]
+        ],
+        "usage": [
+          [
+            "minimax",
+            "MiniMax-M3.1-Flash"
+          ]
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "identity.iteration_is_conserved_against_the_usage_observations",
+      "detail": {
+        "first": 1,
+        "last": 136
+      },
+      "ok": true
+    },
+    {
+      "check": "cardinality.model_requests_equal_the_usage_observations",
+      "detail": {
+        "compactionEvents": 2,
+        "editAttempts": 15,
+        "editFailures": 4,
+        "modelRequests": 137,
+        "phaseCounts": {
+          "edit_phase": 36,
+          "post_final_edit": 70,
+          "pre_first_edit": 31
+        },
+        "providerUsageObservations": 137,
+        "toolStartEvents": 142,
+        "transcriptToolUseBlocks": 142
+      },
+      "ok": true
+    },
+    {
+      "check": "cardinality.phase_counts_partition_the_requests",
+      "detail": {
+        "phaseCounts": {
+          "edit_phase": 36,
+          "post_final_edit": 70,
+          "pre_first_edit": 31
+        },
+        "requests": 137
+      },
+      "ok": true
+    },
+    {
+      "check": "cardinality.tool_events_match_the_transcript_tool_use_blocks",
+      "detail": {
+        "toolStartEvents": 142,
+        "transcriptToolUseBlocks": 142
+      },
+      "ok": true
+    },
+    {
+      "check": "cardinality.edit_failures_are_a_subset_of_the_edit_attempts",
+      "detail": {
+        "editAttempts": 15,
+        "editFailures": 4
+      },
+      "ok": true
+    },
+    {
+      "check": "missing.no_fact_is_contradicted_by_its_source",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "missing.a_missing_fact_is_never_zeroed",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "missing.an_absent_row_field_is_absent",
+      "detail": {
+        "rowsWithoutFinish": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "timing.no_request_finishes_before_it_starts",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "timing.request_starts_are_monotonic",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "timing.usage_is_observed_inside_its_request_window",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "timing.the_two_wire_attempt_request_is_identified",
+      "detail": {
+        "twoWireAttemptOrdinals": [
+          31
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "timing.the_compaction_boundary_is_located",
+      "detail": {
+        "compactionEvents": 2
+      },
+      "ok": true
+    },
+    {
+      "check": "join.the_historical_join_is_not_key_based",
+      "detail": {
+        "exportedTraceMemberCarriesModelRequestId": false,
+        "why": "the export projection discarded the invocation identity, so the historical join could not be key-based"
+      },
+      "ok": true
+    },
+    {
+      "check": "join.the_usage_lag_is_measured_not_assumed",
+      "detail": {
+        "maxLagMs": 25.0,
+        "medianLagMs": 4.0,
+        "why": "the lag is reported as MEASURED; no tighter bound is claimed than the evidence supports"
+      },
+      "ok": true
+    },
+    {
+      "check": "reasoning.the_total_is_a_lower_bound_with_the_unavailable_observations_counted",
+      "detail": {
+        "classification": "LOWER_BOUND",
+        "reportedReasoningTokenTotal": 201028,
+        "unavailableObservations": 29,
+        "why": "the 29 unavailable observations are absent, so the reported total can only be a lower bound"
+      },
+      "ok": true
+    },
+    {
+      "check": "exhaustion.the_three_observations_are_recorded_separately_from_the_2026_12_03_incident",
+      "detail": {
+        "exhaustionOrdinals": [
+          11,
+          25,
+          28
+        ],
+        "originalIncidentDate": "2026-12-03",
+        "trajectoryObservationDates": [
+          "2026-12-05"
+        ],
+        "why": "the three exhaustion observations are facts of the 2026-12-05 trajectory session, not of the original 2026-12-03 incident"
+      },
+      "ok": true
+    },
+    {
+      "check": "exhaustion.only_the_compaction_boundary_is_followed_by_a_context_drop",
+      "detail": {
+        "11": {
+          "contextDropped": true,
+          "inputTokens": 97470,
+          "successorInputTokens": 43958
+        },
+        "25": {
+          "contextDropped": false,
+          "inputTokens": 111123,
+          "successorInputTokens": 111520
+        },
+        "28": {
+          "contextDropped": false,
+          "inputTokens": 121206,
+          "successorInputTokens": 121277
+        }
+      },
+      "ok": true
+    },
+    {
+      "check": "accounting.no_post_edit_work_is_classified_as_necessary_without_evidence",
+      "detail": {
+        "rowsCarryingANecessityJudgement": [],
+        "why": "necessity is an attribution, not an observation; the retained evidence supports neither the necessary nor the avoidable reading"
+      },
+      "ok": true
+    },
+    {
+      "check": "accounting.the_material_figures_reconcile_with_the_rows",
+      "detail": {
+        "cacheReadTokensByPhase": {
+          "edit_phase": 6521600,
+          "post_final_edit": 19444224,
+          "pre_first_edit": 2219008
+        },
+        "outputTokensByPhase": {
+          "edit_phase": 8210,
+          "post_final_edit": 24365,
+          "pre_first_edit": 3576
+        },
+        "totalCacheReadTokens": 28184832,
+        "totalOutputTokens": 36151
+      },
+      "ok": true
+    },
+    {
+      "check": "archive.every_manifest_member_digest_verifies",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "archive.the_retained_bundle_passes_its_own_crc",
+      "detail": {
+        "firstBadMember": null
+      },
+      "ok": true
+    },
+    {
+      "check": "archive.the_bundle_carries_every_manifest_member",
+      "detail": {
+        "bundleMembers": 24,
+        "manifestFiles": 23
+      },
+      "ok": true
+    },
+    {
+      "check": "privacy.no_free_form_tool_name_is_emitted",
+      "detail": [],
+      "ok": true
+    },
+    {
+      "check": "privacy.the_emitted_vocabulary_is_closed",
+      "detail": {
+        "categories": [
+          "command",
+          "other",
+          "read",
+          "search",
+          "write"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "check": "privacy.no_raw_tool_name_field_remains",
+      "detail": {
+        "rows": 137
+      },
+      "ok": true
+    }
+  ],
+  "failed": 0,
+  "observedIncidentSourceHead": "6cac6db7567994a63369004fbc9666b1009131a3",
+  "passed": 30,
+  "sessionEntryHead": "46bd2ef2eb2b4e5c4cfe590780b97bd64c306b55",
+  "subject": {
+    "epoch": 2,
+    "incidentId": "manual-incident-mxa2l3z0-1-3cux01",
+    "sessionId": "1796452877387_95ljn",
+    "taskId": "1796452877387_95ljn"
+  },
+  "trajectoryArtifact": {
+    "path": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01A/evidence/normalized-trajectory.json",
+    "sha256": "024516ae2ed802ddfb7f3901b5bbc9f99019614a7cdefe5dfc529102fafa78fd"
+  },
+  "workItem": "mc01a-w4"
+}
