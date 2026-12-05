@@ -187,6 +187,11 @@ Evidence:
 `…/terminal-cleanup-run-receipt-typecheck.txt`,
 `…/terminal-cleanup-run-receipt-lint.txt`.
 
+The production change and every witness are bound to the source COMMITTED in
+`dbec89881e2959e5ffade64780905a1bc3afa9c8` (the successor of the predecessor
+commit `df0c52aca4bc863745a756c80ea0ab4d9643069e`), not to an uncommitted
+working tree.
+
 ## W6 — Terminal disposition
 
 **`TWL_VERIFICATION_AUTHORITY_SOURCE_QUALIFIED_LIVE_PENDING`**

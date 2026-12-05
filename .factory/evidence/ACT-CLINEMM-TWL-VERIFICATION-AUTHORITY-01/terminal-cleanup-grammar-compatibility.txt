@@ -85,5 +85,11 @@ SCOPE
 
 5. SOURCE IDENTITY
   The production change and every witness above were exercised against the
-  working tree at HEAD df0c52aca4bc863745a756c80ea0ab4d9643069e plus this
-  cleanup's own diff. The receipts in this directory bind to that source.
+  working tree whose only changes relative to the predecessor commit
+  df0c52aca4bc863745a756c80ea0ab4d9643069e were this cleanup's own edits to
+  the three source files. That tree is committed as
+  dbec89881e2959e5ffade64780905a1bc3afa9c8 ("fix(twl): reconcile the
+  reserved-prefix-shaped literal structure marker contract"), and the working
+  tree was clean when the receipts in this directory were produced. The
+  receipts bind to the source as COMMITTED in dbec89881, not to an uncommitted
+  working tree.
