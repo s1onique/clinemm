@@ -4,7 +4,13 @@
   "kind": "file",
   "title": "Successor upstream-integration evidence: the completion-authority correction integrated with upstream bb432eaec and qualified at SUBJECT_HEAD dcc53cb97",
   "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/integration/j1-invocation/connected.j1-invocation.evidence.json",
+  "sha256": "0877f6654f466930cf6e772f9e95d5c9345acdb7aab51c680affacc74781d11a",
   "quality": "verified",
   "revision": 1,
-  "class": "live_qualification"
+  "class": "live_qualification",
+  "criterion": "The completion-authority correction integrated with upstream bb432eaec still exercises the real production completion authority on the integrated subject: the outstanding-work hold is witnessed at the model boundary, the remaining semantic root obligation is settled through the authorized model-callable protocol, and the ledger durably commits the terminal disposition completed / parent_completion_authorized",
+  "byte_size": 4605,
+  "source_head": "dcc53cb977c1b70743badf383540a365b5cdd860",
+  "publication_head": "c154f097b75d82572ac02982a1bb107d2d3e73bd",
+  "verified": true
 }
