@@ -3,9 +3,14 @@ ACT-CLINEMM-TEL-05-CORRECTION-01 — SOURCE IDENTITY AND INTEGRATION
 1. THE CORRECTED TESTED SOURCE (the receipts are bound to the COMMITTED
    source identity, not to a working tree)
 
-   commit:  4fa84cd45ba0c9ea6f75263b8e47fbfd04495175
-   tree:    b13a1f63f5f038bafbb6896c4be3cd5de053a8b9
-   parent:  b17023377 (the predecessor's TEL-05 ACT commit)
+   commit:  79ffc6dd67b50fb42bae15b9d5fc06e4a0c303c9
+   tree:    2b88a7aa17c27751e4f4a7050b7dc1ff361de335
+   parent:  1909831ba (the receipts commit) -> 4fa84cd45 (the correction)
+            -> b17023377 (the predecessor's TEL-05 ACT commit)
+
+   The correction's PRODUCTION commit is 4fa84cd45; the A08 witness
+   strengthening that follows it is 79ffc6dd6. The receipts are bound to
+   the FINAL committed source, which is 79ffc6dd6 / tree 2b88a7aa1.
 
    The gate transcripts in 05-qualification-receipt.md were produced
    against this committed source. The working tree was clean at the
@@ -55,8 +60,9 @@ ACT-CLINEMM-TEL-05-CORRECTION-01 — SOURCE IDENTITY AND INTEGRATION
 
    The required ancestry for the operator's packaging run is:
 
-       4fa84cd45ba0c9ea6f75263b8e47fbfd04495175
-         (the correction)  ->  b17023377 -> d5cecc8d5 (the TWL cleanup)
+       79ffc6dd67b50fb42bae15b9d5fc06e4a0c303c9
+         (the correction)  ->  1909831ba -> 4fa84cd45 -> b17023377
+         -> d5cecc8d5 (the TWL cleanup)
          -> dbec89881 -> df0c52aca -> 0e92849f5 -> e6060e496 ...
 
    i.e. the packaged VSIX must be built from a commit that HAS
