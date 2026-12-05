@@ -179,3 +179,157 @@ carries it, and the incident-export boundary projects it through the CLOSED
 `status` travel on the same boundary.
 
 ---
+
+---
+
+## W2 — Positive live control
+
+### What ran
+
+The control was executed through the REAL production seams, with a REAL provider:
+
+| Seam | Implementation |
+|---|---|
+| Provider transport | live MiniMax HTTP (`api.minimax.io/anthropic/v1`, providerId `minimax`, model `MiniMax-M3.1-Flash`); the endpoint was independently confirmed reachable (HTTP 200) before the run |
+| Run boundary | REAL `SessionRuntime` orchestrator (`sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts`) |
+| Model-request boundary | REAL `AgentRuntime` (`sdk/packages/agents/src/agent-runtime.ts`) |
+| Observation sink | the production sink shape (same as `apps/vscode/src/sdk/model-behavior-trace-runtime.ts`) |
+| Recorder | REAL `ModelBehaviorTraceRecorder` (`@cline/shared`) |
+| Retention | REAL abort-cause retention (`observeSdkAbortCauseRecord` / `captureSdkAbortCauseSnapshot`) |
+| Export projection | REAL ABOC01 projection (`projectMbtRecord`, `apps/vscode/src/sdk/incident-evidence-mbt-facts.ts`) |
+| Archive writer | REAL incident export bundle + ZIP writer (`buildAutomaticIncidentExportBundle` / `writeAutomaticIncidentZip`) |
+
+The cancellation was issued through the **ordinary operator path**: the public
+`SessionRuntime.abort()` API, whose default origin is `explicit_abort_request` —
+the same default the VS Code cancel command reaches. A REAL model request was
+allowed to begin first (the control waits for an observed `model_request_start`
+boundary and FAILS rather than reporting a vacuous success if none appears).
+
+### Required evidence — all ten assertions PASSED
+
+| Assertion | Result |
+|---|---|
+| `run_abort_requested` present | PASS |
+| `abortOrigin === explicit_abort_request` | PASS (`explicit_abort_request`) |
+| associated terminal record present | PASS (`status: aborted`, `terminalPath: observed_cancellation`, `finishReason: aborted`) |
+| exported member carries `abortOrigin` | PASS (`explicit_abort_request`) |
+| exported member carries terminal status + path | PASS (`aborted` / `observed_cancellation`) |
+| origin / request / terminal share ONE `sessionId` | PASS (`abort-origin-control-1796480138683`) |
+| origin / request share ONE agent `runId` + `modelRequestId` | PASS (`run_Y-aJdn3R`, `model_request_569E8jkANelXPGSAEAEaR`) |
+| candidate build identity bound to the archive | PASS (`sourceHead a5e9fac27…`, bundle sha256 `3de51097…`) |
+| no unauthorized automatic continuation | PASS (exactly ONE `model_request_start`) |
+
+The retained origin payload was:
+`{ abortOrigin: "explicit_abort_request", initiator: "agent_runtime", abortReason: "operator cancelled the request", abortErrorName: "AgentRuntimeAbortError" }`.
+
+### Captured archive
+
+| Fact | Value |
+|---|---|
+| Path | `docs/acts/ACT-CLINEMM-ABORT-ORIGIN-LIVE-CAPTURE-01/evidence/w2-control/abort-origin-control-incident.zip` |
+| Byte size | `7654` |
+| SHA-256 | `d06696f45e3bfcf28540e166b3b5405fefb6a94fc719fcff3a3d30bf1d66d886` |
+
+### Scope statement
+
+Every seam below the GUI is the production implementation. The VS Code GUI could
+NOT be launched on this host (every Electron launch path SIGSEGVs: the branded
+`Code` and `VSCodium` binaries exit 139, Playwright `_electron.launch` fails, and
+`open -na` fails with `-54` — the same limitation recorded by
+ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01 and
+ACT-CLINEMM-TURN-OWNERSHIP-CLOSURE-01). The control therefore exercises the
+identical production code **below the GUI seam**. It is a positive control for
+OBSERVABILITY, **not** a reproduction of the historical spontaneous interruption.
+
+---
+
+## W3 — Natural incident acquisition
+
+**No spontaneous incident occurred during the qualification run.**
+
+The operator's retained incident captures were inspected for a spontaneous
+interruption to classify. Every one of them **predates the candidate build**
+(the operator profiles currently host `4.1.26-8a197853c`, not the candidate
+`4.1.26-a5e9fac27`), and none of them carries any abort-origin fact:
+
+| Profile | Incident | Trigger | Observed phase | Opened at | Abort-origin fact |
+|---|---|---|---|---|---|
+| clinemm2 | incident-mx7xzriy-1-prne8a | `held_phase_published` | completed | 2026-12-03T19:23:06Z | none |
+| clinemm2 | incident-mxa68c1o-1-4jxgji | `held_phase_published` | completed | 2026-12-05T08:49:15Z | none |
+| clinemm2 | incident-mxaae4pt-2-a0xqbq | `held_phase_published` | resumable | 2026-12-05T10:45:44Z | none |
+| clinemm2 | incident-mxab9jus-3-x0x0t4 | `held_phase_published` | completed | 2026-12-05T11:10:10Z | none |
+| clinemm2 | incident-mxadjsnm-4-mi6xly | `held_phase_published` | resumable | 2026-12-05T12:14:07Z | none |
+| clinemm3 | incident-mxa6togb-1-6bgul4 | `c10_reevaluated` | completed | 2026-12-05T09:05:51Z | none |
+| clinemm3 | incident-mxa8j704-2-r557hp | `held_phase_published` | completed | 2026-12-05T09:53:41Z | none |
+| clinemm3 | incident-mxac0upx-3-hwbd0s | `held_phase_published` | resumable | 2026-12-05T11:31:24Z | none |
+| clinemm3 | manual-incident-mxah2u7f-1-2bhkdn | `manual_operator_report` | UNOBSERVED | 2026-12-05T13:52:54Z | none |
+
+`grep -c "run_abort_requested\|abortOrigin"` over every retained
+`incident.json` / `evidence.json` / `coverage.json` / `build-identity.json` of
+both profiles returns **0**.
+
+These captures are therefore **not** spontaneous-abort evidence and are not
+classified as such: the two `resumable`-phase captures are `held_phase_published`
+observations with `holdReason: held_obligation` and
+`phaseWriter: session-event-bcb-hold-resumable`, and the one manual capture is
+an operator report with `holdReason: operator_reported` and
+`observedPhase: UNOBSERVED`. No abort occurrence, declared origin, terminal
+path/status, cause, correlated task/session/epoch/run/request, outstanding
+execution obligation, or authoritative containment outcome can be classified
+from them, because **they were produced by an older build that does not carry
+the abort-origin channel at all**. Inferring an origin from their phase or from
+their session membership would be exactly the inference the ACT forbids.
+
+Per the ACT, no unsafe process failure was deliberately induced in the operator's
+workspace, and no expensive artificial workload was run merely to provoke an
+incident.
+
+---
+
+## W4 — Evidence disposition
+
+### `LIVE_CONTROL_QUALIFIED_INCIDENT_PENDING`
+
+The narrowest applicable disposition.
+
+- `ABORT_ORIGIN_LIVE_CAPTURE_QUALIFIED` is **not** claimed: it requires the
+  spontaneous incident to have been captured and classified, and no spontaneous
+  incident occurred during the qualification run.
+- `LIVE_CAPTURE_INSUFFICIENT` is **not** claimed: the live capture itself
+  SUCCEEDED — the W2 control produced and verified every required abort-origin
+  fact.
+- `BLOCKED_GUI_SUBSTRATE` / `BLOCKED_PROVIDER_CONFIGURATION` are **not** claimed:
+  neither the GUI nor the provider blocked the qualification; the provider was
+  live and the control ran through the production seams below the GUI.
+
+The qualified facts are therefore:
+
+1. The candidate contains the qualified TOC01 interruption classification and the
+   ABOC01 incident-export changes (`explicit_abort_request` ×2,
+   `run_abort_requested` ×4, `session-event-turn-complete-interrupted-resumable`
+   ×1 in the candidate bundle).
+2. Abort-origin evidence **survives the real provider-driven execution and the
+   real incident capture path**: the origin was declared at the real abort seam,
+   retained by the real recorder and real retention layer, and carried through
+   the real ABOC01 export projection into the real incident archive, correlated to
+   its request and terminal record.
+3. The **specific cause of the historical spontaneous interruption remains
+   unavailable** — no spontaneous incident occurred during the qualification run,
+   and the origin of such an incident (as opposed to the origin of a deliberate
+   operator cancellation) has not yet been observed.
+
+### Captured archive path and SHA-256
+
+| Fact | Value |
+|---|---|
+| Archive | `docs/acts/ACT-CLINEMM-ABORT-ORIGIN-LIVE-CAPTURE-01/evidence/w2-control/abort-origin-control-incident.zip` |
+| SHA-256 | `d06696f45e3bfcf28540e166b3b5405fefb6a94fc719fcff3a3d30bf1d66d886` |
+| Byte size | `7654` |
+
+### Closure
+
+One candidate build (`4.1.26-a5e9fac27`, VSIX sha256
+`e8450a6a59bf83d0ffdfbcfcc50279b9c297438ed6ecaad6bf2c3603d0cee27c`), one live
+positive control, one compact evidence report. Factory execution stops here:
+normal operator dogfood resumes with the capture profile armed, until a
+spontaneous incident supplies new causal evidence.
