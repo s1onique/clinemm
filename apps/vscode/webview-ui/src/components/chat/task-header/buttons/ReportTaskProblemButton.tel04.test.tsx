@@ -22,7 +22,7 @@
  */
 import { render, screen, waitFor } from "@testing-library/react"
 import type { PropsWithChildren } from "react"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const reportTaskProblem = vi.fn()
 
@@ -47,11 +47,41 @@ vi.mock("@/components/ui/tooltip", () => ({
 	TooltipTrigger: ({ children }: PropsWithChildren) => <>{children}</>,
 }))
 
+// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W2.1): the
+// acknowledgement is no longer rendered by the CAPTURE BUTTON itself —
+// the compact indicator and the details panel are rendered by
+// `IncidentCaptureStatus`, which `TaskHeader` places OUTSIDE the
+// task-header title element (so the disclosure is independent of the
+// header toggle).
+//
+// The composition is therefore rendered here exactly as `TaskHeader`
+// renders it. The assertions of this predecessor suite are unchanged:
+// they still require the HOST's statement to be rendered verbatim and
+// still forbid the component from adding a loss classification.
+import IncidentCaptureStatus from "../IncidentCaptureStatus"
+import { resetIncidentCaptureAcknowledgements } from "../incidentCaptureAcknowledgementStore"
 import ReportTaskProblemButton from "./ReportTaskProblemButton"
+
+const TASK_ID = "task-tel04-w4"
+
+const renderComposition = () =>
+	render(
+		<>
+			<ReportTaskProblemButton />
+			<IncidentCaptureStatus taskId={TASK_ID} />
+		</>,
+	)
 
 const clickAndSettle = async () => {
 	screen.getByRole("button", { name: "Report Task Problem" }).click()
 }
+
+// ACT-CLINEMM-TEL-05: the acknowledgement lives in the task-scoped
+// store, so it is reset between witnesses (the store is bounded and
+// session-scoped by design).
+beforeEach(() => {
+	resetIncidentCaptureAcknowledgements()
+})
 
 describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () => {
 	it("A-01 a COMPLETE capture keeps the existing phrasing", async () => {
@@ -60,7 +90,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 			incidentId: "manual-incident-complete",
 			message: "Incident manual-incident-complete captured and persisted (900 bytes).",
 		})
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		await waitFor(() =>
 			expect(screen.getByTestId("report-task-problem-acknowledgement").textContent).toContain(
@@ -82,7 +112,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 			incidentId: "manual-incident-gaps",
 			message: hostGapReport,
 		})
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		// The headline IS the host's first line: the count is never
 		// recomputed by the component.
@@ -103,7 +133,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 				"phase_writers: ENABLED_NO_EVENTS; identity scope TASK_SCOPED; 0 of 2 retained records; reason: no_identity; no record loss established.",
 			].join("\n"),
 		})
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		await waitFor(() => expect(screen.getByTestId("report-task-problem-gap-report")).toBeTruthy())
 		const report = screen.getByTestId("report-task-problem-gap-report").textContent ?? ""
@@ -118,7 +148,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 			incidentId: "manual-incident-failed",
 			message: "the durable store refused the snapshot",
 		})
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		await waitFor(() => {
 			const text = screen.getByTestId("report-task-problem-acknowledgement").textContent ?? ""
@@ -139,7 +169,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 				"phase_writers: ENABLED_NO_EVENTS; identity scope TASK_SCOPED; 0 of 1 retained records; reason: no_identity; no record loss established.",
 			].join("\n"),
 		})
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		await waitFor(() => expect(screen.getByTestId("report-task-problem-gap-report")).toBeTruthy())
 		const report = screen.getByTestId("report-task-problem-gap-report").textContent ?? ""
@@ -150,7 +180,7 @@ describe("TEL-04 W4 — the acknowledgement renders the HOST's statement", () =>
 describe("TEL-04 CORRECTION-01 W2 — EVERY capture response status has its own truthful wording", () => {
 	const acknowledges = async (response: { status: string; incidentId: string; message: string }): Promise<string> => {
 		reportTaskProblem.mockResolvedValueOnce(response)
-		render(<ReportTaskProblemButton />)
+		renderComposition()
 		await clickAndSettle()
 		await waitFor(() => expect(screen.getByTestId("report-task-problem-acknowledgement")).toBeTruthy())
 		return screen.getByTestId("report-task-problem-acknowledgement").textContent ?? ""

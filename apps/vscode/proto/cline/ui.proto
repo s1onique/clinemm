@@ -349,4 +349,14 @@ message ReportTaskProblemResponse {
   string status = 1;
   string incident_id = 2;
   string message = 3;
+  // ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W2.4)
+  //
+  // The number of capture GAPS the host derived from the CANONICAL
+  // evidence inventory of the retained incident.
+  //
+  // It is ADDITIVE and BACKWARD-COMPATIBLE: a host that does not supply
+  // it leaves the field at 0, and a webview that receives 0 shows the
+  // generic "Capture details" label instead of inventing a count. The
+  // webview NEVER derives this number from the human-readable message.
+  int32 gap_count = 4;
 }

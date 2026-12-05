@@ -1,6 +1,7 @@
 import { ReportTaskProblemRequest, ReportTaskProblemResponse } from "@shared/proto/cline/ui"
 import { persistAutomaticIncident } from "@/sdk/automatic-incident-persistence"
 import { recordManualCaptureOutcome } from "@/sdk/diagnostic-status"
+import { buildIncidentGapAcknowledgement } from "@/sdk/incident-gap-report"
 import { captureManualIncident } from "@/sdk/manual-incident-capture"
 import { Logger } from "@/shared/services/Logger"
 import type { Controller } from "../index"
@@ -67,6 +68,16 @@ export async function reportTaskProblem(
 
 		Logger.log(`[TEL02] manual incident capture: ${result.stage} (incident=${result.incident?.incidentId ?? "none"})`)
 
+		// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W2.4):
+		// the STRUCTURED gap count.
+		//
+		// The webview must not parse the human-readable message to learn
+		// how many gaps the capture has, and it must not count them
+		// itself: the count is derived HERE from the SAME canonical
+		// evidence inventory the archive contains, so the compact chip and
+		// the archive can never disagree.
+		const gapCount = result.incident ? buildIncidentGapAcknowledgement(result.incident).gapCount : 0
+
 		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2):
 		// record the outcome as HOST state, so the acknowledgement
 		// survives a webview reload and is never lost.
@@ -85,6 +96,7 @@ export async function reportTaskProblem(
 			status: result.stage,
 			incidentId: result.incident?.incidentId ?? "",
 			message: result.message,
+			gapCount,
 		})
 	} catch (error) {
 		// A capture failure MUST NOT be silent, but it also MUST NOT

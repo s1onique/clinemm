@@ -1,10 +1,16 @@
 import { cn } from "@heroui/react"
 import { BugIcon } from "lucide-react"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { UiServiceClient } from "@/services/grpc-client"
+import {
+	beginIncidentCapture,
+	settleIncidentCapture,
+	useIncidentCaptureAcknowledgement,
+} from "../incidentCaptureAcknowledgementStore"
+import { acknowledgementFor } from "../incidentCaptureAcknowledgementText"
 
 /**
  * ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01)
@@ -45,76 +51,59 @@ import { UiServiceClient } from "@/services/grpc-client"
  * The recording status (recording active / partial diagnostic
  * availability) comes from the host through the existing state surface.
  */
-/**
- * ACT-CLINEMM-TEL-04-CORRECTION-01 (W2): the EXPLICIT response-status
- * mapping.
- *
- * The pre-correction code treated every status other than
- * `persistence_failed` and `partial_capture` as a SUCCESS, so
- * `snapshot_acquired` (sealed but NOT durable), `capture_initiated` and
- * any UNRECOGNIZED status were rendered as "Capture retained (id)".
- * Only `persisted` may claim a retained, durable capture.
- */
-function acknowledgementFor(response: { readonly status?: string; readonly incidentId?: string; readonly message?: string }): {
-	headline: string
-	details: string
-} {
-	const message = response.message ?? ""
-	const details = message.length > 0 ? message : `Capture returned ${response.status}`
-	const hostHeadline = message.split("\n")[0] || details
-	switch (response.status) {
-		case "persisted":
-			return { headline: `Capture retained (${response.incidentId})`, details }
-		case "partial_capture":
-			return { headline: hostHeadline, details }
-		case "persistence_failed":
-			return { headline: `Capture failed: ${response.message}`, details }
-		case "snapshot_acquired":
-			// Sealed in memory ONLY: this is NOT a durable capture.
-			return { headline: `Capture NOT durable: ${hostHeadline}`, details }
-		case "capture_initiated":
-			return { headline: `Capture started but not retained: ${hostHeadline}`, details }
-		default:
-			// An UNRECOGNIZED status is never a success.
-			return {
-				headline: `Capture outcome unrecognized (${String(response.status)}): ${hostHeadline}`,
-				details,
-			}
-	}
-}
-
 const ReportTaskProblemButton: React.FC<{
 	className?: string
 }> = ({ className }) => {
-	const [inFlight, setInFlight] = useState(false)
-	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W6):
-	// the acknowledgement is BOUND TO THE TASK it describes.
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W2.3):
+	// the acknowledgement NO LONGER lives in this component's local
+	// state.
 	//
-	// The pre-correction code kept a bare string. After a task switch
-	// the OLD task's success was still on screen, and it read as the
-	// outcome of the CURRENT task. The acknowledgement therefore
-	// carries the task it belongs to and is only shown for that task.
+	// This component is only MOUNTED while the task header is EXPANDED,
+	// so local state was DESTROYED by a header collapse — the operator
+	// lost the acknowledgement of a capture that had actually been
+	// sealed and persisted on disk.
 	//
-	// ACT-CLINEMM-TEL-04 (W4): the acknowledgement is the HOST's
-	// authoritative statement, in two parts:
-	//
-	//   headline — the one-line statement shown inline,
-	//   details  — the full gap report, shown in the existing tooltip.
-	//
-	// The component never counts gaps, never classifies loss and never
-	// re-derives completeness: it renders what the host reported.
-	const [acknowledgement, setAcknowledgement] = useState<
-		{ taskId: string | undefined; headline: string; details: string } | undefined
-	>()
+	// The acknowledgement now lives in a task-scoped store that
+	// survives the collapse, a task switch and an in-flight capture
+	// whose response arrives after the header was collapsed. It is
+	// TRANSIENT PRESENTATION STATE, never an incident store: it holds no
+	// evidence, it is bounded, and it does not survive a webview reload
+	// (so persistence can never be reconstructed from UI-local state).
 	const { currentTaskItem, diagnosticStatus } = useExtensionState()
 	const observedTaskId = currentTaskItem?.id
+	const acknowledgement = useIncidentCaptureAcknowledgement(observedTaskId)
+
+	// ACT-CLINEMM-TEL-05 (W2.3): the in-flight flag is PER OBSERVED TASK.
+	//
+	// The predecessor kept one boolean for the whole component, so a
+	// capture for task A kept the button disabled after the operator
+	// switched to task B. The flag is now reset when the observed task
+	// changes, so the operator can capture for whichever task they are
+	// looking at.
+	//
+	// It stays LOCAL (not store-derived) on purpose: the store keeps the
+	// PENDING state across a header collapse, so a store-derived flag
+	// would lock the operator out of a fresh capture for a task whose
+	// previous request never settled. The stale-response guard lives in
+	// the store (the request identity), not in this flag.
+	const [inFlightTaskId, setInFlightTaskId] = useState<string | undefined>(undefined)
+	const inFlight = inFlightTaskId !== undefined && inFlightTaskId === observedTaskId
+
+	useEffect(() => {
+		// The observed task changed: the previous task's request is no
+		// longer the operator's subject.
+		setInFlightTaskId(undefined)
+	}, [observedTaskId])
 
 	const handleClick = useCallback(() => {
 		if (inFlight) {
 			return
 		}
-		setInFlight(true)
-		setAcknowledgement({ taskId: observedTaskId, headline: "Capture in progress", details: "Capture in progress" })
+		setInFlightTaskId(observedTaskId ?? "")
+		// The request identity is minted BEFORE the request is sent, so
+		// a LATE response for an OLDER request can never overwrite the
+		// newer acknowledgement.
+		const { requestId } = beginIncidentCapture(observedTaskId ?? "")
 		void UiServiceClient.reportTaskProblem({ observedTaskId: observedTaskId ?? "" })
 			.then((response) => {
 				// The acknowledgement is the HOST's truthful statement of
@@ -131,18 +120,22 @@ const ReportTaskProblemButton: React.FC<{
 				// mapping is EXPLICIT. Only `persisted` may claim a
 				// retained capture; every other status — including an
 				// UNRECOGNIZED one — keeps its own truthful wording.
-				setAcknowledgement({ taskId: observedTaskId, ...acknowledgementFor(response) })
+				const text = acknowledgementFor(response)
+				settleIncidentCapture(observedTaskId ?? "", requestId, {
+					status: response.status,
+					incidentId: response.incidentId,
+					gapCount: response.gapCount,
+					headline: text.headline,
+					details: text.details,
+				})
 			})
 			.catch((err) => {
 				console.error("[TEL02] report task problem request failed", err)
-				setAcknowledgement({
-					taskId: observedTaskId,
+				settleIncidentCapture(observedTaskId ?? "", requestId, {
+					status: "request_failed",
 					headline: "Capture failed: the request could not be delivered",
 					details: "Capture failed: the request could not be delivered",
 				})
-			})
-			.finally(() => {
-				setInFlight(false)
 			})
 	}, [inFlight, observedTaskId])
 
@@ -162,6 +155,16 @@ const ReportTaskProblemButton: React.FC<{
 	// ACT-CLINEMM-TEL-04 (W4): the visible text is the host's HEADLINE
 	// and the disclosure is the host's FULL report. The component
 	// renders both verbatim; it never counts, classifies or re-derives.
+	//
+	// ACT-CLINEMM-TEL-05 (W2.1): the acknowledgement is NO LONGER
+	// rendered here. The verbose inline text consumed the whole toolbar
+	// width, and the disclosure it carried could not be opened
+	// independently of the ancestor task-header toggle.
+	//
+	// The compact indicator and the details panel are rendered by
+	// `IncidentCaptureStatus`, which `TaskHeader` places OUTSIDE the
+	// task-header title element. That placement is what makes the
+	// disclosure structurally independent of the header toggle.
 	const visibleAcknowledgement = acknowledgement && acknowledgement.taskId === observedTaskId ? acknowledgement : undefined
 
 	const tooltip = [recordingLabel, visibleAcknowledgement?.details].filter(Boolean).join(" — ") || "Report Task Problem"
@@ -187,25 +190,6 @@ const ReportTaskProblemButton: React.FC<{
 					</Button>
 				</TooltipTrigger>
 			</Tooltip>
-			{visibleAcknowledgement && (
-				<span
-					className="text-xs opacity-80"
-					data-testid="report-task-problem-acknowledgement"
-					title={visibleAcknowledgement.details}>
-					{visibleAcknowledgement.headline}
-					{/* The gap report is inspectable inline, so the operator
-					    does not have to find a diagnostics surface to learn
-					    WHAT is missing and WHY. */}
-					{visibleAcknowledgement.details.includes("\n") && (
-						<details className="mt-1">
-							<summary className="cursor-pointer opacity-80">Capture gaps</summary>
-							<pre className="whitespace-pre-wrap text-xs" data-testid="report-task-problem-gap-report">
-								{visibleAcknowledgement.details}
-							</pre>
-						</details>
-					)}
-				</span>
-			)}
 		</div>
 	)
 }

@@ -22,6 +22,7 @@ import OpenDiskConversationHistoryButton from "./buttons/OpenDiskConversationHis
 import ReportTaskProblemButton from "./buttons/ReportTaskProblemButton"
 import ContextWindow from "./ContextWindow"
 import { highlightText } from "./Highlights"
+import IncidentCaptureStatus from "./IncidentCaptureStatus"
 import TaskHeaderTelemetry from "./TaskHeaderTelemetry"
 import TaskHeaderTwlProgress from "./TaskHeaderTwlProgress"
 import TaskWorkingDirectoryBadge from "./TaskWorkingDirectoryBadge"
@@ -346,6 +347,26 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 						<NewTaskButton className={cn(BUTTON_CLASS, "shrink-0 mt-1")} onClick={onClose} />
 					</div>
 				</div>
+
+				{/* ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W2.1/W2.2).
+
+				    The compact incident-state indicator and the capture-details
+				    panel live OUTSIDE the task-header title element above, which
+				    carries the ancestor `onClick={toggleTaskExpanded}` and the
+				    ancestor `onKeyDown` handler.
+
+				    The predecessor rendered the capture-gap disclosure INSIDE that
+				    ancestor, so activating it bubbled into the header toggle: the
+				    header collapsed, the disclosure subtree was unmounted with it,
+				    and the operator saw a disclosure that never expanded. Placing
+				    the control outside the ancestor makes the disclosure
+				    structurally independent — no event-propagation exceptions are
+				    needed to keep the header intact.
+
+				    It also survives the header lifecycle, because the
+				    acknowledgement is held by the task-scoped store rather than by
+				    this component's local state. */}
+				<IncidentCaptureStatus taskId={currentTaskItem?.id} />
 
 				{/* Expand/Collapse Task Details */}
 				{isTaskExpanded && (
