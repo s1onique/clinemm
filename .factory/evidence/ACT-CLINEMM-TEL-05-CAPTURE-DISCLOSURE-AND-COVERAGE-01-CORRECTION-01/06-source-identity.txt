@@ -1,0 +1,73 @@
+ACT-CLINEMM-TEL-05-CORRECTION-01 — SOURCE IDENTITY AND INTEGRATION
+
+1. THE CORRECTED TESTED SOURCE (the receipts are bound to the COMMITTED
+   source identity, not to a working tree)
+
+   commit:  4fa84cd45ba0c9ea6f75263b8e47fbfd04495175
+   tree:    b13a1f63f5f038bafbb6896c4be3cd5de053a8b9
+   parent:  b17023377 (the predecessor's TEL-05 ACT commit)
+
+   The gate transcripts in 05-qualification-receipt.md were produced
+   against this committed source. The working tree was clean at the
+   moment of the commit, and the post-commit re-run of the 10-suite
+   gate reproduced 124 passed / 6 failed (130) with the identical six
+   pre-existing failures.
+
+2. INTEGRATION WITH THE ALREADY-QUALIFIED TWL GRAMMAR CLEANUP
+   (d5cecc8d5)
+
+   The TWL grammar cleanup is ANCESTOR of this correction:
+
+       git merge-base --is-ancestor d5cecc8d5 HEAD   -> YES
+
+   The two changesets are PARALLEL and INDEPENDENT. The cleanup's file
+   set (0e92849f5..d5cecc8d5) is:
+
+       apps/vscode/src/sdk/task-work-ledger/coordinator.ts
+       apps/vscode/src/sdk/task-work-ledger/host-verification.ts
+       apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts
+       apps/vscode/src/sdk/task-work-ledger/machine-condition-grammar.ts
+       apps/vscode/src/sdk/__tests__/task-work-ledger.verification-authority01*.test.ts
+       apps/vscode/src/sdk/__tests__/task-work-ledger.verification-compound-condition.characterization01.test.ts
+       .factory/acts/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01.md
+       .factory/evidence/ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01/*
+       .factory/generated/ledger-board.md
+       .leamas/ledger/**  (the TWL work item's own records)
+
+   The intersection with the files this correction owns is EMPTY
+   (verified by comm on the two sorted file lists). The cleanup's
+   production surface is the TWL task-work-ledger module; this
+   correction's surface is the incident capture/export, the incident
+   evidence inventory, the gap report, the two bounded recorder rings
+   and the webview capture presentation. No shared file, no shared seam.
+
+   NEITHER CHANGESET IS DISCARDED. Both are present in the history:
+   the cleanup at d5cecc8d5 (and its production commit df0c52aca /
+   0e92849f5), this correction at 4fa84cd45. No unrelated change was
+   merged for convenience, and the historical evidence of both is
+   preserved.
+
+3. PACKAGING IS OPERATOR-OWNED — THE REQUIRED ANCESTRY
+
+   Packaging and the native installed-runtime qualification are
+   operator-owned; they were NOT executed here, so no LIVE verdict is
+   claimed.
+
+   The required ancestry for the operator's packaging run is:
+
+       4fa84cd45ba0c9ea6f75263b8e47fbfd04495175
+         (the correction)  ->  b17023377 -> d5cecc8d5 (the TWL cleanup)
+         -> dbec89881 -> df0c52aca -> 0e92849f5 -> e6060e496 ...
+
+   i.e. the packaged VSIX must be built from a commit that HAS
+   4fa84cd45 in its history, so that both the capture-disclosure
+   correction and the already-qualified TWL grammar cleanup are present
+   in the shipped artifact.
+
+4. THE PRE-EXISTING FAILURES ARE NOT ATTRIBUTED TO THIS CORRECTION
+
+   The six failures in
+   src/sdk/__tests__/flight-recorder-consolidation01.tel03-w2-qualification.test.ts
+   are reproduced IDENTICALLY on the committed tree with this
+   correction stashed. They are recorded by exact test identity in
+   05-qualification-receipt.md and are pre-existing and unrelated.
