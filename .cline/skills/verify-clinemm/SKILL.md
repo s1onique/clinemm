@@ -20,19 +20,23 @@ Existing helpers shipped with this skill (both runnable as shown):
 |---|---|---|
 | Pilot driver + witnesses | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts` | Runs the real production seam and captures the evidence record. Add `VERIFY_CLINEMM_EVIDENCE_DIR=<dir>` to keep the artifacts. |
 | **Connected journey (the qualified level)** | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.connected-journey.test.ts` | ONE causally connected application task journey through the real runtime, the real tool dispatch, the real command-job settlement, the real ledger verification and the real completion boundary — plus the J1–J8 witnesses. |
+| **Completion-authority witnesses** | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.completion-authority.test.ts` | The C1–C7 witnesses: the predecessor's held completion is refused; the REAL completion authority HOLDS while root work remains and then ACCEPTS; and the verifier refuses contradictory durable state, foreign artifacts, non-completed runtime outcomes and failed cleanups. |
 | Authority-preflight witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.authority-witnesses.test.ts` | The A1–A4 counterexamples (invocation substitution, filesystem containment, build identity, runner failure propagation). |
 | Verifier witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts` | The V1–V6 witnesses. |
 | Correction witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts` | The C1–C9 witnesses (one per reproduced counterexample). |
 | Feature-map consistency check | `bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts` | Deterministic drift check over the map's links, ids and referenced paths (exit 1 on drift). |
 
-### The two verification levels
+### The verification levels
 
 | Level | What it proves | Command |
 |---|---|---|
 | **Direct production-seam probe** | one real boundary (command job, ledger verification) driven on its own | the pilot driver above |
-| **Connected runtime/application journey** | ONE task traversed the runtime, the tool dispatch, the command-job settlement, the ledger verification and the application completion, and an independent verifier established their causal association | the connected-journey command above |
+| **Connected runtime/tool journey** | ONE task traversed the runtime, the tool dispatch, the command-job settlement and the ledger verification, and an independent verifier established their causal association | the connected-journey command above |
+| **Authoritatively completed application journey** | The same journey PLUS the REAL application completion authority: the outstanding-work hold was witnessed at the model boundary, the remaining obligation was settled through the authorized model-callable protocol, and the authority ACCEPTED with a durable terminal disposition | the completion-authority command above |
 
-Only the connected level licenses the phrase "the application journey ran". The direct probe is
+Only the connected level licenses the phrase "the application journey ran", and only the
+authoritatively completed level licenses "the application task was completed". Notification-driven
+continuation is a different mechanism and is `NOT_EXECUTED`. The direct probe is
 kept for fast diagnosis.
 
 

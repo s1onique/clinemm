@@ -81,12 +81,33 @@ What the connected level adds over Level 1:
 - the obligation is settled by the **real host verifier** through the ledger protocol's
   `request_verification`, and the durable sidecar must agree with the committed revision and
   the item state;
-- the completion authority is observed (`taskWorkLedgerCompletionHold`), so "verified" is not
-  confused with "the task may now finish".
+- the completion authority is **installed at the runtime's real decision seam**
+  (`completionPolicy: { completionGate: taskWorkLedgerCompletionGate }`, the same seam
+  production uses), so the authority HOLDS the completion while work remains and lets the
+  incumbent decision proceed only after it ACCEPTS. The durable terminal disposition
+  (`status.kind = "terminal"`, `disposition = "completed"`,
+  `reason = "parent_completion_authorized"`) is the completion claim — the runtime's own
+  terminal state is not.
+
+### The three journeys, distinguished
+
+| Journey | What it establishes | Status |
+|---|---|---|
+| **Connected runtime/tool journey** | ONE task traversed the real runtime, the real tool dispatch, the real command-job settlement and the real host verification. The runtime's own lifecycle status is what it shows. | `REAL_PRODUCTION_SEAM` (J1–J8) |
+| **Authoritatively completed application journey** | The same journey, PLUS the real production completion gate: the outstanding-work hold was witnessed AT THE MODEL BOUNDARY, the remaining semantic obligation was settled through the authorized model-callable protocol, and the authority ACCEPTED with a durable terminal disposition. | `REAL_PRODUCTION_SEAM` (C1–C7) |
+| **Notification-driven continuation** | The task continues because a *notification* announces a terminal event — a different mechanism from the model-request boundary used above. | `NOT_EXECUTED` — deliberately out of scope for this qualification |
 
 The verifier refuses a record in which the job id, the tool-call identities, the artifact's
 namespace, the receipt or the durable state do not line up — a successful process exit alone
-never certifies the journey.
+never certifies the journey. It ALSO refuses a record whose completion authority held, whose
+durable snapshot contradicts its own claims, whose artifact is foreign, or whose cleanup failed.
+
+The completion-authority witnesses:
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts \
+  src/dev/verify-clinemm/__tests__/verify-clinemm.completion-authority.test.ts
+```
 
 
 

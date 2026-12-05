@@ -27,11 +27,13 @@ import { createStorageContext } from "@/shared/storage/storage-context"
 import { StateManager } from "@/core/storage/StateManager"
 import {
 	CONNECTED_TWL_ITEM_ID,
+	connectedJourneyArtifactMarkers,
 	runConnectedJourney,
 	verifyConnectedJourneyEvidence,
 	type ConnectedJourneyEvidence,
 	type ConnectedJourneyExpectations,
 } from "../connected-journey"
+import { extensionVersion, repositoryHead, sdkBuildDigest, twlKernelDigest } from "../identity"
 
 let hostRoot = ""
 let evidenceDir = ""
@@ -87,11 +89,46 @@ afterAll(() => {
 	}
 })
 
-/** Run ONE connected journey with a caller-allocated invocation identity and namespace. */
+/**
+ * Run ONE connected journey with a caller-allocated invocation identity and namespace.
+ *
+ * ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W2): the expectations
+ * are FROZEN BEFORE the drive. The predecessor derived the artifact markers
+ * from the CAPTURED record (`result.evidence.command?.marker`), which made a
+ * substituted artifact indistinguishable from a genuine one; they are now
+ * derived from the caller-allocated invocation identity alone, before any
+ * evidence exists.
+ */
 async function runJourney(runId: string, invocationId: string) {
 	const namespace = join(evidenceDir, invocationId)
 	const sessionId = `SESSION-AV2-${invocationId}`
 	const taskId = `TASK-AV2-${invocationId}`
+	// FROZEN, BEFORE the drive: derived from the invocation identity and the
+	// AUTHORITATIVE repository/build identities alone.
+	const expectations: ConnectedJourneyExpectations = {
+		runId,
+		invocationId,
+		evidenceNamespace: namespace,
+		sessionId,
+		taskId,
+		twlItemId: CONNECTED_TWL_ITEM_ID,
+		artifactMarkers: connectedJourneyArtifactMarkers(invocationId),
+		expectedTerminalState: "exited",
+		expectedExitCode: 0,
+		expectedVerdict: "verified",
+		expectedItemState: "verified",
+		foreignSessionIds: [],
+		evidenceRoot: evidenceDir,
+		foreignEvidenceNamespaces: [],
+		subject: {
+			sourceHead: repositoryHead(),
+			extensionVersion: extensionVersion(),
+			twlKernelSha256: twlKernelDigest(),
+			sdkBuildSha256: sdkBuildDigest(),
+		},
+		expectedTerminalDisposition: "completed",
+		expectedTerminalReason: "parent_completion_authorized",
+	}
 	const result = await runConnectedJourney({
 		runId,
 		invocationId,
@@ -100,21 +137,6 @@ async function runJourney(runId: string, invocationId: string) {
 		taskId,
 		evidenceDir,
 	})
-	const marker = result.evidence.command?.marker ?? ""
-	const expectations: ConnectedJourneyExpectations = {
-		runId,
-		invocationId,
-		evidenceNamespace: namespace,
-		sessionId,
-		taskId,
-		twlItemId: CONNECTED_TWL_ITEM_ID,
-		artifactMarkers: [`${marker}-ENTRY`, `${marker}-EXIT`],
-		expectedTerminalState: "exited",
-		expectedExitCode: 0,
-		expectedVerdict: "verified",
-		expectedItemState: "verified",
-		foreignSessionIds: [],
-	}
 	return { ...result, expectations }
 }
 
@@ -148,6 +170,13 @@ describe("W4 — J1: the positive connected journey", () => {
 		expect(readFileSync(artifactPath, "utf8")).toContain(`${evidence.command?.marker}-EXIT`)
 		// The application reached a terminal state.
 		expect(evidence.application.finishReason).not.toBe("unknown")
+		// ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01 (W0, RED).
+		//
+		// The MISSING ASSERTION of the predecessor: a runtime that reached its own
+		// terminal state is NOT an application-task completion. The ledger's
+		// completion authority must have ACCEPTED the completion, not merely
+		// held it. This assertion is RED against the predecessor driver.
+		expect(evidence.application.completionHeld).toBe(false)
 		// Cleanup was clean.
 		expect(cleanupErrors).toEqual([])
 
