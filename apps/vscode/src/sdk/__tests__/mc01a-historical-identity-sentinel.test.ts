@@ -309,10 +309,15 @@ describe("MC-01A FINALIZATION — the exported model-behavior member carries the
 			payload: { messageCount: 9 },
 		})
 
-		const result = await captureManualIncident({
-			operatorObservedTaskId: TASK,
-			liveIdentity: { taskId: TASK, sessionId: SESSION, epoch: EPOCH },
-		})
+		// NO live execution authority is supplied: the subject's identity is
+		// recovered from the RETAINED HISTORICAL evidence alone, so this
+		// witness exercises the REPAIRED HISTORICAL identity path end to end.
+		const result = await captureManualIncident({ operatorObservedTaskId: TASK })
+		expect(result.subject.identityResolution.kind).toBe("historical")
+		expect(result.subject.identityResolution.scope).toBe("HISTORICAL_EXECUTION")
+		expect(result.subject.identityResolution.sessionId).toBe(SESSION)
+		expect(result.subject.identityResolution.epoch).toBe(EPOCH)
+
 		const incident = result.incident
 		expect(incident).toBeDefined()
 		if (!incident) return

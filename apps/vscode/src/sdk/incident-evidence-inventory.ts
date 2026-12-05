@@ -69,6 +69,16 @@ export interface EvidenceSubject {
 	readonly taskId?: string | undefined
 	readonly sessionId?: string | undefined
 	readonly epoch?: number | undefined
+	/**
+	 * MC-01A: the RETAINED HISTORICAL session of the subject task.
+	 *
+	 * It is used by the SESSION-SCOPED, ALREADY-RETAINED selection (the
+	 * model-behavior trace) ONLY, and only when the subject has no
+	 * captured session of its own. It is never the captured session, so
+	 * it acquires no live state and it never promotes a task-scoped
+	 * record to an exact scope.
+	 */
+	readonly historicalAttributionSessionId?: string | undefined
 }
 
 /**
@@ -735,7 +745,22 @@ function matchesSubject(record: Record<string, unknown>, subject: EvidenceSubjec
  * never be incident-exact.
  */
 function matchesSubjectBySession(record: Record<string, unknown>, subject: EvidenceSubject): boolean {
-	const subjectSessionId = typeof subject.sessionId === "string" && subject.sessionId.length > 0 ? subject.sessionId : undefined
+	const capturedSessionId =
+		typeof subject.sessionId === "string" && subject.sessionId.length > 0 ? subject.sessionId : undefined
+	// MC-01A: WHEN THE CAPTURE HAS NO LIVE SESSION of its own, the
+	// RETAINED HISTORICAL session of the subject task is the ATTRIBUTION
+	// binding for this ALREADY-RETAINED selection.
+	//
+	// The precedence is deliberately strict: a captured session, when
+	// one exists, always wins and the historical binding is never
+	// mixed into it. The historical binding therefore cannot acquire
+	// live state, cannot reach a live collector, and cannot promote the
+	// records it selects out of their TASK_SCOPED classification.
+	const subjectSessionId =
+		capturedSessionId ??
+		(typeof subject.historicalAttributionSessionId === "string" && subject.historicalAttributionSessionId.length > 0
+			? subject.historicalAttributionSessionId
+			: undefined)
 	const subjectTaskId = typeof subject.taskId === "string" && subject.taskId.length > 0 ? subject.taskId : undefined
 	const recordSessionId = typeof record.sessionId === "string" && record.sessionId.length > 0 ? record.sessionId : undefined
 	const recordTaskId = typeof record.taskId === "string" && record.taskId.length > 0 ? record.taskId : undefined
@@ -1642,7 +1667,13 @@ function collectLiveEvidenceInventory(
 		// so a payload can never forge an invocation identity, and an
 		// inherited property can never supply one.
 		.map((r) => projectMbtRecord(r))
-	const mbtSubjectSession = typeof subject.sessionId === "string" && subject.sessionId.length > 0
+	// MC-01A: the subject carries a session binding when EITHER a
+	// captured session or a historical ATTRIBUTION session is present; a
+	// subject with neither selects nothing and reports the identity
+	// limitation instead of guessing.
+	const mbtSubjectSession =
+		(typeof subject.sessionId === "string" && subject.sessionId.length > 0) ||
+		(typeof subject.historicalAttributionSessionId === "string" && subject.historicalAttributionSessionId.length > 0)
 	entries.push(
 		entry({
 			sourceId: "model_behavior_trace",

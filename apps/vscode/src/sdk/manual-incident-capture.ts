@@ -119,6 +119,22 @@ export interface ManualIncidentSubject {
 	readonly hostResolvedSessionId: string | undefined
 	readonly capturedTaskId: string | undefined
 	readonly capturedSessionId: string | undefined
+	/**
+	 * MC-01A: the RETAINED HISTORICAL session of the subject task, when
+	 * the retained authoritative evidence named EXACTLY ONE execution of
+	 * it.
+	 *
+	 * It is an ATTRIBUTION binding only: it selects the already-retained
+	 * evidence that belongs to that execution. It is NEVER the captured
+	 * (live) session, so it drives no live acquisition, is never written
+	 * into `incident.identity`, and never promotes a task-scoped record
+	 * to incident-exact evidence (I02, I04).
+	 *
+	 * It stays `undefined` whenever the identity resolution is not an
+	 * unambiguous historical one, so a genuine ambiguity or an
+	 * unavailable identity selects nothing.
+	 */
+	readonly attributionSessionId: string | undefined
 	/** True when the observed and host-resolved subjects disagree. */
 	readonly subjectMismatch: boolean
 	/** How the captured identity was established. */
@@ -376,6 +392,7 @@ function resolveSubject(input: ManualCaptureInput): ManualIncidentSubject {
 		hostResolvedSessionId: input.hostResolvedSessionId,
 		capturedTaskId,
 		capturedSessionId: session.sessionId,
+		attributionSessionId: session.attributionSessionId,
 		subjectMismatch: mismatch,
 		// The provenance stays truthful about HOW the SUBJECT was
 		// established: the live execution authority is authoritative;
@@ -419,6 +436,16 @@ function resolveCapturedSession(
 	readonly sessionId: string | undefined
 	readonly provenance: ManualIncidentSessionProvenance
 	readonly contradiction: boolean
+	/**
+	 * MC-01A: the RETAINED HISTORICAL session, bound for ATTRIBUTION of
+	 * already-retained evidence only.
+	 *
+	 * It is deliberately kept OUT of `sessionId`: the captured session
+	 * drives LIVE acquisition, and a historical identity must never
+	 * acquire live state. It is `undefined` unless the resolution is an
+	 * unambiguous historical one that owns the subject task.
+	 */
+	readonly attributionSessionId: string | undefined
 } {
 	const nonEmpty = (value: string | undefined): string | undefined =>
 		typeof value === "string" && value.length > 0 ? value : undefined
@@ -453,24 +480,36 @@ function resolveCapturedSession(
 	const contradiction = new Set(established).size > 1
 
 	if (liveSession !== undefined) {
-		return { sessionId: liveSession, provenance: "CURRENT_EXECUTION", contradiction }
+		// A LIVE execution is the current authority: the historical
+		// attribution is not needed, and it is never mixed into a live
+		// binding.
+		return { sessionId: liveSession, provenance: "CURRENT_EXECUTION", contradiction, attributionSessionId: undefined }
 	}
 	if (observedSession !== undefined && hostSession !== undefined && observedSession !== hostSession) {
 		// Neither observed nor host-resolved session is authoritative over
 		// the other: the acquisition binds NO session and the
 		// contradiction stays classified.
-		return { sessionId: undefined, provenance: "CONFLICTING", contradiction: true }
+		return { sessionId: undefined, provenance: "CONFLICTING", contradiction: true, attributionSessionId: undefined }
 	}
 	if (observedSession !== undefined) {
-		return { sessionId: observedSession, provenance: "OBSERVED", contradiction }
+		return { sessionId: observedSession, provenance: "OBSERVED", contradiction, attributionSessionId: undefined }
 	}
 	if (hostSession !== undefined) {
-		return { sessionId: hostSession, provenance: "HOST_RESOLVED", contradiction }
+		return { sessionId: hostSession, provenance: "HOST_RESOLVED", contradiction, attributionSessionId: undefined }
 	}
 	if (historicalSession !== undefined) {
-		return { sessionId: undefined, provenance: "HISTORICAL_WITHHELD", contradiction }
+		// MC-01A: the historical session is WITHHELD from the captured
+		// session (live acquisition) and is bound for ATTRIBUTION only,
+		// so the retained evidence of that execution can still be
+		// selected without acquiring any live state.
+		return {
+			sessionId: undefined,
+			provenance: "HISTORICAL_WITHHELD",
+			contradiction,
+			attributionSessionId: historicalSession,
+		}
 	}
-	return { sessionId: undefined, provenance: "UNOBSERVED", contradiction: false }
+	return { sessionId: undefined, provenance: "UNOBSERVED", contradiction: false, attributionSessionId: undefined }
 }
 
 /**
@@ -492,6 +531,11 @@ export function sealManualEvidence(
 		{
 			taskId: subject.capturedTaskId,
 			sessionId: subject.capturedSessionId,
+			// MC-01A: the historical attribution session is a SEPARATE
+			// dimension. It selects already-retained evidence and is
+			// never the captured (live) session, so it cannot acquire
+			// live state or promote a record to an exact scope.
+			historicalAttributionSessionId: subject.attributionSessionId,
 			identityProvenance: subject.identityProvenance,
 		},
 		twlCapture,

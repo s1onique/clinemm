@@ -57,6 +57,15 @@ import type {
 export interface IncidentSealSubject {
 	readonly taskId: string | undefined
 	readonly sessionId: string | undefined
+	/**
+	 * MC-01A: the RETAINED HISTORICAL session of the subject task, when
+	 * retained authoritative evidence named exactly one execution of it.
+	 *
+	 * It is an ATTRIBUTION binding for ALREADY-RETAINED evidence only. It
+	 * is NOT the captured session, so it acquires no live state, and it
+	 * never promotes a task-scoped record to an exact scope.
+	 */
+	readonly historicalAttributionSessionId?: string | undefined
 	/** How the captured identity was established. */
 	readonly identityProvenance: SealedIdentityProvenance
 }
@@ -113,6 +122,9 @@ export function sealIncidentEvidence(
 		{
 			taskId: subject.taskId,
 			sessionId: subject.sessionId,
+			// MC-01A: forwarded as its OWN dimension so only the
+			// retained session-scoped selection consults it.
+			historicalAttributionSessionId: subject.historicalAttributionSessionId,
 		},
 		twlCapture,
 		capacityCapture,

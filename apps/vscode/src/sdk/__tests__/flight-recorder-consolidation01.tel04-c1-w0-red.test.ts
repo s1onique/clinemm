@@ -361,7 +361,7 @@ describe("TEL-04 CORRECTION-01 W1 — the decisive integrated witness", () => {
 		expect(entry?.reason).toBe("no_session_identity")
 	})
 
-	it("a HISTORICAL session keeps its weaker scope and never seals evidence", async () => {
+	it("a HISTORICAL session keeps its weaker scope and attributes only RETAINED evidence", async () => {
 		recordCompletionIncident({
 			stage: "completion_attempt",
 			outcome: "completion_attempted",
@@ -388,8 +388,13 @@ describe("TEL-04 CORRECTION-01 W1 — the decisive integrated witness", () => {
 		expect(incident.identity.barrierId).toBe("UNOBSERVED")
 
 		const entry = modelBehaviorEntry(incident)
-		expect(entry?.selectedRecordCount).toBe(0)
-		expect(entry?.reason).toBe("no_session_identity")
+		// MC-01A: the HISTORICAL identity ATTRIBUTES the already-retained
+		// evidence of that execution — the capture acquires nothing live,
+		// and the selected record keeps its weaker, task-level scope.
+		expect(entry?.selectedRecordCount).toBe(1)
+		expect(entry?.excludedRecordCount).toBe(0)
+		expect(entry?.identityScope).toBe("TASK_SCOPED")
+		expect(entry?.identityScope).not.toBe("EXACT_SUBJECT")
 	})
 })
 
