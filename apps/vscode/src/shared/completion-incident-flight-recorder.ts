@@ -337,8 +337,31 @@ let globalRecordCap = DEFAULT_GLOBAL_RECORD_CAP
  */
 let coordinatorInstanceId = "coordinator-unknown"
 
+/**
+ * MC-01A — the MISSING-IDENTITY sentinel.
+ *
+ * Several producers stamp this string into an identity slot when the
+ * identity is ABSENT (`sessionId ?? "(none)"` at the completion-authority
+ * boundaries, and the literal at `reevaluateDeferredCompletionBarrier()`
+ * when the deferred marker is missing). It states "no identity was
+ * known" — it is NOT an authoritative identity value.
+ *
+ * It is DEFINED ONCE here so every producer and every identity consumer
+ * agrees on what it means: a record carrying it has an INCOMPLETE
+ * identity and can never name a concrete execution.
+ */
+export const MISSING_IDENTITY_SENTINEL = "(none)"
+
+/**
+ * Whether a value is the missing-identity sentinel rather than a real
+ * identity.
+ */
+export function isMissingIdentitySentinel(value: unknown): boolean {
+	return typeof value === "string" && value === MISSING_IDENTITY_SENTINEL
+}
+
 function capsuleKey(taskId: string | undefined): string {
-	return taskId ?? "(none)"
+	return taskId ?? MISSING_IDENTITY_SENTINEL
 }
 
 // ============================================================================

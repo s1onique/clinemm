@@ -56,7 +56,7 @@
  * `UNOBSERVED` unless the CALLER supplies a live, single barrier.
  */
 
-import { getCompletionIncidentCapsuleForTask } from "@shared/completion-incident-flight-recorder"
+import { getCompletionIncidentCapsuleForTask, isMissingIdentitySentinel } from "@shared/completion-incident-flight-recorder"
 
 /**
  * One candidate execution identity, as observed by an AUTHORITATIVE
@@ -102,6 +102,13 @@ export function collectRetainedIdentityCandidates(taskId: string | undefined): M
 	const candidates: ManualIncidentIdentityCandidate[] = []
 	for (const record of capsule.records) {
 		if (typeof record.sessionId !== "string" || record.sessionId.length === 0) {
+			continue
+		}
+		// MC-01A: a record that stamps the MISSING-IDENTITY SENTINEL has an
+		// INCOMPLETE identity. It names no session, so it can never name a
+		// concrete execution of this task — it is retained as contextual
+		// evidence in the capsule, but it must not become a candidate.
+		if (isMissingIdentitySentinel(record.sessionId)) {
 			continue
 		}
 		if (typeof record.epoch !== "number" || !Number.isFinite(record.epoch)) {
@@ -246,6 +253,13 @@ function distinctExecutions(candidates: readonly ManualIncidentIdentityCandidate
 	const byExecution = new Map<string, AggregatedExecution>()
 	for (const candidate of candidates) {
 		if (typeof candidate.sessionId !== "string" || candidate.sessionId.length === 0) {
+			continue
+		}
+		// MC-01A: `resolveManualIncidentIdentity` is a PUBLIC authority that
+		// accepts caller-supplied candidates, so the sentinel is rejected here
+		// too. An incomplete identity must never manufacture a concrete
+		// execution candidate, whichever seam supplies it.
+		if (isMissingIdentitySentinel(candidate.sessionId)) {
 			continue
 		}
 		if (typeof candidate.epoch !== "number" || !Number.isFinite(candidate.epoch)) {
