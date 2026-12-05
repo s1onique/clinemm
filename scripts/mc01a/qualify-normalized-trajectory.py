@@ -374,6 +374,13 @@ def committed_subject():
     production source — the commit whose tree produced the export the
     qualification describes. It is resolved from git itself, so it cannot
     drift from the commit it names.
+
+    `correctionCommit` is the BINDING OF RECORD: it is the last commit that
+    modified the corrected source files, and it is stable across the
+    delivery commits that follow it. `head` and `workingTree` are the
+    repository state observed AT QUALIFICATION TIME — a snapshot, so that
+    the report remains a truthful statement about the moment it was made
+    rather than a self-referential one.
     """
     corrected_source = [
         "apps/vscode/src/sdk/incident-evidence-inventory.ts",
