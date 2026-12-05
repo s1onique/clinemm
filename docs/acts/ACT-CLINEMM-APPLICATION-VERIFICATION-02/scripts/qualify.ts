@@ -10,7 +10,7 @@
  * Usage: qualify.ts <subject-checkout> <evidence-dir> <manifest-out>
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { runQualificationGates, type QualificationGate } from "../../../../apps/vscode/src/dev/verify-clinemm/identity"
 
