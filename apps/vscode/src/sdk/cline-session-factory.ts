@@ -88,6 +88,7 @@ import {
 	resolveEffectiveExecutionPolicy,
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
+import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
 import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
 import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
@@ -1781,7 +1782,13 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 	// (`SdkSessionConfigBuilder.build`) applies to the bag it makes EFFECTIVE,
 	// and it is idempotent — so whichever seam produces the effective bag, the
 	// instruction reaches the request exactly once.
-	const agentHooks: CoreSessionConfig["hooks"] = composeTaskWorkLedgerBeforeModel(baseAgentHooks)
+	// ACT-CLINEMM-TWL-EXECUTION-ADMISSION-01: the work-plane admission decision
+	// rides the SAME effective bag, composed AFTER the before-model composition.
+	// Both compositions are idempotent, so whichever seam produces the effective
+	// bag, each contribution is applied exactly once.
+	const agentHooks: CoreSessionConfig["hooks"] = composeTaskWorkLedgerBeforeTool(
+		composeTaskWorkLedgerBeforeModel(baseAgentHooks),
+	)
 
 	const config: CoreSessionConfig = {
 		providerId: sdkProviderId,

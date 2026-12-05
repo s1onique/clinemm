@@ -513,19 +513,6 @@ export default defineConfig({
 			// `vitest.config.c2-4-c-bridge.ts` only. Excluded here so the
 			// base `@cline/core` stub alias stays in scope.
 			"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
-			// ACT-CLINEMM-TWL-EXECUTION-ADMISSION-01: the PROPOSED-CONTRACT
-			// RED-ONLY witness. This file ASSERTS THE CONTRACT (no ordinary tool may
-			// be ADMITTED while no item owns the quantum), which the UNMODIFIED
-			// production code does NOT satisfy — it admits 2 ownerless ordinary
-			// tools. It is EXPECTED TO FAIL today and EXPECTED TO PASS once the
-			// admission guard lands, so it is NOT part of the base GREEN gate. It is
-			// retained as the executable RED subject that makes the repair
-			// conditional, and is run explicitly with:
-			//   bun node_modules/vitest/vitest.mjs run --config vitest.config.ts \
-			//     src/sdk/__tests__/task-work-ledger.allocation-execution-coupling01.proposed-contract.red-only.test.ts
-			// Same disposition as the TCRR01 / TEL-02 W1 / assurance-admission-intent01
-			// red-only witnesses above.
-			"src/sdk/__tests__/task-work-ledger.allocation-execution-coupling01.proposed-contract.red-only.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy

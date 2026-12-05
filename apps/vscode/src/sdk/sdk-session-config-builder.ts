@@ -7,6 +7,7 @@ import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
 import { MissingProviderInstanceCredentialError } from "./instance-store/contracts"
 import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-projector"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
+import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
 
 export interface SdkSessionConfigBuilderOptions {
 	stateManager: StateManager
@@ -55,8 +56,10 @@ export class SdkSessionConfigBuilder {
 		// runtime actually invokes (`VscodeSessionHost` hands
 		// `config.hooks` to the local runtime). It is idempotent, so
 		// the factory's own composition cannot double-inject.
-		config.hooks = composeTaskWorkLedgerBeforeModel(
-			buildAgentHooks(this.options.stateManager, this.options.emitHookMessage, input.cwd, config.sessionId),
+		config.hooks = composeTaskWorkLedgerBeforeTool(
+			composeTaskWorkLedgerBeforeModel(
+				buildAgentHooks(this.options.stateManager, this.options.emitHookMessage, input.cwd, config.sessionId),
+			),
 		)
 		// ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01
 		// (TES-OUT-01): attach the host's read-only observer of the
