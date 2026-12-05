@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-02-CORR-01",
+  "kind": "file",
+  "title": "Successor connected-journey evidence record: the REAL production completion authority holds while root work remains, then accepts with a durable terminal disposition",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/j1-invocation/connected.j1-invocation.evidence.json",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "The connected application journey exercises the real application completion authority: the outstanding-work hold is witnessed at the model boundary, the remaining semantic root obligation is settled through the authorized model-callable protocol, and the ledger durably commits the terminal disposition completed / parent_completion_authorized",
+  "publication_head": "f5f96fc0c835e97d417a08c62a8ee47152bbda23"
+}

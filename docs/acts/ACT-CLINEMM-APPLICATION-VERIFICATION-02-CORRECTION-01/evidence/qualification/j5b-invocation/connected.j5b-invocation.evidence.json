@@ -1,0 +1,128 @@
+{
+  "invocationId": "j5b-invocation",
+  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/j5b-invocation",
+  "runId": "j5-no-receipt",
+  "sessionId": "SESSION-AV2-j5b-invocation",
+  "taskId": "TASK-AV2-j5b-invocation",
+  "toolCalls": [
+    {
+      "toolCallId": "c-twl-inspect",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-propose",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-select",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-run-commands",
+      "toolName": "run_commands",
+      "jobId": "cmd_mxajx4vzdsuu0xkc",
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-command-status",
+      "toolName": "command_status",
+      "jobId": null,
+      "observedJobId": "cmd_mxajx4vzdsuu0xkc",
+      "terminalState": "exited",
+      "exitCode": 0
+    },
+    {
+      "toolCallId": "c-twl-verify",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-attest-root",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    }
+  ],
+  "command": {
+    "jobId": "cmd_mxajx4vzdsuu0xkc",
+    "initialState": "running",
+    "terminalState": "exited",
+    "exitCode": 0,
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/j5b-invocation/connected-artifact.txt",
+    "artifactSha256": "6662afb857903c9b0806ea1c12a1c47816c88d1aa222b6f57d409f8ff1b8dbbc",
+    "marker": "AV2-j5b-invocation"
+  },
+  "twl": {
+    "itemId": "av2-connected-artifact",
+    "verdict": "verified",
+    "itemState": "verified",
+    "committedRevision": 9,
+    "receiptCount": 1,
+    "durable": {
+      "available": true,
+      "revision": 9,
+      "itemState": "verified",
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/qualification/j5b-invocation/twl-durable-snapshot.json",
+      "snapshotSha256": "12e94a0ffe65fec2db169274d216230c59aa4afcca548247c2d351567f05fb8c"
+    }
+  },
+  "application": {
+    "runtimeStatus": "completed",
+    "finishReason": "parent_completion_authorized",
+    "completionHeld": false,
+    "completionHold": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "completionAccepted": true,
+    "terminalDisposition": "completed",
+    "terminalReason": "parent_completion_authorized",
+    "holdObservedAtModelBoundary": true,
+    "holdMessageText": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "holdLedgerState": {
+      "outstanding": [
+        "root"
+      ],
+      "rootState": "in_progress",
+      "childState": "verified"
+    }
+  },
+  "modelVisibleToolResults": [
+    "c-twl-inspect",
+    "c-twl-propose",
+    "c-twl-select",
+    "c-run-commands",
+    "c-command-status",
+    "c-twl-verify",
+    "c-twl-attest-root"
+  ],
+  "subject": {
+    "sourceHead": "f5f96fc0c835e97d417a08c62a8ee47152bbda23",
+    "extensionVersion": "4.1.26",
+    "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+    "sdkBuildSha256": "0d2cea2999890011b2a8bb60603ff227a654183a2820ccd9a1669d602b121013"
+  },
+  "cleanup": {
+    "errors": []
+  },
+  "timings": {
+    "driveMs": 700,
+    "cleanupMs": 0
+  }
+}
