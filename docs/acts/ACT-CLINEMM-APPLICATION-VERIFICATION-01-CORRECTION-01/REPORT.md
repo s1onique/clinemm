@@ -188,7 +188,7 @@ and the retired Markdown board was not restored, rewritten or hand-edited.
 | Feature-map negative witness (SYNTHETIC drift fixture) | DRIFT detected, exit `1` — `evidence/feature-map-negative-witness.txt` |
 | TypeScript typecheck (`apps/vscode`, `tsc --noEmit`) | exit `0` |
 | Git diff check | `git status --porcelain` empty; working tree clean at the closing commit |
-| Evidence hash and identity verification | all five registered artifacts re-hashed and byte-size checked against the ledger records: **ALL EVIDENCE HASHES VERIFIED** |
+| Evidence hash and identity verification | all registered artifacts re-hashed and byte-size checked against the ledger records: **ALL EVIDENCE HASHES VERIFIED** (see §10 — this row was initially FALSE and was corrected) |
 | Leamas ledger validation | `ledger validation PASSED`; the generated board projection passes its `--check` gate |
 | Relevant existing production-seam bridge tests (`vitest.config.c2-4-c-bridge.ts`) | **14 failed files / 25 failed tests** — **pre-existing, not caused by this ACT** (see below) |
 
@@ -220,3 +220,54 @@ as a pre-existing condition rather than as a qualification of this ACT. The evid
 2. The main working tree's `sdk/packages/*/dist` was **stale** relative to the committed
    source; the qualification rebuilt the SDK inside the clean checkout so the recorded SDK build
    identity is the source-bound one.
+
+---
+
+## 10. A NEW defect found during independent re-verification — and its repair
+
+Every gate in §9 was re-run independently against the committed implementation rather than
+inherited from the report's own claim. One gate did **not** hold, and it was a defect in this
+ACT's own evidence binding.
+
+### What was found
+
+The ledger evidence record `EVID-APPVERIF-CORR-05` binds the terminal report with
+`sha256=2951f7c0…`, `byte_size=13420`, `publication_head=4604d048c`. Those values were correct
+**at registration** (commit `9507267fe`). But commit `961d9db5a` then **amended `REPORT.md`**
+(+42 lines, recording the executable gate results) **without re-registering the evidence**. At
+`HEAD` the artifact is `e334511c…` / `16477` bytes, so the record no longer described its own
+artifact. Re-hashing all registered artifacts yielded **4 MATCH, 1 MISMATCH**.
+
+The consequence is a self-reference defect: **the terminal report registers its own digest and
+then amends itself**, so the report's own gate row — "Evidence hash and identity verification …
+ALL EVIDENCE HASHES VERIFIED" — was **false at `HEAD`** while reading as true.
+
+This is exactly the class of defect the correction exists to close (evidence that cannot
+establish what it claims), reproduced against this ACT's own deliverable rather than against the
+predecessor.
+
+### The bounded repair
+
+No production semantic change; the repair is confined to the evidence binding and this report.
+
+1. The report **as published at `4604d048c`** is preserved as an immutable artifact at
+   `evidence/terminal-report-as-published-4604d048c.md`, byte-identical to what
+   `EVID-APPVERIF-CORR-05` registered (`2951f7c0…` / `13420` bytes — verified by re-hashing).
+2. `EVID-APPVERIF-CORR-05` is **repointed** to that immutable artifact, so the historical
+   binding becomes truthful again and can no longer drift when the live report is amended.
+3. The **amended final report** is registered as **successor evidence** with its own true
+   digest, byte size and publication head.
+
+Both mutations go through the `leamas` CLI (`evidence repoint`, `evidence add`) with
+`--expect-revision`; `.leamas/ledger/` is never hand-edited, and the predecessor's historical
+evidence is conserved rather than rewritten.
+
+### Why this is not a regression of the predecessor's defects
+
+The predecessor counterexamples (R1–R5) are unchanged and still closed — the RED/GREEN
+comparison was re-executed from a detached worktree of `f78625dd4` and reproduced exactly:
+the predecessor verifier **PASS**es all eight authority counterexamples, the repaired verifier
+**FAIL**s all eight, and both accept the valid base record. This defect is in the *evidence
+binding of the report*, not in the verifier's authority: the verifier itself correctly refuses a
+digest that does not match the artifact on disk (§1, `CONTRADICTION` on digest mismatch), which
+is the property that made this defect detectable.
