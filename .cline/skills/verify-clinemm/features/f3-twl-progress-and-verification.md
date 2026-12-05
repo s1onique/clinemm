@@ -99,17 +99,22 @@ through the single model-callable ledger tool (`TASK_WORK_LEDGER_TOOL_NAME`).
 
 ## Qualification status
 
-`PRODUCTION_SEAM_QUALIFIED` — **host-verification boundary only** (the pilot of
-`ACT-CLINEMM-APPLICATION-VERIFICATION-01`, evidence `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`).
+`REAL_PRODUCTION_SEAM` — **host-verification boundary only**. Evidence class:
+`REAL_PRODUCTION_SEAM` for the recorded run and `SYNTHETIC` for the verifier counterexamples
+(C1/C2). The predecessor run is recorded under
+`docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`; the corrected run is recorded
+under `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/`.
 
-**Covered by the recorded run:** the REAL ledger attached at the ordinary identity boundary
-(`attachTaskWorkLedgerForStartedSession`), the REAL compiled **Elm** kernel committed the
-machine-checkable obligation (`exists:<artifact>`) on the artifact the REAL command job produced,
-and the REAL host verifier settled it — `verdict=verified`, `itemState=verified`,
-`ledgerRevision=5`, with the durable sidecar revision agreeing. The independent verifier
-(`apps/vscode/src/dev/verify-clinemm/evidence.ts`) returned PASS.
+**Covered by the recorded run (REAL_PRODUCTION_SEAM):** the REAL ledger attached at the ordinary
+identity boundary (`attachTaskWorkLedgerForStartedSession`), the REAL compiled **Elm** kernel
+committed the machine-checkable obligation (`exists:<artifact>`) on the artifact the REAL command
+job produced, and the REAL host verifier settled it — `verdict=verified`, `itemState=verified`,
+with a committed ledger revision. The **durable** committed state is preserved into the evidence
+namespace and re-read independently by the verifier, which requires the verdict, the item state
+and the durable committed state to AGREE; a missing or conflicting durable snapshot is refused.
+The independent verifier (`apps/vscode/src/dev/verify-clinemm/evidence.ts`) returned PASS.
 
-**NOT covered (unqualified):**
+**NOT covered (`NOT_EXECUTED`):**
 - the **model-driven ledger protocol** through `AgentRuntime` → the ledger tool (the pilot drove
   the coordinator and the host verifier directly);
 - the **completion hold** (`hold_parent_completion`) and the round/quantum accounting;
@@ -119,5 +124,3 @@ and the REAL host verifier settled it — `verdict=verified`, `itemState=verifie
 
 **Reopen condition for the remaining boundary:** a GUI-capable session (to exercise the rendered
 progress row) and a model-boundary fixture for the ledger protocol.
-
-

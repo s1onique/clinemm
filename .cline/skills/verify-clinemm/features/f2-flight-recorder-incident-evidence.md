@@ -84,22 +84,28 @@ lists the retained incidents and drives the export.
 
 ## Qualification status
 
-`PRODUCTION_SEAM_QUALIFIED` — **availability/identity boundary only** (the pilot of
-`ACT-CLINEMM-APPLICATION-VERIFICATION-01`, evidence `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`).
+`REAL_PRODUCTION_SEAM` — **availability/identity boundary only**. Evidence class:
+`REAL_PRODUCTION_SEAM` for the recorded run and `SYNTHETIC` for the classification
+counterexamples (C9). The predecessor run is recorded under
+`docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`; the corrected run is recorded
+under `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/`.
 
-**Covered by the recorded run:** the REAL `prepareAutomaticIncidentExport(...)` path was probed for
-**this** task and returned the truthful production outcome `classification=missing` with the
-production reason *"No retained incident is available for this task."* — i.e. the absence was
-reported honestly rather than presented as an empty-but-complete capture.
+**Covered by the recorded run (REAL_PRODUCTION_SEAM):** the REAL `prepareAutomaticIncidentExport(...)`
+path was probed for **this** task and returned the truthful production outcome
+`classification=missing` with the production reason *"No retained incident is available for this
+task."* — the absence was reported honestly rather than presented as an empty-but-complete
+capture. The classification now uses the production export vocabulary: an absent incident is
+`missing`, a **disarmed** capture is `disabled`, and an unreadable surface is `unobservable` —
+an unsuccessful preparation is never silently reported as `missing`.
 
-**NOT covered (unqualified):**
+**NOT covered (`NOT_EXECUTED`):**
 - a **populated export bundle** (manifest, per-file SHA-256, timeline members): no real incident
   existed for the run's task, and this ACT forbids manufacturing one or mutating internal state
   to force a successful export;
 - the **operator capture path** ("Report Task Problem" → capture → persist → export), which needs
   the UI;
 - the **subject-scoping refusal** against a *foreign* retained incident in the export path itself
-  (the identity rejection that was qualified is the verifier's, V2).
+  (the identity rejection that was qualified is the verifier's, V2/C8).
 
 **Reopen condition for the remaining boundary:** a real incident for a real task (e.g. an
 operator-triggered capture, or a task that genuinely fails), plus a GUI session for the operator

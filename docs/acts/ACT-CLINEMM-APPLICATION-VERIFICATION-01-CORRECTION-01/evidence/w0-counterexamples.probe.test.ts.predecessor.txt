@@ -1,0 +1,366 @@
+/**
+ * ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 (W0) — the COUNTEREXAMPLE PROBE.
+ *
+ * This file reproduces the review's counterexamples against the PREDECESSOR implementation
+ * (commit f78625dd4). Every test here asserts the DEFECT IS PRESENT — i.e. the predecessor
+ * ACCEPTS evidence it must reject, or LOSES resources/environment state it must conserve.
+ *
+ * A green run of this file therefore means "the defect reproduced". The permanent witnesses
+ * (C1-C9) live in `verify-clinemm.verifier.test.ts` and assert the REPAIRED behaviour: they
+ * are RED against this predecessor and GREEN after the bounded repair.
+ */
+
+import { execFileSync } from "node:child_process"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { type PilotEvidence, type PilotExpectations, verifyPilotEvidence } from "../evidence"
+import { runPilot } from "../pilot"
+import { CommandJobManager } from "@/sdk/command-job-manager"
+import { attachTaskWorkLedgerForStartedSession, disposeTaskWorkLedgerBinding } from "@/sdk/task-work-ledger/session-host"
+import { SidecarTWLSnapshotStore } from "@/sdk/task-work-ledger/snapshot-store"
+
+/**
+ * The binding-disposal failure is injected through a MODULE MOCK (not a namespace spy): the
+ * driver imports the disposal function as a live ESM binding, so only a module-level mock
+ * actually intercepts it. The flag is read lazily so the mock factory never touches a
+ * not-yet-initialized binding.
+ */
+vi.mock("@/sdk/task-work-ledger/session-host", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@/sdk/task-work-ledger/session-host")>()
+	return {
+		...actual,
+		disposeTaskWorkLedgerBinding: (sessionId: string) => {
+			const flags = (globalThis as Record<string, unknown>).__W0_FLAGS as
+				| { disposeBindingThrows?: boolean }
+				| undefined
+			if (flags?.disposeBindingThrows) {
+				throw new Error("W0 injected binding disposal failure")
+			}
+			return actual.disposeTaskWorkLedgerBinding(sessionId)
+		},
+	}
+})
+
+let scratch = ""
+
+beforeEach(() => {
+	scratch = execFileSync("mktemp", ["-d", join(tmpdir(), "clinemm-w0-XXXXXX")], { encoding: "utf8" }).trim()
+})
+
+afterEach(() => {
+	rmSync(scratch, { recursive: true, force: true })
+	vi.restoreAllMocks()
+	;(globalThis as Record<string, unknown>).__W0_FLAGS = {}
+})
+
+function repoHead(): string {
+	return execFileSync("git", ["rev-parse", "HEAD"], {
+		cwd: new URL("../../../../../", import.meta.url).pathname,
+		encoding: "utf8",
+	}).trim()
+}
+
+/** Expectations reconstructed FROM the evidence — the R5 anti-pattern under examination. */
+function expectationsFrom(evidence: PilotEvidence): PilotExpectations {
+	return {
+		runId: evidence.runId,
+		sessionId: evidence.instance.sessionId,
+		taskId: evidence.instance.taskId,
+		foreignSessionIds: ["SESSION-VERIFY-SOMEONE-ELSE"],
+	}
+}
+
+describe("W0 — R1: TWL contradiction escapes the predecessor verifier", () => {
+	it("R1.1 the predecessor accepts a VERIFIED verdict whose item state is UNVERIFIED", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r1-1", evidenceDir, entryHead: repoHead() })
+		expect(evidence.twl?.verdict).toBe("verified")
+		expect(evidence.twl?.itemState).toBe("verified")
+
+		const mutated: PilotEvidence = {
+			...evidence,
+			twl: evidence.twl ? { ...evidence.twl, itemState: "unverified" } : null,
+		}
+		const result = verifyPilotEvidence(mutated, expectationsFrom(evidence))
+		// DEFECT: the contradictory item state is NOT rejected.
+		expect(result.result).toBe("PASS")
+	})
+
+	it("R1.2 the predecessor accepts a VERIFIED verdict whose item state is NULL", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r1-2", evidenceDir, entryHead: repoHead() })
+		const mutated: PilotEvidence = {
+			...evidence,
+			twl: evidence.twl ? { ...evidence.twl, itemState: null } : null,
+		}
+		const result = verifyPilotEvidence(mutated, expectationsFrom(evidence))
+		expect(result.result).toBe("PASS")
+	})
+
+	it("R1.3 the durable TWL state is NOT preserved in the evidence record at all", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r1-3", evidenceDir, entryHead: repoHead() })
+
+		// The evidence model has NO field for the durable committed state.
+		const twlRecord = evidence.twl as unknown as Record<string, unknown>
+		expect(Object.keys(twlRecord).sort()).toEqual(["itemState", "ledgerRevision", "verdict"])
+	})
+
+	it("R1.4 the REAL capture boundary shows the durable sidecar carries state the predecessor cannot check", async () => {
+		// Drive the REAL ledger seam directly to observe the durable committed state.
+		const sessionsDir = join(scratch, "sessions")
+		const workspace = join(scratch, "workspace")
+		mkdirSync(sessionsDir, { recursive: true })
+		mkdirSync(workspace, { recursive: true })
+		const artifact = join(workspace, "real-artifact.txt")
+		writeFileSync(artifact, "REAL\n", "utf8")
+
+		const sessionId = "SESSION-W0-REAL"
+		// The driver establishes these before attaching; the REAL seam honours them.
+		const ledgerEnvBefore = process.env.CLINEMM_TASK_WORK_LEDGER
+		process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "w0 real boundary",
+			mode: "act",
+			completionCondition: "artifact exists",
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(binding).not.toBeNull()
+		const ledger = binding!.coordinator
+		const proposed = await ledger.proposeBreakdown("root", [
+			{
+				itemId: "c1",
+				title: "produce the artifact",
+				parentItemId: "root",
+				verificationCondition: `exists:${artifact}`,
+			},
+		])
+		const selected = proposed.kind === "committed" ? await ledger.selectItem("c1") : null
+		const verified = selected ? await binding!.verifyItem("c1") : null
+		expect(verified?.kind).toBe("committed")
+		const committedRevision = ledger.committedRevision()
+		const model = ledger.model()
+		const item = model.items.find((entry) => entry.itemId === "c1")
+
+		// The durable sidecar really exists and really carries the committed revision.
+		const durable = new SidecarTWLSnapshotStore(sessionsDir).read(sessionId)
+		expect(durable).not.toBeNull()
+		expect(durable!.revision).toBe(committedRevision)
+		const durableItem = durable!.items.find((entry) => entry.itemId === "c1")
+		expect(durableItem?.state).toBe(item?.state)
+
+		// The counterexample: a CONFLICTING durable revision, which the predecessor's evidence
+		// model has no way to express, and therefore never rejects.
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r1-4", evidenceDir, entryHead: repoHead() })
+		const conflicting: PilotEvidence = {
+			...evidence,
+			twl: evidence.twl ? { ...evidence.twl, ledgerRevision: (evidence.twl.ledgerRevision ?? 1) + 7 } : null,
+		}
+		const result = verifyPilotEvidence(conflicting, expectationsFrom(evidence))
+		expect(result.result).toBe("PASS")
+
+		disposeTaskWorkLedgerBinding(sessionId)
+		if (ledgerEnvBefore === undefined) delete process.env.CLINEMM_TASK_WORK_LEDGER
+		else process.env.CLINEMM_TASK_WORK_LEDGER = ledgerEnvBefore
+	})
+})
+
+describe("W0 — R2: failure-path cleanup defects in the predecessor driver", () => {
+	it("R2.1 a drive exception LEAKS the modified environment and the scratch root, and LOSES the failure evidence", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const homeBefore = process.env.HOME
+		const clineDirBefore = process.env.CLINE_DIR
+		const sandboxBefore = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+
+		vi.spyOn(CommandJobManager.prototype, "start").mockRejectedValue(new Error("W0 injected drive failure"))
+
+		let thrown: unknown
+		try {
+			await runPilot({ runId: "r2-1", evidenceDir, entryHead: repoHead() })
+		} catch (error) {
+			thrown = error
+		}
+		expect(thrown).toBeInstanceOf(Error)
+
+		// DEFECT 1: the environment modification is NOT restored on the failure path.
+		expect(process.env.HOME).not.toBe(homeBefore)
+		expect(process.env.CLINE_DIR).not.toBe(clineDirBefore)
+		expect(process.env.CLINEMM_EXPERIMENTAL_SANDBOX).toBe("off")
+
+		// DEFECT 2: the failure evidence is never written.
+		expect(existsSync(join(evidenceDir, "r2-1.evidence.json"))).toBe(false)
+
+		// DEFECT 3: the run-owned scratch root is never removed.
+		expect(existsSync(join(tmpdir(), "clinemm-verify-r2-1"))).toBe(true)
+
+		if (homeBefore === undefined) delete process.env.HOME
+		else process.env.HOME = homeBefore
+		if (clineDirBefore === undefined) delete process.env.CLINE_DIR
+		else process.env.CLINE_DIR = clineDirBefore
+		if (sandboxBefore === undefined) delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = sandboxBefore
+		rmSync(join(tmpdir(), "clinemm-verify-r2-1"), { recursive: true, force: true })
+	})
+
+	it("R2.2 a binding-disposal failure SKIPS the command-manager disposal AND the whole cleanup", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const disposeSpy = vi.spyOn(CommandJobManager.prototype, "dispose")
+		const homeBefore = process.env.HOME
+
+		// The drive SUCCEEDS (a binding is really attached); only the DISPOSAL of that
+		// binding fails. This is the real cleanup-ordering hazard.
+		;(globalThis as Record<string, unknown>).__W0_FLAGS = { disposeBindingThrows: true }
+
+		await expect(runPilot({ runId: "r2-2", evidenceDir, entryHead: repoHead() })).rejects.toThrow()
+
+		// DEFECT: the command manager disposal never ran because the binding disposal threw
+		// first, and the failure propagated out of the driver's `finally` block entirely.
+		expect(disposeSpy).not.toHaveBeenCalled()
+		// DEFECT: the environment modification and the scratch root survive the failure.
+		expect(process.env.HOME).not.toBe(homeBefore)
+		expect(existsSync(join(tmpdir(), "clinemm-verify-r2-2"))).toBe(true)
+		// DEFECT: no failure evidence survives.
+		expect(existsSync(join(evidenceDir, "r2-2.evidence.json"))).toBe(false)
+
+		rmSync(join(tmpdir(), "clinemm-verify-r2-2"), { recursive: true, force: true })
+		if (homeBefore === undefined) delete process.env.HOME
+		else process.env.HOME = homeBefore
+	})
+
+	it("R2.3 a command-manager disposal failure LEAKS the modified environment", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const homeBefore = process.env.HOME
+		vi.spyOn(CommandJobManager.prototype, "dispose").mockRejectedValue(new Error("W0 injected manager disposal failure"))
+
+		await expect(runPilot({ runId: "r2-3", evidenceDir, entryHead: repoHead() })).rejects.toThrow()
+
+		// DEFECT: the environment modification survives the failed cleanup.
+		expect(process.env.HOME).not.toBe(homeBefore)
+		expect(existsSync(join(tmpdir(), "clinemm-verify-r2-3"))).toBe(true)
+		rmSync(join(tmpdir(), "clinemm-verify-r2-3"), { recursive: true, force: true })
+		if (homeBefore === undefined) delete process.env.HOME
+		else process.env.HOME = homeBefore
+	})
+})
+
+describe("W0 — R3: resource ownership defects in the predecessor driver", () => {
+	it("R3.1 a PRE-EXISTING scratch directory for the same logical run id is ADOPTED and then DELETED", async () => {
+		const runId = "r3-reuse"
+		const runRoot = join(tmpdir(), `clinemm-verify-${runId}`)
+		mkdirSync(runRoot, { recursive: true })
+		const sentinel = join(runRoot, "OPERATOR-SENTINEL.txt")
+		writeFileSync(sentinel, "not created by this run\n", "utf8")
+
+		const evidenceDir = join(scratch, "evidence")
+		await runPilot({ runId, evidenceDir, entryHead: repoHead() })
+
+		// DEFECT: the run deleted a directory (and file) it did not create.
+		expect(existsSync(sentinel)).toBe(false)
+		expect(existsSync(runRoot)).toBe(false)
+	})
+
+	it("R3.2 two invocations with the same run id OVERWRITE the earlier evidence record", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const runId = "r3-twice"
+		const first = await runPilot({ runId, evidenceDir, entryHead: repoHead() })
+		const firstBytes = readFileSync(first.evidencePath, "utf8")
+		const second = await runPilot({ runId, evidenceDir, entryHead: repoHead() })
+		const secondBytes = readFileSync(second.evidencePath, "utf8")
+
+		expect(first.evidencePath).toBe(second.evidencePath)
+		// DEFECT: the earlier evidence record was silently replaced.
+		expect(secondBytes).not.toBe(firstBytes)
+	})
+
+	it("R3.3 two invocations sharing one evidence destination COLLIDE on the produced artifact", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const first = await runPilot({ runId: "r3-collide-a", evidenceDir, entryHead: repoHead() })
+		const second = await runPilot({ runId: "r3-collide-b", evidenceDir, entryHead: repoHead() })
+
+		expect(first.evidence.command?.artifactPath).toBe(second.evidence.command?.artifactPath)
+		// The second run rewrote the first run's artifact in place.
+		expect(first.evidence.command?.artifactSha256).toBeTruthy()
+		expect(second.evidence.command?.artifactSha256).toBeTruthy()
+	})
+
+	it("R3.4 an evidence destination with an APOSTROPHE makes the shell command mis-target the path", async () => {
+		const evidenceDir = join(scratch, "ev'idence dir")
+		const { evidence } = await runPilot({ runId: "r3-quote", evidenceDir, entryHead: repoHead() })
+
+		// DEFECT: the single-quoted path inside the shell command was terminated early by the
+		// apostrophe, so the shell REJECTED the command (exit 2) and no artifact was produced
+		// at the declared path. The path is not safely quoted.
+		expect(evidence.command?.exitCode).not.toBe(0)
+		expect(existsSync(evidence.command?.artifactPath ?? "")).toBe(false)
+	})
+})
+
+describe("W0 — R4: source/build identity escapes the predecessor verifier", () => {
+	it("R4.1 a FOREIGN subject head is accepted", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r4-1", evidenceDir, entryHead: repoHead() })
+		const mutated: PilotEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, subjectHead: "0".repeat(40) },
+		}
+		const result = verifyPilotEvidence(mutated, expectationsFrom(evidence))
+		expect(result.result).toBe("PASS")
+	})
+
+	it("R4.2 an UNKNOWN/empty extension version is accepted", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r4-2", evidenceDir, entryHead: repoHead() })
+		// DEFECT: "UNKNOWN" is a non-empty string, so the predecessor accepts it as a valid
+		// extension version.
+		const unknown: PilotEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, extensionVersion: "UNKNOWN" },
+		}
+		expect(verifyPilotEvidence(unknown, expectationsFrom(evidence)).result).toBe("PASS")
+
+		// NOT_REPRODUCED: the EMPTY version is already rejected by the predecessor's
+		// MISSING_OBSERVABLE check, so that half of the hypothesis does not hold.
+		const empty: PilotEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, extensionVersion: "" },
+		}
+		expect(verifyPilotEvidence(empty, expectationsFrom(evidence)).result).toBe("FAIL")
+	})
+
+	it("R4.3 an ABSENT Elm kernel digest is accepted", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r4-3", evidenceDir, entryHead: repoHead() })
+		const mutated: PilotEvidence = {
+			...evidence,
+			subject: { ...evidence.subject, twlKernelSha256: null },
+		}
+		const result = verifyPilotEvidence(mutated, expectationsFrom(evidence))
+		expect(result.result).toBe("PASS")
+	})
+})
+
+describe("W0 — R5: independent correlation is not established by the predecessor", () => {
+	it("R5.1 expectations reconstructed FROM the evidence accept fully substituted evidence", async () => {
+		const evidenceDir = join(scratch, "evidence")
+		const { evidence } = await runPilot({ runId: "r5-1", evidenceDir, entryHead: repoHead() })
+
+		const foreign: PilotEvidence = {
+			...evidence,
+			runId: "r5-foreign",
+			instance: {
+				sessionId: "SESSION-VERIFY-A-COMPLETELY-DIFFERENT-RUN",
+				taskId: "TASK-VERIFY-A-COMPLETELY-DIFFERENT-RUN",
+				jobId: "cmd_foreign",
+			},
+		}
+		// The expectations are derived FROM THE FOREIGN EVIDENCE — the R5 anti-pattern.
+		const result = verifyPilotEvidence(foreign, expectationsFrom(foreign))
+		expect(result.result).toBe("PASS")
+	})
+})

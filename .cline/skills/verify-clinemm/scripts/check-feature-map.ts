@@ -8,6 +8,9 @@
  *    directory is named by the README (no orphan, no dangling entry).
  * 2. Every feature id (`F1`, `F2`, …) used in the README matches the id used inside its
  *    own file, and the ids are unique.
+ * 2b. ROW-TO-FILE IDENTITY: every index ROW links a file whose OWN id is the row's id.
+ *     A row that labels `F1` but links F3's file is drift — the id and the file must be
+ *     the same feature.
  * 3. Every repository path referenced by a feature file's "Implementation authority" /
  *    "Driving it" sections exists on disk — a stale invocation is drift.
  *
@@ -66,6 +69,39 @@ for (const name of files) {
 	else ids.set(id, name)
 	const row = new RegExp(`\\*\\*${id}\\*\\*`).test(readme)
 	if (!row) problems.push(`the README index does not list feature id ${id}`)
+}
+
+// (2b) ROW-TO-FILE IDENTITY: the id a row claims must be the id of the file it links.
+//
+// The previous check only asked "does the README mention this id ANYWHERE?". A row could
+// therefore claim `F1` while linking another feature's file, and the map would still pass
+// while pointing a reader at the wrong recipe.
+// The index row is parsed LINE-WISE and column-layout independently: the id is the bold
+// token in the first column and the linked file is the FIRST feature link in that row.
+const rowFiles = new Set<string>()
+for (const line of readme.split("\n")) {
+	if (!/^\|\s*\*\*F\d+\*\*\s*\|/.test(line)) continue
+	const rowId = /\*\*(F\d+)\*\*/.exec(line)?.[1]
+	const rowFile = /\]\((f[0-9a-z-]+\.md)\)/.exec(line)?.[1]
+	if (!rowId || !rowFile) {
+		problems.push(`the README index row for ${rowId ?? "an unknown id"} does not link a feature file`)
+		continue
+	}
+	if (rowFiles.has(rowFile)) problems.push(`the README index links ${rowFile} from more than one row`)
+	rowFiles.add(rowFile)
+	if (!files.includes(rowFile)) {
+		// Already reported by (1); do not report it twice.
+		continue
+	}
+	const body = readFileSync(join(featuresDir, rowFile), "utf8")
+	const heading = /^#\s+(F\d+)\b/m.exec(body)
+	if (!heading) {
+		// Already reported by (2).
+		continue
+	}
+	if (heading[1] !== rowId) {
+		problems.push(`the README row for ${rowId} links ${rowFile}, whose own id is ${heading[1]}`)
+	}
 }
 
 // (3) Referenced repository paths must exist.

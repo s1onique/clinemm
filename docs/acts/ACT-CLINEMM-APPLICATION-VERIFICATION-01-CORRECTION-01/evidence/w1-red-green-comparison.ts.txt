@@ -1,0 +1,158 @@
+/**
+ * RED/GREEN receipt for the W1 verifier repair.
+ *
+ * FAIRNESS RULE: the two verifiers use different record shapes, so each is fed the SAME
+ * SEMANTIC content in ITS OWN shape, and the same semantic mutation is applied to both.
+ *
+ *   - The PREDECESSOR is judged exactly as the predecessor judged itself: its expectations
+ *     are derived FROM the record under judgement (the predecessor's own convention, and the
+ *     defect R5 describes).
+ *   - The REPAIRED verifier is judged with expectations derived INDEPENDENTLY of the record
+ *     (fixed, authoritative identities).
+ */
+import { createHash } from "node:crypto"
+import { writeFileSync } from "node:fs"
+import { verifyPilotEvidence as verifyPredecessor } from "./evidence.predecessor.ts"
+import { verifyPilotEvidence as verifyRepaired } from "./evidence.repaired.ts"
+
+const digest = (s: string) => createHash("sha256").update(s).digest("hex")
+
+const artifactContent = "PILOT-ENTRY\nartifact body\nPILOT-EXIT\n"
+writeFileSync("/tmp/cmp/artifact.txt", artifactContent, "utf8")
+const snapshotContent = JSON.stringify({
+	schemaVersion: 3,
+	sessionId: "SESSION-VERIFY-run-1",
+	taskId: "TASK-VERIFY-run-1",
+	revision: 5,
+	items: [{ itemId: "pilot-artifact", state: "verified" }],
+})
+writeFileSync("/tmp/cmp/snapshot.json", snapshotContent, "utf8")
+
+const AUTHORITATIVE = {
+	runId: "run-1",
+	sessionId: "SESSION-VERIFY-run-1",
+	taskId: "TASK-VERIFY-run-1",
+	sourceHead: "b".repeat(40),
+	entryHead: "a".repeat(40),
+	extensionVersion: "4.1.26",
+	kernelSha: "c".repeat(64),
+	sdkSha: "d".repeat(64),
+}
+
+/** The predecessor's record shape. */
+const predecessorBase = () => ({
+	runId: AUTHORITATIVE.runId,
+	subject: {
+		entryHead: AUTHORITATIVE.entryHead,
+		subjectHead: AUTHORITATIVE.sourceHead,
+		extensionVersion: AUTHORITATIVE.extensionVersion,
+		twlKernelSha256: AUTHORITATIVE.kernelSha,
+	},
+	instance: { sessionId: AUTHORITATIVE.sessionId, taskId: AUTHORITATIVE.taskId, jobId: "cmd_1" },
+	command: {
+		terminalState: "exited",
+		exitCode: 0,
+		stdout: "",
+		artifactPath: "/tmp/cmp/artifact.txt",
+		artifactSha256: digest(artifactContent),
+	},
+	twl: { verdict: "verified", ledgerRevision: 5, itemState: "verified" },
+	incident: { classification: "missing", reason: "No retained incident is available for this task." },
+	cleanup: { runOwnedRootRemoved: true, evidenceRetained: true },
+})
+
+/** The repaired record shape. */
+const repairedBase = () => ({
+	runId: AUTHORITATIVE.runId,
+	subject: {
+		entryHead: AUTHORITATIVE.entryHead,
+		sourceHead: AUTHORITATIVE.sourceHead,
+		build: {
+			extensionVersion: AUTHORITATIVE.extensionVersion,
+			twlKernelSha256: AUTHORITATIVE.kernelSha,
+			sdkBuildSha256: AUTHORITATIVE.sdkSha,
+		},
+	},
+	instance: { sessionId: AUTHORITATIVE.sessionId, taskId: AUTHORITATIVE.taskId, jobId: "cmd_1" },
+	command: {
+		terminalState: "exited",
+		exitCode: 0,
+		stdout: "",
+		artifactPath: "/tmp/cmp/artifact.txt",
+		artifactSha256: digest(artifactContent),
+	},
+	twl: {
+		verdict: "verified",
+		itemId: "pilot-artifact",
+		ledgerRevision: 5,
+		itemState: "verified",
+		durable: {
+			available: true,
+			revision: 5,
+			itemState: "verified",
+			snapshotPath: "/tmp/cmp/snapshot.json",
+			snapshotSha256: digest(snapshotContent),
+		},
+	},
+	incident: { classification: "missing", reason: "No retained incident is available for this task." },
+	cleanup: { runOwnedRootRemoved: true, evidenceRetained: true, environmentRestored: true, cleanupErrors: [] },
+})
+
+/** Each mutation is expressed ONCE and applied to both shapes. */
+type Mutation = (p: any, r: any) => void
+
+const mutations: Array<[string, Mutation]> = [
+	["(none — the valid base record)", () => {}],
+	["R1.1 itemState -> unverified", (p, r) => { p.twl.itemState = "unverified"; r.twl.itemState = "unverified" }],
+	["R1.2 itemState -> null", (p, r) => { p.twl.itemState = null; r.twl.itemState = null }],
+	["R1.3 durable revision conflicts", (_p, r) => { r.twl.durable.revision = 99 }],
+	["R1.4 durable unavailable", (_p, r) => { r.twl.durable.available = false }],
+	["R4.1 foreign source head", (p, r) => { p.subject.subjectHead = "0".repeat(40); r.subject.sourceHead = "0".repeat(40) }],
+	["R4.2 extension version UNKNOWN", (p, r) => {
+		p.subject.extensionVersion = "UNKNOWN"
+		r.subject.build.extensionVersion = "UNKNOWN"
+	}],
+	["R4.3 kernel digest absent", (p, r) => { p.subject.twlKernelSha256 = null; r.subject.build.twlKernelSha256 = null }],
+	["R5.1 foreign session identity", (p, r) => {
+		p.instance.sessionId = "SESSION-VERIFY-SOMEONE-ELSE"
+		r.instance.sessionId = "SESSION-VERIFY-SOMEONE-ELSE"
+	}],
+]
+
+console.log("counterexample".padEnd(36), "| predecessor | repaired")
+console.log("-".repeat(70))
+for (const [name, mutate] of mutations) {
+	const p = predecessorBase()
+	const r = repairedBase()
+	mutate(p, r)
+	// The predecessor's expectations come FROM the record it judges (its own convention).
+	const predecessorExpectations = {
+		runId: p.runId,
+		sessionId: p.instance.sessionId,
+		taskId: p.instance.taskId,
+		foreignSessionIds: [],
+	}
+	// The repaired expectations are INDEPENDENT of the record.
+	const repairedExpectations = {
+		runId: AUTHORITATIVE.runId,
+		sessionId: AUTHORITATIVE.sessionId,
+		taskId: AUTHORITATIVE.taskId,
+		foreignSessionIds: [],
+		evidenceRoot: "/tmp/cmp",
+		subject: {
+			entryHead: AUTHORITATIVE.entryHead,
+			sourceHead: AUTHORITATIVE.sourceHead,
+			build: {
+				extensionVersion: AUTHORITATIVE.extensionVersion,
+				twlKernelSha256: AUTHORITATIVE.kernelSha,
+				sdkBuildSha256: AUTHORITATIVE.sdkSha,
+			},
+		},
+		artifact: { requiredMarkers: ["PILOT-ENTRY", "PILOT-EXIT"] },
+		twl: { itemId: "pilot-artifact", expectedVerdict: "verified", expectedItemState: "verified" },
+		incident: { expectedClassification: "missing" },
+	}
+	const pre = verifyPredecessor(p as any, predecessorExpectations as any)
+	const rep = verifyRepaired(r as any, repairedExpectations as any)
+	console.log(name.padEnd(36), "|", pre.result.padEnd(10), "|", rep.result)
+}

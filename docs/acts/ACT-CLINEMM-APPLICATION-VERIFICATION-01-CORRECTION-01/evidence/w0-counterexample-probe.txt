@@ -1,0 +1,43 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.verify-clinemm.ts:26:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.1 the predecessor accepts a VERIFIED verdict whose item state is UNVERIFIED
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.2 the predecessor accepts a VERIFIED verdict whose item state is NULL
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.3 the durable TWL state is NOT preserved in the evidence record at all
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.1 the predecessor accepts a VERIFIED verdict whose item state is UNVERIFIED 410ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.2 the predecessor accepts a VERIFIED verdict whose item state is NULL 55ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.4 the REAL capture boundary shows the durable sidecar carries state the predecessor cannot check
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.4 the REAL capture boundary shows the durable sidecar carries state the predecessor cannot check
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.3 the durable TWL state is NOT preserved in the evidence record at all 61ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R1: TWL contradiction escapes the predecessor verifier > R1.4 the REAL capture boundary shows the durable sidecar carries state the predecessor cannot check 92ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R2: failure-path cleanup defects in the predecessor driver > R2.2 a binding-disposal failure SKIPS the command-manager disposal AND the whole cleanup
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R2: failure-path cleanup defects in the predecessor driver > R2.3 a command-manager disposal failure LEAKS the modified environment
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R2: failure-path cleanup defects in the predecessor driver > R2.1 a drive exception LEAKS the modified environment and the scratch root, and LOSES the failure evidence 13ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R2: failure-path cleanup defects in the predecessor driver > R2.2 a binding-disposal failure SKIPS the command-manager disposal AND the whole cleanup 55ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.1 a PRE-EXISTING scratch directory for the same logical run id is ADOPTED and then DELETED
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.2 two invocations with the same run id OVERWRITE the earlier evidence record
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R2: failure-path cleanup defects in the predecessor driver > R2.3 a command-manager disposal failure LEAKS the modified environment 53ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.1 a PRE-EXISTING scratch directory for the same logical run id is ADOPTED and then DELETED 60ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.2 two invocations with the same run id OVERWRITE the earlier evidence record
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.3 two invocations sharing one evidence destination COLLIDE on the produced artifact
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.3 two invocations sharing one evidence destination COLLIDE on the produced artifact
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.2 two invocations with the same run id OVERWRITE the earlier evidence record 125ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.4 an evidence destination with an APOSTROPHE makes the shell command mis-target the path
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.1 a FOREIGN subject head is accepted
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.3 two invocations sharing one evidence destination COLLIDE on the produced artifact 126ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R3: resource ownership defects in the predecessor driver > R3.4 an evidence destination with an APOSTROPHE makes the shell command mis-target the path 69ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.2 an UNKNOWN/empty extension version is accepted
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.3 an ABSENT Elm kernel digest is accepted
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.1 a FOREIGN subject head is accepted 64ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.2 an UNKNOWN/empty extension version is accepted 64ms
+stderr | src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R5: independent correlation is not established by the predecessor > R5.1 expectations reconstructed FROM the evidence accept fully substituted evidence
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R4: source/build identity escapes the predecessor verifier > R4.3 an ABSENT Elm kernel digest is accepted 61ms
+ ✓ src/dev/verify-clinemm/__tests__/w0-counterexamples.probe.test.ts > W0 — R5: independent correlation is not established by the predecessor > R5.1 expectations reconstructed FROM the evidence accept fully substituted evidence 59ms
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  12:45:36
+   Duration  5.46s (transform 2.52s, setup 0ms, import 3.89s, tests 1.37s, environment 0ms)

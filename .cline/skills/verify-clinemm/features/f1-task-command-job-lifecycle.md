@@ -24,8 +24,9 @@ of background-command lifetime. The UI only renders what the host publishes.
 - `CLINEMM_EXPERIMENTAL_SANDBOX=off` in this harness context, so the real shell is not blocked by
   the macOS Seatbelt sandbox.
 - An isolated `HOME` / `CLINE_DIR` / `CLINE_SESSION_DATA_DIR` the run owns.
-- A deterministic model transport (the only replaced boundary): an in-repo `ScriptedModel`
-  implementing `AgentModel`.
+- For the model-driven path only: a deterministic model transport (the only boundary a run may
+  replace without separate authorization). The bounded pilot does **not** drive a model at all —
+  it drives the REAL `CommandJobManager` directly, so this precondition is `NOT_EXECUTED`.
 
 ## Implementation authority
 
@@ -46,6 +47,10 @@ of background-command lifetime. The UI only renders what the host publishes.
    and pass it to `createShellTool(...)` exactly as production does.
 3. Drive a real `AgentRuntime` with a scripted model that emits one `run_commands` tool call, then
    a finishing turn. Only the model transport is replaced.
+
+   **The bounded pilot executes steps 1, 2 and 4 only** — against the REAL `CommandJobManager`
+   directly. Step 3 (the model-driven dispatch) and step 5 (the resulting task state) are
+   `NOT_EXECUTED`; see the qualification status below.
 4. Observe the **authoritative terminal state**: await the job's `terminalPromise`, or poll
    `manager.status({jobId, waitMs})` until `snapshot.state !== "running"`. Record
    `{jobId, terminalState, exitCode, stdout, elapsedMs}`.
@@ -88,20 +93,27 @@ of background-command lifetime. The UI only renders what the host publishes.
 
 ## Qualification status
 
-`PRODUCTION_SEAM_QUALIFIED` — **command-job boundary only** (the pilot of
-`ACT-CLINEMM-APPLICATION-VERIFICATION-01`, evidence `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`).
+`REAL_PRODUCTION_SEAM` — **command-job boundary only**. Evidence class: `REAL_PRODUCTION_SEAM`
+(the recorded production-seam run) plus `SYNTHETIC` (the verifier counterexamples). The
+predecessor run is recorded under `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`;
+the corrected run is recorded under
+`docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/`.
 
-**Covered by the recorded run:** the REAL `CommandJobManager.start(...)` ran a real child process;
-the **authoritative** terminal settlement was observed (`terminalState=exited`, `exitCode=0`, a
-stable `jobId`), the produced artifact exists on disk with a matching digest, and the independent
-verifier (`apps/vscode/src/dev/verify-clinemm/evidence.ts`) returned PASS.
+**Covered by the recorded run (REAL_PRODUCTION_SEAM):** the REAL `CommandJobManager.start(...)`
+ran a real child process; the **authoritative** terminal settlement was observed
+(`terminalState=exited`, `exitCode=0`, a stable `jobId`); the produced artifact exists on disk
+with a matching digest AND the declared content markers; and the independent verifier
+(`apps/vscode/src/dev/verify-clinemm/evidence.ts`) returned PASS — with expectations derived
+from the run request and the authoritative build identities, **not** from the evidence record.
 
-**NOT covered (unqualified):**
+**NOT covered (`NOT_EXECUTED`):**
 - the **model-driven task submission** through `AgentRuntime` → `run_commands` (the pilot drove
-  the command manager directly, not through the model's tool dispatch);
+  the command manager directly, and no model was driven at all);
+- the **causally connected application task journey** — the pilot composes observations across
+  independently driven seams rather than running one task end to end;
 - the **chat-row terminal pill** (presentation — a screenshot would not establish host state
   anyway);
 - the **live-provider** boundary.
 
-**Reopen condition for the remaining boundary:** a GUI-capable session (to launch the debug
-harness) or an authorized deterministic provider fixture wired at the model boundary.
+**Reopen condition for the remaining boundary:** a deterministic provider fixture wired at the
+model boundary and driven through the real `AgentRuntime`.

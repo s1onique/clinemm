@@ -1,0 +1,11 @@
+counterexample                       | predecessor | repaired
+----------------------------------------------------------------------
+(none — the valid base record)       | PASS       | PASS
+R1.1 itemState -> unverified         | PASS       | FAIL
+R1.2 itemState -> null               | PASS       | FAIL
+R1.3 durable revision conflicts      | PASS       | FAIL
+R1.4 durable unavailable             | PASS       | FAIL
+R4.1 foreign source head             | PASS       | FAIL
+R4.2 extension version UNKNOWN       | PASS       | FAIL
+R4.3 kernel digest absent            | PASS       | FAIL
+R5.1 foreign session identity        | PASS       | FAIL

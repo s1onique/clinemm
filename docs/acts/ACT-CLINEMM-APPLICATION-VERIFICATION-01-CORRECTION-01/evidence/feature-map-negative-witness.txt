@@ -1,0 +1,15 @@
+# Feature-map consistency negative witness (SYNTHETIC drift fixture)
+
+Command: bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts /tmp/map-neg2 \/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+
+Injected drift: the README index row that claims feature id `F1` links `f3-twl-progress-and-verification.md` — a row-to-file identity mismatch (the id and the file must be the same feature).
+
+```
+[0m[31mverify-clinemm feature-map consistency: DRIFT[0m
+[0m[31m  - f1-task-command-job-lifecycle.md exists but the README does not link it[0m
+[0m[31m  - the README row for F1 links f3-twl-progress-and-verification.md, whose own id is F3[0m
+[0m[31m  - the README index links f3-twl-progress-and-verification.md from more than one row[0m
+exit=1
+```
+
+Positive run over the REAL map: `bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts` -> `OK (3 features, 3 ids)`, exit=0.

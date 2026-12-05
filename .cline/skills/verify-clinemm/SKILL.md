@@ -18,7 +18,9 @@ Existing helpers shipped with this skill (both runnable as shown):
 
 | Helper | Invocation | Purpose |
 |---|---|---|
-| Pilot driver | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts` | Runs the real production seam and captures the evidence record. Add `VERIFY_CLINEMM_EVIDENCE_DIR=<dir>` to keep the artifacts. |
+| Pilot driver + witnesses | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts` | Runs the real production seam and captures the evidence record. Add `VERIFY_CLINEMM_EVIDENCE_DIR=<dir>` to keep the artifacts. |
+| Verifier witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts` | The V1–V6 witnesses. |
+| Correction witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts` | The C1–C9 witnesses (one per reproduced counterexample). |
 | Feature-map consistency check | `bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts` | Deterministic drift check over the map's links, ids and referenced paths (exit 1 on drift). |
 
 ---
@@ -90,8 +92,11 @@ ELM_HOME=/tmp/elm-home-clinemm bash apps/vscode/elm/task-work-ledger/scripts/bui
 cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts
 ```
 
-Isolation guarantees: the pilot redirects `HOME`, `CLINE_DIR`, `CLINE_SESSION_DATA_DIR` to a temp
-root it created, uses a per-run session id, and writes only inside its own temp workspace.
+Isolation guarantees: the pilot allocates its scratch root with an **exclusive unique-directory
+creation** (`mkdtemp`), so a pre-existing directory is never adopted and never deleted by the run;
+it redirects `HOME`, `CLINE_DIR` and `CLINE_SESSION_DATA_DIR` into that root; it uses a
+per-invocation session id allocated by the caller; and it writes only inside its own evidence
+namespace, which is itself an exclusive unique directory inside the destination you name.
 `apps/vscode/src/sdk/command-job-manager.ts` is the single owner of command lifetime; the macOS
 Seatbelt sandbox must be off for a real shell in this harness context
 (`CLINEMM_EXPERIMENTAL_SANDBOX=off`).
@@ -160,6 +165,10 @@ Rules:
   (see `apps/vscode/src/sdk/__tests__/application-ownership-projection-coherence.aopc01.c24-c-bridge.test.ts`),
   or the CLI's recorded cassettes (`CLINE_VCR=playback` + `CLINE_VCR_CASSETTE=<path>`, VCR core in
   `sdk/packages/shared/src/vcr.ts`). **Do not** create a new mocking framework.
+- **The bounded pilot replaces nothing, because it drives no model at all.** It drives the REAL
+  `CommandJobManager` directly. The model-driven application lifecycle is therefore
+  **`NOT_EXECUTED`** — do not report it as exercised, and do not leave a scripted-model fixture
+  standing in for it.
 - Distinguish **missing** (no incident exists), **disabled** (the recorder/capture is off) and
   **unobservable** (the surface cannot be read in this environment). Never report an empty
   collection as a complete capture — the production export already does this.
@@ -210,8 +219,20 @@ recipe; the actual commands invoked; the expected assertions; the captured obser
 locations and hashes; the verifier result; the cleanup result; and every unavailable boundary with
 its reason.
 
-Register evidence through the existing authority (`leamas ledger evidence add --relative-path … --sha256 … --byte-size …`),
-and label the class honestly: `structural`, `live_qualification` or `review`.
+Register evidence through the existing authority (`leamas ledger evidence add --relative-path … --sha256 … --byte-size …`).
+
+**Label every artifact with its class, honestly.** The Leamas ledger vocabulary is
+`structural` / `live_qualification` / `review`; the distinctions this skill preserves are:
+
+| What the artifact is | Class here | Leamas class |
+|---|---|---|
+| Skill documentation, the map, the consistency check | `STRUCTURAL` | `structural` |
+| A recorded observation of a real production seam | `REAL_PRODUCTION_SEAM` | `live_qualification` |
+| A deliberately mutated verifier fixture | `SYNTHETIC` | `review` |
+| A boundary that was not exercised at all | `NOT_EXECUTED` | *(not registered — a gap is not evidence)* |
+
+A mutated fixture is a **counterexample**, never a qualification, and a boundary that was never
+exercised is a **gap**, never an artifact.
 
 ---
 
@@ -227,6 +248,19 @@ State the disposition you actually earned:
   reopen condition.
 - `APPLICATION_VERIFICATION_BLOCKED` — a demonstrated environmental, authority or correctness
   blocker prevented meaningful execution. Preserve the recon and the witnesses anyway.
+
+**A composed observation is not a journey.** Distinguish explicitly, in the report:
+
+| Claim | What it requires |
+|---|---|
+| REAL command-manager execution | the real `CommandJobManager` ran a real child process and settled |
+| REAL TWL attachment and host verification | the real ledger attached and the real host verifier settled the obligation |
+| REAL incident-export preparation | the real export preparation path was probed for this task |
+| Composed observations across independently driven seams | the above were driven separately and their records correlated afterwards |
+| A causally connected application task journey | ONE task drove the model, submitted the command and continued — the seams above were not driven separately |
+
+Only the last row licenses the phrase "the application journey ran". If the pilot did not execute
+the model-driven lifecycle, the report says so and the lifecycle is `NOT_EXECUTED`.
 
 Never report a skill that exists only as documentation as a qualification.
 
