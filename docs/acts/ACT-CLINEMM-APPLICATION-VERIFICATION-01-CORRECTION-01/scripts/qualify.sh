@@ -16,12 +16,22 @@ MANIFEST="$3"
 cd "$SUBJECT_CHECKOUT"
 export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
+# ENVIRONMENT HYGIENE: the inherited TMPDIR can be a sandbox-SYNTHESIZED temp root that
+# was already removed by the time this run starts. A stale TMPDIR makes every child
+# process that writes a temp file fail with ENOENT, which is a HARNESS artifact and not
+# an observation about the subject. The run therefore owns a real temp root.
+RUN_TMPDIR="$(mktemp -d "${TMPDIR:-/tmp}/clinemm-qualify-tmp-XXXXXX")"
+export TMPDIR="$RUN_TMPDIR"
+export TMP="$RUN_TMPDIR"
+export TEMP="$RUN_TMPDIR"
+
 exec > >(tee "$MANIFEST") 2>&1
 
 echo "# Qualification manifest"
 echo "generated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "subject_checkout=$SUBJECT_CHECKOUT"
 echo "evidence_dir=$EVIDENCE_DIR"
+echo "run_tmpdir=$RUN_TMPDIR"
 echo
 
 echo "## 1. Subject identity"
