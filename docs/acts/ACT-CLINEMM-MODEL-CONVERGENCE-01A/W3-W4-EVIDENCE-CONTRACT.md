@@ -193,9 +193,61 @@ Measured closed vocabulary: `command` 91, `other` 31, `read` 18,
 
 * **Regression** — 16/16 tests pass across the new witnesses and the W1
   probe; 29/29 pass across the W7 conservation witness and the TEL-04
-  identity and MBT selection witnesses.
+  identity and MBT selection witnesses. At the committed head the six
+  files together are **45/45 pass**.
 * **Typecheck** — `tsc --noEmit -p apps/vscode/tsconfig.json` exits 0 with
   no diagnostics.
+
+---
+
+## Delivery (W4)
+
+### The committed subject
+
+The bounded correction is committed. The qualification is bound to the
+commit that carries the corrected export boundary, resolved from git
+rather than restated by hand (`committedSubject` in
+`evidence/w4-qualification.json`):
+
+| | |
+| --- | --- |
+| Correction commit (`correctionCommit`, the binding of record) | `13c2e52318b507a287f222966d8dea3a22d55d59` |
+| Corrected source | `apps/vscode/src/sdk/incident-evidence-inventory.ts`, `apps/vscode/src/sdk/incident-evidence-mbt-facts.ts` |
+| Delivery head (observed at qualification time) | `e007d7c89` (`MC-01A: bind the qualification to the correction commit and snapshot the tree state`) |
+| Working tree at qualification | clean |
+
+`correctionCommit` is the binding of record because it is the last commit
+that modified the corrected source; it is stable across the delivery
+commits that follow it. `head` and `workingTree` are the repository state
+observed **at qualification time**, so the report is a truthful snapshot of
+the moment it was made rather than a self-referential one.
+
+### The exact-head dogfood artifact
+
+**NOT PRODUCED — packaging was separately prohibited by the operator.** The
+established packaging path is `python3 scripts/build-dogfood-vsix.py
+--force`; it was **not** run to completion and **no** artifact was
+produced for this head. The operator reserved the artifact build and will
+perform it manually.
+
+Consequently, this delivery makes **no** artifact-identity claim. What it
+does bind is the **source** identity: the committed head, the correction
+commit, the retained evidence digests, and the executed gates. The
+interrupted build left no residue — the detached worktree it creates was
+removed and pruned, and no VSIX for this head exists.
+
+### Evidence audit (before commit)
+
+The retained evidence was audited before it was committed:
+
+| Check | Result |
+| --- | --- |
+| Secret scan (`sk-…`, `Bearer …`, `api_key` assignments) across the evidence and scripts | no matches |
+| The provider-request capture (`mode: summary`) | digest-only — byte counts and SHA-256 digests, no prompt or response text |
+| The trajectory artifact | 137 rows, **no** unexpected key and **no** value outside the closed tool-category vocabulary |
+| Machine-local absolute paths in the committed scripts | **two found and removed** — the transcript and the incident ZIP are now resolved from the environment (`MC01A_TRANSCRIPT`, `MC01A_INCIDENT_ZIP`) with a portable default |
+| Python bytecode residue (`__pycache__`) | found by the staging audit and removed; it is **not** committed |
+| Staged file set | exactly the MC-01A subject: the correction, its three witnesses, the ACT documents, the retained evidence and the three `scripts/mc01a` builders — no unrelated change |
 
 ---
 
