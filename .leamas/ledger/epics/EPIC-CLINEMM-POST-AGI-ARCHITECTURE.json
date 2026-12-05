@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE",
+  "title": "Post-AGI architecture",
+  "summary": "Separate ClineMM execution substrate from cognitive policy so that ClineMM never becomes the ceiling on the intelligence it hosts.",
+  "status": "active",
+  "priority": "P1",
+  "revision": 1,
+  "exit_criteria": [
+    "Cognitive scaffolding is inventoried with source-backed authority and removal-risk classification",
+    "A bounded, observable ablation contrast is established with executable conservation witnesses",
+    "A matched model-backed pilot produces a truthful, recorded result"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE",
+  "item_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "title": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01 — cognitive scaffolding reconnaissance and bounded empirical ablation feasibility",
+  "summary": "Inventory the production cognitive scaffolding surface, establish a bounded observable ablation contrast with executable conservation witnesses, and run a matched model-backed pilot.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1,
+  "acceptance_criteria": [
+    "A source-backed scaffold inventory classifies every located mechanism with authority origin, protected invariant, observability and ablation eligibility",
+    "A bounded A/B contrast is established and its positive witness proves the treatment differs at the authoritative request boundary",
+    "Executable conservation witnesses prove the incumbent prompt is byte-identical and the protected surface is unchanged in both arms",
+    "A matched model-backed pilot produces per-trial terminal results with an honest preserved invalid arm",
+    "A terminal report answers Q1-Q5, gives a scaffold disposition matrix, a post-AGI survivability analysis, exactly one successor ACT and a terminal disposition"
+  ]
+}
