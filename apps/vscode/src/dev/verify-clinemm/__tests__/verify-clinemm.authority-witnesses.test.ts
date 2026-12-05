@@ -8,18 +8,12 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { type PilotEvidence, verifyPilotEvidence } from "../evidence"
-import {
-	allocateInvocation,
-	buildExpectations,
-	repositoryHead,
-	runQualificationGates,
-	sdkBuildIdentityOf,
-} from "../identity"
+import { allocateInvocation, buildExpectations, repositoryHead, runQualificationGates, sdkBuildIdentityOf } from "../identity"
 import { runPilot } from "../pilot"
 
 let evidenceDir = ""
@@ -134,18 +128,12 @@ describe("W0 — A1: same-logical-ID invocation substitution", () => {
 describe("W0 — A2: filesystem containment", () => {
 	it("A2.1 an evidence path OUTSIDE the namespace is refused", async () => {
 		const runId = "av2-a2-outside"
-		const { evidence, expectations } = await runInvocation(
-			runId,
-			`SESSION-VERIFY-${runId}`,
-			`TASK-VERIFY-${runId}`,
-		)
+		const { evidence, expectations } = await runInvocation(runId, `SESSION-VERIFY-${runId}`, `TASK-VERIFY-${runId}`)
 		const outside = join(scratch, "outside-artifact.txt")
 		writeFileSync(outside, "PILOT-ENTRY\nbody\nPILOT-EXIT\n", "utf8")
 		const mutated: PilotEvidence = {
 			...evidence,
-			command: evidence.command
-				? { ...evidence.command, artifactPath: outside, artifactSha256: null }
-				: null,
+			command: evidence.command ? { ...evidence.command, artifactPath: outside, artifactSha256: null } : null,
 		}
 		const result = verifyPilotEvidence(mutated, expectations)
 		expect(result.result).toBe("FAIL")
@@ -186,9 +174,7 @@ describe("W0 — A2: filesystem containment", () => {
 
 		const mutated: PilotEvidence = {
 			...second.evidence,
-			command: second.evidence.command
-				? { ...second.evidence.command, artifactPath: foreignArtifact }
-				: null,
+			command: second.evidence.command ? { ...second.evidence.command, artifactPath: foreignArtifact } : null,
 		}
 		const result = verifyPilotEvidence(mutated, second.expectations)
 		expect(result.result).toBe("FAIL")
@@ -197,11 +183,7 @@ describe("W0 — A2: filesystem containment", () => {
 
 	it("A2.4 a foreign path is refused WITHOUT its content being read", async () => {
 		const runId = "av2-a2-no-read"
-		const { evidence, expectations } = await runInvocation(
-			runId,
-			`SESSION-VERIFY-${runId}`,
-			`TASK-VERIFY-${runId}`,
-		)
+		const { evidence, expectations } = await runInvocation(runId, `SESSION-VERIFY-${runId}`, `TASK-VERIFY-${runId}`)
 		const outside = join(scratch, "foreign-but-valid.txt")
 		writeFileSync(outside, "PILOT-ENTRY\nbody\nPILOT-EXIT\n", "utf8")
 		const mutated: PilotEvidence = {
@@ -211,9 +193,7 @@ describe("W0 — A2: filesystem containment", () => {
 		const result = verifyPilotEvidence(mutated, expectations)
 		expect(result.result).toBe("FAIL")
 		expect(result.failures.some((f) => f.code === "IDENTITY_MISMATCH")).toBe(true)
-		expect(
-			result.failures.some((f) => f.code === "CONTRADICTION" && f.message.includes("digest mismatch")),
-		).toBe(false)
+		expect(result.failures.some((f) => f.code === "CONTRADICTION" && f.message.includes("digest mismatch"))).toBe(false)
 	}, 180_000)
 })
 

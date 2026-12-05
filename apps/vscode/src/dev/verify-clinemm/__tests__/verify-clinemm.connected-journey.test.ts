@@ -18,19 +18,19 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
 import { createStorageContext } from "@/shared/storage/storage-context"
-import { StateManager } from "@/core/storage/StateManager"
 import {
 	CONNECTED_TWL_ITEM_ID,
-	runConnectedJourney,
-	verifyConnectedJourneyEvidence,
 	type ConnectedJourneyEvidence,
 	type ConnectedJourneyExpectations,
+	runConnectedJourney,
+	verifyConnectedJourneyEvidence,
 } from "../connected-journey"
 
 let hostRoot = ""
@@ -67,16 +67,16 @@ beforeAll(async () => {
 		hostRoot,
 		hostRoot,
 	)
-	await StateManager.initialize(
-		createStorageContext({ clineDir: join(hostRoot, ".cline"), workspacePath: hostRoot }),
-	)
+	await StateManager.initialize(createStorageContext({ clineDir: join(hostRoot, ".cline"), workspacePath: hostRoot }))
 	// `VERIFY_CLINEMM_EVIDENCE_DIR` pins the evidence destination to a durable,
 	// repository-owned location so a qualification run leaves a reviewable artifact
 	// behind; otherwise the destination is a per-suite temporary directory.
 	const pinnedEvidenceDir = process.env.VERIFY_CLINEMM_EVIDENCE_DIR
-	evidenceDir = pinnedEvidenceDir ?? execFileSync("mktemp", ["-d", join(tmpdir(), "clinemm-av2-cj-evidence-XXXXXX")], {
-		encoding: "utf8",
-	}).trim()
+	evidenceDir =
+		pinnedEvidenceDir ??
+		execFileSync("mktemp", ["-d", join(tmpdir(), "clinemm-av2-cj-evidence-XXXXXX")], {
+			encoding: "utf8",
+		}).trim()
 	mkdirSync(evidenceDir, { recursive: true })
 })
 
@@ -196,9 +196,7 @@ describe("W4 — J3: a stale or foreign artifact cannot satisfy the current invo
 
 		const mutated: ConnectedJourneyEvidence = {
 			...second.evidence,
-			command: second.evidence.command
-				? { ...second.evidence.command, artifactPath: foreignArtifact }
-				: null,
+			command: second.evidence.command ? { ...second.evidence.command, artifactPath: foreignArtifact } : null,
 		}
 		const result = verifyConnectedJourneyEvidence(mutated, second.expectations)
 		expect(result.result).toBe("FAIL")

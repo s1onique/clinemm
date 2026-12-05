@@ -619,7 +619,7 @@
 		"watch": "bun run --parallel watch:esbuild watch:tsc",
 		"watch:esbuild": "bun esbuild.mjs --watch",
 		"watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-		"package": "bun run sync-parser-helper && bun run check-types && bun run build:webview && bun run lint && bun esbuild.mjs --production",
+		"package": "bun run sync-parser-helper && bun run lint && bun run check-types && bun run build:webview && bun esbuild.mjs --production",
 		"sync-parser-helper": "node scripts/sync-parser-helper.mjs",
 		"build:production": "bun run build:webview && bun esbuild.mjs --production",
 		"protos": "node scripts/build-proto.mjs",
