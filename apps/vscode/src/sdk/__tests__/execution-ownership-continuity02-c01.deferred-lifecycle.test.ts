@@ -474,8 +474,9 @@ describe("ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01 / EOC02-C0
 		const commitsNow = handoffCommits()
 		const stillRunning = h.manager.getActiveJobIds()
 
-		await h.manager.dispose()
-
+		// STEP 5 (retention): J2 is still running, the deferred marker is
+		// still present, the phase is still streaming and nothing was
+		// committed.
 		expect(stillRunning, "precondition: the second unattributable job must still be running at the decision point").toEqual([
 			j2.jobId,
 		])
@@ -486,6 +487,71 @@ describe("ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01 / EOC02-C0
 				"discharge boundary (Site B already fails CLOSED on exactly this fact).",
 		).not.toBe("awaiting_followup")
 		expect(commitsNow, `writer ${WRITER} must not commit streaming -> awaiting_followup while J2 runs`).toBe(0)
+		expect(
+			h.coordinator.getDeferredContinuationForTesting(),
+			"the deferred responsibility must be RETAINED while J2 runs",
+		).toBeDefined()
+		expect(h.tracker.currentPhase).toBe("streaming")
+
+		// STEP 6 (the discriminator's precondition): the CONTROLLER's
+		// projection is ALREADY FALSE. The dropped J2 start publication
+		// means the controller's own per-job projection saw J1 alone, so
+		// J1's settlement already flipped the projection idle. The final
+		// J2 settlement therefore arrives on a FALSE -> FALSE projection
+		// transition, not on the `>0 -> 0` flip the bridge gates on.
+		expect(
+			h.getProjectionRunning(),
+			"precondition: the controller projection must already be false before J2 settles, otherwise the " +
+				"false->false re-drive discriminator is never exercised",
+		).toBe(false)
+
+		// STEP 7: settle J2 through the manager's ACTUAL settlement
+		// mechanism (cancel + the manager's own terminalPromise). No
+		// projection value is manufactured by the test here.
+		const settlementJ2 = await settleJob(h.manager, j2)
+		expect(settlementJ2.becameIdle, "J2 is the last active job, so the manager's own cardinal signal must report idle").toBe(
+			true,
+		)
+		expect(h.manager.getActiveJobIds()).toEqual([])
+		expect(
+			h.manager.getActiveJobOwnershipSnapshot(),
+			"the manager's authoritative active map must be empty after the final settlement",
+		).toEqual([])
+
+		// STEP 8: exercise the ACTUAL production notification path with
+		// NO new running=true transition. This is the terminal publication
+		// the runner performs for the settled job
+		// (`terminalPromise.then(...) -> notifyBackgroundStateChange(false, jobId, ...)`)
+		// mirrored by the harness onto the REAL production bridge
+		// (`Controller.maybeReevaluateDeferredContinuation`), with the
+		// controller's projection already false.
+		await h.notifyProjectionIdle({ taskId: undefined })
+
+		// STEP 9 (eventual discharge): the manager is idle and the
+		// retained deferred responsibility must reach a valid disposition
+		// EXACTLY ONCE.
+		expect(h.manager.getActiveJobIds(), "the manager must be idle after the final settlement").toEqual([])
+		expect(h.manager.hasRunningBackgroundJobForOwner(h.activeSessionId)).toBe(false)
+		expect(
+			h.coordinator.getDeferredContinuationForTesting(),
+			"the retained deferred responsibility must DISCHARGE after the final settlement; a marker that is " +
+				"retained forever is a livelock, not a deferral",
+		).toBeUndefined()
+		expect(h.tracker.currentPhase, "the deferred responsibility must reach awaiting_followup exactly once").toBe(
+			"awaiting_followup",
+		)
+		expect(handoffCommits(), `writer ${WRITER} must commit streaming -> awaiting_followup exactly once`).toBe(1)
+
+		// Idempotency: a repeated final-settlement notification must not
+		// commit a second continuation.
+		await h.notifyProjectionIdle({ taskId: undefined })
+		expect(handoffCommits(), "a repeated terminal-idle notification must not produce a duplicate continuation").toBe(1)
+		expect(h.tracker.currentPhase).toBe("awaiting_followup")
+
+		// No command replay: two admissions produced exactly two spawns.
+		expect(h.spawnCount()).toBe(2)
+
+		await h.manager.dispose()
 	}, 30_000)
 
 	/**
