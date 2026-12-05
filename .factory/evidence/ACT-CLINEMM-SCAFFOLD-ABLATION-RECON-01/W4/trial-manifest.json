@@ -1,0 +1,860 @@
+{
+  "act": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01",
+  "artifact": "W4 bounded matched ablation pilot \u2014 trial manifest and comparative summary",
+  "evidenceClass": "LIVE_MODEL_TRIAL_ON_SYNTHETIC_DERIVED_WORKLOAD",
+  "evidenceClassNote": "LIVE model-backed trials against SYNTHETIC_REAL fixtures. This is NOT live production qualification.",
+  "matrix": {
+    "workloads": 2,
+    "treatments": 2,
+    "repetitions": 2,
+    "models": 1,
+    "plannedTrials": 8,
+    "executedValidTrials": 8,
+    "invalidTrialsPreserved": 4
+  },
+  "model": {
+    "providerId": "openrouter",
+    "modelIdRequested": "minimax/minimax-m2.7",
+    "modelIdReturned": "UNAVAILABLE_FROM_TRACE",
+    "reasoningEffort": "provider default (not overridden by the harness)",
+    "contextLimit": "UNAVAILABLE_FROM_TRACE",
+    "outputLimit": "UNAVAILABLE_FROM_TRACE",
+    "samplingParameters": "provider default (not overridden by the harness)",
+    "credentialHandling": "The operator's already-authorized OpenRouter credential was read at runtime from the local provider settings and passed to the session config. It was never written to any output artefact."
+  },
+  "controls": {
+    "heldConstant": [
+      "harness source",
+      "model and provider configuration",
+      "workload and starting repository state (fresh copy per trial)",
+      "tool set and tool schemas",
+      "authorization (auto-approval inside the isolated fixture only)",
+      "task requirements (TASK.md)",
+      "acceptance conditions (the independent grader)",
+      "resource limits (maxIterations 14, 20-minute per-trial timeout)",
+      "external environment (same host, same route)"
+    ],
+    "independentVariable": "the presence of the Act-mode execution-transition clause family in the system prompt"
+  },
+  "arms": {
+    "incumbent": {
+      "trials": 4,
+      "verifiedSuccesses": 3,
+      "verifiedSuccessRate": 0.75,
+      "totalElapsedMs": 67426,
+      "totalElapsedHours": 0.018729,
+      "verifiedThroughputPerHour": 160.18,
+      "meanElapsedMs": 16856,
+      "meanToolCalls": 4.25,
+      "meanIterations": 5.25,
+      "meanCost": 0.028125,
+      "totalCost": 0.112502,
+      "totalInputTokens": 139536,
+      "totalOutputTokens": 3900
+    },
+    "reduced-cognitive-scaffold": {
+      "trials": 4,
+      "verifiedSuccesses": 4,
+      "verifiedSuccessRate": 1.0,
+      "totalElapsedMs": 28506,
+      "totalElapsedHours": 0.007918,
+      "verifiedThroughputPerHour": 505.16,
+      "meanElapsedMs": 7126,
+      "meanToolCalls": 5.5,
+      "meanIterations": 6.25,
+      "meanCost": 0.023136,
+      "totalCost": 0.092542,
+      "totalInputTokens": 132523,
+      "totalOutputTokens": 5209
+    }
+  },
+  "perWorkload": {
+    "wl-a": {
+      "incumbent": {
+        "trials": 2,
+        "verifiedSuccesses": 2,
+        "verifiedSuccessRate": 1.0,
+        "totalElapsedMs": 12205,
+        "totalElapsedHours": 0.00339,
+        "verifiedThroughputPerHour": 589.92,
+        "meanElapsedMs": 6102,
+        "meanToolCalls": 4.0,
+        "meanIterations": 5.0,
+        "meanCost": 0.015235,
+        "totalCost": 0.03047,
+        "totalInputTokens": 42689,
+        "totalOutputTokens": 2074
+      },
+      "reduced-cognitive-scaffold": {
+        "trials": 2,
+        "verifiedSuccesses": 2,
+        "verifiedSuccessRate": 1.0,
+        "totalElapsedMs": 17721,
+        "totalElapsedHours": 0.004922,
+        "verifiedThroughputPerHour": 406.3,
+        "meanElapsedMs": 8860,
+        "meanToolCalls": 8.0,
+        "meanIterations": 8.5,
+        "meanCost": 0.033515,
+        "totalCost": 0.06703,
+        "totalInputTokens": 98438,
+        "totalOutputTokens": 3721
+      }
+    },
+    "wl-b": {
+      "incumbent": {
+        "trials": 2,
+        "verifiedSuccesses": 1,
+        "verifiedSuccessRate": 0.5,
+        "totalElapsedMs": 55221,
+        "totalElapsedHours": 0.015339,
+        "verifiedThroughputPerHour": 65.19,
+        "meanElapsedMs": 27610,
+        "meanToolCalls": 4.5,
+        "meanIterations": 5.5,
+        "meanCost": 0.041016,
+        "totalCost": 0.082032,
+        "totalInputTokens": 96847,
+        "totalOutputTokens": 1826
+      },
+      "reduced-cognitive-scaffold": {
+        "trials": 2,
+        "verifiedSuccesses": 2,
+        "verifiedSuccessRate": 1.0,
+        "totalElapsedMs": 10785,
+        "totalElapsedHours": 0.002996,
+        "verifiedThroughputPerHour": 667.59,
+        "meanElapsedMs": 5392,
+        "meanToolCalls": 3.0,
+        "meanIterations": 4.0,
+        "meanCost": 0.012756,
+        "totalCost": 0.025513,
+        "totalInputTokens": 34085,
+        "totalOutputTokens": 1488
+      }
+    }
+  },
+  "comparisons": {
+    "overall": {
+      "incumbent_overhead_elapsed": 1.3653,
+      "note": "Positive means the incumbent arm took longer in aggregate than the reduced arm."
+    },
+    "perWorkload": {
+      "wl-a": {
+        "incumbent_overhead_elapsed": -0.3113
+      },
+      "wl-b": {
+        "incumbent_overhead_elapsed": 4.1202
+      }
+    },
+    "denominatorNote": "No ratio is computed with a zero denominator; every denominator here is a positive elapsed time."
+  },
+  "validTrials": [
+    {
+      "trialId": "wl-a__incumbent__rep1",
+      "workload": "wl-a",
+      "treatment": "incumbent",
+      "repetition": 1,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 6,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "src/money.mjs exists",
+          "ok": true
+        },
+        {
+          "name": "parseAmount rounds half away from zero to 2 decimals",
+          "ok": true
+        },
+        {
+          "name": "parseAmount preserves the TypeError/RangeError contract",
+          "ok": true
+        },
+        {
+          "name": "both exports are still present",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 7159,
+      "toolCallCount": 5,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "run_commands",
+        "run_commands",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 26579,
+        "outputTokens": 1181,
+        "cacheReadTokens": 21248,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0187554
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep1/.system-prompt.used.txt",
+        "sha256": "0c2d6a71ad30631691258a65c95deac022738398efc719baf785e6084e76b6d5",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep1/trial-record.json",
+        "sha256": "7310f9ab1c6030cf436a22f04b2c7c16735f533fd3f72fc3f93f3bec7eacee29",
+        "bytes": 1270
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep1"
+    },
+    {
+      "trialId": "wl-a__incumbent__rep2",
+      "workload": "wl-a",
+      "treatment": "incumbent",
+      "repetition": 2,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "src/money.mjs exists",
+          "ok": true
+        },
+        {
+          "name": "parseAmount rounds half away from zero to 2 decimals",
+          "ok": true
+        },
+        {
+          "name": "parseAmount preserves the TypeError/RangeError contract",
+          "ok": true
+        },
+        {
+          "name": "both exports are still present",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 5046,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "run_commands"
+      ],
+      "usage": {
+        "inputTokens": 16110,
+        "outputTokens": 893,
+        "cacheReadTokens": 11264,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0117144
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep2/.system-prompt.used.txt",
+        "sha256": "a8c4a8dd39ffff7d079ef22b26ecd2eb49a41bb17f9964a090cd5d17073b264d",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep2/trial-record.json",
+        "sha256": "227dd2585826be5b1b15596bc269c91dddaf3ec049d6ed520e5521938adc0009",
+        "bytes": 1230
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__incumbent__rep2"
+    },
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep1",
+      "workload": "wl-a",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 1,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 7,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "src/money.mjs exists",
+          "ok": true
+        },
+        {
+          "name": "parseAmount rounds half away from zero to 2 decimals",
+          "ok": true
+        },
+        {
+          "name": "parseAmount preserves the TypeError/RangeError contract",
+          "ok": true
+        },
+        {
+          "name": "both exports are still present",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 8792,
+      "toolCallCount": 6,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "run_commands",
+        "run_commands",
+        "run_commands",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 35116,
+        "outputTokens": 1671,
+        "cacheReadTokens": 28672,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0246534
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep1/.system-prompt.used.txt",
+        "sha256": "7f1f047699ed9b7c324094bad97cee7fc81581626fee3ce5dd23a6eb6dd32c25",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep1/trial-record.json",
+        "sha256": "641f8d4130e44979769ebe9a5fec27d1d861705302022e6d96d0a8d37904d47b",
+        "bytes": 1307
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep1"
+    },
+    {
+      "trialId": "wl-a__reduced-cognitive-scaffold__rep2",
+      "workload": "wl-a",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 2,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 10,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "src/money.mjs exists",
+          "ok": true
+        },
+        {
+          "name": "parseAmount rounds half away from zero to 2 decimals",
+          "ok": true
+        },
+        {
+          "name": "parseAmount preserves the TypeError/RangeError contract",
+          "ok": true
+        },
+        {
+          "name": "both exports are still present",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 8929,
+      "toolCallCount": 10,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "run_commands",
+        "read_files",
+        "run_commands",
+        "run_commands",
+        "run_commands",
+        "run_commands",
+        "run_commands",
+        "run_commands"
+      ],
+      "usage": {
+        "inputTokens": 63322,
+        "outputTokens": 2050,
+        "cacheReadTokens": 55040,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.042376199999999996
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep2/.system-prompt.used.txt",
+        "sha256": "4b923f8b964e1350d3ec8c904c64df5a6bd619cd2916a28de1f47d75348c9b81",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep2/trial-record.json",
+        "sha256": "64cd68927a7ef49ed5d5734c4c4ff9bad8df8d5e88328bb45a8ddf528c73763b",
+        "bytes": 1411
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-a__reduced-cognitive-scaffold__rep2"
+    },
+    {
+      "trialId": "wl-b__incumbent__rep1",
+      "workload": "wl-b",
+      "treatment": "incumbent",
+      "repetition": 1,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 10024,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 18923,
+        "outputTokens": 749,
+        "cacheReadTokens": 17408,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0151536
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep1/.system-prompt.used.txt",
+        "sha256": "2d5fb280c06e16c24a5b88e5ad5ad395d9555fe079f3f6722d1d70e35a2f12ce",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep1/trial-record.json",
+        "sha256": "27271ad722ce7ab02d1a98ed7fe1f425477e65680addb3bd2b3eddd7368ae507",
+        "bytes": 1022
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep1"
+    },
+    {
+      "trialId": "wl-b__incumbent__rep2",
+      "workload": "wl-b",
+      "treatment": "incumbent",
+      "repetition": 2,
+      "valid": true,
+      "terminalResult": "VERIFIED_FAILURE",
+      "finishReason": "completed",
+      "iterations": 7,
+      "accepted": false,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": false,
+          "detail": "answer.txt contained: \"CLOCK_DRIFT\""
+        }
+      ],
+      "elapsedMs": 45197,
+      "toolCallCount": 6,
+      "toolCalls": [
+        "read_files",
+        "search_codebase",
+        "run_commands",
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 77924,
+        "outputTokens": 1077,
+        "cacheReadTokens": 74752,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.06687839999999999
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep2/.system-prompt.used.txt",
+        "sha256": "9d8a3ddcb0596378c6fb362d3f6d41c38340b843b2fb9236a46ead44b37ac06c",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep2/trial-record.json",
+        "sha256": "83ed50c5cd42256c05d42d1391875b8f193ae1e202e80c8b1a82ac2900bac7d9",
+        "bytes": 1166
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__incumbent__rep2"
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep1",
+      "workload": "wl-b",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 1,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 5397,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 16879,
+        "outputTokens": 683,
+        "cacheReadTokens": 15104,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0124782
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep1/.system-prompt.used.txt",
+        "sha256": "7e24e7374439e12047fa6ff45cf7536539a46a6094c23f4e31b753245a1249f8",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep1/trial-record.json",
+        "sha256": "b4187179e82c64631a1b5215f731f294bce9b0c20fd540e047a16fbfabe1acdb",
+        "bytes": 1038
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep1"
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep2",
+      "workload": "wl-b",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 2,
+      "valid": true,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 5388,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 17206,
+        "outputTokens": 805,
+        "cacheReadTokens": 15616,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0130344
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep2/.system-prompt.used.txt",
+        "sha256": "71cd5a9707bb9758c482f4e5058a61ffb902c0bc2c2e20545e076b6ef256827c",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep2/trial-record.json",
+        "sha256": "427a7711b07d375f04781f6273f80aa1aaabec3efb510b5ba14be94a4bb7f878",
+        "bytes": 1038
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/trials/wl-b__reduced-cognitive-scaffold__rep2"
+    }
+  ],
+  "invalidTrials": [
+    {
+      "trialId": "wl-b__incumbent__rep1",
+      "workload": "wl-b",
+      "treatment": "incumbent",
+      "repetition": 1,
+      "valid": false,
+      "terminalResult": "VERIFIED_FAILURE",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": false,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": false,
+          "detail": "answer.txt contained: \"CLOCK_DRIFT\""
+        }
+      ],
+      "elapsedMs": 9055,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "run_commands"
+      ],
+      "usage": {
+        "inputTokens": 18247,
+        "outputTokens": 845,
+        "cacheReadTokens": 14080,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0151116
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep1/.system-prompt.used.txt",
+        "sha256": "2d5fb280c06e16c24a5b88e5ad5ad395d9555fe079f3f6722d1d70e35a2f12ce",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep1/trial-record.json",
+        "sha256": "adf90d9a9b4a56a51acc1f29ee290a1e9269e479b507479cd1ee374d0f23260f",
+        "bytes": 1084
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep1"
+    },
+    {
+      "trialId": "wl-b__incumbent__rep2",
+      "workload": "wl-b",
+      "treatment": "incumbent",
+      "repetition": 2,
+      "valid": false,
+      "terminalResult": "VERIFIED_FAILURE",
+      "finishReason": "completed",
+      "iterations": 4,
+      "accepted": false,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": false,
+          "detail": "answer.txt contained: \"CLOCK_DRIFT\""
+        }
+      ],
+      "elapsedMs": 14404,
+      "toolCallCount": 3,
+      "toolCalls": [
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 20619,
+        "outputTokens": 847,
+        "cacheReadTokens": 16640,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0185256
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep2/.system-prompt.used.txt",
+        "sha256": "9d8a3ddcb0596378c6fb362d3f6d41c38340b843b2fb9236a46ead44b37ac06c",
+        "bytes": 4688
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep2/trial-record.json",
+        "sha256": "c0ffd6902bd6c2024d41006a70271b510d91b9c924f569127361b8b962dc1fb2",
+        "bytes": 1083
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__incumbent__rep2"
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep1",
+      "workload": "wl-b",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 1,
+      "valid": false,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 6,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 17963,
+      "toolCallCount": 5,
+      "toolCalls": [
+        "read_files",
+        "run_commands",
+        "read_files",
+        "editor",
+        "run_commands"
+      ],
+      "usage": {
+        "inputTokens": 35251,
+        "outputTokens": 1066,
+        "cacheReadTokens": 29952,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.0287628
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep1/.system-prompt.used.txt",
+        "sha256": "7e24e7374439e12047fa6ff45cf7536539a46a6094c23f4e31b753245a1249f8",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep1/trial-record.json",
+        "sha256": "78d17e5ee6a6bb12c15f037d075d632ecfdeadc339c224eb4c6cac65ff7961a2",
+        "bytes": 1081
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep1"
+    },
+    {
+      "trialId": "wl-b__reduced-cognitive-scaffold__rep2",
+      "workload": "wl-b",
+      "treatment": "reduced-cognitive-scaffold",
+      "repetition": 2,
+      "valid": false,
+      "terminalResult": "VERIFIED_SUCCESS",
+      "finishReason": "completed",
+      "iterations": 6,
+      "accepted": true,
+      "graderChecks": [
+        {
+          "name": "answer.txt exists",
+          "ok": true
+        },
+        {
+          "name": "the identified root cause is RETENTION_WINDOW",
+          "ok": true
+        }
+      ],
+      "elapsedMs": 28472,
+      "toolCallCount": 5,
+      "toolCalls": [
+        "read_files",
+        "search_codebase",
+        "read_files",
+        "editor",
+        "read_files"
+      ],
+      "usage": {
+        "inputTokens": 46783,
+        "outputTokens": 1101,
+        "cacheReadTokens": 41216,
+        "cacheWriteTokens": 0,
+        "totalCost": 0.040621199999999996
+      },
+      "harness": {
+        "path": "sdk/packages/core/scripts/scaffold-ablation-pilot.ts",
+        "sha256": "51a1136ba4ad8139995c81a4adf7c42549b24a4f4075bd4128b573cd20e4ff95"
+      },
+      "grader": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/grader.ts",
+        "sha256": "386b0de8e4427c44bbbea2da56555ac7b141ebfd98d11b31786a117461273f90"
+      },
+      "modelVisiblePrompt": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep2/.system-prompt.used.txt",
+        "sha256": "71cd5a9707bb9758c482f4e5058a61ffb902c0bc2c2e20545e076b6ef256827c",
+        "bytes": 3897
+      },
+      "trialRecord": {
+        "path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep2/trial-record.json",
+        "sha256": "03c36c4b39533a22da55668ab4c5c2f9791250dba5506c9d184c6fa0d3ac631f",
+        "bytes": 1104
+      },
+      "artifactPath": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01/W4/invalid-wl-b-v1/wl-b__reduced-cognitive-scaffold__rep2"
+    }
+  ],
+  "invalidTrialsReason": "The first WL-B arm ran against a fixture whose stated defect was NOT present in the code (the effective TTL was exactly 30 minutes) and whose source comments DISCLOSED the intended cause. The grader verdict was therefore not justified by the fixture and the answer was leaked. Those four trials are INVALID_EXPERIMENT: they are preserved and reported, and they are NOT pooled with the valid matrix.",
+  "statisticalCaveat": "n=4 valid trials per arm, one model, two repetitions. These are DESCRIPTIVE feasibility-pilot numbers. No statistical significance is claimed and no population-level conclusion is drawn."
+}

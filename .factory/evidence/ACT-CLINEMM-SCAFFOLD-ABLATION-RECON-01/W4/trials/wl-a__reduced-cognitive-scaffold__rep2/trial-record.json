@@ -1,0 +1,65 @@
+{
+  "workload": "wl-a",
+  "treatment": "reduced-cognitive-scaffold",
+  "repetition": 2,
+  "providerId": "openrouter",
+  "modelId": "minimax/minimax-m2.7",
+  "maxIterations": 14,
+  "elapsedMs": 8929,
+  "toolCalls": [
+    "read_files",
+    "editor",
+    "run_commands",
+    "read_files",
+    "run_commands",
+    "run_commands",
+    "run_commands",
+    "run_commands",
+    "run_commands",
+    "run_commands"
+  ],
+  "toolCallCount": 10,
+  "finishReason": "completed",
+  "iterations": 10,
+  "status": "COMPLETED",
+  "usage": {
+    "usage": {
+      "inputTokens": 63322,
+      "outputTokens": 2050,
+      "cacheReadTokens": 55040,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.042376199999999996
+    },
+    "aggregateUsage": {
+      "inputTokens": 63322,
+      "outputTokens": 2050,
+      "cacheReadTokens": 55040,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.042376199999999996
+    }
+  },
+  "graderResult": {
+    "workload": "wl-a",
+    "accepted": true,
+    "checks": [
+      {
+        "name": "src/money.mjs exists",
+        "ok": true
+      },
+      {
+        "name": "parseAmount rounds half away from zero to 2 decimals",
+        "ok": true
+      },
+      {
+        "name": "parseAmount preserves the TypeError/RangeError contract",
+        "ok": true
+      },
+      {
+        "name": "both exports are still present",
+        "ok": true
+      }
+    ]
+  },
+  "graderExitCode": 0,
+  "graderStderr": ""
+}

@@ -149,8 +149,41 @@ export interface ClineSystemPromptOptions
 	planModeSwitchTool?: boolean;
 }
 
+/**
+ * Render the Cline system prompt from an EXPLICIT base prompt.
+ *
+ * ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01.
+ *
+ * `buildClineSystemPrompt` selects the base prompt by mode and then delegates
+ * here. This function performs the whole assembly (override handling, rules,
+ * metadata, placeholder substitution) for a GIVEN base prompt, so an
+ * experiment-scoped caller that needs a different base prompt does not have
+ * to re-implement (and risk drifting from) the assembly logic.
+ *
+ * It is NOT a public product API and it does not change any default.
+ */
 export function buildClineSystemPrompt(
 	options: ClineSystemPromptOptions,
+): string {
+	// ACT-CLINEMM-ACT-MODE-EXECUTION-TRANSITION-01: Act mode and Plan mode
+	// render DIFFERENT base prompts. The reconnaissance-to-execution
+	// transition contract is an Act-mode instruction; Plan mode is an
+	// explore-and-align contract that forbids execution, so the Act-mode
+	// contract must not leak into it. Plan mode keeps its pre-ACT base text
+	// byte-for-byte.
+	const basePrompt =
+		options.mode === "yolo"
+			? DEFAULT_CLINE_SYSTEM_PROMPTS.YOLO
+			: options.mode === "plan"
+				? DEFAULT_CLINE_SYSTEM_PROMPTS.PLAN
+				: DEFAULT_CLINE_SYSTEM_PROMPTS.ACT;
+
+	return buildClineSystemPromptFromBase(options, basePrompt);
+}
+
+export function buildClineSystemPromptFromBase(
+	options: ClineSystemPromptOptions,
+	basePrompt: string,
 ): string {
 	const {
 		ide = "Terminal Shell",
@@ -177,19 +210,6 @@ export function buildClineSystemPrompt(
 		}
 		return trimmed;
 	}
-
-	// ACT-CLINEMM-ACT-MODE-EXECUTION-TRANSITION-01: Act mode and Plan mode
-	// render DIFFERENT base prompts. The reconnaissance-to-execution
-	// transition contract is an Act-mode instruction; Plan mode is an
-	// explore-and-align contract that forbids execution, so the Act-mode
-	// contract must not leak into it. Plan mode keeps its pre-ACT base text
-	// byte-for-byte.
-	const basePrompt =
-		mode === "yolo"
-			? DEFAULT_CLINE_SYSTEM_PROMPTS.YOLO
-			: mode === "plan"
-				? DEFAULT_CLINE_SYSTEM_PROMPTS.PLAN
-				: DEFAULT_CLINE_SYSTEM_PROMPTS.ACT;
 
 	// Keep mode semantics shared across hosts, but omit the plan/act workflow
 	// instructions in YOLO mode. Caller rules apply in every mode.

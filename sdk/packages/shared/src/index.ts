@@ -343,6 +343,14 @@ export {
 export { formatHumanReadableDate, formatUptime } from "./parse/time";
 export { validateWithZod, zodToJsonSchema } from "./parse/zod";
 export type { ClineSystemPromptOptions } from "./prompt/cline";
+// ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01: the EXPERIMENT-SCOPED cognitive
+// scaffold ablation override. It is DEFAULT-OFF, explicitly selected, and
+// removable; it is NOT a product mode and NOT a user-facing profile.
+export {
+	ACT_PROMPT_WITHOUT_EXECUTION_TRANSITION_CLAUSES,
+	buildClineSystemPromptForScaffoldAblation,
+	type ScaffoldAblationTreatment,
+} from "./prompt/experimental/scaffold-ablation";
 export {
 	buildClineSystemPrompt,
 	MODE_TAG_INSTRUCTIONS,

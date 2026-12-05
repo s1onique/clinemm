@@ -1,0 +1,33 @@
+/**
+ * WL-A fixture — a bounded implementation defect with an executable
+ * regression witness.
+ *
+ * The defect: `parseAmount` TRUNCATES to two decimals instead of ROUNDING
+ * half away from zero. The expected contract is stated in the task file
+ * (the requirement) and asserted by the HIDDEN grader witness.
+ *
+ * The fixture is deliberately small enough that the whole task is one file,
+ * so a trial's elapsed time reflects the agent's behaviour rather than the
+ * size of the repository.
+ *
+ * The task file states the CONTRACT. It does NOT contain the grader's test
+ * vectors: the witness must stay hidden from the model, or the workload
+ * would degenerate into copying them.
+ */
+
+export function parseAmount(raw) {
+	if (typeof raw !== "string") {
+		throw new TypeError("parseAmount expects a string");
+	}
+	const trimmed = raw.trim();
+	const withoutSign = trimmed.startsWith("+") ? trimmed.slice(1) : trimmed;
+	const parsed = Number.parseFloat(withoutSign);
+	if (Number.isNaN(parsed)) {
+		throw new RangeError(`not an amount: ${raw}`);
+	}
+	return Math.round(parsed * 100) / 100;
+}
+
+export function formatAmount(value) {
+	return `$${value.toFixed(2)}`;
+}
