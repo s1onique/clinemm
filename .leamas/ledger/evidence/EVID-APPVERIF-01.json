@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-01",
+  "kind": "file",
+  "title": "verify-clinemm skill (project-local, discoverable through the existing .cline/skills scan path)",
+  "relative_path": ".cline/skills/verify-clinemm/SKILL.md",
+  "sha256": "066aa0668b6f1c249945694012bf7a35c50f92f258f1bec43ccc53ca856ec138",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 12437,
+  "verified": true
+}

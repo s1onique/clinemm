@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-APPLICATION-VERIFICATION-01",
+  "title": "ClineMM application verification capability (skill, feature map, pilot, verifier)",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "APPLICATION_VERIFICATION_PRODUCTION_SEAM_QUALIFIED",
+  "note": "Delivered the repository-native verify-clinemm skill, the three-feature map with truthful boundary-scoped statuses, a real production-seam pilot driver plus an INDEPENDENT verifier, the mandatory V1-V6 witnesses (V4 SYNTHETIC), a drift taxonomy + maintenance procedure, and a deterministic feature-map consistency check with a proven negative witness. UI and live-provider boundaries remain unqualified (no GUI session; the operator's production model is unchanged); exact reopen conditions are recorded in the ACT report."
+}

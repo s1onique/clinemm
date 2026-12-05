@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-02",
+  "kind": "file",
+  "title": "Pilot evidence record: real command job, real TWL verification, correlated incident availability, cleanup conservation",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/v1-positive.evidence.json",
+  "sha256": "384ab30517d07062d61140a142ba13e239849040b5bf180a961e9bdd69d65324",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 1172,
+  "verified": true
+}
