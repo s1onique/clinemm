@@ -1,0 +1,73 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+stderr | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-A: owned unconsumed terminal result, delivered continuation, observation consumes it, second submit commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-A: owned unconsumed terminal result, delivered continuation, observation consumes it, second submit commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-A: owned unconsumed terminal result, delivered continuation, observation consumes it, second submit commits 48ms
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-B: HELD-parked owned terminal result survives the delivered continuation and the canonical observation
+[CHRP01-B] sibling resolveObligation: {"kind":"resolved","jobId":"cmd_mxar9hi6eck144v4","resolution":"canonical_status_observed"}
+
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-B: HELD-parked owned terminal result survives the delivered continuation and the canonical observation
+[CHRP01-B] held jobIds before attempt #1: ["cmd_mxar9hhzwnqnfzqi"]
+[CHRP01-B] count before attempt #1: 1
+
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-B: HELD-parked owned terminal result survives the delivered continuation and the canonical observation
+[CHRP01-B] command_status result: {"ok":true,"jobId":"cmd_mxar9hhzwnqnfzqi","state":"exited","elapsedMs":344,"deadlineRemainingMs":29656,"stdout":"","stderr":"","outputTruncated":false}
+[CHRP01-B] held jobIds after observation: []
+[CHRP01-B] count after observation: 0
+
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-B: HELD-parked owned terminal result survives the delivered continuation and the canonical observation 346ms
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-C: W2 discriminator - which settlement path releases the HELD-parked obligation
+[CHRP01-C] representations before observation: {"notificationMarkers":0,"reservedMarkers":1,"heldTerminalResults":1,"nonNotifyObservations":0,"primaryReceipts":1,"secondaryReceipts":0}
+[CHRP01-C] hasActiveNotify(j1): false
+
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-C: W2 discriminator - which settlement path releases the HELD-parked obligation
+[CHRP01-C] command_status: {"ok":true,"jobId":"cmd_mxar9hrktqr0xemc","state":"exited","elapsedMs":313,"deadlineRemainingMs":29687,"stdout":"","stderr":"","outputTruncated":false}
+[CHRP01-C] resolveObligation(j1) AFTER observation: {"kind":"no_marker","jobId":"cmd_mxar9hrktqr0xemc"}
+[CHRP01-C] representations after observation: {"notificationMarkers":0,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":0,"secondaryReceipts":0}
+[CHRP01-C] count after observation: 0
+[CHRP01-C] consumeTerminalReceipt(j1): {"kind":"not_present"}
+[CHRP01-C] representations after receipt path: {"notificationMarkers":0,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":0,"secondaryReceipts":0}
+[CHRP01-C] count after receipt path: 0
+
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-C: W2 discriminator - which settlement path releases the HELD-parked obligation 315ms
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-D: CONSERVATION — running-owner protection and outstanding-result protection are DISTINCT holds 628ms
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-F: CONSERVATION — duplicate delivery: the second observation of the SAME jobId is a no-op 315ms
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-E: CONSERVATION — same-cardinality replacement: BOTH identities receive their own continuation 367ms
+stdout | src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-G: CONSERVATION — stale marker: observing an ALREADY-SETTLED jobId does not release a live sibling
+[CHRP01-G] stale resolveObligation(j1): {"kind":"no_marker","jobId":"cmd_mxar9j0q1y5upclk"}
+
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-G: CONSERVATION — stale marker: observing an ALREADY-SETTLED jobId does not release a live sibling 315ms
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-H: NEGATIVE — a FOREIGN session/task observation of a PARKED obligation does NOT settle it 316ms
+ ✓ src/sdk/__tests__/completion-held-result-progress01.chrp01.test.ts > CHRP-01 — W1 reproduction: completion held after a delivered continuation > CHRP-01-I: NEGATIVE — an observation during the Path A in-flight decision window does NOT settle the obligation 1ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  21:37:58
+   Duration  5.19s (transform 1.75s, setup 2.00s, import 475ms, tests 2.65s, environment 0ms)
+

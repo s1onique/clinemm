@@ -1,0 +1,58 @@
+{
+  "SET1 (BCB01 + BCB01-C/C2/C3/C4 + PCCA01 + BCCA)": {
+    "baseline_only": [],
+    "repaired_only": [],
+    "signature_changed": [],
+    "identical_shared": [
+      "background-completion-barrier01-correction02.bcb01-c2.test.ts :: BCB01-C2 \u2014 CORRECTION02 \u2014 real production consumer seam > Unit \u2014 command_status Path B drains non-notify observations > BCB-21: command_status on terminal notify=false job drains observation exactly once",
+      "background-completion-barrier01-correction02.bcb01-c2.test.ts :: BCB01-C2 \u2014 CORRECTION02 \u2014 real production consumer seam > Unit \u2014 command_status Path B drains non-notify observations > BCB-22: command_status does NOT drain when state=running (no terminal fact delivered)",
+      "background-completion-barrier01-correction02.bcb01-c2.test.ts :: BCB01-C2 \u2014 CORRECTION02 \u2014 real production consumer seam > Unit \u2014 command_status Path B drains non-notify observations > BCB-23: command_status idempotency \u2014 second call on already-drained observation is a no-op",
+      "background-completion-barrier01-correction02.bcb01-c2.test.ts :: BCB01-C2 \u2014 CORRECTION02 \u2014 real production consumer seam > Unit \u2014 command_status Path B drains non-notify observations > BCB-24: command_status owner-mismatch \u2014 stale session cannot drain observation",
+      "background-completion-barrier01-correction02.bcb01-c2.test.ts :: BCB01-C2 \u2014 CORRECTION02 \u2014 real production consumer seam > Unit \u2014 command_status Path B drains non-notify observations > BCB-25: REAL integration \u2014 run_commands + command_status \u2192 barrier releases \u2192 exactly 1 commit",
+      "background-completion-barrier01.bcb01.test.ts :: BCB01 \u2014 background-completion barrier over task-owned jobs > Integration \u2014 production tool path > BCB-INT-01: real run_commands + CommandJobManager \u2192 barrier holds on running aggregate",
+      "background-completion-barrier01.bcb01.test.ts :: BCB01 \u2014 background-completion barrier over task-owned jobs > Integration \u2014 production tool path > BCB-INT-02: real run_commands notify=true + command_status (Path B) \u2192 barrier holds then releases"
+    ],
+    "counts": {
+      "baseline": {
+        "numTotalTests": 42,
+        "numPassedTests": 35,
+        "numFailedTests": 7
+      },
+      "repaired": {
+        "numTotalTests": 42,
+        "numPassedTests": 35,
+        "numFailedTests": 7
+      }
+    }
+  },
+  "SET2 (HTEC01 + observation-capacity discriminators + BCNT01 + BCCOC01 + CCHSP01-04)": {
+    "baseline_only": [],
+    "repaired_only": [],
+    "signature_changed": [],
+    "identical_shared": [
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-DEADLINE-01 coordinator consumes deadline_exceeded terminal reason -> wake (cancel + deadline paths equivalent)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-DEADLINE-02 coordinator deadline_exceeded wake-eligibility (same path as tool consumer)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-FAST-01 fast-completion (state=exited within wait budget) produces zero wake (correction01 P1-1)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-NATURAL-01 natural subprocess exit fires exactly one wake",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction02: SdkController closure transport + real deadline terminalization > BCNT-DEADLINE-03 real CommandJobManager deadline fires deadline_exceeded -> wake (production tool path)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-01 notify=true natural terminal -> exactly one queued wake",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-04 newer turn same task -> notification survives queue delivery",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-05 different task -> discarded (owner_mismatch)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-09 explicit cancel -> wake (terminality is the trigger)",
+      "background-command-notify-on-terminal01.bcnt01.test.ts :: ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected",
+      "held-terminal-eviction-conservation01.htec01.test.ts :: ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01 / HTEC-01 / Bounded correction gates > CAP-CONSERVATION-01/02: a 129th terminal fact refused by the cap remains drainable through the BCB's explicit capacity_drop disposition (no completion stall after eviction)"
+    ],
+    "counts": {
+      "baseline": {
+        "numTotalTests": 91,
+        "numPassedTests": 80,
+        "numFailedTests": 11
+      },
+      "repaired": {
+        "numTotalTests": 91,
+        "numPassedTests": 80,
+        "numFailedTests": 11
+      }
+    }
+  }
+}

@@ -158,7 +158,11 @@ function makeHarness(): Harness {
 		getPendingPromptCount: () => ({ available: true as const, count: 0 }),
 		getActiveNotifyCount: (sessionId?: string, taskId?: string) =>
 			notifyCoordinator.activeNotifyCountForOwner(sessionId ?? activeSessionId, taskId ?? activeTaskId),
-		hasRunningBackgroundJobForOwner: () => ownedJobs.length > 0,
+		// The RUNNING-OWNER conjunct of the C10 barrier is answered by the
+		// REAL `CommandJobManager` terminal ledger, NOT by a hand-mutated
+		// array: a launched job stops holding the barrier only when it
+		// actually reaches terminal through the supervisor seam.
+		hasRunningBackgroundJobForOwner: (sid?: string) => manager.hasRunningBackgroundJobForOwner(sid ?? activeSessionId),
 		getUnconsumedOwnedTerminalResultCount: (sid?: string) => {
 			if (sid !== activeSessionId) return 0
 			return notifyCoordinator.unconsumedTerminalCountForOwner(activeSessionId, activeTaskId)
@@ -298,7 +302,7 @@ async function makeParkedObligation(opts: { keepSiblingRunning?: boolean } = {})
 	j1: string
 	j2: string
 	statusTool: ReturnType<typeof createCommandStatusTool>
-	launch: () => Promise<string>
+	launch: (opts?: { notifyOnCompletion?: boolean }) => Promise<string>
 	terminateSupervisor: (index: number) => void
 }> {
 	const h = makeHarness()
@@ -320,13 +324,14 @@ async function makeParkedObligation(opts: { keepSiblingRunning?: boolean } = {})
 		backgroundNotifyCoordinator: h.notifyCoordinator,
 		resolveActiveOwner,
 	})
-	const launch = async (): Promise<string> => {
+	const launch = async (launchOpts: { notifyOnCompletion?: boolean } = {}): Promise<string> => {
+		const notifyOnCompletion = launchOpts.notifyOnCompletion ?? true
 		const r = (await runTool.execute(
-			{ commands: ["/bin/sh -c 'sleep 30'"], notifyOnCompletion: true },
+			{ commands: ["/bin/sh -c 'sleep 30'"], notifyOnCompletion },
 			{ sessionId: h.activeSessionId, agentId: "test-agent", iteration: 1 },
 		)) as Array<{ result?: string }>
 		const jobId = parseLaunchedJobId(r[0])
-		h.ownedJobs.push({ jobId, notify: true })
+		h.ownedJobs.push({ jobId, notify: notifyOnCompletion })
 		return jobId
 	}
 	const j1 = await launch()
@@ -610,9 +615,21 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 			}
 			h.ownedJobs.length = 0
 
+			// -------------------------------------------------------------
+			// PRE-OBSERVATION: the PARKED obligation's THREE representations.
+			// (The historical pre-repair discriminator transcript is preserved
+			// verbatim in the console.log lines below.)
+			// -------------------------------------------------------------
 			const reps0 = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
 			console.log("[CHRP01-C] representations before observation:", JSON.stringify(reps0))
 			console.log("[CHRP01-C] hasActiveNotify(j1):", h.notifyCoordinator.hasActiveNotify(j1))
+			expect(reps0.notificationMarkers).toBe(0)
+			expect(reps0.reservedMarkers).toBe(1)
+			expect(reps0.heldTerminalResults).toBe(1)
+			expect(reps0.primaryReceipts).toBe(1)
+			expect(h.notifyCoordinator.hasActiveNotify(j1)).toBe(false)
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toEqual([j1])
+			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(1)
 
 			// The canonical observation executes.
 			const statusResult = (await statusTool.execute(
@@ -620,8 +637,12 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 				{ sessionId: h.activeSessionId, agentId: "test-agent", iteration: 1 },
 			)) as Array<{ ok: boolean; state?: string }>
 			console.log("[CHRP01-C] command_status:", JSON.stringify(statusResult[0]))
+			expect(statusResult[0]?.ok).toBe(true)
+			expect(statusResult[0]?.state).toBe("exited")
 
-			// OBSERVATION 1: the canonical Path B settlement did NOT resolve.
+			// POST-REPAIR: the canonical observation itself settles the parked
+			// obligation through the SINGLE authoritative settlement path, so a
+			// LATER Path B resolve finds NOTHING LEFT to resolve.
 			const pathB = h.notifyCoordinator.resolveObligation({
 				jobId: j1,
 				sessionId: h.activeSessionId,
@@ -629,14 +650,26 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 				resolution: "canonical_status_observed",
 			})
 			console.log("[CHRP01-C] resolveObligation(j1) AFTER observation:", JSON.stringify(pathB))
+			expect(pathB.kind).toBe("no_marker")
 
-			// OBSERVATION 2: the obligation is still represented.
+			// POST-REPAIR REPRESENTATION ASSERTIONS: the parked held
+			// notification, the reserved marker and the compact receipt are
+			// three representations of ONE logical obligation and are released
+			// TOGETHER by the observation.
 			const reps1 = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
 			console.log("[CHRP01-C] representations after observation:", JSON.stringify(reps1))
 			console.log(
 				"[CHRP01-C] count after observation:",
 				h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId),
 			)
+			expect(reps1.notificationMarkers).toBe(0)
+			expect(reps1.reservedMarkers).toBe(0)
+			expect(reps1.heldTerminalResults).toBe(0)
+			expect(reps1.nonNotifyObservations).toBe(0)
+			expect(reps1.primaryReceipts).toBe(0)
+			expect(reps1.secondaryReceipts).toBe(0)
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toEqual([])
+			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(0)
 
 			// NECESSITY PROBE: the receipt path routes through the SINGLE
 			// authoritative settlement path (`settleObligationCredit`), which
@@ -649,12 +682,15 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 				taskId: h.activeTaskId,
 			})
 			console.log("[CHRP01-C] consumeTerminalReceipt(j1):", JSON.stringify(receiptDecision))
+			expect(receiptDecision.kind).toBe("not_present")
 			const reps2 = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
 			console.log("[CHRP01-C] representations after receipt path:", JSON.stringify(reps2))
 			console.log(
 				"[CHRP01-C] count after receipt path:",
 				h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId),
 			)
+			expect(reps2.heldTerminalResults).toBe(0)
+			expect(reps2.reservedMarkers).toBe(0)
 			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(0)
 		} finally {
 			h.notifyCoordinator.dispose()
@@ -662,49 +698,112 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 		}
 	}, 30_000)
 
-	it("CHRP-01-D: CONSERVATION — a genuinely running owner keeps the completion HELD after the parked result is observed", async () => {
-		const { h, j1, j2, statusTool } = await makeParkedObligation({ keepSiblingRunning: true })
+	it("CHRP-01-D: CONSERVATION — running-owner protection and outstanding-result protection are DISTINCT holds", async () => {
+		// -----------------------------------------------------------------
+		// PHASE A — OUTSTANDING-RESULT protection with NO running owner.
+		// -----------------------------------------------------------------
+		const a = await makeParkedObligation()
 		try {
-			// J2 is a genuinely RUNNING owned job (its notify marker is live).
-			h.ownedJobs.length = 0
-			h.ownedJobs.push({ jobId: j2, notify: true })
-			const countBefore = h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)
-			expect(countBefore).toBe(2) // J1 parked + J2 live marker
+			// The parked J1 result is the ONLY obligation: the sibling was
+			// settled and driven to terminal, so the REAL terminal ledger
+			// reports no running owned job.
+			expect(a.h.manager.activeCount).toBe(0)
+			expect(a.h.manager.hasRunningBackgroundJobForOwner(a.h.activeSessionId)).toBe(false)
+			expect(a.h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(a.h.activeSessionId, a.h.activeTaskId)).toEqual([
+				a.j1,
+			])
+			expect(a.h.notifyCoordinator.unconsumedTerminalCountForOwner(a.h.activeSessionId, a.h.activeTaskId)).toBe(1)
 
-			await emitSubmitAndExit(h)
-			expect(h.completionCommitCount()).toBe(0)
+			// The barrier HOLDS on the outstanding result ALONE.
+			await emitSubmitAndExit(a.h)
+			expect(a.h.completionCommitCount()).toBe(0)
 
-			// The parked result IS observed and settled...
-			const res = (await statusTool.execute(
-				{ jobId: j1, waitMs: 0 },
-				{ sessionId: h.activeSessionId, agentId: "test-agent", iteration: 1 },
-			)) as Array<{ ok: boolean }>
-			expect(res[0]?.ok).toBe(true)
-			// ...and the PARKED identity is released (exactly one released).
-			const heldAfter = h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)
-			expect(heldAfter).not.toContain(j1)
-			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(countBefore - 1)
+			const settledA = (await a.statusTool.execute(
+				{ jobId: a.j1, waitMs: 0 },
+				{ sessionId: a.h.activeSessionId, agentId: "test-agent", iteration: 1 },
+			)) as Array<{ ok: boolean; state?: string }>
+			expect(settledA[0]?.ok).toBe(true)
+			expect(settledA[0]?.state).toBe("exited")
+			expect(a.h.notifyCoordinator.unconsumedTerminalCountForOwner(a.h.activeSessionId, a.h.activeTaskId)).toBe(0)
 
-			// ...but the completion is STILL HELD: the owner still has a
-			// RUNNING job, so the running-owner conjunct holds the barrier.
-			await emitSubmitAndExit(h)
-			expect(h.completionCommitCount()).toBe(0)
+			await emitSubmitAndExit(a.h)
+			expect(a.h.completionCommitCount()).toBe(1)
+		} finally {
+			a.h.notifyCoordinator.dispose()
+			await a.h.manager.dispose()
+		}
 
-			// When the owner has no running job left, the completion commits.
-			h.ownedJobs.length = 0
-			h.notifyCoordinator.resolveObligation({
-				jobId: j2,
-				sessionId: h.activeSessionId,
-				taskId: h.activeTaskId,
+		// -----------------------------------------------------------------
+		// PHASE B — RUNNING-OWNER protection with NO outstanding result.
+		// -----------------------------------------------------------------
+		const b = await makeParkedObligation({ keepSiblingRunning: true })
+		try {
+			// J1 is PARKED; J2 is genuinely RUNNING in the REAL terminal ledger.
+			expect(b.h.manager.activeCount).toBe(1)
+			expect(b.h.manager.hasRunningBackgroundJobForOwner(b.h.activeSessionId)).toBe(true)
+			const idsB = b.h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(b.h.activeSessionId, b.h.activeTaskId)
+			expect(idsB.length).toBe(2)
+			expect(idsB).toContain(b.j1)
+			expect(idsB).toContain(b.j2)
+
+			// Discharge the OUTSTANDING-RESULT conjunct entirely: observe the
+			// parked J1 result...
+			const settledB = (await b.statusTool.execute(
+				{ jobId: b.j1, waitMs: 0 },
+				{ sessionId: b.h.activeSessionId, agentId: "test-agent", iteration: 1 },
+			)) as Array<{ ok: boolean; state?: string }>
+			expect(settledB[0]?.ok).toBe(true)
+			expect(settledB[0]?.state).toBe("exited")
+			// ...and settle J2's LIVE notification marker while J2 keeps RUNNING.
+			const markerSettled = b.h.notifyCoordinator.resolveObligation({
+				jobId: b.j2,
+				sessionId: b.h.activeSessionId,
+				taskId: b.h.activeTaskId,
 				resolution: "canonical_status_observed",
 			})
-			await emitSubmitAndExit(h)
-			expect(h.completionCommitCount()).toBe(1)
+			expect(markerSettled.kind).toBe("resolved")
+			expect(b.h.notifyCoordinator.unconsumedTerminalCountForOwner(b.h.activeSessionId, b.h.activeTaskId)).toBe(0)
+			// J2 is STILL genuinely running in the real ledger.
+			expect(b.h.manager.activeCount).toBe(1)
+			expect(b.h.manager.hasRunningBackgroundJobForOwner(b.h.activeSessionId)).toBe(true)
+
+			// The barrier STILL HOLDS: the running-owner conjunct ALONE is
+			// sufficient. This is the DISTINCTION from Phase A.
+			await emitSubmitAndExit(b.h)
+			expect(b.h.completionCommitCount()).toBe(0)
+
+			// -------------------------------------------------------------
+			// PHASE C — the running sibling reaches an ACTUAL terminal state
+			// through the existing supervisor seam and is CANONICALLY
+			// OBSERVED before completion commits.
+			// -------------------------------------------------------------
+			b.terminateSupervisor(1)
+			await b.h.manager.status({ jobId: b.j2, waitMs: 5_000 })
+			for (let i = 0; i < 100; i += 1) {
+				if (b.h.manager.activeCount === 0) break
+				await new Promise((r) => setTimeout(r, 50))
+			}
+			// The running-owner conjunct is discharged by the REAL terminal
+			// ledger — not by mutating a test array.
+			expect(b.h.manager.activeCount).toBe(0)
+			expect(b.h.manager.hasRunningBackgroundJobForOwner(b.h.activeSessionId)).toBe(false)
+
+			const observed = (await b.statusTool.execute(
+				{ jobId: b.j2, waitMs: 0 },
+				{ sessionId: b.h.activeSessionId, agentId: "test-agent", iteration: 1 },
+			)) as Array<{ ok: boolean; state?: string }>
+			expect(observed[0]?.ok).toBe(true)
+			expect(observed[0]?.state).toBe("exited")
+			expect(b.h.notifyCoordinator.unconsumedTerminalCountForOwner(b.h.activeSessionId, b.h.activeTaskId)).toBe(0)
+
+			// ONLY NOW does completion commit.
+			await emitSubmitAndExit(b.h)
+			expect(b.h.completionCommitCount()).toBe(1)
 		} finally {
-			h.notifyCoordinator.dispose()
-			await h.manager.dispose()
+			b.h.notifyCoordinator.dispose()
+			await b.h.manager.dispose()
 		}
-	}, 30_000)
+	}, 60_000)
 
 	it("CHRP-01-F: CONSERVATION — duplicate delivery: the second observation of the SAME jobId is a no-op", async () => {
 		const { h, j1, statusTool } = await makeParkedObligation()
@@ -735,19 +834,42 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 		}
 	}, 30_000)
 
-	it("CHRP-01-E: CONSERVATION — same-cardinality replacement: the REPLACEMENT identity still holds the barrier", async () => {
+	it("CHRP-01-E: CONSERVATION — same-cardinality replacement: BOTH identities receive their own continuation", async () => {
 		const { h, j1, statusTool } = await makeParkedObligation()
 		try {
-			// Observe and settle the ORIGINAL parked result.
-			await statusTool.execute(
+			// -------------------------------------------------------------
+			// STEP 1 — the ORIGINAL held identity receives a continuation
+			// BEFORE it is consumed and replaced.
+			// -------------------------------------------------------------
+			const originalHeld = h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)
+			expect(originalHeld).toEqual([j1])
+			const originalCardinality = h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)
+			expect(originalCardinality).toBe(1)
+
+			await emitSubmitAndExit(h)
+			expect(h.completionCommitCount()).toBe(0)
+			await drainContinuationTrigger()
+			// The ORIGINAL held identity is named by the FIRST continuation.
+			expect(h.sendLog.length).toBe(1)
+			expect(h.sendLog[0]?.prompt).toContain(j1)
+
+			// -------------------------------------------------------------
+			// STEP 2 — the original identity is CONSUMED.
+			// -------------------------------------------------------------
+			const consumed = (await statusTool.execute(
 				{ jobId: j1, waitMs: 0 },
 				{ sessionId: h.activeSessionId, agentId: "test-agent", iteration: 1 },
-			)
+			)) as Array<{ ok: boolean; state?: string }>
+			expect(consumed[0]?.ok).toBe(true)
+			expect(consumed[0]?.state).toBe("exited")
 			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toEqual([])
+			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(0)
 
-			// A NEW terminal result replaces it. J4's live notify marker makes
-			// J3's consume-terminal verdict HELD, so J3 is parked exactly like
-			// J1 was.
+			// -------------------------------------------------------------
+			// STEP 3 — a DISTINCT replacement identity is parked at EQUAL
+			// held-set cardinality. J4's live notify marker makes J3's
+			// consume-terminal verdict HELD, so J3 is parked exactly like J1.
+			// -------------------------------------------------------------
 			h.notifyCoordinator.registerMarker({
 				jobId: "J3",
 				sessionId: h.activeSessionId,
@@ -766,8 +888,7 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 				isContainmentFailed: false,
 			})
 			expect(decision.kind).toBe("held")
-			// Settle the sibling marker so J3 is the ONLY outstanding
-			// obligation.
+			// Settle the sibling marker so J3 is the ONLY outstanding obligation.
 			h.notifyCoordinator.resolveObligation({
 				jobId: "J4",
 				sessionId: h.activeSessionId,
@@ -775,19 +896,25 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 				resolution: "canonical_status_observed",
 			})
 
-			// The held set has the SAME CARDINALITY (one) but a DIFFERENT identity.
+			// EQUAL CARDINALITY, DIFFERENT identity.
 			const held = h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)
-			expect(held.length).toBe(1)
+			expect(held.length).toBe(originalCardinality)
 			expect(held).not.toContain(j1)
 			expect(held).toContain("J3")
-			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(1)
+			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(
+				originalCardinality,
+			)
 
-			// The replacement still holds the completion.
+			// -------------------------------------------------------------
+			// STEP 4 — the REPLACEMENT identity receives a SECOND
+			// continuation of its own.
+			// -------------------------------------------------------------
 			await emitSubmitAndExit(h)
 			expect(h.completionCommitCount()).toBe(0)
 			await drainContinuationTrigger()
-			expect(h.sendLog.length).toBe(1)
-			expect(h.sendLog[0]?.prompt).toContain("J3")
+			expect(h.sendLog.length).toBe(2)
+			expect(h.sendLog[1]?.prompt).toContain("J3")
+			expect(h.sendLog[1]?.prompt).not.toContain(j1)
 		} finally {
 			h.notifyCoordinator.dispose()
 			await h.manager.dispose()
@@ -842,6 +969,109 @@ describe("CHRP-01 — W1 reproduction: completion held after a delivered continu
 			expect(heldAfter).toContain("J3")
 			expect(heldAfter).not.toContain(j1)
 			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(1)
+		} finally {
+			h.notifyCoordinator.dispose()
+			await h.manager.dispose()
+		}
+	}, 30_000)
+
+	it("CHRP-01-H: NEGATIVE — a FOREIGN session/task observation of a PARKED obligation does NOT settle it", async () => {
+		const { h, j1 } = await makeParkedObligation()
+		try {
+			// PRECONDITION: j1 is PARKED in the held queue with a reserved
+			// marker (the only representation of a `held` Path A verdict).
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toEqual([j1])
+			const reps0 = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
+			expect(reps0.heldTerminalResults).toBe(1)
+			expect(reps0.reservedMarkers).toBe(1)
+
+			// FOREIGN SESSION observation of the parked obligation.
+			const foreignSession = h.notifyCoordinator.resolveObligation({
+				jobId: j1,
+				sessionId: "session-foreign",
+				taskId: h.activeTaskId,
+				resolution: "canonical_status_observed",
+			})
+			expect(foreignSession.kind).toBe("no_marker")
+
+			// FOREIGN TASK observation of the parked obligation.
+			const foreignTask = h.notifyCoordinator.resolveObligation({
+				jobId: j1,
+				sessionId: h.activeSessionId,
+				taskId: "task-foreign",
+				resolution: "canonical_status_observed",
+			})
+			expect(foreignTask.kind).toBe("no_marker")
+
+			// NOTHING was released: every representation survives.
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toEqual([j1])
+			expect(h.notifyCoordinator.unconsumedTerminalCountForOwner(h.activeSessionId, h.activeTaskId)).toBe(1)
+			const reps1 = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
+			expect(reps1.heldTerminalResults).toBe(1)
+			expect(reps1.reservedMarkers).toBe(1)
+			expect(reps1.primaryReceipts).toBe(reps0.primaryReceipts)
+
+			// The barrier STILL holds on the untouched parked obligation.
+			await emitSubmitAndExit(h)
+			expect(h.completionCommitCount()).toBe(0)
+		} finally {
+			h.notifyCoordinator.dispose()
+			await h.manager.dispose()
+		}
+	}, 30_000)
+
+	it("CHRP-01-I: NEGATIVE — an observation during the Path A in-flight decision window does NOT settle the obligation", async () => {
+		const h = makeHarness()
+		try {
+			h.notifyCoordinator.registerMarker({
+				jobId: "P1",
+				sessionId: h.activeSessionId,
+				taskId: h.activeTaskId,
+			})
+			h.notifyCoordinator.registerMarker({
+				jobId: "P2",
+				sessionId: h.activeSessionId,
+				taskId: h.activeTaskId,
+			})
+
+			// Path A ENTERS and RESERVES the marker synchronously, then yields
+			// while the terminal verdict is still being decided.
+			const inFlight = h.notifyCoordinator.consumeTerminal({
+				jobId: "P1",
+				terminalState: "exited",
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
+			})
+
+			// THE IN-FLIGHT DECISION WINDOW: the marker is reserved, but the
+			// held queue has NO entry for P1 yet.
+			const repsWindow = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
+			expect(repsWindow.reservedMarkers).toBe(1)
+			expect(repsWindow.heldTerminalResults).toBe(0)
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).not.toContain(
+				"P1",
+			)
+
+			// An observation issued INSIDE that window cannot settle an
+			// obligation whose terminal verdict is still undecided.
+			const duringWindow = h.notifyCoordinator.resolveObligation({
+				jobId: "P1",
+				sessionId: h.activeSessionId,
+				taskId: h.activeTaskId,
+				resolution: "canonical_status_observed",
+			})
+			expect(duringWindow.kind).toBe("no_marker")
+
+			const repsAfterWindow = h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations
+			expect(repsAfterWindow.heldTerminalResults).toBe(0)
+			expect(repsAfterWindow.reservedMarkers).toBe(1)
+
+			// The decision completes on its own terms and PARKS the obligation.
+			const decision = await inFlight
+			expect(decision.kind).toBe("held")
+			expect(h.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(h.activeSessionId, h.activeTaskId)).toContain("P1")
+			expect(h.notifyCoordinator.diagnosticObservationCapacitySnapshot().representations.heldTerminalResults).toBe(1)
 		} finally {
 			h.notifyCoordinator.dispose()
 			await h.manager.dispose()
