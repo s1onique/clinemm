@@ -29,7 +29,9 @@ export TMPDIR="$RUN_TMPDIR"
 export TMP="$RUN_TMPDIR"
 export TEMP="$RUN_TMPDIR"
 
-exec > >(tee "$MANIFEST") 2>&1
+# The manifest is written DIRECTLY: a `tee` process substitution can be torn down before
+# it flushes, which truncates the canonical receipt to zero bytes.
+exec > "$MANIFEST" 2>&1
 
 echo "# Qualification manifest"
 echo "generated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -112,3 +114,5 @@ find "$EVIDENCE_DIR" -name "*.evidence.json" | sort | while read -r file; do
 		console.log("  cleanup.cleanupErrors=" + JSON.stringify(e.cleanup.cleanupErrors))
 	' "$file"
 done
+
+cat "$MANIFEST"

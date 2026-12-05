@@ -1,0 +1,52 @@
+{
+  "runId": "v5-cleanup",
+  "subject": {
+    "entryHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
+    "sourceHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
+    "build": {
+      "extensionVersion": "4.1.26",
+      "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+      "sdkBuildSha256": "12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff"
+    }
+  },
+  "instance": {
+    "sessionId": "SESSION-VERIFY-v5-cleanup",
+    "taskId": "TASK-VERIFY-v5-cleanup",
+    "jobId": "cmd_mxa8zlwvwei88ffb"
+  },
+  "command": {
+    "terminalState": "exited",
+    "exitCode": 0,
+    "stdout": "",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/workspace/pilot-artifact.txt",
+    "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+  },
+  "twl": {
+    "verdict": "verified",
+    "itemId": "pilot-artifact",
+    "ledgerRevision": 5,
+    "itemState": "verified",
+    "durable": {
+      "available": true,
+      "revision": 5,
+      "itemState": "verified",
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/twl-durable-snapshot.json",
+      "snapshotSha256": "f80af6b98a75aa9f343d9ca3ab26781d4f985a50f7dbe2a00f9d620d0a947f5d"
+    }
+  },
+  "incident": {
+    "classification": "missing",
+    "reason": "No retained incident is available for this task."
+  },
+  "cleanup": {
+    "runOwnedRootRemoved": true,
+    "evidenceRetained": true,
+    "environmentRestored": true,
+    "cleanupErrors": []
+  },
+  "timings": {
+    "driveMs": 78,
+    "evidenceMs": 0,
+    "cleanupMs": 1
+  }
+}
