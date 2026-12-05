@@ -213,7 +213,7 @@ rather than restated by hand (`committedSubject` in
 | --- | --- |
 | Correction commit (`correctionCommit`, the binding of record) | `13c2e52318b507a287f222966d8dea3a22d55d59` |
 | Corrected source | `apps/vscode/src/sdk/incident-evidence-inventory.ts`, `apps/vscode/src/sdk/incident-evidence-mbt-facts.ts` |
-| Delivery head (observed at qualification time) | `e007d7c89` (`MC-01A: bind the qualification to the correction commit and snapshot the tree state`) |
+| Delivery head (observed at qualification time) | `60b57fa64` (`MC-01A: record the W4 delivery — committed subject, evidence audit and the packaging prohibition`) |
 | Working tree at qualification | clean |
 
 `correctionCommit` is the binding of record because it is the last commit

@@ -303,10 +303,10 @@
       "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts"
     ],
     "correctionCommit": "13c2e52318b507a287f222966d8dea3a22d55d59",
-    "head": "e1395a5df7244336483723e44428ecd85f6c3741",
-    "shortHead": "e1395a5df",
+    "head": "60b57fa64ddf7e806aecfe7bf34d85a23dd4e571",
+    "shortHead": "60b57fa64",
     "why": "the qualification is bound to the commit that carries the corrected export boundary, resolved from git",
-    "workingTree": "dirty"
+    "workingTree": "clean"
   },
   "failed": 0,
   "observedIncidentSourceHead": "6cac6db7567994a63369004fbc9666b1009131a3",
