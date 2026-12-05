@@ -127,3 +127,55 @@ installed-extension layout** and verifying the installed bundle identity from th
 staged bytes, not by a GUI-driven install into the operator's running instance.
 
 ---
+
+## W1 — Capture readiness (model-behavior-trace configuration authority)
+
+### The configuration authority
+
+| Fact | Where it lives | Value / behaviour |
+|---|---|---|
+| Persisted operator override | `apps/vscode/src/sdk/model-behavior-trace-runtime.ts` (`WORKSPACE_STATE_KEY`) | workspace-state key `modelBehaviorTraceEnabled`, THREE-state (`undefined` = never toggled, `true` = explicit ON, `false` = explicit OFF) |
+| Profile default | `apps/vscode/src/sdk/dogfood-runtime-profile.ts` | `CLINEMM_RUNTIME_PROFILE === "dogfood"` (exact match, fail-closed) ⇒ dogfood; anything else ⇒ public |
+| Resolution authority | `resolveEffectiveModelBehaviorTraceEnabled()` in `model-behavior-trace-runtime.ts` | explicit workspace override **>** dogfood profile default (ON) **>** public profile default (OFF) |
+| Activation seam | `apps/vscode/src/extension.ts` (`syncModelBehaviorTraceEnabled(context, { isDogfood: isDogfoodRuntime(process.env) })`) | the effective state is pushed into the live recorder **at activation**, before `SdkController` construction and therefore before the first model request |
+| Explicit opt-in mechanism | command `cline.debug.toggleModelBehaviorTrace` (`apps/vscode/src/registry.ts`) → `toggleModelBehaviorTraceWorkspaceEnabled()` | flips the EFFECTIVE state and persists the explicit choice; the persisted override always beats the profile default |
+| Recorder | `apps/vscode/src/sdk/model-behavior-trace-runtime.ts` (single centralized `ModelBehaviorTraceRecorder`) | consulted at OBSERVATION time, so a toggle affects an already-running session for subsequent events without a reload |
+
+**No new opt-in was introduced, and no unrelated diagnostic was enabled.**
+
+### Effective enabled state (operator profile)
+
+| Fact | Value |
+|---|---|
+| Runtime profile of the live operator instances | `CLINEMM_RUNTIME_PROFILE=dogfood` (observed in the process environment of the running VSCodium extension hosts) |
+| Persisted `modelBehaviorTraceEnabled` override | **absent** — `select count(*) from ItemTable where key='modelBehaviorTraceEnabled'` → `0` in BOTH operator workspace-state databases (`~/.vscodium-clinemm2/...`, `~/.vscodium-clinemm3/...`) |
+| **Effective enabled state** | **ON (armed)** — no explicit override ⇒ falls through to the dogfood profile default ⇒ recorder armed at activation |
+| Instrumentation active before the relevant execution begins | **Yes** — arming happens in `activate()` (`extension.ts`), strictly before `SdkController` construction and therefore before any model request; the abort-origin channel (`onRunAbortRequested`) and the run-terminal channel (`onRunTerminated`) are installed on the same sink |
+
+### Recorder retention capacity
+
+| Capacity | Value | Source |
+|---|---|---|
+| Ring record cap | `8 192` records | `MODEL_BEHAVIOR_TRACE_MAX_RECORDS` (`sdk/packages/shared/src/runtime/model-behavior-trace.ts`) |
+| Ring byte cap | `4 MiB` (`4 * 1024 * 1024`) retained payload across the ring | `MODEL_BEHAVIOR_TRACE_MAX_BYTES` |
+| Abort-cause snapshots retained | `8` (oldest-first eviction) | `SDK_ABORT_CAUSE_MAX_SNAPSHOTS` |
+| Events per abort-cause snapshot | `64` (terminal events never evicted) | `SDK_ABORT_CAUSE_MAX_EVENTS_PER_SNAPSHOT` |
+| Bytes per abort-cause snapshot | `256 KiB` | `SDK_ABORT_CAUSE_MAX_SNAPSHOT_BYTES` |
+
+### Incident-export availability
+
+| Mechanism | Command / entry point | Availability |
+|---|---|---|
+| Completion-incident bundle dump | `cline.debug.dumpCompletionIncidentBundle` (`apps/vscode/src/registry.ts` → `completion-incident-bundle-runtime.ts`) | available |
+| Automatic incident export | `buildAutomaticIncidentExportBundle()` + `writeAutomaticIncidentZip()` (`apps/vscode/src/sdk/automatic-incident-export.ts`), archive cap `MAX_EXPORT_ARCHIVE_BYTES = 8 MiB` | available |
+| Model-behavior-trace dump | `cline.debug.dumpModelBehaviorTrace` → `<globalStorageUri>/model-behavior-trace.jsonl` (unconditional; never clears the evidence) | available |
+| Operator palette | `ClineMM: Open Diagnostics` (`cline.openDiagnostics`) | available |
+
+The abort-origin fact travels on the EXISTING recorder stream: the runtime emits
+`run_abort_requested` with `payload.abortOrigin` at the abort seam, the recorder
+carries it, and the incident-export boundary projects it through the CLOSED
+`abortOrigin` vocabulary in `apps/vscode/src/sdk/incident-evidence-mbt-facts.ts`
+(ABOC01). The terminal-path vocabulary (`terminalPath`) and the run-terminal
+`status` travel on the same boundary.
+
+---
