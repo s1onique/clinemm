@@ -240,6 +240,8 @@ export interface QualificationGateResult {
 	readonly id: string
 	readonly mandatory: boolean
 	readonly exitCode: number
+	/** The tail of the gate's own output, so a failing gate is diagnosable. */
+	readonly outputTail: string
 }
 
 export interface QualificationRunResult {
@@ -272,6 +274,7 @@ export function runQualificationGates(
 	const results: QualificationGateResult[] = []
 	for (const gate of gates) {
 		let exitCode: number
+		let output = ""
 		try {
 			const outcome = spawnSync(gate.command, [...gate.args], {
 				cwd: gate.cwd ?? options.cwd,
@@ -279,10 +282,19 @@ export function runQualificationGates(
 			})
 			exitCode = typeof outcome.status === "number" ? outcome.status : 1
 			if (outcome.error) exitCode = exitCode === 0 ? 1 : exitCode
-		} catch {
+			// The gate's OWN output is retained: a failing gate must be diagnosable from
+			// the manifest alone, without re-running it.
+			output = `${outcome.stdout ?? ""}${outcome.stderr ?? ""}`
+		} catch (error) {
 			exitCode = 1
+			output = error instanceof Error ? error.message : String(error)
 		}
-		results.push({ id: gate.id, mandatory: gate.mandatory, exitCode })
+		results.push({
+			id: gate.id,
+			mandatory: gate.mandatory,
+			exitCode,
+			outputTail: output.slice(-4000),
+		})
 	}
 
 	const failedMandatory = results.some((gate) => gate.mandatory && gate.exitCode !== 0)

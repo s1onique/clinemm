@@ -1,0 +1,90 @@
+{
+  "invocationId": "j4c-invocation",
+  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation",
+  "runId": "j4-no-running",
+  "sessionId": "SESSION-AV2-j4c-invocation",
+  "taskId": "TASK-AV2-j4c-invocation",
+  "toolCalls": [
+    {
+      "toolCallId": "c-twl-inspect",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-propose",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-twl-select",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-run-commands",
+      "toolName": "run_commands",
+      "jobId": "cmd_mxac432izexvh9pa",
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    },
+    {
+      "toolCallId": "c-command-status",
+      "toolName": "command_status",
+      "jobId": null,
+      "observedJobId": "cmd_mxac432izexvh9pa",
+      "terminalState": "exited",
+      "exitCode": 0
+    },
+    {
+      "toolCallId": "c-twl-verify",
+      "toolName": "task_work_ledger",
+      "jobId": null,
+      "observedJobId": null,
+      "terminalState": null,
+      "exitCode": null
+    }
+  ],
+  "command": {
+    "jobId": "cmd_mxac432izexvh9pa",
+    "initialState": "running",
+    "terminalState": "exited",
+    "exitCode": 0,
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation/connected-artifact.txt",
+    "artifactSha256": "b9ba100851cc941bbc0c59806c63c0ec6f3084fd7c53ebbf1855cb2b9725c07c",
+    "marker": "AV2-j4c-invocation"
+  },
+  "twl": {
+    "itemId": "av2-connected-artifact",
+    "verdict": "verified",
+    "itemState": "verified",
+    "committedRevision": 5,
+    "receiptCount": 1,
+    "durable": {
+      "available": true,
+      "revision": 5,
+      "itemState": "verified",
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation/twl-durable-snapshot.json",
+      "snapshotSha256": "9f6aa0169726c58fd61463da99699dc86c472eb2105783189ecd0b5ecf609c6d"
+    }
+  },
+  "application": {
+    "runtimeStatus": "completed",
+    "finishReason": "completed",
+    "completionHeld": true,
+    "completionHold": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition."
+  },
+  "timings": {
+    "driveMs": 666,
+    "cleanupMs": 0
+  }
+}

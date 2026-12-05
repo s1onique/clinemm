@@ -1,0 +1,491 @@
+{
+  "subjectCheckout": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+  "evidenceDir": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification",
+  "manifestPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/qualification-manifest.json",
+  "gates": [
+    {
+      "id": "feature-map-consistency",
+      "mandatory": true,
+      "exitCode": 0
+    },
+    {
+      "id": "verify-clinemm-suite",
+      "mandatory": true,
+      "exitCode": 0
+    },
+    {
+      "id": "connected-journey-witnesses",
+      "mandatory": true,
+      "exitCode": 0
+    },
+    {
+      "id": "authority-preflight-witnesses",
+      "mandatory": true,
+      "exitCode": 0
+    },
+    {
+      "id": "connected-production-bridge-witnesses",
+      "mandatory": true,
+      "exitCode": 0
+    },
+    {
+      "id": "typescript-typecheck",
+      "mandatory": true,
+      "exitCode": 0
+    }
+  ],
+  "failedMandatory": false,
+  "exitCode": 0,
+  "evidence": [
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-a/twl-durable-snapshot.json",
+      "bytes": 2715,
+      "sha256": "517d54a076e15f27189c1bd3294842a49addc362d41f30e34df8c282071e8f17"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-a/connected-artifact.txt",
+      "bytes": 56,
+      "sha256": "efd0afbe119ca32d787bbc9012887d8eade0804f05e4908fc9d08b1549ece8a7"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-a/connected.j3-invocation-a.evidence.json",
+      "bytes": 3332,
+      "sha256": "d328e06ea61e14427326d52c21787a1e63ecf57365d74ecbf9e06cbdc36b5b89"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3b-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "62e8c42df0a68bb44c8667283a3ac71f3d5fa0bcc947a283c182217498d767c8"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3b-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "fa94614cc480836887198331b45e8a48e47c8fadc73ba6c440e9dd7a7cb016ee"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3b-invocation/connected.j3b-invocation.evidence.json",
+      "bytes": 3325,
+      "sha256": "7fea935414d2569a4db58b02203c5d87c3f957ab5c8dfba73e6ab2ef294291bc"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j1-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "510df7d657cf50cf687c53dfac4d16d6de9aa089efbb511e766940a07cb37252"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j1-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "9ee41cc52748f6ccfa96a64120949d64f940fbe26ac7acc8706370def06fa1aa"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j1-invocation/connected.j1-invocation.evidence.json",
+      "bytes": 3321,
+      "sha256": "dceda49a7a397c88f24b8aad9efc51fa4f13bf2eae93cbcdc3c4096165e813e2"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6b-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "4af05832418020e2b9fc1346944de0cb5cafaa084161db268e3e2fe9781f5b88"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6b-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "c40e2c1e127fcdebe1fe5689c5ebabcb243090879273fdb0c497833cad60b1d5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6b-invocation/connected.j6b-invocation.evidence.json",
+      "bytes": 3328,
+      "sha256": "580a9e2872cb3faf6bbd8c2ea867fb3a51c77dd9381fcbd889eaaf5cc91fe2fb"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ntz9UC/twl-durable-snapshot.json",
+      "bytes": 2401,
+      "sha256": "32108275e8f750c3a2b6ee11197fdb1abf0833b432ccadc2b50cbf578a51fd8a"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ntz9UC/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ntz9UC/v5-cleanup.f8a80ba0-12d9-4fa8-9bc7-468189d6b1ba.evidence.json",
+      "bytes": 2063,
+      "sha256": "f7695c6d573955abb834a064773c29f4e118e6bd7bcfd01df2dafd4fcf74a3e4"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "7c05e6e1827188da5711eab9b83258716392b6120477fda342f8702a9bcfc163"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "b4fd737c7bafa59a4cb3bb0042ac6fa1878d8841146dafc5688ad2e9f454bd0a"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4-invocation/connected.j4-invocation.evidence.json",
+      "bytes": 3320,
+      "sha256": "4357661968aa64f943c6cb7a9ed5bba430cc22e9dd5b7b1c2cb592cc65ec1e0f"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-g2rigL/twl-durable-snapshot.json",
+      "bytes": 2398,
+      "sha256": "ead2aeae2086140a7a4ee8e93bf9bd88b35bcafdf9abc99b60205b7dfff82ed1"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-g2rigL/v6-second.78ce7501-55fd-47b2-889d-c94cbcbd5fca.evidence.json",
+      "bytes": 2060,
+      "sha256": "426eca290e1ded76f2d16d878c4e1ba5d2ce3fa2de147e191afbf8607eb5a23c"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-g2rigL/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "04d8f97ba1fdaf8dad56c4108d098c9484bb888238342d8cd36013637d7250a3"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "b9ba100851cc941bbc0c59806c63c0ec6f3084fd7c53ebbf1855cb2b9725c07c"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4c-invocation/connected.j4c-invocation.evidence.json",
+      "bytes": 3330,
+      "sha256": "a2718da20388b114062ef98a0495d61d312a594a26f355a32dae0c9e1d399486"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-1WjiE6/twl-durable-snapshot.json",
+      "bytes": 2419,
+      "sha256": "11534a8bff058b44d77d3f091e6ce8089d804e2fb4d27db1d2006e59e0ee4175"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-1WjiE6/v4-contradiction.7d3d4fae-03c0-4191-b662-790f528dd096.evidence.json",
+      "bytes": 2082,
+      "sha256": "64333fc7a245ad92e2749303635d5dfbfce36913b29897146dccd4cf6bc01c40"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-1WjiE6/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-75KJQD/twl-durable-snapshot.json",
+      "bytes": 2395,
+      "sha256": "a11aa76aa80284e160e7faa38777f65085fc21f3833d2c7b3212c9976ed723ec"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-75KJQD/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-75KJQD/v6-first.5167305c-9fa6-40ea-8180-f4bd1bf52422.evidence.json",
+      "bytes": 2057,
+      "sha256": "2c09b3879bc50d41ddc6b60808a1c9c6a10d98f862eca4165ab4bedcf245915b"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-b/connected.j7-invocation-b.evidence.json",
+      "bytes": 3333,
+      "sha256": "4c3e4e91963ca461aac1f90311271a8bfd8795e9ad248a5924a03f7256268aca"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-b/twl-durable-snapshot.json",
+      "bytes": 2715,
+      "sha256": "936809a2af4810a3380e23c6cc1208c7472c93474187d1c885b8ce8b5d96c95d"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-b/connected-artifact.txt",
+      "bytes": 56,
+      "sha256": "57bf9bdeec3b9812e4384d9bcdea2448e599cb35b8be4f97ffaeed26e73584a8"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5b-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "6695e7a79204215741f213a371fdd57227c23b271f983a912c85dc20a15e04a7"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5b-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "6662afb857903c9b0806ea1c12a1c47816c88d1aa222b6f57d409f8ff1b8dbbc"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5b-invocation/connected.j5b-invocation.evidence.json",
+      "bytes": 3330,
+      "sha256": "9f34f649a98fa3068530de4c43bb790293f451b07fd732a0459f613af00ecede"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-7nK9IO/twl-durable-snapshot.json",
+      "bytes": 2401,
+      "sha256": "fcfefce50b302c81ee601ce236d58a83afa86dfe1ca3e8a8ec7456acacdf3427"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-7nK9IO/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-7nK9IO/v3-missing.0e8c8ab0-705f-41ff-9324-7a513907673d.evidence.json",
+      "bytes": 2063,
+      "sha256": "c5eec14aa941af7d1f9d10e9dd18e9bfbefe8098994acb0349ae6666b4503b01"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-P2kmZP/twl-durable-snapshot.json",
+      "bytes": 2401,
+      "sha256": "61e677171aa43b4adf006fbd81650b4e2e98f9e8b03343ca62b716f2764cb3d8"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-P2kmZP/v3-missing.6d32937c-716a-4ea7-b6a2-9e49809fc77d.evidence.json",
+      "bytes": 2063,
+      "sha256": "c73f479b75f7472a82533a22880e8bbe2b883df693fbaffe56706dc9ee9d3366"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-P2kmZP/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6-invocation/connected.j6-invocation.evidence.json",
+      "bytes": 3320,
+      "sha256": "dcdcf0c530b62bd94bf1e608ece5bcd8fa71c44ebf72042c6641bbdd61c1b91d"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "5cd2742d661ba2679d43284a8b79832a1721752fcfeb07be294639c82f9e0008"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j6-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "1574621483727fd834750b415566aae635652e6768b8b2cdee629a8d3ba7b291"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-9MFHCD/twl-durable-snapshot.json",
+      "bytes": 2419,
+      "sha256": "7caba3fa6710a116b616c7c3e6410b83e3348d5ef18fd7e374c2e4675588c34c"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-9MFHCD/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-9MFHCD/v4-contradiction.c4c8e98f-cfbf-4b2c-8cc2-76f541c2737a.evidence.json",
+      "bytes": 2081,
+      "sha256": "2e99ba38c2a783ac222bb3e23e899184d93678a0d493963b25723f23a5195274"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-gRwwwe/twl-durable-snapshot.json",
+      "bytes": 2404,
+      "sha256": "d90270bb12f46eb3dc8a8273be0502b186714beaffd7562ca328fc7b991cb1bb"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-gRwwwe/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-gRwwwe/v2-identity.4551bdac-9442-4d29-80e8-1b83ca146f28.evidence.json",
+      "bytes": 2067,
+      "sha256": "25302c97de24631f0a0cd4cc0a2ee54f815f73c6fecc49ffe098c1c3d0236197"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ssDQAN/twl-durable-snapshot.json",
+      "bytes": 2404,
+      "sha256": "8afe62f5dfad756691a00b267d9dccc0d120997a238de37b4933e4e8c8a00321"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ssDQAN/v1-positive.3b37b01b-8cd8-40a2-8c82-99dc196712f8.evidence.json",
+      "bytes": 2067,
+      "sha256": "60840a9df7e875afde39eb6f06f7fd53fcd4c4820786297b29f8d0f56d90e078"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-ssDQAN/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-fpwMVs/twl-durable-snapshot.json",
+      "bytes": 2398,
+      "sha256": "7424ec6bba2ee9c797565c2ce8aab809079b8f6486d6799b2daf228a94ced5c0"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-fpwMVs/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-fpwMVs/v6-second.574000d6-35f9-422d-9508-b065d4e6befe.evidence.json",
+      "bytes": 2060,
+      "sha256": "b6975ba5212ff361e3ffa5666c0eff40bcf1faa0832bd690c7de4231c75481d3"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-oyECmz/v2-identity.b3ccf788-fc6b-4c27-8739-3f64d6ebda75.evidence.json",
+      "bytes": 2067,
+      "sha256": "d42e059ec9bb593463bf532d14a27098a466fa159efc342d2f603ffeff95b41e"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-oyECmz/twl-durable-snapshot.json",
+      "bytes": 2404,
+      "sha256": "4c6be5de65f537902c838f6d4f2b2fc108b61f4242db68198443bf6929b1b4a3"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-oyECmz/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "5216848abb7c589b1449fbdf2869f9693595f373039f0eb55e7b9843a15c8527"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "e35a017fef0fac9ec99daaf46f76b4a0d95fdd3ae825baadf25b1ef7f6d89be5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j5-invocation/connected.j5-invocation.evidence.json",
+      "bytes": 3322,
+      "sha256": "fa854f302832d2f6f33e48aa58fe55f877d9a5de6882b22306861ca3b3aa2254"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-AbWYrV/twl-durable-snapshot.json",
+      "bytes": 2401,
+      "sha256": "ed0335196c4ae5d717a401f76915de3670d2a6b0d86d507ff70d1c676d8a4169"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-AbWYrV/v5-cleanup.5f254feb-6a20-4fd5-bbe1-6d6d99505df1.evidence.json",
+      "bytes": 2064,
+      "sha256": "69c63be9e47074bb0b6572faa3a1d6ecafb80833f3f5ce917b5cd67e9b832297"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-AbWYrV/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-b/twl-durable-snapshot.json",
+      "bytes": 2715,
+      "sha256": "cde073102bd8b14c7f65b1b592a82d7fd6004e3966d64404063d949e5b7c0a14"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-b/connected-artifact.txt",
+      "bytes": 56,
+      "sha256": "bfe9b49c74c27c3ba95c7e0615c096e75bb0e3b524a2177198959db12ce03c20"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j3-invocation-b/connected.j3-invocation-b.evidence.json",
+      "bytes": 3333,
+      "sha256": "c1306c97df0e2a0224b508947d5aacb11d504c83893c788c658f8d0731ce851b"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j8-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "af3dc510525140d8c742a93b43306a320a717fcc6c0533662f051b87adddf721"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j8-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "8900d774a7dfb203b16109fa7b791f5d5dd5d6621c2f7e320d7b0118ac224d88"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j8-invocation/connected.j8-invocation.evidence.json",
+      "bytes": 3320,
+      "sha256": "b37c283addabe01253b16afda415503a0ed88753375f06a8dafb016991935f5f"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-F0Lbzy/twl-durable-snapshot.json",
+      "bytes": 2404,
+      "sha256": "9d9401257b0fcecb0b27a1f170d17fe7502cf6ae1293aef546e62858f2cdbb53"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-F0Lbzy/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-F0Lbzy/v1-positive.7b22eb7b-4a93-42d1-8e9f-0cc70c8a5111.evidence.json",
+      "bytes": 2067,
+      "sha256": "730f9c045ee739f8e67e8993081092dec3aabc699439296bf74988930fffb342"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2b-invocation/connected.j2b-invocation.evidence.json",
+      "bytes": 3335,
+      "sha256": "308ce4a7223186d8a0b15e5c6f992f230655c034755db534ca145b50fbc8058e"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2b-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "e8f37d964c01be4bf290422c7ad6d74d551c611248ee2eed13c81355364c4cac"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2b-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "d84116719811c1768f463916ff0b987656046978c8bcb20f4e91baf22880e0aa"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-xKkKmr/twl-durable-snapshot.json",
+      "bytes": 2395,
+      "sha256": "3e2aa4f19b4dcb572332e5a6b203b111a1c4ce0e1c747eab703fa8d7aef5d6ad"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-xKkKmr/workspace/pilot-artifact.txt",
+      "bytes": 37,
+      "sha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-xKkKmr/v6-first.87c8eb37-a760-462d-9288-c165b1236456.evidence.json",
+      "bytes": 2057,
+      "sha256": "fb14df9ffcab2f6e458d1faf10c169c04db279c8a77e34cc23b3de6fb23d7891"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-a/twl-durable-snapshot.json",
+      "bytes": 2715,
+      "sha256": "a8e0478ee6d0d99d32501d2a3135a1fe23f158ffa23ed36eeba6c09dc31fd3c5"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-a/connected-artifact.txt",
+      "bytes": 56,
+      "sha256": "b7c0e486dfd33956c2ada51db7dd37bdf289c0b4acbbada9f4ef94cf5d3a1e69"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-a/connected.j7-invocation-a.evidence.json",
+      "bytes": 3332,
+      "sha256": "e6671c47325ed298eb53688244531f2eca1d6f46a77dddc0a60bf5ad32856f2f"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4b-invocation/twl-durable-snapshot.json",
+      "bytes": 2703,
+      "sha256": "d71dbcdfbffb9ec6e1cdab73ebe21e721ccd8464e828125bfce52c4ae2857d30"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4b-invocation/connected-artifact.txt",
+      "bytes": 54,
+      "sha256": "d18e181b8be02adafb4b0c5d731a4830792a25b2eb4fcba1854abee36d9cf94a"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4b-invocation/connected.j4b-invocation.evidence.json",
+      "bytes": 3333,
+      "sha256": "a80f2683c2ef842938268cafcd06cb9a441bef69a3b830f30504a51a320e2fa2"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2-invocation/connected.j2-invocation.evidence.json",
+      "bytes": 3324,
+      "sha256": "78043a5a7f92a9b7ffbd7d56374517fefe7a079756ddd6b9fa6d1939b3ea18b2"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2-invocation/twl-durable-snapshot.json",
+      "bytes": 2691,
+      "sha256": "4dbe7ff091329aac610d45031039d0603603c053937eed36f98424df883197bb"
+    },
+    {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j2-invocation/connected-artifact.txt",
+      "bytes": 52,
+      "sha256": "1700f89828254d6383b34744c3c0f421ca95186b0dbc4f0ac20782ae244b5eeb"
+    }
+  ]
+}
