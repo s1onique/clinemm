@@ -609,5 +609,13 @@ describe("W7 — the controlled deterministic comparison", () => {
 		// The round saving is real and reported, not asserted to a target.
 		const saving = (armA.chargedRounds - armB.chargedRounds) / armA.chargedRounds
 		expect(saving).toBeGreaterThan(0)
+
+		// The MEASURED comparison is reported, so the numbers are observable
+		// rather than only asserted.
+		console.log(
+			`[TWL PSR01] W7 comparison — Arm A (legacy): chargedRounds=${armA.chargedRounds} renewals=${armA.renewals} refusals=${armA.refusals} state=${armA.itemState} | ` +
+				`Arm B (policy): chargedRounds=${armB.chargedRounds} renewals=${armB.renewals} refusals=${armB.refusals} state=${armB.itemState} | ` +
+				`round_saving=${(saving * 100).toFixed(1)}%`,
+		)
 	})
 })
