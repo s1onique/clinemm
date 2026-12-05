@@ -1,8 +1,8 @@
 {
   "runId": "v1-positive",
   "subject": {
-    "entryHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
-    "sourceHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
+    "entryHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
+    "sourceHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
     "build": {
       "extensionVersion": "4.1.26",
       "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
@@ -12,13 +12,13 @@
   "instance": {
     "sessionId": "SESSION-VERIFY-v1-positive",
     "taskId": "TASK-VERIFY-v1-positive",
-    "jobId": "cmd_mxa8zlblqp3w891b"
+    "jobId": "cmd_mxa90pp5gc4m7a8n"
   },
   "command": {
     "terminalState": "exited",
     "exitCode": 0,
     "stdout": "",
-    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/workspace/pilot-artifact.txt",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/workspace/pilot-artifact.txt",
     "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
   },
   "twl": {
@@ -30,8 +30,8 @@
       "available": true,
       "revision": 5,
       "itemState": "verified",
-      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/twl-durable-snapshot.json",
-      "snapshotSha256": "6740cc3917723ad4a1e62980b61b0f72efc715cdc15ac412ee6148d5eafeafbf"
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/twl-durable-snapshot.json",
+      "snapshotSha256": "6c6c1791823319bd4342b6a4529018a565738307565f2aa5924f7f5cbef95a95"
     }
   },
   "incident": {
@@ -45,8 +45,8 @@
     "cleanupErrors": []
   },
   "timings": {
-    "driveMs": 165,
+    "driveMs": 213,
     "evidenceMs": 0,
-    "cleanupMs": 2
+    "cleanupMs": 1
   }
 }

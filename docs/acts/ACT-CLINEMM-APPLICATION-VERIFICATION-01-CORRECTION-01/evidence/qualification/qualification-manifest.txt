@@ -1,15 +1,14 @@
-/tmp/clinemm-subject/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/scripts/qualify.sh: line 32: /dev/fd/63: Operation not permitted
 # Qualification manifest
-generated_at_utc=2026-12-05T10:06:13Z
+generated_at_utc=2026-12-05T10:07:05Z
 subject_checkout=/tmp/clinemm-subject
 evidence_dir=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification
-run_tmpdir=/tmp/clinemm-qualify-tmp-0lLynh
+run_tmpdir=/tmp/clinemm-qualify-tmp-oGIJsA
 
 ## 1. Subject identity
-SUBJECT_HEAD=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-TREE=a8b9c26f83651168ae9dc69d989f6aa9deda6d5a
+SUBJECT_HEAD=94c8494525887100ce8d9a6cdf9597c320686b4a
+TREE=876fe36310c9d029ef60342d4aebbe552b91f821
 BRANCH=HEAD
-describe=act/clinemm-main-integration-closure-protocol-v1-dogfood01-3574-g2d7b41aa0
+describe=act/clinemm-main-integration-closure-protocol-v1-dogfood01-3575-g94c849452
 
 ## 2. Tracked cleanliness (pre-run)
 tracked_dirty_count=0
@@ -29,7 +28,7 @@ verify-clinemm feature-map consistency: OK (3 features, 3 ids)
 exit=0
 
 command=cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts
-(node:17713) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:25223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.verify-clinemm.ts:26:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -38,9 +37,9 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /private/tmp/clinemm-subject/apps/vscode
 
-(node:17780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:25307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:25306) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts > ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier witnesses > V1 — a valid run through the real production seam satisfies the assertions
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
@@ -75,14 +74,15 @@ Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize 
 stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts > ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier witnesses > V6 — a second invocation runs the same recipe from the documented preconditions
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
-stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts > ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier witnesses > V6 — a second invocation runs the same recipe from the documented preconditions
-Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
-
 stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts > W4 — C3: foreign or unavailable subject identity > C3.1 a FOREIGN source head is rejected
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts (6 tests) 1355ms
-     ✓ V6 — a second invocation runs the same recipe from the documented preconditions  414ms
+stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts > ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier witnesses > V6 — a second invocation runs the same recipe from the documented preconditions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts (6 tests) 1439ms
+     ✓ V1 — a valid run through the real production seam satisfies the assertions  360ms
+     ✓ V6 — a second invocation runs the same recipe from the documented preconditions  362ms
 stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts > W4 — C3: foreign or unavailable subject identity > C3.2 an UNKNOWN extension version is rejected
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
@@ -131,128 +131,51 @@ Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize 
 stderr | src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts > W4 — C9: the incident failure classifications remain truthful > C9.4 the real run reports the production reason and the declared classification
 Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
 
- ✓ src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts (22 tests) 4864ms
-     ✓ C7.1 two invocations with the SAME run id into the same destination both survive intact  496ms
-     ✓ C7.2 two invocations with DIFFERENT run ids do not collide on the produced artifact  443ms
-     ✓ C8.1 a foreign, internally consistent record is rejected by another run's expectations  510ms
+ ✓ src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts (22 tests) 5056ms
+     ✓ C1.1 a VERIFIED verdict with an UNVERIFIED item state is rejected  360ms
+     ✓ C7.1 two invocations with the SAME run id into the same destination both survive intact  342ms
+     ✓ C7.2 two invocations with DIFFERENT run ids do not collide on the produced artifact  499ms
+     ✓ C8.1 a foreign, internally consistent record is rejected by another run's expectations  671ms
 
  Test Files  2 passed (2)
       Tests  28 passed (28)
-   Start at  13:06:15
-   Duration  15.63s (transform 12.33s, setup 0ms, import 20.74s, tests 6.22s, environment 2ms)
+   Start at  13:07:07
+   Duration  15.92s (transform 12.32s, setup 0ms, import 21.07s, tests 6.49s, environment 0ms)
 
 exit=0
 
 ## 5. Immutable per-run evidence paths
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/qualification-manifest.txt bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-5ahmTr/twl-durable-snapshot.json bytes=2437 sha256=8cd69f55ea52040705fc63ae44b38f707da28001149d9612391e3b22b05837fe
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-5ahmTr/v6-first.evidence.json bytes=1816 sha256=976dfc3c281eed55151a8e79ca38db10c9b53bb4d3cd37358595d638fa047df1
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-5ahmTr/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-AMtsWh/twl-durable-snapshot.json bytes=2440 sha256=1a50d8582d6b9b4ee50ec8438af3fd7a40f6ee72e6998169b6d4cb468737f2fd
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-AMtsWh/v6-second.evidence.json bytes=1819 sha256=cf23d3d4934f9084cbe0170c5341e13eb7334d41f3412aae08c15d7a096767d4
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-AMtsWh/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-N5tD8m/twl-durable-snapshot.json bytes=2446 sha256=5f969af2763ea9c2f3f20f4d0d0cd768d8101a830dd9a5197c55300136ec2151
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-N5tD8m/v2-identity.evidence.json bytes=1825 sha256=2056fede0c57f2bf2655bf3409280bf77a221e680f1b35b04e91991a8bea05c8
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-N5tD8m/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-gR5MLS/twl-durable-snapshot.json bytes=2443 sha256=3a3c08c1abb5d6ed9bccaea1b77a5b2d9b148e87fe6808af90c9849624b122a6
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-gR5MLS/v3-missing.evidence.json bytes=1821 sha256=e237e436e4a07b4521fe21220e3c895dfa62728e30b71432a6ef5434ad8f0d7e
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-gR5MLS/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/twl-durable-snapshot.json bytes=2461 sha256=7b4ceb8b5b45e38600cb8e85cc4617ea76d1d5546098bdd1355b1d927626d131
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/v4-contradiction.evidence.json bytes=1839 sha256=b2f92ce18f437dd9b5f6042b9c244562de452b3241f889746cfeae6303e3577f
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/twl-durable-snapshot.json bytes=2446 sha256=6740cc3917723ad4a1e62980b61b0f72efc715cdc15ac412ee6148d5eafeafbf
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/v1-positive.evidence.json bytes=1825 sha256=7bc04f85890d458b7320163dee9651e4aa2cb91adbfd05ff7ce291cc5319da83
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/twl-durable-snapshot.json bytes=2443 sha256=f80af6b98a75aa9f343d9ca3ab26781d4f985a50f7dbe2a00f9d620d0a947f5d
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/v5-cleanup.evidence.json bytes=1821 sha256=cc8c7d9df76f45f9b0782a8fce04e2a7eecd8b96f18013e04748142daff3de19
-evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/qualification-manifest.txt bytes=13840 sha256=1abb0dd9a15f9dcdc0c8cef76794946a120dc970412ad76fba10a9733071661b
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FAM70A/twl-durable-snapshot.json bytes=2443 sha256=d9014b72edee36fbded546c20f1220afef430dc4928f6ecfe4eaf4a27b1e09f1
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FAM70A/v5-cleanup.evidence.json bytes=1821 sha256=b2a3bef3f61cfd3ca7351df819f9ce6cb93c94524eeafd3380edc6f5003fa5b9
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FAM70A/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/twl-durable-snapshot.json bytes=2443 sha256=26b7a778992d9f349b4f309d4d5bcd69322dbcb8eff63888df95e2f3933b4c5a
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/v3-missing.evidence.json bytes=1821 sha256=3d667c08e1119119f0de7febfce1d9a0cdb9e889876fddc27e915ebdfeb8c337
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/twl-durable-snapshot.json bytes=2446 sha256=6c6c1791823319bd4342b6a4529018a565738307565f2aa5924f7f5cbef95a95
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/v1-positive.evidence.json bytes=1825 sha256=eaaf01c1fde8c68aaeba1fc2cb04f69a6a6752b460ea91923e9510a0b9da6e29
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-OdAqqq/twl-durable-snapshot.json bytes=2461 sha256=80d57102d1ee8cd32e792e7b2d49fb26c42aa57cfc9b194976b9c1ddeb13dab3
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-OdAqqq/v4-contradiction.evidence.json bytes=1839 sha256=71a43c20487f86343824f67626e1b374823d978f0d9b0b20711a41f3c31640b9
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-OdAqqq/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-R8eKWS/twl-durable-snapshot.json bytes=2437 sha256=30ecaa6b08e4933e060d3a02cf07bec19196036e4405d9dc9b9d6f78eebbbb20
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-R8eKWS/v6-first.evidence.json bytes=1815 sha256=a86896848cebc110cefbad068d31ea360f2ea8241b9616dc068b16c8faba6f9c
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-R8eKWS/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/twl-durable-snapshot.json bytes=2440 sha256=f49fd34ead14d80d8cfbae766e14661192d19462759eff037e7c5fa314ce07f7
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/v6-second.evidence.json bytes=1818 sha256=6a6ee480222ff64e063ac9a5aa8088648498afd700523e73ab3590d831b5e856
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-vnomdo/twl-durable-snapshot.json bytes=2446 sha256=518d01cc4efa0aa8e17b1668f75359dd93de3d6085e5b12ede821e31e73ee50b
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-vnomdo/v2-identity.evidence.json bytes=1824 sha256=9551d238fb1962724fba5c489bf5ef35b65dfb2cc3d075ab4894780ddb2af679
+evidence_file=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-vnomdo/workspace/pilot-artifact.txt bytes=37 sha256=de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5
 
 ## 6. Tracked cleanliness (post-run)
 tracked_dirty_count=0
 
 ## 7. Verifier verdicts recorded in the evidence records
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-5ahmTr/v6-first.evidence.json
-  runId=v6-first
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-AMtsWh/v6-second.evidence.json
-  runId=v6-second
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-N5tD8m/v2-identity.evidence.json
-  runId=v2-identity
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-gR5MLS/v3-missing.evidence.json
-  runId=v3-missing
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/v4-contradiction.evidence.json
-  runId=v4-contradiction
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-moedDr/v1-positive.evidence.json
-  runId=v1-positive
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  build.extensionVersion=4.1.26
-  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
-  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
-  command.terminalState=exited
-  twl.verdict=verified itemState=verified ledgerRevision=5
-  twl.durable.available=true durable.revision=5
-  incident.classification=missing
-  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
-  cleanup.cleanupErrors=[]
-record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-phrcFN/v5-cleanup.evidence.json
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FAM70A/v5-cleanup.evidence.json
   runId=v5-cleanup
-  subject.sourceHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
-  subject.entryHead=2d7b41aa06ac25a557d9aca9281f8175a490cbdd
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
   build.extensionVersion=4.1.26
   build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
   build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
@@ -262,3 +185,82 @@ record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/ac
   incident.classification=missing
   cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
   cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/v3-missing.evidence.json
+  runId=v3-missing
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-NEPRhu/v1-positive.evidence.json
+  runId=v1-positive
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-OdAqqq/v4-contradiction.evidence.json
+  runId=v4-contradiction
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-R8eKWS/v6-first.evidence.json
+  runId=v6-first
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/v6-second.evidence.json
+  runId=v6-second
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+record=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-vnomdo/v2-identity.evidence.json
+  runId=v2-identity
+  subject.sourceHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  subject.entryHead=94c8494525887100ce8d9a6cdf9597c320686b4a
+  build.extensionVersion=4.1.26
+  build.twlKernelSha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+  build.sdkBuildSha256=12316950088c996ab30c7f58b112c99514fed149a69074a88ffeb77721f563ff
+  command.terminalState=exited
+  twl.verdict=verified itemState=verified ledgerRevision=5
+  twl.durable.available=true durable.revision=5
+  incident.classification=missing
+  cleanup.runOwnedRootRemoved=true evidenceRetained=true environmentRestored=true
+  cleanup.cleanupErrors=[]
+cat: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/qualification-manifest.txt: input file is output file

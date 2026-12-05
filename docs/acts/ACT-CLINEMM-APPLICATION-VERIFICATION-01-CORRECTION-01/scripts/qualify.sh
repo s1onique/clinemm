@@ -30,7 +30,10 @@ export TMP="$RUN_TMPDIR"
 export TEMP="$RUN_TMPDIR"
 
 # The manifest is written DIRECTLY: a `tee` process substitution can be torn down before
-# it flushes, which truncates the canonical receipt to zero bytes.
+# it flushes, which truncates the canonical receipt to zero bytes. The original stdout is
+# kept on fd 3 so the receipt can be echoed at the end WITHOUT reading and writing the same
+# file at once (which the shell refuses).
+exec 3>&1
 exec > "$MANIFEST" 2>&1
 
 echo "# Qualification manifest"
@@ -115,4 +118,5 @@ find "$EVIDENCE_DIR" -name "*.evidence.json" | sort | while read -r file; do
 	' "$file"
 done
 
+exec 1>&3
 cat "$MANIFEST"

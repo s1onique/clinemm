@@ -1,8 +1,8 @@
 {
-  "runId": "v4-contradiction",
+  "runId": "v3-missing",
   "subject": {
-    "entryHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
-    "sourceHead": "2d7b41aa06ac25a557d9aca9281f8175a490cbdd",
+    "entryHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
+    "sourceHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
     "build": {
       "extensionVersion": "4.1.26",
       "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
@@ -10,15 +10,15 @@
     }
   },
   "instance": {
-    "sessionId": "SESSION-VERIFY-v4-contradiction",
-    "taskId": "TASK-VERIFY-v4-contradiction",
-    "jobId": "cmd_mxa8zlra6eln5frz"
+    "sessionId": "SESSION-VERIFY-v3-missing",
+    "taskId": "TASK-VERIFY-v3-missing",
+    "jobId": "cmd_mxa90q37q1jh1s4y"
   },
   "command": {
     "terminalState": "exited",
     "exitCode": 0,
     "stdout": "",
-    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/workspace/pilot-artifact.txt",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/workspace/pilot-artifact.txt",
     "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
   },
   "twl": {
@@ -30,8 +30,8 @@
       "available": true,
       "revision": 5,
       "itemState": "verified",
-      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-ho6yjz/twl-durable-snapshot.json",
-      "snapshotSha256": "7b4ceb8b5b45e38600cb8e85cc4617ea76d1d5546098bdd1355b1d927626d131"
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-FfZcfq/twl-durable-snapshot.json",
+      "snapshotSha256": "26b7a778992d9f349b4f309d4d5bcd69322dbcb8eff63888df95e2f3933b4c5a"
     }
   },
   "incident": {
@@ -45,8 +45,8 @@
     "cleanupErrors": []
   },
   "timings": {
-    "driveMs": 93,
+    "driveMs": 96,
     "evidenceMs": 0,
-    "cleanupMs": 1
+    "cleanupMs": 6
   }
 }
