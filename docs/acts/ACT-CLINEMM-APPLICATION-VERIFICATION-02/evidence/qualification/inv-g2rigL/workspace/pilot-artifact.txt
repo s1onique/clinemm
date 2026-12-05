@@ -1,3 +1,0 @@
-PILOT-ENTRY
-artifact body
-PILOT-EXIT

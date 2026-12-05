@@ -32,7 +32,7 @@
     {
       "toolCallId": "c-run-commands",
       "toolName": "run_commands",
-      "jobId": "cmd_mxac45o77g2x8t0e",
+      "jobId": "cmd_mxac6maeyybdtqq5",
       "observedJobId": null,
       "terminalState": null,
       "exitCode": null
@@ -41,7 +41,7 @@
       "toolCallId": "c-command-status",
       "toolName": "command_status",
       "jobId": null,
-      "observedJobId": "cmd_mxac45o77g2x8t0e",
+      "observedJobId": "cmd_mxac6maeyybdtqq5",
       "terminalState": "exited",
       "exitCode": 0
     },
@@ -55,7 +55,7 @@
     }
   ],
   "command": {
-    "jobId": "cmd_mxac45o77g2x8t0e",
+    "jobId": "cmd_mxac6maeyybdtqq5",
     "initialState": "running",
     "terminalState": "exited",
     "exitCode": 0,
@@ -74,7 +74,7 @@
       "revision": 5,
       "itemState": "verified",
       "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j7-invocation-a/twl-durable-snapshot.json",
-      "snapshotSha256": "d3f2a26f51d92a7758cdd7cc95739427ebe729aeb2a74d203b8873f7e4808fdc"
+      "snapshotSha256": "996781f91b19daa6cd1980c43d0b285c92f9cce847d505366442b2d8abbf0e87"
     }
   },
   "application": {
@@ -84,7 +84,7 @@
     "completionHold": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition."
   },
   "timings": {
-    "driveMs": 673,
+    "driveMs": 677,
     "cleanupMs": 0
   }
 }

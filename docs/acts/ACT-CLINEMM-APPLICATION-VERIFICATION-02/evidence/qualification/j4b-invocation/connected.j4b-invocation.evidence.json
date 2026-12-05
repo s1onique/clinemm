@@ -32,7 +32,7 @@
     {
       "toolCallId": "c-run-commands",
       "toolName": "run_commands",
-      "jobId": "cmd_mxac42jpxc7any5a",
+      "jobId": "cmd_mxac6j5bg6aqt25s",
       "observedJobId": null,
       "terminalState": null,
       "exitCode": null
@@ -41,7 +41,7 @@
       "toolCallId": "c-command-status",
       "toolName": "command_status",
       "jobId": null,
-      "observedJobId": "cmd_mxac42jpxc7any5a",
+      "observedJobId": "cmd_mxac6j5bg6aqt25s",
       "terminalState": "exited",
       "exitCode": 0
     },
@@ -55,7 +55,7 @@
     }
   ],
   "command": {
-    "jobId": "cmd_mxac42jpxc7any5a",
+    "jobId": "cmd_mxac6j5bg6aqt25s",
     "initialState": "running",
     "terminalState": "exited",
     "exitCode": 0,
@@ -74,7 +74,7 @@
       "revision": 5,
       "itemState": "verified",
       "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/j4b-invocation/twl-durable-snapshot.json",
-      "snapshotSha256": "4528d0198afb367b60d33a61e508a8726483e96a590f69624572e3e108c12734"
+      "snapshotSha256": "0654fd906a1701a119dc64ac52f3ba3865d525cf4da8b8c172e68d4e7b0bbf4a"
     }
   },
   "application": {

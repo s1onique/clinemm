@@ -93,25 +93,6 @@ const result = runQualificationGates(gates, {
 	cwd: subjectCheckout,
 })
 
-// The evidence inventory: every file with its byte size and SHA-256.
-const { createHash } = await import("node:crypto")
-const inventory: { path: string; bytes: number; sha256: string }[] = []
-const walk = (directory: string): void => {
-	for (const name of readdirSync(directory)) {
-		const absolute = join(directory, name)
-		if (statSync(absolute).isDirectory()) {
-			walk(absolute)
-			continue
-		}
-		inventory.push({
-			path: absolute,
-			bytes: statSync(absolute).size,
-			sha256: createHash("sha256").update(readFileSync(absolute)).digest("hex"),
-		})
-	}
-}
-if (existsSync(evidenceDir)) walk(evidenceDir)
-
 const manifest = {
 	subjectCheckout,
 	evidenceDir,
@@ -119,7 +100,6 @@ const manifest = {
 	gates: result.gates,
 	failedMandatory: result.gates.some((gate) => gate.mandatory && gate.exitCode !== 0),
 	exitCode: result.exitCode,
-	evidence: inventory,
 }
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8")
 console.log(
