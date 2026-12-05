@@ -1,8 +1,8 @@
 {
-  "runId": "v6-second",
+  "runId": "v6-first",
   "subject": {
-    "entryHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
-    "sourceHead": "94c8494525887100ce8d9a6cdf9597c320686b4a",
+    "entryHead": "90e6f298eb2bead234198863064be4af4b67c73b",
+    "sourceHead": "90e6f298eb2bead234198863064be4af4b67c73b",
     "build": {
       "extensionVersion": "4.1.26",
       "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
@@ -10,15 +10,15 @@
     }
   },
   "instance": {
-    "sessionId": "SESSION-VERIFY-v6-second",
-    "taskId": "TASK-VERIFY-v6-second",
-    "jobId": "cmd_mxa90qmjd2zcfpxl"
+    "sessionId": "SESSION-VERIFY-v6-first",
+    "taskId": "TASK-VERIFY-v6-first",
+    "jobId": "cmd_mxa926usdu8f75l0"
   },
   "command": {
     "terminalState": "exited",
     "exitCode": 0,
     "stdout": "",
-    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/workspace/pilot-artifact.txt",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-kM3oVI/workspace/pilot-artifact.txt",
     "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
   },
   "twl": {
@@ -30,8 +30,8 @@
       "available": true,
       "revision": 5,
       "itemState": "verified",
-      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-h74JVH/twl-durable-snapshot.json",
-      "snapshotSha256": "f49fd34ead14d80d8cfbae766e14661192d19462759eff037e7c5fa314ce07f7"
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/run-kM3oVI/twl-durable-snapshot.json",
+      "snapshotSha256": "9c32d0f74f7f134081af7aa6572e1e14317ca13c444900fe618ad8129182822c"
     }
   },
   "incident": {
@@ -45,8 +45,8 @@
     "cleanupErrors": []
   },
   "timings": {
-    "driveMs": 98,
+    "driveMs": 75,
     "evidenceMs": 0,
-    "cleanupMs": 1
+    "cleanupMs": 2
   }
 }

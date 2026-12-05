@@ -44,7 +44,7 @@ Run first, and again after any failed drive.
 
 ```bash
 export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH"   # bun and node are NOT on the default PATH here
-cd /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+cd <repository-root>
 
 bun -v && node -v                        # bun 1.4.4 / node >= 22
 git rev-parse HEAD && git status --short # SUBJECT_HEAD + working-tree cleanliness
@@ -268,4 +268,3 @@ If you add deterministic verifier logic, first obtain a **negative** witness aga
 or incorrect check. A check that has never failed proves nothing.
 
 ---
-
