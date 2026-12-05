@@ -18,6 +18,7 @@ import glob
 import hashlib
 import json
 import os
+import subprocess
 import zipfile
 from datetime import datetime
 
@@ -366,6 +367,38 @@ check(
     {"rows": len(rows)},
 )
 
+def committed_subject():
+    """Bind this qualification to the ACTUAL COMMITTED SUBJECT.
+
+    The qualification is bound to the commit that carries the corrected
+    production source — the commit whose tree produced the export the
+    qualification describes. It is resolved from git itself, so it cannot
+    drift from the commit it names.
+    """
+    corrected_source = [
+        "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+        "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts",
+    ]
+    head = subprocess.check_output(
+        ["git", "-C", ROOT, "rev-parse", "HEAD"], text=True
+    ).strip()
+    subject = subprocess.check_output(
+        ["git", "-C", ROOT, "log", "-1", "--format=%H", "--"] + corrected_source,
+        text=True,
+    ).strip()
+    porcelain = subprocess.check_output(
+        ["git", "-C", ROOT, "status", "--porcelain"], text=True
+    ).strip()
+    return {
+        "head": head,
+        "shortHead": head[:9],
+        "correctionCommit": subject or None,
+        "correctedSource": corrected_source,
+        "workingTree": "clean" if not porcelain else "dirty",
+        "why": "the qualification is bound to the commit that carries the corrected export boundary, resolved from git",
+    }
+
+
 report = {
     "act": "ACT-CLINEMM-MODEL-CONVERGENCE-01A",
     "workItem": "mc01a-w4",
@@ -373,6 +406,7 @@ report = {
     "subject": subject,
     "observedIncidentSourceHead": traj["observedIncidentSourceHead"],
     "sessionEntryHead": traj["sessionEntryHead"],
+    "committedSubject": committed_subject(),
     "trajectoryArtifact": {"path": os.path.relpath(TRAJ, ROOT), "sha256": sha256_file(TRAJ)},
     "bundleArtifact": {"path": os.path.relpath(BUNDLE, ROOT), "sha256": sha256_file(BUNDLE)},
     "checks": checks,
