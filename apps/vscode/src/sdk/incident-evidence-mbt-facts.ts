@@ -250,6 +250,38 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		"default",
 		"UNAVAILABLE_FROM_TRACE",
 	]),
+	// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the ABORT-ORIGIN vocabulary.
+	//
+	// The runtime declares WHO requested a termination at the seam that
+	// REQUESTS the abort (`AgentRuntimeAbortOrigin`), and the recorder
+	// carries that declaration on the `run_abort_requested` record. Without
+	// this vocabulary the incident-export boundary DROPPED the origin, so an
+	// exported incident could say "the run aborted" but never "WHO aborted
+	// it" -- the exact fact the next live incident must carry.
+	//
+	// The set is CLOSED and mirrors `ModelBehaviorTraceAbortOrigin`: a value
+	// outside it is dropped, never coerced.
+	abortOrigin: new Set<string>([
+		"explicit_abort_request",
+		"runtime_controlled_stop",
+		"loop_detector_escalation",
+		"session_disposal",
+		"provider_exception",
+		"unknown",
+	]),
+	// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the TERMINAL-PATH vocabulary.
+	//
+	// `ModelBehaviorTraceTerminalPath` says WHICH production path produced
+	// the run-terminal result. It is what distinguishes an explicit
+	// cancellation (`observed_cancellation`) from a runtime-initiated
+	// controlled stop (`controlled_stop`) and from a provider failure
+	// (`caught_exception`).
+	terminalPath: new Set<string>(["resolved_run_result", "caught_exception", "controlled_stop", "observed_cancellation"]),
+	// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the RUN-TERMINAL status.
+	//
+	// This is the ABORT OCCURRENCE fact, kept distinct from the origin and
+	// from the cause.
+	status: new Set<string>(["completed", "aborted", "failed"]),
 }
 
 /**
