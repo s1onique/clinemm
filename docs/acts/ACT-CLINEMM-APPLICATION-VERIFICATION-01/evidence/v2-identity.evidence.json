@@ -1,0 +1,39 @@
+{
+  "runId": "v2-identity",
+  "subject": {
+    "entryHead": "b78e27cc57d2dec655f4ed285b36f84a54be3691",
+    "subjectHead": "b78e27cc57d2dec655f4ed285b36f84a54be3691",
+    "extensionVersion": "4.1.26",
+    "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9"
+  },
+  "instance": {
+    "sessionId": "SESSION-VERIFY-v2-identity",
+    "taskId": "TASK-VERIFY-v2-identity",
+    "jobId": "cmd_mxa7bm6krz7gi4ir"
+  },
+  "command": {
+    "terminalState": "exited",
+    "exitCode": 0,
+    "stdout": "",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/workspace/pilot-artifact.txt",
+    "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
+  },
+  "twl": {
+    "verdict": "verified",
+    "ledgerRevision": 5,
+    "itemState": "verified"
+  },
+  "incident": {
+    "classification": "missing",
+    "reason": "No retained incident is available for this task."
+  },
+  "cleanup": {
+    "runOwnedRootRemoved": true,
+    "evidenceRetained": true
+  },
+  "timings": {
+    "driveMs": 56,
+    "evidenceMs": 0,
+    "cleanupMs": 1
+  }
+}

@@ -1,0 +1,123 @@
+# F3 — TWL progress and verification
+
+## Purpose
+
+A long task must show the user what is still owed, and the host must be able to decide — with
+evidence — whether an obligation is actually satisfied. The Task Work Ledger (TWL) is that
+authority: the user sees a progress projection, and the **host** (not the UI, not the model)
+verifies items and holds completion when work is unfinished.
+
+## How the user reaches it
+
+In the extension: the task header's progress row (`TaskHeaderTwlProgress.tsx`) shows the phase,
+the quantum, the outstanding count and the terminal settlement. The model reaches the same authority
+through the single model-callable ledger tool (`TASK_WORK_LEDGER_TOOL_NAME`).
+
+## Preconditions
+
+- The TWL must be **opt-in** for the run: `CLINEMM_TASK_WORK_LEDGER=1`.
+- The compiled Elm kernel must exist at
+  `apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js`. It is git-ignored, so it must be
+  built locally (the skill's §2a records the working `ELM_HOME` workaround). Without it, an
+  opted-in session is **refused** — that is the correct production behavior, not a bug.
+- Semantic (non machine-checkable) acceptance additionally needs
+  `CLINEMM_TWL_SEMANTIC_ATTESTATION=1`.
+- An isolated `sessionsDir` and a workspace root the run owns.
+
+## Implementation authority
+
+| Concern | Owner |
+|---|---|
+| Identity attachment | `attachTaskWorkLedgerForStartedSession(...)` in `apps/vscode/src/sdk/task-work-ledger/session-host.ts` — the authoritative identity boundary |
+| Transition authority | the compiled **Elm** kernel (`elm-bridge.ts` → `loadTaskWorkLedgerKernel`) — the sole transition authority |
+| Commit engine | `TaskWorkLedgerCoordinator` (`apps/vscode/src/sdk/task-work-ledger/coordinator.ts`) |
+| Durable state | `SidecarTWLSnapshotStore` + the initialization marker (`apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts`) |
+| Verification | `apps/vscode/src/sdk/task-work-ledger/host-verification.ts` — `contractForItem`, `verifyItemContract`, `pathWithinRoots`, `defaultVerificationDeps` |
+| Progress projection | `apps/vscode/src/sdk/task-work-ledger/progress-projection.ts` — `deriveTwlProgress`, `unavailableTwlProgress` |
+| Presentation | `apps/vscode/src/shared/twl-progress.ts` + `apps/vscode/webview-ui/src/components/chat/task-header/TaskHeaderTwlProgress.tsx` — **renders the host's projection and re-derives nothing** |
+
+## Driving it (exact recipe)
+
+1. Attach at the ordinary boundary: `attachTaskWorkLedgerForStartedSession({sessionId, objective,
+   mode, completionCondition, sessionsDir, workspaceRoots})`. Supply **no** observation grant and
+   **no** pre-made artifact — the evidence location is host-created and session-bound.
+2. Decompose through the real ledger tool (`createTaskWorkLedgerTool(binding)`) driven by a
+   deterministic model: `propose_breakdown` with machine-checkable conditions
+   (`exists:<path>` / `structure:<path>:<marker>`).
+3. Select an item and let the agent **produce the artifact with the real engineering tool**
+   (`createShellTool` / `run_commands`) — the artifact must be created by the tool, not by the test.
+4. Verify through the host: `binding.verifyItem(itemId)` (or `verifyItemContract` with
+   `defaultVerificationDeps([workspace])`). The verdict is `verified` / `unverified` /
+   `unavailable`.
+5. Observe the durable state: read the sidecar snapshot
+   (`new SidecarTWLSnapshotStore(sessionsDir).read(sessionId)`) and the initialization marker.
+6. Observe the projection: `deriveTwlProgress(snapshot)` and the completion gate
+   (`binding.coordinator.evaluateCompletion()`), then compare with what the UI would render.
+
+
+## Expected observable behavior
+
+- The decomposed items are committed through the kernel, and the sidecar carries the same revision.
+- The verification verdict matches the artifact: `verified` only when the condition actually holds.
+- An unauthorized path (outside the workspace roots) is refused, and a prefix sibling of a root is
+  **not** inside it.
+- A task with outstanding obligations is **not** completed: the completion authority holds
+  (`hold_parent_completion`) and the outstanding count stays > 0.
+- The progress projection reflects the committed ledger; the webview renders it verbatim.
+
+## Invariants
+
+1. **Host authority vs presentation:** the host owns verification and completion; the UI only
+   renders. A UI pixel never establishes a verification verdict.
+2. No silent fallback: an opted-in task with a missing kernel, a lost durable snapshot, or a
+   conflicting revision at the same revision is **refused**.
+3. Verification cannot be redirected, downgraded, or escape the workspace roots.
+4. Stale proposals are refused; a round is charged at most once, and never to a fabricated item.
+5. Unfinished work is conserved across dispose/restore; restoration is a suspension, not an
+   implicit resumption.
+6. A semantic obligation is settled by explicit attestation, and its receipt never claims a
+   deterministic verification.
+## Evidence sources
+
+- Sidecar snapshot (revision + items + `chargedRoundIds`) and the initialization marker path.
+- Verification receipts (`verdict`, `unavailable` reasons) per item.
+- `deriveTwlProgress(...)` projection: phase, quantum, outstanding count, settlement.
+- `evaluateCompletion()` result (`hold_parent_completion` vs. completion).
+- The charged round identities (activation/run/turn scoped) — they are runtime identities, not
+  synthesized counters.
+
+## Known limitations
+
+- The kernel is a local build artifact (git-ignored); a fresh checkout cannot run this feature
+  until it is rebuilt with a writable `ELM_HOME`.
+- The ledger is opt-in and **off by default**: the legacy path stays byte-identical when it is off.
+- A semantic obligation has **no** deterministic host predicate; only an explicit attestation can
+  settle it, and the receipt says so.
+- The progress row is presentation; only the host projection and receipts are authoritative. A
+  UI-only verification requirement exists for the *rendered* progress row and is **not** covered by
+  a headless run.
+
+## Qualification status
+
+`PRODUCTION_SEAM_QUALIFIED` — **host-verification boundary only** (the pilot of
+`ACT-CLINEMM-APPLICATION-VERIFICATION-01`, evidence `docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01/evidence/`).
+
+**Covered by the recorded run:** the REAL ledger attached at the ordinary identity boundary
+(`attachTaskWorkLedgerForStartedSession`), the REAL compiled **Elm** kernel committed the
+machine-checkable obligation (`exists:<artifact>`) on the artifact the REAL command job produced,
+and the REAL host verifier settled it — `verdict=verified`, `itemState=verified`,
+`ledgerRevision=5`, with the durable sidecar revision agreeing. The independent verifier
+(`apps/vscode/src/dev/verify-clinemm/evidence.ts`) returned PASS.
+
+**NOT covered (unqualified):**
+- the **model-driven ledger protocol** through `AgentRuntime` → the ledger tool (the pilot drove
+  the coordinator and the host verifier directly);
+- the **completion hold** (`hold_parent_completion`) and the round/quantum accounting;
+- the **progress projection as rendered** — `TaskHeaderTwlProgress.tsx` is presentation, and this
+  is an explicit UI-only verification requirement that a headless run cannot satisfy;
+- the **semantic-attestation** path.
+
+**Reopen condition for the remaining boundary:** a GUI-capable session (to exercise the rendered
+progress row) and a model-boundary fixture for the ledger protocol.
+
+

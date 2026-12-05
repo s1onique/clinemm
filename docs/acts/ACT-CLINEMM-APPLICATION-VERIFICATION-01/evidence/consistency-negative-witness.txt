@@ -1,0 +1,16 @@
+# Consistency-check negative witness (SYNTHETIC drift fixture)
+
+Command: bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts /tmp/map-neg/features \$PWD
+
+Injected drift: (a) README link to a non-existent feature file; (b) an orphan feature file not linked by the README; (c) a duplicate feature id F1.
+
+```
+[0m[31mverify-clinemm feature-map consistency: DRIFT[0m
+[0m[31m  - README links f9-nonexistent-feature.md, which does not exist[0m
+[0m[31m  - f3-twl-progress-and-verification.md exists but the README does not link it[0m
+[0m[31m  - f4-orphan-feature.md exists but the README does not link it[0m
+[0m[31m  - feature id F1 is used by both f1-task-command-job-lifecycle.md and f4-orphan-feature.md[0m
+exit=1
+```
+
+Observed: the check refused the drifting map and exited 1 (the positive run over the real map exits 0).
