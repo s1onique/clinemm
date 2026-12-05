@@ -1,10 +1,10 @@
 {
-  "runId": "v6-second",
-  "invocationId": "6bacbd6c-8493-4b96-8912-ab407cfe614a",
-  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-KCU6TQ",
+  "runId": "v4-contradiction",
+  "invocationId": "740f171d-3d2f-4f44-a11a-89154d32955b",
+  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-IozuJS",
   "subject": {
-    "entryHead": "ebe688886ca156fd19de9b82d641f8cd96000ed0",
-    "sourceHead": "ebe688886ca156fd19de9b82d641f8cd96000ed0",
+    "entryHead": "1eb02054f34dac23ab78d480982bacb3b7c19baf",
+    "sourceHead": "1eb02054f34dac23ab78d480982bacb3b7c19baf",
     "build": {
       "extensionVersion": "4.1.26",
       "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
@@ -13,15 +13,15 @@
     }
   },
   "instance": {
-    "sessionId": "SESSION-VERIFY-v6-second",
-    "taskId": "TASK-VERIFY-v6-second",
-    "jobId": "cmd_mxac61rnbpphs9zw"
+    "sessionId": "SESSION-VERIFY-v4-contradiction",
+    "taskId": "TASK-VERIFY-v4-contradiction",
+    "jobId": "cmd_mxac89ig9cy0551a"
   },
   "command": {
     "terminalState": "exited",
     "exitCode": 0,
     "stdout": "",
-    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-KCU6TQ/workspace/pilot-artifact.txt",
+    "artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-IozuJS/workspace/pilot-artifact.txt",
     "artifactSha256": "de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"
   },
   "twl": {
@@ -33,8 +33,8 @@
       "available": true,
       "revision": 5,
       "itemState": "verified",
-      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-KCU6TQ/twl-durable-snapshot.json",
-      "snapshotSha256": "1d99c62a0567095d9ba3cec03c9a10646facad26fa9239648a7854d5bcee98a5"
+      "snapshotPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02/evidence/qualification/inv-IozuJS/twl-durable-snapshot.json",
+      "snapshotSha256": "8778d1ec42323699683e48b79945ce4e00e84176a7394fbea2c2b9aaf5fd476d"
     }
   },
   "incident": {
@@ -48,7 +48,7 @@
     "cleanupErrors": []
   },
   "timings": {
-    "driveMs": 95,
+    "driveMs": 68,
     "evidenceMs": 0,
     "cleanupMs": 0
   }
