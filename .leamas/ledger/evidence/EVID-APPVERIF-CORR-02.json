@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-CORR-02",
+  "kind": "file",
+  "title": "W0 counterexample probe against the predecessor: 15/15 reproduced (R1 TWL contradiction, R2 failure-path cleanup, R3 resource ownership, R4 source identity, R5 independent correlation)",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/w0-counterexample-probe.txt",
+  "sha256": "9dc6f9c97e4a7bcc0c906530918e9efdb4be1225017fcbc59370db477d84d08d",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 8065,
+  "source_head": "90e6f298eb2bead234198863064be4af4b67c73b",
+  "publication_head": "4604d048c5cbc4cdb1a27841a43b112ecb5b7560",
+  "verified": true
+}

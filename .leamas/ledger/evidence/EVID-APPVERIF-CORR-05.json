@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-CORR-05",
+  "kind": "file",
+  "title": "Terminal report: the reproduced counterexamples with their RED/GREEN results, the bounded repair, the observed resource and environment conservation, the exact committed subject identity, the evidence classifications and the remaining unqualified boundaries",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/REPORT.md",
+  "sha256": "2951f7c009763afbd9a48ddc4341537d207609452c1a3741a9f5d139e82e3308",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 13420,
+  "source_head": "90e6f298eb2bead234198863064be4af4b67c73b",
+  "publication_head": "4604d048c5cbc4cdb1a27841a43b112ecb5b7560",
+  "verified": true
+}

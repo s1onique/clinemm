@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-CORR-04",
+  "kind": "file",
+  "title": "verify-clinemm skill after the correction: independent-expectation rule, evidence-class vocabulary, NOT_EXECUTED boundaries and the confined sandbox relaxation",
+  "relative_path": ".cline/skills/verify-clinemm/SKILL.md",
+  "sha256": "582d46d48341e7e4ba822ccc08eb83256f6e80126da209369f542994420c659f",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 14973,
+  "source_head": "90e6f298eb2bead234198863064be4af4b67c73b",
+  "publication_head": "4604d048c5cbc4cdb1a27841a43b112ecb5b7560",
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-CORR-01",
+  "kind": "file",
+  "title": "Exact committed-head qualification: clean checkout of SUBJECT_HEAD 90e6f298, feature-map check exit 0, witness suite 28/28 exit 0, per-run evidence paths with SHA-256, verifier verdicts and cleanup results",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/qualification/qualification-manifest.txt",
+  "sha256": "6a7b19b0b87d44d0fd64fc355e7107fd3650fdec84a5097093fbd16ab3b22e90",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 27089,
+  "source_head": "90e6f298eb2bead234198863064be4af4b67c73b",
+  "publication_head": "4604d048c5cbc4cdb1a27841a43b112ecb5b7560",
+  "verified": true
+}

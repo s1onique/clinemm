@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-CORR-03",
+  "kind": "file",
+  "title": "RED/GREEN receipt: the predecessor verifier PASSES all eight authority counterexamples while the repaired verifier FAILS all eight, and both accept the valid base record",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01/evidence/w1-red-green-comparison.txt",
+  "sha256": "30e0769175bad91fe1e01d72c6a6c69e9aaf3b8a1f2a47f99b76f9fc73f43083",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 648,
+  "source_head": "90e6f298eb2bead234198863064be4af4b67c73b",
+  "publication_head": "4604d048c5cbc4cdb1a27841a43b112ecb5b7560",
+  "verified": true
+}
