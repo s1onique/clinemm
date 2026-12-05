@@ -26,7 +26,7 @@ favours neither arm uniformly, and it authorises no promotion.
 | ENTRY_HEAD | `b78e27cc57d2dec655f4ed285b36f84a54be3691` |
 | ENTRY_TREE | `58c6353d43217ad91880383a296596ff06e4719f` |
 | SUBJECT_HEAD | `aa7835cb0e443a128c125756fc35a5464903c5e7` (source + evidence) |
-| FINAL_HEAD | the commit that adds this terminal report (recorded in the ledger closure) |
+| FINAL_HEAD | the head at closure — the last commit in the table below (this report's identity and the canonical ledger acceptance) |
 | ACTIVE_BRANCH | `main` (no branch created) |
 | WORKTREE_STATUS | clean at closure (`git status --porcelain` → 0 lines) |
 | STASH_IDENTITIES | none (`git stash list` → 0 entries) before and after |
@@ -38,6 +38,9 @@ favours neither arm uniformly, and it authorises no promotion.
 | Commit | Content |
 | --- | --- |
 | `aa7835cb0e443a128c125756fc35a5464903c5e7` | W0–W4: scaffold inventory, request-authority trace, bounded experiment contract, the experimental seam, the executable conservation witnesses, the pilot harness, the graders, the fixtures, and all trial records |
+| `d8f9d5e801f45a63ad817c801e7cf0b6d0988fac` | This terminal report, and the creation of the canonical epic and work item |
+| `3af9a56cbbc5435c27f82b4e7b3679d63a110060` | Canonical ledger closure: the ACT execution record with the terminal disposition, the four bound evidence records, and the re-rendered derived board |
+| *(this commit)* | This report's identity correction, the binding of the contrast-contract evidence to the remaining acceptance criterion, and the canonical engineering acceptance (item lifecycle `closed`, acceptance `accepted`) |
 
 ### Evidence locations
 
