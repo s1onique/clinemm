@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVID-APPVERIF-02-CORR-01-INTEGRATION",
+  "kind": "file",
+  "title": "Successor upstream-integration evidence: the completion-authority correction integrated with upstream bb432eaec and qualified at SUBJECT_HEAD dcc53cb97",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-02-CORRECTION-01/evidence/integration/j1-invocation/connected.j1-invocation.evidence.json",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification"
+}
