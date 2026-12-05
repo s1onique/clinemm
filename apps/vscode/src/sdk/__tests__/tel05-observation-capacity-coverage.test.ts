@@ -56,6 +56,11 @@ import {
 	restoreAutomaticIncidents,
 } from "@/sdk/automatic-incident-persistence"
 import { BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
+import {
+	captureContinuationCardinalityAuthorityRecord,
+	clearContinuationCardinalityAuthorityCapture,
+	setContinuationCardinalityAuthorityCaptureEnabled,
+} from "@/sdk/continuation-cardinality-authority"
 import { OBSERVATION_CAPACITY_MEMBER, OBSERVATION_CAPACITY_SOURCE_ID } from "@/sdk/incident-evidence-inventory"
 import { buildIncidentCaptureCoverage, buildIncidentGapAcknowledgement } from "@/sdk/incident-gap-report"
 import { adoptManualIncident, captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
@@ -227,6 +232,12 @@ beforeEach(() => {
 
 afterEach(() => {
 	clearManualIncidents()
+	// ACT-CLINEMM-TEL-05-CORRECTION-01: the completion-commitment
+	// evidence A08 seeds is armed for the duration of THAT witness
+	// only. Leaving it armed would change the canonical inventory of
+	// every later test, so the seam is restored exactly as it was.
+	clearContinuationCardinalityAuthorityCapture()
+	setContinuationCardinalityAuthorityCaptureEnabled(false)
 	if (tmp && existsSync(tmp)) {
 		rmSync(tmp, { recursive: true, force: true })
 	}
@@ -683,6 +694,29 @@ describe("TEL-05 A07-A08 — the acknowledgement and the historical authority", 
 		// A LIVE coordinator exists, so the capture observes a real
 		// capacity state — and still observes no completion.
 		newCoordinator(4)
+
+		// ACT-CLINEMM-TEL-05-CORRECTION-01 (P1): A08 carries REAL
+		// HISTORICAL COMMITTED-COMPLETION EVIDENCE.
+		//
+		// The predecessor's A08 asserted only the NEGATIVE (the
+		// incident-exact completion is UNOBSERVED). That proves the
+		// archive does not promote a task-scoped fact, but it does not
+		// prove the archive actually RETAINS such a fact — an archive
+		// that dropped the historical evidence entirely would pass the
+		// same assertion.
+		//
+		// So the historical evidence is seeded through the REAL
+		// production seam: the continuation-cardinality authority
+		// records the `task_completion_committed` stage for THIS task
+		// and session, exactly as the completion authority does.
+		setContinuationCardinalityAuthorityCaptureEnabled(true)
+		captureContinuationCardinalityAuthorityRecord({
+			stage: "task_completion_committed",
+			origin: "explicit_user",
+			sessionId: SESSION_A,
+			taskId: TASK_A,
+		})
+
 		const captured = await captureManualIncident({
 			operatorObservedTaskId: TASK_A,
 			liveIdentity: { taskId: TASK_A, sessionId: SESSION_A, epoch: 2 },
@@ -706,6 +740,26 @@ describe("TEL-05 A07-A08 — the acknowledgement and the historical authority", 
 		// completion did not commit".
 		expect(manifest.completionCommittedObservation).toBe("UNOBSERVED")
 		expect(manifest.completionCommitted).toBe(false)
+
+		// AND the archive DOES retain the REAL historical evidence: the
+		// task-scoped completion commitment is present, with its source
+		// named, and stated at its OWN (task-scoped) scope.
+		const summary = JSON.parse(exported.members["summary.json"]) as {
+			historicalTaskEvidence?: {
+				scope: string
+				completionCommitmentObserved: boolean
+				completionCommitmentSourceId?: string
+			}
+			observed: string[]
+		}
+		expect(summary.historicalTaskEvidence?.scope).toBe("TASK_SCOPED")
+		expect(summary.historicalTaskEvidence?.completionCommitmentObserved).toBe(true)
+		expect(summary.historicalTaskEvidence?.completionCommitmentSourceId).toBe("continuation_cardinality_authority")
+		expect(
+			summary.observed.some(
+				(line) => line.includes("Historical task-scoped evidence") && line.includes("completion commitment was observed"),
+			),
+		).toBe(true)
 	})
 
 	// =====================================================================
