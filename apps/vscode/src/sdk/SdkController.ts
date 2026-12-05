@@ -7489,6 +7489,65 @@ export class Controller {
 	}
 
 	/**
+	 * ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01
+	 * (EOC02-C01 -- FINAL ADVERSARIAL DISCHARGE WITNESS):
+	 * the AUTHORITATIVE terminal-settlement re-drive boundary.
+	 *
+	 * The BTCONT bridge (`maybeReevaluateDeferredContinuation`) is
+	 * gated on the CONTROLLER's per-job projection flipping
+	 * `>0 -> 0`. That projection is LOSSY: a job whose start
+	 * publication never reached it is invisible to the derivation,
+	 * so the LAST job's settlement arrives on a `false -> false`
+	 * projection transition and the bridge never fires. A deferred
+	 * responsibility retained across that transition is then never
+	 * re-driven: a livelock, not a deferral.
+	 *
+	 * The manager ALREADY publishes the authoritative terminal
+	 * fact (`command_job_terminal_committed` /
+	 * `command_job_containment_failed`) with the post-delete
+	 * active-map gauge (`activeCommandJobs`). This method uses
+	 * that EXISTING notification as the re-drive trigger and hands
+	 * the DECISION to the coordinator's existing authority (the
+	 * owner-scoped running lookup, the unattributable-job
+	 * fail-closed rule, the containment classifier and the
+	 * epoch/task/session invalidations). No new state, no new
+	 * mechanism, no polling, no timer, no forced provider request.
+	 *
+	 * IDEMPOTENCY: the re-drive is a RE-EVALUATION, not a commit.
+	 * The coordinator clears the deferred marker when it commits,
+	 * so a duplicate terminal event (or a second re-drive in the
+	 * same settlement) observes no marker and changes nothing.
+	 */
+	static maybeReevaluateDeferredContinuationOnTerminalSettlement(
+		event: CommandJobLifecycleEvent,
+		sessionEvents: SdkSessionEventCoordinator | undefined,
+	): void {
+		// ONLY the CLEAN terminal fact re-drives. The manager emits
+		// `command_job_terminal_committed` exclusively when the
+		// containment invariant was PROVEN (`postcondition === "gone"`).
+		// The containment-FAILURE path is deliberately NOT a re-drive
+		// trigger: at that instant the controller's per-job projection
+		// has not yet been told that the job failed containment, so the
+		// coordinator's owner-scoped containment classifier could not
+		// block the release. Retaining the marker (the fail-closed
+		// posture) is correct there; the later reconciliation
+		// publication drives the disposition.
+		if (event.event !== "command_job_terminal_committed") {
+			return
+		}
+		// The re-drive is attempted for EVERY terminal settlement of
+		// the manager's active map. It is NOT gated on the aggregate
+		// gauge being zero: the gauge is MANAGER-wide, while the
+		// deferred responsibility is OWNER-scoped. Gating on the
+		// gauge would strand a session whose own jobs are all done
+		// while a foreign session still holds a job. The
+		// coordinator's owner-scoped authority decides, and it
+		// fails CLOSED (retains the marker) whenever an owned or
+		// unattributable job is still running.
+		sessionEvents?.reevaluateDeferredContinuation()
+	}
+
+	/**
 	 * ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01:
 	 *
 	 * Closure passed to `VscodeSessionHost.create({ onRuntimeError })`
@@ -7593,6 +7652,16 @@ export class Controller {
 			// same code path the SdkController uses, without
 			// reaching into the private SdkController class.
 			recordTerminalReceiptFromLifecycle(this.backgroundNotifyCoordinator, event)
+			// ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01
+			// (EOC02-C01): the AUTHORITATIVE terminal-settlement
+			// re-drive. The manager's terminal fact is the only signal
+			// that is NOT derived from the lossy controller-side
+			// projection, so it is the only trigger that can re-drive a
+			// deferred responsibility whose last job settled on a
+			// `false -> false` projection transition. The DECISION
+			// remains entirely with the coordinator's existing
+			// owner-scoped authority.
+			Controller.maybeReevaluateDeferredContinuationOnTerminalSettlement(event, this.sessionEvents)
 			// ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
 			// (TCRR01): the LATER, AUTHORITATIVE reconciliation.
 			if (event.event === "command_job_containment_reconciled") {

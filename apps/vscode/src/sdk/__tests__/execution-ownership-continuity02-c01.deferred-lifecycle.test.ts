@@ -49,7 +49,7 @@ import {
 	findTurnStateWriterProvenanceByWriter,
 } from "@shared/turn-state-writer-provenance"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { CommandJobManager, type StartCommandJobResult } from "../command-job-manager"
+import { type CommandJobLifecycleEvent, CommandJobManager, type StartCommandJobResult } from "../command-job-manager"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import { Controller } from "../SdkController"
@@ -197,6 +197,13 @@ interface Harness {
 	 * (`previousRunning && !running && taskId === undefined`).
 	 */
 	notifyProjectionIdle: (args: { taskId: string | undefined }) => Promise<void>
+	/**
+	 * The manager's OWN lifecycle notifications, captured verbatim from the
+	 * real `CommandJobManager` sink. The adversarial witness reads these to
+	 * prove that the production terminal-settlement notification ACTUALLY
+	 * fired (rather than the witness manufacturing a transition).
+	 */
+	lifecycleEvents: () => readonly CommandJobLifecycleEvent[]
 	setActiveSessionAndTask: (sessionId: string, taskId: string) => void
 	spawnCount: () => number
 }
@@ -207,17 +214,15 @@ function makeHarness(): Harness {
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 
-	const manager = new CommandJobManager({
-		maxWaitBudgetMs: 50,
-		spawnFactory: () => {
-			spawnCount += 1
-			return fakeSupervisor()
-		},
-	})
-
 	let currentActiveSession = ACTIVE_SESSION_ID
 	let currentActiveTask = ACTIVE_TASK_ID
 	const projectionRunning = { value: false }
+	// The manager's OWN lifecycle notifications, captured verbatim. The
+	// adversarial witness reads them to prove that the production
+	// terminal-settlement notification actually fired (and that the
+	// discharge was driven by it, not by a manufactured transition).
+	const lifecycleEvents: CommandJobLifecycleEvent[] = []
+	let manager!: CommandJobManager
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -254,6 +259,26 @@ function makeHarness(): Harness {
 		getActiveNotifyCount: () => 0,
 	} as unknown as SdkSessionEventCoordinatorOptions)
 
+	// The manager is created AFTER the coordinator so its lifecycle sink can
+	// reach the REAL production re-drive boundary
+	// (`Controller.maybeReevaluateDeferredContinuationOnTerminalSettlement`).
+	manager = new CommandJobManager({
+		maxWaitBudgetMs: 50,
+		spawnFactory: () => {
+			spawnCount += 1
+			return fakeSupervisor()
+		},
+		// The manager's OWN lifecycle sink. This is the production
+		// notification path (`SdkController.handleCommandJobLifecycle` is the
+		// real host sink; the host's static re-drive boundary is invoked
+		// verbatim here so the witness drives production code, not a
+		// re-implementation).
+		onCommandJobLifecycle: (event: CommandJobLifecycleEvent) => {
+			lifecycleEvents.push(event)
+			Controller.maybeReevaluateDeferredContinuationOnTerminalSettlement(event, coordinator)
+		},
+	})
+
 	return {
 		coordinator,
 		tracker,
@@ -268,6 +293,7 @@ function makeHarness(): Harness {
 			projectionRunning.value = false
 			await Controller.maybeReevaluateDeferredContinuation(previousRunning, false, taskId, coordinator)
 		},
+		lifecycleEvents: () => lifecycleEvents,
 		setActiveSessionAndTask: (sessionId: string, taskId: string) => {
 			currentActiveSession = sessionId
 			currentActiveTask = taskId
@@ -519,13 +545,27 @@ describe("ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01 / EOC02-C0
 		).toEqual([])
 
 		// STEP 8: exercise the ACTUAL production notification path with
-		// NO new running=true transition. This is the terminal publication
-		// the runner performs for the settled job
-		// (`terminalPromise.then(...) -> notifyBackgroundStateChange(false, jobId, ...)`)
-		// mirrored by the harness onto the REAL production bridge
-		// (`Controller.maybeReevaluateDeferredContinuation`), with the
-		// controller's projection already false.
-		await h.notifyProjectionIdle({ taskId: undefined })
+		// NO new running=true transition.
+		//
+		// The production path is the manager's OWN terminal-settlement
+		// notification (`command_job_terminal_committed`, emitted by the
+		// REAL `CommandJobManager` from its post-delete authoritative
+		// seam) delivered to the host's re-drive boundary
+		// (`Controller.maybeReevaluateDeferredContinuationOnTerminalSettlement`).
+		// The harness wires the manager's real sink to that production
+		// boundary, so the re-drive below is driven by the manager's own
+		// event — NOT by a manufactured projection transition and NOT by a
+		// direct call to Site A.
+		const j2TerminalEvents = h
+			.lifecycleEvents()
+			.filter((event) => event.event === "command_job_terminal_committed" && event.jobId === j2.jobId)
+		expect(
+			j2TerminalEvents.length,
+			"the manager must publish exactly ONE authoritative terminal-settlement notification for the final job",
+		).toBe(1)
+		// The notification is the manager's own terminal fact: the job is
+		// already out of the active map and the aggregate gauge is drained.
+		expect(j2TerminalEvents[0].activeCommandJobs).toBe(0)
 
 		// STEP 9 (eventual discharge): the manager is idle and the
 		// retained deferred responsibility must reach a valid disposition
