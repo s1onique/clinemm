@@ -590,6 +590,12 @@ export function buildAutomaticIncidentExportBundle(input: {
 					selectedRecordCount: source.selectedRecordCount,
 					excludedRecordCount: source.excludedRecordCount,
 					loss: source.loss,
+					// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3):
+					// the ring's eviction count is published so a reader can
+					// distinguish a legitimate absence from an unknown one.
+					// It is a RING-level count and never establishes a
+					// task-specific loss.
+					...(source.evictedRecordCount !== undefined ? { evictedRecordCount: source.evictedRecordCount } : {}),
 					...(source.reason ? { reason: source.reason } : {}),
 					...(source.memberPath ? { memberPath: source.memberPath } : {}),
 				})),

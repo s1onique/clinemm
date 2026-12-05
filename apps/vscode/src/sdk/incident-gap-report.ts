@@ -49,6 +49,18 @@ export interface IncidentGap {
 	/** The known reason, when the source named one. */
 	readonly reason: string | undefined
 	/**
+	 * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3):
+	 * the number of records the source's bounded ring has evicted.
+	 *
+	 * The count is GLOBAL to the ring, so it NEVER establishes a
+	 * task-specific loss: an evicted record's identity is gone. It is
+	 * reported so a reader can tell a LEGITIMATE absence ("the source
+	 * produced no record and nothing was evicted") apart from an
+	 * UNKNOWN one ("the source retained nothing, but the ring HAS
+	 * evicted records, so earlier loss cannot be established").
+	 */
+	readonly evictedRecordCount: number | undefined
+	/**
 	 * True when the source was ARMED, subject-scoped and produced NO
 	 * record for the subject: the evidence was NOT acquired.
 	 */
@@ -157,6 +169,7 @@ export function buildIncidentGapReport(incident: AutomaticIncident): readonly In
 			recordCount: entry.recordCount,
 			selectedRecordCount: entry.selectedRecordCount,
 			reason: entry.reason,
+			evictedRecordCount: entry.evictedRecordCount,
 			omission,
 			recordLoss: isRecordLossGap(entry),
 			acquisitionFailure: isSubjectScopedAcquisitionFailure(entry),

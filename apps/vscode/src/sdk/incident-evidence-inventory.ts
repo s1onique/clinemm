@@ -103,6 +103,21 @@ export interface EvidenceInventoryEntry {
 	readonly excludedRecordCount: number
 	/** Whether the collector reported known loss or eviction. */
 	readonly loss: boolean
+	/**
+	 * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3):
+	 * the number of records this source's BOUNDED RING has evicted.
+	 *
+	 * The count is GLOBAL to the ring. It is NOT a per-subject loss
+	 * counter: an evicted record's identity is gone, so the ring can
+	 * never attribute an eviction to a particular task. It is reported
+	 * so the operator can distinguish
+	 *
+	 *   - "the subject produced no record, and nothing was ever
+	 *     evicted" (a LEGITIMATE absence), from
+	 *   - "the subject produced no record, but the ring HAS evicted
+	 *     records, so earlier loss cannot be established" (UNKNOWN).
+	 */
+	readonly evictedRecordCount?: number
 	/** The reason for the availability. */
 	readonly reason?: string
 	/** The archive member this source's records are written to. */
@@ -172,10 +187,12 @@ import {
 } from "@shared/turn-state-writer-provenance"
 import {
 	getBackgroundJobLivenessAuthorityCaptureRecords,
+	getBackgroundJobLivenessAuthorityRingEvictedRecordCount,
 	isBackgroundJobLivenessAuthorityCaptureEnabled,
 } from "./background-job-liveness-authority"
 import {
 	getBackgroundOwnerCorrelationCaptureRecords,
+	getBackgroundOwnerCorrelationRingEvictedRecordCount,
 	isBackgroundOwnerCorrelationCaptureEnabled,
 } from "./background-owner-correlation"
 import { getCancelLivenessDiagnosticSnapshot, isCancelLivenessDiagnosticEnabled } from "./cancel-liveness-diagnostic"
@@ -385,6 +402,77 @@ function availabilityFor(armed: boolean, selectedCount: number, retainedCount: n
 }
 
 /**
+ * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.1): the
+ * owner SESSION a background-job record was filed under.
+ *
+ * The background-job record shapes carry their identity in DIFFERENT
+ * fields: the launch-time owner is `ownerSessionId`, and the
+ * cancellation request carries `sessionId`. Both name the SAME owner
+ * identity — the session that launched the job.
+ */
+function ownerSessionOf(record: Record<string, unknown>): string | undefined {
+	for (const key of ["ownerSessionId", "sessionId"]) {
+		const value = record[key]
+		if (typeof value === "string" && value.length > 0) {
+			return value
+		}
+	}
+	return undefined
+}
+
+/**
+ * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.1): match a
+ * background-job record against the capture subject.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ *
+ * The pre-correction selector for the background-job liveness source
+ * was:
+ *
+ *   `typeof record.taskId === "string" && record.taskId === subject.taskId`
+ *
+ * but NO production producer of that source ever stamps a task id:
+ * `command-job-manager.ts` stamps `taskId: null` at every call site
+ * (the manager does not own the task identity), and the remaining
+ * record shapes carry no `taskId` field at all. The selector therefore
+ * excluded EVERY production record of EVERY task, and a capture could
+ * report "256 retained records, 0 selected" for a subject whose own
+ * records were present in the ring.
+ *
+ * The producer's actual identity is the OWNER SESSION, so the session
+ * is the binding the selection must use. The rules are explicit:
+ *
+ *   - a record that NAMES a task must name the SUBJECT's task, and a
+ *     differing owner session is a different execution of it;
+ *   - a record that names NO task is bound by its owner session, and it
+ *     is selected only when the SUBJECT has a proven session;
+ *   - a record with NO task and NO owner session carries no identity
+ *     and is never selected (it is not this subject's evidence).
+ */
+function matchesSubjectByOwnerSession(record: Record<string, unknown>, subject: EvidenceSubject): boolean {
+	const recordTaskId = record.taskId
+	const subjectTaskId = typeof subject.taskId === "string" && subject.taskId.length > 0 ? subject.taskId : undefined
+	const subjectSessionId = typeof subject.sessionId === "string" && subject.sessionId.length > 0 ? subject.sessionId : undefined
+	const ownerSessionId = ownerSessionOf(record)
+
+	if (typeof recordTaskId === "string" && recordTaskId.length > 0) {
+		if (subjectTaskId === undefined || recordTaskId !== subjectTaskId) {
+			return false
+		}
+		// A known-but-different owner session is a DIFFERENT execution
+		// of that task and is never this subject's own observation.
+		if (ownerSessionId !== undefined && subjectSessionId !== undefined && ownerSessionId !== subjectSessionId) {
+			return false
+		}
+		return true
+	}
+
+	// The record names NO task: the owner session is the only binding.
+	return ownerSessionId !== undefined && subjectSessionId !== undefined && ownerSessionId === subjectSessionId
+}
+
+/**
  * Build one inventory entry.
  */
 function entry(input: {
@@ -397,6 +485,7 @@ function entry(input: {
 	readonly identityScope: EvidenceIdentityScope
 	readonly acquiredAt: string
 	readonly loss?: boolean
+	readonly evictedRecordCount?: number
 	readonly reason?: string
 	readonly exclusionReason?: string
 	readonly memberPath?: string
@@ -432,6 +521,7 @@ function entry(input: {
 		selectedRecordCount: input.selected.length,
 		excludedRecordCount: input.excludedCount,
 		loss: input.loss ?? false,
+		...(input.evictedRecordCount !== undefined ? { evictedRecordCount: input.evictedRecordCount } : {}),
 		...(reason ? { reason } : {}),
 		...(input.memberPath ? { memberPath: input.memberPath } : {}),
 		...(input.selected.length > 0 ? { records: input.selected } : {}),
@@ -1002,6 +1092,7 @@ export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedE
 			selectedRecordCount: entry.selectedRecordCount,
 			excludedRecordCount: entry.excludedRecordCount,
 			loss: entry.loss,
+			...(entry.evictedRecordCount !== undefined ? { evictedRecordCount: entry.evictedRecordCount } : {}),
 			...(entry.reason ? { reason: entry.reason } : {}),
 			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
 			...(entry.records ? { records: entry.records } : {}),
@@ -1050,6 +1141,7 @@ export function inventoryFromSealedEvidence(sealed: SealedEvidenceInventory): Ev
 			selectedRecordCount: entry.selectedRecordCount,
 			excludedRecordCount: entry.excludedRecordCount,
 			loss: entry.loss,
+			...(entry.evictedRecordCount !== undefined ? { evictedRecordCount: entry.evictedRecordCount } : {}),
 			...(entry.reason ? { reason: entry.reason } : {}),
 			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
 			...(entry.records ? { records: entry.records } : {}),
@@ -1537,6 +1629,7 @@ function collectLiveEvidenceInventory(
 
 	const bocorAll = getBackgroundOwnerCorrelationCaptureRecords() as unknown as readonly Record<string, unknown>[]
 	const bocorSelected = bocorAll.filter((r) => matchesSubject(r, subject, false)).map((r) => pick(r, BOCOR_KEYS))
+	const bocorEvicted = getBackgroundOwnerCorrelationRingEvictedRecordCount()
 	entries.push(
 		entry({
 			sourceId: "background_owner_correlation",
@@ -1547,18 +1640,37 @@ function collectLiveEvidenceInventory(
 			excludedCount: bocorAll.length - bocorSelected.length,
 			identityScope: "TASK_SCOPED",
 			acquiredAt,
-			reason: "the correlation records carry no epoch, so they are task-level observations",
+			// ACT-CLINEMM-TEL-05 (W4.2): the reason states WHAT THE
+			// CAPTURE AUTHORITY KNOWS about the absence of selected
+			// evidence, not the identity scope.
+			//
+			// The scope is already reported by `identityScope`; stating
+			// it AS THE REASON is what made the historical report
+			// unexplainable ("the reasons describe task-level identity
+			// scope and the absence of epoch identity" — which explains
+			// nothing about why zero records were selected).
+			//
+			// `entry()` derives the canonical reason from the counts:
+			// `no_matching_records` when the source retained records
+			// that belong to other subjects, `no_records` when it
+			// retained nothing, and `not_armed` when it was disarmed.
+			evictedRecordCount: bocorEvicted,
 			memberPath: "evidence-background-owner-correlation.jsonl",
 		}),
 	)
 
 	const bjlaAll = getBackgroundJobLivenessAuthorityCaptureRecords() as unknown as readonly Record<string, unknown>[]
-	const bjlaSelected = bjlaAll
-		.filter((r) => {
-			const taskId = r.taskId
-			return typeof taskId === "string" && taskId === subject.taskId
-		})
-		.map((r) => pick(r, BJLA_KEYS))
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.1): the
+	// selection uses the producer's ACTUAL identity.
+	//
+	// The pre-correction predicate required a string `taskId` equal to
+	// the subject's, but no production producer of this source ever
+	// stamps a task id — every `command-job-manager.ts` call site
+	// stamps `taskId: null` and the remaining record shapes carry no
+	// `taskId` field at all. The predicate therefore excluded EVERY
+	// production record of EVERY task.
+	const bjlaSelected = bjlaAll.filter((r) => matchesSubjectByOwnerSession(r, subject)).map((r) => pick(r, BJLA_KEYS))
+	const bjlaEvicted = getBackgroundJobLivenessAuthorityRingEvictedRecordCount()
 	entries.push(
 		entry({
 			sourceId: "background_job_liveness_authority",
@@ -1569,7 +1681,25 @@ function collectLiveEvidenceInventory(
 			excludedCount: bjlaAll.length - bjlaSelected.length,
 			identityScope: "TASK_SCOPED",
 			acquiredAt,
-			reason: "the liveness records carry no epoch, so they are task-level observations",
+			// ACT-CLINEMM-TEL-05 (W4.2): the reason explains WHAT THE
+			// CAPTURE AUTHORITY KNOWS about the absence, not the
+			// identity scope. The scope is already reported by
+			// `identityScope`; repeating it here as the REASON is what
+			// made the historical "256 retained, 0 selected" report
+			// unexplainable.
+			//
+			// The reason itself is the canonical vocabulary the seal
+			// and the gap report already understand (`entry()`
+			// derives it): `no_matching_records` when the source
+			// retained records that belong to other subjects, and
+			// `no_records` when it retained nothing.
+			//
+			// Whether EARLIER matching records may have been EVICTED is
+			// a SEPARATE dimension, carried by `evictedRecordCount`:
+			// the ring knows how many records it dropped, but an
+			// evicted record's identity is gone, so it can never
+			// attribute an eviction to this subject.
+			evictedRecordCount: bjlaEvicted,
 			memberPath: "evidence-background-job-liveness.jsonl",
 		}),
 	)

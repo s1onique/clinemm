@@ -114,6 +114,18 @@ export interface SealedEvidenceSourceEntry {
 	readonly excludedRecordCount: number
 	/** Whether the collector reported known loss or eviction. */
 	readonly loss: boolean
+	/**
+	 * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3):
+	 * the number of records this source's bounded ring has evicted.
+	 *
+	 * The count is GLOBAL to the ring: an evicted record's identity is
+	 * gone, so the ring can never attribute an eviction to a particular
+	 * subject. It is reported so a reader can distinguish a LEGITIMATE
+	 * absence ("the source produced no record and nothing was evicted")
+	 * from an UNKNOWN one ("the source retained nothing, but the ring
+	 * HAS evicted records, so earlier loss cannot be established").
+	 */
+	readonly evictedRecordCount?: number
 	/** The reason for the availability. */
 	readonly reason?: string
 	/** The archive member this source's records are written to. */

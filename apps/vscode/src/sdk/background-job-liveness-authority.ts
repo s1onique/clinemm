@@ -682,6 +682,43 @@ const buffer: BackgroundJobLivenessAuthorityRecord[] = []
 let bufferSize = DEFAULT_BUFFER_SIZE
 
 /**
+ * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3): the
+ * number of records the ORDINARY ring has evicted.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ *
+ * The ordinary ring evicted silently: `buffer.shift()` discarded the
+ * oldest record and NOTHING recorded that it happened. A capture could
+ * therefore observe "256 retained records, 0 selected" and could not
+ * tell apart two DIFFERENT situations:
+ *
+ *   (a) the subject never produced a record, and
+ *   (b) the subject produced records that were later evicted.
+ *
+ * Both are reported identically, so the omission reason had to be
+ * "unknown" and record loss could never be either established or
+ * excluded. The counter makes the EVICTION observable while keeping
+ * the attribution honestly open: the ring knows HOW MANY records it
+ * dropped, but an evicted record's identity is gone, so the ring can
+ * never say whether a dropped record belonged to the capture subject.
+ *
+ * This is ACCOUNTING, not capacity: `DEFAULT_BUFFER_SIZE` is unchanged
+ * and the retention bound is NOT relaxed to hide loss.
+ */
+let ringEvictedRecordCount = 0
+
+/**
+ * The number of records the ordinary ring has evicted.
+ *
+ * The count is GLOBAL to the ring. It is NOT a per-task loss counter:
+ * see the note on `ringEvictedRecordCount` above.
+ */
+export function getBackgroundJobLivenessAuthorityRingEvictedRecordCount(): number {
+	return ringEvictedRecordCount
+}
+
+/**
  * Append one record to the ring. Bounded FIFO eviction. No-op when
  * the capture seam is OFF (default).
  *
@@ -696,6 +733,7 @@ export function captureBackgroundJobLivenessAuthorityRecord(record: BackgroundJo
 	buffer.push(record)
 	if (buffer.length > bufferSize) {
 		buffer.shift()
+		ringEvictedRecordCount += 1
 	}
 	captureProvenanceRecord(record)
 }
@@ -716,6 +754,7 @@ export function getBackgroundJobLivenessAuthorityCaptureRecords(): readonly Back
  */
 export function clearBackgroundJobLivenessAuthorityCaptureRecords(): void {
 	buffer.length = 0
+	ringEvictedRecordCount = 0
 }
 
 /**

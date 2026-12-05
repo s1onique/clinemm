@@ -180,6 +180,25 @@ export function setBackgroundOwnerCorrelationCaptureEnabled(enabled: boolean): v
 }
 
 /**
+ * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3): the
+ * number of records this ring has evicted.
+ *
+ * The ring previously evicted silently, so a capture could not tell
+ * "the subject never produced a record" apart from "the subject's
+ * record was evicted". The counter makes the eviction observable. It
+ * stays GLOBAL to the ring: an evicted record's identity is gone, so
+ * the ring can never attribute an eviction to a particular task.
+ */
+let ringEvictedRecordCount = 0
+
+/**
+ * The number of records this ring has evicted.
+ */
+export function getBackgroundOwnerCorrelationRingEvictedRecordCount(): number {
+	return ringEvictedRecordCount
+}
+
+/**
  * Append one record to the ring. Bounded FIFO eviction. No-op
  * when the capture seam is OFF (default).
  */
@@ -188,6 +207,7 @@ export function captureBackgroundOwnerCorrelationRecord(record: BackgroundOwnerC
 	buffer.push(record)
 	if (buffer.length > bufferSize) {
 		buffer.shift()
+		ringEvictedRecordCount += 1
 	}
 }
 
