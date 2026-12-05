@@ -1,0 +1,607 @@
+{
+ "schemaVersion": 1,
+ "subject": "ACT-CLINEMM-COMPLETION-HELD-RESULT-PROGRESS-01 (CHRP-01) \u2014 historical incident chronology extraction",
+ "historicalIncidentId": "manual-incident-mxah32u1-1-c5625r",
+ "historicalIncidentIdentity": {
+  "sessionId": "1796475448987_i4v2a",
+  "taskId": "1796475448987_i4v2a",
+  "epoch": 4,
+  "barrierId": "UNOBSERVED",
+  "coordinatorInstanceId": "coord-1",
+  "extensionHostInstanceId": "extension-host-8089-mxaejf9r"
+ },
+ "historicalIncidentOpenedAt": "2026-12-05T13:53:06.073Z",
+ "completionCommitted": false,
+ "observedPhase": "UNOBSERVED",
+ "blockingJobIds": [],
+ "flightRecorderChronology": [
+  {
+   "eventSeq": 23995,
+   "timestamp": "2026-12-05T13:20:51.590Z",
+   "stage": "completion_attempt",
+   "outcome": "held",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 23996,
+   "timestamp": "2026-12-05T13:20:51.590Z",
+   "stage": "barrier_registration",
+   "outcome": "registered",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1",
+   "phaseWriter": "session-event-bcb-hold-resumable",
+   "phase": "resumable"
+  },
+  {
+   "eventSeq": 23997,
+   "timestamp": "2026-12-05T13:20:51.590Z",
+   "stage": "barrier_registration",
+   "outcome": "held_phase_published",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1",
+   "phaseWriter": "session-event-bcb-hold-resumable",
+   "phase": "resumable"
+  },
+  {
+   "eventSeq": 23998,
+   "timestamp": "2026-12-05T13:20:51.592Z",
+   "stage": "continuation",
+   "outcome": "eligible",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 23999,
+   "timestamp": "2026-12-05T13:20:51.613Z",
+   "stage": "continuation",
+   "outcome": "enqueue_attempted",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24000,
+   "timestamp": "2026-12-05T13:20:51.628Z",
+   "stage": "continuation",
+   "outcome": "delivered",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24001,
+   "timestamp": "2026-12-05T13:20:51.718Z",
+   "stage": "continuation",
+   "outcome": "eligible",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24002,
+   "timestamp": "2026-12-05T13:21:09.941Z",
+   "stage": "continuation",
+   "outcome": "eligible",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24003,
+   "timestamp": "2026-12-05T13:21:18.461Z",
+   "stage": "completion_attempt",
+   "outcome": "held",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24004,
+   "timestamp": "2026-12-05T13:21:18.461Z",
+   "stage": "barrier_registration",
+   "outcome": "registered",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1",
+   "phaseWriter": "session-event-bcb-hold-resumable",
+   "phase": "resumable"
+  },
+  {
+   "eventSeq": 24005,
+   "timestamp": "2026-12-05T13:21:18.461Z",
+   "stage": "barrier_registration",
+   "outcome": "held_phase_published",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1",
+   "phaseWriter": "session-event-bcb-hold-resumable",
+   "phase": "resumable"
+  },
+  {
+   "eventSeq": 24006,
+   "timestamp": "2026-12-05T13:21:18.462Z",
+   "stage": "continuation",
+   "outcome": "eligible",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  },
+  {
+   "eventSeq": 24007,
+   "timestamp": "2026-12-05T13:21:18.518Z",
+   "stage": "continuation",
+   "outcome": "eligible",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "barrierId": "barrier-coord-1-1796475448987_i4v2a-1796475448987_i4v2a-4-4",
+   "coordinatorInstanceId": "coord-1"
+  }
+ ],
+ "bcbObservationUnavailableCapture": [
+  {
+   "capturedAt": 1796476851596,
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "writerId": "session-event-bcb-eligible-no-bcb-writer",
+   "eligibleForCoalescedContinuation": true,
+   "unconsumedOwnedTerminalResultsForC10": 1,
+   "ownerStillRunningForC10": false,
+   "heldObligationForC10": true,
+   "outstandingAutonomousWork": false,
+   "liveToolsAvailable": true,
+   "liveToolsCount": 39,
+   "canObserveHeldResults": true
+  },
+  {
+   "capturedAt": 1796476878462,
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "writerId": "session-event-bcb-eligible-no-bcb-writer",
+   "eligibleForCoalescedContinuation": true,
+   "unconsumedOwnedTerminalResultsForC10": 1,
+   "ownerStillRunningForC10": false,
+   "heldObligationForC10": true,
+   "outstandingAutonomousWork": false,
+   "liveToolsAvailable": true,
+   "liveToolsCount": 39,
+   "canObserveHeldResults": true
+  }
+ ],
+ "continuationSummary": {
+  "status": "available",
+  "bcaptRecords": [
+   {
+    "capturedAt": 1796476851596,
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a",
+    "epoch": 4,
+    "writerId": "session-event-bcb-eligible-no-bcb-writer",
+    "eligibleForCoalescedContinuation": true,
+    "unconsumedOwnedTerminalResultsForC10": 1,
+    "ownerStillRunningForC10": false,
+    "heldObligationForC10": true,
+    "outstandingAutonomousWork": false,
+    "liveToolsAvailable": true,
+    "liveToolsCount": 39,
+    "canObserveHeldResults": true
+   },
+   {
+    "capturedAt": 1796476878462,
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a",
+    "epoch": 4,
+    "writerId": "session-event-bcb-eligible-no-bcb-writer",
+    "eligibleForCoalescedContinuation": true,
+    "unconsumedOwnedTerminalResultsForC10": 1,
+    "ownerStillRunningForC10": false,
+    "heldObligationForC10": true,
+    "outstandingAutonomousWork": false,
+    "liveToolsAvailable": true,
+    "liveToolsCount": 39,
+    "canObserveHeldResults": true
+   }
+  ],
+  "ccardRecords": [
+   {
+    "seq": 103,
+    "at": 1796475449435,
+    "stage": "task_started",
+    "origin": "explicit_user",
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a"
+   },
+   {
+    "seq": 250,
+    "at": 1796476457846,
+    "stage": "wake_created",
+    "origin": "background_terminal",
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a",
+    "jobId": "cmd_mxafm7qp0njzj8ml"
+   },
+   {
+    "seq": 269,
+    "at": 1796476728636,
+    "stage": "wake_created",
+    "origin": "background_terminal",
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a",
+    "jobId": "cmd_mxafqfkg5s68xkd7"
+   },
+   {
+    "seq": 294,
+    "at": 1796476851590,
+    "stage": "submit_and_exit_seen",
+    "origin": "pending_prompt_drain",
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a"
+   },
+   {
+    "seq": 303,
+    "at": 1796476878461,
+    "stage": "submit_and_exit_seen",
+    "origin": "pending_prompt_drain",
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a"
+   }
+  ]
+ },
+ "continuationDeliveryCounters": [
+  {
+   "sourceId": "completion_continuation_delivery_counters",
+   "total": 1,
+   "callbackEntered": 1,
+   "activeSessionMissing": 0,
+   "sessionIdMismatch": 0,
+   "sdkHostSendEntered": 1,
+   "delivered": 1,
+   "rejected": 0,
+   "sessionGone": 0,
+   "noHeldJobIds": 0,
+   "sendThrew": 0,
+   "lastRequestedSessionMatched": true
+  }
+ ],
+ "continuationUpstreamCounters": [
+  {
+   "sourceId": "completion_continuation_upstream_counters",
+   "totalAgentTurnDoneNotifications": 5,
+   "notifyAgentTurnDoneEntered": 5,
+   "reevaluateEntered": 248,
+   "markerMissing": 245,
+   "markerPresent": 3,
+   "activeSessionLookupEntered": 3,
+   "activeSessionPresent": 3,
+   "activeSessionMissing": 0,
+   "markerClearedForMissingSession": 0,
+   "sessionMismatch": 0,
+   "taskMismatch": 0,
+   "epochMismatch": 0,
+   "outstandingAutonomousWork": 0,
+   "ownerStillRunning": 0,
+   "unconsumedTerminalCountPositive": 3,
+   "unconsumedTerminalCountLast": 1,
+   "enqueueIfHeldEntered": 5,
+   "heldJobIdsEmpty": 0,
+   "heldJobIdsNonEmpty": 1,
+   "heldJobIdsCountLast": 1,
+   "dedupeSuppressed": 0,
+   "dedupePermitted": 1,
+   "enqueueCompletionContinuationInvoked": 1,
+   "stalledNoProgress": 4,
+   "blockedOutcomeStalledNoProgress": 1,
+   "blockedOutcomeDeliveryRejected": 0,
+   "blockedOutcomeObservationUnavailable": 0,
+   "lastRequestedSessionMatched": true
+  }
+ ],
+ "completionAuthorityElmCounters": [
+  {
+   "sourceId": "completion_authority_elm_counters",
+   "total": 0,
+   "states": 28,
+   "decodeErrors": 0,
+   "kernelErrors": 0,
+   "authorize": 0,
+   "hold": 0,
+   "failure": 2,
+   "fallbackUsed": 0,
+   "sessionsActive": 2
+  }
+ ],
+ "phaseWriters": [
+  {
+   "writerId": "task-start-init-task",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "idle",
+   "requestedPhase": "streaming",
+   "committedPhase": "streaming",
+   "previousSeq": 9655,
+   "committedSeq": 9664,
+   "capturedAt": 1796475449360
+  },
+  {
+   "writerId": "session-event-turn-complete-resumable-straggler-preserve",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "streaming",
+   "requestedPhase": "awaiting_followup",
+   "committedPhase": "awaiting_followup",
+   "previousSeq": 9664,
+   "committedSeq": 39264,
+   "capturedAt": 1796476457842
+  },
+  {
+   "writerId": "session-event-pending-prompt-submitted",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "awaiting_followup",
+   "requestedPhase": "streaming",
+   "committedPhase": "streaming",
+   "previousSeq": 39264,
+   "committedSeq": 39268,
+   "capturedAt": 1796476457846
+  },
+  {
+   "writerId": "session-event-turn-complete-resumable-straggler-preserve",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "streaming",
+   "requestedPhase": "awaiting_followup",
+   "committedPhase": "awaiting_followup",
+   "previousSeq": 39268,
+   "committedSeq": 45816,
+   "capturedAt": 1796476728635
+  },
+  {
+   "writerId": "session-event-pending-prompt-submitted",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "awaiting_followup",
+   "requestedPhase": "streaming",
+   "committedPhase": "streaming",
+   "previousSeq": 45816,
+   "committedSeq": 45820,
+   "capturedAt": 1796476728636
+  },
+  {
+   "writerId": "session-event-bcb-hold-resumable",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "streaming",
+   "requestedPhase": "resumable",
+   "committedPhase": "resumable",
+   "previousSeq": 45820,
+   "committedSeq": 52266,
+   "capturedAt": 1796476851592
+  },
+  {
+   "writerId": "session-event-pending-prompt-submitted",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "resumable",
+   "requestedPhase": "streaming",
+   "committedPhase": "streaming",
+   "previousSeq": 52266,
+   "committedSeq": 52276,
+   "capturedAt": 1796476851674
+  },
+  {
+   "writerId": "session-event-bcb-hold-resumable",
+   "taskId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "previousPhase": "streaming",
+   "requestedPhase": "resumable",
+   "committedPhase": "resumable",
+   "previousSeq": 52276,
+   "committedSeq": 52471,
+   "capturedAt": 1796476878461
+  }
+ ],
+ "twlAllocationTelemetry": [
+  {
+   "schemaVersion": 1,
+   "capturedAt": "2026-12-05T13:53:06.065Z",
+   "identity": {
+    "sessionId": "1796475448987_i4v2a",
+    "taskId": "1796475448987_i4v2a"
+   },
+   "committed": {
+    "ledgerRevision": 227,
+    "ledgerSchemaVersion": 3,
+    "coverage": "tracked",
+    "expiries": 19,
+    "renewals": 19,
+    "yields": 0,
+    "chargedRounds": 179,
+    "breakdown": {
+     "items": [
+      {
+       "itemId": "w2-qualification-gate",
+       "state": "attested",
+       "chargedRounds": 97,
+       "expiries": 12,
+       "renewals": 12,
+       "yields": 0
+      },
+      {
+       "itemId": "w4-artifact-delivery",
+       "state": "attested",
+       "chargedRounds": 39,
+       "expiries": 4,
+       "renewals": 4,
+       "yields": 0
+      },
+      {
+       "itemId": "root",
+       "state": "attested",
+       "chargedRounds": 16,
+       "expiries": 1,
+       "renewals": 1,
+       "yields": 0
+      },
+      {
+       "itemId": "w1-typing-correction",
+       "state": "attested",
+       "chargedRounds": 15,
+       "expiries": 1,
+       "renewals": 1,
+       "yields": 0
+      },
+      {
+       "itemId": "w3-executable-qualification",
+       "state": "attested",
+       "chargedRounds": 12,
+       "expiries": 1,
+       "renewals": 1,
+       "yields": 0
+      }
+     ],
+     "displayed": 5,
+     "omittedItemCount": 0,
+     "totalItems": 5
+    },
+    "successfulCompletion": true
+   },
+   "terminalTelemetry": {
+    "markdown": "---\n**Ledger telemetry** (host-generated \u2014 not part of the model's report)\n- ledger revision 227 (schema v3), status `terminal`, disposition `completed`\n- completion policy `semantic_attestation_authorized`\n- ledger terminal reason: `parent_completion_authorized`\n- obligations: 5 total \u2014 5 settled (0 verified, 5 attested), 0 withdrawn, 0 outstanding (0 blocked)\n- 179 charged rounds \u2014 16 root / 163 non-root, 8.9% root share\n- 0 settled obligations charged no round\n- 0 recorded yields\n- allocation boundaries: 19 committed quantum expiries, 19 committed same-item renewals\n- verification receipts: 5 total \u2014 0 verified, 0 unverified, 5 unavailable, 0 unknown (observations, separate from obligations)\n- round distribution (most expensive first): `w2-qualification-gate [attested] 97`; `w4-artifact-delivery [attested] 39`; `root [attested] 16`; `w1-typing-correction [attested] 15`; `w3-executable-qualification [attested] 12`\n- note: charged rounds are runtime round charges (scheduling accounting), not provider requests, model adherence or useful engineering work",
+    "runtimeOutcome": "completed",
+    "availability": "available"
+   },
+   "runtimeObservations": {
+    "ownerlessRounds": 46,
+    "ownerlessRoundObservations": 46,
+    "window": "binding_lifetime"
+   },
+   "ownerlessRoundClassificationCaveat": "ownerless rounds are HOST-SIDE execution observations over the binding lifetime, not committed ledger accounting: a round that was charged to an item is never ownerless even when replayed after its quantum expired"
+  }
+ ],
+ "backgroundOwnerCorrelation": [
+  {
+   "event": "background_owner_correlation_decision",
+   "capturedAt": 1796476387749,
+   "taskId": "1796475448987_i4v2a",
+   "sessionEventSessionId": "1796475448987_i4v2a",
+   "activeSessionId": "1796475448987_i4v2a",
+   "currentPhase": "streaming",
+   "candidatePhase": "awaiting_followup",
+   "guardAvailable": true
+  },
+  {
+   "event": "background_owner_correlation_decision",
+   "capturedAt": 1796476542530,
+   "taskId": "1796475448987_i4v2a",
+   "sessionEventSessionId": "1796475448987_i4v2a",
+   "activeSessionId": "1796475448987_i4v2a",
+   "currentPhase": "streaming",
+   "candidatePhase": "awaiting_followup",
+   "guardAvailable": true
+  }
+ ],
+ "continuationCardinalityAuthority": [
+  {
+   "seq": 103,
+   "at": 1796475449435,
+   "stage": "task_started",
+   "origin": "explicit_user",
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a"
+  },
+  {
+   "seq": 250,
+   "at": 1796476457846,
+   "stage": "wake_created",
+   "origin": "background_terminal",
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a",
+   "jobId": "cmd_mxafm7qp0njzj8ml"
+  },
+  {
+   "seq": 269,
+   "at": 1796476728636,
+   "stage": "wake_created",
+   "origin": "background_terminal",
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a",
+   "jobId": "cmd_mxafqfkg5s68xkd7"
+  },
+  {
+   "seq": 294,
+   "at": 1796476851590,
+   "stage": "submit_and_exit_seen",
+   "origin": "pending_prompt_drain",
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a"
+  },
+  {
+   "seq": 303,
+   "at": 1796476878461,
+   "stage": "submit_and_exit_seen",
+   "origin": "pending_prompt_drain",
+   "sessionId": "1796475448987_i4v2a",
+   "taskId": "1796475448987_i4v2a"
+  }
+ ],
+ "captureProvenance": {
+  "sourcePath": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm/user-data/User/globalStorage/s1onique.clinemm/completion-incidents/manual-incident-mxah32u1-1-c5625r/incident.json",
+  "loss": {
+   "cifrEvictedCapsules": 0,
+   "cifrEvictedRecords": 0,
+   "cifrCapsuleDroppedRecords": 0,
+   "cifrCheckpointTruncatedCapsules": 0,
+   "cifrCheckpointTruncatedRecords": 0,
+   "bjlaProtectedProvenanceEvictions": 0,
+   "incidentSnapshotTruncations": 0,
+   "persistenceFailures": 0,
+   "exportOmissions": 0,
+   "loss": false
+  },
+  "identityResolution": {
+   "kind": "live",
+   "scope": "CURRENT_EXECUTION",
+   "taskId": "1796475448987_i4v2a",
+   "sessionId": "1796475448987_i4v2a",
+   "epoch": 4,
+   "coordinatorInstanceId": "coord-1",
+   "extensionHostInstanceId": "extension-host-8089-mxaejf9r",
+   "reason": "the subject's execution identity was established by the host's current execution authority",
+   "contradictions": [],
+   "candidateEpochs": [
+    4
+   ]
+  }
+ }
+}
