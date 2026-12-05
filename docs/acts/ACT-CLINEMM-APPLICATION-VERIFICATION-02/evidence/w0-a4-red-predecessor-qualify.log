@@ -1,0 +1,39 @@
+# Qualification manifest
+generated_at_utc=2026-12-05T10:57:23Z
+subject_checkout=/tmp/av2-red-wt
+evidence_dir=/tmp/av2-red-evidence
+run_tmpdir=/tmp/clinemm-qualify-tmp-qxbJFV
+
+## 1. Subject identity
+SUBJECT_HEAD=286ad51b7fb6566f664061346486ea3f2eb90039
+TREE=02cabe8e70f01868c90ea90233316a0d3c519870
+BRANCH=HEAD
+describe=act/clinemm-main-integration-closure-protocol-v1-dogfood01-3589-g286ad51b7
+
+## 2. Tracked cleanliness (pre-run)
+tracked_dirty_count=0
+
+## 3. Executable build identities
+extension_version=4.1.26
+elm_kernel_path=apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+elm_kernel_sha256=5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9
+elm_kernel_bytes=202278
+sdk_entry=sdk/packages/shared/dist/index.js ABSENT
+sdk_entry=sdk/packages/agents/dist/index.js ABSENT
+sdk_entry=sdk/packages/core/dist/index.js ABSENT
+
+## 4. Commands and exit statuses
+command=bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts
+FIXTURE_GATE_FAILED bun .cline/skills/verify-clinemm/scripts/check-feature-map.ts
+exit=7
+
+command=cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts
+FIXTURE_GATE_FAILED bunx vitest run --config vitest.config.verify-clinemm.ts
+exit=7
+
+## 5. Immutable per-run evidence paths
+
+## 6. Tracked cleanliness (post-run)
+tracked_dirty_count=0
+
+## 7. Verifier verdicts recorded in the evidence records

@@ -36,7 +36,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { type PilotEvidence, type PilotExpectations, verifyPilotEvidence } from "../evidence"
-import { buildExpectations, repositoryHead } from "../identity"
+import { allocateInvocation, buildExpectations, repositoryHead } from "../identity"
 import { runPilot } from "../pilot"
 import { CommandJobManager } from "@/sdk/command-job-manager"
 
@@ -75,15 +75,28 @@ async function runOne(runId: string) {
 	const sessionId = `SESSION-VERIFY-${runId}`
 	const taskId = `TASK-VERIFY-${runId}`
 	const entryHead = repoHead()
-	const result = await runPilot({ runId, sessionId, taskId, evidenceDir, entryHead })
+	// The CALLER allocates the per-invocation identity and evidence namespace BEFORE the
+	// drive, so the expectations are established independently of what the run captures.
+	const invocation = allocateInvocation(evidenceDir)
+	const result = await runPilot({
+		runId,
+		invocationId: invocation.invocationId,
+		evidenceNamespace: invocation.evidenceNamespace,
+		sessionId,
+		taskId,
+		evidenceDir,
+		entryHead,
+	})
 	const expectations: PilotExpectations = buildExpectations({
 		runId,
+		invocationId: invocation.invocationId,
+		evidenceNamespace: invocation.evidenceNamespace,
 		sessionId,
 		taskId,
 		evidenceRoot: evidenceDir,
 		entryHead,
 	})
-	return { ...result, expectations }
+	return { ...result, expectations, invocation }
 }
 
 describe("ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier witnesses", () => {
@@ -147,13 +160,14 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-01-CORRECTION-01 — verifier wit
 	}, 180_000)
 
 	it("V4 (SYNTHETIC) — a contradictory fixture produces a non-PASS", async () => {
-		const { evidence, expectations } = await runOne("v4-contradiction")
+		const { evidence, expectations, invocation } = await runOne("v4-contradiction")
 		// The fixture claims a successful command whose recorded artifact does not
-		// exist on disk. The verifier re-reads the filesystem and refuses.
+		// exist on disk. The path is INSIDE this invocation's namespace (so it is not a
+		// foreign-path refusal), and the verifier re-reads the filesystem and refuses.
 		const contradictory: PilotEvidence = {
 			...evidence,
 			command: evidence.command
-				? { ...evidence.command, artifactPath: join(evidenceDir, "never-written.txt") }
+				? { ...evidence.command, artifactPath: join(invocation.evidenceNamespace, "never-written.txt") }
 				: null,
 		}
 		const result = verifyPilotEvidence(contradictory, expectations)

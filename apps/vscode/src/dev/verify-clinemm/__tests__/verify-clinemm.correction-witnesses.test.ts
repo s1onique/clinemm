@@ -26,7 +26,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { type PilotEvidence, verifyPilotEvidence } from "../evidence"
-import { buildExpectations, repositoryHead } from "../identity"
+import { allocateInvocation, buildExpectations, repositoryHead } from "../identity"
 import { PilotRunFailure, classifyPreparationFailure, runPilot } from "../pilot"
 import { CommandJobManager } from "@/sdk/command-job-manager"
 
@@ -75,15 +75,28 @@ async function runOne(runId: string) {
 	const sessionId = `SESSION-VERIFY-${runId}`
 	const taskId = `TASK-VERIFY-${runId}`
 	const entryHead = repositoryHead()
-	const result = await runPilot({ runId, sessionId, taskId, evidenceDir, entryHead })
+	// The CALLER allocates the per-invocation identity and evidence namespace BEFORE the
+	// drive, so the expectations are established independently of what the run captures.
+	const invocation = allocateInvocation(evidenceDir)
+	const result = await runPilot({
+		runId,
+		invocationId: invocation.invocationId,
+		evidenceNamespace: invocation.evidenceNamespace,
+		sessionId,
+		taskId,
+		evidenceDir,
+		entryHead,
+	})
 	const expectations = buildExpectations({
 		runId,
+		invocationId: invocation.invocationId,
+		evidenceNamespace: invocation.evidenceNamespace,
 		sessionId,
 		taskId,
 		evidenceRoot: evidenceDir,
 		entryHead,
 	})
-	return { ...result, expectations }
+	return { ...result, expectations, invocation }
 }
 
 describe("W4 — C1: contradictory TWL verdict / item state", () => {
@@ -281,6 +294,8 @@ describe("W4 — C5: a disposal failure cannot bypass the remaining cleanup obli
 		// And the run is NOT a PASS: a failed cleanup obligation fails the verification.
 		const expectations = buildExpectations({
 			runId: "c5-1",
+			invocationId: result.evidence.invocationId,
+			evidenceNamespace: result.evidence.evidenceNamespace,
 			sessionId,
 			taskId,
 			evidenceRoot: evidenceDir,
@@ -350,6 +365,8 @@ describe("W4 — C6b: a path with spaces and an apostrophe is handled safely", (
 		// The verification passes with expectations derived independently.
 		const expectations = buildExpectations({
 			runId: "c6b-1",
+			invocationId: result.evidence.invocationId,
+			evidenceNamespace: result.evidence.evidenceNamespace,
 			sessionId,
 			taskId,
 			evidenceRoot: quotedDir,
@@ -397,10 +414,13 @@ describe("W4 — C8: evidence substitution is rejected with independently establ
 		expect(result.failures.some((f) => f.code === "IDENTITY_MISMATCH")).toBe(true)
 
 		// And the reverse: this run's evidence judged against the other run's expectations.
+		const thisRun = await runOne("c8-1")
 		const reverse = verifyPilotEvidence(
-			(await runOne("c8-1")).evidence,
+			thisRun.evidence,
 			buildExpectations({
 				runId: "c8-other",
+				invocationId: other.invocation.invocationId,
+				evidenceNamespace: other.invocation.evidenceNamespace,
 				sessionId: "SESSION-VERIFY-c8-other",
 				taskId: "TASK-VERIFY-c8-other",
 				evidenceRoot: evidenceDir,

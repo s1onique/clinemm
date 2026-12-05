@@ -44,9 +44,19 @@
  * model-driven application lifecycle is exercised. That boundary is NOT_EXECUTED.
  */
 
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { randomUUID } from "node:crypto"
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join, relative, resolve } from "node:path"
 import { CommandJobManager } from "@/sdk/command-job-manager"
 import { prepareAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import {
@@ -55,7 +65,13 @@ import {
 } from "@/sdk/task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "@/sdk/task-work-ledger/snapshot-store"
 import { sha256OfFile, type PilotEvidence, type PilotIncidentClassification } from "./evidence"
-import { PILOT_TWL_ITEM_ID, extensionVersion, repositoryHead, sdkBuildDigest, twlKernelDigest } from "./identity"
+import {
+	PILOT_TWL_ITEM_ID,
+	extensionVersion,
+	repositoryHead,
+	sdkBuildIdentity,
+	twlKernelDigest,
+} from "./identity"
 
 /** The markers the produced artifact must contain. */
 const ARTIFACT_MARKERS = ["PILOT-ENTRY", "PILOT-EXIT"] as const
@@ -63,6 +79,24 @@ const ARTIFACT_MARKERS = ["PILOT-ENTRY", "PILOT-EXIT"] as const
 export interface PilotOptions {
 	/** A human-readable logical run id. It is NOT a resource ownership token. */
 	readonly runId: string
+	/**
+	 * The CALLER-ALLOCATED identity of THIS invocation.
+	 *
+	 * Two invocations of the same logical run share the run id, the task id and the session
+	 * id; only a per-invocation token distinguishes their evidence (A1). When it is omitted,
+	 * the driver allocates one, and the caller cannot establish expectations for it before
+	 * the drive — so a caller that wants independently established expectations MUST
+	 * allocate it.
+	 */
+	readonly invocationId?: string
+	/**
+	 * The CALLER-ALLOCATED evidence namespace this invocation writes into.
+	 *
+	 * When supplied it must already exist and it must live inside `evidenceDir`; the run
+	 * then writes ONLY inside it. When omitted the driver allocates an exclusive unique
+	 * directory inside `evidenceDir` (the predecessor behaviour).
+	 */
+	readonly evidenceNamespace?: string
 	/**
 	 * The session identity the CALLER allocates. The caller owns it, so the verifier's
 	 * expectations can be established independently of the captured record (W1).
@@ -177,7 +211,26 @@ export async function runPilot(options: PilotOptions): Promise<PilotResult> {
 
 	// --- (2) EVIDENCE NAMESPACE: this invocation's OWN namespace -----------
 	mkdirSync(options.evidenceDir, { recursive: true })
-	const evidenceNamespace = mkdtempSync(join(options.evidenceDir, "run-"))
+	// When the CALLER allocated the namespace, the run uses EXACTLY that directory, so the
+	// caller can establish the containment boundary independently of this run (A1/A2).
+	// Otherwise the driver allocates an exclusive unique directory inside the destination
+	// (the predecessor behaviour).
+	let evidenceNamespace: string
+	if (options.evidenceNamespace) {
+		const declared = resolve(options.evidenceNamespace)
+		const destination = resolve(options.evidenceDir)
+		const rel = relative(destination, declared)
+		if (rel.startsWith("..") || isAbsolute(rel)) {
+			throw new Error(`the declared evidence namespace ${declared} is outside the evidence destination ${destination}`)
+		}
+		if (!existsSync(declared) || !statSync(declared).isDirectory()) {
+			throw new Error(`the declared evidence namespace ${declared} does not exist`)
+		}
+		evidenceNamespace = declared
+	} else {
+		evidenceNamespace = mkdtempSync(join(options.evidenceDir, "run-"))
+	}
+	const invocationId = options.invocationId ?? randomUUID()
 	const workspace = join(evidenceNamespace, "workspace")
 	mkdirSync(workspace, { recursive: true })
 
@@ -384,16 +437,22 @@ export async function runPilot(options: PilotOptions): Promise<PilotResult> {
 	const restoreFailures = restoreEnv(envSnapshot)
 
 	// --- EVIDENCE RECORD ----------------------------------------------------
-	const evidencePath = join(evidenceNamespace, `${sanitizeFileName(options.runId)}.evidence.json`)
+	const evidencePath = join(
+		evidenceNamespace,
+		`${sanitizeFileName(options.runId)}.${sanitizeFileName(invocationId)}.evidence.json`,
+	)
 	const evidence: PilotEvidence = {
 		runId: options.runId,
+		invocationId,
+		evidenceNamespace,
 		subject: {
 			entryHead: options.entryHead,
 			sourceHead: repositoryHead(repoRoot),
 			build: {
 				extensionVersion: extensionVersion(repoRoot),
 				twlKernelSha256: twlKernelDigest(),
-				sdkBuildSha256: sdkBuildDigest(repoRoot),
+				sdkBuildSha256: sdkBuildIdentity(repoRoot).digest,
+				missingSdkBuildEntries: sdkBuildIdentity(repoRoot).missingEntries,
 			},
 		},
 		instance: { sessionId, taskId, jobId },

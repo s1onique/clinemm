@@ -38,6 +38,8 @@ through the single model-callable ledger tool (`TASK_WORK_LEDGER_TOOL_NAME`).
 
 ## Driving it (exact recipe)
 
+### Level 1 — direct production-seam probe (fast diagnosis)
+
 1. Attach at the ordinary boundary: `attachTaskWorkLedgerForStartedSession({sessionId, objective,
    mode, completionCondition, sessionsDir, workspaceRoots})`. Supply **no** observation grant and
    **no** pre-made artifact — the evidence location is host-created and session-bound.
@@ -53,6 +55,39 @@ through the single model-callable ledger tool (`TASK_WORK_LEDGER_TOOL_NAME`).
    (`new SidecarTWLSnapshotStore(sessionsDir).read(sessionId)`) and the initialization marker.
 6. Observe the projection: `deriveTwlProgress(snapshot)` and the completion gate
    (`binding.coordinator.evaluateCompletion()`), then compare with what the UI would render.
+
+### Level 2 — connected runtime/application journey (the qualified level)
+
+The same ledger, reached through ONE task that also issues a real command, consumes its
+terminal outcome and then settles the obligation. The driver and the independent verifier
+live in `apps/vscode/src/dev/verify-clinemm/connected-journey.ts`
+(`runConnectedJourney` / `verifyConnectedJourneyEvidence`).
+
+**The exact command a future agent runs:**
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts \
+  src/dev/verify-clinemm/__tests__/verify-clinemm.connected-journey.test.ts
+```
+
+What the connected level adds over Level 1:
+
+- the obligation is established and selected through the **model-callable** ledger protocol
+  (`inspect` → `propose_breakdown` → `select`), not by the driver calling the coordinator;
+- the artifact is produced by the **production** `run_commands` tool, whose wait budget
+  expires so the model receives a real `RUNNING` envelope with a job id;
+- the terminal outcome is consumed by the application through the **production**
+  `command_status` tool, for that same job id;
+- the obligation is settled by the **real host verifier** through the ledger protocol's
+  `request_verification`, and the durable sidecar must agree with the committed revision and
+  the item state;
+- the completion authority is observed (`taskWorkLedgerCompletionHold`), so "verified" is not
+  confused with "the task may now finish".
+
+The verifier refuses a record in which the job id, the tool-call identities, the artifact's
+namespace, the receipt or the durable state do not line up — a successful process exit alone
+never certifies the journey.
+
 
 
 ## Expected observable behavior

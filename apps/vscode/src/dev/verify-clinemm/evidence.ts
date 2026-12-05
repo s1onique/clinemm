@@ -38,12 +38,25 @@
  */
 
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync } from "node:fs"
-import { isAbsolute, relative, resolve } from "node:path"
+import { existsSync, readFileSync, realpathSync } from "node:fs"
+import { dirname, isAbsolute, relative, resolve } from "node:path"
 
 /** The captured facts of ONE pilot run. */
 export interface PilotEvidence {
 	readonly runId: string
+	/**
+	 * The CALLER-ALLOCATED identity of THIS invocation.
+	 *
+	 * A logical run name is NOT an invocation identity: two invocations of the same logical
+	 * run share the run id, the task id and the session id, so only a per-invocation token
+	 * distinguishes their evidence (A1).
+	 */
+	readonly invocationId: string
+	/**
+	 * The invocation-specific evidence namespace the caller allocated. Every evidence path
+	 * this run records MUST resolve inside it.
+	 */
+	readonly evidenceNamespace: string
 	readonly subject: {
 		/** The commit the run was PLANNED against (ENTRY_HEAD). */
 		readonly entryHead: string
@@ -56,6 +69,11 @@ export interface PilotEvidence {
 			readonly twlKernelSha256: string | null
 			/** SHA-256 of the SDK build the run actually executed. */
 			readonly sdkBuildSha256: string | null
+			/**
+			 * The SDK build entries that were ABSENT. A non-empty list means the SDK build
+			 * identity was NOT authoritative — the digest (if any) cannot be trusted (A3).
+			 */
+			readonly missingSdkBuildEntries?: readonly string[]
 		}
 	}
 	readonly instance: {
@@ -122,6 +140,19 @@ export type PilotIncidentClassification = (typeof PILOT_INCIDENT_CLASSIFICATIONS
 /** What the verifier expects this run to be about — derived independently of the record. */
 export interface PilotExpectations {
 	readonly runId: string
+	/**
+	 * The invocation identity the CALLER allocated for THIS invocation.
+	 *
+	 * When it is absent, the verifier cannot distinguish two sibling invocations of the same
+	 * logical run, so the verifier REFUSES the record instead of guessing (A1).
+	 */
+	readonly invocationId?: string
+	/**
+	 * The invocation-specific evidence namespace the CALLER established independently.
+	 *
+	 * When it is absent, the verifier falls back to the declared destination root.
+	 */
+	readonly evidenceNamespace?: string
 	readonly sessionId: string
 	readonly taskId: string
 	/** Session ids that must NOT appear in this run's evidence. */
@@ -216,6 +247,37 @@ export function verifyPilotEvidence(
 		fail("MISSING_OBSERVABLE", "the evidence root was not declared by the caller")
 	}
 
+	// --- INVOCATION IDENTITY (A1) --------------------------------------------
+	// A logical run name is NOT an invocation identity. When the caller established a
+	// per-invocation token, the record must carry exactly that token; and when the caller
+	// established a per-invocation evidence namespace, the record must carry exactly that
+	// namespace. Without these, two sibling invocations of the same logical run are
+	// indistinguishable and their evidence is mutually substitutable.
+	if (expectations.invocationId !== undefined) {
+		if (!evidence.invocationId) {
+			fail("MISSING_OBSERVABLE", "the invocation identity was not captured")
+		} else if (evidence.invocationId !== expectations.invocationId) {
+			fail(
+				"IDENTITY_MISMATCH",
+				`invocation id mismatch: captured ${evidence.invocationId}, expected ${expectations.invocationId}`,
+			)
+		}
+	}
+	if (expectations.evidenceNamespace !== undefined) {
+		if (!evidence.evidenceNamespace) {
+			fail("MISSING_OBSERVABLE", "the invocation evidence namespace was not captured")
+		} else if (resolve(evidence.evidenceNamespace) !== resolve(expectations.evidenceNamespace)) {
+			fail(
+				"IDENTITY_MISMATCH",
+				`evidence namespace mismatch: captured ${evidence.evidenceNamespace}, expected ${expectations.evidenceNamespace}`,
+			)
+		}
+	}
+
+	// The effective containment root: the per-invocation namespace when the caller
+	// established one, otherwise the declared destination root.
+	const containmentRoot = expectations.evidenceNamespace ?? expectations.evidenceRoot
+
 	// --- RUN / INSTANCE IDENTITY ---------------------------------------------
 	if (!evidence.instance?.sessionId || !evidence.instance?.taskId || !evidence.instance?.jobId) {
 		fail("MISSING_OBSERVABLE", "the instance identity (sessionId/taskId/jobId) was not captured")
@@ -280,6 +342,14 @@ export function verifyPilotEvidence(
 				`Elm kernel digest mismatch: captured ${build.twlKernelSha256}, expected ${expectations.subject.build.twlKernelSha256}`,
 			)
 		}
+		if ((build.missingSdkBuildEntries?.length ?? 0) > 0) {
+			fail(
+				"MISSING_OBSERVABLE",
+				`the SDK build identity is not authoritative: ${build.missingSdkBuildEntries?.join(", ")} ${
+					build.missingSdkBuildEntries?.length === 1 ? "is" : "are"
+				} absent`,
+			)
+		}
 		if (!build.sdkBuildSha256) {
 			fail("MISSING_OBSERVABLE", "the SDK build digest was not captured")
 		} else if (build.sdkBuildSha256 !== expectations.subject.build.sdkBuildSha256) {
@@ -310,26 +380,31 @@ export function verifyPilotEvidence(
 		if (!artifactPath) {
 			fail("MISSING_OBSERVABLE", "the produced artifact path was not captured")
 		} else {
-			if (!isInsideRoot(artifactPath, expectations.evidenceRoot)) {
+			// A foreign path is refused BEFORE its content is read: the canonical containment
+			// check happens first, and the file is only opened once it is known to be inside
+			// this invocation's namespace (A2).
+			if (!isCanonicallyInsideRoot(artifactPath, containmentRoot)) {
 				fail(
 					"IDENTITY_MISMATCH",
-					`the recorded artifact ${artifactPath} is outside the declared evidence root ${expectations.evidenceRoot}`,
+					`the recorded artifact ${artifactPath} is outside the invocation evidence namespace ${containmentRoot}`,
 				)
-			}
-			const actual = sha256OfFile(artifactPath)
-			if (actual === null) {
-				fail("CONTRADICTION", `the recorded artifact does not exist at ${artifactPath}`)
+				// Deliberately no digest and no content read for a foreign path.
 			} else {
-				if (artifactSha256 === null) {
-					fail("MISSING_OBSERVABLE", "the artifact digest was not captured")
-				} else if (actual !== artifactSha256) {
-					fail("CONTRADICTION", `artifact digest mismatch: on disk ${actual}, captured ${artifactSha256}`)
-				}
-				// The DECLARED expected content is evaluated against the re-read bytes.
-				const content = readFileSync(artifactPath, "utf8")
-				for (const marker of expectations.artifact.requiredMarkers) {
-					if (!content.includes(marker)) {
-						fail("ASSERTION_FAILED", `the produced artifact does not contain the required marker ${marker}`)
+				const actual = sha256OfFile(artifactPath)
+				if (actual === null) {
+					fail("CONTRADICTION", `the recorded artifact does not exist at ${artifactPath}`)
+				} else {
+					if (artifactSha256 === null) {
+						fail("MISSING_OBSERVABLE", "the artifact digest was not captured")
+					} else if (actual !== artifactSha256) {
+						fail("CONTRADICTION", `artifact digest mismatch: on disk ${actual}, captured ${artifactSha256}`)
+					}
+					// The DECLARED expected content is evaluated against the re-read bytes.
+					const content = readFileSync(artifactPath, "utf8")
+					for (const marker of expectations.artifact.requiredMarkers) {
+						if (!content.includes(marker)) {
+							fail("ASSERTION_FAILED", `the produced artifact does not contain the required marker ${marker}`)
+						}
 					}
 				}
 			}
@@ -402,10 +477,10 @@ export function verifyPilotEvidence(
 			if (durable.available) {
 				if (!durable.snapshotPath) {
 					fail("MISSING_OBSERVABLE", "the durable TWL snapshot path was not captured")
-				} else if (!isInsideRoot(durable.snapshotPath, expectations.evidenceRoot)) {
+				} else if (!isCanonicallyInsideRoot(durable.snapshotPath, containmentRoot)) {
 					fail(
 						"IDENTITY_MISMATCH",
-						`the durable TWL snapshot ${durable.snapshotPath} is outside the declared evidence root`,
+						`the durable TWL snapshot ${durable.snapshotPath} is outside the invocation evidence namespace`,
 					)
 				} else {
 					const actualSnapshotDigest = sha256OfFile(durable.snapshotPath)
@@ -515,7 +590,13 @@ function parseDurableSnapshot(path: string): DurableSnapshot | null {
 	}
 }
 
-/** Whether `path` resolves inside `root` (the caller's declared evidence destination). */
+/**
+ * Whether `path` resolves inside `root` (the caller's declared evidence destination).
+ *
+ * This is the LEXICAL containment check. It is necessary but not sufficient: a symbolic link
+ * inside the root can point outside it, so the canonical check below is what actually
+ * decides (A2).
+ */
 function isInsideRoot(path: string, root: string): boolean {
 	if (!root) return false
 	const absoluteRoot = resolve(root)
@@ -523,6 +604,45 @@ function isInsideRoot(path: string, root: string): boolean {
 	if (absolutePath === absoluteRoot) return true
 	const rel = relative(absoluteRoot, absolutePath)
 	return rel.length > 0 && !rel.startsWith("..") && !isAbsolute(rel)
+}
+
+/**
+ * Whether `path` — after resolving every symbolic link — really IS inside `root`.
+ *
+ * This is the CANONICAL filesystem identity check. A path that does not exist yet is
+ * canonicalized through its nearest existing ancestor, so a symlinked parent directory is
+ * resolved even for a file the run has not written yet.
+ */
+export function isCanonicallyInsideRoot(path: string, root: string): boolean {
+	if (!root || !path) return false
+	if (!isInsideRoot(path, root)) return false
+	const canonicalRoot = canonicalize(resolve(root))
+	const canonicalPath = canonicalize(resolve(path))
+	if (canonicalRoot === canonicalPath) return true
+	const rel = relative(canonicalRoot, canonicalPath)
+	return rel.length > 0 && !rel.startsWith("..") && !isAbsolute(rel)
+}
+
+/**
+ * The canonical (symlink-resolved) form of a path.
+ *
+ * The nearest EXISTING ancestor is canonicalized and the remaining segments are appended,
+ * so a not-yet-created file under a symlinked directory still resolves to its real target.
+ */
+function canonicalize(path: string): string {
+	let current = path
+	const trailing: string[] = []
+	for (;;) {
+		try {
+			const real = realpathSync.native(current)
+			return trailing.length > 0 ? resolve(real, ...trailing) : real
+		} catch {
+			const parent = dirname(current)
+			if (parent === current) return path
+			trailing.unshift(current.slice(parent.length + 1))
+			current = parent
+		}
+	}
 }
 
 /** SHA-256 of a file's bytes, or null when the file does not exist. */

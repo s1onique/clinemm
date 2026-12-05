@@ -40,6 +40,8 @@ of background-command lifetime. The UI only renders what the host publishes.
 
 ## Driving it (exact recipe)
 
+### Level 1 — direct production-seam probe (fast diagnosis)
+
 1. Redirect `HOME`, `CLINE_DIR`, `CLINE_SESSION_DATA_DIR` into a fresh temp root the run owns;
    create a workspace directory inside it.
 2. Build the host executor on top of the **real** `CommandJobManager`
@@ -57,6 +59,52 @@ of background-command lifetime. The UI only renders what the host publishes.
 5. Record the resulting task state: the runtime snapshot status (`idle` / `running` / `failed`),
    the host session record status, and the dispatch count of `tool-finished` events.
 6. Correlate: the `jobId` must belong to *this* run's manager instance and *this* run's session id.
+
+### Level 2 — connected runtime/application journey (the qualified level)
+
+This level proves that ONE task traverses the runtime, the tool dispatch, the command-job
+settlement, the ledger verification and the application completion. It replaces only the
+model transport.
+
+The driver is `apps/vscode/src/dev/verify-clinemm/connected-journey.ts`
+(`runConnectedJourney`), the independent verifier is `verifyConnectedJourneyEvidence` in the
+same module, and the witnesses are
+`apps/vscode/src/dev/verify-clinemm/__tests__/verify-clinemm.connected-journey.test.ts`.
+
+**The exact command a future agent runs:**
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts \
+  src/dev/verify-clinemm/__tests__/verify-clinemm.connected-journey.test.ts
+```
+
+The recipe it executes:
+
+1. Allocate the invocation identity and the evidence namespace **before** the drive
+   (`allocateInvocation`), so the verifier's criteria are independent of the captured record.
+2. Redirect `HOME`, `CLINE_DIR`, `CLINE_SESSION_DATA_DIR` into a run-owned scratch root and
+   enable the ledger (`CLINEMM_TASK_WORK_LEDGER=1`, `CLINEMM_TWL_SEMANTIC_ATTESTATION=1`,
+   `CLINEMM_EXPERIMENTAL_SANDBOX=off`).
+3. Attach the ledger at the ordinary identity boundary
+   (`attachTaskWorkLedgerForStartedSession`) — no test-only observation grant.
+4. Build the **production** tools: `createVscodeRunCommandsTool` (which owns the production
+   shell executor and the real `CommandJobManager`), `createCommandStatusTool` (the deferred
+   terminal observation) and `createTaskWorkLedgerTool` (the model-callable ledger protocol).
+5. Submit the task through the **real** `AgentRuntime` with a deterministic scripted model
+   that drives the ordinary tool protocol: inspect → propose the artifact obligation →
+   select it → `run_commands` → `command_status` → request the verification → finish.
+6. Observe the identities from their authorities: the tool-call id and job id the tool
+   returned, the job id and terminal state the `command_status` observation reported, the
+   ledger item state, the committed revision, the verification receipt, the durable sidecar
+   revision/item state and the application terminal state.
+7. Preserve the produced artifact and the durable snapshot into the invocation's evidence
+   namespace, so the verifier can re-read their bytes independently of the run.
+8. Judge the captured record with `verifyConnectedJourneyEvidence`, whose criteria come from
+   the run request — never from the record.
+
+The two levels stay distinguishable: Level 1 is the fast direct-seam probe; Level 2 is the
+connected journey and is the only level that may claim "the application journey ran".
+
 
 ## Expected observable behavior
 

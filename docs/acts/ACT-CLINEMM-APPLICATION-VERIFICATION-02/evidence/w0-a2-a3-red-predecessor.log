@@ -1,0 +1,54 @@
+(node:81949) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.verify-clinemm.ts:26:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/av2-red-wt/apps/vscode
+
+(node:81974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts > RED probes > A2: the predecessor ACCEPTS a symlink inside the namespace pointing outside it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts > RED probes > A2: the predecessor ACCEPTS a symlink inside the namespace pointing outside it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts > RED probes > A2: the predecessor ACCEPTS a symlink inside the namespace pointing outside it
+RED_A2_RESULT=FAIL failures=[{"code":"CONTRADICTION","message":"artifact digest mismatch: on disk e3822fd200d711f6adeaeb987be7af52e794a205f030099a055f370b3859a9b7, captured de8fabb64aeec23e20ec41311197ae4bc24975403b4122cba1272b9c02f081e5"}]
+
+stdout | src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts > RED probes > A3: the predecessor PRODUCES a digest for a repository with NO SDK build
+RED_A3_DIGEST=701f51b8603c04cb48890f7afe5570935747dc1915db2d267552ac372e47d24d
+
+ ❯ src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts (2 tests | 1 failed) 173ms
+     ✓ A2: the predecessor ACCEPTS a symlink inside the namespace pointing outside it 169ms
+     × A3: the predecessor PRODUCES a digest for a repository with NO SDK build 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts > RED probes > A3: the predecessor PRODUCES a digest for a repository with NO SDK build
+AssertionError: expected '701f51b8603c04cb48890f7afe5570935747d…' to be null
+
+- Expected:
+null
+
++ Received:
+"701f51b8603c04cb48890f7afe5570935747dc1915db2d267552ac372e47d24d"
+
+ ❯ src/dev/verify-clinemm/__tests__/av2-red-a2-a3.test.ts:41:18
+     39|   const digest = sdkBuildDigest(root)
+     40|   console.log("RED_A3_DIGEST=" + String(digest))
+     41|   expect(digest).toBeNull()
+       |                  ^
+     42|  })
+     43| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:57:30
+   Duration  3.06s (transform 1.84s, setup 0ms, import 2.76s, tests 173ms, environment 0ms)
+
