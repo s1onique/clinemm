@@ -1038,22 +1038,25 @@ function refusalGuidance(
 		// machine-condition prefix: doing so would trade a host-verification
 		// obligation for an attestable one, which is the defect this ACT repairs.
 		case "stagnation_budget_exhausted": {
-			// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3.6): the ONE
-			// concise, actionable model-facing intervention at the
-			// strategy-recovery boundary.
+			// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3.6), CORRECTED
+			// by CORRECTION-01 (C1): the ONE concise, actionable model-facing
+			// intervention at the renewal-budget boundary.
 			//
-			// It states only OBSERVABLE FACTS: this item's execution strategy
-			// exhausted its bounded progress budget, and the obligation REMAINS
-			// OUTSTANDING (nothing was withdrawn, completed or abandoned). It
-			// never asserts that progress was made, never claims the work is
+			// It states only OBSERVABLE FACTS: this item's same-item RENEWAL
+			// ALLOWANCE is exhausted, and the obligation REMAINS OUTSTANDING
+			// (nothing was withdrawn, completed or abandoned). It does NOT
+			// assert that engineering progress stopped — the host cannot
+			// observe that, and the absence of a verification receipt is not
+			// sufficient to establish it. It never claims the work is
 			// finished, and never impersonates the user.
 			return {
 				currentItem: active,
 				nextStep:
-					`The execution strategy for "${subject}" has exhausted its bounded progress budget. ` +
+					`The renewal allowance for "${subject}" is exhausted: this item may not be re-selected for another ` +
+					`allocation under the current policy. ` +
 					`The item was returned to the parent as UNFINISHED work and remains outstanding: ` +
 					"expiry is not completion, not abandonment and not cancellation, and no scope was withdrawn. " +
-					"Do not repeat the preceding strategy. Use the existing evidence to select the smallest unresolved " +
+					"Use the existing evidence to select the smallest unresolved " +
 					"discriminator, execute one bounded experiment, or decompose the obligation into independently " +
 					"verifiable work. If an external prerequisite prevents progress, report the actual blocker " +
 					"instead of renewing the same investigation.",

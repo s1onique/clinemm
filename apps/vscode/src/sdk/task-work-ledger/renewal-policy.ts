@@ -16,43 +16,54 @@
  * WHY A DERIVED BUDGET, NOT A SEPARATE COUNTER
  * ---------------------------------------------
  * A separate "stagnation counter" would be mutable scheduling state that a
- * restart, an epoch rollover or a re-selection could reset — exactly the
- * gaming surface this ACT must close. Instead the budget is DERIVED from the
- * allocation accounting the kernel ALREADY commits durably:
+ * re-selection could reset. Instead the budget is DERIVED from the allocation
+ * accounting the kernel ALREADY commits durably:
  *
- *   committedRenewals = item.renewalCount   (durable, kernel-owned)
- *   progressCount     = item.receipts.length (durable, host-authoritative)
+ *   committedRenewals = item.renewalCount    (durable, kernel-owned)
+ *   receiptCredits    = distinct receipt identities (durable, host-produced)
  *
- * so the budget survives a restart, survives an epoch rollover, is never
- * replenished by re-selecting the same item, and grows only when an
- * INDEPENDENT observation is actually recorded.
+ * so the budget is never replenished by re-selecting the same item, and grows
+ * only when a NEW qualifying receipt identity is recorded.
+ *
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+ * claims this header used to make about surviving a RESTART and surviving an
+ * EPOCH ROLLOVER are NARROWED, because no witness in this ACT exercises
+ * either. What is established is that the budget is derived from the durable
+ * per-item counters the kernel commits, and that a re-selection of the same
+ * item does not replenish it.
  *
  * THE BUDGET
  * ----------
  *
  *     maxRenewals(item) = graceRenewals
- *                        + strategyRecoveryAttempts * (1 + progressCount)
+ *                        + strategyRecoveryAttempts * (1 + receiptCredits)
  *
  * With the frozen experimental parameters (grace 1, recovery 1):
  *
- *   progressCount = 0  ->  2 renewals   ->  at most 3Q charged rounds
- *   progressCount = 1  ->  3 renewals   ->  each observation buys ONE quantum
+ *   receiptCredits = 0  ->  2 renewals
+ *   receiptCredits = 1  ->  3 renewals
  *
- * The "+1" inside the recovery term is the strategy-recovery opportunity
- * itself: an item that produced NO progress still gets ONE bounded recovery
- * attempt (a different strategy, a decomposition or a truthful blocker)
- * before the disposition becomes terminal. That is the difference between a
- * bound and a cap.
+ * The "+1" inside the recovery term is the extra recovery RENEWAL itself: an
+ * item with no qualifying receipt still gets ONE additional bounded renewal
+ * before its allowance is exhausted. ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-
+ * RENEWAL-01 CORRECTION-01 (C3): this extra renewal is NOT a strategy change
+ * and NO successor strategy is dispatched for it — the host-owned
+ * continuation re-targets the same item and is refused again. It is a
+ * bounded additional renewal, nothing more.
  *
- * WHY A RECEIPT IS THE PROGRESS SIGNAL
- * ------------------------------------
+ * WHY A RECEIPT IS THE CREDIT SIGNAL
+ * -----------------------------------
  * A receipt is produced by the HOST's own verification authority
  * (`consume_verification`), it is immutable, it carries an exact request
- * identity, and it is DEDUPLICATED by the kernel. Model-attested progress
- * (a checkpoint's evidence references, an attestation) is deliberately NOT
- * counted here: per this ACT's evidence contract, a model declaring that
- * progress occurred without an independent qualifying observation is not
- * progress.
+ * identity, and it is DEDUPLICATED by the kernel. Model-declared work (a
+ * checkpoint's evidence references, an attestation) is deliberately NOT
+ * counted: the host cannot independently establish that such work occurred.
+ *
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C1): a receipt
+ * is a fact about a VERDICT, never about the work that led to it, and the
+ * ABSENCE of a receipt is NOT independently sufficient to establish the
+ * absence of engineering progress. These credits are CUMULATIVE receipt
+ * credits, not interval-specific progress.
  *
  * THE DECISION
  * ------------
@@ -62,6 +73,49 @@
  */
 
 import type { TWLWorkItemJson } from "./elm-bridge"
+import { classifyVerificationCondition } from "./host-verification"
+
+/**
+ * Whether the host can OBSERVE this OBLIGATION's own evidence.
+ *
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C1). The
+ * predecessor computed this over the whole LINEAGE and treated the PRESENCE of
+ * a machine-checkable condition as an observation channel. Both are corrected:
+ *
+ *   1. LINEAGE INHERITANCE. A semantic obligation whose ancestor or descendant
+ *      carried a machine-checkable condition was declared COVERED, so the
+ *      ABSENCE of a receipt on the semantic obligation was read as the absence
+ *      of engineering progress. Coverage is computed from the RENEWED ITEM'S
+ *      OWN condition only: a relative's condition observes the relative, never
+ *      this obligation.
+ *
+ *   2. AN UNUSABLE CHANNEL. The mere presence of a machine-checkable
+ *      condition was treated as an observation channel even when the host had
+ *      already answered `unavailable` for it. An `unavailable` verdict means
+ *      the host could not observe the obligation, so the absence of a further
+ *      verdict establishes NOTHING.
+ *
+ * The result is an OBSERVATION-CHANNEL fact and nothing more. It is NOT a
+ * claim that engineering progress occurred or stopped: the ledger does not
+ * durably scope a receipt to the allocation interval it was observed in, so
+ * the absence of a new receipt is never, by itself, sufficient to establish
+ * the absence of engineering progress.
+ *
+ * Unknown coverage is not evidence of stagnation, so the existing behaviour is
+ * preserved for such an item and the uncertainty is disclosed.
+ */
+export function renewalCoverageForItem(
+	item: Pick<TWLWorkItemJson, "verificationCondition" | "receipts">,
+	allocationHistoryComplete: boolean,
+): "covered" | "unknown" {
+	if (!allocationHistoryComplete) return "unknown"
+	const condition = item.verificationCondition
+	if (condition === null || condition.trim().length === 0) return "unknown"
+	if (classifyVerificationCondition(condition).kind !== "machine_checkable") return "unknown"
+	const receipts = item.receipts ?? []
+	if (receipts.length > 0 && receipts.every((receipt) => receipt.verdict === "unavailable")) return "unknown"
+	return "covered"
+}
 
 /**
  * The experimental parameters. DEFAULT_OFF: with `enabled: false` the policy
@@ -79,6 +133,16 @@ export interface ProgressSensitiveRenewalPolicy {
 }
 
 /** The DEFAULT policy: DISABLED. */
+/**
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C1): the
+ * DEFAULT is DISABLED and stays disabled.
+ *
+ * The retained experiment is a narrower RECEIPT-SENSITIVE RENEWAL-BUDGET
+ * experiment: its budget is derived from durable receipt CREDITS, which are
+ * CUMULATIVE and are NOT interval-specific progress. The ledger does not
+ * durably scope a receipt to the allocation interval it was observed in, so
+ * this policy CANNOT establish general progress-sensitive scheduling.
+ */
 export const DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY: ProgressSensitiveRenewalPolicy = {
 	enabled: false,
 	graceRenewalsWithoutProgress: 1,
@@ -123,12 +187,28 @@ export function resolveProgressSensitiveRenewalPolicy(): ProgressSensitiveRenewa
  * a wire protocol. They classify what the durable ledger state can establish.
  */
 export type TWLProgressClassification =
-	/** Qualifying progress is positively established. */
-	| "progress_observed"
-	/** The covered interval contains no qualifying progress. */
-	| "no_new_progress_observed"
-	/** The evidence is absent, partial or stale. */
-	| "progress_unknown"
+	/**
+	 * A qualifying HOST OBSERVATION is recorded for this lineage.
+	 *
+	 * This is a statement about RECEIPTS ONLY. It is NOT a statement that
+	 * engineering progress occurred: a receipt records a verdict about an
+	 * artifact or a condition, never the work that led to it.
+	 */
+	| "observation_recorded"
+	/**
+	 * No qualifying host observation is recorded for this lineage.
+	 *
+	 * This is a statement about RECEIPTS ONLY. It is NOT a statement that
+	 * engineering progress did NOT occur: the absence of a receipt is
+	 * independently insufficient to establish the absence of progress
+	 * (ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01, C1).
+	 */
+	| "no_observation_recorded"
+	/**
+	 * The host has no usable observation channel for this obligation, so the
+	 * absence of an observation establishes NOTHING.
+	 */
+	| "observation_unknown"
 	/** An existing authority owns the next action (the host owes a verdict). */
 	| "owned_wait"
 	/** An independently established prerequisite prevents progress. */
@@ -147,7 +227,17 @@ export type TWLRenewalDecision =
 			readonly reason: string
 	  }
 	| {
-			readonly kind: "strategy_recovery"
+			/**
+			 * The bounded RECOVERY RENEWAL: one further renewal the exhausted
+			 * allowance still permits.
+			 *
+			 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C3):
+			 * this is NOT a strategy change. No successor strategy is dispatched
+			 * for it: the host-owned continuation re-targets the SAME item and the
+			 * same gate refuses it again. The name is therefore receipt-based, not
+			 * strategy-based.
+			 */
+			readonly kind: "recovery_renewal"
 			readonly classification: TWLProgressClassification
 			readonly reason: string
 	  }
@@ -180,17 +270,24 @@ export interface TWLRenewalPolicyInput {
 	 */
 	readonly committedRenewals: number
 	/**
-	 * The number of QUALIFYING, INDEPENDENT observations recorded WITHIN THIS
+	 * The number of QUALIFYING, INDEPENDENT receipts recorded WITHIN THIS
 	 * LINEAGE, computed by the caller from durable host receipts.
+	 *
+	 * These are CUMULATIVE RECEIPT CREDITS. They are NOT interval-specific
+	 * progress: the ledger does not durably scope a receipt to the allocation
+	 * interval it was observed in, so a credit may have been earned in an
+	 * earlier interval (ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01
+	 * CORRECTION-01, C1.4).
 	 */
-	readonly qualifyingObservations: number
+	readonly receiptCredits: number
 	/**
 	 * Whether the item's relevant evidence is COVERED by an authority the host
 	 * can actually observe.
 	 *
-	 * `unknown` means the host has no observation channel for this item, so
-	 * the ABSENCE of an observation establishes nothing. Unknown coverage is
-	 * NOT evidence of stagnation and never replenishes a consumed budget.
+	 * `unknown` means the host cannot observe this obligation's progress at
+	 * all, so the ABSENCE of an observation establishes NOTHING. Unknown
+	 * coverage is NOT evidence of stagnation and never replenishes a consumed
+	 * budget.
 	 */
 	readonly coverage: "covered" | "unknown"
 	/** True when an existing authority owns the next action. */
@@ -221,7 +318,7 @@ export interface TWLRenewalPolicyInput {
  * established. A receipt whose verdict is `unverified` IS a qualifying
  * negative result — an independently established discriminator.
  */
-export function countQualifyingObservations(item: TWLWorkItemJson): number {
+export function countReceiptCredits(item: TWLWorkItemJson): number {
 	const identities = new Set<string>()
 	for (const receipt of item.receipts ?? []) {
 		if (receipt.verdict === "unavailable") continue
@@ -233,12 +330,12 @@ export function countQualifyingObservations(item: TWLWorkItemJson): number {
 /**
  * The maximum number of same-item renewals this item may still consume.
  *
- *     maxRenewals = grace + recovery * (1 + qualifyingObservations)
+ *     maxRenewals = grace + recovery * (1 + receiptCredits)
  */
-export function renewalBudget(policy: ProgressSensitiveRenewalPolicy, qualifyingObservations: number): number {
+export function renewalBudget(policy: ProgressSensitiveRenewalPolicy, receiptCredits: number): number {
 	const grace = Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))
 	const recovery = Math.max(0, Math.floor(policy.strategyRecoveryAttempts))
-	return grace + recovery * (1 + Math.max(0, Math.floor(qualifyingObservations)))
+	return grace + recovery * (1 + Math.max(0, Math.floor(receiptCredits)))
 }
 
 /**
@@ -248,20 +345,20 @@ export function renewalBudget(policy: ProgressSensitiveRenewalPolicy, qualifying
  *
  *   1. an authoritative owned wait (the host owes a verdict)  -> owned_wait
  *   2. an independently established external blocker          -> external_blocker
- *   3. a qualifying independent observation                    -> progress_observed
- *   4. an unreadable/absent observation count                 -> progress_unknown
- *   5. otherwise                                               -> no_new_progress_observed
+ *   3. a qualifying receipt credit                           -> observation_recorded
+ *   4. an unreadable/absent receipt count                     -> observation_unknown
+ *   5. otherwise                                               -> no_observation_recorded
  *
- * `progress_unknown` is NOT evidence of stagnation: unknown coverage must
+ * `observation_unknown` is NOT evidence of stagnation: unknown coverage must
  * never replenish an already-consumed recovery budget.
  */
 export function classifyRenewalProgress(input: TWLRenewalPolicyInput): TWLProgressClassification {
 	if (input.ownedWait) return "owned_wait"
 	if (input.externalBlocker) return "external_blocker"
-	if (input.coverage === "unknown") return "progress_unknown"
-	if (!Number.isFinite(input.qualifyingObservations)) return "progress_unknown"
-	if (input.qualifyingObservations > 0) return "progress_observed"
-	return "no_new_progress_observed"
+	if (input.coverage === "unknown") return "observation_unknown"
+	if (!Number.isFinite(input.receiptCredits)) return "observation_unknown"
+	if (input.receiptCredits > 0) return "observation_recorded"
+	return "no_observation_recorded"
 }
 
 /**
@@ -294,22 +391,22 @@ export function decideTwlRenewal(
 	// is preserved and the uncertainty is DISCLOSED. It never replenishes a
 	// consumed recovery budget, because the budget is derived from durable
 	// counters that unknown coverage cannot move.
-	if (classification === "progress_unknown") {
-		return { kind: "ordinary_renewal", classification, reason: "progress_unknown_preserved" }
+	if (classification === "observation_unknown") {
+		return { kind: "ordinary_renewal", classification, reason: "observation_unknown_preserved" }
 	}
 	const committedRenewals = Number.isFinite(input.committedRenewals) ? Math.max(0, input.committedRenewals) : 0
-	const budget = renewalBudget(policy, input.qualifyingObservations)
+	const budget = renewalBudget(policy, input.receiptCredits)
 	if (committedRenewals >= budget) {
 		return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
 	}
-	if (classification === "progress_observed") {
-		return { kind: "ordinary_renewal", classification, reason: "qualifying_progress_observed" }
+	if (classification === "observation_recorded") {
+		return { kind: "ordinary_renewal", classification, reason: "qualifying_receipt_credit_recorded" }
 	}
 	// The FIRST covered no-progress interval earns ONE grace renewal; the
 	// SECOND earns ONE bounded strategy-recovery opportunity.
 	const grace = Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))
 	if (committedRenewals < grace) {
-		return { kind: "grace_renewal", classification, reason: "first_covered_no_progress_interval" }
+		return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
 	}
-	return { kind: "strategy_recovery", classification, reason: "bounded_strategy_recovery" }
+	return { kind: "recovery_renewal", classification, reason: "bounded_recovery_renewal" }
 }

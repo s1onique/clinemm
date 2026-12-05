@@ -27,6 +27,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { resolveProgressSensitiveRenewalPolicy } from "../task-work-ledger/renewal-policy"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
@@ -46,6 +47,11 @@ const envSnapshot = {
 	HOME: process.env.HOME,
 	CLINE_DIR: process.env.CLINE_DIR,
 	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// policy switch is restored in teardown. Without this it LEAKS into the
+	// next test, so a test that intends the DEFAULT-OFF behaviour could run
+	// with the policy enabled (or the reverse) depending on test order.
+	CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL: process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL,
 }
 
 beforeEach(() => {
@@ -63,8 +69,10 @@ afterEach(() => {
 	for (const sessionId of sessions.splice(0)) disposeTaskWorkLedgerBinding(sessionId)
 	process.env.HOME = envSnapshot.HOME
 	process.env.CLINE_DIR = envSnapshot.CLINE_DIR
-	if (envSnapshot.CLINEMM_TASK_WORK_LEDGER === undefined) delete process.env.CLINEMM_TASK_WORK_LEDGER
-	else process.env.CLINEMM_TASK_WORK_LEDGER = envSnapshot.CLINEMM_TASK_WORK_LEDGER
+	for (const key of ["CLINEMM_TASK_WORK_LEDGER", "CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL"] as const) {
+		if (envSnapshot[key] === undefined) delete process.env[key]
+		else process.env[key] = envSnapshot[key]
+	}
 	rmSync(root, { recursive: true, force: true })
 })
 
@@ -153,6 +161,12 @@ async function chargeUntilExpiry(attached: Attached, sessionId: string, iteratio
 
 describe("W1 — the production renewal seam, with unchanged relevant evidence", () => {
 	it("renews the SAME item's execution strategy across repeated quantum boundaries", async () => {
+		// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+		// BASELINE POLICY MODE IS EXPLICIT. This witness is the DEFAULT-OFF
+		// counterexample, so it states the policy mode it runs under rather
+		// than inheriting whatever the ambient environment happened to hold.
+		delete process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL
+		expect(resolveProgressSensitiveRenewalPolicy().enabled).toBe(false)
 		const sessionId = "SESSION-W1-STAGNATION"
 		const attached = await attach(sessionId)
 		await createItem(attached)
@@ -291,7 +305,11 @@ describe("W4 — the bounded progress-sensitive renewal", () => {
 // ---------------------------------------------------------------------------
 
 describe("W1 — the productive negative control", () => {
-	it("keeps the SAME item eligible for renewal when qualifying progress was observed", async () => {
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// description is narrowed to what is ACTUALLY ASSERTED: a qualifying HOST
+	// RECEIPT keeps the renewal eligible. This is a receipt fact, not a claim
+	// that engineering progress occurred.
+	it("keeps the SAME item eligible for renewal when a qualifying host receipt was recorded", async () => {
 		const sessionId = "SESSION-W1-PRODUCTIVE"
 		const attached = await attach(sessionId)
 		await createItem(attached)
@@ -350,7 +368,12 @@ describe("W1 — the productive negative control", () => {
 // ---------------------------------------------------------------------------
 
 describe("W1 — the owned-wait control", () => {
-	it("never schedules an item that is awaiting the host's verification verdict", async () => {
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// description is narrowed to what is ACTUALLY ASSERTED: the production
+	// continuation target is not the item awaiting the host's verdict. It does
+	// NOT assert that no schedule ever occurs, nor that a verdict is pending
+	// at the moment of the check.
+	it("does not choose an item awaiting the host's verification verdict as the continuation target", async () => {
 		const sessionId = "SESSION-W1-OWNED-WAIT"
 		const attached = await attach(sessionId)
 		await createItem(attached)
@@ -381,7 +404,12 @@ describe("W1 — the owned-wait control", () => {
 // ---------------------------------------------------------------------------
 
 describe("W5 — the conservation matrix", () => {
-	it("P02 — a genuine new verification result keeps productive renewal eligible UNDER the policy", async () => {
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// description is narrowed to what is ACTUALLY ASSERTED: a NEW verification
+	// result is recorded and the obligation is SETTLED by the ledger's own
+	// completion authority. It does not assert that the renewal became
+	// "productive", and it does not assert the policy alone settled anything.
+	it("P02 — a new verification result settles the obligation UNDER the policy", async () => {
 		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
 		const sessionId = "SESSION-W5-PRODUCTIVE-UNDER-POLICY"
 		const attached = await attach(sessionId)
@@ -463,7 +491,13 @@ describe("W5 — the conservation matrix", () => {
 		expect(attached.binding.coordinator.model().status.kind).not.toBe("terminal")
 	})
 
-	it("S08 — equivalent child obligations do NOT replenish the recovery budget", async () => {
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// description is narrowed to what is ACTUALLY ASSERTED. The predecessor
+	// claimed the decomposition budget was conserved; CORRECTION-01 C2
+	// measured that only the RENEWAL COUNT is conserved — the aggregate
+	// committed expenditure of a decomposition lineage is NOT, because a child
+	// is a first selection and draws a fresh quantum of its own.
+	it("S08 — equivalent child obligations do NOT replenish the lineage's RENEWAL COUNT", async () => {
 		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
 		const sessionId = "SESSION-W5-DECOMPOSITION"
 		const attached = await attach(sessionId)
@@ -502,7 +536,12 @@ describe("W5 — the conservation matrix", () => {
 		expect(stillRefused.disposition).toBe("refused")
 	})
 
-	it("P09 — an item with NO observation channel is never declared stagnant", async () => {
+	// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+	// description is narrowed to what is ACTUALLY ASSERTED: the renewal is NOT
+	// refused, because the host has no observation channel for the obligation.
+	// It does not assert that the item is progressing, nor that the host
+	// established anything about its work.
+	it("P09 — an item with NO observation channel is never REFUSED a renewal", async () => {
 		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
 		const sessionId = "SESSION-W5-UNKNOWN-COVERAGE"
 		const attached = await attach(sessionId)
@@ -552,6 +591,20 @@ interface ArmResult {
  * The ONLY thing that differs is the renewal policy, which is exactly the
  * comparison the ACT freezes.
  */
+/**
+ * The AUTHORITATIVE cumulative charged-round accounting.
+ *
+ * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4): the
+ * predecessor measured expenditure by diffing `quantum.roundsUsed`, which the
+ * kernel RESETS to zero on every quantum expiry — so the expiring round was
+ * never counted and the measure was not cumulative. The ledger's own
+ * conserved accounting is the per-item `chargedRoundIds`; this sums them,
+ * exactly as the ledger's `chargeableRoundsUsed` does.
+ */
+function authoritativeChargedRounds(attached: Attached): number {
+	return attached.binding.coordinator.model().items.reduce((total, item) => total + (item.chargedRoundIds?.length ?? 0), 0)
+}
+
 async function runArm(sessionId: string, policyEnabled: boolean, targetRounds: number): Promise<ArmResult> {
 	if (policyEnabled) process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
 	else delete process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL
@@ -563,11 +616,9 @@ async function runArm(sessionId: string, policyEnabled: boolean, targetRounds: n
 	let refusals = 0
 	let iteration = 1
 	while (chargedRounds < targetRounds) {
-		const before = attached.binding.coordinator.model().quantum.roundsUsed
 		await feedTaskWorkLedgerRuntimeRound(sessionId, iteration)
 		iteration += 1
-		const after = attached.binding.coordinator.model().quantum.roundsUsed
-		if (after > before) chargedRounds += 1
+		chargedRounds = authoritativeChargedRounds(attached)
 		if (attached.binding.coordinator.model().activeItemId === null) {
 			// The quantum expired: the model tries to renew.
 			const renewed = await attached.call({
@@ -597,8 +648,16 @@ describe("W7 — the controlled deterministic comparison", () => {
 
 		// EVIDENCE CLASS: SYNTHETIC_REAL. It exercises the REAL production
 		// components (durable sidecar, compiled Elm kernel, production
-		// round-feed seam, the real model tool), with a scripted workload. It
-		// is NOT a model-level convergence measurement.
+		// round-feed seam, the real model tool), with a scripted workload.
+		//
+		// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4):
+		// WHAT THIS COMPARISON IS NOT. The measured difference is the
+		// EXPENDITURE UNTIL THE FIRST REFUSAL on one scripted obligation. It
+		// is NOT end-to-end agent convergence: no agent is driven to a
+		// terminal disposition, no successor strategy is dispatched after the
+		// refusal (CORRECTION-01 C3 established that the host-owned
+		// continuation re-targets the SAME item and is refused again), and the
+		// obligation is still outstanding in both arms.
 		expect(armA.chargedRounds).toBeGreaterThan(armB.chargedRounds)
 		expect(armB.refusals).toBe(1)
 		expect(armA.refusals).toBe(0)
@@ -615,7 +674,8 @@ describe("W7 — the controlled deterministic comparison", () => {
 		console.log(
 			`[TWL PSR01] W7 comparison — Arm A (legacy): chargedRounds=${armA.chargedRounds} renewals=${armA.renewals} refusals=${armA.refusals} state=${armA.itemState} | ` +
 				`Arm B (policy): chargedRounds=${armB.chargedRounds} renewals=${armB.renewals} refusals=${armB.refusals} state=${armB.itemState} | ` +
-				`round_saving=${(saving * 100).toFixed(1)}%`,
+				`round_saving=${(saving * 100).toFixed(1)}% | ` +
+				`scope=expenditure-until-first-refusal (NOT end-to-end agent convergence)`,
 		)
 	})
 })
