@@ -5,11 +5,11 @@
   "title": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01 — experimental instrument validity and authority closure",
   "summary": "Qualify the bounded ablation instrument: correct the WL-A grader contract (tie policy), establish an isolation boundary for submitted code, correct the request/outcome/provenance evidence classification, narrow the experimental export, and requalify with the minimum fresh matched trials. The cross-model evaluation matrix is not started here.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 26,
+  "revision": 59,
   "acceptance_criteria": [
     "F1 the WL-A grader contract states and enforces an explicit tie policy, proven by executable discriminating witnesses, with historical artefacts regraded separately",
     "F2 the grader evaluates submitted code under an isolation boundary proven by executable negative witnesses",
@@ -22,54 +22,57 @@
   ],
   "evidence": [
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F1",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F1",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F1 the WL-A grader contract states and enforces an explicit tie policy, proven by executable discriminating witnesses, with historical artefacts regraded separately"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F2",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F2",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F2 the grader evaluates submitted code under an isolation boundary proven by executable negative witnesses"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F3",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F3",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F3 the configured-prompt artefact is correctly classified and the delivered request is evidenced by a minimized, redacted, trial-bound provider-request capture"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F4",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F4",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F4 runtime outcome and artefact acceptance are separate facts, proven by discriminating witnesses"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F5",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F5",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F5 trial provenance binds every identity at execution time and the manifest consumes the recorded identities"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-F6",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F6",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "F6 the experimental export is experiment-scoped, removable and minimally exposed"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-W3",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-W3",
       "quality": "verified",
       "class": "live_qualification",
       "criterion": "W3 conservation gates and at most four fresh matched trials (one per workload/treatment cell) establish that the corrected instrument works"
     },
     {
-      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVD-W4",
+      "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-W4",
       "quality": "verified",
       "class": "review",
       "criterion": "W4 the closure report records the F1-F6 disposition, the witnesses, the changed historical interpretation and the remaining uncertainty"
     }
   ],
+  "accepted_by": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "acceptance_basis": "Executable witnesses for F1-F6 all passing (F1/F2/F3 transcripts, F4 32 witnesses, F5 13, F6 14), conservation gates executed before any paid inference (shared prompt 61 tests, shared and agents typechecks exit 0, core typecheck 48 diagnostics identical to the measured baseline, hygiene gate PASS), and four fresh matched trials one per workload/treatment cell all VERIFIED_SUCCESS with two failures retained and not pooled. No production default changed; the predecessor evidence and canonical acceptance history are preserved and no historical verdict was overwritten.",
+  "acceptance_source_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
   "correction_actor": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
-  "correction_note": "reconcile the evidence quality after the declared records were withdrawn and replaced by verified witnesses for every criterion"
+  "correction_note": "supersede the earlier declared-quality registration of the same witness transcript with the publication-verified record"
 }

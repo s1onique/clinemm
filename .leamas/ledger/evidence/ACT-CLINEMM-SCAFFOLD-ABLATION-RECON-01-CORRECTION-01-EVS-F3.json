@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F3",
+  "kind": "file",
+  "title": "F3 — request authority: configured-prompt classification and minimized provider-request capture",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F3/f3-request-evidence.txt",
+  "sha256": "3049a5c48366ee4c8eea8e9c6fb3222336eb0377f9b3be2d337eff0077ab2bc2",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "F3 the configured-prompt artefact is correctly classified and the delivered request is evidenced by a minimized, redacted, trial-bound provider-request capture",
+  "byte_size": 2449,
+  "source_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "publication_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "verified": true
+}

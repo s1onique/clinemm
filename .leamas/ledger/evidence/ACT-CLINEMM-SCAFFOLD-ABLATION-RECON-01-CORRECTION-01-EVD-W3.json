@@ -6,7 +6,7 @@
   "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/requalification-report.md",
   "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "live_qualification",
-  "criterion": "W3 conservation gates and at most four fresh matched trials (one per workload/treatment cell) establish that the corrected instrument works"
+  "withdrawn_criterion": "W3 conservation gates and at most four fresh matched trials (one per workload/treatment cell) establish that the corrected instrument works"
 }

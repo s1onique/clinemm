@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F1",
+  "kind": "file",
+  "title": "F1 — WL-A grader contract, tie-policy witnesses and separate historical regrade",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F1/f1-grader-witnesses.txt",
+  "sha256": "b1e7161544d870128d2c4b8de89fd6aeac6f016162bf24a9972aae47b8378e08",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "F1 the WL-A grader contract states and enforces an explicit tie policy, proven by executable discriminating witnesses, with historical artefacts regraded separately",
+  "byte_size": 7712,
+  "source_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "publication_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "verified": true
+}

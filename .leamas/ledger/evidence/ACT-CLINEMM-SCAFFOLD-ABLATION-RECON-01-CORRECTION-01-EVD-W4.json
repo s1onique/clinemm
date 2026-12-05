@@ -6,7 +6,7 @@
   "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/REPORT.md",
   "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
   "quality": "verified",
-  "revision": 1,
+  "revision": 2,
   "class": "review",
-  "criterion": "W4 the closure report records the F1-F6 disposition, the witnesses, the changed historical interpretation and the remaining uncertainty"
+  "withdrawn_criterion": "W4 the closure report records the F1-F6 disposition, the witnesses, the changed historical interpretation and the remaining uncertainty"
 }

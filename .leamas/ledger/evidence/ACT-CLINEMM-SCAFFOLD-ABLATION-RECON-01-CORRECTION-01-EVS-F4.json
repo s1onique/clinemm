@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-F4",
+  "kind": "file",
+  "title": "F4 — outcome classification discriminating witnesses",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/F4/f4-outcome-witnesses.txt",
+  "sha256": "e7a6828b1976b6c3b6e1e3071fbb3b23646ae9ae80767c76e1a84c5cc3939105",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "criterion": "F4 runtime outcome and artefact acceptance are separate facts, proven by discriminating witnesses",
+  "byte_size": 5102,
+  "source_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "publication_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "verified": true
+}

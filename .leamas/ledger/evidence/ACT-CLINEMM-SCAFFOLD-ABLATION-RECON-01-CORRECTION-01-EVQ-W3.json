@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVQ-W3",
+  "kind": "file",
+  "title": "W3 — bounded requalification: conservation gates and four fresh matched trials",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/W3/requalification-report.md",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "live_qualification",
+  "byte_size": 7527,
+  "publication_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "withdrawn_criterion": "W3 conservation gates and at most four fresh matched trials (one per workload/treatment cell) establish that the corrected instrument works"
+}

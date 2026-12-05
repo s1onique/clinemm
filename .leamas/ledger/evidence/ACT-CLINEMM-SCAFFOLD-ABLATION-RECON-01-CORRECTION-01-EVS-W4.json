@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01-EVS-W4",
+  "kind": "file",
+  "title": "W4 — closure report with the F1-F6 disposition and the changed historical interpretation",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01/REPORT.md",
+  "sha256": "d21ddf15a01b635654a0e6a1fb31d1b3df57f68e76242dc4db36ee4bfd332e0e",
+  "item_id": "EPIC-CLINEMM-POST-AGI-ARCHITECTURE/ACT-CLINEMM-SCAFFOLD-ABLATION-RECON-01-CORRECTION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "criterion": "W4 the closure report records the F1-F6 disposition, the witnesses, the changed historical interpretation and the remaining uncertainty",
+  "byte_size": 14501,
+  "source_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "publication_head": "41bd9133d18c2d89a811359945f7b3b3c1cda964",
+  "verified": true
+}
