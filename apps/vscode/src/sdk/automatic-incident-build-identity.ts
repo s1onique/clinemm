@@ -58,6 +58,22 @@ export interface BuildProvenance {
 	readonly sourcePackageBytes?: number
 	/** The source package manifest path recorded in the build workspace. */
 	readonly sourcePackagePath?: string
+	/**
+	 * The qualification of the delivered bytes.
+	 *
+	 * ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the packaging pipeline
+	 * records `SOURCE_QUALIFIED` only when the canonical source-delivery
+	 * gate (canonical lint including protobuf lint, host + compatibility +
+	 * webview TypeScript) passed on the exact source these bytes were built
+	 * from. It is ABSENT for an artifact produced without that gate, so a
+	 * consumer can tell a source-qualified artifact from an unqualified one
+	 * without consulting an external report.
+	 */
+	readonly sourceQualification?: string
+	/** The canonical source-delivery gate that produced the bytes. */
+	readonly sourceQualificationGate?: string
+	/** The canonical checks the gate ran. */
+	readonly sourceQualificationChecks?: readonly string[]
 }
 
 /**

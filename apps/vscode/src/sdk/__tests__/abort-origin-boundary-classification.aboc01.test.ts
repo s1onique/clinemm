@@ -50,6 +50,8 @@ import {
 	setSdkAbortCauseRecordProvider,
 } from "@cline/core"
 import { ModelBehaviorTraceRecorder } from "@cline/shared"
+import type { TurnPhase } from "@shared/ExtensionMessage"
+import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getRetainedAbortOriginClass } from "@/sdk/turn-abort-origin"
 import { MessageIdMinter } from "../message-id-minter"
@@ -101,10 +103,10 @@ function makeHarness(): Harness {
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId: ACTIVE_TASK_ID }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
-		setTurnPhase: ((phase, anchorTs, writerId) => {
+		setTurnPhase: ((phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId) => {
 			phaseWrites.push({ phase, writerId })
 			tracker.setWithWriter(phase, anchorTs, {
-				writerId: (writerId ?? "unknown-legacy-writer") as never,
+				writerId: writerId ?? "unknown-legacy-writer",
 			})
 		}) as never,
 		getTurnPhase: () => tracker.currentPhase,

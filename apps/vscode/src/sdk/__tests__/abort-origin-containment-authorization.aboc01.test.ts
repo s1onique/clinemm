@@ -30,6 +30,9 @@
  * that every named writer really publishes `resumable` in the production
  * phase->writers map — so the vocabulary cannot drift from production.
  */
+
+import type { TurnPhase } from "@shared/ExtensionMessage"
+import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import { describe, expect, it, vi } from "vitest"
 import {
 	authorizeAutomaticSuccessorDispatch,
@@ -37,7 +40,6 @@ import {
 	type TurnAbortContainmentState,
 } from "@/sdk/turn-abort-containment-authorization"
 import { TURN_PHASE_WRITER_MAP } from "@/sdk/turn-phase-contract"
-import type { TurnStateWriterId } from "@/shared/turn-state-writer-provenance"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
@@ -75,7 +77,7 @@ interface Harness {
 	readonly phaseWrites: () => readonly { phase: string; writerId: string | undefined }[]
 	readonly currentPhase: () => string
 	/** Commit a phase the way a REAL production writer would. */
-	readonly commit: (phase: string, writerId: TurnStateWriterId) => void
+	readonly commit: (phase: TurnPhase, writerId: TurnStateWriterId) => void
 }
 
 function makeHarness(): Harness {
@@ -100,10 +102,10 @@ function makeHarness(): Harness {
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId: ACTIVE_TASK_ID }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
-		setTurnPhase: ((phase, anchorTs, writerId) => {
+		setTurnPhase: ((phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId) => {
 			phaseWrites.push({ phase, writerId })
 			tracker.setWithWriter(phase, anchorTs, {
-				writerId: (writerId ?? "unknown-legacy-writer") as never,
+				writerId: writerId ?? "unknown-legacy-writer",
 			})
 		}) as never,
 		getTurnPhase: () => tracker.currentPhase,

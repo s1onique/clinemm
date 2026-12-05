@@ -700,6 +700,59 @@ class TestVersionProvenanceIdentity(unittest.TestCase):
                 provenance["bundledExtensionSha256"], compute_sha256(bundle)
             )
 
+    def test_build_provenance_records_the_source_qualification(self) -> None:
+        """ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01.
+
+        The delivered artifact must carry its own statement of HOW it was
+        source-qualified: the canonical source-delivery gate that produced
+        it, and the canonical checks that gate ran. An artifact produced
+        without the gate must be distinguishable from a source-qualified
+        one without consulting an external report.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            apps = Path(tmp)
+            source_pkg = _write_package_json(apps, version="4.1.26")
+            bundle = apps / "extension.js"
+            bundle.write_bytes(b"compiled extension bytes")
+            output = write_build_provenance(
+                apps,
+                source_head="b5f1f9f54a915e19cd59f8d7cb8a2b7c938de3ea",
+                extension_version="4.1.26-b5f1f9f54",
+                source_package_path="apps/vscode/package.json",
+                source_package_sha256=compute_sha256(source_pkg),
+                source_package_bytes=source_pkg.stat().st_size,
+                bundled_extension_sha256=compute_sha256(bundle),
+                source_tree="07074d15eacce79a3d1adbca659dd216ec23ff5d",
+            )
+            provenance = json.loads(output.read_text())
+            self.assertEqual(provenance["sourceQualification"], "SOURCE_QUALIFIED")
+            self.assertEqual(
+                provenance["sourceQualificationGate"],
+                "bun run vscode:prepublish",
+            )
+            self.assertEqual(
+                provenance["sourceTree"],
+                "07074d15eacce79a3d1adbca659dd216ec23ff5d",
+            )
+            # Every canonical check the W2 contract enumerates must be named.
+            checks = " ".join(provenance["sourceQualificationChecks"])
+            for required in (
+                "bun run protos",
+                "bun run lint",
+                "bun run lint:proto",
+                "bunx tsc --noEmit",
+                "bun run check-types:compat",
+                "webview-ui",
+            ):
+                self.assertIn(
+                    required,
+                    checks,
+                    msg=(
+                        "the source qualification must name the canonical "
+                        f"check {required!r}; got {checks!r}"
+                    ),
+                )
+
     def test_adversarial_installed_manifest_mismatch_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vsix = Path(tmp) / "identity.vsix"
@@ -882,18 +935,26 @@ class TestDogfood05cOrchestratorUsesCanonicalBuildHelper(unittest.TestCase):
                 ),
             )
 
-        # Reverse positive check: the helper IS invoked. Allow either
-        # with or without the skip_typecheck kwarg (CORRECTION03
-        # added the optional dogfood shortcut).
+        # Reverse positive check: the helper IS invoked.
+        # ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the optional
+        # ``skip_typecheck`` kwarg is GONE — the canonical gate is
+        # mandatory for every delivered artifact.
         self.assertTrue(
             ("run_canonical_build(stage, run_visible=run_visible)" in body)
-            or ("run_canonical_build(\n            stage, run_visible=run_visible, skip_typecheck=skip_typecheck\n        )" in body)
-            or ("run_canonical_build(stage, run_visible=run_visible, skip_typecheck=skip_typecheck)" in body)
             or ("run_canonical_build(" in body and "package_version=dogfood_version" in body),
             msg=(
                 "build_dogfood_vsix must call run_canonical_build(stage, "
-                "run_visible=run_visible) [with the optional skip_typecheck "
-                "and package_version arguments]."
+                "run_visible=run_visible, package_version=dogfood_version)."
+            ),
+        )
+        self.assertNotIn(
+            "skip_typecheck",
+            body,
+            msg=(
+                "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the "
+                "skip_typecheck bypass must not reappear in the "
+                "orchestrator — every delivered artifact must pass the "
+                "canonical source-delivery gate."
             ),
         )
 
@@ -1056,7 +1117,7 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
     byte-identical.
     """
 
-    def _drive_orchestrator(self, *, skip_typecheck):
+    def _drive_orchestrator(self):
         visible_trace = []
         neuter_observations = []
 
@@ -1184,7 +1245,6 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
                         output_dir=out,
                         run_cmd=fake_cmd,
                         run_visible=fake_visible,
-                        skip_typecheck=skip_typecheck,
                     )
                 except BuildError:
                     pass
@@ -1207,17 +1267,21 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
 
         return source_pkg, visible_trace, neuter_observations
 
-    def test_neuter_runs_with_skip_typecheck_true(self):
-        """The helper is invoked when skip_typecheck=True (regression
-        guard for the existing CORRECTION04 path)."""
+    def test_neuter_runs_on_the_canonical_path(self):
+        """The helper is invoked on the canonical path.
+
+        ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01 retired the
+        ``skip_typecheck`` bypass, so there is exactly ONE delivery
+        path and the neutering must happen on it.
+        """
         _source_pkg, _visible_trace, neuter_observations = (
-            self._drive_orchestrator(skip_typecheck=True)
+            self._drive_orchestrator()
         )
         self.assertTrue(
             len(neuter_observations) >= 1,
             msg=(
                 "disable_vscode_prepublish_hook must be invoked by "
-                "the orchestrator when skip_typecheck=True; got "
+                "the orchestrator on the canonical path; got "
                 f"observations={neuter_observations!r}"
             ),
         )
@@ -1232,19 +1296,19 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
                 ),
             )
 
-    def test_neuter_runs_with_skip_typecheck_false(self):
-        """CORRECTION06 NEW BEHAVIOUR: helper is invoked even when
-        skip_typecheck=False (canonical prepublish has just run).
+    def test_neuter_runs_on_the_canonical_path_after_prepublish(self):
+        """CORRECTION06 NEW BEHAVIOUR: helper is invoked on the
+        canonical path (the canonical prepublish has just run).
         This is the fix."""
         _source_pkg, _visible_trace, neuter_observations = (
-            self._drive_orchestrator(skip_typecheck=False)
+            self._drive_orchestrator()
         )
         self.assertTrue(
             len(neuter_observations) >= 1,
             msg=(
                 "CORRECTION06: disable_vscode_prepublish_hook must "
-                "be invoked by the orchestrator unconditionally; "
-                "with skip_typecheck=False it is the only thing "
+                "be invoked by the orchestrator unconditionally; on the "
+                "canonical path it is the only thing "
                 "preventing vsce package from re-running prepublish. "
                 f"Got observations={neuter_observations!r}"
             ),
@@ -1263,7 +1327,7 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
     def test_neuter_occurs_after_canonical_build_before_vsce(self):
         """C06-I4: canonical prepublish runs BEFORE vsce package."""
         _source_pkg, visible_trace, _neuter_observations = (
-            self._drive_orchestrator(skip_typecheck=False)
+            self._drive_orchestrator()
         )
 
         prepublish_idx = None
@@ -1345,28 +1409,41 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
             ),
         )
 
-    def test_existing_skip_typecheck_behavior_conserved(self):
-        """Conservation: the skip_typecheck shortcut still routes
-        through the lower-level protos+build:webview+esbuild path,
-        NOT vscode:prepublish. This is the CORRECTION03 invariant
-        that CORRECTION06 must NOT regress."""
+    def test_canonical_gate_is_mandatory(self):
+        """ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the canonical
+        source-delivery gate ALWAYS runs.
+
+        The CORRECTION03 ``skip_typecheck`` bypass (which routed the
+        build through ``protos``+``build:webview``+``esbuild`` and
+        therefore never ran the canonical static gates) is retired.
+        Every delivered artifact must be produced through
+        ``bun run vscode:prepublish``, and the lower-level bypass
+        commands must not be invoked by the orchestrator at all.
+        """
         _source_pkg, visible_trace, _neuter_observations = (
-            self._drive_orchestrator(skip_typecheck=True)
+            self._drive_orchestrator()
         )
-        # When skip_typecheck=True, the canonical build invokes the
-        # lower-level path; it should NOT invoke the full
-        # vscode:prepublish hook (which would re-trigger the
-        # typecheck gate).
+        prepublish_seen = False
         for argv, _cwd in visible_trace:
+            if argv[:3] == ["bun", "run", "vscode:prepublish"]:
+                prepublish_seen = True
             self.assertNotEqual(
-                argv[:3] if len(argv) >= 3 else [],
-                ["bun", "run", "vscode:prepublish"],
+                argv[:2],
+                ["bun", "esbuild.mjs"],
                 msg=(
-                    "CORRECTION03 conservation: skip_typecheck=True "
-                    "must NOT route through vscode:prepublish (which "
-                    "runs the full typecheck); got argv={argv!r}"
+                    "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the "
+                    "retired bypass must not invoke esbuild directly; the "
+                    f"canonical gate owns the bundle step. Got argv={argv!r}"
                 ),
             )
+        self.assertTrue(
+            prepublish_seen,
+            msg=(
+                "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: every "
+                "delivered artifact must be produced through the "
+                "canonical gate `bun run vscode:prepublish`."
+            ),
+        )
 
 
 class TestDogfood06PayloadExtensionJs(unittest.TestCase):

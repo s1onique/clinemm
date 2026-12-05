@@ -120,6 +120,51 @@ class BuildError(RuntimeError):
 
 
 # =============================================================================
+# Canonical source-delivery gate (ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01)
+# =============================================================================
+#
+# The ONE gate that qualifies delivered source. It is the repository's OWN
+# existing command (``apps/vscode`` ``scripts.vscode:prepublish``), not a new
+# framework: it already composes, in order,
+#
+#   1. generated-source preparation  -- ``bun run sync-parser-helper`` and
+#      ``bun run protos`` (inside ``check-types``);
+#   2. canonical lint                -- ``bun run lint`` (biome) INCLUDING
+#      ``bun run lint:proto`` (protobuf lint);
+#   3. host TypeScript               -- ``bunx tsc --noEmit``;
+#   4. compatibility TypeScript      -- ``bun run check-types:compat``;
+#   5. webview TypeScript            -- ``webview-ui`` ``bunx tsc --noEmit``;
+#
+# plus the webview production build and the production extension bundle.
+#
+# The qualification vocabulary below distinguishes the four dispositions the
+# ACT requires. They are properties of a DELIVERY, not new states:
+#
+#   BEHAVIOR_QUALIFIED -- the behavioural witnesses passed (focused suites).
+#   SOURCE_QUALIFIED   -- the canonical static gates above passed on the
+#                         delivered source. THIS is what the gate establishes.
+#   ARTIFACT_QUALIFIED -- an artifact exists whose bytes are bound to that
+#                         source (identity + digest).
+#   LIVE_QUALIFIED     -- the artifact was exercised live.
+#
+# Focused test success alone is BEHAVIOR_QUALIFIED. It never authorizes
+# SOURCE_QUALIFIED, and SOURCE_QUALIFIED is a precondition of
+# ARTIFACT_QUALIFIED.
+
+CANONICAL_SOURCE_DELIVERY_GATE = "bun run vscode:prepublish"
+
+CANONICAL_SOURCE_DELIVERY_CHECKS: tuple[str, ...] = (
+    "generated_source_preparation:bun run sync-parser-helper",
+    "generated_source_preparation:bun run protos",
+    "canonical_lint:bun run lint",
+    "canonical_lint:bun run lint:proto",
+    "host_typescript:bunx tsc --noEmit",
+    "compatibility_typescript:bun run check-types:compat",
+    "webview_typescript:cd webview-ui && bunx tsc --noEmit",
+)
+
+
+# =============================================================================
 # Pure helpers (DOGFOOD-testable without Bun / VSCE side-effects)
 # =============================================================================
 
@@ -145,12 +190,20 @@ def write_build_provenance(
     source_package_sha256: str,
     source_package_bytes: int,
     bundled_extension_sha256: str,
+    source_tree: str | None = None,
 ) -> Path:
     """Write the existing build-provenance artifact into the staged extension.
 
     This is the artifact already read by the automatic-incident runtime. It
     binds the installed bytes to the exact source HEAD and source package
     manifest used by the isolated build.
+
+    ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the provenance also records
+    the SOURCE QUALIFICATION of the delivered bytes -- the canonical
+    source-delivery gate that produced them. The artifact therefore carries
+    its own statement of HOW it was qualified, so a consumer can distinguish
+    a source-qualified artifact from an unqualified one without consulting
+    an external report.
     """
     provenance = {
         "schemaVersion": 1,
@@ -160,7 +213,14 @@ def write_build_provenance(
         "sourcePackageSha256": source_package_sha256,
         "sourcePackageBytes": source_package_bytes,
         "bundledExtensionSha256": bundled_extension_sha256,
+        # SOURCE_QUALIFIED: the canonical static gates ran, on this exact
+        # staged source, as part of producing these bytes.
+        "sourceQualification": "SOURCE_QUALIFIED",
+        "sourceQualificationGate": CANONICAL_SOURCE_DELIVERY_GATE,
+        "sourceQualificationChecks": list(CANONICAL_SOURCE_DELIVERY_CHECKS),
     }
+    if source_tree:
+        provenance["sourceTree"] = source_tree
     output = stage_apps_vscode / "build-provenance.json"
     output.write_text(json.dumps(provenance, indent=2) + "\n")
     return output
@@ -336,6 +396,14 @@ def full_sha_from_head(repo: Path, *, run_cmd: Optional[Callable[[Sequence[str],
     protocol as :func:`short_sha_from_head`."""
     runner = run_cmd or _default_run
     return runner(["git", "rev-parse", "HEAD"], repo)
+
+
+def tree_sha_from_head(repo: Path, *, run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None) -> str:
+    """Return ``git rev-parse HEAD^{tree}`` (the tree identity of the
+    delivered source). Same test-double protocol as
+    :func:`short_sha_from_head`."""
+    runner = run_cmd or _default_run
+    return runner(["git", "rev-parse", "HEAD^{tree}"], repo)
 
 
 def assert_clean_worktree(
@@ -1073,7 +1141,6 @@ def run_canonical_build(
     stage: Path,
     *,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
-    skip_typecheck: bool = False,
     package_version: Optional[str] = None,
 ) -> None:
     """Run the repo's canonical build pipeline:
@@ -1082,12 +1149,33 @@ def run_canonical_build(
         2. ``bun run build:sdk``                       (cwd=stage)
         3. stamp the build-specific version in the STAGED manifest
            (after dependency installation, before runtime compilation)
-        4a. ``bun run vscode:prepublish``              (D06, cwd=stage/apps/vscode)
-            OR (if skip_typecheck=True -- DOGFOOD-VSIX-QUALIFICATION01
-            deliberate dogfood shortcut, NOT for release):
-        4b. ``bun run protos``                         (cwd=stage/apps/vscode)
-            + ``bun run build:webview``                (cwd=stage/apps/vscode)
-            + ``bun esbuild.mjs --production``         (cwd=stage/apps/vscode)
+        4. ``bun run vscode:prepublish``              (D06, cwd=stage/apps/vscode)
+
+    ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01 (D06 typecheck bypass
+    retirement). The ``skip_typecheck`` shortcut (DOGFOOD-VSIX-QUALIFICATION01,
+    CORRECTION03) routed the build through ``bun run protos`` +
+    ``bun run build:webview`` + ``bun esbuild.mjs --production`` and therefore
+    NEVER ran the canonical static gates. That shortcut is the root cause of
+    the recurring source-qualification gap: an artifact could be produced from
+    source that fails the host/compat/webview typechecks, and the resulting
+    artifact could then be described as source-qualified.
+
+    ``bun run vscode:prepublish`` (``apps/vscode``) is the ONE canonical
+    source-delivery gate and it already covers, in this order:
+
+      * ``bun run sync-parser-helper``  -- generated-source preparation
+      * ``bun run lint``                -- canonical lint (``lint:proto`` included)
+      * ``bun run check-types``         -- generated-source preparation
+                                          (``bun run protos``) + host TypeScript
+                                          (``tsc --noEmit``) + compatibility
+                                          TypeScript (``check-types:compat``) +
+                                          webview TypeScript (``webview-ui``
+                                          ``tsc --noEmit``)
+      * ``bun run build:webview``       -- webview production build
+      * ``bun esbuild.mjs --production`` -- extension bundle
+
+    There is deliberately NO bypass: the artifact cannot exist unless the
+    canonical gates passed on the exact staged source.
 
     ACT-CLINEMM-REPRODUCIBLE-DOGFOOD-VSIX01-CORRECTION02.
 
@@ -1099,26 +1187,18 @@ def run_canonical_build(
     with ``cwd=<stage>/apps/vscode``. Real builds now exercise the
     correct workspace each script belongs to.
 
-    CORRECTION03 (D06 skip_typecheck): The full
+    ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01 (D06 typecheck bypass
+    retirement): the CORRECTION03 bypass is REMOVED. The full
     ``vscode:prepublish`` pipeline runs ``bun run check-types``
-    (full-project ``tsc --noEmit``). The C2.5 + ELM-02F + E7 +
-    E7-CORRECTION01 + E7-CORRECTION01-FIXUP01 ACT clusters
-    intentionally left a known pre-existing baseline of tsc
-    errors in test files (these are bounded baseline-isolated
-    via the targeted ``check-types:c2-5-c4``,
-    ``check-types:c2-4-c-bridge``, ``check-types:c2-4-d-hub``
-    scripts and frozen via separate evidence documents; the
-    full-project typecheck is NOT a gating baseline for the
-    E7 qualification). For the DOGFOOD-VSIX-QUALIFICATION01
-    ACT, the builder bypasses the typecheck gate and uses the
-    ``esbuild`` + ``build:webview`` + ``protos`` path directly.
-    esbuild does not typecheck (it transpiles only), so the
-    VSIX is built from the same TypeScript sources without the
-    gate. This is appropriate for dogfood (operational proof
-    that the packaged artifact starts and uses the qualified
-    Local machinery) and inappropriate for release; the
-    production CI gate ``ci:check-all`` still enforces
-    typecheck before any marketplace publication.
+    (full-project ``tsc --noEmit`` + compatibility + webview
+    TypeScript) and ``bun run lint`` (canonical lint, protobuf lint
+    included) on the staged source. The CORRECTION03 rationale — a
+    then-known pre-existing baseline of tsc errors in test files,
+    bounded-isolated via the targeted ``check-types:c2-5-c4``,
+    ``check-types:c2-4-c-bridge`` and ``check-types:c2-4-d-hub``
+    scripts — no longer holds: the canonical host typecheck is now
+    green, so the bypass only removed a real gate and let unqualified
+    source reach an artifact.
 
     The orchestrator calls this helper rather than duplicating the
     three commands inline; a previous design tried to be explicit but
@@ -1126,7 +1206,6 @@ def run_canonical_build(
     exactly how the wrong-cwd defect escaped the test suite.
 
     ``run_visible`` is a test seam; the default streams stdout/stderr.
-    ``skip_typecheck`` is an explicit, audit-toggled shortcut.
     """
     runner = run_visible or (lambda argv, cwd: _default_run(argv, cwd, capture=False))
     runner(["bun", "install", "--frozen-lockfile"], stage)
@@ -1141,13 +1220,7 @@ def run_canonical_build(
             stage / "apps" / "vscode" / "package.json",
             package_version,
         )
-    if skip_typecheck:
-        stage_vscode = stage / "apps" / "vscode"
-        runner(["bun", "run", "protos"], stage_vscode)
-        runner(["bun", "run", "build:webview"], stage_vscode)
-        runner(["bun", "esbuild.mjs", "--production"], stage_vscode)
-    else:
-        runner(["bun", "run", "vscode:prepublish"], stage / "apps" / "vscode")
+    runner(["bun", "run", "vscode:prepublish"], stage / "apps" / "vscode")
 
 
 def build_elm_kernel(
@@ -1364,7 +1437,6 @@ def build_dogfood_vsix(
     extension_ns_name: str = "s1onique.clinemm",
     force: bool = False,
     extension_short_name: str = "clinemm",
-    skip_typecheck: bool = False,
     # Test seams:
     run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
@@ -1387,9 +1459,10 @@ def build_dogfood_vsix(
       6. D04 — spins up a detached worktree at exact HEAD.
       7. D05 — ``bun install --frozen-lockfile``.
       8. D06 — ``bun run build:sdk`` then ``bun run vscode:prepublish``
-         (or, with ``skip_typecheck=True``, the lower-level
-         ``protos``+``build:webview``+``esbuild --production`` path
-         that bypasses the typecheck gate; see CORRECTION03).
+         (the ONE canonical source-delivery gate: generated-source
+         preparation, canonical lint including protobuf lint, host +
+         compatibility + webview TypeScript, webview build, extension
+         bundle). There is no bypass.
       9. D03 — re-asserts source ``package.json`` byte-equality
          AND canonical-tree porcelain equality (DOGFOOD03b).
      10. D07 (stage patch) — stamps the staged ``package.json``.
@@ -1425,6 +1498,7 @@ def build_dogfood_vsix(
     # ---- D01 EXACT_SOURCE_BINDING ---------------------------------------
     head = full_sha_from_head(repo, run_cmd=run_cmd)
     short = short_sha_from_head(repo, run_cmd=run_cmd)
+    source_tree = tree_sha_from_head(repo, run_cmd=run_cmd)
     source_pkg = repo / "apps" / "vscode" / "package.json"
     source_version = read_package_version(source_pkg)
 
@@ -1463,7 +1537,6 @@ def build_dogfood_vsix(
         run_canonical_build(
             stage,
             run_visible=run_visible,
-            skip_typecheck=skip_typecheck,
             package_version=dogfood_version,
         )
 
@@ -1549,6 +1622,7 @@ def build_dogfood_vsix(
             source_package_sha256=compute_sha256(source_pkg),
             source_package_bytes=source_pkg.stat().st_size,
             bundled_extension_sha256=compute_sha256(compiled_bundle),
+            source_tree=source_tree,
         )
 
         vsce_package(stage_apps, stage_out, run_visible=run_visible)
@@ -1578,7 +1652,13 @@ def build_dogfood_vsix(
             "artifact": str(final_path),
             "sha256": compute_sha256(final_path),
             "bytes": final_path.stat().st_size,
-            "skip_typecheck": skip_typecheck,
+            # ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the artifact is
+            # now produced ONLY through the canonical source-delivery gate
+            # (`bun run vscode:prepublish`), so the artifact's source
+            # qualification is bound to the canonical checks having passed
+            # on the exact staged source.
+            "source_delivery_gate": "bun run vscode:prepublish",
+            "source_qualified": True,
         }
 
         # ACT-CLINEMM-ELMIZE-P1-TOOLCHAIN-RESOLVER01: record the Elm

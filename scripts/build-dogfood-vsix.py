@@ -60,12 +60,21 @@ def main() -> int:
         "--skip-typecheck",
         action="store_true",
         help=(
-            "deliberate dogfood shortcut: bypass the full-project "
-            "tsc --noEmit gate and use the protos+build:webview+esbuild "
-            "--production path instead. NOT for release."
+            "REMOVED in ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01. The "
+            "canonical static gates (lint incl. protobuf lint, host + "
+            "compatibility + webview TypeScript) are now MANDATORY for every "
+            "delivered artifact; there is no bypass."
         ),
     )
     args = ap.parse_args()
+    if args.skip_typecheck:
+        print(
+            "ERROR: --skip-typecheck was removed by "
+            "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: every delivered "
+            "artifact must pass the canonical source-delivery gate.",
+            file=sys.stderr,
+        )
+        return 2
 
     try:
         result = build_dogfood_vsix(
@@ -75,7 +84,6 @@ def main() -> int:
             install_cli=args.install_cli,
             extension_ns_name=args.ns_name,
             force=args.force,
-            skip_typecheck=args.skip_typecheck,
         )
     except BuildError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
