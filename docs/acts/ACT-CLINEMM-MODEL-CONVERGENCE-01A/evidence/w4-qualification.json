@@ -297,6 +297,17 @@
       "ok": true
     }
   ],
+  "committedSubject": {
+    "correctedSource": [
+      "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+      "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts"
+    ],
+    "correctionCommit": "13c2e52318b507a287f222966d8dea3a22d55d59",
+    "head": "6eba2796aeb6714f15c0c0540c1a4f4a7b209e00",
+    "shortHead": "6eba2796a",
+    "why": "the qualification is bound to the commit that carries the corrected export boundary, resolved from git",
+    "workingTree": "dirty"
+  },
   "failed": 0,
   "observedIncidentSourceHead": "6cac6db7567994a63369004fbc9666b1009131a3",
   "passed": 30,
