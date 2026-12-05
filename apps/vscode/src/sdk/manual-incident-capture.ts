@@ -65,6 +65,9 @@ import {
 	type ManualIncidentIdentityResolution,
 	resolveManualIncidentIdentity,
 } from "./manual-incident-identity"
+// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2): the
+// canonical observation-capacity capture, taken at the capture boundary.
+import { captureObservationCapacityDiagnostic } from "./observation-capacity-capture"
 
 /**
  * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): how the CAPTURED session — the
@@ -483,6 +486,7 @@ function resolveCapturedSession(
 export function sealManualEvidence(
 	subject: ManualIncidentSubject,
 	twlCapture?: import("./task-work-ledger/allocation-evidence").TwlAllocationCaptureResult | undefined,
+	capacityCapture?: import("./observation-capacity-capture").ObservationCapacityCaptureResult | undefined,
 ): AutomaticIncidentSealedEvidence {
 	return sealIncidentEvidence(
 		{
@@ -491,6 +495,7 @@ export function sealManualEvidence(
 			identityProvenance: subject.identityProvenance,
 		},
 		twlCapture,
+		capacityCapture,
 	)
 }
 
@@ -661,7 +666,14 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		taskId: subject.capturedTaskId,
 		sessionId: subject.capturedSessionId,
 	})
-	const sealed = sealManualEvidence(subject, twlCapture)
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2):
+	// the observation-capacity diagnostic is captured HERE, at the
+	// manual capture boundary, and SEALED with the rest of the evidence.
+	//
+	// It is a COPY, so a later export carries the state that was
+	// CAPTURED and never the coordinator's state at export time.
+	const capacityCapture = captureObservationCapacityDiagnostic()
+	const sealed = sealManualEvidence(subject, twlCapture, capacityCapture)
 	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
 
 	// ACT-CLINEMM-TEL-04 (W1): the incident identity carries the

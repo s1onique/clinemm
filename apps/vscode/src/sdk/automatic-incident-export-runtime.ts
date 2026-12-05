@@ -365,7 +365,21 @@ export async function prepareAutomaticIncidentExport(input: {
 				: incident.twlAllocationAbsence !== undefined
 					? { absence: incident.twlAllocationAbsence }
 					: undefined
-		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence, twlCapture)
+		// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2):
+		// the observation-capacity evidence is the CAPTURED copy.
+		//
+		// The export NEVER queries the live coordinator, so it can never
+		// attach a newer capacity state to an older incident. The
+		// manual route carries the evidence inside its SEAL (so this
+		// value is absent and the seal is authoritative), and the
+		// automatic route carries it on the incident.
+		const capacityCapture =
+			incident.observationCapacity !== undefined
+				? { evidence: incident.observationCapacity }
+				: incident.observationCapacityAbsence !== undefined
+					? { absence: incident.observationCapacityAbsence }
+					: undefined
+		const inventory = collectEvidenceInventory(subject, incident.sealedEvidence, twlCapture, capacityCapture)
 		const bundle = buildAutomaticIncidentExportBundle({
 			incident,
 			buildIdentity: input.buildIdentity,
@@ -375,6 +389,21 @@ export async function prepareAutomaticIncidentExport(input: {
 			evidenceInventory: inventory,
 			sourceAvailability: {
 				"phase-writers.jsonl": sources.phaseWriterStatus,
+				// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01
+				// (W5.4): the capacity member's availability is stated
+				// EXPLICITLY, so an archive can distinguish an observed
+				// capacity from an UNOBSERVED one. It is never inferred
+				// from the member's content length, and it never claims
+				// the capacity was zero.
+				"evidence-observation-capacity.jsonl": {
+					availability: capacityCapture?.evidence !== undefined ? "available" : "unavailable",
+					reason:
+						capacityCapture?.absence?.reason ??
+						(capacityCapture === undefined
+							? "no observation-capacity diagnostic was captured for this incident"
+							: undefined),
+					recordCount: capacityCapture?.evidence !== undefined ? 1 : 0,
+				},
 				"continuation-summary.json": {
 					availability: sources.continuationSummary.status,
 					reason: sources.continuationSummary.reason,

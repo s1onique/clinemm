@@ -164,6 +164,25 @@ export const HEP_SHADOW_AVAILABILITY_MEMBER = "evidence-hep-shadow-availability.
 export const EVIDENCE_INDEX_MEMBER = "evidence-index.json"
 
 /**
+ * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.1): the
+ * canonical source id of the observation-capacity diagnostic.
+ *
+ * The diagnostic existed only in the completion-incident bundle route
+ * until this ACT; the canonical incident archive carried no capacity
+ * member and no `evidence-index.json` entry for it.
+ */
+export const OBSERVATION_CAPACITY_SOURCE_ID = "observation_capacity_diagnostic"
+
+/**
+ * The archive member that carries the observation-capacity diagnostic.
+ *
+ * The name is the one the operator already knows from the
+ * completion-incident bundle, so the SAME evidence is found under the
+ * SAME name in the canonical archive.
+ */
+export const OBSERVATION_CAPACITY_MEMBER = "evidence-observation-capacity.jsonl"
+
+/**
  * The inventory schema version.
  */
 export const EVIDENCE_INVENTORY_SCHEMA_VERSION = 1
@@ -219,6 +238,19 @@ import type {
 } from "./incident-sealed-evidence"
 import { getLifecycleClearSnapshot } from "./lifecycle-clear-recorder"
 import { getModelBehaviorTraceRecords, isModelBehaviorTraceEnabled } from "./model-behavior-trace-runtime"
+// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2): the
+// canonical observation-capacity CAPTURE.
+//
+// The diagnostic existed only in the completion-incident bundle route
+// until this ACT, so the canonical archive carried no capacity member
+// and no `evidence-index.json` entry for it.
+//
+// The acquisition is made ONCE, at the capture boundary, and is passed
+// IN. The inventory NEVER queries the live coordinator itself, so an
+// export can never attach a newer coordinator state to an older
+// incident. A capture that carries no capacity evidence yields an
+// EXPLICIT unavailability, never a silent absence.
+import { OBSERVATION_CAPACITY_UNAVAILABLE_REASON, type ObservationCapacityCaptureResult } from "./observation-capacity-capture"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
 import type { TwlAllocationCaptureResult } from "./task-work-ledger/allocation-evidence"
@@ -1114,8 +1146,9 @@ export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedE
 export function captureEvidenceInventory(
 	subject: EvidenceSubject,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
+	capacityCapture?: ObservationCapacityCaptureResult | undefined,
 ): SealedEvidenceInventory {
-	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlCapture))
+	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlCapture, capacityCapture))
 }
 
 /**
@@ -1301,6 +1334,7 @@ export function collectEvidenceInventory(
 	subject: EvidenceSubject,
 	sealed?: AutomaticIncidentSealedEvidence,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
+	capacityCapture?: ObservationCapacityCaptureResult | undefined,
 ): EvidenceInventory {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
 	// the RETAINED SNAPSHOT is authoritative.
@@ -1340,7 +1374,7 @@ export function collectEvidenceInventory(
 	if (sealed) {
 		return inventoryFromLegacyPartialSeal(sealed, subject)
 	}
-	return collectLiveEvidenceInventory(subject, sealed, twlCapture)
+	return collectLiveEvidenceInventory(subject, sealed, twlCapture, capacityCapture)
 }
 
 /**
@@ -1354,6 +1388,7 @@ function collectLiveEvidenceInventory(
 	subject: EvidenceSubject,
 	sealed?: AutomaticIncidentSealedEvidence,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
+	capacityCapture?: ObservationCapacityCaptureResult | undefined,
 ): EvidenceInventory {
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
@@ -1812,6 +1847,75 @@ function collectLiveEvidenceInventory(
 				memberPath: "evidence-contextual-counters.jsonl",
 			}),
 		)
+	}
+
+	// --- OBSERVATION-CAPACITY DIAGNOSTIC ------------------------------
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.1):
+	//
+	// THE FIRST DIVERGENCE. The canonical incident inventory never
+	// acquired this diagnostic AT ALL: the observation-capacity
+	// exporter existed only in the completion-incident bundle route
+	// (`completion-incident-bundle-runtime.ts`), which is a DIFFERENT
+	// collector family and a DIFFERENT export. The canonical route
+	// therefore produced an archive with NO capacity member and NO
+	// `evidence-index.json` entry for it — the gap the historical
+	// incident observed.
+	//
+	// The acquisition is made HERE, at the collection boundary, from
+	// the EXISTING authority (`getLiveObservationCapacityDiagnosticSnapshot`).
+	// No snapshot logic is duplicated and no new recorder is introduced.
+	//
+	// The exported value is the SEALED copy: the manual route seals the
+	// inventory at the capture boundary, and the export rebuilds the
+	// inventory from that seal, so the archive carries the state that
+	// was observed AT THE CAPTURE and never the coordinator's later
+	// state.
+	//
+	// SCOPE (W5.3): the snapshot carries capacity, reservation,
+	// representation and recovery COUNTS and revisions. It carries NO
+	// task identity and NO command content, so it is HOST-scoped
+	// contextual evidence — relevant to a task without being exclusive
+	// to it. It is therefore never a subject-scoped omission, and it
+	// never changes the capture-gap count.
+	// The acquisition is made ONCE, at the capture boundary, and is
+	// passed IN. The inventory NEVER queries the live coordinator
+	// itself, so an export can never attach a newer coordinator state
+	// to an older incident.
+	const capacitySnapshot = capacityCapture?.evidence?.snapshot
+	if (capacitySnapshot !== undefined) {
+		entries.push(
+			entry({
+				sourceId: OBSERVATION_CAPACITY_SOURCE_ID,
+				membership: "canonical",
+				armed: true,
+				recordCount: 1,
+				selected: [capacitySnapshot],
+				excludedCount: 0,
+				identityScope: "HOST_SCOPED",
+				acquiredAt,
+				reason: "the observation-capacity diagnostic carries runtime-wide capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
+				memberPath: OBSERVATION_CAPACITY_MEMBER,
+			}),
+		)
+	} else {
+		// ACT-CLINEMM-TEL-05 (W5.2): the LIVE coordinator only. There
+		// is NO historical latest-snapshot fallback and NO foreign
+		// coordinator substitution: when no live coordinator exists the
+		// state is EXPLICITLY unavailable, never a stale value.
+		entries.push({
+			sourceId: OBSERVATION_CAPACITY_SOURCE_ID,
+			armed: false,
+			membership: "canonical",
+			availability: "LIVE_UNOBSERVABLE",
+			identityScope: "HOST_SCOPED",
+			acquiredAt,
+			recordCount: 0,
+			selectedRecordCount: 0,
+			excludedRecordCount: 0,
+			loss: false,
+			reason: OBSERVATION_CAPACITY_UNAVAILABLE_REASON,
+			memberPath: OBSERVATION_CAPACITY_MEMBER,
+		})
 	}
 
 	// --- EXPLICITLY EXCLUDED SOURCE ----------------------------------

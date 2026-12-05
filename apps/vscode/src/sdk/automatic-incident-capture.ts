@@ -60,6 +60,9 @@ import {
 } from "./incident-gap-report"
 import { buildHistoricalTaskEvidence, type HistoricalTaskEvidence } from "./incident-historical-evidence"
 import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
+// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2): the
+// canonical observation-capacity capture, taken at the capture boundary.
+import { captureObservationCapacityDiagnostic } from "./observation-capacity-capture"
 
 /**
  * The schema version of the persisted incident artifact. Bumped when
@@ -329,6 +332,31 @@ export interface AutomaticIncident {
 	 * unobserved ledger from being reported as a DISABLED one.
 	 */
 	readonly twlAllocationAbsence?: import("./task-work-ledger/allocation-evidence").TwlAllocationAbsence
+	/**
+	 * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2) — the
+	 * observation-capacity diagnostic captured for this incident, AT THE
+	 * CAPTURE BOUNDARY.
+	 *
+	 * It is a COPY taken when the incident was captured, so a later
+	 * export carries the state that was CAPTURED and never the
+	 * coordinator's state at export time.
+	 *
+	 * It is carried WITH the incident so the automatic route and the
+	 * manual route share ONE diagnostic inventory: the manual route
+	 * carries it inside its SEAL, and the automatic route carries it
+	 * here (the automatic incident is deliberately not sealed).
+	 */
+	readonly observationCapacity?: import("./observation-capacity-capture").ObservationCapacityEvidence
+	/**
+	 * ACT-CLINEMM-TEL-05 (W5.2) — WHY no observation-capacity
+	 * diagnostic was captured.
+	 *
+	 * It is present when NO live coordinator existed at the capture
+	 * boundary, and it states the classified absence. The absence is
+	 * what keeps an unobserved capacity from being reported as a
+	 * ZERO capacity or as a disabled recorder.
+	 */
+	readonly observationCapacityAbsence?: import("./observation-capacity-capture").ObservationCapacityAbsence
 	/**
 	 * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the OWNED execution-identity
 	 * resolution of the captured subject.
@@ -607,6 +635,19 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 	})
 	const twlAllocation = twlCapture.evidence
 	const twlAllocationAbsence = twlCapture.absence
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2):
+	// the observation-capacity diagnostic is captured HERE, at the
+	// automatic capture boundary.
+	//
+	// The AUTOMATIC incident is deliberately not SEALED (its causal
+	// continuation evidence is captured after the incident opens), so
+	// the captured capacity travels WITH the incident instead — the
+	// same way the TWL allocation telemetry does. The export therefore
+	// serializes the state that was CAPTURED and never the
+	// coordinator's state at export time.
+	const capacityCapture = captureObservationCapacityDiagnostic()
+	const observationCapacity = capacityCapture.evidence
+	const observationCapacityAbsence = capacityCapture.absence
 	const incident: AutomaticIncident = {
 		schemaVersion: AUTOMATIC_INCIDENT_SCHEMA_VERSION,
 		incidentId,
@@ -624,6 +665,8 @@ function openIncident(identityKey: string, input: AutomaticIncidentCaptureInput)
 		reconciliationTimeline: [],
 		...(twlAllocation ? { twlAllocation } : {}),
 		...(twlAllocationAbsence ? { twlAllocationAbsence } : {}),
+		...(observationCapacity ? { observationCapacity } : {}),
+		...(observationCapacityAbsence ? { observationCapacityAbsence } : {}),
 		// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W2.2,
 		// W3.5): the OPERATOR (manual) incident is SEALED at its
 		// capture boundary, and its export reads that seal.

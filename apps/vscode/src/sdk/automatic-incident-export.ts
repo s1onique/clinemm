@@ -139,6 +139,17 @@ export const EXPORT_ARCHIVE_PATHS = [
 	// telemetry projection, and the runtime ownerless-round observations
 	// with their observation window.
 	"evidence-twl-allocation.jsonl",
+	// ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.1):
+	// the observation-capacity diagnostic.
+	//
+	// The diagnostic existed only in the completion-incident bundle
+	// route until this ACT, so the canonical archive carried no
+	// capacity member and no `evidence-index.json` entry for it — the
+	// coverage gap the historical incident observed. The member is
+	// always present, even when the capacity state was not observable,
+	// so an archive can distinguish an UNOBSERVED capacity from an
+	// absent one.
+	"evidence-observation-capacity.jsonl",
 ] as const
 
 /**
