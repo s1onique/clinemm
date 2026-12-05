@@ -95,6 +95,15 @@ export {
 	SDK_ABORT_CAUSE_MAX_SNAPSHOTS,
 	setSdkAbortCauseRecordProvider,
 } from "../../../../sdk/packages/core/src/runtime/observability/sdk-abort-cause-retention"
+export type { TurnAbortOriginClass } from "../../../../sdk/packages/core/src/runtime/observability/turn-abort-origin-classification"
+// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the abort-ORIGIN classification.
+// Re-exported from the REAL SDK source so the host adapter and the
+// classification are the SAME implementation under test.
+export {
+	classifyAbortOrigin,
+	classifyRetainedAbortOriginForSession,
+	classifySnapshotAbortOrigin,
+} from "../../../../sdk/packages/core/src/runtime/observability/turn-abort-origin-classification"
 export { isPrivateModelCatalogProvider } from "../../../../sdk/packages/core/src/services/llms/provider-defaults"
 // Real implementation re-exported from the sdk source (same pattern as the
 // apply-patch executors below) so store writes are reflected in the live

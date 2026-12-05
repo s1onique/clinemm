@@ -1291,6 +1291,29 @@ export {
 	ToolPresets,
 	truncateCommandOutput,
 } from "./extensions/tools";
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
+// The authoritative filesystem-permission observation seam (capture,
+// retention and coverage honesty). Exported so the host's completion
+// report and Flight Recorder read from ONE authority.
+// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01: the scan
+// result carries the TRUTHFUL "was the whole output seen" signal, and the
+// receipt bound makes the per-task retention bounded.
+export {
+	detectFilesystemPermissionErrors,
+	FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS,
+	FILESYSTEM_PERMISSION_MAX_OBSERVATIONS,
+	FILESYSTEM_PERMISSION_MAX_RECEIPTS,
+	FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES,
+	FILESYSTEM_PERMISSION_MAX_SCANNED_LINES,
+	type FilesystemPermissionAttribution,
+	type FilesystemPermissionCoverage,
+	type FilesystemPermissionEvidence,
+	type FilesystemPermissionObservation,
+	FilesystemPermissionObservationStore,
+	type FilesystemPermissionScanResult,
+	observationFromError,
+	scanFilesystemPermissionErrors,
+} from "./extensions/tools/executors/filesystem-permission-observation";
 export { createHubPluginCommandsApi } from "./hub/client/plugin-commands";
 export * from "./remote/remote-environments";
 export { ensureLoginShellPath } from "./remote/shell-path";
@@ -1311,6 +1334,16 @@ export {
 	SDK_ABORT_CAUSE_MAX_SNAPSHOTS,
 	setSdkAbortCauseRecordProvider,
 } from "./runtime/observability/sdk-abort-cause-retention";
+export type { TurnAbortOriginClass } from "./runtime/observability/turn-abort-origin-classification";
+// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the abort-ORIGIN classification.
+// It reads ONLY the retained `abortOrigin` and never infers the origin from
+// the terminal status. It decides NOTHING about recovery: whether a
+// successor may be dispatched is a separate gate.
+export {
+	classifyAbortOrigin,
+	classifyRetainedAbortOriginForSession,
+	classifySnapshotAbortOrigin,
+} from "./runtime/observability/turn-abort-origin-classification";
 // ACT-CLINEMM-COMMAND-SANDBOX-BACKEND-ABSTRACTION01:
 // sandbox backend abstraction (experimental, DEFAULT_OFF).
 export {
@@ -1352,31 +1385,12 @@ export {
 	setSeatbeltDiagnosticObserver,
 } from "./runtime/sandbox/macos/seatbelt-backend";
 export { noSandboxBackend } from "./runtime/sandbox/no-sandbox-backend";
-// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
-// The authoritative filesystem-permission observation seam (capture,
-// retention and coverage honesty). Exported so the host's completion
-// report and Flight Recorder read from ONE authority.
 export {
-	detectFilesystemPermissionErrors,
-	FILESYSTEM_PERMISSION_EXCERPT_MAX_CHARS,
-	FILESYSTEM_PERMISSION_MAX_OBSERVATIONS,
-	FilesystemPermissionObservationStore,
-	type FilesystemPermissionAttribution,
-	type FilesystemPermissionCoverage,
-	type FilesystemPermissionEvidence,
-	type FilesystemPermissionObservation,
-	observationFromError,
-} from "./extensions/tools/executors/filesystem-permission-observation";
-// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01: the scan
-// result carries the TRUTHFUL "was the whole output seen" signal, and the
-// receipt bound makes the per-task retention bounded.
-export {
-	FILESYSTEM_PERMISSION_MAX_RECEIPTS,
-	FILESYSTEM_PERMISSION_MAX_RETAINED_IDENTITIES,
-	FILESYSTEM_PERMISSION_MAX_SCANNED_LINES,
-	type FilesystemPermissionScanResult,
-	scanFilesystemPermissionErrors,
-} from "./extensions/tools/executors/filesystem-permission-observation";
+	DEFAULT_SANDBOX_MODE,
+	getSandboxBackend,
+	readExperimentalSandboxOptIn,
+	type SandboxBackendOptIn,
+} from "./runtime/sandbox/sandbox-backend";
 // ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01:
 // Trusted resolution of the approved development toolchain cache /
 // module-store roots. Exported so the effective policy is OBSERVABLE
@@ -1389,12 +1403,6 @@ export {
 	type ToolchainCacheResolution,
 	type ToolchainCacheRoot,
 } from "./runtime/sandbox/toolchain-cache-roots";
-export {
-	DEFAULT_SANDBOX_MODE,
-	getSandboxBackend,
-	readExperimentalSandboxOptIn,
-	type SandboxBackendOptIn,
-} from "./runtime/sandbox/sandbox-backend";
 export type {
 	CommandCapability,
 	CommandInvocation,

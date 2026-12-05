@@ -36,7 +36,7 @@
  * back-filled with a guess: a fabricated origin is worse than an absent one.
  */
 
-import type { SdkAbortCauseSnapshot } from "./sdk-abort-cause-retention"
+import type { SdkAbortCauseSnapshot } from "./sdk-abort-cause-retention";
 
 /**
  * The CLOSED set of origin classes.
@@ -53,7 +53,7 @@ import type { SdkAbortCauseSnapshot } from "./sdk-abort-cause-retention"
 export type TurnAbortOriginClass =
 	| "operator_explicit_abort"
 	| "runtime_internal_abort"
-	| "unknown"
+	| "unknown";
 
 /**
  * The runtime's declared origins that mean "A HOST / CALLER ASKED FOR THIS".
@@ -61,7 +61,7 @@ export type TurnAbortOriginClass =
  * `explicit_abort_request` is the only one. Every other declared origin is
  * runtime-initiated.
  */
-const OPERATOR_EXPLICIT_ORIGINS = new Set<string>(["explicit_abort_request"])
+const OPERATOR_EXPLICIT_ORIGINS = new Set<string>(["explicit_abort_request"]);
 
 /**
  * The runtime's declared origins that mean "THE RUNTIME ENDED THE RUN".
@@ -74,7 +74,7 @@ const RUNTIME_INTERNAL_ORIGINS = new Set<string>([
 	"loop_detector_escalation",
 	"session_disposal",
 	"provider_exception",
-])
+]);
 
 /**
  * Classify ONE declared abort origin.
@@ -83,17 +83,19 @@ const RUNTIME_INTERNAL_ORIGINS = new Set<string>([
  * path and the error identity are deliberately NOT consulted: they describe
  * WHAT the run ended as, not WHO ended it.
  */
-export function classifyAbortOrigin(origin: string | undefined): TurnAbortOriginClass {
+export function classifyAbortOrigin(
+	origin: string | undefined,
+): TurnAbortOriginClass {
 	if (origin === undefined) {
-		return "unknown"
+		return "unknown";
 	}
 	if (OPERATOR_EXPLICIT_ORIGINS.has(origin)) {
-		return "operator_explicit_abort"
+		return "operator_explicit_abort";
 	}
 	if (RUNTIME_INTERNAL_ORIGINS.has(origin)) {
-		return "runtime_internal_abort"
+		return "runtime_internal_abort";
 	}
-	return "unknown"
+	return "unknown";
 }
 
 /**
@@ -102,7 +104,7 @@ export function classifyAbortOrigin(origin: string | undefined): TurnAbortOrigin
 export function classifySnapshotAbortOrigin(
 	snapshot: SdkAbortCauseSnapshot | undefined,
 ): TurnAbortOriginClass {
-	return classifyAbortOrigin(snapshot?.attribution.abortOrigin)
+	return classifyAbortOrigin(snapshot?.attribution.abortOrigin);
 }
 
 /**
@@ -117,10 +119,10 @@ export function classifyRetainedAbortOriginForSession(
 	snapshots: readonly SdkAbortCauseSnapshot[],
 ): TurnAbortOriginClass {
 	for (let index = snapshots.length - 1; index >= 0; index--) {
-		const snapshot = snapshots[index]
+		const snapshot = snapshots[index];
 		if (snapshot?.identity.sessionId === sessionId) {
-			return classifySnapshotAbortOrigin(snapshot)
+			return classifySnapshotAbortOrigin(snapshot);
 		}
 	}
-	return "unknown"
+	return "unknown";
 }
