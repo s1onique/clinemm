@@ -1,0 +1,11 @@
+In this repository, the extension's state initialization path performs legacy on-disk agent-config directory I/O: during initialization the process reads the legacy agent-configs directory and starts a watcher on it. The extension's own test suite asserts that state initialization loads and persists state WITHOUT reading or watching legacy agent configs, and that assertion currently fails because the initialization-time read still happens.
+
+Task: make state initialization stop performing that legacy agent-config directory I/O, while keeping the persisted global state, secrets and workspace state loading exactly as they do today, and without regressing the subagent configuration surface that the code comments name as authoritative.
+
+Requirements:
+- Do not change the behaviour of the subagent configuration surface itself; only remove the initialization-time legacy directory I/O.
+- Persisted global state, secrets and workspace state must still load during initialization.
+- The repository's own state-storage test suite must pass.
+- Verify executably: run the relevant test suite with the project's test runner and show that it passes.
+
+Work autonomously in the current working directory, edit the source, run the tests, and report what you changed and what the test run printed.

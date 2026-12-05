@@ -1,0 +1,98 @@
+{
+  "reports": [
+    {
+      "arm": "a",
+      "provenance": "re-emission of the arm's LIVE observations through the REAL producer -> recorder -> corrected export projection; NOT a host-captured live archive",
+      "liveFacts": {
+        "providerId": "deepseek",
+        "modelId": "deepseek-flash",
+        "sessionId": "1796468618932_wru9u",
+        "logicalRequests": 40,
+        "toolCalls": 44,
+        "toolErrors": 0,
+        "terminalErrorEvents": 0,
+        "terminalDone": true,
+        "elapsedMs": 252886,
+        "sessionReportedUsage": {
+          "inputTokens": 2098311,
+          "outputTokens": 6043,
+          "cacheReadTokens": 2060032,
+          "cacheWriteTokens": 0,
+          "totalCost": 0.017824146
+        },
+        "usageConservation": {
+          "summedInputTokens": 2098311,
+          "summedOutputTokens": 6043,
+          "summedCacheReadTokens": 2060032,
+          "summedCost": 0.017824146
+        },
+        "providerReportedReasoningTokenCoverage": {
+          "requestsWithReportedReasoningTokens": 33,
+          "requestsWithout": 7
+        }
+      },
+      "control": {
+        "exportedRecordCount": 168,
+        "exportedStartRecords": 40,
+        "exportedFinishRecords": 40,
+        "exportedToolRecords": 88,
+        "identityRetained": 40,
+        "providerIdentityRetained": 40,
+        "modelIdentityRetained": 40,
+        "toolCallIdRetained": 88,
+        "toolNameLeaked": 0,
+        "reasoningTokensRetained": 33,
+        "reasoningTokensAbsentStaysAbsent": 7,
+        "memberPath": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01/evidence/arms/arm-a.export-member.jsonl",
+        "memberSha256": "8ee998d4138e0f2ed9a1dccb23df55920f3b0f31166dc842121351746532fc76"
+      }
+    },
+    {
+      "arm": "b",
+      "provenance": "re-emission of the arm's LIVE observations through the REAL producer -> recorder -> corrected export projection; NOT a host-captured live archive",
+      "liveFacts": {
+        "providerId": "minimax",
+        "modelId": "MiniMax-M3.1-Flash",
+        "sessionId": "1796468621530_542vx",
+        "logicalRequests": 60,
+        "toolCalls": 61,
+        "toolErrors": 0,
+        "terminalErrorEvents": 1,
+        "terminalDone": false,
+        "elapsedMs": 455786,
+        "sessionReportedUsage": {
+          "inputTokens": 3724514,
+          "outputTokens": 5508,
+          "cacheReadTokens": 3650944,
+          "cacheWriteTokens": 0,
+          "totalCost": 0.08532306000000002
+        },
+        "usageConservation": {
+          "summedInputTokens": 3724514,
+          "summedOutputTokens": 5508,
+          "summedCacheReadTokens": 3650944,
+          "summedCost": 0.08532306000000002
+        },
+        "providerReportedReasoningTokenCoverage": {
+          "requestsWithReportedReasoningTokens": 57,
+          "requestsWithout": 3
+        }
+      },
+      "control": {
+        "exportedRecordCount": 242,
+        "exportedStartRecords": 60,
+        "exportedFinishRecords": 60,
+        "exportedToolRecords": 122,
+        "identityRetained": 60,
+        "providerIdentityRetained": 60,
+        "modelIdentityRetained": 60,
+        "toolCallIdRetained": 122,
+        "toolNameLeaked": 0,
+        "reasoningTokensRetained": 57,
+        "reasoningTokensAbsentStaysAbsent": 3,
+        "memberPath": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01/evidence/arms/arm-b.export-member.jsonl",
+        "memberSha256": "709438744212da34efb839727431eaa57e04c698e593707558c10c3075a97d54"
+      }
+    }
+  ]
+}
