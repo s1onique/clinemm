@@ -612,7 +612,10 @@ describe("KA-01 — knowledge affordance is discoverable and remains optional", 
 			}
 		).properties
 		// The property SET is unchanged: the correction advertised EXISTING
-		// fields, it did not introduce a new one.
+		// fields, it did not introduce a new one — EXCEPT for the
+		// blocker-recovery correction (ACT-CLINEMM-TWL-BLOCKER-RECOVERY-01),
+		// which necessarily added `resolved`: the model must be able to NAME
+		// the prerequisites that have resolved.
 		expect(Object.keys(properties).sort()).toEqual(
 			[
 				"account",
@@ -628,6 +631,7 @@ describe("KA-01 — knowledge affordance is discoverable and remains optional", 
 				"nextAction",
 				"operation",
 				"parentItemId",
+				"resolved",
 				"summary",
 			].sort(),
 		)

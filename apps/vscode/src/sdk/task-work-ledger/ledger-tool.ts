@@ -34,6 +34,7 @@ export interface TaskWorkLedgerToolInput {
 		| "select"
 		| "checkpoint"
 		| "report_blocker"
+		| "resolve_blocker"
 		| "request_verification"
 		| "attest_completion"
 	parentItemId?: string
@@ -155,6 +156,7 @@ const TWL_OPERATION_ARGUMENTS: Record<string, readonly string[]> = {
 	select: ["itemId"],
 	checkpoint: ["itemId", "checkpointId", "summary"],
 	report_blocker: ["itemId", "blockers"],
+	resolve_blocker: ["itemId", "resolved"],
 	request_verification: ["itemId"],
 	attest_completion: ["itemId", "account", "evidenceRefs"],
 }
@@ -489,6 +491,7 @@ export function buildTaskWorkLedgerTool(
 			'"select" makes one eligible item the active execution target; ' +
 			'"checkpoint" records a real checkpoint summary plus the next action (never invent one); ' +
 			'"report_blocker" records explicit prerequisites the item waits on; ' +
+			'"resolve_blocker" clears the named prerequisites that HAVE RESOLVED (only those — every other recorded prerequisite survives and keeps the item blocked); ' +
 			'"request_verification" asks the HOST to verify the item against its ORIGINAL, authorized condition; ' +
 			'"attest_completion" states a bounded, evidence-backed completion account for an item whose authorized ' +
 			"condition is SEMANTIC (only available when the host policy authorizes semantic attestation and the item " +
@@ -496,7 +499,7 @@ export function buildTaskWorkLedgerTool(
 			"ARGUMENTS ARE PER OPERATION — inspect: none (optional `itemId` to scope the subtree; optional " +
 			"`complete: true` to retrieve the UNTRUNCATED objective, item titles and authorized completion " +
 			"conditions); propose_breakdown: parentItemId, items; select: itemId; " +
-			"checkpoint: itemId, checkpointId, summary (evidenceRefs and nextAction may ALSO be supplied where applicable); report_blocker: itemId, blockers; request_verification: itemId; " +
+			"checkpoint: itemId, checkpointId, summary (evidenceRefs and nextAction may ALSO be supplied where applicable); report_blocker: itemId, blockers; resolve_blocker: itemId, resolved; request_verification: itemId; " +
 			"attest_completion: itemId, account, evidenceRefs. Every operation EXCEPT inspect also requires " +
 			"expectedRevision. Every argument listed as required for an operation is REQUIRED for it; the only defaulted argument " +
 			"is propose_breakdown's parentItemId (the root item). " +
@@ -526,6 +529,7 @@ export function buildTaskWorkLedgerTool(
 						"select",
 						"checkpoint",
 						"report_blocker",
+						"resolve_blocker",
 						"request_verification",
 						"attest_completion",
 					],
@@ -543,7 +547,7 @@ export function buildTaskWorkLedgerTool(
 				itemId: {
 					type: "string",
 					description:
-						"Target item for select / checkpoint / report_blocker / request_verification / attest_completion. On inspect, scopes the returned items to this item and its children.",
+						"Target item for select / checkpoint / report_blocker / resolve_blocker / request_verification / attest_completion. On inspect, scopes the returned items to this item and its children.",
 				},
 				complete: {
 					type: "boolean",
@@ -612,6 +616,15 @@ export function buildTaskWorkLedgerTool(
 					type: "array",
 					items: { type: "string" },
 					description: "Explicit prerequisites for report_blocker (REQUIRED for that operation).",
+				},
+				resolved: {
+					type: "array",
+					items: { type: "string" },
+					description:
+						"The prerequisites that HAVE RESOLVED for resolve_blocker (REQUIRED for that operation). " +
+						"Each entry names a prerequisite EXACTLY as it was recorded by report_blocker; a prerequisite " +
+						"that is still unresolved MUST NOT be named here. Only the named prerequisites are cleared — every " +
+						"other recorded prerequisite survives and keeps the item blocked.",
 				},
 			},
 			required: ["operation"],
@@ -832,6 +845,11 @@ async function runLedgerProposal(
 			const itemId = readString(record, "itemId")
 			const blockers = readStringArray(record, "blockers")
 			return await settle(coordinator.block(itemId, blockers))
+		}
+		case "resolve_blocker": {
+			const itemId = readString(record, "itemId")
+			const resolved = readStringArray(record, "resolved")
+			return await settle(coordinator.unblock(itemId, resolved))
 		}
 		case "request_verification": {
 			const itemId = readString(record, "itemId")
