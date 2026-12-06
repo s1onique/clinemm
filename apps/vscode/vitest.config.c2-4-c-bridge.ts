@@ -614,6 +614,20 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/host/local-runtime-host` alias
 			// declared only here.
 			"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
+			// TCD-01: the bounded causal discriminator for the terminal/
+			// completed TWL ledger vs the EXISTING host completion
+			// continuation. Reuses the AVHC01 connected composition (REAL
+			// LocalRuntimeHost + REAL PendingPromptsController + REAL
+			// BackgroundNotifyCoordinator + REAL CommandJobManager + REAL
+			// createVscodeRunCommandsTool + REAL createCommandStatusTool) and
+			// compares the INCUMBENT arm against the REPAIRED arm (the TWL
+			// completion hold in force). The terminal observation is
+			// discharged by the AUTONOMOUS runtime path (the REAL
+			// `command_status` dispatch) — the witness never calls
+			// `consumeNonNotifyTerminalObservation` directly. Needs the
+			// `@cline-internal/core/runtime/host/local-runtime-host` alias
+			// declared only here.
+			"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts",
 		],
 		testTimeout: 30_000,
 	},

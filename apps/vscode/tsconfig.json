@@ -438,6 +438,17 @@
 		// the base compile does not see the base-config-incompatible import
 		// path (same rationale as every sibling bridge witness above); the
 		// dedicated bridge project owns its typecheck.
-		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
+		// TCD-01: the bounded causal discriminator for the terminal/
+		// completed TWL ledger vs the EXISTING host completion continuation.
+		// Same alias surface as the AVHC01 sibling above — it imports the
+		// REAL `LocalRuntimeHost` via the
+		// `@cline-internal/core/runtime/host/local-runtime-host` alias that
+		// resolves under `tsconfig.c2-4-c-bridge.json` only. Excluded here so
+		// the base compile does not see the base-config-incompatible import
+		// path; the dedicated bridge project owns its typecheck. (Mirror
+		// entry in `vitest.config.ts` `exclude` array — keep them in sync;
+		// the RBE01 contract enforces this invariant.)
+		"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts"
 	]
 }
