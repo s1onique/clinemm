@@ -1894,17 +1894,55 @@ export class BackgroundNotifyCoordinator {
 	 * CONSERVATION: the disposition is NOT consumed by this read. The
 	 * unresolved containment evidence stays conserved, and an explicit
 	 * operator recovery remains available.
+	 *
+	 * OUTSTANDING-OBLIGATION INTERSECTION (bounded correction). The
+	 * reported set is the INTERSECTION of two sets:
+	 *
+	 *   (a) the retained `containment_failed` dispositions owned by
+	 *       this owner, and
+	 *   (b) the job identities the BCB still holds an OUTSTANDING
+	 *       observation obligation for (the SAME authority the
+	 *       disposition-retention rule uses in
+	 *       `evictReclaimableTerminalDispositions`).
+	 *
+	 * WHY THE INTERSECTION IS LOAD-BEARING. A disposition is a
+	 * RECORD of why a terminal fact is not recoverable; it is NOT
+	 * itself an obligation. Once the obligation for that jobId has
+	 * been SETTLED or RETIRED (the observation was consumed, or the
+	 * job was never an outstanding obligation of this owner), the
+	 * disposition lingers as history. Reporting it as an
+	 * "irrecoverable OBSERVATION" would be a false positive: the
+	 * host would transition to explicit failed/blocked quiescence
+	 * for a job whose observation obligation no longer exists,
+	 * even though the owner's remaining outstanding observation is
+	 * perfectly RECOVERABLE (it has a compact receipt / live
+	 * marker). A SAME-OWNER failure disposition must therefore never
+	 * block an otherwise recoverable observation.
+	 *
+	 * The intersection uses the SAME identity space the retention
+	 * rule already uses (`job:<jobId>` from
+	 * `outstandingObligationIdentities`), so the two rules cannot
+	 * disagree about whether an obligation exists.
 	 */
 	irrecoverableObservationJobIdsForOwner(sessionId: string, taskId: string | undefined): string[] {
 		if (this.disposed) {
 			return []
 		}
+		// The job identities this owner still holds an OUTSTANDING
+		// observation obligation for.
+		const outstanding = this.outstandingObligationIdentities()
 		const result: string[] = []
 		for (const [jobId, disposition] of this.terminalDispositions) {
 			if (disposition.kind !== "containment_failed") {
 				continue
 			}
 			if (disposition.sessionId !== sessionId || disposition.taskId !== taskId) {
+				continue
+			}
+			// The disposition must still BACK AN OUTSTANDING obligation.
+			// A settled (or never-outstanding) disposition is history,
+			// not a live irrecoverable observation.
+			if (!outstanding.has(`job:${jobId}`)) {
 				continue
 			}
 			result.push(jobId)

@@ -163,8 +163,17 @@ interface Harness {
  * `recordTerminalReceiptFromLifecycle`, supplied through the manager's
  * constructor options (the manager captures the sink in a readonly
  * field at construction time).
+ *
+ * `postcondition` may be a single value (applied to every job) or a
+ * SEQUENCE consumed in order (one entry per terminalization), so a
+ * single harness can host a MIXED population: one job that terminalizes
+ * with an UNPROVEN containment postcondition and another that
+ * terminalizes CLEANLY.
  */
-function buildHarness(options: { maxTerminalJobs: number; postcondition: "gone" | "alive" }): Harness {
+function buildHarness(options: {
+	maxTerminalJobs: number
+	postcondition: "gone" | "alive" | Array<"gone" | "alive">
+}): Harness {
 	const sessionId = SESSION_ID
 	const taskId = TASK_ID
 	const notifyCoordinator = new BackgroundNotifyCoordinator({
@@ -174,6 +183,16 @@ function buildHarness(options: { maxTerminalJobs: number; postcondition: "gone" 
 		consumeTerminalAuthority: legacyConsumeTerminalPolicy,
 		now: () => Date.now(),
 	})
+	// The per-job postcondition sequence. The DOCUMENTED production
+	// probe seam is invoked ONCE per terminalization, so a consuming
+	// index yields a distinct verdict per job.
+	const sequence: Array<"gone" | "alive"> | undefined = Array.isArray(options.postcondition)
+		? [...options.postcondition]
+		: undefined
+	const singlePostcondition: "gone" | "alive" = Array.isArray(options.postcondition)
+		? "alive"
+		: options.postcondition
+	let probeIndex = 0
 	const manager = new CommandJobManager({
 		maxTerminalJobs: options.maxTerminalJobs,
 		maxWaitBudgetMs: 50,
@@ -191,7 +210,11 @@ function buildHarness(options: { maxTerminalJobs: number; postcondition: "gone" 
 		// `containment_failed` and emits `command_job_containment_failed`
 		// (the per-job verdict seam) — and NO
 		// `command_job_terminal_committed`.
-		terminalPostconditionProbe: () => ({ postcondition: options.postcondition }),
+		terminalPostconditionProbe: () => ({
+			postcondition: sequence
+				? (sequence[Math.min(probeIndex++, sequence.length - 1)] ?? "alive")
+				: singlePostcondition,
+		}),
 	})
 	return { manager, notifyCoordinator, sessionId, taskId }
 }
@@ -563,5 +586,90 @@ describe("HCE-04 / W1 — terminal authority and quiescence closure", () => {
 		expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner("session-other-owner", "task-other-owner")).toEqual([
 			foreign.jobId,
 		])
+	})
+
+	it("W1-04: MIXED POPULATION — a same-owner NON-outstanding failure disposition cannot block an otherwise recoverable observation", async () => {
+		// THE DEFECT THIS REGRESSION CLOSES (bounded correction).
+		//
+		// `irrecoverableObservationJobIdsForOwner` used to report EVERY
+		// retained `containment_failed` disposition owned by the owner,
+		// regardless of whether that jobId still had an OUTSTANDING
+		// observation obligation. A disposition is a RECORD of why a
+		// terminal fact is not recoverable — it is NOT itself an
+		// obligation. Once the obligation for that jobId was SETTLED
+		// (its observation was consumed), the disposition lingered as
+		// HISTORY and was still reported as a live "irrecoverable
+		// observation".
+		//
+		// THE FALSE POSITIVE THIS PRODUCED. In a MIXED population the
+		// owner has TWO jobs:
+		//
+		//   - JOB X: terminalized with an UNPROVEN containment
+		//     postcondition (`alive`) → a `containment_failed`
+		//     disposition — but NO observation obligation was ever
+		//     registered for it under this owner, so it has NO
+		//     outstanding observation identity.
+		//   - JOB Y: terminalized CLEANLY (`gone`) → a compact receipt,
+		//     so its observation is RECOVERABLE — and its observation
+		//     obligation IS outstanding.
+		//
+		// The host consults this accessor at the completion-barrier
+		// boundary. Reporting JOB X would drive the host into EXPLICIT
+		// failed/blocked quiescence — telling the owner "your run is
+		// blocked" — even though the only genuinely outstanding
+		// observation (JOB Y) is perfectly recoverable. The
+		// same-owner failure disposition must NOT block the
+		// otherwise recoverable observation.
+		//
+		// The correction intersects the retained containment-failure
+		// dispositions with the EXISTING outstanding observation
+		// identities (`outstandingObligationIdentities`), the same
+		// authority the disposition-retention rule already uses.
+		const { manager, notifyCoordinator, sessionId, taskId } = buildHarness({
+			maxTerminalJobs: 8,
+			// MIXED population: JOB X terminalizes with an UNPROVEN
+			// containment postcondition (`alive`), JOB Y terminalizes
+			// CLEANLY (`gone`).
+			postcondition: ["alive", "gone"],
+		})
+
+		// JOB X: the containment-failure job. NO marker is registered for
+		// it under this owner, so the BCB never owns an observation
+		// obligation for it — the retained disposition is a RECORD of a
+		// failure, not a live obligation.
+		const x = await startOwnedJob(manager, sessionId)
+		await cancelAndSettle(manager, x.jobId)
+
+		// JOB Y: the cleanly-terminalized job. Its observation is
+		// RECOVERABLE (a compact receipt exists) and its obligation is
+		// still OUTSTANDING.
+		const y = await startOwnedJob(manager, sessionId)
+		notifyCoordinator.registerMarker({ jobId: y.jobId, sessionId, taskId })
+		await cancelAndSettle(manager, y.jobId)
+
+		// The mixed population is REAL: X carries a same-owner
+		// containment-failure disposition, Y carries a compact terminal
+		// receipt and an outstanding observation obligation.
+		expect(notifyCoordinator.terminalDispositionFor(x.jobId)?.kind).toBe("containment_failed")
+		expect(notifyCoordinator.terminalDispositionFor(y.jobId)).toBeUndefined()
+		expect(notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId)).toContain(y.jobId)
+		expect(notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId)).not.toContain(x.jobId)
+
+		// THE LOAD-BEARING ASSERTION: the SAME-OWNER, NON-OUTSTANDING
+		// failure disposition is NOT reported as an irrecoverable
+		// observation. The retained disposition itself is CONSERVED
+		// (it is history, not garbage) — it is simply not reported as
+		// a live irrecoverable observation.
+		expect(notifyCoordinator.terminalDispositionFor(x.jobId)).toBeDefined()
+		expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId)).not.toContain(x.jobId)
+		expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId)).toEqual([])
+
+		// CONSEQUENCE: the host does NOT publish a blocked quiescence
+		// for this owner. The recoverable observation JOB Y does not
+		// need to be turned into a blocked run by an unrelated,
+		// already-settled failure disposition.
+		const host = buildHostHarness(notifyCoordinator)
+		await emitCompletionTurn(host.coordinator, sessionId, host.translatorState)
+		expect(host.getMarkerReason()).not.toBe("observation_unavailable")
 	})
 })
