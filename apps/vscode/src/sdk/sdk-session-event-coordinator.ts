@@ -2487,11 +2487,50 @@ export class SdkSessionEventCoordinator {
 		// facts.taskId / facts.markerEpoch are the
 		// snapshot the host collected BEFORE the await).
 		const liveMarker = this.deferredCompletionBarrier
+		// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) —
+		// "THE MARKER WAS NEVER PRESENT" IS NOT OBSOLETE-REQUEST DRIFT.
+		//
+		// THE DISTINCTION.
+		// The obsolete-request guard exists to stop a DIRECTIVE that was
+		// computed for a PREVIOUS owner from performing effects against a
+		// NEWER one. That requires the marker to have EXISTED and then
+		// changed: cleared, or re-registered under a different session /
+		// task / epoch.
+		//
+		// A marker that was NEVER PRESENT is a different fact: there is no
+		// held completion, so there is no previous owner to be stale
+		// against. The consult's facts already say so explicitly
+		// (`liveMarkerPresent: false`, and `markerEpoch: -1` /
+		// `markerSessionId: ""` for the absent marker).
+		//
+		// Why this matters for the REQUIRED RESULT CONSUMPTION.
+		// `enqueueCompletionContinuationIfHeld` serves TWO obligations: the
+		// held COMPLETION (which the marker represents) and the host's own
+		// INDEPENDENTLY AUTHORIZED result consumption (the held terminal
+		// facts the model has not observed). The second one exists with or
+		// without a marker. When the completion-hold dead end terminated
+		// the run through the interrupted-run branch, no marker was ever
+		// registered — and this guard then refused the settlement as
+		// "superseded", SILENTLY DISCARDING the required result
+		// consumption.
+		//
+		// WHAT IS UNTOUCHED.
+		//   - A marker that WAS present and then cleared or advanced is
+		//     STILL drift: `request_superseded` still fires, exactly as
+		//     before.
+		//   - A marker that is present but now belongs to a DIFFERENT
+		//     session / task / epoch is STILL drift.
+		//   - The consult's own directive remains the authority for the
+		//     completion-commit barrier; this changes nothing there.
+		//   - No completion is authorized, no run is resumed, and no state,
+		//     scheduler, recorder or policy is added.
+		const markerNeverPresent = !facts.liveMarkerPresent && liveMarker === undefined
 		const liveStateDrifted =
-			liveMarker === undefined ||
-			liveMarker.sessionId !== facts.sessionId ||
-			liveMarker.taskId !== facts.taskId ||
-			liveMarker.epoch !== facts.markerEpoch
+			!markerNeverPresent &&
+			(liveMarker === undefined ||
+				liveMarker.sessionId !== facts.sessionId ||
+				liveMarker.taskId !== facts.taskId ||
+				liveMarker.epoch !== facts.markerEpoch)
 		// OBSOLETE-REQUEST GUARD (outer). Fires for BOTH
 		// directive and non-directive consults when the
 		// live state has drifted. An Elm rejection or a
@@ -2578,6 +2617,39 @@ export class SdkSessionEventCoordinator {
 				epoch: this.options.messageTranslatorState.getMinter().epoch,
 				activeIdentity: undefined,
 			})
+			// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) —
+			// THE REQUIRED RESULT CONSUMPTION IS SETTLED WITHOUT A HELD
+			// COMPLETION.
+			//
+			// THE DEFECT THIS CORRECTION REPAIRS.
+			// There is no HELD COMPLETION here — the marker is absent — so the
+			// completion commit is impossible on this path and nothing about
+			// it is fabricated. But the host can still OWN required result
+			// consumption: a background job's terminal fact that the model has
+			// not yet observed. That obligation is host-owned and
+			// INDEPENDENTLY AUTHORIZED; it is not one of the ledger's
+			// obligations and it is not released by the ledger's state.
+			//
+			// The completion-hold dead end terminated the run through the
+			// INTERRUPTED-run branch, which never registers a
+			// completion-commit marker. Returning early here therefore
+			// SILENTLY DISCARDED the required result consumption: the held
+			// terminal facts were dropped and the model never got its bounded
+			// opportunity to observe them.
+			//
+			// An all-blocked ledger is a reason to stop RE-PROMPTING the model
+			// about the blocked obligation. It is NOT a reason to abandon the
+			// host-owned work that was independently authorized.
+			//
+			// WHAT THIS DOES NOT DO.
+			//   - it does NOT authorize a completion: the completion commit is
+			//     still gated by the marker, which is absent here, so no
+			//     `completed` phase can be written on this path;
+			//   - it does NOT resume anything automatically: the continuation is
+			//     the host's existing, bounded prompt enqueue, and the model
+			//     must still act on it;
+			//   - it adds NO new state, scheduler, recorder or policy.
+			await this.settleRequiredResultConsumption()
 			return
 		}
 		recordMarkerPresent()
@@ -3409,6 +3481,69 @@ export class SdkSessionEventCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — THE
+	 * REQUIRED RESULT CONSUMPTION SETTLEMENT.
+	 *
+	 * The host can own work that is INDEPENDENT of the ledger and INDEPENDENT
+	 * of a held completion: a background job's terminal fact that the model
+	 * has not yet observed. The production settlement for that obligation is
+	 * the host's bounded coalesced continuation, which lists the held jobIds
+	 * so the model can call `command_status` and consume them.
+	 *
+	 * This helper performs ONLY that settlement. It never authorizes a
+	 * completion, never resumes a run, and never invents a held set: the
+	 * count and the ids list are the authoritative production providers, and
+	 * every gate inside `enqueueCompletionContinuationIfHeld` (callback
+	 * present, count positive, ids non-empty, truthful capability, dedupe,
+	 * stall detection, Elm directive) still applies unchanged.
+	 *
+	 * It is deliberately a separate method so the settlement can be invoked
+	 * on the "no held completion" path without relaxing the completion-commit
+	 * gate, which stays exactly where it was.
+	 */
+	private async settleRequiredResultConsumption(): Promise<void> {
+		const activeSession = this.options.sessions.getActiveSession()
+		if (!activeSession) return
+		const taskId = this.options.getTask?.()?.taskId
+		// The SAME authoritative providers the production re-evaluation uses.
+		// §11 invariant: each provider is invoked exactly once and the SAME
+		// captured const is used for the production check.
+		const unconsumedOwnedTerminalResultCount =
+			this.options.getUnconsumedOwnedTerminalResultCount?.(activeSession.sessionId) ?? 0
+		const unconsumedOwnedTerminalJobIds =
+			this.options.getUnconsumedOwnedTerminalJobIds?.(activeSession.sessionId, taskId) ?? []
+		const heldObligation = unconsumedOwnedTerminalResultCount > 0 || unconsumedOwnedTerminalJobIds.length > 0
+		if (!heldObligation) return
+		const capturedSessionId = activeSession.sessionId
+		const capturedEnqueueEpoch = this.options.messageTranslatorState.getMinter().epoch
+		// The settlement is AWAITED here, unlike the fire-and-forget trigger
+		// inside the re-evaluation's own path. The re-evaluation must not
+		// return before the host has decided whether the required result
+		// consumption was delivered: the settlement is a conservation
+		// obligation, and a caller that observes "the re-evaluation finished"
+		// must be able to observe the settlement's effect.
+		await this.enqueueCompletionContinuationIfHeld(capturedSessionId, unconsumedOwnedTerminalResultCount, taskId)
+			.then((outcome) => {
+				if (outcome.kind === "delivered") {
+					Logger.warn(
+						`[SdkController] required result consumption settled for session=${capturedSessionId} heldJobIds=${outcome.heldJobIds.length} (epoch=${outcome.continuationSessionEpoch}) (TWL W1)`,
+					)
+				}
+				this.applyBlockedCompletionContinuationOutcome(
+					{ sessionId: capturedSessionId, taskId, enqueueEpoch: capturedEnqueueEpoch },
+					outcome,
+				)
+			})
+			.catch((error) => {
+				Logger.warn(
+					`[SdkController] required result consumption enqueue failed for session=${capturedSessionId}: ${
+						error instanceof Error ? error.message : String(error)
+					}`,
+				)
+			})
+	}
+
+	/**
 	 * ACT-CLINEMM-COMPLETION-AUTHORITY-POST-RUN-REEVALUATION01:
 	 *
 	 * Post-run authority re-evaluation trigger. Production invokes
@@ -3609,11 +3744,61 @@ export class SdkSessionEventCoordinator {
 		if (unconsumedOwnedTerminalResultsForC10 <= 0) {
 			return Promise.resolve({ kind: "not_held" })
 		}
-		// Only fire when the deferred-completion-barrier marker is
-		// the active hold (not running-job-only holds or queued-
-		// prompt-only holds).
+		// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) —
+		// THE REQUIRED RESULT CONSUMPTION IS NOT COUPLED TO THE COMPLETION
+		// COMMIT.
+		//
+		// THE DEFECT THIS CORRECTION REPAIRS.
+		// The `deferredCompletionBarrier` marker gates the COMPLETION
+		// COMMIT: it says "the run asked to complete, and the host is still
+		// holding that completion". The coalesced continuation, however,
+		// serves a DIFFERENT obligation — the host's OWN, INDEPENDENTLY
+		// AUTHORIZED result consumption: a background job's terminal fact
+		// that the model has not yet observed.
+		//
+		// Coupling the two meant that an all-blocked ledger discarded the
+		// required result consumption. The completion-hold dead end
+		// terminates the run through the INTERRUPTED-run branch (the
+		// `session-event-turn-complete-interrupted-resumable` writer), which
+		// never registers a completion-commit marker — so the settlement
+		// path could not run at all, and the held terminal facts were
+		// silently dropped.
+		//
+		// WHY THE COUPLING WAS WRONG.
+		// An all-blocked ledger is a reason to stop RE-PROMPTING the model
+		// about the blocked obligation. It is NOT a reason to abandon the
+		// host-owned work that was independently authorized: the model still
+		// has a bounded opportunity to OBSERVE the terminal facts. The
+		// continuation is exactly that opportunity — it lists the held jobIds
+		// so the model can call `command_status` and consume them.
+		//
+		// WHAT THIS DOES NOT DO.
+		//   - it does NOT authorize a completion: the completion commit stays
+		//     gated by the marker, the Elm authority and every conservation
+		//     predicate, exactly as before;
+		//   - it does NOT resume anything automatically: the continuation is
+		//     the host's existing, bounded prompt enqueue, and the model must
+		//     still act on it;
+		//   - it does NOT invent a held set: the count and the ids list are
+		//     still the authoritative production providers, and the count>0
+		//     and non-empty-ids gates above still apply;
+		//   - it adds NO new state, scheduler, recorder or policy.
+		//
+		// EVERY OTHER GATE IS UNTOUCHED: the enqueue callback must exist,
+		// the unconsumed count must be positive, the held ids list must be
+		// non-empty, the capability projection must be truthful, the dedupe
+		// and the stall detection still apply, and the Elm continuation
+		// directive is still the sole semantic authority for the no-progress
+		// classification.
 		if (!this.deferredCompletionBarrier) {
-			return Promise.resolve({ kind: "not_held" })
+			// No completion-commit marker: there is no HELD COMPLETION to
+			// re-issue. The required result consumption is still owed by the
+			// host, so the settlement is still authorized. The completion
+			// commit itself remains impossible on this path (it is gated by
+			// the marker), so nothing is fabricated here.
+			Logger.warn(
+				`[SdkController] settling REQUIRED RESULT CONSUMPTION for session ${activeSessionId} without a held completion (${unconsumedOwnedTerminalResultsForC10} unconsumed terminal fact(s)); the completion commit stays gated by the marker (TWL W1)`,
+			)
 		}
 		const epoch = this.options.messageTranslatorState.getMinter().epoch
 		const continuationSessionEpoch = `${activeSessionId}|${taskId ?? "(none)"}|${epoch}`

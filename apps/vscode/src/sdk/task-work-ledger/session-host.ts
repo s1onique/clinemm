@@ -728,6 +728,42 @@ export function observeTaskWorkLedgerControlPlaneExhaustion(
 	// the episode established. Making it policy-sensitive would make the
 	// OBSERVED FACT depend on whether anyone is listening, which is exactly the
 	// kind of inference the correction forbids.
+	// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (CPB01-C01 — SAME-
+	// ACTIVATION SUCCESSOR ELIGIBILITY).
+	//
+	// THE FACT IS RE-READ AGAINST THE LIVE SELECTOR.
+	// `noContinuationTarget` records what the episode established AT THE MOMENT
+	// the allowance was exhausted. An episode can also end WITHOUT an item
+	// taking the quantum: an EXTERNAL authority resolves a recorded
+	// prerequisite, which makes a successor admissible again WITHIN THE SAME
+	// ACTIVATION.
+	//
+	// The latch was cleared only by `observeCommittedOwnership` (an item took
+	// the quantum) and by `establishActivationBaseline` (a NEW activation), so
+	// within the SAME activation the stale fact survived and kept denying the
+	// boundary — denying work that had become genuinely possible. The
+	// activation-baseline reset alone is NOT sufficient.
+	//
+	// The fact is therefore re-read here, at the AUTHORITATIVE read point, and
+	// cleared when the live selector says a successor IS admissible. This is
+	// NOT a policy-dependent inference: it reports the live committed state,
+	// exactly as the rest of this observation does.
+	//
+	// WHAT THIS DOES NOT DO.
+	//   - it does NOT weaken an exhausted episode: while no successor is
+	//     admissible, the fact stays latched and the boundary stays closed;
+	//   - it does NOT attempt anything, authorize a completion, resume a run,
+	//     or create a scheduler, a durable counter, a new state field or a
+	//     policy;
+	//   - the disabled-mode legacy contract is untouched: the observation stays
+	//     a faithful READ of the committed episode.
+	const successorIsAdmissible = selectContinuationTarget(model) !== null
+	if (state.noContinuationTarget && successorIsAdmissible) {
+		state.noContinuationTarget = false
+		Logger.log(
+			`[TWL] a scheduling successor is admissible again for session ${sessionId}; the no-admissible-successor fact no longer holds`,
+		)
+	}
 	return {
 		activeItemId: model.activeItemId,
 		continuationAttempted: state.continuationAttempted,
@@ -2145,6 +2181,17 @@ async function ensureInitialSchedulingOwner(
 		// commit path refused is reported once and never repeated.
 		return
 	}
+	// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (CPB01-C01 — SAME-
+	// ACTIVATION SUCCESSOR ELIGIBILITY).
+	//
+	// The stale no-admissible-successor fact is cleared at the AUTHORITATIVE
+	// read point (`observeTaskWorkLedgerControlPlaneExhaustion`), which re-reads
+	// it against the LIVE selector on every observation. Reaching this point
+	// therefore means the live state DOES have an admissible successor, so the
+	// fact no longer holds and the ordinary ONE-permitted-attempt rule below
+	// applies unchanged. Nothing is fabricated: the target is the production
+	// selector's own choice and the attempt still has to be COMMITTED by the
+	// kernel.
 	state.continuationAttempted = true
 	// Bounded by construction: once the ONE permitted attempt for this boundary
 	// has been made, no scheduling decision depends on the count any more, so the

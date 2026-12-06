@@ -47,7 +47,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
+import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent, AgentTool } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
 import { MessageIdMinter } from "../message-id-minter"
@@ -62,6 +62,7 @@ import {
 	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 import { TurnStateTracker } from "../turn-state-tracker"
+import { legacyHarnessElmProvider } from "./completion-authority-elm-test-provider.h03"
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn() },
@@ -82,6 +83,24 @@ const OBJECTIVE = "Host lifecycle qualification: does the termination reach the 
 const ITEM = "w3"
 const SIBLING = "w3-sibling"
 const ITEM_CONDITION = "exists:reports/w3.txt"
+/**
+ * A SEMANTIC completion condition.
+ *
+ * A machine-checkable condition (`exists:` / `structure:`) can only be
+ * discharged by HOST verification, which the runtime fixture does not
+ * perform. A prose condition is a `semantic_claim`, and under the semantic
+ * attestation policy it is attestation-ELIGIBLE — so the model can discharge
+ * it with the production `attest_completion` operation and the completion gate
+ * can then genuinely ADMIT the completion.
+ */
+const SEMANTIC_ITEM_CONDITION = "the obligation under test was settled by this run"
+/**
+ * The workspace-relative artifact the GENUINE-COMPLETION arm cites as its
+ * attestation evidence. It must name a file that really exists inside the
+ * fixture's workspace — the production attestation contract refuses an
+ * unresolvable reference (`attestation_evidence_unresolved`).
+ */
+const SETTLED_REPORT_FILE = "settled-report.txt"
 const SIBLING_CONDITION = "exists:reports/w3-sibling.txt"
 const BLOCKER = "external-prerequisite-not-yet-resolved"
 /**
@@ -106,6 +125,7 @@ const envSnapshot = {
 	CLINEMM_TWL_CONTROL_PLANE_BOUND: process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND,
 	CLINEMM_TWL_WORK_PLANE_ADMISSION: process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION,
 	CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL: process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL,
+	CLINEMM_TWL_SEMANTIC_ATTESTATION: process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION,
 }
 
 beforeEach(() => {
@@ -159,32 +179,76 @@ afterEach(() => {
 	} else {
 		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = envSnapshot.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL
 	}
+	if (envSnapshot.CLINEMM_TWL_SEMANTIC_ATTESTATION === undefined) {
+		delete process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION
+	} else {
+		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = envSnapshot.CLINEMM_TWL_SEMANTIC_ATTESTATION
+	}
 })
 
 interface Harness {
 	readonly coordinator: SdkSessionEventCoordinator
 	readonly tracker: TurnStateTracker
 	readonly phaseWrites: () => readonly { phase: string; writerId: string | undefined }[]
+	/**
+	 * The session identity this host has ACTIVE.
+	 *
+	 * The production coordinator DROPS any event whose `payload.sessionId`
+	 * differs from the active session (sdk-session-event-coordinator.ts:4520 —
+	 * the stale-session guard). The connected witness must therefore present
+	 * the SAME session identity the runtime actually ran under, so the
+	 * identity is CONSERVED across the runtime → translator → coordinator
+	 * path instead of being re-labelled by the fixture.
+	 */
+	readonly activeSessionId: string
+	/**
+	 * The REAL translator state, so the witness can OBSERVE the production
+	 * turn facts the coordinator decides on (completion seen, terminal
+	 * response committed, interruption) instead of inferring them.
+	 */
+	readonly translatorState: MessageTranslatorState
+	/**
+	 * The host-owned coalesced continuations the production settlement path
+	 * enqueued, with the held job identities each one carried.
+	 *
+	 * The production settlement seam is
+	 * `SdkSessionEventCoordinator.reevaluateDeferredCompletionBarrier()` ->
+	 * `enqueueCompletionContinuationIfHeld()` -> the
+	 * `options.enqueueCompletionContinuation` callback. That callback is the
+	 * host's OWN authorized lifecycle work: it hands the model the held
+	 * terminal facts so it can consume them.
+	 */
+	readonly enqueuedContinuations: () => readonly { sessionId: string; heldJobIds: readonly string[] }[]
+	/**
+	 * The unconsumed owned terminal facts the host reports.
+	 *
+	 * These are the REQUIRED RESULT CONSUMPTION the settlement path exists to
+	 * drain. They are host-owned and independently authorized — they are NOT
+	 * the ledger's obligations.
+	 */
+	readonly setHeldTerminalFacts: (jobIds: readonly string[]) => void
 }
 
 /**
  * The REAL production host boundary: the REAL session-event coordinator, the
  * REAL production translation and the REAL committed turn state.
  */
-function makeHarness(): Harness {
+function makeHarness(activeSessionId: string = SESSION_ID): Harness {
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
+	const enqueuedContinuations: { sessionId: string; heldJobIds: readonly string[] }[] = []
+	let heldTerminalFacts: readonly string[] = []
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
 		sessions: {
 			getActiveSession: () => ({
-				sessionId: SESSION_ID,
+				sessionId: activeSessionId,
 				sdkHost: {},
 				unsubscribe: vi.fn(),
-				startResult: { sessionId: SESSION_ID },
+				startResult: { sessionId: activeSessionId },
 				isRunning: false,
 			}),
 			setRunning: vi.fn(),
@@ -201,6 +265,16 @@ function makeHarness(): Harness {
 		}) as never,
 		getTurnPhase: () => tracker.currentPhase,
 		translateSessionEvent,
+		// ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-DEFAULT01-REMOVE-LEGACY-TS-AUTHORITY:
+		// the Elm completion authority is the MANDATORY, fail-closed authority
+		// for the C10 commit, and the coordinator captures this provider
+		// verbatim (sdk-session-event-coordinator.ts:1455). Without it the
+		// provider is `undefined`, the call throws, the gate fail-closes, and
+		// EVERY `completed` commit is silently suppressed. The same narrow,
+		// explicit ALLOW the sibling harnesses inject is used here, so the
+		// production `checkElmCompletionAuthority` gate is EXERCISED rather
+		// than bypassed.
+		getElmCompletionAuthorityDecision: legacyHarnessElmProvider(),
 		getPendingPromptCount: () => ({ available: true, count: 0 }),
 		getActiveNotifyCount: () => 0,
 		hasActiveNotify: () => false,
@@ -208,35 +282,118 @@ function makeHarness(): Harness {
 		wasWakeDispatchRequested: () => false,
 		wasWakeDispatchFailed: () => false,
 		hasRunningBackgroundJobForOwner: () => false,
-		getUnconsumedOwnedTerminalResultCount: () => 0,
-		getUnconsumedOwnedTerminalJobIds: () => [],
+		// The REQUIRED RESULT CONSUMPTION the settlement path drains. Both
+		// conjuncts are wired: the COUNT (the BCB01 §0.1 second conjunct) and
+		// the HELD-ID LIST (the authoritative held-set signal when the two
+		// providers disagree).
+		getUnconsumedOwnedTerminalResultCount: () => heldTerminalFacts.length,
+		getUnconsumedOwnedTerminalJobIds: () => heldTerminalFacts,
+		// The host-owned coalesced continuation: the production callback that
+		// hands the model the held terminal facts so it can consume them.
+		enqueueCompletionContinuation: async (input: { sessionId: string; heldJobIds: readonly string[] }) => {
+			enqueuedContinuations.push({ sessionId: input.sessionId, heldJobIds: [...input.heldJobIds] })
+			return { kind: "delivered" as const }
+		},
+		// The truthful capability projection the settlement path consults:
+		// the model CAN observe the held results (`command_status`) and CAN
+		// retry the completion (`submit_and_exit`).
+		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
 	} as never)
 
-	return { coordinator, tracker, phaseWrites: () => [...phaseWrites] }
+	return {
+		coordinator,
+		tracker,
+		phaseWrites: () => [...phaseWrites],
+		activeSessionId,
+		translatorState,
+		enqueuedContinuations: () => [...enqueuedContinuations],
+		setHeldTerminalFacts: (jobIds: readonly string[]) => {
+			heldTerminalFacts = [...jobIds]
+		},
+	}
 }
 
-/** The RUNTIME TERMINATION the boundary sees: `done(reason: "aborted")`. */
-async function emitAbortedTurnDone(h: Harness): Promise<void> {
-	await h.coordinator.handleSessionEvent({
-		type: "agent_event",
-		payload: {
-			sessionId: SESSION_ID,
-			event: { type: "done", reason: "aborted", text: "", iterations: 1 },
-		},
-	} as never)
+/**
+ * Route the ACTUAL runtime-emitted events into the REAL host boundary.
+ *
+ * The runtime emits canonical `AgentRuntimeEvent`s. The host consumes legacy
+ * `AgentEvent`s. The production conversion between them is the REAL
+ * `RuntimeEventAdapter` (`sdk/packages/core/src/runtime/orchestration/
+ * runtime-event-adapter.ts`), which is the SAME module the production host
+ * uses — so the terminal `done` event the coordinator sees here is the one
+ * the runtime actually produced, converted by the production converter.
+ *
+ * The session identity is CONSERVED: the adapter output is delivered under
+ * the SAME sessionId the runtime ran under.
+ */
+async function deliverRuntimeEvents(
+	h: Harness,
+	events: readonly AgentRuntimeEvent[],
+	sessionId: string,
+): Promise<{ readonly delivered: number; readonly terminalReason: string | null }> {
+	// The PRODUCTION adapter, reached through the `@cline/core` vitest stub
+	// that re-exports the REAL SDK module (`src/test/cline-core-vitest-stub.ts`).
+	// The stub is the ESTABLISHED route for host code that needs an SDK module
+	// the `@cline/core` barrel does not export, and it keeps the import inside
+	// the app's `rootDir` (a deep relative import into `sdk/packages/core`
+	// violates `rootDir` and fails the canonical typecheck).
+	const { RuntimeEventAdapter } = (await import("@cline/core")) as any
+	const adapter = new RuntimeEventAdapter()
+	let delivered = 0
+	let terminalReason: string | null = null
+	for (const event of events) {
+		// The PRODUCTION conversion — the same translator the host uses.
+		const agentEvents = adapter.translate(event) as Array<{ type: string; reason?: string }>
+		for (const agentEvent of agentEvents) {
+			await h.coordinator.handleSessionEvent({
+				type: "agent_event",
+				payload: { sessionId, event: agentEvent },
+			} as never)
+			delivered += 1
+			if (agentEvent.type === "done") {
+				terminalReason = typeof agentEvent.reason === "string" ? agentEvent.reason : null
+			}
+		}
+	}
+	return { delivered, terminalReason }
 }
 
-/** The GENUINE COMPLETION the boundary sees: `done(reason: "completed")`. */
-async function emitCompletedTurnDone(h: Harness): Promise<void> {
-	await h.coordinator.handleSessionEvent({
-		type: "agent_event",
-		payload: {
-			sessionId: SESSION_ID,
-			event: { type: "done", reason: "completed", text: "", iterations: 1 },
+/**
+ * The REAL completion tool the runtime needs to commit a truthful completion.
+ *
+ * The production contract is EXPLICIT: the coordinator commits `completed`
+ * only when the completion tool was used in the turn — the translator's
+ * `wasAttemptCompletionSeen()` gate (message-translator.ts:470, set from the
+ * `submit_and_exit` / `attempt_completion` content_start at
+ * message-translator.ts:1761). A text-only turn with no completion tool ends
+ * in `awaiting_followup`, which is the CORRECT production behaviour — the
+ * agent stopped without declaring completion.
+ *
+ * So a GENUINE completion must go through a tool that declares
+ * `lifecycle.completesRun === true` (the runtime's own completion-tool
+ * detection is `agent-runtime.ts:9196`). This tool is the same shape the
+ * production `submit_and_exit` tool has.
+ */
+const COMPLETION_TOOL_NAME = "submit_and_exit"
+
+function makeCompletionTool(): AgentTool {
+	return {
+		name: COMPLETION_TOOL_NAME,
+		description: "Declare the task complete and end the run with a truthful summary.",
+		inputSchema: {
+			type: "object",
+			properties: {
+				summary: { type: "string", description: "The truthful completion summary." },
+			},
+			required: ["summary"],
 		},
-	} as never)
+		lifecycle: { completesRun: true },
+		execute: async (input: { summary?: string }) => ({
+			output: { summary: typeof input?.summary === "string" ? input.summary : "" },
+		}),
+	} as unknown as AgentTool
 }
 
 // ---------------------------------------------------------------------------
@@ -287,13 +444,38 @@ interface RuntimeOutcome {
 	readonly reason: string | null
 	readonly finishReason: string | null
 	readonly assistantTexts: string[]
+	/**
+	 * The ACTUAL canonical runtime events the runtime emitted during the run.
+	 *
+	 * These are the runtime's OWN `AgentRuntimeEvent`s, captured at the
+	 * runtime's own `subscribe` boundary — NOT reconstructed by the fixture.
+	 * The terminal event under test is the one the runtime actually produced.
+	 */
+	readonly runtimeEvents: AgentRuntimeEvent[]
+	/** The OBSERVED outcome of each production `attest_completion` dispatch. */
+	readonly attestOutcomes: readonly string[]
+	/** The COMMITTED ledger state of every item after the run. */
+	readonly ledgerState: string
 }
+
+/**
+ * The shape of the run the fixture drives.
+ *
+ *   - `"dead-end"` — the model reports a blocker on the obligation and then
+ *     produces a text-only FINAL PARTIAL REPORT; the completion gate rejects
+ *     the completion and the run terminates truthfully.
+ *   - `"exhausted"` — the quantum is allocated and consumed until the renewal
+ *     budget is exhausted; the bound refuses the next model invocation.
+ *   - `"complete"` — the model produces a text-only turn with NOTHING blocked;
+ *     the completion gate ADMITS the completion and the run finishes normally.
+ */
+type RunShape = "dead-end" | "exhausted" | "complete"
 
 /**
  * Drive the REAL runtime to a completion-hold dead end and capture the REAL
  * terminal event it produces.
  */
-async function driveRealRuntime(sessionId: string, block: boolean): Promise<RuntimeOutcome> {
+async function driveRealRuntime(sessionId: string, block: boolean, shape: RunShape = "dead-end"): Promise<RuntimeOutcome> {
 	const binding = await attachTaskWorkLedgerForStartedSession({
 		sessionId,
 		objective: OBJECTIVE,
@@ -305,8 +487,23 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 	if (!binding) throw new Error("the fixture requires an attached TWL binding")
 	attached.add(sessionId)
 	writeFileSync(join(workspace, "probe-target.txt"), "deterministic probe target\n")
+	// The artifact the GENUINE-COMPLETION arm cites as its attestation
+	// evidence. The evidence reference MUST resolve to a real artifact inside
+	// an authorized observation root — a workspace-relative path that names a
+	// file this fixture actually wrote. A prose reference is refused by the
+	// production attestation contract (`attestation_evidence_unresolved`).
+	writeFileSync(join(workspace, SETTLED_REPORT_FILE), "the obligation under test was settled by this run\n")
 
-	const phase = { decomposed: false, selected: false, blocked: false, refused: false, mirrorRevision: 1 }
+	const phase = {
+		decomposed: false,
+		selected: false,
+		blocked: false,
+		refused: false,
+		attested: false,
+		rootAttested: false,
+		attestOutcomes: [] as string[],
+		mirrorRevision: 1,
+	}
 	const ledgerTool = createTaskWorkLedgerTool(binding)
 	// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
 	const originalExecute = (ledgerTool as any).execute.bind(ledgerTool)
@@ -319,6 +516,15 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 		// the kernel refuses the selection, so the quantum stays OWNERLESS.
 		const serialized = JSON.stringify(output)
 		if (serialized.includes('"refused"') && serialized.includes('"select"')) phase.refused = true
+		// The attestation outcome is OBSERVED, not assumed. A refused
+		// attestation must not be mistaken for a discharged obligation, so the
+		// fixture records what the production tool actually decided.
+		const operation = (input as { operation?: string } | undefined)?.operation
+		if (operation === "attest_completion") {
+			phase.attestOutcomes.push(
+				serialized.includes('"committed"') ? "committed" : serialized.includes('"refused"') ? "refused" : "other",
+			)
+		}
 		return output
 	}
 
@@ -329,21 +535,33 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 			}
 			if (!phase.decomposed) {
 				phase.decomposed = true
+				// The GENUINE-COMPLETION arm needs a SEMANTIC obligation: a
+				// machine-checkable condition can only be discharged by host
+				// verification, which this fixture does not perform. A semantic
+				// obligation is attestation-eligible under the semantic
+				// attestation policy, so the model can discharge it with
+				// `attest_completion` and the completion gate can then ADMIT.
+				const condition = shape === "complete" ? SEMANTIC_ITEM_CONDITION : ITEM_CONDITION
 				return toolCall(`setup-breakdown-${index}`, "task_work_ledger", () => ({
 					operation: "propose_breakdown",
 					parentItemId: "root",
 					expectedRevision: phase.mirrorRevision,
-					items: block
-						? [{ itemId: ITEM, title: "the obligation under test", verificationCondition: ITEM_CONDITION }]
-						: [
-								{ itemId: ITEM, title: "the obligation under test", verificationCondition: ITEM_CONDITION },
-								// The SIBLING gives the host's own grace-expiry continuation a
-								// DIFFERENT admissible successor to attempt. This is the
-								// production shape the CPB exhaustion needs: the quantum is
-								// ownerless, and the ONE permitted host-owned continuation is
-								// attempted against a real item.
-								{ itemId: SIBLING, title: "an independent obligation", verificationCondition: SIBLING_CONDITION },
-							],
+					items:
+						block || shape === "complete"
+							? [{ itemId: ITEM, title: "the obligation under test", verificationCondition: condition }]
+							: [
+									{ itemId: ITEM, title: "the obligation under test", verificationCondition: condition },
+									// The SIBLING gives the host's own grace-expiry continuation a
+									// DIFFERENT admissible successor to attempt. This is the
+									// production shape the CPB exhaustion needs: the quantum is
+									// ownerless, and the ONE permitted host-owned continuation is
+									// attempted against a real item.
+									{
+										itemId: SIBLING,
+										title: "an independent obligation",
+										verificationCondition: SIBLING_CONDITION,
+									},
+								],
 				}))
 			}
 			if (!phase.selected) {
@@ -369,6 +587,51 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 				// completion at the runtime's own rejection point, and the run
 				// terminates truthfully with the report RETAINED.
 				return partialCompletion("THE-PARTIAL-REPORT: the remaining prerequisite is unresolved.")
+			}
+			if (shape === "complete") {
+				// The GENUINE-COMPLETION path: nothing is blocked, so the
+				// completion gate ADMITS the completion and the runtime finishes
+				// the run normally with status "completed". The terminal event
+				// under test is the runtime's OWN `run-finished`.
+				//
+				// The obligations must ACTUALLY be discharged first, or the gate
+				// would hold completion and the run would never complete. The
+				// production `attest_completion` operation discharges them — the
+				// same tool, the same coordinator and the same kernel the model
+				// would really use.
+				//
+				// BOTH levels must be discharged: the leaf obligation, and then
+				// the PARENT container. A container stays open until every child
+				// carries a terminal disposition, and the parent is itself the
+				// mandatory outstanding item — attesting only the leaf leaves
+				// the ledger owing the parent, so the gate keeps holding.
+				if (!phase.attested) {
+					phase.attested = true
+					return toolCall(`attest-${index}`, "task_work_ledger", () => ({
+						operation: "attest_completion",
+						itemId: ITEM,
+						account: "The obligation under test was settled by this run; the report is retained in the transcript.",
+						evidenceRefs: [SETTLED_REPORT_FILE],
+						expectedRevision: phase.mirrorRevision,
+					}))
+				}
+				if (!phase.rootAttested) {
+					phase.rootAttested = true
+					return toolCall(`attest-root-${index}`, "task_work_ledger", () => ({
+						operation: "attest_completion",
+						itemId: "root",
+						account: "The parent objective is settled: every child obligation carries a terminal disposition.",
+						evidenceRefs: [SETTLED_REPORT_FILE],
+						expectedRevision: phase.mirrorRevision,
+					}))
+				}
+				// The GENUINE completion is DECLARED through the real completion
+				// tool — the same way a real session declares it. This is what
+				// makes the coordinator commit `completed` instead of the
+				// text-only `awaiting_followup`.
+				return toolCall(`complete-${index}`, COMPLETION_TOOL_NAME, () => ({
+					summary: "THE-GENUINE-REPORT: every obligation was settled.",
+				}))
 			}
 			// The CPB path: allocate the quantum, then CONSUME it with checkpoints
 			// until the renewal budget is exhausted through REAL runtime execution.
@@ -410,10 +673,15 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 			},
 		}),
 	)
+	// The GENUINE-COMPLETION arm needs the REAL completion tool registered:
+	// the coordinator commits `completed` only when the completion tool was
+	// used in the turn (`wasAttemptCompletionSeen()`). The other arms never
+	// call it, so registering it changes nothing for them.
+	const tools = shape === "complete" ? [ledgerTool, makeCompletionTool()] : [ledgerTool]
 	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
 	const runtime = new (AgentRuntime as any)({
 		model,
-		tools: [ledgerTool],
+		tools,
 		maxIterations: 64,
 		completionPolicy: {
 			completionGate: async (sid: string | undefined) => taskWorkLedgerCompletionGate(sid),
@@ -431,6 +699,11 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 	// the runtime's own `turn-started` events. This is what advances the
 	// quantum and what the host's grace-expiry continuation observes — the
 	// driver NEVER feeds a round observation manually.
+	//
+	// The SAME subscription captures the runtime's OWN emitted events. The
+	// terminal event under test is therefore the event the runtime actually
+	// produced — not an event the fixture constructs.
+	const runtimeEvents: AgentRuntimeEvent[] = []
 	const wiring = {
 		observeCanonicalRuntimeEvent: () => undefined,
 	} as never
@@ -438,7 +711,10 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 		{
 			subscribeRuntimeEvents: (listener: (sessionId: string, event: AgentRuntimeEvent) => void) => {
 				// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is not in the public type
-				const off = (runtime as any).subscribe((event: AgentRuntimeEvent) => listener(sessionId, event))
+				const off = (runtime as any).subscribe((event: AgentRuntimeEvent) => {
+					runtimeEvents.push(event)
+					listener(sessionId, event)
+				})
 				return typeof off === "function" ? off : () => undefined
 			},
 		},
@@ -478,6 +754,12 @@ async function driveRealRuntime(sessionId: string, block: boolean): Promise<Runt
 		reason: controlledStopReason,
 		finishReason: model.finishReasons[model.finishReasons.length - 1] ?? null,
 		assistantTexts,
+		runtimeEvents: [...runtimeEvents],
+		attestOutcomes: [...phase.attestOutcomes],
+		ledgerState: binding.coordinator
+			.model()
+			.items.map((entry) => `${entry.itemId}=${entry.state}`)
+			.join(","),
 	}
 }
 
@@ -496,10 +778,17 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// The partial report survived the termination.
 		expect(outcome.assistantTexts.join("\n")).toContain("THE-PARTIAL-REPORT")
 
-		// THE REAL TERMINAL EVENT, through the PRODUCTION translation and the
-		// PRODUCTION session-event coordinator.
-		const h = makeHarness()
-		await emitAbortedTurnDone(h)
+		// THE ACTUAL TERMINAL EVENT the runtime emitted, routed through the
+		// PRODUCTION translation and into the PRODUCTION session-event
+		// coordinator — under the SAME session identity the runtime ran
+		// under, so the identity is CONSERVED end to end.
+		const h = makeHarness("SESSION-W3-DEAD-END")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+
+		// The runtime REALLY emitted a terminal event, and it REALLY reached
+		// the coordinator through the production converter.
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("aborted")
 
 		// THE COMMITTED HOST PHASE is `resumable` — the existing production
 		// affordance for "the run was abandoned before it produced a terminal
@@ -514,6 +803,29 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 		// NO misleading "Paused"/error explanation: the phase is never `error`.
 		expect(writes.filter((w) => w.phase === "error")).toHaveLength(0)
+
+		// NO MISLEADING "PAUSED" PRESENTATION — asserted EXPLICITLY, not as a
+		// proxy for the absence of the `error` phase.
+		//
+		// The `error` phase renders the "Paused" affordance (Retry / Start New
+		// Task) and claims the model could not proceed. Asserting only "the
+		// phase is not `error`" would leave the misleading-presentation
+		// question UNPROVEN: a future writer could publish a DIFFERENT phase
+		// that the UI still renders as "Paused" and this witness would still
+		// pass.
+		//
+		// So the witness pins the EXACT set of phases that may be published
+		// for an interrupted, non-completed, non-handed-off turn: `resumable`
+		// and nothing else. Any additional or different phase write — the
+		// `error`/Paused verdict, a second `resumable`, or any other phase —
+		// FAILS this witness.
+		expect(
+			writes.map((w) => w.phase),
+			`the only published phase must be the truthful "resumable"; writes: ${JSON.stringify(writes)}`,
+		).toEqual(["resumable"])
+		// And the writer identity is the production interrupted-run writer,
+		// so the presentation is attributable to a named production seam.
+		expect(writes[0].writerId).toBe("session-event-turn-complete-interrupted-resumable")
 	})
 
 	it("W3.2 — the CONTROL-PLANE BOUND exhaustion commits the SAME truthful phase", async () => {
@@ -530,20 +842,27 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(outcome.status).toBe("aborted")
 		expect(outcome.reason ?? "").toContain("twl_control_plane_bound_exhausted")
 
-		// The SAME terminal event through the SAME production boundary.
-		const h = makeHarness()
-		await emitAbortedTurnDone(h)
+		// The SAME ACTUAL terminal event the runtime emitted, through the SAME
+		// production boundary, under the SAME session identity.
+		const h = makeHarness("SESSION-W3-CPB")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("aborted")
 		expect(h.tracker.currentPhase).toBe("resumable")
 		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
 		expect(h.phaseWrites().filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
+		// NO misleading "Paused"/error presentation either.
+		expect(h.phaseWrites().filter((w) => w.phase === "error")).toHaveLength(0)
 	})
 
 	it("W3.3 — NO unauthorized automatic resume is dispatched", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
-		await driveRealRuntime("SESSION-W3-NO-RESUME", true)
+		const outcome = await driveRealRuntime("SESSION-W3-NO-RESUME", true)
+		expect(outcome.status).toBe("aborted")
 
-		const h = makeHarness()
-		await emitAbortedTurnDone(h)
+		const h = makeHarness("SESSION-W3-NO-RESUME")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
 
 		// The coordinator dispatches NO successor: the run is not resumed and no
 		// automatic continuation is introduced.
@@ -555,13 +874,95 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 
 	it("W3.4 — a GENUINE completion still commits `completed`", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+		// The GENUINE-COMPLETION arm needs the semantic attestation policy so
+		// the model can discharge its semantic obligation through the
+		// production `attest_completion` operation. This is an EXPLICIT
+		// experimental configuration for THIS arm only.
+		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
 
-		const h = makeHarness()
-		await emitCompletedTurnDone(h)
+		// The GENUINE completion is produced by the REAL runtime: the model
+		// returns a text-only turn, the completion gate ADMITS it (the ledger
+		// holds no blocked obligation), and the runtime finishes the run
+		// normally. The terminal event under test is therefore the runtime's
+		// OWN `run-finished` with status "completed" — NOT a fabricated one.
+		const outcome = await driveRealRuntime("SESSION-W3-GENUINE-COMPLETION", false, "complete")
+		expect(
+			outcome.status,
+			`runtime reason: ${outcome.reason ?? "<none>"}; attest outcomes: ${outcome.attestOutcomes.join(",") || "<none>"}; ledger state: ${outcome.ledgerState}`,
+		).toBe("completed")
+
+		const h = makeHarness("SESSION-W3-GENUINE-COMPLETION")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("completed")
 
 		// The truthful completion path is PRESERVED: the termination displaced
-		// nothing.
-		expect(h.phaseWrites().filter((w) => w.phase === "completed").length).toBeGreaterThanOrEqual(0)
+		// nothing. The assertion is EXACT — the vacuous ">= 0" bound is
+		// replaced by a real count, so a regression that stops committing
+		// `completed` FAILS this witness.
+		expect(
+			h.phaseWrites().filter((w) => w.phase === "completed"),
+			`phase writes: ${JSON.stringify(h.phaseWrites())}; current phase: ${h.tracker.currentPhase}; delivered: ${delivered.delivered}; status: ${outcome.status}; completion seen: ${h.translatorState.wasAttemptCompletionSeen()}; terminal response committed: ${h.translatorState.wasTerminalResponseCommittedThisTurn()}; interrupted: ${h.translatorState.wasTurnInterrupted()}; ledger: ${outcome.ledgerState}`,
+		).toHaveLength(1)
 		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
+	})
+
+	it("W3.5 — an ALL-BLOCKED ledger does not discard required result consumption", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		// The REAL runtime reaches an ALL-BLOCKED ledger and terminates
+		// truthfully at the completion-hold dead end.
+		const outcome = await driveRealRuntime("SESSION-W3-SETTLEMENT", true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+
+		// The host ALSO owns required result consumption: a background job's
+		// terminal fact that the model has NOT yet observed. That obligation is
+		// host-owned and INDEPENDENTLY AUTHORIZED — it is not one of the
+		// ledger's blocked obligations.
+		const h = makeHarness("SESSION-W3-SETTLEMENT")
+		h.setHeldTerminalFacts(["job-terminal-1"])
+
+		// The dead-end termination reaches the REAL coordinator as the REAL
+		// runtime event.
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		// The all-blocked ledger HOLD the completion — the phase is truthful
+		// and the completion is NOT committed.
+		expect(h.tracker.currentPhase).toBe("resumable")
+		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
+
+		// THE AUTHORITATIVE BACKGROUND-SETTLEMENT CONTROL.
+		//
+		// The production settlement path is
+		// `reevaluateDeferredCompletionBarrier()` ->
+		// `enqueueCompletionContinuationIfHeld()` -> the host's
+		// `enqueueCompletionContinuation` callback. That callback is the host's
+		// OWN authorized lifecycle work: it hands the model the held terminal
+		// facts so the model can CONSUME them.
+		//
+		// The dead-end termination must NOT discard it. An all-blocked ledger
+		// is a reason to stop RE-PROMPTING the model about the blocked
+		// obligation — it is NOT a reason to abandon the host-owned result
+		// consumption that was independently authorized.
+		//
+		// The re-evaluation is driven by the production seam
+		// (`notifyAgentTurnDone` -> `reevaluateDeferredCompletionBarrier`).
+		await h.coordinator.notifyAgentTurnDone(h.activeSessionId)
+
+		const enqueued = h.enqueuedContinuations()
+		expect(
+			enqueued.length,
+			`the all-blocked ledger discarded the required result consumption; enqueued: ${JSON.stringify(enqueued)}; phase writes: ${JSON.stringify(h.phaseWrites())}`,
+		).toBeGreaterThan(0)
+		// The continuation carries the EXACT held terminal identities, so the
+		// model can consume the required facts.
+		expect(enqueued[0].heldJobIds).toContain("job-terminal-1")
+		expect(enqueued[0].sessionId).toBe("SESSION-W3-SETTLEMENT")
+
+		// And the settlement did NOT fabricate a completion: the all-blocked
+		// ledger still owes work, so no `completed` phase was committed.
+		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
 	})
 })

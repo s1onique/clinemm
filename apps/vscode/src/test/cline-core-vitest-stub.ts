@@ -104,6 +104,19 @@ export {
 	classifyRetainedAbortOriginForSession,
 	classifySnapshotAbortOrigin,
 } from "../../../../sdk/packages/core/src/runtime/observability/turn-abort-origin-classification"
+// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): the RUNTIME ->
+// LEGACY EVENT ADAPTER — the PRODUCTION conversion between the runtime's
+// canonical `AgentRuntimeEvent`s and the host's legacy `AgentEvent`s.
+//
+// Re-exported from the REAL SDK source (same pattern as the compaction/budget
+// helpers above) so the host's connected host-lifecycle witness exercises the
+// SAME converter the production host uses, rather than a re-implementation.
+// The `@cline/core` barrel does NOT export this module, so the host reaches it
+// through this stub.
+export {
+	RuntimeEventAdapter,
+	toLegacyAgentEvent,
+} from "../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter"
 export { isPrivateModelCatalogProvider } from "../../../../sdk/packages/core/src/services/llms/provider-defaults"
 // Real implementation re-exported from the sdk source (same pattern as the
 // apply-patch executors below) so store writes are reflected in the live
