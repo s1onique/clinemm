@@ -422,6 +422,15 @@
 		// The mandatory discriminators (Q01..Q14) import the REAL
 		// AgentRuntime source for the same reason as the runtime-control
 		// witness above.
-		"src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts"
+		"src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts",
+		// ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01: the POSITIVE
+		// production-host background-wait + autonomous continuation witness.
+		// It imports the REAL `LocalRuntimeHost` via the
+		// `@cline-internal/core/runtime/host/local-runtime-host` alias that
+		// resolves under `tsconfig.c2-4-c-bridge.json` only. Excluded here so
+		// the base compile does not see the base-config-incompatible import
+		// path (same rationale as every sibling bridge witness above); the
+		// dedicated bridge project owns its typecheck.
+		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts"
 	]
 }

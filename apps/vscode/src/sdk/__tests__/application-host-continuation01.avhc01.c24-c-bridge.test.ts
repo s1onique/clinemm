@@ -52,17 +52,19 @@ import type { AgentResult, BasicLogger } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
 import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtime-host"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { StateManager } from "@/core/storage/StateManager"
+import { HostProvider } from "@/hosts/host-provider"
 import {
 	BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX,
 	BackgroundNotifyCoordinator,
 	type NotifyDecisionRecord,
 } from "@/sdk/background-notify-coordinator"
+import type { ActiveSession } from "@/sdk/cline-session-factory"
 import { CommandJobManager } from "@/sdk/command-job-manager"
 import { buildSdkControllerEnqueueTerminalWake } from "@/sdk/SdkController"
-import { StateManager } from "@/core/storage/StateManager"
-import { createStorageContext } from "@/shared/storage/storage-context"
-import { HostProvider } from "@/hosts/host-provider"
+import type { SdkSessionHost } from "@/sdk/session-host"
 import { Logger } from "@/shared/services/Logger"
+import { createStorageContext } from "@/shared/storage/storage-context"
 
 /**
  * Poll a predicate until it holds or the budget elapses. This is a TEST-SIDE
@@ -218,6 +220,43 @@ function makeLoggerStub(): BasicLogger {
 	} as unknown as BasicLogger
 }
 
+/**
+ * Build the authoritative `SdkSessionHost` surface the production
+ * `ActiveSession` type requires.
+ *
+ * The witness exercises exactly ONE method — `send` — because that is the
+ * only member the production wake callback
+ * (`buildSdkControllerEnqueueTerminalWake`) touches. Every other member is
+ * the production interface's own member, satisfied by a `never`-returning
+ * thrower: reaching one of them would be a witness defect, so they refuse
+ * loudly instead of silently answering a fabricated value. This keeps the
+ * fixture assignable to `SdkSessionHost` without any type assertion.
+ */
+function makeSdkHostStub(send: SdkSessionHost["send"]): SdkSessionHost {
+	const unsupported = (): never => {
+		throw new Error("[avhc01] SdkSessionHost member not exercised by this witness")
+	}
+	return {
+		runtimeAddress: undefined,
+		start: unsupported,
+		send,
+		getAccumulatedUsage: unsupported,
+		abort: unsupported,
+		stop: unsupported,
+		dispose: unsupported,
+		get: unsupported,
+		list: unsupported,
+		listHistory: unsupported,
+		delete: unsupported,
+		readMessages: unsupported,
+		restore: unsupported,
+		update: unsupported,
+		handleHookEvent: unsupported,
+		pendingPrompts: unsupported,
+		subscribe: unsupported,
+	}
+}
+
 const SESSION_ID = "sess-avhc01"
 const TASK_ID = "task-avhc01"
 
@@ -291,6 +330,10 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01 — real production-h
 			async () => "",
 			async () => "",
 			"/tmp/mock-extension",
+			// Isolated global-storage root for the host provider. The witness
+			// never reads it; it only keeps every filesystem path the provider
+			// can report inside the witness's own temporary sandbox.
+			join(tmpdir(), "act-avhc01-global-storage"),
 		)
 		// The production `createVscodeRunCommandsTool` factory reads the
 		// terminal-profile setting through the REAL StateManager
@@ -393,20 +436,10 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01 — real production-h
 		// THE REAL PRODUCTION NOTIFICATION AUTHORITY.
 		// ------------------------------------------------------------------
 		// The host's session table seam — the production wake callback
-		// resolves the ACTIVE session through it.
-		let activeSession:
-			| {
-					sessionId: string
-					sdkHost: {
-						send: (input: {
-							sessionId: string
-							prompt: string
-							delivery: string
-							jobId?: string
-						}) => Promise<unknown>
-					}
-			  }
-			| undefined
+		// resolves the ACTIVE session through it. The fixture is the
+		// AUTHORITATIVE production `ActiveSession` type, so the seam is
+		// typed exactly as production types it.
+		let activeSession: ActiveSession | undefined
 
 		// The REAL coordinator's own audit trail — the production
 		// `recordNotifyDecision` sink. The witness READS it; it never
@@ -454,15 +487,21 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01 — real production-h
 			expect(host.getSession(SESSION_ID)).toBeDefined()
 			activeSession = {
 				sessionId: SESSION_ID,
-				sdkHost: {
-					send: async (input) => {
-						wakeDeliveries.push({ sessionId: input.sessionId, prompt: input.prompt, jobId: input.jobId })
-						// Forward to the REAL host transport. This is the
-						// production `VscodeSessionHost.send` -> inner.send
-						// -> `LocalRuntimeHost.runTurn` path.
-						return host.runTurn(input as never)
-					},
-				},
+				sdkHost: makeSdkHostStub(async (input) => {
+					wakeDeliveries.push({ sessionId: input.sessionId, prompt: input.prompt, jobId: input.jobId })
+					// Forward to the REAL host transport. This is the
+					// production `VscodeSessionHost.send` -> inner.send
+					// -> `LocalRuntimeHost.runTurn` path.
+					return host.runTurn(input as never)
+				}),
+				// The agent is idle when this fixture is installed (the first
+				// turn has been awaited), and nothing is queued. The production
+				// wake callback reads ONLY `sessionId`; the remaining members
+				// exist because `ActiveSession` is the authoritative type of
+				// the session-table seam.
+				unsubscribe: () => undefined,
+				isRunning: false,
+				queuedPromptCount: 0,
 			}
 
 			// ------------------------------------------------------------------
@@ -792,19 +831,7 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01 — real production-h
 			}) as never,
 		})
 
-		let activeSession:
-			| {
-					sessionId: string
-					sdkHost: {
-						send: (input: {
-							sessionId: string
-							prompt: string
-							delivery: string
-							jobId?: string
-						}) => Promise<unknown>
-					}
-			  }
-			| undefined
+		let activeSession: ActiveSession | undefined
 
 		const coordinator = new BackgroundNotifyCoordinator({
 			resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
@@ -843,7 +870,13 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01 — real production-h
 			})
 			activeSession = {
 				sessionId: SESSION_ID,
-				sdkHost: { send: async (input) => host.runTurn(input as never) },
+				sdkHost: makeSdkHostStub(async (input) => host.runTurn(input as never)),
+				// Same authoritative `ActiveSession` shape as the positive
+				// witness. The discriminator withholds ONLY the delivery route,
+				// so the seam stays typed exactly as production types it.
+				unsubscribe: () => undefined,
+				isRunning: false,
+				queuedPromptCount: 0,
 			}
 
 			const firstTurn = host.runTurn({ sessionId: SESSION_ID, prompt: "start the task" })

@@ -252,7 +252,14 @@
 		// Both were previously absent from the bridge typecheck path, so they were
 		// only ever COMPILED BY VITEST, never type-checked.
 		"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
-		"src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/twl-connected-lifecycle.amendment01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01: the POSITIVE
+		// production-host background-wait + autonomous continuation witness.
+		// It imports the REAL `LocalRuntimeHost` through the
+		// `@cline-internal/core/runtime/host/local-runtime-host` alias that
+		// resolves under this bridge project only (the base project excludes
+		// it for the same reason as every other bridge witness).
+		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts"
 	],
 	"exclude": [
 		"node_modules",
