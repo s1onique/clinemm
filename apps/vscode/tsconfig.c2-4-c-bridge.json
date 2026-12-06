@@ -80,16 +80,6 @@
 		// CORRECTION01's bridge inclusion pattern.
 		"src/sdk/__tests__/myc-prime-automation.identity-join.red.c24-c-bridge.test.ts",
 		"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
-		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W0):
-		// the MISSING PRODUCTION WITNESS. Drives the REAL `AgentRuntime`
-		// against the REAL production `beforeModel` composition, the REAL TWL
-		// binding (durable sidecar + coordinator + compiled Elm kernel), the
-		// REAL model-callable TWL tool and the REAL operator-input authority
-		// (`LocalRuntimeHost.pendingPrompts` / `PendingPromptsController`).
-		// Bridge-only: it imports the REAL `LocalRuntimeHost` through the
-		// `@cline-internal/core/...` alias, which is declared ONLY here.
-		"src/sdk/__tests__/twl-external-decision-quiescence-operator-continuation.twlq01-c1.w0-witness.c24-c-bridge.test.ts",
-		"src/sdk/__tests__/twl-external-decision-quiescence-qualification.twlq01-c1.w3.c24-c-bridge.test.ts",
 		"src/sdk/__tests__/acl02-runtime-seam.c24-c-bridge.test.ts",
 		"src/sdk/__tests__/async-command-ownership-discriminator.aco01.c24-c-bridge.test.ts",
 		"src/sdk/__tests__/async-command-ownership-discriminator.aco01-correction03.c24-c-bridge.test.ts",

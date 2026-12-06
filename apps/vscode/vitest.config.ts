@@ -171,14 +171,6 @@ export default defineConfig({
 			// deep-relative alias to bypass the @cline/core bundle
 			// minifier name-collision.
 			"src/sdk/__tests__/pending-prompt-lost-wakeup.pplw01.c24-c-bridge.test.ts",
-			// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01):
-			// the W0 PRODUCTION WITNESS and the W3 DECISIVE QUALIFICATION.
-			// Bridge-only (they import the REAL `LocalRuntimeHost` through the
-			// `@cline-internal/core/...` alias, which is declared only in
-			// `vitest.config.c2-4-c-bridge.ts`). Excluded here to match their
-			// vitest config counterpart.
-			"src/sdk/__tests__/twl-external-decision-quiescence-operator-continuation.twlq01-c1.w0-witness.c24-c-bridge.test.ts",
-			"src/sdk/__tests__/twl-external-decision-quiescence-qualification.twlq01-c1.w3.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-POST-CONTINUATION-RUN-STALL02-CORRECTION01 / PCRS02C01:
 			// Real-host production-shape seam proof for the
 			// `execute_turn_prelude_enter` capture. Drives the REAL

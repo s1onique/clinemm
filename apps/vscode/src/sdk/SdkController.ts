@@ -262,7 +262,6 @@ import type { ArbiterSnapshot } from "./task-state-shadow-recorder"
 import { TaskTelemetryTracker } from "./task-telemetry-tracker"
 import {
 	setOutstandingTerminalObservationProvider,
-	setPendingOperatorInputProvider,
 	setTaskWorkLedgerSessionEpochResolver,
 	taskWorkLedgerProgressForSession,
 } from "./task-work-ledger/session-host"
@@ -1964,42 +1963,6 @@ export class Controller {
 		// It is resolved AT OBSERVATION TIME, inside the runtime, so a late
 		// receipt is scoped to the epoch it was observed in.
 		setTaskWorkLedgerSessionEpochResolver(() => this.messageTranslatorState.getMinter().epoch)
-
-		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W2):
-		// wire the CANONICAL operator-input authority.
-		//
-		// The experimental external-decision quiescence predicate originally
-		// inferred the operator wait from the ledger's OWN opaque blocker
-		// strings, which is an authority substitution: a blocker string says
-		// nothing about whether an operator decision is outstanding. The
-		// authority that actually owns operator input is the canonical
-		// `pendingPrompts` service, whose entries are structured and
-		// identity-bearing.
-		//
-		// The provider is OWNER-SCOPED: it answers for the exact session it is
-		// asked about, so a foreign session's pending input can never hold
-		// THIS session's scheduling. A host without the service (legacy host
-		// bridge fixtures, minimal `sdkHost` stubs) answers with an empty
-		// list, which ADMITS the invocation — the incumbent path is preserved.
-		setPendingOperatorInputProvider((sessionId) => {
-			const active = this.sessions?.getActiveSession()
-			if (!active || active.sessionId !== sessionId) return []
-			const host = active.sdkHost
-			if (typeof host?.pendingPrompts !== "function") return []
-			try {
-				const listed = host.pendingPrompts("list", { sessionId })
-				if (!Array.isArray(listed)) return []
-				return listed.map((entry) => ({
-					id: entry.id,
-					// A HOST-RUNTIME-CONTROL continuation is NOT operator input:
-					// it is a background continuation the host itself scheduled.
-					delivery: entry.delivery === "steer" ? ("steer" as const) : ("queue" as const),
-				}))
-			} catch (error) {
-				Logger.warn("[TWL] pending operator input authority read failed:", error)
-				return []
-			}
-		})
 		// ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01: debug-only hook
 		// for the live-ext-host qualification harness. Mirrors the
 		// `__clineHandleUri` precedent in extension.ts:270-272. Lets the
