@@ -55,6 +55,8 @@ import {
 	feedTaskWorkLedgerRuntimeRound,
 	setTaskWorkLedgerSessionEpochResolver,
 } from "../task-work-ledger/session-host"
+import { buildAutomaticIncidentExportBundle } from "../automatic-incident-export"
+import { collectEvidenceInventory } from "../incident-evidence-inventory"
 
 const OBJECTIVE = "Observe the real production allocation boundary with the packaged shadow policy"
 
@@ -382,5 +384,166 @@ describe("ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0) — the production attac
 		// the proposal itself was a same-item renewal.
 		expect(refused.detail?.proposalTimeAction).toBe("RENEW")
 		expect(refused.predicates?.proposedSameItemRenewal).toBe(true)
+	})
+
+	// -----------------------------------------------------------------------
+	// ACT-CLINEMM-HEP-TWL-LIVE-REJECTION-01 (W1) — DETAIL CONSERVATION
+	// THROUGH ACTUAL ARCHIVE SERIALIZATION
+	//
+	// The live failure this case closes: the consolidated Flight Recorder
+	// HELD the TWL receipts with their full detail, but the exported
+	// archive carried the receipts as bare envelopes. Every
+	// policy-specific field — the policy/evaluator/contract identity, the
+	// admission and allocation dispositions, the rejection reason, the
+	// input observations, the execution limits and the latency — was
+	// absent, so a reader could not tell an ADMISSION rejection from an
+	// INPUT-CONTRACT rejection from an EVALUATOR failure.
+	//
+	// This case drives the SAME connected production journey as the cases
+	// above and then carries the receipts through the REAL inventory
+	// projection and the REAL export bundle, so the assertion is about the
+	// ARCHIVED BYTES and not about an in-memory record.
+	// -----------------------------------------------------------------------
+
+	it("conserves the TWL receipt detail through the REAL archive serialization", async () => {
+		await armPackagedShadow()
+
+		const sessionId = "SESSION-W1-ARCHIVE-CONNECTED"
+		const attached = await attach(sessionId)
+
+		// The REAL model tool creates the obligation.
+		const created = await attached.call({
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			expectedRevision: await modelToken(attached),
+			items: [{ itemId: ITEM_ID, title: `the obligation ${ITEM_ID}`, verificationCondition: ITEM_CONDITION }],
+		})
+		expect(created.disposition).toBe("committed")
+
+		// The REAL model tool selects it, and the quantum EXPIRES.
+		const selected = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(selected.disposition).toBe("committed")
+		await chargeUntilExpiry(attached, sessionId, 1)
+
+		// The RENEWAL PROPOSAL through the REAL model tool.
+		const renewed = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(renewed.disposition).toBe("committed")
+
+		// The REAL shadow runtime evaluated the REAL packaged CEL policy and
+		// the CONSOLIDATED Flight Recorder received the receipt.
+		const records = await waitForShadowRecords(1)
+		expect(records).toHaveLength(1)
+		const receipt = records[0]
+
+		// THE REAL ARCHIVE PATH: the inventory projection, then the export
+		// bundle. Both are the PRODUCTION functions, not test doubles.
+		//
+		// The subject is built from the RECEIPT'S OWN identity, so the
+		// selection is the real one: the inventory selects the recorder
+		// records that belong to the incident's subject.
+		const inventory = collectEvidenceInventory({
+			sessionId,
+			taskId: receipt.taskId,
+			epoch: receipt.epoch,
+		})
+		const bundle = buildAutomaticIncidentExportBundle({
+			incident: {
+				incidentId: "INCIDENT-W1-ARCHIVE",
+				recordedAt: new Date().toISOString(),
+				blockingJobIds: [],
+				coverage: { observed: 1, notEstablished: 0 },
+				loss: false,
+				observations: [],
+				reconciliationTimeline: [],
+			} as never,
+			buildIdentity: { schemaVersion: 1, provenanceVerification: "UNOBSERVED" },
+			evidenceInventory: inventory,
+		})
+
+		// The CIFR member is the archive member that carries the recorder's
+		// records. Read the ARCHIVED BYTES back, not an in-memory value.
+		const cifrMember = bundle.files.find((file) => file.path === "evidence-completion-flight-recorder.jsonl")
+		expect(cifrMember).toBeDefined()
+		const archived = (cifrMember?.contents ?? "")
+			.split("\n")
+			.filter((line) => line.trim().length > 0)
+			.map((line) => JSON.parse(line) as Record<string, unknown>)
+		const archivedShadow = archived.filter((record) => record.stage === "twl_allocation_shadow")
+		expect(archivedShadow).toHaveLength(1)
+		const projected = archivedShadow[0]
+
+		// --- IDENTITY: task/session/epoch/item/revision -------------------
+		expect(projected.sessionId).toBe(sessionId)
+		expect(projected.epoch).toBe(7)
+		// The shadow's correlated fields ride at the ARCHIVE RECORD's ROOT,
+		// under their own names — the established contract the compaction
+		// shadow's receipt already used. The detail is NOT nested under a
+		// `detail` key.
+		const archivedDetail = projected
+		expect(archivedDetail.itemId).toBe(ITEM_ID)
+		expect(archivedDetail.invocationRevision).toBe(receipt.detail?.invocationRevision)
+
+		// --- POLICY, EVALUATOR AND CONTRACT IDENTITY ---------------------
+		expect(archivedDetail.policySourceSha256).toBe(receipt.detail?.policySourceSha256)
+		expect(archivedDetail.evaluatorClosureDigest).toBe(receipt.detail?.evaluatorClosureDigest)
+		expect(archivedDetail.contractDigest).toBe(receipt.detail?.contractDigest)
+		expect(archivedDetail.verificationDomain).toBe(receipt.detail?.verificationDomain)
+		expect(archivedDetail.invariantContract).toBe(receipt.detail?.invariantContract)
+
+		// --- CANDIDATE AND ADMISSION DISPOSITION -------------------------
+		expect(archivedDetail.candidate).toBe(receipt.detail?.candidate)
+		expect(archivedDetail.admissionDisposition).toBe(receipt.detail?.admissionDisposition)
+		expect(archivedDetail.guardDisposition).toBe(receipt.detail?.guardDisposition)
+		expect(archivedDetail.queueDisposition).toBe(receipt.detail?.queueDisposition)
+		expect(archivedDetail.executionMode).toBe(receipt.detail?.executionMode)
+		expect(archivedDetail.evidenceClassification).toBe(receipt.detail?.evidenceClassification)
+
+		// --- AUTHORITATIVE ALLOCATION DISPOSITION -----------------------
+		expect(archivedDetail.proposalTimeAction).toBe(receipt.detail?.proposalTimeAction)
+		expect(archivedDetail.authoritativeDisposition).toBe(receipt.detail?.authoritativeDisposition)
+		expect(archivedDetail.effectiveDecision).toBe(receipt.detail?.effectiveDecision)
+		expect(archivedDetail.advisoryAgreement).toBe(receipt.detail?.advisoryAgreement)
+		expect(archivedDetail.advisoryRecommendation).toBe(receipt.detail?.advisoryRecommendation)
+
+		// --- REJECTION REASON -------------------------------------------
+		expect(archivedDetail.reason).toBe(receipt.detail?.reason)
+
+		// --- EXISTING INPUT OBSERVATIONS --------------------------------
+		expect(archivedDetail.observedIsSameItemRenewal).toBe(receipt.detail?.observedIsSameItemRenewal)
+		expect(archivedDetail.observedIncumbentBlockers).toBe(receipt.detail?.observedIncumbentBlockers)
+		expect(archivedDetail.observedIncumbentOwnedWait).toBe(receipt.detail?.observedIncumbentOwnedWait)
+		expect(archivedDetail.observedIncumbentDistinctReceiptIds).toBe(receipt.detail?.observedIncumbentDistinctReceiptIds)
+		expect(archivedDetail.observedIncumbentNegativeReceiptIds).toBe(receipt.detail?.observedIncumbentNegativeReceiptIds)
+		expect(archivedDetail.observedIncumbentObservationCovered).toBe(receipt.detail?.observedIncumbentObservationCovered)
+		expect(archivedDetail.observedIncumbentDeclaredProgress).toBe(receipt.detail?.observedIncumbentDeclaredProgress)
+		expect(archivedDetail.observedIndependentAlternativeCount).toBe(receipt.detail?.observedIndependentAlternativeCount)
+		expect(archivedDetail.observedIncumbentChildCount).toBe(receipt.detail?.observedIncumbentChildCount)
+		expect(archivedDetail.observedIncumbentRenewalCount).toBe(receipt.detail?.observedIncumbentRenewalCount)
+		expect(archivedDetail.observedIncumbentExpiryCount).toBe(receipt.detail?.observedIncumbentExpiryCount)
+		expect(archivedDetail.inputProvenance).toBe("observed_at_decision_boundary")
+
+		// --- ACTUAL EXECUTION LIMITS AND LATENCY ------------------------
+		expect(archivedDetail.budgetCompileMs).toBe(receipt.detail?.budgetCompileMs)
+		expect(archivedDetail.budgetEvaluateMs).toBe(receipt.detail?.budgetEvaluateMs)
+		expect(archivedDetail.budgetSourceBytes).toBe(receipt.detail?.budgetSourceBytes)
+		expect(archivedDetail.budgetInputBytes).toBe(receipt.detail?.budgetInputBytes)
+		expect(archivedDetail.budgetOutputBytes).toBe(receipt.detail?.budgetOutputBytes)
+		expect(archivedDetail.budgetIpcBytes).toBe(receipt.detail?.budgetIpcBytes)
+		expect(archivedDetail.budgetConcurrentEvaluators).toBe(receipt.detail?.budgetConcurrentEvaluators)
+		expect(archivedDetail.budgetCollectionCardinality).toBe(receipt.detail?.budgetCollectionCardinality)
+		expect(archivedDetail.evaluatorMs).toBe(receipt.detail?.evaluatorMs)
+		expect(archivedDetail.hostVisibleShadowMs).toBe(receipt.detail?.hostVisibleShadowMs)
+
+		// --- THE ARCHIVED DISPOSITION IS THE RECEIPT'S DISPOSITION -------
+		expect(projected.outcome).toBe(receipt.outcome)
+		expect(archivedDetail.attribution).toBe(receipt.detail?.attribution)
 	})
 })

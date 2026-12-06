@@ -964,7 +964,59 @@ const CIFR_SHADOW_DETAIL_KEYS = [
 	"observedShouldCompact",
 	"observedCompactionInitiated",
 	"reason",
+	// ACT-CLINEMM-HEP-TWL-LIVE-REJECTION-01 (W1): the TWL ALLOCATION
+	// shadow's correlated fields.
+	//
+	// The TWL allocation shadow publishes a RICH receipt into the SAME
+	// consolidated recorder, but its fields are DISJOINT from the
+	// compaction shadow's: it carries the work-item identity, the
+	// proposal-time action, the AUTHORITATIVE allocation disposition, the
+	// advisory's agreement and recommendation, the EIGHT transport limits
+	// and the allocation-side input provenance.
+	//
+	// They are projected BY NAME here, in the same closed-list discipline
+	// as the compaction shadow's fields, so the TWL receipt survives the
+	// archive with its policy-specific detail intact instead of being
+	// exported as a bare envelope.
+	"itemId",
+	"proposalTimeAction",
+	"authoritativeDisposition",
+	"advisoryAgreement",
+	"advisoryRecommendation",
+	"budgetSourceBytes",
+	"budgetInputBytes",
+	"budgetOutputBytes",
+	"budgetIpcBytes",
+	"budgetConcurrentEvaluators",
+	"budgetCollectionCardinality",
+	"observedIsSameItemRenewal",
+	"observedIncumbentBlockers",
+	"observedIncumbentOwnedWait",
+	"observedIncumbentDistinctReceiptIds",
+	"observedIncumbentNegativeReceiptIds",
+	"observedIncumbentObservationCovered",
+	"observedIncumbentDeclaredProgress",
+	"observedIndependentAlternativeCount",
+	"observedIncumbentChildCount",
+	"observedIncumbentRenewalCount",
+	"observedIncumbentExpiryCount",
+	"eligibilityProxyLimitations",
 ] as const
+
+/**
+ * The stages whose receipts carry a SHADOW detail projection.
+ *
+ * ACT-CLINEMM-HEP-TWL-LIVE-REJECTION-01 (W1): the TWL ALLOCATION shadow
+ * stage is named here, so its receipt is projected with its detail map
+ * exactly as the compaction shadow's receipt already was.
+ *
+ * Before this, the projection applied ONLY to `compaction_shadow`, so a
+ * `twl_allocation_shadow` record was exported as a bare envelope with no
+ * detail at all — which is precisely why the live archive could not tell
+ * an admission rejection from an input-contract rejection from an
+ * evaluator failure.
+ */
+const CIFR_SHADOW_DETAIL_STAGES = new Set<string>(["compaction_shadow", "twl_allocation_shadow"])
 
 /**
  * Project a shadow receipt's correlated detail.
@@ -1697,7 +1749,14 @@ function collectLiveEvidenceInventory(
 			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the shadow
 			// receipt's correlated fields ride in the SAME member, under
 			// their own names.
-			if (r.stage === "compaction_shadow") {
+			//
+			// ACT-CLINEMM-HEP-TWL-LIVE-REJECTION-01 (W1): the TWL
+			// ALLOCATION shadow's receipt is projected here too. It was
+			// published into the SAME consolidated recorder with a RICH
+			// detail map, but the projection applied ONLY to
+			// `compaction_shadow`, so the TWL receipt was exported as a
+			// bare envelope and every policy-specific detail was lost.
+			if (typeof r.stage === "string" && CIFR_SHADOW_DETAIL_STAGES.has(r.stage)) {
 				const shadow = pickCifrShadowDetail(r.detail)
 				Object.assign(envelope, shadow)
 			}
