@@ -98,6 +98,7 @@ export {
 	isClinePassLimitError,
 	isClinePassLimitMessage,
 	isProviderApiLine,
+	isProviderQuotaExhaustion,
 	isRegisteredHandlerAsync,
 	isRetryableProviderError,
 	isUnsupportedReasoningConfigurationError,

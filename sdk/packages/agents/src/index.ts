@@ -49,6 +49,13 @@ export type {
 	AgentRuntimeConfigWithModel,
 	AgentRuntimeConfigWithProvider,
 } from "./agent-runtime";
+// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02): the task-scoped
+// resource-admission envelope a host owns and passes via `config.resourceBudget`.
+export {
+	ResourceAdmissionEnvelope,
+	ResourceAdmissionError,
+	ResourceLimitConfigError,
+} from "./resource-admission";
 
 // ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 // (thirty-third-pass, attempt 2): the runtime-w-observer

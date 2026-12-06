@@ -44,6 +44,7 @@ import {
 export {
 	classifyProviderError,
 	isRetryableProviderError,
+	isProviderQuotaExhaustion,
 } from "./providers/error-classification";
 export {
 	ClineFreeModelLimitError,

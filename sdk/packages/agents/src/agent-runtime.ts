@@ -2,6 +2,7 @@ import {
 	classifyProviderError,
 	createGateway,
 	type GatewayProviderSettings,
+	isProviderQuotaExhaustion,
 	isRetryableProviderError,
 	recordPrefixForensicsRuntimeProjection,
 } from "@cline/llms";
@@ -99,6 +100,7 @@ import type {
 	AgentToolDefinition,
 	AgentToolResult,
 	AgentUsage,
+	AgentResourceBudget,
 	AgentRuntimeConfig as BaseAgentRuntimeConfig,
 	CaptureTaskLifecycleEventInput,
 	CommandExecutionPlan,
@@ -116,6 +118,10 @@ import type {
 	ToolPolicy,
 	ToolRuntimeOutcome,
 } from "@cline/shared";
+import {
+	ResourceAdmissionEnvelope,
+	ResourceAdmissionError,
+} from "./resource-admission";
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
@@ -1350,6 +1356,17 @@ function isRuntimeSyntheticMessage(message: AgentMessage): boolean {
 }
 
 export class AgentRuntime {
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+	 *
+	 * The task-scoped resource-admission envelope. It is resolved ONCE at
+	 * construction from the operator-authorized `resourceBudget` (preferred, so
+	 * the same task's envelope is conserved across runtime recreation) or a
+	 * fresh envelope over `resourceLimits`. Its counters are NOT reset by any
+	 * per-run/per-epoch bookkeeping, so internal lifecycle transitions never
+	 * replenish the task's authorization.
+	 */
+	private readonly resourceAdmission: AgentResourceBudget;
 	private config: Required<Pick<BaseAgentRuntimeConfig, "toolExecution">> &
 		BaseAgentRuntimeConfig;
 	private readonly listeners = new Set<AgentEventListener>();
@@ -1420,6 +1437,10 @@ export class AgentRuntime {
 		 * flattened `lastError` message instead.
 		 */
 		lastErrorRetryable: undefined as boolean | undefined,
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02): a provider
+		// error the structured classifier recognises as quota/credit/plan
+		// exhaustion is NOT retried, and it becomes a standing admission blocker.
+		lastErrorQuotaExhausted: false,
 		/**
 		 * Whether the model layer already recorded `sdk.error` telemetry for
 		 * `lastError` (from `errorReported` on the stream's `finish` event).
@@ -1974,6 +1995,11 @@ export class AgentRuntime {
 	private modelRequestId?: string;
 
 	constructor(config: AgentRuntimeConfig) {
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02): prefer the
+		// task-authority-owned envelope so it survives runtime recreation; else
+		// mint one over the operator limits. Absent limits = DEFAULT OFF.
+		this.resourceAdmission =
+			config.resourceBudget ?? new ResourceAdmissionEnvelope(config.resourceLimits);
 		this.telemetryProviderId =
 			trimNonEmpty(config.messageModelInfo?.provider) ??
 			("providerId" in config ? trimNonEmpty(config.providerId) : undefined);
@@ -2000,6 +2026,22 @@ export class AgentRuntime {
 		this.state.agentRole = resolved.agentRole;
 		this.state.parentAgentId = resolved.parentAgentId;
 		this.state.messages = cloneMessages(resolved.initialMessages ?? []);
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02): charge a new
+	 * logical inference operation, or deny it. Denial throws before any provider
+	 * dispatch so a denied operation never invokes the provider.
+	 */
+	private enforceLogicalAdmission(): void {
+		const decision = this.resourceAdmission.admitLogicalRequest();
+		if (!decision.ok) throw new ResourceAdmissionError(decision.reason);
+	}
+
+	/** HCE-02: charge a provider dispatch attempt, or deny it. */
+	private enforcePhysicalAdmission(): void {
+		const decision = this.resourceAdmission.admitPhysicalAttempt();
+		if (!decision.ok) throw new ResourceAdmissionError(decision.reason);
 	}
 
 	async run(input: AgentRunInput): Promise<AgentRunResult> {
@@ -3899,6 +3941,9 @@ export class AgentRuntime {
 		const selectorRequestId = createUID("sel");
 		let stream: AsyncIterable<AgentModelEvent>;
 		try {
+			// HCE-02: an auxiliary selection inference is a real provider
+			// dispatch; it is charged against the physical-attempt budget.
+			this.enforcePhysicalAdmission();
 			stream = await this.config.model.stream({
 				systemPrompt: BOUNDED_OBJECTIVE_SELECTION_SYSTEM_PROMPT,
 				messages: [
@@ -4805,6 +4850,9 @@ export class AgentRuntime {
 				this.state.iteration < this.config.maxIterations
 			) {
 				this.throwIfAborted();
+				// HCE-02: charge this logical inference operation BEFORE any
+				// request preparation; a denial throws here, before dispatch.
+				this.enforceLogicalAdmission();
 
 				this.state.iteration += 1;
 				// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1): the
@@ -6187,6 +6235,11 @@ export class AgentRuntime {
 		if (Array.isArray(modelToolActivities) && modelToolActivities.length > 0) {
 			return false;
 		}
+		// HCE-02: a provider-declared allowance exhaustion is NOT retryable under
+		// unchanged conditions, regardless of the transient `isRetryable` flag.
+		if (this.state.lastErrorQuotaExhausted) {
+			return false;
+		}
 		const errorClass = this.state.lastErrorClass;
 		if (errorClass === "auth" || errorClass === "context_window_exceeded") {
 			return false;
@@ -6209,6 +6262,7 @@ export class AgentRuntime {
 		this.state.lastErrorClass = undefined;
 		this.state.lastErrorRetryable = undefined;
 		this.state.lastErrorReported = false;
+		this.state.lastErrorQuotaExhausted = false;
 	}
 
 	/**
@@ -7357,6 +7411,20 @@ export class AgentRuntime {
 							this.state.lastErrorRetryable =
 								event.errorRetryable ?? isRetryableProviderError(event.error);
 							this.state.lastErrorReported = event.errorReported === true;
+							// HCE-02: a provider-DECLARED quota/credit/plan exhaustion
+							// is NOT a transient rate limit. Record it as a standing
+							// admission blocker (fail-closed) so unchanged conditions
+							// never trigger another paid dispatch. Resolution requires an
+							// explicit operator authorization (a new/fresh envelope).
+							if (
+								event.errorQuota ??
+								isProviderQuotaExhaustion(event.error)
+							) {
+								this.state.lastErrorQuotaExhausted = true;
+								this.resourceAdmission.markProviderQuotaExhausted(
+									event.error,
+								);
+							}
 						}
 						break;
 					}
@@ -7602,6 +7670,9 @@ export class AgentRuntime {
 			// The observation is fire-and-forget and failure-isolated: it
 			// cannot influence the provider call or the agent's behaviour.
 			this.observeProviderRequestSubmitted(request);
+			// HCE-02: charge a physical provider dispatch attempt before invoking
+			// the transport. Each retry that reaches here counts again.
+			this.enforcePhysicalAdmission();
 			stream = await this.config.model.stream(request);
 			this.throwIfAborted();
 			phase = "provider_stream_started";

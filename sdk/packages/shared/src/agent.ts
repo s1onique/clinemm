@@ -1023,6 +1023,13 @@ export type AgentModelEvent =
 			 */
 			errorRetryable?: boolean;
 			/**
+			 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02): set at a
+			 * model boundary that recognises a provider-DECLARED quota/credit/plan
+			 * exhaustion from structured facts. When absent the runtime classifies
+			 * from the flattened `error` string. Never set for a bare rate limit.
+			 */
+			errorQuota?: boolean;
+			/**
 			 * The model layer already recorded `sdk.error` telemetry for this
 			 * failure at its own error boundary. `error` is a flattened string,
 			 * so this bit carries reporting ownership across the boundary: the
@@ -1253,6 +1260,86 @@ export interface AgentRuntimePlugin {
 // Runtime config
 // =============================================================================
 
+/**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+ *
+ * Optional, operator-authorized resource envelope for a task's inference.
+ *
+ * DEFAULT OFF: when a field is absent its dimension is disabled. When the whole
+ * object is absent the runtime behaves exactly as before (unbounded). A present
+ * `0` means "no admission authorized" for that dimension. An invalid value
+ * (negative / non-integer) is an explicit configuration rejection.
+ *
+ * The envelope is TASK-scoped, not request/run/epoch-scoped: the same counters
+ * persist across TWL yield, same-item renewal, compaction, autonomous
+ * continuation, provider retry, model switch, runtime recreation and same-task
+ * resumption, so long as the task authority passes the SAME `resourceBudget`
+ * object to each runtime instance it creates.
+ */
+export interface AgentResourceLimits {
+	/** Hard ceiling on admitted LOGICAL inference operations for the task. */
+	maxLogicalRequests?: number;
+	/**
+	 * Hard ceiling on provider-facing dispatch ATTEMPTS (including retries) on
+	 * routes the runtime can observe. SDK-internal transport retries remain
+	 * opaque unless a caller supplies an explicit `requestPolicy`; this ceiling
+	 * binds the dispatches the runtime issues, not an opaque loop inside the SDK.
+	 */
+	maxPhysicalAttempts?: number;
+	/**
+	 * Hard admission deadline, measured as task-scoped elapsed wall time in ms
+	 * from envelope creation. Uses a monotonic clock internally.
+	 */
+	maxElapsedMs?: number;
+	/**
+	 * Injectable monotonic clock (ms) used for `maxElapsedMs`. Tests supply a
+	 * deterministic clock. Defaults to `performance.now`. Never a wall clock.
+	 */
+	clock?: () => number;
+}
+
+/**
+ * Operator-actionable reason a resource admission was denied. These reuse a
+ * small fixed vocabulary; they do not imply a new public protocol.
+ */
+export type AgentResourceDenialReason =
+	| "LOGICAL_REQUEST_LIMIT_EXHAUSTED"
+	| "PHYSICAL_ATTEMPT_LIMIT_EXHAUSTED"
+	| "TASK_DEADLINE_EXHAUSTED"
+	| "PROVIDER_QUOTA_EXHAUSTED"
+	| "RESOURCE_ACCOUNTING_UNAVAILABLE";
+
+export type AgentResourceAdmissionDecision =
+	| { ok: true }
+	| { ok: false; reason: AgentResourceDenialReason };
+
+/**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+ *
+ * The task-authority-owned resource budget, as consumed by the runtime. The
+ * implementation lives in `@cline/agents`; this structural interface lets the
+ * shared config reference it without a shared→agents dependency. A host owns
+ * ONE instance per task and passes it across runtime recreation so the task's
+ * authorization is conserved.
+ */
+export interface AgentResourceBudget {
+	/** Charge a new logical inference operation, or deny it. Synchronous/atomic. */
+	admitLogicalRequest(): AgentResourceAdmissionDecision;
+	/** Charge a provider dispatch attempt, or deny it. Synchronous/atomic. */
+	admitPhysicalAttempt(): AgentResourceAdmissionDecision;
+	/** Record a provider-declared quota/credit exhaustion as a standing blocker. */
+	markProviderQuotaExhausted(reason?: string): void;
+	/** True when at least one dimension is currently exhausted. */
+	readonly exhausted: boolean;
+	/** A read-only accounting snapshot for evidence/telemetry. */
+	snapshot(): {
+		logicalRequests: number;
+		physicalAttempts: number;
+		providerQuotaExhausted: boolean;
+		denialCount: number;
+	};
+}
+
 export interface AgentRuntimeConfig {
 	/**
 	 * Stable end-user distinct ID used for provider and observability metadata.
@@ -1342,6 +1429,23 @@ export interface AgentRuntimeConfig {
 	runEndTelemetryProperties?: () => TelemetryProperties;
 	initialMessages?: readonly AgentMessage[];
 	maxIterations?: number;
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+	 *
+	 * When present, the runtime creates a task-scoped resource-admission
+	 * envelope from these limits. DEFAULT OFF: absent means all dimensions
+	 * disabled and behavior is identical to before this ACT.
+	 */
+	resourceLimits?: AgentResourceLimits;
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+	 *
+	 * The task-authority-owned resource envelope. When supplied it TAKES
+	 * PRECEDENCE over `resourceLimits` (which would mint a fresh one). A host
+	 * that recreates the runtime for the SAME task passes the SAME envelope so
+	 * resource authorization is conserved across runtime recreation (W3.2).
+	 */
+	resourceBudget?: AgentResourceBudget;
 	completionPolicy?: {
 		requireCompletionTool?: boolean;
 		completionGuard?: () => string | undefined;

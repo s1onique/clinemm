@@ -447,6 +447,68 @@ export function isRetryableProviderError(error: unknown): boolean {
  * Callers must separately disable whole-turn retries for error parts that
  * already exhausted AI SDK stream recovery.
  */
+/**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
+ *
+ * Structured, billing/quota-specific codes that mean the provider has DECLARED
+ * the usable allowance exhausted. These are distinct from a transient rate
+ * limit: retrying under unchanged conditions cannot succeed.
+ */
+const QUOTA_EXHAUSTION_CODES = new Set([
+	"insufficient_quota",
+	"quota_exceeded",
+	"exceeded_quota",
+	"quota_exhausted",
+	"billing_hard_limit_reached",
+	"insufficient_credits",
+	"credit_balance_too_low",
+]);
+
+/** Payment Required — a billing/quota rejection the provider states directly. */
+const PAYMENT_REQUIRED_STATUS = 402;
+
+/**
+ * Narrow message patterns for a provider-DECLARED exhausted allowance. These
+ * deliberately do NOT match a generic "rate limit": 429 throttling is temporary
+ * and retryable, while these phrases name an account/credit/plan exhaustion.
+ */
+const QUOTA_EXHAUSTION_PATTERNS = [
+	/insufficient[_\s-]?(?:quota|credits?|balance)/i,
+	/quota[_\s-]?(?:exceeded|exhausted|reached)/i,
+	/exceeded[_\s-]?your[_\s-]?current[_\s-]?quota/i,
+	/billing[_\s-]?hard[_\s-]?limit/i,
+	/credit[_\s-]?balance[_\s-]?is[_\s-]?too[_\s-]?low/i,
+];
+
+/**
+ * Decide whether a provider error is a provider-DECLARED allowance exhaustion
+ * (account / credit / plan / quota), which must NOT be retried under unchanged
+ * conditions, as opposed to a temporary rate limit. Prefers structured codes;
+ * falls back to a narrow set of explicit exhaustion phrases. It never treats a
+ * bare HTTP 429 or generic "rate limit" as exhaustion.
+ */
+export function isProviderQuotaExhaustion(error: unknown): boolean {
+	const signals: ErrorSignals = {
+		messages: [],
+		statuses: new Set(),
+		codes: new Set(),
+	};
+	try {
+		collectSignals(error, signals, new Set(), 0);
+	} catch {
+		return false;
+	}
+	if (signals.statuses.has(PAYMENT_REQUIRED_STATUS)) {
+		return true;
+	}
+	if ([...signals.codes].some((code) => QUOTA_EXHAUSTION_CODES.has(code))) {
+		return true;
+	}
+	return signals.messages.some((message) =>
+		QUOTA_EXHAUSTION_PATTERNS.some((pattern) => pattern.test(message)),
+	);
+}
+
 export function isRetryableBeyondSdkRetries(error: unknown): boolean {
 	// Guarded like the other typed checks: `RetryError.isInstance` throws when
 	// the "ai" module is only partially available (tests mock it with a subset
