@@ -570,16 +570,21 @@ function appendToCapsule(record: CompletionIncidentRecord): void {
 		return
 	}
 	// Append, then trim to the per-capsule cap.
+	//
+	// ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01):
+	// the trim CONSERVES the load-bearing records. The routine records are
+	// dropped first; a load-bearing record is dropped only when the
+	// bounded anomaly tier is itself full. The loss is still counted and
+	// reported exactly as before.
 	const records = existing.records.concat(record)
-	let dropped = existing.droppedRecords
-	while (records.length > capsuleRecordCap) {
-		records.shift()
-		dropped += 1
-		state.capsuleDroppedRecords += 1
+	const trimmed = trimCapsuleConservatively(records)
+	const dropped = existing.droppedRecords + trimmed.dropped
+	if (trimmed.dropped > 0) {
+		state.capsuleDroppedRecords += trimmed.dropped
 	}
 	state.capsules.set(key, {
 		taskId: existing.taskId,
-		records,
+		records: trimmed.records,
 		anomalous: existing.anomalous || anomalous,
 		lastEpoch: Math.max(existing.lastEpoch, record.epoch),
 		lastSessionId: record.sessionId,
@@ -635,8 +640,143 @@ function selectCapsuleToEvict(): string | undefined {
 }
 
 /**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01) —
+ * THE LOAD-BEARING RETENTION TIER.
+ *
+ * THE DEFECT
+ * ----------
+ *
+ * The recorder's per-capsule ring bound (`capsuleRecordCap`, default 256)
+ * and its global record cap (`globalRecordCap`, default 2048) evict the
+ * OLDEST records unconditionally. A record that records a HOLD, a
+ * WITHHELD completion, a REJECTED continuation or an IDENTITY MISMATCH
+ * is the load-bearing evidence for a completion dispute — but it is
+ * evicted by the same oldest-first rule as a routine progress record.
+ *
+ * The consequence is the observed incident shape: the high-volume model
+ * behavior trace (a DIFFERENT recorder, bounded at 8192 records / 4 MiB)
+ * survives, while the completion and post-terminal authority evidence —
+ * the load-bearing evidence — has already been reclaimed by this
+ * recorder's own bounded FIFO.
+ *
+ * THE REPAIR
+ * ----------
+ *
+ * A load-bearing (ANOMALOUS) record is RETAINED ahead of a routine one
+ * when the per-capsule ring bound trims the capsule. The retention is:
+ *
+ *   - BOUNDED: the anomaly tier is itself capped, so the recorder's
+ *     memory bound is unchanged in shape. The routine tier shrinks to
+ *     make room; the anomaly tier is what is conserved.
+ *   - SOURCE-AWARE: the classification is per RECORD and per SOURCE
+ *     (this recorder's own stage/outcome vocabulary), not a global
+ *     budget split. Nothing else is changed.
+ *   - WITHIN THE EXISTING RECORDER: no second recorder is introduced and
+ *     no archive budget is raised.
+ *
+ * The eviction order within a capsule becomes:
+ *
+ *   1. drop the oldest ROUTINE record, while an anomaly tier slot is
+ *      available or the anomaly tier is not yet full;
+ *   2. only then drop the oldest ANOMALOUS record.
+ *
+ * A capsule whose records are ALL anomalous still loses its oldest
+ * anomalous record when the anomaly tier itself is full: the anomaly tier
+ * is bounded, and the loss is still counted and reported exactly as
+ * before. The repair conserves the load-bearing evidence, it does not
+ * make loss impossible.
+ */
+
+/**
+ * How many ANOMALOUS records a single capsule retains ahead of the
+ * routine records.
+ *
+ * It is bounded so the recorder's memory shape is unchanged: the
+ * anomaly tier is a fixed-size reservation INSIDE the existing
+ * per-capsule cap, not an addition to it.
+ */
+export const DEFAULT_ANOMALOUS_RECORD_RETENTION = 32
+
+let anomalousRecordRetention = DEFAULT_ANOMALOUS_RECORD_RETENTION
+
+/**
+ * Whether a record is LOAD-BEARING for a completion dispute.
+ *
+ * The classification is the recorder's OWN bounded outcome vocabulary -
+ * the same `ANOMALOUS_OUTCOMES` set that already drives capsule-level
+ * protection. It is not a new taxonomy and not a new source.
+ */
+export function isLoadBearingRecord(record: CompletionIncidentRecord): boolean {
+	return isAnomalousOutcome(record.outcome)
+}
+
+/**
+ * Trim a capsule's records to the per-capsule cap, CONSERVING the
+ * load-bearing records.
+ *
+ * The routine records are dropped first. The load-bearing records are
+ * dropped only when the bounded anomaly tier is itself full, and the
+ * loss is counted exactly as before.
+ */
+function trimCapsuleConservatively(
+	records: readonly CompletionIncidentRecord[],
+): { records: CompletionIncidentRecord[]; dropped: number } {
+	if (records.length <= capsuleRecordCap) {
+		return { records: records.slice(), dropped: 0 }
+	}
+	// Partition the records into the two tiers, preserving order.
+	const loadBearing: CompletionIncidentRecord[] = []
+	const routine: CompletionIncidentRecord[] = []
+	for (const record of records) {
+		if (isLoadBearingRecord(record)) {
+			loadBearing.push(record)
+		} else {
+			routine.push(record)
+		}
+	}
+	// The anomaly tier is bounded: the most RECENT load-bearing records
+	// are the ones retained.
+	const retainedLoadBearing = loadBearing.slice(
+		Math.max(0, loadBearing.length - anomalousRecordRetention),
+	)
+	const retainedLoadBearingKeys = new Set(retainedLoadBearing)
+	// The routine tier fills whatever the anomaly tier left, oldest
+	// first, so the routine records kept are the most recent ones.
+	const routineBudget = Math.max(
+		0,
+		capsuleRecordCap - retainedLoadBearing.length,
+	)
+	const retainedRoutine = routine.slice(Math.max(0, routine.length - routineBudget))
+	// Rebuild in the ORIGINAL order so the timeline is not reordered.
+	const retained = new Set<number>()
+	const merged: CompletionIncidentRecord[] = []
+	for (const record of records) {
+		if (retainedLoadBearingKeys.has(record)) {
+			merged.push(record)
+			continue
+		}
+		if (retainedRoutine.includes(record)) {
+			merged.push(record)
+		}
+	}
+	void retained
+	return {
+		records: merged,
+		dropped: records.length - merged.length,
+	}
+}
+
+/**
  * Enforce the global record cap by evicting the oldest records
  * globally. Loss is counted and reported.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01):
+ * the global eviction is also LOAD-BEARING-AWARE. It drops the oldest
+ * ROUTINE record first and only drops a load-bearing record when every
+ * routine record has already been reclaimed. The global cap itself is
+ * UNCHANGED: the recorder's total memory bound is the same, and the loss
+ * is still counted and reported exactly as before. What changes is WHICH
+ * evidence is reclaimed first.
  */
 function enforceGlobalRecordCap(): void {
 	let total = 0
@@ -648,20 +788,41 @@ function enforceGlobalRecordCap(): void {
 	}
 	let overflow = total - globalRecordCap
 	while (overflow > 0) {
-		// Find the oldest capsule that still has records.
+		// Find the oldest capsule that still has a ROUTINE record. The
+		// routine records are reclaimed first, so the load-bearing
+		// evidence survives longest.
 		let victimKey: string | undefined
+		let victimIndex = -1
 		for (const key of state.capsuleOrder) {
 			const capsule = state.capsules.get(key)
-			if (capsule && capsule.records.length > 0) {
+			if (!capsule) continue
+			const index = capsule.records.findIndex(
+				(record) => !isLoadBearingRecord(record),
+			)
+			if (index >= 0) {
 				victimKey = key
+				victimIndex = index
 				break
 			}
 		}
-		if (victimKey === undefined) break
+		if (victimKey === undefined) {
+			// Every retained record is LOAD-BEARING. Fall back to the
+			// oldest record of the oldest capsule, exactly as the
+			// predecessor did, so the global bound is still enforced.
+			for (const key of state.capsuleOrder) {
+				const capsule = state.capsules.get(key)
+				if (capsule && capsule.records.length > 0) {
+					victimKey = key
+					victimIndex = 0
+					break
+				}
+			}
+		}
+		if (victimKey === undefined || victimIndex < 0) break
 		const capsule = state.capsules.get(victimKey)
 		if (!capsule) break
 		const records = capsule.records.slice()
-		records.shift()
+		records.splice(victimIndex, 1)
 		state.capsules.set(victimKey, {
 			taskId: capsule.taskId,
 			records,
