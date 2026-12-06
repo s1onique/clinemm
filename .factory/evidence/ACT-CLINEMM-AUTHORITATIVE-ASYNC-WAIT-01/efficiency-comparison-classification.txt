@@ -1,0 +1,100 @@
+AAW-01 — EFFICIENCY COMPARISON CLASSIFICATION (BOUNDED C1 CORRECTION)
+=====================================================================
+
+THE CONTROL/CANDIDATE EFFICIENCY COMPARISON IS **NOT AN EQUIVALENT
+END-TO-END BENCHMARK**. It is a FIXED-SCRIPT COMPARISON ONLY.
+
+WHAT THE COMPARISON IS
+----------------------
+The connected witness (apps/vscode/src/sdk/__tests__/
+authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts) measures
+ACTUAL model requests for two SCRIPTED shapes:
+
+  CONTROL   — the incumbent polling shape: 6 x command_status(waitMs=0).
+              Observed: modelRequests >= 6 (one request per poll).
+  CANDIDATE — the authoritative wait shape: 1 x command_status(waitMs=20000).
+              Observed: modelRequests <= 3, terminal outcome delivered.
+
+Both arms run against an equivalent bounded silent background command with
+equivalent terminal outcome and equivalent deadline.
+
+WHY IT IS NOT AN END-TO-END BENCHMARK
+--------------------------------------
+Each arm executes ONE FIXED SCRIPT: the model transport is SCRIPTED and
+replays a fixed sequence of tool calls, so each arm does exactly what it
+was scripted to do and no more. The measured difference is therefore a
+property of the two scripted SHAPES under a fixed script. It is NOT a
+measurement of end-to-end agent behaviour.
+
+The comparison does NOT establish:
+  - that a real model, given the same task, issues the same number of
+    calls (a real model may poll a different number of times, may batch,
+    may re-plan, or may never poll at all);
+  - any equivalence of end-to-end cost, latency, duration or token usage
+    between the two arms (the arms run different scripts, and the script
+    IS the variable under test);
+  - that the CONTROL's cost generalizes beyond this fixed script.
+
+WHAT IT DOES ESTABLISH (and only this)
+---------------------------------------
+The AAW-01 wait contract's load-bearing property: while an authorized
+exclusive wait is held on a genuinely running background job whose state
+does not change, ZERO additional model requests are attributable to
+checking that unchanged state (observationsAfterTerminal === 0).
+
+That property is measured against the REAL production composition — real
+AgentRuntime, real SessionRuntime orchestrator, real CommandJobManager
+with a real subprocess, real createCommandStatusTool factory, real
+BackgroundNotifyCoordinator — and it is INDEPENDENT of the control /
+candidate model-request counts, which are the fixed-script portion of the
+comparison.
+
+EVIDENCE CLASSIFICATION
+-----------------------
+  REAL_PRODUCTION_SEAM : job manager, wait primitive, tool dispatch, agent
+                         loop, model-request counting, terminal delivery,
+                         notification authority.
+  SYNTHETIC_REAL       : model transport (scripted), wake sink.
+  NOT a live operator model run.
+  NOT an equivalent end-to-end benchmark (fixed-script comparison only).
+
+
+AAW-01 — THE RESTORED WAIT CONTRACT (BOUNDED, 30-SECOND CAP)
+============================================================
+
+AAW-01 restores BOUNDED WAITING WITH A 30-SECOND CAP. It does NOT
+restore arbitrary-duration exclusive waiting.
+
+The wait is bounded on BOTH ends:
+  - by the caller's requested budget (`waitMs`), and
+  - by the production cap `MAX_STATUS_WAIT_MS` = 30_000 ms (30 seconds).
+
+PRODUCTION EVIDENCE (read from the source, not assumed):
+  - apps/vscode/src/sdk/command-job-manager.ts:1138
+        export const MAX_STATUS_WAIT_MS = 30_000
+  - apps/vscode/src/sdk/command-job-manager.ts:3587 (the primitive)
+        const waitMs = Math.max(0, Math.min(options.waitMs, MAX_STATUS_WAIT_MS))
+  - apps/vscode/src/sdk/command-status-tool.ts (the tool)
+        const requestedWaitMs = Math.max(0, Math.min(typed.waitMs ?? 0, MAX_STATUS_WAIT_MS))
+
+So the budget is clamped TWICE — at the tool and again at the manager
+primitive — and the effective wait is always at most 30 seconds. A
+caller asking for 300000 ms (5 minutes) gets 30 seconds, NOT 5 minutes.
+
+CONSEQUENCE: when the capped budget elapses before the job reaches a
+terminal state, the wait returns truthfully with `state=running` (and,
+for a notify-owned job, `notification: "pending"`). An authorized
+exclusive wait therefore holds the turn for AT MOST the 30-second cap,
+after which the job's state is reported and the turn regains control.
+
+"Authorized bounded wait" means exactly this — a bounded, capped wait —
+and NOT an unbounded or arbitrary-duration hold on the turn.
+
+RECORDED IN:
+  - apps/vscode/src/sdk/command-status-tool.ts (the W4 implementation
+    comment block: "THE RESTORED CONTRACT IS *BOUNDED* WAITING, WITH A
+    30-SECOND CAP — NOT ARBITRARY-DURATION EXCLUSIVE WAITING.")
+  - apps/vscode/src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts
+    (the witness header: "THE RESTORED WAIT CONTRACT — BOUNDED, WITH A
+    30-SECOND CAP")
+  - this evidence artifact.

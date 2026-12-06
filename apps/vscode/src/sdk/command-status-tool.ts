@@ -248,8 +248,12 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			"ms) makes this call WAIT: it blocks until the job reaches a terminal state or the budget elapses, " +
 			"so you do NOT need to poll it repeatedly. " +
 			"waitMs of 0 (or omitting it) returns the current state immediately — use that for a one-off inspection. " +
-			"If the wait budget elapses while the job is still running, the response is state=running with " +
-			"notification=pending: a background completion will notify you, so continue with other work rather than re-waiting in a loop. " +
+			"If the wait budget elapses while the job is still running, the response is state=running. " +
+			"If — and only if — the job was launched with notifyOnCompletion (so this call owns a notification " +
+			"for it), the response also carries notification=pending, meaning a background completion WILL notify " +
+			"you: continue with other work rather than re-waiting in a loop. For a job WITHOUT notification " +
+			"ownership no notification field is returned and no completion notification is coming, so re-check " +
+			"this job yourself. " +
 			"This tool is OBSERVATION ONLY; it cannot terminate the child. To terminate a running command, use cancel_command.",
 		inputSchema: {
 			type: "object",
@@ -368,6 +372,29 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			//     inside the tool call and inherits the incumbent
 			//     tool-call abort semantics plus the manager's own
 			//     cancel/deadline authority (I09).
+			//
+			// THE RESTORED CONTRACT IS *BOUNDED* WAITING, WITH A
+			// 30-SECOND CAP — NOT ARBITRARY-DURATION EXCLUSIVE WAITING.
+			//
+			// The wait is bounded on both ends: by the caller's
+			// requested budget AND by the production cap
+			// `MAX_STATUS_WAIT_MS` = 30_000 ms (30 seconds). The tool
+			// clamps the requested budget to that cap
+			// (`requestedWaitMs = max(0, min(waitMs, MAX_STATUS_WAIT_MS))`)
+			// and the manager clamps again at the primitive
+			// (`waitMs = max(0, min(options.waitMs, MAX_STATUS_WAIT_MS))`).
+			// A caller asking for 300000 ms (5 minutes) therefore gets
+			// 30 seconds, NOT 5 minutes: when the capped budget elapses
+			// before the job reaches a terminal state, the wait returns
+			// truthfully with `state=running` (and, for a notify-owned
+			// job, `notification: "pending"`).
+			//
+			// So an authorized exclusive wait can never hold the turn for
+			// an arbitrary duration: it holds at most the 30-second cap,
+			// after which the job's state is reported and the turn
+			// regains control. "Authorized bounded wait" means exactly
+			// this — a bounded, capped wait — and NOT an unbounded or
+			// arbitrary-duration hold on the turn.
 			const notifyOwned =
 				!!options.backgroundNotifyCoordinator && options.backgroundNotifyCoordinator.hasActiveNotify(typed.jobId)
 			// The wait is now HONORED for notify-owned jobs too. The

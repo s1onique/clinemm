@@ -36,6 +36,31 @@
  * call IS one provider request). It is NOT a charged round, NOT a tool
  * invocation, and NOT a UI message.
  *
+ * THE RESTORED WAIT CONTRACT — BOUNDED, WITH A 30-SECOND CAP
+ * -------------------------------------------------------
+ * AAW-01 restores BOUNDED WAITING. It does NOT restore arbitrary-duration
+ * exclusive waiting.
+ *
+ * The wait is bounded on BOTH ends:
+ *   - by the caller's requested budget (`waitMs`), and
+ *   - by the production cap `MAX_STATUS_WAIT_MS` = 30_000 ms (30 seconds).
+ *
+ * The tool clamps the requested budget to that cap
+ * (`requestedWaitMs = max(0, min(waitMs, MAX_STATUS_WAIT_MS))`) and the
+ * manager clamps again at the primitive
+ * (`waitMs = max(0, min(options.waitMs, MAX_STATUS_WAIT_MS))`). So a
+ * caller asking for 300000 ms (5 minutes) gets 30 seconds, NOT 5 minutes:
+ * the request is bounded by the 30-second cap, and the wait returns with
+ * `state=running` when the capped budget elapses before the job reaches a
+ * terminal state.
+ *
+ * Consequently an authorized exclusive wait can never hold the turn for
+ * an arbitrary duration: it holds at most the 30-second cap, after which
+ * the job's state is reported truthfully and the turn regains control.
+ *
+ * (The witness uses `waitMs: 20_000`, which is inside the cap, so the
+ * measured wait is bounded by the cap and not by its own budget.)
+ *
  * THE CONTROL / CANDIDATE PAIR
  * ----------------------------
  *   CONTROL   — the incumbent POLLING shape: the model issues repeated
@@ -49,6 +74,39 @@
  * Both run against an equivalent bounded silent background command with
  * equivalent terminal outcome and equivalent deadline.
  *
+ * WHAT THIS COMPARISON IS — AND WHAT IT IS NOT
+ * ----------------------------------------------
+ * THIS IS NOT AN EQUIVALENT END-TO-END BENCHMARK. It is a FIXED-SCRIPT
+ * COMPARISON ONLY, and it must not be read as one.
+ *
+ * The comparison is bounded by a single scripted model transcript per
+ * arm: the SCRIPTED transport replays a fixed sequence of tool calls,
+ * so each arm executes exactly the script it was given and no more.
+ * The measured difference is therefore a property of the two scripted
+ * SHAPES (poll N times versus wait once) under a fixed script — it is
+ * NOT a measurement of end-to-end agent behaviour, task mix, model
+ * behaviour, provider latency, token cost, wall-clock cost or workload
+ * composition.
+ *
+ * Concretely, this comparison does NOT establish:
+ *   - that a real model, given the same task, issues the same number of
+ *     calls (a real model may poll a different number of times, may
+ *     batch, may re-plan, or may never poll at all);
+ *   - any equivalence of end-to-end cost, latency or duration between
+ *     the two arms (the arms run different scripts, and the script IS
+ *     the variable under test);
+ *   - that the CONTROL's cost generalizes beyond this fixed script.
+ *
+ * What it DOES establish, and only this: the AAW-01 wait contract's
+ * load-bearing property — that while an authorized exclusive wait is
+ * held on an unchanged running job, ZERO additional model requests are
+ * attributable to checking that unchanged state. That property is
+ * measured against the REAL production composition (real AgentRuntime,
+ * real SessionRuntime, real CommandJobManager with a real subprocess,
+ * real tool factory, real coordinator) and is independent of the
+ * control/candidate model-request counts, which are the fixed-script
+ * portion of the comparison.
+ *
  * EVIDENCE CLASSIFICATION
  * -----------------------
  *   REAL_PRODUCTION_SEAM for: the job manager, the wait primitive, the
@@ -56,6 +114,7 @@
  *   delivery, and the notification authority.
  *   SYNTHETIC_REAL for: the model transport (scripted) and the wake sink.
  *   NOT a live operator model run.
+ *   NOT an equivalent end-to-end benchmark (fixed-script comparison only).
  */
 import { AgentRuntime } from "@cline/agents"
 import type {
@@ -505,6 +564,14 @@ describe("AAW-01 W5 — connected authoritative-wait witness (real AgentRuntime 
 		expect(outcome.modelRequests).toBeGreaterThanOrEqual(6)
 		// The polls observed unchanged running state before the terminal.
 		expect(outcome.observedStates.filter((s) => s === "running").length).toBeGreaterThan(0)
+
+		// SCOPE OF THIS MEASUREMENT: the CONTROL/CANDIDATE model-request
+		// counts are a FIXED-SCRIPT COMPARISON ONLY — NOT an equivalent
+		// end-to-end benchmark. The scripted transport replays a fixed
+		// tool-call sequence, so this count is a property of THIS
+		// script (6 polls => 6 dispatches => >= 6 requests) and does
+		// NOT establish how a real model would behave on the same task,
+		// nor any end-to-end cost, latency or duration equivalence.
 	}, 60_000)
 
 	it("TERMINAL INTEGRITY: a failing command is NOT reported as success", async () => {
