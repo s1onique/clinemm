@@ -882,7 +882,58 @@ export class LocalRuntimeHost implements RuntimeHost {
 			wasSessionIdRequested &&
 			initialMessages.length > 0 &&
 			!startInput.prompt?.trim();
-		if (isReadOnlyResumeStart) {
+		//
+		// ACT-CLINEMM-COMPACTION-CONTINUITY-01 (CCC-01) —
+		// CONTINUATION REHYDRATION.
+		//
+		// The persisted compaction sidecar is the CONTINUITY EVIDENCE of a
+		// successful compaction. It is rehydrated ONLY on a read-only
+		// resume (the `isReadOnlyResumeStart` gate below), which requires
+		// the start to carry NO prompt.
+		//
+		// A successor run that carries a NEW OPERATOR INSTRUCTION has a
+		// prompt, so the gate is false, `resumedCompactionState` stays
+		// undefined, and the state-aware prepare-turn has no `existingState`
+		// to project. The consequence is that the compacted context is LOST
+		// across the abort/resume boundary: the working context expands
+		// back to the full canonical transcript and the compaction seam
+		// pays for a SECOND summarization of history it had already
+		// summarized.
+		//
+		// That is exactly the CCC-01 symptom: two successful compactions
+		// followed by context expansion across an abort/resume boundary.
+		//
+		// THE REPAIR: rehydrate the persisted compaction state for a
+		// CONTINUATION of an existing session as well — i.e. when the
+		// session id was requested, the session already has canonical
+		// history, and a NEW instruction is being added to it.
+		//
+		// CONSERVATION — the rehydrated state is NOT trusted blindly:
+		//
+		//   - It is read through the SAME production reader
+		//     (`readSessionCompactionState`) the read-only resume uses.
+		//   - It is only ADOPTED when it still PROJECTS against the
+		//     canonical history the successor run starts from
+		//     (`projectSessionCompactionState`). The canonical-prefix
+		//     validation (`source_prefix_hash` /
+		//     `source_last_message_key`) is therefore NOT bypassed: a
+		//     state whose prefix no longer matches is simply not adopted,
+		//     and the run proceeds from the full canonical transcript.
+		//   - The conversation-identity guard (`isCompactionStateForSession`)
+		//     still applies below, so a state belonging to a different
+		//     conversation is discarded.
+		//   - The post-compaction TAIL is conserved: the projection is
+		//     `[...compacted, ...canonicalTail]`, so every message after
+		//     the compaction boundary is preserved.
+		//
+		// NOTHING ELSE CHANGES. No context limit is raised, no cooldown is
+		// introduced, and no validation is bypassed. HCE and TWL authority
+		// are untouched.
+		const isContinuationStart =
+			wasSessionIdRequested &&
+			initialMessages.length > 0 &&
+			!!startInput.prompt?.trim();
+		if (isReadOnlyResumeStart || isContinuationStart) {
 			const existingManifest =
 				existingResumeManifest ??
 				(await this.invokeOptionalValue<SessionManifest>(
@@ -902,6 +953,22 @@ export class LocalRuntimeHost implements RuntimeHost {
 						"readSessionCompactionState",
 						sessionId,
 					);
+				//
+				// CCC-01: a continuation inherits the compacted context only
+				// when the persisted state still PROJECTS against the
+				// canonical history this run starts from. A state whose
+				// canonical prefix no longer matches is NOT adopted: the
+				// canonical-prefix validation is applied, not bypassed.
+				if (
+					resumedCompactionState &&
+					isContinuationStart &&
+					projectSessionCompactionState(
+						resumedCompactionState,
+						initialMessages,
+					) === undefined
+				) {
+					resumedCompactionState = undefined;
+				}
 			}
 		}
 		const initialAggregateUsage = await this.seedAggregateUsageFromArtifacts({
