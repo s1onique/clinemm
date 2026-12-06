@@ -41,8 +41,17 @@
 
 import type { AgentBeforeModelContext, AgentRuntimeHooks } from "@cline/shared"
 import { Logger } from "@shared/services/Logger"
+import {
+	decideControlPlaneBound,
+	observeControlPlaneBoundExhaustion,
+	resolveControlPlaneBoundPolicy,
+} from "./control-plane-bound"
 import { buildTWLInjectedMessages } from "./request-instruction"
-import { consumeTaskWorkLedgerSchedulingNotice, taskWorkLedgerActiveObjectiveInstruction } from "./session-host"
+import {
+	awaitTaskWorkLedgerRoundCharge,
+	consumeTaskWorkLedgerSchedulingNotice,
+	taskWorkLedgerActiveObjectiveInstruction,
+} from "./session-host"
 
 type ComposableHookBag = AgentRuntimeHooks & {
 	/** Marks a bag this module has already composed, making composition idempotent. */
@@ -65,6 +74,40 @@ export function composeTaskWorkLedgerBeforeModel<T extends AgentRuntimeHooks | u
 			const control = await baseBeforeModel?.(context)
 			try {
 				const sessionId = context.snapshot.sessionId
+				// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01.
+				//
+				// The control-plane bound is evaluated at the REAL model-request
+				// preparation boundary, which is the only production point at
+				// which a request can still be refused before the provider is
+				// dispatched. The decision is CONSUMED through the EXISTING
+				// `AgentBeforeModelResult.stop` authority, which the runtime
+				// turns into a `ControlledStopError` before dispatch.
+				//
+				// DEFAULT OFF, AND THE DEFAULT PATH IS BYTE-IDENTICAL: with the
+				// policy disabled this whole block is SKIPPED — no observation,
+				// no await, no decision and no request change. Nothing in the
+				// ordinary path is touched by CPB01 existing at all.
+				//
+				// A denial is truthful and TERMINAL for the run — it is NOT a
+				// completion, NOT a user handoff and NOT an authorization to
+				// resume: the outstanding obligations simply remain outstanding.
+				if (resolveControlPlaneBoundPolicy().enabled) {
+					// Settle the CURRENT turn's pending round charge FIRST, so
+					// the decision is made on AUTHORITATIVE committed state
+					// rather than on a request-time observation. The round feed
+					// stays fire-and-forget by design; only this READ-ONLY
+					// await is added, and it is the same discipline the
+					// scheduling notice already uses.
+					await awaitTaskWorkLedgerRoundCharge(sessionId)
+					const bound = decideControlPlaneBound({
+						sessionId,
+						exhaustion: observeControlPlaneBoundExhaustion(sessionId),
+					})
+					if (!bound.admit) {
+						Logger.log(`[TWL] control-plane bound: refusing a scheduling model invocation (${bound.reason})`)
+						return { ...control, stop: true, reason: bound.reason }
+					}
+				}
 				// The notice describes an OWNERSHIP TRANSITION (at most once per
 				// committed transition). The ACTIVE OBJECTIVE instruction states
 				// what the model is executing for EVERY ordinary round. Both are

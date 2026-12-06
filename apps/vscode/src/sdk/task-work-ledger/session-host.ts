@@ -600,6 +600,96 @@ export function getTaskWorkLedgerRuntimeObservations(sessionId: string): TWLTask
 }
 
 /**
+ * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01 — SETTLE THE CURRENT ROUND CHARGE.
+ *
+ * The production round feed is deliberately fire-and-forget, and it MUST stay
+ * that way: making the canonical feed blocking merely to couple its result to
+ * runtime execution is out of scope. A consumer that needs the CURRENT
+ * turn's committed result therefore AWAITS the pending charge instead of
+ * changing the feed.
+ *
+ * This is the same discipline `consumeTaskWorkLedgerSchedulingNotice`
+ * already uses. It is a READ-ONLY await: it never mutates the ledger and
+ * never schedules anything.
+ */
+export async function awaitTaskWorkLedgerRoundCharge(sessionId: string | undefined): Promise<void> {
+	if (!sessionId) return
+	const state = schedulingStates.get(sessionId)
+	if (!state) return
+	if (!state.charge) return
+	try {
+		await state.charge
+	} catch {
+		// A failed charge publishes nothing; the durable state decides.
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01 — THE EXISTING SCHEDULING STATE,
+ * OBSERVED.
+ *
+ * A READ-ONLY projection of the state this host ALREADY keeps. It adds no
+ * counter, no store and no state machine: it reports the facts the
+ * control-plane bound needs, and the bound decides from them.
+ *
+ * The exhaustion condition is exactly:
+ *
+ *   the quantum has NO committed owner AND the ONE permitted host-owned
+ *   continuation attempt for this boundary has already been made.
+ *
+ * `continuationAttempted` is latched when the attempt is made and cleared
+ * by `observeCommittedOwnership` — which runs precisely when an item takes
+ * the quantum. So a latched attempt together with an absent owner means the
+ * attempt did NOT restore ownership, and no further attempt will ever be
+ * made for this boundary.
+ */
+export interface TWLControlPlaneExhaustionObservation {
+	/** The committed allocation owner, or `null` when the quantum is ownerless. */
+	readonly activeItemId: string | null
+	/** Whether the ONE permitted host-owned continuation attempt was made. */
+	readonly continuationAttempted: boolean
+	/**
+	 * Whether the grace has ELAPSED for this boundary, i.e. the ownerless
+	 * observation count has passed the allowance.
+	 */
+	readonly graceElapsed: boolean
+	/** Whether the ledger is suspended (an explicit resume is required). */
+	readonly suspended: boolean
+	/** Whether the ledger is terminal. */
+	readonly terminal: boolean
+}
+
+/**
+ * Observe the control-plane exhaustion state of one session.
+ *
+ * Returns `null` when this host has no scheduling state for the session —
+ * an unknown observation is never reported as "not exhausted".
+ */
+export function observeTaskWorkLedgerControlPlaneExhaustion(
+	sessionId: string | undefined,
+): TWLControlPlaneExhaustionObservation | null {
+	if (!sessionId) return null
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	const state = schedulingStates.get(sessionId)
+	if (!state) return null
+	let model: TWLSnapshotJson
+	try {
+		model = binding.coordinator.model()
+	} catch {
+		// An unreadable ledger is NOT an established ownerless state.
+		return null
+	}
+	return {
+		activeItemId: model.activeItemId,
+		continuationAttempted: state.continuationAttempted,
+		graceElapsed: state.ownerlessTurns > TWL_SCHEDULING_GRACE_TURNS,
+		suspended: model.suspended,
+		terminal: model.status.kind === "terminal",
+	}
+}
+
+/**
  * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W6): the last renewal
  * decision of this session, read from the COORDINATOR (the authority that
  * made it), or `null` when none has been made.
