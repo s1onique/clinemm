@@ -187,6 +187,24 @@ export interface TWLInterruptedOperation {
 	readonly arguments: Readonly<Record<string, unknown>>
 	/** A stable digest of the tag and the arguments. */
 	readonly key: string
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W2.8): the
+	 * ORIGINAL engineering-revision advancement decision.
+	 *
+	 * The decision is computed ONCE, where the transition is applied: a
+	 * round charge is an accounting observation and a runtime-owned
+	 * scheduling act is not a model engineering decision, so neither may
+	 * move the engineering baseline. It is carried here so that a RECOVERY
+	 * replays the interrupted operation under the authority it was
+	 * originally granted.
+	 *
+	 * The predecessor re-inferred it from the operation TAG ALONE
+	 * (`tag !== "record_round"`), which cannot express "runtime-owned
+	 * scheduling": a runtime-owned act carries the same tag as a model
+	 * engineering act, so the replay silently promoted it to a model
+	 * decision and advanced the engineering revision.
+	 */
+	readonly advancesEngineering: boolean
 }
 
 /**

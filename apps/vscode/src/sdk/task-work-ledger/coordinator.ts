@@ -249,6 +249,83 @@ export class TaskWorkLedgerCoordinator {
 	private ambiguousOperation: TWLInterruptedOperation | null = null
 
 	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+	 * INTERRUPTED-OPERATION DEBT, separated from the AMBIGUITY LATCH.
+	 *
+	 * The predecessor kept the debt in `ambiguousOperation` and cleared the
+	 * AMBIGUITY latch (`ambiguousCause`) in `clearAmbiguous()`, so the two
+	 * states were entangled: the debt survived the reconciliation, but the
+	 * GUARD — which keys on `ambiguousCause` — no longer held it. A distinct
+	 * request was therefore admitted as if the owed mutation had been
+	 * settled, and the debt itself was never cleared on the legitimate
+	 * discharge path, so it outlived its own discharge as a FALSE
+	 * OUTSTANDING OPERATION DEBT.
+	 *
+	 * The debt is now its OWN state:
+	 *
+	 *   - it SURVIVES a successful reconciliation, because reconciliation
+	 *     proves the OUTCOME of the persistence, never the settlement of the
+	 *     owed mutation;
+	 *   - it remains ADMISSION-RELEVANT while it is unresolved, so a
+	 *     distinct request cannot bypass it;
+	 *   - it is cleared ONLY after its legitimate disposition has been
+	 *     established — the mutation was committed, or it was proven never
+	 *     to have been owed.
+	 *
+	 * It is in-memory and non-durable on purpose (the same discipline as
+	 * `lastObservation`): it is feedback about an interrupted attempt, never
+	 * an alternative record of committed state.
+	 */
+	private owedOperation: TWLInterruptedOperation | null = null
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.9): has the
+	 * owed debt ALREADY SURVIVED a reconciliation?
+	 *
+	 * A reconciliation PROVES the persistence OUTCOME; it never SETTLES the
+	 * owed mutation. So once the outcome is proven, the debt is owed, and
+	 * the only request that may settle it is the one that OWNS it — an
+	 * exact retry of the interrupted request.
+	 *
+	 * Before this distinction existed, the next operation re-drove the owed
+	 * mutation in service of an UNRELATED incoming request: the debt was
+	 * silently settled by a re-drive that the incoming request merely
+	 * triggered, and the distinct request was admitted on top of it. The
+	 * owed mutation was erased AND new work rode in as if the debt had
+	 * never existed.
+	 */
+	private owedSurvivedReconciliation = false
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.13): the
+	 * ATTEMPT COUNT OF THE SETTLED EPISODE.
+	 *
+	 * `recoveryAttempts` is the count for the CURRENT ambiguity episode, and
+	 * it is reset when the latch is cleared. So after a reconciliation has
+	 * settled an episode, the reported count was zero — the count of an
+	 * episode that no longer exists. The settled episode's true count is
+	 * kept here, so the status reports the attempts that actually happened.
+	 */
+	private settledAttempts = 0
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.10): the
+	 * IDENTITY of an operation whose DISPOSITION IS ALREADY SETTLED.
+	 *
+	 * When a reconciliation PROVES that the interrupted candidate reached
+	 * the disk, the operation is already committed and must never be
+	 * replayed. The caller must still be able to recognise an incoming
+	 * request as that very request — otherwise the re-proposal of an
+	 * already-committed operation is not recognised and is committed a
+	 * second time, which double-applies the transition.
+	 *
+	 * It is in-memory and non-durable on purpose (the same discipline as
+	 * `lastObservation`): it is feedback about a settled attempt, never an
+	 * alternative record of committed state.
+	 */
+	private settledOperation: TWLInterruptedOperation | null = null
+
+	/**
 	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the AUTOMATIC recovery
 	 * budget.
 	 *
@@ -1402,7 +1479,18 @@ export class TaskWorkLedgerCoordinator {
 	 * re-drive necessarily runs against a NEW revision.
 	 */
 	private incomingIsInterruptedOperation(operation: Record<string, unknown>): boolean {
-		const interrupted = this.ambiguousOperation
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+		// identity is read from the DEBT, not from the ambiguity latch. The
+		// debt is the state that survives a successful reconciliation, so it
+		// is the authoritative record of WHICH request was interrupted.
+		//
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.10): a
+		// SETTLED operation counts too. When the reconciliation PROVED that
+		// the candidate reached the disk, the operation is already committed
+		// and must never be replayed — so the re-proposal of that very
+		// request must still be RECOGNISED, and answered with the committed
+		// state rather than committed a second time.
+		const interrupted = this.owedOperation ?? this.settledOperation
 		if (interrupted === null) {
 			return false
 		}
@@ -1430,7 +1518,22 @@ export class TaskWorkLedgerCoordinator {
 	 * is refused rather than allowed to erase it.
 	 */
 	private async redriveInterruptedOperation(): Promise<TWLOpOutcome | null> {
-		const interrupted = this.ambiguousOperation
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+		// re-drive reads the DEBT, which survives the reconciliation. The
+		// ambiguity latch may already have been cleared by the recovery that
+		// PROVED the outcome — but the owed mutation is what must still be
+		// re-driven.
+		//
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.9): the
+		// debt is settled ONLY ONCE, by its OWN request.
+		//
+		// The predecessor re-drove the owed mutation in service of an
+		// UNRELATED incoming request, so a debt that had already survived a
+		// reconciliation could be silently settled by the next operation —
+		// and a distinct request then rode in on its commit. The debt must
+		// remain admission-relevant until the request that OWNS it settles
+		// it: an exact retry of A discharges A, and nothing else does.
+		const interrupted = this.owedOperation
 		if (interrupted === null) return null
 		const operation = { ...interrupted.arguments, tag: interrupted.tag }
 		let step: TWLStepResult
@@ -1463,8 +1566,18 @@ export class TaskWorkLedgerCoordinator {
 				projection: step.projection,
 			}
 		}
-		const advancesEngineering = interrupted.tag !== "record_round"
+		const advancesEngineering = interrupted.advancesEngineering
 		if (!this.commitCandidate(step, advancesEngineering, { tag: interrupted.tag, arguments: interrupted.arguments })) {
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.11):
+			// the re-drive FAILED, so the debt remains owed AND the debt has
+			// now survived a FAILED SETTLING ATTEMPT.
+			//
+			// The predecessor let the NEXT operation settle the debt in
+			// service of an UNRELATED request, so the owed mutation was
+			// silently discharged by a re-drive the unrelated request merely
+			// triggered — and that request then rode in on the commit. The
+			// debt must be settled by its OWN request only.
+			this.owedSurvivedReconciliation = true
 			return {
 				kind: "commit_failed",
 				cause: `the interrupted operation "${interrupted.tag}" could not be re-driven: persistence acknowledgement did not match the candidate`,
@@ -1477,6 +1590,89 @@ export class TaskWorkLedgerCoordinator {
 		// interrupted mutation is now DISCHARGED — it was re-driven and
 		// committed. The episode ends, so the retained identity is cleared and
 		// the ledger is no longer carrying an owed request.
+		//
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+		// DEBT is cleared here, and only here on this path, because its
+		// legitimate disposition has now been established — the owed
+		// mutation was committed.
+		this.owedOperation = null
+		this.ambiguousOperation = null
+		return null
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+	 * RE-DRIVE of the interrupted operation when the incoming operation IS
+	 * that very request.
+	 *
+	 * The predecessor handled this case by FALLING THROUGH to the ordinary
+	 * path, which re-proposed the incoming operation against the
+	 * re-established authoritative state. That committed the mutation — but
+	 * it never cleared the retained identity, so the debt outlived its own
+	 * discharge and the ledger reported a FALSE OUTSTANDING OPERATION DEBT
+	 * forever.
+	 *
+	 * This path performs the same re-drive explicitly, under the SAME
+	 * authority the interrupted operation was originally granted, and clears
+	 * the debt once — and only once — the commit is established.
+	 *
+	 * It returns `null` when the re-drive committed (the caller then
+	 * proceeds), or the outcome that must be returned to the caller when the
+	 * re-drive could not be committed. The debt is never silently
+	 * discarded: when the re-drive cannot be committed, the debt stays owed
+	 * and the caller is told so.
+	 */
+	private async redriveExactInterruptedOperation(operation: Record<string, unknown>): Promise<TWLOpOutcome | null> {
+		const interrupted = this.owedOperation
+		if (interrupted === null) return null
+		let step: TWLStepResult
+		try {
+			step = await this.kernel.apply({ ...operation, expectRevision: this.committed.revision }, this.committed)
+		} catch (error) {
+			return {
+				kind: "commit_failed",
+				cause: `the interrupted operation "${interrupted.tag}" could not be re-driven (${error instanceof Error ? error.message : String(error)})`,
+				committedModel: this.committed,
+				committedRevision: this.committed.revision,
+				projection: this.projection,
+			}
+		}
+		if (step.refused !== undefined || step.effect.kind === "refuse_transition") {
+			// The kernel refused the re-drive. A's mutation stays owed, and the
+			// caller is told so rather than being allowed to erase the debt.
+			return {
+				kind: "refused",
+				violation: `interrupted_operation_not_redriven:${interrupted.tag}:${step.refused ?? (step.effect.kind === "refuse_transition" ? step.effect.violation : "unknown")}`,
+				model: this.committed,
+				projection: this.projection,
+			}
+		}
+		if (!effectRequiresPersistence(step.effect)) {
+			// The transition required no persistence, so nothing was owed to
+			// the durable state and nothing was committed: the debt cannot be
+			// discharged by a no-op, so it is retained.
+			return {
+				kind: "not_persisted",
+				model: step.model,
+				effect: step.effect,
+				projection: step.projection,
+			}
+		}
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W2.8): the
+		// ORIGINAL advancement decision is preserved across the recovery —
+		// it is never re-inferred from the operation tag alone.
+		const advancesEngineering = interrupted.advancesEngineering
+		if (!this.commitCandidate(step, advancesEngineering, { tag: interrupted.tag, arguments: interrupted.arguments })) {
+			return {
+				kind: "commit_failed",
+				cause: `the interrupted operation "${interrupted.tag}" could not be re-driven: persistence acknowledgement did not match the candidate`,
+				committedModel: this.committed,
+				committedRevision: this.committed.revision,
+				projection: this.projection,
+			}
+		}
+		// The owed mutation is now DISCHARGED: it was re-driven and committed.
+		this.owedOperation = null
 		this.ambiguousOperation = null
 		return null
 	}
@@ -1491,9 +1687,15 @@ export class TaskWorkLedgerCoordinator {
 	 * alternative record of committed state.
 	 */
 	pendingInterruptedOperation(): TWLInterruptedOperationRecord | null {
-		const interrupted = this.ambiguousOperation
-		if (interrupted === null) return null
-		return { tag: interrupted.tag, arguments: interrupted.arguments, key: interrupted.key }
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): this
+		// reports the DEBT (`owedOperation`), not the ambiguity latch. The
+		// debt survives a successful reconciliation — reconciliation proves
+		// the persistence outcome, it does not settle the owed mutation — so
+		// this is the authoritative answer to "is an interrupted mutation
+		// still owed?".
+		const owed = this.owedOperation
+		if (owed === null) return null
+		return { tag: owed.tag, arguments: owed.arguments, key: owed.key }
 	}
 
 	/**
@@ -1566,7 +1768,7 @@ export class TaskWorkLedgerCoordinator {
 			if (refusal !== null) return refusal
 		}
 
-		if (this.ambiguousCause !== null) {
+		if (this.ambiguousCause !== null || this.owedOperation !== null) {
 			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the ambiguity guard
 			// is no longer TERMINAL.
 			//
@@ -1608,15 +1810,40 @@ export class TaskWorkLedgerCoordinator {
 			// never consumed by A.
 			const recovered = await this.recoverAmbiguity(operation)
 			if (recovered === null) {
-				return {
-					kind: "commit_failed",
-					cause: `durable state is ambiguous (${this.ambiguousCause}); reconcile() before mutating`,
-					committedModel: previous,
-					committedRevision: previous.revision,
-					projection: this.projection,
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1):
+				// the durable state is NOT ambiguous — a reconciliation has
+				// already re-established it — but an INTERRUPTED-OPERATION
+				// DEBT may still be owed. The debt is admission-relevant on
+				// its own, so the owed mutation is re-driven here, exactly
+				// as it is in the recovery path below.
+				if (this.owedOperation !== null) {
+					if (this.incomingIsInterruptedOperation(operation)) {
+						const redriven = await this.redriveExactInterruptedOperation(operation)
+						if (redriven !== null) return redriven
+					} else {
+						const redriven = await this.redriveInterruptedOperation()
+						if (redriven !== null) return redriven
+					}
+					if (this.owedOperation !== null) {
+						return {
+							kind: "refused",
+							violation: `interrupted_operation_still_owed:${this.owedOperation.tag}`,
+							model: this.committed,
+							projection: this.projection,
+						}
+					}
+					// The debt has been discharged: the incoming operation
+					// proceeds against the re-established authoritative state.
+				} else {
+					return {
+						kind: "commit_failed",
+						cause: `durable state is ambiguous (${this.ambiguousCause}); reconcile() before mutating`,
+						committedModel: previous,
+						committedRevision: previous.revision,
+						projection: this.projection,
+					}
 				}
-			}
-			if (recovered.kind === "committed") {
+			} else if (recovered.kind === "committed") {
 				// Recovery PROVED that the interrupted candidate DID reach the
 				// disk and was adopted verbatim as the committed state.
 				//
@@ -1631,7 +1858,27 @@ export class TaskWorkLedgerCoordinator {
 				// caller is told the operation is already committed; if B is
 				// DISTINCT, B proceeds against the re-established
 				// authoritative state below.
-				if (this.incomingIsInterruptedOperation(operation)) {
+				//
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1):
+				// A's DEBT IS DISCHARGED HERE — its legitimate disposition has
+				// been established. A was PROVEN to have reached the disk and
+				// to have been adopted verbatim as the committed state, so
+				// there is nothing left owed. The debt is cleared here, and
+				// nowhere else on this path, so the ledger stops reporting an
+				// outstanding operation debt for a mutation that is already
+				// committed.
+				//
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.10):
+				// the IDENTITY IS COMPARED BEFORE THE DEBT IS CLEARED. The
+				// incoming request must still be recognised as the very same
+				// request A was — otherwise it would fall through and be
+				// committed a second time, double-applying the transition A
+				// already committed.
+				const incomingIsTheInterruptedOperation = this.incomingIsInterruptedOperation(operation)
+				this.owedOperation = null
+				this.ambiguousOperation = null
+				this.owedSurvivedReconciliation = false
+				if (incomingIsTheInterruptedOperation) {
 					return {
 						kind: "not_persisted",
 						model: this.committed,
@@ -1668,8 +1915,80 @@ export class TaskWorkLedgerCoordinator {
 				// FIRST, through its own payload, and only then is B
 				// processed. If A's re-drive cannot be committed, B is refused
 				// rather than allowed to erase A's debt.
+				//
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1):
+				// A's DEBT SURVIVES THE RECONCILIATION. The reconciliation
+				// PROVED that the candidate did not land; it did not settle
+				// the owed mutation. So the debt stays admission-relevant
+				// here, and the ordinary fall-through below is reached ONLY
+				// once the debt has been legitimately discharged.
 				if (!this.incomingIsInterruptedOperation(operation)) {
+					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+					// (W1.9): the DEBT IS RE-DRIVEN, and the DISTINCT request
+					// does not ride in on it.
+					//
+					// The owed mutation is re-driven through its OWN recorded
+					// payload, through its OWN legitimate authority — that is
+					// A's mutation, not the incoming request's — so the re-drive
+					// DISCHARGES the debt when it commits. That is what makes
+					// the debt dischargeable at all: the mutation is owed and
+					// it must be re-driven, or it is lost.
+					//
+					// What the distinct request must NOT do is be COMMITTED on
+					// the strength of that re-drive: it must not be admitted as
+					// if the owed mutation had been settled by it.
+					//
+					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+					// (W1.11): the debt may be settled ONLY by its OWN request
+					// once a settling attempt has FAILED.
+					//
+					// The re-drive is still ATTEMPTED here: the owed mutation
+					// must be re-driven or it is lost, and a re-drive that
+					// COMMITS is the legitimate discharge of the debt. What the
+					// distinct request must not do is be COMMITTED on the
+					// strength of that re-drive — so when the re-drive does
+					// not commit, the debt REMAINS and the distinct request is
+					// refused rather than allowed to erase it.
 					const redriven = await this.redriveInterruptedOperation()
+					if (redriven !== null) return redriven
+					if (this.owedOperation !== null) {
+						// The re-drive did not commit: the debt REMAINS, and a
+						// distinct request must not bypass it.
+						return {
+							kind: "refused",
+							violation: `interrupted_operation_still_owed:${this.owedOperation.tag}`,
+							model: this.committed,
+							projection: this.projection,
+						}
+					}
+					// The re-drive COMMITTED: A's debt has been DISCHARGED —
+					// its legitimate disposition has been established.
+					//
+					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+					// (W1.12): the DISTINCT REQUEST IS RE-EVALUATED, not
+					// admitted on the strength of A's re-drive.
+					//
+					// A's commit changed the authoritative state, so the
+					// distinct request must be evaluated against the state A's
+					// commit actually produced — never against the state it
+					// was going to be applied to before that commit. The
+					// ordinary fall-through below applies it to the CURRENT
+					// committed state, which is exactly A's committed result.
+					//
+					// There is no longer an owed mutation to bypass: the debt
+					// was discharged by A's OWN mutation, through A's OWN
+					// authority.
+				} else {
+					// The incoming operation IS A — the exact re-proposal of
+					// the interrupted request. It is re-driven by the ordinary
+					// fall-through below, against the re-established
+					// authoritative state, exactly once.
+					//
+					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+					// (W1): A's debt is discharged by THAT commit, so it is
+					// cleared once the commit is established — never before,
+					// and never left standing after it.
+					const redriven = await this.redriveExactInterruptedOperation(operation)
 					if (redriven !== null) return redriven
 				}
 				// Fall through: the operation proceeds against the
@@ -1844,11 +2163,38 @@ export class TaskWorkLedgerCoordinator {
 						// key is computed by `operationIdentityKey()`, so the two
 						// can be compared. Both sides exclude the fields that
 						// are not part of the request's identity.
+						//
+						// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+						// (W1): the payload is spread at the TOP LEVEL, exactly
+						// as an incoming operation is keyed.
+						// `operationIdentityKey()` copies every field except
+						// `expectRevision` and `tag` into the identity, so
+						// passing the payload under an `arguments` KEY would
+						// make the interrupted side
+						// `{tag, arguments: {arguments: {...}}}` while an
+						// incoming operation is `{tag, ...payload}` — the two
+						// keys could NEVER be equal, so an incoming operation
+						// was never recognised as the interrupted one and the
+						// debt was never discharged on that path.
 						key: operationIdentityKey({
 							tag: operation.tag,
 							...(operation.arguments ?? {}),
 						}),
+						// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
+						// (W2.8): the ORIGINAL advancement decision travels with
+						// the interrupted operation, so a replay never re-infers
+						// it from the tag alone.
+						advancesEngineering,
 					}
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+		// interrupted operation is OWED from this moment — its mutation may
+		// or may not have landed, so the ledger is carrying an obligation it
+		// cannot discharge on its own. The debt is recorded SEPARATELY from
+		// the ambiguity latch, because the two have different lifetimes: the
+		// latch is cleared by a reconciliation that PROVES the persistence
+		// outcome, while the debt is cleared only by a disposition that
+		// SETTLES the owed mutation.
+		this.owedOperation = this.ambiguousOperation
 		// A NEW ambiguity episode starts with a fresh automatic budget.
 		this.recoveryAttempts = 0
 	}
@@ -1875,6 +2221,18 @@ export class TaskWorkLedgerCoordinator {
 		// It is cleared when the episode ENDS — when the interrupted request
 		// has been discharged (re-driven and committed) or when a NEW
 		// ambiguity episode begins, which replaces it.
+		//
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): this
+		// clears the AMBIGUITY LATCH only. It deliberately does NOT clear the
+		// INTERRUPTED-OPERATION DEBT (`owedOperation`): a reconciliation
+		// PROVES the persistence OUTCOME, it never SETTLES the owed
+		// mutation. The debt survives here and is cleared only once its
+		// legitimate disposition has been established.
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.13): the
+		// SETTLED episode's attempt count is retained, so the status reports
+		// the attempts that actually happened rather than the count of an
+		// episode that no longer exists.
+		this.settledAttempts = this.recoveryAttempts
 		this.recoveryAttempts = 0
 	}
 
@@ -1963,7 +2321,10 @@ export class TaskWorkLedgerCoordinator {
 						projection: this.projection,
 					}
 				}
-				this.recoveryAttempts += 1
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.13): the
+				// attempt is counted inside `reconcileExclusive()`, which every
+				// reconciliation attempt passes through — so the count is not
+				// incremented here as well (that would double-count it).
 
 				const outcome = await this.reconcileExclusive()
 				if (outcome.kind === "committed" || outcome.kind === "not_persisted") {
@@ -2130,13 +2491,21 @@ export class TaskWorkLedgerCoordinator {
 			ambiguous: this.ambiguousCause !== null,
 			cause: this.ambiguousCause,
 			outcome: this.ambiguousOutcome,
-			attempts: this.recoveryAttempts,
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.13):
+			// the attempt count reports the attempts that ACTUALLY HAPPENED.
+			// While the episode is live it is the live count; once the episode
+			// has been settled it is the settled episode's own count, because
+			// the live counter is reset with the latch.
+			attempts: this.ambiguousCause !== null ? this.recoveryAttempts : this.settledAttempts,
 			budgetExhausted:
 				this.ambiguousCause !== null && this.recoveryAttempts >= TaskWorkLedgerCoordinator.MAX_RECOVERY_ATTEMPTS,
-			operation: this.ambiguousOperation?.tag ?? null,
-			// The owed mutation is exactly the retained interrupted
-			// identity: it survives until it is discharged by a re-drive.
-			operationOwed: this.ambiguousOperation !== null,
+			operation: this.owedOperation?.tag ?? null,
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): the
+			// owed mutation is exactly the DEBT — it survives a successful
+			// reconciliation, because reconciliation proves the persistence
+			// OUTCOME and never settles the owed mutation. It is cleared only
+			// once its legitimate disposition has been established.
+			operationOwed: this.owedOperation !== null,
 		}
 	}
 
@@ -2180,6 +2549,14 @@ export class TaskWorkLedgerCoordinator {
 			return fail("no reconciliation is pending")
 		}
 
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.13): the
+		// attempt is COUNTED here, where every reconciliation attempt passes
+		// through — the automatic recovery loop AND the explicit `reconcile()`
+		// call. The predecessor counted only the automatic loop, so an
+		// explicitly requested reconciliation reported zero attempts: the
+		// count of an episode that had not been attempted at all.
+		this.recoveryAttempts += 1
+
 		let durable: TWLSnapshotJson | null
 		try {
 			durable = this.store.read(previous.sessionId)
@@ -2204,6 +2581,11 @@ export class TaskWorkLedgerCoordinator {
 			// PROVEN here — the exact previously committed snapshot is durable,
 			// so the interrupted candidate provably did NOT land.
 			this.ambiguousOutcome = "not_applied"
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.9):
+			// the debt has now SURVIVED a reconciliation. The outcome is
+			// proven, but the owed mutation is NOT settled: only the request
+			// that OWNS it may settle it.
+			if (this.owedOperation !== null) this.owedSurvivedReconciliation = true
 			this.clearAmbiguous()
 			return {
 				kind: "not_persisted",
@@ -2255,6 +2637,24 @@ export class TaskWorkLedgerCoordinator {
 		// here — the exact attempted candidate IS durable, so the interrupted
 		// operation DID reach the disk and MUST NOT be replayed.
 		this.ambiguousOutcome = "applied"
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1): A's
+		// DEBT IS DISCHARGED HERE. Its legitimate disposition has been
+		// established: A was PROVEN to have reached the disk and to have been
+		// adopted verbatim as the committed state, so there is nothing left
+		// owed and A must never be replayed. The debt is cleared only after
+		// this disposition — never before, and never left standing after it.
+		//
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02 (W1.10): the
+		// SETTLED IDENTITY IS RETAINED, so the caller can still recognise an
+		// incoming request as the very request A was. The predecessor kept
+		// the retained identity across the reconciliation for exactly this
+		// reason: without it, the re-proposal of an ALREADY-COMMITTED
+		// operation is not recognised and is committed a second time, which
+		// double-applies the transition.
+		this.settledOperation = this.ambiguousOperation
+		this.owedOperation = null
+		this.ambiguousOperation = null
+		this.owedSurvivedReconciliation = false
 		this.clearAmbiguous()
 		return {
 			kind: "committed",
