@@ -290,6 +290,11 @@ export default defineConfig({
 			// resolve aliases that the BASE vitest config does not provide,
 			// so it runs under `vitest.config.c2-4-c-bridge.ts` instead.
 			"src/sdk/__tests__/execution-resume-liveness01.erl01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 / ERL-01 (P0):
+			// the REPLACEMENT causal discriminator. It imports `@cline/agents`,
+			// which the base `@cline/core` stub alias cannot resolve, so it is
+			// owned by `vitest.config.c2-4-c-bridge.ts` and excluded here.
+			"src/sdk/__tests__/execution-resume-liveness01.erl01.p0-discriminator.test.ts",
 			// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01:
 			// Real production wire bridge test — runs under
 			// vitest.config.c2-4-c-bridge.ts to bypass the

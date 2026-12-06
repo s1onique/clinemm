@@ -194,6 +194,15 @@ export default defineConfig({
 			// refusal (a silent no-op is the defect). Requires the
 			// `@cline-internal/core/...` aliases declared only here.
 			"src/sdk/__tests__/execution-resume-liveness01.erl01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 / ERL-01 (P0):
+			// the REPLACEMENT causal discriminator. Drives the REAL
+			// task-work-ledger control-plane bound against a REAL exhausted
+			// scheduling episode (real ledger attach, real Elm kernel, real
+			// AgentRuntime, real canonical round feed) and discriminates the
+			// authorized Resume baseline transition against the ablated arm.
+			// Runs here because it imports `@cline/agents` (the base config
+			// aliases `@cline/core` to a stub that cannot resolve it).
+			"src/sdk/__tests__/execution-resume-liveness01.erl01.p0-discriminator.test.ts",
 			// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01:
 			// Real production wire proof — drives the full
 			// chain `coordinator.enqueueTerminalWake

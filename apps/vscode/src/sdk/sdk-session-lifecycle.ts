@@ -1113,6 +1113,36 @@ export class SdkSessionLifecycle {
 			this.setRunning(false)
 			await this.options.onSendComplete(sessionId)
 		}).catch(async (error: unknown) => {
+			// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R2) — SUPERSEDED-RUN
+			// FENCING.
+			//
+			// The EXISTING execution fence is consulted FIRST, before ANY
+			// settlement bookkeeping. It is the mechanism that stops an OLDER
+			// turn's settlement from running bookkeeping against a SUCCESSOR
+			// turn, and its own comment names the exact hazard:
+			//
+			//   "If the session was replaced by the time the send settles, the
+			//    settle callbacks must not run bookkeeping against the successor
+			//    (e.g. flipping a live auto-continued run to isRunning=false,
+			//    which makes the event coordinator treat the new turn's
+			//    completion as a cancelled-turn straggler)."
+			//
+			// The abort-error projection below WRITES running state and
+			// invokes the host-facing error authority, so it is settlement
+			// bookkeeping too and must be fenced by exactly the same rule as
+			// the completion and the ordinary-failure paths. A STALE abort —
+			// one that arrives after a NEW activation has begun — must not
+			// flip the successor's running state, and must not publish a
+			// failure that is not the operator's current truth.
+			//
+			// The fence is REUSED verbatim; no new fence, counter, state
+			// machine or channel is introduced. It is consulted BEFORE the
+			// abort-origin classification so that a superseded send is
+			// ignored for the same reason a superseded completion is
+			// ignored: the send no longer owns the turn.
+			if (isSuperseded("failure")) {
+				return
+			}
 			if (isAbortError(error)) {
 				// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R2) — TRUTHFUL
 				// REFUSAL PROJECTION.
@@ -1152,9 +1182,6 @@ export class SdkSessionLifecycle {
 				Logger.error(`[SdkController] Agent turn aborted (${originClass}): ${sessionId}`, error)
 				this.setRunning(false)
 				await this.options.onSendError(error, sessionId)
-				return
-			}
-			if (isSuperseded("failure")) {
 				return
 			}
 			Logger.error("[SdkController] Agent turn failed:", error)
