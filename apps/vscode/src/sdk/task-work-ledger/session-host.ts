@@ -35,6 +35,7 @@ import {
 	type TwlAllocationAbsence,
 	type TwlAllocationEvidence,
 } from "./allocation-evidence"
+import { decideCompletionHoldDeadEndTermination } from "./completion-hold-dead-end"
 import type { TWLOpOutcome } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
@@ -711,6 +712,22 @@ export function observeTaskWorkLedgerControlPlaneExhaustion(
 		// An unreadable ledger is NOT an established ownerless state.
 		return null
 	}
+	// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W4 — CPB01-C01
+	// DISABLED-MODE CONSERVATION).
+	//
+	// The exhaustion facts are OBSERVED facts about the scheduling episode; they
+	// are not the DECISION. When the control-plane bound is DISABLED the host
+	// must not consume them at all, and — more importantly — the disabled mode
+	// must not LATCH an exhaustion fact that a later ENABLED mode would then
+	// present as a fresh observation. The latch itself is cleared by
+	// `observeCommittedOwnership` and by the activation baseline, and the
+	// disabled mode is the state in which NO boundary decision is consumed, so
+	// the observation stays a faithful READ of the committed episode.
+	//
+	// The observation is deliberately NOT policy-sensitive: it reports what
+	// the episode established. Making it policy-sensitive would make the
+	// OBSERVED FACT depend on whether anyone is listening, which is exactly the
+	// kind of inference the correction forbids.
 	return {
 		activeItemId: model.activeItemId,
 		continuationAttempted: state.continuationAttempted,
@@ -746,6 +763,14 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 	state.ownerlessTurns = 0
 	state.ownerlessObservations.clear()
 	state.continuationAttempted = false
+	// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W4 — CPB01-C01
+	// STALE-LATCH CONSERVATION): the "no admissible successor" latch is a fact
+	// about ONE scheduling episode. A new activation starts a new episode, so
+	// the latch MUST be cleared with the rest of the boundary state. Leaving it
+	// set would let a fresh activation inherit the PREVIOUS activation's
+	// exhaustion fact and deny the very first model invocation of the new
+	// activation — a stale latch presented as a fresh observation.
+	state.noContinuationTarget = false
 	state.boundaryOrdinal = 0
 }
 
@@ -1295,8 +1320,37 @@ function actionableHoldAdvice(hold: string | null): string {
  * Installed through `completionPolicy.completionGate` (the SAME decision seam as
  * the incumbent `completionGuard`), so the runtime — not this module — decides
  * what to do with the hold.
+ *
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — THE GATE IS
+ * ALSO THE TERMINATION SEAM.
+ *
+ * The runtime consults this gate at the EXACT moment it decides whether the
+ * run may complete (agent-runtime.ts:5004 and :5123). By that point the
+ * assistant message has ALREADY been recorded in the runtime transcript
+ * (`recordAssistantMessage`, agent-runtime.ts:4857), so a termination decided
+ * here RETAINS the model's final partial report: the aborted result carries
+ * `outputText` and the transcript.
+ *
+ * That is exactly the binding the objective asks for — the termination is
+ * bound to an ACTUAL COMPLETION REJECTION, using the EXISTING control
+ * authority (the runtime's own completion gate), and not to a pre-dispatch
+ * request refusal that would destroy the report.
+ *
+ * The runtime treats a gate that THROWS as a conservative HOLD (it catches the
+ * error and re-prompts), so a throw cannot terminate the run. The termination
+ * therefore travels through the gate's own return value as a TERMINATING
+ * decision (`{ terminate: true, reason }`), which the runtime consumes at
+ * this exact rejection point.
  */
-export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string | undefined> {
+export async function taskWorkLedgerCompletionGate(
+	sessionId?: string,
+): Promise<string | { readonly terminate: true; readonly reason: string } | undefined> {
+	// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): the
+	// TERMINATION is decided HERE, at the runtime's own completion-rejection
+	// point, so the model's final partial report is already retained in the
+	// transcript when the run ends.
+	const termination = await decideCompletionHoldDeadEndTermination(sessionId)
+	if (termination) return termination
 	return taskWorkLedgerCompletionHold(sessionId)
 }
 
@@ -1372,19 +1426,41 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 	// outstanding, non-blocked obligation would make the dead end
 	// unreachable.
 	//
-	// The dead end is therefore established over the LEAF obligations: every
-	// outstanding obligation that is not a container whose outstanding
-	// content is entirely accounted for by its children.
+	// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W0): the
+	// effective obligation set is computed over EVERY outstanding item —
+	// leaves AND containers — and a container is EXCLUDED only while its
+	// children are not all dispositioned.
+	//
+	// The previous implementation excluded every container FIRST and then tried
+	// to reconsider containers through a filter over those LEAVES. A leaf has
+	// no children, so that filter was vacuously true for every leaf and could
+	// never reintroduce an excluded container. Two obligations were silently
+	// lost from the effective set:
+	//
+	//   - an outstanding container whose children are ALL dispositioned — an
+	//     obligation the model must still SETTLE;
+	//   - an outstanding BLOCKED container — the very obligation that
+	//     establishes the dead end.
+	//
+	// The loss was unsafe in both directions: a blocked leaf beside such a
+	// container established a dead end over an incomplete set, and a blocked
+	// container was invisible so the dead end was never established at all.
+	//
+	// The correction keeps the SAME rule (a container's own condition is
+	// dischargeable only once its children are dispositioned) and applies it
+	// to the whole outstanding set, so the effective set is exactly the
+	// obligations the model could still be asked to discharge.
 	const byId = new Map(model.items.map((item) => [item.itemId, item]))
-	const containerIds = new Set(model.items.filter((item) => item.childItemIds.length > 0).map((item) => item.itemId))
-	const leaves = outstanding.filter((item) => !containerIds.has(item.itemId))
-	// A container whose children are ALL disposed is itself an outstanding
-	// obligation the model must still settle.
-	const leavesWithUndisposedChildren = leaves.filter((item) => {
+	const effective = outstanding.filter((item) => {
+		if (item.childItemIds.length === 0) return true
 		const children = item.childItemIds.map((id) => byId.get(id)).filter((c) => c !== undefined)
-		return !children.every((child) => DISPOSED.has(child.state))
+		// A container whose children are ALL dispositioned is itself an
+		// outstanding obligation the model must still settle, so it is NOT
+		// excluded. A container whose children are still outstanding is
+		// accounted for BY those children — the same rule the continuation
+		// selector uses — so it is excluded while they remain undisposed.
+		return children.every((child) => DISPOSED.has(child.state))
 	})
-	const effective = leavesWithUndisposedChildren.length > 0 ? leavesWithUndisposedChildren : leaves
 	const allOutstandingBlocked = effective.length > 0 && effective.every((item) => item.state === "blocked")
 	const blockedPrerequisites = [...new Set(blocked.flatMap((item) => item.blockers))].sort()
 

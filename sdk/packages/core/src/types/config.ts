@@ -1,5 +1,6 @@
 import type { ModelInfo } from "@cline/llms";
 import type {
+	AgentCompletionGateDecision,
 	AgentConfig,
 	AgentHooks,
 	AgentMode,
@@ -333,7 +334,7 @@ export interface CoreSessionConfig
 	completionPolicy?: {
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | undefined> | string | undefined;
+		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
 	};
 	workspaceRoot?: string;
 	systemPrompt: string;

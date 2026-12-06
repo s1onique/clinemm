@@ -2649,15 +2649,45 @@ export class AgentRuntime {
 	 *
 	 * A gate that throws answers a conservative HOLD: an authority that cannot
 	 * answer must never authorize success.
+	 *
+	 * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — A
+	 * TERMINATING DECISION.
+	 *
+	 * The gate may answer `{ terminate: true, reason }`. The run then ends as a
+	 * TRUTHFUL TERMINATION (`status: "aborted"`) — NOT a completion, NOT a
+	 * user handoff, NOT an authorization to resume.
+	 *
+	 * THIS IS THE SEAM WHERE A COMPLETION IS ACTUALLY REJECTED, and it is the
+	 * ONLY seam where the rejection retains the model's final report: the
+	 * runtime records the assistant message (`recordAssistantMessage`) BEFORE
+	 * it consults this gate. A termination at a pre-dispatch seam would
+	 * destroy the report (the request is refused before the model speaks), and
+	 * a termination at the post-model `afterModel` seam would abort before the
+	 * message was recorded. Both were observed against the real runtime.
 	 */
 	private async getCompletionGateHold(): Promise<string | undefined> {
 		const gate = this.config.completionPolicy?.completionGate;
 		if (!gate) return undefined;
 		let hold: string | undefined;
+		let termination: { readonly terminate: true; readonly reason: string } | undefined;
 		try {
-			hold = await gate(this.config.sessionId?.trim() || undefined);
+			const decision = await gate(this.config.sessionId?.trim() || undefined);
+			// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): a
+			// TERMINATING decision is captured here and consumed BELOW, OUTSIDE
+			// this try/catch. Consuming it inside would let the catch convert
+			// the `ControlledStopError` into a conservative HOLD, which would
+			// re-prompt the model instead of terminating the run.
+			if (typeof decision === "object" && decision !== null && decision.terminate === true) {
+				termination = decision;
+			}
+			hold = typeof decision === "string" ? decision : undefined;
 		} catch (error) {
 			hold = `Completion authority could not be established (${error instanceof Error ? error.message : String(error)}); do not claim completion`;
+		}
+		// The TERMINATION is raised OUTSIDE the try/catch so the controlled stop
+		// is not swallowed and reclassified as a hold.
+		if (termination) {
+			this.applyStopControl({ stop: true, reason: termination.reason });
 		}
 		if (!hold) return undefined;
 		const trimmed = hold.trim();

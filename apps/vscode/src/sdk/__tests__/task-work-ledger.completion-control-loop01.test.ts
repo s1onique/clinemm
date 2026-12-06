@@ -290,7 +290,9 @@ async function drive(sessionId: string): Promise<Measurement> {
 		completionPolicy: {
 			completionGate: async (sid: string | undefined) => {
 				const hold = await taskWorkLedgerCompletionGate(sid)
-				if (hold) phase.gateHolds.push(hold)
+				// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): the
+				// gate may answer a TERMINATING decision; it is forwarded verbatim.
+				if (typeof hold === "string") phase.gateHolds.push(hold)
 				return hold
 			},
 		},

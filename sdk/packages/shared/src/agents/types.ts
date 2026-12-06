@@ -12,6 +12,7 @@
 
 import { z } from "zod";
 import type {
+	AgentCompletionGateDecision,
 	AgentRuntimeHooks,
 	AgentTool,
 	ProviderErrorClass,
@@ -1094,12 +1095,31 @@ export interface AgentConfig {
 		 * (a work ledger whose committed state may need to be re-read and
 		 * re-evaluated). `completionGuard` stays synchronous for existing
 		 * callers.
+		 *
+		 * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) —
+		 * A TERMINATING DECISION.
+		 *
+		 * The gate may also return a TERMINATING decision: `{ terminate: true,
+		 * reason }`. The runtime then ends the run as a TRUTHFUL TERMINATION
+		 * (`status: "aborted"`), NOT a completion — it never claims success,
+		 * never claims a user handoff and never authorizes a resume.
+		 *
+		 * This seam is the ONLY place where a completion can be REJECTED with
+		 * the model's final report already RETAINED in the transcript: the
+		 * runtime records the assistant message (`recordAssistantMessage`)
+		 * BEFORE it consults this gate. A termination decided at a pre-dispatch
+		 * seam would destroy that report, and a termination decided at the
+		 * post-model seam would abort before the message was recorded.
+		 *
+		 * The terminating decision is a REJECTION of the completion attempt,
+		 * so it is asked exactly once per completion decision, on the same
+		 * paths that ask for a hold.
 		 */
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | undefined> | string | undefined;
+		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
 	};
-	/**
+/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).
 	 *
 	 * The runtime-owned execution-stagnation recovery policy. When enabled,

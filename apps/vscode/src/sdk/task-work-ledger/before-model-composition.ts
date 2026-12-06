@@ -42,11 +42,6 @@
 import type { AgentBeforeModelContext, AgentRuntimeHooks } from "@cline/shared"
 import { Logger } from "@shared/services/Logger"
 import {
-	decideCompletionHoldDeadEnd,
-	observeCompletionHoldDeadEnd,
-	resolveCompletionHoldDeadEndPolicy,
-} from "./completion-hold-dead-end"
-import {
 	decideControlPlaneBound,
 	observeControlPlaneBoundExhaustion,
 	resolveControlPlaneBoundPolicy,
@@ -56,7 +51,6 @@ import {
 	awaitTaskWorkLedgerRoundCharge,
 	consumeTaskWorkLedgerSchedulingNotice,
 	taskWorkLedgerActiveObjectiveInstruction,
-	taskWorkLedgerCompletionHold,
 } from "./session-host"
 
 type ComposableHookBag = AgentRuntimeHooks & {
@@ -123,56 +117,30 @@ export function composeTaskWorkLedgerBeforeModel<T extends AgentRuntimeHooks | u
 					}
 				}
 
-				// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 (W2) — THE TRUTHFUL
-				// TERMINATION AT A COMPLETION-HOLD DEAD END.
+				// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) —
+				// THE DEAD-END TERMINATION MOVED OFF THIS SEAM.
 				//
-				// The completion hold is delivered as a runtime reminder and the
-				// loop CONTINUES. When EVERY outstanding obligation is BLOCKED,
-				// that re-prompt is a LOOP: the model has no authorized next
-				// action that could discharge a blocked obligation (its tool
-				// surface has no `unblock`, and an attestation can never answer a
-				// blocked obligation), so every iteration produces another
-				// truthful partial completion and another ACTUAL model
-				// invocation, forever.
+				// The dead-end termination used to be evaluated HERE, in
+				// `beforeModel`. The runtime invokes `beforeModel` BEFORE each
+				// model request, so the sequence was: the model reports the
+				// blocker, the runtime prepares the NEXT request, and this hook
+				// observes an all-blocked ledger and refuses the request. The
+				// refusal happened BEFORE the model's intended FINAL PARTIAL
+				// REPORT could be produced, so the run was terminated with no
+				// statement of what was done or what remained unresolved. The
+				// W1 witness proved this executably (`partialCompletionAttempts`
+				// was `0`).
 				//
-				// The repair reuses the EXISTING runtime control authority —
-				// `AgentBeforeModelResult.stop`, the same authority the
-				// control-plane bound above uses. The runtime turns it into a
-				// `ControlledStopError`, which is a TRUTHFUL TERMINATION:
-				// `status: "aborted"`, NOT a completion.
+				// The termination is now BOUND TO AN ACTUAL COMPLETION
+				// REJECTION at the `afterModel` seam — the post-model control
+				// seam the runtime already consults AFTER the assistant message
+				// has been created. There the partial report already exists and
+				// is retained by the aborted result.
 				//
-				// WHAT IT DOES NOT DO:
-				//   - it never completes, verifies, attests or withdraws anything;
-				//     the outstanding obligations REMAIN OUTSTANDING and BLOCKED;
-				//   - it never fabricates verification;
-				//   - it never claims "Your turn" or any user handoff;
-				//   - it never resumes a run or dispatches a successor;
-				//   - it never uses the completion report as a substitute for
-				//     terminating execution — it IS the termination.
+				// The `beforeModel` seam keeps the control-plane bound, which
+				// genuinely must be able to refuse a request BEFORE it is
+				// dispatched.
 				//
-				// CONSERVATION: an existing control result that already
-				// authorizes a stop is AUTHORITATIVE and is preserved verbatim,
-				// exactly as the control-plane bound does above.
-				//
-				// DEFAULT OFF, AND THE DEFAULT PATH IS BYTE-IDENTICAL: with the
-				// policy disabled this whole block is SKIPPED — no observation,
-				// no await, no decision and no request change.
-				if (resolveCompletionHoldDeadEndPolicy().enabled) {
-					await awaitTaskWorkLedgerRoundCharge(sessionId)
-					// The DEAD END is only established when the ledger really
-					// holds completion. A ledger that does NOT hold completion
-					// is not in a dead end — it is simply still working.
-					const hold = await taskWorkLedgerCompletionHold(sessionId)
-					const decision = decideCompletionHoldDeadEnd({
-						hold,
-						deadEnd: observeCompletionHoldDeadEnd(sessionId),
-					})
-					if (decision.terminate) {
-						Logger.log(`[TWL] completion hold dead end: terminating the run truthfully (${decision.reason})`)
-						if (control?.stop === true) return control
-						return { ...control, stop: true, reason: decision.reason }
-					}
-				}
 				// The notice describes an OWNERSHIP TRANSITION (at most once per
 				// committed transition). The ACTIVE OBJECTIVE instruction states
 				// what the model is executing for EVERY ordinary round. Both are

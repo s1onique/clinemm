@@ -44,7 +44,52 @@
  * switches exactly, so an isolated experiment needs no user-settings surface.
  */
 
-import { observeTaskWorkLedgerCompletionHoldDeadEnd } from "./session-host"
+/**
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — THE ACTUAL
+ * COMPLETION REJECTION.
+ *
+ * THE DEFECT THIS CORRECTION REPAIRS
+ * ---------------------------------
+ * The dead-end termination was evaluated in the `beforeModel` hook. The runtime
+ * invokes `beforeModel` BEFORE each model request, so the sequence was:
+ *
+ *   1. the model calls `report_blocker` (a tool call turn);
+ *   2. the runtime prepares the NEXT model request;
+ *   3. `beforeModel` observes an all-blocked ledger and returns `stop: true`;
+ *   4. the runtime throws `ControlledStopError` — the model's intended FINAL
+ *      PARTIAL REPORT IS NEVER PRODUCED.
+ *
+ * The W1 witness proved this executably: `partialCompletionAttempts` was `0`.
+ * The operator received a bare termination with no statement of what was done
+ * and what remained unresolved.
+ *
+ * THE CORRECTION
+ * --------------
+ * The termination is BOUND TO AN ACTUAL COMPLETION REJECTION. The runtime
+ * already has a post-model control seam — `afterModel` — which fires AFTER the
+ * assistant message has been created (agent-runtime.ts:7417) and which returns
+ * the SAME `AgentStopControl` authority the runtime already consumes through
+ * `applyStopControl`. The assistant message is already in the runtime's
+ * transcript at that point, so a termination there RETAINS the partial report:
+ * the aborted result carries `outputText` and `messages` with the truthful
+ * partial outcome.
+ *
+ * The `beforeModel` seam is used ONLY for the bound that must be able to refuse
+ * a request BEFORE it is dispatched (the control-plane bound). The dead-end
+ * termination must NOT live there, because a refusal before dispatch is
+ * exactly what destroys the final partial report.
+ *
+ * WHAT IT STILL DOES NOT DO
+ * -------------------------
+ *   - it never completes, verifies, attests or withdraws anything;
+ *   - it never fabricates verification;
+ *   - it never claims "Your turn" or any user handoff;
+ *   - it never resumes a run or dispatches a successor;
+ *   - it adds NO durable counter, recorder, scheduler or supervisor: the
+ *     decision is a pure function of the committed ledger state.
+ */
+
+import { observeTaskWorkLedgerCompletionHoldDeadEnd, taskWorkLedgerCompletionHold } from "./session-host"
 
 /**
  * The stable prefix of the stop reason this module produces.
@@ -145,4 +190,74 @@ export function observeCompletionHoldDeadEnd(sessionId: string | undefined) {
 		// An unreadable ledger is NOT an established dead end.
 		return null
 	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — THE
+ * TERMINATION DECISION AT THE COMPLETION-REJECTION POINT.
+ *
+ * The runtime consults the completion gate at the EXACT moment it decides
+ * whether the run may complete. By that point the assistant message has
+ * already been recorded in the runtime transcript, so a termination decided
+ * here RETAINS the model's final partial report.
+ *
+ * Returns `undefined` when the run must CONTINUE — the ordinary case, and the
+ * case where the policy is disabled, the ledger does not hold completion, or
+ * the dead end is not established.
+ */
+export async function decideCompletionHoldDeadEndTermination(
+	sessionId: string | undefined,
+): Promise<{ readonly terminate: true; readonly reason: string } | undefined> {
+	if (!resolveCompletionHoldDeadEndPolicy().enabled) return undefined
+	try {
+		// The DEAD END is only established when the ledger really holds
+		// completion — an ACTUAL completion rejection is in question. A ledger
+		// that does NOT hold completion is not in a dead end: it is simply
+		// still working.
+		const hold = await taskWorkLedgerCompletionHold(sessionId)
+		const decision = decideCompletionHoldDeadEnd({
+			hold,
+			deadEnd: observeCompletionHoldDeadEnd(sessionId),
+		})
+		if (!decision.terminate) return undefined
+		return { terminate: true, reason: decision.reason }
+	} catch {
+		// An unreadable ledger is NOT an established dead end.
+		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1) — THE SEAM
+ * MATRIX.
+ *
+ * The termination must be bound to an ACTUAL COMPLETION REJECTION while the
+ * model's FINAL PARTIAL REPORT survives. Every candidate seam was observed
+ * against the REAL runtime:
+ *
+ *   - `beforeModel` — fires on EVERY turn, but BEFORE dispatch. A refusal
+ *     there means the model's final partial report is NEVER PRODUCED
+ *     (`partialCompletionAttempts` was `0`).
+ *   - `afterModel` — fires after the model produced its message, but BEFORE
+ *     `recordAssistantMessage` pushes it into the transcript
+ *     (agent-runtime.ts:7417 versus :4857 -> :6455). The report is produced
+ *     but the aborted result carries an EMPTY transcript.
+ *   - `beforeTool` — fires AFTER `recordAssistantMessage`, so the message IS
+ *     retained, but it is only consulted when the model issues a tool call,
+ *     and the final partial turn is TEXT-ONLY. A runtime logger sink
+ *     captured the run exhausting `maxIterations` with the dead end never
+ *     observed.
+ *   - the runtime's COMPLETION GATE — consulted at the EXACT moment the
+ *     runtime decides whether the run may complete (agent-runtime.ts:5004 and
+ *     :5123), which is AFTER the assistant message was recorded. It is the
+ *     only seam that is BOTH reached on a text-only final turn AND reached
+ *     with the partial report retained.
+ *
+ * The termination therefore travels through the completion gate's own return
+ * value as a TERMINATING decision, consumed by the runtime at that rejection
+ * point.
+ */
+export interface TWLCompletionHoldDeadEndTermination {
+	readonly terminate: true
+	readonly reason: string
 }

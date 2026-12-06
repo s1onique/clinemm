@@ -1053,6 +1053,25 @@ export interface AgentStopControl {
 	reason?: string;
 }
 
+/**
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1).
+ *
+ * A TERMINATING completion-gate decision.
+ *
+ * `terminate: true` ends the run as a truthful termination
+ * (`status: "aborted"`). It is NOT a completion, NOT a user handoff and
+ * NOT an authorization to resume.
+ *
+ * It lives HERE — next to `AgentStopControl` — because the completion gate is
+ * part of `AgentRuntimeConfig` in this module, and `agents/types.ts` imports
+ * FROM this module. Defining it here keeps the dependency one-directional.
+ */
+export interface AgentCompletionGateDecision {
+	readonly terminate: true;
+	/** The operator-visible reason for the termination. */
+	readonly reason: string;
+}
+
 export interface AgentRunStartResult {
 	stop?: boolean;
 	reason?: string;
@@ -1332,7 +1351,7 @@ export interface AgentRuntimeConfig {
 		 */
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | undefined> | string | undefined;
+		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
 	};
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).

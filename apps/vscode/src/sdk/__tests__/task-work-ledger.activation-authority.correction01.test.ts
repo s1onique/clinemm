@@ -173,7 +173,7 @@ interface ActivationRecord {
 	attached: boolean
 	completionPolicy?: string
 	/** TWL completion requirement still held after the boundary (undefined = none). */
-	completionHold?: string
+	completionHold?: string | { readonly terminate: true; readonly reason: string }
 	/** A durable ledger file exists for the session. */
 	durableLedger: boolean
 }
@@ -234,7 +234,11 @@ function recordBuild(
 
 function finalize(
 	record: ActivationRecord,
-	outcome: { attached: boolean; completionPolicy?: string; completionHold?: string },
+	outcome: {
+		attached: boolean
+		completionPolicy?: string
+		completionHold?: string | { readonly terminate: true; readonly reason: string }
+	},
 ): ActivationRecord {
 	const sessionId = record.sessionId
 	return {

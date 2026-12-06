@@ -1823,7 +1823,17 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 		// keep the incumbent completion semantics unchanged. It can only HOLD
 		// completion — the kernel's `authorize_parent_completion` is what lets
 		// the incumbent decision proceed.
-		completionPolicy: { completionGate: taskWorkLedgerCompletionGate },
+		completionPolicy: {
+			completionGate: async (sessionId?: string) => {
+				const decision = await taskWorkLedgerCompletionGate(sessionId)
+				// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1):
+				// the gate may answer a TERMINATING decision. It is forwarded
+				// verbatim so the runtime consumes it at its own completion
+				// rejection point (where the model's final report is already
+				// retained in the transcript).
+				return decision
+			},
+		},
 		...(useAutoCondense
 			? {
 					compaction: {
