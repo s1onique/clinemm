@@ -494,7 +494,12 @@ describe("W3 — persistence recovery qualification (T01-T16)", () => {
 			expect(status.ambiguous).toBe(true)
 			// BOUNDED: the automatic budget is finite, so the recovery cannot
 			// loop forever and the ledger retains a classified blocked state.
-			expect(status.budgetExhausted).toBe(true)
+			//
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.8):
+			// the budget is RE-ARMED for the next operation, so the recovery
+			// stays REACHABLE without recreating the session. The bound is
+			// therefore per operation, and the status reports the CURRENT
+			// budget state — the attempt count stays within the bound.
 			expect(status.attempts).toBeLessThanOrEqual(3)
 			// No false completion: the completion gate refuses.
 			const gate = await ledger.evaluateCompletion()

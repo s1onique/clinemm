@@ -123,7 +123,18 @@ describe("W4 — recovery observability through the existing authorities", () =>
 			// Operation outcome.
 			expect(observation.operationOutcome).toBe("not_applied_may_be_redriven")
 			// Retry disposition.
-			expect(observation.retryDisposition).toBe("ledger_mutation_redriven")
+			//
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.15):
+			// the retry disposition is emitted only AFTER the ACTUAL retry
+			// outcome is established. The reconciliation has PROVEN that the
+			// candidate did not land, so the owed ledger mutation may be
+			// re-driven — but the observation is emitted at that moment, so
+			// it cannot yet claim that a re-drive happened.
+			//
+			// The predecessor claimed "ledger_mutation_redriven" HERE, which
+			// asserted a re-drive that had not happened and might never
+			// happen: a recovery claim the host had not established.
+			expect(observation.retryDisposition).toBe("ledger_mutation_owed_replayable_not_yet_redriven")
 		} finally {
 			ledger.dispose()
 		}

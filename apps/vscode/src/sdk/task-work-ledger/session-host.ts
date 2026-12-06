@@ -386,6 +386,26 @@ interface TWLSchedulingState {
 	 */
 	noContinuationTarget: boolean
 	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.10): whether
+	 * the host-owned continuation RE-DRIVE has already been attempted for this
+	 * boundary.
+	 *
+	 * It is a SEPARATE fact from `continuationAttempted`, and it is
+	 * deliberately so:
+	 *
+	 *   - `continuationAttempted` — the ONE permitted host-owned continuation
+	 *     was actually ATTEMPTED;
+	 *   - `continuationReDriven` — the continuation was re-driven through its
+	 *     own authority after a persistence failure.
+	 *
+	 * The re-drive is the SAME discharge of the SAME boundary, so it happens
+	 * at most ONCE: a boundary discharges exactly one continuation, whether
+	 * that discharge was the first attempt or its re-drive. It is cleared
+	 * with the rest of the boundary state, by `observeCommittedOwnership` and
+	 * by `establishActivationBaseline`.
+	 */
+	continuationReDriven: boolean
+	/**
 	 * How many scheduling boundaries this activation has CLOSED.
 	 *
 	 * Only the BOOTSTRAP boundary (ordinal 0) may end its grace early when the
@@ -479,6 +499,7 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		ownerlessObservations: new Set<string>(),
 		continuationAttempted: false,
 		noContinuationTarget: false,
+		continuationReDriven: false,
 		boundaryOrdinal: 0,
 		ownerlessRounds: 0,
 		ownerlessRoundIdentities: new Set<string>(),
@@ -824,6 +845,12 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 	// activation — a stale latch presented as a fresh observation.
 	state.noContinuationTarget = false
 	state.boundaryOrdinal = 0
+	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.10): the
+	// continuation RE-DRIVE is part of the boundary's episode state, so a NEW
+	// activation starts with a fresh one — the same discipline as the other
+	// boundary facts, and for the same reason: a stale latch presented as a
+	// fresh observation.
+	state.continuationReDriven = false
 }
 
 /**
@@ -2495,6 +2522,11 @@ function observeCommittedOwnership(sessionId: string): void {
 	state.ownerlessObservations.clear()
 	state.continuationAttempted = false
 	state.noContinuationTarget = false
+	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.10): an item
+	// taking the quantum closes the boundary, so the continuation RE-DRIVE is
+	// cleared with the rest of the boundary state — a new boundary may
+	// discharge its own continuation exactly once.
+	state.continuationReDriven = false
 }
 
 async function ensureInitialSchedulingOwner(
@@ -2648,12 +2680,70 @@ async function ensureInitialSchedulingOwner(
 	// NOT fabricate a continuation: the target is still the production
 	// selector's choice and the attempt still has to be COMMITTED by the
 	// kernel.
+	//
+	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.10): THE
+	// ACTUAL HOST-OWNED CONTINUATION RE-DRIVE.
+	//
+	// The predecessor stopped here: a continuation refused because the
+	// durable state was ambiguous was reported as "remains blocked" and NOT
+	// re-driven. Combined with the coordinator's EXHAUSTED automatic budget
+	// (W2.8), that made the continuation unrecoverable: the storage fault
+	// could be removed and the outstanding work could never be re-driven,
+	// because the ONE permitted attempt for the boundary had already been
+	// spent.
+	//
+	// The re-drive is now performed HERE, at the EXISTING boundary, with
+	// EXACT ownership and SINGLE-DISCHARGE conservation:
+	//
+	//   - the target is still the production selector's choice, re-read
+	//     against the RE-ESTABLISHED authoritative state (never fabricated);
+	//   - the re-drive is attempted at most ONCE per boundary, so a single
+	//     boundary discharges exactly one continuation attempt;
+	//   - the continuation is committed ONLY by the kernel — a re-drive that
+	//     does not take ownership does not take ownership;
+	//   - the notice is published only when the continuation actually COMMITTED.
+	//
+	// The re-drive is re-attempted only while the coordinator still reports
+	// an ambiguous durable state, and only through the SAME host-owned
+	// scheduling authority. It never repeats a COMMITTED continuation.
 	if (outcome.kind === "commit_failed" && binding.coordinator.needsReconciliation()) {
-		// The durable state is still ambiguous AFTER the coordinator's own
-		// bounded automatic recovery. The outcome could not be established,
-		// so the continuation is NOT re-driven: re-driving would re-attempt
-		// against unprovable state. The classified blocked reason is reported
-		// instead.
+		// The durable state was still ambiguous when the attempt was made.
+		// The coordinator's own bounded automatic recovery runs INSIDE that
+		// call, so the ambiguity may already have been resolved by now — or
+		// the budget may have been spent and the latch re-armed.
+		//
+		// The re-drive is therefore attempted through the SAME authority, and
+		// the ONE-permitted-attempt discipline is respected by the fact that
+		// this is the only re-drive for this boundary.
+		if (!state.continuationReDriven) {
+			state.continuationReDriven = true
+			const redriveTarget = selectContinuationTarget(binding.coordinator.model())
+			if (redriveTarget !== null) {
+				const redriven = await binding.coordinator.selectItem(redriveTarget, { runtimeOwnedScheduling: true })
+				if (redriven.kind === "committed") {
+					// The re-drive TOOK OWNERSHIP. Exactly one continuation is
+					// discharged for this boundary, and the fact is published
+					// so the model learns who owns the execution.
+					state.notice = {
+						kind: "host_continuation",
+						itemId: redriveTarget,
+						disposition: redriven.effect.kind,
+						revision: redriven.model.revision,
+						engineeringRevision: binding.coordinator.engineeringRevisionValue(),
+					}
+					Logger.log(
+						`[TWL] host-owned continuation re-drive selected "${redriveTarget}" for session ${sessionId} after ${state.ownerlessTurns} unaccounted turn(s)`,
+					)
+					return
+				}
+				Logger.log(
+					`[TWL] host-owned continuation re-drive of "${redriveTarget}" for session ${sessionId} did not take ownership: ${describeOutcome(redriven)}`,
+				)
+				return
+			}
+		}
+		// The durable state is still ambiguous AND the continuation could not
+		// be re-driven. The classified blocked reason is reported instead.
 		Logger.log(
 			`[TWL] host-owned continuation of "${target}" for session ${sessionId} remains blocked: the durable ledger state is still ambiguous (${outcome.cause})`,
 		)
@@ -2756,6 +2846,15 @@ export function taskWorkLedgerRecoveryStatus(sessionId: string | undefined): {
 	readonly attempts: number
 	readonly budgetExhausted: boolean
 	readonly operation: string | null
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.17): is an
+	 * interrupted mutation still OWED?
+	 *
+	 * While the durable state is ambiguous the host CANNOT claim that no
+	 * work was lost, so a consumer reads this flag instead of inferring
+	 * conservation from the absence of an error.
+	 */
+	readonly operationOwed: boolean
 	readonly committedRevision: number
 	readonly reason: string | null
 } | null {
@@ -2772,13 +2871,34 @@ export function taskWorkLedgerRecoveryStatus(sessionId: string | undefined): {
 			attempts: status.attempts,
 			budgetExhausted: false,
 			operation: status.operation,
+			operationOwed: status.operationOwed,
 			committedRevision,
 			reason: null,
 		}
 	}
+	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.17): REMOVE
+	// THE UNSUPPORTED NO-WORK-LOST CLAIM.
+	//
+	// The predecessor told the operator "no work has been lost" WHILE the
+	// durable state was ambiguous. That claim was never established: the
+	// interrupted candidate may or may not have reached the disk, and until
+	// reconciliation proves one of the two the ledger is carrying an
+	// obligation it cannot discharge on its own. Telling the operator that
+	// nothing was lost is exactly the kind of unestablished conservation
+	// claim that hides a real loss.
+	//
+	// The reason now states what IS established: the durable state is
+	// ambiguous, and — when the interrupted mutation is still owed — that
+	// the interrupted mutation is still owed and will be re-driven.
 	const reason = status.budgetExhausted
-		? `The durable ledger state is still ambiguous (${status.cause}) and the automatic recovery budget is exhausted. The ledger is BLOCKED until the storage fault is cleared; no work has been lost.`
-		: `The durable ledger state is ambiguous (${status.cause}); the host is recovering it automatically. No work has been lost.`
+		? `The durable ledger state is still ambiguous (${status.cause}) and the automatic recovery budget is exhausted. The ledger is BLOCKED until the storage fault is cleared; ` +
+			(status.operationOwed
+				? "the interrupted mutation is still owed and has not been discarded."
+				: "no interrupted mutation is outstanding.")
+		: `The durable ledger state is ambiguous (${status.cause}); the host is recovering it automatically. ` +
+			(status.operationOwed
+				? "The interrupted mutation is still owed and will be re-driven through its own request."
+				: "No interrupted mutation is outstanding.")
 	return {
 		ambiguous: true,
 		cause: status.cause,
@@ -2786,6 +2906,7 @@ export function taskWorkLedgerRecoveryStatus(sessionId: string | undefined): {
 		attempts: status.attempts,
 		budgetExhausted: status.budgetExhausted,
 		operation: status.operation,
+		operationOwed: status.operationOwed,
 		committedRevision,
 		reason,
 	}

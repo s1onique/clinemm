@@ -160,6 +160,109 @@ export type TWLOpOutcome =
 export type TWLAmbiguousOutcome = "applied" | "not_applied" | "unresolved"
 
 /**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.1/W2.2): the
+ * IDENTITY of an interrupted ledger mutation.
+ *
+ * The predecessor recorded only the operation's TAG (`select_item`,
+ * `record_round`, ...). A tag is the operation KIND, not the request
+ * identity: two genuinely distinct requests share a tag, so a tag can
+ * neither identify the interrupted request nor distinguish it from an
+ * incoming one. The identity is therefore composed of the parts that
+ * actually identify the request:
+ *
+ *   - `tag`      — the operation kind;
+ *   - `arguments`— the operation's own payload, canonicalized, so the
+ *                  interrupted request can be RE-DRIVEN and not merely
+ *                  recognized;
+ *   - `key`      — a stable digest of the two, which is what an incoming
+ *                  operation is compared against.
+ *
+ * `key` is a DIGEST, not a claim of authority: it says "these two requests
+ * are the same request", never "this request may be executed".
+ */
+export interface TWLInterruptedOperation {
+	/** The operation kind ("select_item", "consume_verification", ...). */
+	readonly tag: string
+	/** The operation's payload, canonicalized for exact comparison. */
+	readonly arguments: Readonly<Record<string, unknown>>
+	/** A stable digest of the tag and the arguments. */
+	readonly key: string
+}
+
+/**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.2): the
+ * CANONICAL identity of an operation, computed the same way for an
+ * interrupted operation and for an incoming one.
+ *
+ * Two requests are the SAME request iff their tag AND their payload agree.
+ * Comparing the tag alone is what allowed a distinct operation to be
+ * mistaken for the interrupted one — and, worse, allowed a distinct
+ * operation to be silently consumed by it.
+ */
+export function operationIdentityKey(operation: Record<string, unknown>): string {
+	// The tag is the operation KIND and it IS part of the request's identity:
+	// a `select_item` and a `record_round` are different requests even when
+	// their payloads happen to agree. It is therefore carried explicitly,
+	// while the payload excludes it (and `expectRevision`) so the two sides
+	// of the comparison are computed identically.
+	return JSON.stringify({
+		tag: operation.tag,
+		arguments: canonicalizeForIdentity(operationIdentityArguments(operation)),
+	})
+}
+/**
+ * Canonicalize an operation's payload for EXACT comparison.
+ *
+ * Keys are sorted recursively so that two payloads that differ only in key
+ * order are the same payload. Values are otherwise compared structurally.
+ */
+export function canonicalizeForIdentity(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map((entry) => canonicalizeForIdentity(entry))
+	if (value !== null && typeof value === "object") {
+		const source = value as Record<string, unknown>
+		const result: Record<string, unknown> = {}
+		for (const key of Object.keys(source).sort()) {
+			result[key] = canonicalizeForIdentity(source[key])
+		}
+		return result
+	}
+	return value
+}
+
+/**
+ * The operation's PAYLOAD, without the fields that are not part of the
+ * request's identity.
+ *
+ * `expectRevision` is excluded: it is the revision the caller observed, not
+ * something the request asked for, and the re-drive necessarily runs against
+ * a NEW revision. The `tag` is excluded too — it is carried separately as
+ * the operation's kind.
+ */
+export function operationIdentityArguments(operation: Record<string, unknown>): Readonly<Record<string, unknown>> {
+	const result: Record<string, unknown> = {}
+	for (const key of Object.keys(operation)) {
+		if (key === "expectRevision" || key === "tag") continue
+		result[key] = operation[key]
+	}
+	return result
+}
+
+/**
+ * The EXACT interrupted operation's payload and identity.
+ *
+ * It is in-memory and non-durable on purpose (the same discipline as
+ * `lastObservation`): it is feedback about an interrupted attempt, never an
+ * alternative record of committed state. It exists so the interrupted
+ * mutation is not silently discarded — the owed request survives the
+ * reconciliation that proves it did not land.
+ */
+export interface TWLInterruptedOperationRecord {
+	readonly tag: string
+	readonly arguments: Readonly<Record<string, unknown>>
+	readonly key: string
+}
+
+/**
  * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the RECOVERY OBSERVATION.
  *
  * It is what the coordinator reports once a recovery outcome has been

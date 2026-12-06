@@ -146,6 +146,34 @@ export default defineConfig({
 			// reverted production tree (see the file's header for the exact commands).
 			// Same disposition as the TCRR01 red-only witness above.
 			"src/sdk/__tests__/task-work-ledger.assurance-admission-intent01.ablation.red-only.test.ts",
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W1/W3): the
+			// RED-ONLY witnesses for R1..R5.
+			//
+			// These files ASSERT the defects the correction closes: a distinct
+			// incoming operation silently consumed by the interrupted one (R1),
+			// an owed interrupted mutation silently discarded or misidentified
+			// (R2), a terminal ambiguity latch after the automatic recovery
+			// budget is exhausted (R3), a host-owned continuation that is never
+			// actually re-driven (R4), and an external side effect replayed to
+			// reconstruct a missing ledger receipt (R5).
+			//
+			// Each file is EXPECTED TO PASS against the UNMODIFIED ENTRY_HEAD
+			// production code and EXPECTED TO FAIL once the correction is
+			// applied, because the correction closes the very defects they
+			// assert. They are therefore NOT part of the post-correction GREEN
+			// gate; they are retained as the executable RED witnesses and are
+			// run explicitly against a reverted production tree (see each
+			// file's header for the exact command).
+			//
+			// The GREEN counterpart is the strengthened
+			// `task-work-ledger.persistence-recovery01.w3-witnesses.twlpr01.test.ts`
+			// suite plus the five correction witnesses themselves, which assert
+			// the CORRECTED behaviour.
+			"src/sdk/__tests__/task-work-ledger.persistence-recovery01.correction01.r1.twlprc01.test.ts",
+			"src/sdk/__tests__/task-work-ledger.persistence-recovery01.correction01.r2.twlprc01.test.ts",
+			"src/sdk/__tests__/task-work-ledger.persistence-recovery01.correction01.r3.twlprc01.test.ts",
+			"src/sdk/__tests__/task-work-ledger.persistence-recovery01.correction01.r4.twlprc01.test.ts",
+			"src/sdk/__tests__/task-work-ledger.persistence-recovery01.correction01.r5.twlprc01.test.ts",
 			// ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01 BOUNDED CORRECTION:
 			// real LocalRuntimeHost + real PendingPromptsController +
 			// real drain + real runTurn re-entry for the queue-mechanics
