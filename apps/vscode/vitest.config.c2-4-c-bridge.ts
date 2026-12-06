@@ -161,6 +161,24 @@ export default defineConfig({
 			// scripted. Requires the bridge aliases above (LocalRuntimeHost /
 			// SessionRuntime / FileSessionService).
 			"src/sdk/__tests__/twl-production-lifecycle.final-closure01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W0):
+			// the MISSING PRODUCTION WITNESS. Drives the REAL `AgentRuntime`
+			// against the REAL production `beforeModel` composition
+			// (composeTaskWorkLedgerBeforeModel), the REAL TWL binding (durable
+			// sidecar + coordinator + compiled Elm kernel), the REAL model-callable
+			// TWL tool and the REAL operator-input authority
+			// (`LocalRuntimeHost.pendingPrompts` / `PendingPromptsController`).
+			// It lives here because it imports the REAL `LocalRuntimeHost` and
+			// `FileSessionService` from `@cline-internal/core/...`, bypassing the
+			// base config's `@cline/core` stub alias and the `@cline/core` bundle
+			// minifier name-collision.
+			"src/sdk/__tests__/twl-external-decision-quiescence-operator-continuation.twlq01-c1.w0-witness.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W3):
+			// the DECISIVE QUALIFICATION -- the minimum executable journey and the
+			// required A-H contrasts against the CORRECTED predicate. Real
+			// AgentRuntime + real host composition + real TWL + real operator-input
+			// authority; bridge-only for the same @cline-internal/core alias reason.
+			"src/sdk/__tests__/twl-external-decision-quiescence-qualification.twlq01-c1.w3.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-R2-TWL-FINAL-PRODUCTION-CLOSURE-01-AMENDMENT-01 (W1): the
 			// CONNECTED production lifecycle witness. ONE durable task crosses
 			// start -> artifact -> decompose -> quantum -> scheduling -> compaction

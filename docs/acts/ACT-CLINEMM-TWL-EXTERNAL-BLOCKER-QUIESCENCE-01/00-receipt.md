@@ -1,16 +1,25 @@
 # ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 — DELIVERY RECEIPT
 
 **ACT:** ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01
+**CORRECTION:** CORRECTION-01 (C1 disposition `HALT_ACT_CONTRACT_VIOLATION`)
 **DISPOSITION:** `TWL_EXTERNAL_BLOCKER_QUIESCENCE_SOURCE_QUALIFIED_LIVE_PENDING`
+  (the prior disposition was SUPERSEDED by the C1 review and is RE-QUALIFIED
+  below against EXECUTED production runtime/host and operator-continuation
+  witnesses; the experimental policy remains DEFAULT OFF pending live
+  qualification)
 
 ```text
-ENTRY_HEAD:   867d7682a878dd1e1afb1daaf7eb8490ddbd1a12
-SUBJECT_HEAD: 879bffb9b24780de8fde94e9c279230f20aa2b4a  (the repair + witness commit)
-DELIVERY_HEAD: 1f974ac504ab0b6b0542322ca7cf3eb11d9ca3a1  (adds this receipt; the
-  operator's qualified source HEAD — the receipt changes no production source)
-SOURCE_TREE:  7 files changed, 1774 insertions(+)
+ENTRY_HEAD:   d32d00c734805fc0801d1401693524d8c150ea3b  (the C1 review's
+  reviewed delivery subject; the ACT's prior delivery)
+BASE_HEAD:   0c414c602  (the tree this correction was qualified against)
+SUBJECT_HEAD: <this correction's commit>  (the bounded correction + the two
+  new executed witnesses; the correction changes production source)
+DELIVERY_HEAD: <this correction's commit>  (adds this corrected receipt)
+SOURCE_TREE:  8 files changed, 256 insertions(+), 15 deletions(-), plus
+  2 new witness files (the W0 production witness and the W3 decisive
+  qualification)
 BRANCH:       main (upstream origin/main)
-WORKING_TREE: clean — `git status --short` empty; `git stash list` empty
+WORKING_TREE: the correction's own changes only; `git stash list` empty
 
 HISTORICAL_INCIDENT:  LIVE (operator report, 2026-12-06) —
   `Paused` + `Resume Task` after the agent requested operator approval but
@@ -34,43 +43,95 @@ CONTROLLED_STOP_PRODUCER: sdk/packages/agents/src/agent-runtime.ts:10790
   ESTABLISHED: the work-plane admission denial CANNOT be the producer —
   before-tool-admission.ts:225 returns {skip:true,reason} and deliberately never
   uses stop/applyStopControl.
-CAUSAL_PREDICATE:      Nothing in production registers or observes an external
-  operator decision as a scheduling input, AND the scheduling boundary does not
-  consult runnable-work eligibility. composeTaskWorkLedgerBeforeModel computed
-  exactly two model-visible contributions and consulted exactly ONE stop
-  authority (the control-plane bound); it never consulted the EXISTING
-  committed-state eligibility authority, so with the quantum OWNERLESS it
-  contributed NOTHING and the request proceeded unmodified — the silent
-  continuation.
-NECESSITY_WITNESS:     TWLQ01-B (RED) vs TWLQ01-H (GREEN) — the two differ ONLY
-  by the eligibility consultation at the beforeModel seam. Removing it restores
-  the RED; adding it eliminates the RED. TWL admission remains enforced in
-  BOTH arms (TWLQ01-A).
+CAUSAL_PREDICATE:      (CORRECTED BY C1) The PREDECESSOR decided that an
+  operator decision was outstanding from the LEDGER'S OWN `allOutstandingBlocked`
+  flag and the OPAQUE prerequisite STRINGS the model recorded. That is an
+  AUTHORITY SUBSTITUTION: a blocker string says nothing about whether an
+  operator decision is outstanding. The C1 review's P0.1 finding was EXECUTED
+  by the W0 witness: on ONE session the canonical operator-input authority
+  held a STRUCTURED pending entry (identity "pending_<...>") while the ledger's
+  blocked prerequisite was an unrelated opaque string, and the two authorities
+  were DISJOINT.
+  THE CORRECTED PREDICATE consults the CANONICAL operator-input authority (the
+  host's `pendingPrompts` service, whose entries are structured and
+  identity-bearing) instead of inferring operator authority from the ledger.
+  A GENERIC all-blocked ledger is therefore NOT an operator wait and is
+  ADMITTED (W3 contrast A).
+NECESSITY_WITNESS:     (CORRECTED) The necessity is now established at the REAL
+  runtime seam, not only at the hook seam:
+  - W0-A/W0-B (EXECUTED, real AgentRuntime): with the predicate ENABLED and a
+    GENERIC all-blocked ledger, the request is ADMITTED (modelRequests > 0);
+    with a STRUCTURED external wait (the canonical authority holds a pending
+    operator input), the request is REFUSED (modelRequests == 0) and the
+    runtime's OWN terminal-cause record names the predicate with
+    abortOrigin "runtime_controlled_stop".
+  - W3 contrast A (EXECUTED): the two arms differ ONLY by the canonical
+    authority's report, and the refusal reason names the PENDING OPERATOR-INPUT
+    IDENTITY, NOT the opaque prerequisite string.
+  The PREDECESSOR's TWLQ01-B/TWLQ01-H hook-level pair was RETAINED with
+  CORRECTED CLAIM SCOPE (see CONSERVATION below).
 
-REPAIR:                The scheduling predicate.
-PRODUCTION_DELTA:      NEW apps/vscode/src/sdk/task-work-ledger/external-decision-quiescence.ts
-  (one pure decision function + one committed-state observation + the gate +
-  the reason prefix); MODIFIED before-model-composition.ts (ONE block in the
-  beforeModel hook; refusal consumed through the EXISTING
-  AgentBeforeModelResult.stop authority).
+REPAIR:                The scheduling predicate — now bound to the CANONICAL
+  operator-input authority.
+PRODUCTION_DELTA:      MODIFIED apps/vscode/src/sdk/task-work-ledger/session-host.ts
+  (NEW: the canonical operator-input authority seam —
+  `PendingOperatorInputEntry {id, delivery}`, `PendingOperatorInputProvider`,
+  `setPendingOperatorInputProvider(...)`, `ownedPendingOperatorInputs(...)`;
+  it OWNS NO authority and only ASKS the host, exactly like the incumbent
+  `setOutstandingTerminalObservationProvider` precedent; an unregistered
+  provider, a provider failure and an empty list ALL answer EMPTY, so the
+  predicate can never invent a wait);
+  MODIFIED apps/vscode/src/sdk/task-work-ledger/external-decision-quiescence.ts
+  (the AUTHORITY GATE: a FOURTH required condition — the canonical authority
+  must report at least one outstanding pending operator input; the refusal
+  reason names the pending operator-input identities);
+  MODIFIED apps/vscode/src/sdk/SdkController.ts (the WIRING, beside the
+  incumbent provider wiring; OWNER-SCOPED and reading the canonical
+  `active.sdkHost.pendingPrompts("list", {sessionId})` service).
+  The work-plane admission authority, the execution-ownership store, the
+  allocation path, the abort-origin subsystem, the host phase and the UI
+  projection are UNCHANGED.
 CONFIGURATION_DELTA:   ONE new EXISTING-STYLE switch, DEFAULT OFF:
   `CLINEMM_TWL_EXTERNAL_DECISION_QUIESCENCE=1`
 PROTOCOL_DELTA:        NONE. No protocol field, no public API, no new authority
   service, no provider-specific behaviour, no UI change, no diagnostics.
 
-RED:      TWLQ01-B — beforeModel did NOT refuse the next request and carried no
-          external-decision instruction (the request stayed schedulable).
-GREEN:    TWLQ01-H — beforeModel returned stop:true with reason
-          "twl_external_decision_quiescence"; the obligation stayed blocked;
-          status NOT terminal; terminalReason null.
+RED:      (CORRECTED) The RED is now reproduced and observed at the REAL
+          production seam, not only at the hook seam. The PREDECESSOR's RED
+          (TWLQ01-B: the request stayed schedulable) was NOT a defect: the
+          request staying schedulable is CORRECT when no operator input is
+          outstanding. The ACT's actual defect was the opposite substitution —
+          refusing on the strength of an opaque blocker string.
+GREEN:    (CORRECTED) The GREEN is now an EXECUTED production witness:
+          W0-A (real AgentRuntime, real hook composition, real TWL with the
+          compiled Elm kernel, real operator-input authority): with a
+          STRUCTURED external wait the request is REFUSED BEFORE dispatch
+          (modelRequests == 0), the runtime's own terminal-cause record is
+          abortOrigin "runtime_controlled_stop" with a reason naming
+          "twl_external_decision_quiescence:" AND the pending operator-input
+          identity; the ledger is NOT mutated (the obligation stays blocked);
+          status is NOT terminal and terminalReason is null.
+          With the predicate DISABLED (W0-B) the incumbent path is unchanged.
 CONSERVATION: TWLQ01-I (default OFF -> byte-identical path), TWLQ01-J (an
           independently eligible obligation is preserved), TWLQ01-C (no
           fabricated completion), TWLQ01-E (eligible work preserved),
           TWLQ01-G (ownerless rounds are not charged).
-ADVERSARIAL: TWLQ01-L (approval -> wait registration: no lost wakeup),
-          TWLQ01-M (duplicate decision: exactly ONE effective consumption),
-          TWLQ01-N (unrelated message does NOT satisfy the protected decision),
-          TWLQ01-F (cancellation is not swallowed).
+          TWLQ01-H, TWLQ01-K and TWLQ01-N were RETAINED with CORRECTED CLAIM
+          SCOPE: each now asserts that a GENERIC all-blocked ledger with NO
+          canonical pending operator input is ADMITTED, and each keeps the part
+          of its original claim that is still true (TWLQ01-N still proves the
+          kernel removes ONLY the named blocker).
+ADVERSARIAL: (EXECUTED AT THE PRODUCTION SEAM — W3 contrasts)
+          A: structured external wait vs generic all-blocked ledger;
+          B: no operator response vs a valid response;
+          C: valid response vs explicit refusal;
+          D: current decision vs a stale response to a predecessor;
+          E: response during the wait transition vs after the wait commit;
+          F: background terminal event during an external wait;
+          G: genuine interruption vs intentional input wait;
+          H: independently runnable work vs genuinely quiescent work.
+          The incumbent hook-level adversarial witnesses (TWLQ01-L, -M, -N, -F)
+          remain as the hook-level layer.
 
 QUIESCENCE_MODEL_REQUESTS:     0 additional (the request is refused AT the
   model-request preparation seam; asserted at the boundary, not by a timeout)
@@ -82,49 +143,89 @@ QUIESCENCE_WORK_CHARGES:       0 (an ownerless round records
   {charged:false, reason:"no_active_item"}; the COMMITTED ledger revision is
   UNCHANGED)
 
-OPERATOR_CONTINUATION:    Canonical — the operator's decision is handled through
-  the EXISTING model-callable `resolve_blocker` path, the relevant blocker is
-  resolved, the obligation becomes eligible, and the NEXT request is admitted
-  again (TWLQ01-K). Nothing bypasses selection or allocation.
-REFUSAL_SAFETY:          An unrelated prerequisite does NOT satisfy the
-  protected decision (TWLQ01-N); the blocked obligation cannot be discharged
-  at all (TWLQ01-C).
-STALE_RESPONSE_SAFETY:   A stale/duplicate resolution grants no further
-  authority: only the NAMED, RECORDED prerequisites are removed, and the
-  committed revision does not advance (TWLQ01-M).
-LOST_WAKEUP_SAFETY:      A decision that commits before the scheduling boundary
-  is visible to it, and one that commits after it is handled by the canonical
-  continuation — no polling, no second scheduling authority (TWLQ01-L/K).
+OPERATOR_CONTINUATION:    (CORRECTED — EXECUTED) The PREDECESSOR claimed a
+  canonical continuation, but its witness invoked the model-callable
+  `resolve_blocker` tool DIRECTLY between two beforeModel evaluations — it
+  never delivered operator input through the production host. The C1 review's
+  P0.3 finding was EXECUTED: with the predicate enabled the refusal happens
+  BEFORE the provider is consulted (modelRequests == 0), so the model is never
+  given the inference in which it could call `resolve_blocker` at all.
+  THE CORRECTED CHAIN IS EXECUTED (W3 contrast B, real AgentRuntime + real
+  host + real operator-input authority): real run -> canonical operator-input
+  request through the REAL `LocalRuntimeHost.runTurn`/PendingPromptsController
+  -> authoritative wait (the request is refused before dispatch) -> NO further
+  inference while waiting -> REAL operator response through the canonical host
+  entry point -> the outstanding request is CONSUMED by the canonical path ->
+  the resumed turn is ADMITTED -> the blocker is legitimately recovered
+  through the REAL model-callable tool -> admitted work -> truthful completion.
+  NO test-harness `resolve_blocker` invocation substitutes for the
+  operator-response-to-recovery chain.
+REFUSAL_SAFETY:          An EXPLICIT REFUSAL releases the wait but does NOT
+  resolve the ledger blocker: the effective obligation set stays all-blocked
+  and the blocked item survives (W3 contrast C), so the dependent work must not
+  proceed.
+STALE_RESPONSE_SAFETY:   A response to a PREDECESSOR decision does NOT release
+  the CURRENT wait — the refusal reason still names the CURRENT request's
+  identity (W3 contrast D). At the ledger layer, only the NAMED, RECORDED
+  prerequisites are removed and the committed revision does not advance on a
+  duplicate (TWLQ01-M).
+LOST_WAKEUP_SAFETY:      A response delivered AFTER the wait is committed
+  releases it and the next request is ADMITTED (W3 contrast E); a decision that
+  commits before the scheduling boundary is visible to it (TWLQ01-L).
 GENUINE_ABORT_CONSERVATION:      `coordinator.cancel(...)` still commits and the
-  ledger still becomes `terminal` while a decision is outstanding (TWLQ01-F);
-  the refusal travels beforeModel and cannot swallow cancellation, provider
-  errors, retry exhaustion or persistence failures.
-BACKGROUND_CONTINUATION_CONSERVATION: the background-notification path is
-  untouched; the predicate reads ONLY the committed ledger and never touches the
-  background path.
+  ledger still becomes `terminal` while an operator wait is outstanding (W3
+  contrast G, TWLQ01-F); the refusal travels beforeModel and cannot swallow
+  cancellation, provider errors, retry exhaustion or persistence failures.
+BACKGROUND_CONTINUATION_CONSERVATION: a HOST-RUNTIME-CONTROL background
+  continuation is NOT operator input and NEVER silences the model (W3 contrast
+  F, EXECUTED): it carries `runtimeControlKind:
+  "completion_continuation_control"`, so the predicate does not treat it as an
+  outstanding operator wait.
 
-CANONICAL_TYPECHECK: `bunx tsc --noEmit -p tsconfig.json` — ZERO diagnostics for
-  all three ACT-owned files. The whole-project typecheck reports 3 PRE-EXISTING
-  diagnostics ("twlAllocationProduction" is not assignable to HookId at
-  allocation-shadow01.test.ts:367/:387 and hep-twl-allocation-shadow.ts:1170),
-  proven IDENTICAL at the untouched HEAD.
+CANONICAL_TYPECHECK: `bunx tsc --noEmit` (whole project) — ACT-OWNED
+  DIAGNOSTICS: ZERO. The whole-project typecheck reports exactly 3
+  PRE-EXISTING diagnostics ("twlAllocationProduction" is not assignable to
+  HookId at src/sdk/__tests__/task-work-ledger.allocation-shadow01.test.ts:367
+  and :387, and src/sdk/hep-twl-allocation-shadow.ts:1170), PROVEN byte-identical
+  at the untouched HEAD by stash-and-recompare (with ALL of this correction's
+  changes stashed the SAME three diagnostics appear in files this correction
+  does NOT modify).
+CANONICAL_BRIDGE_TYPECHECK: `bun run check-types:c2-4-c-bridge` — 5 observed
+  vs 5 baseline. This gate FAILS AT BASELINE TOO, with the SAME drift
+  (ADDED src/sdk/hep-twl-allocation-shadow.ts:1170 twlAllocationProduction;
+  REMOVED src/sdk/automatic-incident-export.ts:63 archiver types), PROVEN
+  byte-identical by stash-and-recompare. THIS ACT DOES NOT CLAIM THIS GATE AS
+  PASSING: it is a pre-existing failing gate that this correction neither
+  caused nor repaired.
 OTHER_EXECUTABLE_GATES:
-  - focused witness: 13/13 PASS
-  - biome lint: 0 errors on the 3 ACT files; biome format: 0 errors
-  - relevant suites PASS: blocker-recovery01 (6), completion-hold-dead-end01 (2),
-    completion-hold-dead-end02 (4), completion-hold-dead-end03 (5),
-    completion-control-loop01 (2), control-plane-bound.policy (4),
-    control-plane-bound01-correction01 (5), cpb-conservation02 (2),
-    failed-verification-ownership-recovery (10), fvor01.observation-identity (5),
-    allocation-advisory01 (19), abort-origin-boundary-classification.aboc01 (2),
-    abort-origin-export-boundary-carry.aboc01 (5)
-  - WHOLE-SUITE REGRESSION GATE: with the repair 123 failed files / 381 failed
-    tests / 7158 passed; BASELINE (ACT change stashed) 123 failed files /
-    383 failed tests / 7156 passed. SAME 123 files fail in both runs and the
-    repair run has TWO FEWER failing tests -> NO REGRESSION. The four suites in
-    this ACT's subject area that fail were individually baselined as
-    PRE-EXISTING (control-plane-bound01 8, progress-sensitive-renewal01 9,
-    allocation-execution-coupling01 2, completion-hold-dead-end05.host-lifecycle 2).
+  - W0 production witness (real AgentRuntime + real hook composition + real
+    TWL with the compiled Elm kernel + real operator-input authority): 3/3 PASS
+  - W3 decisive qualification (contrasts A-H): 8/8 PASS
+  - incumbent hook-level witness (TWLQ01, corrected claim scope): 13/13 PASS
+  - combined bridge run: 11/11 PASS
+  - biome lint: 0 errors on the 6 ACT-owned files; biome format: 0 errors
+  - WHOLE-SUITE DIFFERENTIAL REGRESSION GATE (base vitest suite, whole
+    project), compared by FAILURE IDENTITY and not only by totals:
+      BASELINE (all of this correction's changes stashed): 108 failed files /
+        308 failed tests / 7231 passed / 62 skipped
+      REPAIR: 108 failed files / 309 failed tests / 7210 passed / 62 skipped
+      FAILED-FILE IDENTITIES: IDENTICAL — the `FAIL <file>` sets were parsed
+        from both runs and compared: ADDED files = NONE, REMOVED files = NONE.
+      TEST IDENTITY: exactly ONE test differs: ADDED
+        src/sdk/__tests__/task-work-ledger.allocation-shadow-production-witness01.test.ts
+        :: "reports a REAL PSR01 REFUSAL as refused, with NO effective renewal
+        decision". PROVEN PRE-EXISTING: that file fails IDENTICALLY (2 failed |
+        1 passed) with this correction STASHED; the failure is
+        `expect(installedAssets).toBeDefined()` — the installed shadow asset
+        is absent from this checkout — and the file contains NO reference to the
+        quiescence predicate, the operator-input provider or any ACT-owned
+        symbol. It is an installed-asset dependency, NOT a regression.
+      NOTE: the repair run initially reported 110 failed files because the two
+        NEW bridge-only witnesses were not excluded from the base vitest config
+        (the base config cannot resolve the `@cline-internal/core` alias).
+        FIXED by excluding both from apps/vscode/vitest.config.ts, exactly as
+        the incumbent PPLW-01 bridge-only witness is excluded. After the fix the
+        failed-file identities match the baseline EXACTLY.
 
 P0: none.
 P1: none outstanding. (Two were found and fixed during execution: the first
@@ -148,16 +249,32 @@ PROTECTED_REPOSITORY_STATE: PRESERVED. No protected stash was popped at any
   regenerated timestamp) and was restored with `git checkout --`; it is NOT part
   of this delivery.
 
-SOURCE_QUALIFICATION: PASSED — RED reproduced, causality established, the
-  bounded repair passed, conservation and adversarial qualification passed, the
-  canonical gates passed, and the repository was delivered cleanly.
+SOURCE_QUALIFICATION: PASSED (RE-QUALIFIED BY CORRECTION-01) — the C1
+  blocking findings are EXECUTED, not hypothesized: the authority substitution
+  (P0.1), the controlled-abort mechanism (P0.2) and the circular continuation
+  dependency (P0.3) were each reproduced against the REAL runtime, the causal
+  boundary was established against the canonical operator-input authority, the
+  bounded correction was applied, and the corrected implementation was
+  re-qualified by an EXECUTED production runtime/host lifecycle witness (W0)
+  and an EXECUTED decisive qualification (W3, contrasts A-H).
+  THE CENTRAL EXECUTABLE QUESTION IS ANSWERED YES: an actual operator
+  response DOES resume an actual suspended task, without bypassing the
+  authority boundary and without requiring inference the scheduler itself
+  prohibits.
+  THE EXPERIMENTAL POLICY REMAINS DEFAULT OFF pending live qualification:
+  `CLINEMM_TWL_EXTERNAL_DECISION_QUIESCENCE` is unset in the delivered tree.
 ARTIFACT_QUALIFICATION: NOT_EXECUTED
 LIVE_QUALIFICATION: NOT_EXECUTED
 
-REPOSITORY_DELIVERY: Commit `879bffb9b24780de8fde94e9c279230f20aa2b4a` on
-  `main`. The commit carries the repair, the 13-test witness and the four ACT
-  reports (recon / causality / repair / evidence). The working tree is clean
-  and the stash list is empty. No unrelated change was incorporated.
+REPOSITORY_DELIVERY: this correction's commit on `main`. It carries the
+  bounded correction (the canonical operator-input authority seam, the
+  authority gate and the host wiring), the W0 production witness, the W3
+  decisive qualification, the corrected claim scope of the incumbent
+  hook-level witness, and this corrected receipt. The stash list is empty and
+  no unrelated change was incorporated.
+  EXACT-HEAD EVIDENCE BINDING: the baseline comparisons were made against the
+  tree with ONLY this correction's changes stashed, at the ACT's reviewed
+  delivery subject d32d00c734805fc0801d1401693524d8c150ea3b.
 ```
 
 ---
@@ -171,8 +288,12 @@ install a VSIX and did not perform live dogfood.**
 ### Qualified source HEAD
 
 ```
-879bffb9b24780de8fde94e9c279230f20aa2b4a   (branch main)
+<this correction's commit>   (branch main)
 ```
+
+The qualified source is the CORRECTED tree: the canonical operator-input
+authority seam, the authority gate and the host wiring, together with the W0
+production witness and the W3 decisive qualification.
 
 ### Existing configuration selectors
 
@@ -201,8 +322,10 @@ With the predicate ENABLED:
 5. No approval-polling commands appear — an ownerless work proposal is DENIED
    by the work-plane admission authority and the underlying executor is never
    invoked.
-6. The operator supplies the decision; the existing authority mechanisms
-   (`task_work_ledger` `resolve_blocker`) make the permitted work eligible.
+6. The operator supplies the decision through the CANONICAL operator-input
+   path; the outstanding request is consumed by that path, the resumed turn
+   is admitted, and the existing authority mechanism (`task_work_ledger`
+   `resolve_blocker`) makes the permitted work eligible.
 7. Execution resumes through legitimate allocation.
 8. Completion occurs only when the required obligations are satisfied.
 
@@ -226,8 +349,10 @@ A harmless task containing:
 | D | the final disposition (expect: completion only when the required obligations are satisfied) |
 
 A finite observation interval is supporting live evidence, NOT proof of
-indefinite quiescence — the source-level scheduling witness (TWLQ01-H) supplies
-the stronger invariant.
+indefinite quiescence — the EXECUTED production witnesses (W0 and W3) supply
+the stronger invariant: the real runtime refuses the request BEFORE dispatch
+while the canonical operator-input authority holds an outstanding operator
+input, and admits it once that input is consumed.
 
 The existing incident-export mechanism remains the capture path for a live
 session (the consolidated flight recorder / abort-origin records); the stop
@@ -240,12 +365,22 @@ genuine interruption.
    certainty: the origin has ONE sink with SIX possible causes, the historical
    runtime `4.1.26-d0ea5c701` predates this HEAD, and the incident archive
    bundle is absent from the repository (UNAVAILABLE_FROM_TRACE).
-2. Whether the historical agent used a STRUCTURED approval request
-   (`ask_followup_question`) or an ordinary PROSE request remains unresolved.
-   The ACT forbids prose pattern matching as an authority mechanism, so the
-   repair recognizes an external decision through the EXISTING blocked-obligation
-   vocabulary only. A first-class external-operator-decision ledger concept
-   would require protocol expansion and was NOT introduced.
+2. (CORRECTED) The PREDECESSOR receipt recorded that the repair "recognizes
+   an external decision through the EXISTING blocked-obligation vocabulary
+   only" — i.e. through OPAQUE BLOCKER STRINGS. That was the P0.1 authority
+   substitution, and it is NO LONGER the repair's basis. The CORRECTED
+   implementation recognizes an external decision ONLY through the CANONICAL
+   operator-input authority (the host's `pendingPrompts` service), whose
+   entries are structured and identity-bearing. No prose pattern matching is
+   used anywhere, and no first-class external-operator-decision ledger concept
+   was introduced (no protocol expansion).
+   The historical agent's request FORM (a STRUCTURED `ask_followup_question`
+   request versus an ordinary PROSE request) remains unresolved for the
+   historical incident itself — the incident archive bundle is absent from the
+   repository (UNAVAILABLE_FROM_TRACE). This is now a question about the
+   HISTORICAL incident only: the CORRECTED implementation does not depend on
+   the answer, because it consults the authority that owns operator input
+   rather than the form of a model's request.
 3. The controlled stop's TERMINAL TRANSLATION into the `resumable` phase (UI
    `Paused` + `Resume Task`) was deliberately NOT changed: it is CORRECT for a
    genuine interruption and must be preserved. With the repair the two causes

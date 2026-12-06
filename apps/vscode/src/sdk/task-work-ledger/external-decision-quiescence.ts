@@ -67,7 +67,8 @@
  * and no new configuration system.
  */
 
-import { observeTaskWorkLedgerCompletionHoldDeadEnd } from "./session-host"
+import type { PendingOperatorInputEntry } from "./session-host"
+import { observeTaskWorkLedgerCompletionHoldDeadEnd, ownedPendingOperatorInputs } from "./session-host"
 
 /**
  * The stable prefix of the stop reason this module produces.
@@ -121,6 +122,15 @@ export interface TWLExternalDecisionQuiescenceInput {
 	readonly blockedItemIds: readonly string[]
 	/** The recorded external prerequisites, for the retained reason. */
 	readonly blockedPrerequisites: readonly string[]
+	/**
+	 * The outstanding pending operator inputs the CANONICAL authority reports.
+	 *
+	 * This is the AUTHORITY for the wait. It is EMPTY when nothing is known
+	 * to be outstanding (including when no provider is registered, and when
+	 * the provider fails), and an empty list therefore ADMITS the invocation:
+	 * the predicate can never invent an operator wait.
+	 */
+	readonly pendingOperatorInputs: readonly PendingOperatorInputEntry[]
 }
 
 /**
@@ -132,10 +142,31 @@ export interface TWLExternalDecisionQuiescenceInput {
  *   1. the policy is enabled (default off);
  *   2. the ledger still OWES work;
  *   3. EVERY effective outstanding obligation is BLOCKED on a recorded
- *      external prerequisite.
+ *      external prerequisite; AND
+ *   4. the CANONICAL operator-input authority reports at least one
+ *      outstanding pending operator input.
  *
  * Everything else admits, so an ordinary working session — including one with
  * an independently eligible obligation — is never refused.
+ *
+ * WHY THE CANONICAL AUTHORITY IS REQUIRED (the C1 correction)
+ * ------------------------------------------------------------
+ * The predecessor decided the wait from conditions 1–3 alone. That is an
+ * AUTHORITY SUBSTITUTION: the ledger's `blockers` are OPAQUE STRINGS chosen
+ * by the model, and nothing about them says that an operator decision is
+ * outstanding. A ledger blocked on `"waiting-for-some-external-system"` was
+ * therefore treated exactly like a ledger blocked on an operator decision,
+ * and the runtime refused the next inference on the strength of a string.
+ *
+ * The W0 witness EXECUTED that: on one session the canonical operator-input
+ * authority held a structured pending entry while the ledger's blocked
+ * prerequisite was an unrelated opaque string, and the two authorities were
+ * DISJOINT.
+ *
+ * Condition 4 makes the wait AUTHORITATIVE: the refusal now rests on the
+ * host's own structured, identity-bearing pending-operator-input store — the
+ * same authority that delivers the operator's response — and not on ledger
+ * prose.
  *
  * WHY THE EFFECTIVE OBLIGATION SET IS THE AUTHORITY (not `blockedCount`)
  * ------------------------------------------------------------------------
@@ -168,9 +199,13 @@ export function decideExternalDecisionQuiescence(
 	if (input === null) return { admit: true, reason: "state_unknown" }
 	if (input.allOutstandingBlocked === null) return { admit: true, reason: "state_unknown" }
 	if (!input.allOutstandingBlocked) return { admit: true, reason: "model_can_continue" }
+	// THE AUTHORITY GATE. Without a structured pending operator input there
+	// is no established operator wait, so the invocation is admitted: a
+	// generic blocked ledger must never silence the model.
+	if (input.pendingOperatorInputs.length === 0) return { admit: true, reason: "no_pending_operator_input" }
 	return {
 		admit: false,
-		reason: `${TWL_EXTERNAL_DECISION_QUIESCENCE_PREFIX}${input.blockedItemIds.join(",")}:${input.blockedPrerequisites.join(",")}`,
+		reason: `${TWL_EXTERNAL_DECISION_QUIESCENCE_PREFIX}${input.blockedItemIds.join(",")}:${input.pendingOperatorInputs.map((entry) => entry.id).join(",")}`,
 	}
 }
 
@@ -191,5 +226,6 @@ export function observeExternalDecisionQuiescence(sessionId: string | undefined)
 		allOutstandingBlocked: deadEnd.allOutstandingBlocked,
 		blockedItemIds: deadEnd.blockedItemIds,
 		blockedPrerequisites: deadEnd.blockedPrerequisites,
+		pendingOperatorInputs: ownedPendingOperatorInputs(sessionId ?? ""),
 	}
 }

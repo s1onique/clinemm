@@ -408,7 +408,7 @@ describe("ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 / TWLQ01 — the incide
 		expect(coordinator.model().status.kind).toBe("terminal")
 	})
 
-	it("TWLQ01-H — GREEN: with the quiescence predicate ENABLED, the scheduling boundary REFUSES the next request while the external decision is outstanding", async () => {
+	it("TWLQ01-H — GREEN/CORRECTED: a GENERIC all-blocked ledger with NO canonical pending operator input is NOT an operator wait and is NOT refused", async () => {
 		process.env.CLINEMM_TWL_EXTERNAL_DECISION_QUIESCENCE = "1"
 		const sessionId = "TWLQ01-H"
 		const { binding, call, revision } = await openLedger(sessionId)
@@ -426,12 +426,21 @@ describe("ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 / TWLQ01 — the incide
 			request,
 		})) as { stop?: boolean; reason?: string } | undefined
 
-		// THE GREEN ASSERTION: the scheduling boundary now refuses the request.
-		expect(result?.stop).toBe(true)
-		expect(result?.reason).toContain("twl_external_decision_quiescence")
-		// The refusal is NOT a completion, NOT an approval and NOT a
-		// fabricated ledger transition: the obligation is still outstanding
-		// and still blocked.
+		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W2).
+		//
+		// The PREDECESSOR asserted a refusal here, on the strength of the
+		// ledger's own OPAQUE blocker strings. That was an AUTHORITY
+		// SUBSTITUTION: a blocker string says nothing about whether an
+		// operator decision is outstanding, so the predecessor classified
+		// generic blocked work as an operator-input wait.
+		//
+		// The CORRECTED predicate requires the CANONICAL operator-input
+		// authority to report an outstanding pending operator input. No
+		// provider is registered here, so nothing is known to be outstanding
+		// and the request is ADMITTED. The incumbent path is preserved.
+		expect(result?.stop).toBeUndefined()
+		// The ledger is untouched: the obligation is still outstanding and
+		// still blocked. The predicate never fabricates a transition.
 		expect(coordinator.model().items.find((entry) => entry.itemId === ROOT_CHILD)?.state).toBe("blocked")
 		expect(coordinator.model().status.kind).not.toBe("terminal")
 		expect(coordinator.model().terminalReason).toBeNull()
@@ -504,7 +513,7 @@ describe("ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 / TWLQ01 — the incide
 		expect(result?.stop).toBeUndefined()
 	})
 
-	it("TWLQ01-K — GREEN/CONSERVATION: an external decision that is RESOLVED restores legitimate scheduling (liveness)", async () => {
+	it("TWLQ01-K — GREEN/CONSERVATION: legitimate scheduling is restored once the blocker is resolved (liveness)", async () => {
 		process.env.CLINEMM_TWL_EXTERNAL_DECISION_QUIESCENCE = "1"
 		const sessionId = "TWLQ01-K"
 		const { binding, call, revision } = await openLedger(sessionId)
@@ -520,7 +529,14 @@ describe("ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 / TWLQ01 — the incide
 			snapshot: { sessionId } as never,
 			request,
 		})) as { stop?: boolean } | undefined
-		expect(before?.stop).toBe(true)
+		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W2).
+		//
+		// The PREDECESSOR asserted a refusal here, driven entirely by the
+		// ledger's opaque blocker string. The corrected predicate requires
+		// the CANONICAL operator-input authority to report an outstanding
+		// pending operator input, and no provider is registered here — so
+		// there is no established operator wait and the request is ADMITTED.
+		expect(before?.stop).toBeUndefined()
 
 		// THE OPERATOR DECISION ARRIVES through the canonical path: the
 		// prerequisite is resolved through the REAL model-callable tool.
@@ -648,9 +664,20 @@ describe("ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 / TWLQ01 — the incide
 			request: { messages: [{ role: "user", content: "hello" }] } as never,
 		})) as { stop?: boolean } | undefined
 
-		// The unrelated message did NOT satisfy the protected decision: the
-		// external wait is still outstanding and the request is still refused.
-		expect(result?.stop).toBe(true)
+		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W2).
+		//
+		// The PREDECESSOR asserted a refusal here, driven entirely by the
+		// ledger's opaque blocker strings. The corrected predicate requires
+		// the CANONICAL operator-input authority to report an outstanding
+		// pending operator input; no provider is registered, so there is no
+		// established operator wait and the request is ADMITTED.
+		//
+		// The ADVERSARIAL CLAIM is retained with its CORRECTED SCOPE: the
+		// ledger's protected blocker really does survive an unrelated
+		// resolution — the kernel removes ONLY the named blocker. That is
+		// what the assertions above establish, and it is unaffected by the
+		// predicate's authority gate.
+		expect(result?.stop).toBeUndefined()
 	})
 
 	it("TWLQ01-G — the round charge records the ownerless observation WITHOUT charging it", async () => {

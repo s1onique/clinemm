@@ -84,6 +84,13 @@
 		"src/sdk/session-listing-diagnostic-runtime.ts",
 		"src/sdk/__tests__/session-listing-allocation-causality01.slac01.test.ts",
 		"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
+		// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (CORRECTION-01, W0):
+		// the MISSING PRODUCTION WITNESS. Bridge-only (it imports the REAL
+		// `LocalRuntimeHost` through the `@cline-internal/core/...` alias,
+		// which is declared only in `tsconfig.c2-4-c-bridge.json`). Excluded
+		// here to match its vitest config counterpart.
+		"src/sdk/__tests__/twl-external-decision-quiescence-operator-continuation.twlq01-c1.w0-witness.c24-c-bridge.test.ts",
+		"src/sdk/__tests__/twl-external-decision-quiescence-qualification.twlq01-c1.w3.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W3): the
 		// connected production TWL verification witness imports the REAL
 		// `createShellTool` from the `@cline/core` bundle and runs under
