@@ -83,9 +83,42 @@ export function adaptRuntimeEvent(event: AgentRuntimeEvent, now: number): readon
 		case "run-started":
 			out.push({ type: "session_started", sessionId: event.snapshot.runId ?? "", at: now });
 			break;
-		case "run-finished":
+		case "run-finished": {
+			// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 (W3) — THE
+			// STATUS-SENSITIVE TERMINAL MAPPING.
+			//
+			// The runtime emits `run-finished` for BOTH a successful completion
+			// AND an ABORTED run (`agent-runtime.ts:5249-5254`: the
+			// `run-finished` branch is taken for every non-`failed` terminal
+			// status, and `status` is `"aborted"` for a controlled stop). The
+			// terminal event's OWN `result.status` is therefore the fact that
+			// distinguishes them.
+			//
+			// Mapping an aborted run to `task_completed` is a FALSE
+			// COMPLETION: the reducer sets `lifecycle.kind = "completed"` and
+			// the visible task state reports a completed task for a run that
+			// was deliberately stopped with its obligations still
+			// outstanding.
+			//
+			// An aborted run is NOT a failure either: a controlled stop is a
+			// deliberate, truthful termination with the work unfinished. The
+			// existing `task_became_resumable` message is EXACTLY that
+			// terminal-not-completed, terminal-not-failed epoch (it projects
+			// to the `resumable` phase, and it clears the activity axes), so
+			// the smallest correction reuses it rather than inventing a new
+			// message type or a new lifecycle kind.
+			//
+			// The correction is DISCRIMINATED BY THE EVENT'S OWN PAYLOAD. It
+			// never infers anything from the provider's finish reason, and it
+			// leaves every other terminal mapping byte-identical.
+			const status = event.result?.status;
+			if (status === "aborted") {
+				out.push({ type: "task_became_resumable", at: now });
+				break;
+			}
 			out.push({ type: "task_completed", at: now });
 			break;
+		}
 		case "run-failed":
 			out.push({ type: "task_failed", classification: "unknown", at: now });
 			break;

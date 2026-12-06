@@ -1301,6 +1301,103 @@ export function taskWorkLedgerCompletionGate(sessionId?: string): Promise<string
 }
 
 /**
+ * ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 (W2) — THE COMPLETION-HOLD DEAD
+ * END.
+ *
+ * The completion hold is delivered as a runtime reminder and the loop
+ * CONTINUES. When the ledger still owes work AND the model has no authorized
+ * next action that could discharge it, that re-prompt is a LOOP, not progress:
+ * every iteration produces another truthful partial completion and another
+ * ACTUAL model invocation.
+ *
+ * This observation answers, from COMMITTED state only, the one question the
+ * host needs to terminate truthfully:
+ *
+ *   "Is there ANY obligation the model could still discharge?"
+ *
+ * It is DELIBERATELY a negative observation. It reports `false` unless every
+ * outstanding obligation is BLOCKED, because a blocked obligation is one the
+ * model cannot discharge by itself: the model's tool surface has no `unblock`
+ * operation (`TWL_OPERATION_ARGUMENTS`, ledger-tool.ts), and an attestation can
+ * never answer a blocked obligation. A blocked obligation is discharged by an
+ * EXTERNAL authority resolving the recorded prerequisite.
+ *
+ * It NEVER withdraws, completes, verifies or attests anything. It only READS
+ * the committed model.
+ */
+export interface TWLCompletionHoldDeadEndObservation {
+	/** Whether the ledger still owes work at all. */
+	readonly outstanding: boolean
+	/** Whether EVERY outstanding obligation is blocked. */
+	readonly allOutstandingBlocked: boolean
+	/** The identities of the outstanding obligations, for the retained reason. */
+	readonly outstandingItemIds: readonly string[]
+	/** The identities of the outstanding BLOCKED obligations. */
+	readonly blockedItemIds: readonly string[]
+	/** The recorded prerequisites that block them, for the retained reason. */
+	readonly blockedPrerequisites: readonly string[]
+}
+
+/**
+ * Observe whether the ledger is at a completion-hold DEAD END.
+ *
+ * Returns `null` when the state is UNKNOWN — an unknown state is never
+ * reported as a dead end, because the dead end is what authorizes a truthful
+ * termination and an unknown state must never authorize one.
+ */
+export function observeTaskWorkLedgerCompletionHoldDeadEnd(
+	sessionId: string | undefined,
+): TWLCompletionHoldDeadEndObservation | null {
+	if (!sessionId) return null
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	let model: TWLSnapshotJson
+	try {
+		model = binding.coordinator.model()
+	} catch {
+		// An unreadable ledger is NOT an established dead end.
+		return null
+	}
+	if (model.status.kind === "terminal" || model.suspended) return null
+
+	const DISPOSED = new Set(["verified", "attested", "withdrawn"])
+	const outstanding = model.items.filter((item) => !DISPOSED.has(item.state))
+	const blocked = outstanding.filter((item) => item.state === "blocked")
+
+	// A DECOMPOSED CONTAINER is not itself work the model must discharge: its
+	// own condition becomes verifiable only once its children are
+	// dispositioned (the same rule the continuation selector uses,
+	// `selectContinuationTarget`). So the root of a decomposed ledger stays
+	// `in_progress` while its children are outstanding, and treating it as an
+	// outstanding, non-blocked obligation would make the dead end
+	// unreachable.
+	//
+	// The dead end is therefore established over the LEAF obligations: every
+	// outstanding obligation that is not a container whose outstanding
+	// content is entirely accounted for by its children.
+	const byId = new Map(model.items.map((item) => [item.itemId, item]))
+	const containerIds = new Set(model.items.filter((item) => item.childItemIds.length > 0).map((item) => item.itemId))
+	const leaves = outstanding.filter((item) => !containerIds.has(item.itemId))
+	// A container whose children are ALL disposed is itself an outstanding
+	// obligation the model must still settle.
+	const leavesWithUndisposedChildren = leaves.filter((item) => {
+		const children = item.childItemIds.map((id) => byId.get(id)).filter((c) => c !== undefined)
+		return !children.every((child) => DISPOSED.has(child.state))
+	})
+	const effective = leavesWithUndisposedChildren.length > 0 ? leavesWithUndisposedChildren : leaves
+	const allOutstandingBlocked = effective.length > 0 && effective.every((item) => item.state === "blocked")
+	const blockedPrerequisites = [...new Set(blocked.flatMap((item) => item.blockers))].sort()
+
+	return {
+		outstanding: outstanding.length > 0,
+		allOutstandingBlocked,
+		outstandingItemIds: effective.map((item) => item.itemId),
+		blockedItemIds: effective.filter((item) => item.state === "blocked").map((item) => item.itemId),
+		blockedPrerequisites,
+	}
+}
+
+/**
  * Detach and dispose a session's ledger binding.
  *
  * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A). Disposal removes
