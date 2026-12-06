@@ -95,7 +95,7 @@ What the connected level adds over Level 1:
 |---|---|---|
 | **Connected runtime/tool journey** | ONE task traversed the real runtime, the real tool dispatch, the real command-job settlement and the real host verification. The runtime's own lifecycle status is what it shows. | `REAL_PRODUCTION_SEAM` (J1–J8) |
 | **Authoritatively completed application journey** | The same journey, PLUS the real production completion gate: the outstanding-work hold was witnessed AT THE MODEL BOUNDARY, the remaining semantic obligation was settled through the authorized model-callable protocol, and the authority ACCEPTED with a durable terminal disposition. | `REAL_PRODUCTION_SEAM` (C1–C7) |
-| **Notification-driven continuation** | The task continues because a *notification* announces a terminal event — a different mechanism from the model-request boundary used above. | `NOT_EXECUTED` — deliberately out of scope for this qualification |
+| **Notification-driven continuation** | The task continues because a *notification* announces a terminal event — a different mechanism from the model-request boundary used above. | `REAL_PRODUCTION_SEAM` — qualified by the Level 4 notification journey (see below) |
 
 The verifier refuses a record in which the job id, the tool-call identities, the artifact's
 namespace, the receipt or the durable state do not line up — a successful process exit alone

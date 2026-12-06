@@ -1042,8 +1042,11 @@ function safeJsonParse(value: string): unknown {
  * reads the durable state from the FILE, not from the record's claims about
  * it. A digest proves a file is unchanged; only its CONTENT can agree or
  * disagree with a claim.
+ *
+ * ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W4): EXPORTED so the notification
+ * verifier can REUSE this qualified primitive instead of copying it.
  */
-interface ParsedDurableSnapshot {
+export interface ParsedDurableSnapshot {
 	readonly sessionId: string
 	readonly taskId: string
 	readonly revision: number
@@ -1056,7 +1059,7 @@ interface ParsedDurableSnapshot {
 }
 
 /** Parse the preserved durable snapshot, or return null when it is unusable. */
-function parseDurableSnapshot(path: string): ParsedDurableSnapshot | null {
+export function parseDurableSnapshot(path: string): ParsedDurableSnapshot | null {
 	let raw: string
 	try {
 		raw = readFileSync(path, "utf8")

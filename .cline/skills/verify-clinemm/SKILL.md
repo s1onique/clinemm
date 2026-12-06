@@ -21,6 +21,7 @@ Existing helpers shipped with this skill (both runnable as shown):
 | Pilot driver + witnesses | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts` | Runs the real production seam and captures the evidence record. Add `VERIFY_CLINEMM_EVIDENCE_DIR=<dir>` to keep the artifacts. |
 | **Connected journey (the qualified level)** | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.connected-journey.test.ts` | ONE causally connected application task journey through the real runtime, the real tool dispatch, the real command-job settlement, the real ledger verification and the real completion boundary — plus the J1–J8 witnesses. |
 | **Completion-authority witnesses** | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.completion-authority.test.ts` | The C1–C7 witnesses: the predecessor's held completion is refused; the REAL completion authority HOLDS while root work remains and then ACCEPTS; and the verifier refuses contradictory durable state, foreign artifacts, non-completed runtime outcomes and failed cleanups. |
+| **Notification-driven journey (Level 4)** | `cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.notification-journey.test.ts` | ONE application task that continues because a REAL background job's terminal notification was admitted by the production notification authority — plus the causal-discriminator (N2), the ownership witnesses (O1–O4) and the verifier's SYNTHETIC negative witnesses (V-N1…V-N7). |
 | Authority-preflight witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.authority-witnesses.test.ts` | The A1–A4 counterexamples (invocation substitution, filesystem containment, build identity, runner failure propagation). |
 | Verifier witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.verifier.test.ts` | The V1–V6 witnesses. |
 | Correction witnesses | `bunx vitest run --config vitest.config.verify-clinemm.ts src/dev/verify-clinemm/__tests__/verify-clinemm.correction-witnesses.test.ts` | The C1–C9 witnesses (one per reproduced counterexample). |
@@ -33,11 +34,20 @@ Existing helpers shipped with this skill (both runnable as shown):
 | **Direct production-seam probe** | one real boundary (command job, ledger verification) driven on its own | the pilot driver above |
 | **Connected runtime/tool journey** | ONE task traversed the runtime, the tool dispatch, the command-job settlement and the ledger verification, and an independent verifier established their causal association | the connected-journey command above |
 | **Authoritatively completed application journey** | The same journey PLUS the REAL application completion authority: the outstanding-work hold was witnessed at the model boundary, the remaining obligation was settled through the authorized model-callable protocol, and the authority ACCEPTED with a durable terminal disposition | the completion-authority command above |
+| **Notification-driven autonomous continuation** | The same journey PLUS the REAL notification mechanism: the task continued because a real background job's terminal notification was ADMITTED by the production notification authority, an authorized continuation was dispatched, and the production wake prompt actually reached the model — established with a withheld-delivery control that isolates the delivery as the cause | the notification-journey command above |
 
-Only the connected level licenses the phrase "the application journey ran", and only the
-authoritatively completed level licenses "the application task was completed". Notification-driven
-continuation is a different mechanism and is `NOT_EXECUTED`. The direct probe is
+Only the connected level licenses the phrase "the application journey ran", only the
+authoritatively completed level licenses "the application task was completed", and only the
+notification-driven level licenses "the notification woke the application". The direct probe is
 kept for fast diagnosis.
+
+**Level 4 preconditions that the lower levels do not need:** the generated
+`apps/vscode/src/shared/proto/` tree must exist (`bun run protos` from `apps/vscode`), the Elm
+TWL kernel must be built, and `node` must be on `PATH`. The full recipe — the exact steps,
+the behavioural assertions, the evidence location, the ownership constraints, the exercised and
+unqualified boundaries and the cleanup procedure — is in
+[`features/f1-task-command-job-lifecycle.md`](features/f1-task-command-job-lifecycle.md) under
+"Level 4 — notification-driven autonomous continuation".
 
 
 ---

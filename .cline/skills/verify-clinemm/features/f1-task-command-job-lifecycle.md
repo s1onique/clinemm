@@ -105,6 +105,132 @@ The recipe it executes:
 The two levels stay distinguishable: Level 1 is the fast direct-seam probe; Level 2 is the
 connected journey and is the only level that may claim "the application journey ran".
 
+### Level 3 — authoritatively completed application journey
+
+Level 2 plus the REAL application completion authority: the outstanding-work hold is
+witnessed at the model boundary, the remaining obligation is settled through the authorized
+model-callable protocol, and the authority ACCEPTS with a durable terminal disposition
+(`completed` / `parent_completion_authorized`).
+
+**The exact command a future agent runs:**
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts \
+  src/dev/verify-clinemm/__tests__/verify-clinemm.completion-authority.test.ts
+```
+
+### Level 4 — notification-driven autonomous continuation
+
+Level 3 PLUS the **notification** mechanism: the task continues not because the model asked
+for another turn, but because a REAL background job's terminal notification was admitted by
+the production notification authority and caused an authorized continuation.
+
+**The exact command a future agent runs:**
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.verify-clinemm.ts \
+  src/dev/verify-clinemm/__tests__/verify-clinemm.notification-journey.test.ts
+```
+
+The driver is `apps/vscode/src/dev/verify-clinemm/notification-journey.ts`
+(`runNotificationJourney`), the independent verifier is `verifyNotificationJourneyEvidence`
+in the same module, and the witnesses are in the file named above.
+
+**Required setup (beyond §Preconditions):**
+
+- `apps/vscode/src/shared/proto/` must exist — it is generated. Run `bun run protos` from
+  `apps/vscode` if the `@shared/proto/cline/*` imports fail to resolve.
+- The Elm TWL kernel must be built (see `../SKILL.md` §2a); the ledger seam loads it.
+- `node` must be on `PATH` (`export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH"`).
+
+**The recipe it executes:**
+
+1. Allocate the invocation identity and the evidence namespace **before** the drive, so the
+   verifier's criteria are independent of the captured record.
+2. Redirect `HOME`, `CLINE_DIR`, `CLINE_SESSION_DATA_DIR` into a run-owned scratch root and
+   enable the ledger (`CLINEMM_TASK_WORK_LEDGER=1`, `CLINEMM_TWL_SEMANTIC_ATTESTATION=1`,
+   `CLINEMM_EXPERIMENTAL_SANDBOX=off`). Initialize the real `HostProvider` / `StateManager`
+   against that root — the production `run_commands` tool reads the terminal profile through
+   them.
+3. Attach the ledger at the ordinary identity boundary
+   (`attachTaskWorkLedgerForStartedSession`) — no test-only observation grant.
+4. Build the **production** tools: `createVscodeRunCommandsTool` with the REAL
+   `BackgroundNotifyCoordinator` wired in, `createCommandStatusTool` and
+   `createTaskWorkLedgerTool`.
+5. The scripted model opts into the notification contract the way a real model does —
+   `notifyOnCompletion: true` **in the tool-call input** (the SDK's `run_commands`
+   definition reads it there and mirrors it onto the tool metadata; the VS Code tool then
+   reads `context.metadata.notifyOnCompletion`). The production path arms the notify marker
+   under the LAUNCH-TIME owner triple.
+6. The command is a **test-owned release barrier**: a real child process polls for a release
+   file and only then produces the artifact and exits. It must cross the wait budget, so the
+   tool returns a genuine `RUNNING` envelope. No arbitrary sleeps, no unbounded waits.
+7. Observe the **legitimate waiting state at the authority** (before the release): the job is
+   still `running`, no notification has been admitted, the task has not falsely completed, and
+   the outstanding obligation is conserved. This is the control that proves the continuation
+   was not a coincidence.
+8. Release the barrier. The driver does **not** wake the application: it only lifts its own
+   process-control fixture and then waits.
+9. Observe the **notification chain** as six DISTINCT events, never as one: the job settled →
+   the coordinator **admitted** the terminal notification (its own verdict) → a continuation was
+   **requested** → the transport **accepted** it → the production wake prompt **reached the
+   model** → the model received the correlated terminal outcome.
+10. The model then issues the ordinary `command_status` observation for the SAME job id — the
+    post-wake retrieval, not the cause of the wake.
+11. The REAL host verifier settles the obligation, the completion gate holds and then accepts,
+    and the durable terminal disposition is committed.
+12. Judge the captured record with `verifyNotificationJourneyEvidence`, whose criteria come
+    from the run request — never from the record.
+
+**Behavioural assertions (the ones that carry the qualification):**
+
+- The command returned a genuine `RUNNING` envelope and later an authoritative terminal
+  settlement (`exited`, exit code 0) read from the REAL `CommandJobManager`.
+- While waiting: the command was still active, NO notification was admitted yet, and the
+  outstanding obligation was conserved.
+- The notification was admitted under THIS task's owner triple with the coordinator's own
+  verdict, a continuation was requested and accepted, and the production wake prompt
+  actually reached the model.
+- The model received the correlated terminal outcome through `command_status`.
+- The TWL verdict is `verified`, the durable committed state agrees with the receipt, and the
+  durable terminal disposition is `completed` / `parent_completion_authorized`.
+- Cleanup discharged with no errors; the evidence namespace survives cleanup.
+
+**Evidence location:** the invocation's evidence namespace (inside the declared evidence root)
+holds `notification.<invocationId>.evidence.json`, the preserved artifact and the preserved
+durable TWL snapshot. Set `VERIFY_CLINEMM_EVIDENCE_DIR=<dir>` to pin a durable destination.
+
+**Applicable ownership constraints:** the ownership key is `ownerKey(sessionId, taskId)` and
+carries **no epoch field** — a stale notification is expressed as a marker under a DIFFERENT
+owner triple, never as an epoch. The admission is exactly-once (the marker read/delete is
+synchronous), so a duplicate terminal event cannot grant a second continuation. A lost wake
+does not authorize a release and does not make the originator a woken turn.
+
+**Actual exercised boundaries:** the real `AgentRuntime` dispatch; the real
+`createVscodeRunCommandsTool` factory; the real `CommandJobManager` and a real child process;
+the real `BackgroundNotifyCoordinator` with the real Elm `background-notify-authority` policy;
+the real wake dispatch into the runtime's real pending-prompt queue
+(`consumePendingUserMessage`); the real TWL host verifier; the real sidecar durable snapshot;
+the real completion gate.
+
+**Unqualified boundaries:** the wake transport is the coordinator's real dispatch boundary
+feeding the runtime's real pending-prompt queue — a live `sdkHost.send` into a running
+extension host is **not** exercised; the GUI/webview presentation is **not** exercised; the
+live-provider decision quality is **not** exercised (the model transport is deterministic);
+and the cancellation witness models cancellation as the transport's `session_gone`
+acknowledgement rather than a live user cancel click.
+
+**Cleanup procedure:** the driver disposes the ledger binding, disposes the `CommandJobManager`,
+restores every modified environment variable and removes its own scratch root. The evidence
+namespace is outside the scratch root and survives. Only resources this run created are
+removed.
+
+**One fact worth knowing before writing a new driver:** the wake reaches the model through the
+runtime's own pending-prompt seam, which is read at the top of each agent loop iteration. A
+driver that parks inside the model's `stream()` will **deadlock** — the iteration can never
+complete, so the loop never reaches the boundary that consumes the wake. Park inside the
+TOOL call instead, so the iteration completes and the runtime picks the wake up.
+
 
 ## Expected observable behavior
 
