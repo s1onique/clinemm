@@ -449,3 +449,100 @@ clean, but the change is **not yet published to the remote**. Publishing
 requires an operator action outside the sandbox, using an authorized
 credential.
 
+
+### 11.6 MC-02 Recovery — CORRECTION-01: exact-head qualification and delivery
+
+The bounded correction cycle for the C1 disposition
+`HALT_HCE_OBSERVATION_AUTHORITY_UNPROVEN` (see
+`HALT_HCE_OBSERVATION_AUTHORITY_UNSAFE_SETTLEMENT`) has been executed and
+committed. The four corrections it carried are:
+
+| Correction | Subject | Result |
+|---|---|---|
+| W1 | HCE authoritative failure conservation (P0) | The orphaned-obligation repair no longer releases an outstanding observation obligation on the strength of registry absence, receipt absence, owner matching and CURRENT store occupancy. A bounded, job-specific terminal disposition is retained at the manager's terminalization seam and consulted by the recovery decision. |
+| W2 | CCC-01 conservation witness (P1) | The production repair is unchanged. The connected regression establishes by content that the successor provider request carries the compacted summary, the ordered post-compaction tail and the new operator instruction, replays no summarized canonical prefix, and invokes the summarizer exactly once. |
+| W3 | IEBC bounded retention (P1) | The anomaly tier is a protected reservation inside the existing cap instead of a fixed charge; overflow by one reclaims exactly one record, including in an all-anomalous capsule. |
+| W4 | MC-02 successor safety (P1) | Source commit/tree identity is verified independently of the instruction digest; a failed required denial is a violation that cannot be masked in the same dimension; synthetic probes can never contribute a contained verdict. The instrument stays non-authoritative and retains `HALT_EVAL_ISOLATION_UNPROVEN`. |
+
+#### 11.6.1 Source identity
+
+| Field | Value |
+|---|---|
+| Commit | `e183646e448c0ea1b2d96f2758116f3b04bbb035` |
+| Short | `e183646e4` |
+| Subject | `MC-02 Recovery — CORRECTION-01: authoritative failure conservation and bounded retention` |
+| Branch | `main` |
+| Reviewed subject | `a75bc18c7b9879bc1d25648fc51bfc961caf19a7` |
+
+All six delivered local commits and all historical MC-02 evidence are
+preserved. The working tree is clean.
+
+#### 11.6.2 Exact-head qualification
+
+Run against the final source HEAD `e183646e4`:
+
+| Suite | Result |
+|---|---|
+| `orphaned-observation-authority01.ooa01.test.ts` | 4/4 green |
+| `orphaned-observation-authority02.ooa02.test.ts` (new, W1 witnesses) | 4/4 green |
+| `incident-evidence-bounded-conservation01.iebc01.test.ts` | 9/9 green |
+| `completion-incident-flight-recorder.red01.test.ts` / `green01.test.ts` | 18/18 green |
+| `held-terminal-eviction-conservation01.htec01.test.ts` / `02.htec02.test.ts` | 44 green, 1 pre-existing failure (see below) |
+| `local-runtime-host.compaction-continuity01.ccc01.test.ts` | 3/3 green |
+| `mc02-successor-instrument.test.ts` (`bun test`) | 31/31 green |
+| `compaction.test.ts`, `compaction.stable-prefix-repair01`, `compaction.evidence-fidelity01`, `compaction.summarization-usage-conservation.cmp08`, `compaction.cut-snap-forward`, `compaction.decision-capture.conservation`, `automatic-incident-capture-export01.aice01` | green |
+
+ACT-owned diagnostics: **zero** (`tsc --noEmit` in `apps/vscode` and
+`tsc -p tsconfig.dev.json` in `sdk/packages/core` report no diagnostic in any
+changed file; `biome lint --diagnostic-level=error` is clean on all changed
+files).
+
+#### 11.6.3 Pre-existing failures preserved with baseline evidence
+
+| Failure | Status |
+|---|---|
+| `held-terminal-eviction-conservation02.htec02.test.ts` → `integration-02` | **Pre-existing.** Verified by stashing the `background-notify-coordinator.ts` production change and re-running: the case fails identically (1 failed / 34 passed) on the unmodified baseline. Left unchanged. |
+| `compaction.context-budget-authority.cmp09.test.ts` → `CMP09-TRIG-01/02/03`, `TRIG-04`, `TRIG-05` | **Pre-existing.** Verified by stashing all three modified tracked files and re-running: the same 3 of 4 cases fail. Left unchanged. |
+
+#### 11.6.4 Evidence preservation
+
+The original runner is preserved byte-for-byte:
+
+```
+$ shasum -a 256 evidence/mc02-trial-runner.ts
+83d6f8d4de8af1d843110ec144a672463ae377e3d817b9d59a53380e820ec947
+```
+
+This is the digest the successor instrument declares, and it is asserted by the
+successor witness itself (`W4-08`). The historical patch-file whitespace was
+not rewritten.
+
+#### 11.6.5 Remote delivery status — NOT PUSHED
+
+The correction is committed and the working tree is clean, but the push to
+`origin` did not succeed. The observed failure mode is unchanged from
+§11.5:
+
+```
+Load key "/…/.ssh/id_rsa": Operation not permitted
+Load key "/…/.ssh/id_ed25519": Operation not permitted
+git@github.com: Permission denied (publickey).
+fatal: Could not read from remote repository.
+```
+
+The cause is a **sandbox filesystem restriction on reading the SSH private
+keys**, not a repository-side rejection, a history problem, or a hook failure.
+Per the correction cycle's instruction, remote publication is **not attempted
+further**: the intact local commits are handed off to the operator for
+publication with an authorized credential.
+
+#### 11.6.6 Terminal disposition
+
+```
+SOURCE_QUALIFIED_REMOTE_DELIVERY_PENDING
+```
+
+The source is qualified against the exact final HEAD and the HCE safety
+invariant is established by executable adversarial witnesses. Only the remote
+publication remains outstanding, and it requires an operator action outside the
+sandbox.
