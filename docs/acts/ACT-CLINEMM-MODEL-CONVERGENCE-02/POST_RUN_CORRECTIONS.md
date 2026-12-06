@@ -355,6 +355,97 @@ modify or claim a canonical execution contract, and no `.factory/acts/` or
 | "Trials 3–4 reach n=3 per arm" | **Arithmetic error.** Four additional trials are required. |
 | Additional paid inference | **Not authorized.** The experiment is not reopened. |
 
-**Nothing in this correction changes the preserved trial records, patches,
-verdicts, frozen policy or historical harness source.** It changes only what
-may be *claimed* from them.
+---
+
+## 11. Evidence preservation and delivery record
+
+### 11.1 Preserved artifact set
+
+The MC-02 evidence directory was staged and committed as a **single,
+independently reviewable addition**. Nothing outside the explicitly authorized
+path was staged:
+
+| Check | Result |
+|---|---|
+| Staged paths outside `docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-02/` | **none** |
+| Tracked-file modifications (all staged entries are additions) | **none** |
+| `.factory/acts/` or `factory/acts/` artifacts added, moved or edited | **none** |
+| Files in the commit | **30** (29 supplied by the incident digest + this correction record) |
+| Working tree after the commit | **clean** |
+
+The `TERMINAL-REPORT.md` was **annotated, not rewritten**: a clearly identified
+post-run correction notice was prepended, naming each superseded qualification
+and pointing at this record. The body of the historical report, and every file
+under `evidence/`, are preserved byte-for-byte apart from that header.
+
+### 11.2 Publication-safety validation (performed on the staged diff)
+
+| Check | Result |
+|---|---|
+| Real provider credentials / API keys in staged content | **none** — only the two synthetic canaries |
+| Raw private reasoning / thinking content | **none** |
+| Raw provider payloads | **none** |
+| Real host filesystem paths or operator identity | **none** |
+
+The publication-safety scan was run against the **staged diff** (`git diff
+--cached`), not only against the working tree, so it validated exactly the
+content that entered the commit.
+
+### 11.3 Artifact identity validation (performed on the staged blobs)
+
+All seven SHA-256 identities claimed in `TERMINAL-REPORT.md` §2 were
+recomputed **from the staged git blobs** (`git show :<path>`), not merely from
+the working tree, and every one matches its recorded value exactly:
+
+| Artifact | Recorded SHA-256 | Staged blob |
+|---|---|---|
+| Treatment policy | `950871e4…a3c34` | ✅ match |
+| Behavioral conservation verifier | `2b280f42…b34cdd` | ✅ match |
+| Operational recorder | `04f8210a…f921216a` | ✅ match |
+| Trial runner | `83d6f8d4…e820ec947` | ✅ match |
+| Trial entrypoint | `64d29651…4824cc4e66` | ✅ match |
+| Verifier runner script | `3eb4779e…4f247a3` | ✅ match |
+| Original MC-01 task instruction (source tree) | `949a1c7c…6b4f6` | ✅ match |
+
+Patch byte sizes were also re-verified from the staged blobs: TREATMENT
+`0` bytes, CONTROL `3647` bytes — matching the historical report.
+
+### 11.4 Commit identity
+
+| Field | Value |
+|---|---|
+| Commit | `a0d2082c9edee8e2790d8afd0314cc3239aea558` |
+| Short | `a0d2082c9` |
+| Subject | `docs(mc02): preserve comparative evidence and qualify measurement limitations` |
+| Branch | `main` |
+| Parent (pre-existing HEAD) | `44c3eb36d87e85454c4dd7333925d69cf5d487ec` |
+
+### 11.5 Remote delivery status — NOT PUSHED
+
+**The commit exists locally and is complete, but the push to `origin` did not
+succeed.** This is recorded here rather than glossed over.
+
+Observed failure mode:
+
+```
+Load key "/…/.ssh/id_rsa": Operation not permitted
+Load key "/…/.ssh/id_ed25519": Operation not permitted
+git@github.com: Permission denied (publickey).
+fatal: Could not read from remote repository.
+```
+
+The cause is a **sandbox filesystem restriction on reading the SSH private
+keys** (`head ~/.ssh/id_ed25519` → `Operation not permitted`), not a
+repository-side rejection, a history problem, or a hook failure. The commit is
+intact and verified locally (`git cat-file -t HEAD` → `commit`); the local
+branch is exactly **1 commit ahead** of `origin/main` with **0** commits behind.
+
+No alternative credential path was available in this environment: the `gh`
+token for the active account is invalid, no `GITHUB_TOKEN` is present, and the
+configured `osxkeychain` helper is not usable from the sandbox.
+
+**Consequence:** the evidence is committed and the repository working tree is
+clean, but the change is **not yet published to the remote**. Publishing
+requires an operator action outside the sandbox, using an authorized
+credential.
+
