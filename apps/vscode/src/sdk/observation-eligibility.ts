@@ -32,6 +32,8 @@
  *     lifecycle validation inside `command_status`.
  */
 
+import { readStatusInput } from "./command-status-tool"
+
 /** The shape the loop adjudicator hands to the predicate. */
 export interface ObservationEligibilityCall {
 	name: string
@@ -73,12 +75,41 @@ export function createAuthorizedBoundedObservationEligibility(params: {
 			if (call.name !== OBSERVATION_TOOL_NAME) {
 				return false
 			}
-			const observationInput = call.input
-			if (typeof observationInput !== "object" || observationInput === null) {
-				return false
-			}
-			const observedJobId = (observationInput as { jobId?: unknown }).jobId
-			if (typeof observedJobId !== "string" || observedJobId.length === 0) {
+			// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01) — C4f.
+			//
+			// THE PRODUCTION INPUT-VALIDATION AUTHORITY IS CONSULTED HERE.
+			//
+			// The adjudication boundary is NOT the execution boundary: the
+			// runtime emits `tool-started` unconditionally, BEFORE the
+			// `prepared.skipReason` branch that suppresses execution
+			// (`agent-runtime.ts:9615` vs `agent-runtime.ts:9712`). A
+			// schema-invalid call therefore REACHES this predicate even
+			// though it never reaches the executor.
+			//
+			// Reading the job id out of an UNVALIDATED input record would
+			// grant a LOOP EXEMPTION to a call shape the production
+			// `command_status` tool will refuse — silently disabling ordinary
+			// loop protection for a repetition that can never observe
+			// anything. That is the defect C4f closes.
+			//
+			// The predicate therefore consults the SAME production
+			// input-validation authority the tool itself uses
+			// (`readStatusInput`). One definition of "well-formed
+			// observation input"; no parallel validator. A call the tool
+			// would refuse is NOT an authorized bounded observation, so it
+			// remains an ORDINARY repeated call for the loop detector.
+			//
+			// FAIL CLOSED: a malformed input THROWS, and a throwing
+			// predicate is treated as NOT eligible by the adjudicator
+			// (`session-runtime-orchestrator.ts:2582-2585`), so the ordinary
+			// counter applies. The throw is caught here so the predicate
+			// never propagates an exception across the adjudication seam.
+			let observedJobId: string
+			try {
+				observedJobId = readStatusInput(call.input).jobId
+			} catch {
+				// A malformed observation is NOT eligible. It stays an
+				// ordinary repeated call.
 				return false
 			}
 			// An absent session identity can never authorize an observation;

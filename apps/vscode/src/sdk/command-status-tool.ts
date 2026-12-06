@@ -122,7 +122,33 @@ function readOptionalFiniteNumber(record: Record<string, unknown>, key: string):
 	return v
 }
 
-function readStatusInput(input: unknown): CommandStatusInput {
+/**
+ * THE PRODUCTION INPUT-VALIDATION AUTHORITY FOR THE OBSERVATION OPERATION.
+ *
+ * ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01) — C4f.
+ *
+ * This is the SINGLE production authority that decides whether a
+ * `command_status` call is well-formed. It is exported (rather than
+ * duplicated) so that the loop-adjudication eligibility predicate can
+ * consult the EXACT SAME authority the tool itself uses, instead of
+ * reading a job id out of an UNVALIDATED input record.
+ *
+ * WHY THE ADJUDICATION BOUNDARY NEEDS IT.
+ *
+ * The runtime's `tool-started` event is emitted unconditionally, BEFORE the
+ * `prepared.skipReason` branch that suppresses execution
+ * (`agent-runtime.ts:9615` vs `agent-runtime.ts:9712`). A schema-invalid
+ * call therefore REACHES the loop-adjudication boundary even though it
+ * never reaches the executor. The eligibility predicate is consulted at that
+ * boundary (`session-runtime-orchestrator.ts:2018` -> `2576-2590`), so a
+ * predicate that reads only the job id grants a LOOP EXEMPTION to a call
+ * shape that the production tool will refuse — silently disabling ordinary
+ * loop protection for a repetition that can never observe anything.
+ *
+ * Reusing this authority keeps ONE definition of "well-formed observation
+ * input". No parallel validator is introduced.
+ */
+export function readStatusInput(input: unknown): CommandStatusInput {
 	if (input === null || typeof input !== "object") {
 		throw new Error("command_status input must be an object")
 	}

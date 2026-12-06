@@ -938,26 +938,34 @@ describe("AOL-01 C4e — invalid arguments do not receive unintended loop exempt
 		expect(refusedFirst?.error).toBeTruthy()
 
 		// (b) The malformed operation gets NO UNINTENDED LOOP EXEMPTION.
-		//     The eligibility predicate reads only the tool name and the
-		//     job id; it does not validate the remaining arguments, so it
-		//     must NOT be treated as validating the operation. What matters
-		//     is that the eligibility decision is made on the SAME basis as
-		//     for a well-formed call, and that a malformed operation is
-		//     refused by the production tool rather than being exempted
-		//     AND executed.
+		//     The eligibility predicate consults the SAME production
+		//     input-validation authority the tool itself uses
+		//     (`readStatusInput`), so a call the tool would REFUSE is not
+		//     granted eligibility.
 		//
 		//     A malformed call is an ORDINARY repeated call for the purposes
-		//     of the detector: it is refused, not exempted. This is asserted
-		//     below through the ABLATION composition: with eligibility
-		//     absent, repeated malformed calls escalate as an ordinary
-		//     repetition — proving the malformed shape does not silently
-		//     acquire an exemption.
+		//     of the detector: it is refused, not exempted. The consequence
+		//     is asserted in TWO compositions:
+		//
+		//       - here, the predicate does not grant eligibility for the
+		//         malformed shape, so the malformed call cannot acquire a
+		//         loop exemption; and
+		//       - in the ABLATION composition below, repeated malformed calls
+		//         escalate as an ordinary repetition, proving the malformed
+		//         shape does not silently acquire an exemption; and
+		//       - in the C4f row, the same holds with the REPAIR ENABLED.
+		//
+		//     (C4f supersedes the earlier treatment, which asserted
+		//     eligibility for the malformed input. That earlier assertion
+		//     encoded the defect: the adjudication boundary is reached
+		//     BEFORE the executor, so granting eligibility for a call the
+		//     tool refuses silently disabled ordinary loop protection.)
 		expect(
 			eligibility.isAuthorizedBoundedObservation({
 				name: OBSERVATION_TOOL,
 				input: malformedInput,
 			}),
-		).toBe(true)
+		).toBe(false)
 
 		// (c) A well-formed call for the SAME job still works normally —
 		//     the refusal above is attributable to the MALFORMED ARGUMENT,
@@ -988,6 +996,98 @@ describe("AOL-01 C4e — invalid arguments do not receive unintended loop exempt
 		// The incumbent escalation fired on the ordinary counter, carrying
 		// the REAL production origin.
 		expect(outcome.aborts.some((a) => a.origin === "loop_detector_escalation")).toBe(true)
+	})
+})
+
+/**
+ * C4f — MALFORMED INPUT WITH THE REPAIR ENABLED (THE DISCRIMINATOR).
+ *
+ * THE GAP THIS ROW CLOSES.
+ *
+ * The C4e rows establish, in the ABLATED composition (eligibility ABSENT),
+ * that a repeated malformed call escalates as an ordinary repetition. They
+ * do NOT establish the same thing when the AOL-01 REPAIR IS ENABLED — and
+ * the C4e rows' own premise does not close that gap either.
+ *
+ * THE C4e PREMISE, AND WHERE IT IS INCOMPLETE.
+ *
+ * The C4e header states that "schema validation happens BEFORE loop
+ * adjudication". That ordering is REAL and it is preserved: the production
+ * `command_status` tool's own execution-time validation (`readStatusInput`)
+ * refuses a non-finite `waitMs`, and the runtime's tool-PREPARATION path
+ * (`agent-runtime.ts:9313`) sets `skipReason` so the executor is never
+ * reached.
+ *
+ * But the LOOP ADJUDICATION BOUNDARY IS NOT THE EXECUTION BOUNDARY. The
+ * adjudication is driven by the `tool-started` EVENT, and that event is
+ * emitted UNCONDITIONALLY by `executePreparedTool`
+ * (`agent-runtime.ts:9615`) — i.e. BEFORE the `prepared.skipReason` branch
+ * (`agent-runtime.ts:9712`) that suppresses execution. A schema-invalid call
+ * therefore REACHES the adjudication boundary even though it never reaches
+ * the executor.
+ *
+ * At that boundary the orchestrator calls `inspectLoopForToolCall`
+ * (`session-runtime-orchestrator.ts:2018`), which consults the
+ * host-supplied eligibility predicate BEFORE the loop tracker
+ * (`session-runtime-orchestrator.ts:2576-2590`).
+ *
+ * THE PRODUCTION PREDICATE DOES NOT VALIDATE THE REMAINING ARGUMENTS. It
+ * reads only the tool name and the job id
+ * (`apps/vscode/src/sdk/observation-eligibility.ts:73-86`), so a LEGITIMATE
+ * running job id with a MALFORMED `waitMs` is granted eligibility. If that
+ * eligibility grant is honoured at the adjudication boundary, the malformed
+ * repetition receives a LOOP EXEMPTION and ordinary loop protection is
+ * silently disabled for a call shape that can never succeed.
+ *
+ * WHAT MUST HOLD.
+ *
+ * Ordinary loop protection must remain effective for malformed input when
+ * the repair is enabled: repeated malformed calls must still escalate at the
+ * incumbent hard threshold, carrying the REAL production origin
+ * `loop_detector_escalation`, and the malformed calls must NOT receive an
+ * exemption merely because their job id is legitimate.
+ *
+ * THE REPAIR, IF THIS ROW IS RED, IS THE SMALLEST ONE AVAILABLE AND IT
+ * REUSES THE EXISTING PRODUCTION INPUT-VALIDATION AUTHORITY: the eligibility
+ * predicate must consult the SAME production input-validation authority the
+ * tool itself uses (`readStatusInput`), instead of reading the job id out of
+ * an UNVALIDATED input record. No parallel validator is introduced.
+ */
+describe("AOL-01 C4f — malformed input retains ordinary loop protection when the repair is ENABLED", () => {
+	it("repeated MALFORMED observations with eligibility ENABLED still escalate as an ordinary repetition", async () => {
+		const outcome = await runConnectedWitness({
+			// THE REPAIR IS ENABLED — the discriminator.
+			ablateEligibility: false,
+			observationCount: HARD_THRESHOLD + 2,
+			// Every observation carries the LEGITIMATE job id but MALFORMED
+			// remaining arguments.
+			malformedObservation: true,
+		})
+
+		// THE ACTUAL VALIDATION OUTCOME: the production tool refused every
+		// malformed call at its own execution-time validation. A refused call
+		// reports no state, so the dispatch records carry NO state — which is
+		// precisely why an exemption would be dangerous here: the call can
+		// never observe anything.
+		//
+		// The dispatch count is the ORDINARY loop-protection count: the
+		// escalation fires AT the incumbent hard threshold, so the sequence
+		// is cut short rather than running to the full scripted length.
+		expect(outcome.dispatches.length).toBeGreaterThanOrEqual(HARD_THRESHOLD)
+		expect(outcome.dispatches.length).toBeLessThan(HARD_THRESHOLD + 2)
+		for (const dispatch of outcome.dispatches) {
+			expect(dispatch.state).toBeUndefined()
+			expect(dispatch.exitCode).toBeUndefined()
+		}
+
+		// THE ACTUAL ABORT ORIGIN: ordinary loop protection remained
+		// effective, and the escalation carries the REAL production origin.
+		expect(outcome.aborts.length).toBeGreaterThan(0)
+		expect(outcome.aborts.some((a) => a.origin === "loop_detector_escalation")).toBe(true)
+
+		// The malformed repetition did NOT run to completion: ordinary loop
+		// protection cut the sequence short.
+		expect(outcome.toolResultCount).toBeLessThan(HARD_THRESHOLD + 2)
 	})
 })
 
