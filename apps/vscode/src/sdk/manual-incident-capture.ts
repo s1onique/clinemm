@@ -663,7 +663,42 @@ function trimSealedEvidenceOldestFirst(
 				selectedRecordCount,
 				availability: selectedRecordCount > 0 ? entry.availability : "ENABLED_NO_EVENTS",
 				loss: true,
-				...(selectedRecordCount > 0 ? {} : { reason: "no_matching_records" }),
+				// C1 — THE BYTE BOUND IS A RECORD LOSS, NOT AN IDENTITY
+				// MISMATCH.
+				//
+				// The pre-correction code relabelled an emptied source as
+				// `no_matching_records`. That label is a claim about the
+				// SUBJECT's identity: it says the subject's records were
+				// never in the ring. When THIS capture's own byte bound
+				// removed them, that claim is FALSE, and the archive
+				// reader cannot tell a snapshot loss from an identity
+				// mismatch.
+				//
+				// The live incident `manual-incident-mxbnb4le-3-cmc67u`
+				// is exactly that failure: six armed sources reported
+				// `no_matching_records` while the incident's OWN snapshot
+				// byte bound had dropped 649 records, and every one of
+				// those sources' archive members was EMPTY.
+				//
+				// The reason now NAMES the byte bound, so the reader can
+				// discriminate:
+				//
+				//   - `no_matching_records` — the subject's identity never
+				//     matched (a genuine identity mismatch), and
+				//   - the byte-bound reason  — the subject's records were
+				//     present and were dropped by this capture's bound.
+				//
+				// The subject's OWN record was retained at the capture
+				// boundary and then dropped by the bound, so the source's
+				// records were NOT absent for identity reasons. The
+				// selection boundary is unchanged: no record is
+				// re-admitted, no foreign record is admitted, and task
+				// isolation is untouched.
+				...(selectedRecordCount > 0
+					? {}
+					: {
+							reason: "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+						}),
 			}
 		})
 		if (changed) {
