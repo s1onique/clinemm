@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV4-HOST-CONTINUATION-WITNESSES",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-04 production-host background-wait witness — positive + withheld-delivery discriminator (2/2 green)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
+  "sha256": "c4cb172e14b28b0564fad54e0be5592780b0fcafe41820eb132951759718a3c9",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 39469,
+  "source_head": "cd4b6f54d4c93d74d7f84a8232bec1175fa94979",
+  "publication_head": "18b4655f90ceeea22a6368de17785468c3fb0244",
+  "verified": true
+}

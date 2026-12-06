@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV4-HOST-CONTINUATION-REPORT",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-04 terminal report — production-host background wait and autonomous continuation",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-04/REPORT.md",
+  "sha256": "48f6e385ada5b97da3ebd78277adf1aa409c9b5e1da31aa6931976ad276480bb",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 13632,
+  "source_head": "cd4b6f54d4c93d74d7f84a8232bec1175fa94979",
+  "publication_head": "18b4655f90ceeea22a6368de17785468c3fb0244",
+  "verified": true
+}

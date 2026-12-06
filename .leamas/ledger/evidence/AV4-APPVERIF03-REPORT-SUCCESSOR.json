@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV4-APPVERIF03-REPORT-SUCCESSOR",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 report — SUCCESSOR registration of the CURRENT published bytes (the 6dec8449/25772-byte registration is conserved by the immutable git objects 2022c044 and fd3dac7fd)",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-03/REPORT.md",
+  "sha256": "ec4354fca1125497cb02b43afd9253b07d4e57722dc756910de3c895f2a958aa",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 29275,
+  "source_head": "18b4655f90ceeea22a6368de17785468c3fb0244",
+  "publication_head": "18b4655f90ceeea22a6368de17785468c3fb0244",
+  "verified": true
+}
