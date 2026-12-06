@@ -89,6 +89,19 @@ export interface CommandStatusOutput {
 	 * emit a wake for it because the marker is drained).
 	 */
 	observation?: "evicted_receipt" | "capacity_drop"
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3:
+	 * Bounded batch-drain marker. When the call supplied
+	 * `allOutstanding: true`, this response is a single aggregate
+	 * envelope: `results` carries one entry PER genuinely-outstanding
+	 * owned terminal identity (each a normal single-job observation
+	 * result, already settled through the canonical Path B/C path).
+	 * The per-identity `jobId` is preserved in each entry; there is no
+	 * count-only acknowledgement.
+	 */
+	allOutstanding?: true
+	/** ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3: per-identity results for an `allOutstanding` batch call. */
+	results?: CommandStatusOutput[]
 }
 
 export interface CancelCommandInput {
@@ -238,11 +251,14 @@ export interface CreateCommandStatusToolOptions {
  * `resolveObligation` is itself idempotent.
  */
 export function createCommandStatusTool(manager: CommandJobManager, options: CreateCommandStatusToolOptions = {}): AgentTool {
-	return createTool({
+	const tool: AgentTool = createTool({
 		name: "command_status",
 		description:
 			"Inspect or WAIT for the state of a long-running shell command previously launched via run_commands. " +
 			"Pass the jobId returned by run_commands. " +
+			"To observe EVERY outstanding terminal result the task still owns in ONE call (the bounded finalization drain), " +
+			"pass `allOutstanding: true` instead of a jobId — every genuinely-outstanding owned terminal identity is observed " +
+			"and settled, and the result carries one entry per identity with its terminal disposition. " +
 			"Optional waitMs (clamped to " +
 			MAX_STATUS_WAIT_MS +
 			"ms) makes this call WAIT: it blocks until the job reaches a terminal state or the budget elapses, " +
@@ -267,13 +283,52 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 						"]. 0 (or omitted) returns the current state immediately. Prefer a positive value when you " +
 						"need the outcome and have no other work to do — a wait replaces repeated polling.",
 				},
+				allOutstanding: {
+					type: "boolean",
+					description:
+						"ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01: when true, observe and settle EVERY outstanding " +
+						"terminal result the active task still owns in this one call, returning one entry per identity " +
+						"(`results`). Use this for the bounded finalization drain instead of issuing one command_status " +
+						"per jobId. When true, `jobId` is not required.",
+				},
 			},
-			required: ["jobId"],
+			required: [],
 		},
 		timeoutMs: MAX_STATUS_WAIT_MS + 5_000,
 		retryable: false,
 		maxRetries: 0,
 		execute: async (input: unknown) => {
+			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3:
+			// Bounded batch drain. Resolves the EXACT outstanding owned terminal
+			// identities from the authoritative coordinator and observes+settles
+			// each through the SAME single-job path below (Path B/C), returning one
+			// entry per identity. No new settlement logic; no blind acknowledgement;
+			// identities come from the receipt/observer authority, not a count.
+			const batchInput = (input ?? {}) as Record<string, unknown>
+			if (batchInput.allOutstanding === true) {
+				const owner = options.resolveActiveOwner?.()
+				const coord = options.backgroundNotifyCoordinator
+				if (!owner || !coord) {
+					return [
+						{
+							ok: false,
+							error: "allOutstanding requires an active owner and the background notify coordinator",
+						} satisfies CommandStatusOutput,
+					]
+				}
+				const outstanding = coord.unconsumedOwnedTerminalJobIdsForOwner(owner.sessionId, owner.taskId)
+				const results: CommandStatusOutput[] = []
+				for (const jobId of outstanding) {
+					const single = (await tool.execute({ jobId, waitMs: 0 }, undefined as never)) as CommandStatusOutput[]
+					const first = single[0]
+					// Preserve EXACT per-identity identity even when the single-job
+					// observation returns an error (e.g. unknown_job): the batch entry
+					// MUST carry the identity it corresponds to, so there is never a
+					// count-only or identity-less acknowledgement.
+					results.push(first ? { ...first, jobId: first.jobId ?? jobId } : { ok: false, jobId, error: "no_result" })
+				}
+				return [{ ok: true, allOutstanding: true as const, results } satisfies CommandStatusOutput]
+			}
 			let typed: CommandStatusInput
 			try {
 				typed = readStatusInput(input)
@@ -734,6 +789,7 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			]
 		},
 	})
+	return tool
 }
 
 /**

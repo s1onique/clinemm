@@ -673,8 +673,15 @@ export function formatCompletionContinuationPrompt(input: {
 	}
 	if (truncatedCount > 0) {
 		const observationName = observation[0] ?? "command_status"
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3:
+		// The truncated tail MUST NOT be an unactionable identity omission. Rather
+		// than asking the model to recover jobIds from "this prompt's prefix" (which
+		// names none), direct it to the bounded batch drain: a single
+		// `command_status` call with `allOutstanding: true` observes and settles
+		// EVERY genuinely-outstanding owned terminal identity, so no identity is
+		// inaccessible and the drain completes in ONE model-facing operation.
 		lines.push(
-			`  - [+${truncatedCount} more held jobIds — call ${observationName} with each held jobId observed via this prompt's prefix]\n`,
+			`  - [+${truncatedCount} more held jobIds — call ${observationName} once with { "allOutstanding": true } to observe and settle ALL ${heldJobIds.length} outstanding identities in one call]\n`,
 		)
 	}
 
