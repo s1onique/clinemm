@@ -70,6 +70,25 @@ export const TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX = "twl_control_plane_bound
 const TWL_CONTROL_PLANE_BOUND_EXHAUSTED_REASON = "no_item_owns_the_execution_quantum"
 
 /**
+ * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W3.2) — the DISTINCT
+ * cause of an exhaustion that had no admissible successor at all.
+ *
+ * The two exhaustion paths are materially different and an operator reading the
+ * retained reason must be able to tell them apart with the SMALLEST existing
+ * mechanism — the reason string itself, not a new phase, not a redesigned
+ * header and not a new status surface:
+ *
+ *   - `no_item_owns_the_execution_quantum` — the one permitted host-owned
+ *     continuation was ATTEMPTED and did not take ownership;
+ *   - `no_admissible_successor` — there was nothing the kernel would accept, so
+ *     NO continuation was even attempted.
+ *
+ * Both remain scheduling exhaustion, and neither may ever read as a completion,
+ * a cancellation or a user handoff.
+ */
+const TWL_CONTROL_PLANE_BOUND_NO_SUCCESSOR_REASON = "no_admissible_successor"
+
+/**
  * The EXPLICIT environment override.
  *
  * `1`/`true` enables the bound, every other non-blank value disables it, and
@@ -164,9 +183,14 @@ export function decideControlPlaneBound(input: TWLControlPlaneBoundInput): TWLCo
 	if (!exhaustion.continuationAttempted && !exhaustion.noContinuationTarget) {
 		return { admit: true, reason: "continuation_not_attempted" }
 	}
+	// The reason names WHICH exhaustion occurred, so the retained termination
+	// cause is truthful without any new phase or status surface.
+	const cause = exhaustion.continuationAttempted
+		? TWL_CONTROL_PLANE_BOUND_EXHAUSTED_REASON
+		: TWL_CONTROL_PLANE_BOUND_NO_SUCCESSOR_REASON
 	return {
 		admit: false,
-		reason: `${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX}${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_REASON}`,
+		reason: `${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX}${cause}`,
 	}
 }
 

@@ -564,6 +564,9 @@ describe("ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 / W1", () => {
 		expect(m.unexpectedError).toBeNull()
 		expect(m.runtimeStatus).toBe("aborted")
 		expect(m.runtimeError).toContain("twl_control_plane_bound_exhausted")
+		// W3.2 — the retained reason names THE CAUSE actually observed: this path
+		// had no admissible successor, and no continuation was attempted at all.
+		expect(m.runtimeError).toContain("no_admissible_successor")
 
 		// CONSERVATION: the stop is truthful — outstanding work stays
 		// outstanding, nothing was completed, suspended, withdrawn or resumed.

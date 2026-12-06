@@ -100,6 +100,21 @@ describe("ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01 / W6 focused conservation", () 
 		const denied = decideControlPlaneBound(input(EXHAUSTED))
 		expect(denied.admit).toBe(false)
 		expect(denied.reason.startsWith(TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX)).toBe(true)
+
+		// W3.2 / CORRECTION-01 — the NO-SUCCESSOR cause denies too, and its
+		// reason names the DIFFERENT cause: no continuation was attempted because
+		// there was nothing the kernel would accept.
+		const noSuccessor = decideControlPlaneBound(
+			input({ ...EXHAUSTED, continuationAttempted: false, noContinuationTarget: true }),
+		)
+		expect(noSuccessor.admit).toBe(false)
+		expect(noSuccessor.reason).toBe(`${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX}no_admissible_successor`)
+		// The attempted-and-refused cause keeps its own wording.
+		expect(denied.reason).toBe(`${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX}no_item_owns_the_execution_quantum`)
+		// Neither a continuation-attempted NOR a no-successor fact still admits.
+		expect(
+			decideControlPlaneBound(input({ ...EXHAUSTED, continuationAttempted: false, noContinuationTarget: false })).admit,
+		).toBe(true)
 	})
 
 	it("the denial reason never claims completion, cancellation or a user handoff", () => {
