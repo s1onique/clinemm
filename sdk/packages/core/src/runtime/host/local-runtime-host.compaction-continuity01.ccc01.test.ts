@@ -204,7 +204,7 @@ describe("ACT-CLINEMM-COMPACTION-CONTINUITY-01 / CCC-01", () => {
 		// the successor run sees a canonical transcript that includes both
 		// the pre-compaction history and the post-compaction activity.
 		const liveMessages: MessageWithMetadata[] = [...canonicalMessages];
-		const createAgent = vi.fn(() => ({
+		const createAgent = vi.fn((_config: Record<string, unknown>) => ({
 			run: vi.fn().mockResolvedValue(createResult()),
 			continue: vi.fn().mockResolvedValue(createResult()),
 			abort: vi.fn(),
@@ -426,7 +426,7 @@ describe("ACT-CLINEMM-COMPACTION-CONTINUITY-01 / CCC-01", () => {
 		};
 
 		const liveMessages: MessageWithMetadata[] = [...canonicalMessages];
-		const createAgent = vi.fn(() => ({
+		const createAgent = vi.fn((_config: Record<string, unknown>) => ({
 			run: vi.fn().mockResolvedValue(createResult()),
 			continue: vi.fn().mockResolvedValue(createResult()),
 			abort: vi.fn(),
@@ -565,6 +565,280 @@ describe("ACT-CLINEMM-COMPACTION-CONTINUITY-01 / CCC-01", () => {
 		// The pre-compaction history is NOT carried in full: that is what
 		// the compaction achieved.
 		expect(projectedMessages.length).toBeLessThan(successorMessages.length);
-	})
+	});
+
+	/**
+	 * W2 — CCC-01 CONSERVATION WITNESS (CORRECTION-01).
+	 *
+	 * The CONNECTED regression for the CCC-01 repair. It asserts, by
+	 * CONTENT, that the SUCCESSOR PROVIDER REQUEST carries:
+	 *
+	 *   1. the VALID COMPACTED SUMMARY,
+	 *   2. the ORDERED POST-COMPACTION TAIL,
+	 *   3. the NEW OPERATOR INSTRUCTION, and
+	 *   4. NO REPLAY of the summarized canonical prefix,
+	 *
+	 * and that the SUMMARIZER WAS INVOKED EXACTLY ONCE for the incident
+	 * chronology.
+	 *
+	 * WHY THIS IS NEEDED BEYOND CCC-02: CCC-02 established (1), (2) and
+	 * the summarizer count, and proved (4) only INDIRECTLY, via a LENGTH
+	 * comparison. A length comparison is satisfied by a DIFFERENT defect
+	 * too — for example, dropping the tail instead of the prefix would
+	 * also make the projected list shorter. (3) was not established at
+	 * all: the new operator instruction is the whole point of a
+	 * continuation, and a repair that rehydrated the compacted context
+	 * at the cost of DROPPING the new instruction would still satisfy
+	 * every assertion in CCC-02.
+	 *
+	 * WHAT IS DELIBERATELY NOT CLAIMED:
+	 *   - No new persistence system: the witness reuses the SAME
+	 *     production sidecar (`persistSessionCompactionState`) and the
+	 *     SAME production reader (`readSessionCompactionState`).
+	 *   - No validation is bypassed: the compaction state's canonical
+	 *     prefix validation still applies (see the INVALIDATED-STATE
+	 *     case below).
+	 *   - No change to the production repair itself: this witness only
+	 *     QUALIFIES it.
+	 */
+	it("W2-01: the successor provider request carries the compacted summary, the ordered tail and the new operator instruction, replays NO summarized prefix, and invokes the summarizer exactly once", async () => {
+		const sessionId = "ccc01-w2-session";
+
+		// The canonical prefix that WILL be summarized. Each entry has a
+		// DISTINCT marker so a replay is detectable by content.
+		const canonicalMessages: MessageWithMetadata[] = [];
+		for (let i = 0; i < 12; i += 1) {
+			canonicalMessages.push({
+				role: "user",
+				content: `CANONICAL PREFIX USER ${i} ${"x".repeat(400)}`,
+			});
+			canonicalMessages.push({
+				role: "assistant",
+				content: `CANONICAL PREFIX ASSISTANT ${i} ${"y".repeat(400)}`,
+			});
+		}
+
+		const summarizerCalls: Array<{ messages: MessageWithMetadata[] }> = [];
+		const compact = vi.fn(async (context: { messages: MessageWithMetadata[] }) => {
+			summarizerCalls.push({ messages: [...context.messages] });
+			return {
+				messages: [
+					{ role: "user" as const, content: "W2 COMPACTED SUMMARY" },
+				],
+				systemPrompt: "You are a test agent",
+			};
+		});
+
+		const persistedStates: SessionCompactionState[] = [];
+		const sessionService = {
+			ensureSessionsDir: vi.fn().mockReturnValue(sessionsDir),
+			createRootSessionWithArtifacts: vi.fn().mockResolvedValue({
+				manifestPath: join(sessionsDir, "manifest.json"),
+				messagesPath: join(sessionsDir, "messages.json"),
+				manifest: createManifest(sessionId),
+			}),
+			persistSessionMessages: vi.fn(),
+			persistSessionCompactionState: vi.fn(
+				(_sessionId: string, state: SessionCompactionState) => {
+					persistedStates.push(state);
+				},
+			),
+			updateSessionStatus: vi.fn().mockResolvedValue({ updated: true }),
+			writeSessionManifest: vi.fn(),
+			listSessions: vi.fn().mockResolvedValue([]),
+			deleteSession: vi.fn().mockResolvedValue({ deleted: true }),
+			readSessionManifest: vi.fn().mockResolvedValue(createManifest(sessionId)),
+			readSessionCompactionState: vi.fn(
+				async (): Promise<SessionCompactionState | undefined> =>
+					persistedStates[persistedStates.length - 1],
+			),
+		};
+
+		const liveMessages: MessageWithMetadata[] = [...canonicalMessages];
+		const createAgent = vi.fn((_config: Record<string, unknown>) => ({
+			run: vi.fn().mockResolvedValue(createResult()),
+			continue: vi.fn().mockResolvedValue(createResult()),
+			abort: vi.fn(),
+			subscribeEvents: vi.fn().mockReturnValue(() => {}),
+			canStartRun: vi.fn().mockReturnValue(true),
+			getAgentId: vi.fn().mockReturnValue("agent-ccc01-w2"),
+			getConversationId: vi.fn().mockReturnValue(sessionId),
+			restore: vi.fn(),
+			shutdown: vi.fn().mockResolvedValue(undefined),
+			getMessages: vi.fn(() => liveMessages),
+			messages: liveMessages,
+			prepareProviderMessagesForApi: vi.fn(
+				async (messages: MessageWithMetadata[]) => messages,
+			),
+		}));
+
+		const manager = new RuntimeHostUnderTest({
+			distinctId,
+			sessionService: sessionService as never,
+			runtimeBuilder: {
+				build: vi.fn().mockReturnValue({ tools: [], shutdown: vi.fn() }),
+			} as never,
+			createAgent: createAgent as never,
+		});
+
+		const compactionConfig = createConfig({
+			sessionId,
+			compaction: {
+				enabled: true,
+				strategy: "basic",
+				compact: compact as never,
+			},
+		});
+		(
+			compactionConfig as unknown as {
+				providerConfig: { maxInputTokens: number; modelInfo: { id: string; maxInputTokens: number } };
+			}
+		).providerConfig = {
+			maxInputTokens: 400,
+			modelInfo: { id: "mock-model", maxInputTokens: 400 },
+		};
+
+		// STEP 1-2: the session starts with the canonical transcript and
+		// the PRODUCTION auto-compaction trigger fires — the summarizer
+		// runs EXACTLY ONCE.
+		await manager.startSession(
+			normalizeStartInput({
+				config: compactionConfig,
+				initialMessages: canonicalMessages,
+				interactive: true,
+			}),
+		);
+		const prepareTurn = createAgent.mock.calls[0]?.[0]?.prepareTurn as
+			| ((context: Record<string, unknown>) => Promise<unknown>)
+			| undefined;
+		expect(prepareTurn).toBeDefined();
+		await prepareTurn?.({
+			agentId: "agent-ccc01-w2",
+			conversationId: sessionId,
+			parentAgentId: null,
+			iteration: 1,
+			messages: canonicalMessages,
+			apiMessages: canonicalMessages,
+			abortSignal: new AbortController().signal,
+			systemPrompt: "You are a test agent",
+			tools: [],
+			model: {
+				id: "mock-model",
+				provider: "mock-provider",
+				info: { id: "mock-model", maxInputTokens: 400 },
+			},
+		});
+		expect(summarizerCalls.length).toBe(1);
+
+		// STEP 3: post-compaction activity — the TAIL.
+		const tail: MessageWithMetadata[] = [
+			{ role: "user", content: "W2 TAIL USER" },
+			{ role: "assistant", content: "W2 TAIL ASSISTANT" },
+		];
+		liveMessages.push(...tail);
+
+		// STEP 4: explicit abort.
+		await manager.abort(sessionId, "w2 operator abort");
+
+		// STEP 5-6: the NEW OPERATOR INSTRUCTION and the successor run.
+		const newInstruction = "W2 NEW OPERATOR INSTRUCTION";
+		// The AGENT RUNTIME pushes the run's input into the message list
+		// (`normalizeInput` -> `state.messages.push`,
+		// agent-runtime.ts:4843-4844) BEFORE the prepare-turn runs. The
+		// successor's provider request therefore carries the canonical
+		// history, the post-compaction tail, AND the new operator
+		// instruction — the context the production runtime hands to the
+		// prepare-turn.
+		const successorMessages: MessageWithMetadata[] = [
+			...canonicalMessages,
+			...tail,
+			{ role: "user", content: newInstruction },
+		];
+		await manager.startSession(
+			normalizeStartInput({
+				config: createConfig({
+					sessionId,
+					compaction: {
+						enabled: true,
+						strategy: "basic",
+						compact: compact as never,
+					},
+				}),
+				initialMessages: successorMessages,
+				prompt: newInstruction,
+				interactive: true,
+			}),
+		);
+		const successorPrepareTurn = createAgent.mock.calls.at(-1)?.[0]?.prepareTurn as
+			| ((context: Record<string, unknown>) => Promise<unknown>)
+			| undefined;
+		expect(successorPrepareTurn).toBeDefined();
+
+		const projected = (await successorPrepareTurn?.({
+			agentId: "agent-ccc01-w2",
+			conversationId: sessionId,
+			parentAgentId: null,
+			iteration: 1,
+			messages: successorMessages,
+			apiMessages: successorMessages,
+			abortSignal: new AbortController().signal,
+			systemPrompt: "You are a test agent",
+			tools: [],
+			model: {
+				id: "mock-model",
+				provider: "mock-provider",
+				info: { id: "mock-model", maxInputTokens: 400 },
+			},
+		})) as { messages?: MessageWithMetadata[] } | undefined;
+
+		// EXACTLY ONE SUMMARIZER INVOCATION for the incident chronology:
+		// the successor run reuses the compacted context, so the
+		// summarizer does NOT run a second time.
+		expect(summarizerCalls.length).toBe(1);
+
+		const projectedMessages = projected?.messages ?? [];
+		const projectedTexts = projectedMessages.map((message) =>
+			typeof message.content === "string" ? message.content : "",
+		);
+
+		// (1) THE VALID COMPACTED SUMMARY is present.
+		expect(projectedTexts).toContain("W2 COMPACTED SUMMARY");
+
+		// (2) THE ORDERED POST-COMPACTION TAIL is present, in order, and
+		// AFTER the summary.
+		expect(projectedTexts).toContain("W2 TAIL USER");
+		expect(projectedTexts).toContain("W2 TAIL ASSISTANT");
+		expect(projectedTexts.indexOf("W2 TAIL USER")).toBeLessThan(
+			projectedTexts.indexOf("W2 TAIL ASSISTANT"),
+		);
+		expect(projectedTexts.indexOf("W2 COMPACTED SUMMARY")).toBeLessThan(
+			projectedTexts.indexOf("W2 TAIL USER"),
+		);
+
+		// (3) THE NEW OPERATOR INSTRUCTION is present. Without this the
+		// continuation would be pointless — the whole point of the
+		// successor run is the new instruction.
+		expect(projectedTexts).toContain(newInstruction);
+
+		// (4) NO REPLAY OF THE SUMMARIZED CANONICAL PREFIX. Asserted BY
+		// CONTENT, not by count: no canonical-prefix marker survives in
+		// the successor provider request.
+		const replayedPrefix = projectedTexts.filter((text) =>
+			text.includes("CANONICAL PREFIX USER") || text.includes("CANONICAL PREFIX ASSISTANT"),
+		);
+		expect(replayedPrefix).toEqual([]);
+
+		// NON-VACUITY: the compaction state MUST exist and be readable
+		// through the PRODUCTION reader, and it MUST actually contain the
+		// summary — otherwise the assertions above could pass because no
+		// state was ever produced.
+		const persisted = await manager.readSessionCompactionState(sessionId);
+		expect(persisted).toBeDefined();
+		expect(persisted?.messages.length).toBeGreaterThan(0);
+		const persistedTexts = persisted!.messages.map((message) =>
+			typeof message.content === "string" ? message.content : "",
+		);
+		expect(persistedTexts).toContain("W2 COMPACTED SUMMARY");
+	});
 })
 

@@ -94,6 +94,24 @@ export const MAX_TERMINAL_RECEIPTS = 128
 export const MAX_CAPACITY_DROPPED_RECEIPTS = 128
 
 /**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+ * — CORRECTION-01.
+ *
+ * Hard cap on the job-specific terminal-disposition store. The
+ * store is the AUTHORITATIVE record of WHY a terminal fact is not
+ * recoverable, so it must outlive the registry's reclamation of the
+ * heavy snapshot — but it must remain BOUNDED (never a second
+ * unbounded cache).
+ *
+ * The cap is identical to the two receipt caps: at most
+ * `MAX_TERMINAL_DISPOSITIONS` per-job dispositions are retained.
+ * The store evicts the OLDEST entry (insertion order) — the same
+ * bounded-FIFO discipline the `CommandJobManager` already uses for
+ * its terminal registry.
+ */
+export const MAX_TERMINAL_DISPOSITIONS = 128
+
+/**
  * ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
  *
  * The single-source-of-truth observation capacity (the upper
@@ -299,6 +317,50 @@ export interface CompactTerminalReceipt {
 	/** Capture timestamp; the BCB's `now()` at recording time. */
 	readonly recordedAtMs: number
 }
+
+/**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+ * — CORRECTION-01: JOB-SPECIFIC TERMINAL DISPOSITION.
+ *
+ * A PER-JOB record of WHY a terminal fact is (or is not) recoverable,
+ * retained by the BCB BEFORE the registry reclaims the job's heavy
+ * backing. It is the AUTHORITATIVE substitute for inferring the
+ * cause of missing backing from the absence of observations.
+ *
+ * KINDS:
+ *   - `containment_failed`: the job terminalized with an UNPROVEN
+ *     containment postcondition (`alive` / `eperm` / `unknown` / no
+ *     PGID). The verdict is retained verbatim. The terminal fact is
+ *     NOT recoverable and the job's completion must NOT be released
+ *     as if it were.
+ *   - `capacity_refused`: the terminal fact was OBSERVED but could
+ *     not be ADMITTED because both bounded receipt stores were at
+ *     cap. The obligation remains held; the host owns the
+ *     disposition.
+ */
+export type TerminalDisposition =
+	| {
+			readonly kind: "containment_failed"
+			readonly jobId: string
+			readonly sessionId: string
+			readonly taskId: string | undefined
+			/**
+			 * The verbatim per-job containment verdict. `substrate_alive`
+			 * means the owned process group was STILL ALIVE at the
+			 * postcondition probe — the containment invariant was NOT
+			 * proven.
+			 */
+			readonly containmentFailed: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
+			readonly pgid: number | undefined
+			readonly recordedAtMs: number
+	  }
+	| {
+			readonly kind: "capacity_refused"
+			readonly jobId: string
+			readonly sessionId: string
+			readonly taskId: string | undefined
+			readonly recordedAtMs: number
+	  }
 
 /** Result of a consumeTerminal call. Used by tests + diagnostic capture. */
 export type ConsumeTerminalDecision =
@@ -1733,6 +1795,68 @@ export class BackgroundNotifyCoordinator {
 	 * BCB01 §0.1 completion commit is allowed.
 	 */
 	private readonly nonNotifyTerminalObservations = new Map<string, { sessionId: string; taskId: string | undefined }>()
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — CORRECTION-01: JOB-SPECIFIC TERMINAL DISPOSITIONS.
+	 *
+	 * A bounded, APPEND-ONLY map of PER-JOB terminal dispositions
+	 * retained by the BCB BEFORE the registry reclaims the job's
+	 * heavy backing. Keyed by `jobId`.
+	 *
+	 * WHY THIS EXISTS (the C1 halt):
+	 *
+	 * The predecessor's orphaned-obligation repair released an
+	 * outstanding obligation by consulting four OBSERVATIONS that
+	 * do NOT establish the job-specific historical cause of missing
+	 * backing:
+	 *
+	 *   (a) registry absence (the manager answered `unknown_job`),
+	 *   (b) receipt absence (no primary/secondary receipt),
+	 *   (c) owner matching (the caller owns the obligation), and
+	 *   (d) CURRENT store occupancy (the receipt stores are not full).
+	 *
+	 * None of those is evidence about THIS job. In particular:
+	 *
+	 *   - A job whose terminal postcondition was `alive`
+	 *     (`containment_failed` ⇒ `invariantProven === false` in
+	 *     `command-job-manager.ts`) NEVER produced a
+	 *     `command_job_terminal_committed` event, so (b) is
+	 *     trivially satisfied for it — while its process group may
+	 *     still be ALIVE. Releasing the obligation on that basis
+	 *     permits successful runtime completion while containment
+	 *     is UNPROVEN.
+	 *   - (d) is a LIVE-STORE-STATE check: a receipt refused at
+	 *     capacity that is later consulted AFTER capacity was
+	 *     released satisfies (d) and would have its outstanding
+	 *     authority erased merely because the store is no longer
+	 *     full.
+	 *
+	 * THIS MAP IS THE JOB-SPECIFIC EVIDENCE. It is populated at the
+	 * manager's terminalization seam — the ONE place where the
+	 * per-job verdict is known — and it survives the registry's
+	 * bounded FIFO reclamation of the heavy snapshot.
+	 *
+	 * DISPOSITIONS:
+	 *   - `containment_failed`: the job terminalized with an
+	 *     UNPROVEN containment postcondition. The verdict
+	 *     (`substrate_alive` / `substrate_eperm` /
+	 *     `substrate_unknown` / `pgid_unset`) is retained
+	 *     verbatim. The job's terminal fact is NOT recoverable.
+	 *   - `capacity_refused`: the terminal fact could NOT be
+	 *     admitted because BOTH bounded receipt stores were at cap.
+	 *     The fact was OBSERVED by the BCB but never admitted. The
+	 *     obligation stays held; the host owns the disposition.
+	 *
+	 * BOUNDEDNESS: the map is bounded by
+	 * `MAX_TERMINAL_DISPOSITIONS` and evicts the OLDEST entry
+	 * (insertion order), which is the same bounded-FIFO discipline
+	 * the manager already uses for its terminal registry.
+	 *
+	 * @see recordTerminalDisposition
+	 * @see consumeTerminalDisposition
+	 */
+	private readonly terminalDispositions = new Map<string, TerminalDisposition>()
 	/**
 	 * ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 	 *
@@ -3049,6 +3173,26 @@ export class BackgroundNotifyCoordinator {
 					activeNotifyCount: 0,
 					capturedAtMs: this.options.now(),
 				})
+				// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
+				// OOA-01) — CORRECTION-01: retain the JOB-SPECIFIC
+				// capacity-refusal disposition.
+				//
+				// The refusal is a property of THIS job (its terminal fact
+				// could not be admitted), not of the store's CURRENT
+				// occupancy. Recording it here means the later orphaned-
+				// obligation decision is job-specific: the obligation stays
+				// held and visible EVEN IF capacity is released before the
+				// next `command_status` consult. Without this record, the
+				// predecessor's live-occupancy check would silently release
+				// the outstanding authority of a job refused at capacity,
+				// merely because the store is no longer full.
+			this.recordTerminalDisposition({
+				kind: "capacity_refused",
+				jobId: input.jobId,
+				sessionId: resolvedSessionId,
+				taskId: resolvedTaskId,
+				recordedAtMs: this.options.now(),
+			})
 				return { kind: "at_capacity", cap }
 			}
 			// Secondary map has room. Record the
@@ -3431,47 +3575,87 @@ export class BackgroundNotifyCoordinator {
 			return undefined
 		}
 		//
-		// CAPACITY-REFUSAL BOUNDARY (HTEC01-CORR02 /
-		// HALT_CAPACITY_DROP_LRU_RECREATES_ORIGINAL_DEFECT).
+		// =================================================================
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+		// — CORRECTION-01: JOB-SPECIFIC DISPOSITION AUTHORITY.
 		//
-		// When a receipt store is AT CAP, the BCB's own contract is
-		// explicitly that it does NOT dispose of the refused obligation:
-		// the host owns that disposition (the host can cancel the work
-		// or dispose the coordinator). The reviewer-mandated
-		// `CAP-CONSERVATION-03` witness asserts that a cap-refused
-		// obligation REMAINS HELD and that `command_status` answers
-		// `unknown_job` for it.
+		// THIS IS THE LOAD-BEARING GATE. The predecessor released the
+		// outstanding obligation by consulting four OBSERVATIONS that
+		// do NOT establish the job-specific historical cause of missing
+		// backing:
 		//
-		// This repair does NOT change that contract. When the receipt
-		// stores are at capacity, the obligation was refused for a
-		// REASON THE HOST CAN ACT ON (the cap is a host-level resource
-		// condition with an explicit remediation), so the host owns the
-		// disposition and the BCB must keep the obligation visible.
+		//   (a) registry absence (the manager answered `unknown_job`),
+		//   (b) receipt absence (the two checks above),
+		//   (c) owner matching (the caller owns the obligation), and
+		//   (d) CURRENT store occupancy (the receipt stores are not at
+		//       cap — a LIVE-STORE-STATE check).
 		//
-		// The orphan case this repair addresses is different in kind:
-		// there the terminal fact was NEVER PRODUCED, so no amount of
-		// host capacity management can make it observable, and no host
-		// remediation exists that would recover it.
-		if (
-			this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS ||
-			this.capacityDroppedReceipts.size >= MAX_CAPACITY_DROPPED_RECEIPTS
-		) {
+		// None of those is evidence about THIS job, and each is
+		// individually unsafe:
+		//
+		//   - (b) is trivially satisfied for a job whose terminal
+		//     postcondition was `alive`: such a job NEVER produced a
+		//     `command_job_terminal_committed` event, so it has no
+		//     receipt — while its process group may STILL BE ALIVE.
+		//     Releasing the obligation on that basis permits successful
+		//     runtime completion while containment is UNPROVEN.
+		//   - (d) is a live-state check: a receipt REFUSED AT CAPACITY
+		//     that is later consulted AFTER capacity was released
+		//     satisfies (d) and would have its outstanding authority
+		//     erased merely because the store is no longer full.
+		//
+		// THE REPLACEMENT: the BCB consults the JOB-SPECIFIC TERMINAL
+		// DISPOSITION retained at the manager's terminalization seam —
+		// the ONE place where the per-job verdict is known — and which
+		// SURVIVES the registry's bounded-FIFO reclamation of the heavy
+		// snapshot.
+		//
+		// `unknown_job` is NOT proof of containment, and it is NOT proof
+		// that the job terminalized. Only the retained, job-specific
+		// disposition is.
+		const disposition = this.terminalDispositions.get(jobId)
+		if (!disposition) {
+			// NO job-specific disposition ⇒ the cause of missing
+			// backing is UNKNOWN. Do not release the obligation: the job
+			// may still be live, and releasing would destroy outstanding
+			// authority on the strength of an absence.
 			return undefined
 		}
-		// The obligation is orphaned. Release EVERY representation of it
-		// through the single authoritative settlement path, so the
-		// held count can reach 0 and the completion barrier is not held
-		// forever against an unobservable obligation.
-		this.settleObligationCredit(jobId)
-		// The disposition is an explicit, non-observation outcome. The
-		// terminal fact is NOT reconstructed: the BCB never received
-		// it, so it is not known.
+		// OWNER ISOLATION on the disposition: a disposition recorded for
+		// a DIFFERENT owner must not be consumed by this caller.
+		if (disposition.sessionId !== sessionId || disposition.taskId !== taskId) {
+			return undefined
+		}
+		if (disposition.kind === "capacity_refused") {
+			// The obligation was refused for a REASON THE HOST CAN ACT ON
+			// (a host-level resource condition with an explicit
+			// remediation), so the host owns the disposition and the BCB
+			// must keep the obligation visible. The refusal is recorded
+			// JOB-SPECIFICALLY, so it survives capacity being released
+			// later — the outstanding authority is never erased merely
+			// because the store is no longer full.
+			return undefined
+		}
+		// `containment_failed`: the job terminalized with an UNPROVEN
+		// containment postcondition and its terminal fact was never
+		// produced. The obligation stays OUTSTANDING — releasing it
+		// would permit successful runtime completion while the owned
+		// process group may still be alive. The agent receives an
+		// explicit, truthful ground (`observation_unavailable`) so it
+		// can transition to explicit failed/blocked quiescence instead
+		// of retrying blindly against an unchanged condition, and so it
+		// does NOT keep driving an autonomous inference loop.
+		//
+		// The disposition is NOT consumed: it remains the retained,
+		// job-specific authority for every subsequent observation of
+		// this job. The disposition must survive repeated observations,
+		// operator interruption and the runtime continuation boundary.
 		this.options.recordNotifyDecision?.({
 			jobId,
 			sessionId: owner.sessionId,
 			taskId: owner.taskId,
 			decision: "wake_dispatch_rejected",
-			reason: `orphaned_observation_authority:job_absent_from_registry_and_no_terminal_receipt:owner=${owner.sessionId}`,
+			reason: `orphaned_observation_authority:containment_unproven:${disposition.containmentFailed}:owner=${owner.sessionId}`,
 			heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
 			activeNotifyCount: 0,
 			capturedAtMs: this.options.now(),
@@ -3493,6 +3677,96 @@ export class BackgroundNotifyCoordinator {
 	 */
 	diagnosticTerminalReceiptCount(): number {
 		return this.terminalReceipts.size
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — CORRECTION-01: retain a JOB-SPECIFIC terminal disposition.
+	 *
+	 * Called at the manager's terminalization seam — the ONE place
+	 * where the per-job verdict is known — BEFORE the registry
+	 * reclaims the job's heavy backing. The retained disposition is
+	 * the authoritative record of WHY a terminal fact is (or is not)
+	 * recoverable, and it SURVIVES the registry's bounded-FIFO
+	 * reclamation.
+	 *
+	 * OWNER RESOLUTION: the canonical owner triple is resolved from
+	 * the BCB's own held-obligation maps (the launch-time identity),
+	 * NOT from the caller's fallback — exactly like
+	 * `recordTerminalReceipt`. A foreign owner's call can never
+	 * overwrite the disposition of the real owner.
+	 *
+	 * BOUNDEDNESS: the store evicts the OLDEST entry (insertion
+	 * order) when the cap is exceeded.
+	 */
+	recordTerminalDisposition(disposition: TerminalDisposition): void {
+		if (this.disposed) {
+			return
+		}
+		if (!disposition.jobId || typeof disposition.jobId !== "string") {
+			return
+		}
+		const marker = this.notificationMarkers.get(disposition.jobId) ?? this.reservedMarkers.get(disposition.jobId)
+		const nonNotifyOwner = this.nonNotifyTerminalObservations.get(disposition.jobId)
+		// Owner isolation: if the BCB holds an obligation for this
+		// jobId under a DIFFERENT owner, the disposition must record
+		// the REAL owner's identity — the launch-time owner — never a
+		// caller's claim.
+		const sessionId = marker?.sessionId ?? nonNotifyOwner?.sessionId ?? disposition.sessionId
+		const taskId = marker?.taskId ?? nonNotifyOwner?.taskId ?? disposition.taskId
+		const resolved: TerminalDisposition =
+			disposition.kind === "containment_failed"
+				? { ...disposition, sessionId, taskId }
+				: { ...disposition, sessionId, taskId }
+		// REPLACE in place for a repeated disposition of the same
+		// logical job (mutual exclusion — one slot per jobId).
+		this.terminalDispositions.delete(disposition.jobId)
+		this.terminalDispositions.set(disposition.jobId, resolved)
+		while (this.terminalDispositions.size > MAX_TERMINAL_DISPOSITIONS) {
+			const oldest = this.terminalDispositions.keys().next()
+			if (oldest.done) {
+				break
+			}
+			this.terminalDispositions.delete(oldest.value)
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — CORRECTION-01: consult the JOB-SPECIFIC terminal disposition.
+	 *
+	 * Returns the retained disposition for `jobId`, or `undefined`
+	 * when there is none. The disposition is NOT consumed here — the
+	 * caller decides what the disposition authorizes, and the
+	 * disposition remains available for the authoritative settlement
+	 * path.
+	 */
+	terminalDispositionFor(jobId: string): TerminalDisposition | undefined {
+		if (this.disposed) {
+			return undefined
+		}
+		if (!jobId || typeof jobId !== "string") {
+			return undefined
+		}
+		return this.terminalDispositions.get(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — CORRECTION-01: diagnostic accessor — number of retained
+	 * job-specific terminal dispositions.
+	 */
+	diagnosticTerminalDispositionCount(): number {
+		return this.terminalDispositions.size
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — CORRECTION-01: the BCB's clock, exposed for the free-function
+	 * lifecycle recorder (which has no access to the private `now()`).
+	 */
+	diagnosticNowMs(): number {
+		return this.options.now()
 	}
 
 	/**
@@ -4708,8 +4982,51 @@ export function recordTerminalReceiptFromLifecycle(
 		jobState: string
 		exitCode?: number | null
 		signal?: string | null
+		/**
+		 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+		 * — CORRECTION-01: the per-job containment verdict carried by the
+		 * `command_job_containment_failed` event. It is the JOB-SPECIFIC
+		 * evidence of an UNPROVEN containment postcondition and is
+		 * retained by the BCB BEFORE the registry reclaims the job's
+		 * heavy backing.
+		 */
+		containmentFailed?: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
+		pgid?: number
 	},
 ): { kind: "recorded" } | { kind: "no_obligation" } | { kind: "at_capacity"; cap: number } | { kind: "ignored" } {
+	if (event.event === "command_job_containment_failed") {
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+		// — CORRECTION-01: retain the JOB-SPECIFIC containment-failure
+		// disposition.
+		//
+		// This is the ONE place where the per-job verdict is known: the
+		// manager probed the owned process group and the postcondition was
+		// NOT `gone`, so `invariantProven === false` and the job was
+		// classified `containment_failed`. NO `command_job_terminal_committed`
+		// event was produced for it, so it will NEVER have a compact
+		// receipt — without this disposition its outstanding observation
+		// obligation references inaccessible backing, and the only
+		// available recovery action (`command_status`) returns
+		// `unknown_job` forever.
+		//
+		// Retaining the disposition HERE — at the terminalization seam,
+		// BEFORE the registry's bounded FIFO reclaims the heavy snapshot —
+		// is what makes the later recovery decision job-specific instead
+		// of an inference from the absence of observations.
+		if (!coordinator) {
+			return { kind: "no_obligation" }
+		}
+		coordinator.recordTerminalDisposition({
+			kind: "containment_failed",
+			jobId: event.jobId,
+			sessionId: event.ownerSessionId ?? "",
+			taskId: event.ownerTaskId ?? undefined,
+			containmentFailed: event.containmentFailed ?? "substrate_unknown",
+			pgid: event.pgid,
+			recordedAtMs: coordinator.diagnosticNowMs(),
+		})
+		return { kind: "ignored" }
+	}
 	if (event.event !== "command_job_terminal_committed") {
 		return { kind: "ignored" }
 	}

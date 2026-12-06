@@ -452,13 +452,32 @@ describe("HCE-04 / OOA-01 — orphaned observation authority", () => {
 		expect(payload.stdout).toBe("")
 		expect(payload.stderr).toBe("")
 
-		// GREEN: the obligation is NO LONGER outstanding. It was
-		// settled through the single authoritative settlement path, so
-		// the held count can reach 0 and the completion barrier is not
-		// held forever against an unobservable obligation.
-		expect(notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId)).not.toContain(a.jobId)
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04) —
+		// CORRECTION-01: the outstanding AUTHORITY IS CONSERVED.
+		//
+		// The predecessor released the obligation here on the strength
+		// of four OBSERVATIONS that do NOT establish the job-specific
+		// historical cause of missing backing: registry absence
+		// (`unknown_job`), receipt absence, owner match, and CURRENT
+		// store occupancy. That release permitted successful runtime
+		// completion while the job's containment was UNPROVEN — this
+		// job terminalized as `containment_failed`, which for a
+		// `substrate_alive` postcondition means the owned process group
+		// may STILL BE ALIVE.
+		//
+		// The BCB now consults the JOB-SPECIFIC terminal disposition
+		// retained at the manager's terminalization seam. The
+		// obligation therefore STAYS OUTSTANDING: the agent is told
+		// the outcome is `observation_unavailable` (a truthful ground
+		// for explicit failed/blocked quiescence) and the completion
+		// barrier keeps holding against an unproven containment.
+		//
+		// See `orphaned-observation-authority02.ooa02.test.ts` for the
+		// adversarial witnesses (W1-A..W1-D) that exercise the
+		// corrected contract through the production lifecycle.
+		expect(notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId)).toContain(a.jobId)
 		expect(
 			notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId).filter((id) => id === a.jobId),
-		).toEqual([])
+		).toEqual([a.jobId])
 	})
 })

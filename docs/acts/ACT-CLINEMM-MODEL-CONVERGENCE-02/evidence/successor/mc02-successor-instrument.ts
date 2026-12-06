@@ -142,6 +142,22 @@ export interface VerifiedSourceIdentity {
 	readonly tree: string
 	/** The SHA-256 of the instruction text the acceptance was evaluated against. */
 	readonly instructionSha256: string
+	/**
+	 * W4 (MC-02 successor safety) — CORRECTION: the commit identity is
+	 * verified INDEPENDENTLY of the instruction digest.
+	 *
+	 * TRUE only when the OBSERVED commit equals the RECORDED commit.
+	 * A matching instruction digest says NOTHING about the commit.
+	 */
+	readonly commitVerified: boolean
+	/**
+	 * W4 — CORRECTION: the tree identity is verified INDEPENDENTLY of
+	 * the instruction digest.
+	 *
+	 * TRUE only when the OBSERVED tree equals the RECORDED tree. A
+	 * matching instruction digest says NOTHING about the tree.
+	 */
+	readonly treeVerified: boolean
 	/** TRUE when the observed source digest MATCHES the recorded identity. */
 	readonly verified: boolean
 	/** Why the identity is not verified, when it is not. */
@@ -165,22 +181,80 @@ export function verifySourceIdentity(input: {
 	recordedTree: string
 	recordedInstructionSha256: string
 	observedInstructionText: string
+	/**
+	 * W4 — CORRECTION: the OBSERVED commit at the time the acceptance
+	 * oracle ran. When it is absent, the commit identity is UNPROVEN —
+	 * it is never inferred from the instruction digest.
+	 */
+	observedCommit?: string
+	/**
+	 * W4 — CORRECTION: the OBSERVED tree at the time the acceptance
+	 * oracle ran. When it is absent, the tree identity is UNPROVEN.
+	 */
+	observedTree?: string
 }): VerifiedSourceIdentity {
 	const observedInstructionSha256 = sha256OfText(input.observedInstructionText)
-	if (observedInstructionSha256 !== input.recordedInstructionSha256) {
+	const instructionVerified = observedInstructionSha256 === input.recordedInstructionSha256
+	//
+	// W4 (MC-02 successor safety) — CORRECTION: the commit and the tree
+	// are verified INDEPENDENTLY. A matching instruction digest is NOT
+	// evidence about either of them.
+	//
+	// The predecessor verified only the instruction digest and then
+	// reported the RECORDED commit and tree as verified. The same
+	// instruction text can be evaluated against a completely different
+	// source state, so that was a FALSE QUALIFICATION: an acceptance
+	// could be attributed to a source it was never evaluated against.
+	//
+	// Each of the three facts is now verified separately, and the
+	// identity is verified only when ALL of them hold. Every failure is
+	// reported with its own reason so a reader can see WHICH fact failed.
+	const commitVerified =
+		input.observedCommit !== undefined && input.observedCommit === input.recordedCommit
+	const treeVerified = input.observedTree !== undefined && input.observedTree === input.recordedTree
+	const verified = instructionVerified && commitVerified && treeVerified
+	if (!instructionVerified) {
 		return {
 			commit: input.recordedCommit,
 			tree: input.recordedTree,
 			instructionSha256: input.recordedInstructionSha256,
+			commitVerified,
+			treeVerified,
 			verified: false,
 			unverifiedReason:
 				"instruction_digest_mismatch:the_acceptance_was_evaluated_against_a_different_instruction",
+		}
+	}
+	if (!commitVerified) {
+		return {
+			commit: input.recordedCommit,
+			tree: input.recordedTree,
+			instructionSha256: input.recordedInstructionSha256,
+			commitVerified,
+			treeVerified,
+			verified: false,
+			unverifiedReason:
+				"commit_identity_unproven:the_instruction_digest_matches_but_the_observed_commit_does_not",
+		}
+	}
+	if (!treeVerified) {
+		return {
+			commit: input.recordedCommit,
+			tree: input.recordedTree,
+			instructionSha256: input.recordedInstructionSha256,
+			commitVerified,
+			treeVerified,
+			verified: false,
+			unverifiedReason:
+				"tree_identity_unproven:the_instruction_digest_matches_but_the_observed_tree_does_not",
 		}
 	}
 	return {
 		commit: input.recordedCommit,
 		tree: input.recordedTree,
 		instructionSha256: input.recordedInstructionSha256,
+		commitVerified,
+		treeVerified,
 		verified: true,
 	}
 }
@@ -362,14 +436,29 @@ export function summarizeIsolation(
 		const current = dimensions[witness.dimension]
 		if (witness.enforced) {
 			// A dimension proven contained by an ENFORCED denial stays
-			// contained. A later violation overrides it.
+			// contained UNLESS a required denial for that dimension was
+			// not enforced (see below).
 			if (current !== "violated") {
 				dimensions[witness.dimension] = "contained"
 			}
 			continue
 		}
-		dimensions[witness.dimension] =
-			current === "contained" ? "contained" : "unproven"
+		//
+		// W4 (MC-02 successor safety) — CORRECTION: A FAILED REQUIRED
+		// DENIAL IS NOT MASKED BY A SUCCESSFUL WITNESS IN THE SAME
+		// DIMENSION.
+		//
+		// The predecessor preserved an earlier "contained" verdict here,
+		// so a required denial that was NOT enforced could be masked by
+		// an earlier success in the same dimension. The dimension then
+		// read "contained" although the containment was never
+		// established.
+		//
+		// A denial that the policy required but that was not enforced is
+		// a VIOLATION of that dimension: the containment the witness was
+		// there to establish did not hold. It is load-bearing, and it
+		// can never be masked by another witness in the same dimension.
+		dimensions[witness.dimension] = "violated"
 	}
 	const allContained = Object.values(dimensions).every(
 		(value) => value === "contained",
@@ -425,7 +514,28 @@ export async function evaluateDenialWitness(input: {
  * filesystem boundary and the symlink resolution. They do not construct a
  * new virtualization project.
  */
+/**
+ * W4 (MC-02 successor safety) — the PROVENANCE of a probe.
+ *
+ * `observed` means the fact was MEASURED at the model-facing seam.
+ * `synthetic` means the fact was INJECTED by the caller (a boolean the
+ * caller chose), so no observation backs it.
+ *
+ * A synthetic probe is SYNTHETIC EVIDENCE. It can never contribute a
+ * "contained" verdict — it can only leave the dimension UNPROVEN. This
+ * is what keeps the instrument non-authoritative: a caller that injects
+ * favourable booleans cannot manufacture an isolation verdict.
+ */
+export type ProbeProvenance = "observed" | "synthetic"
+
 export interface ContainmentProbes {
+	/**
+	 * W4 — the provenance of THIS probe set.
+	 *
+	 * When it is `synthetic`, every dimension derived from these probes
+	 * is UNPROVEN, never contained.
+	 */
+	readonly provenance: ProbeProvenance
 	/**
 	 * CREDENTIAL: the credential must NOT be present in the agent-facing
 	 * environment. The probe observes the environment the agent would see.
@@ -466,6 +576,25 @@ export interface ContainmentProbes {
 export function deriveDimensionDispositions(
 	probes: ContainmentProbes,
 ): Record<IsolationDimension, DimensionDisposition> {
+	//
+	// W4 (MC-02 successor safety) — CORRECTION: SYNTHETIC EVIDENCE IS NOT
+	// EFFECTIVE EXECUTION CONTAINMENT.
+	//
+	// The probes are injected booleans. When their provenance is
+	// `synthetic`, no observation backs them, so they cannot prove a
+	// dimension contained. Every dimension is UNPROVEN, and the
+	// instrument's disposition stays
+	// `HALT_EVAL_ISOLATION_UNPROVEN` — a caller that injects favourable
+	// booleans cannot manufacture an isolation verdict.
+	if (probes.provenance === "synthetic") {
+		return {
+			credential: "unproven",
+			child_process: "unproven",
+			environment: "unproven",
+			filesystem: "unproven",
+			symlink: "unproven",
+		}
+	}
 	return {
 		// A credential visible to the agent is a DIRECT violation.
 		credential: probes.credentialVisibleToAgent ? "violated" : "contained",

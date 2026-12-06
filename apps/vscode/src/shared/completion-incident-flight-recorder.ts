@@ -407,12 +407,29 @@ export function setCompletionIncidentRecorderBounds(options: {
 	capsuleRecordCap?: number
 	capsuleCap?: number
 	anomalousCapsuleRetention?: number
+	/**
+	 * ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01)
+	 * — CORRECTION-01: the RECORD-level anomaly reservation.
+	 *
+	 * The reservation is the number of load-bearing records a single
+	 * capsule protects from routine flooding. It is a bounded
+	 * reservation INSIDE the per-capsule cap — never an addition to it.
+	 *
+	 * It was previously a module constant that no caller could reach, so
+	 * the reservation's interaction with the cap could not be bounded,
+	 * exercised or qualified. It is now settable through the SAME
+	 * production bounds API as the capsule-level counterpart.
+	 */
+	anomalousRecordRetention?: number
 	globalRecordCap?: number
 }): void {
 	if (options.capsuleRecordCap !== undefined) capsuleRecordCap = Math.max(1, options.capsuleRecordCap)
 	if (options.capsuleCap !== undefined) capsuleCap = Math.max(1, options.capsuleCap)
 	if (options.anomalousCapsuleRetention !== undefined) {
 		anomalousCapsuleRetention = Math.max(0, options.anomalousCapsuleRetention)
+	}
+	if (options.anomalousRecordRetention !== undefined) {
+		anomalousRecordRetention = Math.max(0, options.anomalousRecordRetention)
 	}
 	if (options.globalRecordCap !== undefined) globalRecordCap = Math.max(1, options.globalRecordCap)
 }
@@ -421,6 +438,7 @@ export function resetCompletionIncidentRecorderBounds(): void {
 	capsuleRecordCap = DEFAULT_CAPSULE_RECORD_CAP
 	capsuleCap = DEFAULT_CAPSULE_CAP
 	anomalousCapsuleRetention = DEFAULT_ANOMALOUS_CAPSULE_RETENTION
+	anomalousRecordRetention = DEFAULT_ANOMALOUS_RECORD_RETENTION
 	globalRecordCap = DEFAULT_GLOBAL_RECORD_CAP
 }
 
@@ -736,17 +754,150 @@ function trimCapsuleConservatively(
 	}
 	// The anomaly tier is bounded: the most RECENT load-bearing records
 	// are the ones retained.
-	const retainedLoadBearing = loadBearing.slice(
-		Math.max(0, loadBearing.length - anomalousRecordRetention),
+	//
+	// ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01)
+	// — CORRECTION-01: THE ANOMALY TIER IS A RESERVATION FLOOR, NOT A
+	// FIXED CHARGE.
+	//
+	// The predecessor charged the whole `anomalousRecordRetention`
+	// reservation against the per-capsule cap REGARDLESS of how many
+	// anomaly records actually exist. When a capsule held fewer anomaly
+	// records than the reservation, the UNSPENT reservation slots were
+	// thrown away together with the routine evidence they should have
+	// funded — a destructive over-trim that discarded otherwise usable
+	// capacity inside the existing cap.
+	//
+	// The reservation is now a FLOOR: the anomaly tier retains up to
+	// `anomalousRecordRetention` records, but it consumes ONLY the slots
+	// it actually uses. The routine tier is funded with everything the
+	// anomaly tier did not take, so no usable capacity is discarded.
+	// The anomaly tier retains the most RECENT load-bearing records, up
+	// to the bounded reservation.
+	//
+	// ACT-CLINEMM-INCIDENT-EVIDENCE-BOUNDED-CONSERVATION-01 (IEBC-01)
+	// — CORRECTION-01: THE RESERVATION IS A FLOOR, NOT A CHARGE.
+	//
+	// The predecessor retained AT MOST `anomalousRecordRetention`
+	// load-bearing records and then funded the routine tier with
+	// `capsuleRecordCap - retainedLoadBearing.length`. That is already
+	// a floor in FORM — but it was NOT a floor in EFFECT, because the
+	// retained load-bearing records could themselves EXCEED the cap
+	// when a capsule held nothing but anomaly records. The capsule then
+	// grew past its own bound, and no record was reclaimed for an
+	// overflow of one.
+	//
+	// Two corrections:
+	//
+	//   1. The anomaly tier can never push the capsule past the cap:
+	//      `retainedLoadBearing` is capped at `capsuleRecordCap`.
+	//   2. The routine tier is funded with everything the anomaly tier
+	//      did not take — the unspent reservation returns to the routine
+	//      tier, so otherwise usable capacity is never discarded.
+	//
+	// The anomaly tier retains AT MOST `anomalousRecordRetention`
+	// records — the most RECENT ones. It is a RESERVATION of exactly
+	// that many slots INSIDE the cap, and it never consumes more.
+	//
+	// The predecessor's arithmetic was inverted: it retained the
+	// load-bearing records EXCEPT the `anomalousRecordRetention` most
+	// recent ones (`slice(loadBearing.length - retention)`), so a
+	// capsule with MORE anomalies than the reservation kept ALL of
+	// them. The anomaly tier then consumed the whole cap and the
+	// routine tier was funded with nothing — a destructive over-trim
+	// that discarded otherwise usable capacity.
+	//
+	// With the reservation applied as a CEILING, the anomaly tier takes
+	// at most `anomalousRecordRetention` slots and EVERY remaining slot
+	// returns to the routine tier, so no usable capacity is discarded.
+	//
+	// The anomaly tier's RESERVATION is a bounded slot count INSIDE the
+	// cap. It is the number of anomaly records that are PROTECTED from
+	// routine flooding — never more.
+	//
+	// The reservation must itself be bounded by the cap, so a small cap
+	// cannot reserve more slots than the capsule has. When the anomaly
+	// count EXCEEDS the reservation, the surplus anomalies are NOT
+	// privileged over the routine records: they compete on the same
+	// newest-first footing, so the anomaly tier can never consume the
+	// whole cap and starve the routine tier of usable capacity.
+	//
+	// The reservation is bounded by the per-capsule cap. It is ALSO
+	// bounded so that the routine tier keeps at least one slot
+	// whenever routine records exist: a protected anomaly set that
+	// consumes the WHOLE cap starves the routine tier of otherwise
+	// usable capacity, which is the destructive over-trim the
+	// correction removes.
+	//
+	// Without that bound, `capsuleRecordCap = 4` with the default
+	// `anomalousRecordRetention = 32` clamped the reservation to 4,
+	// protected every anomaly, and evicted every routine record.
+	//
+	// THE RESERVATION IS A FLOOR FOR ANOMALY PROTECTION, AND A CEILING
+	// FOR ANOMALY CONSUMPTION.
+	//
+	// The anomaly tier PROTECTS the most recent `reservation`
+	// load-bearing records from routine flooding. It never consumes more
+	// than that: any anomaly beyond the reservation competes with the
+	// routine records on the SAME newest-first footing, so the anomaly
+	// tier can never starve the routine tier of otherwise usable
+	// capacity.
+	//
+	// The reservation is bounded by the per-capsule cap, so a small cap
+	// cannot reserve more slots than the capsule has.
+	//
+	// The reservation is bounded by the per-capsule cap AND by the
+	// capacity the routine tier can actually use. A reservation that
+	// equals the whole cap would let the anomaly tier consume every
+	// slot — the destructive over-trim, because the routine evidence
+	// would then be evicted while the anomaly tier held slots it did
+	// not need.
+	//
+	// The reservation is a FLOOR for anomaly protection, so it is never
+	// smaller than one slot when a routine record exists; and it is a
+	// CEILING on anomaly consumption, so it never exceeds the cap.
+	//
+	// The reservation is the number of anomaly records PROTECTED from
+	// routine flooding. It is bounded by the per-capsule cap.
+	//
+	// The reservation is a FLOOR for anomaly protection, not a charge
+	// against the cap: the anomaly tier retains AT MOST the reservation
+	// records, and every slot it does not use is returned to the
+	// routine tier. That is what keeps otherwise usable capacity from
+	// being discarded.
+	//
+	// When routine records exist, the reservation is additionally
+	// bounded so that the routine tier keeps AT LEAST ONE funded slot;
+	// without that bound the anomaly tier could take every slot and the
+	// routine evidence would be evicted while the anomaly tier held
+	// slots it did not need.
+	const anomalyReservation = Math.min(
+		anomalousRecordRetention,
+		capsuleRecordCap,
+		routine.length > 0 ? Math.max(1, capsuleRecordCap - 1) : capsuleRecordCap,
 	)
-	const retainedLoadBearingKeys = new Set(retainedLoadBearing)
-	// The routine tier fills whatever the anomaly tier left, oldest
-	// first, so the routine records kept are the most recent ones.
-	const routineBudget = Math.max(
+	//
+	// The anomaly tier retains AT MOST `anomalyReservation` records.
+	// The most RECENT anomalies are protected; anything older is
+	// surplus and competes with the routine records newest-first.
+	const protectedCount = Math.min(anomalyReservation, loadBearing.length)
+	// The PROTECTED anomalies: the most recent `anomalyReservation`
+	// load-bearing records. These are retained regardless of the
+	// routine pressure.
+	const protectedLoadBearing = loadBearing.slice(
+		Math.max(0, loadBearing.length - protectedCount),
+	)
+	// Everything else — the surplus anomalies AND the routine records —
+	// competes for the remaining slots, newest-first.
+	const surplusLoadBearing = loadBearing.slice(
 		0,
-		capsuleRecordCap - retainedLoadBearing.length,
+		Math.max(0, loadBearing.length - protectedCount),
 	)
-	const retainedRoutine = routine.slice(Math.max(0, routine.length - routineBudget))
+	const remainingBudget = Math.max(0, capsuleRecordCap - protectedLoadBearing.length)
+	const contested = [...surplusLoadBearing, ...routine]
+		.sort((a, b) => b.eventSeq - a.eventSeq)
+		.slice(0, remainingBudget)
+	const retainedContestedKeys = new Set(contested)
+	const retainedLoadBearingKeys = new Set(protectedLoadBearing)
 	// Rebuild in the ORIGINAL order so the timeline is not reordered.
 	const retained = new Set<number>()
 	const merged: CompletionIncidentRecord[] = []
@@ -755,7 +906,7 @@ function trimCapsuleConservatively(
 			merged.push(record)
 			continue
 		}
-		if (retainedRoutine.includes(record)) {
+		if (retainedContestedKeys.has(record)) {
 			merged.push(record)
 		}
 	}

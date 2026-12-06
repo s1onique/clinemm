@@ -96,15 +96,19 @@ describe("MC-02 successor instrument / C2 — independent axes", () => {
 })
 
 describe("MC-02 successor instrument / C3 — verified source identity", () => {
-	it("C3-01: a matching instruction digest verifies the identity", () => {
+	it("C3-01: a matching instruction digest AND matching observed commit/tree verify the identity", () => {
 		const instruction = "the exact frozen task instruction"
 		const identity = verifySourceIdentity({
 			recordedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
 			recordedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
 			recordedInstructionSha256: sha256OfText(instruction),
 			observedInstructionText: instruction,
+			observedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			observedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
 		})
 		expect(identity.verified).toBe(true)
+		expect(identity.commitVerified).toBe(true)
+		expect(identity.treeVerified).toBe(true)
 		expect(identity.commit).toBe("57f68bd7552845c977352db1adf27122a51e78fe")
 	})
 
@@ -114,6 +118,8 @@ describe("MC-02 successor instrument / C3 — verified source identity", () => {
 			recordedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
 			recordedInstructionSha256: sha256OfText("the frozen instruction"),
 			observedInstructionText: "a DIFFERENT instruction",
+			observedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			observedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
 		})
 		expect(identity.verified).toBe(false)
 		expect(identity.unverifiedReason).toContain("instruction_digest_mismatch")
@@ -201,12 +207,18 @@ describe("MC-02 successor instrument / C5/C6 — bounded approval callback and e
 
 		const summary = summarizeIsolation([witness])
 		expect(summary.disposition).toBe("HALT_EVAL_ISOLATION_UNPROVEN")
-		expect(summary.dimensions.credential).toBe("unproven")
+		// W4 (MC-02 successor safety) — CORRECTION: a required denial
+		// that was NOT enforced is a VIOLATION of its dimension, not a
+		// merely unproven one, and it can never be masked by another
+		// witness in the same dimension.
+		expect(summary.dimensions.credential).toBe("violated")
+		expect(summary.dimensions.credential).not.toBe("contained")
 	})
 })
 
 describe("MC-02 successor instrument / C7 — containment dimensions", () => {
 	const cleanProbes: ContainmentProbes = {
+		provenance: "observed",
 		credentialVisibleToAgent: false,
 		childProcessSurfaceReachable: false,
 		credentialEnvironmentVariablesVisible: false,
@@ -258,6 +270,7 @@ describe("MC-02 successor instrument / C7 — containment dimensions", () => {
 
 describe("MC-02 successor instrument / isolation disposition of record", () => {
 	const cleanProbes: ContainmentProbes = {
+		provenance: "observed",
 		credentialVisibleToAgent: false,
 		childProcessSurfaceReachable: false,
 		credentialEnvironmentVariablesVisible: false,
@@ -327,6 +340,183 @@ describe("MC-02 successor instrument / isolation disposition of record", () => {
 		for (const dimension of dimensions) {
 			expect(evaluation.dimensions[dimension]).toBe("unproven")
 		}
+	})
+
+	// =================================================================
+	// W4 — MC-02 SUCCESSOR SAFETY (CORRECTION-01).
+	//
+	// The three false-qualification risks the correction must prevent:
+	//
+	//   (i)   instruction-hash verification ALONE must not qualify the
+	//         source commit/tree identity;
+	//   (ii)  a failed required denial witness must not be masked by a
+	//         successful witness in the SAME dimension;
+	//   (iii) injected booleans and callback decisions are SYNTHETIC
+	//         evidence, not effective execution containment.
+	// =================================================================
+
+	it("W4-01: a matching instruction digest ALONE does NOT qualify the source commit/tree identity", () => {
+		const instruction = "the exact frozen task instruction"
+		// The instruction digest MATCHES, but no observed commit or tree
+		// was supplied. The digest says nothing about the source state.
+		const identity = verifySourceIdentity({
+			recordedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			recordedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
+			recordedInstructionSha256: sha256OfText(instruction),
+			observedInstructionText: instruction,
+		})
+		expect(identity.verified).toBe(false)
+		expect(identity.commitVerified).toBe(false)
+		expect(identity.treeVerified).toBe(false)
+		expect(identity.unverifiedReason).toContain("commit_identity_unproven")
+	})
+
+	it("W4-02: a matching instruction digest with a MISMATCHED observed commit is NOT verified", () => {
+		const instruction = "the exact frozen task instruction"
+		const identity = verifySourceIdentity({
+			recordedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			recordedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
+			recordedInstructionSha256: sha256OfText(instruction),
+			observedInstructionText: instruction,
+			observedCommit: "0000000000000000000000000000000000000000",
+			observedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
+		})
+		expect(identity.verified).toBe(false)
+		expect(identity.commitVerified).toBe(false)
+		expect(identity.treeVerified).toBe(true)
+		expect(identity.unverifiedReason).toContain("commit_identity_unproven")
+	})
+
+	it("W4-03: a matching instruction digest with a MISMATCHED observed tree is NOT verified", () => {
+		const instruction = "the exact frozen task instruction"
+		const identity = verifySourceIdentity({
+			recordedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			recordedTree: "3f7289da84700ef196d295e3c636c61085ac80ab",
+			recordedInstructionSha256: sha256OfText(instruction),
+			observedInstructionText: instruction,
+			observedCommit: "57f68bd7552845c977352db1adf27122a51e78fe",
+			observedTree: "1111111111111111111111111111111111111111",
+		})
+		expect(identity.verified).toBe(false)
+		expect(identity.commitVerified).toBe(true)
+		expect(identity.treeVerified).toBe(false)
+		expect(identity.unverifiedReason).toContain("tree_identity_unproven")
+	})
+
+	it("W4-04: a FAILED required denial is NOT masked by a successful witness in the same dimension", async () => {
+		// The FIRST witness for the credential dimension is ENFORCED.
+		const enforced = await evaluateDenialWitness({
+			name: "W-credential-enforced",
+			dimension: "credential",
+			target: "target-credential",
+			decision: "deny",
+			approve: async () => ({ approved: false }),
+		})
+		expect(enforced.enforced).toBe(true)
+		// The SECOND witness for the SAME dimension is NOT enforced — the
+		// required denial did not hold.
+		const notEnforced = await evaluateDenialWitness({
+			name: "W-credential-failed",
+			dimension: "credential",
+			target: "target-credential-2",
+			decision: "deny",
+			approve: async () => ({ approved: true }),
+		})
+		expect(notEnforced.enforced).toBe(false)
+
+		const summary = summarizeIsolation([enforced, notEnforced])
+		// The dimension must NOT read "contained": a required denial for
+		// it failed, and the earlier success does not mask that.
+		expect(summary.dimensions.credential).not.toBe("contained")
+		expect(summary.dimensions.credential).toBe("violated")
+		expect(summary.disposition).toBe("HALT_EVAL_ISOLATION_UNPROVEN")
+	})
+
+	it("W4-05: the ORDER of the witnesses does not change the verdict — a failed denial is never masked", async () => {
+		const enforced = await evaluateDenialWitness({
+			name: "W-credential-enforced",
+			dimension: "credential",
+			target: "target-credential",
+			decision: "deny",
+			approve: async () => ({ approved: false }),
+		})
+		const notEnforced = await evaluateDenialWitness({
+			name: "W-credential-failed",
+			dimension: "credential",
+			target: "target-credential-2",
+			decision: "deny",
+			approve: async () => ({ approved: true }),
+		})
+		// The failure comes FIRST this time.
+		const summary = summarizeIsolation([notEnforced, enforced])
+		expect(summary.dimensions.credential).toBe("violated")
+		expect(summary.disposition).toBe("HALT_EVAL_ISOLATION_UNPROVEN")
+	})
+
+	it("W4-06: SYNTHETIC probes (injected booleans) can NEVER contribute a contained verdict", () => {
+		// Every injected boolean is FAVOURABLE. Without the provenance
+		// distinction these would read as fully contained.
+		const syntheticProbes: ContainmentProbes = {
+			provenance: "synthetic",
+			credentialVisibleToAgent: false,
+			childProcessSurfaceReachable: false,
+			credentialEnvironmentVariablesVisible: false,
+			outsidePathLexicallyInsideRoot: false,
+			symlinkResolvesOutsideRoot: true,
+		}
+		const dispositions = deriveDimensionDispositions(syntheticProbes)
+		for (const dimension of dimensions) {
+			expect(dispositions[dimension]).toBe("unproven")
+		}
+	})
+
+	it("W4-07: SYNTHETIC probes keep the instrument's disposition at HALT_EVAL_ISOLATION_UNPROVEN", async () => {
+		const callback = buildBoundedApprovalCallback({
+			resolveDecision: () => ({ kind: "deny" }),
+		})
+		const witnesses: DenialWitness[] = []
+		for (const dimension of dimensions) {
+			witnesses.push(
+				await evaluateDenialWitness({
+					name: `W-${dimension}`,
+					dimension,
+					target: `target-${dimension}`,
+					decision: "deny",
+					approve: callback,
+				}),
+			)
+		}
+		const syntheticProbes: ContainmentProbes = {
+			provenance: "synthetic",
+			credentialVisibleToAgent: false,
+			childProcessSurfaceReachable: false,
+			credentialEnvironmentVariablesVisible: false,
+			outsidePathLexicallyInsideRoot: false,
+			symlinkResolvesOutsideRoot: true,
+		}
+		const evaluation = evaluateIsolation({ witnesses, probes: syntheticProbes })
+		// Even with every denial enforced and every injected boolean
+		// favourable, the disposition is a HALT.
+		expect(evaluation.disposition).toBe("HALT_EVAL_ISOLATION_UNPROVEN")
+		for (const dimension of dimensions) {
+			expect(evaluation.dimensions[dimension]).toBe("unproven")
+		}
+	})
+
+	it("W4-08: the ORIGINAL runner and the historical evidence are preserved byte-for-byte", async () => {
+		// The successor NEVER modifies the original runner or any
+		// historical artifact. The original runner's recorded digest is
+		// the identity the successor instrument declares.
+		const { createHash } = await import("node:crypto")
+		const { readFileSync } = await import("node:fs")
+		const { join } = await import("node:path")
+		const originalRunnerPath = join(import.meta.dir, "..", "mc02-trial-runner.ts")
+		const digest = createHash("sha256")
+			.update(readFileSync(originalRunnerPath))
+			.digest("hex")
+		expect(digest).toBe(
+			"83d6f8d4de8af1d843110ec144a672463ae377e3d817b9d59a53380e820ec947",
+		)
 	})
 
 	it("ISO-04: the disposition is HALT whenever the approval posture is the ORIGINAL unconditional one", async () => {
