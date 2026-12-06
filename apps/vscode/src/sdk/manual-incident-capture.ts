@@ -638,14 +638,44 @@ function isCriticalMinimumSource(entry: { readonly sourceId: string; readonly id
 	if (!CRITICAL_MINIMUM_SOURCE_IDS.has(entry.sourceId)) {
 		return false
 	}
-	// A CRITICAL MINIMUM must be SUBJECT-ATTRIBUTABLE. A host-scoped or
-	// identity-unbound source is not this subject's evidence, so it never
-	// consumes the subject's reserved minimum (I02).
-	return (
-		entry.identityScope === "TASK_SCOPED" ||
-		entry.identityScope === "EXACT_SUBJECT" ||
-		entry.identityScope === "SESSION_SCOPED"
-	)
+	// DIAGNOSTIC PRIORITY AND IDENTITY ATTRIBUTION ARE INDEPENDENT (P0).
+	//
+	// The incumbent predicate collapsed two orthogonal questions into one:
+	// "is this source a critical minimum?" and "is this source the subject's
+	// own evidence?". The second question does not belong here. It made the
+	// canonical observation-capacity diagnostic — a HOST_SCOPED producer —
+	// ineligible for the reservation, so a source the CANONICAL CATALOGUE
+	// already authorizes as part of the critical minimum was silently
+	// unprotected, and the capacity snapshot was drained by budget pressure
+	// exactly like a high-volume history.
+	//
+	// The two axes are separated:
+	//
+	//   - DIAGNOSTIC PRIORITY is decided HERE, by membership of the
+	//     canonical `CRITICAL_MINIMUM_SOURCE_IDS` set under the source's
+	//     ACTUAL identity scope. Only a CANONICAL source can qualify, so no
+	//     arbitrary host-scoped source is ever promoted by this predicate.
+	//
+	//   - IDENTITY ATTRIBUTION remains exactly where it already was: the
+	//     producer records the scope truthfully (`identityScope`), the
+	//     archive reports it truthfully, and the omission/loss rules key on
+	//     the source's OWN scope. A HOST_SCOPED source is still reported as
+	//     host-scoped contextual evidence and is still never claimed to be
+	//     the subject's own evidence. Nothing about the scope is changed
+	//     here — only whether the source's DIAGNOSTICALLY CRITICAL records
+	//     are worth reserving.
+	//
+	// The observation-capacity diagnostic is HOST_SCOPED BY ITS OWN
+	// PRODUCER CONTRACT: it carries the live coordinator's capacity,
+	// reservation, representation and recovery counts with no task identity
+	// (incident-evidence-inventory.ts:1937-1939). That is precisely why it
+	// is worth reserving — it is the only record of how much observation
+	// capacity the host had and how much of it settled — and it is
+	// precisely why it must not be presented as the subject's own evidence.
+	//
+	// `IDENTITY_UNBOUND` stays excluded: a source that carries no identity
+	// at all cannot be the authorized canonical snapshot of anything.
+	return entry.identityScope !== "IDENTITY_UNBOUND"
 }
 
 /**
@@ -1015,21 +1045,43 @@ function trimSealedEvidenceOldestFirst(
 					// the rest of the budget.
 					return entry
 				}
+				// The reservation is a MINIMUM, not a maximum.
+				//
+				// The bounded leading slice is the FLOOR the reservation
+				// guarantees; it is not a ceiling on what the source may keep.
+				// Truncating the source to exactly that slice here dropped the
+				// remaining records WITHOUT letting them compete for the
+				// budget that is left, so a source that was eligible, and whose
+				// records still fit, was reduced to an arbitrary single leading
+				// record.
+				//
+				// The records beyond the slice are therefore RETAINED here and
+				// left to the proportional trim below, which measures the
+				// ACTUAL persisted incident and yields records only while the
+				// bound demands it. The source keeps its diagnostically
+				// meaningful minimum even when the budget is tight, and keeps
+				// MORE when the budget allows it — the difference between a
+				// reservation and a cap.
+				//
+				// The leading slice is what guarantees the minimum, so it is
+				// never dropped here: the trim yields records only from BEYOND
+				// that slice.
+				//
+				// The `dropped` count is NOT incremented here: the records
+				// beyond the slice are still held, and the trim reports what it
+				// actually yields.
+				//
+				// The source therefore FALLS THROUGH to the trim below, which
+				// measures the ACTUAL persisted incident and yields records
+				// only while the bound demands it. Returning early here would
+				// keep the source's whole record set for ever: the trimming
+				// loop would never observe the source shrink, so it could never
+				// converge, and the capture would never terminate.
+				//
+				// The trim keeps the reserved leading slice and yields only the
+				// records BEYOND it, so the minimum the reservation guarantees
+				// survives every pass.
 				changed = true
-				dropped += excess
-				const records = entry.records.slice(0, reserved)
-				const selectedRecordCount = records.length
-				return {
-					...entry,
-					records,
-					selectedRecordCount,
-					loss: true,
-					...(selectedRecordCount > 0
-						? {}
-						: {
-								reason: "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
-							}),
-				}
 			}
 			// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
 			// (W1): CASE B — a critical source whose reservation was not
@@ -1058,8 +1110,30 @@ function trimSealedEvidenceOldestFirst(
 			// The share is computed from the source's OWN record count, so
 			// the selection is deterministic and independent of the order
 			// the sources were registered in (I07).
-			const share = Math.max(1, Math.ceil(entry.records.length / HISTORY_TRIM_DIVISOR))
-			const dropCount = Math.min(share, entry.records.length)
+			// An ADMITTED critical source keeps its RESERVED MINIMUM: the
+			// bounded leading slice is the floor the reservation guarantees.
+			// The trim therefore yields records only from BEYOND that slice,
+			// never from the leading slice itself.
+			//
+			// Dropping from the oldest end would destroy the reserved
+			// minimum: the leading slice IS the oldest end of a leading
+			// slice, so the trim would take the very records the reservation
+			// exists to protect.
+			const reservedFloor = admitted.has(index) ? Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records.length) : 0
+			const yieldable = entry.records.length - reservedFloor
+			if (yieldable === 0) {
+				// Nothing is left to yield: the source holds only its reserved
+				// minimum, or it is already empty. There is nothing to drop,
+				// so the entry is left UNCHANGED.
+				//
+				// Reporting a change here without dropping anything would make
+				// the trimming loop spin forever: the incident would never
+				// shrink, the loop would never observe progress, and the
+				// capture would never terminate.
+				return entry
+			}
+			const share = Math.max(1, Math.ceil(yieldable / HISTORY_TRIM_DIVISOR))
+			const dropCount = Math.min(share, yieldable)
 			dropped += dropCount
 			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
 			// the PROJECTIONS are conserved when a record is dropped.
@@ -1074,7 +1148,11 @@ function trimSealedEvidenceOldestFirst(
 			// The counts, the availability, the loss flag and the
 			// reason are now DERIVED from the records that remain, so a
 			// trimmed snapshot never overstates what it holds.
-			const records = entry.records.slice(dropCount)
+			// The reserved leading slice is KEPT, and the drop is taken from
+			// the records BEYOND it. The retained records are therefore a
+			// PREFIX of the acquisition: the source's own leading causal
+			// facts survive, in order, and nothing is invented or reordered.
+			const records = entry.records.slice(0, reservedFloor + (yieldable - dropCount))
 			const selectedRecordCount = records.length
 			return {
 				...entry,
