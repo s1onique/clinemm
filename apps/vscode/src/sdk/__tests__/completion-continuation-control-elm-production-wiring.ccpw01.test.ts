@@ -196,7 +196,10 @@ describe("ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION0
 		})
 
 		expect(directive.tag).toBe("observe_then_retry")
-		expect(prompt).toMatch(/For each held jobId above, issue ONE .command_status. tool call/)
+		// HCE-01 / W7: a MULTIPLE-result hold must PREFER the single bounded
+		// batch observation (allOutstanding) rather than one call per jobId.
+		expect(prompt).toContain("allOutstanding")
+		expect(prompt).toContain("command_status")
 	})
 
 	it("C8-N necessity: bypassing Elm consult restores legacy TS behavior (the legacy path is the differential/substrate)", async () => {

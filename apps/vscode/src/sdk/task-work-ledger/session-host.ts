@@ -1668,10 +1668,26 @@ export async function taskWorkLedgerCompletionHold(sessionId: string | undefined
 	if (isTerminallyCompleted(binding)) {
 		const outstanding = ownedOutstandingTerminalObservations(sessionId)
 		if (outstanding.length > 0) {
+			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W7:
+			// PREFER the single bounded batch observation for a MULTIPLE-result
+			// hold — for EVERY multiple-result hold, not only the case where the
+			// rendered text would truncate. We also stop enumerating every id
+			// inline: that inline list was the tail that truncation cut off. The
+			// batch call resolves the exact outstanding set authoritatively, and
+			// its wording states that the aggregate ok:true means the batch ran,
+			// NOT that every individual observation succeeded.
+			if (outstanding.length > 1) {
+				return truncateHold(
+					`[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but ${outstanding.length} background ` +
+						"terminal results have not been observed yet. Observe and settle ALL of them in ONE call to command_status " +
+						'with { "allOutstanding": true } before claiming completion. Each returned entry carries its own ok flag; ' +
+						"the aggregate ok:true means the batch ran, NOT that every individual observation succeeded.",
+				)
+			}
 			return truncateHold(
-				`[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but ${outstanding.length} background ` +
-					`terminal result(s) have not been observed yet (jobs=${outstanding.join(",")}). ` +
-					"Observe them with command_status before claiming completion.",
+				"[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but 1 background terminal " +
+					`result has not been observed yet (job=${outstanding[0]}). Observe it with command_status ` +
+					'(its jobId, or { "allOutstanding": true }) before claiming completion.',
 			)
 		}
 		return undefined

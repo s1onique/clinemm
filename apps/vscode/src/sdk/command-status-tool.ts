@@ -98,9 +98,25 @@ export interface CommandStatusOutput {
 	 * result, already settled through the canonical Path B/C path).
 	 * The per-identity `jobId` is preserved in each entry; there is no
 	 * count-only acknowledgement.
+	 *
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W7 — THE
+	 * AGGREGATE `ok` IS NOT A PER-RESULT VERDICT. The envelope's
+	 * top-level `ok: true` means ONLY that the BATCH ITSELF ran and
+	 * returned (it is the batch-transport acknowledgement); it does NOT
+	 * mean every individual observation succeeded. Each `results[]`
+	 * entry has its OWN `ok` flag: a genuinely-outstanding identity
+	 * whose observation could not be settled (e.g. a mid-batch
+	 * interruption or an owner mismatch) reports `ok: false` there. The
+	 * model MUST read every entry's `ok` and disposition, never infer
+	 * success from the aggregate.
 	 */
 	allOutstanding?: true
-	/** ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3: per-identity results for an `allOutstanding` batch call. */
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3: per-identity
+	 * results for an `allOutstanding` batch call. One entry per identity; each
+	 * entry's own `ok`/`state`/`exitCode`/`signal`/`observation` is authoritative
+	 * for THAT identity — the envelope's aggregate `ok` does not override them.
+	 */
 	results?: CommandStatusOutput[]
 }
 
@@ -289,7 +305,9 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 						"ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01: when true, observe and settle EVERY outstanding " +
 						"terminal result the active task still owns in this one call, returning one entry per identity " +
 						"(`results`). Use this for the bounded finalization drain instead of issuing one command_status " +
-						"per jobId. When true, `jobId` is not required.",
+						"per jobId. When true, `jobId` is not required. NOTE: the aggregate `ok: true` means the batch " +
+						"ran, NOT that every individual observation succeeded — read each `results[]` entry's own `ok` " +
+						"and disposition.",
 				},
 			},
 			required: [],
@@ -319,7 +337,27 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				const outstanding = coord.unconsumedOwnedTerminalJobIdsForOwner(owner.sessionId, owner.taskId)
 				const results: CommandStatusOutput[] = []
 				for (const jobId of outstanding) {
-					const single = (await tool.execute({ jobId, waitMs: 0 }, undefined as never)) as CommandStatusOutput[]
+					// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W6:
+					// INTERRUPTION isolation at the batch DELIVERY boundary. A throw
+					// from ONE identity's observation (e.g. a cancelled turn surfacing
+					// as an executor error) must NOT reject the whole batch and discard
+					// the already-produced results of the identities observed before and
+					// after it. Preserve EXACT identity and report a TRUTHFUL
+					// per-identity failure. This wraps the observation ONLY: it does not
+					// change settlement semantics, completion authority, NoProgress or
+					// capacity — the failing identity's obligation is simply left
+					// unresolved (truthful) because its observation did not settle it.
+					let single: CommandStatusOutput[]
+					try {
+						single = (await tool.execute({ jobId, waitMs: 0 }, undefined as never)) as CommandStatusOutput[]
+					} catch (error) {
+						results.push({
+							ok: false,
+							jobId,
+							error: `observation_interrupted: ${error instanceof Error ? error.message : String(error)}`,
+						})
+						continue
+					}
 					const first = single[0]
 					// Preserve EXACT per-identity identity even when the single-job
 					// observation returns an error (e.g. unknown_job): the batch entry

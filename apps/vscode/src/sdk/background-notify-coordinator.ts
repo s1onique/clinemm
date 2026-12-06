@@ -506,10 +506,49 @@ export const COMPLETION_CONTINUATION_PROMPT_MAX_BYTES = 2048
  * post-decision guard so the prompt never emits a contradictory
  * instruction).
  */
+/**
+ * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W7:
+ *
+ * Build the observation instruction shared by EVERY footer that asks the model
+ * to drain held terminal results. For a MULTIPLE-result hold where the
+ * registered observation tool is `command_status`, PREFER the single bounded
+ * batch observation (`allOutstanding: true`) — for EVERY multiple-result hold,
+ * not only the truncated-notice case. For a single result (or when a different
+ * observation tool is registered) keep the canonical per-job instruction.
+ *
+ * The batch wording ALSO states the aggregate-semantics truth (requirement 4):
+ * the aggregate `ok: true` means the batch ran, NOT that every individual
+ * observation succeeded; the model must read each entry.
+ */
+function buildObservationInstruction(obsTool: string, compTool: string | undefined, heldCount: number): string[] {
+	const completionLine = compTool
+		? `After observing every held jobId, re-issue \`${compTool}\` with the final verified summary.`
+		: "After observing every held jobId, no completion mechanism is registered — wait for the host to commit."
+	const noSynthesizeLine = compTool
+		? `Do NOT synthesize any \`${compTool}\` completion row before every held observation has been consumed.`
+		: undefined
+	if (heldCount > 1 && obsTool === "command_status") {
+		const lines = [
+			`This hold has ${heldCount} held terminal results. Observe and settle ALL of them in ONE call: \`${obsTool}\` with { "allOutstanding": true }.`,
+			"Each returned entry carries its own `ok` flag; the aggregate `ok: true` means the batch ran, NOT that every individual observation succeeded — read every entry.",
+			completionLine,
+		]
+		if (noSynthesizeLine) lines.push(noSynthesizeLine)
+		return lines
+	}
+	const lines = [
+		`For each held jobId above, issue ONE \`${obsTool}\` tool call (you may issue them in parallel).`,
+		completionLine,
+	]
+	if (noSynthesizeLine) lines.push(noSynthesizeLine)
+	return lines
+}
+
 function renderContinuationDirectiveFooter(
 	directive: ContinuationDirective,
 	observation: readonly string[],
 	completionMech: readonly string[],
+	heldCount: number,
 ): string {
 	const obsTool = observation[0]
 	const compTool = completionMech[0]
@@ -526,12 +565,9 @@ function renderContinuationDirectiveFooter(
 					"Do NOT issue any tool; wait for the host.",
 				].join("\n")
 			}
-			return [
-				"",
-				`For each held jobId above, issue ONE \`${obsTool}\` tool call (you may issue them in parallel).`,
-				`After observing every held jobId, re-issue \`${compTool}\` with the final verified summary.`,
-				`Do NOT synthesize any \`${compTool}\` completion row before every held observation has been consumed.`,
-			].join("\n")
+			// HCE-01 / W7: prefer the single bounded batch observation for a
+			// multiple-result hold (see buildObservationInstruction).
+			return ["", ...buildObservationInstruction(obsTool, compTool, heldCount)].join("\n")
 		case "retry_completion":
 			if (!compTool) {
 				return [
@@ -624,7 +660,7 @@ export function formatCompletionContinuationPrompt(input: {
 		// `hasCompletion`) does NOT run. The legacy branches remain
 		// as the C8 necessity substrate for tests that omit the
 		// `runtimeControlDirective` parameter.
-		footer = renderContinuationDirectiveFooter(input.runtimeControlDirective, observation, completionMech)
+		footer = renderContinuationDirectiveFooter(input.runtimeControlDirective, observation, completionMech, heldJobIds.length)
 	} else if (!hasObservation && !hasCompletion) {
 		footer = [
 			"",
@@ -638,18 +674,9 @@ export function formatCompletionContinuationPrompt(input: {
 			`You may re-issue \`${completionMech[0]}\` directly to retry completion if held drains to 0.`,
 		].join("\n")
 	} else if (!hasCompletion) {
-		footer = [
-			"",
-			`For each held jobId above, issue ONE \`${observation[0]}\` tool call (you may issue them in parallel).`,
-			"After observing every held jobId, no completion mechanism is registered — wait for the host to commit.",
-		].join("\n")
+		footer = ["", ...buildObservationInstruction(observation[0], undefined, heldJobIds.length)].join("\n")
 	} else {
-		footer = [
-			"",
-			`For each held jobId above, issue ONE \`${observation[0]}\` tool call (you may issue them in parallel).`,
-			`After observing every held jobId, re-issue \`${completionMech[0]}\` with the final verified summary.`,
-			`Do NOT synthesize any \`${completionMech[0]}\` completion row before every held observation has been consumed.`,
-		].join("\n")
+		footer = ["", ...buildObservationInstruction(observation[0], completionMech[0], heldJobIds.length)].join("\n")
 	}
 
 	const fixedOverhead = `${header}\n${footer}`
