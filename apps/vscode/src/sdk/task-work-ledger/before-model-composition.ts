@@ -104,6 +104,14 @@ export function composeTaskWorkLedgerBeforeModel<T extends AgentRuntimeHooks | u
 						exhaustion: observeControlPlaneBoundExhaustion(sessionId),
 					})
 					if (!bound.admit) {
+						// ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W2.1) —
+						// STOP PRECEDENCE. An earlier control result that already
+						// authorizes a stop is AUTHORITATIVE: its reason names the
+						// decision that actually stopped the run, and the control-plane
+						// bound must neither replace the stop nor its reason. The
+						// existing result is therefore PRESERVED verbatim rather than
+						// reconstructed.
+						if (control?.stop === true) return control
 						Logger.log(`[TWL] control-plane bound: refusing a scheduling model invocation (${bound.reason})`)
 						return { ...control, stop: true, reason: bound.reason }
 					}

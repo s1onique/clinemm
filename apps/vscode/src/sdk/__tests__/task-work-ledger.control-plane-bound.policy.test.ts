@@ -36,6 +36,7 @@ const EXHAUSTED = {
 	activeItemId: null,
 	continuationAttempted: true,
 	graceElapsed: true,
+	noContinuationTarget: false,
 	suspended: false,
 	terminal: false,
 }

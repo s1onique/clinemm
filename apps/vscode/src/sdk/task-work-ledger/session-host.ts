@@ -348,6 +348,27 @@ interface TWLSchedulingState {
 	ownerlessObservations: Set<string>
 	continuationAttempted: boolean
 	/**
+	 * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W1.3) — the
+	 * ownerless episode was observed to have NO ADMISSIBLE SUCCESSOR.
+	 *
+	 * This is deliberately NOT `continuationAttempted`. The two facts are
+	 * different and must never be conflated:
+	 *
+	 *   - `continuationAttempted` — the ONE permitted host-owned continuation
+	 *     was actually ATTEMPTED and did not restore ownership;
+	 *   - `noContinuationTarget` — there was nothing the existing kernel would
+	 *     accept as a continuation, so NO attempt was made at all.
+	 *
+	 * Before this correction the second case silently REPLENISHED the
+	 * allowance on every observation, so the grace could never elapse and no
+	 * consumer could ever see that the episode had no successor: the runtime
+	 * kept issuing ordinary model invocations with no owner indefinitely.
+	 * Replenishing the allowance merely because no target exists is exactly as
+	 * untruthful as fabricating a continuation attempt to satisfy the old
+	 * predicate, so the fact is recorded under its own name instead.
+	 */
+	noContinuationTarget: boolean
+	/**
 	 * How many scheduling boundaries this activation has CLOSED.
 	 *
 	 * Only the BOOTSTRAP boundary (ordinal 0) may end its grace early when the
@@ -440,6 +461,7 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		ownerlessTurns: 0,
 		ownerlessObservations: new Set<string>(),
 		continuationAttempted: false,
+		noContinuationTarget: false,
 		boundaryOrdinal: 0,
 		ownerlessRounds: 0,
 		ownerlessRoundIdentities: new Set<string>(),
@@ -653,6 +675,15 @@ export interface TWLControlPlaneExhaustionObservation {
 	 * observation count has passed the allowance.
 	 */
 	readonly graceElapsed: boolean
+	/**
+	 * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W1.3).
+	 *
+	 * Whether the exhausted episode was positively established to have NO
+	 * ADMISSIBLE SUCCESSOR. This is a DIFFERENT fact from
+	 * `continuationAttempted`: no continuation was attempted here because there
+	 * was nothing the kernel would accept.
+	 */
+	readonly noContinuationTarget: boolean
 	/** Whether the ledger is suspended (an explicit resume is required). */
 	readonly suspended: boolean
 	/** Whether the ledger is terminal. */
@@ -684,6 +715,7 @@ export function observeTaskWorkLedgerControlPlaneExhaustion(
 		activeItemId: model.activeItemId,
 		continuationAttempted: state.continuationAttempted,
 		graceElapsed: state.ownerlessTurns > TWL_SCHEDULING_GRACE_TURNS,
+		noContinuationTarget: state.noContinuationTarget,
 		suspended: model.suspended,
 		terminal: model.status.kind === "terminal",
 	}
@@ -1769,6 +1801,55 @@ export function selectContinuationTarget(model: TWLSnapshotJson): string | null 
 }
 
 /**
+ * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W1.2) — WHY there is no
+ * continuation target.
+ *
+ * `selectContinuationTarget` answers WHAT can continue. It cannot answer
+ * WHETHER the absence of a target means the ownerless episode is exhausted,
+ * and treating every `null` as exhaustion is the one thing the correction must
+ * not do: an unstarted ledger, a ledger whose every obligation is already
+ * dispositioned and a ledger awaiting a host verdict all also produce `null`,
+ * and none of them is an exhausted scheduling episode.
+ *
+ * The classification uses ONLY facts the kernel already committed — item
+ * state, blockers, dependencies are the kernel's own eligibility inputs, and
+ * `pendingRequestRevision` is its own verification-request identity. It adds no
+ * target-classification subsystem: it is a projection of existing state.
+ *
+ *   - `continuation_available`     — a target exists (the caller never needs
+ *                                    this value, but the classifier stays
+ *                                    total);
+ *   - `initialization_permitted`   — the ledger holds no obligation yet, so
+ *                                    decomposition/initialization is still a
+ *                                    legitimate scheduling opportunity;
+ *   - `completion_authorized`      — every obligation is dispositioned, so the
+ *                                    existing completion authority decides;
+ *   - `owned_wait`                 — an outstanding obligation awaits a HOST
+ *                                    verification verdict, so required result
+ *                                    consumption is owed and is preserved;
+ *   - `no_admissible_successor`    — outstanding, un-suspended, non-terminal
+ *                                    work exists, nothing awaits a verdict,
+ *                                    and NO item is admissible. This is the
+ *                                    ONLY case in which the exhausted episode
+ *                                    is positively established.
+ */
+export type TWLNoContinuationTargetClass =
+	| "continuation_available"
+	| "initialization_permitted"
+	| "completion_authorized"
+	| "owned_wait"
+	| "no_admissible_successor"
+
+export function classifyNoContinuationTarget(model: TWLSnapshotJson): TWLNoContinuationTargetClass {
+	if (selectContinuationTarget(model) !== null) return "continuation_available"
+	if (model.items.length === 0) return "initialization_permitted"
+	const outstanding = model.items.filter((item) => !TWL_DISPOSED_STATES.includes(item.state))
+	if (outstanding.length === 0) return "completion_authorized"
+	if (outstanding.some((item) => item.pendingRequestRevision !== null)) return "owned_wait"
+	return "no_admissible_successor"
+}
+
+/**
  * Record the COMMITTED ownership observed at this boundary.
  *
  * ACT-CLINEMM-TWL-FAILED-VERIFICATION-OWNERSHIP-RECOVERY-01 (W4). A boundary is
@@ -1793,6 +1874,7 @@ function observeCommittedOwnership(sessionId: string): void {
 	state.ownerlessTurns = 0
 	state.ownerlessObservations.clear()
 	state.continuationAttempted = false
+	state.noContinuationTarget = false
 }
 
 async function ensureInitialSchedulingOwner(
@@ -1815,11 +1897,23 @@ async function ensureInitialSchedulingOwner(
 	}
 	const target = selectContinuationTarget(model)
 	if (target === null) {
-		// Nothing eligible: blocked, awaiting-verification or fully dispositioned
-		// work is NEVER resumed by scheduling.
-		state.ownerlessTurns = 0
-		state.ownerlessObservations.clear()
-		return
+		const classification = classifyNoContinuationTarget(model)
+		if (classification !== "no_admissible_successor") {
+			// LEGITIMATE no-target state (initialization still permitted, every
+			// obligation already dispositioned, or a host verdict owed). Nothing
+			// eligible is resumed by scheduling and the allowance is preserved
+			// exactly as before: no exhaustion is inferred from an absence that
+			// another authority already explains.
+			state.ownerlessTurns = 0
+			state.ownerlessObservations.clear()
+			state.noContinuationTarget = false
+			return
+		}
+		// POSITIVELY ESTABLISHED: the episode has no admissible successor. The
+		// allowance is NOT replenished merely because no target exists — the
+		// boundary stays open and keeps being observed, and no continuation
+		// attempt is fabricated to satisfy a predicate (`no target found` is
+		// not `continuation attempted`).
 	}
 	// A boundary begins when the quantum becomes ownerless and ends when an item
 	// takes it. The elapsed grace is a COUNT of ordinary turns observed with the
@@ -1855,6 +1949,24 @@ async function ensureInitialSchedulingOwner(
 	const bootstrapIntent = state.boundaryOrdinal === 0 && target === "root" && root !== undefined && root.checkpoint !== null
 	const grace = bootstrapIntent ? 0 : TWL_SCHEDULING_GRACE_TURNS
 	if (state.ownerlessTurns <= grace) return
+	if (target === null) {
+		// NO ADMISSIBLE SUCCESSOR (W1.3): the allowance is exhausted and there is
+		// nothing the kernel would accept. NOTHING is attempted — no continuation
+		// is fabricated, no item is selected and no obligation is touched. The
+		// truthful fact is published instead, so an existing consumer can decide
+		// without the host inventing an attempt.
+		if (!state.noContinuationTarget) {
+			state.noContinuationTarget = true
+			// Bounded by construction: once the fact is latched the count is no
+			// longer consulted for this boundary, so the identity set is dropped
+			// rather than grown for the rest of the episode.
+			state.ownerlessObservations.clear()
+			Logger.log(
+				`[TWL] no admissible scheduling successor for session ${sessionId} after ${state.ownerlessTurns} unaccounted turn(s); no continuation was attempted`,
+			)
+		}
+		return
+	}
 	if (state.continuationAttempted) {
 		// NO RETRY inside one boundary: an automatic attempt the kernel or the
 		// commit path refused is reported once and never repeated.

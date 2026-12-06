@@ -108,6 +108,17 @@ export interface TWLControlPlaneBoundInput {
 		readonly activeItemId: string | null
 		readonly continuationAttempted: boolean
 		readonly graceElapsed: boolean
+		/**
+		 * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W1.3).
+		 *
+		 * A SEPARATE fact from `continuationAttempted`: the exhausted episode was
+		 * positively established to have NO ADMISSIBLE SUCCESSOR, so no
+		 * continuation was attempted because there was nothing to attempt.
+		 * Without it the no-target branch either replenishes the allowance
+		 * forever (the escape) or must fabricate an attempt to satisfy the old
+		 * predicate (untruthful). Both are refused.
+		 */
+		readonly noContinuationTarget: boolean
 		readonly suspended: boolean
 		readonly terminal: boolean
 	} | null
@@ -129,7 +140,8 @@ export type TWLControlPlaneBoundDecision =
  *   3. the quantum has NO committed owner;
  *   4. the bounded scheduling grace HAS elapsed for this boundary;
  *   5. the ONE permitted host-owned continuation attempt was ALREADY made
- *      and did not restore ownership;
+ *      and did not restore ownership, OR the exhausted episode was
+ *      POSITIVELY established to have no admissible successor at all;
  *   6. the ledger is neither suspended nor terminal.
  *
  * Everything else admits. In particular a committed allocation admits, so a
@@ -143,7 +155,15 @@ export function decideControlPlaneBound(input: TWLControlPlaneBoundInput): TWLCo
 	if (exhaustion.suspended) return { admit: true, reason: "ledger_suspended" }
 	if (exhaustion.activeItemId !== null) return { admit: true, reason: "allocation_present" }
 	if (!exhaustion.graceElapsed) return { admit: true, reason: "grace_not_elapsed" }
-	if (!exhaustion.continuationAttempted) return { admit: true, reason: "continuation_not_attempted" }
+	// The two exhaustion FACTS are alternatives, never substitutes:
+	//   - the one permitted continuation was attempted and did not take
+	//     ownership;
+	//   - there was no admissible successor to attempt at all.
+	// Neither is inferred from the other; both are positively observed, and an
+	// episode that establishes neither admits.
+	if (!exhaustion.continuationAttempted && !exhaustion.noContinuationTarget) {
+		return { admit: true, reason: "continuation_not_attempted" }
+	}
 	return {
 		admit: false,
 		reason: `${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_PREFIX}${TWL_CONTROL_PLANE_BOUND_EXHAUSTED_REASON}`,
