@@ -1,5 +1,19 @@
 # ACT-CLINEMM-APPLICATION-VERIFICATION-03 — terminal report
 
+> **HISTORICAL ARTIFACT — PRESERVED VERBATIM.** This file is the report that was registered
+> in the ledger as `AV3-NOTIFICATION-CONTINUATION-REPORT` (sha256
+> `56a3743146b7b0b9e03658f1a6b2f45b31a7fd6db4609bc68c7dfae93d697d10`, 16378 bytes) at its
+> registered source head `2022c0445d386fe81865120b1382d42e3dcff93b`. It was subsequently
+> rewritten by later commits, so the registered digest no longer matched the working-tree
+> bytes. The **immutable** copy of the registered content is the git object
+> `2022c0445d386fe81865120b1382d42e3dcff93b:docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-03/REPORT.md`
+> (and its intermediate successor `fd3dac7fd6f3dd3410cb55407ffd8284db7072ba:docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-03/REPORT.md`,
+> 25772 bytes, sha256 `6dec84498ebd73c8c1fc36278c63355af301cdaa9dbf329684f49eb277bb36a0`).
+>
+> The APPVERIF-04 successor evidence records the CURRENT published bytes. This file remains
+> the working-tree copy of the APPVERIF-03 report; the registered APPVERIF-03 digests above
+> are conserved in the ledger and in git history.
+
 **Terminal disposition: `APPLICATION_VERIFICATION_NOTIFICATION_DELIVERY_QUALIFIED`**
 
 Subject head: `78bd57b6a781b64a57626e61dd14cc24383cef8f` (the implementation and the
