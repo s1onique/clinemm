@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-CONTINUATION-WITNESSES",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 notification-driven journey witnesses (13/13 green)",
+  "relative_path": "apps/vscode/src/dev/verify-clinemm/__tests__/verify-clinemm.notification-journey.test.ts",
+  "sha256": "197b2766cce6ff3a4de7f86811f76eeeabd520c52bab93d8271cdb1d3d5b5163",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 28226,
+  "source_head": "2022c0445d386fe81865120b1382d42e3dcff93b",
+  "verified": true
+}

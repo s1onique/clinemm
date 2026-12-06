@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-CONTINUATION-REPORT",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 terminal report — notification-driven autonomous continuation",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-03/REPORT.md",
+  "sha256": "56a3743146b7b0b9e03658f1a6b2f45b31a7fd6db4609bc68c7dfae93d697d10",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 16378,
+  "source_head": "2022c0445d386fe81865120b1382d42e3dcff93b",
+  "verified": true
+}

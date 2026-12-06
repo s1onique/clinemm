@@ -8,10 +8,22 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1,
+  "evidence_quality": "verified",
+  "revision": 3,
   "workstream": "runtime-task-progression",
   "source_fingerprint": "7a028ee71b8ce80c15562303d23f78119b95d5aedebc4efa9ec41efbc1317843",
+  "evidence": [
+    {
+      "evidence_id": "AV3-NOTIFICATION-CONTINUATION-REPORT",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-CONTINUATION-WITNESSES",
+      "quality": "verified",
+      "class": "live_qualification"
+    }
+  ],
   "provenance": {
     "source": "clinemm",
     "source_id": "RUNTIME-TASK-PROGRESSION-RECON01",
