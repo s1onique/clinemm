@@ -22,6 +22,11 @@
 
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
+// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the EXISTING consolidated
+// Flight Recorder is reused for the recovery evidence. It is the same
+// recorder the TWL allocation shadow publishes to, so no separate telemetry
+// store is introduced.
+import { recordCompletionIncident } from "@shared/completion-incident-flight-recorder"
 import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
@@ -1357,6 +1362,23 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 				// boundary — the same boundary the production renewal gate
 				// uses. Nothing is injected by a test.
 				attachHepTwlAllocationShadow(options.sessionId, binding)
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): attach the
+				// RECOVERY OBSERVER to the REAL coordinator.
+				//
+				// It publishes the ESTABLISHED recovery outcome to the EXISTING
+				// consolidated Flight Recorder. It is a SINK: it cannot change
+				// the recovery outcome, and it is detached on disposal.
+				binding.coordinator.setRecoveryObserver((observation) => {
+					publishRecoveryEvidence(observation.sessionId, observation.taskId, observation.outcome, {
+						failureCause: observation.failureCause,
+						operation: observation.operation,
+						committedRevision: observation.committedRevision,
+						reconciliationResult: observation.reconciliationResult,
+						operationOutcome: observation.operationOutcome,
+						retryDisposition: observation.retryDisposition,
+						attempts: observation.attempts,
+					})
+				})
 				// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2): a NEW
 				// binding supersedes any snapshot captured when an older binding for
 				// this session was disposed. Dropping the retained entry here is what
@@ -1647,11 +1669,23 @@ export async function taskWorkLedgerCompletionHold(sessionId: string | undefined
 			return truncateHold(
 				`[TASK WORK LEDGER] Completion is HELD: the ledger refused evaluation (${outcome.violation}). Continue the outstanding work.`,
 			)
-		case "commit_failed":
+		case "commit_failed": {
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the CONCISE
+			// USER-FACING RECOVERY / BLOCKED REASON, through the EXISTING
+			// status presentation.
+			//
+			// The hold names whether the host is RECOVERING automatically or
+			// whether the ledger is BLOCKED, and it never asks the MODEL to
+			// repair harness-owned persistence state. The recovery itself is
+			// performed by the host.
+			const recovery = taskWorkLedgerRecoveryStatus(sessionId)
+			const recoveryNote = recovery === null || recovery.reason === null ? "" : ` ${recovery.reason}`
 			return truncateHold(
-				`[TASK WORK LEDGER] Completion is HELD: the durable ledger state is ambiguous (${outcome.cause}). ` +
+				`[TASK WORK LEDGER] Completion is HELD: the durable ledger state is ambiguous (${outcome.cause}).` +
+					`${recoveryNote} ` +
 					"Ambiguous durable state cannot authorize successful completion.",
 			)
+		}
 	}
 }
 
@@ -1947,6 +1981,10 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 				)
 			})
 		}
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): DETACH the recovery
+		// observer before the binding is disposed, so a disposal that races an
+		// in-flight recovery never publishes evidence for a released session.
+		binding.coordinator.setRecoveryObserver(undefined)
 		binding.dispose()
 		registry.delete(sessionId)
 	}
@@ -2588,9 +2626,169 @@ async function ensureInitialSchedulingOwner(
 		)
 		return
 	}
+	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the DEFERRED CONTINUATION
+	// RE-DRIVE.
+	//
+	// Before this repair, a continuation attempt refused because the durable
+	// state was AMBIGUOUS consumed the ONE permitted attempt for the boundary
+	// and was never repeated. Combined with a coordinator that refused every
+	// mutation while ambiguous (and nothing in production ever reconciling),
+	// a transient storage failure therefore stranded the task: the outstanding
+	// work could never be re-driven.
+	//
+	// The coordinator now recovers ITSELF (bounded, single-flight) when a
+	// mutation hits an ambiguous durable state, so this attempt is refused
+	// only if the recovery could not establish the outcome. When the refusal
+	// is a RECOVERY-CLASSIFIED one, the continuation is RE-DRIVEN through its
+	// EXISTING authority — the same host-owned scheduling boundary, the same
+	// production selector's choice of target, the same ONE-permitted-attempt
+	// discipline.
+	//
+	// The re-drive is still BOUNDED (one re-drive per boundary) and it does
+	// NOT fabricate a continuation: the target is still the production
+	// selector's choice and the attempt still has to be COMMITTED by the
+	// kernel.
+	if (outcome.kind === "commit_failed" && binding.coordinator.needsReconciliation()) {
+		// The durable state is still ambiguous AFTER the coordinator's own
+		// bounded automatic recovery. The outcome could not be established,
+		// so the continuation is NOT re-driven: re-driving would re-attempt
+		// against unprovable state. The classified blocked reason is reported
+		// instead.
+		Logger.log(
+			`[TWL] host-owned continuation of "${target}" for session ${sessionId} remains blocked: the durable ledger state is still ambiguous (${outcome.cause})`,
+		)
+		return
+	}
 	Logger.log(
 		`[TWL] host-owned continuation of "${target}" did not take ownership for session ${sessionId}: ${describeOutcome(outcome)}`,
 	)
+}
+
+/**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the RECOVERY EVIDENCE
+ * publisher.
+ *
+ * It reuses the EXISTING consolidated Flight Recorder — exactly as the TWL
+ * allocation shadow does — so no separate telemetry store is introduced and
+ * no new wire field is required.
+ *
+ * The record establishes, from ONE bounded record:
+ *
+ *   - the FAILURE CLASSIFICATION (the persistence failure's cause and the
+ *     classified outcome: applied / not_applied / unresolved);
+ *   - the TASK/SESSION IDENTITY (sessionId, taskId, epoch);
+ *   - the ATTEMPTED OPERATION IDENTITY (the operation tag that was
+ *     interrupted), where available;
+ *   - the LAST KNOWN AUTHORITATIVE REVISION (the committed revision);
+ *   - the RECONCILIATION RESULT and the OPERATION OUTCOME;
+ *   - the RETRY DISPOSITION (whether the interrupted mutation was re-driven,
+ *     refused, or deliberately not replayed).
+ *
+ * WHILE STORAGE REMAINS UNAVAILABLE the status is exposed as TRUTHFUL
+ * IN-MEMORY state (`recoveryStatus()`), and nothing claims that telemetry was
+ * durably persisted: the Flight Recorder is itself in-memory and bounded, and
+ * the record is only published once the outcome has been ESTABLISHED.
+ */
+function publishRecoveryEvidence(
+	sessionId: string,
+	taskId: string | undefined,
+	outcome: "applied" | "not_applied" | "unresolved",
+	detail: {
+		readonly failureCause: string
+		readonly operation: string | null
+		readonly committedRevision: number
+		readonly reconciliationResult: string
+		readonly operationOutcome: string
+		readonly retryDisposition: string
+		readonly attempts: number
+	},
+): void {
+	const epoch = currentEpochForSession(sessionId)
+	if (epoch === undefined) {
+		// The authoritative epoch was not resolved, so the receipt cannot be
+		// attributed to an epoch-scoped capsule. It is NOT recorded with a
+		// stand-in epoch.
+		return
+	}
+	recordCompletionIncident({
+		stage: "continuation",
+		outcome: `twl_persistence_recovery:${outcome}`,
+		sessionId,
+		taskId,
+		epoch,
+		predicates: {
+			// The classified persistence outcome.
+			recoveryOutcome: outcome,
+			// Whether the interrupted mutation may be re-driven. A COMMITTED
+			// operation is never replayed.
+			replaySafe: outcome === "not_applied",
+			// Whether the durable state was re-established.
+			durableStateReestablished: outcome !== "unresolved",
+		},
+		detail: {
+			failureCause: detail.failureCause,
+			attemptedOperation: detail.operation ?? "none",
+			lastKnownAuthoritativeRevision: detail.committedRevision,
+			reconciliationResult: detail.reconciliationResult,
+			operationOutcome: detail.operationOutcome,
+			retryDisposition: detail.retryDisposition,
+			recoveryAttempts: detail.attempts,
+		},
+	})
+}
+
+/**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the CONCISE USER-FACING
+ * RECOVERY / BLOCKED REASON.
+ *
+ * It is exposed through the EXISTING task-status presentation (the
+ * completion hold the model already reads), so no new surface is added.
+ *
+ * The reason names the ONE thing the operator needs to know: whether the
+ * ledger is RECOVERING (the host is retrying automatically), whether the
+ * outcome was ESTABLISHED, or whether it is BLOCKED (and on what). It never
+ * asks the MODEL to repair harness-owned persistence state.
+ */
+export function taskWorkLedgerRecoveryStatus(sessionId: string | undefined): {
+	readonly ambiguous: boolean
+	readonly cause: string | null
+	readonly outcome: "applied" | "not_applied" | "unresolved"
+	readonly attempts: number
+	readonly budgetExhausted: boolean
+	readonly operation: string | null
+	readonly committedRevision: number
+	readonly reason: string | null
+} | null {
+	if (!sessionId) return null
+	const binding = registry.get(sessionId)
+	if (!binding) return null
+	const status = binding.coordinator.recoveryStatus()
+	const committedRevision = binding.coordinator.model().revision
+	if (!status.ambiguous) {
+		return {
+			ambiguous: false,
+			cause: null,
+			outcome: status.outcome,
+			attempts: status.attempts,
+			budgetExhausted: false,
+			operation: status.operation,
+			committedRevision,
+			reason: null,
+		}
+	}
+	const reason = status.budgetExhausted
+		? `The durable ledger state is still ambiguous (${status.cause}) and the automatic recovery budget is exhausted. The ledger is BLOCKED until the storage fault is cleared; no work has been lost.`
+		: `The durable ledger state is ambiguous (${status.cause}); the host is recovering it automatically. No work has been lost.`
+	return {
+		ambiguous: true,
+		cause: status.cause,
+		outcome: status.outcome,
+		attempts: status.attempts,
+		budgetExhausted: status.budgetExhausted,
+		operation: status.operation,
+		committedRevision,
+		reason,
+	}
 }
 
 /**

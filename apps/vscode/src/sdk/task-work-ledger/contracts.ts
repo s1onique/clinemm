@@ -140,6 +140,56 @@ export type TWLOpOutcome =
 			readonly projection: TWLProjectionJson
 	  }
 
+/**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the PERSISTENCE OUTCOME
+ * classification of an interrupted ledger mutation.
+ *
+ * The three states are what make an automatic, safe recovery possible:
+ *
+ *   - `applied` — the candidate reached the disk. The operation is ALREADY
+ *     COMMITTED and MUST NOT be replayed.
+ *   - `not_applied` — the candidate provably did NOT reach the disk. The
+ *     ledger mutation may be safely re-driven (ledger mutation only — never
+ *     an external side effect).
+ *   - `unresolved` — the outcome could not be established. The ledger stays
+ *     BLOCKED until reconciliation can prove one of the two.
+ *
+ * A boolean "ambiguous" latch cannot distinguish "retry is safe" from
+ * "retry would double-apply", which is why the classification exists.
+ */
+export type TWLAmbiguousOutcome = "applied" | "not_applied" | "unresolved"
+
+/**
+ * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the RECOVERY OBSERVATION.
+ *
+ * It is what the coordinator reports once a recovery outcome has been
+ * ESTABLISHED. It carries every field the existing evidence authorities need
+ * to establish the recovery, and nothing else:
+ *
+ *   - `failureCause` — the classified persistence failure;
+ *   - `operation` — the identity of the interrupted operation, where known;
+ *   - `committedRevision` — the last known authoritative revision;
+ *   - `reconciliationResult` — what the reconciliation concluded;
+ *   - `operationOutcome` — what happened to the interrupted operation;
+ *   - `retryDisposition` — how the interrupted mutation was (or was not)
+ *     re-driven.
+ *
+ * It is FEEDBACK about a recovery the host just performed. It is not
+ * engineering state and is never persisted as such.
+ */
+export interface TWLRecoveryObservation {
+	readonly sessionId: string
+	readonly taskId: string | undefined
+	readonly outcome: TWLAmbiguousOutcome
+	readonly failureCause: string
+	readonly operation: string | null
+	readonly committedRevision: number
+	readonly reconciliationResult: string
+	readonly operationOutcome: string
+	readonly retryDisposition: string
+	readonly attempts: number
+}
+
 export class TWLIdentityError extends Error {
 	constructor(message: string) {
 		super(`[twl-coordinator] ${message}`)

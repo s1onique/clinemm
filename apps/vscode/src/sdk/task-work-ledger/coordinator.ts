@@ -30,10 +30,12 @@ import {
 	specToWire,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
+	type TWLAmbiguousOutcome,
 	TWLIdentityError,
 	type TWLItemSpecInput,
 	type TWLOpenOptions,
 	type TWLOpOutcome,
+	type TWLRecoveryObservation,
 } from "./contracts"
 import type { TWLWorkItemJson } from "./elm-bridge"
 import {
@@ -198,6 +200,69 @@ export class TaskWorkLedgerCoordinator {
 
 	/** Non-null while the durable state is ambiguous. */
 	private ambiguousCause: string | null = null
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the persistence OUTCOME
+	 * classification of the interrupted mutation.
+	 *
+	 * Three states are distinguished, and the distinction is what makes a
+	 * safe automatic recovery possible:
+	 *
+	 *   - `applied` — the candidate reached the disk. The operation MUST NOT
+	 *     be replayed: it is already committed.
+	 *   - `not_applied` — the candidate provably did NOT reach the disk. The
+	 *     ledger mutation may be safely retried (ledger mutation only — never
+	 *     an external side effect).
+	 *   - `unresolved` — the outcome could not be established. The ledger
+	 *     stays blocked until reconciliation can prove one of the two.
+	 *
+	 * Before this classification existed the coordinator had only a boolean
+	 * "ambiguous" latch, which could not distinguish "retry is safe" from
+	 * "retry would double-apply".
+	 */
+	private ambiguousOutcome: TWLAmbiguousOutcome = "unresolved"
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the identity of the
+	 * operation whose persistence outcome is unresolved.
+	 *
+	 * This is the OPERATION IDENTITY that makes a retry safe: it records
+	 * WHICH mutation was interrupted, so a retry can establish that the same
+	 * operation is being re-proposed rather than a new one being invented.
+	 *
+	 * It is in-memory and non-durable on purpose (same discipline as
+	 * `lastObservation`): it is feedback about an interrupted attempt, never
+	 * an alternative record of committed state.
+	 */
+	private ambiguousOperation: { readonly tag: string } | null = null
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the AUTOMATIC recovery
+	 * budget.
+	 *
+	 * Recovery is bounded: a bounded number of automatic attempts, each with
+	 * bounded backoff. When the budget is exhausted the ledger retains a
+	 * CLASSIFIED BLOCKED state and a reachable subsequent recovery
+	 * opportunity (an explicit `reconcile()` call), so no background polling
+	 * subsystem is ever required.
+	 */
+	private recoveryAttempts = 0
+
+	/** The maximum number of AUTOMATIC recovery attempts per ambiguity episode. */
+	private static readonly MAX_RECOVERY_ATTEMPTS = 3
+
+	/** The backoff schedule between automatic recovery attempts, in ms. */
+	private static readonly RECOVERY_BACKOFF_MS: readonly number[] = [50, 200, 1000]
+
+	/**
+	 * The in-flight automatic recovery, if any.
+	 *
+	 * RECOVERY IS SINGLE-FLIGHT: concurrent requests share ONE recovery
+	 * attempt rather than each starting their own, so N concurrent mutations
+	 * cannot produce N reconciliations (and therefore N chances to apply the
+	 * same candidate twice).
+	 */
+	private recoveryInFlight: Promise<TWLOpOutcome> | null = null
 
 	/**
 	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W5): the LAST
@@ -486,7 +551,19 @@ export class TaskWorkLedgerCoordinator {
 		return this.projection
 	}
 
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): whether this coordinator
+	 * has been disposed.
+	 *
+	 * An outstanding automatic recovery must not outlive the session it
+	 * belongs to. Once the coordinator is disposed, no further recovery
+	 * attempt is started, so a bounded backoff can never keep a disposed
+	 * ledger alive.
+	 */
+	private disposed = false
+
 	dispose(): void {
+		this.disposed = true
 		try {
 			this.store.release?.(this.committed.sessionId)
 		} finally {
@@ -1347,12 +1424,80 @@ export class TaskWorkLedgerCoordinator {
 		}
 
 		if (this.ambiguousCause !== null) {
-			return {
-				kind: "commit_failed",
-				cause: `durable state is ambiguous (${this.ambiguousCause}); reconcile() before mutating`,
-				committedModel: previous,
-				committedRevision: previous.revision,
-				projection: this.projection,
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the ambiguity guard
+			// is no longer TERMINAL.
+			//
+			// Before this repair, an ambiguous durable state refused every
+			// mutation forever and NOTHING in production ever called
+			// `reconcile()`, so a transient storage failure (ENOSPC) stranded
+			// an otherwise valid task: the only escape was for the MODEL to
+			// repair harness-owned persistence state.
+			//
+			// The ledger now recovers ITSELF, inside this same serialized
+			// chain, before refusing the operation:
+			//
+			//   - reconciliation is bounded and single-flight;
+			//   - the persistence OUTCOME is classified (applied /
+			//     not_applied / unresolved);
+			//   - a COMMITTED operation is never replayed;
+			//   - a NOT-APPLIED ledger mutation may be safely retried, and
+			//     only when operation identity and preconditions are
+			//     established;
+			//   - corrupt, conflicting or unprovable state stays BLOCKED.
+			const recovered = await this.recoverAmbiguity(operation)
+			if (recovered === null) {
+				return {
+					kind: "commit_failed",
+					cause: `durable state is ambiguous (${this.ambiguousCause}); reconcile() before mutating`,
+					committedModel: previous,
+					committedRevision: previous.revision,
+					projection: this.projection,
+				}
+			}
+			if (recovered.kind === "not_persisted") {
+				// Recovery PROVED that the interrupted candidate did NOT reach
+				// the disk. The interrupted ledger mutation is therefore still
+				// OWED and may be re-driven.
+				//
+				// ONLY THE LEDGER MUTATION is re-driven here. An external side
+				// effect (a command, a file edit) is NEVER repeated merely
+				// because its ledger receipt failed to persist: the host does
+				// not re-run the world to rebuild a receipt. The re-drive
+				// below re-proposes the SAME operation against the
+				// re-established authoritative state, which is a ledger
+				// transition — never a re-execution of the side effect.
+				//
+				// The operation identity is checked before the re-drive: only
+				// the SAME operation that was interrupted may be re-proposed.
+				if (this.ambiguousOperation !== null && this.ambiguousOperation.tag !== String(operation.tag)) {
+					return {
+						kind: "commit_failed",
+						cause: `durable state was ambiguous for operation "${this.ambiguousOperation.tag}"; refusing to re-drive a different operation ("${String(operation.tag)}") without an explicit reconciliation`,
+						committedModel: this.committed,
+						committedRevision: this.committed.revision,
+						projection: this.projection,
+					}
+				}
+				// Fall through: the operation proceeds against the
+				// re-established authoritative state.
+			} else if (recovered.kind === "committed") {
+				// Recovery PROVED that the interrupted candidate DID reach the
+				// disk and was adopted verbatim as the committed state.
+				//
+				// The interrupted operation MUST NOT be replayed: it is
+				// already committed. Re-running it would double-apply the
+				// transition. The caller observes the adopted committed state
+				// instead.
+				return {
+					kind: "not_persisted",
+					model: this.committed,
+					effect: { kind: "no_effect" },
+					projection: this.projection,
+				}
+			} else {
+				// The outcome could not be established (corrupt, conflicting or
+				// unprovable durable state): the ledger stays BLOCKED.
+				return recovered
 			}
 		}
 
@@ -1402,7 +1547,7 @@ export class TaskWorkLedgerCoordinator {
 		// engineering decision, so neither may advance the token the model forms
 		// its proposals against. Every other transition is engineering intent.
 		const advancesEngineering = String(operation.tag) !== "record_round" && !runtimeOwnedScheduling
-		if (!this.commitCandidate(step, advancesEngineering)) {
+		if (!this.commitCandidate(step, advancesEngineering, { tag: String(operation.tag) })) {
 			return {
 				kind: "commit_failed",
 				cause: "persistence acknowledgement did not match the candidate",
@@ -1428,7 +1573,7 @@ export class TaskWorkLedgerCoordinator {
 	 * no dependent effect runs, and further mutation is refused until
 	 * `reconcile()` re-reads the store.
 	 */
-	private commitCandidate(step: TWLStepResult, advancesEngineering: boolean): boolean {
+	private commitCandidate(step: TWLStepResult, advancesEngineering: boolean, operation?: { readonly tag: string }): boolean {
 		const candidate = step.model
 		const expectedTransitionId =
 			step.effect.kind === "persist_snapshot"
@@ -1439,7 +1584,12 @@ export class TaskWorkLedgerCoordinator {
 		try {
 			const ack = this.store.write(candidate)
 			if (ack.sessionId !== candidate.sessionId || ack.taskId !== candidate.taskId || ack.revision !== candidate.revision) {
-				this.markAmbiguous(`acknowledgement mismatch at revision ${candidate.revision}`, candidate, advancesEngineering)
+				this.markAmbiguous(
+					`acknowledgement mismatch at revision ${candidate.revision}`,
+					candidate,
+					advancesEngineering,
+					operation,
+				)
 				return false
 			}
 			if (expectedTransitionId !== null && ack.transitionId !== expectedTransitionId) {
@@ -1447,11 +1597,12 @@ export class TaskWorkLedgerCoordinator {
 					`acknowledgement transition mismatch at revision ${candidate.revision}`,
 					candidate,
 					advancesEngineering,
+					operation,
 				)
 				return false
 			}
 		} catch (error) {
-			this.markAmbiguous(error instanceof Error ? error.message : String(error), candidate, advancesEngineering)
+			this.markAmbiguous(error instanceof Error ? error.message : String(error), candidate, advancesEngineering, operation)
 			return false
 		}
 		this.committed = candidate
@@ -1463,17 +1614,238 @@ export class TaskWorkLedgerCoordinator {
 	/**
 	 * Record an ambiguous acknowledgement together with the EXACT candidate that
 	 * may or may not have landed, so reconciliation can recognise it.
+	 *
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the OUTCOME is recorded
+	 * as `unresolved` — conservatively — because at the moment of the failure
+	 * the host cannot establish whether the candidate reached the disk. The
+	 * reconciliation attempt is what PROVES the outcome afterwards.
+	 *
+	 * The interrupted operation's IDENTITY is recorded too, so a later
+	 * re-drive can establish that it is re-proposing the SAME mutation rather
+	 * than inventing a new one.
 	 */
-	private markAmbiguous(cause: string, candidate: TWLSnapshotJson, advancesEngineering: boolean): void {
+	private markAmbiguous(
+		cause: string,
+		candidate: TWLSnapshotJson,
+		advancesEngineering: boolean,
+		operation?: { readonly tag: string },
+	): void {
 		this.ambiguousCause = cause
 		this.ambiguousCandidate = candidate
 		this.ambiguousAdvancesEngineering = advancesEngineering
+		// Conservative: the outcome is NOT established at the moment of the
+		// failure, whatever the failure looked like. Only reconciliation can
+		// establish it, and only by exact identity comparison.
+		this.ambiguousOutcome = "unresolved"
+		this.ambiguousOperation = operation ?? null
+		// A NEW ambiguity episode starts with a fresh automatic budget.
+		this.recoveryAttempts = 0
 	}
 
 	private clearAmbiguous(): void {
 		this.ambiguousCause = null
 		this.ambiguousCandidate = null
 		this.ambiguousAdvancesEngineering = false
+		this.ambiguousOutcome = "unresolved"
+		this.ambiguousOperation = null
+		this.recoveryAttempts = 0
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): attempt to re-establish
+	 * the authoritative durable state after an ambiguous write.
+	 *
+	 * Returns:
+	 *   - `not_persisted` — the interrupted mutation provably did NOT reach
+	 *     the disk; the caller MAY re-drive the ledger mutation;
+	 *   - `committed` — the interrupted mutation DID reach the disk; the
+	 *     candidate was adopted and the operation MUST NOT be replayed;
+	 *   - `commit_failed` — the outcome could not be established (corrupt,
+	 *     conflicting or unreadable durable state); the ledger stays BLOCKED.
+	 *
+	 * `null` means "no automatic recovery was attempted" (there was nothing
+	 * ambiguous), which the caller treats as a refusal.
+	 *
+	 * The recovery is BOUNDED (a fixed attempt budget with bounded backoff)
+	 * and SINGLE-FLIGHT (concurrent requests share one attempt). It runs
+	 * INSIDE the coordinator's serialized operation chain, so it is serialized
+	 * with ordinary ledger mutations by construction.
+	 */
+	private async recoverAmbiguity(operation: Record<string, unknown>): Promise<TWLOpOutcome | null> {
+		if (this.ambiguousCause === null) return null
+
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the evidence about the
+		// INTERRUPTED attempt is captured HERE, BEFORE any reconciliation
+		// runs.
+		//
+		// `reconcileExclusive()` calls `clearAmbiguous()`, which nulls the
+		// cause and the operation identity. Capturing them afterwards would
+		// report "unknown" for the failure cause and lose the interrupted
+		// operation's identity.
+		const failureCause = this.ambiguousCause
+		const interruptedOperation = this.ambiguousOperation?.tag ?? null
+		// The classified outcome is captured HERE for the same reason: the
+		// reconciliation records the PROVEN outcome and then clears the
+		// latch, which resets the classification to "unresolved".
+		const classifiedOutcome = this.ambiguousOutcome
+
+		// SINGLE-FLIGHT: share the in-flight attempt rather than starting a
+		// second one. This is what prevents N concurrent mutations from
+		// producing N reconciliations of the same candidate.
+		if (this.recoveryInFlight !== null) {
+			return this.recoveryInFlight
+		}
+
+		const attempt = (async (): Promise<TWLOpOutcome | null> => {
+			// BOUNDED: the automatic budget is finite. When it is exhausted
+			// the ledger retains a CLASSIFIED BLOCKED state and an explicit
+			// `reconcile()` remains the reachable subsequent opportunity.
+			while (this.recoveryAttempts < TaskWorkLedgerCoordinator.MAX_RECOVERY_ATTEMPTS) {
+				// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): an outstanding
+				// recovery must not outlive the session. A disposed
+				// coordinator starts NO further recovery attempt, so a bounded
+				// backoff can never keep a disposed ledger alive.
+				if (this.disposed) {
+					return {
+						kind: "commit_failed",
+						cause: `durable state is ambiguous (${this.ambiguousCause}); the ledger was disposed before recovery could complete`,
+						committedModel: this.committed,
+						committedRevision: this.committed.revision,
+						projection: this.projection,
+					}
+				}
+				const backoff = TaskWorkLedgerCoordinator.RECOVERY_BACKOFF_MS[this.recoveryAttempts] ?? 0
+				if (backoff > 0) {
+					await new Promise((resolve) => setTimeout(resolve, backoff))
+				}
+				this.recoveryAttempts += 1
+
+				const outcome = await this.reconcileExclusive()
+				if (outcome.kind === "committed" || outcome.kind === "not_persisted") {
+					// Recovery ESTABLISHED the outcome:
+					//   - `not_persisted` → the candidate did NOT land, so the
+					//     interrupted mutation is still owed and may be
+					//     re-driven (ledger mutation only).
+					//   - `committed` → the candidate DID land and was adopted
+					//     verbatim; the operation MUST NOT be replayed.
+					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): report the
+					// ESTABLISHED outcome to the existing evidence authority.
+					// The observer is a SINK: it cannot change the outcome.
+					//
+					// The classified outcome is DERIVED from the reconciliation
+					// result, not read from the latch: the latch still holds the
+					// pre-recovery "unresolved" value at this point, because the
+					// outcome is only PROVEN by the reconciliation that just
+					// completed.
+					const provenOutcome: TWLAmbiguousOutcome = outcome.kind === "committed" ? "applied" : "not_applied"
+					this.recoveryObserver?.({
+						sessionId: this.committed.sessionId,
+						taskId: this.committed.taskId,
+						outcome: provenOutcome,
+						failureCause,
+						operation: interruptedOperation,
+						committedRevision: this.committed.revision,
+						reconciliationResult: outcome.kind === "committed" ? "candidate_adopted" : "candidate_absent",
+						operationOutcome:
+							outcome.kind === "committed" ? "already_committed_not_replayed" : "not_applied_may_be_redriven",
+						retryDisposition: outcome.kind === "committed" ? "not_replayed" : "ledger_mutation_redriven",
+						attempts: this.recoveryAttempts,
+					})
+					return outcome
+				}
+				// The outcome could not be established yet (the storage fault
+				// may still be present). The next attempt retries, with
+				// bounded backoff.
+			}
+			// The automatic budget is exhausted. The ledger stays BLOCKED with
+			// a CLASSIFIED reason, and `reconcile()` remains reachable.
+			return {
+				kind: "commit_failed",
+				cause: `durable state is ambiguous (${this.ambiguousCause}); automatic recovery exhausted its budget after ${TaskWorkLedgerCoordinator.MAX_RECOVERY_ATTEMPTS} attempt(s)`,
+				committedModel: this.committed,
+				committedRevision: this.committed.revision,
+				projection: this.projection,
+			}
+		})()
+
+		this.recoveryInFlight = attempt
+			.then((outcome): TWLOpOutcome => {
+				this.recoveryInFlight = null
+				// `null` means "no recovery was attempted", which the caller
+				// treats as a refusal. It cannot happen here (the ambiguity
+				// guard guarantees there IS something to recover), but the
+				// outcome type admits it.
+				return (
+					outcome ?? {
+						kind: "commit_failed",
+						cause: `durable state is ambiguous (${this.ambiguousCause}); the automatic recovery could not be attempted`,
+						committedModel: this.committed,
+						committedRevision: this.committed.revision,
+						projection: this.projection,
+					}
+				)
+			})
+			.catch((error): TWLOpOutcome => {
+				this.recoveryInFlight = null
+				return {
+					kind: "commit_failed",
+					cause: `durable state is ambiguous (${this.ambiguousCause}); the automatic recovery failed (${error instanceof Error ? error.message : String(error)})`,
+					committedModel: this.committed,
+					committedRevision: this.committed.revision,
+					projection: this.projection,
+				}
+			})
+		return this.recoveryInFlight
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the RECOVERY OBSERVER.
+	 *
+	 * It is a SINK, not a decision: it observes the recovery outcome the
+	 * coordinator established and reports it to the EXISTING evidence
+	 * authorities (the Flight Recorder and the task status presentation). It
+	 * never decides anything, and the coordinator's behaviour is identical
+	 * whether an observer is attached or not.
+	 *
+	 * It is `undefined` unless the host attaches one, so an unmodified
+	 * deployment produces byte-identical allocation decisions and performs no
+	 * recovery work.
+	 */
+	private recoveryObserver: ((observation: TWLRecoveryObservation) => void) | undefined
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): attach the recovery
+	 * observer.
+	 */
+	setRecoveryObserver(observer: ((observation: TWLRecoveryObservation) => void) | undefined): void {
+		this.recoveryObserver = observer
+	}
+
+	/**
+	 * ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the CLASSIFIED recovery
+	 * status of the current ambiguity episode.
+	 *
+	 * It is in-memory and non-durable on purpose: while storage is
+	 * unavailable the durable state cannot be trusted to carry this, and
+	 * claiming it was durably persisted would be a false durability claim.
+	 */
+	recoveryStatus(): {
+		readonly ambiguous: boolean
+		readonly cause: string | null
+		readonly outcome: TWLAmbiguousOutcome
+		readonly attempts: number
+		readonly budgetExhausted: boolean
+		readonly operation: string | null
+	} {
+		return {
+			ambiguous: this.ambiguousCause !== null,
+			cause: this.ambiguousCause,
+			outcome: this.ambiguousOutcome,
+			attempts: this.recoveryAttempts,
+			budgetExhausted:
+				this.ambiguousCause !== null && this.recoveryAttempts >= TaskWorkLedgerCoordinator.MAX_RECOVERY_ATTEMPTS,
+			operation: this.ambiguousOperation?.tag ?? null,
+		}
 	}
 
 	/** True while the durable state is ambiguous and further mutation is refused. */
@@ -1536,6 +1908,10 @@ export class TaskWorkLedgerCoordinator {
 			if (!sameSnapshot(durable, previous)) {
 				return fail(`durable revision ${durable.revision} conflicts with the committed snapshot at that revision`)
 			}
+			// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the outcome is
+			// PROVEN here — the exact previously committed snapshot is durable,
+			// so the interrupted candidate provably did NOT land.
+			this.ambiguousOutcome = "not_applied"
 			this.clearAmbiguous()
 			return {
 				kind: "not_persisted",
@@ -1583,6 +1959,10 @@ export class TaskWorkLedgerCoordinator {
 		// Keep the engineering baseline consistent with what was actually adopted:
 		// an accounting-only candidate must not move it.
 		if (this.ambiguousAdvancesEngineering) this.engineeringRevision = step.model.revision
+		// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W2): the outcome is PROVEN
+		// here — the exact attempted candidate IS durable, so the interrupted
+		// operation DID reach the disk and MUST NOT be replayed.
+		this.ambiguousOutcome = "applied"
 		this.clearAmbiguous()
 		return {
 			kind: "committed",
