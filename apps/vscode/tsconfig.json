@@ -363,6 +363,13 @@
 		// Excluded here so `bun run check-types` does not see the
 		// base-config-incompatible import paths.
 		"src/sdk/__tests__/completion-continuation-provider-boundary01.ccpb01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01) — the C2
+		// CONNECTED AUTHORITY WITNESS. Requires the
+		// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+		// alias that resolves under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so `bun run check-types` does not see the
+		// base-config-incompatible import paths.
+		"src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: the runtime-chain
 		// witnesses. Requires the
 		// `@cline-internal/core/extensions/context/adjudication-continuity`

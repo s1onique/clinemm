@@ -72,6 +72,9 @@ import {
 } from "./hep-compaction-shadow"
 import { resolveLiveHelperOwnedPgidProvider } from "./host-helper-pgid-adapter"
 import { modelBehaviorTraceSink } from "./model-behavior-trace-runtime"
+// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01): the
+// production-owned host eligibility predicate (single source of truth).
+import { createAuthorizedBoundedObservationEligibility } from "./observation-eligibility"
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
 // activation + composition helpers.
 import {
@@ -486,24 +489,16 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// This grants loop-treatment ONLY. It does not extend any deadline
 			// or budget, and it does not replace execution-time validation
 			// inside `command_status`.
-			const aol01ObservationEligibility = {
-				isAuthorizedBoundedObservation: (call: { name: string; input: unknown }): boolean => {
-					if (call.name !== "command_status") {
-						return false
-					}
-					const observationInput = call.input
-					if (typeof observationInput !== "object" || observationInput === null) {
-						return false
-					}
-					const observedJobId = (observationInput as { jobId?: unknown }).jobId
-					if (typeof observedJobId !== "string" || observedJobId.length === 0) {
-						return false
-					}
-					// An absent session identity can never authorize an
-					// observation; the manager fails closed on it.
-					return commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionIdForMcp)
-				},
-			}
+			//
+			// The predicate itself lives in `observation-eligibility.ts`
+			// (production-owned, single source of truth). It is extracted
+			// there so that the connected composition witness can exercise
+			// the REAL host predicate instead of a re-implementation, while
+			// the semantics stay exactly as documented above.
+			const aol01ObservationEligibility = createAuthorizedBoundedObservationEligibility({
+				commandJobManager,
+				sessionId: sessionIdForMcp,
+			})
 			// ACT-CLINEMM-R2-TASK-WORK-LEDGER-PRODUCTION-CLOSURE-01 (W2/A1):
 			// attach the work ledger at the AUTHORITATIVE identity boundary —
 			// after the runtime allocated the session id, before autonomous

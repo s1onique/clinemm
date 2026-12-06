@@ -81,6 +81,19 @@ export default defineConfig({
 			// myc-prime-echo fixture; uses DIFFERENT hostSessionId
 			// and conversationId to mirror production.
 			"src/sdk/__tests__/myc-prime-automation.identity-join.red.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-ASYNC-OBSERVATION-LOOP-DETECTION-01 (AOL-01) —
+			// C2 CONNECTED AUTHORITY WITNESS. Drives the REAL
+			// `AgentRuntime` + the REAL `SessionRuntime` orchestrator (via
+			// the deep-relative alias above) + the REAL production host
+			// eligibility adapter (`observation-eligibility.ts`) + the REAL
+			// `CommandJobManager` (real subprocesses) + the REAL production
+			// `command_status` tool factory. Only the model transport is
+			// scripted and the ablation switch is test-owned. Runs under this
+			// bridge config because the test imports the REAL
+			// `SessionRuntime` orchestrator via the
+			// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+			// deep-relative alias.
+			"src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts",
 			"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
 			"src/sdk/__tests__/acl02-runtime-seam.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: the

@@ -6,7 +6,12 @@
  * and the REAL `abort(message, "loop_detector_escalation")` writer. Nothing
  * about the detector is stubbed or re-implemented.
  *
- * INCIDENT CLASS. An authorized, in-budget observation of a genuinely running
+ * INCIDENT CLASS. HISTORICAL INCIDENT ATTRIBUTION IS PARTIAL: the job
+ * identifier below is a MODELLING ARTEFACT of the observed argument
+ * fingerprint. The association between that fingerprint and any particular
+ * historical job is NOT established fact and is NOT claimed by this suite.
+ *
+ * An authorized, in-budget observation of a genuinely running
  * background job is requested repeatedly with identical arguments. Because
  * `toolCallSignature` is pure syntax over the raw input, each poll produces an
  * identical `(toolName, signature)` pair, so `consecutiveIdenticalCount`
@@ -21,8 +26,31 @@
  * recorded and the run is interrupted before the fifth observation reaches its
  * legitimate execution boundary.
  *
- * Evidence class: SYNTHETIC_REAL (real production code, controlled lifecycle).
- * This is NOT a live operator reproduction.
+ * EVIDENCE CLASSIFICATION (AOL-01 C1 CORRECTION-01).
+ *
+ * ESTABLISHED by this suite:
+ *   LOOP_ADJUDICATION_CAUSALITY_ESTABLISHED
+ *   — the repeated-call escalation is produced by the REAL loop-detection
+ *   adjudication boundary of the REAL `SessionRuntime` orchestrator, using the
+ *   REAL `LoopDetectionTracker`, the REAL `tool-started` boundary and the REAL
+ *   abort writer. The causal chain from "identical observation arguments" to
+ *   "loop_detector_escalation abort" is established by execution.
+ *
+ * NOT ESTABLISHED by this suite (it does not claim them):
+ *   - connected command execution (no real job is ever launched),
+ *   - real cancellation semantics (the abort is issued by a test-owned fake),
+ *   - real ownership authority (the eligibility predicate is test-owned),
+ *   - real terminal-result delivery (the tool output is a scripted string),
+ *   - TWL conservation (no work-plane authority is involved).
+ *
+ * This suite uses a FAKE `AgentRuntime` (scripted event emission), SCRIPTED tool
+ * events, a TEST-OWNED eligibility callback, a SIMULATED job lifecycle and a
+ * PREDETERMINED cancellation behaviour. The production eligibility adapter and
+ * the production job authority are NOT exercised here. See
+ * `apps/vscode/src/sdk/command-job-manager.async-observation-authority.aol01.test.ts`
+ * (production predicate) and the connected witness for the composition.
+ *
+ * NOT a live operator reproduction.
  */
 
 import type { AgentRuntime } from "@cline/agents";

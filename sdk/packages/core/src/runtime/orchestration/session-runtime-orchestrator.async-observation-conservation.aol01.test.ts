@@ -13,7 +13,58 @@
  *   OBSERVATION_AUTHORITY_CONSERVED -> A11, A16, A24, A25
  *   ORDINARY_LOOP_PROTECTION_CONSERVED -> A02
  *
- * Evidence class: SYNTHETIC_REAL (real production code, controlled lifecycle).
+ * READ THAT LIST AS A ROW INVENTORY, NOT AS A SET OF ESTABLISHED GATES.
+ *
+ * The four names above are the names of the REQUIRED W4 exit GATES. This
+ * suite supplies MATRIX ROWS towards them, but — because it runs on a FAKE
+ * `AgentRuntime` with a TEST-OWNED eligibility callback and a SIMULATED job
+ * lifecycle — the rows it supplies establish ORCHESTRATION NON-INTERFERENCE
+ * ONLY, at the level stated below. The gates themselves are established by
+ * the CONNECTED suites, not by this one:
+ *
+ *   - CANCELLATION_CONSERVED          -> connected witness
+ *     (apps/vscode/src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts)
+ *   - TERMINAL_OBSERVATION_CONSERVED  -> connected witness (same file)
+ *   - OBSERVATION_AUTHORITY_CONSERVED -> the production manager suite
+ *     (apps/vscode/src/sdk/command-job-manager.async-observation-authority.aol01.test.ts)
+ *   - ORDINARY_LOOP_PROTECTION_CONSERVED -> this suite DOES establish it at
+ *     detector level: A02 shows the incumbent escalation is retained for an
+ *     ordinary repeated FAILED action.
+ *
+ * EVIDENCE CLASSIFICATION (AOL-01 C1 CORRECTION-01).
+ *
+ * ESTABLISHED by this suite:
+ *   LOOP_ADJUDICATION_CAUSALITY_ESTABLISHED
+ *   — the adjudication outcome (eligible call bypasses the tracker; ineligible
+ *   call accumulates the incumbent counters and escalates) is produced by the
+ *   REAL `SessionRuntime` orchestrator with the REAL `LoopDetectionTracker`,
+ *   the REAL `tool-started` boundary and the REAL abort writer.
+ *
+ * NOT ESTABLISHED by this suite (it does not claim them):
+ *   - connected command execution: no real job is launched and no real
+ *     `command_status` dispatch occurs. The tool RESULT is a scripted string
+ *     (`"state: failed, exitCode: 2"`), NOT a retrieved terminal result, so
+ *     A13/A14 assert ORCHESTRATION NON-INTERFERENCE only — they do NOT assert
+ *     propagation of a production-retrieved status/exit code.
+ *   - real cancellation: the abort originates from the test-owned fake runtime,
+ *     not from a real runtime or job cancellation. A17 aborts BEFORE the run
+ *     begins and A18 aborts from the test-owned fake; neither exercises a
+ *     cancellation that occurs AFTER an observation has begun.
+ *   - real ownership authority: the eligibility predicate is test-owned and
+ *     the "lifecycle" is a mutable test object, not the production job
+ *     authority. A24 is an UNCHANGED fixture lifecycle and therefore does NOT
+ *     demonstrate a lifecycle TRANSITION; A25 exercises the predicate's
+ *     revocation branch, not a production ownership transition.
+ *   - observation-budget enforcement: `withinObservationBudget` is a test-only
+ *     boolean. A11 demonstrates that ELIGIBILITY WITHDRAWS when that boolean is
+ *     false; it does NOT establish where or how production conserves the
+ *     observation budget.
+ *   - TWL conservation and production race qualification: not exercised.
+ *
+ * This suite uses a FAKE `AgentRuntime` (scripted event emission), SCRIPTED tool
+ * events, a TEST-OWNED eligibility callback, a SIMULATED job lifecycle and a
+ * PREDETERMINED cancellation behaviour.
+ *
  * NOT a live operator reproduction.
  */
 
