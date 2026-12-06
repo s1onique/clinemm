@@ -1217,10 +1217,23 @@ export function installHepTwlAllocationShadow(options: {
 		// and returns. The coordinator never awaits it, so no subprocess
 		// evaluation can delay the synchronous Elm transition path.
 		observer: (observation, context) => {
+			// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W1): the COMPLETE
+			// context is forwarded. The AUTHORITATIVE disposition is the
+			// fact the receipt exists to report truthfully: a renewal the
+			// PSR01 gate REFUSED has no effective renewal decision, and the
+			// record must say so. Reconstructing the context here DROPPED
+			// the disposition, so every receipt claimed an unavailable
+			// outcome and the refusal was indistinguishable from a
+			// committed proposal.
+			//
+			// The disposition is forwarded EXACTLY as the coordinator
+			// resolved it. It is never derived, guessed, or substituted
+			// here: an absent disposition stays absent.
 			runtime.observeAllocationDecision(observation, {
 				sessionId: context.sessionId,
 				itemId: context.itemId,
 				revision: context.revision,
+				authoritativeDisposition: context.authoritativeDisposition,
 			})
 		},
 		dispose: async () => {

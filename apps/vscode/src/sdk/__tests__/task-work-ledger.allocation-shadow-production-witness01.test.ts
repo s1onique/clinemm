@@ -38,6 +38,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
+	type CompletionIncidentRecord,
 	getCompletionIncidentRecords,
 	resetCompletionIncidentRecorderForTests,
 	setCompletionIncidentFlightRecorderEnabled,
@@ -66,6 +67,9 @@ const envSnapshot = {
 	CLINE_DIR: process.env.CLINE_DIR,
 	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
 	[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR]: process.env[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR],
+	// The PSR01 renewal gate is resolved ONCE, when the coordinator is
+	// constructed. The env var must therefore be restored between cases.
+	CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL: process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL,
 }
 
 beforeEach(() => {
@@ -86,7 +90,11 @@ afterEach(() => {
 	setHepTwlAllocationShadowAssets(undefined)
 	process.env.HOME = envSnapshot.HOME
 	process.env.CLINE_DIR = envSnapshot.CLINE_DIR
-	for (const key of ["CLINEMM_TASK_WORK_LEDGER", HEP_TWL_ALLOCATION_SHADOW_ENV_VAR] as const) {
+	for (const key of [
+		"CLINEMM_TASK_WORK_LEDGER",
+		HEP_TWL_ALLOCATION_SHADOW_ENV_VAR,
+		"CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL",
+	] as const) {
 		if (envSnapshot[key] === undefined) delete process.env[key]
 		else process.env[key] = envSnapshot[key]
 	}
@@ -144,6 +152,41 @@ async function chargeUntilExpiry(attached: Attached, sessionId: string, iteratio
 	return current
 }
 
+/**
+ * ARM the shadow the way an OPERATOR arms it, and resolve the PACKAGED
+ * assets from the INSTALLED extension layout.
+ *
+ * This is the PRODUCTION arming path: the env var alone arms the shadow,
+ * and the assets are the ones the PACKAGE ships.
+ */
+async function armPackagedShadow(): Promise<void> {
+	process.env[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR] = "1"
+	const { resolveInstalledHepTwlAllocationShadowAssets } = await import("../hep-twl-allocation-shadow")
+	// The packaged layout is the INSTALLED layout: the assets sit under
+	// <extension>/dist/runtime-assets/hep-twl-allocation-shadow, where
+	// <extension> is the apps/vscode package root.
+	const extensionRoot = join(import.meta.dirname, "..", "..", "..")
+	const installedAssets = resolveInstalledHepTwlAllocationShadowAssets(extensionRoot)
+	expect(installedAssets).toBeDefined()
+	setHepTwlAllocationShadowAssets(installedAssets)
+	// The AUTHORITATIVE epoch resolver is wired by the host that owns the
+	// epoch authority (SdkController wires it in production). The
+	// witness wires the same seam, because the consolidated Flight
+	// Recorder never records a receipt under a stand-in epoch: a
+	// receipt whose epoch was not resolved is simply not recorded.
+	setTaskWorkLedgerSessionEpochResolver(() => 7)
+}
+
+/** The shadow receipts the CONSOLIDATED Flight Recorder actually holds. */
+async function waitForShadowRecords(count: number): Promise<readonly CompletionIncidentRecord[]> {
+	let records = getCompletionIncidentRecords().filter((record) => record.stage === "twl_allocation_shadow")
+	for (let attempt = 0; attempt < 200 && records.length < count; attempt += 1) {
+		await new Promise((resolve) => setTimeout(resolve, 25))
+		records = getCompletionIncidentRecords().filter((record) => record.stage === "twl_allocation_shadow")
+	}
+	return records
+}
+
 // ---------------------------------------------------------------------------
 // W0 — THE CONNECTED PRODUCTION WITNESS
 // ---------------------------------------------------------------------------
@@ -161,25 +204,7 @@ describe("ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0) — the production attac
 	})
 
 	it("installs the REAL shadow from the PRODUCTION attach path and exports to the Flight Recorder", async () => {
-		// ARM the shadow the way an OPERATOR arms it: with the env var only.
-		process.env[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR] = "1"
-		// The PACKAGED assets are the ones the PACKAGE ships. The witness
-		// resolves them from the INSTALLED extension layout, exactly as the
-		// extension activation does.
-		const { resolveInstalledHepTwlAllocationShadowAssets } = await import("../hep-twl-allocation-shadow")
-		// The packaged layout is the INSTALLED layout: the assets sit under
-		// <extension>/dist/runtime-assets/hep-twl-allocation-shadow, where
-		// <extension> is the apps/vscode package root.
-		const extensionRoot = join(import.meta.dirname, "..", "..", "..")
-		const installedAssets = resolveInstalledHepTwlAllocationShadowAssets(extensionRoot)
-		expect(installedAssets).toBeDefined()
-		setHepTwlAllocationShadowAssets(installedAssets)
-		// The AUTHORITATIVE epoch resolver is wired by the host that owns the
-		// epoch authority (SdkController wires it in production). The
-		// witness wires the same seam, because the consolidated Flight
-		// Recorder never records a receipt under a stand-in epoch: a
-		// receipt whose epoch was not resolved is simply not recorded.
-		setTaskWorkLedgerSessionEpochResolver(() => 7)
+		await armPackagedShadow()
 
 		const sessionId = "SESSION-W0-CONNECTED"
 		const attached = await attach(sessionId)
@@ -220,11 +245,7 @@ describe("ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0) — the production attac
 		// CONSOLIDATED Flight Recorder received the export. The shadow
 		// evaluation is deferred to a macrotask, so the witness waits for
 		// it to land rather than assuming it is synchronous.
-		let records = getCompletionIncidentRecords().filter((record) => record.stage === "twl_allocation_shadow")
-		for (let attempt = 0; attempt < 200 && records.length === 0; attempt += 1) {
-			await new Promise((resolve) => setTimeout(resolve, 25))
-			records = getCompletionIncidentRecords().filter((record) => record.stage === "twl_allocation_shadow")
-		}
+		const records = await waitForShadowRecords(1)
 		expect(records).toHaveLength(1)
 		const record = records[0]
 		// The record carries the REAL session identity and the REAL hook.
@@ -247,5 +268,119 @@ describe("ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0) — the production attac
 		// the reviewed policy and closure.
 		expect(String(record.detail?.policySourceSha256)).toHaveLength(64)
 		expect(String(record.detail?.evaluatorClosureDigest)).toHaveLength(64)
+	})
+
+	// -----------------------------------------------------------------------
+	// W1 — THE AUTHORITATIVE DISPOSITION REACHES THE INSTALLED OBSERVER
+	//
+	// The receipt exists to report the AUTHORITATIVE outcome of the
+	// proposal truthfully. The coordinator resolves that disposition at the
+	// allocation boundary and hands it to the observer, but the INSTALLED
+	// observer is the seam that carries it into the receipt.
+	//
+	// This case drives the SAME connected production journey to a REAL
+	// PSR01 REFUSAL — a genuine refusal from the REAL gate, reached through
+	// the REAL model tool and the REAL coordinator — and asserts the
+	// resulting Flight Recorder record reports the refusal truthfully.
+	// -----------------------------------------------------------------------
+
+	it("reports a REAL PSR01 REFUSAL as refused, with NO effective renewal decision", async () => {
+		// The PSR01 gate is enabled the way an OPERATOR enables it.
+		process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL = "1"
+		await armPackagedShadow()
+
+		const sessionId = "SESSION-W1-REFUSED-CONNECTED"
+		const attached = await attach(sessionId)
+
+		// The PRODUCTION attach path installed the REAL shadow.
+		expect(getHepTwlAllocationShadowInstallState().armed).toBe(true)
+
+		// The REAL model tool creates the obligation.
+		const created = await attached.call({
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			expectedRevision: await modelToken(attached),
+			items: [{ itemId: ITEM_ID, title: `the obligation ${ITEM_ID}`, verificationCondition: ITEM_CONDITION }],
+		})
+		expect(created.disposition).toBe("committed")
+
+		// The REAL model tool selects it, and the quantum EXPIRES.
+		const selected = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(selected.disposition).toBe("committed")
+		let iteration = await chargeUntilExpiry(attached, sessionId, 1)
+
+		// The grace renewal COMMITS.
+		const grace = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(grace.disposition).toBe("committed")
+
+		// The bounded recovery renewal COMMITS.
+		iteration = await chargeUntilExpiry(attached, sessionId, iteration)
+		const recovery = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(recovery.disposition).toBe("committed")
+
+		// THE REAL REFUSAL: the bounded stagnation budget is exhausted, so
+		// the REAL PSR01 gate REFUSES this renewal proposal.
+		iteration = await chargeUntilExpiry(attached, sessionId, iteration)
+		const exhausted = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(exhausted.disposition).toBe("refused")
+		expect(String(exhausted.reason)).toContain("stagnation_budget_exhausted")
+
+		// The coordinator's OWN record carries the real refusal, and it is
+		// NOT a commitment.
+		const decision = attached.binding.coordinator.lastRenewalDecisionFor(ITEM_ID)
+		expect(decision?.committed).toBe(false)
+		expect(decision?.decision).toBe("stagnation_exhausted")
+
+		// THREE renewals were proposed: grace, recovery and the refused
+		// one. The shadow evaluated each of them through the REAL
+		// evaluator, and the CONSOLIDATED Flight Recorder holds one record
+		// per receipt.
+		const records = await waitForShadowRecords(3)
+		expect(records).toHaveLength(3)
+		const refused = records[2]
+
+		// THE RECORD CARRIES THE REAL SESSION IDENTITY.
+		expect(refused.sessionId).toBe(sessionId)
+		expect(refused.detail?.hook).toBe("twlAllocationProduction")
+
+		// THE P0 PROPERTY: the AUTHORITATIVE DISPOSITION reaches the
+		// installed observer and is reported truthfully. Before the repair,
+		// the installed observer DROPPED the disposition, so this record
+		// reported "unavailable" and the refusal was indistinguishable
+		// from a proposal that had simply not been correlated.
+		expect(refused.detail?.authoritativeDisposition).toBe("refused")
+		// The refusal is reported as a refusal.
+		expect(refused.predicates?.proposalRefused).toBe(true)
+		// It is NOT reported as a commitment.
+		expect(refused.predicates?.proposalCommitted).toBe(false)
+		// And it is NOT reported as an unavailable outcome.
+		expect(refused.predicates?.dispositionUnavailable).toBe(false)
+
+		// A REFUSED renewal RENEWS NOTHING: there is NO effective renewal
+		// decision, and the conservation invariant is therefore explicitly
+		// false rather than vacuously true.
+		expect(refused.detail?.effectiveDecision).toBe("none")
+		expect(refused.predicates?.effectiveDecisionEqualsProposal).toBe(false)
+
+		// The refusal is not laundered into a terminal negative outcome:
+		// the proposal itself was a same-item renewal.
+		expect(refused.detail?.proposalTimeAction).toBe("RENEW")
+		expect(refused.predicates?.proposedSameItemRenewal).toBe(true)
 	})
 })
