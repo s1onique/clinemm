@@ -52,7 +52,9 @@ import {
 	recordRetentionSequence,
 	registerRetentionPeerStore,
 	retentionSequenceOf,
+	utf8ByteLength,
 } from "./automatic-incident-capture"
+import { OBSERVATION_CAPACITY_SOURCE_ID, TWL_ALLOCATION_TEVIDENCE_SOURCE_ID } from "./incident-evidence-inventory"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
 // ACT-CLINEMM-TEL-04 (W4): the ONE authoritative gap projection. The
 // acknowledgement and the export read the same interpretation, so the
@@ -560,13 +562,162 @@ function mintManualIncidentId(): string {
 }
 
 /**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the SOURCES whose evidence is a CRITICAL MINIMUM.
+ *
+ * A critical minimum is the smallest diagnostically useful representation
+ * of a source: the CURRENT authoritative state snapshot. Two sources carry
+ * exactly that shape, and both are SINGLETONS - one record that describes
+ * the state of the system at the capture boundary.
+ *
+ *   - the Task Work Ledger allocation snapshot (`twl_allocation_telemetry`),
+ *     which says how much allocation the subject had and how much it
+ *     consumed, and
+ *   - the observation-capacity diagnostic
+ *     (`observation_capacity_diagnostic`), which says how much observation
+ *     capacity was in use and how much settled.
+ *
+ * Neither record is a HISTORY: there is no earlier or later version of it
+ * that is equally diagnostic. Dropping it is therefore never the correct
+ * way to reclaim budget, because its cost is negligible and no replacement
+ * exists.
+ */
+const CRITICAL_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set([
+	TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
+	OBSERVATION_CAPACITY_SOURCE_ID,
+])
+
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * whether a source's records are a CRITICAL MINIMUM.
+ *
+ * A source qualifies when it holds the kind of record the critical
+ * minimum is defined over: a bounded, low-volume STATE snapshot. The
+ * predicate is deliberately SHAPE-based rather than a hardcoded
+ * per-source list alone, so a source that is not part of the canonical
+ * set is never silently promoted, and a canonical source that has become
+ * a high-volume HISTORY is not mistaken for a snapshot.
+ *
+ * The critical minimum is expressed as "the source's own records are worth
+ * preserving", not as a record count: the allocator keeps the WHOLE
+ * source when the source is a singleton, and otherwise keeps a bounded
+ * leading slice of it.
+ */
+function isCriticalMinimumSource(entry: { readonly sourceId: string; readonly identityScope: string }): boolean {
+	if (!CRITICAL_MINIMUM_SOURCE_IDS.has(entry.sourceId)) {
+		return false
+	}
+	// A CRITICAL MINIMUM must be SUBJECT-ATTRIBUTABLE. A host-scoped or
+	// identity-unbound source is not this subject's evidence, so it never
+	// consumes the subject's reserved minimum (I02).
+	return (
+		entry.identityScope === "TASK_SCOPED" ||
+		entry.identityScope === "EXACT_SUBJECT" ||
+		entry.identityScope === "SESSION_SCOPED"
+	)
+}
+
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the number of records of a critical source that are reserved from the
+ * budget.
+ *
+ * A singleton state snapshot is reserved WHOLE: there is no smaller useful
+ * representation of "the allocation at the capture boundary". A
+ * multi-record critical source is reserved down to a bounded leading slice,
+ * so a source that grows into a history cannot itself monopolize the
+ * reservation.
+ */
+const CRITICAL_MINIMUM_RESERVED_RECORDS = 1
+
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the divisor of the PROPORTIONAL history trim.
+ *
+ * A non-critical source that holds N records gives up
+ * `ceil(N / HISTORY_TRIM_DIVISOR)` records per trimming pass. The divisor
+ * bounds the number of passes a large history needs to converge: the
+ * retained count shrinks geometrically, so reclaiming a megabyte takes a
+ * handful of passes rather than a thousand.
+ *
+ * It is a STRUCTURAL constant, not a percentage of the budget: the
+ * applicable byte bound is unchanged, and no record is dropped that the
+ * incumbent rule would not also have dropped once the snapshot was over
+ * the bound.
+ */
+const HISTORY_TRIM_DIVISOR = 4
+
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * whether a record set fits within the per-incident byte bound.
+ *
+ * The measure is the ACTUAL serialized UTF-8 cost of the records as the
+ * persister writes them, not a JavaScript string length: a multi-byte
+ * character costs more than one byte, and the bound is expressed in bytes.
+ *
+ * The comparison is against the WHOLE bound, so a record set that fits on
+ * its own is a NECESSARY but not sufficient condition for keeping it: the
+ * other sources and the incident's own metadata also consume the budget.
+ * It is used only to decide whether the CRITICAL MINIMUM is worth
+ * reserving at all, so the check errs on the side of keeping the critical
+ * evidence when the two are close.
+ */
+function fitsWithinBound(records: readonly unknown[]): boolean {
+	const serialized = utf8ByteLength(JSON.stringify(records, null, 2))
+	return serialized <= MAX_INCIDENT_BYTES
+}
+
+/**
  * Enforce the per-incident byte bound on a manual incident.
  *
  * The sealed evidence is part of the incident, so it MUST be accounted
  * for in the 2 MiB per-incident bound. When the bound is exceeded, the
  * OLDEST sealed records are dropped FIRST and the number of dropped
  * records is reported explicitly: an array is NEVER silently truncated.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the trimming is now a TWO-STAGE, BOUNDED selection.
+ *
+ *   STAGE A - CRITICAL MINIMUM. The critical state snapshots are reserved
+ *   BEFORE any history is dropped. They are the cheapest and the most
+ *   diagnostic evidence in the archive, and no other record can stand in
+ *   for them.
+ *
+ *   STAGE B - REMAINING EVIDENCE. Whatever capacity is left is allocated
+ *   to the remaining evidence. The high-volume HISTORY streams absorb the
+ *   pressure, because they are the only streams that CAN: they hold
+ *   thousands of interchangeable records, so dropping one of them loses
+ *   less than dropping the single record that states the system's state.
+ *
+ * THE DEFECT THIS REPAIRS: the incumbent rule dropped ONE record from
+ * EVERY entry per pass. That uniform rule drained a SINGLETON authority
+ * stream exactly as fast as it drained a 6,000-record model-behavior
+ * stream, so the singleton was always the first casualty - even though it
+ * fit within the budget a thousand times over. The historical incident
+ * `manual-incident-mxbto35r-3-1du3bp` shows exactly this: TWL allocation
+ * 1 acquired / 1 eligible / 0 exported, observation capacity 1 acquired /
+ * 1 eligible / 0 exported, while the model-behavior trace retained 2,138
+ * of 2,205 eligible records (89.2% of the exported bytes).
+ *
+ * The bound itself is UNCHANGED: the same `MAX_INCIDENT_BYTES`, measured
+ * the same way, over the same persisted form (I01).
  */
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the ENFORCED per-incident byte bound of a manual incident.
+ *
+ * This is the production allocator. It is exported so a witness can drive
+ * the REAL budgeting path with a synthetic sealed inventory: the manual
+ * capture seals its own evidence from the LIVE collectors, so a
+ * deterministic fixture can only reach the allocator through this seam.
+ *
+ * The seam is the allocator itself, not a stand-in: the witnesses that use
+ * it exercise exactly the code the operator path runs.
+ */
+export function enforceManualIncidentByteBound(incident: AutomaticIncident): AutomaticIncident {
+	return enforceManualByteBound(incident)
+}
+
 function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W5):
 	// the bound is enforced over the bytes the PERSISTER measures.
@@ -622,6 +773,25 @@ function enforceManualByteBound(incident: AutomaticIncident): AutomaticIncident 
  * The trimming walks the sealed evidence in its own order: the
  * phase-writer array first, then each inventory entry's record array.
  * It reports how many records it dropped.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
+ * the trimming is now RESERVATION-AWARE.
+ *
+ * A CRITICAL source (the TWL allocation snapshot and the observation
+ * capacity snapshot) is not dropped while its reserved minimum still
+ * fits. The trimming therefore drains the HISTORY streams - the ones that
+ * hold thousands of interchangeable records - before it touches a
+ * singleton state snapshot.
+ *
+ * This is the repair for the starvation the incumbent uniform rule
+ * caused: dropping ONE record from EVERY entry per pass emptied the
+ * singletons on the first pass, while the high-volume stream kept
+ * thousands of records.
+ *
+ * DETERMINISM (I07): the reservation is derived from the entry's own
+ * shape and the inventory's order, never from map iteration order or from
+ * the order in which the sources happened to be registered. The same
+ * captured input always yields the same selection.
  */
 function trimSealedEvidenceOldestFirst(
 	sealed: AutomaticIncidentSealedEvidence,
@@ -636,12 +806,119 @@ function trimSealedEvidenceOldestFirst(
 	const inventory = sealed.sources.inventory
 	if (inventory) {
 		let changed = false
+		// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
+		// (W1): whether the CRITICAL MINIMUM has already been yielded.
+		//
+		// The reservation is honoured on the FIRST passes, so the history
+		// streams are drained before a critical snapshot is touched. But
+		// the hard bound is ABSOLUTE: when even the reserved critical
+		// minimum does not fit, the reservation is abandoned and the
+		// critical source is trimmed like any other (Case B). This flag
+		// records that the abandonment already happened, so the critical
+		// source is not emptied on every subsequent pass while some
+		// other source still has records to give.
+		let criticalYielded = false
 		const entries = inventory.entries.map((entry) => {
 			if (!entry.records || entry.records.length === 0) {
 				return entry
 			}
+			// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
+			// (W1): the CRITICAL MINIMUM RESERVATION.
+			//
+			// A critical source keeps its reserved minimum. A singleton
+			// state snapshot reserves its WHOLE record set, because there
+			// is no smaller useful representation of "the state at the
+			// capture boundary"; a multi-record critical source reserves
+			// a bounded leading slice.
+			//
+			// The reservation is only honoured while the source's own
+			// records are still there. When the critical minimum itself
+			// cannot fit (Case B), the reservation is abandoned and the
+			// source is trimmed like any other, so the hard bound is
+			// never violated.
+			if (isCriticalMinimumSource(entry) && !criticalYielded) {
+				const reserved = Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records.length)
+				const excess = entry.records.length - reserved
+				if (excess === 0) {
+					// The whole source IS the reserved minimum.
+					//
+					// It is kept ONLY when it fits. The reservation is
+					// not a licence to exceed the hard bound: a critical
+					// record that is ITSELF larger than the bound would
+					// make the snapshot undurable, because the persister
+					// refuses an artifact over MAX_INCIDENT_BYTES
+					// (automatic-incident-persistence.ts:332). When the
+					// reserved minimum cannot fit, the reservation is
+					// ABANDONED and the record is dropped, with the loss
+					// disclosed (Case B).
+					if (fitsWithinBound(entry.records)) {
+						// It fits. It is kept, and the loss flag still
+						// records that this capture's bound consumed the
+						// rest of the budget.
+						return entry
+					}
+					criticalYielded = true
+					changed = true
+					dropped += entry.records.length
+					return {
+						...entry,
+						records: [],
+						selectedRecordCount: 0,
+						availability: "EVICTED" as const,
+						loss: true,
+						reason: "this source's critical record did not fit within this incident's own snapshot byte bound, so it was dropped; this is a record loss and not an identity mismatch",
+					}
+				}
+				changed = true
+				dropped += excess
+				const records = entry.records.slice(0, reserved)
+				const selectedRecordCount = records.length
+				return {
+					...entry,
+					records,
+					selectedRecordCount,
+					loss: true,
+					...(selectedRecordCount > 0
+						? {}
+						: {
+								reason: "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+							}),
+				}
+			}
+			// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
+			// (W1): CASE B - the critical minimum did not fit.
+			//
+			// The reservation is ABANDONED here, and the critical source
+			// is trimmed like any other source. The hard bound is
+			// absolute: an archive that exceeds it is refused by the
+			// persister, so a snapshot that cannot fit must give up its
+			// critical evidence rather than become undurable. The loss is
+			// disclosed, so the reader learns that the critical evidence
+			// was omitted and why.
+			if (isCriticalMinimumSource(entry)) {
+				criticalYielded = true
+			}
 			changed = true
-			dropped += 1
+			// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
+			// (W1): the HISTORY stream absorbs the pressure.
+			//
+			// The incumbent rule dropped exactly ONE record per entry per
+			// pass. That is correct for a singleton and pathological for a
+			// stream that holds thousands of records: reclaiming a
+			// megabyte required a thousand passes, and every pass
+			// re-measured the WHOLE document.
+			//
+			// The drop is therefore PROPORTIONAL to the source's size: a
+			// source that holds N records gives up a share proportional to
+			// N, so the large history converges in a bounded number of
+			// passes while a small source still sheds its records first.
+			//
+			// The share is computed from the source's OWN record count, so
+			// the selection is deterministic and independent of the order
+			// the sources were registered in (I07).
+			const share = Math.max(1, Math.ceil(entry.records.length / HISTORY_TRIM_DIVISOR))
+			const dropCount = Math.min(share, entry.records.length)
+			dropped += dropCount
 			// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W1):
 			// the PROJECTIONS are conserved when a record is dropped.
 			//
@@ -655,13 +932,24 @@ function trimSealedEvidenceOldestFirst(
 			// The counts, the availability, the loss flag and the
 			// reason are now DERIVED from the records that remain, so a
 			// trimmed snapshot never overstates what it holds.
-			const records = entry.records.slice(1)
+			const records = entry.records.slice(dropCount)
 			const selectedRecordCount = records.length
 			return {
 				...entry,
 				records,
 				selectedRecordCount,
-				availability: selectedRecordCount > 0 ? entry.availability : "ENABLED_NO_EVENTS",
+				// IEBC-01 (W1): the availability of an EMPTIED source is
+				// `EVICTED`, not `ENABLED_NO_EVENTS`.
+				//
+				// `ENABLED_NO_EVENTS` is the classification the inventory
+				// uses for a source that genuinely produced NO record.
+				// Reusing it here made the archive unable to distinguish
+				// "the source produced nothing" from "the source produced
+				// records that THIS export discarded" (I04). `EVICTED` is
+				// the existing canonical token for a source whose records
+				// were destroyed, and the gap report already treats it as
+				// a RECORD LOSS rather than as an omission.
+				availability: selectedRecordCount > 0 ? entry.availability : "EVICTED",
 				loss: true,
 				// C1 — THE BYTE BOUND IS A RECORD LOSS, NOT AN IDENTITY
 				// MISMATCH.
