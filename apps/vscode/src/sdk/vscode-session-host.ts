@@ -60,6 +60,9 @@ import {
 import { installSelectionResponseCaptureSink } from "./bounded-objective-selection-capture"
 import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState } from "./command-job-manager"
 import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
+// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
+// feature-default registry's resolved activation decision.
+import { resolveHepCompactionShadowArmedFromProfile } from "./dogfood-feature-activation"
 import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-telemetry"
 // ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the DEFAULT-OFF compaction
 // shadow installation and its receipt publisher.
@@ -612,6 +615,20 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// attributed to another task.
 			const hepCompactionShadow = installHepCompactionShadow({
 				assets: getHepCompactionShadowAssets(),
+				// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the
+				// CENTRALIZED registry's resolved activation decision.
+				//
+				// It is `undefined` when the registry has not been resolved
+				// yet (for example a unit test that never ran the
+				// extension activation seam), and the install then falls
+				// back to the legacy env-var opt-in — exactly the previous
+				// behaviour. When the registry HAS spoken, its decision is
+				// the sole authority, so an ordinary dogfood launch arms
+				// the shadow with no individual environment variable.
+				//
+				// The decision is passed as an ARGUMENT: `process.env` is
+				// never mutated to simulate activation.
+				armed: resolveHepCompactionShadowArmedFromProfile(),
 				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the TASK
 				// identity is owned by the extension side, so the receipt
 				// carries the real task and the Flight Recorder can scope

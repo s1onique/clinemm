@@ -164,6 +164,57 @@ export interface EvidenceInventory {
 export const HEP_SHADOW_AVAILABILITY_SOURCE_ID = "hep_compaction_shadow_availability"
 
 /**
+ * The source id of the HEP TWL ALLOCATION shadow AVAILABILITY projection.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): this projection was MISSING.
+ * The consolidated capture reported the compaction shadow's availability
+ * and said NOTHING about the TWL allocation shadow's, so a reader could
+ * not distinguish "the TWL shadow was disabled" from "it was unavailable"
+ * from "it was never exercised" — the exact ambiguity that made the
+ * motivating live run uninterpretable.
+ *
+ * It is a SEPARATE source id from the compaction shadow's, because the two
+ * shadows are two independent features with two independent lifecycles and
+ * two independent availability classifications. Merging them would destroy
+ * the distinction the ACT requires.
+ */
+export const HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID = "hep_twl_allocation_shadow_availability"
+
+/**
+ * The archive member that carries the TWL allocation shadow availability
+ * classification.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): it is a SEPARATE member
+ * from the compaction shadow's, because the two shadows are two independent
+ * features with two independent availability classifications.
+ */
+export const HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_MEMBER = "evidence-hep-twl-allocation-shadow-availability.jsonl"
+
+/**
+ * The archive member that carries the EFFECTIVE FEATURE CONFIGURATION.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): it records the active
+ * profile, every experimental feature's effective state and its
+ * configuration source, and the enabled/installed/exercised distinction.
+ *
+ * It carries NO secret environment value: only override variable NAMES and
+ * resolved BOOLEAN states are disclosed.
+ */
+export const DOGFOOD_FEATURE_CONFIGURATION_MEMBER = "evidence-dogfood-feature-configuration.jsonl"
+
+/**
+ * The source id of the EFFECTIVE FEATURE CONFIGURATION disclosure.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): it records WHICH profile was
+ * active, what each experimental feature's EFFECTIVE state is, where that
+ * state came from, and whether the feature could actually be activated.
+ *
+ * It is HOST_SCOPED: the effective configuration is a property of the
+ * extension process, not of the subject's task.
+ */
+export const DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID = "dogfood_feature_configuration"
+
+/**
  * The archive member that carries the HEP availability classification.
  */
 export const HEP_SHADOW_AVAILABILITY_MEMBER = "evidence-hep-shadow-availability.jsonl"
@@ -233,11 +284,17 @@ import {
 	getContinuationCardinalityAuthorityCounters,
 	isContinuationCardinalityAuthorityCaptureEnabled,
 } from "./continuation-cardinality-authority"
+import { getDogfoodFeatureActivationState } from "./dogfood-feature-activation"
+// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the EFFECTIVE feature
+// configuration disclosure.
+import { type ResolvedDogfoodFeatureState, resolveDogfoodFeatureStates, toFeatureProfile } from "./dogfood-feature-profile"
+import { resolveClineMmRuntimeProfile } from "./dogfood-runtime-profile"
 import {
 	getExtensionHostHotloopDiagnosticSnapshot,
 	isExtensionHostHotloopDiagnosticEnabled,
 } from "./extension-host-hotloop-diagnostic"
 import { getHepCompactionShadowAvailability } from "./hep-compaction-shadow"
+import { getHepTwlAllocationShadowAvailability } from "./hep-twl-allocation-shadow"
 import { projectMbtRecord } from "./incident-evidence-mbt-facts"
 import { safeTurnPhase } from "./incident-evidence-privacy"
 import type {
@@ -1425,8 +1482,146 @@ function collectLiveEvidenceInventory(
 	// incident's capture boundary: it is never re-acquired here.
 	entries.push(twlAllocationEntry(subject, twlCapture, acquiredAt))
 
-	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the HEP
-	// compaction shadow's AVAILABILITY.
+	const hepAvailability = getHepCompactionShadowAvailability()
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the TWL ALLOCATION
+	// shadow's AVAILABILITY — the projection that was MISSING.
+	//
+	// The consolidated capture previously reported the compaction shadow's
+	// availability and said NOTHING about the TWL allocation shadow's, so a
+	// reader could not distinguish "disabled" from "unavailable" from
+	// "never exercised". Those are three DIFFERENT facts, and the export
+	// now states which one it is.
+	//
+	// It is HOST_SCOPED, exactly like the compaction shadow's projection:
+	// the shadow's availability is a property of the extension process, not
+	// of the subject's task. The attribution classes are exported
+	// INDIVIDUALLY, conserving the compaction shadow's attribution scope.
+	const twlHepAvailability = getHepTwlAllocationShadowAvailability()
+	const twlHepAvailabilityRecord = {
+		sourceId: HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+		availability: twlHepAvailability.availability,
+		armed: twlHepAvailability.armed,
+		installed: twlHepAvailability.installed,
+		receiptCount: twlHepAvailability.receiptCount,
+		attributionCounts: twlHepAvailability.attributionCounts,
+		reason: twlHepAvailability.reason,
+	}
+	entries.push({
+		sourceId: HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+		armed: twlHepAvailability.armed,
+		membership: "canonical",
+		// The availability vocabulary is the SEALED one, so the
+		// classification cannot drift between the sealed snapshot and the
+		// live inventory.
+		availability:
+			twlHepAvailability.availability === "AVAILABLE"
+				? "AVAILABLE"
+				: twlHepAvailability.availability === "ARMED_NO_EVENTS"
+					? "ENABLED_NO_EVENTS"
+					: twlHepAvailability.availability === "UNAVAILABLE"
+						? "CAPTURE_FAILED"
+						: "DISABLED",
+		identityScope: "HOST_SCOPED",
+		acquiredAt,
+		recordCount: 1,
+		selectedRecordCount: 1,
+		excludedRecordCount: 0,
+		loss: false,
+		reason: twlHepAvailability.reason,
+		memberPath: HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_MEMBER,
+		records: [twlHepAvailabilityRecord],
+	})
+
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the EFFECTIVE FEATURE
+	// CONFIGURATION disclosure.
+	//
+	// It records: the active profile, every experimental feature's
+	// EFFECTIVE state, the CONFIGURATION SOURCE that decided it, and the
+	// activation availability of the two shadow features.
+	//
+	// The three levels are kept DISTINCT, because collapsing them is what
+	// made the motivating run uninterpretable:
+	//
+	//   - ENABLED   the feature is effectively switched on.
+	//   - INSTALLED the feature's runtime was actually constructed.
+	//   - EXERCISED the feature actually observed something.
+	//
+	// A feature can be ENABLED without being INSTALLED (packaged assets
+	// absent) and INSTALLED without being EXERCISED (no decision observed),
+	// so the disclosure carries all three separately.
+	//
+	// It is HOST_SCOPED: the effective configuration is a property of the
+	// extension process, not of the subject's task.
+	//
+	// NO SECRET ENVIRONMENT VALUE IS EXPORTED. Only the override variable
+	// NAMES and the resolved BOOLEAN states are disclosed.
+	const featureActivation = getDogfoodFeatureActivationState()
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the disclosure must
+	// report the profile that was ACTUALLY IN FORCE when the extension
+	// activated, not a re-read of the ambient environment.
+	//
+	// Re-reading `process.env` here would be wrong twice over: the ambient
+	// environment may differ from the environment the activation seam
+	// resolved, and a re-read could report a profile that was never in
+	// force. So the seam's resolved profile is the authority, and the
+	// registry is resolved AGAINST THAT PROFILE.
+	const disclosureProfile = featureActivation?.profile ?? toFeatureProfile(resolveClineMmRuntimeProfile(process.env))
+	const featureStates = Array.from(resolveDogfoodFeatureStates(process.env, disclosureProfile).values())
+	const featureConfigurationRecord = {
+		sourceId: DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
+		activeProfile: featureStates[0]?.profile ?? featureActivation?.profile ?? "stable",
+		features: featureStates.map((state: ResolvedDogfoodFeatureState) => ({
+			id: state.id,
+			label: state.label,
+			classification: state.classification,
+			behaviour: state.behaviour,
+			authorityImpact: state.authorityImpact,
+			enabled: state.enabled,
+			source: state.source,
+			// The variable NAME only; the VALUE is never exported.
+			overrideEnvVar: state.overrideEnvVar,
+			malformedOverrideReason: state.malformedOverrideReason,
+			dogfoodOnly: state.dogfoodOnly,
+		})),
+		// The ACTIVATION AVAILABILITY of the two shadow features, carried
+		// from the EXISTING availability sources so the disclosure cannot
+		// drift from what actually happened.
+		availability: {
+			"hep-compaction-shadow": {
+				enabled:
+					featureStates.find((s: ResolvedDogfoodFeatureState) => s.id === "hep-compaction-shadow")?.enabled ?? false,
+				installed: hepAvailability.installed,
+				exercised: hepAvailability.receiptCount > 0,
+				availability: hepAvailability.availability,
+				reason: hepAvailability.reason,
+			},
+			"hep-twl-allocation-shadow": {
+				enabled:
+					featureStates.find((s: ResolvedDogfoodFeatureState) => s.id === "hep-twl-allocation-shadow")?.enabled ??
+					false,
+				installed: twlHepAvailability.installed,
+				exercised: twlHepAvailability.receiptCount > 0,
+				availability: twlHepAvailability.availability,
+				reason: twlHepAvailability.reason,
+			},
+		},
+	}
+	entries.push({
+		sourceId: DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
+		armed: featureStates.some((state: ResolvedDogfoodFeatureState) => state.enabled),
+		membership: "canonical",
+		availability: "AVAILABLE",
+		identityScope: "HOST_SCOPED",
+		acquiredAt,
+		recordCount: 1,
+		selectedRecordCount: 1,
+		excludedRecordCount: 0,
+		loss: false,
+		reason: `the effective feature configuration was captured for the ${featureConfigurationRecord.activeProfile} profile`,
+		memberPath: DOGFOOD_FEATURE_CONFIGURATION_MEMBER,
+		records: [featureConfigurationRecord],
+	})
+
 	//
 	// The previous incident archive contained ZERO HEP receipts, and
 	// nothing in it distinguished a DISABLED HEP from an UNAVAILABLE one
@@ -1435,7 +1630,6 @@ function collectLiveEvidenceInventory(
 	//
 	// It is HOST_SCOPED: the shadow's availability is a property of the
 	// extension process, not of the subject's task.
-	const hepAvailability = getHepCompactionShadowAvailability()
 	const hepAvailabilityRecord = {
 		sourceId: HEP_SHADOW_AVAILABILITY_SOURCE_ID,
 		availability: hepAvailability.availability,

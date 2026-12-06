@@ -131,6 +131,22 @@ export const EXPORT_ARCHIVE_PATHS = [
 	// can distinguish a DISABLED HEP from an UNAVAILABLE one and from an
 	// UNEXERCISED one instead of reporting zero receipts indistinguishably.
 	"evidence-hep-shadow-availability.jsonl",
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the HEP TWL
+	// ALLOCATION shadow's AVAILABILITY classification.
+	//
+	// It is always present, even when it holds no receipt, so an archive
+	// can distinguish a DISABLED TWL allocation shadow from an UNAVAILABLE
+	// one and from an UNEXERCISED one. Before this ACT the archive said
+	// NOTHING about the TWL shadow at all, which is precisely the
+	// ambiguity that made the motivating live run uninterpretable.
+	"evidence-hep-twl-allocation-shadow-availability.jsonl",
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the EFFECTIVE FEATURE
+	// CONFIGURATION disclosure.
+	//
+	// It records the active profile, every experimental feature's
+	// effective state and its configuration source, and keeps ENABLED,
+	// INSTALLED and EXERCISED distinct.
+	"evidence-dogfood-feature-configuration.jsonl",
 	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence.
 	//
 	// It is the canonical carrier of the ledger's committed allocation

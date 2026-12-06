@@ -1070,9 +1070,171 @@ let shadowInstallState: { armed: boolean; reason: string } = {
 /** The live TWL allocation shadow installations in this process. */
 const liveInstallations = new Set<HepTwlAllocationShadowRuntime>()
 
+/**
+ * The AVAILABILITY of the TWL allocation shadow.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the vocabulary is the SAME
+ * closed one the compaction shadow uses, so the consolidated diagnostic
+ * capture can classify both shadows with one vocabulary and a reader never
+ * has to learn two.
+ *
+ *   - `DISABLED`         the shadow was not requested at all.
+ *   - `UNAVAILABLE`      the shadow WAS requested but could not be
+ *                        established (assets absent, policy unreadable,
+ *                        not operator-approved, bytes not the approved
+ *                        bytes, closure not derivable).
+ *   - `ARMED_NO_EVENTS`  the shadow was installed and armed, but no
+ *                        allocation decision was observed.
+ *   - `AVAILABLE`        the shadow was installed and observed at least one
+ *                        decision.
+ */
+export type HepTwlAllocationShadowAvailability = "DISABLED" | "UNAVAILABLE" | "ARMED_NO_EVENTS" | "AVAILABLE"
+
+/**
+ * The availability report of the TWL allocation shadow.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): the shape mirrors
+ * `HepCompactionShadowAvailabilityReport` EXACTLY, so the consolidated
+ * diagnostic capture projects the two shadows through one code path and the
+ * two cannot drift apart.
+ */
+export interface HepTwlAllocationShadowAvailabilityReport {
+	/** The availability classification. */
+	readonly availability: HepTwlAllocationShadowAvailability
+	/** Whether the operator requested the shadow. */
+	readonly armed: boolean
+	/** Whether the shadow was actually installed. */
+	readonly installed: boolean
+	/** The number of receipts the shadow published. */
+	readonly receiptCount: number
+	/**
+	 * The receipts PER ATTRIBUTION CLASS.
+	 *
+	 * The classes are exported INDIVIDUALLY, exactly as the compaction
+	 * shadow exports them: the aggregate alone cannot distinguish a fully
+	 * attributed observation from an epoch-unresolved one, nor either from
+	 * one that belonged to another task.
+	 */
+	readonly attributionCounts: Readonly<Record<HepTwlAllocationShadowAttribution, number>>
+	/** Why the shadow has the availability it has. */
+	readonly reason: string
+}
+
 /** The recorded installation state, for the availability report. */
 export function getHepTwlAllocationShadowInstallState(): { armed: boolean; reason: string } {
 	return { ...shadowInstallState }
+}
+
+/**
+ * Classify the TWL allocation shadow's availability.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): it is PURE, so every state
+ * is directly exercisable and the live report below cannot drift from the
+ * classification it is supposed to make.
+ *
+ * It mirrors `classifyHepCompactionShadowAvailability` exactly: the
+ * aggregate `receiptCount` is DERIVED from the classes, so a reader can
+ * never be shown an aggregate the classes do not support, and a shadow
+ * that was requested but could not be established is UNAVAILABLE rather
+ * than DISABLED.
+ */
+export function classifyHepTwlAllocationShadowAvailability(
+	state: { readonly armed: boolean; readonly installed: boolean; readonly reason: string },
+	attributionCounts: Readonly<Record<HepTwlAllocationShadowAttribution, number>>,
+): HepTwlAllocationShadowAvailabilityReport {
+	const receiptCount =
+		attributionCounts.FULLY_ATTRIBUTABLE + attributionCounts.EPOCH_UNRESOLVED + attributionCounts.UNATTRIBUTABLE
+	if (state.installed) {
+		return {
+			availability: receiptCount > 0 ? "AVAILABLE" : "ARMED_NO_EVENTS",
+			armed: true,
+			installed: true,
+			receiptCount,
+			attributionCounts,
+			reason:
+				receiptCount > 0
+					? `the TWL allocation shadow was installed and observed ${receiptCount} allocation decision(s)`
+					: "the TWL allocation shadow was installed and armed, but no allocation decision was observed",
+		}
+	}
+	// The shadow is not installed. Whether that is a DISABLEMENT or an
+	// UNAVAILABILITY depends on whether the operator REQUESTED it: the
+	// request is the only thing that distinguishes "off by choice" from
+	// "asked for and could not be established".
+	if (!state.armed) {
+		return {
+			availability: "DISABLED",
+			armed: false,
+			installed: false,
+			receiptCount,
+			attributionCounts,
+			reason: `the TWL allocation shadow is disabled: ${HEP_TWL_ALLOCATION_SHADOW_ENV_VAR} is not set`,
+		}
+	}
+	return {
+		availability: "UNAVAILABLE",
+		armed: true,
+		installed: false,
+		receiptCount,
+		attributionCounts,
+		reason: state.reason,
+	}
+}
+
+/**
+ * The availability of the TWL allocation shadow in this process.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W3): it is the MISSING
+ * availability projection. The compaction shadow already had one; the TWL
+ * allocation shadow did not, so a consolidated diagnostic capture could
+ * report the compaction shadow's availability and stay SILENT about the
+ * TWL shadow's — which is precisely the ambiguity this ACT exists to
+ * remove. The motivating live run is exactly that case: compaction HEP
+ * observations were present and TWL allocation shadow observations were
+ * absent, with nothing in the capture that could say whether the TWL
+ * shadow was disabled, unavailable or merely unexercised.
+ *
+ * It mirrors the compaction shadow's report exactly, INCLUDING its
+ * attribution scope and its LIFECYCLE scope: the availability is derived
+ * from the LIVE installations in this process, so a shadow that was torn
+ * down is never reported as installed, and a NEW installation never
+ * inherits an EARLIER installation's receipts.
+ */
+export function getHepTwlAllocationShadowAvailability(): HepTwlAllocationShadowAvailabilityReport {
+	const counts: Record<HepTwlAllocationShadowAttribution, number> = {
+		FULLY_ATTRIBUTABLE: 0,
+		EPOCH_UNRESOLVED: 0,
+		UNATTRIBUTABLE: 0,
+	}
+	for (const runtime of liveInstallations) {
+		const perRuntime = runtime.attributionCounts
+		counts.FULLY_ATTRIBUTABLE += perRuntime.FULLY_ATTRIBUTABLE
+		counts.EPOCH_UNRESOLVED += perRuntime.EPOCH_UNRESOLVED
+		counts.UNATTRIBUTABLE += perRuntime.UNATTRIBUTABLE
+	}
+	const installed = liveInstallations.size > 0
+	if (installed) {
+		return classifyHepTwlAllocationShadowAvailability(
+			{ armed: true, installed: true, reason: shadowInstallState.reason },
+			counts,
+		)
+	}
+	// The shadow is not installed. The LIVE environment is consulted as well
+	// as the recorded install state, so a shadow that was REQUESTED but
+	// never installed is reported as UNAVAILABLE rather than as DISABLED.
+	const requested = shadowInstallState.armed || resolveHepTwlAllocationShadowMode().armed
+	return classifyHepTwlAllocationShadowAvailability(
+		{
+			armed: requested,
+			installed: false,
+			reason: requested
+				? shadowInstallState.armed
+					? shadowInstallState.reason
+					: "the TWL allocation shadow was requested, but it was never installed in this process"
+				: shadowInstallState.reason,
+		},
+		counts,
+	)
 }
 
 /** The number of live TWL allocation shadow installations. */
@@ -1111,10 +1273,29 @@ export function installHepTwlAllocationShadow(options: {
 	 * limitations of the eligibility proxy every receipt discloses.
 	 */
 	readonly eligibilityProxyLimitations?: readonly string[]
+	/**
+	 * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the RESOLVED
+	 * activation decision, supplied by the centralized feature registry.
+	 *
+	 * When this is provided it is the SOLE authority for whether the shadow
+	 * is armed. It is how an ordinary dogfood launch activates the shadow
+	 * with NO individual environment variable: the registry resolves the
+	 * effective state (profile default + explicit operator override) and
+	 * hands the decision here.
+	 *
+	 * When it is OMITTED, the legacy env-var opt-in is consulted exactly as
+	 * before, so every existing caller and every existing test keeps its
+	 * current behaviour.
+	 *
+	 * It exists precisely so the extension NEVER has to MUTATE
+	 * `process.env` to simulate activation: the decision is passed as an
+	 * argument, not smuggled in through the environment.
+	 */
+	readonly armed?: boolean
 	/** The environment, for the opt-in. */
 	readonly env?: NodeJS.ProcessEnv
 }): HepTwlAllocationShadowInstallation | undefined {
-	const { armed } = resolveHepTwlAllocationShadowMode(options.env ?? process.env)
+	const armed = options.armed ?? resolveHepTwlAllocationShadowMode(options.env ?? process.env).armed
 	shadowInstallState = {
 		armed,
 		reason: armed

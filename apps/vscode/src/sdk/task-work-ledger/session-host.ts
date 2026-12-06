@@ -25,6 +25,9 @@ import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
+// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
+// feature-default registry's resolved activation decision.
+import { resolveHepTwlAllocationShadowArmedFromProfile } from "../dogfood-feature-activation"
 import {
 	getHepTwlAllocationShadowAssets,
 	type HepTwlAllocationShadowInstallation,
@@ -1247,6 +1250,19 @@ function attachHepTwlAllocationShadow(sessionId: string, binding: TaskWorkLedger
 	try {
 		const installation = installHepTwlAllocationShadow({
 			assets: getHepTwlAllocationShadowAssets(),
+			// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the
+			// CENTRALIZED registry's resolved activation decision.
+			//
+			// It is `undefined` when the registry has not been resolved
+			// yet, and the install then falls back to the legacy env-var
+			// opt-in — exactly the previous behaviour. When the registry
+			// HAS spoken, its decision is the sole authority, so an
+			// ordinary dogfood launch arms the shadow with no individual
+			// environment variable.
+			//
+			// The decision is passed as an ARGUMENT: `process.env` is
+			// never mutated to simulate activation.
+			armed: resolveHepTwlAllocationShadowArmedFromProfile(),
 			// The TASK identity is owned by the extension side, so the receipt
 			// carries the real task and the Flight Recorder can scope it
 			// correctly.

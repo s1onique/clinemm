@@ -90,6 +90,7 @@ import {
 	applyWCarrierTraceDiagnosticProfile,
 	initializeElmAuthorityRuntime,
 } from "@/sdk/dogfood-diagnostic-profile"
+import { applyDogfoodFeatureActivationProfile } from "@/sdk/dogfood-feature-activation"
 import { configureDogfoodCaptureStorage } from "@/sdk/dogfood-runtime-capture-path"
 import { isDogfoodRuntime } from "@/sdk/dogfood-runtime-profile"
 import { getAllocationProfilerState } from "@/sdk/extension-host-allocation-profiler"
@@ -100,8 +101,16 @@ import { isExtensionHostHotloopDiagnosticEnabled } from "@/sdk/extension-host-ho
 import { dumpExtensionSideExtensionHostHotloopDiagnostic } from "@/sdk/extension-host-hotloop-diagnostic-runtime"
 import { getTerminationAuthorityState } from "@/sdk/extension-host-termination-authority"
 import { installExtensionHostTerminationAuthorityRuntime } from "@/sdk/extension-host-termination-authority-runtime"
-import { resolveInstalledHepCompactionShadowAssets, setHepCompactionShadowAssets } from "@/sdk/hep-compaction-shadow"
-import { resolveInstalledHepTwlAllocationShadowAssets, setHepTwlAllocationShadowAssets } from "@/sdk/hep-twl-allocation-shadow"
+import {
+	HEP_COMPACTION_SHADOW_ENV_VAR,
+	resolveInstalledHepCompactionShadowAssets,
+	setHepCompactionShadowAssets,
+} from "@/sdk/hep-compaction-shadow"
+import {
+	HEP_TWL_ALLOCATION_SHADOW_ENV_VAR,
+	resolveInstalledHepTwlAllocationShadowAssets,
+	setHepTwlAllocationShadowAssets,
+} from "@/sdk/hep-twl-allocation-shadow"
 import {
 	dumpExtensionSideHostOwnershipDiagnostic,
 	toggleHostOwnershipDiagnosticWorkspaceEnabled,
@@ -884,6 +893,33 @@ export async function activate(context: vscode.ExtensionContext) {
 	// `undefined`: the shadow is then simply UNAVAILABLE, and the
 	// production path is unaffected.
 	setHepTwlAllocationShadowAssets(resolveInstalledHepTwlAllocationShadowAssets(context.extensionUri.fsPath))
+	// ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): resolve the CENTRALIZED
+	// feature-default registry ONCE, here, at extension activation.
+	//
+	// This is the seam that removes the per-launch environment-variable
+	// friction: an ordinary dogfood launch
+	// (`CLINEMM_RUNTIME_PROFILE=dogfood`) now arms the qualified
+	// observational shadows WITHOUT the operator exporting
+	// `CLINEMM_EXPERIMENTAL_HEP_SHADOW` or
+	// `CLINEMM_EXPERIMENTAL_HEP_TWL_ALLOCATION_SHADOW`.
+	//
+	// The registry resolves the effective state from the TRUSTED profile
+	// identity plus any EXPLICIT operator override — including an explicit
+	// DISABLING, which still wins over the dogfood default.
+	//
+	// It runs HERE, before any session is created, so every session installs
+	// its shadows from the SAME resolved decision.
+	//
+	// `process.env` is NEVER mutated: the decision is published into the
+	// activation seam and read by the existing installation paths. No
+	// environment variable is written to simulate activation.
+	const dogfoodFeatureActivation = applyDogfoodFeatureActivationProfile(process.env)
+	Logger.log(
+		`[DOGFOOD-FEATURE-PROFILE] profile=${dogfoodFeatureActivation.profile} ` +
+			`hepCompactionShadowArmed=${dogfoodFeatureActivation.hepCompactionShadowArmed} ` +
+			`hepTwlAllocationShadowArmed=${dogfoodFeatureActivation.hepTwlAllocationShadowArmed} ` +
+			`(operator overrides: ${HEP_COMPACTION_SHADOW_ENV_VAR}, ${HEP_TWL_ALLOCATION_SHADOW_ENV_VAR})`,
+	)
 	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
 	// pin the production kernel path for the Task Work Ledger transition
 	// kernel. Mirrors the activation wiring of the other kernels (the last

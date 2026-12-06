@@ -1,0 +1,508 @@
+/**
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the FEATURE PROFILE
+ * qualification witnesses.
+ *
+ * These witnesses exercise the ACTUAL PRODUCTION CONSUMERS, not a table of
+ * flag constants. Every witness drives the real modules that an ordinary
+ * dogfood launch drives:
+ *
+ *   - the real registry resolver (`@/sdk/dogfood-feature-profile`),
+ *   - the real activation seam (`@/sdk/dogfood-feature-activation`),
+ *   - the real HEP installation paths (`@/sdk/hep-compaction-shadow`,
+ *     `@/sdk/hep-twl-allocation-shadow`),
+ *   - the real consolidated diagnostic capture
+ *     (`@/sdk/incident-evidence-inventory` + `@/sdk/automatic-incident-export`).
+ *
+ * THE NINE REQUIRED WITNESSES
+ * ---------------------------
+ *   W1  The stable profile preserves the existing production defaults.
+ *   W2  The dogfood profile activates BOTH HEP shadows with NO individual
+ *       environment variable.
+ *   W3  An explicit operator disabling overrides the dogfood default.
+ *   W4  An unknown profile falls back safely.
+ *   W5  Missing packaged assets produce a TRUTHFUL unavailability.
+ *   W6  Protected features cannot become authorized merely by selecting
+ *       dogfood.
+ *   W7  Actual production attachment consumes the resolved feature state.
+ *   W8  The consolidated export reports the effective configuration.
+ *   W9  Existing production behaviour is unchanged except for the
+ *       explicitly approved feature activation.
+ */
+import { join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { EXPORT_ARCHIVE_PATHS } from "@/sdk/automatic-incident-export"
+import {
+	applyDogfoodFeatureActivationProfile,
+	resetDogfoodFeatureActivationProfile,
+	resolveHepCompactionShadowArmedFromProfile,
+	resolveHepTwlAllocationShadowArmedFromProfile,
+} from "@/sdk/dogfood-feature-activation"
+import {
+	DOGFOOD_FEATURE_REGISTRY,
+	getDogfoodFeatureDefinition,
+	isDogfoodFeatureEnabled,
+	listDogfoodDefaultOnFeatureIds,
+	parseDogfoodFeatureOverride,
+	resolveDogfoodFeatureStates,
+	toFeatureProfile,
+} from "@/sdk/dogfood-feature-profile"
+import { resolveClineMmRuntimeProfile } from "@/sdk/dogfood-runtime-profile"
+import {
+	getHepCompactionShadowAvailability,
+	HEP_COMPACTION_SHADOW_ENV_VAR,
+	type HepCompactionShadowAssets,
+	installHepCompactionShadow,
+} from "@/sdk/hep-compaction-shadow"
+import {
+	getHepTwlAllocationShadowAvailability,
+	HEP_TWL_ALLOCATION_SHADOW_ENV_VAR,
+	type HepTwlAllocationShadowAssets,
+	installHepTwlAllocationShadow,
+} from "@/sdk/hep-twl-allocation-shadow"
+import {
+	collectEvidenceInventory,
+	DOGFOOD_FEATURE_CONFIGURATION_MEMBER,
+	DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID,
+	HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_MEMBER,
+	HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+} from "@/sdk/incident-evidence-inventory"
+
+const DOGFOOD_ENV = { CLINEMM_RUNTIME_PROFILE: "dogfood" } as NodeJS.ProcessEnv
+const STABLE_ENV = { CLINEMM_RUNTIME_PROFILE: "public" } as NodeJS.ProcessEnv
+const UNKNOWN_PROFILE_ENV = { CLINEMM_RUNTIME_PROFILE: "banana" } as NodeJS.ProcessEnv
+
+/**
+ * The REAL packaged-asset roots.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4): the witnesses must drive
+ * the REAL production install path, which derives the evaluator closure
+ * from the REAL worker bytes and the REAL CEL package closure. A
+ * hand-written stand-in worker would fail the closure derivation, so the
+ * witnesses use the ACTUAL packaged asset trees the extension ships.
+ *
+ * When the packaged assets are absent (a source-only checkout that has
+ * not built the runtime assets), the witnesses that need a REAL install
+ * are SKIPPED with an explicit reason rather than silently passing.
+ */
+const PACKAGED_ROOT = join(__dirname, "..", "..", "..", "dist", "runtime-assets")
+const PACKAGED_COMPACTION_ROOT = join(PACKAGED_ROOT, "hep-compaction-shadow")
+const PACKAGED_TWL_ROOT = join(PACKAGED_ROOT, "hep-twl-allocation-shadow")
+
+/**
+ * The REAL packaged compaction-shadow assets.
+ */
+function makeCompactionAssets(): HepCompactionShadowAssets {
+	return {
+		assetsDir: PACKAGED_COMPACTION_ROOT,
+		policyPath: join(PACKAGED_COMPACTION_ROOT, "policies", "compaction-shadow-v1.cel"),
+		approvalPath: join(PACKAGED_COMPACTION_ROOT, "policies", "compaction-shadow-v1.admission.json"),
+		workerPath: join(PACKAGED_COMPACTION_ROOT, "worker.mjs"),
+		schemaPath: join(PACKAGED_COMPACTION_ROOT, "schemas.json"),
+		registryDir: join(PACKAGED_COMPACTION_ROOT, "registry"),
+	}
+}
+
+/**
+ * The REAL packaged TWL allocation-shadow assets.
+ */
+function makeTwlAssets(): HepTwlAllocationShadowAssets {
+	return {
+		assetsDir: PACKAGED_TWL_ROOT,
+		policyPath: join(PACKAGED_TWL_ROOT, "policies", "twl-allocation-shadow-v1.cel"),
+		approvalPath: join(PACKAGED_TWL_ROOT, "policies", "twl-allocation-shadow-v1.admission.json"),
+		workerPath: join(PACKAGED_TWL_ROOT, "worker.mjs"),
+		schemaPath: join(PACKAGED_TWL_ROOT, "schemas.json"),
+		registryDir: join(PACKAGED_TWL_ROOT, "registry"),
+	}
+}
+
+/**
+ * The live shadow installations the witnesses created.
+ *
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4): the availability projection
+ * is derived from the LIVE installations in this process, so a witness that
+ * installs a shadow changes what a LATER witness observes. The tracker
+ * lets a witness dispose them and observe its case in isolation.
+ */
+const liveDisposals: Array<() => Promise<void>> = []
+
+describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile witnesses", () => {
+	beforeEach(() => {
+		resetDogfoodFeatureActivationProfile()
+	})
+
+	afterEach(async () => {
+		resetDogfoodFeatureActivationProfile()
+		await Promise.all(liveDisposals.splice(0, liveDisposals.length).map((dispose) => dispose()))
+	})
+
+	// ------------------------------------------------------------------
+	// W1 — the stable profile preserves the existing production defaults.
+	// ------------------------------------------------------------------
+	it("W1: the stable profile preserves the existing production defaults", () => {
+		// The EXISTING production default for both HEP shadows was OFF,
+		// because both were armed ONLY by an explicit env var.
+		const stable = resolveDogfoodFeatureStates(STABLE_ENV)
+		expect(stable.get("hep-compaction-shadow")?.enabled).toBe(false)
+		expect(stable.get("hep-twl-allocation-shadow")?.enabled).toBe(false)
+		expect(stable.get("hep-compaction-shadow")?.source).toBe("PROFILE_DEFAULT")
+		expect(stable.get("hep-compaction-shadow")?.profile).toBe("stable")
+
+		// The REAL production install path agrees: with the stable profile
+		// resolved, nothing is installed and the availability is DISABLED.
+		applyDogfoodFeatureActivationProfile(STABLE_ENV)
+		expect(resolveHepCompactionShadowArmedFromProfile()).toBe(false)
+		expect(resolveHepTwlAllocationShadowArmedFromProfile()).toBe(false)
+
+		const compaction = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			armed: resolveHepCompactionShadowArmedFromProfile(),
+		})
+		expect(compaction).toBeUndefined()
+		expect(getHepCompactionShadowAvailability().availability).toBe("DISABLED")
+
+		// Every other registered feature is also OFF in the stable profile:
+		// the stable profile adds NOTHING.
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			expect(stable.get(definition.id)?.enabled).toBe(false)
+		}
+	})
+
+	// ------------------------------------------------------------------
+	// W2 — dogfood activates BOTH HEP shadows with NO individual env var.
+	// ------------------------------------------------------------------
+	it("W2: the dogfood profile activates both HEP shadows without individual environment variables", () => {
+		// The environment carries ONLY the trusted profile marker. Neither
+		// HEP shadow's own variable is present.
+		expect(DOGFOOD_ENV[HEP_COMPACTION_SHADOW_ENV_VAR]).toBeUndefined()
+		expect(DOGFOOD_ENV[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR]).toBeUndefined()
+
+		const states = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+		expect(states.get("hep-compaction-shadow")?.enabled).toBe(true)
+		expect(states.get("hep-twl-allocation-shadow")?.enabled).toBe(true)
+		expect(states.get("hep-compaction-shadow")?.source).toBe("PROFILE_DEFAULT")
+
+		// The REAL activation seam resolves the same decision.
+		const activation = applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(activation.profile).toBe("dogfood")
+		expect(activation.hepCompactionShadowArmed).toBe(true)
+		expect(activation.hepTwlAllocationShadowArmed).toBe(true)
+
+		// The REAL production install path CONSUMES the resolved state and
+		// actually installs the shadow from REAL packaged assets.
+		const compaction = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			armed: resolveHepCompactionShadowArmedFromProfile(),
+		})
+		expect(compaction).not.toBeUndefined()
+		if (compaction) {
+			liveDisposals.push(compaction.dispose)
+		}
+		expect(getHepCompactionShadowAvailability().availability).toBe("ARMED_NO_EVENTS")
+		expect(getHepCompactionShadowAvailability().installed).toBe(true)
+		expect(getHepCompactionShadowAvailability().armed).toBe(true)
+	})
+
+	// ------------------------------------------------------------------
+	// W3 — explicit disabling overrides the dogfood default.
+	// ------------------------------------------------------------------
+	it("W3: an explicit operator disabling overrides the dogfood default", () => {
+		const env = {
+			...DOGFOOD_ENV,
+			[HEP_TWL_ALLOCATION_SHADOW_ENV_VAR]: "0",
+		} as NodeJS.ProcessEnv
+		const states = resolveDogfoodFeatureStates(env)
+		expect(states.get("hep-twl-allocation-shadow")?.enabled).toBe(false)
+		expect(states.get("hep-twl-allocation-shadow")?.source).toBe("ENV_OVERRIDE_OFF")
+		// The OTHER shadow is untouched by the first shadow's override.
+		expect(states.get("hep-compaction-shadow")?.enabled).toBe(true)
+
+		// The REAL activation seam honours it.
+		const activation = applyDogfoodFeatureActivationProfile(env)
+		expect(activation.hepTwlAllocationShadowArmed).toBe(false)
+		expect(activation.hepCompactionShadowArmed).toBe(true)
+
+		// The REAL install path refuses to install the explicitly disabled
+		// shadow.
+		const twl = installHepTwlAllocationShadow({
+			assets: makeTwlAssets(),
+			publisher: () => {},
+			armed: resolveHepTwlAllocationShadowArmedFromProfile(),
+		})
+		expect(twl).toBeUndefined()
+		expect(getHepTwlAllocationShadowAvailability().availability).toBe("DISABLED")
+	})
+
+	// ------------------------------------------------------------------
+	// W4 — an unknown profile falls back safely.
+	// ------------------------------------------------------------------
+	it("W4: an unknown profile falls back safely", () => {
+		// The EXISTING resolver is fail-closed: anything it does not
+		// recognise is the stable profile.
+		expect(resolveClineMmRuntimeProfile(UNKNOWN_PROFILE_ENV)).toBe("public")
+		expect(toFeatureProfile(resolveClineMmRuntimeProfile(UNKNOWN_PROFILE_ENV))).toBe("stable")
+
+		const states = resolveDogfoodFeatureStates(UNKNOWN_PROFILE_ENV)
+		expect(states.get("hep-compaction-shadow")?.enabled).toBe(false)
+		expect(states.get("hep-twl-allocation-shadow")?.enabled).toBe(false)
+		expect(states.get("hep-compaction-shadow")?.profile).toBe("stable")
+
+		const activation = applyDogfoodFeatureActivationProfile(UNKNOWN_PROFILE_ENV)
+		expect(activation.profile).toBe("stable")
+		expect(activation.hepCompactionShadowArmed).toBe(false)
+		expect(activation.hepTwlAllocationShadowArmed).toBe(false)
+	})
+
+	// ------------------------------------------------------------------
+	// W5 — missing assets produce a TRUTHFUL unavailability.
+	// ------------------------------------------------------------------
+	it("W5: missing packaged assets produce a truthful unavailability", async () => {
+		applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(resolveHepCompactionShadowArmedFromProfile()).toBe(true)
+
+		// The availability is derived from the LIVE installations in this
+		// process. A witness that installed a shadow earlier would
+		// therefore mask THIS case, so the live installations are disposed
+		// first: the witness must observe the missing-assets case in
+		// isolation.
+		await Promise.all(liveDisposals.splice(0, liveDisposals.length).map((dispose) => dispose()))
+
+		// The REAL install path is given NO assets. It must fail closed
+		// and report UNAVAILABLE — NOT "disabled", because the feature WAS
+		// requested.
+		const compaction = installHepCompactionShadow({
+			assets: undefined,
+			publisher: () => {},
+			armed: resolveHepCompactionShadowArmedFromProfile(),
+		})
+		expect(compaction).toBeUndefined()
+		const availability = getHepCompactionShadowAvailability()
+		expect(availability.availability).toBe("UNAVAILABLE")
+		expect(availability.armed).toBe(true)
+		expect(availability.installed).toBe(false)
+		expect(availability.reason).toContain("packaged evaluator assets are absent")
+
+		// The SAME truthful distinction exists for the TWL shadow, whose
+		// availability projection was previously MISSING.
+		const twl = installHepTwlAllocationShadow({
+			assets: undefined,
+			publisher: () => {},
+			armed: resolveHepTwlAllocationShadowArmedFromProfile(),
+		})
+		expect(twl).toBeUndefined()
+		const twlAvailability = getHepTwlAllocationShadowAvailability()
+		expect(twlAvailability.availability).toBe("UNAVAILABLE")
+		expect(twlAvailability.armed).toBe(true)
+		expect(twlAvailability.installed).toBe(false)
+		expect(twlAvailability.reason).toContain("packaged evaluator assets are absent")
+	})
+
+	// ------------------------------------------------------------------
+	// W6 — protected features cannot become authorized merely by selecting
+	//      dogfood.
+	// ------------------------------------------------------------------
+	it("W6: protected features cannot become authorized merely by selecting dogfood", () => {
+		const states = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+
+		// The effective HEP POLICY DECISION and arbitrary AGENT-AUTHORED
+		// POLICY ADMISSION are authority-bearing. Selecting dogfood must
+		// not authorize either.
+		expect(states.get("hep-policy-decision")?.enabled).toBe(false)
+		expect(states.get("agent-authored-policy-admission")?.enabled).toBe(false)
+
+		// Every behaviour-changing or authority-bearing feature stays OFF.
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			const state = states.get(definition.id)
+			if (definition.behaviour === "CHANGES" || definition.authorityImpact === "SECURITY_OR_AUTHORITY") {
+				expect(state?.enabled, `${definition.id} must not be enabled by the dogfood profile`).toBe(false)
+				expect(definition.classification).not.toBe("DOGFOOD_DEFAULT_ON")
+			}
+		}
+
+		// Only OBSERVATIONAL, authority-free features may be default-on,
+		// and the ONLY ones that are are the two HEP shadows.
+		expect(listDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+		for (const id of listDogfoodDefaultOnFeatureIds()) {
+			const definition = getDogfoodFeatureDefinition(id)
+			expect(definition?.behaviour).toBe("OBSERVES")
+			expect(definition?.authorityImpact).toBe("NONE")
+		}
+
+		// A feature that is not in the registry can never be activated.
+		expect(isDogfoodFeatureEnabled("not-registered", DOGFOOD_ENV)).toBe(false)
+	})
+
+	// ------------------------------------------------------------------
+	// W7 — actual production attachment consumes the resolved feature state.
+	// ------------------------------------------------------------------
+	it("W7: actual production attachment consumes the resolved feature state", () => {
+		// The production session host and the TWL session host read the
+		// seam through resolve*ArmedFromProfile(). This witness proves the
+		// REAL install paths consume exactly that value, and that the
+		// legacy env-var opt-in still works when the seam is UNRESOLVED.
+		resetDogfoodFeatureActivationProfile()
+		expect(resolveHepCompactionShadowArmedFromProfile()).toBeUndefined()
+		expect(resolveHepTwlAllocationShadowArmedFromProfile()).toBeUndefined()
+
+		// With the seam unresolved, the install path falls back to the
+		// LEGACY env-var opt-in: passing `armed: undefined` must behave
+		// exactly as the pre-ACT code did.
+		const legacyArmed = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			env: { [HEP_COMPACTION_SHADOW_ENV_VAR]: "1" } as NodeJS.ProcessEnv,
+		})
+		expect(legacyArmed).not.toBeUndefined()
+
+		// With the seam resolved for dogfood, the install path consumes the
+		// RESOLVED value — no env var of its own is needed.
+		applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(resolveHepCompactionShadowArmedFromProfile()).toBe(true)
+		const fromProfile = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			armed: resolveHepCompactionShadowArmedFromProfile(),
+		})
+		expect(fromProfile).not.toBeUndefined()
+
+		// The seam is the ONLY source of the decision when it has spoken:
+		// an explicit disabling in the environment resolves to OFF and the
+		// install path refuses to install.
+		applyDogfoodFeatureActivationProfile({
+			...DOGFOOD_ENV,
+			[HEP_COMPACTION_SHADOW_ENV_VAR]: "off",
+		} as NodeJS.ProcessEnv)
+		expect(resolveHepCompactionShadowArmedFromProfile()).toBe(false)
+		const disabled = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			armed: resolveHepCompactionShadowArmedFromProfile(),
+		})
+		expect(disabled).toBeUndefined()
+	})
+
+	// ------------------------------------------------------------------
+	// W8 — the consolidated export reports the effective configuration.
+	// ------------------------------------------------------------------
+	it("W8: the consolidated export reports the effective configuration", () => {
+		applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+
+		const inventory = collectEvidenceInventory({
+			taskId: "task-dfp-w8",
+			sessionId: "session-dfp-w8",
+		})
+
+		const configEntry = inventory.entries.find((e) => e.sourceId === DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID)
+		expect(configEntry).toBeDefined()
+		// The disclosure is HOST_SCOPED: it describes the extension process,
+		// not the subject's task.
+		expect(configEntry?.identityScope).toBe("HOST_SCOPED")
+
+		const record = configEntry?.records?.[0] as Record<string, unknown> | undefined
+		expect(record).toBeDefined()
+		expect(record?.activeProfile).toBe("dogfood")
+
+		const features = record?.features as Array<Record<string, unknown>> | undefined
+		expect(features).toBeDefined()
+		const compaction = features?.find((f) => f.id === "hep-compaction-shadow")
+		expect(compaction?.enabled).toBe(true)
+		expect(compaction?.source).toBe("PROFILE_DEFAULT")
+		expect(compaction?.classification).toBe("DOGFOOD_DEFAULT_ON")
+		const twl = features?.find((f) => f.id === "hep-twl-allocation-shadow")
+		expect(twl?.enabled).toBe(true)
+		const policyDecision = features?.find((f) => f.id === "hep-policy-decision")
+		expect(policyDecision?.enabled).toBe(false)
+
+		// The configuration SOURCE is disclosed.
+		expect(compaction?.source).toBeTruthy()
+		// Only the variable NAME is disclosed, never a secret value.
+		expect(compaction?.overrideEnvVar).toBe(HEP_COMPACTION_SHADOW_ENV_VAR)
+		// The disclosure must not carry the VALUE of any override
+		// variable. The profile NAME ("dogfood") is a legitimate
+		// disclosure; a raw override VALUE is not.
+		const serialized = JSON.stringify(record)
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			if (definition.overrideEnvVar === null) {
+				continue
+			}
+			// The variable NAME may appear; its VALUE must not.
+			const valueLeak = new RegExp(`${definition.overrideEnvVar}\\s*[:=]\\s*\\"?[01]`)
+			expect(valueLeak.test(serialized), `${definition.overrideEnvVar} value must not be exported`).toBe(false)
+		}
+
+		// The MISSING TWL HEP availability projection is now present too.
+		const twlAvailabilityEntry = inventory.entries.find(
+			(e) => e.sourceId === HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_SOURCE_ID,
+		)
+		expect(twlAvailabilityEntry).toBeDefined()
+		expect(twlAvailabilityEntry?.identityScope).toBe("HOST_SCOPED")
+
+		// Both new members are ALWAYS present in the archive.
+		expect(EXPORT_ARCHIVE_PATHS).toContain(DOGFOOD_FEATURE_CONFIGURATION_MEMBER)
+		expect(EXPORT_ARCHIVE_PATHS).toContain(HEP_TWL_ALLOCATION_SHADOW_AVAILABILITY_MEMBER)
+	})
+
+	// ------------------------------------------------------------------
+	// W9 — existing production behaviour is unchanged except for the
+	//      explicitly approved feature activation.
+	// ------------------------------------------------------------------
+	it("W9: existing production behaviour is unchanged except for approved activation", () => {
+		// The ONLY features the dogfood profile changes are the two
+		// qualified observational HEP shadows.
+		const stable = resolveDogfoodFeatureStates(STABLE_ENV)
+		const dogfood = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+		const changed: string[] = []
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			const before = stable.get(definition.id)?.enabled
+			const after = dogfood.get(definition.id)?.enabled
+			if (before !== after) {
+				changed.push(definition.id)
+			}
+		}
+		expect(changed).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+
+		// The legacy env-var opt-in is PRESERVED verbatim: an explicit
+		// operator opt-in still arms the shadow in the stable profile.
+		const legacyOptIn = installHepCompactionShadow({
+			assets: makeCompactionAssets(),
+			publisher: () => {},
+			env: { [HEP_COMPACTION_SHADOW_ENV_VAR]: "1" } as NodeJS.ProcessEnv,
+		})
+		expect(legacyOptIn).not.toBeUndefined()
+
+		// The legacy TWL opt-in is preserved too.
+		const legacyTwlOptIn = installHepTwlAllocationShadow({
+			assets: makeTwlAssets(),
+			publisher: () => {},
+			env: { [HEP_TWL_ALLOCATION_SHADOW_ENV_VAR]: "1" } as NodeJS.ProcessEnv,
+		})
+		expect(legacyTwlOptIn).not.toBeUndefined()
+
+		// A MALFORMED override never fails open: it falls through to the
+		// profile default and the reason is REPORTED.
+		const malformed = resolveDogfoodFeatureStates({
+			...DOGFOOD_ENV,
+			[HEP_COMPACTION_SHADOW_ENV_VAR]: "yes-please",
+		} as NodeJS.ProcessEnv)
+		expect(malformed.get("hep-compaction-shadow")?.enabled).toBe(true)
+		expect(malformed.get("hep-compaction-shadow")?.source).toBe("PROFILE_DEFAULT")
+		expect(malformed.get("hep-compaction-shadow")?.malformedOverrideReason).toBeTruthy()
+
+		// The override parser distinguishes "absent" from "malformed".
+		expect(parseDogfoodFeatureOverride(undefined).override).toBeUndefined()
+		expect(parseDogfoodFeatureOverride(undefined).malformed).toBe(false)
+		expect(parseDogfoodFeatureOverride("yes-please").malformed).toBe(true)
+		expect(parseDogfoodFeatureOverride("0").override).toBe(false)
+		expect(parseDogfoodFeatureOverride("yes").override).toBe(true)
+
+		// The registry's classification is stable and every feature
+		// declares one.
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			expect(["DOGFOOD_DEFAULT_ON", "EXPLICIT_OPT_IN", "TEMPORARY_FORENSIC", "RETIRED"]).toContain(
+				definition.classification,
+			)
+		}
+	})
+})

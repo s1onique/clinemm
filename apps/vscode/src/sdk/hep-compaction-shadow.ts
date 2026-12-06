@@ -1089,10 +1089,29 @@ export function installHepCompactionShadow(options: {
 	readonly executionLimits?: ExecutionLimits
 	/** The limits. */
 	readonly limits?: HepCompactionShadowLimits
+	/**
+	 * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the RESOLVED
+	 * activation decision, supplied by the centralized feature registry.
+	 *
+	 * When this is provided it is the SOLE authority for whether the shadow
+	 * is armed. It is how an ordinary dogfood launch activates the shadow
+	 * with NO individual environment variable: the registry resolves the
+	 * effective state (profile default + explicit operator override) and
+	 * hands the decision here.
+	 *
+	 * When it is OMITTED, the legacy env-var opt-in is consulted exactly as
+	 * before, so every existing caller and every existing test keeps its
+	 * current behaviour.
+	 *
+	 * It exists precisely so the extension NEVER has to MUTATE
+	 * `process.env` to simulate activation: the decision is passed as an
+	 * argument, not smuggled in through the environment.
+	 */
+	readonly armed?: boolean
 	/** The environment, for the opt-in. */
 	readonly env?: NodeJS.ProcessEnv
 }): HepCompactionShadowInstallation | undefined {
-	const { armed } = resolveHepCompactionShadowMode(options.env ?? process.env)
+	const armed = options.armed ?? resolveHepCompactionShadowMode(options.env ?? process.env).armed
 	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W4): the install
 	// state is recorded HERE, at the ONE place the shadow is installed, so
 	// the availability report cannot drift from what actually happened.

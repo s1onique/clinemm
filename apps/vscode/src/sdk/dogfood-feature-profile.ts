@@ -1,0 +1,522 @@
+/**
+ * ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 — the CENTRALIZED, TYPED
+ * feature-default registry.
+ *
+ * PROBLEM
+ * -------
+ * Every independent experimental feature switch in ClineMM used to be its own
+ * ad-hoc environment variable that the operator had to remember to export on
+ * every dogfood launch. The live telemetry from the motivating run contained
+ * successful compaction HEP observations but NO TWL allocation shadow
+ * observations — not because the shadow failed, but because nobody had
+ * configured `CLINEMM_EXPERIMENTAL_HEP_TWL_ALLOCATION_SHADOW=1`.
+ *
+ * WHAT THIS MODULE IS
+ * -------------------
+ * ONE authoritative, typed registry that maps every experimental feature
+ * selector to its classification, its per-profile default (stable vs
+ * dogfood), its operator-override environment variable, and whether it
+ * OBSERVES or CHANGES production behaviour.
+ *
+ * WHAT THIS MODULE IS NOT
+ * -----------------------
+ * It is NOT a second configuration framework. It is a REGISTRY over the
+ * selectors that already exist:
+ *
+ *   - the trusted dogfood profile identity comes from the EXISTING
+ *     authority, `resolveClineMmRuntimeProfile()` in
+ *     `./dogfood-runtime-profile.ts` (launcher-owned
+ *     `CLINEMM_RUNTIME_PROFILE=dogfood`, exact match, fail-closed). This
+ *     module never infers a profile from a workspace file, a directory name
+ *     or any other heuristic;
+ *   - the existing environment variables remain the EXPLICIT OPERATOR
+ *     OVERRIDE, including explicit DISABLING. They are not renamed, not
+ *     removed and not deprecated by this module;
+ *   - the existing feature INSTALLATION and TEARDOWN paths are reused
+ *     verbatim (see `./hep-compaction-shadow.ts` and
+ *     `./hep-twl-allocation-shadow.ts`). No underlying feature algorithm is
+ *     modified.
+ *
+ * `process.env` IS NEVER MUTATED. Activation is expressed by RESOLVING a
+ * feature state and PASSING it to the existing installation path — the
+ * registry never writes an environment variable to simulate activation.
+ *
+ * RESOLUTION PRECEDENCE (frozen; deterministic; fail-closed)
+ * -------------------------------------------------------
+ *   1. EXPLICIT OPERATOR OVERRIDE (the feature's own env var):
+ *        a recognized truthy token  -> ON
+ *        a recognized falsy token   -> OFF
+ *        a MALFORMED token          -> falls through to (2)
+ *   2. PROFILE DEFAULT:
+ *        dogfood profile -> the feature's dogfood default
+ *        stable profile -> the feature's stable default
+ *
+ * A MALFORMED override never fails open: it falls through to the profile
+ * default and the reason is REPORTED in the resolution result. An UNKNOWN
+ * profile never fails open either: `resolveClineMmRuntimeProfile()` is
+ * fail-closed and returns "public" (the stable profile) for anything it does
+ * not recognise.
+ */
+import { type ClineMmRuntimeProfile, resolveClineMmRuntimeProfile } from "./dogfood-runtime-profile"
+
+/**
+ * How an experimental feature may be activated.
+ *
+ * The union is CLOSED: adding a member is a durable API change requiring a
+ * new ACT, exactly like the runtime-profile union.
+ */
+export type DogfoodFeatureClassification =
+	/** Qualified observational functionality: ON by default in dogfood, OFF in stable. */
+	| "DOGFOOD_DEFAULT_ON"
+	/** Never activated by a profile default; an explicit operator override is required. */
+	| "EXPLICIT_OPT_IN"
+	/** Bounded diagnostic scaffolding with a removal trigger; never default-on. */
+	| "TEMPORARY_FORENSIC"
+	/** Graduated or withdrawn; the selector is a documented no-op. */
+	| "RETIRED"
+
+/**
+ * Whether the feature OBSERVES production behaviour or CHANGES it.
+ *
+ * A feature that CHANGES production behaviour can never be classified
+ * `DOGFOOD_DEFAULT_ON` without an individual classification against its
+ * own existing approval scope.
+ */
+export type DogfoodFeatureBehaviour = "OBSERVES" | "CHANGES"
+
+/**
+ * Whether the feature touches security, privacy or execution authority.
+ *
+ * A feature that does is never `DOGFOOD_DEFAULT_ON`: selecting the dogfood
+ * profile must never be sufficient to authorize a security-relevant or
+ * authority-bearing change.
+ */
+export type DogfoodFeatureAuthorityImpact = "NONE" | "SECURITY_OR_AUTHORITY"
+
+/**
+ * The stable profile: the ordinary, public ClineMM install.
+ *
+ * Its defaults are the EXISTING production defaults, conserved exactly.
+ */
+export type StableFeatureProfile = "stable"
+
+/**
+ * The dogfood profile: the isolated ClineMM development install.
+ */
+export type DogfoodFeatureProfile = "dogfood"
+
+/**
+ * The two profiles the registry resolves defaults for.
+ *
+ * `stable` corresponds to the existing `ClineMmRuntimeProfile` value
+ * `"public"`; the mapping is made ONCE, here, so the registry and the
+ * runtime-profile authority cannot drift apart.
+ */
+export type FeatureProfile = StableFeatureProfile | DogfoodFeatureProfile
+
+/**
+ * Map the canonical runtime profile onto the registry's profile names.
+ *
+ * The runtime profile is the ONLY authority. `"public"` maps to `"stable"`;
+ * `"dogfood"` maps to `"dogfood"`. Any other value falls back to
+ * `"stable"` — fail-closed.
+ */
+export function toFeatureProfile(profile: ClineMmRuntimeProfile): FeatureProfile {
+	return profile === "dogfood" ? "dogfood" : "stable"
+}
+
+/**
+ * The identity of one registered feature.
+ *
+ * The identity is a STABLE STRING, not a display name: it is what a
+ * diagnostic export records, so it must not change when a human-readable
+ * label changes.
+ */
+export type DogfoodFeatureId = string
+
+/**
+ * The definition of one registered feature.
+ */
+export interface DogfoodFeatureDefinition {
+	/** The stable identity of the feature. */
+	readonly id: DogfoodFeatureId
+	/** A short human-readable label, for diagnostics only. */
+	readonly label: string
+	/** How the feature may be activated. */
+	readonly classification: DogfoodFeatureClassification
+	/** Whether the feature observes or changes production behaviour. */
+	readonly behaviour: DogfoodFeatureBehaviour
+	/** Whether the feature touches security, privacy or execution authority. */
+	readonly authorityImpact: DogfoodFeatureAuthorityImpact
+	/**
+	 * The feature's EXISTING operator-override environment variable.
+	 *
+	 * `null` when the feature has no operator override (a feature whose only
+	 * activation is its own installation path).
+	 */
+	readonly overrideEnvVar: string | null
+	/** The default in the STABLE profile. */
+	readonly stableDefault: boolean
+	/** The default in the DOGFOOD profile. */
+	readonly dogfoodDefault: boolean
+	/**
+	 * Whether the feature's activation is CONFINED to the dogfood profile.
+	 *
+	 * A confined feature is OFF in the stable profile regardless of the
+	 * stable default.
+	 */
+	readonly dogfoodOnly: boolean
+}
+
+/**
+ * The tokens that mean ON.
+ *
+ * Shared with the established dogfood diagnostic-profile vocabulary so the
+ * two cannot drift: `1`, `true`, `yes`.
+ */
+export const FEATURE_TRUTHY_TOKENS: ReadonlySet<string> = new Set(["1", "true", "yes"])
+
+/**
+ * The tokens that mean OFF.
+ *
+ * Shared with the established dogfood diagnostic-profile vocabulary:
+ * `0`, `off`, `false`.
+ */
+export const FEATURE_FALSY_TOKENS: ReadonlySet<string> = new Set(["0", "off", "false"])
+
+/**
+ * Where the EFFECTIVE state of a feature came from.
+ */
+export type DogfoodFeatureStateSource =
+	/** The feature's own environment variable explicitly enabled it. */
+	| "ENV_OVERRIDE_ON"
+	/** The feature's own environment variable explicitly disabled it. */
+	| "ENV_OVERRIDE_OFF"
+	/** The active profile's default decided it. */
+	| "PROFILE_DEFAULT"
+
+/**
+ * The RESOLVED state of one feature.
+ */
+export interface ResolvedDogfoodFeatureState {
+	/** The feature's stable identity. */
+	readonly id: DogfoodFeatureId
+	/** The feature's human-readable label. */
+	readonly label: string
+	/** The feature's classification. */
+	readonly classification: DogfoodFeatureClassification
+	/** The feature's behaviour class. */
+	readonly behaviour: DogfoodFeatureBehaviour
+	/** The feature's authority impact. */
+	readonly authorityImpact: DogfoodFeatureAuthorityImpact
+	/** Whether the feature is EFFECTIVELY ENABLED. */
+	readonly enabled: boolean
+	/** Where the effective state came from. */
+	readonly source: DogfoodFeatureStateSource
+	/** The active profile the default was taken from. */
+	readonly profile: FeatureProfile
+	/**
+	 * The feature's operator-override environment variable NAME, or `null`.
+	 *
+	 * The NAME is disclosed; the VALUE never is. No secret environment value
+	 * is exported by this module.
+	 */
+	readonly overrideEnvVar: string | null
+	/**
+	 * Why a MALFORMED override was ignored, when that happened.
+	 *
+	 * `null` when the override was absent, well-formed, or not involved.
+	 */
+	readonly malformedOverrideReason: string | null
+	/** Whether the feature is CONFINED to the dogfood profile. */
+	readonly dogfoodOnly: boolean
+}
+
+/**
+ * The registry of every experimental feature selector.
+ *
+ * THE SINGLE SOURCE OF TRUTH for feature activation defaults. A new
+ * experimental feature MUST be added here with its classification at the
+ * moment it is introduced, so that activation is never left as an
+ * undocumented environment-variable requirement.
+ *
+ * CLASSIFICATION RULE: only a feature that is BOTH observational AND
+ * free of security/authority impact may be `DOGFOOD_DEFAULT_ON`. Every
+ * behaviour-changing experiment is classified `EXPLICIT_OPT_IN` against its
+ * own existing approval scope.
+ */
+export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
+	{
+		id: "hep-compaction-shadow",
+		label: "HEP compaction shadow (observational)",
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_EXPERIMENTAL_HEP_SHADOW",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "hep-twl-allocation-shadow",
+		label: "HEP TWL allocation shadow (observational)",
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_EXPERIMENTAL_HEP_TWL_ALLOCATION_SHADOW",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "hep-policy-decision",
+		label: "HEP effective policy decision (behaviour-changing)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: null,
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+	{
+		id: "agent-authored-policy-admission",
+		label: "Agent-authored policy admission (authority-bearing)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: null,
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+	{
+		id: "task-state-shadow-differential",
+		label: "Task-state shadow differential (observational)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_TASK_STATE_SHADOW_DIFFERENTIAL",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+	{
+		id: "twl-work-plane-admission",
+		label: "TWL work-plane admission enforcement (behaviour-changing)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_WORK_PLANE_ADMISSION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+	{
+		id: "experimental-sandbox",
+		label: "Experimental sandbox backend (behaviour-changing)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_EXPERIMENTAL_SANDBOX",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+	{
+		id: "prefix-forensics-capture",
+		label: "Prefix forensics capture (forensic, private-reasoning adjacent)",
+		classification: "TEMPORARY_FORENSIC",
+		behaviour: "OBSERVES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_PREFIX_FORENSICS_DIR",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+	},
+] as const
+
+/**
+ * The registry indexed by feature identity.
+ *
+ * A duplicate identity is a programming error: the LAST definition would
+ * silently win, so the map is built with an explicit guard that throws at
+ * module load rather than letting a shadowed entry drift.
+ */
+const REGISTRY_BY_ID: ReadonlyMap<DogfoodFeatureId, DogfoodFeatureDefinition> = (() => {
+	const map = new Map<DogfoodFeatureId, DogfoodFeatureDefinition>()
+	for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+		if (map.has(definition.id)) {
+			throw new Error(`DOGFOOD_FEATURE_REGISTRY contains a duplicate feature identity: ${definition.id}`)
+		}
+		map.set(definition.id, definition)
+	}
+	return map
+})()
+
+/**
+ * The definition of one feature, or `undefined` when it is not registered.
+ */
+export function getDogfoodFeatureDefinition(id: DogfoodFeatureId): DogfoodFeatureDefinition | undefined {
+	return REGISTRY_BY_ID.get(id)
+}
+
+/**
+ * The registry's feature identities, in declaration order.
+ */
+export function listDogfoodFeatureIds(): readonly DogfoodFeatureId[] {
+	return DOGFOOD_FEATURE_REGISTRY.map((definition) => definition.id)
+}
+
+/**
+ * Parse ONE operator override value.
+ *
+ * The parsing vocabulary is shared with the established dogfood
+ * diagnostic-profile resolver, so an operator who learned one knob has
+ * learned them all:
+ *
+ *   - `1` / `true` / `yes`  (case-insensitive, whitespace-tolerant) -> ON
+ *   - `0` / `off` / `false`                                   -> OFF
+ *   - anything else, or an ABSENT value                       -> no override
+ *
+ * The return distinguishes "no override" from "malformed override", because
+ * the two have different disclosure consequences: a malformed override is
+ * REPORTED, an absent one is silent.
+ */
+export function parseDogfoodFeatureOverride(raw: string | undefined): {
+	readonly override: boolean | undefined
+	readonly malformed: boolean
+	readonly malformedReason: string | null
+} {
+	if (raw === undefined) {
+		return { override: undefined, malformed: false, malformedReason: null }
+	}
+	const normalized = raw.trim().toLowerCase()
+	if (normalized.length === 0) {
+		// An EMPTY value is treated as ABSENT (it is how an operator clears a
+		// value in a shell profile), not as malformed.
+		return { override: undefined, malformed: false, malformedReason: null }
+	}
+	if (FEATURE_FALSY_TOKENS.has(normalized)) {
+		return { override: false, malformed: false, malformedReason: null }
+	}
+	if (FEATURE_TRUTHY_TOKENS.has(normalized)) {
+		return { override: true, malformed: false, malformedReason: null }
+	}
+	return {
+		override: undefined,
+		malformed: true,
+		malformedReason: "the override value is not a recognized boolean token; it was ignored and the profile default was used",
+	}
+}
+
+/**
+ * Resolve ONE feature's effective state.
+ *
+ * Pure / synchronous / no I/O / no side effects. `process.env` is READ,
+ * never written.
+ *
+ * Precedence (frozen):
+ *
+ *   1. Explicit operator override (the feature's own env var):
+ *        truthy token -> ON
+ *        falsy token  -> OFF
+ *        malformed    -> fall through to (2), with the reason reported
+ *   2. Profile default:
+ *        dogfood -> the feature's dogfood default
+ *        stable  -> the feature's stable default
+ *
+ * The `dogfoodOnly` confinement is applied to the PROFILE DEFAULT: a
+ * dogfood-confined feature is OFF in the stable profile whatever its stable
+ * default says. An operator override is still honoured in either profile,
+ * because the override is an explicit operator act, not a profile default.
+ */
+export function resolveDogfoodFeatureState(
+	definition: DogfoodFeatureDefinition,
+	env: NodeJS.ProcessEnv,
+	profile: FeatureProfile,
+): ResolvedDogfoodFeatureState {
+	const raw = definition.overrideEnvVar === null ? undefined : env[definition.overrideEnvVar]
+	const parsed = parseDogfoodFeatureOverride(raw)
+	if (parsed.override !== undefined) {
+		return {
+			id: definition.id,
+			label: definition.label,
+			classification: definition.classification,
+			behaviour: definition.behaviour,
+			authorityImpact: definition.authorityImpact,
+			enabled: parsed.override,
+			source: parsed.override ? "ENV_OVERRIDE_ON" : "ENV_OVERRIDE_OFF",
+			profile,
+			overrideEnvVar: definition.overrideEnvVar,
+			malformedOverrideReason: null,
+			dogfoodOnly: definition.dogfoodOnly,
+		}
+	}
+	// The profile default.
+	const profileDefault =
+		profile === "dogfood" ? definition.dogfoodDefault : definition.dogfoodOnly ? false : definition.stableDefault
+	return {
+		id: definition.id,
+		label: definition.label,
+		classification: definition.classification,
+		behaviour: definition.behaviour,
+		authorityImpact: definition.authorityImpact,
+		enabled: profileDefault,
+		source: "PROFILE_DEFAULT",
+		profile,
+		overrideEnvVar: definition.overrideEnvVar,
+		malformedOverrideReason: parsed.malformedReason,
+		dogfoodOnly: definition.dogfoodOnly,
+	}
+}
+
+/**
+ * Resolve EVERY registered feature's effective state.
+ *
+ * The result is a MAP keyed by the feature identity, so a consumer reads
+ * `states.get("hep-compaction-shadow")` rather than depending on the
+ * registry's declaration order.
+ */
+export function resolveDogfoodFeatureStates(
+	env: NodeJS.ProcessEnv = process.env,
+	profile: FeatureProfile = toFeatureProfile(resolveClineMmRuntimeProfile(env)),
+): ReadonlyMap<DogfoodFeatureId, ResolvedDogfoodFeatureState> {
+	const states = new Map<DogfoodFeatureId, ResolvedDogfoodFeatureState>()
+	for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+		states.set(definition.id, resolveDogfoodFeatureState(definition, env, profile))
+	}
+	return states
+}
+
+/**
+ * Resolve ONE feature's effective ENABLED bit.
+ *
+ * This is the function production activation paths call. It is the ONLY
+ * place a feature's activation decision is read from the registry.
+ */
+export function isDogfoodFeatureEnabled(
+	id: DogfoodFeatureId,
+	env: NodeJS.ProcessEnv = process.env,
+	profile: FeatureProfile = toFeatureProfile(resolveClineMmRuntimeProfile(env)),
+): boolean {
+	const definition = REGISTRY_BY_ID.get(id)
+	if (definition === undefined) {
+		// An UNREGISTERED feature is OFF: fail closed. A selector that is
+		// not in the registry cannot be activated by a profile default.
+		return false
+	}
+	return resolveDogfoodFeatureState(definition, env, profile).enabled
+}
+
+/**
+ * The feature identities whose dogfood default is ON.
+ *
+ * This is the authoritative list of features that an ordinary dogfood
+ * launch activates WITHOUT any individual environment variable.
+ */
+export function listDogfoodDefaultOnFeatureIds(): readonly DogfoodFeatureId[] {
+	return DOGFOOD_FEATURE_REGISTRY.filter(
+		(definition) => definition.classification === "DOGFOOD_DEFAULT_ON" && definition.dogfoodDefault,
+	).map((definition) => definition.id)
+}
