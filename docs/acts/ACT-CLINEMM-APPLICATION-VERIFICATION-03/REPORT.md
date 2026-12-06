@@ -374,12 +374,50 @@ product requirement establishes one.
 
 ## 13. Publication and canonical ledger state
 
-- **Local publication:** the implementation and this report are committed on `main` at
-  `78bd57b6a781b64a57626e61dd14cc24383cef8f`. No force-push was used and no qualified
-  historical commit was rebased. The protected stash and preservation branches were left
-  untouched.
+- **Local publication (APPVERIF-03 bounded C1 correction):** the correction is committed on
+  `main` at `fd3dac7fd6f3dd3410cb55407ffd8284db7072ba`. No force-push was used and no
+  qualified historical commit was rebased. The protected stash and preservation branches were
+  left untouched.
+- **Historical reports and evidence are PRESERVED.** The predecessor's report claims and its
+  evidence records (`AV3-NOTIFICATION-CONTINUATION-REPORT`,
+  `AV3-NOTIFICATION-CONTINUATION-WITNESSES`) were **not** deleted or rewritten; the
+  corrected report supersedes them in place and the corrected successor evidence is
+  registered alongside them.
 - **Remote publication:** not attempted by this ACT — no remote credential was exercised. Local
   qualification and remote publication are reported as separate facts.
-- **Canonical Leamas disposition:** the ledger validates (`leamas ledger validate` → PASSED).
-  The successor evidence for this ACT is registered through the canonical `leamas` CLI against
-  the existing ACT item; no new ledger was created and the legacy board was not touched.
+- **Canonical Leamas disposition:** the ledger validates (`leamas ledger validate` → PASSED,
+  exit 0). The successor evidence for this correction is registered through the canonical
+  `leamas` CLI against the existing ACT item
+  (`EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01`); no new ledger
+  was created and the legacy board was not touched. The registered successor evidence is:
+
+  | Evidence id | Class | Artifact |
+  |---|---|---|
+  | `AV3-NOTIFICATION-DELIVERY-REPORT` | `live_qualification` | this report |
+  | `AV3-NOTIFICATION-DELIVERY-WITNESSES` | `structural` | the committed witness file (19 witnesses) |
+  | `AV3-NOTIFICATION-DELIVERY-EXECUTED-RECORD` | `live_qualification` | the executed N1 positive record |
+  | `AV3-NOTIFICATION-DELIVERY-CONTROL-RECORD` | `live_qualification` | the executed N2 control record |
+  | `AV3-NOTIFICATION-DELIVERY-MANIFEST` | `live_qualification` | the capture manifest (hashes, byte sizes, subject identity) |
+  | `AV3-NOTIFICATION-DELIVERY-DURABLE-SNAPSHOT` | `live_qualification` | the durable TWL snapshot |
+  | `AV3-NOTIFICATION-DELIVERY-ARTIFACT` | `live_qualification` | the command's artifact bytes |
+  | `AV3-NOTIFICATION-DELIVERY-EXPECTATIONS` | `live_qualification` | the independent expectations |
+
+  The witness file is registered as `structural` deliberately: **a test source file is
+  STRUCTURAL evidence, not an execution receipt.** The execution receipts are the captured
+  artefacts registered as `live_qualification`.
+
+## 14. Terminal disposition
+
+**`APPLICATION_VERIFICATION_NOTIFICATION_DELIVERY_QUALIFIED`**
+
+The qualified scope is: the REAL background-job execution, the REAL notification admission by
+the production authority, the coordinator's REAL execution-ownership witnesses, and the REAL
+notification DELIVERY into the already-running `AgentRuntime`, followed by the real terminal
+outcome consumption, the real TWL settlement and the real durable completion.
+
+The full autonomous application-continuation qualification is **NOT** claimed.
+
+**The remaining reopen condition for full notification-continuation qualification is:**
+exercise the production host's background-wait lifecycle, return the RUNNING result normally,
+and observe autonomous continuation through the real host wake transport without a test-owned
+park or wake queue.

@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P1",
   "evidence_quality": "verified",
-  "revision": 3,
+  "revision": 11,
   "workstream": "runtime-task-progression",
   "source_fingerprint": "7a028ee71b8ce80c15562303d23f78119b95d5aedebc4efa9ec41efbc1317843",
   "evidence": [
@@ -20,6 +20,46 @@
     },
     {
       "evidence_id": "AV3-NOTIFICATION-CONTINUATION-WITNESSES",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-REPORT",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-WITNESSES",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-EXECUTED-RECORD",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-CONTROL-RECORD",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-MANIFEST",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-DURABLE-SNAPSHOT",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-ARTIFACT",
+      "quality": "verified",
+      "class": "live_qualification"
+    },
+    {
+      "evidence_id": "AV3-NOTIFICATION-DELIVERY-EXPECTATIONS",
       "quality": "verified",
       "class": "live_qualification"
     }

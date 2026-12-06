@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-DELIVERY-REPORT",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 corrected terminal report — notification DELIVERY qualified (bounded C1 correction)",
+  "relative_path": "docs/acts/ACT-CLINEMM-APPLICATION-VERIFICATION-03/REPORT.md",
+  "sha256": "6dec84498ebd73c8c1fc36278c63355af301cdaa9dbf329684f49eb277bb36a0",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 25772,
+  "source_head": "fd3dac7fd6f3dd3410cb55407ffd8284db7072ba",
+  "verified": true
+}

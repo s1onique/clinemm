@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-DELIVERY-EXPECTATIONS",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 independent expectations for the positive notification record (derived from the invocation identity and the authoritative build identity, not from the record)",
+  "relative_path": ".factory/evidence/av3-notification-delivery/n1-positive/expectations.json",
+  "sha256": "e345f6fa46bb71f22a7908a25f44e045e2f9efcfc3848dfd60ec314b5ed0d2db",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 1201,
+  "source_head": "fd3dac7fd6f3dd3410cb55407ffd8284db7072ba",
+  "verified": true
+}

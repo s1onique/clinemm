@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-DELIVERY-DURABLE-SNAPSHOT",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 durable TWL snapshot from the real positive journey",
+  "relative_path": ".factory/evidence/av3-notification-delivery/n1-positive/durable-twl-snapshot.json",
+  "sha256": "c359abdb6f1de0fc84d111a56251c9344ed873fde37389de5ba32f3ba4241379",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 3646,
+  "source_head": "fd3dac7fd6f3dd3410cb55407ffd8284db7072ba",
+  "verified": true
+}

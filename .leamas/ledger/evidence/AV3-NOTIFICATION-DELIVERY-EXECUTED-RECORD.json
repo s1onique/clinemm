@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-DELIVERY-EXECUTED-RECORD",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 executed positive notification record (N1) — real execution receipt",
+  "relative_path": ".factory/evidence/av3-notification-delivery/n1-positive/evidence.json",
+  "sha256": "08a592dd1454907e4570b8aea5582093df84fbbd291a9e82372aa92b8c056fa1",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 5392,
+  "source_head": "fd3dac7fd6f3dd3410cb55407ffd8284db7072ba",
+  "verified": true
+}

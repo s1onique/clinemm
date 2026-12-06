@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "AV3-NOTIFICATION-DELIVERY-MANIFEST",
+  "kind": "file",
+  "title": "ACT-CLINEMM-APPLICATION-VERIFICATION-03 captured-evidence manifest — sha256 and byte size of every preserved artifact plus the committed subject/build identity",
+  "relative_path": ".factory/evidence/av3-notification-delivery/capture-manifest.json",
+  "sha256": "7ddf5149d444d93689dc4a90fb64da981227bcc9c3d407f72b6128d23a31194b",
+  "item_id": "EPIC-CLINEMM-RUNTIME-TASK-PROGRESSION/RUNTIME-TASK-PROGRESSION-RECON01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "live_qualification",
+  "byte_size": 2531,
+  "source_head": "fd3dac7fd6f3dd3410cb55407ffd8284db7072ba",
+  "verified": true
+}
