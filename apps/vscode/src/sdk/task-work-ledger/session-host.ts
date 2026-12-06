@@ -1237,6 +1237,94 @@ function isTerminallyCompleted(binding: TaskWorkLedgerSessionBinding): boolean {
 	return status.kind === "terminal" && status.disposition === "completed"
 }
 
+/*
+ * ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — THE OUTSTANDING
+ * TERMINAL OBSERVATION PROVIDER.
+ *
+ * THE DEFECT THIS REPAIRS
+ * ----------------------
+ * `isTerminallyCompleted` short-circuits `taskWorkLedgerCompletionHold` to
+ * `undefined` (L1277). A terminal ledger therefore RELEASES the completion
+ * hold and stops re-prompting the model — WITHOUT consulting the runtime's
+ * OWN, independently authorized obligation to drain the terminal facts of
+ * background jobs the model has not yet observed.
+ *
+ * The two are INDEPENDENT authorities:
+ *
+ *   - the ledger's terminal disposition says "the ENGINEERING work is done";
+ *   - the held terminal observations say "the AGENT has not yet SEEN what
+ *     those background jobs actually produced".
+ *
+ * Releasing the completion hold on the first while the second is outstanding
+ * ends the run with the terminal fact stranded: the model never observes it,
+ * and the observation-capacity slot leaks. That is the completion-liveness
+ * failure this ACT reproduces (TCD01-01).
+ *
+ * THE SEAM
+ * --------
+ * The provider is HOST-REGISTERED, exactly like the existing ledger binding
+ * registry: the task-work-ledger module owns NO new authority. It only ASKS
+ * the host which observations are outstanding for the owner triple. The host
+ * answers from its EXISTING runtime-owned authority — the same
+ * `BackgroundNotifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner` /
+ * `unconsumedTerminalCountForOwner` providers the deferred-completion barrier
+ * already consults (`sdk-session-event-coordinator.ts:2898-2933`).
+ *
+ * This is deliberately a PROVIDER, not a drain: the TWL module never consumes
+ * an observation, never manufactures one, and never clears one. The
+ * consumption authority remains `BackgroundNotifyCoordinator`'s Path C drain
+ * (`consumeNonNotifyTerminalObservation`), reached through the real
+ * `command_status` tool. The ledger module only refuses to release the hold
+ * while the host still owes a consumption it has not been given the chance to
+ * perform.
+ *
+ * AN UNREGISTERED PROVIDER IS NOT AN ESTABLISHED OBLIGATION
+ * ----------------------------------------------------------
+ * When no provider is registered (TWL attached in a test, a host that does
+ * not wire the coordinator, or a disposed binding), the answer is "nothing
+ * known is outstanding" and the incumbent terminal short-circuit is preserved
+ * byte-for-byte. The repair can therefore only ever HOLD a completion that
+ * the host itself reports is owed — it can never invent a hold.
+ */
+type OutstandingTerminalObservationProvider = (sessionId: string) => readonly string[]
+
+let outstandingTerminalObservationProvider: OutstandingTerminalObservationProvider | undefined
+
+/**
+ * Register the host's outstanding-terminal-observation provider.
+ *
+ * The HOST owns this authority (the `BackgroundNotifyCoordinator`); this
+ * module only consults it. Registering `undefined` removes the provider and
+ * restores the incumbent terminal short-circuit.
+ */
+export function setOutstandingTerminalObservationProvider(provider: OutstandingTerminalObservationProvider | undefined): void {
+	outstandingTerminalObservationProvider = provider
+}
+
+/**
+ * The owned terminal observations the host still owes the model a chance to
+ * observe, or an empty list when nothing is known to be outstanding.
+ *
+ * The provider is asked with the SESSION identity only. The owner triple's
+ * task id is the RUNTIME's task identity, which the ledger module does not
+ * know (the ledger binds `taskId: sessionId`); the host-registered provider
+ * resolves it from the notification authority, which owns it.
+ *
+ * A provider failure is NOT an established obligation: it answers empty, so
+ * the incumbent semantics survive an unreadable host state.
+ */
+function ownedOutstandingTerminalObservations(sessionId: string): readonly string[] {
+	const provider = outstandingTerminalObservationProvider
+	if (!provider) return []
+	try {
+		const jobIds = provider(sessionId)
+		return Array.isArray(jobIds) ? jobIds.filter((jobId) => typeof jobId === "string" && jobId.length > 0) : []
+	} catch (error) {
+		Logger.warn("[TWL] outstanding terminal observation provider failed:", error)
+		return []
+	}
+}
+
 /**
  * Evaluate the ledger's completion authority for a session.
  *
@@ -1274,7 +1362,46 @@ export async function taskWorkLedgerCompletionHold(sessionId: string | undefined
 		}
 		return undefined
 	}
-	if (isTerminallyCompleted(binding)) return undefined
+	// ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — THE TERMINAL LEDGER
+	// DOES NOT RELEASE A COMPLETION THE HOST STILL OWES A CONSUMPTION FOR.
+	//
+	// A terminal ledger says the ENGINEERING work is done. It does NOT say
+	// the AGENT has observed the terminal facts of the background jobs it
+	// launched. Those are independent authorities, and the release of the
+	// completion hold must respect BOTH.
+	//
+	// Before the repair this short-circuit returned `undefined`
+	// unconditionally, so a terminal ledger could release the hold while the
+	// host still owed the model a bounded chance to observe an outstanding
+	// terminal job. The run then ended with the terminal fact stranded and
+	// the observation-capacity slot leaked (the connected RED, TCD01-01).
+	//
+	// The repair HOLDS the completion while the HOST reports an outstanding
+	// owned terminal observation. It does NOT consume, manufacture or clear
+	// anything; the consumption authority remains the real `command_status`
+	// Path C drain, and the bounded delivery of the model's chance to observe
+	// remains the existing `settleRequiredResultConsumption` continuation.
+	//
+	// The terminal ledger itself is IMMUTABLE: this reads its durable status
+	// and never writes to it. A ledger that is terminal and has NOTHING
+	// outstanding releases the hold exactly as before.
+	// The provider is asked with the RUNTIME's owner identity, not the
+	// ledger's internal task id: the ledger binds `taskId: sessionId`
+	// (the identity-boundary attachment seam), while the notification
+	// authority's owner triple carries the runtime's task id. The HOST owns
+	// that identity and the host-registered provider resolves it, so the
+	// ledger module never has to know it.
+	if (isTerminallyCompleted(binding)) {
+		const outstanding = ownedOutstandingTerminalObservations(sessionId)
+		if (outstanding.length > 0) {
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but ${outstanding.length} background ` +
+					`terminal result(s) have not been observed yet (jobs=${outstanding.join(",")}). ` +
+					"Observe them with command_status before claiming completion.",
+			)
+		}
+		return undefined
+	}
 
 	let outcome: TWLOpOutcome
 	try {

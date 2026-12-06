@@ -549,6 +549,15 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/host/local-runtime-host`
 			// deep-relative alias.
 			"src/sdk/__tests__/observation-capability-runtime-registry-discriminator01.ocrrd01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 / TCD01: the connected
+			// RED witness for the terminal-ledger completion drain. Drives the
+			// REAL BackgroundNotifyCoordinator + the REAL compiled Elm
+			// task-work-ledger kernel through the REAL
+			// `taskWorkLedgerCompletionHold` production gate, and asserts the
+			// terminal-ledger / held-observation coexistence. Runs under this
+			// bridge config because it resolves the Elm kernel artifact and
+			// the production TWL attachment seam.
+			"src/sdk/__tests__/terminal-completion-drain01.tcd01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-P0-OCRRD01-PENDING-PROMPT-LIFECYCLE-DISCRIMINATOR01:
 			// Real `LocalRuntimeHost` + real `PendingPromptsController`
 			// + real `BackgroundNotifyCoordinator` + real

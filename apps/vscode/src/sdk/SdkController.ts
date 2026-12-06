@@ -260,7 +260,7 @@ import {
 } from "./task-state-shadow-host-wiring"
 import type { ArbiterSnapshot } from "./task-state-shadow-recorder"
 import { TaskTelemetryTracker } from "./task-telemetry-tracker"
-import { taskWorkLedgerProgressForSession } from "./task-work-ledger/session-host"
+import { setOutstandingTerminalObservationProvider, taskWorkLedgerProgressForSession } from "./task-work-ledger/session-host"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { emitV2Capture, resolveCapturePathForProfileEffective } from "./v2-capture"
@@ -1917,6 +1917,34 @@ export class Controller {
 					)
 				})
 			},
+		})
+		// ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — REGISTER THE
+		// OUTSTANDING-TERMINAL-OBSERVATION PROVIDER.
+		//
+		// The task-work-ledger module owns NO new authority: it only ASKS the
+		// host which owned terminal observations are still outstanding, and
+		// refuses to release a completion hold while the host reports any.
+		//
+		// The answer comes from the EXISTING runtime-owned authority — the same
+		// `BackgroundNotifyCoordinator` providers the deferred-completion
+		// barrier already consults
+		// (`sdk-session-event-coordinator.ts:2898-2933`). Registering it here
+		// (rather than importing the coordinator into the ledger module) keeps
+		// the dependency direction one-way and leaves the ledger module
+		// agnostic of the notification authority.
+		//
+		// The provider is OWNER-SCOPED: it answers for the exact
+		// `(sessionId, taskId)` triple the ledger is bound to, so a foreign
+		// owner's held observations can never hold THIS session's completion.
+		setOutstandingTerminalObservationProvider((sessionId) => {
+			const coordinator = this.backgroundNotifyCoordinator
+			if (!coordinator) return []
+			// The RUNTIME's owner triple is resolved HERE, by the host that owns
+			// it: the ledger binds `taskId: sessionId`, so the ledger module
+			// cannot supply the notification authority's task identity.
+			const active = this.sessions?.getActiveSession()
+			if (!active || active.sessionId !== sessionId) return []
+			return coordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, this.task?.taskId)
 		})
 		// ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01: debug-only hook
 		// for the live-ext-host qualification harness. Mirrors the
