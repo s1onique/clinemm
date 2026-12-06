@@ -91,12 +91,47 @@ witness passes 3/3, and the pre-existing owner witness
   grants the operator's newly declared ceiling to a fresh in-process envelope;
   cross-process counter persistence remains out of scope and must NOT be
   inferred from this hotfix.
-- **Marker write failures are non-fatal** (logged + reported as a handled
-  telemetry warning): a task whose marker could not be written remains in the
-  conservative pre-hotfix posture for that restart, and is never granted extra
-  authority.
+- **Marker write failures now FAIL CLOSED** (see the persistence-boundary
+  correction below): a budgeted task whose marker could not be durably written
+  has its admission revoked with `RESOURCE_ACCOUNTING_UNAVAILABLE` until the
+  marker is recorded or an operator explicitly re-authorizes. It is never
+  granted extra authority and never silently resumes unbounded.
+- **Unreadable authorization metadata is distinguished from an authoritative
+  absent marker**: an absent, READABLE marker means "never budgeted" (DEFAULT
+  OFF); metadata that could not be read at all cannot prove the task was never
+  budgeted and therefore also fails closed.
 - **SDK-internal transport retries, external shell inference, estimated cost,
   nested/subagent inference** remain outside this authority (unchanged from
   CORRECTION-01).
 - **Submission-observer ordering**: DEFERRED — no existing witness allowed a
   bounded, local correction within this P0.
+
+## PERSISTENCE-BOUNDARY CORRECTION (subject `40787a62f`)
+
+**Subject defect (P0):** the resource-budget marker became load-bearing restart
+authority, but its write failure was caught and execution continued, so a
+budgeted task could consume inference without recording prior budgeting and then
+resume UNBOUNDED after a restart without limits.
+
+**Repaired behaviour (smallest correction through existing failure authority):**
+
+1. `ResourceAdmissionEnvelope.markAccountingUnavailable()` reuses the EXISTING
+   `RESOURCE_ACCOUNTING_UNAVAILABLE` denial authority to revoke admission — no
+   new persistence subsystem, no quota change, no UI.
+2. The marker-write `catch` in `local-runtime-host.ts` no longer merely logs: it
+   revokes the live envelope's admission, so budgeted inference cannot dispatch
+   until the marker is persisted or an operator explicitly re-authorizes.
+3. `authorizationMetadataUnavailable` is threaded through
+   `TaskResourceBudgetAuthority.acquire()` to distinguish an AUTHORITATIVE
+   ABSENT marker (readable and absent ⇒ DEFAULT OFF) from UNAVAILABLE metadata
+   (exists but unreadable ⇒ fail closed).
+
+**Witness (extended, zero provider calls):** T1–T3 conserved; T4 injects ONE
+marker-persistence failure and asserts zero dispatch until explicit
+reauthorization, then bounded dispatch; T5 makes read-back metadata unavailable
+and asserts fail-closed, distinct from T2's authoritative-absent DEFAULT OFF.
+
+**RED (observed):** reverting only the production correction and keeping the new
+tests, T4 fails at `expected false to be true` (admission not revoked) and T5
+fails at `expected undefined to be defined` (unreadable metadata treated as
+DEFAULT OFF). **GREEN (observed):** with the correction the file passes 5/5.

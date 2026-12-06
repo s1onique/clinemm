@@ -741,10 +741,12 @@ export class LocalRuntimeHost implements RuntimeHost {
 		limits: AgentConfig["resourceLimits"],
 		restored: boolean,
 		previouslyBudgeted: boolean,
+		authorizationMetadataUnavailable: boolean,
 	): ResourceAdmissionEnvelope | undefined {
 		return this.taskResourceBudgets.acquire(sessionId, limits, {
 			restored,
 			previouslyBudgeted,
+			authorizationMetadataUnavailable,
 		});
 	}
 
@@ -1572,18 +1574,35 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// durable marker in the task's existing session manifest metadata is
 		// the authoritative distinction, so a budgeted task resumed with no
 		// operator limits fails closed instead of silently becoming unbounded.
-		const persistedManifestMetadata =
-			resumedArtifacts?.manifest.metadata ??
-			(existsSync(manifestPath)
-				? (
-						await this.invokeOptionalValue<SessionManifest>(
-							"readSessionManifest",
-							sessionId,
-						)
-					)?.metadata
-				: undefined);
+		// HCE-02 PERSISTENCE-BOUNDARY CORRECTION: an ABSENT marker is only an
+		// authoritative "never budgeted" signal when the persisted metadata was
+		// actually READABLE. If a manifest file exists but cannot be read, we
+		// cannot prove the task was never budgeted, so that case carries an
+		// explicit "unavailable" bit instead of collapsing into `undefined`
+		// (which would silently mean DEFAULT OFF / unbounded).
+		let persistedManifestMetadata: Record<string, unknown> | undefined;
+		let authorizationMetadataUnavailable = false;
+		if (resumedArtifacts) {
+			persistedManifestMetadata = resumedArtifacts.manifest.metadata as
+				| Record<string, unknown>
+				| undefined;
+		} else if (existsSync(manifestPath)) {
+			const readManifest = await this.invokeOptionalValue<SessionManifest>(
+				"readSessionManifest",
+				sessionId,
+			);
+			if (readManifest) {
+				persistedManifestMetadata = readManifest.metadata as
+					| Record<string, unknown>
+					| undefined;
+			} else {
+				// The manifest file exists but could not be read/parsed. This is
+				// NOT the same as an authoritative absent marker.
+				authorizationMetadataUnavailable = true;
+			}
+		}
 		const previouslyBudgetedTask = wasTaskPreviouslyBudgeted(
-			persistedManifestMetadata as Record<string, unknown> | undefined,
+			persistedManifestMetadata,
 		);
 		const restoredTaskAccounting =
 			!this.taskResourceBudgets.peek(sessionId) &&
@@ -1595,6 +1614,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 			configWithProvider.resourceLimits,
 			restoredTaskAccounting,
 			previouslyBudgetedTask,
+			authorizationMetadataUnavailable,
 		);
 		const agentConfig = {
 			distinctId: this.distinctId,
@@ -2011,14 +2031,26 @@ export class LocalRuntimeHost implements RuntimeHost {
 						: markTaskAsBudgeted(current ?? {}),
 				);
 			} catch (error) {
+				// HCE-02 PERSISTENCE-BOUNDARY CORRECTION: the marker is now
+				// load-bearing restart authority. A budgeted task whose marker
+				// cannot be persisted would silently resume UNBOUNDED after a
+				// restart, so a write failure must FAIL CLOSED — it is not a
+				// recoverable warning. We revoke this envelope's admission
+				// authority through the EXISTING accounting-unavailable denial
+				// so no inference dispatches until the marker is persisted or
+				// an operator explicitly re-authorizes. Do not merely log and
+				// continue.
+				resourceBudget.markAccountingUnavailable(
+					"task resource-budget authorization marker could not be persisted; inference is denied until the marker is recorded or an operator explicitly re-authorizes",
+				);
 				active.config.logger?.error?.(
-					"Failed to persist task resource-budget marker",
+					"Failed to persist task resource-budget marker; admission revoked",
 					{ sessionId, error },
 				);
 				captureSdkError(active.config.telemetry, {
 					component: "core",
 					operation: "session.persist_resource_budget_marker",
-					severity: "warn",
+					severity: "error",
 					handled: true,
 					error,
 					context: {

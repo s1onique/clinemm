@@ -87,7 +87,12 @@ describe("HCE-02 restart authority (real host) — a budgeted task never resumes
 		rmSync(isolatedHomeDir, { recursive: true, force: true });
 	});
 
-	function makeHost(captured: AgentConfig[]) {
+	function makeHost(
+		captured: AgentConfig[],
+		sessionService: FileSessionService = new FileSessionService(
+			join(isolatedHomeDir, "sessions"),
+		),
+	) {
 		const runtimeBuilder = {
 			build: vi.fn().mockReturnValue({
 				tools: [],
@@ -96,7 +101,7 @@ describe("HCE-02 restart authority (real host) — a budgeted task never resumes
 		};
 		return new LocalRuntimeHost({
 			distinctId: "hce02-restart-test",
-			sessionService: new FileSessionService(join(isolatedHomeDir, "sessions")),
+			sessionService,
 			runtimeBuilder: runtimeBuilder as never,
 			createAgent: ((config: AgentConfig) => {
 				captured.push(config);
@@ -292,6 +297,125 @@ describe("HCE-02 restart authority (real host) — a budgeted task never resumes
 			const freshRuntime = await buildRealRuntime(fresh);
 			await freshRuntime.runtime.run("go");
 			expect(freshRuntime.requests).toHaveLength(2);
+		} finally {
+			await host2.dispose();
+		}
+	});
+
+	it("T4 — an unpersistable authorization marker revokes admission: budgeted inference cannot dispatch until the marker is recorded", async () => {
+		// Inject ONE marker-persistence failure: the durable marker write goes
+		// through `updateSession`; make exactly the metadata write that carries
+		// the marker key throw, leaving everything else intact.
+		class MarkerWriteFailingSessionService extends FileSessionService {
+			override async updateSession(input: {
+				sessionId: string;
+				prompt?: string | null;
+				metadata?: Record<string, unknown> | null;
+				title?: string | null;
+			}): Promise<{ updated: boolean; metadata?: Record<string, unknown> | null }> {
+				if (
+					input.metadata &&
+					(input.metadata as Record<string, unknown>)[
+						TASK_RESOURCE_BUDGETED_METADATA_KEY
+					] === "enabled"
+				) {
+					throw new Error("injected marker persistence failure");
+				}
+				return super.updateSession(input);
+			}
+		}
+
+		const captured: AgentConfig[] = [];
+		const host = makeHost(
+			captured,
+			new MarkerWriteFailingSessionService(join(isolatedHomeDir, "sessions")),
+		);
+		try {
+			// A budgeted task starts. The marker write is injected to fail.
+			await host.startSession({
+				config: sessionConfig("task-marker-fail", { maxLogicalRequests: 2 }),
+			});
+			const budgeted = captured[0] as AgentConfig;
+			expect(budgeted.resourceBudget).toBeDefined();
+
+			// The marker was NOT recorded (the write was injected to fail).
+			expect(readManifestMetadata("task-marker-fail")).not.toMatchObject({
+				[TASK_RESOURCE_BUDGETED_METADATA_KEY]: "enabled",
+			});
+
+			// FAIL CLOSED: admission is revoked, so budgeted inference cannot
+			// dispatch even though this process still holds the envelope.
+			expect(
+				(budgeted.resourceBudget as { requiresOperatorAuthorization?: boolean })
+					.requiresOperatorAuthorization,
+			).toBe(true);
+
+			const blocked = await buildRealRuntime(budgeted);
+			const blockedResult = await blocked.runtime.run("go");
+			expect(blocked.requests).toHaveLength(0);
+			expect(blockedResult.status).toBe("failed");
+
+			// Explicit operator reauthorization restores bounded inference.
+			(
+				budgeted.resourceBudget as unknown as {
+					authorizeAfterRestartAccountingLoss: (l: {
+						maxLogicalRequests: number;
+					}) => void;
+				}
+			).authorizeAfterRestartAccountingLoss({ maxLogicalRequests: 1 });
+			const reauthorized = await buildRealRuntime(budgeted);
+			await reauthorized.runtime.run("go");
+			expect(reauthorized.requests).toHaveLength(1);
+		} finally {
+			await host.dispose();
+		}
+	});
+
+	it("T5 — unreadable authorization metadata fails closed, distinct from an authoritative absent marker", async () => {
+		// Seed a real, budgeted session on disk: the manifest exists but its
+		// metadata cannot be read back by the restarted host (corrupt /
+		// transiently unreadable). That is NOT the same as an authoritative
+		// absent marker (T2), so it must fail closed rather than run unbounded.
+		const capturedFirst: AgentConfig[] = [];
+		const host1 = makeHost(capturedFirst);
+		await host1.startSession({
+			config: sessionConfig("task-unreadable", { maxLogicalRequests: 2 }),
+		});
+		expect(readManifestMetadata("task-unreadable")).toMatchObject({
+			[TASK_RESOURCE_BUDGETED_METADATA_KEY]: "enabled",
+		});
+		await host1.dispose();
+
+		class UnreadableManifestSessionService extends FileSessionService {
+			override readSessionManifest(): undefined {
+				// The file exists, but the authorization metadata cannot be read.
+				return undefined;
+			}
+		}
+
+		const capturedRestart: AgentConfig[] = [];
+		const host2 = makeHost(
+			capturedRestart,
+			new UnreadableManifestSessionService(join(isolatedHomeDir, "sessions")),
+		);
+		try {
+			await host2.startSession({
+				config: sessionConfig("task-unreadable"),
+				initialMessages: [
+					{ role: "user", content: [{ type: "text", text: "resume" }] },
+				] as never,
+			});
+			const resumed = capturedRestart[0] as AgentConfig;
+			// Fail closed: unavailable metadata cannot prove "never budgeted".
+			expect(resumed.resourceBudget).toBeDefined();
+			expect(
+				(resumed.resourceBudget as { requiresOperatorAuthorization?: boolean })
+					.requiresOperatorAuthorization,
+			).toBe(true);
+
+			const blocked = await buildRealRuntime(resumed);
+			await blocked.runtime.run("resume");
+			expect(blocked.requests).toHaveLength(0);
 		} finally {
 			await host2.dispose();
 		}

@@ -67,6 +67,18 @@ export interface TaskResourceBudgetAcquireOptions {
 	 * budgeted before the restart (see {@link wasTaskPreviouslyBudgeted}).
 	 */
 	previouslyBudgeted?: boolean;
+	/**
+	 * HCE-02 PERSISTENCE-BOUNDARY CORRECTION.
+	 *
+	 * True when authorization metadata COULD NOT BE READ at all (corrupt or
+	 * transiently unreadable manifest) even though the task existed before this
+	 * restart. This is deliberately distinct from an AUTHORITATIVE ABSENT marker
+	 * (`previouslyBudgeted === false` with `metadataReadable === true`): absent
+	 * marker means the task was never budgeted (DEFAULT OFF), whereas
+	 * unavailable metadata means we CANNOT PROVE it was never budgeted and must
+	 * therefore fail closed.
+	 */
+	authorizationMetadataUnavailable?: boolean;
 }
 
 export class TaskResourceBudgetAuthority {
@@ -90,10 +102,22 @@ export class TaskResourceBudgetAuthority {
 			// the restarted host no longer carries the operator's limits. The
 			// persisted marker is the only authority that distinguishes that
 			// case from a genuinely unbudgeted task (DEFAULT OFF below).
-			if (options.restored && options.previouslyBudgeted) {
+			//
+			// HCE-02 PERSISTENCE-BOUNDARY CORRECTION: an ABSENT marker is only
+			// trustworthy when the metadata was actually READABLE. If the
+			// authorization metadata could not be read at all, we cannot prove
+			// the task was never budgeted, so we must also fail closed. This
+			// preserves DEFAULT OFF for a genuinely new / authoritatively
+			// unbudgeted task (marker readable and absent).
+			if (
+				options.restored &&
+				(options.previouslyBudgeted || options.authorizationMetadataUnavailable)
+			) {
 				const envelope =
 					ResourceAdmissionEnvelope.requiringOperatorAuthorization(
-						"task was budgeted before this restart; accounting is unavailable and no resource limits were re-declared",
+						options.authorizationMetadataUnavailable && !options.previouslyBudgeted
+							? "task authorization metadata is unavailable after restart; accounting cannot be proven and no resource limits were re-declared"
+							: "task was budgeted before this restart; accounting is unavailable and no resource limits were re-declared",
 					);
 				this.budgets.set(taskId, envelope);
 				return envelope;

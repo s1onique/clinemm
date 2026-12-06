@@ -178,6 +178,22 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	}
 
 	/**
+	 * HCE-02 PERSISTENCE-BOUNDARY CORRECTION.
+	 *
+	 * Revoke admission authority for a task whose authorization could not be
+	 * DURABLY recorded (the restart-authority marker write failed). A budgeted
+	 * task that cannot record that it was budgeted would silently resume
+	 * unbounded after a restart, so it must not consume inference until the
+	 * marker is persisted or an operator explicitly re-authorizes. This reuses
+	 * the EXISTING `RESOURCE_ACCOUNTING_UNAVAILABLE` denial authority; it adds
+	 * no new subsystem and does not change any limit.
+	 */
+	markAccountingUnavailable(reason?: string): void {
+		this.accountingUnavailable = true;
+		if (reason) this.lastQuotaReason = reason;
+	}
+
+	/**
 	 * Record a provider-declared quota/credit/plan exhaustion as a standing
 	 * blocker. It is NOT auto-cleared: resolution requires an explicit operator
 	 * authorization (a new envelope / larger limit), never automatic polling.
