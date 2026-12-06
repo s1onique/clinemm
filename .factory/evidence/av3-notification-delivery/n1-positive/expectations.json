@@ -1,0 +1,31 @@
+{
+  "runId": "av3-n1-run",
+  "invocationId": "av3-n1",
+  "evidenceNamespace": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/av3-notification-delivery/n1-positive/inv-n1",
+  "sessionId": "av3-n1-session",
+  "taskId": "av3-n1-task",
+  "twlItemId": "av3-notification-artifact",
+  "artifactMarkers": [
+    "AV3-av3-n1-ENTRY",
+    "AV3-av3-n1-EXIT"
+  ],
+  "expectedTerminalState": "exited",
+  "expectedExitCode": 0,
+  "expectedVerdict": "verified",
+  "expectedItemState": "verified",
+  "foreignSessionIds": [
+    "av3-foreign-session"
+  ],
+  "evidenceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/av3-notification-delivery/n1-positive/inv-n1",
+  "foreignEvidenceNamespaces": [
+    "av3-other-invocation-namespace"
+  ],
+  "subject": {
+    "sourceHead": "742bede03f9a5470789227abd19e625cb633c237",
+    "extensionVersion": "4.1.26",
+    "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+    "sdkBuildSha256": "b134f081d2a915e77bf3e6a460a5526f7f27934109f6ea7fb7050cf1d72e0c32"
+  },
+  "expectedTerminalDisposition": "completed",
+  "expectedTerminalReason": "parent_completion_authorized"
+}

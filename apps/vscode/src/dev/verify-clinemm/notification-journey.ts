@@ -69,7 +69,8 @@ import {
 } from "@/sdk/task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "@/sdk/task-work-ledger/snapshot-store"
 import { isCanonicallyInsideRoot, sha256OfFile } from "./evidence"
-import { parseDurableSnapshot } from "./connected-journey"
+import { parseDurableSnapshot, verifyConnectedJourneyEvidence } from "./connected-journey"
+import type { ConnectedJourneyEvidence, ConnectedJourneyExpectations } from "./connected-journey"
 import { extensionVersion, repositoryHead, sdkBuildDigest, twlKernelDigest } from "./identity"
 
 /** The ledger item the notification journey establishes and verifies. */
@@ -766,11 +767,130 @@ const GATED_STEP_COUNT = 5
  * A successful process exit alone is NOT a certification, and a completed task
  * WITHOUT notification-driven causality is NOT a PASS for this scenario.
  *
- * ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W4): this verifier REUSES the
- * already-qualified primitives — `isCanonicallyInsideRoot` and `sha256OfFile`
- * from `./evidence`, and `parseDurableSnapshot` from `./connected-journey` —
- * instead of copying their implementations.
+ * ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W1): ONE VERIFICATION AUTHORITY.
+ *
+ * The shared predicates — invocation and subject identity, the required
+ * RUNNING observation, command and status tool-call correlation, the expected
+ * terminal outcome, artifact containment/digest/markers, the durable
+ * session/task identity, the durable item state and receipt, the durable
+ * terminal disposition and reason, the model-visible completion hold and
+ * cleanup — are NOT re-implemented here. They are COMPOSED by delegating to
+ * the already-qualified connected verifier, which remains their single
+ * authority. The predecessor's private copy of those predicates had silently
+ * dropped five of them, so a mutated record could certify.
+ *
+ * This verifier therefore adds ONLY the notification-specific assertions:
+ * the legitimate waiting state, the notification admission chain, the owner
+ * triple the notification was admitted under (session AND task), the
+ * continuation request/acceptance, and the wake prompt reaching the model.
  */
+/**
+ * ADAPT a notification-journey record into the connected-journey record shape,
+ * so the ALREADY-QUALIFIED connected verification predicates can be COMPOSED
+ * instead of copied.
+ *
+ * ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W1): "one verification authority".
+ *
+ * The notification journey and the connected journey observe THE SAME
+ * production facts through the SAME seams: the same command-job envelope, the
+ * same `command_status` correlation, the same TWL settlement and durable
+ * snapshot, the same subject identity and the same cleanup obligations. The
+ * qualified connected verifier already owns the predicates over those facts.
+ * Re-implementing them in the notification verifier produced a SECOND
+ * authority that had silently DROPPED five of them — the RUNNING envelope,
+ * the artifact containment/digest/markers, the durable session/task identity
+ * contract, the durable terminal disposition/reason, and the model-visible
+ * outstanding-work hold.
+ *
+ * This adapter therefore maps the notification record onto the connected
+ * record shape WITHOUT FABRICATING ANY OBSERVATION:
+ *
+ *   - every shared field is carried over verbatim;
+ *   - the two connected-only members the connected verifier does NOT read
+ *     (`application.completionHold`, `application.holdLedgerState`) are
+ *     supplied as `null`, because the notification record did not observe
+ *     them and inventing a value would be exactly the fabrication this
+ *     composition forbids;
+ *   - a MISSING application observation is projected as the honest
+ *     "not captured" shape, which the connected verifier reports as a MISSING
+ *     OBSERVABLE rather than as a satisfied predicate.
+ */
+export function adaptNotificationEvidenceToConnected(evidence: NotificationJourneyEvidence): ConnectedJourneyEvidence {
+	const application = evidence.application
+	return {
+		invocationId: evidence.invocationId,
+		evidenceNamespace: evidence.evidenceNamespace,
+		runId: evidence.runId,
+		sessionId: evidence.sessionId,
+		taskId: evidence.taskId,
+		toolCalls: evidence.toolCalls,
+		command: evidence.command,
+		twl: evidence.twl,
+		modelVisibleToolResults: evidence.modelVisibleToolResults,
+		subject: evidence.subject,
+		cleanup: evidence.cleanup,
+		application: application
+			? {
+					runtimeStatus: application.runtimeStatus,
+					finishReason: application.finishReason,
+					completionHeld: application.completionHeld,
+					completionHold: null,
+					completionAccepted: application.completionAccepted,
+					terminalDisposition: application.terminalDisposition,
+					terminalReason: application.terminalReason,
+					holdObservedAtModelBoundary: application.holdObservedAtModelBoundary,
+					holdMessageText: application.holdMessageText,
+					holdLedgerState: null,
+				}
+			: ({
+					runtimeStatus: "unknown",
+					finishReason: "unknown",
+					completionHeld: false,
+					completionHold: null,
+					completionAccepted: false,
+					terminalDisposition: null,
+					terminalReason: null,
+					holdObservedAtModelBoundary: false,
+					holdMessageText: null,
+					holdLedgerState: null,
+				} satisfies ConnectedJourneyEvidence["application"]),
+		timings: evidence.timings
+			? { driveMs: evidence.timings.driveMs, cleanupMs: evidence.timings.cleanupMs }
+			: undefined,
+	}
+}
+
+/**
+ * Project the notification expectations onto the connected expectations.
+ *
+ * The two expectation shapes carry the SAME independent criteria for every
+ * shared predicate, so the projection is a pure renaming — no criterion is
+ * invented, dropped or relaxed.
+ */
+export function adaptNotificationExpectationsToConnected(
+	expectations: NotificationJourneyExpectations,
+): ConnectedJourneyExpectations {
+	return {
+		runId: expectations.runId,
+		invocationId: expectations.invocationId,
+		evidenceNamespace: expectations.evidenceNamespace,
+		sessionId: expectations.sessionId,
+		taskId: expectations.taskId,
+		twlItemId: expectations.twlItemId,
+		artifactMarkers: expectations.artifactMarkers,
+		expectedTerminalState: expectations.expectedTerminalState,
+		expectedExitCode: expectations.expectedExitCode,
+		expectedVerdict: expectations.expectedVerdict,
+		expectedItemState: expectations.expectedItemState,
+		foreignSessionIds: expectations.foreignSessionIds,
+		evidenceRoot: expectations.evidenceRoot,
+		foreignEvidenceNamespaces: expectations.foreignEvidenceNamespaces,
+		subject: expectations.subject,
+		expectedTerminalDisposition: expectations.expectedTerminalDisposition,
+		expectedTerminalReason: expectations.expectedTerminalReason,
+	}
+}
+
 export function verifyNotificationJourneyEvidence(
 	evidence: NotificationJourneyEvidence | null | undefined,
 	expectations: NotificationJourneyExpectations,
@@ -785,55 +905,17 @@ export function verifyNotificationJourneyEvidence(
 		return { result: "FAIL", failures }
 	}
 
-	// --- INVOCATION / SESSION IDENTITY -------------------------------------
-	if (!evidence.invocationId) {
-		fail("MISSING_OBSERVABLE", "the invocation identity was not captured")
-	} else if (evidence.invocationId !== expectations.invocationId) {
-		fail(
-			"IDENTITY_MISMATCH",
-			`invocation id mismatch: captured ${evidence.invocationId}, expected ${expectations.invocationId}`,
-		)
-	}
-	if (!evidence.evidenceNamespace) {
-		fail("MISSING_OBSERVABLE", "the invocation evidence namespace was not captured")
-	} else if (resolve(evidence.evidenceNamespace) !== resolve(expectations.evidenceNamespace)) {
-		fail(
-			"IDENTITY_MISMATCH",
-			`evidence namespace mismatch: captured ${evidence.evidenceNamespace}, expected ${expectations.evidenceNamespace}`,
-		)
-	}
-	for (const foreignNamespace of expectations.foreignEvidenceNamespaces ?? []) {
-		if (resolve(evidence.evidenceNamespace ?? "") === resolve(foreignNamespace)) {
-			fail(
-				"IDENTITY_MISMATCH",
-				`the evidence namespace ${evidence.evidenceNamespace} is another invocation's namespace`,
-			)
-		}
-	}
-	if (expectations.evidenceRoot) {
-		if (!isCanonicallyInsideRoot(evidence.evidenceNamespace ?? "", expectations.evidenceRoot)) {
-			fail(
-				"IDENTITY_MISMATCH",
-				`the evidence namespace ${evidence.evidenceNamespace} is outside the caller's declared evidence root ${expectations.evidenceRoot}`,
-			)
-		}
-	}
-	if (evidence.runId !== expectations.runId) {
-		fail("IDENTITY_MISMATCH", `run id mismatch: captured ${evidence.runId}, expected ${expectations.runId}`)
-	}
-	if (evidence.sessionId !== expectations.sessionId) {
-		fail(
-			"IDENTITY_MISMATCH",
-			`session id mismatch: captured ${evidence.sessionId}, expected ${expectations.sessionId}`,
-		)
-	}
-	if (evidence.taskId !== expectations.taskId) {
-		fail("IDENTITY_MISMATCH", `task id mismatch: captured ${evidence.taskId}, expected ${expectations.taskId}`)
-	}
-	for (const foreign of expectations.foreignSessionIds) {
-		if (evidence.sessionId === foreign) {
-			fail("IDENTITY_MISMATCH", `the evidence belongs to foreign session ${foreign}`)
-		}
+	// --- THE SHARED PREDICATES (composed, not copied) ----------------------
+	//
+	// The connected verifier owns these predicates. Its failures are carried
+	// over verbatim — with their own codes — so the notification verifier has
+	// exactly ONE authority over them.
+	const shared = verifyConnectedJourneyEvidence(
+		adaptNotificationEvidenceToConnected(evidence),
+		adaptNotificationExpectationsToConnected(expectations),
+	)
+	for (const failure of shared.failures) {
+		failures.push({ code: failure.code, message: failure.message })
 	}
 
 	// --- THE LEGITIMATE WAITING STATE --------------------------------------
@@ -888,10 +970,21 @@ export function verifyNotificationJourneyEvidence(
 			)
 		}
 		// The notification was admitted under THIS task's owner triple.
+		//
+		// ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W1): the owner key is the
+		// PAIR (sessionId, taskId) — the production `ownerKey` carries no
+		// epoch field. Checking only the session half let a notification
+		// admitted under a FOREIGN TASK of the same session certify.
 		if (notification.ownerSessionId !== expectations.sessionId) {
 			fail(
 				"IDENTITY_MISMATCH",
 				`the notification was admitted under session ${notification.ownerSessionId}, expected ${expectations.sessionId}`,
+			)
+		}
+		if (notification.ownerTaskId !== expectations.taskId) {
+			fail(
+				"IDENTITY_MISMATCH",
+				`the notification was admitted under task ${notification.ownerTaskId}, expected ${expectations.taskId}`,
 			)
 		}
 		// A continuation was REQUESTED.
@@ -921,250 +1014,6 @@ export function verifyNotificationJourneyEvidence(
 				`the wake prompt does not name the job it is correlated with (${notification.jobId})`,
 			)
 		}
-	}
-
-	// --- THE MODEL-VISIBLE CONSUMPTION ------------------------------------
-	//
-	// The model must have RECEIVED the correlated terminal outcome. A tool
-	// executor returning proves the TOOL ran, not that the APPLICATION
-	// consumed the outcome — so the consumption is established at the
-	// runtime/model-request boundary.
-	const statusCall = evidence.toolCalls.find((call) => call.toolName === "command_status")
-	if (!statusCall) {
-		fail(
-			"MISSING_OBSERVABLE",
-			"the application never consumed the command's terminal outcome through the command_status tool",
-		)
-	} else {
-		if (evidence.command && statusCall.observedJobId !== evidence.command.jobId) {
-			fail(
-				"IDENTITY_MISMATCH",
-				`the terminal observation was taken about ${statusCall.observedJobId}, not about the command's job ${evidence.command.jobId}`,
-			)
-		}
-		if (!statusCall.terminalState) {
-			fail("MISSING_OBSERVABLE", "the terminal observation carries no terminal state")
-		} else if (evidence.command && statusCall.terminalState !== evidence.command.terminalState) {
-			fail(
-				"CONTRADICTION",
-				`the terminal observation settled as ${statusCall.terminalState}, but the recorded command outcome settled as ${evidence.command.terminalState}`,
-			)
-		}
-		if (statusCall.exitCode !== evidence.command?.exitCode) {
-			fail(
-				"CONTRADICTION",
-				`the terminal observation reported exit code ${statusCall.exitCode}, but the recorded command outcome reported ${evidence.command?.exitCode}`,
-			)
-		}
-		if (!evidence.modelVisibleToolResults.includes(statusCall.toolCallId)) {
-			fail(
-				"ASSERTION_FAILED",
-				"the terminal observation was never delivered to the model, so the application did not consume it",
-			)
-		}
-	}
-
-	// --- THE TWL SETTLEMENT -----------------------------------------------
-	if (!evidence.twl) {
-		fail("MISSING_OBSERVABLE", "the TWL verification outcome was not captured")
-	} else {
-		const { verdict, itemId, itemState, committedRevision, receiptCount, durable } = evidence.twl
-		if (itemId !== expectations.twlItemId) {
-			fail("IDENTITY_MISMATCH", `the TWL item id was ${itemId}, expected ${expectations.twlItemId}`)
-		}
-		if (receiptCount === 0) {
-			fail("MISSING_OBSERVABLE", "the host verifier produced no receipt for the obligation")
-		}
-		if (!verdict) {
-			fail("MISSING_OBSERVABLE", "the TWL verdict was not captured")
-		} else if (verdict !== expectations.expectedVerdict) {
-			fail("ASSERTION_FAILED", `the TWL verdict was ${verdict}, expected ${expectations.expectedVerdict}`)
-		}
-		if (!itemState) {
-			fail("MISSING_OBSERVABLE", "the TWL item state was not captured")
-		} else if (itemState !== expectations.expectedItemState) {
-			fail("CONTRADICTION", `the TWL item state was ${itemState}, expected ${expectations.expectedItemState}`)
-		}
-		if (committedRevision === null || committedRevision === undefined || committedRevision <= 0) {
-			fail("MISSING_OBSERVABLE", "the TWL committed revision was not captured")
-		}
-		if (!durable?.available) {
-			fail("MISSING_OBSERVABLE", "the durable TWL snapshot is not available")
-		} else {
-			if (durable.revision === null || durable.revision === undefined) {
-				fail("MISSING_OBSERVABLE", "the durable TWL revision was not captured")
-			} else if (committedRevision !== null && durable.revision !== committedRevision) {
-				fail(
-					"CONTRADICTION",
-					`the durable TWL revision (${durable.revision}) disagrees with the committed revision (${committedRevision})`,
-				)
-			}
-			if (!durable.itemState) {
-				fail("MISSING_OBSERVABLE", "the durable TWL item state was not captured")
-			} else if (durable.itemState !== expectations.expectedItemState) {
-				fail(
-					"CONTRADICTION",
-					`the durable TWL item state (${durable.itemState}) disagrees with the expected state (${expectations.expectedItemState})`,
-				)
-			}
-			if (!durable.snapshotPath) {
-				fail("MISSING_OBSERVABLE", "the durable TWL snapshot path was not captured")
-			} else if (!isCanonicallyInsideRoot(durable.snapshotPath, expectations.evidenceNamespace)) {
-				fail(
-					"IDENTITY_MISMATCH",
-					`the durable TWL snapshot ${durable.snapshotPath} is outside this invocation's evidence namespace`,
-				)
-			} else {
-				const actualDigest = sha256OfFile(durable.snapshotPath)
-				if (actualDigest === null) {
-					fail("CONTRADICTION", `the durable TWL snapshot does not exist at ${durable.snapshotPath}`)
-				} else if (durable.snapshotSha256 === null) {
-					fail("MISSING_OBSERVABLE", "the durable TWL snapshot digest was not captured")
-				} else if (actualDigest !== durable.snapshotSha256) {
-					fail("CONTRADICTION", "the durable TWL snapshot digest does not match the captured digest")
-				} else {
-					// INDEPENDENTLY PARSE the preserved durable snapshot. A digest
-					// proves the file is unchanged, never that its CONTENT
-					// agrees with the claim.
-					const parsed = parseDurableSnapshot(durable.snapshotPath)
-					if (parsed === null) {
-						fail("CONTRADICTION", `the durable TWL snapshot at ${durable.snapshotPath} could not be parsed`)
-					} else {
-						if (parsed.sessionId !== expectations.sessionId) {
-							fail(
-								"IDENTITY_MISMATCH",
-								`the durable TWL snapshot belongs to session ${parsed.sessionId}, expected ${expectations.sessionId}`,
-							)
-						}
-						const durableItem = parsed.items.find((entry) => entry.itemId === expectations.twlItemId)
-						if (!durableItem) {
-							fail("MISSING_OBSERVABLE", `the durable TWL snapshot carries no item ${expectations.twlItemId}`)
-						} else if (durableItem.state !== expectations.expectedItemState) {
-							fail(
-								"CONTRADICTION",
-								`the durable TWL item state (${durableItem.state}) disagrees with the expected state (${expectations.expectedItemState})`,
-							)
-						}
-						if (parsed.revision !== committedRevision) {
-							fail(
-								"CONTRADICTION",
-								`the durable TWL revision (${parsed.revision}) disagrees with the committed revision (${committedRevision})`,
-							)
-						}
-						const durableReceipts = durableItem?.receipts ?? []
-						if (durableReceipts.length === 0) {
-							fail("MISSING_OBSERVABLE", "the durable TWL snapshot carries no verification receipt")
-						} else if (!durableReceipts.some((receipt) => receipt.verdict === expectations.expectedVerdict)) {
-							fail(
-								"CONTRADICTION",
-								`the durable TWL snapshot carries no ${expectations.expectedVerdict} receipt`,
-							)
-						}
-					}
-				}
-			}
-		}
-	}
-
-	// --- THE AUTHORITATIVE APPLICATION COMPLETION -------------------------
-	//
-	// A completed runtime record WITHOUT authoritative application completion
-	// is NOT a PASS: the runtime reaching its own terminal state never sets
-	// the completion authority's acceptance.
-	if (!evidence.application) {
-		fail("MISSING_OBSERVABLE", "the application terminal state was not captured")
-	} else {
-		const application = evidence.application
-		if (!application.completionAccepted) {
-			fail(
-				"ASSERTION_FAILED",
-				`the application completion authority did not ACCEPT the completion (completionAccepted=${String(application.completionAccepted)}, terminalDisposition=${String(application.terminalDisposition)})`,
-			)
-		}
-		if (application.completionHeld) {
-			fail("ASSERTION_FAILED", "the application completion authority still holds the task")
-		}
-		if (application.runtimeStatus !== "completed") {
-			fail(
-				"ASSERTION_FAILED",
-				`the runtime outcome was ${application.runtimeStatus}, which cannot certify a successful application completion`,
-			)
-		}
-		if (application.terminalDisposition !== expectations.expectedTerminalDisposition) {
-			fail(
-				"CONTRADICTION",
-				`the application terminal disposition (${String(application.terminalDisposition)}) disagrees with the expected disposition (${expectations.expectedTerminalDisposition})`,
-			)
-		}
-		if (application.terminalReason !== expectations.expectedTerminalReason) {
-			fail(
-				"CONTRADICTION",
-				`the application terminal reason (${String(application.terminalReason)}) disagrees with the expected reason (${expectations.expectedTerminalReason})`,
-			)
-		}
-		// The finish reason must be the LEDGER's disposition, not a copy of the
-		// runtime's own status: two copies of ONE observation are not two
-		// corroborations.
-		if (application.finishReason === application.runtimeStatus && application.runtimeStatus !== "unknown") {
-			fail(
-				"CONTRADICTION",
-				"the finish reason is a copy of the runtime status, not the completion authority's own disposition",
-			)
-		}
-	}
-
-	// --- THE SUBJECT IDENTITY ----------------------------------------------
-	//
-	// The record's own source/build identity is bound against an independently
-	// established one, so a record produced by a DIFFERENT build cannot
-	// certify this run.
-	if (!evidence.subject) {
-		fail("MISSING_OBSERVABLE", "the subject identity was not captured")
-	} else {
-		if (evidence.subject.sourceHead !== expectations.subject.sourceHead) {
-			fail(
-				"IDENTITY_MISMATCH",
-				`the executed source head (${evidence.subject.sourceHead}) disagrees with the expected source head (${expectations.subject.sourceHead})`,
-			)
-		}
-		if (evidence.subject.extensionVersion !== expectations.subject.extensionVersion) {
-			fail(
-				"IDENTITY_MISMATCH",
-				`the executed extension version (${evidence.subject.extensionVersion}) disagrees with the expected version (${expectations.subject.extensionVersion})`,
-			)
-		}
-		// A REQUIRED build digest that is ABSENT is not an identity: two nulls
-		// are equal, so comparing them would let an unbuilt kernel or SDK
-		// satisfy the identity check by the mere absence of evidence.
-		if (evidence.subject.twlKernelSha256 === null || expectations.subject.twlKernelSha256 === null) {
-			fail(
-				"MISSING_OBSERVABLE",
-				"the required TWL kernel build digest is missing, so the executed build identity cannot be established",
-			)
-		} else if (evidence.subject.twlKernelSha256 !== expectations.subject.twlKernelSha256) {
-			fail("IDENTITY_MISMATCH", "the executed TWL kernel digest disagrees with the expected kernel digest")
-		}
-		if (evidence.subject.sdkBuildSha256 === null || expectations.subject.sdkBuildSha256 === null) {
-			fail(
-				"MISSING_OBSERVABLE",
-				"the required SDK build digest is missing, so the executed build identity cannot be established",
-			)
-		} else if (evidence.subject.sdkBuildSha256 !== expectations.subject.sdkBuildSha256) {
-			fail("IDENTITY_MISMATCH", "the executed SDK build digest disagrees with the expected SDK build digest")
-		}
-	}
-
-	// --- THE CLEANUP OBLIGATIONS ------------------------------------------
-	//
-	// MISSING cleanup evidence is not successful cleanup: a record with NO
-	// cleanup evidence at all is indistinguishable from a run whose cleanup
-	// succeeded.
-	if (!evidence.cleanup) {
-		fail("MISSING_OBSERVABLE", "the run did not report its cleanup obligations")
-	}
-	const cleanupErrors = evidence.cleanup?.errors ?? []
-	if (cleanupErrors.length > 0) {
-		fail("ASSERTION_FAILED", `the run did not complete its cleanup obligations: ${cleanupErrors.join("; ")}`)
 	}
 
 	return { result: failures.length === 0 ? "PASS" : "FAIL", failures }

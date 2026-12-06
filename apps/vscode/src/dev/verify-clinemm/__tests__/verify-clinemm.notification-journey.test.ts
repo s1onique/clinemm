@@ -22,7 +22,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { existsSync, mkdtempSync, rmSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
@@ -650,6 +651,144 @@ describe("ACT-CLINEMM-APPLICATION-VERIFICATION-03 — notification verifier nega
 			const verdict = verifyNotificationJourneyEvidence({ ...record, waiting: null }, expectations)
 			expect(verdict.result).toBe("FAIL")
 			expect(verdict.failures.some((f) => f.message.includes("waiting state was not observed"))).toBe(true)
+		} finally {
+			cleanup()
+		}
+	})
+
+	/**
+	 * APPVERIF-03 (W0/W1) — the COMPOSED-VERIFIER counterexamples.
+	 *
+	 * Each witness below is a mutation of the REAL positive record. Before the
+	 * APPVERIF-03 correction, the notification verifier carried a PRIVATE COPY
+	 * of the connected verifier's predicates from which five had been dropped,
+	 * so every one of these mutated records was ACCEPTED. The correction
+	 * COMPOSES the already-qualified connected verifier, and these witnesses
+	 * pin that the dropped predicates are now enforced.
+	 *
+	 * They are SYNTHETIC fixtures (see the block header): they qualify the
+	 * VERIFIER's rejection behaviour, not the production behaviour.
+	 */
+
+	it("V-N8 — a command that never returned a RUNNING envelope cannot certify the journey", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const mutated = {
+				...record,
+				command: record.command ? { ...record.command, initialState: "exited" } : null,
+			}
+			const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+			expect(verdict.result).toBe("FAIL")
+			expect(verdict.failures.some((f) => f.message.includes("did not return a RUNNING envelope"))).toBe(true)
+		} finally {
+			cleanup()
+		}
+	})
+
+	it("V-N9 — a MISSING command artifact cannot certify the journey", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const mutated = {
+				...record,
+				command: record.command ? { ...record.command, artifactPath: "" } : null,
+			}
+			const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+			expect(verdict.result).toBe("FAIL")
+			expect(verdict.failures.some((f) => f.message.includes("produced artifact path was not captured"))).toBe(true)
+		} finally {
+			cleanup()
+		}
+	})
+
+	it("V-N10 — a FOREIGN command artifact cannot certify the journey", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const mutated = {
+				...record,
+				command: record.command
+					? { ...record.command, artifactPath: join(tmpdir(), "av3-foreign-artifact.txt") }
+					: null,
+			}
+			const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+			expect(verdict.result).toBe("FAIL")
+			expect(verdict.failures.some((f) => f.message.includes("outside this invocation's evidence namespace"))).toBe(
+				true,
+			)
+		} finally {
+			cleanup()
+		}
+	})
+
+	it("V-N11 — a notification admitted under a FOREIGN owner task cannot certify the journey", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const mutated = {
+				...record,
+				notification: record.notification
+					? { ...record.notification, ownerTaskId: "av3-foreign-task" }
+					: null,
+			}
+			const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+			expect(verdict.result).toBe("FAIL")
+			expect(verdict.failures.some((f) => f.message.includes("admitted under task"))).toBe(true)
+		} finally {
+			cleanup()
+		}
+	})
+
+	it("V-N12 — a record whose outstanding-work hold was NEVER observed at the model boundary cannot certify the journey", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const mutated = {
+				...record,
+				application: { ...record.application, holdObservedAtModelBoundary: false },
+			}
+			const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+			expect(verdict.result).toBe("FAIL")
+			expect(verdict.failures.some((f) => f.message.includes("hold was never observed at the model boundary"))).toBe(
+				true,
+			)
+		} finally {
+			cleanup()
+		}
+	})
+
+	it("V-N13 — a CONTRADICTORY durable terminal state cannot certify the journey even when the snapshot digest MATCHES", async () => {
+		const { record, expectations, cleanup } = await positiveRecord()
+		try {
+			const snapshotPath = record.twl?.durable.snapshotPath ?? ""
+			expect(snapshotPath).toBeTruthy()
+			const original = readFileSync(snapshotPath, "utf8")
+			try {
+				// Rewrite the DURABLE FILE so its terminal disposition and reason
+				// contradict the expectations, and RECOMPUTE the captured digest
+				// so it matches the mutated file. A digest proves the file is
+				// unchanged, never that its CONTENT agrees with the claim — so
+				// only parsing the file can catch this.
+				const mutatedSnapshot = JSON.parse(original)
+				expect(mutatedSnapshot?.status).toBeTruthy()
+				mutatedSnapshot.status.disposition = "abandoned"
+				mutatedSnapshot.status.reason = "not_the_expected_reason"
+				const mutatedText = JSON.stringify(mutatedSnapshot)
+				writeFileSync(snapshotPath, mutatedText)
+				const digest = createHash("sha256").update(readFileSync(snapshotPath)).digest("hex")
+
+				const mutated = {
+					...record,
+					twl: record.twl ? { ...record.twl, durable: { ...record.twl.durable, snapshotSha256: digest } } : null,
+				}
+				const verdict = verifyNotificationJourneyEvidence(mutated, expectations)
+				expect(verdict.result).toBe("FAIL")
+				expect(
+					verdict.failures.some((f) => f.message.includes("durable TWL terminal disposition (abandoned)")),
+				).toBe(true)
+				expect(
+					verdict.failures.some((f) => f.message.includes("durable TWL terminal reason (not_the_expected_reason)")),
+				).toBe(true)
+			} finally {
+				// Restore the preserved durable snapshot byte for byte.
+				writeFileSync(snapshotPath, original)
+			}
 		} finally {
 			cleanup()
 		}

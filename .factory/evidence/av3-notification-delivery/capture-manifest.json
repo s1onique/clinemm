@@ -1,0 +1,69 @@
+{
+  "subject": {
+    "sourceHead": "742bede03f9a5470789227abd19e625cb633c237",
+    "extensionVersion": "4.1.26",
+    "twlKernelSha256": "5af24ffa32d46ec05053b951897b2bb051fcfa9f449d7e7289a36b701e8bc1b9",
+    "sdkBuildSha256": "b134f081d2a915e77bf3e6a460a5526f7f27934109f6ea7fb7050cf1d72e0c32"
+  },
+  "n1Verdict": "PASS",
+  "n1Failures": [],
+  "n1CleanupErrors": [],
+  "n2": {
+    "commandTerminalState": "exited",
+    "admissionVerdict": "drained",
+    "continuationRequested": true,
+    "continuationAccepted": false,
+    "completionAccepted": false,
+    "cleanupErrors": []
+  },
+  "files": {
+    "n1-positive/artifact.bin": {
+      "sha256": "73c932294c15340bcafb21afed2d3e8b83c8dd035812c65183826c92fa64f846",
+      "byteSize": 38
+    },
+    "n1-positive/durable-twl-snapshot.json": {
+      "sha256": "c359abdb6f1de0fc84d111a56251c9344ed873fde37389de5ba32f3ba4241379",
+      "byteSize": 3646
+    },
+    "n1-positive/evidence.json": {
+      "sha256": "08a592dd1454907e4570b8aea5582093df84fbbd291a9e82372aa92b8c056fa1",
+      "byteSize": 5392
+    },
+    "n1-positive/expectations.json": {
+      "sha256": "e345f6fa46bb71f22a7908a25f44e045e2f9efcfc3848dfd60ec314b5ed0d2db",
+      "byteSize": 1201
+    },
+    "n1-positive/inv-n1/notification-artifact.txt": {
+      "sha256": "73c932294c15340bcafb21afed2d3e8b83c8dd035812c65183826c92fa64f846",
+      "byteSize": 38
+    },
+    "n1-positive/inv-n1/notification.av3-n1.evidence.json": {
+      "sha256": "219a2101fe88cd649201959a5e85d8ec8ba074bea4cf5849ac7a7b4d7942c0a1",
+      "byteSize": 5393
+    },
+    "n1-positive/inv-n1/twl-durable-snapshot.json": {
+      "sha256": "c359abdb6f1de0fc84d111a56251c9344ed873fde37389de5ba32f3ba4241379",
+      "byteSize": 3646
+    },
+    "n1-positive/verification-verdict.json": {
+      "sha256": "f208df9895d003a9d2f2a014662167934693d3618aa1908b8d6ffd1013a324de",
+      "byteSize": 40
+    },
+    "n2-control/evidence.json": {
+      "sha256": "03ca8e770a70536f6dfa675f50246a4bef80ce30a1ae12bdab5dcaab4208d96f",
+      "byteSize": 4730
+    },
+    "n2-control/inv-n2/notification-artifact.txt": {
+      "sha256": "dc467c0a2927e7c204ab1e0c445d226ba5b41d1a7e6f75708cf6e8bb80388323",
+      "byteSize": 38
+    },
+    "n2-control/inv-n2/notification.av3-n2.evidence.json": {
+      "sha256": "76d8b5e2e64f60054cf508459b42468facfe7a10c416010ef62a808b4d3f54b9",
+      "byteSize": 4731
+    },
+    "n2-control/inv-n2/twl-durable-snapshot.json": {
+      "sha256": "4e280a6e41ff79bd6bec6e3fa7137652e4af249d64d89a95d10b4c8514a7bd44",
+      "byteSize": 2193
+    }
+  }
+}
