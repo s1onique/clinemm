@@ -3156,7 +3156,8 @@ export class BackgroundNotifyCoordinator {
 		| { kind: "resolved"; receipt: CompactTerminalReceipt }
 		| { kind: "not_present" }
 		| { kind: "capacity_drop"; receipt: CompactTerminalReceipt }
-		| { kind: "owner_mismatch"; receiptSessionId: string; receiptTaskId: string | undefined } {
+		| { kind: "owner_mismatch"; receiptSessionId: string; receiptTaskId: string | undefined }
+		| { kind: "observation_unavailable"; jobId: string; ownerSessionId: string; ownerTaskId: string | undefined } {
 		if (this.disposed) {
 			return { kind: "not_present" }
 		}
@@ -3226,6 +3227,59 @@ export class BackgroundNotifyCoordinator {
 		}
 		const receipt = this.terminalReceipts.get(input.jobId)
 		if (!receipt) {
+			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
+			// OOA-01) — ORPHANED OBSERVATION AUTHORITY.
+			//
+			// The receipt is ABSENT. There are two very different
+			// reasons, and they must not be conflated:
+			//
+			//   (a) The BCB never observed a terminal fact for this
+			//       jobId — the obligation is still LIVE and the job is
+			//       presumably still running or still owned. Nothing to
+			//       dispose of; the caller keeps waiting.
+			//
+			//   (b) The job TERMINALIZED but NO receipt was ever
+			//       produced for it, so its observation obligation has
+			//       NO backing at all.
+			//
+			// Case (b) is reachable and was proven at the production
+			// seam: `command_job_terminal_committed` — the ONLY producer
+			// of the compact terminal receipt — is emitted ONLY when the
+			// terminal postcondition probe returned `"gone"`. A job
+			// classified `containment_failed` (postcondition `alive` /
+			// `eperm` / `unknown`, or no PGID) is TERMINAL in the
+			// manager and therefore eligible for the manager's bounded
+			// FIFO eviction, yet it NEVER produced a receipt.
+			//
+			// Once such a job is evicted, `command_status` sees
+			// `unknown_job` from the manager, finds no receipt here, and
+			// returns `unknown_job` — a truthful statement about the
+			// REGISTRY, but SILENT about the outstanding OBSERVATION
+			// AUTHORITY. The obligation then references inaccessible
+			// backing indefinitely, and the agent's only recovery action
+			// (re-issue `command_status`) returns the same `unknown_job`
+			// forever, driving repeated autonomous inference against an
+			// unchanged, non-recoverable condition.
+			//
+			// THE REPAIR: record an EXPLICIT RECOVERY DISPOSITION for
+			// the orphaned obligation. The disposition is a settlement
+			// (the obligation is released so the completion barrier is
+			// not held forever) that is explicitly NOT an observation:
+			// the terminal fact is NOT reconstructed, no receipt is
+			// fabricated, and no success is claimed. The agent is told
+			// the outcome was `observation_unavailable` so it can act
+			// on a truthful ground instead of retrying blindly.
+			//
+			// CONSERVATION: the disposition fires ONLY when the BCB
+			// still OWNS an outstanding obligation for this jobId. If
+			// the obligation was already settled, this is a no-op — the
+			// `not_present` result stays `not_present` and no marker is
+			// consumed. A foreign owner cannot reach this path (the
+			// owner-isolation guards above run first).
+			const orphaned = this.orphanedObligationDisposition(input.jobId, input.sessionId, input.taskId)
+			if (orphaned) {
+				return orphaned
+			}
 			return { kind: "not_present" }
 		}
 		// Owner-isolation guard. A foreign owner cannot drain a
@@ -3272,6 +3326,162 @@ export class BackgroundNotifyCoordinator {
 		// a previously refused admission could never succeed again.
 		this.settleObligationCredit(input.jobId)
 		return { kind: "resolved", receipt }
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — ORPHANED OBSERVATION AUTHORITY: explicit recovery disposition.
+	 *
+	 * Called from `consumeTerminalReceipt` when the manager reports
+	 * `unknown_job` AND no compact terminal receipt exists for the
+	 * jobId. At that point the observation obligation either
+	 *
+	 *   - is still LIVE (the job never terminalized — nothing to
+	 *     dispose of), or
+	 *   - is ORPHANED: the job terminalized without ever producing a
+	 *     `command_job_terminal_committed` event (the
+	 *     `containment_failed` path), and its registry backing has
+	 *     since been reclaimed by the manager's bounded FIFO.
+	 *
+	 * The two cases are distinguished by asking the BCB itself whether
+	 * it still OWNS an outstanding obligation for this jobId:
+	 *
+	 *   - No obligation owned → the caller keeps waiting; return
+	 *     `undefined` so the caller reports plain `not_present`.
+	 *   - Obligation owned → the obligation has no possible source of
+	 *     truth. Rather than leaving it to reference inaccessible
+	 *     backing forever (which drives repeated autonomous inference
+	 *     against an unchanged, non-recoverable condition), settle it
+	 *     through the SINGLE authoritative settlement path and record
+	 *     an EXPLICIT recovery disposition.
+	 *
+	 * THE DISPOSITION IS NOT AN OBSERVATION. No terminal fact is
+	 * reconstructed, no receipt is fabricated, no success is claimed.
+	 * The terminal classification is deliberately left UNKNOWN, because
+	 * the BCB genuinely does not know it: the receipt that would carry
+	 * it was never produced.
+	 *
+	 * CONSERVATION:
+	 *   - It fires ONLY for a jobId the BCB still owns an obligation
+	 *     for. A settled obligation is left untouched.
+	 *   - Owner isolation: only the SAME (sessionId, taskId) owner can
+	 *     trigger the disposition. A foreign owner gets `undefined`
+	 *     and the obligation stays held for its real owner.
+	 *   - It never releases the COMPLETION BARRIER by itself; it only
+	 *     removes the outstanding observation obligation. The barrier
+	 *     re-evaluation is the coordinator's decision.
+	 *
+	 * @returns the disposition, or `undefined` when there is nothing
+	 *          orphaned to dispose of.
+	 */
+	private orphanedObligationDisposition(
+		jobId: string,
+		sessionId: string,
+		taskId: string | undefined,
+	): { kind: "observation_unavailable"; jobId: string; ownerSessionId: string; ownerTaskId: string | undefined } | undefined {
+		if (this.disposed) {
+			return undefined
+		}
+		// The notify=true obligation lives in `notificationMarkers`; the
+		// fire-and-forget obligation in `nonNotifyTerminalObservations`.
+		const marker = this.notificationMarkers.get(jobId)
+		const nonNotify = this.nonNotifyTerminalObservations.get(jobId)
+		//
+		// A jobId the BCB has NEVER owned is not orphaned — it is simply
+		// unknown to the BCB. The caller (and the model) must keep
+		// receiving the plain `unknown_job` answer for such ids, because
+		// there is no outstanding authority to dispose of and no
+		// evidence gap to preserve. This is the guard that keeps the
+		// disposition strictly scoped to REAL outstanding obligations.
+		if (!marker && !nonNotify) {
+			return undefined
+		}
+		// The obligation IS outstanding. Owner isolation: only the real
+		// owner may dispose of its own obligation. A foreign owner must
+		// not be able to release it — and the foreign owner must still
+		// receive the plain `unknown_job` answer, because the
+		// obligation belongs to someone else.
+		//
+		// The owner of the OUTSTANDING OBLIGATION is the authority. If
+		// the caller is not that owner, the obligation is not the
+		// caller's to dispose of.
+		const owner = marker ?? nonNotify
+		if (!owner || owner.sessionId !== sessionId || owner.taskId !== taskId) {
+			return undefined
+		}
+		//
+		// CRITICAL NARROWING: the obligation must have NO backing AT
+		// ALL — not merely no receipt for THIS caller.
+		//
+		// A receipt may exist that belongs to a DIFFERENT owner (the
+		// owner-isolation `owner_mismatch` path above already returned
+		// for the primary store, but the caller's own identity may
+		// still match a receipt recorded under a different triple).
+		// More importantly: when a receipt DOES exist for this owner,
+		// the obligation is NOT orphaned — it is recoverable, and the
+		// receipt-backed path drains it truthfully. Disposing of it
+		// here would discard recoverable authority and would destroy
+		// the very evidence the repair exists to preserve.
+		//
+		// So the disposition fires ONLY when the obligation has NO
+		// receipt and NO capacity-drop disposition — i.e. exactly the
+		// state reached when the terminal fact was never observed by the
+		// BCB at all (the `containment_failed` terminalization path).
+		if (this.terminalReceipts.has(jobId) || this.capacityDroppedReceipts.has(jobId)) {
+			return undefined
+		}
+		//
+		// CAPACITY-REFUSAL BOUNDARY (HTEC01-CORR02 /
+		// HALT_CAPACITY_DROP_LRU_RECREATES_ORIGINAL_DEFECT).
+		//
+		// When a receipt store is AT CAP, the BCB's own contract is
+		// explicitly that it does NOT dispose of the refused obligation:
+		// the host owns that disposition (the host can cancel the work
+		// or dispose the coordinator). The reviewer-mandated
+		// `CAP-CONSERVATION-03` witness asserts that a cap-refused
+		// obligation REMAINS HELD and that `command_status` answers
+		// `unknown_job` for it.
+		//
+		// This repair does NOT change that contract. When the receipt
+		// stores are at capacity, the obligation was refused for a
+		// REASON THE HOST CAN ACT ON (the cap is a host-level resource
+		// condition with an explicit remediation), so the host owns the
+		// disposition and the BCB must keep the obligation visible.
+		//
+		// The orphan case this repair addresses is different in kind:
+		// there the terminal fact was NEVER PRODUCED, so no amount of
+		// host capacity management can make it observable, and no host
+		// remediation exists that would recover it.
+		if (
+			this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS ||
+			this.capacityDroppedReceipts.size >= MAX_CAPACITY_DROPPED_RECEIPTS
+		) {
+			return undefined
+		}
+		// The obligation is orphaned. Release EVERY representation of it
+		// through the single authoritative settlement path, so the
+		// held count can reach 0 and the completion barrier is not held
+		// forever against an unobservable obligation.
+		this.settleObligationCredit(jobId)
+		// The disposition is an explicit, non-observation outcome. The
+		// terminal fact is NOT reconstructed: the BCB never received
+		// it, so it is not known.
+		this.options.recordNotifyDecision?.({
+			jobId,
+			sessionId: owner.sessionId,
+			taskId: owner.taskId,
+			decision: "wake_dispatch_rejected",
+			reason: `orphaned_observation_authority:job_absent_from_registry_and_no_terminal_receipt:owner=${owner.sessionId}`,
+			heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
+			activeNotifyCount: 0,
+			capturedAtMs: this.options.now(),
+		})
+		return {
+			kind: "observation_unavailable",
+			jobId,
+			ownerSessionId: owner.sessionId,
+			ownerTaskId: owner.taskId,
+		}
 	}
 
 	/**

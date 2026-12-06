@@ -596,6 +596,49 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 								},
 							]
 						}
+						// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01
+						// (HCE-04 / OOA-01) — ORPHANED OBSERVATION
+						// AUTHORITY.
+						//
+						// The manager returned `unknown_job` and the BCB
+						// returned the EXPLICIT RECOVERY DISPOSITION
+						// `observation_unavailable` — meaning the BCB still
+						// OWNS an outstanding observation obligation for
+						// this jobId but has NO terminal receipt to back it
+						// (the job terminalized without ever producing
+						// `command_job_terminal_committed`, and its
+						// registry backing has since been reclaimed).
+						//
+						// Returning a bare `unknown_job` here would be
+						// truthful about the REGISTRY but SILENT about
+						// the outstanding OBSERVATION AUTHORITY, leaving
+						// the agent to retry the same unobservable
+						// condition forever. The explicit disposition is
+						// surfaced instead, so the agent learns the
+						// outcome is `observation_unavailable` — a
+						// truthful ground on which to stop retrying and
+						// transition to explicit blocked / failed
+						// quiescence.
+						//
+						// NO FABRICATED SUCCESS: no terminal state, no exit
+						// code and no output are reconstructed. The
+						// terminal classification is genuinely unknown.
+						if (receiptDecision.kind === "observation_unavailable") {
+							return [
+								{
+									ok: false,
+									jobId: typed.jobId,
+									error: `observation_unavailable: ${typed.jobId}`,
+									observation: "observation_unavailable",
+									state: undefined,
+									exitCode: undefined,
+									stdout: "",
+									stderr: "",
+									outputRetained: false,
+									outputTruncated: false,
+								},
+							]
+						}
 						// owner_mismatch or not_present: fall through
 						// to the truthful unknown_job response.
 					}
