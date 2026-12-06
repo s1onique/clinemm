@@ -5,7 +5,9 @@
 
 ```text
 ENTRY_HEAD:   867d7682a878dd1e1afb1daaf7eb8490ddbd1a12
-SUBJECT_HEAD: 879bffb9b24780de8fde94e9c279230f20aa2b4a
+SUBJECT_HEAD: 879bffb9b24780de8fde94e9c279230f20aa2b4a  (the repair + witness commit)
+DELIVERY_HEAD: 1f974ac504ab0b6b0542322ca7cf3eb11d9ca3a1  (adds this receipt; the
+  operator's qualified source HEAD — the receipt changes no production source)
 SOURCE_TREE:  7 files changed, 1774 insertions(+)
 BRANCH:       main (upstream origin/main)
 WORKING_TREE: clean — `git status --short` empty; `git stash list` empty
