@@ -202,6 +202,14 @@ interface Measurement {
 	 */
 	terminalEventType: string | null
 	eventTypes: string[]
+	/**
+	 * The ACTUAL events the production subscription delivered.
+	 *
+	 * Needed because the TERMINAL event's own `result.status` is the fact a
+	 * downstream projection must consult to tell a controlled stop from a
+	 * completion — see the shadow-adapter finding recorded for this ACT.
+	 */
+	observedEvents: AgentRuntimeEvent[]
 	committedSelectionItemIds: string[]
 	blockerReports: number
 	inspectAttempts: number
@@ -485,6 +493,7 @@ async function drive(
 				.map((event) => event.type)
 				.pop() ?? null,
 		eventTypes: [...new Set(observed.map((event) => event.type))].sort(),
+		observedEvents: observed,
 		committedSelectionItemIds: phase.committedSelectionItemIds,
 		blockerReports: phase.blockerReports,
 		inspectAttempts: phase.inspectAttempts,
@@ -567,6 +576,19 @@ describe("ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 / W1", () => {
 		// W3.2 — the retained reason names THE CAUSE actually observed: this path
 		// had no admissible successor, and no continuation was attempted at all.
 		expect(m.runtimeError).toContain("no_admissible_successor")
+
+		// W3.2 / DOWNSTREAM PROJECTION BOUNDARY — the terminal event a controlled
+		// stop produces carries `result.status === "aborted"` in its OWN payload.
+		// That is the fact any projection must consult before calling the run a
+		// completion: `adaptRuntimeEvent` in @cline/agents maps `run-finished`
+		// to `task_completed` unconditionally, so a projection that ignores this
+		// field cannot tell a bounded stop from a completed task. This assertion
+		// pins the discriminator that IS available at the event boundary.
+		const terminalEvent = m.observedEvents.find((event) => event.type === "run-finished") as
+			| { type: "run-finished"; result?: { status?: string } }
+			| undefined
+		expect(terminalEvent).toBeDefined()
+		expect(terminalEvent?.result?.status).toBe("aborted")
 
 		// CONSERVATION: the stop is truthful — outstanding work stays
 		// outstanding, nothing was completed, suspended, withdrawn or resumed.
