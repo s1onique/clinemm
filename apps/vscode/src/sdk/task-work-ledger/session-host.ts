@@ -812,6 +812,79 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 }
 
 /**
+ * ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R1) — the RESUME-SCOPED
+ * ACTIVATION BASELINE.
+ *
+ * THE DEFECT THIS REPAIRS
+ * ----------------------
+ * The scheduling-exhaustion facts (`ownerlessTurns`, `ownerlessObservations`,
+ * `continuationAttempted`, `noContinuationTarget`, `boundaryOrdinal`) are facts
+ * about ONE scheduling episode, and they are cleared by exactly two existing
+ * authorities:
+ *
+ *   - `observeCommittedOwnership` — an item took the quantum; and
+ *   - `establishActivationBaseline` — a NEW activation.
+ *
+ * On the EXPLICIT OPERATOR RESUME path NEITHER ran. The resume continues the
+ * SAME live session, so `attachTaskWorkLedgerForStartedSession` short-circuits
+ * on the already-attached binding (`const existing = registry.get(sessionId);
+ * if (existing) { ...; return existing }`) and no new activation baseline is
+ * established. The previous episode's exhaustion facts therefore SURVIVED the
+ * run boundary, and the control-plane bound — which refuses an ordinary
+ * scheduling model invocation while the quantum has no owner AND the one
+ * permitted continuation attempt has failed — refused the RESUMED run's very
+ * first model request. The host then published `resumable` and advertised a
+ * Resume action that could never run: a silent no-op.
+ *
+ * WHY A NEW ACTIVATION BASELINE IS THE RIGHT REPAIR
+ * -------------------------------------------------
+ * An explicitly RESUMED run IS a new execution activation: it is a NEW
+ * operator-authorized run over the SAME committed ledger. The exhaustion facts
+ * describe the PREVIOUS episode's observations, and carrying them across the
+ * boundary is exactly the "stale latch presented as a fresh observation" that
+ * `establishActivationBaseline` already exists to prevent for a re-attach. This
+ * reuses that EXISTING authority verbatim — it does not invent a second reset,
+ * a new counter, a new store or a new state machine.
+ *
+ * WHAT THIS DOES NOT DO
+ * ---------------------
+ *   - it does NOT select, allocate, renew or fabricate any obligation;
+ *   - it does NOT touch the COMMITTED ledger: the committed revision, the
+ *     settled obligations and the outstanding obligations are all untouched,
+ *     so no progress is fabricated and no settled item is reopened;
+ *   - it does NOT bypass the work-plane admission gate: the resumed run's
+ *     first model request is still subject to the ordinary admission decision,
+ *     and the ONE-permitted-continuation rule still applies to the NEW episode;
+ *   - it does NOT thaw a TERMINAL ledger, and it does NOT un-suspend a
+ *     SUSPENDED ledger: both are observed facts, not episode bookkeeping, and
+ *     they are deliberately left as they are;
+ *   - it does NOT authorize an AUTOMATIC resume: this is reachable ONLY from
+ *     the explicit operator Resume gesture.
+ *
+ * The reset therefore re-establishes the ordinary grace for the new episode
+ * (the bounded scheduling allowance is per-episode by construction), and the
+ * resumed run gets its own ONE permitted continuation attempt — not an
+ * unbounded retry.
+ */
+export function establishResumedActivationBaseline(sessionId: string): void {
+	const binding = registry.get(sessionId)
+	if (!binding) {
+		// No attached ledger: there is no scheduling episode to re-baseline.
+		// An unknown observation is never treated as "exhausted" and never as
+		// "fresh" — the absence simply leaves the existing behaviour intact.
+		return
+	}
+	const state = schedulingState(sessionId)
+	// The COMMITTED revision is re-read from the live coordinator: the ledger
+	// itself is the authority for what has been committed, so the new
+	// activation's round identities are scoped to the committed truth NOW.
+	establishActivationBaseline(sessionId, binding.coordinator.committedRevision())
+	Logger.log(
+		`[TWL] resume established a new execution activation for session ${sessionId} (committedRevision=${state.baselineRevision}); the previous episode's scheduling exhaustion no longer applies`,
+	)
+}
+
+/**
  * Clear the TRANSIENT scheduling state of a session.
  *
  * ACT-CLINEMM-R2-TWL-PRODUCTION-LIFECYCLE-CLOSURE-01 (W1.A): this deliberately

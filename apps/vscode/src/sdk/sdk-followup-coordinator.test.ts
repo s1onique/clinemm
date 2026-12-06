@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { StateManager } from "@/core/storage/StateManager"
 import { SdkFollowupCoordinator, type SdkFollowupCoordinatorOptions } from "./sdk-followup-coordinator"
+import * as sessionHostModule from "./task-work-ledger/session-host"
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: {
@@ -13,6 +14,29 @@ vi.mock("@/shared/services/Logger", () => ({
 describe("SdkFollowupCoordinator", () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+	})
+
+	it("ERL01-R1: an EXPLICIT Resume gesture establishes a new execution activation baseline before the resumed turn is sent", async () => {
+		// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R1).
+		//
+		// The resumed run is a NEW execution activation, so the PREVIOUS
+		// episode's scheduling exhaustion must not refuse its first model
+		// request. The reset reuses the EXISTING activation baseline authority
+		// (no ledger reset, no fabricated progress, no allocation renewal, no
+		// work-plane bypass).
+		const activeSession = makeActiveSession({ isRunning: false })
+		const task = makeTask("session-123")
+		const { coordinator, options } = makeCoordinator({ activeSession, task })
+		const resumed = vi.spyOn(sessionHostModule, "establishResumedActivationBaseline")
+
+		await coordinator.askResponse(undefined)
+
+		expect(resumed).toHaveBeenCalledWith("session-123")
+		// The reset happens BEFORE the resumed turn is dispatched, so the
+		// resumed run's first model request is never refused by the previous
+		// episode's exhaustion.
+		expect(resumed.mock.invocationCallOrder[0]).toBeLessThan(options.sessions.fireAndForgetSend.mock.invocationCallOrder[0])
+		resumed.mockRestore()
 	})
 
 	it("resolves pending tool approvals without sending a follow-up", async () => {

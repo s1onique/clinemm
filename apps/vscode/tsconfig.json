@@ -143,6 +143,16 @@
 		// ACT-CLINEMM-QUEUED-PROMPT-STOP-RESUME-INTEGRITY01 / QPSR01:
 		// Stop/Resume integrity discriminator. Bridge-only.
 		"src/sdk/__tests__/queued-prompt-stop-resume-integrity.qpsr01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 / ERL-01:
+		// the connected RED/GREEN discriminator for the interrupted-execution
+		// Resume failure. Imports the REAL `LocalRuntimeHost` and the REAL
+		// `SessionRuntime` through the `@cline-internal/core/...` aliases,
+		// which are declared only in `tsconfig.c2-4-c-bridge.json` /
+		// `vitest.config.c2-4-c-bridge.ts`. Excluded here so the base tsc
+		// project and the base vitest domain stay aligned with that bridge
+		// domain (the RBE01 invariant: keep the vitest exclude and the
+		// tsconfig exclude in sync).
+		"src/sdk/__tests__/execution-resume-liveness01.erl01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-SW-CM04-CONTINUATION-PATHOLOGICAL-CORPUS01 /
 		// BOUNDED CORRECTION ROUND 1:
 		// real LocalRuntimeHost + real PendingPromptService + real

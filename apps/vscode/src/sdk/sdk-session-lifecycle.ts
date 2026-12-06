@@ -21,6 +21,7 @@ import { checkpointMycEvaluation, recordMycEvaluation } from "./myc-evaluation-r
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { buildToolPolicies } from "./sdk-tool-policies"
 import type { SdkSessionHost } from "./session-host"
+import { getRetainedAbortOriginClass } from "./turn-abort-origin"
 import { VscodeSessionHost } from "./vscode-session-host"
 
 type RequestToolApprovalHandler = NonNullable<Parameters<typeof VscodeSessionHost.create>[0]["requestToolApproval"]>
@@ -1113,7 +1114,44 @@ export class SdkSessionLifecycle {
 			await this.options.onSendComplete(sessionId)
 		}).catch(async (error: unknown) => {
 			if (isAbortError(error)) {
-				Logger.debug(`[SdkController] Agent turn aborted (expected): ${sessionId}`)
+				// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R2) — TRUTHFUL
+				// REFUSAL PROJECTION.
+				//
+				// An abort-shaped rejection used to be swallowed here with
+				// ONLY a debug log: no `onSendError`, no turn-phase change
+				// and nothing visible to the operator. Because
+				// `performCanonicalTurnStart` has already pre-set the turn
+				// phase to "streaming" for the resumed turn, the operator was
+				// left looking at a footer stuck on Thinking/Cancel with no
+				// error and no refusal — the silent no-op this ACT forbids.
+				//
+				// The refusal is now PROJECTED through the EXISTING error
+				// authority (`onSendError`), which the controller already uses
+				// to move the turn phase to a terminal `error` phase and to
+				// publish the failure. No new channel, no new state machine
+				// and no new phase are introduced.
+				//
+				// CONSERVATION: an abort caused by the OPERATOR's own
+				// cancellation is NOT a refusal of the operator's intent — it
+				// is the requested outcome, and the cancellation authority has
+				// already committed its own truthful phase. So an
+				// operator-explicit abort keeps its existing handling; only a
+				// RUNTIME-internal abort (or an unknown origin) is projected as
+				// a refusal, because only those can leave an advertised
+				// Resume action that cannot run.
+				//
+				// The origin is read from the EXISTING retained-abort-origin
+				// classifier (`getRetainedAbortOriginClass`), which reads the
+				// SDK's retained abort-cause snapshots. It never infers the
+				// origin from the terminal status.
+				const originClass = getRetainedAbortOriginClass(sessionId)
+				if (originClass === "operator_explicit_abort") {
+					Logger.debug(`[SdkController] Agent turn aborted by the operator (expected): ${sessionId}`)
+					return
+				}
+				Logger.error(`[SdkController] Agent turn aborted (${originClass}): ${sessionId}`, error)
+				this.setRunning(false)
+				await this.options.onSendError(error, sessionId)
 				return
 			}
 			if (isSuperseded("failure")) {

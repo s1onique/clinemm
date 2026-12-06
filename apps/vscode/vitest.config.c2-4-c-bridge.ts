@@ -185,6 +185,15 @@ export default defineConfig({
 			// Discriminator for upstream `cline/cline#12975` —
 			// Stop/Resume must not replay already-completed work.
 			"src/sdk/__tests__/queued-prompt-stop-resume-integrity.qpsr01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 / ERL-01:
+			// the connected RED discriminator for the interrupted-execution
+			// Resume failure. Real LocalRuntimeHost + real AgentRuntime +
+			// deterministic scripted model transport; proves whether an
+			// explicit operator Resume after a REAL runtime controlled stop
+			// initiates a subsequent model request or produces an explicit
+			// refusal (a silent no-op is the defect). Requires the
+			// `@cline-internal/core/...` aliases declared only here.
+			"src/sdk/__tests__/execution-resume-liveness01.erl01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01:
 			// Real production wire proof — drives the full
 			// chain `coordinator.enqueueTerminalWake

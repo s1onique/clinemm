@@ -12,6 +12,7 @@ import type { SdkTaskHistory } from "./sdk-task-history"
 import { prepareTaskResumeStartInput } from "./sdk-task-resume"
 import type { SdkSessionHost } from "./session-host"
 import type { TaskProxy } from "./task-proxy"
+import { establishResumedActivationBaseline } from "./task-work-ledger/session-host"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -205,6 +206,19 @@ export class SdkFollowupCoordinator {
 		const { sdkHost, sessionId } = activeSession
 		Logger.log(`[SdkController] Continuing idle session for follow-up: ${sessionId}`)
 
+		// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R1) — the resumed run is a
+		// NEW execution activation, so the PREVIOUS episode's scheduling
+		// exhaustion must not refuse its first model request.
+		//
+		// This is reached ONLY from the explicit operator Resume gesture (the
+		// `resume_task` / `resume_completed_task` ask), never from an automatic
+		// retry after an arbitrary abort. It re-establishes the EXISTING
+		// activation baseline: no ledger reset, no fabricated progress, no
+		// allocation renewal and no work-plane bypass — the resumed run still
+		// faces the ordinary admission decision and still gets only ONE
+		// permitted continuation attempt for its own episode.
+		establishResumedActivationBaseline(sessionId)
+
 		this.options.sessions.setRunning(true)
 		// Bump the epoch before echoing the bubble, as resumeSessionFromTask does.
 		// Echoed first, the bubble would carry the old epoch while a state snapshot
@@ -267,6 +281,13 @@ export class SdkFollowupCoordinator {
 
 		const historyItem = await this.options.taskHistory.findHistoryItem(taskId)
 		const resumeStart = await prepareTaskResumeStartInput(this.options, taskId)
+		// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 (R1) — the rebuilt-from-
+		// history resume is an EXPLICIT operator Resume gesture too, so the
+		// PREVIOUS episode's scheduling exhaustion must not refuse its first
+		// model request. Same authority and same conservation as the live-
+		// session path: no ledger reset, no fabricated progress, no allocation
+		// renewal, no work-plane bypass.
+		establishResumedActivationBaseline(taskId)
 		// Targeting checks below compare by taskId (logical identity): reloading
 		// the same task allocates a new TaskProxy and must not cancel the
 		// follow-up. Cleanup (endStartedResume) uses object identity instead.

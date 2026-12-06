@@ -282,6 +282,14 @@ export default defineConfig({
 			// synthetic stub agent). Bridge-only — same alias
 			// requirement as SCHR01/SHRC01.
 			"src/sdk/__tests__/queued-prompt-stop-resume-integrity.qpsr01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-EXECUTION-RESUME-LIVENESS-01 / ERL-01:
+			// the connected RED/GREEN discriminator for the interrupted-
+			// execution Resume failure. Real LocalRuntimeHost + real
+			// SessionRuntime + real AgentRuntime + deterministic scripted
+			// model transport. Requires the `@cline-internal/core/...`
+			// resolve aliases that the BASE vitest config does not provide,
+			// so it runs under `vitest.config.c2-4-c-bridge.ts` instead.
+			"src/sdk/__tests__/execution-resume-liveness01.erl01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01:
 			// Real production wire bridge test — runs under
 			// vitest.config.c2-4-c-bridge.ts to bypass the
