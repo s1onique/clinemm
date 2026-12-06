@@ -583,6 +583,18 @@ export default defineConfig({
 			// `@cline-internal/core/extensions/context/compaction` alias
 			// declared only here.
 			"src/sdk/__tests__/hep-live-epoch-propagation01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01: the
+			// POSITIVE production-host background-wait + autonomous
+			// continuation witness. Drives the REAL LocalRuntimeHost +
+			// REAL PendingPromptsController + REAL
+			// BackgroundNotifyCoordinator + REAL CommandJobManager +
+			// REAL createVscodeRunCommandsTool + the REAL
+			// buildSdkControllerEnqueueTerminalWake factory. Only the
+			// model transport is scripted and the only test-owned timing
+			// control is the child-process settle barrier. Needs the
+			// `@cline-internal/core/runtime/host/local-runtime-host` alias
+			// declared only here.
+			"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
 		],
 		testTimeout: 30_000,
 	},
