@@ -1,0 +1,1 @@
+[check-types-bridge-with-baseline] FAIL — tsc invocation did not complete cleanly.

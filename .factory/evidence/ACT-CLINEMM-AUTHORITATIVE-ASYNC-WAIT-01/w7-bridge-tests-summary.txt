@@ -1,0 +1,13 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+ ✓ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts (3 tests) 2607ms
+     ✓ CANDIDATE: one authoritative wait delivers the terminal outcome with ZERO extra model requests  1231ms
+     ✓ TERMINAL INTEGRITY: a failing command is NOT reported as success  1217ms
+ ✓ src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts (14 tests) 2767ms
+     ✓ a SUCCESSFULLY exiting job propagates its real exit code 0 and terminal status  418ms
+     ✓ a FAILINGLY exiting job propagates its real nonzero exit code and terminal status  418ms
+     ✓ a job that TERMINATES and is then EVICTED from the bounded terminal FIFO is refused by the execution-time authority  331ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Duration  5.00s (transform 2.71s, setup 0ms, import 4.34s, tests 5.37s, environment 0ms)

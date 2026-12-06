@@ -1,0 +1,41 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+     × emits onBackgroundStateChange(true, jobId) when the tool returns RUNNING 10ms
+     × emits onBackgroundStateChange(false, undefined) when the command completes before the wait budget 3ms
+     × RTP-LONG01: console-sh background job survives after the tool call returns and completes naturally (no cancel, no deadline) 1ms
+     × RTP-ASYNC01: when the tool returns RUNNING, the callback fires again with (false, undefined) after the process completes asynchronously 1ms
+     × RTP-MULTI01: projection stays true while at least one background job is still active (terminal-cardinality-safe) 1ms
+     × RTP-MULTI02: projection fires (true, jobId) when jobs start concurrently (0->N race-safe) 1ms
+       × BCB-21: command_status on terminal notify=false job drains observation exactly once 10ms
+       × BCB-22: command_status does NOT drain when state=running (no terminal fact delivered) 1ms
+       × BCB-23: command_status idempotency — second call on already-drained observation is a no-op 1ms
+       × BCB-24: command_status owner-mismatch — stale session cannot drain observation 1ms
+       × BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit 1ms
+       ✓ BCB-01: submit_and_exit with no owned jobs → exactly one completion commit 5ms
+       ✓ BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit 6ms
+       ✓ BCB-03: 4 notify=true running jobs, sequential drain → 0 premature commits → 1 final commit, all 4 wakes observed 2ms
+       ✓ BCB-11: 4 notify=false jobs running → barrier HOLDS → drains → 1 commit (live incident shape) 1ms
+       ✓ BCB-12: notify=false + no submit_and_exit yet → completion NOT prematurely committed 0ms
+       ✓ BCB-06: new notify=false job starts DURING completion_pending → barrier EXTENDS 0ms
+       ✓ BCB-04: 4 notify=true near-simultaneous terminals → 1 outstanding commit, all 4 results visible 1ms
+       ✓ BCB-05: terminal before submit_and_exit → wake delivered, completion NOT premature 0ms
+       ✓ BCB-07: cancelled notify=true job clears the barrier 0ms
+       ✓ BCB-08: failed job → terminal result preserved (non-zero exitCode is consumable) 0ms
+       ✓ BCB-09: duplicate consumeTerminal → ownership decremented exactly once 2ms
+       ✓ BCB-10: late terminal event after COMPLETED → no new conversational authority, no duplicate commit 1ms
+       × BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate 7ms
+       × BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases 1ms
+ ✓ src/sdk/__tests__/background-notify-completion-authority-h1-green01.bnca-green01.test.ts (3 tests) 5792ms
+     ✓ BNCA-GREEN-01a: notify-owned active J + waitMs>0 -> command_status returns immediately, suppresses Path B, wake owns completion  5624ms
+ ✓ src/sdk/__tests__/background-notify-completion-authority-ablation01.bnca-ablation01.test.ts (2 tests) 6381ms
+     ✓ BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake authority settles to ONE owner  3203ms
+     ✓ BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)  3176ms
+ ✓ src/sdk/command-job-manager.async-observation-authority.aol01.test.ts (8 tests) 6879ms
+     ✓ A10: an expired-deadline job is not indefinitely observable  6092ms

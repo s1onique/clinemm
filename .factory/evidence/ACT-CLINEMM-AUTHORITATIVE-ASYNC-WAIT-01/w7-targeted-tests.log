@@ -1,0 +1,312 @@
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts (6 tests | 6 failed) 18ms
+     × emits onBackgroundStateChange(true, jobId) when the tool returns RUNNING 10ms
+     × emits onBackgroundStateChange(false, undefined) when the command completes before the wait budget 3ms
+     × RTP-LONG01: console-sh background job survives after the tool call returns and completes naturally (no cancel, no deadline) 1ms
+     × RTP-ASYNC01: when the tool returns RUNNING, the callback fires again with (false, undefined) after the process completes asynchronously 1ms
+     × RTP-MULTI01: projection stays true while at least one background job is still active (terminal-cardinality-safe) 1ms
+     × RTP-MULTI02: projection fires (true, jobId) when jobs start concurrently (0->N race-safe) 1ms
+stderr | src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > RED — notify=true jobs block completion > BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts (5 tests | 5 failed) 14ms
+       × BCB-21: command_status on terminal notify=false job drains observation exactly once 10ms
+       × BCB-22: command_status does NOT drain when state=running (no terminal fact delivered) 1ms
+       × BCB-23: command_status idempotency — second call on already-drained observation is a no-op 1ms
+       × BCB-24: command_status owner-mismatch — stale session cannot drain observation 1ms
+       × BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit 1ms
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts (14 tests | 2 failed) 29ms
+       ✓ BCB-01: submit_and_exit with no owned jobs → exactly one completion commit 5ms
+       ✓ BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit 6ms
+       ✓ BCB-03: 4 notify=true running jobs, sequential drain → 0 premature commits → 1 final commit, all 4 wakes observed 2ms
+       ✓ BCB-11: 4 notify=false jobs running → barrier HOLDS → drains → 1 commit (live incident shape) 1ms
+       ✓ BCB-12: notify=false + no submit_and_exit yet → completion NOT prematurely committed 0ms
+       ✓ BCB-06: new notify=false job starts DURING completion_pending → barrier EXTENDS 0ms
+       ✓ BCB-04: 4 notify=true near-simultaneous terminals → 1 outstanding commit, all 4 results visible 1ms
+       ✓ BCB-05: terminal before submit_and_exit → wake delivered, completion NOT premature 0ms
+       ✓ BCB-07: cancelled notify=true job clears the barrier 0ms
+       ✓ BCB-08: failed job → terminal result preserved (non-zero exitCode is consumable) 0ms
+       ✓ BCB-09: duplicate consumeTerminal → ownership decremented exactly once 2ms
+       ✓ BCB-10: late terminal event after COMPLETED → no new conversational authority, no duplicate commit 1ms
+       × BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate 7ms
+       × BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases 1ms
+ ✓ src/sdk/__tests__/background-notify-completion-authority-h1-green01.bnca-green01.test.ts (3 tests) 5792ms
+     ✓ BNCA-GREEN-01a: notify-owned active J + waitMs>0 -> command_status returns immediately, suppresses Path B, wake owns completion  5624ms
+ ✓ src/sdk/__tests__/background-notify-completion-authority-ablation01.bnca-ablation01.test.ts (2 tests) 6381ms
+     ✓ BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake authority settles to ONE owner  3203ms
+     ✓ BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)  3176ms
+ ✓ src/sdk/command-job-manager.async-observation-authority.aol01.test.ts (8 tests) 6879ms
+     ✓ A10: an expired-deadline job is not indefinitely observable  6092ms
+ ✓ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts (9 tests) 36987ms
+     ✓ C2: manager.status with a positive waitMs BLOCKS until the job terminates  1218ms
+     ✓ C3: manager.status with a positive waitMs times out on an unchanged running job  1606ms
+     ✓ C5: manager.status clamps waitMs to MAX_STATUS_WAIT_MS  30010ms
+     ✓ C7: REAL command_status tool on a NON-notify job honors the positive waitMs contract  1215ms
+     ✓ C8: REAL command_status tool on a NOTIFY-OWNED job HONORS the positive waitMs (AAW-01 W4)  1215ms
+     ✓ C9: REAL command_status tool on a NOTIFY-OWNED job that is STILL RUNNING keeps the wake authority (notification=pending)  1605ms
+ ✓ src/sdk/command-job-manager.test.ts (20 tests) 46361ms
+     ✓ returns RUNNING when wait budget expires and the process is still alive  354ms
+     ✓ terminates the owned process tree on deadline with deterministic state  6703ms
+     ✓ cancellation is idempotent and terminates the owned process tree  6158ms
+     ✓ dispose() cancels every still-running job  5604ms
+     ✓ clamps wait budget DOWN to the effective deadline (P0-4 invariant)  8004ms
+     ✓ status polling does NOT accumulate waiters (P0-2 invariant)  674ms
+     ✓ deadline-then-cancel race: deadline wins as first-writer (CORRECTION02 P1-1)  753ms
+     ✓ cancel-then-deadline race: cancel wins as first-writer (CORRECTION02 P1-1)  6454ms
+     ✓ concurrent cancel() calls share the same terminationPromise (CORRECTION02 P1-1)  5654ms
+     ✓ terminates the OWNED process tree, not just the shell (CORRECTION03 P0)  5567ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > emits onBackgroundStateChange(true, jobId) when the tool returns RUNNING
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:129:24
+    127|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    128|    )
+    129|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    130|    expect(parsed.status).toBe("running")
+    131|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > emits onBackgroundStateChange(false, undefined) when the command completes before the wait budget
+AssertionError: expected '[Command exited with code 1]' to contain 'fast-ok'
+
+Expected: "fast-ok"
+Received: "[Command exited with code 1]"
+
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:167:29
+    165|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    166|    )
+    167|    expect(result[0].result).toContain("fast-ok")
+       |                             ^
+    168|
+    169|    // ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01-CORRECTION03: the
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-LONG01: console-sh background job survives after the tool call returns and completes naturally (no cancel, no deadline)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:207:24
+    205|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    206|    )
+    207|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    208|    expect(parsed.status).toBe("running")
+    209|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-ASYNC01: when the tool returns RUNNING, the callback fires again with (false, undefined) after the process completes asynchronously
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:253:24
+    251|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    252|    )
+    253|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    254|    expect(parsed.status).toBe("running")
+    255|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-MULTI01: projection stays true while at least one background job is still active (terminal-cardinality-safe)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:309:25
+    307|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    308|    )
+    309|    const parsedA = JSON.parse(resultA[0].result)
+       |                         ^
+    310|    expect(parsedA.status).toBe("running")
+    311|    const jobIdA = parsedA.jobId
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-MULTI02: projection fires (true, jobId) when jobs start concurrently (0->N race-safe)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:413:25
+    411|    ])
+    412|
+    413|    const parsedA = JSON.parse(resultA[0].result)
+       |                         ^
+    414|    const parsedB = JSON.parse(resultB[0].result)
+    415|    expect(parsedA.status).toBe("running")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-21: command_status on terminal notify=false job drains observation exactly once
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:276:23
+    274|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    275|    )) as Array<{ result?: string }>
+    276|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    277|    expect(jobId).toBeTruthy()
+    278|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-22: command_status does NOT drain when state=running (no terminal fact delivered)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:352:23
+    350|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    351|    )) as Array<{ result?: string }>
+    352|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    353|    expect(jobId).toBeTruthy()
+    354|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-23: command_status idempotency — second call on already-drained observation is a no-op
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:420:23
+    418|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    419|    )) as Array<{ result?: string }>
+    420|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    421|    expect(jobId).toBeTruthy()
+    422|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-24: command_status owner-mismatch — stale session cannot drain observation
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:483:23
+    481|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    482|    )) as Array<{ result?: string }>
+    483|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    484|    expect(jobId).toBeTruthy()
+    485|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts > BCB01-C2 — CORRECTION02 — real production consumer seam > Unit — command_status Path B drains non-notify observations > BCB-25: REAL integration — run_commands + command_status → barrier releases → exactly 1 commit
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01-correction02.bcb01-c2.test.ts:573:24
+    571|      { sessionId: h.activeSessionId, agentId: "test-agent", iteration:…
+    572|     )) as Array<{ result?: string }>
+    573|     const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as st…
+       |                        ^
+    574|     jobIds.push(jobId)
+    575|     h.ownedJobs.push({ jobId, notify: false })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > Integration — production tool path > BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts:867:23
+    865|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    866|    )) as Array<{ result?: string }>
+    867|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    868|    expect(jobId).toBeTruthy()
+    869|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > Integration — production tool path > BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts:942:23
+    940|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    941|    )) as Array<{ result?: string }>
+    942|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    943|    expect(jobId).toBeTruthy()
+    944|    // Mirror ownedJobs for the harness predicate.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  3 failed | 5 passed (8)
+      Tests  13 failed | 54 passed (67)
+   Start at  12:36:11
+   Duration  48.66s (transform 12.04s, setup 16.70s, import 2.26s, tests 102.46s, environment 1ms)
+

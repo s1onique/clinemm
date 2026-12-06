@@ -1,0 +1,9 @@
+[0m[31m[check-types-bridge-with-baseline] FAIL[0m
+[0m[31mObserved: 4 diagnostic(s)[0m
+[0m[31mBaseline: 5 diagnostic(s)[0m
+[0m[31m
+REMOVED (in baseline, not observed):[0m
+[0m[31m  ["src/sdk/automatic-incident-export.ts",63,22,7016,"Could not find a declaration file for module 'archiver'. '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/node_modules/.bun/archiver@7.0.1/node_modules/archiver/index.js' implicitly has an 'any' type."][0m
+[0m[31m
+If the change is intentional, refresh the baseline:[0m
+[0m[31m  BRIDGE_BASELINE_UPDATE=1 bun run check-types-bridge-with-baseline[0m
