@@ -16,11 +16,45 @@
  *                                          elapsed origin, blockers conserved)
  *   - resumed task with no live envelope -> an envelope that DENIES inference
  *                                          until explicit operator authorization
+ *   - resumed task that was PREVIOUSLY BUDGETED but is resumed with no limits
+ *                                       -> an envelope that DENIES inference
+ *                                          (fail closed; never silently unbounded)
  *   - no operator limits                -> `undefined` (DEFAULT OFF)
  */
 
 import { ResourceAdmissionEnvelope } from "@cline/agents";
 import type { AgentResourceLimits } from "@cline/shared";
+
+/**
+ * HCE-02 RESTART-AUTHORITY HOTFIX.
+ *
+ * Durable marker, stored in the task's existing session manifest metadata, that
+ * records the ONE fact a restarted process cannot otherwise recover: this task
+ * was previously BUDGETED. Without it, a restart that no longer carries the
+ * operator's `CLINE_RESOURCE_*` environment cannot distinguish
+ *   "previously budgeted task that must fail closed" from
+ *   "genuinely unbudgeted task that must stay DEFAULT OFF".
+ *
+ * It is a marker of PRIOR authorization, never an authorization itself.
+ */
+export const TASK_RESOURCE_BUDGETED_METADATA_KEY = "task_resource_budget";
+
+/** Read the durable "was budgeted" marker from persisted session metadata. */
+export function wasTaskPreviouslyBudgeted(
+	metadata: Record<string, unknown> | undefined,
+): boolean {
+	return metadata?.[TASK_RESOURCE_BUDGETED_METADATA_KEY] === "enabled";
+}
+
+/** Persist the durable "was budgeted" marker into session metadata. */
+export function markTaskAsBudgeted(
+	metadata: Record<string, unknown>,
+): Record<string, unknown> {
+	return {
+		...metadata,
+		[TASK_RESOURCE_BUDGETED_METADATA_KEY]: "enabled",
+	};
+}
 
 export interface TaskResourceBudgetAcquireOptions {
 	/**
@@ -28,6 +62,11 @@ export interface TaskResourceBudgetAcquireOptions {
 	 * process holds no live accounting for it (cross-process restart).
 	 */
 	restored?: boolean;
+	/**
+	 * True when persisted session metadata records that this task was
+	 * budgeted before the restart (see {@link wasTaskPreviouslyBudgeted}).
+	 */
+	previouslyBudgeted?: boolean;
 }
 
 export class TaskResourceBudgetAuthority {
@@ -46,6 +85,19 @@ export class TaskResourceBudgetAuthority {
 			return live;
 		}
 		if (!limits) {
+			// HCE-02 RESTART-AUTHORITY HOTFIX: a task that was budgeted before
+			// this restart must NOT silently become unbounded merely because
+			// the restarted host no longer carries the operator's limits. The
+			// persisted marker is the only authority that distinguishes that
+			// case from a genuinely unbudgeted task (DEFAULT OFF below).
+			if (options.restored && options.previouslyBudgeted) {
+				const envelope =
+					ResourceAdmissionEnvelope.requiringOperatorAuthorization(
+						"task was budgeted before this restart; accounting is unavailable and no resource limits were re-declared",
+					);
+				this.budgets.set(taskId, envelope);
+				return envelope;
+			}
 			return undefined;
 		}
 		const envelope =

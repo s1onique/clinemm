@@ -5,6 +5,10 @@ import type * as LlmsProviders from "@cline/llms";
 import { ResourceAdmissionEnvelope } from "@cline/agents";
 import { TaskResourceBudgetAuthority } from "./task-resource-budget-authority";
 import {
+	markTaskAsBudgeted,
+	wasTaskPreviouslyBudgeted,
+} from "./task-resource-budget-authority";
+import {
 	type AgentConfig,
 	type AgentEvent,
 	type AgentMessage,
@@ -736,8 +740,12 @@ export class LocalRuntimeHost implements RuntimeHost {
 		sessionId: string,
 		limits: AgentConfig["resourceLimits"],
 		restored: boolean,
+		previouslyBudgeted: boolean,
 	): ResourceAdmissionEnvelope | undefined {
-		return this.taskResourceBudgets.acquire(sessionId, limits, { restored });
+		return this.taskResourceBudgets.acquire(sessionId, limits, {
+			restored,
+			previouslyBudgeted,
+		});
 	}
 
 	// ── Public API ──────────────────────────────────────────────────────
@@ -1558,11 +1566,36 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// manifest, or a requested session id resumed WITH a prior transcript.
 		// In that case `resolveTaskResourceBudget` denies inference until the
 		// operator explicitly re-authorizes.
+		//
+		// HCE-02 RESTART-AUTHORITY HOTFIX: restart detection alone cannot tell
+		// a PREVIOUSLY BUDGETED task from a genuinely unbudgeted one. The
+		// durable marker in the task's existing session manifest metadata is
+		// the authoritative distinction, so a budgeted task resumed with no
+		// operator limits fails closed instead of silently becoming unbounded.
+		const persistedManifestMetadata =
+			resumedArtifacts?.manifest.metadata ??
+			(existsSync(manifestPath)
+				? (
+						await this.invokeOptionalValue<SessionManifest>(
+							"readSessionManifest",
+							sessionId,
+						)
+					)?.metadata
+				: undefined);
+		const previouslyBudgetedTask = wasTaskPreviouslyBudgeted(
+			persistedManifestMetadata as Record<string, unknown> | undefined,
+		);
 		const restoredTaskAccounting =
 			!this.taskResourceBudgets.peek(sessionId) &&
 			(resumedArtifacts !== undefined ||
 				existsSync(manifestPath) ||
 				(wasSessionIdRequested && initialMessages.length > 0));
+		const resourceBudget = this.resolveTaskResourceBudget(
+			sessionId,
+			configWithProvider.resourceLimits,
+			restoredTaskAccounting,
+			previouslyBudgetedTask,
+		);
 		const agentConfig = {
 			distinctId: this.distinctId,
 			sessionId,
@@ -1572,11 +1605,7 @@ export class LocalRuntimeHost implements RuntimeHost {
 			// fresh one for a resumed, previously-budgeted task. DEFAULT OFF:
 			// with no operator limits it returns `undefined` and the runtime
 			// config is byte-identical to before this ACT.
-			resourceBudget: this.resolveTaskResourceBudget(
-				sessionId,
-				configWithProvider.resourceLimits,
-				restoredTaskAccounting,
-			),
+			resourceBudget,
 			resourceLimits: configWithProvider.resourceLimits,
 			providerId: providerConfig.providerId,
 			modelId: providerConfig.modelId,
@@ -1959,6 +1988,39 @@ export class LocalRuntimeHost implements RuntimeHost {
 					error,
 					severity: "warn",
 					handled: true,
+					context: {
+						sessionId,
+						providerId: active.config.providerId,
+						modelId: active.config.modelId,
+					},
+				});
+			}
+		}
+		// HCE-02 RESTART-AUTHORITY HOTFIX: a task that actually received
+		// containment records that fact in its EXISTING session manifest, so a
+		// later restart can tell it apart from a genuinely unbudgeted task and
+		// fail closed instead of silently resuming unbounded. The marker is a
+		// record of prior authorization, never an authorization itself, and it
+		// is written only when this task really carries an admission envelope.
+		if (resourceBudget && !resourceBudget.requiresOperatorAuthorization) {
+			try {
+				await this.ensureSessionPersisted(active);
+				await this.persistSessionMetadata(sessionId, (current) =>
+					wasTaskPreviouslyBudgeted(current)
+						? current
+						: markTaskAsBudgeted(current ?? {}),
+				);
+			} catch (error) {
+				active.config.logger?.error?.(
+					"Failed to persist task resource-budget marker",
+					{ sessionId, error },
+				);
+				captureSdkError(active.config.telemetry, {
+					component: "core",
+					operation: "session.persist_resource_budget_marker",
+					severity: "warn",
+					handled: true,
+					error,
 					context: {
 						sessionId,
 						providerId: active.config.providerId,
