@@ -3406,6 +3406,30 @@ export class Controller {
 					) ?? []
 				)
 			},
+			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
+			// OOA-01) -- W1: IRRECOVERABLE OBSERVATION AUTHORITY.
+			//
+			// Returns the owned job identities whose terminal fact can
+			// NEVER be observed (the job terminalized with an UNPROVEN
+			// containment postcondition and its registry backing was
+			// reclaimed). The completion barrier consults this to
+			// publish an EXPLICIT failed/blocked quiescence instead of
+			// enqueueing another continuation prompt against an
+			// irrecoverable condition.
+			//
+			// The read does NOT consume the disposition: the unresolved
+			// containment evidence stays conserved and explicit operator
+			// recovery remains available.
+			getIrrecoverableOwnedTerminalJobIds: (ownerSessionId, taskId) => {
+				const activeSession = this.sessions.getActiveSession()
+				if (!activeSession) return []
+				return (
+					this.backgroundNotifyCoordinator?.irrecoverableObservationJobIdsForOwner(
+						ownerSessionId ?? activeSession.sessionId,
+						taskId,
+					) ?? []
+				)
+			},
 			// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
 			// Per-job liveness probe consumed by the C10
 			// completion-result filter (the message-level filter at

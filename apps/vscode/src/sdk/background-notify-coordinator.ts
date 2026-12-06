@@ -1858,6 +1858,61 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private readonly terminalDispositions = new Map<string, TerminalDisposition>()
 	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — W1: IRRECOVERABLE OBSERVATION AUTHORITY (host-facing).
+	 *
+	 * The set of owned job identities whose terminal fact is
+	 * IRRECOVERABLE — the observation obligation exists, but no
+	 * canonical observation can ever satisfy it.
+	 *
+	 * WHY THIS IS NEEDED. The `containment_failed` disposition records
+	 * that a job terminalized with an UNPROVEN containment postcondition
+	 * (`alive` / `eperm` / `unknown`, or no PGID). Such a job NEVER
+	 * produced a `command_job_terminal_committed` event, so it will
+	 * NEVER have a compact receipt. Once the manager's bounded FIFO
+	 * reclaims its heavy backing, `command_status` returns
+	 * `observation_unavailable` forever.
+	 *
+	 * The `orphanedObligationDisposition` path already settles the
+	 * OBSERVATION obligation and hands the model a truthful
+	 * `observation_unavailable` ground. What it CANNOT do is decide
+	 * that the RUN must stop: the host's completion barrier is a
+	 * separate authority, and the coordinator has no authority over
+	 * the runtime's turn lifecycle.
+	 *
+	 * THIS ACCESSOR IS THAT MISSING LINK. The host consults it at the
+	 * completion-barrier boundary and learns: "an owned obligation
+	 * exists whose observation is permanently unavailable". The host
+	 * then transitions to EXPLICIT failed/blocked quiescence instead
+	 * of enqueueing another continuation prompt that instructs the
+	 * model to observe a fact that can never be observed.
+	 *
+	 * OWNER ISOLATION: only dispositions recorded for the SAME
+	 * (sessionId, taskId) owner are reported. A foreign owner's
+	 * irrecoverable obligation never blocks this owner's completion.
+	 *
+	 * CONSERVATION: the disposition is NOT consumed by this read. The
+	 * unresolved containment evidence stays conserved, and an explicit
+	 * operator recovery remains available.
+	 */
+	irrecoverableObservationJobIdsForOwner(sessionId: string, taskId: string | undefined): string[] {
+		if (this.disposed) {
+			return []
+		}
+		const result: string[] = []
+		for (const [jobId, disposition] of this.terminalDispositions) {
+			if (disposition.kind !== "containment_failed") {
+				continue
+			}
+			if (disposition.sessionId !== sessionId || disposition.taskId !== taskId) {
+				continue
+			}
+			result.push(jobId)
+		}
+		return result
+	}
+
+	/**
 	 * ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 	 *
 	 * Compact per-job terminal-fact receipts (see
@@ -2357,6 +2412,22 @@ export class BackgroundNotifyCoordinator {
 		this.nonNotifyTerminalObservations.delete(jobId)
 		this.releaseSettledObligationRepresentations(jobId)
 		this.releaseSettledHeldNotification(jobId)
+		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
+		// OOA-01) -- W2: RESOLVED / RETIRED AUTHORITY IS
+		// RECLAIMABLE.
+		//
+		// The job-specific terminal disposition is a REPRESENTATION of
+		// the observation obligation, not an independent authority
+		// store. Once the obligation is settled, the disposition has no
+		// obligation left to back and MUST become reclaimable --
+		// otherwise the bounded store would retain dispositions for
+		// jobs that no longer exist and could displace a LIVE
+		// outstanding obligation's backing.
+		//
+		// The disposition is deleted here (NOT consumed into some other
+		// structure): the settlement is the authoritative event that
+		// ends the obligation's need for the failure disposition.
+		this.terminalDispositions.delete(jobId)
 		if (this.outstandingObligationIdentities().size < before) {
 			this.capacityProgressRevision += 1
 		}
@@ -3186,13 +3257,13 @@ export class BackgroundNotifyCoordinator {
 				// predecessor's live-occupancy check would silently release
 				// the outstanding authority of a job refused at capacity,
 				// merely because the store is no longer full.
-			this.recordTerminalDisposition({
-				kind: "capacity_refused",
-				jobId: input.jobId,
-				sessionId: resolvedSessionId,
-				taskId: resolvedTaskId,
-				recordedAtMs: this.options.now(),
-			})
+				this.recordTerminalDisposition({
+					kind: "capacity_refused",
+					jobId: input.jobId,
+					sessionId: resolvedSessionId,
+					taskId: resolvedTaskId,
+					recordedAtMs: this.options.now(),
+				})
 				return { kind: "at_capacity", cap }
 			}
 			// Secondary map has room. Record the
@@ -3722,12 +3793,86 @@ export class BackgroundNotifyCoordinator {
 		// logical job (mutual exclusion — one slot per jobId).
 		this.terminalDispositions.delete(disposition.jobId)
 		this.terminalDispositions.set(disposition.jobId, resolved)
-		while (this.terminalDispositions.size > MAX_TERMINAL_DISPOSITIONS) {
-			const oldest = this.terminalDispositions.keys().next()
-			if (oldest.done) {
+		this.evictReclaimableTerminalDispositions()
+	}
+
+	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * -- W2: CONSERVE DISPOSITION BACKING.
+	 *
+	 * The bounded-FIFO eviction of the terminal-disposition store, with
+	 * the load-bearing constraint that OUTSTANDING AUTHORITY is never
+	 * displaced by reclamation.
+	 *
+	 * THE DEFECT THIS REPAIRS. The predecessor evicted the OLDEST
+	 * disposition unconditionally when the store exceeded
+	 * `MAX_TERMINAL_DISPOSITIONS`. A disposition is the AUTHORITATIVE
+	 * record of why a terminal fact is not recoverable. When the
+	 * evicted entry still backed an OUTSTANDING observation obligation,
+	 * the obligation silently lost its failure-disposition backing: the
+	 * later orphaned-obligation decision would then find NO disposition
+	 * for a job it still owns, treat the cause of missing backing as
+	 * UNKNOWN, and refuse to settle the obligation. The authority was
+	 * not released — but its BACKING was destroyed, so the host could
+	 * no longer tell a `capacity_refused` job (host-remediable) from a
+	 * `containment_failed` job (irrecoverable), and the W1 quiescence
+	 * could no longer be justified from job-specific evidence.
+	 *
+	 * THE REPAIR. The disposition store's retention is BOUNDED BY THE
+	 * EXISTING OBSERVATION CREDITS, not by an independently chosen
+	 * constant. Every disposition that still backs an outstanding
+	 * obligation is RETAINED (it is a representation of an existing
+	 * observation credit, and the credit itself is already bounded by
+	 * `maxObservationCapacity`). Only dispositions whose obligation has
+	 * been SETTLED or RETIRED are reclaimable, and they are reclaimed
+	 * OLDEST-FIRST.
+	 *
+	 * WHY THIS IS NOT "JUST INCREASE THE CAP". The cap is unchanged
+	 * (`MAX_TERMINAL_DISPOSITIONS`). The change is WHICH entries may be
+	 * evicted: the store may no longer destroy the backing of an
+	 * outstanding obligation. A larger cap would only make the
+	 * destructive window rarer, not closed.
+	 *
+	 * BOUNDEDNESS. The retained set is bounded by the number of
+	 * outstanding observation obligations (itself bounded by
+	 * `maxObservationCapacity`) PLUS the reclaimable overflow, which
+	 * the loop drains immediately. So the store never grows without
+	 * bound and never loses live backing.
+	 *
+	 * OWNER ISOLATION. A disposition is "outstanding-backed" only when
+	 * the BCB still owns an obligation for that jobId under an owner.
+	 * An UNOWNED lifecycle event (a disposition for a jobId the BCB
+	 * does not own) is reclaimable and can never displace an owned
+	 * outstanding authority.
+	 *
+	 * CAPACITY EXHAUSTION. When the store is at capacity and every
+	 * retained disposition still backs an outstanding obligation, the
+	 * NEW disposition is still recorded (the obligation's backing MUST
+	 * exist) and the store is allowed to exceed the nominal cap by the
+	 * number of outstanding obligations — which is bounded by the
+	 * observation credits already charged for those obligations. The
+	 * host-controlled recovery disposition for that condition is the
+	 * EXISTING `capacity_refused` / `containment_failed` verdict
+	 * itself: the obligation stays visible and the owner can observe
+	 * it. No new store, no new authority, no unbounded growth.
+	 */
+	private evictReclaimableTerminalDispositions(): void {
+		if (this.terminalDispositions.size <= MAX_TERMINAL_DISPOSITIONS) {
+			return
+		}
+		// The set of jobIds whose obligation is still OUTSTANDING. A
+		// disposition for such a jobId is load-bearing backing and is
+		// NEVER reclaimed.
+		const outstanding = this.outstandingObligationIdentities()
+		// Reclaim OLDEST-FIRST, skipping the outstanding-backed entries.
+		for (const jobId of Array.from(this.terminalDispositions.keys())) {
+			if (this.terminalDispositions.size <= MAX_TERMINAL_DISPOSITIONS) {
 				break
 			}
-			this.terminalDispositions.delete(oldest.value)
+			if (outstanding.has(`job:${jobId}`)) {
+				continue
+			}
+			this.terminalDispositions.delete(jobId)
 		}
 	}
 

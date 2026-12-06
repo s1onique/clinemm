@@ -437,6 +437,40 @@ export interface SdkSessionEventCoordinatorOptions {
 	 */
 	getUnconsumedOwnedTerminalJobIds?: (sessionId: string, taskId: string | undefined) => readonly string[]
 	/**
+	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
+	 * — W1: IRRECOVERABLE OBSERVATION AUTHORITY.
+	 *
+	 * Returns the owned job identities whose terminal fact can NEVER be
+	 * observed — i.e. the job terminalized with an UNPROVEN containment
+	 * postcondition (`alive` / `eperm` / `unknown`, or no PGID) and its
+	 * registry backing has been reclaimed.
+	 *
+	 * WHY THE HOST NEEDS THIS. The BCB's typed blocked verdict
+	 * (`observation_unavailable`) was published ONLY when the resumed
+	 * turn's tool registry LACKED `command_status`. When the model DOES
+	 * have `command_status`, it observes the fact, receives
+	 * `observation_unavailable`, and the host had NO way to learn that
+	 * the condition is IRRECOVERABLE — so it enqueued yet another
+	 * continuation prompt instructing the model to observe a fact that
+	 * can never be observed. Termination therefore depended on model
+	 * behavior, which is exactly the defect W1 closes.
+	 *
+	 * With this accessor the host learns, at the completion-barrier
+	 * boundary, that an owned obligation is permanently unobservable, and
+	 * transitions to EXPLICIT failed/blocked quiescence: no further
+	 * autonomous provider request, no completion, no reopening of the
+	 * execution quantum or terminal TWL state.
+	 *
+	 * CONSERVATION: the read does NOT consume the disposition. The
+	 * unresolved containment evidence stays conserved and explicit
+	 * operator recovery remains available.
+	 *
+	 * Optional: when absent, the host cannot detect irrecoverable
+	 * observations and falls back to the pre-W1 behavior (the
+	 * continuation-prompt path). Production MUST wire this.
+	 */
+	getIrrecoverableOwnedTerminalJobIds?: (sessionId: string, taskId: string | undefined) => readonly string[]
+	/**
 	 * ACT-CLINEMM-BACKGROUND-COMMAND-OWNER-CORRELATION-CAPTURE01:
 	 *
 	 * INTERNAL read-only diagnostic accessor that returns the
@@ -5786,6 +5820,51 @@ export class SdkSessionEventCoordinator {
 									const liveToolNames = this.options.liveTools?.() ?? undefined
 									const canObserveHeldResults =
 										liveToolNames !== undefined ? liveToolNames.includes("command_status") : null
+									// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01
+									// (HCE-04 / OOA-01) -- W1: IRRECOVERABLE OBSERVATION
+									// AUTHORITY.
+									//
+									// The capability check above answers "CAN the model
+									// observe the held results?" It does NOT answer "CAN
+									// the held results EVER be observed?".
+									//
+									// A job that terminalized with an UNPROVEN containment
+									// postcondition (`alive` / `eperm` / `unknown`, or no
+									// PGID) NEVER produced a
+									// `command_job_terminal_committed` event, so it will
+									// NEVER have a compact receipt. Once the manager's
+									// bounded FIFO reclaims its heavy backing, EVERY
+									// `command_status` for it returns `observation_unavailable`
+									// FOREVER.
+									//
+									// THE PRE-W1 DEFECT. When the model DOES have
+									// `command_status` (`canObserveHeldResults === true`),
+									// the host fell through to the `else` branch and enqueued
+									// ANOTHER continuation prompt instructing the model to
+									// observe the held results -- a fact that can never be
+									// observed. The termination of the run therefore
+									// depended on the MODEL's behavior (it would have to
+									// voluntarily stop re-issuing `command_status`), and each
+									// retry was an autonomous provider request against an
+									// unchanged, irrecoverable condition.
+									//
+									// THE REPAIR. The host consults the BCB's job-specific
+									// terminal dispositions -- the SAME authority that
+									// produced the `observation_unavailable` ground -- and
+									// publishes an EXPLICIT failed/blocked quiescence instead
+									// of enqueueing another prompt.
+									//
+									// CONSERVATION. This is NOT a release: the dispositions
+									// are NOT consumed, the unresolved containment evidence
+									// stays conserved, the completion barrier stays HELD
+									// (successful runtime completion remains impossible), and
+									// explicit operator recovery remains available.
+									const irrecoverableOwnedJobIds =
+										this.options.getIrrecoverableOwnedTerminalJobIds?.(
+											activeSession.sessionId,
+											this.options.getTask?.()?.taskId,
+										) ?? []
+									const hasIrrecoverableOwnedObservation = irrecoverableOwnedJobIds.length > 0
 									const sameObligationAlreadyObservationUnavailable =
 										this.deferredCompletionBarrier?.reason === "observation_unavailable"
 									// ACT-CLINEMM-BCB-CAPTURE01 (eligibility-taken branch):
@@ -5803,7 +5882,16 @@ export class SdkSessionEventCoordinator {
 										"session-event-bcb-eligible-no-bcb-writer"
 									let bcbCapturedRequestedPhase: TurnPhase | undefined
 									let bcbCapturedCommittedPhase: TurnPhase | undefined
-									if (canObserveHeldResults === false) {
+									// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01
+									// (HCE-04 / OOA-01) -- W1: the blocked quiescence is
+									// published when EITHER the model has no observation
+									// mechanism (the pre-existing bounded-correlation guard)
+									// OR an owned held observation is IRRECOVERABLE (the W1
+									// guard). In the latter case the model CAN call
+									// `command_status`, but the fact can NEVER be observed, so
+									// the run must reach explicit quiescence instead of being
+									// driven into another autonomous inference request.
+									if (canObserveHeldResults === false || hasIrrecoverableOwnedObservation) {
 										// Bounded correlation: the model has no observation
 										// mechanism. Publish a SINGLE typed blocked
 										// outcome and skip the enqueue. The marker is
