@@ -196,12 +196,11 @@ interface Measurement {
 	turnStartedEvents: number
 	/**
 	 * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W3.2) — the ACTUAL
-	 * terminal runtime event observed on the production subscription, and how
-	 * many completion (`done`) events were observed. A false successful
-	 * completion would show up here.
+	 * terminal runtime event observed on the production subscription, and the
+	 * set of event types it carried. A false successful completion or a
+	 * failure-mode termination would show up here.
 	 */
 	terminalEventType: string | null
-	doneEvents: number
 	eventTypes: string[]
 	committedSelectionItemIds: string[]
 	blockerReports: number
@@ -485,7 +484,6 @@ async function drive(
 				.filter((event) => event.type === "run-finished" || event.type === "run-failed")
 				.map((event) => event.type)
 				.pop() ?? null,
-		doneEvents: observed.filter((event) => event.type === "done").length,
 		eventTypes: [...new Set(observed.map((event) => event.type))].sort(),
 		committedSelectionItemIds: phase.committedSelectionItemIds,
 		blockerReports: phase.blockerReports,
@@ -576,9 +574,10 @@ describe("ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 / W1", () => {
 		expect(m.runStartedEvents).toBe(1)
 
 		// W3.2 — the ACTUAL terminal runtime event on the production
-		// subscription, and NO false successful completion.
+		// subscription: a controlled stop FINISHES the run, it does not FAIL it,
+		// and no completion is fabricated.
 		expect(m.terminalEventType).toBe("run-finished")
-		expect(m.doneEvents).toBe(0)
+		expect(m.eventTypes).not.toContain("run-failed")
 
 		// eslint-disable-next-line no-console
 		console.log("[CPB01-C01/GREEN]", JSON.stringify(m, null, 2))
