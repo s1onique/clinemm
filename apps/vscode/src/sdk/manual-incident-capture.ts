@@ -774,7 +774,21 @@ function criticalReservationsFit(
 		if (!candidate) {
 			return { ...entry, records: [], selectedRecordCount: 0 }
 		}
-		const records = entry.records?.slice(0, candidate.reserved) ?? []
+		// IEBC-01 RETENTION-DIRECTION CORRECTION: the reservation measures
+		// the records the trim ACTUALLY RETAINS.
+		//
+		// The producers deliver their records in CHRONOLOGICAL order —
+		// the oldest record first, the newest last — so the incident's
+		// actual abort, terminal transition and completion decision live
+		// at the TAIL of the array, not at its head.
+		//
+		// The reservation therefore keeps the NEWEST `reserved` records
+		// (the array's TAIL), which is exactly the set the corrected trim
+		// retains: the feasibility measurement and the retention decision
+		// are now made over the SAME records. Measuring the HEAD while the
+		// trim keeps the TAIL would let the reservation be admitted on the
+		// strength of records the trim would then discard.
+		const records = entry.records?.slice(-candidate.reserved) ?? []
 		return {
 			...entry,
 			records,
@@ -1047,13 +1061,12 @@ function trimSealedEvidenceOldestFirst(
 				}
 				// The reservation is a MINIMUM, not a maximum.
 				//
-				// The bounded leading slice is the FLOOR the reservation
+				// The bounded slice is the FLOOR the reservation
 				// guarantees; it is not a ceiling on what the source may keep.
 				// Truncating the source to exactly that slice here dropped the
 				// remaining records WITHOUT letting them compete for the
 				// budget that is left, so a source that was eligible, and whose
-				// records still fit, was reduced to an arbitrary single leading
-				// record.
+				// records still fit, was reduced to an arbitrary single record.
 				//
 				// The records beyond the slice are therefore RETAINED here and
 				// left to the proportional trim below, which measures the
@@ -1063,9 +1076,9 @@ function trimSealedEvidenceOldestFirst(
 				// MORE when the budget allows it — the difference between a
 				// reservation and a cap.
 				//
-				// The leading slice is what guarantees the minimum, so it is
-				// never dropped here: the trim yields records only from BEYOND
-				// that slice.
+				// The slice is what guarantees the minimum, so it is
+				// never dropped here: the trim yields records only from AHEAD
+				// of it (the OLDEST end).
 				//
 				// The `dropped` count is NOT incremented here: the records
 				// beyond the slice are still held, and the trim reports what it
@@ -1078,9 +1091,9 @@ function trimSealedEvidenceOldestFirst(
 				// loop would never observe the source shrink, so it could never
 				// converge, and the capture would never terminate.
 				//
-				// The trim keeps the reserved leading slice and yields only the
-				// records BEYOND it, so the minimum the reservation guarantees
-				// survives every pass.
+				// The trim keeps the reserved slice and yields only the
+				// records AHEAD of it, so the minimum the reservation
+				// guarantees survives every pass.
 				changed = true
 			}
 			// ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01)
@@ -1111,14 +1124,25 @@ function trimSealedEvidenceOldestFirst(
 			// the selection is deterministic and independent of the order
 			// the sources were registered in (I07).
 			// An ADMITTED critical source keeps its RESERVED MINIMUM: the
-			// bounded leading slice is the floor the reservation guarantees.
+			// bounded slice is the floor the reservation guarantees.
 			// The trim therefore yields records only from BEYOND that slice,
-			// never from the leading slice itself.
+			// never from the slice itself.
 			//
-			// Dropping from the oldest end would destroy the reserved
-			// minimum: the leading slice IS the oldest end of a leading
-			// slice, so the trim would take the very records the reservation
-			// exists to protect.
+			// IEBC-01 RETENTION-DIRECTION CORRECTION: the reserved slice is
+			// the NEWEST record, not the oldest.
+			//
+			// The producers deliver their records in CHRONOLOGICAL order
+			// (oldest first, newest last), so the incident's actual abort,
+			// terminal transition and completion decision are the LAST
+			// records of the array. The reserved slice must therefore be
+			// taken from the TAIL: reserving the HEAD protected the
+			// source's oldest facts and left the decision that the
+			// incident exists to explain unprotected.
+			//
+			// This is also why the trim yields from the OLDEST end: the
+			// oldest records are the ones the incident's own budget can
+			// afford to lose, and the newest — the endpoint — are the ones
+			// it cannot.
 			const reservedFloor = admitted.has(index) ? Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records.length) : 0
 			const yieldable = entry.records.length - reservedFloor
 			if (yieldable === 0) {
@@ -1148,11 +1172,28 @@ function trimSealedEvidenceOldestFirst(
 			// The counts, the availability, the loss flag and the
 			// reason are now DERIVED from the records that remain, so a
 			// trimmed snapshot never overstates what it holds.
-			// The reserved leading slice is KEPT, and the drop is taken from
-			// the records BEYOND it. The retained records are therefore a
-			// PREFIX of the acquisition: the source's own leading causal
-			// facts survive, in order, and nothing is invented or reordered.
-			const records = entry.records.slice(0, reservedFloor + (yieldable - dropCount))
+			//
+			// IEBC-01 RETENTION-DIRECTION CORRECTION: the trim keeps the
+			// TAIL of the acquisition and yields the OLDEST records.
+			//
+			// The producers deliver their records in CHRONOLOGICAL order
+			// (oldest first, newest last), so the incident's actual abort,
+			// terminal transition and completion decision are the LAST
+			// records of the array. The pre-correction implementation
+			// dropped the OLDEST records (`entry.records.slice(dropCount)`)
+			// and therefore kept that endpoint; the regressed implementation
+			// kept a PREFIX and therefore discarded the endpoint itself —
+			// destroying precisely the record the incident exists to carry.
+			//
+			// The drop is taken from the OLDEST end, and the reserved floor
+			// is the NEWEST record, so the two constraints are consistent:
+			// the reservation protects the endpoint, and the trim yields
+			// everything ahead of it.
+			//
+			// The retained records are therefore a SUFFIX of the
+			// acquisition: the source's own most recent causal facts
+			// survive, in order, and nothing is invented or reordered.
+			const records = entry.records.slice(dropCount)
 			const selectedRecordCount = records.length
 			return {
 				...entry,

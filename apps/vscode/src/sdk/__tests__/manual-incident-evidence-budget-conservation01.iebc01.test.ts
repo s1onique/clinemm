@@ -51,7 +51,7 @@
  * run explicitly against a reverted production tree.
  *
  *   bun node_modules/vitest/vitest.mjs run --config vitest.config.ts \
- *     src/sdk/__tests__/incident-evidence-budget-conservation01.iebc01.test.ts
+ *     src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts
  */
 
 import { describe, expect, it } from "vitest"
@@ -531,19 +531,25 @@ describe("IEBC-01 C1 — the critical-minimum reservation feasibility discrimina
 		// corrected predicate it is a legitimate critical reservation, so
 		// it genuinely PARTICIPATES in the reservation decision.
 		//
-		// The source holds ONE LARGE leading record plus a few small ones.
-		// That composition is what makes the witness discriminate, and both
-		// halves of it matter:
+		// The source holds ONE LARGE record plus a few small ones, with the
+		// LARGE record LAST.
+		// That composition is what makes the witness discriminate, and all
+		// three parts of it matter:
 		//
-		//   - The RESERVED SLICE is the source's LEADING record, which is
-		//     the large one. The reservation the allocator measures is
-		//     therefore the large record: this source's own reservation
-		//     FITS the bound, while the pair does not. An allocator that
-		//     decides each source INDEPENDENTLY admits it — and then the
-		//     artifact exceeds the bound, because the trim cannot empty a
-		//     MULTI-RECORD source in one proportional pass.
+		//   - The RESERVED SLICE is the source's NEWEST record, which is
+		//     the large one. The producers deliver their records in
+		//     CHRONOLOGICAL order (oldest first, newest last), so the
+		//     reservation that protects the incident's endpoint is the
+		//     LAST record of the array. The reservation the allocator
+		//     measures is therefore the large record: this source's own
+		//     reservation FITS the bound, while the pair does not. An
+		//     allocator that decides each source INDEPENDENTLY admits it —
+		//     and then the artifact exceeds the bound, because the trim
+		//     cannot empty a MULTI-RECORD source in one proportional pass.
 		//
-		//   - The extra small records make the source MULTI-RECORD. With a
+		//   - The extra small records make the source MULTI-RECORD, and they
+		//     come BEFORE the large one so that the OLDEST-first trim yields
+		//     them first and the large reserved record survives. With a
 		//     single large record the trim empties the source outright, so
 		//     an ablated allocator converges on the same surviving evidence
 		//     as the collective one and the witness stops discriminating.
@@ -560,10 +566,10 @@ describe("IEBC-01 C1 — the critical-minimum reservation feasibility discrimina
 						entry(
 							"observation_capacity_diagnostic",
 							[
-								criticalSingletonRecord("observation_capacity_diagnostic", p),
 								...Array.from({ length: 3 }, () =>
 									criticalSingletonRecord("observation_capacity_diagnostic", 64),
 								),
+								criticalSingletonRecord("observation_capacity_diagnostic", p),
 							],
 							{ memberPath: "evidence-observation-capacity.jsonl" },
 						),
@@ -603,8 +609,8 @@ describe("IEBC-01 C1 — the critical-minimum reservation feasibility discrimina
 		// window, and both halves are asserted below.
 		const oversizedPayloadBytes = singleSourceLimitBytes - Math.floor(secondSourceCostBytes / 4)
 		const oversized = [
-			criticalSingletonRecord("observation_capacity_diagnostic", oversizedPayloadBytes),
 			...Array.from({ length: 3 }, () => criticalSingletonRecord("observation_capacity_diagnostic", 64)),
+			criticalSingletonRecord("observation_capacity_diagnostic", oversizedPayloadBytes),
 		]
 		// The FEASIBLE critical source: the TWL allocation snapshot, whose
 		// REAL producer scope is TASK_SCOPED.
@@ -1133,14 +1139,21 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 		// never dropped, whatever the budget pressure.
 		expect(cifrRetained).toBeGreaterThanOrEqual(1)
 
-		// The retained records are a PREFIX of the acquisition: the archive
-		// carries the source's own leading causal facts, in order.
+		// The retained records are a SUFFIX of the acquisition: the archive
+		// carries the source's own MOST RECENT causal facts, in order.
+		//
+		// IEBC-01 RETENTION-DIRECTION CORRECTION: the producers deliver
+		// their records in CHRONOLOGICAL order (oldest first, newest last),
+		// so the incident's abort, terminal transition and completion
+		// decision are the LAST records of the array. The trim yields the
+		// OLDEST records and retains the tail; a prefix-retaining allocator
+		// would discard the endpoint itself.
 		const cifrEntry = retainedEntry(bounded, "completion_incident_flight_recorder")!
 		const cifrKept = cifrEntry.records ?? []
 		expect(cifrKept.length).toBe(cifrRetained)
 		expect(cifrKept.length).toBeLessThanOrEqual(cifrRecords.length)
 		for (const [index, record] of cifrKept.entries()) {
-			expect(record).toEqual(cifrRecords[index])
+			expect(record).toEqual(cifrRecords[cifrRecords.length - cifrKept.length + index])
 		}
 
 		// The reservation is CONSISTENT with the entry's published
@@ -1150,10 +1163,23 @@ describe("IEBC-01 W2 — the incident evidence budget conservation matrix", () =
 		expect(cifrEntry.availability).toBe("AVAILABLE")
 
 		// The protected record is a REAL record of the source, not an
-		// invented placeholder: it is the leading record of the
+		// invented placeholder: it is the NEWEST record of the
 		// acquisition, so the archive still carries the completion path's
-		// own first causal fact.
-		expect(cifrKept[0]).toEqual(cifrRecords[0])
+		// own LAST causal fact — the decision the incident exists to
+		// explain.
+		//
+		// IEBC-01 RETENTION-DIRECTION: this assertion distinguishes the
+		// retained record IDENTITIES, not merely the retained COUNT. A
+		// count-only assertion cannot tell "the archive kept the endpoint"
+		// from "the archive kept an arbitrary record of the right
+		// cardinality", and a prefix-retaining allocator keeps exactly the
+		// same NUMBER of records while discarding the endpoint itself.
+		expect(cifrKept[cifrKept.length - 1]).toEqual(cifrRecords[cifrRecords.length - 1])
+		// The INCIDENT ENDPOINT itself survives: the newest record of the
+		// source — the completion decision — is retained, and the OLDEST
+		// record is the one the budget was allowed to yield.
+		expect((cifrKept[cifrKept.length - 1] as { sequence?: number }).sequence).toBe(cifrRecords.length - 1)
+		expect((cifrKept[0] as { sequence?: number }).sequence).not.toBe(0)
 
 		// The reservation did NOT monopolize the budget: the history
 		// stream still contributes evidence.
