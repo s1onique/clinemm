@@ -46,6 +46,11 @@ import {
 	observeControlPlaneBoundExhaustion,
 	resolveControlPlaneBoundPolicy,
 } from "./control-plane-bound"
+import {
+	decideExternalDecisionQuiescence,
+	observeExternalDecisionQuiescence,
+	resolveExternalDecisionQuiescencePolicy,
+} from "./external-decision-quiescence"
 import { buildTWLInjectedMessages } from "./request-instruction"
 import {
 	awaitTaskWorkLedgerRoundCharge,
@@ -114,6 +119,59 @@ export function composeTaskWorkLedgerBeforeModel<T extends AgentRuntimeHooks | u
 						if (control?.stop === true) return control
 						Logger.log(`[TWL] control-plane bound: refusing a scheduling model invocation (${bound.reason})`)
 						return { ...control, stop: true, reason: bound.reason }
+					}
+				}
+
+				// ACT-CLINEMM-TWL-EXTERNAL-BLOCKER-QUIESCENCE-01 (W3) — THE
+				// EXTERNAL-DECISION QUIESCENCE PREDICATE.
+				//
+				// The control-plane bound above governs the OWNERSHIP episode:
+				// it refuses a request once the bounded scheduling grace elapsed
+				// and the ONE permitted host-owned continuation failed. It does
+				// NOT answer a different question — "may another inference be
+				// scheduled at all?".
+				//
+				// This block answers THAT question, at the SAME seam, from the
+				// SAME committed state:
+				//
+				//   Authoritative external wait exists
+				//   AND no independently authorized work is eligible
+				//   AND no existing continuation requires execution
+				//       => Do not schedule another model inference.
+				//
+				// The historical incident was exactly the missing case: every
+				// outstanding obligation was blocked on an operator decision,
+				// NO admissible successor existed, and the runtime nevertheless
+				// scheduled another inference. The model then attempted
+				// unauthorized progress, the work-plane admission authority
+				// correctly denied it, and the runtime entered a controlled stop
+				// the host translated into `resumable` (UI: `Paused`). The
+				// denial was EXPECTED SAFETY; the CONTINUATION was the defect.
+				//
+				// DEFAULT OFF, AND THE DEFAULT PATH IS BYTE-IDENTICAL: with the
+				// policy disabled this whole block is SKIPPED — no observation,
+				// no decision and no request change.
+				//
+				// The refusal is CONSUMED through the EXISTING
+				// `AgentBeforeModelResult.stop` authority, exactly like the
+				// control-plane bound, so the runtime's own
+				// `applyStopControl` produces the run's terminal outcome. It is
+				// NOT a completion, NOT an approval, NOT an authorization to
+				// resume and NOT a fabricated ledger transition: the
+				// outstanding obligations simply remain outstanding until the
+				// operator's decision arrives through the canonical path.
+				//
+				// STOP PRECEDENCE, identically to the control-plane bound: an
+				// earlier control result that already authorizes a stop is
+				// AUTHORITATIVE and is preserved verbatim.
+				if (resolveExternalDecisionQuiescencePolicy().enabled) {
+					const quiescence = decideExternalDecisionQuiescence(observeExternalDecisionQuiescence(sessionId))
+					if (!quiescence.admit) {
+						if (control?.stop === true) return control
+						Logger.log(
+							`[TWL] external-decision quiescence: refusing a scheduling model invocation (${quiescence.reason})`,
+						)
+						return { ...control, stop: true, reason: quiescence.reason }
 					}
 				}
 
