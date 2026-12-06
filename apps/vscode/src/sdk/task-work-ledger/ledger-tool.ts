@@ -23,6 +23,7 @@ import {
 	type TWLInadmissibleCondition,
 	type TWLMalformedCondition,
 } from "./host-verification"
+import { TWL_RUNTIME_EVIDENCE_REFERENCE_FORMATS } from "./runtime-evidence-reference"
 import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
@@ -609,7 +610,10 @@ export function buildTaskWorkLedgerTool(
 					type: "array",
 					items: { type: "string" },
 					description:
-						"Evidence references for checkpoint / attest_completion. Each entry NAMES one artifact a read-only tool actually produced — it is a path, not a description: workspace-relative ('src/app.ts'), absolute inside the workspace, or anchored ('src/app.ts#L12-L20', where the anchor is an UNVERIFIED citation of the lines you looked at, not a claim the host checks). Paths may contain spaces. Prose, tool names and narrative summaries ('git rev-parse HEAD = …; status clean') are NOT paths and the attestation is refused with the unusable references named. A reference that names two different artifacts (ambiguous) is refused too. Obtain evidence with ordinary read-only tools first, then cite the paths they showed.",
+						"Evidence references for checkpoint / attest_completion. Each entry NAMES one observation an ordinary read-only tool actually produced — it is a reference, not a description. Two kinds are accepted. " +
+						"(1) A FILE the tool showed you: workspace-relative ('src/app.ts'), absolute inside the workspace, or anchored ('src/app.ts#L12-L20', where the anchor is an UNVERIFIED citation of the lines you looked at, not a claim the host checks). Paths may contain spaces. " +
+						"(2) A RUNTIME TERMINAL OBSERVATION the host already holds for a command you ran: 'command-job:<jobId>' (the job id is shown in that command's tool result). Cite this when the fact you are attesting is a command's terminal result, so you do not have to write a file to prove it. A running command is not a terminal result, and a job id the host no longer holds does not resolve. " +
+						"Prose, tool names and narrative summaries ('git rev-parse HEAD = …; status clean') are NOT references and the attestation is refused with the unusable references named. A reference that names two different artifacts (ambiguous) is refused too. Obtain evidence with ordinary read-only tools first, then cite what they showed.",
 				},
 				nextAction: { type: "string", description: "The real next action; omit when there is none." },
 				blockers: {
@@ -1476,9 +1480,15 @@ function settlementOf(
 								"workspace-relative path: src/app.ts",
 								"absolute path inside the workspace: /ws/src/app.ts",
 								"anchored path: src/app.ts#L12-L20",
+								// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01):
+								// a runtime terminal observation the host already holds
+								// for a command the model ran. Advertising it here is
+								// what lets the model cite an observed fact instead
+								// of manufacturing an artifact to prove it.
+								...TWL_RUNTIME_EVIDENCE_REFERENCE_FORMATS,
 							],
 							nextStep:
-								"Cite paths an ordinary read-only tool actually showed for THIS item; prose descriptions are not evidence and cannot resolve.",
+								"Cite what an ordinary read-only tool actually showed for THIS item — a file path, or the terminal result of a command you ran; prose descriptions are not evidence and cannot resolve.",
 						}),
 				projection: boundedProjection(outcome.projection),
 			}

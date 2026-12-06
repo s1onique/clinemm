@@ -35,6 +35,11 @@ import {
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 } from "./contracts"
 import { isCompoundMachineCondition, TWL_RESERVED_MACHINE_CONDITION_PREFIX } from "./machine-condition-grammar"
+import {
+	isRuntimeEvidenceReference,
+	resolveRuntimeEvidenceReference,
+	type TWLRuntimeObservationAuthority,
+} from "./runtime-evidence-reference"
 
 export type TWLVerificationContract =
 	| { kind: "artifact_exists"; path: string }
@@ -396,6 +401,23 @@ export function defaultVerificationDeps(
 	 * authority.
 	 */
 	observationRoots?: () => readonly string[],
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
+	 *
+	 * The authority that owns RUNTIME OBSERVATIONS (a command's terminal
+	 * result). Resolved at EVERY observation, like the filesystem roots, so an
+	 * evicted or released observation stops authorizing immediately.
+	 *
+	 * `ownerSessionId` is the SESSION that owns the observation being cited;
+	 * it is what keeps one session's runtime facts out of another session's
+	 * reach.
+	 *
+	 * A host that supplies NO authority resolves runtime references to nothing,
+	 * exactly as it does today — the incumbent filesystem-only behaviour is
+	 * preserved exactly.
+	 */
+	runtimeObservations?: TWLRuntimeObservationAuthority | undefined,
+	ownerSessionId?: string | undefined,
 ): TWLHostVerificationDeps {
 	const roots = Object.freeze(validatedDeclaredRoots(allowedRoots))
 	const scope = { allowedRoots: roots, ...(observationRoots === undefined ? {} : { observationRoots }) }
@@ -418,7 +440,22 @@ export function defaultVerificationDeps(
 		},
 		// SEMANTIC EVIDENCE REFERENCES: the same authority boundary, plus the
 		// optional line anchor treated as an unverified citation.
-		resolveEvidenceRef: (ref) => resolveEvidenceArtifact(ref, live()).kind === "resolved",
+		//
+		// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01): a RUNTIME
+		// reference is resolved against the RUNTIME authority, and NEVER
+		// against the filesystem. The two reference kinds are disjoint, so an
+		// invalid runtime reference cannot be re-interpreted as a path (which
+		// would create ambiguity and could bypass the existing validation), and
+		// an invalid filesystem reference cannot be re-interpreted as a runtime
+		// observation. A runtime reference that the runtime authority does not
+		// hold resolves to NOTHING — it is never reported as valid merely
+		// because its identifier once existed.
+		resolveEvidenceRef: (ref) => {
+			if (isRuntimeEvidenceReference(ref)) {
+				return resolveRuntimeEvidenceReference(ref, runtimeObservations, ownerSessionId) !== null
+			}
+			return resolveEvidenceArtifact(ref, live()).kind === "resolved"
+		},
 	}
 }
 

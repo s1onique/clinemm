@@ -86,6 +86,7 @@ import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
+import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
 import { createVscodeSubmitExecutor } from "./vscode-submit-executor"
@@ -521,6 +522,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// attestation) the factory's R2 exclusion decision used.
 					providerId: inputWithRemoteConfig.config.providerId,
 					modelId: inputWithRemoteConfig.config.modelId,
+					// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01):
+					// the runtime authority that owns this session's terminal
+					// command observations. It lets a semantic attestation cite a
+					// terminal command result the host has ALREADY observed,
+					// instead of a filesystem artifact the model must
+					// manufacture. The adapter is a thin read over the SAME
+					// `commandJobManager` the run_commands tool already uses, so
+					// it adds no storage and no lifecycle.
+					runtimeObservations: createRuntimeObservationAuthority(commandJobManager),
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

@@ -39,6 +39,7 @@ import {
 	type TWLVerificationContract,
 } from "./host-verification"
 import { isTaskWorkLedgerEnabled, renderLedgerSuffix } from "./projection"
+import type { TWLRuntimeObservationAuthority } from "./runtime-evidence-reference"
 import { SidecarTWLSnapshotStore, type TWLSnapshotStore } from "./snapshot-store"
 
 export { contractForItem, parseMachineCheckableCondition }
@@ -53,6 +54,26 @@ export interface TWLSessionBindingOptions {
 	readonly sessionsDir?: string
 	readonly store?: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
+	 *
+	 * The authority that owns RUNTIME OBSERVATIONS (a command's terminal
+	 * result), so a semantic attestation can cite a fact the host has already
+	 * observed instead of a file the model must manufacture.
+	 *
+	 * Resolved at EVERY observation, so an evicted or released observation
+	 * stops authorizing immediately. A host that supplies no authority keeps
+	 * the incumbent filesystem-only behaviour exactly.
+	 */
+	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
+	 *
+	 * The session that owns the runtime observations this ledger may cite.
+	 * It is what keeps one session's runtime facts out of another session's
+	 * reach (invariant I03).
+	 */
+	readonly runtimeObservationOwnerSessionId?: string | undefined
 	/**
 	 * ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01 (W4).
 	 *
@@ -212,7 +233,14 @@ export async function openTaskWorkLedgerForSession(
 		roundLimit: options.roundLimit ?? 8,
 		items: options.items ?? [],
 		store,
-		verificationDeps: options.verificationDeps ?? defaultVerificationDeps(options.workspaceRoots, options.observationRoots),
+		verificationDeps:
+			options.verificationDeps ??
+			defaultVerificationDeps(
+				options.workspaceRoots,
+				options.observationRoots,
+				options.runtimeObservations,
+				options.runtimeObservationOwnerSessionId ?? options.sessionId,
+			),
 		completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
 		rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
 	}

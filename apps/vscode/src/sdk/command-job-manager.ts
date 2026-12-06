@@ -4066,6 +4066,59 @@ export class CommandJobManager {
 	}
 
 	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
+	 *
+	 * The AUTHORITATIVE terminal observation of ONE job, together with the
+	 * launch-time owner stamp that binds it to the session that launched it.
+	 *
+	 * WHY THIS READ EXISTS
+	 * --------------------
+	 * `status()` deliberately does NOT project `ownerSessionId` — the
+	 * BACKGROUND-JOB-OWNER-IDENTITY-CONTRACT01 encapsulation invariant keeps
+	 * that slot off the public snapshot (tool consumers / telemetry / UI). It
+	 * therefore cannot answer "which session owns this terminal fact?", which
+	 * is exactly the question an evidence reference must ask (invariant I03:
+	 * a foreign session's runtime observation must not be citable here).
+	 *
+	 * This method is the narrow, INTERNAL read that answers it. It is a
+	 * read-only projection over the SAME authoritative maps `status()` reads
+	 * (`active` for a running job, `terminal` for a finished one), so it
+	 * cannot disagree with the manager about a job's lifecycle.
+	 *
+	 * WHAT IT DOES NOT DO
+	 * -------------------
+	 *   - It does not grant execution authority, cancel authority, or any
+	 *     capability. It only REPORTS what the manager already holds.
+	 *   - It does not retain anything new. The observation it returns IS the
+	 *     manager's own record; when the manager evicts the job (bounded FIFO,
+	 *     `MAX_TERMINAL_JOBS`), this read returns `null` — the truthful
+	 *     answer, not a cached copy.
+	 *   - It does not enter any wire payload, proto, or webview state. It is
+	 *     consumed only by the TWL runtime-evidence resolver.
+	 *
+	 * @returns the authoritative observation, or `null` when the manager holds
+	 *          no such job (unknown, evicted or reclaimed).
+	 */
+	observeTerminalJob(jobId: string): {
+		readonly jobId: string
+		readonly state: CommandJobState
+		readonly exitCode: number | undefined
+		readonly signal: string | undefined
+		readonly ownerSessionId: string | undefined
+	} | null {
+		if (typeof jobId !== "string" || jobId.length === 0) return null
+		const job = this.lookup(jobId)
+		if (!job) return null
+		return {
+			jobId: job.id,
+			state: job.state,
+			exitCode: job.exitCode,
+			signal: job.signal,
+			ownerSessionId: job.ownerSessionId,
+		}
+	}
+
+	/**
 	 * ACT-CLINEMM-COMMANDJOB-DESCENDANT-CONSERVATION-TELEMETRY01:
 	 *
 	 * Postcondition probe for the cleanup invariant.

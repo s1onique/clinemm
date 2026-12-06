@@ -49,6 +49,7 @@ import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
+import type { TWLRuntimeObservationAuthority } from "./runtime-evidence-reference"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 import {
@@ -1843,6 +1844,18 @@ export interface TWLStartedSessionAttachInput {
 	 */
 	readonly providerId?: string | null
 	readonly modelId?: string | null
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01).
+	 *
+	 * The authority that owns RUNTIME OBSERVATIONS for this session — the
+	 * host's `CommandJobManager`. It lets a semantic attestation cite a
+	 * terminal command result the host has ALREADY observed, instead of a
+	 * filesystem artifact the model must manufacture.
+	 *
+	 * Omitted means "no runtime authority", and the incumbent filesystem-only
+	 * evidence behaviour is preserved exactly.
+	 */
+	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
 }
 
 /**
@@ -1983,6 +1996,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 			//     workspace-only authority exactly as it was. It never widens
 			//     authority and never turns a command path into verifier authority.
 			...(evidence.kind === "granted" ? { observationRoots: evidence.location.roots } : {}),
+			// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01 (RER-01): the
+			// runtime authority that owns this session's terminal command
+			// observations. Omitted (no runtime authority) preserves the
+			// incumbent filesystem-only evidence behaviour exactly.
+			...(input.runtimeObservations === undefined ? {} : { runtimeObservations: input.runtimeObservations }),
 			enabled: true,
 			completionPolicy,
 			rootAssurance,
