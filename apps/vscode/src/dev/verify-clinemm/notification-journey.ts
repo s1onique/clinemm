@@ -41,36 +41,28 @@
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
-import type {
-	AgentModel,
-	AgentModelEvent,
-	AgentModelRequest,
-	AgentRunResult,
-	AgentTool,
-	AgentToolContext,
-} from "@cline/shared"
+import { dirname, join } from "node:path"
 import { AgentRuntime } from "@cline/agents"
+import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRunResult, AgentTool, AgentToolContext } from "@cline/shared"
 import { StateManager } from "@/core/storage/StateManager"
 import { HostProvider } from "@/hosts/host-provider"
-import { createStorageContext } from "@/shared/storage/storage-context"
+import type { NotifyDecisionRecord } from "@/sdk/background-notify-coordinator"
+import { BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX, BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
 import { CommandJobManager } from "@/sdk/command-job-manager"
 import { createCommandStatusTool } from "@/sdk/command-status-tool"
-import { BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
-import type { NotifyDecisionRecord } from "@/sdk/background-notify-coordinator"
-import { BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX } from "@/sdk/background-notify-coordinator"
-import { createVscodeRunCommandsTool } from "@/sdk/vscode-run-commands-tool"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
-	taskWorkLedgerCompletionGate,
 	TASK_WORK_LEDGER_TOOL_NAME,
+	taskWorkLedgerCompletionGate,
 } from "@/sdk/task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "@/sdk/task-work-ledger/snapshot-store"
-import { isCanonicallyInsideRoot, sha256OfFile } from "./evidence"
-import { parseDurableSnapshot, verifyConnectedJourneyEvidence } from "./connected-journey"
+import { createVscodeRunCommandsTool } from "@/sdk/vscode-run-commands-tool"
+import { createStorageContext } from "@/shared/storage/storage-context"
 import type { ConnectedJourneyEvidence, ConnectedJourneyExpectations } from "./connected-journey"
+import { verifyConnectedJourneyEvidence } from "./connected-journey"
+import { sha256OfFile } from "./evidence"
 import { extensionVersion, repositoryHead, sdkBuildDigest, twlKernelDigest } from "./identity"
 
 /** The ledger item the notification journey establishes and verifies. */
@@ -466,10 +458,7 @@ function ledgerStep(toolCallId: string, input: () => unknown): (request: AgentMo
  * (`vscode-run-commands-tool.ts:1169`). So the model sets the flag in its
  * tool-call input, exactly as a real model does.
  */
-function commandStep(
-	toolCallId: string,
-	commands: string[],
-): (request: AgentModelRequest) => AgentModelEvent[] {
+function commandStep(toolCallId: string, commands: string[]): (request: AgentModelRequest) => AgentModelEvent[] {
 	return () => [
 		{
 			type: "tool-call-delta",
@@ -482,10 +471,7 @@ function commandStep(
 }
 
 /** The model-callable `command_status` call (the post-wake terminal retrieval). */
-function statusStep(
-	toolCallId: string,
-	jobId: string,
-): (request: AgentModelRequest) => AgentModelEvent[] {
+function statusStep(toolCallId: string, jobId: string): (request: AgentModelRequest) => AgentModelEvent[] {
 	return () => [
 		{
 			type: "tool-call-delta",
@@ -854,9 +840,7 @@ export function adaptNotificationEvidenceToConnected(evidence: NotificationJourn
 					holdMessageText: null,
 					holdLedgerState: null,
 				} satisfies ConnectedJourneyEvidence["application"]),
-		timings: evidence.timings
-			? { driveMs: evidence.timings.driveMs, cleanupMs: evidence.timings.cleanupMs }
-			: undefined,
+		timings: evidence.timings ? { driveMs: evidence.timings.driveMs, cleanupMs: evidence.timings.cleanupMs } : undefined,
 	}
 }
 
@@ -1009,10 +993,7 @@ export function verifyNotificationJourneyEvidence(
 		if (!notification.wakePrompt) {
 			fail("MISSING_OBSERVABLE", "the wake prompt was not captured")
 		} else if (notification.jobId && !notification.wakePrompt.includes(notification.jobId)) {
-			fail(
-				"CONTRADICTION",
-				`the wake prompt does not name the job it is correlated with (${notification.jobId})`,
-			)
+			fail("CONTRADICTION", `the wake prompt does not name the job it is correlated with (${notification.jobId})`)
 		}
 	}
 
@@ -1071,9 +1052,7 @@ async function waitForWakeDelivery(delivered: { count: number }, deadlineMs: num
  * driver only (a) releases the test-owned child barrier and (b) waits for the
  * application to reach its terminal state.
  */
-export async function runNotificationJourney(
-	options: NotificationJourneyOptions,
-): Promise<NotificationJourneyResult> {
+export async function runNotificationJourney(options: NotificationJourneyOptions): Promise<NotificationJourneyResult> {
 	const runRoot = mkdtempSync(join(tmpdir(), "clinemm-notification-"))
 	const scratchRoot = join(runRoot, "scratch")
 	const sessionsDir = join(scratchRoot, "sessions")
@@ -1294,64 +1273,69 @@ export async function runNotificationJourney(
 		/** Whether the driver observed the waiting state BEFORE the release. */
 		let waitingObserved = false
 
-		const model = new NotificationScriptedModel([
-			// (1) The model learns the host's own evidence location.
-			ledgerStep("n-twl-inspect", () => ({ operation: "inspect" })),
-			// (2) The obligation is established through the model-callable protocol.
-			ledgerStep("n-twl-propose", () => ({
-				operation: "propose_breakdown",
-				expectedRevision: mirror.value,
-				parentItemId: "root",
-				items: [
-					{
-						itemId: NOTIFICATION_TWL_ITEM_ID,
-						title: "produce the notification journey artifact",
-						parentItemId: "root",
-						verificationCondition: `structure:${artifactPath}:${marker}-ENTRY|${marker}-EXIT`,
-					},
-				],
-			})),
-			// (3) The obligation is selected through the same protocol.
-			ledgerStep("n-twl-select", () => ({
-				operation: "select",
-				expectedRevision: mirror.value,
-				itemId: NOTIFICATION_TWL_ITEM_ID,
-			})),
-			// (4) The REAL background command is issued. Its wait budget expires
-			//     before the command finishes, so the tool returns RUNNING with a
-			//     job id and the production notify path arms the marker.
-			commandStep("n-run-commands", [backgroundCommandPayload(barrier, artifactPath, marker)]),
-			// (5) The post-wake terminal retrieval. The model observes the
-			//     terminal result AFTER the notification-driven resume — it is NOT
-			//     the cause of the wake.
-			(request) => statusStep("n-command-status", expectedJobId ?? "")(request),
-			// (6) The REAL host verifier settles the obligation.
-			ledgerStep("n-twl-verify", () => ({
-				operation: "request_verification",
-				expectedRevision: mirror.value,
-				itemId: NOTIFICATION_TWL_ITEM_ID,
-			})),
-			// (7) The FIRST completion attempt. The runtime consults the REAL
-			//     completion gate here, finds the ROOT obligation still
-			//     outstanding, and HOLDS the completion — the hold is delivered
-			//     to the MODEL as a reminder.
-			finishStep("the notification journey is complete"),
-			// (8) The remaining SEMANTIC obligation is settled through the
-			//     authorized model-callable protocol.
-			ledgerStep("n-twl-attest-root", () => ({
-				operation: "attest_completion",
-				expectedRevision: mirror.value,
-				itemId: "root",
-				account:
-					"The notification journey produced the artifact with this invocation's run-unique markers " +
-					"and the REAL host verifier verified it against its authorized condition.",
-				evidenceRefs: [artifactPath],
-			})),
-			// (9) The SECOND completion attempt. The gate now finds every
-			//     obligation settled, authorizes parent completion, and the
-			//     ledger durably commits its terminal disposition.
-			finishStep("the notification journey completed"),
-		], undefined, GATED_STEP_COUNT, options.withholdWakeDelivery ? 2_000 : 30_000)
+		const model = new NotificationScriptedModel(
+			[
+				// (1) The model learns the host's own evidence location.
+				ledgerStep("n-twl-inspect", () => ({ operation: "inspect" })),
+				// (2) The obligation is established through the model-callable protocol.
+				ledgerStep("n-twl-propose", () => ({
+					operation: "propose_breakdown",
+					expectedRevision: mirror.value,
+					parentItemId: "root",
+					items: [
+						{
+							itemId: NOTIFICATION_TWL_ITEM_ID,
+							title: "produce the notification journey artifact",
+							parentItemId: "root",
+							verificationCondition: `structure:${artifactPath}:${marker}-ENTRY|${marker}-EXIT`,
+						},
+					],
+				})),
+				// (3) The obligation is selected through the same protocol.
+				ledgerStep("n-twl-select", () => ({
+					operation: "select",
+					expectedRevision: mirror.value,
+					itemId: NOTIFICATION_TWL_ITEM_ID,
+				})),
+				// (4) The REAL background command is issued. Its wait budget expires
+				//     before the command finishes, so the tool returns RUNNING with a
+				//     job id and the production notify path arms the marker.
+				commandStep("n-run-commands", [backgroundCommandPayload(barrier, artifactPath, marker)]),
+				// (5) The post-wake terminal retrieval. The model observes the
+				//     terminal result AFTER the notification-driven resume — it is NOT
+				//     the cause of the wake.
+				(request) => statusStep("n-command-status", expectedJobId ?? "")(request),
+				// (6) The REAL host verifier settles the obligation.
+				ledgerStep("n-twl-verify", () => ({
+					operation: "request_verification",
+					expectedRevision: mirror.value,
+					itemId: NOTIFICATION_TWL_ITEM_ID,
+				})),
+				// (7) The FIRST completion attempt. The runtime consults the REAL
+				//     completion gate here, finds the ROOT obligation still
+				//     outstanding, and HOLDS the completion — the hold is delivered
+				//     to the MODEL as a reminder.
+				finishStep("the notification journey is complete"),
+				// (8) The remaining SEMANTIC obligation is settled through the
+				//     authorized model-callable protocol.
+				ledgerStep("n-twl-attest-root", () => ({
+					operation: "attest_completion",
+					expectedRevision: mirror.value,
+					itemId: "root",
+					account:
+						"The notification journey produced the artifact with this invocation's run-unique markers " +
+						"and the REAL host verifier verified it against its authorized condition.",
+					evidenceRefs: [artifactPath],
+				})),
+				// (9) The SECOND completion attempt. The gate now finds every
+				//     obligation settled, authorizes parent completion, and the
+				//     ledger durably commits its terminal disposition.
+				finishStep("the notification journey completed"),
+			],
+			undefined,
+			GATED_STEP_COUNT,
+			options.withholdWakeDelivery ? 2_000 : 30_000,
+		)
 
 		// ACT-CLINEMM-APPLICATION-VERIFICATION-03 (W1/Phase C): the waiting
 		// state is observed AT THE AUTHORITY, not inferred from a screenshot or
@@ -1529,9 +1513,7 @@ export async function runNotificationJourney(
 		// The coordinator's OWN audit sink is the authority for what it decided.
 		// The admission verdict, the continuation request and the transport
 		// acknowledgement are three DISTINCT events and are recorded separately.
-		const admissionRecord = notifyDecisions.find(
-			(record) => record.jobId === expectedJobId && record.decision === "drained",
-		)
+		const admissionRecord = notifyDecisions.find((record) => record.jobId === expectedJobId && record.decision === "drained")
 		const wakeDispatch = wakeDispatches.find((entry) => entry.jobId === expectedJobId)
 		if (admissionRecord || wakeDispatch) {
 			notifiedAt = Date.now()
