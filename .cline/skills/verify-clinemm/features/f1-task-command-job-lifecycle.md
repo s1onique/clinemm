@@ -231,6 +231,78 @@ driver that parks inside the model's `stream()` will **deadlock** — the iterat
 complete, so the loop never reaches the boundary that consumes the wake. Park inside the
 TOOL call instead, so the iteration completes and the runtime picks the wake up.
 
+### Level 5 — application-host background-wait continuation
+
+Level 4 PLUS the **host wait boundary**. Level 4 proves that a notification was admitted and
+delivered; it does not prove that an application task which was **parked** in the production
+background-wait condition was resumed by the production notification path ALONE.
+
+**The exact command a future agent runs:**
+
+```bash
+cd apps/vscode && bunx vitest run --config vitest.config.c2-4-c-bridge.ts \
+  src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts
+```
+
+This stream is the C2.4-C bridge (not `vitest.config.verify-clinemm.ts`): the witness drives
+the REAL `LocalRuntimeHost` from the SDK, which the bridge config reaches through its
+`@cline-internal/core/runtime/host/local-runtime-host` alias.
+
+**The recipe it executes:**
+
+1. Start a REAL `LocalRuntimeHost` session and submit the task through the real production
+   entry point (`host.runTurn(...)`).
+2. The model issues the REAL `run_commands` tool — the production
+   `createVscodeRunCommandsTool` factory, `backgroundExec` mode, with the REAL
+   `CommandJobManager` and the REAL `BackgroundNotifyCoordinator` wired in — and opts in with
+   `notifyOnCompletion: true` **in the tool-call input**.
+3. The real manager spawns the child. The command does not settle yet: the test owns only the
+   **child-process settle barrier**, and decides nothing about how the application waits.
+4. The tool returns a genuine `RUNNING` envelope to its caller. It is **asserted, never
+   intercepted or delayed**.
+5. The application is now PARKED. Observe that condition at its authoritative boundary: the
+   REAL manager's own `status()` projection says `running`, the job is still in the manager's
+   active set, and the coordinator holds the notification obligation. The RUNNING handoff must
+   be observed **before** the marker is asserted — the marker is registered inside the tool's
+   RUNNING branch, which only runs after the tool's own `await manager.start(...)` returns.
+6. Release the barrier. The real command settles and the real manager emits its canonical
+   `command_job_terminal_committed` terminal fact.
+7. The **production** consumer — the run_commands tool's own terminal listener — calls
+   `consumeTerminal`. The witness must NOT call it: a second call legitimately sees
+   `no_marker` and would double-consume the obligation.
+8. The production wake callback (the real `buildSdkControllerEnqueueTerminalWake` factory)
+   delivers the correlated wake into the real host transport; the real queue admits it and the
+   host's own drain authorizes the continuation. **No driver-issued resume, continue, run or
+   submit happens here.**
+9. The model receives the correlated wake prompt and consumes the original terminal outcome
+   (the job id, the terminal state and the exit code).
+
+**The discriminator (the applicable negative control):** the same sequence with ONLY the
+notification **delivery route** withheld. The job still settles and the notification is still
+admitted under the same owner triple, but no continuation occurs and the application stays
+parked. This attributes the continuation to the delivery, not to the settlement.
+
+**Causality by production identity:** one job id links the minted job, the wake delivery, the
+owner triple the coordinator admitted under (read from the coordinator's own audit sink) and
+the continuation capture seams; the admission verdict, the transport acknowledgement, the
+continuation authorization, the runtime execution and the model consumption are five DISTINCT
+observations.
+
+**Actual exercised boundaries:** the REAL `LocalRuntimeHost`; the REAL
+`PendingPromptsController` and its drain; the REAL `BackgroundNotifyCoordinator` with the
+real Elm policy; the REAL `CommandJobManager`; the REAL `createVscodeRunCommandsTool`; the
+REAL `buildSdkControllerEnqueueTerminalWake`; the production pending-prompt capture ring
+(C4–C8); the real agent seam.
+
+**Unqualified boundaries:** the child process is a deterministic double at the manager's
+`spawnFactory` seam (the manager's own admission, wait budget, deadline, terminal
+classification and lifecycle emission all run, but no OS process is spawned); the macOS
+Seatbelt sandbox is bypassed with the break-glass `CLINEMM_EXPERIMENTAL_SANDBOX=off`, so the
+sandboxed spawn path is **not** exercised; the model transport is scripted, so live-provider
+decision quality is **not** exercised; the GUI/webview presentation and the live-provider
+boundary are **not** exercised; and a live `sdkHost.send` into a running extension host is
+**not** exercised.
+
 
 ## Expected observable behavior
 
