@@ -172,17 +172,32 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-GRE
 		>
 		const elapsedMs = Date.now() - t0
 
-		// H1 contract: command_status returns IMMEDIATELY (well before
-		// the 30s budget) with state=running and notification=pending.
-		expect(elapsedMs).toBeLessThan(2_000)
+		// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the
+		// authoritative bounded wait is now HONORED for notify-owned
+		// jobs too. The call BLOCKS until the job reaches its terminal
+		// state (the job sleeps ~3s) instead of short-circuiting to an
+		// immediate running snapshot.
+		//
+		// The load-bearing conservation is NOT "returns immediately" —
+		// it is: exactly ONE logical terminal outcome. The wait and the
+		// wake are two observers of the SAME terminal publication, and
+		// Path B (resolveObligation) arbitrates so the wake is
+		// superseded when the wait already delivered the terminal fact.
+		expect(elapsedMs).toBeGreaterThan(2_000)
+		expect(elapsedMs).toBeLessThan(10_000)
 		expect(result).toHaveLength(1)
 		const out = result[0] as Record<string, unknown>
 		expect(out.ok).toBe(true)
-		expect(out.state).toBe("running")
-		expect(out.notification).toBe("pending")
+		// The wait reached the terminal state and delivered the
+		// authoritative outcome to the originating turn.
+		expect(out.state).toBe("exited")
+		expect(out.exitCode).toBe(0)
+		// The originating turn owns the terminal result, so the wake is
+		// superseded and the response does NOT claim the wake owns it.
+		expect(out.notification).toBeUndefined()
 		expect(out.jobId).toBe(start.jobId)
-		// Marker is NOT drained (Path B suppressed).
-		expect(notifyCoordinator.activeNotifyCountForOwner(activeSessionId, activeTaskId)).toBe(1)
+		// Marker is drained by Path B (the wait reached terminal).
+		expect(notifyCoordinator.activeNotifyCountForOwner(activeSessionId, activeTaskId)).toBe(0)
 
 		// Now wait for the job to exit and Path A to fire.
 		for (let i = 0; i < 60; i += 1) {
@@ -198,8 +213,11 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-GRE
 			if (wakeSink.countForSession(activeSessionId) >= 1) break
 			await new Promise((r) => setTimeout(r, 50))
 		}
-		// Wake fired exactly once.
-		expect(wakeSink.countForSession(activeSessionId)).toBe(1)
+		// I08 CONSERVATION: the wake must NOT survive as a SECOND
+		// terminal-completion owner once the originating turn's wait
+		// already delivered the terminal fact. Path B's discard seam
+		// removes the queued wake before runTurn consumes it.
+		expect(wakeSink.countForSession(activeSessionId)).toBe(0)
 		expect(notifyCoordinator.activeNotifyCountForOwner(activeSessionId, activeTaskId)).toBe(0)
 
 		// Now a SECOND command_status call (waitMs==0) on the

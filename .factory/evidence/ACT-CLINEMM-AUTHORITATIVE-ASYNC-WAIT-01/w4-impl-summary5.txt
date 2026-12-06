@@ -1,0 +1,9 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+ ✓ src/sdk/__tests__/background-notify-completion-authority-h1-green01.bnca-green01.test.ts (3 tests) 5799ms
+     ✓ BNCA-GREEN-01a: notify-owned active J + waitMs>0 -> command_status returns immediately, suppresses Path B, wake owns completion  5625ms
+ ✓ src/sdk/__tests__/background-notify-completion-authority-ablation01.bnca-ablation01.test.ts (2 tests) 6364ms
+     ✓ BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake authority settles to ONE owner  3176ms
+     ✓ BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)  3183ms

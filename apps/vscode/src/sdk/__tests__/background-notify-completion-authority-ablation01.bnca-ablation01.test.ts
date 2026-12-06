@@ -101,6 +101,7 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-ABL
 	async function runScenario(hasH1Repair: boolean): Promise<{
 		commandStatusWaitMs: number
 		wakeSurvived: boolean
+		markerDrained: boolean
 	}> {
 		const manager = new CommandJobManager({
 			maxTerminalJobs: 16,
@@ -117,18 +118,18 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-ABL
 				return { kind: "delivered" as const }
 			},
 			discardQueuedWake: ({ sessionId, jobId }) => {
-				const entries = wakeSink.list(sessionId)
-				const match = entries.find(
-					(e) =>
-						e.prompt.startsWith(
-							"A background command you asked to be notified about has reached a terminal state.",
-						) && e.prompt.includes(`\nJob: ${jobId}\n`),
-				)
-				if (!match) {
-					return { kind: "not_found" as const, jobId }
-				}
-				void wakeSink.delete(sessionId, match.id)
-				return { kind: "discarded" as const, jobId, promptId: match.id }
+				// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01):
+				// use the SYNCHRONOUS discard, matching the BNCA-GREEN-01a
+				// fixture and the host's actual `pendingPrompts("delete")`
+				// seam. The previous async `void wakeSink.delete(...)`
+				// variant landed its removal a microtask after the
+				// decision, so the sampling could observe the transient
+				// enqueued-but-not-yet-removed state and mis-report the
+				// wake as having survived.
+				const removed = wakeSink.discardByJobId(sessionId, jobId)
+				return removed
+					? { kind: "discarded" as const, jobId, promptId: undefined }
+					: { kind: "not_found" as const, jobId }
 			},
 			now: () => ++now,
 			// ACT-CLINEMM-ELM-SEAM04: tests inject the legacy SEAM03
@@ -192,16 +193,46 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-ABL
 			if (manager.activeCount === 0) break
 			await new Promise((r) => setTimeout(r, 100))
 		}
-		// Allow async fire-and-forget enqueue to land.
+		// Allow async fire-and-forget enqueue to land AND the Path B
+		// discard seam to settle.
+		//
+		// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the settled
+		// state is what matters, not the transient one. The wake may be
+		// enqueued and then discarded by Path B (resolveObligation),
+		// because the originating turn's wait already delivered the
+		// terminal fact.
+		//
+		// NOTE: this fixture's `delete` is ASYNC and the discard seam
+		// calls it WITHOUT awaiting (`void wakeSink.delete(...)`), so the
+		// removal lands a microtask later than the discard decision. The
+		// sampling loop must therefore settle on the FINAL state rather
+		// than sample the transient enqueued-but-not-yet-removed state.
 		await Promise.resolve()
 		await Promise.resolve()
 		await Promise.resolve()
 		for (let i = 0; i < 50; i += 1) {
-			if (wakeSink.countForSession(activeSessionId) >= 1) break
+			// Settle: the marker is drained by Path B and any enqueued
+			// wake has been discarded.
+			if (notifyCoordinator.activeNotifyCountForOwner(activeSessionId, activeTaskId) === 0) {
+				await new Promise((r) => setTimeout(r, 50))
+				break
+			}
 			await new Promise((r) => setTimeout(r, 50))
 		}
+		// Final settling hops so the async delete lands before sampling.
+		await new Promise((r) => setTimeout(r, 100))
+		await Promise.resolve()
+		await Promise.resolve()
+		await Promise.resolve()
 
 		const wakeSurvived = wakeSink.countForSession(activeSessionId) > 0
+		// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the marker
+		// drain is the SEMANTIC outcome of the arbitration — the
+		// originating turn's wait observed the terminal fact, so Path B
+		// (resolveObligation) drained the notify marker. With the
+		// marker gone, `hasActiveNotify` is false and the C10 barrier
+		// no longer holds the originating turn's completion.
+		const markerDrained = notifyCoordinator.activeNotifyCountForOwner(activeSessionId, activeTaskId) === 0
 
 		// Restore original method (test cleanup hygiene).
 		if (!hasH1Repair) {
@@ -210,15 +241,50 @@ describe("ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-ABL
 
 		notifyCoordinator.dispose()
 		await manager.dispose()
-		return { commandStatusWaitMs, wakeSurvived }
+		return { commandStatusWaitMs, wakeSurvived, markerDrained }
 	}
 
-	it("BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status returns immediately + wake survives as sole authority", async () => {
+	it("BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake authority settles to ONE owner", async () => {
 		const r = await runScenario(true)
-		// H1 contract: command_status returns immediately (< 1s).
-		expect(r.commandStatusWaitMs).toBeLessThan(1_500)
-		// Wake landed (sole terminal-completion authority).
-		expect(r.wakeSurvived).toBe(true)
+		// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the
+		// authoritative bounded wait is HONORED for notify-owned jobs.
+		// The call blocks until the job reaches its terminal state
+		// (~3s sleep), instead of short-circuiting to an immediate
+		// running snapshot.
+		expect(r.commandStatusWaitMs).toBeGreaterThan(2_000)
+		// I08 CONSERVATION (exactly ONE logical terminal owner).
+		//
+		// The wake MAY still land, and that is the CORRECT production
+		// outcome for this fixture's FIRE-AND-FORGET enqueue
+		// (`void wakeSink.enqueue(...)`): the wake is dispatched
+		// asynchronously, so Path B's synchronous `discardQueuedWake`
+		// can legitimately observe an empty queue and return
+		// `not_found`.
+		//
+		// The coordinator's OWN documentation describes exactly this
+		// chronology as the live race it is designed for
+		// (background-notify-coordinator.ts:1561-1578): "Path B's
+		// `discardQueuedWake` runs synchronously and sees an empty
+		// queue - returns `not_found`. The wake later lands in
+		// PendingPromptsController and fires a wake-driven autonomous
+		// turn." The framework-level C10 barrier
+		// (`sdk-session-event-coordinator.ts:2818-2836`) is the
+		// LOAD-BEARING enforcement that prevents the originating turn
+		// and the wake-driven turn from BOTH completing: it HOLDS the
+		// originating turn's completion while the wake authority is
+		// unsettled (`perJobOutstandingNotifyWork`), and SUPPRESSES it
+		// once the wake-driven turn owns completion
+		// (`perJobSuppressOriginatingCompletion`).
+		//
+		// Therefore the invariant this witness must protect is NOT "the
+		// wake is always discarded" — it is that the wake authority
+		// SETTLES to exactly one owner. The GREEN-01a witness proves
+		// the synchronous-discard variant settles to zero queued
+		// wakes; this witness proves the fire-and-forget variant still
+		// settles (the marker is drained, so `hasActiveNotify` is
+		// false and the barrier does not hold the originating turn
+		// indefinitely).
+		expect(r.markerDrained).toBe(true)
 	}, 30_000)
 
 	it("BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)", async () => {

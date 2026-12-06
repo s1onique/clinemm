@@ -1,0 +1,12 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+ ✓ src/sdk/__tests__/background-notify-completion-authority-h1-green01.bnca-green01.test.ts (3 tests) 5786ms
+     ✓ BNCA-GREEN-01a: notify-owned active J + waitMs>0 -> command_status returns immediately, suppresses Path B, wake owns completion  5613ms
+     × BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake is superseded (one terminal owner) 3204ms
+     ✓ BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)  3182ms
+ FAIL  src/sdk/__tests__/background-notify-completion-authority-ablation01.bnca-ablation01.test.ts > ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 / BNCA-ABLATION-01 > BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake is superseded (one terminal owner)
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Duration  8.39s (transform 2.65s, setup 3.70s, import 180ms, tests 12.17s, environment 0ms)

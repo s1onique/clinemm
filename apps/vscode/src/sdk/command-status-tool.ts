@@ -241,12 +241,16 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 	return createTool({
 		name: "command_status",
 		description:
-			"Inspect the state of a long-running shell command previously launched via run_commands. " +
-			"Pass the jobId returned by run_commands. Optional waitMs (clamped to " +
+			"Inspect or WAIT for the state of a long-running shell command previously launched via run_commands. " +
+			"Pass the jobId returned by run_commands. " +
+			"Optional waitMs (clamped to " +
 			MAX_STATUS_WAIT_MS +
-			"ms) blocks until the job reaches a terminal state or the budget elapses; " +
-			"the call returns whatever state is observed. This tool is OBSERVATION ONLY; " +
-			"it cannot terminate the child. To terminate a running command, use cancel_command.",
+			"ms) makes this call WAIT: it blocks until the job reaches a terminal state or the budget elapses, " +
+			"so you do NOT need to poll it repeatedly. " +
+			"waitMs of 0 (or omitting it) returns the current state immediately — use that for a one-off inspection. " +
+			"If the wait budget elapses while the job is still running, the response is state=running with " +
+			"notification=pending: a background completion will notify you, so continue with other work rather than re-waiting in a loop. " +
+			"This tool is OBSERVATION ONLY; it cannot terminate the child. To terminate a running command, use cancel_command.",
 		inputSchema: {
 			type: "object",
 			properties: {
@@ -254,9 +258,10 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				waitMs: {
 					type: "number",
 					description:
-						"How long to wait for a state transition. Clamped to [0, " +
+						"How long to WAIT for the job to reach a terminal state. Clamped to [0, " +
 						MAX_STATUS_WAIT_MS +
-						"]. 0 means return current state immediately.",
+						"]. 0 (or omitted) returns the current state immediately. Prefer a positive value when you " +
+						"need the outcome and have no other work to do — a wait replaces repeated polling.",
 				},
 			},
 			required: ["jobId"],
@@ -307,10 +312,69 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// and command_status on a NON-notify-owned job both pass
 			// through unchanged. notify=false default produces zero
 			// state delta.
+			//
+			// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01)
+			// --------------------------------------------------
+			// AUTHORITATIVE BOUNDED WAIT (W4 implementation).
+			//
+			// The H1 short-circuit above was correct for its own
+			// narrow purpose (prevent two `submit_and_exit` completions
+			// for ONE notify-owned background job) but it produced a
+			// DIFFERENT, and for the agent, far more expensive defect:
+			// it converted an EXPLICITLY AUTHORIZED bounded wait into
+			// an immediate observation. The agent asked to wait, was
+			// told "running, a wake will tell you", and then had to
+			// re-ask (one model request per re-ask) to discover that
+			// the job was STILL running. That is the busy-poll loop
+			// AAW-01 exists to eliminate: the historical workload
+			// recorded 107 such calls against one silent 240s command.
+			//
+			// The bounded wait itself does NOT conflict with the wake
+			// authority. Both are OBSERVERS of the SAME terminal
+			// publication:
+			//
+			//   - the WAKE is triggered BY the terminal publication
+			//     (BackgroundNotifyCoordinator Path A / consumeTerminal);
+			//   - the WAIT resolves ON the terminal publication
+			//     (CommandJobManager.status -> exitTransitions promise).
+			//
+			// The coordinator ALREADY owns the arbitration between the
+			// two: the `discardQueuedWake` dual-delivery seam
+			// (background-notify-coordinator.ts) exists precisely to
+			// remove a wake that Path B (`resolveObligation`) has
+			// superseded, BEFORE runTurn consumes it. So the correct
+			// composition is:
+			//
+			//   - the wait ACTUALLY waits (bounded by the effective wait
+			//     budget and the manager's terminal transition);
+			//   - if the wait ended on a TERMINAL state, Path B runs and
+			//     drains the marker, superseding the wake so exactly ONE
+			//     logical terminal outcome exists (I08);
+			//   - if the wait ended on a NON-terminal state (budget
+			//     elapsed, job still running), the marker stays ALIVE and
+			//     the wake stays the sole completion authority, and the
+			//     response carries `notification: "pending"` (I08, I03).
+			//
+			// What this changes and what it does NOT:
+			//   - it does NOT make every `command_status` call a wait:
+			//     waitMs == 0 remains an immediate inspection;
+			//   - it does NOT create a second terminal-completion owner:
+			//     the wake remains the authority when the wait does not
+			//     reach a terminal state, and Path B arbitrates when it
+			//     does;
+			//   - it does NOT extend any deadline, add persisted state,
+			//     a scheduler, or a public API surface;
+			//   - it does NOT bypass cancellation: the wait is an await
+			//     inside the tool call and inherits the incumbent
+			//     tool-call abort semantics plus the manager's own
+			//     cancel/deadline authority (I09).
 			const notifyOwned =
 				!!options.backgroundNotifyCoordinator && options.backgroundNotifyCoordinator.hasActiveNotify(typed.jobId)
-			const suppressPathB = notifyOwned && requestedWaitMs > 0
-			const waitMs = suppressPathB ? 0 : requestedWaitMs
+			// The wait is now HONORED for notify-owned jobs too. The
+			// `notification: "pending"` marker and the Path B suppression
+			// are decided AFTER the wait, from the state actually
+			// observed, so they remain truthful (see below).
+			const waitMs = requestedWaitMs
 
 			const status = await manager.status({ jobId: typed.jobId, waitMs })
 			if (!status.ok) {
@@ -491,6 +555,28 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// race between consumeTerminal (Path A) and
 			// resolveObligation (Path B) — both call paths can no longer
 			// race to drain the marker for the same originating turn.
+			//
+			// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01):
+			// the suppression is now CONDITIONAL on the wait NOT
+			// having reached a terminal state. The wait and the wake
+			// are two observers of the SAME terminal publication:
+			//
+			//   - wait reached TERMINAL  -> Path B drains the marker and
+			//     the coordinator's `discardQueuedWake` dual-delivery
+			//     seam supersedes the already-enqueued wake, so exactly
+			//     ONE logical terminal outcome exists (I08). The
+			//     originating turn now owns the terminal result.
+			//   - wait did NOT reach TERMINAL (budget elapsed, job still
+			//     running) -> the marker stays ALIVE, the wake stays the
+			//     sole completion authority, and Path B stays SUPPRESSED
+			//     exactly as H1 requires. The response carries
+			//     `notification: "pending"`.
+			//
+			// The distinction is made on the state ACTUALLY OBSERVED
+			// after the wait, not on the requested wait duration, so
+			// both branches are truthful.
+			const waitReachedTerminal = notifyOwned && snap.state !== "running" && snap.state !== "containment_failed"
+			const suppressPathB = notifyOwned && requestedWaitMs > 0 && !waitReachedTerminal
 			if (
 				!suppressPathB &&
 				options.backgroundNotifyCoordinator &&
