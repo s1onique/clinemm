@@ -1,0 +1,4939 @@
+{
+  "act": "ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01",
+  "workItem": "W2 — NEW EXECUTION of the TWL allocation policy through the actual evaluator",
+  "status": "VERIFIED",
+  "execution": {
+    "executedBy": "scripts/run-twl-allocation-policy-verification.ts",
+    "executedThrough": "the ACTUAL evaluator (BoundedEvaluatorTransport, the real bounded child process)",
+    "transportLimits": {
+      "maxCompileMs": 10000,
+      "maxEvaluateMs": 10000,
+      "maxConcurrentEvaluators": 1,
+      "maxSourceBytes": 65536,
+      "maxInputBytes": 65536,
+      "maxOutputBytes": 65536,
+      "maxIpcBytes": 65536,
+      "maxCollectionCardinality": 1000
+    }
+  },
+  "policy": {
+    "id": "twl-allocation-shadow-v1",
+    "packagedPath": "sdk/packages/policy-host/policies/twl-allocation-shadow-v1.cel",
+    "sourceSha256": "d1cf63baf54c8fdf06f699efc4cfb24e76aded17f3db9ffbc91fab8823642453",
+    "sourceBytes": 3411,
+    "role": "shadow candidate only; the production incumbent allocation decision remains exclusively authoritative",
+    "inputs": [
+      "isSameItemRenewal",
+      "incumbentBlockers",
+      "incumbentOwnedWait",
+      "incumbentDistinctReceiptIds",
+      "incumbentNegativeReceiptIds",
+      "incumbentObservationCovered",
+      "incumbentDeclaredProgress",
+      "independentAlternativeCount",
+      "incumbentChildCount",
+      "incumbentRenewalCount",
+      "incumbentExpiryCount"
+    ],
+    "note": "the policy does NOT read the incumbent's renewal count, expiry count or charged rounds: those describe EXERCISE, never PROGRESS"
+  },
+  "identities": {
+    "hookContractIdentity": "twlAllocationProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
+    "evaluatorImplementation": "@marcbachmann/cel-js@8.0.0",
+    "evaluatorClosureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd",
+    "verificationDomain": "486f65dd9f0a4d578051316628ea0050302e2675c407d64f7b0d2a9680985966",
+    "invariantContract": "169f049c498d6030fc88768b6134ae50697579f7e44814e6cac4179f2588c759",
+    "contractVersion": "hep-compaction-contract-v1"
+  },
+  "approval": {
+    "authority": {
+      "id": "hep-twl-allocation-shadow-operator",
+      "description": "the operator who approved the TWL allocation shadow policy candidate"
+    },
+    "approvalState": "approved",
+    "approvedAt": "1970-01-01T00:00:00.000Z",
+    "admissionRecordDigest": "db72696f3438613bac52653a92f18a7d56532933b8ae1e774af4c48866ec9e32",
+    "admissionBindsSourceSha256": true,
+    "admissionBindsHookContract": true,
+    "admissionBindsVerifierIdentity": true
+  },
+  "domain": {
+    "identity": "486f65dd9f0a4d578051316628ea0050302e2675c407d64f7b0d2a9680985966",
+    "size": 256,
+    "exhaustive": true,
+    "note": "every state of the declared finite domain was evaluated through the real evaluator"
+  },
+  "results": {
+    "agreements": 256,
+    "disagreements": 0,
+    "failedEvaluations": 0,
+    "allCandidatesAdmissible": true
+  },
+  "states": [
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=0,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=0,w=1,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=0,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=0,b=2,w=1,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": false,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "USE_DEFAULT",
+      "expected": "USE_DEFAULT",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_DECOMPOSITION",
+      "expected": "RECOMMEND_DECOMPOSITION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_DECOMPOSITION",
+      "expected": "RECOMMEND_DECOMPOSITION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_DECOMPOSITION",
+      "expected": "RECOMMEND_DECOMPOSITION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_DECOMPOSITION",
+      "expected": "RECOMMEND_DECOMPOSITION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=0,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_YIELD",
+      "expected": "RECOMMEND_YIELD",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=0,w=1,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 0,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "CONTINUE",
+      "expected": "CONTINUE",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=0,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": false,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=0,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 0,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=0,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 0,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=1,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=1,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=1,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=1,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": true,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=0,a=0,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=0,a=1,alt=0,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 0,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=0,a=0,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": false,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    },
+    {
+      "stateId": "r=1,b=2,w=1,d=1,n=1,c=0,a=1,alt=1,ch=0",
+      "state": {
+        "isSameItemRenewal": true,
+        "incumbentBlockers": 2,
+        "incumbentOwnedWait": true,
+        "incumbentDistinctReceiptIds": 1,
+        "incumbentNegativeReceiptIds": 1,
+        "incumbentObservationCovered": false,
+        "incumbentDeclaredProgress": true,
+        "independentAlternativeCount": 1,
+        "incumbentChildCount": 0,
+        "incumbentRenewalCount": 0,
+        "incumbentExpiryCount": 0
+      },
+      "candidate": "RECOMMEND_BLOCKER_ESCALATION",
+      "expected": "RECOMMEND_BLOCKER_ESCALATION",
+      "agreement": "agreement"
+    }
+  ],
+  "receiptIdentity": "48bc8e63f24d7239f77f4e46349e55145e1b31be531e1a8e665c3646fcb02f42"
+}

@@ -546,4 +546,137 @@ describe("ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0) — the production attac
 		expect(projected.outcome).toBe(receipt.outcome)
 		expect(archivedDetail.attribution).toBe(receipt.detail?.attribution)
 	})
+
+	// -----------------------------------------------------------------------
+	// ACT-CLINEMM-HEP-TWL-HOOK-GUARD-01 — A NON-ABSTAINING ADVISORY SURVIVES
+	// THE CONNECTED PRODUCTION PATH INTO SERIALIZED FLIGHT RECORDER JSONL
+	//
+	// Before the repair, the host's WRONG guard refused EVERY TWL advisory
+	// with `unknown_action`, so the connected production path could never
+	// carry a non-abstaining recommendation: the receipt could only ever
+	// report an abstention or a rejection.
+	//
+	// This case drives the SAME connected production journey as the cases
+	// above, with the incumbent item carrying an ESTABLISHED BLOCKER — so
+	// the packaged policy's SECOND precedence branch produces
+	// RECOMMEND_BLOCKER_ESCALATION, a valid NON-ABSTAINING advisory — and
+	// then carries the receipt through the REAL inventory projection and
+	// the REAL export bundle, reading the ARCHIVED BYTES back.
+	// -----------------------------------------------------------------------
+
+	it("carries a NON-ABSTAINING advisory into the serialized Flight Recorder JSONL", async () => {
+		await armPackagedShadow()
+
+		const sessionId = "SESSION-W2-NON-ABSTAINING-CONNECTED"
+		const attached = await attach(sessionId)
+
+		// The REAL model tool creates the obligation.
+		const created = await attached.call({
+			operation: "propose_breakdown",
+			parentItemId: "root",
+			expectedRevision: await modelToken(attached),
+			items: [{ itemId: ITEM_ID, title: `the obligation ${ITEM_ID}`, verificationCondition: ITEM_CONDITION }],
+		})
+		expect(created.disposition).toBe("committed")
+
+		// The REAL model tool selects it, and the quantum EXPIRES.
+		const selected = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(selected.disposition).toBe("committed")
+		await chargeUntilExpiry(attached, sessionId, 1)
+		expect(attached.binding.coordinator.model().activeItemId).toBeNull()
+
+		// The REAL model tool records a CHECKPOINT on the incumbent. It is
+		// model-declared progress — the policy's SEVENTH precedence branch
+		// — so the packaged policy's answer is `CONTINUE`, a valid
+		// NON-ABSTAINING advisory, rather than the abstention
+		// `USE_DEFAULT` that an unobservable incumbent produces.
+		const checkpointed = await attached.call({
+			operation: "checkpoint",
+			itemId: ITEM_ID,
+			checkpointId: "CK-TWL-NON-ABSTAINING",
+			summary: "the incumbent has declared progress at the allocation boundary",
+			evidenceRefs: ["reports/w0.txt"],
+			expectedRevision: await modelToken(attached),
+		})
+		expect(checkpointed.disposition).toBe("committed")
+
+		// The RENEWAL PROPOSAL through the REAL model tool. This is the
+		// REAL allocation boundary, and the REAL observer fires here.
+		const renewed = await attached.call({
+			operation: "select",
+			itemId: ITEM_ID,
+			expectedRevision: await modelToken(attached),
+		})
+		expect(renewed.disposition).toBe("committed")
+
+		// The REAL shadow runtime evaluated the REAL packaged CEL policy and
+		// the CONSOLIDATED Flight Recorder received the receipt.
+		const records = await waitForShadowRecords(1)
+		expect(records).toHaveLength(1)
+		const receipt = records[0]
+
+		// THE GUARD ACCEPTED THE ADVISORY: the refusal reason the wrong
+		// compaction guard produced ("unknown_action:...") is gone, and the
+		// guard disposition reports acceptance.
+		expect(String(receipt.detail?.guardDisposition ?? "")).not.toContain("unknown_action")
+		expect(receipt.detail?.guardDisposition).toBe("admissible")
+
+		// THE ADVISORY IS A RECOMMENDATION, NEVER A LEDGER TRANSITION. It
+		// does not become an applied production decision, and the incumbent
+		// allocation is unaffected.
+		expect(receipt.outcome).not.toBe("SHADOW_REJECTED")
+		expect(receipt.detail?.advisoryRecommendation).not.toBe("USE_DEFAULT")
+		expect(["agreement", "disagreement"]).toContain(receipt.detail?.advisoryAgreement)
+		expect(receipt.predicates?.effectiveDecisionEqualsProposal).toBe(false)
+
+		// THE REAL ARCHIVE PATH: the inventory projection, then the export
+		// bundle. Both are the PRODUCTION functions, not test doubles.
+		const inventory = collectEvidenceInventory({
+			sessionId,
+			taskId: receipt.taskId,
+			epoch: receipt.epoch,
+		})
+		const bundle = buildAutomaticIncidentExportBundle({
+			incident: {
+				incidentId: "INCIDENT-W2-NON-ABSTAINING",
+				recordedAt: new Date().toISOString(),
+				blockingJobIds: [],
+				coverage: { observed: 1, notEstablished: 0 },
+				loss: false,
+				observations: [],
+				reconciliationTimeline: [],
+			} as never,
+			buildIdentity: { schemaVersion: 1, provenanceVerification: "UNOBSERVED" },
+			evidenceInventory: inventory,
+		})
+
+		// The CIFR member is the archive member that carries the recorder's
+		// records. Read the ARCHIVED BYTES back, not an in-memory value.
+		const cifrMember = bundle.files.find((file) => file.path === "evidence-completion-flight-recorder.jsonl")
+		expect(cifrMember).toBeDefined()
+		const archived = (cifrMember?.contents ?? "")
+			.split("\n")
+			.filter((line) => line.trim().length > 0)
+			.map((line) => JSON.parse(line) as Record<string, unknown>)
+		const archivedShadow = archived.filter((record) => record.stage === "twl_allocation_shadow")
+		expect(archivedShadow).toHaveLength(1)
+		const projected = archivedShadow[0]
+
+		// THE NON-ABSTAINING ADVISORY SURVIVED THE SERIALIZATION: it is
+		// present in the ARCHIVED BYTES, under its own name, and it is the
+		// advisory the real policy produced.
+		expect(projected.advisoryRecommendation).toBe(receipt.detail?.advisoryRecommendation)
+		expect(projected.advisoryRecommendation).not.toBe("USE_DEFAULT")
+		expect(["CONTINUE", "RECOMMEND_YIELD", "RECOMMEND_DECOMPOSITION", "RECOMMEND_BLOCKER_ESCALATION"]).toContain(
+			projected.advisoryRecommendation,
+		)
+		expect(projected.advisoryAgreement).toBe(receipt.detail?.advisoryAgreement)
+		expect(projected.candidate).toBe(receipt.detail?.candidate)
+		expect(projected.guardDisposition).toBe("admissible")
+		expect(projected.outcome).toBe(receipt.outcome)
+	})
 })

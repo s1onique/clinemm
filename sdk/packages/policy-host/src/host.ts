@@ -59,6 +59,11 @@ import {
 	type CompactionState,
 } from "./invariants"
 import {
+	TWL_INCUMBENT,
+	guardTwlAllocationDecision,
+	type TwlAllocationState,
+} from "./twl-allocation"
+import {
 	BoundedEvaluatorTransport,
 	CONTRACT_VERSION,
 	DEFAULT_LIMITS,
@@ -447,12 +452,24 @@ export class TrustedPolicyHost {
 	 * HOOK-SPECIFIC, because the production hook's incumbent is the
 	 * production OUTCOME (COMPACT when compaction is mandatory, otherwise
 	 * NO_COMPACT), not the predecessor's synthetic vocabulary.
+	 *
+	 * ACT-CLINEMM-HEP-TWL-HOOK-GUARD-01: the derivation dispatches by the
+	 * EXACT admitted hook identity. The TWL allocation hook observes the
+	 * allocation decision and never changes it, so its incumbent is the
+	 * TWL abstention (`USE_DEFAULT`). An UNKNOWN hook fails closed: it
+	 * derives no incumbent of its own and keeps the host's own.
 	 */
 	private deriveIncumbent(state: HostState): HostDecisionValue {
-		if (this.hook === "compactionProduction") {
-			return deriveProductionIncumbent(state as unknown as ProductionCompactionState)
+		switch (this.hook) {
+			case "compactionProduction":
+				return deriveProductionIncumbent(state as unknown as ProductionCompactionState)
+			case "twlAllocationProduction":
+				return TWL_INCUMBENT
+			case "compaction":
+				return isMandatoryCompaction(state as CompactionState) ? "COMPACT" : this.authoritativeIncumbent
+			default:
+				return this.authoritativeIncumbent
 		}
-		return isMandatoryCompaction(state as CompactionState) ? "COMPACT" : this.authoritativeIncumbent
 	}
 
 	/**
@@ -463,14 +480,37 @@ export class TrustedPolicyHost {
 	 * decline a MANDATORY production compaction; the synthetic guard
 	 * refuses a DEFER that would defer a mandatory synthetic compaction.
 	 *
+	 * ACT-CLINEMM-HEP-TWL-HOOK-GUARD-01: the dispatch is by the EXACT
+	 * admitted hook identity, and it is a CLOSED dispatch over the declared
+	 * hooks — there is no fall-through case. The predecessor's two-way
+	 * branch sent every hook that was not `compactionProduction` to the
+	 * synthetic compaction guard, so the TWL allocation hook was guarded by
+	 * a vocabulary that does not contain a single TWL advisory, and every
+	 * valid TWL recommendation was refused with `unknown_action`.
+	 *
+	 * The TWL hook has its OWN contract (`twl-allocation.ts`): it admits
+	 * only the declared TWL advisory vocabulary and enforces the advisory
+	 * invariant. The compaction guards are UNCHANGED — the synthetic and
+	 * the production compaction contracts keep their own vocabulary and
+	 * their own invariants, and a TWL advisory is still refused at both.
+	 *
+	 * An UNKNOWN hook fails closed: it is refused with an unknown action
+	 * rather than being guarded by some other hook's contract.
+	 *
 	 * The guard is the HOST's judgement. It is never derived from what
 	 * the policy believed about its own authority.
 	 */
 	private guard(state: HostState, candidate: unknown): InvariantVerdict {
-		if (this.hook === "compactionProduction") {
-			return guardProductionDecision(state as unknown as ProductionCompactionState, candidate)
+		switch (this.hook) {
+			case "compactionProduction":
+				return guardProductionDecision(state as unknown as ProductionCompactionState, candidate)
+			case "twlAllocationProduction":
+				return guardTwlAllocationDecision(state as unknown as TwlAllocationState, candidate)
+			case "compaction":
+				return guardDecision(state as CompactionState, candidate)
+			default:
+				return { admissible: false, reason: `unknown_action:${String(candidate)}` }
 		}
-		return guardDecision(state as CompactionState, candidate)
 	}
 
 	/** The live identities this host admits against. */
@@ -720,8 +760,14 @@ export class TrustedPolicyHost {
 		/**
 		 * The authoritative incumbent of THIS invocation. Every outcome of
 		 * this call returns exactly this value as its `decision`.
+		 *
+		 * ACT-CLINEMM-HEP-TWL-HOOK-GUARD-01: the type is the hook's own
+		 * decision value (`HostDecisionValue`), not the synthetic
+		 * compaction vocabulary, because the production compaction hook's
+		 * incumbent is legitimately `NO_COMPACT` and the TWL allocation
+		 * hook's incumbent is the TWL abstention.
 		 */
-		incumbent: CompactionDecision
+		incumbent: HostDecisionValue
 	}): Promise<HostDecision> {
 		const started = performance.now()
 		const { source, state, invocation } = options

@@ -45,6 +45,10 @@ import {
 	productionInvariantContractIdentity,
 	productionVerificationDomainIdentity,
 } from "./production"
+import {
+	twlAllocationInvariantContractIdentity,
+	twlAllocationVerificationDomainIdentity,
+} from "./twl-allocation"
 import { contractIdentity, type HookId } from "./transport"
 
 /** The version of the admission record format this module understands. */
@@ -208,7 +212,11 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
  * interchanged.
  */
 export const verificationDomainIdentityFor = (hook: HookId): string =>
-	hook === "compactionProduction" ? productionVerificationDomainIdentity() : verificationDomainIdentity()
+	hook === "compactionProduction"
+		? productionVerificationDomainIdentity()
+		: hook === "twlAllocationProduction"
+			? twlAllocationVerificationDomainIdentity()
+			: verificationDomainIdentity()
 
 /**
  * The invariant contract of a hook.
@@ -216,9 +224,23 @@ export const verificationDomainIdentityFor = (hook: HookId): string =>
  * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W2): the production hook's
  * invariant is the PRODUCTION invariant (no policy can defer a mandatory
  * production compaction), not the synthetic predecessor's.
+ *
+ * ACT-CLINEMM-HEP-TWL-HOOK-GUARD-01: the TWL allocation hook's invariant
+ * is the TWL ADVISORY invariant (every admissible candidate is an
+ * advisory, and no advisory can carry authority), not either compaction
+ * contract's.
+ *
+ * The dispatch is by the EXACT hook identity. The predecessor's two-way
+ * branch bound every hook that was not `compactionProduction` to the
+ * SYNTHETIC compaction invariant, so the TWL allocation hook was admitted
+ * under an invariant contract that did not describe it.
  */
 export const invariantContractIdentityFor = (hook: HookId): string =>
-	hook === "compactionProduction" ? productionInvariantContractIdentity() : invariantContractIdentity()
+	hook === "compactionProduction"
+		? productionInvariantContractIdentity()
+		: hook === "twlAllocationProduction"
+			? twlAllocationInvariantContractIdentity()
+			: invariantContractIdentity()
 
 export const createAdmissionRecord = (input: {
 	source: string

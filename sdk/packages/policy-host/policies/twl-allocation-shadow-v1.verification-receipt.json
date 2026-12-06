@@ -1,6 +1,6 @@
 {
   "act": "ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01",
-  "workItem": "W2 — NEW EXECUTION of the TWL allocation policy through the actual evaluator",
+  "workItem": "W2 \u2014 NEW EXECUTION of the TWL allocation policy through the actual evaluator",
   "status": "VERIFIED",
   "execution": {
     "executedBy": "scripts/run-twl-allocation-policy-verification.ts",
@@ -41,8 +41,8 @@
     "hookContractIdentity": "twlAllocationProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
     "evaluatorImplementation": "@marcbachmann/cel-js@8.0.0",
     "evaluatorClosureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd",
-    "verificationDomain": "486f65dd9f0a4d578051316628ea0050302e2675c407d64f7b0d2a9680985966",
-    "invariantContract": "169f049c498d6030fc88768b6134ae50697579f7e44814e6cac4179f2588c759",
+    "verificationDomain": "fee1eb31fde1fd24665ad8fbcf62736d84cf3133b71f935f342de12e447ca47b",
+    "invariantContract": "1604acb76fdac620cf585fa7b372fbbe849800d1d8d71194591920899b2cb51a",
     "contractVersion": "hep-compaction-contract-v1"
   },
   "approval": {
@@ -52,13 +52,13 @@
     },
     "approvalState": "approved",
     "approvedAt": "1970-01-01T00:00:00.000Z",
-    "admissionRecordDigest": "db72696f3438613bac52653a92f18a7d56532933b8ae1e774af4c48866ec9e32",
+    "admissionRecordDigest": "f67526da8993c4491028c32ba3af990e6d6f3aa22bf70311bd807b37b2776b2a",
     "admissionBindsSourceSha256": true,
     "admissionBindsHookContract": true,
     "admissionBindsVerifierIdentity": true
   },
   "domain": {
-    "identity": "486f65dd9f0a4d578051316628ea0050302e2675c407d64f7b0d2a9680985966",
+    "identity": "fee1eb31fde1fd24665ad8fbcf62736d84cf3133b71f935f342de12e447ca47b",
     "size": 256,
     "exhaustive": true,
     "note": "every state of the declared finite domain was evaluated through the real evaluator"
@@ -4935,5 +4935,5 @@
       "agreement": "agreement"
     }
   ],
-  "receiptIdentity": "48bc8e63f24d7239f77f4e46349e55145e1b31be531e1a8e665c3646fcb02f42"
+  "receiptIdentity": "fdf26ab20c5fd37ce160d5e47da92286e8b2ede7e42d8b9161cfd3f498401dc0"
 }

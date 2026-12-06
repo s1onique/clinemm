@@ -125,6 +125,19 @@ export {
 } from "./invariants"
 
 export {
+	TWL_ADVISORY_VOCABULARY,
+	TWL_ALLOCATION_DOMAIN,
+	TWL_INCUMBENT,
+	guardTwlAllocationDecision,
+	twlAllocationDomainStateId,
+	twlAllocationInvariantContractIdentity,
+	twlAllocationVerificationDomainIdentity,
+	type TwlAdvisory,
+	type TwlAllocationState,
+	type TwlInvariantVerdict,
+} from "./twl-allocation"
+
+export {
 	probeHeapCapEnforcement,
 	workerScriptPath,
 	workerScriptBytes,
