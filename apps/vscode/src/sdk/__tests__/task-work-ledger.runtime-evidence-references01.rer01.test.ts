@@ -131,12 +131,23 @@ describe("RER-01 W0 — a runtime observation cannot currently be referenced as 
 		// 3. Execute ONE harmless command through the REAL production runtime.
 		//    `CommandJobManager` is the class the VS Code session host itself
 		//    constructs (vscode-session-host.ts:363); nothing here is faked.
-		const started = await manager.start({
-			command: "printf 'RER01_TERMINAL_OK\\n'",
-			cwd: workspace,
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const started = await manager.start(
+			{
+				command: "printf 'RER01_TERMINAL_OK\\n'",
+				cwd: workspace,
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
+			// (RER-01 C1): supply the ACTUAL launch ownership. The incumbent
+			// `CommandJobManager` stamps `ownerSessionId: context?.sessionId`
+			// on every job it launches; without a session-bearing context the
+			// observation is OWNERLESS, and the corrected (fail-closed)
+			// ownership contract refuses it for every session. The witness
+			// therefore launches under the SAME session identity the ledger
+			// owns its observations under.
+			{ sessionId: SESSION_ID, agentId: `agent-${SESSION_ID}`, iteration: 0 } as never,
+		)
 
 		// 4. The AUTHORITATIVE terminal result: the manager's own snapshot.
 		//    `started.state !== "running"` is exactly the production condition

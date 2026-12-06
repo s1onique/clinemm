@@ -221,6 +221,24 @@ export interface VscodeRunCommandsToolOptions {
 	 * execution deadline, and exposes a stable job id.
 	 */
 	commandJobManager?: CommandJobManager
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1).
+	 *
+	 * The managed job id for the FOREGROUND execution currently completing, if
+	 * the host allocated one.
+	 *
+	 * The foreground terminal is NOT a `CommandJobManager` job, so it has no
+	 * job id of its own. When the host routes a foreground execution through a
+	 * managed job, this hook reports that job's id — and the foreground
+	 * terminal result then carries the SAME `[command-job-id]` line the
+	 * background path carries, so the advertised `command-job:<jobId>`
+	 * reference resolves for foreground commands too.
+	 *
+	 * It is resolved AT COMPLETION TIME and NEVER invented: a host that
+	 * allocates no managed job for the foreground execution returns
+	 * `undefined`, and the result then carries no identity line at all.
+	 */
+	getForegroundManagedJobId?: () => string | undefined
 	/** Wait budget for the background path. Defaults to DEFAULT_WAIT_BUDGET_MS. */
 	backgroundWaitBudgetMs?: number
 	/** Execution deadline for the background path. Defaults to DEFAULT_EXECUTION_DEADLINE_MS. */
@@ -468,6 +486,36 @@ function formatDetachedResult(logFilePath: string, output: string, reason: Detac
 type PreStartControl = "detach" | "abort"
 
 /** Exported for direct unit testing of the CommandExitError/terminalClosed mapping. */
+/**
+ * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1).
+ *
+ * Resolve the managed job id for the FOREGROUND execution that is completing.
+ *
+ * The hook is OPTIONAL and resolved at COMPLETION TIME. It is NEVER invented:
+ *   - a host that supplies no hook allocates no managed job for the foreground
+ *     execution, so there is nothing to cite and the result carries no
+ *     identity line;
+ *   - a hook that returns an empty or non-string value is treated as "no
+ *     managed job";
+ *   - a hook that THROWS grants nothing (observation never widens by
+ *     accident, and a failure never fails the command).
+ */
+function resolveForegroundManagedJobId(options: {
+	readonly getForegroundManagedJobId?: (() => string | undefined) | undefined
+}): string | undefined {
+	const resolve = options.getForegroundManagedJobId
+	if (typeof resolve !== "function") return undefined
+	let jobId: string | undefined
+	try {
+		jobId = resolve()
+	} catch {
+		return undefined
+	}
+	if (typeof jobId !== "string") return undefined
+	const trimmed = jobId.trim()
+	return trimmed.length > 0 ? trimmed : undefined
+}
+
 export async function executeForeground(
 	command: ShellCommand,
 	cwd: string,
@@ -502,6 +550,16 @@ export async function executeForeground(
 	 * coverage is then `partial`, never `available`.
 	 */
 	captureRawOutput?: (rawOutput: string, outputDropped?: boolean) => void,
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1).
+	 *
+	 * The managed job id for this foreground execution, when the host
+	 * allocated one. Resolved at COMPLETION TIME and NEVER invented — see
+	 * `resolveForegroundManagedJobId`. When it is absent the foreground
+	 * terminal result carries no identity line, which is the truthful state
+	 * for a foreground terminal that is not a managed job.
+	 */
+	getForegroundManagedJobId?: () => string | undefined,
 ): Promise<string> {
 	const terminalCommand = formatCommandForTerminal(command)
 
@@ -805,6 +863,40 @@ export async function executeForeground(
 				throw new CommandExitError(exitCode, result)
 			}
 
+			// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
+			// (RER-01 C1): the foreground TERMINAL result must expose a
+			// referenceable identity.
+			//
+			// The ledger advertises the reference syntax
+			// `command-job:<jobId>` — "the job id is shown in the command's
+			// tool result". The BACKGROUND path exposes the job id (the
+			// `runningPayload` envelope, and the fast-path terminal result).
+			// The FOREGROUND path did NOT: it returned bare stdout, so the
+			// model could never construct the reference it was told to cite,
+			// and the capability was unreachable for exactly the commands the
+			// model runs most often.
+			//
+			// The foreground terminal is NOT managed by `CommandJobManager`, so
+			// it has NO job id. What it DOES have is the terminal identity the
+			// foreground command coordinator owns. Rather than invent a second
+			// evidence carrier, the foreground result advertises the
+			// REFERENCE FORM that IS resolvable for it — and the honest answer
+			// for the foreground path is that a foreground terminal result is
+			// NOT a `CommandJobManager` runtime observation, so it carries the
+			// job-id line only when the host actually allocated a managed job
+			// for this execution.
+			//
+			// `getForegroundJobId` is the host-supplied hook that reports the
+			// managed job id for THIS foreground execution, when one exists.
+			// It is resolved at call time and NEVER invented: a host that
+			// allocates no managed job returns undefined, and the result then
+			// carries no identity line at all — the truthful state.
+			const foregroundJobId = resolveForegroundManagedJobId({
+				getForegroundManagedJobId,
+			})
+			if (foregroundJobId !== undefined) {
+				return `${output}\n[command-job-id] ${foregroundJobId}`
+			}
 			return output
 		} finally {
 			process.removeListener("line", bufferLine)
@@ -2333,7 +2425,25 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// emitted here — a duplicate terminal record for the same
 				// execution would violate the cardinality contract.
 				if (start.state === "exited" && start.exitCode === 0) {
-					return combinedOutput
+					// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
+					// (RER-01 C1): the foreground TERMINAL result must expose
+					// the job id.
+					//
+					// The reference syntax the ledger advertises is
+					// `command-job:<jobId>` — "the job id is shown in the
+					// command's tool result". The BACKGROUND path already
+					// returns `jobId` (the `runningPayload` above). The
+					// FOREGROUND path did NOT: it returned bare stdout, so
+					// the model could never construct the reference it was
+					// told to cite, and the capability was unreachable for
+					// exactly the commands the model runs most often.
+					//
+					// The job id is APPENDED, never substituted: the stdout the
+					// model reads is preserved verbatim, and the identity is
+					// added as a trailing line so the result stays a plain
+					// string (the tool's contract) and any existing consumer
+					// that reads the output still sees it.
+					return `${combinedOutput}\n[command-job-id] ${start.jobId}`
 				}
 				if (start.state === "deadline_exceeded") {
 					const text =
@@ -2481,6 +2591,12 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// that owned the command at ADMISSION.
 				(rawOutput: string, outputDropped?: boolean) =>
 					captureRawOutput(rawOutput, context, { taskId: admittedTaskId, outputDropped }),
+				// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01
+				// (RER-01 C1): the managed job id for this foreground
+				// execution, when the host allocated one. It is resolved at
+				// COMPLETION TIME and never invented, so a foreground terminal
+				// that is not a managed job carries no identity line.
+				options.getForegroundManagedJobId,
 			)
 		} catch (error) {
 			// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01-CORRECTION-01 (W2):

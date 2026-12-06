@@ -145,6 +145,38 @@ export interface TWLRuntimeObservationAuthority {
 	 * already-released job. The authority MUST NOT synthesize an observation.
 	 */
 	observeTerminal(jobId: string, ownerSessionId: string | undefined): TWLRuntimeObservation | null
+
+	/**
+	 * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1)
+	 * — the EXPLICIT authorization for an OWNERLESS observation.
+	 *
+	 * WHY THIS EXISTS
+	 * --------------
+	 * A runtime observation is normally stamped with the launch-time owner
+	 * session (the incumbent `CommandJobManager` stamps
+	 * `ownerSessionId: context?.sessionId` on every job). When a job was
+	 * launched WITHOUT a session-bearing context, the observation carries NO
+	 * owner, and the previous resolver ACCEPTED it for ANY requester — a
+	 * fail-open ownership hole (invariant I03 was not enforced).
+	 *
+	 * The corrected rule REJECTS an ownerless observation by default. This
+	 * optional method is the ONE escape, and it is deliberately NOT a new
+	 * ownership registry: it asks the SAME authority object that already
+	 * resolves the observation whether it authorizes this specific unowned
+	 * observation for this specific requester.
+	 *
+	 * The production adapter answers it from the incumbent manager's own
+	 * bounded-observation ownership authority, which already encodes exactly
+	 * this question ("may THIS owner observe THIS job?").
+	 *
+	 * THE DEFAULT IS `false`. An authority that does not implement this method
+	 * authorizes NOTHING beyond the strict owner-equality rule, so adding the
+	 * method is never required to keep the fail-closed behaviour.
+	 *
+	 * @param jobId the observation whose owner is missing.
+	 * @param ownerSessionId the requesting session identity.
+	 */
+	authorizesUnownedObservation?(jobId: string, ownerSessionId: string | undefined): boolean
 }
 
 /**
@@ -185,12 +217,36 @@ export function parseRuntimeEvidenceReference(ref: string): { readonly jobId: st
  *   2. it parses to exactly one job id;
  *   3. the authority holds an observation for that job id;
  *   4. that observation is TERMINAL (a running job is not terminal evidence);
- *   5. the observation is owned by the requesting session (or the authority
- *      holds no owner for it, which is the case for a session that predates
- *      owner stamping).
+ *   5. the REQUESTING session identity is PRESENT (an unidentified requester
+ *      cannot own anything, so it may not cite anything);
+ *   6. the observation's OWNER is PRESENT and EQUALS the requester — UNLESS
+ *      the incumbent authority EXPLICITLY authorizes this ownerless
+ *      observation for this requester.
  *
  * Every failure resolves to `null` — never to a fabricated observation and
  * never to a partially-authorized one.
+ *
+ * INVARIANT I03 — OWNERSHIP AND SCOPE (CORRECTED)
+ * -----------------------------------------------
+ * A runtime observation belongs to the session that launched it. The previous
+ * form of rule 5 rejected a mismatched owner ONLY when BOTH identities were
+ * defined, which failed OPEN: an ownerless observation was citable by ANY
+ * session, and an unidentified requester could cite ANY observation. The rule
+ * is now a CLOSED CONJUNCTION — every clause must hold, and each clause can
+ * only REMOVE authority:
+ *
+ *   - a missing REQUESTING identity is refused (it identifies nobody);
+ *   - a missing OWNER is refused unless the authority explicitly authorizes
+ *     it (an unauthorized ownerless observation belongs to nobody, and
+ *     "belongs to nobody" must not become "belongs to everybody");
+ *   - a DIFFERENT owner is refused (a foreign session's observation is not
+ *     resolvable here).
+ *
+ * The explicit-authorization escape is the SAME authority object that already
+ * resolves the observation, asked a question it already answers. It is NOT a
+ * new ownership registry: an authority that does not implement
+ * `authorizesUnownedObservation` authorizes nothing, so the fail-closed
+ * behaviour is the default and requires no opt-in.
  */
 export function resolveRuntimeEvidenceReference(
 	ref: string,
@@ -212,11 +268,40 @@ export function resolveRuntimeEvidenceReference(
 	// I02: a running job is not terminal evidence. The authority reports the
 	// lifecycle class; only a terminal observation is admissible here.
 	if (observed.kind !== "terminal") return null
-	// I03: ownership. A foreign session's observation is not resolvable here.
-	// An observation with NO owner is accepted, because the incumbent runtime
-	// stamps the owner only when the launching context carries one.
-	if (observed.ownerSessionId !== undefined && ownerSessionId !== undefined && observed.ownerSessionId !== ownerSessionId) {
-		return null
+	// I03 (corrected): ownership fails CLOSED.
+	//
+	// The requesting session must be identified. An unidentified requester
+	// owns nothing, so it may cite nothing — this closes the second half of
+	// the former fail-open hole (a missing requester was accepted against
+	// EVERY observation).
+	if (typeof ownerSessionId !== "string" || ownerSessionId.length === 0) return null
+	// The observation's owner must be present and equal to the requester,
+	// UNLESS the incumbent authority explicitly authorizes the ownerless
+	// observation for this requester.
+	if (observed.ownerSessionId === undefined || observed.ownerSessionId.length === 0) {
+		return authorizesUnownedObservation(authority, parsed.jobId, ownerSessionId) ? observed : null
 	}
+	if (observed.ownerSessionId !== ownerSessionId) return null
 	return observed
+}
+
+/**
+ * Ask the authority whether it EXPLICITLY authorizes an ownerless observation
+ * for the requesting session.
+ *
+ * A missing, throwing or false-returning authority authorizes NOTHING. The
+ * question is asked once, against the SAME authority object that resolved the
+ * observation, so there is no second place where ownership could be decided
+ * and no second ownership registry.
+ */
+function authorizesUnownedObservation(authority: TWLRuntimeObservationAuthority, jobId: string, ownerSessionId: string): boolean {
+	const authorizes = authority.authorizesUnownedObservation
+	if (typeof authorizes !== "function") return false
+	try {
+		return authorizes.call(authority, jobId, ownerSessionId) === true
+	} catch {
+		// A throwing authorization grants nothing. Observation never widens by
+		// accident, and it never fails the attestation with an exception.
+		return false
+	}
 }

@@ -74,6 +74,27 @@ interface LedgerOptions {
 	readonly ownerSessionId?: string
 }
 
+/**
+ * ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1).
+ *
+ * The REAL launch ownership of a command.
+ *
+ * The incumbent `CommandJobManager` stamps `ownerSessionId: context?.sessionId`
+ * on every job it launches (`command-job-manager.ts:2566`). A command launched
+ * WITHOUT a session-bearing context therefore produces an OWNERLESS
+ * observation — and under the CORRECTED (fail-closed) ownership contract such
+ * an observation is NOT citable by any session unless an incumbent authority
+ * explicitly authorizes it.
+ *
+ * The positive fixtures MUST therefore supply the ACTUAL launch ownership.
+ * This helper returns the same `AgentToolContext` shape the production runtime
+ * passes, carrying the session identity, so the manager stamps the real owner
+ * and the attestation path can assert the resulting owner stamp.
+ */
+function launchContext(sessionId: string): { sessionId: string; agentId: string; iteration: number } {
+	return { sessionId, agentId: `agent-${sessionId}`, iteration: 0 }
+}
+
 async function openLedger(options: LedgerOptions): Promise<TaskWorkLedgerSessionBinding> {
 	const binding = await openTaskWorkLedgerForSession({
 		sessionId: options.sessionId,
@@ -113,13 +134,20 @@ describe("RER-01 W2 — runtime evidence reference conservation matrix", () => {
 	test("row 1: a valid same-owner runtime observation is ACCEPTED and yields an ATTESTED (not verified) item", async () => {
 		const manager = new CommandJobManager()
 		const ledger = await openLedger({ label: "row1", sessionId: "rer01-row1", manager })
-		const started = await manager.start({
-			command: "printf 'RER01_ROW1_OK\\n'",
-			cwd: tempRoot("row1-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const started = await manager.start(
+			{
+				command: "printf 'RER01_ROW1_OK\\n'",
+				cwd: tempRoot("row1-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// RER-01 C1: supply the ACTUAL launch ownership, so the manager
+			// stamps the owner the ownership contract requires.
+			launchContext("rer01-row1") as never,
+		)
 		expect(started.state).not.toBe("running")
+		// The resulting owner stamp is the REAL launch owner.
+		expect(manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe("rer01-row1")
 		await proposeAndSelect(ledger, "ok01", "The command printed RER01_ROW1_OK")
 
 		const attested = await invokeTool(ledger, {
@@ -188,13 +216,18 @@ describe("RER-01 W2 — runtime evidence reference conservation matrix", () => {
 	test("row 5: a NONZERO command exit is valid evidence of a FAILURE — no manufactured success", async () => {
 		const manager = new CommandJobManager()
 		const ledger = await openLedger({ label: "row5", sessionId: "rer01-row5", manager })
-		const started = await manager.start({
-			command: "exit 3",
-			cwd: tempRoot("row5-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const started = await manager.start(
+			{
+				command: "exit 3",
+				cwd: tempRoot("row5-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// RER-01 C1: supply the ACTUAL launch ownership.
+			launchContext("rer01-row5") as never,
+		)
 		expect(started.state).toBe("exited")
+		expect(manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe("rer01-row5")
 		await proposeAndSelect(ledger, "fail01", "The command exited with code 3")
 
 		// Negative evidence is NOT rejected merely because it is negative: the
@@ -214,20 +247,27 @@ describe("RER-01 W2 — runtime evidence reference conservation matrix", () => {
 	test("row 6: an EVICTED / missing observation is truthfully unavailable", async () => {
 		const manager = new CommandJobManager({ maxTerminalJobs: 1 })
 		const ledger = await openLedger({ label: "row6", sessionId: "rer01-row6", manager })
-		const first = await manager.start({
-			command: "printf 'RER01_ROW6_FIRST\\n'",
-			cwd: tempRoot("row6-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const first = await manager.start(
+			{
+				command: "printf 'RER01_ROW6_FIRST\\n'",
+				cwd: tempRoot("row6-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// RER-01 C1: supply the ACTUAL launch ownership.
+			launchContext("rer01-row6") as never,
+		)
 		expect(first.state).toBe("exited")
 		// A second terminal job evicts the first (bounded FIFO, max 1).
-		const second = await manager.start({
-			command: "printf 'RER01_ROW6_SECOND\\n'",
-			cwd: tempRoot("row6-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const second = await manager.start(
+			{
+				command: "printf 'RER01_ROW6_SECOND\\n'",
+				cwd: tempRoot("row6-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			launchContext("rer01-row6") as never,
+		)
 		expect(second.state).toBe("exited")
 
 		await proposeAndSelect(ledger, "evicted01", "The first command printed RER01_ROW6_FIRST")
@@ -284,13 +324,18 @@ describe("RER-01 W2 — runtime evidence reference conservation matrix", () => {
 	test("row 7: a MACHINE-CHECKABLE obligation cannot be bypassed through semantic attestation", async () => {
 		const manager = new CommandJobManager()
 		const ledger = await openLedger({ label: "row7", sessionId: "rer01-row7", manager })
-		const started = await manager.start({
-			command: "printf 'RER01_ROW7_OK\\n'",
-			cwd: tempRoot("row7-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const started = await manager.start(
+			{
+				command: "printf 'RER01_ROW7_OK\\n'",
+				cwd: tempRoot("row7-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// RER-01 C1: supply the ACTUAL launch ownership.
+			launchContext("rer01-row7") as never,
+		)
 		expect(started.state).not.toBe("running")
+		expect(manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe("rer01-row7")
 
 		// A machine-checkable condition: the host owns its disposition.
 		const proposed = await invokeTool(ledger, {
@@ -389,13 +434,18 @@ describe("RER-01 W2 — runtime evidence reference conservation matrix", () => {
 	test("row 10: an AUTHORIZED reuse of the SAME runtime observation across two obligations is CONSERVED", async () => {
 		const manager = new CommandJobManager()
 		const ledger = await openLedger({ label: "row10", sessionId: "rer01-row10", manager })
-		const started = await manager.start({
-			command: "printf 'RER01_ROW10_OK\\n'",
-			cwd: tempRoot("row10-cwd"),
-			waitBudgetMs: 15_000,
-			executionDeadlineMs: 30_000,
-		})
+		const started = await manager.start(
+			{
+				command: "printf 'RER01_ROW10_OK\\n'",
+				cwd: tempRoot("row10-cwd"),
+				waitBudgetMs: 15_000,
+				executionDeadlineMs: 30_000,
+			},
+			// RER-01 C1: supply the ACTUAL launch ownership.
+			launchContext("rer01-row10") as never,
+		)
 		expect(started.state).not.toBe("running")
+		expect(manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe("rer01-row10")
 
 		// The SAME observation cites two obligations of the SAME owner session.
 		// The incumbent contract permits reuse of a valid reference within the

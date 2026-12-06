@@ -517,6 +517,24 @@ export function buildTaskWorkLedgerTool(
 			"Use checkpoints to retain established decisions, relevant evidence and concrete next actions when later work " +
 			"may need them. To reuse a decision from another item, inspect that item by itemId with complete:true, " +
 			"including completed items. " +
+			// ACT-CLINEMM-TWL-RUNTIME-EVIDENCE-REFERENCES-01-CORRECTION-01 (RER-01 C1):
+			// the ATTESTATION is a DIRECT invocation of this tool — it is NOT a
+			// separate model request, and it does not cost one.
+			//
+			// The recorded incident counted an attestation as if it were an
+			// extra model turn, which made the recovery sequence look far more
+			// expensive than it was. The truth is that `attest_completion` is
+			// ONE tool call in the CURRENT turn: the model calls this tool
+			// directly, the host resolves the references, and the kernel
+			// decides. No additional model request is issued to perform an
+			// attestation, so an attestation adds ZERO model requests.
+			//
+			// The thing that DID cost model requests was the SEARCH for a
+			// filesystem artifact to cite — and that search is now
+			// unnecessary, because a runtime terminal observation is citable
+			// directly.
+			"An attestation is a DIRECT invocation of this tool in the CURRENT turn: it issues NO additional model " +
+			"request. " +
 			"Checkpoints are recorded knowledge, not verification. Revalidate assumptions when relevant source or " +
 			"conditions have changed.",
 		inputSchema: {
