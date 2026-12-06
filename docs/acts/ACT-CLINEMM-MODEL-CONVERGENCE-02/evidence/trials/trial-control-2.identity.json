@@ -1,0 +1,17 @@
+{
+  "arm": "control",
+  "trial": 2,
+  "frozenCommit": "57f68bd7552845c977352db1adf27122a51e78fe",
+  "frozenTree": "3f7289da84700ef196d295e3c636c61085ac80ab",
+  "providerId": "minimax",
+  "modelId": "MiniMax-M3.1-Flash",
+  "nativeReasoningEffort": "low",
+  "maxIterations": 60,
+  "maxSeconds": 2400,
+  "instructionSha256": "949a1c7cde324105cbcc7356ce224882fc7523a6b9e739c10b9c14fcc756b4f6",
+  "promptBytes": 1291,
+  "trialRepo": "/tmp/mc02/trials2/repo-control-2",
+  "patchPath": "/tmp/mc02/trials2/trial-control-2.patch",
+  "recordPath": "/tmp/mc02/trials2/trial-control-2.record.json",
+  "summaryPath": "/tmp/mc02/trials2/trial-control-2.summary.json"
+}

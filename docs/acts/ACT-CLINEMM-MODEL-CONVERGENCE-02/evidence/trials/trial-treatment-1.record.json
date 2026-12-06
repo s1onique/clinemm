@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "providerId": "minimax",
+  "modelId": "MiniMax-M3.1-Flash",
+  "requests": [
+    {
+      "requestId": "",
+      "iteration": 0,
+      "providerId": "",
+      "modelId": "",
+      "startedAt": 0,
+      "inputTokens": 27575,
+      "outputTokens": 108,
+      "cacheReadTokens": 22784,
+      "cost": 0.0011252099999999998,
+      "nativeReasoningEffort": "low"
+    }
+  ],
+  "tools": [
+    {
+      "attemptId": "chatcmpl-tool-a04b2c698f026f33",
+      "category": "search",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 2899,
+      "executed": true
+    },
+    {
+      "attemptId": "chatcmpl-tool-b6812ec17f4b7016",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 120,
+      "executed": true
+    },
+    {
+      "attemptId": "chatcmpl-tool-ab12ab98faeb8526",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 4,
+      "executed": true
+    }
+  ],
+  "terminal": {
+    "outcome": "timed_out",
+    "logicalRequests": 1,
+    "physicalAttempts": 3,
+    "iterationCeiling": 60,
+    "deadlineSeconds": 2400,
+    "operatorIntervention": true
+  },
+  "nativeReasoningEffort": "low",
+  "arm": "treatment",
+  "sourceTree": "3f7289da84700ef196d295e3c636c61085ac80ab",
+  "elapsedMs": 2431548
+}

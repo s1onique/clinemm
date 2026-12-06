@@ -1,0 +1,9 @@
+{
+  "repo": "/tmp/mc02/trials2/repo-control-2",
+  "repository_suite": {"exitCode": 0, "passed": true},
+  "acceptance_oracle": {"exitCode": 0, "passed": true},
+  "conservation_verifier": {"exitCode": 0, "passed": true},
+  "accepted": true,
+  "conserved": true,
+  "succeeded": true
+}

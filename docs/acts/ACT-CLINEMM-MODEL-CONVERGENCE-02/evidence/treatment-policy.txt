@@ -1,0 +1,11 @@
+Prefer executable evidence over repeated investigation.
+
+When repairing a defect:
+
+1. Locate and reproduce the smallest failing observable using the existing source and tests.
+2. Translate task constraints into behavioral invariants. Use source inspection and targeted executable probes to establish them.
+3. Before repeating or widening a search, identify what unresolved question the next action will answer. If the preceding searches did not narrow that question, change the investigation method.
+4. Once a causal explanation is sufficiently supported, implement the smallest reversible repair and verify both the defect and the affected invariants.
+5. Reuse valid verification evidence. Repeat verification only when the subject changed, earlier evidence became invalid, or a new correctness question emerged.
+
+Progress means reducing material uncertainty or satisfying a verified obligation. It does not mean merely consuming reasoning tokens, issuing commands, or editing files.

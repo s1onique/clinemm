@@ -1,0 +1,506 @@
+{
+  "schemaVersion": 1,
+  "providerId": "minimax",
+  "modelId": "MiniMax-M3.1-Flash",
+  "requests": [
+    {
+      "requestId": "",
+      "iteration": 0,
+      "providerId": "",
+      "modelId": "",
+      "startedAt": 0,
+      "inputTokens": 79431,
+      "outputTokens": 913,
+      "cacheReadTokens": 78831,
+      "cost": 0.0018202650000000015,
+      "nativeReasoningEffort": "low",
+      "providerReportedReasoningTokens": 192
+    }
+  ],
+  "tools": [
+    {
+      "attemptId": "call_01a24c319870700ab7021aba",
+      "category": "search",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 2028,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31a38e75ec9e034147",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 5,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31a7e37162ac3cf8cf",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 5,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31ac4a74879d3cd3ee",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 10,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31aff571c6856dcab8",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 6,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31b89a70048944f3fc",
+      "category": "search",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 411,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31c18c729d905da80d",
+      "category": "search",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 355,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31c9b277f7bf141d01",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 378,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31d1aa775e849ebe6a",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 6,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31d543776ebab11f42",
+      "category": "read",
+      "behavior": "reconnaissance",
+      "outcome": "success",
+      "durationMs": 3,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31de07709c88f39035",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 808,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31eae87268b84fd04b",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 21,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c31ff3d74f49ba31472",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 384,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c320d3f715d9f5499d1",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 9,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3210f272118bf00958",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 76,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3217b17448a7299c76",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 6,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c321b3c74afb45d17c2",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1305,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32249571e48559e798",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 15,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32295f77b89a03561e",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1406,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c323314725ea0101ef0",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 32,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c323a00739bafb3df3a",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 41,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c323fd5730ca10cdbd9",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 167,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3245107001884d616b",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 72,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c324b0d74bf91190273",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 538,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3252c67591ab87bbcc",
+      "category": "other",
+      "behavior": "non_tool",
+      "outcome": "success",
+      "durationMs": 5,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c325fdc75e6a7e7d8ab",
+      "category": "other",
+      "behavior": "non_tool",
+      "outcome": "success",
+      "durationMs": 1,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3263297553bde4c729",
+      "category": "other",
+      "behavior": "non_tool",
+      "outcome": "success",
+      "durationMs": 2,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3268d9722f8e0b7ed0",
+      "category": "other",
+      "behavior": "non_tool",
+      "outcome": "success",
+      "durationMs": 2,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32707e75ad947c66a4",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 9,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32779e773ca3a3aa67",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 494,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c327db57453a5def4c2",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 875,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32868f7241a7eba7df",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 2849,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c32975e76ec8d4db6b1",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 9,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c329c2973d88e732ad8",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 30005,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3315677364ad2001b0",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1008,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c331c88752883f9dc65",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 30007,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3394d5750fa7905ad3",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 11,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3398da73da88055c67",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 25024,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c33fdb874668a51e220",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 20024,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34503c7368a1d25540",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 25,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3454bc74a9aa58f16b",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1007,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c345c68717cb956e75a",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 28028,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34cd6975a8b6da0c7a",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 9,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34d23672e4ac7e11cb",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 8,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34d7bc77babaf2784b",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1832,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34e45676a5ae3f1293",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1008,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c34f2877580a20b18e9",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 28037,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3563327627ab6018f2",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 28026,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c35d51f707d906dae43",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1132,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c35deb470839e9ebb3d",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1462,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c35eb1577629a8496d9",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 10433,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3618b97422a29aa3ce",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1009,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c36214375d89e6301ed",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 25302,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c368a4174a1b00f4bb7",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1004,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c36921b724ea2595551",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 28021,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c3707787434804ae7fe",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 1026,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c370fff76d7ab54fbe3",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 28029,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c378514757b81a2c9af",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 35,
+      "executed": true
+    },
+    {
+      "attemptId": "call_01a24c378f9371ecb8f6b5f4",
+      "category": "command",
+      "behavior": "verification_execution",
+      "outcome": "success",
+      "durationMs": 513,
+      "executed": true
+    }
+  ],
+  "terminal": {
+    "outcome": "timed_out",
+    "logicalRequests": 1,
+    "physicalAttempts": 59,
+    "iterationCeiling": 60,
+    "deadlineSeconds": 2400,
+    "operatorIntervention": true
+  },
+  "nativeReasoningEffort": "low",
+  "arm": "control",
+  "sourceTree": "3f7289da84700ef196d295e3c636c61085ac80ab",
+  "elapsedMs": 2431172
+}

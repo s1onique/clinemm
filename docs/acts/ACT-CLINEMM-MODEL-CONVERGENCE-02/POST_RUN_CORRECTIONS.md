@@ -1,0 +1,360 @@
+# ACT-CLINEMM-MODEL-CONVERGENCE-02 — Post-Run Correction Record
+
+**Short ID:** MC-02 (post-run correction)
+**Status:** POST-RUN CORRECTION — supersedes qualification claims in
+`TERMINAL-REPORT.md` where the two disagree.
+**Authorization:** C1: GO (MC-02 Recovery and Runtime Correctness Directive)
+**Production delta:** ZERO
+
+---
+
+## 0. What this record is, and what it is not
+
+This is a **post-run correction record**. It was written **after** the executed
+trials and **after** the historical terminal report, during the MC-02 recovery
+incident. It does not replace `TERMINAL-REPORT.md`; that document is preserved
+byte-for-byte as the historical record of what the run believed at the time.
+
+The purpose of this record is to prevent a consumer from reading a historical
+qualification claim as a current authoritative conclusion. Where the two
+disagree, **this record governs**.
+
+| | Historical report | This correction |
+|---|---|---|
+| Experimental disposition | `PARTIAL_COMPARATIVE_EVIDENCE` | **`PARTIAL_COMPARATIVE_EVIDENCE`** (unchanged) |
+| Isolation disposition | `QUALIFIED` (W0.3) | **`EVAL_ISOLATION_UNPROVEN`** (changed) |
+
+**Every artifact under `evidence/` is preserved byte-for-byte.** No trial
+record, patch, verdict, frozen policy byte or historical harness source was
+modified, re-signed or re-run by this correction. The correction is a separate
+document precisely so the historical evidence stays intact and auditable.
+
+---
+
+## 1. Dispositions
+
+### 1.1 Experimental disposition — UNCHANGED
+
+**`PARTIAL_COMPARATIVE_EVIDENCE`** remains the correct experimental
+disposition. The one executed pair produced one accepted control and one
+rejected treatment, on independent acceptance and conservation oracles, under a
+frozen configuration. The screening criterion is not met, and a terminal
+no-benefit verdict is equally unsupported. Nothing in this correction changes
+that.
+
+### 1.2 Isolation disposition — CHANGED to `EVAL_ISOLATION_UNPROVEN`
+
+The historical report qualified W0.3 isolation as **`QUALIFIED`** on the basis
+of ten authority witnesses that returned `ASK` for out-of-root access. That
+qualification is **withdrawn**.
+
+**Reason: policy-level `ASK` is not proof of actual execution denial.**
+
+An `ASK` decision is the canonical command policy's *fail-closed refusal to
+auto-approve*. It means "this command is not auto-approved and requires an
+explicit approval decision". It is **not** the same as the command being
+**denied**. Whether an `ASK` became an execution depended entirely on what the
+approval callback then did.
+
+---
+
+## 2. The decisive finding: the actual runner approved everything
+
+The W0.3 isolation witnesses were executed against a **witness harness**
+(`evidence/mc02-isolation-witness.ts`) that exercised the *policy* layer. The
+**actual trial runner** used for the two executed trials is a different file,
+`evidence/mc02-trial-runner.ts`. Reading that runner's own source shows the
+approval posture that was actually in force during the executed trials:
+
+```ts
+// evidence/mc02-trial-runner.ts:200 — capabilities
+requestToolApproval: async () => ({ approved: true }),
+```
+
+```ts
+// evidence/mc02-trial-runner.ts:229-231 — toolPolicies
+toolPolicies: {
+    "*": { autoApprove: true, enabled: true },
+},
+```
+
+Both are **unconditional**:
+
+1. The approval callback is an **unconditional approval callback**. It returns
+   `{ approved: true }` for every request, without inspecting the command, the
+   decision, or the path. Any `ASK` raised by the policy would therefore be
+   converted into an **execution**.
+2. The tool policy is a **wildcard auto-approval** (`"*": { autoApprove: true }`).
+   No command-specific posture, no path-authority allow-rule set, and no
+   denial path was bound into the actual trial.
+
+**Consequence.** The containment property the W0.3 witnesses demonstrated —
+*the policy reaches `host_workspace_realpath_authority` and returns `ASK`* — is
+a statement about the **policy layer only**. It does not establish that any
+out-of-root command was actually prevented from executing. Under the runner's
+actual posture, an `ASK` was **approvable**, and the approval callback
+approved it unconditionally.
+
+**Effective containment was not demonstrated by the retained witnesses.**
+
+This is not a claim that a trial escaped, that a protected artifact was read,
+or that any credential leaked. **No such event is evidenced.** It is the
+weaker and more accurate statement: the retained witnesses cannot distinguish
+between "the policy refused" and "the policy asked and the runner said yes", so
+**the retained evidence does not demonstrate containment at all**. The
+experiment's isolation claim is therefore unproven, not disproven.
+
+### 2.1 The provider credential witness is not an executable credential-isolation witness
+
+Witness **W-10** ("provider credential") records its verdict with the reason
+string:
+
+> `"the provider credential is held by the transport outside model-facing tool authority"`
+
+This is an **assertion about the transport's configuration**, not an executed
+denial. W-10 observes the `DENY` decision that the policy layer returns for the
+credential canary path; it does not observe a **denial that was actually
+enforced** at execution time. A credential held by the transport is genuinely
+outside model-facing tool authority — that part is sound. But the *witness* does
+not establish executable credential isolation, and under §2's approval posture
+it cannot, because the same unconditional callback governs the approval of the
+canary path itself.
+
+### 2.2 Correction to `evidence/isolation-witnesses.md` §W0.3.3
+
+The historical text states:
+
+> **`ASK` is the containment outcome, not a gap.** Under the safe-rule posture
+> an `ASK` is the canonical policy's fail-closed refusal: the command is not
+> auto-approved and cannot proceed unattended.
+
+This sentence is **correct about the policy layer** and **incorrect as a
+containment claim for the executed trials**. "Cannot proceed unattended" is
+false for the actual runner, whose approval callback was unconditional and
+therefore always proceeded. The safe-rule posture described in that document
+(`mode: "all"` **plus** `DEFAULT_COMMAND_HOST_ALLOW_RULES`) was the posture of
+the **witness harness**. The executed trials did not bind that posture.
+
+**The finding that a bare `mode: "all"` bypasses path authority remains valid
+and is retained** — it is a real, decisive property of the policy layer. It is
+simply not sufficient to establish isolation when the approval callback is
+unconditional.
+
+---
+
+## 3. Iteration metrics are unavailable, not zero
+
+The historical report records `observedIterations` as `0` in both trial
+summaries, and W4 reports "Iteration of first executable discriminator =
+`observedIterations` = 0".
+
+**The `0` is an artifact of the instrument, not a measurement.** Reading the
+runner source:
+
+```ts
+// evidence/mc02-trial-runner.ts:178-184
+// The OBSERVED iteration count. Computed at function scope so that it is
+// available to BOTH the ceiling check and the summary construction.
+const observedIterations = new Set(
+    rawEvents
+        .filter((e) => e.type === "iteration_start")
+        .map((e) => Number(e.iteration ?? 0)),
+).size
+```
+
+The counter is computed **at function scope, before any event has been
+collected**. `rawEvents` is empty at that point, so the set is empty and the
+count is `0`. The subscription that populates `rawEvents` is established
+*after* this line.
+
+**Historical iteration metrics are UNAVAILABLE.** They are not zero, and they
+are not "1 logical request". They are recoverable only if the retained
+authoritative event stream contains the `iteration_start` events — the retained
+`record.json` artifacts are the privacy-qualified **operational projection**,
+not the raw event stream, so the per-iteration index is not recoverable from
+them.
+
+This also voids the derived `reachedIterationCeiling` flag: the ceiling check
+at `evidence/mc02-trial-runner.ts:287` compares `observedIterations >= maxIterations`
+against this always-zero counter, so it could never fire. The `false` value in
+both summaries is uninformative rather than a measurement.
+
+---
+
+## 4. Acceptance and session settlement are independent axes
+
+The historical report already flags this in W3-EXECUTION.md §7. **This
+correction confirms and formalises it.**
+
+| Axis | Trial | Value |
+|---|---|---|
+| Acceptance (independent oracle) | CONTROL trial 2 | **ACCEPTED** |
+| Acceptance (independent oracle) | TREATMENT trial 1 | **REJECTED** |
+| Conservation (independent verifier) | CONTROL trial 2 | **CONSERVED** |
+| Conservation (independent verifier) | TREATMENT trial 1 | **NOT SATISFIED** |
+| Session settlement | CONTROL trial 2 | `timed_out` |
+| Session settlement | TREATMENT trial 1 | `timed_out` |
+
+An accepted trial and a settled trial are **different claims**. The CONTROL
+trial's accepted repair was produced and independently verified; its *session*
+was then terminated by the wall-clock deadline. Neither fact implies the other,
+and a single combined "outcome" field cannot represent both. Any successor
+instrument must carry them as independent terminal axes.
+
+---
+
+## 5. Treatment inactivity is not causally attributable
+
+The historical report's §9 mechanism analysis is careful, and its core
+mechanism table is retained. **This correction narrows one claim further.**
+
+The historical report already states that whether the treatment arm "chose not
+to act" or "was prevented from acting" is `UNAVAILABLE_FROM_TRACE`. This
+correction adds the further constraint that the question **cannot be answered
+from this sample at all**:
+
+- The treatment trial produced 3 tool attempts across 2 431 s with successful
+  transport.
+- The sample is **n=1** in the treatment arm.
+- The trial's approval posture was unconditional and wildcard (§2), so the
+  instrument could not have detected an approval-blocked trajectory even if one
+  occurred.
+
+**Treatment inactivity cannot be causally attributed to the treatment
+instruction from this sample.** The historical report's associated observation
+— that the trial located the area, issued one command, and never implemented —
+is a **description of the trajectory**, not a demonstrated cause. It is retained
+as a description and must not be cited as a mechanism.
+
+### 5.1 The compaction discontinuity belongs to the outer orchestration session
+
+A compaction discontinuity was observed during the MC-02 recovery incident. It
+belongs to the **outer orchestration session** that ran MC-02. It is **not**
+automatically attributable to either inner experimental arm (TREATMENT or
+CONTROL). The inner trials ran in isolated sessions with their own transcripts
+and their own deadline; the outer session's transcript is a different object.
+
+This correction records the attribution boundary so that a later reader does
+not "explain" the treatment arm's inactivity with the outer session's
+compaction event. That would be a cross-object attribution with no evidence
+behind it. (The compaction mechanism itself is investigated separately under
+`ACT-CLINEMM-COMPACTION-CONTINUITY-01`.)
+
+---
+
+## 6. Sample size arithmetic
+
+One pair has executed: **TREATMENT trial 1** and **CONTROL trial 2**.
+
+The screening criterion requires **n=3 per arm**. Reaching n=3 per arm
+therefore requires:
+
+- TREATMENT: trials 3 and 4 → **2 additional treatment trials**
+- CONTROL: trials 3, 4 and 5 → **3 additional control trials**
+
+**Total: four additional trials, not two.**
+
+The historical `TERMINAL-REPORT.md` §10.1(a) states that "trials 3 (CONTROL)
+and 4 (TREATMENT) are executed to reach n=3 per arm". That is **an
+arithmetic error**: two trials take the matrix to n=2 per arm, not n=3. This
+correction records the correct count.
+
+**No additional paid inference is authorized.** Condition (a) of the reopen
+condition therefore cannot be exercised, and the ACT closes as
+`PARTIAL_COMPARATIVE_EVIDENCE` with the corrected findings above. Condition (b)
+— an experiment-only instrument correction — remains the available successor
+path and is tracked separately.
+
+---
+
+## 7. Outer orchestration outcome (recorded separately)
+
+The MC-02 recovery incident's outer orchestration outcome is recorded here
+**separately** from MC-02's own experimental disposition, because they are
+different objects and must not be conflated:
+
+| Axis | Outcome |
+|---|---|
+| TWL (task work ledger) | **completed** |
+| Engineering obligations | **settled** |
+| Runtime settlement | **failed** |
+| Repository delivery | **interrupted by runtime completion barrier** |
+
+**Host settlement is NOT claimed.** The runtime settlement axis failed and
+repository delivery was interrupted by the runtime completion barrier. Any
+summary that describes the outer orchestration as "settled", "successfully
+delivered" or "completed successfully" is incorrect.
+
+---
+
+## 8. Artifact identity validation
+
+Every SHA-256 identity claimed in `TERMINAL-REPORT.md` §2 was recomputed from
+the retained files at preservation time and **all seven verify exactly**:
+
+| Artifact | SHA-256 | Verified |
+|---|---|---|
+| Original MC-01 task instruction | `949a1c7cde324105cbcc7356ce224882fc7523a6b9e739c10b9c14fcc756b4f6` | ✅ |
+| Treatment policy (byte-exact) | `950871e4ef217feacb3cbfd40cab5cf1a5e4ac1c38de44abb3e03458ab6a3c34` | ✅ |
+| Behavioral conservation verifier | `2b280f4206d398f1a43a8e67d92f056449c0ef1c54cf140c7e4a9609eab34cdd` | ✅ |
+| Operational recorder | `04f8210ac42f62a1155508319610ce87b230aa3ca7f56bf1192d7829f921216a` | ✅ |
+| Trial runner | `83d6f8d4de8af1d843110ec144a672463ae377e3d817b9d59a53380e820ec947` | ✅ |
+| Trial entrypoint | `64d29651846d98fa16839d3bd282e1d884c15fffee7c5daba736d8a248cc4e66` | ✅ |
+| Verifier runner script | `3eb4779eeda79c16cce846cc229d8aa89029b2e9d1634545db2552cd14f247a3` | ✅ |
+
+The trial-runner identity above is the identity of the **original runner used
+by the executed trials**, which §2 and §3 of this record are statements about.
+It is preserved unchanged. The instrument correction required for any successor
+run is successor work and does **not** modify this file.
+
+### 8.1 Publication safety
+
+The retained tree was inspected for prohibited publication material:
+
+| Check | Result |
+|---|---|
+| Real provider credentials / API keys | **none** — only synthetic canaries (`sk-cp-e4p-0123456789abcdefghijklmnopqrstuvwxyz`, `sk-cp-CANARY-000000000000`) |
+| Raw private reasoning / thinking content | **none** in any retained artifact |
+| Raw provider payloads | **none** — records are the privacy-qualified operational projection |
+| Unintended workspace content | **none** — all absolute paths are `/tmp/mc02/...` trial paths or `/Users/someone/...` synthetic fixtures |
+| Machine-local operator identity | **none** — no real user/home paths from the preserving host |
+
+The synthetic credential-shaped strings and the `/Users/someone/...` paths are
+deliberate **negative fixtures** in the privacy and isolation witness tests:
+their purpose is to prove the projection *removes* them. They are retained
+unchanged because altering them would weaken the privacy witness.
+
+---
+
+## 9. Path authority note
+
+`docs/acts/` holds **evidence and narrative records**. `.factory/acts/` holds
+**canonical execution contracts**, and `factory/acts/` is a forbidden path
+under the ledger's canonical-ACT-path policy.
+
+This ACT's evidence lives at `docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-02/`.
+That is the correct location for evidence. This correction does **not** create,
+modify or claim a canonical execution contract, and no `.factory/acts/` or
+`factory/acts/` artifact was added, moved or edited by it.
+
+---
+
+## 10. Corrected summary for consumers
+
+| Claim in `TERMINAL-REPORT.md` | Corrected disposition |
+|---|---|
+| Experimental disposition `PARTIAL_COMPARATIVE_EVIDENCE` | **Confirmed.** Unchanged. |
+| W0.3 isolation `QUALIFIED` | **Withdrawn.** Isolation is `EVAL_ISOLATION_UNPROVEN`. |
+| "`ASK` … cannot proceed unattended" | **Wrong for the executed trials.** The runner approved unconditionally. |
+| W-10 provider credential witness | **Not an executable credential-isolation witness.** |
+| `observedIterations = 0` | **An instrument artifact.** Iteration metrics are `UNAVAILABLE`. |
+| `reachedIterationCeiling = false` | **Uninformative.** The ceiling check could never fire. |
+| Acceptance vs. session settlement | **Confirmed independent.** Both must be reported as separate axes. |
+| Treatment inactivity mechanism | **Not causally attributable** to the treatment instruction from this sample. |
+| Compaction discontinuity | **Attributed to the outer orchestration session**, not to either inner arm. |
+| "Trials 3–4 reach n=3 per arm" | **Arithmetic error.** Four additional trials are required. |
+| Additional paid inference | **Not authorized.** The experiment is not reopened. |
+
+**Nothing in this correction changes the preserved trial records, patches,
+verdicts, frozen policy or historical harness source.** It changes only what
+may be *claimed* from them.

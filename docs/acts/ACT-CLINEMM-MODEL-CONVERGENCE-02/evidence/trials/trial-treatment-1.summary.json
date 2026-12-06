@@ -1,0 +1,31 @@
+{
+  "arm": "treatment",
+  "providerId": "minimax",
+  "modelId": "MiniMax-M3.1-Flash",
+  "nativeReasoningEffort": "low",
+  "sessionId": "1796573436135_0pem2",
+  "outcome": "timed_out",
+  "timedOut": true,
+  "reachedIterationCeiling": false,
+  "operatorIntervention": true,
+  "elapsedMs": 2431552,
+  "observedIterations": 0,
+  "observedToolAttempts": 3,
+  "usage": {
+    "usage": {
+      "inputTokens": 50433,
+      "outputTokens": 250,
+      "cacheReadTokens": 45568,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.0015632699999999999
+    },
+    "aggregateUsage": {
+      "inputTokens": 50433,
+      "outputTokens": 250,
+      "cacheReadTokens": 45568,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.0015632699999999999
+    }
+  },
+  "recordPath": "/tmp/mc02/trials2/trial-treatment-1.record.json"
+}

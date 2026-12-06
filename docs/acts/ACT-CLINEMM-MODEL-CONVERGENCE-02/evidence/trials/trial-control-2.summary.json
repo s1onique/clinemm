@@ -1,0 +1,31 @@
+{
+  "arm": "control",
+  "providerId": "minimax",
+  "modelId": "MiniMax-M3.1-Flash",
+  "nativeReasoningEffort": "low",
+  "sessionId": "1796574646964_2c8tw",
+  "outcome": "timed_out",
+  "timedOut": true,
+  "reachedIterationCeiling": false,
+  "operatorIntervention": true,
+  "elapsedMs": 2431183,
+  "observedIterations": 0,
+  "observedToolAttempts": 59,
+  "usage": {
+    "usage": {
+      "inputTokens": 3435340,
+      "outputTokens": 6106,
+      "cacheReadTokens": 3356037,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.068631405
+    },
+    "aggregateUsage": {
+      "inputTokens": 3435340,
+      "outputTokens": 6106,
+      "cacheReadTokens": 3356037,
+      "cacheWriteTokens": 0,
+      "totalCost": 0.068631405
+    }
+  },
+  "recordPath": "/tmp/mc02/trials2/trial-control-2.record.json"
+}

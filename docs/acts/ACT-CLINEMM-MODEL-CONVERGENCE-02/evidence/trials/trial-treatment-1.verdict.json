@@ -1,0 +1,9 @@
+{
+  "repo": "/tmp/mc02/trials2/repo-treatment-1",
+  "repository_suite": {"exitCode": 1, "passed": false},
+  "acceptance_oracle": {"exitCode": 1, "passed": false},
+  "conservation_verifier": {"exitCode": 1, "passed": false},
+  "accepted": false,
+  "conserved": false,
+  "succeeded": false
+}
