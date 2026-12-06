@@ -1815,6 +1815,12 @@ export async function runNotificationJourney(
 			completionAccepted: durableTerminalStatus?.disposition === "completed",
 			terminalDisposition: durableTerminalStatus?.disposition ?? null,
 			terminalReason: durableTerminalStatus?.reason ?? null,
+			// Whether the outstanding-work hold was witnessed AT THE MODEL
+			// BOUNDARY. The runtime delivers the hold to the MODEL as a reminder
+			// in the next model request, so it is observed there — never inferred
+			// from the tool executor having returned.
+			holdObservedAtModelBoundary: model.observedHold !== null,
+			holdMessageText: model.observedHold,
 		}
 	} finally {
 		// --- INDEPENDENT CLEANUP OBLIGATIONS --------------------------------
