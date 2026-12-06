@@ -459,6 +459,18 @@
 		// path; the dedicated bridge project owns its typecheck. (Mirror
 		// entry in `vitest.config.ts` `exclude` array — keep them in sync;
 		// the RBE01 contract enforces this invariant.)
-		"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: the connected
+		// production-interaction witness imports the REAL
+		// `createDefaultTools` from the SDK core package by DEEP RELATIVE
+		// path (the established pattern — see
+		// `src/test/cline-core-vitest-stub.ts`), because the bare
+		// `@cline/core` alias in `vitest.config.ts` points at a STUB. That
+		// deep import pulls SDK core SOURCE files into this TypeScript
+		// program, and those files live outside this project's `rootDir`,
+		// which would make the base compile report TS6059 errors for files
+		// this project does not own. The same exclusion is applied to every
+		// other witness with this import shape.
+		"src/sdk/__tests__/interactive-tool-coexistence01.itc01.test.ts"
 	]
 }

@@ -350,7 +350,16 @@ describe("default submit_and_exit tool", () => {
 		);
 	});
 
-	it("excludes ask_question when submit_and_exit is included", () => {
+	// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: operator interaction and
+	// terminal completion are INDEPENDENT capabilities. The previous
+	// expectation here (that `submit_and_exit` suppresses `ask_question`)
+	// encoded the historical coupling introduced by commit 4ba11c3ce, which
+	// removed structured operator interaction from every session that also
+	// had terminal completion. The ask executor's AVAILABILITY — not the
+	// submit gate — is the interactive/headless discriminator, and it is
+	// preserved: a host with no ask executor still registers no
+	// `ask_question`.
+	it("coexists with ask_question when both are enabled with both executors", () => {
 		const tools = createDefaultTools({
 			executors: {
 				askQuestion: async () => "answer",
@@ -362,7 +371,7 @@ describe("default submit_and_exit tool", () => {
 
 		const toolNames = tools.map((tool) => tool.name);
 		expect(toolNames).toContain("submit_and_exit");
-		expect(toolNames).not.toContain("ask_question");
+		expect(toolNames).toContain("ask_question");
 	});
 
 	it("validates and executes submit_and_exit input", async () => {

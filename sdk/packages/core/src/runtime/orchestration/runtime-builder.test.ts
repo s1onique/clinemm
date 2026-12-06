@@ -367,6 +367,55 @@ Use the review guidance.`,
 		}
 	}, 10_000);
 
+	// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: the RUNTIME-level witness
+	// for the interactive Factory configuration observed in the LIVE dogfood
+	// `manual-incident-mxcbsp2z-1-40ikd4` — where the host derived
+	// `enableSubmitAndExit: true` (mandatory terminal completion) and the
+	// model nevertheless could not see `ask_question`.
+	//
+	// This asserts the FINAL MODEL-VISIBLE tool set produced by the real
+	// `DefaultRuntimeBuilder`, i.e. the tools the provider actually
+	// advertises — not an intermediate configuration object.
+	it("exposes ask_question alongside submit_and_exit in the interactive Factory configuration", async () => {
+		const runtime = await new DefaultRuntimeBuilder().build({
+			config: makeBaseConfig({
+				mode: "act",
+				// The VS Code host derives this from
+				// `deriveExplicitCompletionAuthority({ interactive: true, ... })`
+				// (apps/vscode/src/sdk/cline-session-factory.ts:1653-1662).
+				enableSubmitAndExit: true,
+			}),
+			toolExecutors: {
+				submit: async () => "submitted",
+				askQuestion: async () => "question",
+			},
+		});
+
+		const names = runtime.tools.map((tool) => tool.name);
+		expect(names).toContain("ask_question");
+		expect(names).toContain("submit_and_exit");
+		// Mandatory terminal completion remains enforced.
+		expect(runtime.completionPolicy).toEqual({
+			requireCompletionTool: true,
+		});
+	}, 10_000);
+
+	it("introduces no human-input wait in a headless runtime that supplies no ask executor", async () => {
+		const runtime = await new DefaultRuntimeBuilder().build({
+			config: makeBaseConfig({
+				mode: "act",
+				enableSubmitAndExit: true,
+			}),
+			toolExecutors: {
+				submit: async () => "submitted",
+			},
+		});
+
+		const names = runtime.tools.map((tool) => tool.name);
+		expect(names).not.toContain("ask_question");
+		expect(names).toContain("submit_and_exit");
+	}, 10_000);
+
 	it("does not infer yolo preset from auto-approval alone", async () => {
 		const runtime = await new DefaultRuntimeBuilder().build({
 			config: makeBaseConfig({

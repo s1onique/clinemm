@@ -1374,9 +1374,31 @@ export function createDefaultTools(
 
 	const submitExecutor = enableSubmitAndExit ? executors.submit : undefined;
 
-	// Add ask_question tool if enabled and executor provided
-	if (enableAskQuestion && executors.askQuestion && !submitExecutor) {
-		tools.push(createAskQuestionTool(executors.askQuestion));
+	// Add ask_question tool if enabled and executor provided.
+	//
+	// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: operator interaction
+	// eligibility and terminal-completion availability are INDEPENDENT
+	// capabilities. The ask executor (`ToolExecutors.askQuestion`) and the
+	// submit executor (`ToolExecutors.submit`) are separate executors, wired
+	// separately by the host (e.g. the VS Code host supplies both at
+	// `vscode-session-host.ts:412-413` and `:440`).
+	//
+	// The previous `!submitExecutor` clause — introduced by commit 4ba11c3ce
+	// ("fix: wire submit_and_exit completion policy (#9)") — coupled the two
+	// and therefore removed structured operator interaction from every
+	// session that also had terminal completion. It was a HISTORICAL
+	// IMPLEMENTATION CONSTRAINT, not an executor invariant and not a headless
+	// policy: a headless host supplies NO ask executor, so it registers no
+	// `ask_question` regardless of this gate. Executor AVAILABILITY is the
+	// existing interactive/headless discriminator, and it is preserved here.
+	//
+	// Removing the clause restores `ask_question` alongside `submit_and_exit`
+	// without weakening either: `submit_and_exit` keeps its own enable flag,
+	// its own executor requirement, its `completesRun` lifecycle and its
+	// completion gates, and `ask_question` still requires BOTH
+	// `enableAskQuestion` and a real ask executor.
+	if (enableAskQuestion && executors.askQuestion) {
+		tools.push(createAskQuestionTool(executors.askQuestion))
 	}
 
 	// Add submit_and_exit tool if enabled and executor provided
