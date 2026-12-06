@@ -102,70 +102,109 @@ const {
 	verifyApprovedSubject,
 } = await import("./src/approved-subject.ts");
 
-const HOOK = "compactionProduction" as const;
+/**
+ * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W2): the PACKAGED SUBJECTS the
+ * build ships an admission for.
+ *
+ * EACH subject is admitted independently: its own approved-subject
+ * manifest, its own operator-reviewed verification receipt, its own
+ * packaged policy bytes and its own hook identity. A subject that is not
+ * approved FAILS THE BUILD — it is never silently skipped, because a
+ * silently skipped subject is a subject the package no longer carries.
+ */
+const PACKAGED_SUBJECTS = [
+	{
+		subjectId: "compaction-shadow-v1",
+		hook: "compactionProduction" as const,
+		manifest: "compaction-shadow-v1.approved-subject.json",
+		policy: "compaction-shadow-v1.cel",
+		admission: "compaction-shadow-v1.admission.json",
+	},
+	{
+		subjectId: "twl-allocation-shadow-v1",
+		hook: "twlAllocationProduction" as const,
+		manifest: "twl-allocation-shadow-v1.approved-subject.json",
+		policy: "twl-allocation-shadow-v1.cel",
+		admission: "twl-allocation-shadow-v1.admission.json",
+	},
+] as const;
 
-const manifestRead = readApprovedSubjectManifest(
-	join(here, "policies", "compaction-shadow-v1.approved-subject.json"),
-);
-if (!manifestRead.approved || !manifestRead.manifest) {
-	throw new Error(
-		`[policy-host] the operator-approved subject manifest is unusable: ${manifestRead.reason} (${manifestRead.detail}); refusing to ship an admission`,
-	);
-}
-const approvedSubject = manifestRead.manifest;
-
-const receiptRead = readApprovedSubjectReceipt(join(here, approvedSubject.verificationReceipt.path));
-if (!receiptRead.approved || !receiptRead.receipt) {
-	throw new Error(
-		`[policy-host] the verification receipt is unusable: ${receiptRead.reason} (${receiptRead.detail}); refusing to ship an admission`,
-	);
-}
-
-const packagedPolicySource = await Bun.file(join(outdir, "policies", "compaction-shadow-v1.cel")).text();
 const liveEvaluatorArtifact = computeEvaluatorArtifactIdentity({
 	workerPath: join(outdir, "worker.mjs"),
 	schemaPath: join(outdir, "schemas.json"),
 });
 
-// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the admission
-// record the LIVE bytes mint is computed BEFORE the verification, so the
-// verification can bind the receipt's admission-record digest against it.
-//
-// The record is derived entirely from the FIXED manifest (authority,
-// verifier identity, approval time) and the LIVE bytes (policy source,
-// evaluator closure), so computing it earlier does not make it less
-// operator-controlled: it is the same record, and it is the record whose
-// digest the reviewed receipt must already name.
-const packagedApproval = createAdmissionRecord({
-	source: packagedPolicySource,
-	hook: HOOK,
-	contractVersion: CONTRACT_VERSION,
-	// The authority, the approval time and the verifier identity come from
-	// the FIXED manifest, so the build can never restate or renew them.
-	authority: approvedSubject.authority,
-	verifierIdentity: approvedSubject.verifierIdentity,
-	approvalState: "approved",
-	approvedAt: approvedSubject.approvedAt,
-	evaluatorArtifact: liveEvaluatorArtifact,
-});
+for (const subject of PACKAGED_SUBJECTS) {
+	const manifestRead = readApprovedSubjectManifest(join(here, "policies", subject.manifest));
+	if (!manifestRead.approved || !manifestRead.manifest) {
+		throw new Error(
+			`[policy-host] the operator-approved subject manifest for ${subject.subjectId} is unusable: ${manifestRead.reason} (${manifestRead.detail}); refusing to ship an admission`,
+		);
+	}
+	const approvedSubject = manifestRead.manifest;
+	if (approvedSubject.subjectId !== subject.subjectId) {
+		throw new Error(
+			`[policy-host] the manifest for ${subject.subjectId} names the subject ${approvedSubject.subjectId}; refusing to ship an admission`,
+		);
+	}
+	if (approvedSubject.hook !== subject.hook) {
+		throw new Error(
+			`[policy-host] the manifest for ${subject.subjectId} names the hook ${approvedSubject.hook}, not ${subject.hook}; refusing to ship an admission`,
+		);
+	}
 
-const verdict = verifyApprovedSubject(approvedSubject, receiptRead.receipt, {
-	policySourceSha256: sourceDigest(packagedPolicySource),
-	policySourceBytes: Buffer.byteLength(packagedPolicySource, "utf8"),
-	evaluatorImplementation: liveEvaluatorArtifact.implementation,
-	evaluatorClosureDigest: liveEvaluatorArtifact.closureDigest,
-	hookContractDigest: contractIdentity(HOOK, CONTRACT_VERSION),
-	verificationDomain: verificationDomainIdentityFor(HOOK),
-	invariantContract: invariantContractIdentityFor(HOOK),
-	admissionRecordDigest: packagedApproval.recordDigest,
-});
-if (!verdict.approved) {
-	throw new Error(
-		`[policy-host] the packaged subject is NOT the operator-approved subject: ${verdict.reason} (${verdict.detail}); refusing to mint an admission. Changing an approved component requires an explicit requalification and a renewed operator approval.`,
+	const receiptRead = readApprovedSubjectReceipt(join(here, approvedSubject.verificationReceipt.path));
+	if (!receiptRead.approved || !receiptRead.receipt) {
+		throw new Error(
+			`[policy-host] the verification receipt for ${subject.subjectId} is unusable: ${receiptRead.reason} (${receiptRead.detail}); refusing to ship an admission`,
+		);
+	}
+
+	// The PACKAGED policy bytes are copied verbatim, so the bytes the
+	// admission is minted over are the bytes the package carries.
+	await cp(join(here, "policies", subject.policy), join(outdir, "policies", subject.policy));
+	const packagedPolicySource = await Bun.file(join(outdir, "policies", subject.policy)).text();
+
+	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the admission
+	// record the LIVE bytes mint is computed BEFORE the verification, so the
+	// verification can bind the receipt's admission-record digest against it.
+	//
+	// The record is derived entirely from the FIXED manifest (authority,
+	// verifier identity, approval time) and the LIVE bytes (policy source,
+	// evaluator closure), so computing it earlier does not make it less
+	// operator-controlled: it is the same record, and it is the record whose
+	// digest the reviewed receipt must already name.
+	const packagedApproval = createAdmissionRecord({
+		source: packagedPolicySource,
+		hook: subject.hook,
+		contractVersion: CONTRACT_VERSION,
+		// The authority, the approval time and the verifier identity come from
+		// the FIXED manifest, so the build can never restate or renew them.
+		authority: approvedSubject.authority,
+		verifierIdentity: approvedSubject.verifierIdentity,
+		approvalState: "approved",
+		approvedAt: approvedSubject.approvedAt,
+		evaluatorArtifact: liveEvaluatorArtifact,
+	});
+
+	const verdict = verifyApprovedSubject(approvedSubject, receiptRead.receipt, {
+		policySourceSha256: sourceDigest(packagedPolicySource),
+		policySourceBytes: Buffer.byteLength(packagedPolicySource, "utf8"),
+		evaluatorImplementation: liveEvaluatorArtifact.implementation,
+		evaluatorClosureDigest: liveEvaluatorArtifact.closureDigest,
+		hookContractDigest: contractIdentity(subject.hook, CONTRACT_VERSION),
+		verificationDomain: verificationDomainIdentityFor(subject.hook),
+		invariantContract: invariantContractIdentityFor(subject.hook),
+		admissionRecordDigest: packagedApproval.recordDigest,
+	});
+	if (!verdict.approved) {
+		throw new Error(
+			`[policy-host] the packaged subject ${subject.subjectId} is NOT the operator-approved subject: ${verdict.reason} (${verdict.detail}); refusing to mint an admission. Changing an approved component requires an explicit requalification and a renewed operator approval.`,
+		);
+	}
+
+	await Bun.write(
+		join(outdir, "policies", subject.admission),
+		JSON.stringify(packagedApproval, null, 2),
 	);
 }
-
-await Bun.write(
-	join(outdir, "policies", "compaction-shadow-v1.admission.json"),
-	JSON.stringify(packagedApproval, null, 2),
-);

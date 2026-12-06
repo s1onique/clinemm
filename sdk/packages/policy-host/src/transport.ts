@@ -43,6 +43,15 @@ export type HookId =
 	 * available under `compaction`; it is not substituted for it.
 	 */
 	| "compactionProduction"
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W2): the TWL ALLOCATION
+	 * renewal hook.
+	 *
+	 * Its inputs are the scalars the real allocation seam already computes
+	 * from committed, kernel-owned state. It observes the allocation
+	 * decision; it never changes it.
+	 */
+	| "twlAllocationProduction"
 
 /** Version of the hook contract. Part of the admission identity. */
 export const CONTRACT_VERSION = "hep-compaction-contract-v1"

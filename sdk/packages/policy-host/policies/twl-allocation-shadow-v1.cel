@@ -1,0 +1,68 @@
+// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 — the TWL ALLOCATION shadow
+// policy (v1).
+//
+// PURPOSE
+// ------
+// This policy observes the TWL ALLOCATION RENEWAL boundary and reports
+// whether a better ALTERNATIVE to renewing the same item appears to exist.
+// It exists to establish an independent observation of the allocation
+// decision, not to change it.
+//
+// INPUTS (all of them exist at the real production seam)
+// ---------------------------------------------------------
+//   isSameItemRenewal             the kernel's own durable renewalPending
+//   incumbentBlockers             committed, kernel-established blockers
+//   incumbentOwnedWait             the host owes a verdict for the incumbent
+//   incumbentDistinctReceiptIds    distinct host-authoritative receipt ids
+//   incumbentNegativeReceiptIds    distinct host-authoritative NEGATIVE ids
+//   incumbentObservationCovered    the host can observe the incumbent
+//   incumbentDeclaredProgress      model-declared progress (WEAK evidence)
+//   independentAlternativeCount    eligible work outside the incumbent lineage
+//   incumbentChildCount            the incumbent's own decomposed children
+//
+// WHAT THIS POLICY DELIBERATELY DOES NOT READ
+// --------------------------------------------
+// It does NOT read the incumbent's renewal count, expiry count or charged
+// rounds. Those describe EXERCISE, never PROGRESS, and a policy that
+// inferred "lack of progress" from a count of repeated renewals would be
+// restating the incumbent's exercise history rather than observing
+// anything. This mirrors the production contract's rule that absence of a
+// receipt is never, by itself, sufficient to establish absence of progress.
+//
+// NO DECISION AUTHORITY
+// --------------------
+// The output vocabulary is a RECOMMENDATION vocabulary. There is deliberately
+// no value meaning "force", "cancel" or "must": the production incumbent
+// remains exclusively authoritative over eligibility, allocation, obligation
+// settlement and execution continuity. Nothing this policy returns can
+// change a committed allocation, produce a yield, or decompose an item.
+//
+// USE_DEFAULT IS THE ABSTENTION
+// -----------------------------
+// Whenever the observable state does not distinguish the alternatives, the
+// policy returns USE_DEFAULT. It never converts an unknown into a
+// recommendation.
+//
+// PRECEDENCE
+// ----------
+//   1. not a same-item renewal                -> USE_DEFAULT
+//   2. established blockers                    -> RECOMMEND_BLOCKER_ESCALATION
+//   3. the host owes the incumbent a verdict    -> CONTINUE
+//   4. an independent eligible alternative      -> RECOMMEND_YIELD
+//   5. unobservable incumbent + negative verdict-> RECOMMEND_DECOMPOSITION
+//   6. a qualifying host observation exists    -> CONTINUE
+//   7. model-declared progress (weak evidence)  -> CONTINUE
+//   8. nothing established either way          -> USE_DEFAULT
+h.isSameItemRenewal
+	? (h.incumbentBlockers > 0
+		? "RECOMMEND_BLOCKER_ESCALATION"
+		: (h.incumbentOwnedWait
+			? "CONTINUE"
+			: (h.independentAlternativeCount > 0
+				? "RECOMMEND_YIELD"
+				: (!h.incumbentObservationCovered && h.incumbentNegativeReceiptIds > 0
+					? "RECOMMEND_DECOMPOSITION"
+					: (h.incumbentDistinctReceiptIds > 0 || h.incumbentNegativeReceiptIds > 0
+						? "CONTINUE"
+						: (h.incumbentDeclaredProgress ? "CONTINUE" : "USE_DEFAULT"))))))
+	: "USE_DEFAULT"

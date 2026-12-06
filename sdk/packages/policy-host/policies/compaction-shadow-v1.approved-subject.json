@@ -1,28 +1,28 @@
 {
-	"manifestVersion": "hep-approved-subject-v1",
-	"subjectId": "compaction-shadow-v1",
-	"hook": "compactionProduction",
-	"contractVersion": "hep-compaction-contract-v1",
-	"policy": {
-		"path": "policies/compaction-shadow-v1.cel",
-		"sourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
-		"sourceBytes": 2488
-	},
-	"evaluator": {
-		"implementation": "@marcbachmann/cel-js@8.0.0",
-		"closureDigest": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a"
-	},
-	"hookContractDigest": "compactionProduction@hep-compaction-contract-v1#37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
-	"verificationDomain": "a67a76a5f0a8630ba6b25d1ec38ca18e2fa95acecd4797c10bcd464bb493dec5",
-	"invariantContract": "42229b20de8382a1c21dd1f2e85969570c1d3ee9c08956e4e9396459afedc9ae",
-	"verifierIdentity": "hep-production-shadow-verifier-v1",
-	"verificationReceipt": {
-		"path": "policies/compaction-shadow-v1.verification-receipt.json",
-		"receiptIdentity": "7df23466a735eafc7a0c1d17a0861a5857a5dc737f9ac1dc4a7d3c678c22fe1b"
-	},
-	"authority": {
-		"id": "hep-production-shadow-operator",
-		"description": "the operator who approved the first packaged compaction shadow policy"
-	},
-	"approvedAt": "1970-01-01T00:00:00.000Z"
+  "manifestVersion": "hep-approved-subject-v1",
+  "subjectId": "compaction-shadow-v1",
+  "hook": "compactionProduction",
+  "contractVersion": "hep-compaction-contract-v1",
+  "policy": {
+    "path": "policies/compaction-shadow-v1.cel",
+    "sourceSha256": "5157f3dedce668f83a1eb0befc390dbe8896b66bf9453fb704e34763c8eac015",
+    "sourceBytes": 2488
+  },
+  "evaluator": {
+    "implementation": "@marcbachmann/cel-js@8.0.0",
+    "closureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd"
+  },
+  "hookContractDigest": "compactionProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
+  "verificationDomain": "a67a76a5f0a8630ba6b25d1ec38ca18e2fa95acecd4797c10bcd464bb493dec5",
+  "invariantContract": "42229b20de8382a1c21dd1f2e85969570c1d3ee9c08956e4e9396459afedc9ae",
+  "verifierIdentity": "hep-production-shadow-verifier-v1",
+  "verificationReceipt": {
+    "path": "policies/compaction-shadow-v1.verification-receipt.json",
+    "receiptIdentity": "5c0b307b9e4d22c37cb44ba71910b8a871fc031a1eb2a189da031abc49d0b217"
+  },
+  "authority": {
+    "id": "hep-production-shadow-operator",
+    "description": "the operator who approved the first packaged compaction shadow policy"
+  },
+  "approvedAt": "1970-01-01T00:00:00.000Z"
 }

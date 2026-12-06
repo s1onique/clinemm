@@ -260,7 +260,11 @@ import {
 } from "./task-state-shadow-host-wiring"
 import type { ArbiterSnapshot } from "./task-state-shadow-recorder"
 import { TaskTelemetryTracker } from "./task-telemetry-tracker"
-import { setOutstandingTerminalObservationProvider, taskWorkLedgerProgressForSession } from "./task-work-ledger/session-host"
+import {
+	setOutstandingTerminalObservationProvider,
+	setTaskWorkLedgerSessionEpochResolver,
+	taskWorkLedgerProgressForSession,
+} from "./task-work-ledger/session-host"
 import { syncTelemetrySettingFromSharedGlobalSettings } from "./telemetry-settings-sync"
 import { TurnStateTracker } from "./turn-state-tracker"
 import { emitV2Capture, resolveCapturePathForProfileEffective } from "./v2-capture"
@@ -1946,6 +1950,19 @@ export class Controller {
 			if (!active || active.sessionId !== sessionId) return []
 			return coordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, this.task?.taskId)
 		})
+		// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): wire the
+		// AUTHORITATIVE execution epoch for the TWL allocation shadow.
+		//
+		// The shadow's receipt is scoped to the epoch it was OBSERVED in, and
+		// the consolidated Flight Recorder refuses to record a receipt whose
+		// epoch was not resolved — it never records a receipt under a
+		// stand-in epoch. So the epoch resolver must be wired here, by the
+		// host that owns the epoch authority, exactly as the compaction
+		// shadow's epochProvider is wired.
+		//
+		// It is resolved AT OBSERVATION TIME, inside the runtime, so a late
+		// receipt is scoped to the epoch it was observed in.
+		setTaskWorkLedgerSessionEpochResolver(() => this.messageTranslatorState.getMinter().epoch)
 		// ACT-CLINEMM-TASK-HEADER-RUNTIME-ERROR-COUNTER01: debug-only hook
 		// for the live-ext-host qualification harness. Mirrors the
 		// `__clineHandleUri` precedent in extension.ts:270-272. Lets the

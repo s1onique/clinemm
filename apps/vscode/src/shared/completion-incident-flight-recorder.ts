@@ -107,6 +107,16 @@ export type CompletionIncidentStage =
 	 * lifecycle's authority.
 	 */
 	| "compaction_shadow"
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01: the TWL ALLOCATION shadow
+	 * receipt.
+	 *
+	 * It is NOT a barrier stage: it is excluded from the bundle runtime's
+	 * explicit barrier-stage set, so a shadow receipt can never be
+	 * reported as a barrier outcome, and it can never change a completion
+	 * lifecycle's authority.
+	 */
+	| "twl_allocation_shadow"
 
 /**
  * The tri-state used for predicate values. `NOT_EVALUATED` means the

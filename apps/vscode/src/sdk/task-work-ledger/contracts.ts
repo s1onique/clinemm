@@ -7,6 +7,10 @@
  * 500-line policy and each module owns one responsibility.
  */
 
+import type {
+	TWLAllocationShadowContext,
+	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
+} from "../hep-twl-allocation-shadow"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
 import type { ProgressSensitiveRenewalPolicy } from "./renewal-policy"
@@ -62,6 +66,18 @@ export interface TWLOpenOptions {
 	 * proposal: the model cannot grant itself renewal budget.
 	 */
 	readonly renewalPolicy?: ProgressSensitiveRenewalPolicy
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3): the DEFAULT-OFF
+	 * allocation shadow observer.
+	 *
+	 * Omitted means NO observer: the ledger performs no shadow work at
+	 * all, and its allocation decisions are byte-identical to a build
+	 * without this ACT.
+	 *
+	 * The observer is a SINK. It is called, never awaited, and it cannot
+	 * influence an allocation decision.
+	 */
+	readonly allocationShadowObserver?: (observation: TWLAllocationShadowObservation, context: TWLAllocationShadowContext) => void
 }
 
 export type TWLOpOutcome =

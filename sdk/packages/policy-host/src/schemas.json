@@ -63,5 +63,45 @@
 				"integer-arithmetic"
 			]
 		}
+	},
+	"twlAllocationProduction": {
+		"types": {},
+		"variable": {
+			"isSameItemRenewal": "bool",
+			"incumbentBlockers": "double",
+			"incumbentOwnedWait": "bool",
+			"incumbentDistinctReceiptIds": "double",
+			"incumbentNegativeReceiptIds": "double",
+			"incumbentObservationCovered": "bool",
+			"incumbentDeclaredProgress": "bool",
+			"independentAlternativeCount": "double",
+			"incumbentChildCount": "double",
+			"incumbentRenewalCount": "double",
+			"incumbentExpiryCount": "double"
+		},
+		"outputType": "string",
+		"outputEnum": [
+			"CONTINUE",
+			"RECOMMEND_DECOMPOSITION",
+			"RECOMMEND_YIELD",
+			"RECOMMEND_BLOCKER_ESCALATION",
+			"USE_DEFAULT"
+		],
+		"capabilities": {
+			"functions": [
+				"size",
+				"startsWith",
+				"endsWith",
+				"contains",
+				"matches",
+				"in"
+			],
+			"features": [
+				"lists",
+				"strings",
+				"booleans",
+				"integer-arithmetic"
+			]
+		}
 	}
 }

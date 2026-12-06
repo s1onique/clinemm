@@ -101,6 +101,7 @@ import { dumpExtensionSideExtensionHostHotloopDiagnostic } from "@/sdk/extension
 import { getTerminationAuthorityState } from "@/sdk/extension-host-termination-authority"
 import { installExtensionHostTerminationAuthorityRuntime } from "@/sdk/extension-host-termination-authority-runtime"
 import { resolveInstalledHepCompactionShadowAssets, setHepCompactionShadowAssets } from "@/sdk/hep-compaction-shadow"
+import { resolveInstalledHepTwlAllocationShadowAssets, setHepTwlAllocationShadowAssets } from "@/sdk/hep-twl-allocation-shadow"
 import {
 	dumpExtensionSideHostOwnershipDiagnostic,
 	toggleHostOwnershipDiagnosticWorkspaceEnabled,
@@ -874,6 +875,15 @@ export async function activate(context: vscode.ExtensionContext) {
 	// `undefined`: HEP is then simply UNAVAILABLE, and ClineMM is
 	// unaffected. Nothing is constructed and no evaluator child starts.
 	setHepCompactionShadowAssets(resolveInstalledHepCompactionShadowAssets(context.extensionUri.fsPath))
+	// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): wire the PACKAGED TWL
+	// ALLOCATION shadow's assets the same way.
+	//
+	// The packaged assets are resolved from the extension's OWN installed
+	// asset directory, never from the workspace and never from a
+	// checkout-relative path. When they are absent, the resolver returns
+	// `undefined`: the shadow is then simply UNAVAILABLE, and the
+	// production path is unaffected.
+	setHepTwlAllocationShadowAssets(resolveInstalledHepTwlAllocationShadowAssets(context.extensionUri.fsPath))
 	// ACT-CLINEMM-R2-TASK-WORK-LEDGER-ELM01:
 	// pin the production kernel path for the Task Work Ledger transition
 	// kernel. Mirrors the activation wiring of the other kernels (the last

@@ -275,11 +275,60 @@ function copyPluginRuntime() {
 	fs.cpSync(source, destination, { recursive: true })
 }
 
+/**
+ * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0/W2): copy the PACKAGED TWL
+ * ALLOCATION shadow assets into the extension's runtime assets.
+ *
+ * They are copied from the BUILT package (`dist`), never from a
+ * checkout-relative source path, so the extension carries the same bytes
+ * it was qualified against. The evaluator child is spawned from a FILE, so
+ * the worker script, the declared schema, the packaged policy and the
+ * packaged operator-approval record must all be present in the INSTALLED
+ * extension.
+ */
+function copyHepTwlAllocationShadowAssets() {
+	const source = path.resolve(__dirname, "../../sdk/packages/policy-host/dist")
+	if (!fs.existsSync(path.join(source, "worker.mjs"))) {
+		throw new Error(`[esbuild] ${source} not found; run bun run build:sdk first`)
+	}
+	const destination = path.join(destDir, "runtime-assets", "hep-twl-allocation-shadow")
+	fs.rmSync(destination, { recursive: true, force: true })
+	fs.mkdirSync(path.join(destination, "registry"), { recursive: true })
+	for (const asset of ["worker.mjs", "schemas.json"]) {
+		fs.cpSync(path.join(source, asset), path.join(destination, asset))
+	}
+	// The PACKAGED policies (the reviewed CEL candidate AND the admission
+	// record the build minted from the approved subject) are copied
+	// verbatim from the BUILT package, so the extension carries the same
+	// bytes it was qualified against.
+	fs.cpSync(path.join(source, "policies"), path.join(destination, "policies"), { recursive: true })
+	// The CEL IMPLEMENTATION is a separate, resolvable dependency, and a
+	// VSIX carries no node_modules. It is copied VERBATIM (the whole
+	// package), because the evaluator artefact closure digest covers
+	// EVERY file of the package.
+	const celSource = path.resolve(__dirname, "../../sdk/packages/policy-host/node_modules/@marcbachmann/cel-js")
+	if (!fs.existsSync(celSource)) {
+		throw new Error(`[esbuild] ${celSource} not found; run bun install first`)
+	}
+	const celDestination = path.join(destination, "node_modules", "@marcbachmann", "cel-js")
+	fs.rmSync(celDestination, { recursive: true, force: true })
+	fs.mkdirSync(path.dirname(celDestination), { recursive: true })
+	fs.cpSync(celSource, celDestination, { recursive: true, dereference: true })
+	const approval = path.join(destination, "policies", "twl-allocation-shadow-v1.admission.json")
+	if (!fs.existsSync(approval)) {
+		throw new Error(`[esbuild] ${approval} not found; run bun run build:sdk first`)
+	}
+	// The ADMISSION REGISTRY holds ONLY admission records, so no other
+	// `.json` asset can be mistaken for a record.
+	fs.cpSync(approval, path.join(destination, "registry", "twl-allocation-shadow-v1.admission.json"))
+}
+
 async function main() {
 	const config = standalone ? standaloneConfig : e2eBuild ? e2eBuildConfig : extensionConfig
 	if (!e2eBuild) {
 		copyPluginRuntime()
 		copyHepCompactionShadowAssets()
+		copyHepTwlAllocationShadowAssets()
 	}
 	const extensionCtx = await esbuild.context(config)
 	if (watch) {

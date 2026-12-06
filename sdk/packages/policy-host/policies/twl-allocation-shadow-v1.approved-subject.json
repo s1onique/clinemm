@@ -1,0 +1,28 @@
+{
+  "manifestVersion": "hep-approved-subject-v1",
+  "subjectId": "twl-allocation-shadow-v1",
+  "hook": "twlAllocationProduction",
+  "contractVersion": "hep-compaction-contract-v1",
+  "policy": {
+    "path": "policies/twl-allocation-shadow-v1.cel",
+    "sourceSha256": "d1cf63baf54c8fdf06f699efc4cfb24e76aded17f3db9ffbc91fab8823642453",
+    "sourceBytes": 3411
+  },
+  "evaluator": {
+    "implementation": "@marcbachmann/cel-js@8.0.0",
+    "closureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd"
+  },
+  "hookContractDigest": "twlAllocationProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
+  "verificationDomain": "486f65dd9f0a4d578051316628ea0050302e2675c407d64f7b0d2a9680985966",
+  "invariantContract": "169f049c498d6030fc88768b6134ae50697579f7e44814e6cac4179f2588c759",
+  "verifierIdentity": "hep-twl-allocation-shadow-verifier-v1",
+  "verificationReceipt": {
+    "path": "policies/twl-allocation-shadow-v1.verification-receipt.json",
+    "receiptIdentity": "48bc8e63f24d7239f77f4e46349e55145e1b31be531e1a8e665c3646fcb02f42"
+  },
+  "authority": {
+    "id": "hep-twl-allocation-shadow-operator",
+    "description": "the operator who approved the TWL allocation shadow policy candidate"
+  },
+  "approvedAt": "1970-01-01T00:00:00.000Z"
+}

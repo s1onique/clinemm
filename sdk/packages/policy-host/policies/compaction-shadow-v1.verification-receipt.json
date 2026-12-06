@@ -20,9 +20,9 @@
     "note": "the policy does not read shouldCompact or compactionInitiated, so it is an independent observation rather than a restatement of the incumbent"
   },
   "identities": {
-    "hookContractIdentity": "compactionProduction@hep-compaction-contract-v1#37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
+    "hookContractIdentity": "compactionProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
     "evaluatorImplementation": "@marcbachmann/cel-js@8.0.0",
-    "evaluatorClosureDigest": "76ae3cb1cb8c12d5cbdcefd53c47372c922478ce4727378bd61d484121d80c1a",
+    "evaluatorClosureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd",
     "evaluatorClosureEntries": [
       {
         "path": "cel/LICENSE",
@@ -141,8 +141,8 @@
       },
       {
         "path": "schemas.json",
-        "sha256": "37e58f3f1147dcb5f77260a365f4a07d42522dd4a6f217dd4242b72ae2387b10",
-        "bytes": 1116
+        "sha256": "6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
+        "bytes": 2002
       },
       {
         "path": "worker.mjs",
@@ -161,7 +161,7 @@
     },
     "approvalState": "approved",
     "approvedAt": "1970-01-01T00:00:00.000Z",
-    "admissionRecordDigest": "b52bdb57e613ce9098929291f02e8a6408f0f3d34036822790b2bd14085cf760",
+    "admissionRecordDigest": "a62b854966cca965428fab948d100228fb24a5837ffb2baf95deaf21ab7e152f",
     "admissionBindsSourceSha256": true,
     "admissionBindsHookContract": true,
     "admissionBindsVerificationDomain": true,
@@ -472,5 +472,5 @@
       "agreement": "agreement"
     }
   ],
-  "receiptIdentity": "7df23466a735eafc7a0c1d17a0861a5857a5dc737f9ac1dc4a7d3c678c22fe1b"
+  "receiptIdentity": "5c0b307b9e4d22c37cb44ba71910b8a871fc031a1eb2a189da031abc49d0b217"
 }

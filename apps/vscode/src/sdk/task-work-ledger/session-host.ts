@@ -25,7 +25,14 @@ import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
+import {
+	getHepTwlAllocationShadowAssets,
+	type HepTwlAllocationShadowInstallation,
+	installHepTwlAllocationShadow,
+	publishHepTwlAllocationShadowReceiptToFlightRecorder,
+} from "../hep-twl-allocation-shadow"
 import { peekSessionExecutionPolicy, resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
+import { TWL_ALLOCATION_ELIGIBILITY_PROXY_LIMITATIONS } from "./allocation-advisory"
 import {
 	buildTwlAllocationEvidence,
 	TWL_ALLOCATION_ABSENCE_ENABLED_NO_EVENTS,
@@ -1216,6 +1223,89 @@ export function classifyTwlAllocationAbsenceForTask(input: {
 }
 
 /**
+ * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): the TWL allocation
+ * shadow installations, keyed by session.
+ *
+ * They are PER SESSION, so one task's shadow work can never be attributed
+ * to another task, and a new session must not leave the previous session's
+ * evaluator children running.
+ */
+const hepTwlAllocationShadowInstallations = new Map<string, HepTwlAllocationShadowInstallation>()
+
+/**
+ * Attach the DEFAULT-OFF TWL allocation shadow to a REAL binding.
+ *
+ * It is a SINK: it observes the committed allocation decision and never
+ * decides. When the operator has not opted in, NOTHING is constructed, so
+ * the binding carries exactly the pre-ACT shape.
+ *
+ * A failure to install is NEVER thrown into the production path: the
+ * shadow is an observation, and an unavailable observation must not affect
+ * the allocation decision.
+ */
+function attachHepTwlAllocationShadow(sessionId: string, binding: TaskWorkLedgerSessionBinding): void {
+	try {
+		const installation = installHepTwlAllocationShadow({
+			assets: getHepTwlAllocationShadowAssets(),
+			// The TASK identity is owned by the extension side, so the receipt
+			// carries the real task and the Flight Recorder can scope it
+			// correctly.
+			taskIdProvider: () => binding.taskId,
+			// The AUTHORITATIVE execution epoch is resolved AT OBSERVATION
+			// TIME — inside the runtime — so a late receipt is scoped to the
+			// epoch it was observed in.
+			epochProvider: () => currentEpochForSession(sessionId),
+			// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3): every receipt
+			// discloses the EXPLICIT limitations of the eligibility proxy the
+			// independent-alternative count was derived through.
+			eligibilityProxyLimitations: TWL_ALLOCATION_ELIGIBILITY_PROXY_LIMITATIONS,
+			publisher: (receipt) => {
+				// The receipt is published to the CONSOLIDATED Flight
+				// Recorder, exactly as the compaction shadow's receipt is.
+				publishHepTwlAllocationShadowReceiptToFlightRecorder(receipt)
+			},
+		})
+		if (!installation) {
+			return
+		}
+		hepTwlAllocationShadowInstallations.set(sessionId, installation)
+		// The observer is attached to the REAL coordinator, so the
+		// observation happens at the REAL committed allocation boundary.
+		binding.coordinator.setAllocationShadowObserver(installation.observer)
+	} catch (error) {
+		// A shadow failure must NEVER affect the allocation decision.
+		Logger.warn(
+			`[TWL] could not install the TWL allocation shadow for ${sessionId}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
+}
+
+/**
+ * The AUTHORITATIVE execution epoch for a session, when the host tracks one.
+ *
+ * It is resolved through the SAME authority the production records use.
+ */
+function currentEpochForSession(sessionId: string): number | undefined {
+	return resolveSessionEpoch?.(sessionId)
+}
+
+/**
+ * The extension-side resolver for a session's authoritative execution epoch.
+ *
+ * It is a SETTER rather than a constructor argument because the epoch
+ * authority is owned by the session host, which is available at activation
+ * and not at module load.
+ */
+let resolveSessionEpoch: ((sessionId: string) => number | undefined) | undefined
+
+/** Wire the authoritative session-epoch resolver. */
+export function setTaskWorkLedgerSessionEpochResolver(resolver: ((sessionId: string) => number | undefined) | undefined): void {
+	resolveSessionEpoch = resolver
+}
+
+/**
  * Open and attach exactly one TWL binding for a session.
  *
  * Returns `null` when the operator has not opted in AND `options.enabled` does
@@ -1239,6 +1329,18 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 			const binding = await openTaskWorkLedgerForSession(options)
 			if (binding) {
 				registry.set(options.sessionId, binding)
+				// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): install the
+				// DEFAULT-OFF TWL ALLOCATION shadow for THIS session.
+				//
+				// It returns `undefined` when the operator has NOT opted in, so
+				// in the default case NOTHING is constructed and the binding
+				// carries exactly the pre-ACT shape.
+				//
+				// The observer is attached to the REAL coordinator, so the
+				// observation happens at the REAL committed allocation
+				// boundary — the same boundary the production renewal gate
+				// uses. Nothing is injected by a test.
+				attachHepTwlAllocationShadow(options.sessionId, binding)
 				// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W2): a NEW
 				// binding supersedes any snapshot captured when an older binding for
 				// this session was disposed. Dropping the retained entry here is what
@@ -1792,6 +1894,27 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 			}
 		}
 	} finally {
+		// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W0): release the TWL
+		// allocation shadow's evaluator children BEFORE the binding is
+		// disposed, so a torn-down shadow never leaves an evaluator child
+		// running and a receipt can never be published for a disposed
+		// session.
+		//
+		// The observer is DETACHED first, so a disposal that races an
+		// in-flight observation never feeds a new observation into a
+		// runtime that is being released.
+		const shadowInstallation = hepTwlAllocationShadowInstallations.get(sessionId)
+		if (shadowInstallation) {
+			hepTwlAllocationShadowInstallations.delete(sessionId)
+			binding.coordinator.setAllocationShadowObserver(undefined)
+			void shadowInstallation.dispose().catch((error) => {
+				Logger.warn(
+					`[TWL] could not dispose the TWL allocation shadow for ${sessionId}: ${
+						error instanceof Error ? error.message : String(error)
+					}`,
+				)
+			})
+		}
 		binding.dispose()
 		registry.delete(sessionId)
 	}

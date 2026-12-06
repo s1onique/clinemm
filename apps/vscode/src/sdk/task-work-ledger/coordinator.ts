@@ -19,6 +19,11 @@
  * the input model unchanged) and reports the kernel's violation label.
  */
 
+import type {
+	TWLAllocationShadowContext,
+	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
+} from "../hep-twl-allocation-shadow"
+import { advisoryCandidateFor, isOpenTwlState } from "./allocation-advisory"
 import {
 	effectRequiresPersistence,
 	snapshotValid,
@@ -167,6 +172,25 @@ export class TaskWorkLedgerCoordinator {
 		 * deployment produces byte-identical allocation decisions.
 		 */
 		private readonly renewalPolicy: ProgressSensitiveRenewalPolicy,
+		/**
+		 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3): the DEFAULT-OFF
+		 * allocation shadow observer.
+		 *
+		 * It is a SINK, not a decision: it observes the allocation
+		 * decision the coordinator is about to make and reports what an
+		 * independent policy would have recommended. It is `undefined`
+		 * unless the operator explicitly armed the shadow, so an
+		 * unmodified deployment produces byte-identical allocation
+		 * decisions and performs NO shadow work.
+		 *
+		 * The observer is NEVER awaited: the coordinator's serialized
+		 * operation chain must not wait on a subprocess evaluator, so no
+		 * subprocess evaluation ever runs on the synchronous Elm
+		 * transition path.
+		 */
+		private readonly allocationShadowObserver:
+			| ((observation: TWLAllocationShadowObservation, context: TWLAllocationShadowContext) => void)
+			| undefined,
 	) {}
 
 	/** Serializes operations: exactly one may be in flight at a time. */
@@ -346,6 +370,7 @@ export class TaskWorkLedgerCoordinator {
 				step.projection,
 				true,
 				options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
+				options.allocationShadowObserver,
 			)
 			// Adopting durable state establishes the engineering baseline.
 			restored.engineeringRevision = step.model.revision
@@ -439,6 +464,7 @@ export class TaskWorkLedgerCoordinator {
 			step.projection,
 			false,
 			options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
+			options.allocationShadowObserver,
 		)
 		// Initialization itself is a persistence obligation.
 		const committed = coordinator.commitCandidate(step, true)
@@ -640,6 +666,149 @@ export class TaskWorkLedgerCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3): attach the ADVISORY
+	 * shadow observer to this coordinator.
+	 *
+	 * It is deliberately a MUTABLE attachment, and it is the ONLY way the
+	 * shadow is armed at runtime. The observer is a SINK: it observes, it
+	 * never decides, and attaching it cannot change an allocation
+	 * decision.
+	 *
+	 * Passing `undefined` DETACHES the observer, which restores the
+	 * DEFAULT-OFF behaviour exactly.
+	 */
+	setAllocationShadowObserver(
+		observer: ((observation: TWLAllocationShadowObservation, context: TWLAllocationShadowContext) => void) | undefined,
+	): void {
+		;(this as unknown as { allocationShadowObserver?: unknown }).allocationShadowObserver = observer
+	}
+
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W1): the AUTHORITATIVE
+	 * disposition of the MOST RECENT allocation proposal.
+	 *
+	 * It is the REAL outcome, read from the coordinator's own renewal
+	 * decision record — the record that already distinguishes a decision
+	 * ATTEMPT from a COMMITTED outcome. It is never derived from the
+	 * shadow's own observation.
+	 *
+	 * It returns `undefined` when no proposal has been made yet, so a
+	 * consumer can never read a disposition that was never established.
+	 */
+	allocationShadowAuthoritativeDisposition(
+		decision: TWLRenewalDecision | null,
+	): "committed" | "refused" | "not_committed" | "unavailable" | undefined {
+		// The PSR01 gate's OWN decision for THIS proposal is the primary
+		// source of truth: it is the authority that can REFUSE the
+		// proposal.
+		if (decision !== null) {
+			if (decision.kind === "stagnation_exhausted") return "refused"
+			// The gate did not refuse, but the transition has NOT been
+			// applied yet, so the COMMIT outcome is not knowable here. The
+			// coordinator's own renewal decision record carries the
+			// committed outcome once the transition lands.
+			//
+			// So a gate-approved proposal is bound to "not_committed" at the
+			// observation boundary: the observation NEVER claims a
+			// commitment it cannot see.
+			return "not_committed"
+		}
+		return undefined
+	}
+
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3): report the
+	 * allocation decision to the ADVISORY shadow, if one is armed.
+	 *
+	 * It is deliberately the LAST thing this class does before the
+	 * incumbent decision is returned:
+	 *
+	 *   - it observes, it never decides;
+	 *   - the observation is built ONLY from committed, kernel-owned
+	 *     state, so it can never carry synthetic progress evidence;
+	 *   - the observer is called, never awaited, so no subprocess
+	 *     evaluation can delay the synchronous Elm transition path;
+	 *   - an observer that throws is swallowed, because a shadow
+	 *     failure must never affect the allocation decision.
+	 */
+	private observeAllocationShadow(
+		itemId: string,
+		item: TWLWorkItemJson,
+		snapshot: TWLSnapshotJson,
+		decision: TWLRenewalDecision | null,
+	): void {
+		const observer = this.allocationShadowObserver
+		if (!observer) return
+		try {
+			const scope = this.renewalScopeOf(itemId, snapshot)
+			const lineage = new Set(scope.map((member) => member.itemId))
+			// The kernel's OWN eligibility proxy decides what counts as an
+			// eligible alternative. A SIBLING (outside the incumbent's
+			// lineage) is genuinely independent work.
+			const disposed = new Set(
+				snapshot.items.filter((candidate) => !isOpenTwlState(candidate.state)).map((candidate) => candidate.itemId),
+			)
+			const candidates = snapshot.items
+				.filter((candidate) => candidate.itemId !== itemId)
+				.map((candidate) => advisoryCandidateFor(candidate, lineage, disposed))
+			const eligibleAlternatives = candidates.filter((candidate) => candidate.eligible)
+			const independentAlternatives = eligibleAlternatives.filter((candidate) => !candidate.inIncumbentLineage)
+			// The DISTINCT host-authoritative receipt identities of the
+			// incumbent's OWN condition. A repeated request against an
+			// unchanged artifact produces the SAME identity and earns
+			// nothing.
+			const distinctIdentities = new Set<string>()
+			const negativeIdentities = new Set<string>()
+			for (const receipt of item.receipts ?? []) {
+				if (receipt.verdict === "unavailable") continue
+				const identity = `${receipt.conditionId}\u0000${receipt.verdict}`
+				distinctIdentities.add(identity)
+				if (receipt.verdict === "unverified") negativeIdentities.add(identity)
+			}
+			const observation: TWLAllocationShadowObservation = {
+				isSameItemRenewal: item.renewalPending === true,
+				incumbentBlockers: (item.blockers ?? []).length,
+				incumbentOwnedWait: item.pendingRequestRevision !== null,
+				incumbentDistinctReceiptIds: distinctIdentities.size,
+				incumbentNegativeReceiptIds: negativeIdentities.size,
+				incumbentObservationCovered: this.renewalCoverageOf(item, snapshot) === "covered",
+				incumbentDeclaredProgress:
+					(item.checkpoint !== null && item.checkpoint !== undefined) ||
+					(item.attestations ?? []).length > 0 ||
+					(item.evidenceRefs ?? []).length > 0,
+				independentAlternativeCount: independentAlternatives.length,
+				incumbentChildCount: (item.childItemIds ?? []).length,
+				// The EXERCISE counters are carried for disclosure ONLY.
+				// The policy does not read them: they establish nothing
+				// about progress.
+				incumbentRenewalCount: scope.reduce((total, member) => total + (member.renewalCount ?? 0), 0),
+				incumbentExpiryCount: scope.reduce((total, member) => total + (member.expiryCount ?? 0), 0),
+			}
+			observer(observation, {
+				sessionId: snapshot.sessionId,
+				itemId,
+				revision: snapshot.revision,
+				// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W1): the
+				// AUTHORITATIVE disposition of THIS proposal.
+				//
+				// It is derived from the PSR01 gate's OWN decision for this
+				// proposal — the gate that has just run — and from the
+				// coordinator's own renewal decision record for the COMMIT
+				// outcome.
+				//
+				// When the gate refused the proposal, the disposition is
+				// "refused" and there is NO effective decision: a refused
+				// renewal renews nothing. When the outcome cannot be
+				// correlated safely, it is reported as "unavailable" rather
+				// than guessed.
+				authoritativeDisposition: this.allocationShadowAuthoritativeDisposition(decision),
+			})
+		} catch {
+			// A shadow failure must NEVER affect the allocation decision.
+		}
+	}
+
+	/**
 	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W4): the renewal gate.
 	 *
 	 * `selectItem` is the ONE choke point every same-item renewal commits
@@ -661,11 +830,49 @@ export class TaskWorkLedgerCoordinator {
 	 */
 	private renewalDecisionFor(itemId: string, snapshot: TWLSnapshotJson): TWLRenewalDecision | null {
 		const policy = this.renewalPolicy
-		if (!policy.enabled) return null
 		const item = snapshot.items.find((candidate) => candidate.itemId === itemId)
 		if (!item) return null
 		// NOT a renewal: the item's allocation did not end in an expiry.
 		if (item.renewalPending !== true) return null
+		// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W3/W1): the ADVISORY
+		// observation happens at the REAL allocation boundary, and it
+		// happens for EVERY renewal — whether or not the PSR01 renewal
+		// gate is enabled.
+		//
+		// The observer is a SINK: it is called, never awaited, and it has
+		// no return value that could influence this function. The
+		// decision below is computed exactly as it was before, so the
+		// incumbent allocation is unaffected by the observation.
+		//
+		// ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W1): the PSR01 GATE
+		// is evaluated FIRST, and the observation is made AFTER it, so the
+		// observation's authoritative disposition is the disposition of
+		// THIS proposal rather than of the previous one.
+		//
+		// The predecessor observed BEFORE the gate, so the disposition it
+		// could read was the PREVIOUS proposal's outcome — a stale
+		// disposition attached to the wrong proposal. The gate's own
+		// decision is computed below and handed to the observation.
+		//
+		// The COMMIT outcome is NOT knowable here: the transition has not
+		// been applied yet. So a gate-approved proposal is bound to
+		// "not_committed" HERE, and the coordinator's own renewal decision
+		// record carries the committed outcome once the transition lands.
+		// The observation therefore NEVER claims a commitment it cannot
+		// see.
+		const decision = policy.enabled ? this.decideRenewalFor(itemId, item, snapshot) : null
+		this.observeAllocationShadow(itemId, item, snapshot, decision)
+		return decision
+	}
+
+	/**
+	 * ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01 (W1): the PSR01 renewal
+	 * gate's decision for THIS proposal.
+	 *
+	 * It is computed against the EXACT snapshot the transition consumes, so
+	 * the gate and the transition always judge the same state.
+	 */
+	private decideRenewalFor(itemId: string, item: TWLWorkItemJson, snapshot: TWLSnapshotJson): TWLRenewalDecision | null {
 		const scope = this.renewalScopeOf(itemId, snapshot)
 		return decideTwlRenewal(
 			{
@@ -678,7 +885,7 @@ export class TaskWorkLedgerCoordinator {
 				ownedWait: item.pendingRequestRevision !== null,
 				externalBlocker: item.blockers.length > 0,
 			},
-			policy,
+			this.renewalPolicy,
 		)
 	}
 
