@@ -339,26 +339,29 @@ describe("W4.4 — exhaustion conservation and explicit recovery authorization",
 		expect(r.messages.length).toBeGreaterThan(0);
 	});
 
-	it("explicit operator reauthorization (larger envelope) resumes inference", async () => {
-		const small = new ResourceAdmissionEnvelope({ maxLogicalRequests: 1 });
+	it("explicit operator reauthorization is CUMULATIVE for the same task", async () => {
+		const envelope = new ResourceAdmissionEnvelope({ maxLogicalRequests: 1 });
 		const m1 = toolLoopModel(5);
 		await new AgentRuntime({
 			model: m1,
 			tools: [echoTool()],
-			resourceBudget: small,
+			resourceBudget: envelope,
 		} as never).run("go");
 		expect(m1.requests).toHaveLength(1);
-		// The operator authorizes a larger allowance; this is the ONLY way to
-		// resume. Previously consumed counts are NOT reset on the old envelope.
-		expect(small.snapshot().logicalRequests).toBe(1);
-		const larger = new ResourceAdmissionEnvelope({ maxLogicalRequests: 3 });
+		// The operator extends the SAME task's ceiling to the cumulative 3.
+		// Previously consumed counts are NOT reset and no fresh allowance is
+		// minted: only the remaining 2 of the cumulative 3 are authorized.
+		envelope.authorizeOperatorLimits({ maxLogicalRequests: 3 });
+		expect(envelope.snapshot().logicalRequests).toBe(1);
 		const m2 = toolLoopModel(5);
 		await new AgentRuntime({
 			model: m2,
 			tools: [echoTool()],
-			resourceBudget: larger,
+			resourceBudget: envelope,
 		} as never).run("go");
-		expect(m2.requests).toHaveLength(3);
+		expect(m2.requests).toHaveLength(2);
+		expect(envelope.snapshot().logicalRequests).toBe(3);
+		expect(m1.requests.length + m2.requests.length).toBe(3);
 	});
 
 	it("an ordinary continuation does NOT silently replenish an exhausted budget", async () => {

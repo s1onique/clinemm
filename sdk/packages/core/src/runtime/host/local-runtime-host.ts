@@ -1,7 +1,9 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import type * as LlmsProviders from "@cline/llms";
+import { ResourceAdmissionEnvelope } from "@cline/agents";
+import { TaskResourceBudgetAuthority } from "./task-resource-budget-authority";
 import {
 	type AgentConfig,
 	type AgentEvent,
@@ -465,6 +467,19 @@ export class LocalRuntimeHost implements RuntimeHost {
 	private readonly connectorsRequest?: ConnectorsRequest;
 	private readonly events = new RuntimeHostEventBus();
 	private readonly sessions = new Map<string, ActiveSession>();
+	/**
+	 * HCE-02 CORRECTION-01 (W0): the TASK-AUTHORITY-owned resource envelope,
+	 * keyed by the host-owned session (= task) id.
+	 *
+	 * This host owns the session/task lifetime, so this map is the
+	 * authoritative owner of resource authorization: every runtime recreation
+	 * for the SAME session receives the SAME envelope (so a rebuild, provider
+	 * change, compaction rebuild, mode switch or ordinary retry cannot
+	 * replenish it), while a NEW session receives an independent envelope.
+	 * Entries are deliberately retained for the lifetime of the process so a
+	 * stop/start of the same task cannot mint a fresh allowance.
+	 */
+	private readonly taskResourceBudgets = new TaskResourceBudgetAuthority();
 	// Serializes manifest read-modify-writes per session; see mutateSessionManifest.
 	private readonly manifestMutationQueues = new Map<string, Promise<void>>();
 	private readonly usageBySession = new Map<string, SessionAccumulatedUsage>();
@@ -700,6 +715,29 @@ export class LocalRuntimeHost implements RuntimeHost {
 				apiKey: resolved.apiKey,
 			},
 		};
+	}
+
+	/**
+	 * HCE-02 CORRECTION-01 (W0): resolve the ONE resource-admission envelope
+	 * owned by this task/session.
+	 *
+	 * - Same-task runtime recreation REUSES the live envelope: counters,
+	 *   elapsed origin, standing blockers and consumed attempts are conserved.
+	 * - A new session id receives an independent envelope.
+	 * - A session whose in-process accounting did not survive a restart (the
+	 *   host is resuming persisted artifacts and has no live envelope) is NOT
+	 *   silently given a fresh allowance: it receives an envelope that denies
+	 *   inference with `RESOURCE_ACCOUNTING_UNAVAILABLE` until the operator
+	 *   explicitly authorizes (`authorizeRestartAccountingLoss`).
+	 * - DEFAULT OFF: with no operator limits, no envelope exists at all and the
+	 *   runtime behaves exactly as before this ACT.
+	 */
+	private resolveTaskResourceBudget(
+		sessionId: string,
+		limits: AgentConfig["resourceLimits"],
+		restored: boolean,
+	): ResourceAdmissionEnvelope | undefined {
+		return this.taskResourceBudgets.acquire(sessionId, limits, { restored });
 	}
 
 	// ── Public API ──────────────────────────────────────────────────────
@@ -1510,9 +1548,36 @@ export class LocalRuntimeHost implements RuntimeHost {
 			},
 		});
 
+		// HCE-02 CORRECTION-01 (W0): a requested session id that already has a
+		// persisted manifest but no live in-process envelope was resumed after a
+		// restart: its accounting is unavailable, so `resolveTaskResourceBudget`
+		// will deny inference until the operator explicitly re-authorizes.
+		// HCE-02 CORRECTION-01 (W0): the host can tell that this task already
+		// EXISTED before this construction — and therefore that its in-process
+		// accounting is unavailable — from persisted artifacts, an existing
+		// manifest, or a requested session id resumed WITH a prior transcript.
+		// In that case `resolveTaskResourceBudget` denies inference until the
+		// operator explicitly re-authorizes.
+		const restoredTaskAccounting =
+			!this.taskResourceBudgets.peek(sessionId) &&
+			(resumedArtifacts !== undefined ||
+				existsSync(manifestPath) ||
+				(wasSessionIdRequested && initialMessages.length > 0));
 		const agentConfig = {
 			distinctId: this.distinctId,
 			sessionId,
+			// HCE-02 CORRECTION-01 (W0): hand the runtime the envelope THIS host
+			// owns for this task/session. `resolveTaskResourceBudget` reuses the
+			// live envelope for a same-task recreation and refuses to mint a
+			// fresh one for a resumed, previously-budgeted task. DEFAULT OFF:
+			// with no operator limits it returns `undefined` and the runtime
+			// config is byte-identical to before this ACT.
+			resourceBudget: this.resolveTaskResourceBudget(
+				sessionId,
+				configWithProvider.resourceLimits,
+				restoredTaskAccounting,
+			),
+			resourceLimits: configWithProvider.resourceLimits,
 			providerId: providerConfig.providerId,
 			modelId: providerConfig.modelId,
 			apiKey: providerConfig.apiKey,

@@ -1367,6 +1367,16 @@ export class AgentRuntime {
 	 * replenish the task's authorization.
 	 */
 	private readonly resourceAdmission: AgentResourceBudget;
+	/**
+	 * HCE-02 CORRECTION-01 (W2): whether standing ADMISSION CONTAINMENT is
+	 * configured (an operator envelope or explicit limits). It is deliberately
+	 * separate from automatic RETRY SUPPRESSION: a confirmed provider quota
+	 * exhaustion is never blindly retried, but it only becomes a standing
+	 * admission blocker when containment is enabled. With limits DISABLED the
+	 * incumbent behaviour is preserved (the failed turn ends; a later explicit
+	 * continuation is not silently denied).
+	 */
+	private readonly resourceAdmissionEnforcing: boolean;
 	private config: Required<Pick<BaseAgentRuntimeConfig, "toolExecution">> &
 		BaseAgentRuntimeConfig;
 	private readonly listeners = new Set<AgentEventListener>();
@@ -2000,6 +2010,11 @@ export class AgentRuntime {
 		// mint one over the operator limits. Absent limits = DEFAULT OFF.
 		this.resourceAdmission =
 			config.resourceBudget ?? new ResourceAdmissionEnvelope(config.resourceLimits);
+		// HCE-02 CORRECTION-01 (W2): containment is configured only when the
+		// operator supplied an envelope or explicit limits. Retry suppression is
+		// independent of this flag.
+		this.resourceAdmissionEnforcing =
+			config.resourceBudget !== undefined || config.resourceLimits !== undefined;
 		this.telemetryProviderId =
 			trimNonEmpty(config.messageModelInfo?.provider) ??
 			("providerId" in config ? trimNonEmpty(config.providerId) : undefined);
@@ -7411,19 +7426,33 @@ export class AgentRuntime {
 							this.state.lastErrorRetryable =
 								event.errorRetryable ?? isRetryableProviderError(event.error);
 							this.state.lastErrorReported = event.errorReported === true;
-							// HCE-02: a provider-DECLARED quota/credit/plan exhaustion
-							// is NOT a transient rate limit. Record it as a standing
-							// admission blocker (fail-closed) so unchanged conditions
-							// never trigger another paid dispatch. Resolution requires an
-							// explicit operator authorization (a new/fresh envelope).
+							// HCE-02 CORRECTION-01 (W2): automatic RETRY SUPPRESSION
+							// and standing ADMISSION CONTAINMENT are separate
+							// decisions.
+							//
+							// Retry suppression (ALWAYS): a provider-DECLARED
+							// quota/credit/plan exhaustion is not a transient rate
+							// limit, so the turn is never blindly re-issued under
+							// unchanged conditions — including with limits DISABLED.
+							//
+							// Standing containment (ONLY when the operator enabled
+							// containment): the same fact becomes a standing blocker
+							// denying further logical/physical admission until an
+							// explicit operator authorization. With containment
+							// disabled the incumbent behaviour is preserved and no
+							// silent denial is introduced. Only a fixed
+							// classification token is recorded — never the
+							// provider's raw error body.
 							if (
 								event.errorQuota ??
 								isProviderQuotaExhaustion(event.error)
 							) {
 								this.state.lastErrorQuotaExhausted = true;
-								this.resourceAdmission.markProviderQuotaExhausted(
-									event.error,
-								);
+								if (this.resourceAdmissionEnforcing) {
+									this.resourceAdmission.markProviderQuotaExhausted(
+										"provider_declared_quota_exhaustion",
+									);
+								}
 							}
 						}
 						break;

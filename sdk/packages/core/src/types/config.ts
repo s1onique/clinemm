@@ -336,6 +336,15 @@ export interface CoreSessionConfig
 			sessionId?: string,
 		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
 	};
+	/**
+	 * HCE-02 CORRECTION-01: operator-authorized resource limits for THIS task.
+	 *
+	 * Forwarded by the host into the agent config; the task-authority owner
+	 * (the runtime host that owns the session lifetime) constructs ONE
+	 * envelope per session id and hands that same envelope to every runtime
+	 * it recreates for the task. DEFAULT OFF when absent.
+	 */
+	resourceLimits?: import("@cline/shared").AgentResourceLimits;
 	workspaceRoot?: string;
 	systemPrompt: string;
 	teamName?: string;

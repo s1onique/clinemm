@@ -474,10 +474,10 @@ const PAYMENT_REQUIRED_STATUS = 402;
  */
 const QUOTA_EXHAUSTION_PATTERNS = [
 	/insufficient[_\s-]?(?:quota|credits?|balance)/i,
-	/quota[_\s-]?(?:exceeded|exhausted|reached)/i,
 	/exceeded[_\s-]?your[_\s-]?current[_\s-]?quota/i,
 	/billing[_\s-]?hard[_\s-]?limit/i,
 	/credit[_\s-]?balance[_\s-]?is[_\s-]?too[_\s-]?low/i,
+	/(?:account|organisation|organization|plan)[_\s-]?(?:quota|limit)[_\s-]?(?:exceeded|exhausted|reached)/i,
 ];
 
 /**
@@ -503,6 +503,13 @@ export function isProviderQuotaExhaustion(error: unknown): boolean {
 	}
 	if ([...signals.codes].some((code) => QUOTA_EXHAUSTION_CODES.has(code))) {
 		return true;
+	}
+	// Any other visible HTTP status means the PROVIDER rejected the REQUEST
+	// (429 throttling, a temporary per-request/per-minute quota, 4xx/5xx) — not
+	// that the account's allowance is exhausted. Structured exhaustion must have
+	// said so above; message text alone cannot override the HTTP layer.
+	if (signals.statuses.size > 0) {
+		return false;
 	}
 	return signals.messages.some((message) =>
 		QUOTA_EXHAUSTION_PATTERNS.some((pattern) => pattern.test(message)),

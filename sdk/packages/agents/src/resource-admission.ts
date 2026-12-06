@@ -64,9 +64,9 @@ function defaultClock(): number {
 }
 
 export class ResourceAdmissionEnvelope implements AgentResourceBudget {
-	private readonly maxLogicalRequests: number | undefined;
-	private readonly maxPhysicalAttempts: number | undefined;
-	private readonly maxElapsedMs: number | undefined;
+	private maxLogicalRequests: number | undefined;
+	private maxPhysicalAttempts: number | undefined;
+	private maxElapsedMs: number | undefined;
 	private readonly clock: () => number;
 	private readonly startedAt: number;
 
@@ -75,6 +75,13 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	private denialCount = 0;
 	private providerQuotaExhausted = false;
 	private lastQuotaReason: string | undefined;
+	/**
+	 * Set when the task-authority owner cannot restore the accounting of a task
+	 * that was already authorized (cross-process restart). It denies inference
+	 * with `RESOURCE_ACCOUNTING_UNAVAILABLE` until an EXPLICIT operator
+	 * authorization arrives; it never silently mints a fresh allowance.
+	 */
+	private accountingUnavailable = false;
 
 	constructor(limits?: AgentResourceLimits) {
 		validateLimit("maxLogicalRequests", limits?.maxLogicalRequests);
@@ -87,9 +94,25 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		this.startedAt = this.clock();
 	}
 
+	/**
+	 * An envelope for a task that WAS budgeted but whose accounting did not
+	 * survive a restart. It denies every admission with
+	 * `RESOURCE_ACCOUNTING_UNAVAILABLE` until the operator explicitly
+	 * re-authorizes through {@link authorizeAfterRestartAccountingLoss}.
+	 */
+	static requiringOperatorAuthorization(
+		reason?: string,
+	): ResourceAdmissionEnvelope {
+		const envelope = new ResourceAdmissionEnvelope();
+		envelope.accountingUnavailable = true;
+		envelope.lastQuotaReason = reason;
+		return envelope;
+	}
+
 	/** True when any dimension currently blocks new admission. */
 	get exhausted(): boolean {
 		return (
+			this.accountingUnavailable ||
 			this.providerQuotaExhausted ||
 			this.deadlineReached() ||
 			(this.maxLogicalRequests !== undefined &&
@@ -111,6 +134,9 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	 * A charged operation remains charged even if it later fails or is cancelled.
 	 */
 	admitLogicalRequest(): AgentResourceAdmissionDecision {
+		if (this.accountingUnavailable) {
+			return this.deny("RESOURCE_ACCOUNTING_UNAVAILABLE");
+		}
 		if (this.providerQuotaExhausted) {
 			return this.deny("PROVIDER_QUOTA_EXHAUSTED");
 		}
@@ -132,6 +158,9 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	 * retry the runtime issues counts as a physical attempt.
 	 */
 	admitPhysicalAttempt(): AgentResourceAdmissionDecision {
+		if (this.accountingUnavailable) {
+			return this.deny("RESOURCE_ACCOUNTING_UNAVAILABLE");
+		}
 		if (this.providerQuotaExhausted) {
 			return this.deny("PROVIDER_QUOTA_EXHAUSTED");
 		}
@@ -156,6 +185,58 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	markProviderQuotaExhausted(reason?: string): void {
 		this.providerQuotaExhausted = true;
 		if (reason) this.lastQuotaReason = reason;
+	}
+
+	/**
+	 * OPERATOR-OWNED authorization boundary (never reachable from the model).
+	 *
+	 * Extends/replaces ONLY the numeric limits named in `limits`. Consumed
+	 * logical requests, consumed physical attempts, the elapsed-time origin,
+	 * unrelated limits and unrelated standing blockers are ALL preserved. It
+	 * therefore never mints a fresh allowance for the same task and never
+	 * reopens a closed dimension it was not asked to change.
+	 */
+	authorizeOperatorLimits(limits: AgentResourceLimits): void {
+		validateLimit("maxLogicalRequests", limits.maxLogicalRequests);
+		validateLimit("maxPhysicalAttempts", limits.maxPhysicalAttempts);
+		validateLimit("maxElapsedMs", limits.maxElapsedMs);
+		if (limits.maxLogicalRequests !== undefined) {
+			this.maxLogicalRequests = limits.maxLogicalRequests;
+		}
+		if (limits.maxPhysicalAttempts !== undefined) {
+			this.maxPhysicalAttempts = limits.maxPhysicalAttempts;
+		}
+		if (limits.maxElapsedMs !== undefined) {
+			this.maxElapsedMs = limits.maxElapsedMs;
+		}
+	}
+
+	/**
+	 * OPERATOR-OWNED clearance of a provider-declared quota blocker. It clears
+	 * exactly that standing blocker; every other counter, limit and blocker is
+	 * left untouched.
+	 */
+	clearProviderQuotaBlocker(): void {
+		this.providerQuotaExhausted = false;
+		this.lastQuotaReason = undefined;
+	}
+
+	/**
+	 * EXPLICIT operator re-authorization for a task whose in-process accounting
+	 * could not be restored after a restart. This is the ONLY way the
+	 * `RESOURCE_ACCOUNTING_UNAVAILABLE` denial is lifted; nothing in the
+	 * runtime can call it.
+	 */
+	authorizeAfterRestartAccountingLoss(limits?: AgentResourceLimits): void {
+		if (limits) {
+			this.authorizeOperatorLimits(limits);
+		}
+		this.accountingUnavailable = false;
+	}
+
+	/** True when admissions are blocked pending explicit operator authorization. */
+	get requiresOperatorAuthorization(): boolean {
+		return this.accountingUnavailable;
 	}
 
 	private deny(reason: AgentResourceDenialReason): AgentResourceAdmissionDecision {

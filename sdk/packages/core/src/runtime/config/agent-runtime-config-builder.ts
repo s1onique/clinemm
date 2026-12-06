@@ -166,6 +166,14 @@ export function createAgentRuntimeConfig(
 		boundedObjectiveSelectionTraceSink:
 			agentConfig.boundedObjectiveSelectionTraceSink,
 		maxIterations: agentConfig.maxIterations,
+		// HCE-02 CORRECTION-01 (W0): forward the operator-authorized resource
+		// limits so the task-authority owner (the runtime host) can construct
+		// and CONSERVE one envelope per task. DEFAULT OFF when absent.
+		resourceLimits: agentConfig.resourceLimits,
+		// HCE-02 CORRECTION-01 (W0): the envelope the TASK OWNER (runtime host)
+		// owns for this session. Passing it here is what makes runtime
+		// recreation conserve the same authorization instead of minting one.
+		resourceBudget: agentConfig.resourceBudget,
 		toolExecution,
 		toolPolicies: agentConfig.toolPolicies,
 		toolContextMetadata: input.toolContextMetadata,

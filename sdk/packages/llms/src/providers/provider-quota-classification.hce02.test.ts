@@ -36,6 +36,30 @@ describe("HCE-02 isProviderQuotaExhaustion", () => {
 		).toBe(false);
 	});
 
+	it("does NOT classify a TEMPORARY request quota as account exhaustion", () => {
+		// A per-request / per-minute quota is temporary and retryable, even when
+		// the provider words it with "quota exceeded".
+		expect(
+			isProviderQuotaExhaustion({
+				status: 429,
+				code: "rate_limit_exceeded",
+				message: "temporary request quota exceeded for this minute",
+			}),
+		).toBe(false);
+		expect(
+			isProviderQuotaExhaustion(
+				"request quota exceeded for this minute; please retry later",
+			),
+		).toBe(false);
+	});
+
+	it("structured exhaustion still wins when it is explicit", () => {
+		// A structured code (or HTTP 402) is authoritative over any HTTP status.
+		expect(
+			isProviderQuotaExhaustion({ status: 429, code: "insufficient_quota" }),
+		).toBe(true);
+	});
+
 	it("does NOT classify a generic transient error as exhaustion", () => {
 		expect(isProviderQuotaExhaustion("Provider returned error")).toBe(false);
 		expect(isProviderQuotaExhaustion({ status: 503 })).toBe(false);

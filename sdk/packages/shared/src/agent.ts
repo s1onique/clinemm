@@ -1296,6 +1296,16 @@ export interface AgentResourceLimits {
 	 * deterministic clock. Defaults to `performance.now`. Never a wall clock.
 	 */
 	clock?: () => number;
+	/**
+	 * HCE-02 CORRECTION-01: EXPLICIT operator authorization to re-authorize a
+	 * task whose in-process accounting did not survive a restart.
+	 *
+	 * When false/absent, the task-authority owner constructs an envelope that
+	 * DENIES inference with `RESOURCE_ACCOUNTING_UNAVAILABLE` until the
+	 * operator explicitly authorizes. It is read only from the operator
+	 * configuration boundary (never from the model or the task content).
+	 */
+	authorizeRestartAccountingLoss?: boolean;
 }
 
 /**

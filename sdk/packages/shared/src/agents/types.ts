@@ -886,6 +886,24 @@ export interface AgentConfig {
 	 * DEFAULT OFF: when absent the runtime is observationally inert.
 	 */
 	boundedObjectiveSelectionTraceSink?: import("./bounded-objective").BoundedObjectiveSelectionTraceSink;
+	/**
+	 * HCE-02 CORRECTION-01: operator-authorized resource limits for the TASK
+	 * owned by this config (the host-owned session lifetime).
+	 *
+	 * DEFAULT OFF: when absent, no envelope is ever created and behavior is
+	 * identical to before HCE-02. The VSCode/SDK host forwards these limits
+	 * from the operator configuration boundary; the task-authority owner
+	 * (the runtime host that owns the session) constructs ONE envelope per
+	 * session id and passes THAT SAME envelope to every runtime it recreates
+	 * for the task. A model or task content can never supply these limits.
+	 */
+	resourceLimits?: import("../agent").AgentResourceLimits;
+	/**
+	 * HCE-02 CORRECTION-01 (W0): the TASK-OWNER-supplied envelope. The runtime
+	 * host that owns the session lifetime creates it once per task and passes
+	 * the SAME instance to every runtime it recreates for that task.
+	 */
+	resourceBudget?: import("../agent").AgentResourceBudget;
 	// -------------------------------------------------------------------------
 	// Provider Settings
 	// -------------------------------------------------------------------------

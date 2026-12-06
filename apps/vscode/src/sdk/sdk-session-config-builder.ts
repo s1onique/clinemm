@@ -6,6 +6,7 @@ import { buildSessionConfig, type SessionConfigInput } from "./cline-session-fac
 import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
 import { MissingProviderInstanceCredentialError } from "./instance-store/contracts"
 import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-projector"
+import { readOperatorResourceLimits } from "./operator-resource-limits"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
 
@@ -38,6 +39,17 @@ export class SdkSessionConfigBuilder {
 
 	async build(input: SessionConfigInput): Promise<Awaited<ReturnType<typeof buildSessionConfig>>> {
 		const config = await buildSessionConfig(input)
+		// HCE-02 CORRECTION-01 (W0): operator-owned opt-in for task-scoped
+		// inference resource limits. Read ONLY from the operator's process
+		// environment, so containment is activatable without editing source and
+		// no task/model content can raise it. DEFAULT OFF: unset env leaves the
+		// config byte-identical to before this ACT, and the task-authority owner
+		// (the runtime host that owns the session lifetime) constructs and
+		// conserves the one envelope per task.
+		const operatorResourceLimits = readOperatorResourceLimits()
+		if (operatorResourceLimits) {
+			config.resourceLimits = operatorResourceLimits
+		}
 		if (this.options.onConsecutiveMistakeLimitReached) {
 			config.onConsecutiveMistakeLimitReached = this.options.onConsecutiveMistakeLimitReached
 		}
