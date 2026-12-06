@@ -94,6 +94,16 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
 			// deep-relative alias.
 			"src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the W5
+			// connected authoritative-wait witness. Drives the REAL
+			// `AgentRuntime` + REAL `SessionRuntime` + REAL
+			// `CommandJobManager` + REAL `command_status` tool + REAL
+			// `BackgroundNotifyCoordinator` and measures the ACTUAL
+			// model-request count for the authoritative wait against the
+			// incumbent polling shape. Requires the
+			// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+			// deep-relative alias, so it runs under this bridge config.
+			"src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts",
 			"src/sdk/__tests__/real-local-to-shadow-bridge.c24-c-correction01.test.ts",
 			"src/sdk/__tests__/acl02-runtime-seam.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-ADJUDICATION-VSCODE-ACTIVATION-01: the

@@ -1,0 +1,9 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+ ✓ src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts (14 tests) 2781ms
+     ✓ a SUCCESSFULLY exiting job propagates its real exit code 0 and terminal status  414ms
+     ✓ a FAILINGLY exiting job propagates its real nonzero exit code and terminal status  415ms
+     ✓ a job that TERMINATES and is then EVICTED from the bounded terminal FIFO is refused by the execution-time authority  343ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Duration  4.84s (transform 1.30s, setup 0ms, import 2.00s, tests 2.78s, environment 0ms)

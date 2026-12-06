@@ -7,3 +7,13 @@
  ✓ src/sdk/__tests__/background-notify-completion-authority-ablation01.bnca-ablation01.test.ts (2 tests) 6364ms
      ✓ BNCA-ABLATION-01-GREEN: H1 repair ON -> command_status AUTHORITATIVELY WAITS and the wake authority settles to ONE owner  3176ms
      ✓ BNCA-ABLATION-01-RED: H1 repair OFF -> command_status blocks AND fires resolveObligation (Path B active)  3183ms
+ ✓ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts (9 tests) 37062ms
+     ✓ C2: manager.status with a positive waitMs BLOCKS until the job terminates  1221ms
+     ✓ C3: manager.status with a positive waitMs times out on an unchanged running job  1613ms
+     ✓ C5: manager.status clamps waitMs to MAX_STATUS_WAIT_MS  30028ms
+     ✓ C7: REAL command_status tool on a NON-notify job honors the positive waitMs contract  1232ms
+     ✓ C8: REAL command_status tool on a NOTIFY-OWNED job HONORS the positive waitMs (AAW-01 W4)  1237ms
+     ✓ C9: REAL command_status tool on a NOTIFY-OWNED job that is STILL RUNNING keeps the wake authority (notification=pending)  1610ms
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Duration  39.02s (transform 3.82s, setup 5.40s, import 293ms, tests 49.22s, environment 0ms)

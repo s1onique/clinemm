@@ -1,0 +1,47 @@
+Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts > AAW-01 W5 — connected authoritative-wait witness (real AgentRuntime + real SessionRuntime + real CommandJobManager + real tool + real coordinator) > CANDIDATE: one authoritative wait delivers the terminal outcome with ZERO extra model requests
+ReferenceError: createTelemetryMock is not defined
+ ❯ runConnected src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:373:6
+    371|   toolPolicies: { "*": { autoApprove: true } },
+    372|   modelBehaviorTraceSink: traceSink,
+    373|   ...createTelemetryMock(),
+       |      ^
+    374|  })
+    375|
+ ❯ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:442:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts > AAW-01 W5 — connected authoritative-wait witness (real AgentRuntime + real SessionRuntime + real CommandJobManager + real tool + real coordinator) > CONTROL: the incumbent polling shape costs one model request per poll
+ReferenceError: createTelemetryMock is not defined
+ ❯ runConnected src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:373:6
+    371|   toolPolicies: { "*": { autoApprove: true } },
+    372|   modelBehaviorTraceSink: traceSink,
+    373|   ...createTelemetryMock(),
+       |      ^
+    374|  })
+    375|
+ ❯ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:472:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts > AAW-01 W5 — connected authoritative-wait witness (real AgentRuntime + real SessionRuntime + real CommandJobManager + real tool + real coordinator) > TERMINAL INTEGRITY: a failing command is NOT reported as success
+ReferenceError: createTelemetryMock is not defined
+ ❯ runConnected src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:373:6
+    371|   toolPolicies: { "*": { autoApprove: true } },
+    372|   modelBehaviorTraceSink: traceSink,
+    373|   ...createTelemetryMock(),
+       |      ^
+    374|  })
+    375|
+ ❯ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:488:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  12:29:20
+   Duration  2.83s (transform 1.34s, setup 0ms, import 2.29s, tests 477ms, environment 0ms)
+

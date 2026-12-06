@@ -1,0 +1,55 @@
+lors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c2-4-c-bridge.ts:22:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+ ❯ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts [ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `,` or `)` but found `class`
+     ╭─[ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts:212:1 ]
+     │
+ 199 │ afterEach(async () => {
+     │          ┬  
+     │          ╰── Opened here
+     │ 
+ 212 │ class TestWakeSink {
+     │ ──┬──  
+     │   ╰──── `,` or `)` expected
+─────╯
+
+  Plugin: vite:oxc
+  File: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts
+ ❯ transformWithOxc ../../node_modules/.bun/vite@8.2.1+3fa350e40f7f6d11/node_modules/vite/dist/node/chunks/node.js:4097:22
+ ❯ transform ../../node_modules/.bun/vite@8.2.1+3fa350e40f7f6d11/node_modules/vite/dist/node/chunks/node.js:4168:25
+ ❯ transform ../../node_modules/.bun/vite@8.2.1+3fa350e40f7f6d11/node_modules/vite/dist/node/chunks/node.js:30851:50
+ ❯ loadAndTransform ../../node_modules/.bun/vite@8.2.1+3fa350e40f7f6d11/node_modules/vite/dist/node/chunks/node.js:20619:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  12:28:44
+   Duration  87ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

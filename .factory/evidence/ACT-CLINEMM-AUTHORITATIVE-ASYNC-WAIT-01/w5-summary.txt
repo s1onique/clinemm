@@ -1,0 +1,8 @@
+      at loadAssertionError (node:assert:28:96)
+      at loadAssertionError (node:assert:28:96)
+ ✓ src/sdk/__tests__/authoritative-wait-connected-witness.aaw01.c24-c-bridge.test.ts (3 tests) 2625ms
+     ✓ CANDIDATE: one authoritative wait delivers the terminal outcome with ZERO extra model requests  1230ms
+     ✓ TERMINAL INTEGRITY: a failing command is NOT reported as success  1222ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  4.68s (transform 1.29s, setup 0ms, import 2.00s, tests 2.63s, environment 0ms)
