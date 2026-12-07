@@ -53,7 +53,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { AgentBeforeModelContext, AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
+import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import {
