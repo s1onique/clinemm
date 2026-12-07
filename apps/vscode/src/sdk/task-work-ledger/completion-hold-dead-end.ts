@@ -197,9 +197,28 @@ export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput
 	if (deadEnd === null) return { terminate: false, reason: "state_unknown" }
 	if (!deadEnd.outstanding) return { terminate: false, reason: "nothing_outstanding" }
 	if (!deadEnd.allOutstandingUndischargeable) return { terminate: false, reason: "model_can_continue" }
+	// ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01-CORRECTION-01 (W1) — THE
+	// CAUSAL ITEM IDENTITY IS RETAINED IN THE TERMINATION EVIDENCE.
+	//
+	// The incumbent reason format names the BLOCKED obligations that
+	// established the dead end and the prerequisites they wait on. When the
+	// dead end is established by the SECOND class — an obligation whose
+	// condition the host cannot adjudicate — there are no blocked items and no
+	// prerequisites, so the incumbent format produced an EMPTY reason
+	// (`twl_completion_hold_dead_end::`). That reason named no CAUSE: it did
+	// not identify WHICH obligation could not be discharged.
+	//
+	// The reason now names the un-adjudicable obligations too, in the SAME
+	// two-field format and under the SAME prefix. The INCUMBENT blocked class
+	// is UNCHANGED: for a purely blocked dead end the reason is byte-identical
+	// to what it always was.
+	const causalItemIds =
+		deadEnd.blockedItemIds.length > 0
+			? deadEnd.blockedItemIds
+			: [...new Set([...deadEnd.blockedItemIds, ...deadEnd.unadjudicableItemIds])]
 	return {
 		terminate: true,
-		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${deadEnd.blockedItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
+		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${causalItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
 	}
 }
 

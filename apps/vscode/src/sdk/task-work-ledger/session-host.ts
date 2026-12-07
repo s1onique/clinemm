@@ -1860,15 +1860,55 @@ export interface TWLCompletionHoldDeadEndObservation {
  *      marker) or `unavailable` (the host has no authority to observe it);
  *      AND
  *   3. it carries NO pending verification request, so the host has finished
- *      answering and the answer stands.
+ *      answering and the answer stands; AND
+ *   4. the negative answer is PERSISTENT — the host has observed this item's
+ *      OWN condition negatively REPEATEDLY, so no single unresolved attempt
+ *      can be mistaken for an undischargeable obligation.
  *
  * THE THIRD CONDITION IS LOAD-BEARING. A PENDING request means the host's
- * verdict is still owed — the run must WAIT for it, not terminate. A settled
- * negative verdict means the host has already answered and the answer was
- * negative, so the condition needs a CHANGE to the world (a different
- * artifact, a different authority, a different condition) before it can
- * discharge. Re-requesting it against an unchanged world produces the SAME
- * negative verdict forever.
+ * verdict is still owed — the run must WAIT for it, not terminate.
+ *
+ * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01-CORRECTION-01 (W1) — THE FOURTH
+ * CONDITION IS THE BOUNDED REPAIR, AND IT IS THE ONE THAT WAS MISSING.
+ * ---------------------------------------------------------------------
+ * A SINGLE settled negative verdict does NOT establish an undischargeable
+ * obligation, and the reason is specific rather than rhetorical:
+ *
+ *   - `unverified` means the host OBSERVED the condition and it did NOT hold.
+ *     The artifact is missing, or lacks a marker. That is a statement about
+ *     the WORLD, and the world can change: the run can produce the artifact
+ *     and the very next verification succeeds. The host's own machinery says
+ *     so — the Elm kernel maps `VerdictUnverified` to `InProgress` and CLEARS
+ *     the pending request precisely so the obligation can be RETRIED.
+ *   - `unavailable` means the host holds NO authority to decide the condition
+ *     at all. Here the failure is not about the world.
+ *
+ * The earlier predicate treated those two verdicts as interchangeable, so a
+ * perfectly ordinary "the file is not written yet" moment was classified as a
+ * dead end: the completion-hold seam was authorised to terminate further
+ * inference for an obligation the model could discharge by producing the very
+ * artifact it had promised. That is the misclassification this correction
+ * removes.
+ *
+ * THE PERSISTENCE DISCRIMINATOR. The only question that separates "one
+ * attempt has not succeeded yet" from "this cannot be discharged" is whether
+ * the host has observed the SAME condition negatively AGAIN, with no
+ * intervening success. That is what the host's own receipt history records:
+ * the receipts carry the condition identity they answered, so the host can
+ * count the DISTINCT negative observations of this item's own condition.
+ *
+ * This is deliberately CONSERVATIVE:
+ *
+ *   - it uses ONLY committed state (the receipts the kernel committed), so it
+ *     invents no authority, fabricates no verdict and consults no new store;
+ *   - it does NOT require the negative observations to be consecutive — a
+ *     successful verification would have settled the item, so it cannot appear
+ *     between two negatives for an item that is still outstanding;
+ *   - it counts only receipts for the item's OWN condition (the kernel refuses
+ *     `VerificationConditionMismatch`, so a receipt about a different
+ *     condition says nothing about this one);
+ *   - it counts only DISTINCT receipt identities, so a replayed receipt
+ *     (the kernel refuses `DuplicateReceipt`) cannot manufacture persistence.
  *
  * WHAT THIS DOES NOT DO
  * ---------------------
@@ -1879,8 +1919,47 @@ export interface TWLCompletionHoldDeadEndObservation {
  *     cannot discharge it;
  *   - it does NOT decide that the condition is permanently unsatisfiable: a
  *     later change to the artifact or the authority makes the condition
- *     adjudicable again, and the next observation says so.
+ *     adjudicable again, and the next observation says so;
+ *   - it does NOT touch the INCUMBENT blocked class: an obligation waiting on
+ *     a recorded external prerequisite remains undischargeable exactly as
+ *     before, with no persistence requirement.
  */
+/**
+ * The number of DISTINCT negative host observations of one condition that
+ * establish that the failure is PERSISTENT rather than merely unresolved.
+ *
+ * Two observations are required because ONE observation cannot distinguish
+ * "not tried yet" from "cannot be done": the very first attempt against a
+ * not-yet-produced artifact is the ordinary, expected, RECOVERABLE shape.
+ */
+const TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS = 2
+
+/**
+ * Is this item's OWN condition persistently un-adjudicable?
+ *
+ * Returns `true` only when the host has observed this item's own condition
+ * negatively at least `TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS` times,
+ * under DISTINCT receipt identities, with no pending request outstanding.
+ */
+function isPersistentlyUnadjudicableCondition(item: TWLWorkItemJson): boolean {
+	const receipts = item.receipts ?? []
+	if (receipts.length === 0) return false
+	// Only receipts for the item's OWN condition count. The kernel refuses
+	// `VerificationConditionMismatch`, so a receipt about a DIFFERENT
+	// condition says nothing about this one.
+	const own = receipts.filter((receipt) => receipt.conditionId === item.conditionId)
+	if (own.length === 0) return false
+	// DISTINCT receipt identities only: the kernel refuses a replayed receipt
+	// (`DuplicateReceipt`), so a replay must not manufacture persistence.
+	const distinctNegativeIdentities = new Set<string>()
+	for (const receipt of own) {
+		if (receipt.verdict === "verified") continue
+		if (receipt.verdict !== "unverified" && receipt.verdict !== "unavailable") continue
+		distinctNegativeIdentities.add(receipt.receiptId)
+	}
+	return distinctNegativeIdentities.size >= TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS
+}
+
 function isUnadjudicableVerificationObligation(item: TWLWorkItemJson): boolean {
 	if (item.assuranceRequirement !== "host_verification") return false
 	if (item.pendingRequestRevision !== null) return false
@@ -1893,7 +1972,12 @@ function isUnadjudicableVerificationObligation(item: TWLWorkItemJson): boolean {
 	if (own.length === 0) return false
 	const latest = own[own.length - 1]
 	if (latest.verdict === "verified") return false
-	return latest.verdict === "unverified" || latest.verdict === "unavailable"
+	if (latest.verdict !== "unverified" && latest.verdict !== "unavailable") return false
+	// A settled negative verdict is NOT YET an undischargeable obligation. The
+	// failure must be PERSISTENT — the host must have observed this condition
+	// negatively again against an unchanged world — before the completion-hold
+	// seam may treat the model as unable to discharge it.
+	return isPersistentlyUnadjudicableCondition(item)
 }
 
 /**
