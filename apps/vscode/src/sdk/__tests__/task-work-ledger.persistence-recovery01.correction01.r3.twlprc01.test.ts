@@ -94,7 +94,7 @@ class FaultStore extends SidecarTWLSnapshotStore {
 		this.armedReads = 0
 	}
 
-	override read(sessionId: string): Parameters<SidecarTWLSnapshotStore["read"]>[0] {
+	override read(sessionId: string): ReturnType<SidecarTWLSnapshotStore["read"]> {
 		if (this.armedReads > 0) {
 			this.armedReads -= 1
 			throw new TWLSnapshotError(

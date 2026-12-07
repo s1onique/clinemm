@@ -135,8 +135,11 @@ async function openBinding(store: SidecarTWLSnapshotStore) {
 describe("W1 R4 RED — the host-owned continuation must actually take ownership after recovery", () => {
 	it("RED: the existing continuation is NOT re-driven and never takes ownership", async () => {
 		const store = new FaultStore(sessionsDir)
-		const binding = await openBinding(store)
-		expect(binding).not.toBeNull()
+		const openedBinding = await openBinding(store)
+		if (openedBinding === null) {
+			throw new Error("the ledger binding was not opened")
+		}
+		const binding = openedBinding
 		try {
 			// The quantum is ownerless: no item has been selected yet, so the
 			// host-owned continuation boundary is OPEN.
