@@ -129,10 +129,27 @@ const PACKAGED_SUBJECTS = [
 	},
 ] as const;
 
-const liveEvaluatorArtifact = computeEvaluatorArtifactIdentity({
-	workerPath: join(outdir, "worker.mjs"),
-	schemaPath: join(outdir, "schemas.json"),
-});
+/**
+ * ACT-HEP-TWL-EVALUATOR-IDENTITY-01 — the LIVE evaluator artefact identity of
+ * ONE packaged subject.
+ *
+ * The identity is HOOK-BOUND: it is derived from the subject's own hook, so
+ * the record minted for a hook binds the evaluator identity of that hook. The
+ * predecessor computed ONE identity for the whole package and used it for
+ * every subject, so the TWL allocation subject's record bound the COMPACTION
+ * evaluator's identity — and in the live incident
+ * `manual-incident-mxcm7yfu-1-mdwy8y` the TWL renewal proposals were refused
+ * at admission with `record 159bf2285ab9, live 6c28d46b4797`.
+ *
+ * Each subject's bytes are the same worker, schema and CEL closure, so the
+ * identities differ by exactly the hook.
+ */
+const liveEvaluatorArtifactFor = (hook: "compactionProduction" | "twlAllocationProduction") =>
+	computeEvaluatorArtifactIdentity({
+		workerPath: join(outdir, "worker.mjs"),
+		schemaPath: join(outdir, "schemas.json"),
+		hook,
+	});
 
 for (const subject of PACKAGED_SUBJECTS) {
 	const manifestRead = readApprovedSubjectManifest(join(here, "policies", subject.manifest));
@@ -174,6 +191,7 @@ for (const subject of PACKAGED_SUBJECTS) {
 	// evaluator closure), so computing it earlier does not make it less
 	// operator-controlled: it is the same record, and it is the record whose
 	// digest the reviewed receipt must already name.
+	const liveEvaluatorArtifact = liveEvaluatorArtifactFor(subject.hook);
 	const packagedApproval = createAdmissionRecord({
 		source: packagedPolicySource,
 		hook: subject.hook,

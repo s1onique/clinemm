@@ -252,7 +252,14 @@ export const createAdmissionRecord = (input: {
 	approvedAt?: string
 	evaluatorArtifact?: EvaluatorArtifactIdentity
 }): AdmissionRecord => {
-	const artifact = input.evaluatorArtifact ?? computeEvaluatorArtifactIdentity()
+	const artifact =
+		input.evaluatorArtifact ??
+		computeEvaluatorArtifactIdentity({
+			// ACT-HEP-TWL-EVALUATOR-IDENTITY-01: a minted record binds the
+			// evaluator identity of the hook it is FOR, so the record and
+			// the host that verifies it derive the SAME hook-bound identity.
+			hook: input.hook,
+		})
 	const withoutDigest: Omit<AdmissionRecord, "recordDigest"> = {
 		recordVersion: ADMISSION_RECORD_VERSION,
 		policySourceBase64: Buffer.from(input.source, "utf8").toString("base64"),

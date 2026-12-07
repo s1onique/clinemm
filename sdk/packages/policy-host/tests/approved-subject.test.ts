@@ -71,6 +71,10 @@ const liveIdentities = (): ApprovedSubjectLiveIdentities => {
 	const artifact = computeEvaluatorArtifactIdentity({
 		workerPath: join(HERE, "src", "worker.mjs"),
 		schemaPath: join(HERE, "src", "schemas.json"),
+		// ACT-HEP-TWL-EVALUATOR-IDENTITY-01: the live evaluator identity is
+		// HOOK-BOUND, exactly as the build derives it, so this helper and the
+		// build agree on the identity the manifest and receipt bind.
+		hook: HOOK,
 	})
 	const manifest = loadManifest()
 	// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01-CORRECTION-01 (W2): the admission

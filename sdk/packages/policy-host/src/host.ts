@@ -338,7 +338,15 @@ export class TrustedPolicyHost {
 			options.evaluatorArtifactProvider ??
 			(() =>
 				options.evaluatorArtifact ??
-				computeEvaluatorArtifactIdentity({ workerPath: this.workerPath, schemaPath: this.schemaPath }))
+				computeEvaluatorArtifactIdentity({
+					workerPath: this.workerPath,
+					schemaPath: this.schemaPath,
+					// ACT-HEP-TWL-EVALUATOR-IDENTITY-01: the live evaluator
+					// identity is HOOK-DERIVED, so it is the identity of the
+					// evaluator that will run FOR THIS HOOK. A record minted
+					// for another hook's evaluator can no longer satisfy it.
+					hook: this.hook,
+				}))
 	}
 
 	/**

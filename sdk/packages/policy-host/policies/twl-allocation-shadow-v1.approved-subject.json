@@ -10,7 +10,7 @@
   },
   "evaluator": {
     "implementation": "@marcbachmann/cel-js@8.0.0",
-    "closureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd"
+    "closureDigest": "78e27f38f903834a88b2952701646bccf5f913357a3bf965cf0669534bf08011"
   },
   "hookContractDigest": "twlAllocationProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
   "verificationDomain": "fee1eb31fde1fd24665ad8fbcf62736d84cf3133b71f935f342de12e447ca47b",
@@ -18,7 +18,7 @@
   "verifierIdentity": "hep-twl-allocation-shadow-verifier-v1",
   "verificationReceipt": {
     "path": "policies/twl-allocation-shadow-v1.verification-receipt.json",
-    "receiptIdentity": "fdf26ab20c5fd37ce160d5e47da92286e8b2ede7e42d8b9161cfd3f498401dc0"
+    "receiptIdentity": "42e42e0bf2c1afd9e04fb09cdf9c72e1475e07e9abef5a2fba8ac560e79dff87"
   },
   "authority": {
     "id": "hep-twl-allocation-shadow-operator",

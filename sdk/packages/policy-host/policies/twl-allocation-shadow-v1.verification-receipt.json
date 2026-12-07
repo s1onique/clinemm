@@ -1,6 +1,6 @@
 {
   "act": "ACT-CLINEMM-HEP-TWL-ALLOCATION-SHADOW-01",
-  "workItem": "W2 \u2014 NEW EXECUTION of the TWL allocation policy through the actual evaluator",
+  "workItem": "W2 — NEW EXECUTION of the TWL allocation policy through the actual evaluator",
   "status": "VERIFIED",
   "execution": {
     "executedBy": "scripts/run-twl-allocation-policy-verification.ts",
@@ -40,7 +40,7 @@
   "identities": {
     "hookContractIdentity": "twlAllocationProduction@hep-compaction-contract-v1#6b07e801e454911d5edf10462243a0e85cdc3d9c4ddbb4d8e2289b7ebd66815b",
     "evaluatorImplementation": "@marcbachmann/cel-js@8.0.0",
-    "evaluatorClosureDigest": "159bf2285ab939b6707fe220dfe1780f4a6f32de67360497c64adc185f6548cd",
+    "evaluatorClosureDigest": "78e27f38f903834a88b2952701646bccf5f913357a3bf965cf0669534bf08011",
     "verificationDomain": "fee1eb31fde1fd24665ad8fbcf62736d84cf3133b71f935f342de12e447ca47b",
     "invariantContract": "1604acb76fdac620cf585fa7b372fbbe849800d1d8d71194591920899b2cb51a",
     "contractVersion": "hep-compaction-contract-v1"
@@ -52,7 +52,7 @@
     },
     "approvalState": "approved",
     "approvedAt": "1970-01-01T00:00:00.000Z",
-    "admissionRecordDigest": "f67526da8993c4491028c32ba3af990e6d6f3aa22bf70311bd807b37b2776b2a",
+    "admissionRecordDigest": "807676d1a5e16eaa9d81fefbf5faddf2edb5299ce994ff6c1d0d8f81b8897845",
     "admissionBindsSourceSha256": true,
     "admissionBindsHookContract": true,
     "admissionBindsVerifierIdentity": true
@@ -4935,5 +4935,5 @@
       "agreement": "agreement"
     }
   ],
-  "receiptIdentity": "fdf26ab20c5fd37ce160d5e47da92286e8b2ede7e42d8b9161cfd3f498401dc0"
+  "receiptIdentity": "42e42e0bf2c1afd9e04fb09cdf9c72e1475e07e9abef5a2fba8ac560e79dff87"
 }

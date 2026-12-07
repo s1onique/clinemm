@@ -95,7 +95,10 @@ const main = async () => {
 	const sourceSha256 = createHash("sha256").update(source, "utf8").digest("hex")
 
 	// The evaluator closure that will actually run.
-	const artifact = computeEvaluatorArtifactIdentity()
+	//
+	// ACT-HEP-TWL-EVALUATOR-IDENTITY-01: the closure identity is HOOK-BOUND,
+	// so the receipt binds the evaluator identity of the hook it qualifies.
+	const artifact = computeEvaluatorArtifactIdentity({ hook: HOOK })
 
 	// The frozen identities.
 	const hookContractIdentity = contractIdentity(HOOK, CONTRACT_VERSION)
