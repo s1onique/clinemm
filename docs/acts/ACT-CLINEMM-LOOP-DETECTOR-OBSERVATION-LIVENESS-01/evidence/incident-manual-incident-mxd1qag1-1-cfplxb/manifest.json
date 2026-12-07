@@ -1,0 +1,623 @@
+{
+  "schemaVersion": 1,
+  "incidentId": "manual-incident-mxd1qag1-1-cfplxb",
+  "generatedAt": "2026-12-07T09:06:41.899Z",
+  "incidentIdentity": {
+    "sessionId": "1796632910771_lcdqz",
+    "taskId": "1796632910771_lcdqz",
+    "epoch": 10,
+    "barrierId": "UNOBSERVED",
+    "coordinatorInstanceId": "coord-1",
+    "extensionHostInstanceId": "extension-host-48978-mxcvgjgy"
+  },
+  "identityResolution": {
+    "kind": "live",
+    "scope": "CURRENT_EXECUTION",
+    "taskId": "1796632910771_lcdqz",
+    "sessionId": "1796632910771_lcdqz",
+    "epoch": 10,
+    "coordinatorInstanceId": "coord-1",
+    "extensionHostInstanceId": "extension-host-48978-mxcvgjgy",
+    "reason": "the subject's execution identity was established by the host's current execution authority",
+    "contradictions": [],
+    "candidateEpochs": [
+      10
+    ]
+  },
+  "trigger": "manual_operator_report",
+  "openedAt": "2026-12-07T09:06:33.697Z",
+  "updatedAt": "2026-12-07T09:06:33.697Z",
+  "revision": 1,
+  "observedPhase": "UNOBSERVED",
+  "completionCommitted": false,
+  "completionCommittedObservation": "UNOBSERVED",
+  "captureCoverage": {
+    "inventoryAvailable": true,
+    "omissions": [
+      {
+        "sourceId": "bcb_observation_unavailable_capture",
+        "availability": "ENABLED_NO_EVENTS",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 0,
+        "selectedRecordCount": 0,
+        "reason": "no_records",
+        "omission": true,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-bcb-observation-unavailable.jsonl"
+      }
+    ],
+    "acquisitionFailures": [],
+    "recordLossGaps": [],
+    "notGaps": [
+      {
+        "sourceId": "twl_allocation_telemetry",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-twl-allocation.jsonl"
+      },
+      {
+        "sourceId": "hep_twl_allocation_shadow_availability",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the TWL allocation shadow was installed and observed 82 allocation decision(s)",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-hep-twl-allocation-shadow-availability.jsonl"
+      },
+      {
+        "sourceId": "dogfood_feature_configuration",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the effective feature configuration was captured for the dogfood profile",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-dogfood-feature-configuration.jsonl"
+      },
+      {
+        "sourceId": "hep_compaction_shadow_availability",
+        "availability": "ENABLED_NO_EVENTS",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the HEP compaction shadow was installed and armed, but no compaction decision was observed",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-hep-shadow-availability.jsonl"
+      },
+      {
+        "sourceId": "completion_incident_flight_recorder",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1161,
+        "selectedRecordCount": 196,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-completion-flight-recorder.jsonl"
+      },
+      {
+        "sourceId": "turn_state_writer_provenance",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 21,
+        "selectedRecordCount": 5,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-turn-state-writers.jsonl"
+      },
+      {
+        "sourceId": "host_ownership_diagnostic",
+        "availability": "DISABLED",
+        "armed": false,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 0,
+        "selectedRecordCount": 0,
+        "reason": "not_armed",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-host-ownership.jsonl"
+      },
+      {
+        "sourceId": "post_terminal_authority_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 64,
+        "selectedRecordCount": 64,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-post-terminal-authority.jsonl"
+      },
+      {
+        "sourceId": "continuation_cardinality_authority",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 418,
+        "selectedRecordCount": 1,
+        "reason": "CCARD carries no epoch, so its records are task-level observations and are never incident-exact",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-continuation-cardinality.jsonl"
+      },
+      {
+        "sourceId": "model_behavior_trace",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 6680,
+        "selectedRecordCount": 1768,
+        "reason": "the trace carries no epoch, so its records are selected by session identity and are task-level observations, never incident-exact",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-model-behavior-trace.jsonl"
+      },
+      {
+        "sourceId": "background_owner_correlation",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "evictedRecordCount": 0,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-background-owner-correlation.jsonl"
+      },
+      {
+        "sourceId": "background_job_liveness_authority",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 256,
+        "selectedRecordCount": 51,
+        "evictedRecordCount": 3517,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-background-job-liveness.jsonl"
+      },
+      {
+        "sourceId": "task_header_selector_input",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "IDENTITY_UNBOUND",
+        "recordCount": 64,
+        "selectedRecordCount": 64,
+        "reason": "the selector input carries no task identity, so its records are contextual presentation evidence and cannot satisfy exact-subject coverage",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-task-header-selector-input.jsonl"
+      },
+      {
+        "sourceId": "completion_authority_elm_counters",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the Elm counters carry no task identity, so they are session-scoped contextual evidence",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "completion_continuation_delivery_counters",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the delivery counters carry no task identity, so they are session-scoped contextual evidence",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "completion_continuation_upstream_counters",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the upstream counters carry no task identity, so they are session-scoped contextual evidence",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "continuation_cardinality_counters",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the CCARD counters carry no task identity, so they are session-scoped contextual evidence",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "lifecycle_clear_recorder",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the lifecycle-clear recorder is host-scoped and carries no task identity",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "cancel_liveness_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the cancel-liveness counters carry no task identity, so they are session-scoped contextual evidence",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "extension_host_hotloop_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the hotloop counters are host-scoped and carry no task identity",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "roundc_latency_trace",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the RoundC latency trace carries a session id but no task identity",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "observation_capacity_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the observation-capacity diagnostic carries the live observation-capacity coordinator's own capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-observation-capacity.jsonl"
+      }
+    ],
+    "recordLoss": {
+      "established": false,
+      "recordCount": 0,
+      "reasons": [],
+      "unclassified": false
+    },
+    "complete": false
+  },
+  "files": [
+    {
+      "file": "summary.json",
+      "sha256": "7a49be0d8ae9207299be23d0e8e1e5a1e78a4ee5b0747b3d6fe3f1674e9398c3",
+      "bytes": 15103
+    },
+    {
+      "file": "build-identity.json",
+      "sha256": "29e4ac2b2cb5e14965dd99fb7f8e5a506ea858f1f016bc1f70cd39034c7ed7f8",
+      "bytes": 1344
+    },
+    {
+      "file": "coverage.json",
+      "sha256": "5ab5af9f032d38e1ee92a25a44b7618d8c290e4af8b2e58a1bdd7277ec667981",
+      "bytes": 470
+    },
+    {
+      "file": "completion-timeline.jsonl",
+      "sha256": "8b0562cb7f0d1719713a36c29615192c198a88c8344f42f9335eeeea056c9355",
+      "bytes": 250
+    },
+    {
+      "file": "containment-provenance.json",
+      "sha256": "8bcd78dbe561c99bcdc141b6447a13b54423e7c456752dc4fe24f5e7eb413f5b",
+      "bytes": 207
+    },
+    {
+      "file": "reconciliation-timeline.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "phase-writers.jsonl",
+      "sha256": "6f83ce9998d495ab09a4bc33367e1c82f6c1afb9f350d9f571db11960aacaece",
+      "bytes": 175
+    },
+    {
+      "file": "continuation-summary.json",
+      "sha256": "d3ebe6ff6bc242da372fe645bac98740195f6300915ec78e3aa53ec6424bdf2c",
+      "bytes": 65
+    },
+    {
+      "file": "evidence-completion-flight-recorder.jsonl",
+      "sha256": "5e024937553cb887398cc642145ad9e2a321a7a80b22039807928b2a58266bd2",
+      "bytes": 247998
+    },
+    {
+      "file": "evidence-turn-state-writers.jsonl",
+      "sha256": "d2d165ea4a1c3d853912e8e588b641e5682ae3e628b5d1dc537be443c1614579",
+      "bytes": 1200
+    },
+    {
+      "file": "evidence-bcb-observation-unavailable.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-continuation-cardinality.jsonl",
+      "sha256": "5484430f68f5735eda8d38b54d61210327bdbe468bb4acfad6144a55ecd19534",
+      "bytes": 144
+    },
+    {
+      "file": "evidence-task-header-selector-input.jsonl",
+      "sha256": "6bcd41574139590ce157570d3fda9e765ed09cd3f0823d265c5362812a209fa4",
+      "bytes": 15870
+    },
+    {
+      "file": "evidence-model-behavior-trace.jsonl",
+      "sha256": "9c3352c01ec97a75a23b97dc2a9a6a3d7533b05bc88399604eb50ce98eff0acd",
+      "bytes": 915082
+    },
+    {
+      "file": "evidence-background-owner-correlation.jsonl",
+      "sha256": "777b7ad167562a3e7d4a5c526891f0795189e15b07f879333a5a16ee33b0f6a0",
+      "bytes": 280
+    },
+    {
+      "file": "evidence-background-job-liveness.jsonl",
+      "sha256": "ed6b8ecf23cd0ccd0007922e4ac7ef76e4eecf6ef243d72fa32d7014d7285a43",
+      "bytes": 5607
+    },
+    {
+      "file": "evidence-host-ownership.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-post-terminal-authority.jsonl",
+      "sha256": "e64e6e47c5f2978bd5f7dfe9030222208be846403670ec47dfa5f6ed8c0f0ed3",
+      "bytes": 10496
+    },
+    {
+      "file": "evidence-contextual-counters.jsonl",
+      "sha256": "487fc7e55daab5a0a465b459c5a4ce07b1070bb7a97e6e0a078b765b4bc8fdf8",
+      "bytes": 1991
+    },
+    {
+      "file": "evidence-hep-shadow-availability.jsonl",
+      "sha256": "661da0a50965e9022bd0c4486041824f55d0b1b92258640be18eeabdca4a9e6f",
+      "bytes": 317
+    },
+    {
+      "file": "evidence-hep-twl-allocation-shadow-availability.jsonl",
+      "sha256": "7db72920009e0362d474d1e8513e98fa3538c92ebba3260c732f68441d9f0b54",
+      "bytes": 305
+    },
+    {
+      "file": "evidence-dogfood-feature-configuration.jsonl",
+      "sha256": "230057e4fc57d7821a41e6c2e22b2faffbab09a657365f0d9f6d439551c88348",
+      "bytes": 3134
+    },
+    {
+      "file": "evidence-twl-allocation.jsonl",
+      "sha256": "638daf52beb5a18da637c2ceba0655038ff134b858272aa56c84e120ac5d032b",
+      "bytes": 2605
+    },
+    {
+      "file": "evidence-observation-capacity.jsonl",
+      "sha256": "5ea4b899698db60021ecc2bf973893fa8771caad125e5e514dd173a4c6cdd998",
+      "bytes": 359
+    },
+    {
+      "file": "evidence-index.json",
+      "sha256": "cc1136f816b81f382acdeeb67221ed72b6c6fd37d84440dbec47e4c753b9a63e",
+      "bytes": 12207
+    },
+    {
+      "file": "README.txt",
+      "sha256": "431c3030be0a8a8d9bc95552e2909d7222d9d213d6446a19f300d2ce7de9d653",
+      "bytes": 1272
+    }
+  ],
+  "manifestIntegrity": {
+    "selfExcluded": true,
+    "selfPath": "manifest.json",
+    "selfDigestPublishedOutOfBand": true,
+    "memberCount": 27
+  },
+  "sources": [
+    {
+      "file": "summary.json",
+      "status": "available"
+    },
+    {
+      "file": "build-identity.json",
+      "status": "available"
+    },
+    {
+      "file": "coverage.json",
+      "status": "available"
+    },
+    {
+      "file": "completion-timeline.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "containment-provenance.json",
+      "status": "available"
+    },
+    {
+      "file": "reconciliation-timeline.jsonl",
+      "status": "unavailable",
+      "availabilityReason": "unknown",
+      "recordCount": 0,
+      "exportTimeArming": "armed"
+    },
+    {
+      "file": "phase-writers.jsonl",
+      "status": "available",
+      "recordCount": 2
+    },
+    {
+      "file": "continuation-summary.json",
+      "status": "unavailable",
+      "availabilityReason": "no_matching_records",
+      "recordCount": 0
+    },
+    {
+      "file": "evidence-completion-flight-recorder.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-turn-state-writers.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-bcb-observation-unavailable.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-continuation-cardinality.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-task-header-selector-input.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-model-behavior-trace.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-background-owner-correlation.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-background-job-liveness.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-host-ownership.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-post-terminal-authority.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-contextual-counters.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-hep-shadow-availability.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-hep-twl-allocation-shadow-availability.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-dogfood-feature-configuration.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-twl-allocation.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-observation-capacity.jsonl",
+      "status": "available",
+      "recordCount": 1
+    },
+    {
+      "file": "evidence-index.json",
+      "status": "available"
+    },
+    {
+      "file": "README.txt",
+      "status": "available"
+    }
+  ],
+  "loss": {
+    "cifrEvictedCapsules": 0,
+    "cifrEvictedRecords": 0,
+    "cifrCapsuleDroppedRecords": 0,
+    "cifrCheckpointTruncatedCapsules": 0,
+    "cifrCheckpointTruncatedRecords": 0,
+    "bjlaProtectedProvenanceEvictions": 0,
+    "incidentSnapshotTruncations": 0,
+    "persistenceFailures": 0,
+    "exportOmissions": 1,
+    "loss": false
+  },
+  "omissions": [],
+  "privacy": {
+    "excluded": [
+      "command bodies",
+      "stdout/stderr",
+      "environment variables",
+      "API keys and secrets",
+      "model prompts and responses",
+      "raw tool-call payloads",
+      "workspace file contents",
+      "absolute filesystem paths",
+      "Git remote URLs",
+      "authentication material"
+    ]
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "incidentId": "manual-incident-mxd1qag1-1-cfplxb",
+  "trigger": "manual_operator_report",
+  "observedPhase": "UNOBSERVED",
+  "completionCommitted": "UNOBSERVED",
+  "hold": {
+    "reason": "UNOBSERVED",
+    "blockingJobCount": "UNOBSERVED",
+    "unconsumedTerminalCount": "UNOBSERVED"
+  },
+  "reconciliation": {
+    "registered": 0,
+    "resolved": 0,
+    "exhausted": 0,
+    "unknown": 0
+  },
+  "evidence": {
+    "classification": "CAPTURE_INSUFFICIENT",
+    "loss": false,
+    "captureCoverage": {
+      "complete": false,
+      "inventoryAvailable": true,
+      "omissionCount": 1,
+      "recordLoss": {
+        "established": false,
+        "recordCount": 0,
+        "reasons": [],
+        "unclassified": false
+      }
+    }
+  },
+  "historicalTaskEvidence": {
+    "scope": "TASK_SCOPED",
+    "completionHoldObserved": false,
+    "continuationObserved": true,
+    "continuationSourceId": "completion_incident_flight_recorder",
+    "completionCommitmentObserved": false,
+    "observedCommittedPhases": [
+      "resumable",
+      "streaming"
+    ],
+    "sources": [
+      {
+        "sourceId": "twl_allocation_telemetry",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "hep_twl_allocation_shadow_availability",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "dogfood_feature_configuration",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "hep_compaction_shadow_availability",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "completion_incident_flight_recorder",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 196
+      },
+      {
+        "sourceId": "turn_state_writer_provenance",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 5
+      },
+      {
+        "sourceId": "post_terminal_authority_diagnostic",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 64
+      },
+      {
+        "sourceId": "continuation_cardinality_authority",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "model_behavior_trace",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 1768
+      },
+      {
+        "sourceId": "background_owner_correlation",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "background_job_liveness_authority",
+        "identityScope": "TASK_SCOPED",
+        "selectedRecordCount": 51
+      },
+      {
+        "sourceId": "task_header_selector_input",
+        "identityScope": "IDENTITY_UNBOUND",
+        "selectedRecordCount": 64
+      },
+      {
+        "sourceId": "completion_authority_elm_counters",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "completion_continuation_delivery_counters",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "completion_continuation_upstream_counters",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "continuation_cardinality_counters",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "lifecycle_clear_recorder",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "cancel_liveness_diagnostic",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "extension_host_hotloop_diagnostic",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "roundc_latency_trace",
+        "identityScope": "SESSION_SCOPED",
+        "selectedRecordCount": 1
+      },
+      {
+        "sourceId": "observation_capacity_diagnostic",
+        "identityScope": "HOST_SCOPED",
+        "selectedRecordCount": 1
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "sourceId": "twl_allocation_telemetry",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-twl-allocation.jsonl"
+    },
+    {
+      "sourceId": "hep_twl_allocation_shadow_availability",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the TWL allocation shadow was installed and observed 82 allocation decision(s)",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-hep-twl-allocation-shadow-availability.jsonl"
+    },
+    {
+      "sourceId": "dogfood_feature_configuration",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the effective feature configuration was captured for the dogfood profile",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-dogfood-feature-configuration.jsonl"
+    },
+    {
+      "sourceId": "hep_compaction_shadow_availability",
+      "availability": "ENABLED_NO_EVENTS",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the HEP compaction shadow was installed and armed, but no compaction decision was observed",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-hep-shadow-availability.jsonl"
+    },
+    {
+      "sourceId": "completion_incident_flight_recorder",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 1161,
+      "selectedRecordCount": 196,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-completion-flight-recorder.jsonl"
+    },
+    {
+      "sourceId": "turn_state_writer_provenance",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 21,
+      "selectedRecordCount": 5,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-turn-state-writers.jsonl"
+    },
+    {
+      "sourceId": "bcb_observation_unavailable_capture",
+      "availability": "ENABLED_NO_EVENTS",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 0,
+      "selectedRecordCount": 0,
+      "reason": "no_records",
+      "omission": true,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-bcb-observation-unavailable.jsonl"
+    },
+    {
+      "sourceId": "host_ownership_diagnostic",
+      "availability": "DISABLED",
+      "armed": false,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 0,
+      "selectedRecordCount": 0,
+      "reason": "not_armed",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-host-ownership.jsonl"
+    },
+    {
+      "sourceId": "post_terminal_authority_diagnostic",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 64,
+      "selectedRecordCount": 64,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-post-terminal-authority.jsonl"
+    },
+    {
+      "sourceId": "continuation_cardinality_authority",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 418,
+      "selectedRecordCount": 1,
+      "reason": "CCARD carries no epoch, so its records are task-level observations and are never incident-exact",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-continuation-cardinality.jsonl"
+    },
+    {
+      "sourceId": "model_behavior_trace",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 6680,
+      "selectedRecordCount": 1768,
+      "reason": "the trace carries no epoch, so its records are selected by session identity and are task-level observations, never incident-exact",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-model-behavior-trace.jsonl"
+    },
+    {
+      "sourceId": "background_owner_correlation",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "evictedRecordCount": 0,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-background-owner-correlation.jsonl"
+    },
+    {
+      "sourceId": "background_job_liveness_authority",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "TASK_SCOPED",
+      "recordCount": 256,
+      "selectedRecordCount": 51,
+      "evictedRecordCount": 3517,
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-background-job-liveness.jsonl"
+    },
+    {
+      "sourceId": "task_header_selector_input",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "IDENTITY_UNBOUND",
+      "recordCount": 64,
+      "selectedRecordCount": 64,
+      "reason": "the selector input carries no task identity, so its records are contextual presentation evidence and cannot satisfy exact-subject coverage",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-task-header-selector-input.jsonl"
+    },
+    {
+      "sourceId": "completion_authority_elm_counters",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the Elm counters carry no task identity, so they are session-scoped contextual evidence",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "completion_continuation_delivery_counters",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the delivery counters carry no task identity, so they are session-scoped contextual evidence",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "completion_continuation_upstream_counters",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the upstream counters carry no task identity, so they are session-scoped contextual evidence",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "continuation_cardinality_counters",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the CCARD counters carry no task identity, so they are session-scoped contextual evidence",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "lifecycle_clear_recorder",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the lifecycle-clear recorder is host-scoped and carries no task identity",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "cancel_liveness_diagnostic",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the cancel-liveness counters carry no task identity, so they are session-scoped contextual evidence",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "extension_host_hotloop_diagnostic",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the hotloop counters are host-scoped and carry no task identity",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "roundc_latency_trace",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "SESSION_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the RoundC latency trace carries a session id but no task identity",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-contextual-counters.jsonl"
+    },
+    {
+      "sourceId": "observation_capacity_diagnostic",
+      "availability": "AVAILABLE",
+      "armed": true,
+      "identityScope": "HOST_SCOPED",
+      "recordCount": 1,
+      "selectedRecordCount": 1,
+      "reason": "the observation-capacity diagnostic carries the live observation-capacity coordinator's own capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
+      "omission": false,
+      "recordLoss": false,
+      "acquisitionFailure": false,
+      "memberPath": "evidence-observation-capacity.jsonl"
+    }
+  ],
+  "observed": [
+    "The last observed host phase was UNOBSERVED.",
+    "Historical task-scoped evidence: a continuation was observed for this task (source: completion_incident_flight_recorder)."
+  ],
+  "notEstablished": [
+    "No completion hold observation was captured for this incident.",
+    "Whether the completion eventually committed was not observed.",
+    "The retained task-scoped evidence established neither a completion hold nor a completion commitment for this task.",
+    "Whether the original process groups are alive now was not established by this report."
+  ]
+}

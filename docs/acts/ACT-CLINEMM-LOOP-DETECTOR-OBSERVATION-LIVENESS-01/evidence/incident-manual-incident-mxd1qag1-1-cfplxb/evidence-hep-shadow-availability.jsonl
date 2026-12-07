@@ -1,0 +1,1 @@
+{"sourceId":"hep_compaction_shadow_availability","availability":"ARMED_NO_EVENTS","armed":true,"installed":true,"receiptCount":0,"attributionCounts":{"FULLY_ATTRIBUTABLE":0,"EPOCH_UNRESOLVED":0,"UNATTRIBUTABLE":0},"reason":"the HEP compaction shadow was installed and armed, but no compaction decision was observed"}
