@@ -29,39 +29,152 @@
  *
  * The coordinator factory `buildSdkControllerEnqueueCompletionContinuation`
  * is the SAME factory the production `SdkController` wires
- * (SdkController.ts:3476). The `sdkHost.send` call IS the model-request
- * admission: it queues a prompt that the runtime drains into a NEW model
- * turn. So `sendLog.length` IS the ACTUAL number of admitted model
- * requests at this seam.
+ * (SdkController.ts:3476).
+ *
+ * ---------------------------------------------------------------------------
+ * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION01 (TCL-01-C01)
+ * — CORRECTION OF THE RECORDED CLAIMS
+ * ---------------------------------------------------------------------------
+ * THIS FILE'S COUNTS ARE **COORDINATOR ENQUEUE COUNTS**, NOT MODEL-REQUEST
+ * COUNTS.
+ *
+ * The predecessor recorded `sendLog.length` (and the derived `enqueued`
+ * counter) as "the ACTUAL number of admitted model requests" and reported
+ * "140 admitted model requests". THAT LABEL IS WRONG AND IS WITHDRAWN.
+ *
+ * WHAT `sdkHost.send({ delivery: "queue" })` ACTUALLY IS
+ * -----------------------------------------------------
+ * It is ONE of FIVE distinct continuation paths, and it is NOT the path by
+ * which the SDK's model/tool loop requests its next model completion:
+ *
+ *   (1) ADDITIONAL INFERENCE WITHIN AN ALREADY-ACTIVE SDK TURN — the SDK
+ *       model/tool loop at
+ *       `sdk/packages/agents/src/agent-runtime.ts:4863-5249`. After
+ *       `executeToolCalls` the loop advances to its next iteration and
+ *       issues the next provider request DIRECTLY. This loop NEVER calls
+ *       `sdkHost.send`.
+ *   (2) DEFERRED-COMPLETION CONTINUATION THROUGH THE VS CODE COORDINATOR —
+ *       `SdkSessionEventCoordinator.enqueueCompletionContinuationIfHeld`
+ *       -> `buildSdkControllerEnqueueCompletionContinuation`
+ *       -> `active.sdkHost.send({ delivery: "queue" })`. THIS IS THE SEAM
+ *       THIS FILE EXERCISES.
+ *   (3) NEW HOST-QUEUED PROMPTS — `PendingPromptsController.enqueue` at a
+ *       host-queued prompt boundary.
+ *   (4) PROVIDER WIRE RETRIES — the provider-transport retry at the model
+ *       boundary (`generateAssistantMessageWithProviderRetry`).
+ *   (5) RUNTIME-OWNED RECOVERY STAGES — R1 execution-stagnation injection
+ *       and R2 bounded-objective selection.
+ *
+ * So `sendLog.length` is the number of COORDINATOR CONTINUATION ENQUEUES at
+ * path (2). It is a REAL production-seam measurement, and it remains
+ * valuable: it is the qualified coordinator witness. It is simply NOT a
+ * measurement of provider/model invocations, and it does NOT establish what
+ * happens on path (1).
+ *
+ * The decisive question — "can the model/tool loop continue WITHOUT
+ * traversing the already-qualified coordinator gate?" — is answered by the
+ * TCL-01-C01 witness at
+ * `sdk/packages/agents/src/agent-runtime.terminal-continuation-liveness01.tcl01c01.test.ts`,
+ * which drives the REAL `AgentRuntime` model/tool loop with a deterministic
+ * scripted provider. That witness measures path (1) directly and shows the
+ * loop continued for 25 model completions with ZERO coordinator enqueues.
  *
  * IMPORTANT — WHAT IS *NOT* CLAIMED HERE
  * --------------------------------------
- *   - The coordinator-level admission gate is exercised, NOT the whole
- *     provider/runtime stack. This witness therefore measures ADMITTED
- *     MODEL REQUESTS AT THE CONTINUATION SEAM, which is the decision the
- *     ACT's incident concerns.
+ *   - The coordinator-level continuation gate is exercised, NOT the whole
+ *     provider/runtime stack. This witness therefore measures COORDINATOR
+ *     CONTINUATION ENQUEUES AT THE COORDINATOR SEAM.
  *   - The model transport is NOT scripted here: this witness does not
  *     spend provider credits and does not drive a model. The model-side
  *     seven-call cycle is represented by the REPEATED invocation of the
- *     admission gate that the runtime's own re-evaluation path performs
- *     after each admitted turn.
+ *     coordinator gate that the runtime's own re-evaluation path performs
+ *     after each enqueued continuation.
  *   - The `unknown_job` responses and the `cancel_command` calls are
  *     represented by the SHAPE OF THE HELD-SET / COUNT FACTS that the
  *     real coordinator reads from its real accessors, because the
- *     coordinator's admission decision depends ONLY on those facts (the
- *     W1 seam map established this: the gate reads
+ *     coordinator's decision depends ONLY on those facts (the W1 seam map
+ *     established this: the gate reads
  *     `getUnconsumedOwnedTerminalResultCount` and
  *     `getUnconsumedOwnedTerminalJobIds` and NOTHING else about the job).
  *
  * EVIDENCE CLASSIFICATION
  * -----------------------
- *   REAL_PRODUCTION_SEAM: the coordinator admission gate, the production
- *     continuation factory, the production `sdkHost.send` admission, the
+ *   REAL_PRODUCTION_SEAM: the coordinator continuation gate, the production
+ *     continuation factory, the production `sdkHost.send` enqueue, the
  *     Elm continuation-control decision (via the REAL kernel when
  *     available), the held-set-progress classification, the epoch dedupe.
  *   SYNTHETIC_REAL: the session/task identity, the held-job id set, the
  *     unconsumed count, and the absent-job (`unknown_job`) fact.
  *   NOT a live operator model run. NOT a paid-inference run.
+ *
+ * SCOPE RELABELS APPLIED BY THIS CORRECTION (W3)
+ * ----------------------------------------------
+ *   W3-ARM-B (`kernel_offline`)   : MOCKED-KERNEL-OFFLINE. The Elm kernel
+ *     invocation is REPLACED by a stub that returns a synthetic
+ *     `kernel_offline` classification. It does NOT exercise a real
+ *     unavailable kernel and does NOT establish the real kernel's offline
+ *     behaviour.
+ *   W3-ARM-D (contracting held set): REAL-CLASSIFIER. Corrected by
+ *     TCL-01-C01: the arm NO LONGER uses the `always_observe_then_retry`
+ *     override. It now runs with NO override, so the REAL Elm kernel and
+ *     the REAL held-set-progress classification decide. (The predecessor's
+ *     forced-permissive-directive reading is WITHDRAWN — it was not an
+ *     isolated classifier ablation.)
+ *   W5-07 (compaction)            : MOCKED-COMPACTION. No compaction runs;
+ *     the witness re-invokes the coordinator gate without changing any
+ *     conversation state. It does NOT exercise the production compaction
+ *     path.
+ *   W5-05 (unknown job)           : MOCKED-UNKNOWN-JOB. The absent-job fact
+ *     is a synthetic held-set shape, not a real `command_status` response.
+ *   W5-08 (operator retry)        : MOCKED-RETRY. The epoch dedupe is
+ *     released through the TEST-ONLY
+ *     `clearCompletionContinuationSentForTesting` hook; no production
+ *     operator-retry path is exercised.
+ *
+ * WITHDRAWN HISTORICAL EXPLANATION
+ * --------------------------------
+ * The predecessor's commit message asserted that "the original pass" read
+ * the incident as a KERNEL-OFFLINE condition and that the kernel-offline
+ * reading was "rejected as a test artifact". That historical kernel-offline
+ * explanation of the ORIGINAL PASS IS WITHDRAWN: the surviving evidence
+ * does not establish that the historical recurrence was produced by an
+ * unavailable Elm kernel. The kernel-offline arm in this file is a MOCKED
+ * stub (see above) and says nothing about the historical incident.
+ *
+ * NOT_EXECUTED IN THIS FILE (W3)
+ * ------------------------------
+ *   - A REAL unavailable-kernel disposition (ARM-B mocks the kernel).
+ *   - The production compaction path (W5-07 does not compact).
+ *   - A real `command_status` / `cancel_command` tool invocation
+ *     (W5-05 uses a synthetic held set).
+ *   - The production operator-authorized retry path (W5-08 uses a test-only
+ *     reset hook).
+ *   - Any provider/model invocation at all (this file never drives a model).
+ *   - The SDK model/tool execution loop itself (path (1) above): this file
+ *     never drives `AgentRuntime`. That path is exercised by the TCL-01-C01
+ *     witness instead.
+ *
+ * EXECUTED WITH THE REAL CLASSIFIER (W3 CORRECTION)
+ * ---------------------------------------------------
+ *   - ARM-D now runs with NO override: the REAL Elm kernel and the REAL
+ *     held-set-progress classification decide. The run log shows the real
+ *     kernel loading ("Compiled in DEV mode ... elm-lang.org/0.19.2").
+ *
+ * EXISTING CONSERVATION TESTS REUSED (NOT DUPLICATED HERE)
+ * ---------------------------------------------------------
+ * The Elm-side conservation invariants this file's coordinator gate relies
+ * on are ALREADY covered by the existing executable suite. They are
+ * REUSED here, not re-implemented or duplicated:
+ *   - `completion-continuation-control-elm-conservation.cccs01.test.ts`
+ *     (C17 stall enforcement / C18 REARM enqueue decoupling / C19
+ *     provider-private-brand / C20 role conservation) — the REAL
+ *     classifier's directive conservation, exercised directly against
+ *     `pickContinuationDirectiveForPublication`.
+ *   - `held-terminal-eviction-conservation01.htec01.test.ts` and
+ *     `held-terminal-eviction-conservation02.htec02.test.ts` — the
+ *     held-terminal receipt conservation.
+ *   - `command-job-manager-descendant-conservation.dcct01.test.ts` — the
+ *     command-job descendant conservation.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -149,7 +262,7 @@ const OBSERVED_CYCLE_LENGTH = 7
 
 interface Harness {
 	readonly coordinator: SdkSessionEventCoordinator
-	/** The ACTUAL admitted model requests at the continuation seam. */
+	/** The ACTUAL COORDINATOR CONTINUATION ENQUEUES at the coordinator seam. */
 	readonly sendLog: Array<{ prompt: string; sessionId: string }>
 	/** The session identity the coordinator is bound to. */
 	readonly sessionId: string
@@ -215,7 +328,7 @@ function makeHarness(
 					sessionId: harnessRef.current?.sessionId ?? sessionId,
 					sdkHost: {
 						// THE PRODUCTION ADMISSION CALL. Each call here is
-						// ONE admitted model request.
+						// ONE COORDINATOR CONTINUATION ENQUEUE.
 						send: (input: { sessionId: string; prompt: string }) => {
 							sendLog.push({ prompt: input.prompt, sessionId: input.sessionId })
 							return Promise.resolve()
@@ -313,7 +426,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		resetCompletionContinuationUpstreamForTests()
 	})
 
-	it("TCL01-RED-01: the incident-shaped recurrence must NOT admit unbounded model requests", async () => {
+	it("TCL01-RED-01: the incident-shaped recurrence must NOT produce unbounded coordinator enqueues", async () => {
 		const h = makeHarness({
 			// The incident's terminal ledger left ONE absent job whose
 			// identity the model could never resolve: every
@@ -326,7 +439,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		// The observed seven-call cycle, repeated. Each iteration is one
 		// model turn that ends with the runtime asking the coordinator
 		// whether another continuation is owed.
-		let admitted = 0
+		let enqueued = 0
 		const outcomeKinds: string[] = []
 		for (let i = 0; i < OBSERVED_CYCLE_LENGTH * 20; i++) {
 			const outcome = await h.coordinator.enqueueCompletionContinuationIfHeld(
@@ -336,7 +449,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 			)
 			outcomeKinds.push(outcome.kind)
 			if (outcome.kind === "delivered") {
-				admitted += 1
+				enqueued += 1
 			}
 			// The absent job NEVER resolves: the held set is unchanged
 			// and the count is unchanged. The model observed an
@@ -345,14 +458,14 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		// DIAGNOSTIC: which authority actually stopped the recurrence?
 		// eslint-disable-next-line no-console
 		console.log(
-			`TCL01-RED-01 outcomes=${JSON.stringify([...new Set(outcomeKinds)])} admitted=${admitted} sendLog=${h.sendLog.length}`,
+			`TCL01-RED-01 outcomes=${JSON.stringify([...new Set(outcomeKinds)])} enqueued=${enqueued} sendLog=${h.sendLog.length}`,
 		)
 
 		const snap = getCompletionContinuationUpstreamCounters()
-		// THE MEASUREMENT: the ACTUAL number of admitted model requests
-		// at the continuation seam.
-		expect(h.sendLog.length).toBe(admitted)
-		// The livelock signature: an UNBOUNDED number of admitted model
+		// THE MEASUREMENT: the ACTUAL number of COORDINATOR CONTINUATION
+		// ENQUEUES at the coordinator seam.
+		expect(h.sendLog.length).toBe(enqueued)
+		// The livelock signature: an UNBOUNDED number of enqueued model
 		// requests for ONE absent job whose result never changed.
 		expect(h.sendLog.length).toBeLessThanOrEqual(1)
 		expect(snap.enqueueCompletionContinuationInvoked).toBeLessThanOrEqual(1)
@@ -362,7 +475,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	// W3 — CAUSAL DISCRIMINATOR AND NECESSITY.
 	//
 	// Each arm varies EXACTLY ONE causal condition against the W2 witness
-	// and asserts the ACTUAL number of admitted model requests.
+	// and asserts the ACTUAL number of COORDINATOR CONTINUATION ENQUEUES.
 	// -----------------------------------------------------------------------
 
 	/**
@@ -378,14 +491,14 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * classification NECESSARY for the arrest, or is the epoch dedupe
 	 * sufficient on its own?
 	 */
-	it("TCL01-W3-ARM-A: ablating the held-set-progress classification admits unbounded model requests", async () => {
+	it("TCL01-W3-ARM-A: ablating the held-set-progress classification produces unbounded coordinator enqueues", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
 			elmOverride: "always_observe_then_retry",
 		})
 
-		let admitted = 0
+		let enqueued = 0
 		const outcomeKinds: string[] = []
 		for (let i = 0; i < OBSERVED_CYCLE_LENGTH * 20; i++) {
 			const outcome = await h.coordinator.enqueueCompletionContinuationIfHeld(
@@ -395,29 +508,29 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 			)
 			outcomeKinds.push(outcome.kind)
 			if (outcome.kind === "delivered") {
-				admitted += 1
+				enqueued += 1
 			}
 		}
 		// eslint-disable-next-line no-console
 		console.log(
-			`TCL01-W3-ARM-A outcomes=${JSON.stringify([...new Set(outcomeKinds)])} admitted=${admitted} sendLog=${h.sendLog.length}`,
+			`TCL01-W3-ARM-A outcomes=${JSON.stringify([...new Set(outcomeKinds)])} enqueued=${enqueued} sendLog=${h.sendLog.length}`,
 		)
 		// THE NECESSITY MEASUREMENT.
 		//
 		// With the held-set-progress classification REMOVED, the
 		// incident-shaped recurrence is UNBOUNDED: every one of the 140
-		// admission attempts is admitted (140 admitted model requests).
+		// continuation attempts is enqueued (140 coordinator enqueues).
 		//
 		// With the REAL kernel (the W2 witness), the SAME 140 attempts
-		// yield exactly 1 admitted model request.
+		// yield exactly 1 coordinator enqueue.
 		//
 		// So the held-set-progress classification is NECESSARY for the
 		// arrest, and it is SUFFICIENT: it is the single authoritative
 		// decision that converts an unbounded admission loop into a
 		// bounded one.
-		expect(h.sendLog.length).toBe(admitted)
-		expect(admitted).toBe(OBSERVED_CYCLE_LENGTH * 20)
-		expect(admitted).toBeGreaterThan(1)
+		expect(h.sendLog.length).toBe(enqueued)
+		expect(enqueued).toBe(OBSERVED_CYCLE_LENGTH * 20)
+		expect(enqueued).toBeGreaterThan(1)
 	})
 
 	/**
@@ -431,14 +544,14 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * bounded truthful disposition" requirement, and it is also the
 	 * condition that must NOT silently become "keep prompting".
 	 */
-	it("TCL01-W3-ARM-B: kernel unavailable yields a bounded truthful disposition (no admission)", async () => {
+	it("TCL01-W3-ARM-B [MOCKED-KERNEL-OFFLINE]: a stubbed offline kernel yields a bounded truthful disposition (no enqueue)", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
 			elmOverride: "kernel_offline",
 		})
 
-		let admitted = 0
+		let enqueued = 0
 		const outcomeKinds: string[] = []
 		for (let i = 0; i < OBSERVED_CYCLE_LENGTH * 20; i++) {
 			const outcome = await h.coordinator.enqueueCompletionContinuationIfHeld(
@@ -448,15 +561,15 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 			)
 			outcomeKinds.push(outcome.kind)
 			if (outcome.kind === "delivered") {
-				admitted += 1
+				enqueued += 1
 			}
 		}
 		// eslint-disable-next-line no-console
 		console.log(
-			`TCL01-W3-ARM-B outcomes=${JSON.stringify([...new Set(outcomeKinds)])} admitted=${admitted} sendLog=${h.sendLog.length}`,
+			`TCL01-W3-ARM-B outcomes=${JSON.stringify([...new Set(outcomeKinds)])} enqueued=${enqueued} sendLog=${h.sendLog.length}`,
 		)
-		expect(h.sendLog.length).toBe(admitted)
-		expect(admitted).toBe(0)
+		expect(h.sendLog.length).toBe(enqueued)
+		expect(enqueued).toBe(0)
 	})
 
 	/**
@@ -467,7 +580,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * the arrest in ARM-A is not a universal suppression: the gate
 	 * admits when there IS an obligation and refuses when there is not.
 	 */
-	it("TCL01-W3-ARM-C: no obligation => no admission (the gate is not universally closed)", async () => {
+	it("TCL01-W3-ARM-C: no obligation => no enqueue (the gate is not universally closed)", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
@@ -494,15 +607,31 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * CONTRACTS (the model observed and consumed a terminal fact).
 	 *
 	 * A contraction is REAL PROGRESS. The stall classifier must release
-	 * the directive, and a fresh continuation must be admitted. This
+	 * the directive, and a fresh continuation must be enqueued. This
 	 * proves the incumbent protection does NOT destroy legitimate
 	 * bounded recovery.
+	 *
+	 * TCL-01-C01 (W3) — EXERCISED WITH THE REAL CLASSIFIER
+	 * ------------------------------------------------------
+	 * The predecessor ran this arm with the `always_observe_then_retry`
+	 * override, which FORCES a permissive directive. That is NOT an
+	 * isolated classifier ablation: it replaces the classifier's decision
+	 * with a constant, so it cannot demonstrate anything about what the
+	 * REAL classifier does with a contracting held set.
+	 *
+	 * THIS ARM NOW USES THE REAL ELM KERNEL (no `elmOverride`), so the
+	 * REAL held-set-progress classification decides. The Elm side
+	 * classifies a contracting held set as
+	 * `contraction_or_membership_shift`
+	 * (`apps/vscode/elm/completion-continuation-control/src/Codec.elm:248`),
+	 * which the policy RELEASES (it does not stall) — so the continuation
+	 * is enqueued again.
 	 */
-	it("TCL01-W3-ARM-D: a recoverable (contracting) held set still admits a continuation", async () => {
+	it("TCL01-W3-ARM-D [REAL CLASSIFIER]: a recoverable (contracting) held set still enqueues a continuation", async () => {
 		const h = makeHarness({
 			heldJobIds: ["j1", ABSENT_JOB_ID],
 			heldCount: 2,
-			elmOverride: "always_observe_then_retry",
+			// NO elmOverride: the REAL kernel and the REAL classifier decide.
 		})
 
 		const first = await h.coordinator.enqueueCompletionContinuationIfHeld(
@@ -523,8 +652,8 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 			`TCL01-W3-ARM-D first=${first.kind} second=${second.kind} sendLog=${h.sendLog.length}`,
 		)
 		expect(first.kind).toBe("delivered")
-		// A contraction is REAL progress: the continuation is admitted
-		// again even under the ablated (always-observe) directive.
+		// A contraction is REAL progress: the REAL classifier releases the
+		// directive, so the continuation is enqueued again.
 		expect(second.kind).toBe("delivered")
 		expect(h.sendLog.length).toBe(2)
 	})
@@ -549,9 +678,9 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * (`deferredCompletionBarrier`), published by
 	 * `promoteCompletionAuthorityMarker` only AFTER the C10 commit.
 	 * The witness exercises that COMMITTED state and asserts the
-	 * ACTUAL number of admitted model requests stays bounded.
+	 * ACTUAL number of COORDINATOR CONTINUATION ENQUEUES stays bounded.
 	 */
-	it("TCL01-W5-02: a committed completion revokes subsequent autonomous admission", async () => {
+	it("TCL01-W5-02: a committed completion revokes subsequent autonomous coordinator enqueues", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
@@ -561,7 +690,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		// production coordinator enters after the C10 commit).
 		expect(h.coordinator.getDeferredCompletionBarrierForTesting()).toBeDefined()
 
-		let admitted = 0
+		let enqueued = 0
 		for (let i = 0; i < OBSERVED_CYCLE_LENGTH * 20; i++) {
 			const outcome = await h.coordinator.enqueueCompletionContinuationIfHeld(
 				SESSION_ID,
@@ -569,13 +698,13 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 				TASK_ID,
 			)
 			if (outcome.kind === "delivered") {
-				admitted += 1
+				enqueued += 1
 			}
 		}
 		// eslint-disable-next-line no-console
-		console.log(`TCL01-W5-02 admitted=${admitted} sendLog=${h.sendLog.length}`)
-		expect(h.sendLog.length).toBe(admitted)
-		expect(admitted).toBeLessThanOrEqual(1)
+		console.log(`TCL01-W5-02 enqueued=${enqueued} sendLog=${h.sendLog.length}`)
+		expect(h.sendLog.length).toBe(enqueued)
+		expect(enqueued).toBeLessThanOrEqual(1)
 	})
 
 	/**
@@ -621,11 +750,19 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * termination.
 	 *
 	 * The witness proves the obligation is kept ALIVE and RECOVERABLE:
-	 * the absent job remains owed (a first continuation is admitted),
+	 * the absent job remains owed (a first continuation is enqueued),
 	 * and the obligation is retired ONLY when the HOST observes a real
 	 * contraction — never merely because the identity was absent.
+	 *
+	 * TCL-01-C01 (W3) — SCOPE: MOCKED-UNKNOWN-JOB.
+	 * The `unknown_job` fact here is a SYNTHETIC held-set shape supplied
+	 * through the coordinator's fact accessors. NO real `command_status`
+	 * or `cancel_command` tool is invoked and NO real
+	 * `CommandJobManager.lookup` miss is exercised. What this witness
+	 * establishes is only that the COORDINATOR GATE does not infer
+	 * termination from an absent job identity.
 	 */
-	it("TCL01-W5-05: an unknown job identity alone does not establish termination", async () => {
+	it("TCL01-W5-05 [MOCKED-UNKNOWN-JOB]: an unknown job identity alone does not establish termination", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
@@ -634,7 +771,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		// The absent job is still an OWED obligation: the gate admits
 		// a continuation for it. If the gate had inferred termination
 		// from the absent identity, the obligation would have been
-		// discarded and NO continuation would be admitted.
+		// discarded and NO continuation would be enqueued.
 		const first = await h.coordinator.enqueueCompletionContinuationIfHeld(
 			SESSION_ID,
 			h.facts.unconsumed,
@@ -673,9 +810,18 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * The witness simulates a compaction by discarding the
 	 * conversation-derived state the way a compaction would (the
 	 * coordinator's host-owned ownership is untouched), and asserts the
-	 * admission count does NOT increase.
+	 * coordinator enqueue count does NOT increase.
+	 *
+	 * TCL-01-C01 (W3) — SCOPE: MOCKED-COMPACTION.
+	 * NO compaction RUNS in this witness. The production compaction path
+	 * (`sdk/packages/core/src/extensions/context/compaction.ts` and the
+	 * runtime's own compaction seam) is NOT exercised, and NO conversation
+	 * history is actually replaced. What this witness establishes is only
+	 * that REPEATED INVOCATIONS of the coordinator gate, with the
+	 * host-owned held set untouched, cannot produce another enqueue — i.e.
+	 * the gate's own state, not the conversation, carries the restriction.
 	 */
-	it("TCL01-W5-07: compaction cannot replenish or bypass the continuation restriction", async () => {
+	it("TCL01-W5-07 [MOCKED-COMPACTION]: compaction cannot replenish or bypass the continuation restriction", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
@@ -717,7 +863,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * TRANSITION WITHOUT DUPLICATING COMPLETION.
 	 *
 	 * An operator-authorized retry is a NEW obligation for the model to
-	 * act on. It must (a) create a fresh, admitted continuation and
+	 * act on. It must (a) create a fresh, enqueued continuation and
 	 * (b) NOT duplicate the completion.
 	 *
 	 * The production mechanism for (a) is that the epoch dedupe is
@@ -726,8 +872,17 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 	 * shift. The production mechanism for (b) is that the completion is
 	 * committed exactly once by the C10 commit authority, which the
 	 * continuation path never re-enters.
+	 *
+	 * TCL-01-C01 (W3) — SCOPE: MOCKED-RETRY.
+	 * The epoch dedupe is released through the TEST-ONLY
+	 * `clearCompletionContinuationSentForTesting` hook. NO production
+	 * operator-authorized retry path is exercised: there is no operator
+	 * gesture, no retry command, and no real epoch transition. What this
+	 * witness establishes is only that, once the dedupe is reset and the
+	 * held set changes membership, the coordinator gate enqueues a fresh
+	 * continuation and does not re-enter the completion commit authority.
 	 */
-	it("TCL01-W5-08: operator-authorized retry transitions execution without duplicating completion", async () => {
+	it("TCL01-W5-08 [MOCKED-RETRY]: operator-authorized retry transitions execution without duplicating completion", async () => {
 		const h = makeHarness({
 			heldJobIds: [ABSENT_JOB_ID],
 			heldCount: 1,
@@ -755,10 +910,10 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01 (TCL-01)", () => {
 		)
 		// eslint-disable-next-line no-console
 		console.log(
-			`TCL01-W5-08 first=${first.kind} retry=${retry.kind} admitted=${h.sendLog.length}`,
+			`TCL01-W5-08 first=${first.kind} retry=${retry.kind} enqueued=${h.sendLog.length}`,
 		)
 		// The retry CREATED the correct execution transition: a fresh
-		// continuation was admitted.
+		// continuation was enqueued.
 		expect(retry.kind).toBe("delivered")
 		expect(h.sendLog.length).toBe(admittedBeforeRetry + 1)
 		// The completion was NOT duplicated: the continuation path

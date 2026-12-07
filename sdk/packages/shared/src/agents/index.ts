@@ -65,6 +65,10 @@ export type {
 	ExecutionStagnationAccounting,
 	ExecutionStagnationDecision,
 	ExecutionStagnationPolicy,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
+	// (TCL-01-C01): the observable facts handed to the optional terminal
+	// authority at the tool-result continuation boundary.
+	ExecutionStagnationTerminalObservation,
 	ParsedExecutionStagnationNotice,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the exact runtime

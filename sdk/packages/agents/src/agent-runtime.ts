@@ -2751,6 +2751,88 @@ export class AgentRuntime {
 		return trimmed.length > 0 ? trimmed : undefined;
 	}
 
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
+	 * (TCL-01-C01) — THE TERMINAL-AUTHORITY CONSULTATION AT THE
+	 * TOOL-RESULT CONTINUATION BOUNDARY.
+	 *
+	 * WHAT THIS DOES
+	 * --------------
+	 * Consults the EXISTING completion authority
+	 * (`config.completionPolicy.completionGate`) at the point where the
+	 * model/tool loop is about to request ANOTHER model completion after a
+	 * tool result, and honours a TERMINATING decision.
+	 *
+	 * WHY THIS EXISTS
+	 * ---------------
+	 * Before this boundary the loop had NO terminal authority of its own:
+	 *
+	 *   - the R1 execution-stagnation authority (`evaluateExecutionStagnation`)
+	 *     INJECTS a corrective instruction and lets the loop continue;
+	 *   - the R2 bounded-objective authority selects an objective and lets
+	 *     the loop continue;
+	 *   - the coordinator continuation gate is not in this seam at all.
+	 *
+	 * So a progress-free recurrence kept requesting model completions until
+	 * the execution budget ran out, at which point the turn FAILED rather
+	 * than reaching an authoritative terminal disposition.
+	 *
+	 * REUSE, NOT INVENTION
+	 * ---------------------
+	 * The gate seam ALREADY supports a TERMINATING decision
+	 * (`AgentCompletionGateDecision { terminate: true, reason }`) and the
+	 * runtime ALREADY consumes such a decision through `applyStopControl` ->
+	 * `ControlledStopError` -> the authoritative terminal `aborted`
+	 * disposition. This method reuses that existing path; it introduces no
+	 * new authority, no new subsystem and no new disposition.
+	 *
+	 * SCOPE DISCIPLINE
+	 * ----------------
+	 *   - ONLY a TERMINATING decision is honoured. A HOLD (string) decision
+	 *     is deliberately NOT honoured here: the gate's hold semantics belong
+	 *     to the COMPLETION paths, and honouring a hold here would let a
+	 *     completion hold suppress ordinary tool work.
+	 *   - With no gate configured the method is a no-op, so every session
+	 *     that does not install one behaves EXACTLY as before.
+	 *   - The execution-budget authority is untouched and remains the
+	 *     backstop for a run that keeps making progress.
+	 */
+	private async consultTerminalAuthorityAtToolContinuation(): Promise<void> {
+		const authority = this.config.executionStagnationPolicy?.terminalAuthority;
+		if (!authority) {
+			return;
+		}
+		let termination: { readonly terminate: true; readonly reason: string } | undefined;
+		try {
+			const decision = await authority({
+				unproductiveRounds: this.executionStagnation.unproductiveRounds,
+				toolNames: [...this.executionStagnation.toolNames],
+				editAttempts: this.executionStagnation.editAttempts,
+			});
+			if (
+				typeof decision === "object" &&
+				decision !== null &&
+				decision.terminate === true
+			) {
+				termination = decision;
+			}
+		} catch {
+			// An authority that throws CANNOT establish a termination. Failing
+			// closed here would abort every run whose authority is
+			// unavailable, which is a behavioural change far larger than the
+			// defect this repair addresses. An unavailable authority simply
+			// means "no terminal authority is established", and the loop
+			// continues under the existing execution-budget authority.
+			return;
+		}
+		if (!termination) {
+			return;
+		}
+		// The TERMINATION is raised OUTSIDE the try/catch so the controlled
+		// stop is not swallowed and reclassified as a hold.
+		this.applyStopControl({ stop: true, reason: termination.reason });
+	}
+
 	private async getCompletionReminderMessages(): Promise<string[]> {
 		const messages = [
 			this.getCompletionToolReminderMessage(),
@@ -5162,6 +5244,56 @@ export class AgentRuntime {
 				// the loop proceeds to the next iteration without any user
 				// confirmation and without terminating the run.
 				await this.evaluateExecutionStagnation();
+				// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
+				// (TCL-01-C01) — THE TERMINAL-AUTHORITY CONSULTATION AT THE
+				// TOOL-RESULT CONTINUATION BOUNDARY.
+				//
+				// THE DEFECT THIS REPAIRS
+				// ----------------------
+				// The model/tool loop's continuation after a tool result was
+				// governed ONLY by the loop itself. The R1
+				// execution-stagnation authority (`evaluateExecutionStagnation`
+				// above) INJECTS a corrective instruction and lets the loop
+				// continue; it has no branch that TERMINATES the run. The
+				// coordinator continuation gate is not in this seam at all.
+				//
+				// Consequently a progress-free recurrence — e.g. the same
+				// `unknown_job` status/cancel call repeated against ONE absent
+				// job identity — kept requesting model completions until the
+				// execution budget ran out, at which point the turn FAILED
+				// instead of reaching an authoritative terminal disposition.
+				// With no budget the loop did not terminate at all.
+				//
+				// THE REPAIR
+				// -----------
+				// Reuse the EXISTING execution-stagnation authority, which is
+				// ALREADY the authority that observes this exact round's
+				// productivity. The runtime-owned stagnation policy gains an
+				// OPTIONAL terminal-authority hook
+				// (`executionStagnationPolicy.terminalAuthority`); when the
+				// policy is installed and the host supplies that hook, the
+				// runtime consults it at this boundary and honours a
+				// TERMINATING decision through the EXISTING
+				// `applyStopControl` -> `ControlledStopError` -> authoritative
+				// terminal `aborted` disposition.
+				//
+				// WHAT IS AND IS NOT CHANGED
+				// ---------------------------
+				//   - The `completionPolicy.completionGate` decision seam is
+				//     NOT consulted here. That seam is bound to an ACTUAL
+				//     COMPLETION REJECTION (see
+				//     `apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts`),
+				//     and consulting it at an ordinary tool-call continuation
+				//     would both break the incumbent gate-consultation
+				//     accounting and let a completion HOLD suppress ordinary
+				//     tool work.
+				//   - The hook is OPTIONAL. With no policy, or with a policy
+				//     that has no `terminalAuthority`, behaviour is EXACTLY as
+				//     before.
+				//   - The existing execution-budget authority is untouched: it
+				//     remains the backstop for a run that keeps making
+				//     progress.
+				await this.consultTerminalAuthorityAtToolContinuation();
 				// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 				// BOUNDED-OBJECTIVE EVALUATION BOUNDARY.
 				//

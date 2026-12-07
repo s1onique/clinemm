@@ -184,6 +184,73 @@ export interface ExecutionStagnationPolicy {
 		input: unknown,
 		result: { output: unknown; isError?: boolean } | undefined,
 	) => ExecutionRoundProductivity | undefined;
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
+	 * (TCL-01-C01) — THE OPTIONAL TERMINAL AUTHORITY.
+	 *
+	 * WHAT IT IS
+	 * ----------
+	 * An OPTIONAL host-supplied authority that the runtime consults at the
+	 * TOOL-RESULT CONTINUATION BOUNDARY — the point where the model/tool
+	 * loop is about to request ANOTHER model completion after a tool
+	 * result, and where it previously had NO terminal authority at all.
+	 *
+	 * WHY IT EXISTS
+	 * --------------
+	 * The R1 execution-stagnation authority INJECTS a corrective instruction
+	 * and lets the loop continue; it has no branch that TERMINATES the run.
+	 * The VS Code coordinator continuation gate is not in this seam at all.
+	 * So a progress-free recurrence kept requesting model completions until
+	 * the execution budget ran out, at which point the turn FAILED rather
+	 * than reaching an authoritative terminal disposition.
+	 *
+	 * WHY IT IS NOT THE COMPLETION GATE
+	 * --------------------------------
+	 * The `completionPolicy.completionGate` decision seam is bound to an
+	 * ACTUAL COMPLETION REJECTION (the model's final report is already in
+	 * the transcript when it is consulted). Consulting it at an ordinary
+	 * tool-call continuation would break the incumbent gate-consultation
+	 * accounting and would let a completion HOLD suppress ordinary tool
+	 * work. This hook is a SEPARATE seam with a SEPARATE, narrower
+	 * contract: it can only TERMINATE, never hold.
+	 *
+	 * THE OBSERVATION IT RECEIVES
+	 * ---------------------------
+	 * Only OBSERVABLE execution facts: the consecutive unproductive round
+	 * count, the tool NAMES observed across those rounds, and the native
+	 * edit attempts. Never command text, never tool output content.
+	 *
+	 * ITS CONTRACT
+	 * ------------
+	 *   - It MUST return `undefined` (or a non-terminating decision) when
+	 *     the run must CONTINUE.
+	 *   - It MUST return `{ terminate: true, reason }` ONLY when the run
+	 *     genuinely must stop.
+	 *   - It MUST be pure and MUST NOT throw. A throwing authority is
+	 *     treated as "no opinion": the loop continues under the existing
+	 *     execution-budget authority.
+	 *   - When it is ABSENT, the runtime behaves EXACTLY as before.
+	 */
+	readonly terminalAuthority?: (
+		observation: ExecutionStagnationTerminalObservation,
+	) =>
+		| Promise<{ readonly terminate: true; readonly reason: string } | undefined>
+		| { readonly terminate: true; readonly reason: string }
+		| undefined;
+}
+
+/**
+ * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
+ * (TCL-01-C01) — the OBSERVABLE FACTS handed to the optional terminal
+ * authority at the tool-result continuation boundary.
+ */
+export interface ExecutionStagnationTerminalObservation {
+	/** The consecutive unproductive round count observed so far. */
+	readonly unproductiveRounds: number;
+	/** The tool NAMES observed across the unproductive rounds. */
+	readonly toolNames: readonly string[];
+	/** The native edit attempts observed across the unproductive rounds. */
+	readonly editAttempts: number;
 }
 
 /**
