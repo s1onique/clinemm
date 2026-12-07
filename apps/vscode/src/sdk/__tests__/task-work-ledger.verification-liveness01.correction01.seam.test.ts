@@ -1,6 +1,17 @@
 /**
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (C1) — THE PRODUCTION-SEAM
- * INTEGRITY WITNESS.
+ * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 — THE PRODUCTION-SEAM INTEGRITY
+ * WITNESS, AFTER THE TERMINAL WITHDRAWAL.
+ *
+ * DISPOSITION OF THIS ACT
+ * -----------------------
+ * The review disposition is `HALT_VERIFICATION_RECOVERABILITY_UNPROVEN`. The
+ * delivered K3 witness proved that TWO ORDINARY NEGATIVE VERIFICATIONS of a
+ * MISSING, AUTHORIZED WORKSPACE ARTIFACT were enough to authorize a
+ * termination. That is RECOVERABLE work, not an established permanent refusal,
+ * and the fixed receipt-count threshold is not an authoritative recoverability
+ * discriminator. The verification-specific dead-end classification introduced
+ * by W1 and C1 has therefore been WITHDRAWN and the incumbent BLOCKED-ONLY
+ * production semantics restored.
  *
  * WHAT THIS FILE ESTABLISHES
  * --------------------------
@@ -14,11 +25,10 @@
  *        CONTROL-PLANE BOUND and the model-visible contributions, and the
  *        dead-end termination is NOT in `beforeModel` at all — it is bound to
  *        the completion gate;
- *   S3 — the REVOKED-OBSERVATION-AUTHORITY witness is preserved and is
- *        described accurately: it is DISTINCT from the original
- *        compound-condition incident (the W1 incident's own shape), because it
- *        is driven by a REVOCATION of the observation authority, not by a
- *        compound-shaped condition;
+ *   S3 — the INCUMBENT BLOCKED-CLASS witness is preserved and is described
+ *        accurately: it is DISTINCT from the original compound-condition
+ *        incident (the W1 incident's own shape), because it is driven by a
+ *        recorded external prerequisite, not by a compound-shaped condition;
  *   S4 — the ORIGINAL COMPOUND-CONDITION reproduction is ATTEMPTED through the
  *        EXISTING admission and verification operations. If admission refuses
  *        it, that executable finding is reported WITHOUT bypassing admission.
@@ -141,26 +151,20 @@ interface Measurement {
  * Drive the production seam: the REAL runtime, the REAL coordinator, the REAL
  * compiled Elm kernel, the REAL completion gate.
  *
- * The REVOKED-OBSERVATION-AUTHORITY shape (S3): the condition is admitted
- * while the observation grant is in force, and the grant is revoked BEFORE the
- * model runs. From then on the host CANNOT adjudicate the committed
- * condition — every verification attempt is refused again, with the SAME
- * verdict, forever.
+ * The INCUMBENT BLOCKED-CLASS shape (S1/S3): the obligation is committed and
+ * then BLOCKED on a recorded EXTERNAL PREREQUISITE. The model's tool surface
+ * has no `unblock` operation and an attestation can never answer a blocked
+ * obligation, so the re-prompt is a genuine loop — the dead end the incumbent
+ * production semantics recognise.
  *
  * This is DISTINCT from the ORIGINAL COMPOUND-CONDITION INCIDENT: the W1
  * incident's own shape is a COMPOUND-SHAPED machine condition
  * (`exists:A|exists:B`), which the corrected grammar REFUSES at admission
- * (`malformed_machine_condition`). The witness below is driven by a REVOCATION
- * of the observation authority over a well-formed ATOMIC condition, and it is
- * reported as such — see S4 for the compound-condition attempt.
+ * (`malformed_machine_verification_condition`). The witness below is driven by
+ * the incumbent BLOCKED class, and it is reported as such — see S4 for the
+ * compound-condition attempt.
  */
-async function driveRevokedAuthority(sessionId: string): Promise<Measurement> {
-	const evidenceDir = join(root, "evidence")
-	mkdirSync(evidenceDir, { recursive: true })
-	const artifact = join(evidenceDir, "v1.txt")
-	writeFileSync(artifact, "EVIDENCE-V1\n")
-	grant = [evidenceDir]
-
+async function driveBlockedPrerequisite(sessionId: string): Promise<Measurement> {
 	const binding = await openTaskWorkLedgerBinding({
 		sessionId,
 		taskId: sessionId,
@@ -178,7 +182,7 @@ async function driveRevokedAuthority(sessionId: string): Promise<Measurement> {
 	const phase = {
 		decomposed: false,
 		selected: false,
-		verificationRequests: 0,
+		blocked: false,
 		mirrorRevision: 1,
 		unexpectedError: null as string | null,
 	}
@@ -208,29 +212,30 @@ async function driveRevokedAuthority(sessionId: string): Promise<Measurement> {
 				operation: "propose_breakdown",
 				parentItemId: "root",
 				expectedRevision: phase.mirrorRevision,
-				items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: `exists:${artifact}` }],
+				items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: null }],
 			}))
 		}
 		if (!phase.selected) {
 			phase.selected = true
-			// The obligation is COMMITTED. The observation authority is
-			// revoked, so from here on the host CANNOT adjudicate it.
-			grant = []
 			return toolCall(`select-${index}`, "task_work_ledger", () => ({
 				operation: "select",
 				itemId: ITEM,
 				expectedRevision: phase.mirrorRevision,
 			}))
 		}
-		if (phase.verificationRequests < 3) {
-			phase.verificationRequests += 1
-			return toolCall(`verify-${index}`, "task_work_ledger", () => ({
-				operation: "request_verification",
+		if (!phase.blocked) {
+			phase.blocked = true
+			// THE INCUMBENT DEAD-END CLASS: the obligation waits on a recorded
+			// EXTERNAL PREREQUISITE. The model's tool surface has no `unblock`
+			// operation, so the re-prompt is a genuine loop.
+			return toolCall(`block-${index}`, "task_work_ledger", () => ({
+				operation: "report_blocker",
 				itemId: ITEM,
+				blockers: ["external-prerequisite"],
 				expectedRevision: phase.mirrorRevision,
 			}))
 		}
-		return partialCompletion("PARTIAL-REPORT: the verification condition cannot be adjudicated.")
+		return partialCompletion("PARTIAL-REPORT: the obligation waits on an external prerequisite.")
 	})
 
 	const { AgentRuntime } = await import("@cline/agents")
@@ -321,7 +326,7 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 	it("S1 — the termination is bound to the AUTHORITATIVE controlled-stop reason, and the seam matches production", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-C1-SEAM-01"
-		const m = await driveRevokedAuthority(sessionId)
+		const m = await driveBlockedPrerequisite(sessionId)
 
 		// The run was terminated by the RUNTIME's own controlled-stop authority.
 		expect(m.status).toBe("aborted")
@@ -333,9 +338,9 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 		expect(m.controlledStopReason).not.toBeNull()
 		expect(m.controlledStopReason?.startsWith("twl_completion_hold_dead_end:")).toBe(true)
 
-		// The reason carries the CAUSAL VERIFICATION ITEM IDENTITY: the retained
-		// reason names the obligation that established the dead end, so the
-		// termination evidence identifies WHICH item could not be discharged.
+		// The reason carries the CAUSAL ITEM IDENTITY: the retained reason names
+		// the obligation that established the dead end, so the termination
+		// evidence identifies WHICH item could not be discharged.
 		expect(m.controlledStopReason).toContain(ITEM)
 
 		// And the loop was BOUNDED: the model was not re-invoked indefinitely.
@@ -383,7 +388,6 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 
 		// The dead end IS established.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(true)
 		expect(observation?.allOutstandingBlocked).toBe(true)
 
 		// The PRODUCTION composition, applied to a hook bag, does NOT stop the
@@ -407,10 +411,10 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 		expect(seen.at(-1)?.stop).not.toBe(true)
 	})
 
-	it("S3 — the REVOKED-OBSERVATION-AUTHORITY witness is preserved, and is DISTINCT from the compound-condition incident", async () => {
+	it("S3 — the INCUMBENT BLOCKED-CLASS witness is preserved, and is DISTINCT from the compound-condition incident", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-C1-SEAM-03"
-		const m = await driveRevokedAuthority(sessionId)
+		const m = await driveBlockedPrerequisite(sessionId)
 
 		// The termination happened through the runtime's controlled stop.
 		expect(m.status).toBe("aborted")
@@ -425,10 +429,10 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 		expect(m.rootDisposition).not.toBe("attested")
 		expect(m.rootDisposition).not.toBe("withdrawn")
 
-		// This witness's shape is a REVOCATION of the observation authority over
-		// a WELL-FORMED ATOMIC condition. The ORIGINAL compound-condition
-		// incident is a DIFFERENT shape — see S4.
-		expect(m.itemStates[ITEM]).not.toBe("verified")
+		// This witness's shape is an obligation waiting on a recorded EXTERNAL
+		// PREREQUISITE — the incumbent dead-end class. The ORIGINAL
+		// compound-condition incident is a DIFFERENT shape — see S4.
+		expect(m.itemStates[ITEM]).toBe("blocked")
 	})
 
 	it("S4 — the ORIGINAL compound-condition reproduction is ATTEMPTED through the EXISTING admission operations", async () => {
@@ -484,7 +488,7 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the production-seam 
 
 		// And no dead end is established by the refused proposal.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
+		expect(observation?.allOutstandingBlocked).toBe(false)
+		expect(observation?.blockedItemIds).toEqual([])
 	})
 })

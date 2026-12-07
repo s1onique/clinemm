@@ -1,32 +1,37 @@
 /**
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (C1) — THE CONSERVATION SUITE FOR
- * THE BOUNDED CORRECTION.
+ * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 — THE CONSERVATION SUITE AFTER THE
+ * TERMINAL WITHDRAWAL.
  *
- * THE CORRECTION UNDER TEST
- * -------------------------
- * `isUnadjudicableVerificationObligation` (session-host.ts) now requires a
- * PERSISTENT negative: the host must have observed the item's OWN condition
- * negatively at least `TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS` (2) times,
- * under DISTINCT receipt identities, before the completion-hold seam may treat
- * the model as unable to discharge the obligation.
+ * DISPOSITION OF THIS ACT
+ * -----------------------
+ * The review disposition is `HALT_VERIFICATION_RECOVERABILITY_UNPROVEN`. The
+ * delivered K3 witness proved that TWO ORDINARY NEGATIVE VERIFICATIONS of a
+ * MISSING, AUTHORIZED WORKSPACE ARTIFACT were enough to authorize a
+ * termination. That is RECOVERABLE work — the run can still produce the
+ * artifact — not an established permanent refusal. The fixed receipt-count
+ * threshold is NOT an authoritative recoverability discriminator, so the
+ * verification-specific dead-end classification introduced by W1 and C1 has
+ * been WITHDRAWN and the incumbent BLOCKED-ONLY production semantics restored.
  *
- * THE FIVE CONSERVATION WITNESSES (exactly the ones the review requires)
- * -----------------------------------------------------------------------
+ * WHAT THIS FILE NOW ESTABLISHES
+ * -------------------------------
+ * The incumbent semantics, exercised through the PRODUCTION observation and
+ * the PRODUCTION decision function:
+ *
  *   K1 — NEGATIVE VERIFICATION FOLLOWED BY ARTIFACT CREATION AND SUCCESSFUL
- *        VERIFICATION. A single negative observation is NOT a dead end, and
- *        the recovery action discharges the obligation.
- *   K2 — TEMPORARY UNAVAILABILITY FOLLOWED BY RECOVERY. A temporarily
- *        unadjudicable condition recovers when the world changes, and is never
- *        classified as a dead end on a single observation.
- *   K3 — ESTABLISHED PERMANENT REFUSAL TERMINATES WITHOUT SUCCESSFUL
- *        COMPLETION. A PERSISTENT negative still establishes the dead end and
- *        still terminates — and the run ends WITHOUT the obligation being
- *        completed, verified or attested.
+ *        VERIFICATION. The negative observation is NOT a dead end, and the
+ *        recovery action discharges the obligation. This is the finding that
+ *        motivated the withdrawal: the condition was dischargeable all along.
+ *   K2 — REPEATED NEGATIVE VERIFICATIONS REMAIN A NON-DEAD-END. The withdrawn
+ *        classifier counted receipts; the incumbent classifier does not, so
+ *        any number of ordinary negative observations still admits the run.
+ *   K3 — THE INCUMBENT BLOCKED CLASS STILL ESTABLISHES THE DEAD END. An
+ *        obligation waiting on a recorded external prerequisite establishes the
+ *        dead end immediately, with NO receipt and NO persistence requirement,
+ *        and the retained reason is byte-identical to the incumbent format.
  *   K4 — PENDING VERIFICATION REMAINS PROTECTED. While the host's verdict is
  *        still owed, the obligation is not a dead end.
- *   K5 — THE EXISTING BLOCKED CLASS REMAINS CONSERVED. An obligation waiting
- *        on a recorded external prerequisite still establishes the dead end
- *        immediately, with NO persistence requirement.
+ *   K5 — THE TERMINATION POLICY REMAINS DEFAULT OFF.
  *
  * The policy is DEFAULT OFF throughout: the suite asserts the CLASSIFICATION
  * (the production observation) and the production DECISION function, and does
@@ -135,10 +140,12 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		expect(afterFirst?.receipts.at(-1)?.verdict).toBe("unverified")
 		expect(afterFirst?.pendingRequestRevision).toBeNull()
 
-		// ONE negative observation is NOT a dead end.
+		// A NEGATIVE VERIFICATION IS NOT A DEAD END. The obligation is neither
+		// blocked nor otherwise undischargeable: the model can still produce
+		// the very artifact it promised.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
+		expect(observation?.allOutstandingBlocked).toBe(false)
+		expect(observation?.blockedItemIds).toEqual([])
 
 		// THE AUTHORIZED RECOVERY ACTION: the run produces the artifact.
 		writeFileSync(artifact, "EVIDENCE-V1\n")
@@ -151,12 +158,12 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 
 		// And with the obligation settled, no dead end remains.
 		const settled = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(settled?.allOutstandingUndischargeable).toBe(false)
+		expect(settled?.allOutstandingBlocked).toBe(false)
 	})
 
-	it("K2 — a TEMPORARY unavailability followed by RECOVERY", async () => {
+	it("K2 — REPEATED NEGATIVE verifications REMAIN a non-dead-end", async () => {
 		// The DECISION assertions below need the policy ENABLED; the policy is
-		// DEFAULT OFF in production and K6 proves that separately.
+		// DEFAULT OFF in production and K5 proves that separately.
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-C1-CONS-02"
 		const binding = await openLedger(sessionId)
@@ -172,18 +179,20 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		).toBe("committed")
 		expect((await binding.coordinator.selectItem(ITEM)).kind).toBe("committed")
 
-		// The FIRST verification is NEGATIVE.
+		// TWO ordinary negative observations of the SAME condition against an
+		// unchanged world. Under the WITHDRAWN classifier this shape was
+		// promoted to a dead end and terminated the run — the very behaviour
+		// the review disposition rejected, because the work was RECOVERABLE.
 		expect((await binding.coordinator.verifyItem(ITEM)).kind).toBe("committed")
-		expect(binding.coordinator.model().items.find((entry) => entry.itemId === ITEM)?.receipts.at(-1)?.verdict).toBe(
-			"unverified",
-		)
+		expect((await binding.coordinator.verifyItem(ITEM)).kind).toBe("committed")
+		const settled = binding.coordinator.model().items.find((entry) => entry.itemId === ITEM)
+		expect(settled?.receipts.filter((receipt) => receipt.verdict === "unverified").length).toBe(2)
 
-		// A TEMPORARY unavailability — one negative observation — is never a dead
-		// end, so the run is never terminated over it.
+		// Under the RESTORED incumbent semantics the receipt count is NOT a
+		// discriminator at all: the obligation is not blocked, so it is not a
+		// dead end, and the production DECISION admits the invocation.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
-		// And the production DECISION admits the invocation.
+		expect(observation?.allOutstandingBlocked).toBe(false)
 		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })
 		expect(decision.terminate).toBe(false)
 		expect(decision.reason).toBe("model_can_continue")
@@ -194,48 +203,39 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		expect(binding.coordinator.model().items.find((entry) => entry.itemId === ITEM)?.state).toBe("verified")
 	})
 
-
-
-	it("K3 — an ESTABLISHED PERMANENT refusal terminates WITHOUT a successful completion", async () => {
+	it("K3 — the INCUMBENT BLOCKED CLASS STILL ESTABLISHES THE DEAD END", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-C1-CONS-03"
 		const binding = await openLedger(sessionId)
-		const artifact = join(workspace, "k3.txt")
-		expect(existsSync(artifact)).toBe(false)
 
 		expect(
 			(
 				await binding.coordinator.proposeBreakdown("root", [
-					{ itemId: ITEM, title: "the obligation under test", verificationCondition: `exists:${artifact}` },
+					{ itemId: ITEM, title: "the obligation under test", verificationCondition: null },
 				])
 			).kind,
 		).toBe("committed")
-		expect((await binding.coordinator.selectItem(ITEM)).kind).toBe("committed")
+		expect((await binding.coordinator.block(ITEM, ["external-prerequisite"])).kind).toBe("committed")
 
-		// TWO distinct negative observations of the SAME condition, against an
-		// unchanged world — the PERSISTENT shape.
-		expect((await binding.coordinator.verifyItem(ITEM)).kind).toBe("committed")
-		expect((await binding.coordinator.verifyItem(ITEM)).kind).toBe("committed")
-		const settled = binding.coordinator.model().items.find((entry) => entry.itemId === ITEM)
-		expect(settled?.receipts.filter((receipt) => receipt.verdict === "unverified").length).toBe(2)
-
-		// The dead end IS established by the persistent negative.
+		// The blocked class establishes the dead end IMMEDIATELY — with NO
+		// receipt at all and NO persistence requirement.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.unadjudicableItemIds).toContain(ITEM)
-		expect(observation?.allOutstandingUndischargeable).toBe(true)
+		expect(observation?.allOutstandingBlocked).toBe(true)
+		expect(observation?.blockedItemIds).toContain(ITEM)
+		expect(observation?.blockedPrerequisites).toContain("external-prerequisite")
 
 		// The production DECISION terminates, and the reason RETAINS the causal
-		// verification item identity.
+		// item identity in the INCUMBENT byte-identical format.
 		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })
 		expect(decision.terminate).toBe(true)
-		expect(decision.reason.startsWith("twl_completion_hold_dead_end:")).toBe(true)
-		expect(decision.reason).toContain(ITEM)
+		expect(decision.reason).toBe(`twl_completion_hold_dead_end:${ITEM}:external-prerequisite`)
 
 		// AND THE TERMINATION IS WITHOUT A SUCCESSFUL COMPLETION: nothing was
 		// verified, attested, completed or withdrawn.
-		expect(settled?.state).not.toBe("verified")
-		expect(settled?.state).not.toBe("attested")
-		expect(settled?.state).not.toBe("withdrawn")
+		const blocked = binding.coordinator.model().items.find((entry) => entry.itemId === ITEM)
+		expect(blocked?.state).not.toBe("verified")
+		expect(blocked?.state).not.toBe("attested")
+		expect(blocked?.state).not.toBe("withdrawn")
 		expect(binding.coordinator.model().terminalReason).toBeNull()
 		const rootItem = binding.coordinator.model().items.find((entry) => entry.itemId === "root")
 		expect(rootItem?.state).not.toBe("verified")
@@ -264,43 +264,13 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		expect(pending?.pendingRequestRevision).not.toBeNull()
 
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
+		expect(observation?.allOutstandingBlocked).toBe(false)
 		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })
 		expect(decision.terminate).toBe(false)
 		expect(decision.reason).toBe("model_can_continue")
 	})
 
-	it("K5 — the EXISTING BLOCKED CLASS REMAINS CONSERVED", async () => {
-		// The DECISION assertion below needs the policy ENABLED.
-		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
-		const sessionId = "SESSION-TWL-VL-C1-CONS-05"
-		const binding = await openLedger(sessionId)
-
-		expect(
-			(
-				await binding.coordinator.proposeBreakdown("root", [
-					{ itemId: ITEM, title: "the obligation under test", verificationCondition: null },
-				])
-			).kind,
-		).toBe("committed")
-		expect((await binding.coordinator.block(ITEM, ["external-prerequisite"])).kind).toBe("committed")
-
-		// The blocked class establishes the dead end IMMEDIATELY — with NO
-		// persistence requirement and NO receipt at all.
-		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingBlocked).toBe(true)
-		expect(observation?.allOutstandingUndischargeable).toBe(true)
-		expect(observation?.blockedItemIds).toContain(ITEM)
-		expect(observation?.blockedPrerequisites).toContain("external-prerequisite")
-
-		// The reason is byte-identical to the incumbent format.
-		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })
-		expect(decision.terminate).toBe(true)
-		expect(decision.reason).toBe(`twl_completion_hold_dead_end:${ITEM}:external-prerequisite`)
-	})
-
-	it("K6 — the termination policy REMAINS DEFAULT OFF", async () => {
+	it("K5 — the termination policy REMAINS DEFAULT OFF", async () => {
 		// The switch is ABSENT — the incumbent configuration. The policy must
 		// stay DISABLED, so even an established dead end does not terminate.
 		delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
@@ -319,7 +289,7 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		// The dead end IS established — the classification is unaffected by the
 		// policy, which is the point: the policy governs the TERMINATION only.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(true)
+		expect(observation?.allOutstandingBlocked).toBe(true)
 
 		// But the termination is NOT taken: the policy is disabled.
 		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })

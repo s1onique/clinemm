@@ -1,50 +1,49 @@
 /**
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1) — THE VERIFICATION DEAD END.
+ * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 — THE VERIFICATION DEAD END, AFTER
+ * THE TERMINAL WITHDRAWAL.
  *
- * THE INCIDENT
- * ------------
+ * DISPOSITION OF THIS ACT
+ * -----------------------
+ * The review disposition is `HALT_VERIFICATION_RECOVERABILITY_UNPROVEN`. The
+ * delivered K3 witness proved that TWO ORDINARY NEGATIVE VERIFICATIONS of a
+ * MISSING, AUTHORIZED WORKSPACE ARTIFACT were enough to authorize a
+ * termination. That is RECOVERABLE work — the run can still produce the
+ * artifact — not an established permanent refusal, and the fixed receipt-count
+ * threshold is NOT an authoritative recoverability discriminator. The
+ * verification-specific dead-end classification introduced by W1 and C1 has
+ * therefore been WITHDRAWN and the incumbent BLOCKED-ONLY production semantics
+ * restored.
+ *
+ * THE INCIDENT (RETAINED AS A FINDING)
+ * ------------------------------------
  * `manual-incident-mxcvt9bj-1-mzv1vk`: the run re-prompted forever. The ledger
  * held completion, the root completion was CORRECTLY WITHHELD, and no model
  * invocation made progress — an unbounded autonomous inference loop.
  *
- * THE CAUSAL SHAPE (reproduced here at the REAL production seam)
- * --------------------------------------------------------------
- *   - a MANDATORY `host_verification` obligation whose condition cannot be
- *     adjudicated by the host;
- *   - the host answers `unavailable` (the kernel keeps the item
- *     `awaiting_verification` — Transition.elm `consumeVerification` maps
- *     `VerdictUnavailable -> AwaitingVerification`);
- *   - the model REPEATS the request, and the host refuses it again — the
- *     refusal is PERMANENT because nothing about the artifact or the authority
- *     changed;
- *   - the root completion is correctly withheld (the ledger still owes work);
- *   - no meaningful progress is made.
+ * THE ORIGINAL INCIDENT REPRODUCTION IS **NOT_REPRODUCED**: the incident's
+ * own shape is a COMPOUND-SHAPED machine condition (`exists:A|exists:B`),
+ * which the incumbent admission grammar REFUSES as malformed reserved syntax
+ * (`malformed_machine_verification_condition`). The refused-admission finding
+ * is preserved executably in
+ * `task-work-ledger.verification-liveness01.correction01.seam.test.ts` (S4) —
+ * admission is NOT bypassed and no synthetic state is written to force the
+ * incident. The verification recoverability discrimination is
+ * **CAPTURE_INSUFFICIENT**: the committed receipt carries no cause, so no
+ * authoritative discriminator between "not yet produced" and "permanently
+ * refused" exists on the verification path.
  *
- * THE DEFECT
- * ----------
- * The incumbent completion-hold dead end
- * (`completion-hold-dead-end.ts` → `decideCompletionHoldDeadEnd`) is
- * established ONLY when EVERY effective outstanding obligation is `blocked` —
- * an obligation waiting on a recorded EXTERNAL prerequisite that the model
- * cannot discharge.
- *
- * A `host_verification` obligation whose condition the host CANNOT adjudicate
- * is a DIFFERENT kind of un-dischargeable obligation: the model has no
- * operation that can discharge it (the model's tool surface has no
- * "adjudicate a condition" operation; `attest_completion` is refused for a
- * host-verification requirement — `HostVerificationRequired`), and no external
- * authority is waiting on a recorded prerequisite. So it is NEITHER actionable
- * NOR blocked — and the incumbent predicate answers `model_can_continue`,
- * admitting the invocation forever.
- *
- * WHAT THIS FILE PROVES
- * ---------------------
- *   W1.1 (RED) — with the incumbent policy ENABLED, an unchanged permanent
- *          verification refusal does NOT stop the re-prompt loop: the run keeps
- *          invoking the model, and the completion-hold dead end is never
- *          established.
- *   W1.2 (RED) — the same state under the INCUMBENT CONFIGURATION (the policy
- *          absent → DEFAULT OFF) is likewise never recognised.
+ * WHAT THIS FILE NOW PROVES (against the RESTORED incumbent semantics)
+ * --------------------------------------------------------------------
+ *   W1.1 — a NEGATIVE VERIFICATION is NOT a dead end, so the run is never
+ *          terminated over it, with the policy ENABLED;
+ *   W1.2 — the INCUMBENT CONFIGURATION (the policy absent → DEFAULT OFF) is
+ *          preserved;
+ *   W1.3 — the outstanding obligations are preserved when no termination is
+ *          taken;
+ *   W1.4 — a VALID, ADJUDICABLE verification remains unaffected;
+ *   W1.5 — a PENDING host verdict is NOT a dead end;
+ *   W1.6 — an ACTIONABLE obligation remains unaffected;
+ *   W1.7 — the INCUMBENT blocked class still establishes the dead end.
  *
  * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM. The model transport is the
  * only substituted boundary; the runtime, the TWL coordinator, the compiled Elm
@@ -196,8 +195,15 @@ async function drive(sessionId: string): Promise<Measurement> {
 	// the already-committed obligation becomes permanently un-adjudicable.
 	const evidenceDir = join(root, "evidence")
 	mkdirSync(evidenceDir, { recursive: true })
-	const artifact = join(evidenceDir, "v1.txt")
-	writeFileSync(artifact, "EVIDENCE-V1\n")
+	// The artifact is INSIDE the authorized workspace scope, but it is NOT
+	// YET PRODUCED. The condition is therefore ADMITTED (the directory that
+	// WOULD contain it is inside the authority), the host can OBSERVE it, and
+	// the host answers NEGATIVELY — an ordinary "not written yet" moment.
+	//
+	// Under the RESTORED incumbent semantics this obligation is NEVER a dead
+	// end: it is neither blocked nor otherwise undischargeable, so the run
+	// keeps making progress instead of being terminated. This is exactly the
+	// shape the delivered K3 witness showed to be RECOVERABLE work.
 	grant = [evidenceDir]
 
 	const binding = await openTaskWorkLedgerBinding({
@@ -250,16 +256,11 @@ async function drive(sessionId: string): Promise<Measurement> {
 				operation: "propose_breakdown",
 				parentItemId: "root",
 				expectedRevision: phase.mirrorRevision,
-				items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: `exists:${artifact}` }],
+				items: [{ itemId: ITEM, title: "the obligation under test", verificationCondition: "exists:v1.txt" }],
 			}))
 		}
 		if (!phase.selected) {
 			phase.selected = true
-			// The obligation is now COMMITTED. The observation authority is
-			// revoked, so from here on the host CANNOT adjudicate the committed
-			// condition — every verification attempt is refused again, with the
-			// SAME verdict, forever.
-			grant = []
 			return toolCall(`select-${index}`, "task_work_ledger", () => ({
 				operation: "select",
 				itemId: ITEM,
@@ -267,9 +268,10 @@ async function drive(sessionId: string): Promise<Measurement> {
 			}))
 		}
 		if (phase.verificationRequests < 3) {
-			// The model REPEATS the verification request. The host refuses it
-			// again every time — the refusal is PERMANENT because nothing about
-			// the condition or the authority changed.
+			// The model REPEATS the verification request. Under the RESTORED
+			// incumbent semantics a negative verification is NOT a dead end:
+			// the obligation is neither blocked nor otherwise undischargeable,
+			// so the run keeps making progress.
 			phase.verificationRequests += 1
 			return toolCall(`verify-${index}`, "task_work_ledger", () => ({
 				operation: "request_verification",
@@ -345,7 +347,7 @@ async function drive(sessionId: string): Promise<Measurement> {
 }
 
 describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dead end", () => {
-	it("W1.1 GREEN — an unchanged permanent verification refusal CANNOT sustain indefinite inference (policy ENABLED)", async () => {
+	it("W1.1 GREEN — a negative verification is NOT a dead end, so the run is never terminated over it", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-01"
 		const m = await drive(sessionId)
@@ -360,18 +362,16 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 
 		// The obligation is in the state the host refusal leaves it in:
 		// `in_progress` — outstanding, with a NEGATIVE receipt and NO pending
-		// request. It is not `blocked` (no external prerequisite is recorded),
-		// so the INCUMBENT dead-end condition alone cannot recognise it.
+		// request. It is NOT `blocked` (no external prerequisite is recorded),
+		// so the RESTORED INCUMBENT dead-end condition cannot recognise it.
 		expect(m.itemStates[ITEM]).toBe("in_progress")
 
-		// THE GREEN: the loop is STOPPED through the runtime's own controlled
-		// stop authority — not the fixture ceiling, not an unexpected error.
-		expect(m.terminationAuthority).toBe("runtime_authority")
+		// THE RESTORED SEMANTICS: the dead end is NOT established, so the
+		// termination is NOT taken. The run continues to the fixture ceiling —
+		// not an unexpected error, and NOT a controlled stop.
+		expect(m.terminationAuthority).toBe("fixture_ceiling")
 		expect(m.unexpectedError).toBeNull()
-		expect(m.runtimeStatus).toBe("aborted")
-
-		// And the loop was BOUNDED: the model was not re-invoked indefinitely.
-		expect(m.modelInvocations).toBeLessThan(MAX_MODEL_INVOCATIONS)
+		expect(m.modelInvocations).toBeGreaterThanOrEqual(MAX_MODEL_INVOCATIONS)
 	})
 
 	it("W1.2 — the INCUMBENT CONFIGURATION (policy absent → DEFAULT OFF) is preserved", async () => {
@@ -391,15 +391,17 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 		expect(m.modelInvocations).toBeGreaterThanOrEqual(MAX_MODEL_INVOCATIONS)
 	})
 
-	it("W1.3 GREEN — an UNSUCCESSFUL termination preserves the outstanding obligations", async () => {
+	it("W1.3 GREEN — the outstanding obligations are preserved when no termination is taken", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 		const sessionId = "SESSION-TWL-VL-03"
 		const m = await drive(sessionId)
 
-		expect(m.terminationAuthority).toBe("runtime_authority")
+		// NO TERMINATION IS TAKEN: the verification obligation is not a dead
+		// end under the RESTORED incumbent semantics.
+		expect(m.terminationAuthority).toBe("fixture_ceiling")
 
-		// CONSERVATION: the un-adjudicable obligation is STILL outstanding and
-		// STILL mandatory. Nothing was verified, attested or withdrawn, and no
+		// CONSERVATION: the obligation is STILL outstanding and STILL
+		// mandatory. Nothing was verified, attested or withdrawn, and no
 		// terminal disposition was invented.
 		expect(m.outstandingItemIds).toContain(ITEM)
 		expect(m.attestedItemIds).not.toContain(ITEM)
@@ -448,7 +450,7 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 		// The observation reports NOTHING outstanding, so no dead end exists.
 		const { observeTaskWorkLedgerCompletionHoldDeadEnd } = await import("../task-work-ledger/session-host")
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
+		expect(observation?.allOutstandingBlocked).toBe(false)
 	})
 
 	it("W1.5 GREEN — a PENDING host verdict (the host's answer is still owed) is NOT a dead end", async () => {
@@ -480,8 +482,8 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 
 		const { observeTaskWorkLedgerCompletionHoldDeadEnd } = await import("../task-work-ledger/session-host")
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
+		expect(observation?.allOutstandingBlocked).toBe(false)
+		expect(observation?.blockedItemIds).toEqual([])
 	})
 
 	it("W1.6 GREEN — an ACTIONABLE obligation remains unaffected", async () => {
@@ -512,8 +514,8 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 
 		const { observeTaskWorkLedgerCompletionHoldDeadEnd } = await import("../task-work-ledger/session-host")
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		expect(observation?.allOutstandingUndischargeable).toBe(false)
-		expect(observation?.unadjudicableItemIds).not.toContain(ITEM)
+		expect(observation?.allOutstandingBlocked).toBe(false)
+		expect(observation?.blockedItemIds).toEqual([])
 	})
 
 	it("W1.7 GREEN — the INCUMBENT blocked class still establishes the dead end", async () => {
@@ -545,7 +547,6 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / W1 — the verification dea
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
 		// The INCUMBENT class is preserved: allOutstandingBlocked is unchanged.
 		expect(observation?.allOutstandingBlocked).toBe(true)
-		expect(observation?.allOutstandingUndischargeable).toBe(true)
 		expect(observation?.blockedItemIds).toContain(ITEM)
 	})
 })

@@ -139,18 +139,8 @@ export interface TWLCompletionHoldDeadEndInput {
 	readonly deadEnd: {
 		readonly outstanding: boolean
 		readonly allOutstandingBlocked: boolean
-		/**
-		 * Whether EVERY outstanding obligation is un-dischargeable BY THE MODEL.
-		 *
-		 * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1). This is the incumbent
-		 * dead-end condition EXTENDED to the second class of un-dischargeable
-		 * obligation: a host-verification obligation whose condition the HOST
-		 * cannot adjudicate.
-		 */
-		readonly allOutstandingUndischargeable: boolean
 		readonly blockedItemIds: readonly string[]
 		readonly blockedPrerequisites: readonly string[]
-		readonly unadjudicableItemIds: readonly string[]
 	} | null
 }
 
@@ -169,26 +159,10 @@ export type TWLCompletionHoldDeadEndDecision =
  *   2. the ledger really HOLDS completion;
  *   3. the dead-end observation is KNOWN (an unknown state admits);
  *   4. the ledger still OWES work;
- *   5. EVERY outstanding obligation is UN-DISCHARGEABLE BY THE MODEL — none of
- *      them is something the model could still discharge.
+ *   5. EVERY outstanding obligation is BLOCKED — none of them is something the
+ *      model could still discharge.
  *
  * Everything else admits, so an ordinary working session is never terminated.
- *
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1) — THE SECOND CLASS
- * ---------------------------------------------------------------
- * Condition 5 USED TO MEAN "every outstanding obligation is BLOCKED". That is
- * only ONE class of un-dischargeable obligation. The other class is a
- * host-verification obligation whose condition the HOST cannot adjudicate: the
- * model has no operation that can discharge it either (an attestation is
- * refused for a host-verification requirement — `HostVerificationRequired`),
- * so re-prompting it was a LOOP (the live incident
- * `manual-incident-mxcvt9bj-1-mzv1vk`).
- *
- * The two classes are now admitted TOGETHER, under the ONE property that
- * matters: the model cannot discharge the obligation. The INCUMBENT blocked
- * class is UNCHANGED — `allOutstandingBlocked` still means exactly what it
- * meant — and the new class is admitted only from the host's own settled
- * negative receipts.
  */
 export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput): TWLCompletionHoldDeadEndDecision {
 	if (!resolveCompletionHoldDeadEndPolicy().enabled) return { terminate: false, reason: "policy_disabled" }
@@ -196,29 +170,10 @@ export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput
 	const deadEnd = input.deadEnd
 	if (deadEnd === null) return { terminate: false, reason: "state_unknown" }
 	if (!deadEnd.outstanding) return { terminate: false, reason: "nothing_outstanding" }
-	if (!deadEnd.allOutstandingUndischargeable) return { terminate: false, reason: "model_can_continue" }
-	// ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01-CORRECTION-01 (W1) — THE
-	// CAUSAL ITEM IDENTITY IS RETAINED IN THE TERMINATION EVIDENCE.
-	//
-	// The incumbent reason format names the BLOCKED obligations that
-	// established the dead end and the prerequisites they wait on. When the
-	// dead end is established by the SECOND class — an obligation whose
-	// condition the host cannot adjudicate — there are no blocked items and no
-	// prerequisites, so the incumbent format produced an EMPTY reason
-	// (`twl_completion_hold_dead_end::`). That reason named no CAUSE: it did
-	// not identify WHICH obligation could not be discharged.
-	//
-	// The reason now names the un-adjudicable obligations too, in the SAME
-	// two-field format and under the SAME prefix. The INCUMBENT blocked class
-	// is UNCHANGED: for a purely blocked dead end the reason is byte-identical
-	// to what it always was.
-	const causalItemIds =
-		deadEnd.blockedItemIds.length > 0
-			? deadEnd.blockedItemIds
-			: [...new Set([...deadEnd.blockedItemIds, ...deadEnd.unadjudicableItemIds])]
+	if (!deadEnd.allOutstandingBlocked) return { terminate: false, reason: "model_can_continue" }
 	return {
 		terminate: true,
-		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${causalItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
+		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${deadEnd.blockedItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
 	}
 }
 

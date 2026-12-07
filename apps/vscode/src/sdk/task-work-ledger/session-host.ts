@@ -1816,168 +1816,12 @@ export interface TWLCompletionHoldDeadEndObservation {
 	readonly outstanding: boolean
 	/** Whether EVERY outstanding obligation is blocked. */
 	readonly allOutstandingBlocked: boolean
-	/**
-	 * Whether EVERY outstanding obligation is UN-DISCHARGEABLE BY THE MODEL.
-	 *
-	 * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1): this is the incumbent
-	 * dead-end condition EXTENDED to the second class of un-dischargeable
-	 * obligation — one whose condition the HOST cannot adjudicate.
-	 *
-	 * It is `true` when every effective outstanding obligation is EITHER
-	 * `blocked` (waiting on a recorded external prerequisite) OR
-	 * `un-adjudicable` (a host-verification obligation the host cannot decide).
-	 * Both classes share the one property that matters: the MODEL has no
-	 * operation that can discharge them, so re-prompting is a loop.
-	 */
-	readonly allOutstandingUndischargeable: boolean
 	/** The identities of the outstanding obligations, for the retained reason. */
 	readonly outstandingItemIds: readonly string[]
 	/** The identities of the outstanding BLOCKED obligations. */
 	readonly blockedItemIds: readonly string[]
 	/** The recorded prerequisites that block them, for the retained reason. */
 	readonly blockedPrerequisites: readonly string[]
-	/**
-	 * The identities of the outstanding obligations whose condition the HOST
-	 * cannot adjudicate.
-	 *
-	 * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1). These are reported
-	 * separately from the blocked ones so the retained reason names WHICH
-	 * class of un-dischargeable obligation established the dead end.
-	 */
-	readonly unadjudicableItemIds: readonly string[]
-}
-
-/**
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1) — IS THIS ITEM UN-ADJUDICABLE?
- *
- * An item is UN-ADJUDICABLE when:
- *
- *   1. it is a HOST-VERIFICATION obligation (`assuranceRequirement`), so no
- *      attestation can ever discharge it (the kernel refuses
- *      `HostVerificationRequired`); AND
- *   2. it carries a NEGATIVE host verdict — the host actually observed the
- *      condition and answered `unverified` (the artifact is missing or lacks a
- *      marker) or `unavailable` (the host has no authority to observe it);
- *      AND
- *   3. it carries NO pending verification request, so the host has finished
- *      answering and the answer stands; AND
- *   4. the negative answer is PERSISTENT — the host has observed this item's
- *      OWN condition negatively REPEATEDLY, so no single unresolved attempt
- *      can be mistaken for an undischargeable obligation.
- *
- * THE THIRD CONDITION IS LOAD-BEARING. A PENDING request means the host's
- * verdict is still owed — the run must WAIT for it, not terminate.
- *
- * ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01-CORRECTION-01 (W1) — THE FOURTH
- * CONDITION IS THE BOUNDED REPAIR, AND IT IS THE ONE THAT WAS MISSING.
- * ---------------------------------------------------------------------
- * A SINGLE settled negative verdict does NOT establish an undischargeable
- * obligation, and the reason is specific rather than rhetorical:
- *
- *   - `unverified` means the host OBSERVED the condition and it did NOT hold.
- *     The artifact is missing, or lacks a marker. That is a statement about
- *     the WORLD, and the world can change: the run can produce the artifact
- *     and the very next verification succeeds. The host's own machinery says
- *     so — the Elm kernel maps `VerdictUnverified` to `InProgress` and CLEARS
- *     the pending request precisely so the obligation can be RETRIED.
- *   - `unavailable` means the host holds NO authority to decide the condition
- *     at all. Here the failure is not about the world.
- *
- * The earlier predicate treated those two verdicts as interchangeable, so a
- * perfectly ordinary "the file is not written yet" moment was classified as a
- * dead end: the completion-hold seam was authorised to terminate further
- * inference for an obligation the model could discharge by producing the very
- * artifact it had promised. That is the misclassification this correction
- * removes.
- *
- * THE PERSISTENCE DISCRIMINATOR. The only question that separates "one
- * attempt has not succeeded yet" from "this cannot be discharged" is whether
- * the host has observed the SAME condition negatively AGAIN, with no
- * intervening success. That is what the host's own receipt history records:
- * the receipts carry the condition identity they answered, so the host can
- * count the DISTINCT negative observations of this item's own condition.
- *
- * This is deliberately CONSERVATIVE:
- *
- *   - it uses ONLY committed state (the receipts the kernel committed), so it
- *     invents no authority, fabricates no verdict and consults no new store;
- *   - it does NOT require the negative observations to be consecutive — a
- *     successful verification would have settled the item, so it cannot appear
- *     between two negatives for an item that is still outstanding;
- *   - it counts only receipts for the item's OWN condition (the kernel refuses
- *     `VerificationConditionMismatch`, so a receipt about a different
- *     condition says nothing about this one);
- *   - it counts only DISTINCT receipt identities, so a replayed receipt
- *     (the kernel refuses `DuplicateReceipt`) cannot manufacture persistence.
- *
- * WHAT THIS DOES NOT DO
- * ---------------------
- *   - it does NOT verify, attest, complete or withdraw anything;
- *   - it does NOT fabricate a verdict or weaken verification assurance: the
- *     obligation stays outstanding, unverified and mandatory;
- *   - it does NOT claim the work is done — it only establishes that the MODEL
- *     cannot discharge it;
- *   - it does NOT decide that the condition is permanently unsatisfiable: a
- *     later change to the artifact or the authority makes the condition
- *     adjudicable again, and the next observation says so;
- *   - it does NOT touch the INCUMBENT blocked class: an obligation waiting on
- *     a recorded external prerequisite remains undischargeable exactly as
- *     before, with no persistence requirement.
- */
-/**
- * The number of DISTINCT negative host observations of one condition that
- * establish that the failure is PERSISTENT rather than merely unresolved.
- *
- * Two observations are required because ONE observation cannot distinguish
- * "not tried yet" from "cannot be done": the very first attempt against a
- * not-yet-produced artifact is the ordinary, expected, RECOVERABLE shape.
- */
-const TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS = 2
-
-/**
- * Is this item's OWN condition persistently un-adjudicable?
- *
- * Returns `true` only when the host has observed this item's own condition
- * negatively at least `TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS` times,
- * under DISTINCT receipt identities, with no pending request outstanding.
- */
-function isPersistentlyUnadjudicableCondition(item: TWLWorkItemJson): boolean {
-	const receipts = item.receipts ?? []
-	if (receipts.length === 0) return false
-	// Only receipts for the item's OWN condition count. The kernel refuses
-	// `VerificationConditionMismatch`, so a receipt about a DIFFERENT
-	// condition says nothing about this one.
-	const own = receipts.filter((receipt) => receipt.conditionId === item.conditionId)
-	if (own.length === 0) return false
-	// DISTINCT receipt identities only: the kernel refuses a replayed receipt
-	// (`DuplicateReceipt`), so a replay must not manufacture persistence.
-	const distinctNegativeIdentities = new Set<string>()
-	for (const receipt of own) {
-		if (receipt.verdict === "verified") continue
-		if (receipt.verdict !== "unverified" && receipt.verdict !== "unavailable") continue
-		distinctNegativeIdentities.add(receipt.receiptId)
-	}
-	return distinctNegativeIdentities.size >= TWL_UNADJUDICABLE_PERSISTENCE_OBSERVATIONS
-}
-
-function isUnadjudicableVerificationObligation(item: TWLWorkItemJson): boolean {
-	if (item.assuranceRequirement !== "host_verification") return false
-	if (item.pendingRequestRevision !== null) return false
-	const receipts = item.receipts ?? []
-	if (receipts.length === 0) return false
-	// The LAST receipt for the item's OWN condition is the host's current
-	// answer. A receipt about a DIFFERENT condition says nothing about this
-	// one (the kernel refuses `VerificationConditionMismatch`).
-	const own = receipts.filter((receipt) => receipt.conditionId === item.conditionId)
-	if (own.length === 0) return false
-	const latest = own[own.length - 1]
-	if (latest.verdict === "verified") return false
-	if (latest.verdict !== "unverified" && latest.verdict !== "unavailable") return false
-	// A settled negative verdict is NOT YET an undischargeable obligation. The
-	// failure must be PERSISTENT — the host must have observed this condition
-	// negatively again against an unchanged world — before the completion-hold
-	// seam may treat the model as unable to discharge it.
-	return isPersistentlyUnadjudicableCondition(item)
 }
 
 /**
@@ -2052,33 +1896,12 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 	const allOutstandingBlocked = effective.length > 0 && effective.every((item) => item.state === "blocked")
 	const blockedPrerequisites = [...new Set(blocked.flatMap((item) => item.blockers))].sort()
 
-	// ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 (W1) — THE SECOND CLASS OF
-	// UN-DISCHARGEABLE OBLIGATION.
-	//
-	// The incumbent dead end answered `model_can_continue` whenever an
-	// outstanding obligation was neither blocked nor disposed. That was right
-	// for an ACTIONABLE obligation — the model could still discharge it — but
-	// it was wrong for a host-verification obligation whose condition the host
-	// CANNOT adjudicate: no model operation can discharge it, so the re-prompt
-	// was a LOOP (the live incident
-	// `manual-incident-mxcvt9bj-1-mzv1vk`).
-	//
-	// The two classes are distinguished by the SAME property the incumbent
-	// used — "the model has no operation that can discharge this" — and the
-	// un-adjudicable class is established ONLY from COMMITTED receipts: the
-	// host actually answered, and the answer was negative.
-	const unadjudicable = effective.filter((item) => isUnadjudicableVerificationObligation(item))
-	const allOutstandingUndischargeable =
-		effective.length > 0 && effective.every((item) => item.state === "blocked" || isUnadjudicableVerificationObligation(item))
-
 	return {
 		outstanding: outstanding.length > 0,
 		allOutstandingBlocked,
-		allOutstandingUndischargeable,
 		outstandingItemIds: effective.map((item) => item.itemId),
 		blockedItemIds: effective.filter((item) => item.state === "blocked").map((item) => item.itemId),
 		blockedPrerequisites,
-		unadjudicableItemIds: unadjudicable.map((item) => item.itemId),
 	}
 }
 
