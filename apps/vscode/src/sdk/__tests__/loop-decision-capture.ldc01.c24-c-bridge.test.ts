@@ -516,8 +516,22 @@ describe("LDC-01 W3-2 — terminal or unknown target", () => {
 		// branch C3 (`terminal_target`). See the describe block above.
 		expect(outcome.decisions.every((d) => d.observationReason === "unknown_or_stale_target")).toBe(true)
 		expect(outcome.decisions.every((d) => d.observationEligible === false)).toBe(true)
-		// The privacy-safe job id is carried on the refusal record.
-		expect(outcome.decisions.every((d) => typeof d.observationJobId === "string")).toBe(true)
+		//
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+		//
+		// THE RAW JOB ID IS NOT CARRIED ON AN UNRECOGNIZED IDENTITY.
+		//
+		// This target is NOT in the authoritative active map, so the host
+		// never recognized it: the value is model-supplied text, not a host
+		// identifier the host minted. Exporting it verbatim would present
+		// arbitrary model content as a trusted opaque host identifier, so it
+		// is OMITTED. The refusal reason already records that the target was
+		// not recognized.
+		//
+		// (The predecessor asserted the opposite — that the id IS carried on
+		// the refusal record. That assertion is exactly the defect C3
+		// corrects, so it is corrected here rather than preserved.)
+		expect(outcome.decisions.every((d) => d.observationJobId === undefined)).toBe(true)
 	})
 })
 
@@ -736,6 +750,15 @@ describe("LDC-01 W3-8 — privacy and bounded retention", () => {
 			"observationOperationClass",
 			"observationRequestMode",
 			"observationJobState",
+			//
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4):
+			// the INVOCATION IDENTITY of the adjudicated call. It is the
+			// runtime's own opaque tool-call identity (bounded, no
+			// free-form text), so it is privacy-safe in exactly the way the
+			// other identifiers here are. It is added so the exported
+			// decision can be connected to the responsible invocation
+			// rather than to a chronology.
+			"toolCallId",
 		])
 		const FORBIDDEN_SUBSTRINGS = ["sleep", "stdout", "stderr", "echo", "/bin/sh", "password", "token", "apiKey"]
 
@@ -758,5 +781,147 @@ describe("LDC-01 W3-8 — privacy and bounded retention", () => {
 			// The reason is a closed-vocabulary token, never prose.
 			expect(decision.observationReason).toBe("authorized_bounded_observation")
 		}
+	})
+})
+
+/**
+ * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+ *
+ * W1 — REQUEST MODE FIDELITY THROUGH THE MANAGER'S DECISION RESULT.
+ *
+ * The request mode is derived by the HOST from the SHAPE of the observation
+ * arguments (never from their values). The predecessor DECLARED the field on
+ * the manager's decision result but never set it, so the mode was silently
+ * dropped on every path that consulted the authority: a captured decision
+ * could not tell a plain status read from a bounded wait.
+ *
+ * These witnesses exercise the REAL production predicate against the REAL
+ * `CommandJobManager`, and assert that the mode survives the manager's
+ * decision result unchanged.
+ */
+describe("LDC-01 CORRECTION01-C3-1 — request mode survives the manager's decision result", () => {
+	it("preserves single_read for a plain status observation", async () => {
+		const outcome = await runDecisionWitness({
+			toolName: OBSERVATION_TOOL,
+			input: (jobId) => ({ jobId }),
+			callCount: 2,
+			captureEnabled: true,
+		})
+		expect(outcome.decisions.length).toBeGreaterThan(0)
+		expect(outcome.decisions.every((d) => d.observationRequestMode === "single_read")).toBe(true)
+	})
+
+	it("preserves single_wait for a bounded wait observation", async () => {
+		const outcome = await runDecisionWitness({
+			toolName: OBSERVATION_TOOL,
+			input: (jobId) => ({ jobId, waitMs: 50 }),
+			callCount: 2,
+			captureEnabled: true,
+		})
+		expect(outcome.decisions.length).toBeGreaterThan(0)
+		expect(outcome.decisions.every((d) => d.observationRequestMode === "single_wait")).toBe(true)
+	})
+
+	it("preserves all_outstanding for the batch observation shape", async () => {
+		const outcome = await runDecisionWitness({
+			toolName: OBSERVATION_TOOL,
+			input: () => ({ allOutstanding: true }),
+			callCount: 2,
+			captureEnabled: true,
+		})
+		expect(outcome.decisions.length).toBeGreaterThan(0)
+		expect(outcome.decisions.every((d) => d.observationRequestMode === "all_outstanding")).toBe(true)
+	})
+
+	it("preserves the mode on a REFUSED decision, not only on an authorized one", async () => {
+		// A refused observation still reports WHICH MODE was asked for: the
+		// mode is derived from the argument shape BEFORE the authority is
+		// consulted, so a refusal must not lose it.
+		const outcome = await runDecisionWitness({
+			toolName: OBSERVATION_TOOL,
+			input: (jobId) => ({ jobId, waitMs: 50 }),
+			callCount: 2,
+			captureEnabled: true,
+			withoutJob: true,
+		})
+		expect(outcome.decisions.length).toBeGreaterThan(0)
+		expect(outcome.decisions.every((d) => d.observationEligible === false)).toBe(true)
+		expect(outcome.decisions.every((d) => d.observationRequestMode === "single_wait")).toBe(true)
+	})
+})
+
+/**
+ * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+ *
+ * W2 — AN UNRECOGNIZED IDENTITY IS NOT EXPORTED AS A HOST IDENTIFIER.
+ *
+ * `jobId` on the observation call is MODEL-SUPPLIED text. When no job
+ * matches it, the host has NOT recognized it, and echoing it verbatim into
+ * the captured decision would present arbitrary model content as a trusted
+ * opaque host identifier.
+ *
+ * These witnesses exercise the REAL production predicate against the REAL
+ * `CommandJobManager` with adversarial identifier VALUES — a very short one
+ * and a very long one — and assert that the raw value never reaches the
+ * captured record, while the refusal reason still reports that the target
+ * was not recognized.
+ */
+describe("LDC-01 CORRECTION01-C3-2 — unrecognized identities are not exported", () => {
+	const ADVERSARIAL_JOB_IDS = [
+		// A very short value: the minimum that still passes the production
+		// input-validation authority's non-empty job id requirement.
+		"x",
+		// A very long value: unbounded model content that must never be
+		// carried into the captured record.
+		`cmd_${"A".repeat(4096)}`,
+	]
+
+	for (const adversarialJobId of ADVERSARIAL_JOB_IDS) {
+		it(`omits the raw unrecognized job id (length ${adversarialJobId.length}) from the captured decision`, async () => {
+			const outcome = await runDecisionWitness({
+				toolName: OBSERVATION_TOOL,
+				input: (jobId) => ({ jobId }),
+				callCount: 2,
+				captureEnabled: true,
+				withoutJob: true,
+				unknownJobId: adversarialJobId,
+			})
+			expect(outcome.decisions.length).toBeGreaterThan(0)
+
+			// The refusal is reported, and it reports NON-RECOGNITION.
+			expect(outcome.decisions.every((d) => d.observationReason === "unknown_or_stale_target")).toBe(true)
+			expect(outcome.decisions.every((d) => d.observationEligible === false)).toBe(true)
+
+			// The RAW model-supplied value is NOT exported as a host
+			// identifier: the field is absent entirely.
+			for (const decision of outcome.decisions) {
+				expect(decision.observationJobId).toBeUndefined()
+			}
+
+			// No captured string carries the adversarial value in any form.
+			for (const decision of outcome.decisions) {
+				for (const value of Object.values(decision)) {
+					if (typeof value !== "string") {
+						continue
+					}
+					expect(value).not.toContain(adversarialJobId)
+					expect(value.length).toBeLessThanOrEqual(64)
+				}
+			}
+		})
+	}
+
+	it("still exports a RECOGNIZED job id, because that one IS a host identifier", async () => {
+		const outcome = await runDecisionWitness({
+			toolName: OBSERVATION_TOOL,
+			input: (jobId) => ({ jobId }),
+			callCount: 2,
+			captureEnabled: true,
+		})
+		expect(outcome.decisions.length).toBeGreaterThan(0)
+		// The job was minted by the REAL manager, so it is a real host
+		// identifier and it is reported.
+		expect(outcome.decisions.every((d) => typeof d.observationJobId === "string")).toBe(true)
+		expect(outcome.decisions.every((d) => d.observationJobId === outcome.jobId)).toBe(true)
 	})
 })

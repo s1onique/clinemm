@@ -105,6 +105,18 @@ export default defineConfig({
 			// transport is scripted. Requires the same deep-relative alias,
 			// so it runs under this bridge config.
 			"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01
+			// (C4): the RECORDER/EXPORT witness. Drives the INCUMBENT
+			// model-behavior-trace recorder (the real
+			// `recordModelBehaviorTrace` producer and the real
+			// `loop_verdict` event kind) and asserts that the INCUMBENT
+			// incident-export acquisition boundary
+			// (`collectEvidenceInventory` -> the `model_behavior_trace`
+			// member `evidence-model-behavior-trace.jsonl`) actually
+			// exports the refusal classification and the invocation
+			// identity. No new recorder, protocol, persistence mechanism
+			// or operator switch is introduced.
+			"src/sdk/__tests__/loop-decision-export-witness.ldc01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the W5
 			// connected authoritative-wait witness. Drives the REAL
 			// `AgentRuntime` + REAL `SessionRuntime` + REAL

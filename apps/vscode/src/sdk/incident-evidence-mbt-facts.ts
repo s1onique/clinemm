@@ -65,6 +65,20 @@ const PRODUCER_UNAVAILABLE = UNAVAILABLE_FROM_TRACE
  * UNAVAILABLE marker; the value keeps its own type.
  */
 export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE LOOP-ADJUDICATION ELIGIBILITY BOOLEAN.
+	//
+	// Whether the adjudicated call was treated as an authorized bounded
+	// observation. It is the BOOLEAN half of the decision, and it is what
+	// separates an authorized observation (which is NOT counted by the loop
+	// detector) from a refusal (which IS counted).
+	//
+	// It is a boolean FACT, so it is carried on the boolean/numeric
+	// allowlist rather than as a string: the exported record keeps its own
+	// type instead of being coerced to a string.
+	"observationEligible",
 	// tool / request shape
 	"toolCount",
 	"toolCallCount",
@@ -282,6 +296,61 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// This is the ABORT OCCURRENCE fact, kept distinct from the origin and
 	// from the cause.
 	status: new Set<string>(["completed", "aborted", "failed"]),
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE LOOP-ADJUDICATION DECISION VOCABULARY.
+	//
+	// This is the AUTHORITATIVE REFUSAL CLASSIFICATION of a loop
+	// adjudication: the closed set of source-derived reasons the host
+	// predicate can report. It is what distinguishes "the agent polled a
+	// job that does not exist" from "the agent polled a job owned by
+	// another session" from "the agent waited on a job whose deadline
+	// passed" — the facts the next live incident needs.
+	//
+	// The set is CLOSED and mirrors `LoopObservationDecisionReason` (the
+	// SDK's canonical definition): a value outside it is dropped, never
+	// coerced. `refusal_reason_unavailable` is the honest report of a
+	// refusal whose cause the authority did not state.
+	observationReason: new Set<string>([
+		"non_observation_operation",
+		"invalid_observation_arguments",
+		"unknown_or_stale_target",
+		"terminal_target",
+		"absent_caller_identity",
+		"owner_mismatch",
+		"deadline_expired",
+		"authorized_bounded_observation",
+		"authority_predicate_absent",
+		"authority_predicate_threw",
+		"refusal_reason_unavailable",
+	]),
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE REQUEST-MODE VOCABULARY.
+	//
+	// The requested observation MODE, derived by the host from the SHAPE of
+	// the observation arguments (never their values). It distinguishes a
+	// plain status read from a bounded wait from a batch read of every
+	// outstanding job.
+	observationRequestMode: new Set<string>(["single_read", "single_wait", "all_outstanding", "not_applicable"]),
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE OPERATION-CLASS VOCABULARY.
+	//
+	// Whether the adjudicated call was the observation operation at all.
+	observationOperationClass: new Set<string>(["observation", "other"]),
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE JOB-LIFECYCLE-STATE VOCABULARY.
+	//
+	// The authoritative lifecycle state of the target job at decision time.
+	// It is the fact that separates "the job is genuinely running" from
+	// "the job is terminal".
+	observationJobState: new Set<string>(["running", "succeeded", "failed", "cancelled", "timeout"]),
 }
 
 /**
@@ -296,6 +365,21 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 export const MBT_OPAQUE_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
 	// the runtime's tool-call identity
 	toolCallId: /^[A-Za-z0-9_-]{1,64}$/,
+	//
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+	//
+	// THE RECOGNIZED JOB IDENTITY OF THE ADJUDICATED OBSERVATION.
+	//
+	// This is the job the HOST recognized: it was minted by the job
+	// lifecycle authority and it is in the authoritative active map. Its
+	// shape is the host's own job-identifier shape (bounded, no free-form
+	// text), so a value that could carry model content is DROPPED rather
+	// than exported.
+	//
+	// An UNRECOGNIZED job id never reaches this boundary at all: the
+	// host omits it from the decision (C3), so there is nothing here for
+	// the shape to reject.
+	observationJobId: /^[A-Za-z0-9_-]{1,64}$/,
 	// the provider's request identity (the wire attempt's own id)
 	requestId: /^[A-Za-z0-9_-]{1,64}$/,
 	// the keyed fingerprints (file identity, argument fingerprint)

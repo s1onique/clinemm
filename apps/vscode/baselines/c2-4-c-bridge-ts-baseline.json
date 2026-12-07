@@ -26,12 +26,5 @@
 		"col": 3,
 		"code": 2353,
 		"message": "Object literal may only specify known properties, and 'waitForPendingRebuilds' does not exist in type 'SdkFollowupCoordinatorOptions'."
-	},
-	{
-		"file": "src/sdk/automatic-incident-export.ts",
-		"line": 63,
-		"col": 22,
-		"code": 7016,
-		"message": "Could not find a declaration file for module 'archiver'. '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/node_modules/.bun/archiver@7.0.1/node_modules/archiver/index.js' implicitly has an 'any' type."
 	}
 ]

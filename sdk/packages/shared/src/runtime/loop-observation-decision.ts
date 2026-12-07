@@ -58,7 +58,25 @@ export type LoopObservationDecisionReason =
 	/** No authority predicate was supplied to the adjudicator at all. */
 	| "authority_predicate_absent"
 	/** The authority predicate threw while being consulted. */
-	| "authority_predicate_threw";
+	| "authority_predicate_threw"
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C2).
+	 *
+	 * THE AUTHORITY REFUSED AND DID NOT SAY WHY.
+	 *
+	 * A boolean-only authority answers "may this be observed?" and nothing
+	 * else. When it answers "no", the specific condition that refused is
+	 * NOT knowable from the boolean: `unknown_or_stale_target`,
+	 * `terminal_target`, `owner_mismatch` and `deadline_expired` all
+	 * collapse into the same `false`.
+	 *
+	 * It is therefore WRONG to attribute the refusal to one of those
+	 * tokens on the basis of a boolean. Doing so manufactures a specific
+	 * diagnosis the authority never gave and exports it as if it were
+	 * authoritative. This token is the HONEST report: the refusal is
+	 * real, its cause is not attributable.
+	 */
+	| "refusal_reason_unavailable";
 
 /**
  * The privacy-safe operation class of the tool call being adjudicated.

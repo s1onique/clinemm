@@ -11,7 +11,17 @@ vi.mock("@cline/core", async () => {
 })
 vi.mock("@/services/logging/distinctId", () => ({ getDistinctId: () => "distinct-id" }))
 vi.mock("@/core/storage/StateManager", () => ({
-	StateManager: { get: () => ({ getGlobalStateKey: () => undefined }) },
+	StateManager: {
+		get: () => ({
+			getGlobalStateKey: () => undefined,
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C1):
+			// the session-start seam reads the effective MODE when a
+			// session identity is present (the task-work-ledger attachment
+			// branch). The stub must answer it, otherwise the production
+			// seam cannot be exercised with a session identity.
+			getGlobalSettingsKey: () => "act",
+		}),
+	},
 }))
 vi.mock("./vscode-runtime-builder", () => ({ createVscodeExtraTools: mockCreateVscodeExtraTools }))
 
@@ -35,6 +45,64 @@ describe("VscodeSessionHost telemetry wiring", () => {
 		})
 
 		expect(mockClineCoreCreate).toHaveBeenCalledWith(expect.objectContaining({ telemetry }))
+	})
+
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C1).
+	 *
+	 * THE DECISION-REPORTING COMPANION REACHES THE PRODUCTION RUNTIME.
+	 *
+	 * This witness exercises the REAL production construction path: the
+	 * host's own `prepare` seam (`prepareStartSessionInput`), reached the
+	 * way production reaches it — through `ClineCore.create`'s
+	 * `prepare.applyToStartSessionInput`.
+	 *
+	 * It does NOT inject the companion into a test-owned configuration.
+	 * The companion that arrives is the one the PRODUCTION eligibility
+	 * factory produced, so this witness fails if the host seam ever stops
+	 * carrying it — which is exactly the regression the predecessor left
+	 * unguarded (the companion rode in on an incidental structural
+	 * spread, with nothing at the seam asserting it).
+	 */
+	it("carries the decision-reporting companion into the PRODUCTION runtime configuration", async () => {
+		await VscodeSessionHost.create({
+			// biome-ignore lint/suspicious/noExplicitAny: focused host unit test
+			mcpHub: {} as any,
+			telemetry: makeTelemetry(),
+		})
+
+		// The PRODUCTION seam: the host's own prepare closure.
+		const prepare = mockClineCoreCreate.mock.calls[0][0].prepare
+		const bootstrap = await prepare()
+		const prepared = await bootstrap.applyToStartSessionInput({
+			source: undefined,
+			config: {
+				cwd: "/tmp/workspace",
+				extraTools: [],
+				sessionId: "session-ldc01-correction01",
+			},
+		})
+
+		const execution = prepared.config.execution
+		// The incumbent boolean predicate is present (the production
+		// contract is unchanged).
+		expect(typeof execution?.isAuthorizedBoundedObservation).toBe("function")
+		// The LDC-01 decision-reporting companion is present, produced by
+		// the PRODUCTION factory and carried by the PRODUCTION seam.
+		expect(typeof execution?.describeObservationDecision).toBe("function")
+
+		// The companion reports the SAME decision the incumbent predicate
+		// makes, and it is the PRODUCTION predicate's own evaluation:
+		// one authority evaluation per adjudication.
+		const call = { name: "command_status", input: { jobId: "cmd_ldc01_never_launched" } }
+		const eligible = execution?.isAuthorizedBoundedObservation?.(call)
+		const decision = execution?.describeObservationDecision?.(call)
+		expect(typeof eligible).toBe("boolean")
+		expect(decision?.eligible).toBe(eligible)
+		// The refusal is reported with its authoritative reason and NO
+		// raw model-supplied identity is exported.
+		expect(decision?.reason).toBe("unknown_or_stale_target")
+		expect(decision?.jobId).toBeUndefined()
 	})
 
 	it("injects shared telemetry into CoreSessionConfig when remote config did not provide one", async () => {

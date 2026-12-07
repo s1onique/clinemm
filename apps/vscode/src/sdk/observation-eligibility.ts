@@ -55,6 +55,24 @@ export type ObservationDecisionReason =
 	| "authorized_bounded_observation"
 	| "authority_predicate_absent"
 	| "authority_predicate_threw"
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C2).
+	 *
+	 * THE AUTHORITY REFUSED AND DID NOT SAY WHY.
+	 *
+	 * A boolean-only authority answers "may this be observed?" and nothing
+	 * else. When it answers "no", the specific condition that refused is NOT
+	 * knowable from the boolean: `unknown_or_stale_target`, `terminal_target`,
+	 * `owner_mismatch` and `deadline_expired` all collapse into the same
+	 * `false`.
+	 *
+	 * It is therefore WRONG to attribute the refusal to one of those tokens
+	 * on the basis of a boolean. Doing so manufactures a specific diagnosis
+	 * the authority never gave, and it would be recorded as if it were
+	 * authoritative. This token is the HONEST report: the refusal is real,
+	 * its cause is not attributable.
+	 */
+	| "refusal_reason_unavailable"
 
 /**
  * The privacy-safe decision record reported alongside the eligibility
@@ -96,8 +114,17 @@ export interface AuthorizedBoundedObservationAuthority {
 	/**
 	 * The LDC-01 optional variant: the same authority, reporting the
 	 * source-derived reason it reached.
+	 *
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3): the
+	 * host-derived request mode is passed IN, so the authority can carry it
+	 * through its decision result. The mode is derived from the SHAPE of the
+	 * observation arguments by the host and never from their values.
 	 */
-	describeAuthorizedBoundedObservationTarget?: (jobId: string, ownerSessionId: string | undefined) => ObservationDecision
+	describeAuthorizedBoundedObservationTarget?: (
+		jobId: string,
+		ownerSessionId: string | undefined,
+		requestMode?: "single_read" | "single_wait" | "all_outstanding" | "not_applicable",
+	) => ObservationDecision
 }
 
 /** The predicate shape consumed by the SDK core. */
@@ -249,13 +276,54 @@ export function createAuthorizedBoundedObservationEligibility(params: {
 		// that produced the eligibility boolean — and its reason is
 		// reported verbatim. There is deliberately NO second evaluation.
 		if (commandJobManager.describeAuthorizedBoundedObservationTarget) {
-			return commandJobManager.describeAuthorizedBoundedObservationTarget(observedJobId, sessionId)
+			//
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+			//
+			// THE HOST-DERIVED REQUEST MODE IS PASSED THROUGH.
+			//
+			// The mode was derived above from the SHAPE of the observation
+			// arguments (never from their values). The authority carries it
+			// into its decision result, so the captured decision keeps the
+			// distinction between a plain status read, a bounded wait and
+			// a batch read of every outstanding job.
+			return commandJobManager.describeAuthorizedBoundedObservationTarget(observedJobId, sessionId, requestMode)
 		}
+		//
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C2).
+		//
+		// THE BOOLEAN-ONLY AUTHORITY IS CONSULTED EXACTLY ONCE.
+		//
+		// The predecessor consulted `isAuthorizedBoundedObservationTarget`
+		// TWICE — once for the boolean and again for the reason. That was
+		// a SECOND evaluation of the authority inside the SAME
+		// adjudication, which is exactly what the single-evaluation
+		// contract forbids: the two calls could observe DIFFERENT
+		// lifecycle states, so the reported reason and the reported
+		// boolean need not describe the same decision. The result is
+		// captured ONCE below and both fields are read from it.
+		//
+		// WHY A REFUSAL CARRIES NO SPECIFIC REASON HERE
+		// ------------------------------------------------
+		// A boolean-only authority answers "may this be observed?" and
+		// nothing else. When it answers "no", the condition that refused
+		// is NOT knowable: `unknown_or_stale_target`, `terminal_target`,
+		// `owner_mismatch` and `deadline_expired` all collapse into the
+		// same `false`.
+		//
+		// Attributing the refusal to one of those tokens would MANUFACTURE
+		// a specific diagnosis the authority never gave, and it would be
+		// exported as if it were authoritative — which would then be
+		// indistinguishable from a genuine, source-derived reason. The
+		// honest report is `refusal_reason_unavailable`: the refusal is
+		// real, its cause is not attributable.
+		//
+		// The AUTHORIZATION token is still reported when the authority
+		// GRANTS eligibility, because that IS knowable from the boolean:
+		// an eligible observation is an authorized bounded observation.
+		const eligible = commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionId)
 		return {
-			eligible: commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionId),
-			reason: commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionId)
-				? "authorized_bounded_observation"
-				: "unknown_or_stale_target",
+			eligible,
+			reason: eligible ? "authorized_bounded_observation" : "refusal_reason_unavailable",
 			jobId: observedJobId,
 			operationClass: "observation",
 			requestMode,

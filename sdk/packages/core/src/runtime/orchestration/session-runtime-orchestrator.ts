@@ -2043,6 +2043,7 @@ export class SessionRuntime {
 				this.inspectLoopForToolCall(
 					event.toolCall.toolName,
 					event.toolCall.input,
+					event.toolCall.toolCallId,
 				);
 				break;
 			}
@@ -2568,7 +2569,11 @@ export class SessionRuntime {
 		}
 	}
 
-	private inspectLoopForToolCall(toolName: string, input: unknown): void {
+	private inspectLoopForToolCall(
+		toolName: string,
+		input: unknown,
+		toolCallId?: string,
+	): void {
 		if (this.trackerAbortInFlight || this.loopDetectionDisabled) {
 			return;
 		}
@@ -2658,7 +2663,12 @@ export class SessionRuntime {
 				// at all, so it could not be told apart from a call that
 				// never reached the adjudicator). The observation is
 				// read-only and cannot influence the decision above.
-				this.observeLoopDecision(observationDecision, toolName, "eligible");
+				this.observeLoopDecision(
+					observationDecision,
+					toolName,
+					"eligible",
+					toolCallId,
+				);
 				return;
 			}
 		} else {
@@ -2678,7 +2688,12 @@ export class SessionRuntime {
 		this.observeLoopVerdict(verdict, toolName);
 		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): correlate
 		// the REFUSAL reason with the verdict and the escalation.
-		this.observeLoopDecision(observationDecision, toolName, verdict.kind);
+		this.observeLoopDecision(
+			observationDecision,
+			toolName,
+			verdict.kind,
+			toolCallId,
+		);
 		if (verdict.kind === "ok") {
 			return;
 		}
@@ -2789,6 +2804,7 @@ export class SessionRuntime {
 		decision: LoopObservationDecision | undefined,
 		toolName: string,
 		verdictClass: string,
+		toolCallId?: string,
 	): void {
 		const handler = this.modelBehaviorTraceSink?.onLoopVerdict;
 		if (!handler) {
@@ -2812,6 +2828,30 @@ export class SessionRuntime {
 					verdict: verdictClass,
 					toolName,
 					hasMessage: false,
+					//
+					// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C4).
+					//
+					// THE INVOCATION IDENTITY OF THE RESPONSIBLE CALL.
+					//
+					// The record previously carried only session/task/run
+					// identity and the tool NAME. That is CHRONOLOGY: it
+					// says WHICH TASK the record belongs to, but not WHICH
+					// INVOCATION was adjudicated. Two observations of the
+					// same tool in the same run are indistinguishable, so an
+					// exported decision could not be connected to the
+					// invocation that caused it, nor to the escalation it
+					// produced.
+					//
+					// `toolCallId` is the EXISTING invocation identity the
+					// runtime already uses to correlate a tool call with its
+					// start and its result (`toolStartedAt`,
+					// `toolInputs`). It is the same identity the tool-call
+					// records carry, so the exported decision joins the
+					// existing correlation key rather than inventing one.
+					//
+					// It is ABSENT when the runtime had no invocation
+					// identity to report — never synthesized.
+					...(toolCallId ? { toolCallId } : {}),
 					// LDC-01: the decision reason and its privacy-safe
 					// correlates. ABSENT when the host supplied no reason —
 					// never synthesized.

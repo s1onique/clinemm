@@ -3742,6 +3742,7 @@ export class CommandJobManager {
 	describeAuthorizedBoundedObservationTarget(
 		jobId: string,
 		ownerSessionId: string | undefined,
+		requestMode?: "single_read" | "single_wait" | "all_outstanding" | "not_applicable",
 	): {
 		eligible: boolean
 		reason:
@@ -3770,15 +3771,52 @@ export class CommandJobManager {
 			requestMode?: "single_read" | "single_wait" | "all_outstanding" | "not_applicable"
 			jobState?: string
 		} => {
+			//
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+			//
+			// THE HOST-DERIVED REQUEST MODE IS CARRIED THROUGH EVERY RESULT.
+			//
+			// The request mode is derived by the HOST from the SHAPE of the
+			// observation arguments (never their values). It is the only
+			// thing that distinguishes a plain status read from a bounded
+			// wait from a batch read of every outstanding job — and it is
+			// the difference between "the agent polled once" and "the agent
+			// is waiting on a job". The predecessor declared the field in
+			// the return type but NEVER set it, so the mode was silently
+			// DROPPED on every path that consulted this authority: the
+			// captured decision could never say whether the agent had asked
+			// to wait.
+			//
+			// The mode is passed IN by the caller (which derives it from
+			// the argument shape) and is attached to every result, so it
+			// survives the manager's decision result unchanged.
+			const mode = requestMode
 			if (typeof jobId !== "string" || jobId.length === 0) {
 				// Unreachable via the production input-validation authority,
 				// which already guarantees a non-empty string job id.
-				return { eligible: false, reason: "unknown_or_stale_target" }
+				return { eligible: false, reason: "unknown_or_stale_target", requestMode: mode }
 			}
 			// Unknown / evicted / reclaimed: no job in the authoritative active map.
 			const job = this.active.get(jobId)
 			if (!job) {
-				return { eligible: false, reason: "unknown_or_stale_target", jobId }
+				//
+				// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C3).
+				//
+				// AN UNRECOGNIZED IDENTITY IS NOT EXPORTED AS A HOST IDENTIFIER.
+				//
+				// `jobId` here is MODEL-SUPPLIED text. When no job matches it,
+				// the host has NOT recognized it: it is not a job identifier
+				// the host ever minted, and echoing it verbatim into an
+				// exported decision record would present arbitrary model
+				// content as a trusted opaque host identifier.
+				//
+				// Such a value is therefore OMITTED. The refusal reason
+				// (`unknown_or_stale_target`) already records that the
+				// target was not recognized; the raw value adds no
+				// diagnostic value that the reason does not already carry,
+				// and it is the only part of the record that could carry
+				// unbounded or adversarial model content.
+				return { eligible: false, reason: "unknown_or_stale_target", requestMode: mode }
 			}
 			// Legitimate observable lifecycle state: only a genuinely running job.
 			if (job.state !== "running") {
@@ -3787,6 +3825,7 @@ export class CommandJobManager {
 					reason: "terminal_target",
 					jobId,
 					operationClass: "observation",
+					requestMode: mode,
 					jobState: job.state,
 				}
 			}
@@ -3798,6 +3837,7 @@ export class CommandJobManager {
 					reason: "absent_caller_identity",
 					jobId,
 					operationClass: "observation",
+					requestMode: mode,
 					jobState: job.state,
 				}
 			}
@@ -3807,6 +3847,7 @@ export class CommandJobManager {
 					reason: "owner_mismatch",
 					jobId,
 					operationClass: "observation",
+					requestMode: mode,
 					jobState: job.state,
 				}
 			}
@@ -3817,6 +3858,7 @@ export class CommandJobManager {
 					reason: "deadline_expired",
 					jobId,
 					operationClass: "observation",
+					requestMode: mode,
 					jobState: job.state,
 				}
 			}
@@ -3825,6 +3867,7 @@ export class CommandJobManager {
 				reason: "authorized_bounded_observation",
 				jobId,
 				operationClass: "observation",
+				requestMode: mode,
 				jobState: job.state,
 			}
 		}

@@ -684,6 +684,38 @@ export class VscodeSessionHost implements SdkSessionHost {
 				execution: {
 					...inputWithRemoteConfig.config.execution,
 					...aol01ObservationEligibility,
+					//
+					// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C1).
+					//
+					// THE DECISION-REPORTING COMPANION IS ATTACHED EXPLICITLY.
+					//
+					// The predecessor relied on the structural SPREAD above to
+					// carry `describeObservationDecision` into the runtime
+					// configuration. That worked only by accident of the
+					// object's shape: the spread copies every own property,
+					// so the companion arrived — but nothing at this seam
+					// SAID that it arrived, and a future refactor of the
+					// eligibility factory (renaming the companion, or
+					// building the eligibility object by hand instead of
+					// by the factory) would silently DROP the whole
+					// decision capture with no compile error and no test
+					// failure at this seam.
+					//
+					// It is therefore attached EXPLICITLY, from the SAME
+					// production factory that produced the predicate. The
+					// authoritative source of the companion is the factory
+					// itself, so the two can never drift apart: if the
+					// factory stops supplying a companion, this line stops
+					// supplying one too, and the runtime observes only the
+					// incumbent boolean predicate.
+					//
+					// This changes NOTHING about execution: the companion is
+					// a read-only observation of a decision the runtime
+					// already made. It never influences admission, waiting,
+					// abort, cancellation or continuation.
+					...(aol01ObservationEligibility.describeObservationDecision
+						? { describeObservationDecision: aol01ObservationEligibility.describeObservationDecision }
+						: {}),
 				},
 				// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: attach the read-only
 				// model behavior observation sink. The SDK reports its
