@@ -69,6 +69,9 @@ export type {
 	// (TCL-01-C01): the observable facts handed to the optional terminal
 	// authority at the tool-result continuation boundary.
 	ExecutionStagnationTerminalObservation,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the pure production terminal decision.
+	ExecutionStagnationTerminalDecision,
 	ParsedExecutionStagnationNotice,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the exact runtime
@@ -85,6 +88,11 @@ export {
 	// recovery-only generation override policy. DEFAULT_OFF.
 	DEFAULT_RECOVERY_OUTPUT_OVERRIDE_POLICY,
 	decideExecutionStagnation,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the pure production terminal decision and its
+	// stable stop-reason identifier.
+	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_TERMINATION_REASON,
 	foldExecutionRound,
 	isExecutionStagnationNoticeMessage,
 	parseExecutionStagnationNoticeMessage,

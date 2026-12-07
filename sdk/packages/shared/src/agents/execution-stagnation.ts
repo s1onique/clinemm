@@ -243,6 +243,33 @@ export interface ExecutionStagnationPolicy {
  * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
  * (TCL-01-C01) — the OBSERVABLE FACTS handed to the optional terminal
  * authority at the tool-result continuation boundary.
+ *
+ * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+ * (TCL-PC-01, W1) — the MINIMUM AUTHORITATIVE FACTS ADDED.
+ *
+ * WHY MORE FACTS WERE NEEDED
+ * --------------------------
+ * The TCL-01-C01 observation carried only the unproductive-round count, the
+ * tool names and the edit attempts. Those facts CANNOT support the decision
+ * the production terminal policy must make, because they do not say:
+ *
+ *   - whether the CURRENT round was a MEANINGFUL PROGRESS step
+ *     (a productive round RESETS the streak, so the streak alone is
+ *     ambiguous about whether the last round moved the task forward),
+ *   - whether the round was a RECOVERABLE WAIT / OBSERVATION
+ *     (legitimately waiting on running work is NOT a stall),
+ *   - whether AUTHORIZED RECOVERY REMAINS (the R1 corrective-instruction
+ *     allowance and the R2 bounded-objective reachability), or
+ *   - whether the recovery allowance is EXHAUSTED.
+ *
+ * Without those facts a policy could only terminate UNCONDITIONALLY, which
+ * is exactly what the predecessor's GREEN authority did and exactly what
+ * the ACT forbids ("Do not terminate solely because ...").
+ *
+ * The facts below are the MINIMUM set that distinguishes the four required
+ * states. They are all RUNTIME-OWNED, OBSERVABLE and already computed by the
+ * runtime's own stagnation authority — none of them is derived from tool
+ * arguments, tool output content, job identities or ledger state.
  */
 export interface ExecutionStagnationTerminalObservation {
 	/** The consecutive unproductive round count observed so far. */
@@ -251,6 +278,44 @@ export interface ExecutionStagnationTerminalObservation {
 	readonly toolNames: readonly string[];
 	/** The native edit attempts observed across the unproductive rounds. */
 	readonly editAttempts: number;
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	 * (TCL-PC-01, W1) — the productivity verdict for the CURRENT round.
+	 *
+	 * This is the runtime's own `classifyExecutionRound()` result, which is
+	 * already authoritative: a successful native edit (`edited`), a
+	 * successful command execution (`executed`), a legitimate wait on
+	 * running work (`awaiting`), a failed execution (`failed`), a
+	 * read-only round (`inspected`) or a tool-less round (`idle`).
+	 *
+	 * It is the fact that separates MEANINGFUL PROGRESS from a
+	 * non-progressing round without the policy having to re-derive
+	 * progress from tool arguments or results.
+	 */
+	readonly roundProductivity: ExecutionRoundProductivity;
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	 * (TCL-PC-01, W1) — how many runtime-owned corrective instructions
+	 * have been injected in THIS run.
+	 *
+	 * The allowance is RUN-SCOPED, so this is the authoritative count of
+	 * the R1 recovery allowance already spent.
+	 */
+	readonly recoveryInstructionsInjected: number;
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	 * (TCL-PC-01, W1) — whether an AUTHORIZED intervention (R1 corrective
+	 * instruction or R2 bounded objective) is still PENDING or still
+	 * REACHABLE.
+	 *
+	 * This is the runtime's own `isAuthorizedInterventionReachable()`
+	 * authority — the SAME authority the incumbent exhaustion-recovery
+	 * escalation consults. It is the authoritative answer to "is there
+	 * still an authorized recovery left?", and it already encodes the
+	 * R1-before-R2 ordering: R2 is reachable only through R1's
+	 * `allowance_exhausted` seam.
+	 */
+	readonly authorizedInterventionReachable: boolean;
 }
 
 /**
@@ -409,6 +474,152 @@ export const DEFAULT_EXECUTION_STAGNATION_POLICY: ExecutionStagnationPolicy = {
 	maxRecoveryInstructions: 2,
 	enabled: true,
 };
+
+/**
+ * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+ * (TCL-PC-01, W1) — THE PRODUCTION TERMINAL DECISION.
+ *
+ * WHY A PURE DECISION (AND NOT A NEW POLICY SUBSYSTEM)
+ * ------------------------------------------------------
+ * The incumbent runtime ALREADY owns the two authorities this decision needs:
+ *
+ *   - the R1 execution-stagnation accounting and its corrective-instruction
+ *     allowance (`ExecutionStagnationAccounting`), and
+ *   - the R1/R2 intervention-reachability authority
+ *     (`AgentRuntime.isAuthorizedInterventionReachable()`), which already
+ *     encodes the R1-BEFORE-R2 ordering (R2 is reachable ONLY through R1's
+ *     `allowance_exhausted` seam).
+ *
+ * This function is therefore a PURE CONSUMER of those authorities. It adds
+ * no authority, no accounting, no lifecycle and no disposition: it only
+ * answers "given the runtime's own observed facts, must this run stop?".
+ *
+ * THE FOUR STATES IT DISTINGUISHES
+ * --------------------------------
+ *
+ *   1. MEANINGFUL PROGRESS — the current round produced a successful edit
+ *      or a successful execution. The run CONTINUES. A productive round is
+ *      not a stall, whatever the streak says.
+ *
+ *   2. RECOVERABLE WAITING / OBSERVATION — the current round is legitimately
+ *      `awaiting` (work is still running) or the round was an `inspected` /
+ *      `idle` / `failed` round that still has an AUTHORIZED intervention
+ *      pending or reachable. The run CONTINUES. A failed experiment is real
+ *      evidence, not a stall, and one failed recovery attempt is not a
+ *      terminal condition.
+ *
+ *   3. AUTHORIZED REMAINING RECOVERY — the run-scoped recovery allowance is
+ *      NOT yet spent, so the runtime can still inject its own corrective
+ *      instruction. The run CONTINUES and the incumbent R1 authority acts.
+ *
+ *   4. EXHAUSTED RECOVERY WITHOUT PROGRESS — the current round made no
+ *      meaningful progress AND no authorized intervention remains pending
+ *      or reachable. The run STOPS, with a truthful reason.
+ *
+ * WHAT IT DELIBERATELY DOES NOT USE
+ * ---------------------------------
+ * The decision never looks at a tool ARGUMENT, a tool RESULT's content, a
+ * job identity, or any ledger state. So it can NEVER terminate solely
+ * because "a tool argument repeats", "a result is unchanged", "a job
+ * identity is unknown", "the ledger is terminal" or "one recovery attempt
+ * failed". Those are not stall facts; they are facts about the CONTENT of
+ * an observation, and the runtime does not own a judgement about them.
+ */
+export type ExecutionStagnationTerminalDecision =
+	/** The run must CONTINUE. */
+	| { readonly kind: "continue" }
+	/**
+	 * The run must STOP: the recovery allowance is exhausted and the last
+	 * round made no meaningful progress.
+	 *
+	 * `reason` is a STABLE, BOUNDED identifier — never a message that
+	 * embeds tool arguments, tool output or job identities. It travels
+	 * through the runtime's existing controlled-stop machinery
+	 * (`applyStopControl` -> `ControlledStopError` -> the terminal
+	 * `aborted` disposition), where it is preserved as the abort CAUSE and
+	 * is distinguishable from an operator cancellation.
+	 */
+	| { readonly kind: "terminate"; readonly reason: string };
+
+/**
+ * The STABLE stop reason for an exhausted, non-progressing recovery.
+ *
+ * It is an IDENTIFIER, not a narrative. It is deliberately distinct from
+ * `bounded_recovery_exhausted` (the incumbent second-stage recovery latch)
+ * and from `observation_capacity_exhausted`, so a reader can tell WHICH
+ * authority stopped the run.
+ */
+export const EXECUTION_STAGNATION_TERMINATION_REASON =
+	"execution_stagnation_recovery_exhausted";
+
+/**
+ * Decide whether a run whose execution is stagnating must STOP.
+ *
+ * The function is PURE: it reads only the observation it is given and
+ * never mutates anything. It MUST NOT throw.
+ *
+ * @param observation the runtime-owned observable facts
+ * @param policy the runtime-owned stagnation policy (for the run-scoped
+ *   recovery allowance)
+ */
+export function decideExecutionStagnationTermination(
+	observation: ExecutionStagnationTerminalObservation,
+	policy: ExecutionStagnationPolicy | undefined,
+): ExecutionStagnationTerminalDecision {
+	if (!policy || policy.enabled === false) {
+		return { kind: "continue" };
+	}
+	// ---- (1) MEANINGFUL PROGRESS ----
+	//
+	// A successful native edit or a successful command execution is
+	// progress toward the deliverable. The run CONTINUES.
+	//
+	// `awaiting` is ALSO progress-shaped: the round started work that is
+	// still running, so the agent is legitimately WAITING on an
+	// observation. A legitimate wait is NOT a stall and must never be
+	// terminated.
+	if (
+		observation.roundProductivity === "edited" ||
+		observation.roundProductivity === "executed" ||
+		observation.roundProductivity === "awaiting"
+	) {
+		return { kind: "continue" };
+	}
+	// ---- (3) AUTHORIZED REMAINING RECOVERY ----
+	//
+	// The runtime still has an authorized intervention (its own corrective
+	// instruction, or the R2 bounded objective reachable through R1's
+	// exhausted-allowance seam) that is PENDING or REACHABLE. The
+	// incumbent authority acts; this policy must NOT preempt it.
+	//
+	// This is the branch that keeps R1/R2 ORDERING intact: while R1 can
+	// still act, R1 acts, and R2 is reachable only afterwards.
+	if (observation.authorizedInterventionReachable) {
+		return { kind: "continue" };
+	}
+	// ---- THE RECOVERY ALLOWANCE MUST BE SPENT ----
+	//
+	// No authorized intervention remains reachable, but the run-scoped
+	// recovery allowance may still have room. If it does, the runtime's
+	// own R1 authority can still inject its corrective instruction, so the
+	// run CONTINUES.
+	//
+	// This guard keeps the decision from terminating a run in which the
+	// runtime's own corrective instruction has not yet had its chance.
+	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	if (observation.recoveryInstructionsInjected < maxInstructions) {
+		return { kind: "continue" };
+	}
+	// ---- (4) EXHAUSTED RECOVERY WITHOUT PROGRESS ----
+	//
+	// The recovery allowance is spent, no authorized intervention remains,
+	// and the last round made no meaningful progress. The run STOPS.
+	return {
+		kind: "terminate",
+		reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+	};
+}
+
 
 /**
  * Render the exact runtime corrective message for an observed stagnation.

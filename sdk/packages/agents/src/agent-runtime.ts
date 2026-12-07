@@ -145,6 +145,11 @@ import {
 	// recovery-only generation override policy. DEFAULT_OFF.
 	DEFAULT_RECOVERY_OUTPUT_OVERRIDE_POLICY,
 	decideExecutionStagnation,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
+	// The pure DECISION itself lives in `@cline/shared` and is consumed by
+	// the HOST policy; the runtime only supplies the authoritative facts.
+	type ExecutionStagnationTerminalObservation,
 	// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01: the rejection
 	// diagnosis that names the failing field or reference.
 	describeBoundedObjectiveRejection,
@@ -2804,11 +2809,9 @@ export class AgentRuntime {
 		}
 		let termination: { readonly terminate: true; readonly reason: string } | undefined;
 		try {
-			const decision = await authority({
-				unproductiveRounds: this.executionStagnation.unproductiveRounds,
-				toolNames: [...this.executionStagnation.toolNames],
-				editAttempts: this.executionStagnation.editAttempts,
-			});
+			const decision = await authority(
+				this.buildTerminalAuthorityObservation(),
+			);
 			if (
 				typeof decision === "object" &&
 				decision !== null &&
@@ -2831,6 +2834,45 @@ export class AgentRuntime {
 		// The TERMINATION is raised OUTSIDE the try/catch so the controlled
 		// stop is not swallowed and reclassified as a hold.
 		this.applyStopControl({ stop: true, reason: termination.reason });
+	}
+
+	/**
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	 * (TCL-PC-01, W1) — THE MINIMUM AUTHORITATIVE OBSERVATION.
+	 *
+	 * Every fact here is RUNTIME-OWNED and ALREADY COMPUTED by the
+	 * runtime's own stagnation/recovery authorities:
+	 *
+	 *   - `roundProductivity` is the runtime's own
+	 *     `classifyExecutionRound()` verdict for the round that just
+	 *     completed. It is the authoritative MEANINGFUL-PROGRESS /
+	 *     RECOVERABLE-WAIT distinction, and it never depends on a tool
+	 *     argument, a tool result's content or a job identity.
+	 *   - `recoveryInstructionsInjected` is the RUN-SCOPED count of the
+	 *     runtime's own corrective instructions, so a host policy can see
+	 *     that the recovery allowance is (or is not) exhausted.
+	 *   - `authorizedInterventionReachable` is the runtime's OWN
+	 *     `isAuthorizedInterventionReachable()` authority — the SAME
+	 *     authority the incumbent exhaustion-recovery escalation consults.
+	 *     It already encodes the R1-BEFORE-R2 ordering: R2 is reachable
+	 *     ONLY through R1's `allowance_exhausted` seam.
+	 *
+	 * The observation therefore exposes NO tool arguments, NO tool output
+	 * content and NO ledger state, so a host policy cannot terminate on a
+	 * repeated argument, an unchanged result, an unknown job identity or a
+	 * terminal ledger.
+	 */
+	private buildTerminalAuthorityObservation(): ExecutionStagnationTerminalObservation {
+		return {
+			unproductiveRounds: this.executionStagnation.unproductiveRounds,
+			toolNames: [...this.executionStagnation.toolNames],
+			editAttempts: this.executionStagnation.editAttempts,
+			roundProductivity: this.classifyExecutionRound(),
+			recoveryInstructionsInjected:
+				this.executionStagnation.instructionsInjected,
+			authorizedInterventionReachable:
+				this.isAuthorizedInterventionReachable(),
+		};
 	}
 
 	private async getCompletionReminderMessages(): Promise<string[]> {

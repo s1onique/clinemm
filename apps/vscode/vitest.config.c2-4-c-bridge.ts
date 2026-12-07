@@ -634,6 +634,15 @@ export default defineConfig({
 			// with the PRODUCED policy. Needs the `@cline-internal/core/...`
 			// aliases declared only here.
 			"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+			// (TCL-PC-01): the W0 PRODUCTION REACHABILITY RED witness. Drives
+			// the REAL `buildSessionConfig()` producer (ACT mode), the REAL
+			// `LocalRuntimeHost` AgentConfig forwarding seam, and the REAL
+			// `AgentRuntime` with the PRODUCED policy, to assert whether a
+			// terminal authority is installed in production and whether the
+			// incident-shaped recurrence remains reachable under it. Needs the
+			// `@cline-internal/core/...` aliases declared only here.
+			"src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
 			// epoch-propagation witness. It drives the REAL production
 			// session wiring (SdkSessionLifecycle -> VscodeSessionHost

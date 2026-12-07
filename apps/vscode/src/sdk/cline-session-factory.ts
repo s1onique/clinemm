@@ -31,7 +31,10 @@ import {
 	MODEL_COLLECTIONS_BY_PROVIDER_ID,
 	OLLAMA_DEFAULT_CONTEXT_WINDOW,
 } from "@cline/llms"
-import { buildClineSystemPrompt, isClineProvider } from "@cline/shared"
+// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+// (TCL-PC-01, W1): the SHARED PURE TERMINAL DECISION installed as the
+// production terminal authority.
+import { buildClineSystemPrompt, decideExecutionStagnationTermination, isClineProvider } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import type { ApiConfiguration } from "@shared/api"
 import { ClineClient } from "@shared/cline"
@@ -1910,6 +1913,49 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 						maxRecoveryInstructions: 2,
 						enabled: true,
 						classifyToolCall: createHostExecutionProgressClassifier(),
+						// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-
+						// PRODUCTION-CLOSURE (TCL-PC-01, W1): the PRODUCTION
+						// TERMINAL AUTHORITY.
+						//
+						// The R1 authority INJECTS a corrective instruction
+						// and lets the loop continue; it has no branch that
+						// TERMINATES. Without a terminal authority a
+						// progress-free recurrence kept requesting model
+						// completions until the execution budget FAILED the
+						// turn, instead of reaching an authoritative
+						// terminal disposition.
+						//
+						// The authority is the SHARED PURE DECISION
+						// (`decideExecutionStagnationTermination`), NOT a
+						// new policy subsystem: it consumes the runtime's
+						// OWN stagnation and recovery authorities (the
+						// round-productivity verdict, the run-scoped
+						// recovery allowance and the R1/R2 intervention
+						// reachability) and adds no authority, no
+						// accounting and no disposition of its own.
+						//
+						// It terminates ONLY when the recovery allowance is
+						// EXHAUSTED and the last round made no meaningful
+						// progress. It never terminates on a repeated tool
+						// argument, an unchanged result, an unknown job
+						// identity, a terminal ledger, or one failed
+						// recovery attempt.
+						terminalAuthority: (observation) => {
+							const decision = decideExecutionStagnationTermination(
+								observation,
+								// The SAME policy this authority belongs to,
+								// so the decision reads the SAME run-scoped
+								// recovery allowance the runtime uses.
+								{
+									unproductiveRoundThreshold: 5,
+									maxRecoveryInstructions: 2,
+									enabled: true,
+								},
+							);
+							return decision.kind === "terminate"
+								? { terminate: true, reason: decision.reason }
+								: undefined;
+						},
 					},
 					// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2):
 					// the runtime-owned bounded-objective recovery policy.

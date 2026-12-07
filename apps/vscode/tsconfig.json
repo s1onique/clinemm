@@ -411,6 +411,15 @@
 		// Excluded here so `bun run check-types` does not see the
 		// base-config-incompatible import paths.
 		"src/sdk/__tests__/autonomous-execution-recovery.production-reachability01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+		// (TCL-PC-01): the W0 RED / W2 GREEN production-reachability witness
+		// for the production terminal authority. Requires the same
+		// `@cline-internal/core/runtime/host/local-runtime-host` and
+		// `@cline-internal/core/session/services/file-session-service`
+		// aliases that resolve under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so `bun run check-types` does not see the
+		// base-config-incompatible import paths.
+		"src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01: the production
 		// REACHABILITY witness for the R2 bounded-objective recovery.
 		// Requires the same
