@@ -3711,6 +3711,127 @@ export class CommandJobManager {
 	}
 
 	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01).
+	 *
+	 * THE REASON-REPORTING VARIANT OF THE SAME AUTHORITY.
+	 *
+	 * WHY A SECOND METHOD AND NOT A CHANGED ONE
+	 * ------------------------------------------
+	 * `isAuthorizedBoundedObservationTarget` is the incumbent, authoritative
+	 * predicate and it keeps its exact boolean contract: EVERY caller that
+	 * asks "may this be observed?" still gets the same answer. This method
+	 * exists so the loop adjudicator can learn WHICH branch refused, without
+	 * changing any existing answer.
+	 *
+	 * WHY IT IS NOT A SECOND EVALUATION
+	 * ---------------------------------
+	 * The caller (`observation-eligibility.ts`) consults this INSTEAD of the
+	 * boolean variant when it is available — never in addition to it. The
+	 * reason is therefore read from the SAME evaluation that produced the
+	 * boolean; a later re-evaluation could observe a different lifecycle
+	 * state and would manufacture evidence that differs from the decision
+	 * the runtime actually made.
+	 *
+	 * PRIVACY
+	 * -------
+	 * The returned record carries a closed-vocabulary reason token, the
+	 * privacy-safe job identifier, and the authoritative lifecycle state. It
+	 * NEVER carries the command body, the arguments, stdout/stderr,
+	 * credentials or any model content.
+	 */
+	describeAuthorizedBoundedObservationTarget(
+		jobId: string,
+		ownerSessionId: string | undefined,
+	): {
+		eligible: boolean
+		reason:
+			| "unknown_or_stale_target"
+			| "terminal_target"
+			| "absent_caller_identity"
+			| "owner_mismatch"
+			| "deadline_expired"
+			| "authorized_bounded_observation"
+		jobId?: string
+		operationClass?: "observation" | "other"
+		requestMode?: "single_read" | "single_wait" | "all_outstanding" | "not_applicable"
+		jobState?: string
+	} {
+		const decide = (): {
+			eligible: boolean
+			reason:
+				| "unknown_or_stale_target"
+				| "terminal_target"
+				| "absent_caller_identity"
+				| "owner_mismatch"
+				| "deadline_expired"
+				| "authorized_bounded_observation"
+			jobId?: string
+			operationClass?: "observation" | "other"
+			requestMode?: "single_read" | "single_wait" | "all_outstanding" | "not_applicable"
+			jobState?: string
+		} => {
+			if (typeof jobId !== "string" || jobId.length === 0) {
+				// Unreachable via the production input-validation authority,
+				// which already guarantees a non-empty string job id.
+				return { eligible: false, reason: "unknown_or_stale_target" }
+			}
+			// Unknown / evicted / reclaimed: no job in the authoritative active map.
+			const job = this.active.get(jobId)
+			if (!job) {
+				return { eligible: false, reason: "unknown_or_stale_target", jobId }
+			}
+			// Legitimate observable lifecycle state: only a genuinely running job.
+			if (job.state !== "running") {
+				return {
+					eligible: false,
+					reason: "terminal_target",
+					jobId,
+					operationClass: "observation",
+					jobState: job.state,
+				}
+			}
+			// Authorized ownership: the launch-time owner must match the caller.
+			// An absent caller identity can never authorize an observation.
+			if (typeof ownerSessionId !== "string" || ownerSessionId.length === 0) {
+				return {
+					eligible: false,
+					reason: "absent_caller_identity",
+					jobId,
+					operationClass: "observation",
+					jobState: job.state,
+				}
+			}
+			if (job.ownerSessionId !== ownerSessionId) {
+				return {
+					eligible: false,
+					reason: "owner_mismatch",
+					jobId,
+					operationClass: "observation",
+					jobState: job.state,
+				}
+			}
+			// Applicable deadline/budget validity: an expired job is not observable.
+			if (!(job.deadlineAtMs - Date.now() > 0)) {
+				return {
+					eligible: false,
+					reason: "deadline_expired",
+					jobId,
+					operationClass: "observation",
+					jobState: job.state,
+				}
+			}
+			return {
+				eligible: true,
+				reason: "authorized_bounded_observation",
+				jobId,
+				operationClass: "observation",
+				jobState: job.state,
+			}
+		}
+		return decide()
+	}
+
+	/**
 	 * Cancel a running job. Idempotent: re-cancelling a terminal or
 	 * already-cancelled job is a no-op.
 	 *

@@ -47,6 +47,9 @@ import {
 	type LegacyAgentUsage,
 	type LiveAgentRuntimeStateSnapshot,
 	type LoopDetectionConfig,
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the optional
+	// decision reason the host predicate may report alongside the boolean.
+	type LoopObservationDecision,
 	type Message,
 	type MessageWithMetadata,
 	type ModelBehaviorTraceRequestOutcome,
@@ -427,10 +430,7 @@ export class SessionRuntime {
 	 * history, so a session recreated from that file restores the evidence
 	 * provenance with no in-memory handover.
 	 */
-	private readonly toolAcquisitions = new Map<
-		string,
-		ToolResultAcquisition
-	>();
+	private readonly toolAcquisitions = new Map<string, ToolResultAcquisition>();
 	private readonly maxCachedResultChars: number;
 	private pendingTerminalError:
 		| Extract<AgentEvent, { type: "error" }>
@@ -449,9 +449,28 @@ export class SessionRuntime {
 	 * The host-supplied authoritative eligibility predicate, or `undefined`
 	 * when the host supplied none. `undefined` means NOT eligible — the
 	 * detector must never invent an exemption (I11).
+	 *
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the predicate
+	 * MAY additionally supply a reason-reporting companion. The incumbent
+	 * boolean contract is UNCHANGED — a host that supplies only the boolean
+	 * behaves exactly as before.
 	 */
 	private readonly isAuthorizedBoundedObservation:
 		| ((call: { name: string; input: unknown }) => boolean)
+		| undefined;
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01).
+	 *
+	 * The OPTIONAL reason-reporting companion to
+	 * {@link isAuthorizedBoundedObservation}.
+	 *
+	 * When the host supplies it, the adjudicator consults it INSTEAD of the
+	 * boolean predicate — never in addition to it — so the reported reason
+	 * comes from the SAME evaluation that produced the decision. There is
+	 * therefore NO second eligibility evaluation.
+	 */
+	private readonly describeObservationDecision:
+		| ((call: { name: string; input: unknown }) => LoopObservationDecision)
 		| undefined;
 	// Host-owned provider request preparation. This runs immediately
 	// before the model call so every loop iteration sees extension
@@ -742,6 +761,12 @@ export class SessionRuntime {
 		// never invent an exemption (I11).
 		this.isAuthorizedBoundedObservation =
 			config.execution?.isAuthorizedBoundedObservation;
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the
+		// OPTIONAL reason-reporting companion. When absent, the adjudicator
+		// consults only the incumbent boolean predicate and the behavior is
+		// exactly incumbent.
+		this.describeObservationDecision =
+			config.execution?.describeObservationDecision;
 	}
 
 	// -------------------------------------------------------------------
@@ -2573,22 +2598,77 @@ export class SessionRuntime {
 		// at adjudication ONLY. It does not replace authoritative execution-time
 		// ownership and lifecycle validation inside the observation operation,
 		// and it grants no permission to bypass that validation (I05/I08).
+		//
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the
+		// OPTIONAL decision reason.
+		//
+		// The host predicate MAY return a decision object instead of a bare
+		// boolean, carrying the authoritative source-derived reason for the
+		// refusal. A host that returns `true`/`false` behaves EXACTLY as
+		// before — the boolean is read from the same expression as the
+		// incumbent, so no behavior can change.
+		//
+		// The reason is read from the SAME evaluation that produced the
+		// boolean. There is deliberately NO second eligibility evaluation:
+		// a second evaluation would observe a LATER lifecycle state and
+		// would manufacture evidence that differs from the decision the
+		// runtime actually made.
+		let observationDecision: LoopObservationDecision | undefined;
 		if (this.isAuthorizedBoundedObservation !== undefined) {
 			let eligible = false;
 			try {
-				eligible =
-					this.isAuthorizedBoundedObservation({ name: toolName, input }) ===
-					true;
+				// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01).
+				//
+				// The INCUMBENT boolean predicate is consulted EXACTLY as
+				// before — its contract is unchanged, so every existing
+				// caller and every existing test keeps working.
+				//
+				// When the host ALSO supplies the reason-reporting companion,
+				// it is consulted INSTEAD of the boolean predicate — never in
+				// addition to it — so the reason comes from the SAME
+				// evaluation that produced the decision. There is therefore
+				// NO second eligibility evaluation: a second evaluation
+				// would observe a LATER lifecycle state and would
+				// manufacture evidence that differs from the decision the
+				// runtime actually made.
+				const call = { name: toolName, input };
+				if (this.describeObservationDecision !== undefined) {
+					const decision = this.describeObservationDecision(call);
+					eligible = decision.eligible === true;
+					observationDecision = decision;
+				} else {
+					eligible = this.isAuthorizedBoundedObservation(call) === true;
+				}
 			} catch {
 				// A failing authority probe must never grant eligibility.
 				eligible = false;
+				observationDecision = {
+					eligible: false,
+					reason: "authority_predicate_threw",
+				};
 			}
 			if (eligible) {
 				// No verdict is computed for an eligible observation, so none is
 				// observed: the observation sink is never given a fabricated
 				// verdict.
+				//
+				// LDC-01: the AUTHORIZED decision is still observed — on the
+				// existing `loop_verdict` channel — because "eligible" was
+				// previously INVISIBLE (an eligible call produced no record
+				// at all, so it could not be told apart from a call that
+				// never reached the adjudicator). The observation is
+				// read-only and cannot influence the decision above.
+				this.observeLoopDecision(observationDecision, toolName, "eligible");
 				return;
 			}
+		} else {
+			// LDC-01: the host supplied NO authority predicate. That is a
+			// distinct source-supported condition from "the predicate
+			// refused", and it is recorded as such.
+			observationDecision = {
+				eligible: false,
+				reason: "authority_predicate_absent",
+			};
 		}
 		const verdict = this.loopTracker.inspect({ name: toolName, input });
 		// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: report the PRODUCTION loop
@@ -2596,6 +2676,9 @@ export class SessionRuntime {
 		// itself is computed by the unchanged `LoopDetectionTracker`; this
 		// call only OBSERVES it and cannot influence it.
 		this.observeLoopVerdict(verdict, toolName);
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): correlate
+		// the REFUSAL reason with the verdict and the escalation.
+		this.observeLoopDecision(observationDecision, toolName, verdict.kind);
 		if (verdict.kind === "ok") {
 			return;
 		}
@@ -2660,6 +2743,96 @@ export class SessionRuntime {
 					// the verdict class are the machine-readable facts the
 					// offline analysis needs.
 					hasMessage: verdict.message !== undefined,
+				},
+			});
+		} catch {
+			// Failure isolation: the recorder must never affect the runtime.
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): report the
+	 * AUTHORITATIVE loop-adjudication DECISION to the read-only observation
+	 * sink.
+	 *
+	 * WHAT THIS IS
+	 * ------------
+	 * The decision record answers the question this ACT exists to answer:
+	 * *why* was a repeated tool call counted by the loop detector rather than
+	 * treated as an eligible bounded observation?
+	 *
+	 * It is emitted on the EXISTING `loop_verdict` channel — no new
+	 * telemetry infrastructure, no new recorder, no new dump path. The
+	 * existing recorder's default-OFF semantics, bounded retention, privacy
+	 * contract and failure isolation all apply unchanged.
+	 *
+	 * WHAT IT NEVER DOES
+	 * -------------------
+	 * It never computes, re-derives or alters a decision; it never performs
+	 * a second eligibility evaluation; it never influences admission,
+	 * waiting, abort, cancellation or continuation; and it never carries a
+	 * raw command body, raw arguments, stdout/stderr, credentials or model
+	 * content. The captured fields are a closed-vocabulary reason token, a
+	 * privacy-safe job identifier, an operation CLASS label, a request-MODE
+	 * label derived from the argument shape only, the authoritative
+	 * lifecycle state, and the verdict class.
+	 *
+	 * @param decision the decision observed in the SAME evaluation that
+	 *   produced the eligibility boolean; `undefined` means the host
+	 *   supplied no reason.
+	 * @param toolName the tool name (the existing channel already carries it)
+	 * @param verdictClass `"eligible"` for an authorized observation, or the
+	 *   production verdict class (`"ok"` / `"soft"` / `"hard"`) for a call
+	 *   that was counted by the tracker.
+	 */
+	private observeLoopDecision(
+		decision: LoopObservationDecision | undefined,
+		toolName: string,
+		verdictClass: string,
+	): void {
+		const handler = this.modelBehaviorTraceSink?.onLoopVerdict;
+		if (!handler) {
+			return;
+		}
+		try {
+			handler({
+				...(this.config.sessionId ? { sessionId: this.config.sessionId } : {}),
+				...(this.conversation.getConversationId()
+					? { taskId: this.conversation.getConversationId() }
+					: {}),
+				...(this.activeRunId ? { runId: this.activeRunId } : {}),
+				...(this.config.providerId
+					? { providerId: this.config.providerId }
+					: {}),
+				...(this.config.modelId ? { modelId: this.config.modelId } : {}),
+				payload: {
+					// The verdict class and the tool name are the fields the
+					// EXISTING channel already carries, so the existing
+					// normalizer and the existing analysis keep working.
+					verdict: verdictClass,
+					toolName,
+					hasMessage: false,
+					// LDC-01: the decision reason and its privacy-safe
+					// correlates. ABSENT when the host supplied no reason —
+					// never synthesized.
+					...(decision
+						? {
+								observationEligible: decision.eligible,
+								observationReason: decision.reason,
+								...(decision.jobId !== undefined
+									? { observationJobId: decision.jobId }
+									: {}),
+								...(decision.operationClass !== undefined
+									? { observationOperationClass: decision.operationClass }
+									: {}),
+								...(decision.requestMode !== undefined
+									? { observationRequestMode: decision.requestMode }
+									: {}),
+								...(decision.jobState !== undefined
+									? { observationJobState: decision.jobState }
+									: {}),
+							}
+						: {}),
 				},
 			});
 		} catch {

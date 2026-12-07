@@ -259,7 +259,16 @@
 		// `@cline-internal/core/runtime/host/local-runtime-host` alias that
 		// resolves under this bridge project only (the base project excludes
 		// it for the same reason as every other bridge witness).
-		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — W3:
+		// the loop-DECISION capture witness. It drives the REAL
+		// `SessionRuntime` orchestrator through the
+		// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+		// alias with the REAL host eligibility predicate and the REAL
+		// `CommandJobManager`. The alias resolves under this bridge project
+		// only (the base project excludes it for the same reason as every
+		// other bridge witness).
+		"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts"
 	],
 	"exclude": [
 		"node_modules",

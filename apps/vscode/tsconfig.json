@@ -380,6 +380,13 @@
 		// Excluded here so `bun run check-types` does not see the
 		// base-config-incompatible import paths.
 		"src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — W3:
+		// the loop-DECISION capture witness. Requires the
+		// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+		// alias that resolves under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so `bun run check-types` does not see the
+		// base-config-incompatible import paths.
+		"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the W5
 		// connected authoritative-wait witness. Requires the
 		// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`

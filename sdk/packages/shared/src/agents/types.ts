@@ -37,6 +37,9 @@ import {
 	ReasoningEffortSchema,
 } from "../llms/reasoning-options";
 import type { BoundedObjectivePolicy } from "./bounded-objective";
+// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the optional
+// decision reason the host predicate may report alongside the boolean.
+import type { LoopObservationDecision } from "../runtime/loop-observation-decision";
 import type {
 	ExecutionStagnationPolicy,
 	RecoveryOutputOverridePolicy,
@@ -374,11 +377,52 @@ export interface AgentExecutionConfig {
 	 *
 	 * Omitted, or returning `false` / throwing, means NOT eligible: behavior is
 	 * exactly incumbent (fail closed).
+	 *
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — the
+	 * OPTIONAL DECISION REASON.
+	 *
+	 * The boolean contract above is UNCHANGED. The reason is reported
+	 * through the SEPARATE `describeObservationDecision` companion below, so
+	 * every existing caller of this predicate keeps receiving a bare
+	 * boolean.
+	 *
+	 * WHY THE REASON MUST COME FROM THE PREDICATE
+	 * -------------------------------------------
+	 * The adjudicator can only see a boolean, so it cannot tell a refusal
+	 * caused by an unknown target from one caused by an owner mismatch. The
+	 * reason lives INSIDE the host predicate (and, behind it, inside the job
+	 * lifecycle authority), so the predicate must report it.
+	 *
+	 * The reason is reported from the SAME evaluation that produced the
+	 * boolean — never from a second evaluation. A second evaluation would
+	 * observe a LATER lifecycle state and would manufacture evidence that
+	 * differs from the decision actually made.
+	 *
+	 * The reason is used ONLY for read-only observation. It never influences
+	 * admission, waiting, abort, cancellation or continuation.
 	 */
 	isAuthorizedBoundedObservation?: (call: {
 		name: string;
 		input: unknown;
 	}) => boolean;
+	/**
+	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01).
+	 *
+	 * The OPTIONAL reason-reporting companion to
+	 * {@link isAuthorizedBoundedObservation}.
+	 *
+	 * When supplied, the adjudicator consults it INSTEAD of the boolean
+	 * predicate — never in addition to it — so the reported reason comes from
+	 * the SAME evaluation that produced the decision. There is therefore NO
+	 * second eligibility evaluation.
+	 *
+	 * Omitted means the adjudicator observes only the incumbent boolean
+	 * predicate, and no decision reason is reported at all.
+	 */
+	describeObservationDecision?: (call: {
+		name: string;
+		input: unknown;
+	}) => LoopObservationDecision;
 }
 
 // =============================================================================
@@ -1135,9 +1179,13 @@ export interface AgentConfig {
 		 */
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
+		) =>
+			| Promise<string | AgentCompletionGateDecision | undefined>
+			| string
+			| AgentCompletionGateDecision
+			| undefined;
 	};
-/**
+	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).
 	 *
 	 * The runtime-owned execution-stagnation recovery policy. When enabled,

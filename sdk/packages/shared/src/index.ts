@@ -612,6 +612,15 @@ export {
 	ensureLoopbackProxyBypass,
 	LOOPBACK_NO_PROXY_HOSTS,
 } from "./runtime/loopback-proxy-bypass";
+// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the
+// source-derived loop-decision reason vocabulary and the privacy-safe
+// decision record carried alongside the eligibility boolean.
+export type {
+	LoopObservationDecision,
+	LoopObservationDecisionReason,
+	LoopObservationOperationClass,
+	LoopObservationRequestMode,
+} from "./runtime/loop-observation-decision";
 // ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: the centralized, bounded,
 // model-agnostic flight recorder and its SDK observation sink.
 export type {

@@ -94,6 +94,17 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
 			// deep-relative alias.
 			"src/sdk/__tests__/async-observation-connected-witness.aol01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — W3:
+			// the loop-DECISION capture witness. Drives the REAL
+			// `SessionRuntime` orchestrator (via the
+			// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+			// deep-relative alias) with the REAL host eligibility predicate
+			// (`observation-eligibility.ts` — the predicate under
+			// investigation is NOT substituted) and the REAL
+			// `CommandJobManager` (real subprocesses). Only the model
+			// transport is scripted. Requires the same deep-relative alias,
+			// so it runs under this bridge config.
+			"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 (AAW-01): the W5
 			// connected authoritative-wait witness. Drives the REAL
 			// `AgentRuntime` + REAL `SessionRuntime` + REAL
