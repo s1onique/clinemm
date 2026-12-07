@@ -1616,11 +1616,23 @@ export class TaskWorkLedgerCoordinator {
 	 * authority the interrupted operation was originally granted, and clears
 	 * the debt once — and only once — the commit is established.
 	 *
-	 * It returns `null` when the re-drive committed (the caller then
-	 * proceeds), or the outcome that must be returned to the caller when the
-	 * re-drive could not be committed. The debt is never silently
-	 * discarded: when the re-drive cannot be committed, the debt stays owed
-	 * and the caller is told so.
+	 * ACT-CLINEMM-TWL-PR-EXACT-RETRY-CARDINALITY-01 (N3): the predecessor
+	 * returned `null` when the re-drive committed, and the caller read that
+	 * as "the re-drive succeeded, proceed" — so the caller PROCEEDED with the
+	 * ordinary processing of the incoming operation, which IS A again. The
+	 * successful exact-retry path therefore applied A TWICE: once through the
+	 * re-drive and once through the ordinary fall-through. The kernel
+	 * evaluated the operation twice against the same base revision, and the
+	 * store attempted two durable writes, for ONE logical request.
+	 *
+	 * The re-drive IS the application of A. When it commits, A has been
+	 * applied ONCE and the request is COMPLETE: the recovered outcome is
+	 * returned to the caller, and the processing of the exact retry
+	 * TERMINATES there. The fall-through is preserved ONLY for a DISTINCT
+	 * incoming operation, which is handled by the other re-drive path.
+	 *
+	 * The debt is never silently discarded: when the re-drive cannot be
+	 * committed, the debt stays owed and the caller is told so.
 	 */
 	private async redriveExactInterruptedOperation(operation: Record<string, unknown>): Promise<TWLOpOutcome | null> {
 		const interrupted = this.owedOperation
@@ -1674,7 +1686,18 @@ export class TaskWorkLedgerCoordinator {
 		// The owed mutation is now DISCHARGED: it was re-driven and committed.
 		this.owedOperation = null
 		this.ambiguousOperation = null
-		return null
+		// ACT-CLINEMM-TWL-PR-EXACT-RETRY-CARDINALITY-01 (N3): the recovered
+		// outcome IS the outcome of this request. The re-drive was A's own
+		// application, and it has been applied ONCE, so the request is
+		// COMPLETE and the caller is given that outcome. Returning `null`
+		// here would tell the caller to carry on and process the incoming
+		// operation — which IS A — a second time.
+		return {
+			kind: "committed",
+			model: step.model,
+			effect: step.effect,
+			projection: step.projection,
+		}
 	}
 
 	/**
@@ -1818,6 +1841,13 @@ export class TaskWorkLedgerCoordinator {
 				// as it is in the recovery path below.
 				if (this.owedOperation !== null) {
 					if (this.incomingIsInterruptedOperation(operation)) {
+						// ACT-CLINEMM-TWL-PR-EXACT-RETRY-CARDINALITY-01 (N3):
+						// the incoming operation IS A. The re-drive IS A's
+						// application, so it is TERMINAL: the recovered
+						// outcome is returned and the exact retry is not
+						// processed a second time. The fall-through below
+						// is reachable ONLY for a DISTINCT incoming
+						// operation.
 						const redriven = await this.redriveExactInterruptedOperation(operation)
 						if (redriven !== null) return redriven
 					} else {
@@ -1980,14 +2010,21 @@ export class TaskWorkLedgerCoordinator {
 					// authority.
 				} else {
 					// The incoming operation IS A — the exact re-proposal of
-					// the interrupted request. It is re-driven by the ordinary
-					// fall-through below, against the re-established
+					// the interrupted request. It is re-driven through A's OWN
+					// recorded payload, against the re-established
 					// authoritative state, exactly once.
 					//
 					// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-02
 					// (W1): A's debt is discharged by THAT commit, so it is
 					// cleared once the commit is established — never before,
 					// and never left standing after it.
+					//
+					// ACT-CLINEMM-TWL-PR-EXACT-RETRY-CARDINALITY-01 (N3): the
+					// re-drive IS A's application. When it commits, the request
+					// is COMPLETE: the recovered outcome is returned and the
+					// processing of the exact retry TERMINATES here. The
+					// fall-through below is reachable ONLY for a DISTINCT
+					// incoming operation.
 					const redriven = await this.redriveExactInterruptedOperation(operation)
 					if (redriven !== null) return redriven
 				}
@@ -2000,15 +2037,30 @@ export class TaskWorkLedgerCoordinator {
 			}
 		}
 
+		// ACT-CLINEMM-TWL-PR-EXACT-RETRY-CARDINALITY-01 (N5): the incoming
+		// operation is evaluated against the CURRENT authoritative state.
+		//
+		// `previous` is the snapshot captured BEFORE the recovery, so it is
+		// STALE whenever the recovery moved the authoritative state — and
+		// the recovery DOES move it: A's re-drive commits, carrying the
+		// state to a new revision. Evaluating a distinct incoming B
+		// against that stale snapshot would apply B to the state it was
+		// going to be applied to before A's commit, not to the state A's
+		// commit actually produced.
+		//
+		// The base is therefore read from the coordinator's CURRENT
+		// committed state, which is A's committed result whenever the
+		// recovery committed.
+		const base = this.committed
 		let step: TWLStepResult
 		try {
-			step = await this.kernel.apply({ ...operation, expectRevision: previous.revision }, previous)
+			step = await this.kernel.apply({ ...operation, expectRevision: base.revision }, base)
 		} catch (error) {
 			return {
 				kind: "commit_failed",
 				cause: error instanceof Error ? error.message : String(error),
-				committedModel: previous,
-				committedRevision: previous.revision,
+				committedModel: base,
+				committedRevision: base.revision,
 				projection: this.projection,
 			}
 		}
@@ -2031,12 +2083,12 @@ export class TaskWorkLedgerCoordinator {
 			}
 		}
 
-		if (step.model.revision === previous.revision) {
+		if (step.model.revision === base.revision) {
 			return {
 				kind: "commit_failed",
-				cause: `kernel predicted persistence without advancing revision ${previous.revision}`,
-				committedModel: previous,
-				committedRevision: previous.revision,
+				cause: `kernel predicted persistence without advancing revision ${base.revision}`,
+				committedModel: base,
+				committedRevision: base.revision,
 				projection: this.projection,
 			}
 		}
