@@ -42,7 +42,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { decideCompletionHoldDeadEnd } from "../task-work-ledger/completion-hold-dead-end"
+import { decideCompletionHoldDeadEnd, resolveCompletionHoldDeadEndPolicy } from "../task-work-ledger/completion-hold-dead-end"
 import {
 	disposeTaskWorkLedgerBinding,
 	observeTaskWorkLedgerCompletionHoldDeadEnd,
@@ -270,13 +270,18 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		expect(decision.reason).toBe("model_can_continue")
 	})
 
-	it("K5 — the termination policy REMAINS DEFAULT OFF", async () => {
-		// The switch is ABSENT — the incumbent configuration. The policy must
-		// stay DISABLED, so even an established dead end does not terminate.
-		delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
+	it("K5 - the termination policy REMAINS EXPLICITLY DISABLEABLE", async () => {
+		// ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the policy is
+		// ENABLED BY DEFAULT and the environment variable is the explicit
+		// DISABLE opt-out. So the disable path is exercised EXPLICITLY here.
+		//
+		// The POINT of this witness is unchanged: the policy governs the
+		// TERMINATION only, and never the CLASSIFICATION. The dead end is
+		// established by the committed ledger state alone, whatever the policy
+		// says.
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "0"
 		const sessionId = "SESSION-TWL-VL-C1-CONS-06"
 		const binding = await openLedger(sessionId)
-
 		expect(
 			(
 				await binding.coordinator.proposeBreakdown("root", [
@@ -286,14 +291,34 @@ describe("ACT-CLINEMM-TWL-VERIFICATION-LIVENESS-01 / C1 — the conservation sui
 		).toBe("committed")
 		expect((await binding.coordinator.block(ITEM, ["external-prerequisite"])).kind).toBe("committed")
 
-		// The dead end IS established — the classification is unaffected by the
+		// The dead end IS established - the classification is unaffected by the
 		// policy, which is the point: the policy governs the TERMINATION only.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
 		expect(observation?.allOutstandingBlocked).toBe(true)
 
-		// But the termination is NOT taken: the policy is disabled.
+		// But the termination is NOT taken: the policy is explicitly disabled.
 		const decision = decideCompletionHoldDeadEnd({ hold: "twl:completion_hold", deadEnd: observation })
 		expect(decision.terminate).toBe(false)
 		expect(decision.reason).toBe("policy_disabled")
+	})
+
+	it("K6 - the termination policy is ENABLED BY DEFAULT and the switch is the DISABLE opt-out", async () => {
+		// ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the repair.
+		//
+		// The incumbent truthful termination was correct and reachable in code
+		// but was gated behind a DEFAULT-OFF switch that NOTHING in production
+		// ever set, so the live incident never reached it and the completion
+		// gate re-prompted forever. The repair makes the authority REACHABLE
+		// and keeps the switch as the explicit DISABLE opt-out.
+		delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
+		expect(resolveCompletionHoldDeadEndPolicy().enabled).toBe(true)
+
+		// The explicit disable value turns it off.
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "0"
+		expect(resolveCompletionHoldDeadEndPolicy().enabled).toBe(false)
+
+		// And an explicit enable value turns it on.
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+		expect(resolveCompletionHoldDeadEndPolicy().enabled).toBe(true)
 	})
 })

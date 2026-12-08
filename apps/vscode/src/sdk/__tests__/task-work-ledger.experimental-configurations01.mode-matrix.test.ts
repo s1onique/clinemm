@@ -201,11 +201,20 @@ afterEach(() => {
 function applyMode(mode: ModeSpec): void {
 	delete process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION
 	delete process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND
-	delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
 	delete process.env.CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL
+	// ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the
+	// completion-hold termination is ENABLED BY DEFAULT and its environment
+	// variable is the explicit DISABLE opt-out. So "OFF" is declared by the
+	// EXPLICIT disable value, not by deleting the variable: an absent
+	// variable would now mean "enabled" and could no longer express the
+	// legacy escape this matrix exists to qualify.
+	//
+	// Every other switch keeps its own DEFAULT-OFF direction, so deleting it
+	// still declares "off" for them.
+	if (mode.completionHold) process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+	else process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "0"
 	if (mode.ea01) process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION = "1"
 	if (mode.cpb01) process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND = "1"
-	if (mode.completionHold) process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 	// PSR01 is NEVER set in any mode here: it is excluded from mode C, and
 	// modes A and B do not declare it either.
 }

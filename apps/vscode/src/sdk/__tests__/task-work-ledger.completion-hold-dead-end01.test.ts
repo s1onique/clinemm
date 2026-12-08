@@ -346,7 +346,13 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful terminati
 	})
 
 	it("W2.2 ABLATION — with the policy DISABLED the loop returns on the SAME fixture", async () => {
-		delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
+		// ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the policy is
+		// ENABLED BY DEFAULT, and the environment variable is the explicit
+		// DISABLE opt-out. So the ablation disables it EXPLICITLY. The ablated
+		// behaviour is unchanged: the loop still returns, the obligations are
+		// still conserved, and the termination authority is still the fixture
+		// ceiling.
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "0"
 		const sessionId = "SESSION-DEAD-END-ABLATION"
 		const m = await drive(sessionId)
 

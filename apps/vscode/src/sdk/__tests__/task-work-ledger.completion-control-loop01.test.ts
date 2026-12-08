@@ -81,6 +81,7 @@ const envSnapshot = {
 	HOME: process.env.HOME,
 	CLINE_DIR: process.env.CLINE_DIR,
 	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
+	CLINEMM_TWL_COMPLETION_HOLD_DEAD_END: process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END,
 }
 
 let root = ""
@@ -97,6 +98,16 @@ beforeEach(() => {
 	process.env.HOME = root
 	process.env.CLINE_DIR = join(root, ".cline")
 	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+	// ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the completion-hold
+	// termination is ENABLED BY DEFAULT and its environment variable is the
+	// explicit DISABLE opt-out.
+	//
+	// THIS FILE CHARACTERIZES THE RE-PROMPT LOOP, so it must observe the loop.
+	// It therefore EXPLICITLY DISABLES the truthful termination: with the
+	// termination disabled the hold re-prompts, exactly as this file asserts.
+	// The termination's own behaviour is qualified separately in
+	// task-work-ledger.blocked-termination-liveness01.production-seam.test.ts.
+	process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "0"
 })
 
 afterEach(() => {
@@ -113,6 +124,8 @@ afterEach(() => {
 	process.env.CLINE_DIR = envSnapshot.CLINE_DIR
 	if (envSnapshot.CLINEMM_TASK_WORK_LEDGER === undefined) delete process.env.CLINEMM_TASK_WORK_LEDGER
 	else process.env.CLINEMM_TASK_WORK_LEDGER = envSnapshot.CLINEMM_TASK_WORK_LEDGER
+	if (envSnapshot.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END === undefined) delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
+	else process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = envSnapshot.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
 })
 
 // ---------------------------------------------------------------------------

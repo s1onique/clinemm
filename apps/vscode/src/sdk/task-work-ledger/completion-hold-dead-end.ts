@@ -36,12 +36,97 @@
  *   - it does NOT create a scheduler, a durable counter, a recorder or a
  *     progress oracle.
  *
- * DEFAULT OFF
- * -----------
- * `CLINEMM_TWL_COMPLETION_HOLD_DEAD_END` — `1`/`true` enables the
- * termination; every other non-blank value disables it; an ABSENT or blank
- * value falls through to the disabled default. This mirrors the existing TWL
- * switches exactly, so an isolated experiment needs no user-settings surface.
+ * DEFAULT ON
+ * ----------
+ * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01) — the termination
+ * is enabled BY DEFAULT, and `CLINEMM_TWL_COMPLETION_HOLD_DEAD_END` becomes
+ * the explicit DISABLE opt-out: `0`/`false` disables it, every other non-blank
+ * value enables it, and an ABSENT or blank value falls through to the enabled
+ * default.
+ *
+ * WHY THIS CHANGED
+ * ----------------
+ * The termination was DEFAULT OFF, and NOTHING in production ever set the
+ * switch, so the authority was UNREACHABLE in the live path. See the BTL01
+ * header below for the incident and the executed evidence.
+ */
+
+/**
+ * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01) — THE UNREACHABLE
+ * INCUMBENT SEMANTICS.
+ *
+ * THE INCIDENT (`manual-incident-mxembv51-1-2pad3o`)
+ * ---------------------------------------------------
+ * A root obligation had a DECOMPOSED qualification child. One descendant was
+ * ATTESTED; another was BLOCKED by an EXTERNAL prerequisite. The worker
+ * repeatedly attempted root attestation, blocker resolution and reblocking.
+ * Stagnation recovery exhausted, but the subsequent continuation RE-ENTERED the
+ * same situation. The intended outcome was PARTIAL DELIVERY with a PRESERVED
+ * external blocker — NOT a successful root attestation.
+ *
+ * WHAT WAS ESTABLISHED, EXECUTABLY
+ * -------------------------------
+ * Through the REAL production seam (the compiled Elm kernel, the production
+ * coordinator, the production session binding, the production durable sidecar;
+ * only the model transport substituted), the incident-shaped nested ledger
+ * produces:
+ *
+ *   - `evaluateCompletion()` -> `hold_parent_completion` / `blocked_items`;
+ *   - the production dead-end observer -> `{ outstanding: true,
+ *     allOutstandingBlocked: true, outstandingItemIds: ["qual-externally-blocked"],
+ *     blockedPrerequisites: ["external-prerequisite-not-yet-granted"] }`.
+ *
+ * So the effective-obligation-set computation REACHES the incident shape
+ * correctly: the decomposed parents (root and the qualification container) are
+ * EXCLUDED while their children are not all dispositioned, so they are never
+ * falsely verified or attested, and the settled work is preserved.
+ *
+ * THE DEFECT
+ * ----------
+ * The truthful termination was correct and reachable IN CODE, but gated behind
+ * a DEFAULT-OFF environment switch that NOTHING in production ever set. The
+ * live incident therefore never reached it: the completion gate kept HOLDING
+ * completion and re-prompting the model forever, which IS the livelock.
+ *
+ * Measured at the production completion gate, same committed state:
+ *
+ *   DEFAULT          -> a HOLD STRING  => the run is re-prompted forever.
+ *   opt-in switch on -> `{ terminate: true, reason: "twl_completion_hold_dead_end:…" }`
+ *                     => the run ends as a TRUTHFUL ABORT.
+ *
+ * THE REPAIR
+ * ----------
+ * Make the incumbent authority REACHABLE: the termination is enabled BY
+ * DEFAULT and the environment variable becomes the explicit DISABLE opt-out.
+ *
+ * This is the SMALLEST causally justified repair, and it is deliberately
+ * conservative:
+ *
+ *   - it reuses the incumbent decision function, the incumbent observation and
+ *     the incumbent runtime seam — no new ledger, governor, telemetry
+ *     subsystem or policy engine is introduced;
+ *   - it does NOT change the decision: it remains a pure function of the
+ *     COMMITTED ledger state, and it still requires the policy to be enabled,
+ *     the ledger to really HOLD completion, the observation to be KNOWN, work
+ *     to be outstanding and EVERY outstanding obligation to be BLOCKED;
+ *   - it does NOT increase any retry or request budget;
+ *   - it does NOT fabricate verification, completion, a user handoff or a
+ *     resume authorization — the termination is an ABORT, never a success.
+ *
+ * WHY DEFAULT-ON IS THE SAFE DIRECTION
+ * -------------------------------------
+ * The decision is a NEGATIVE observation: it fires ONLY when every outstanding
+ * obligation is blocked, and a blocked obligation is one the model CANNOT
+ * discharge by itself (the model's tool surface has no `unblock` operation,
+ * and an attestation can never answer a blocked obligation). So enabling it by
+ * default cannot terminate a session that still owes the model dischargeable
+ * work: an ordinary working session is unaffected, and a genuinely satisfied
+ * prerequisite makes the obligation continuable again, which removes the
+ * all-blocked condition and therefore the termination.
+ *
+ * The escape hatch is preserved and is now EXPLICIT: setting
+ * `CLINEMM_TWL_COMPLETION_HOLD_DEAD_END=0` (or `false`) disables the
+ * termination and restores the incumbent hold-and-re-prompt behaviour.
  */
 
 /**
@@ -102,21 +187,46 @@ export const TWL_COMPLETION_HOLD_DEAD_END_PREFIX = "twl_completion_hold_dead_end
 /**
  * The EXPLICIT environment override.
  *
- * `1`/`true` enables the termination, every other non-blank value disables it,
- * and an ABSENT or blank value falls through to the disabled default.
+ * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the override is
+ * now the explicit DISABLE opt-out rather than an explicit enable opt-in.
+ *
+ * `0`/`false` disables the termination, every other non-blank value enables it,
+ * and an ABSENT or blank value falls through to the ENABLED default.
+ *
+ * The direction of the default is the repair. The predecessor read this
+ * variable as an opt-IN and defaulted to DISABLED, and NOTHING in production
+ * ever set it, so the truthful termination was unreachable in the live path and
+ * the incident's livelock was the result. The decision itself is unchanged: it
+ * is still a pure function of the committed ledger state, and it still fires
+ * only when EVERY outstanding obligation is blocked.
  */
 export function readCompletionHoldDeadEndEnvironmentOverride(): boolean | undefined {
 	const raw = process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
 	if (typeof raw !== "string") return undefined
 	const value = raw.trim().toLowerCase()
 	if (value.length === 0) return undefined
-	if (value === "1" || value === "true") return true
-	return false
+	if (value === "0" || value === "false") return false
+	return true
 }
 
-/** The EFFECTIVE policy. The DEFAULT is DISABLED. */
+/**
+ * The EFFECTIVE policy. The DEFAULT is ENABLED.
+ *
+ * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the termination is
+ * enabled by default so the incumbent truthful authority is REACHABLE in the
+ * live path. The explicit DISABLE opt-out (`CLINEMM_TWL_COMPLETION_HOLD_DEAD_END=0`)
+ * restores the incumbent hold-and-re-prompt behaviour verbatim.
+ *
+ * The decision remains fail-closed in the direction that matters: it can only
+ * be produced when the ledger really HOLDS completion, the dead-end observation
+ * is KNOWN, work is outstanding and EVERY outstanding obligation is BLOCKED. An
+ * unknown state, a ledger that does not hold completion, a runnable obligation
+ * or an ordinary working session all ADMIT — so no session that still owes
+ * dischargeable work is ever terminated.
+ */
 export function resolveCompletionHoldDeadEndPolicy(): { readonly enabled: boolean } {
-	return { enabled: readCompletionHoldDeadEndEnvironmentOverride() === true }
+	const override = readCompletionHoldDeadEndEnvironmentOverride()
+	return { enabled: override === undefined ? true : override }
 }
 
 /** The facts the decision is made from. */
