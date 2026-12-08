@@ -1,0 +1,48 @@
+ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY (TCL-PR-02)
+ENTRY_HEAD DISCOVERY AND PREDECESSOR ANCESTRY
+
+ENTRY_HEAD (git rev-parse HEAD):
+  b488c747d96598e3bd87cfc9de0b97c7952f75e1
+
+PREDECESSOR COMMIT:
+  bfd11c8feaa441731612aebd1910287a134bd3df
+  subject: ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE: make the terminal authority contract synchronous
+
+ANCESTRY VERDICT: NOT AN ANCESTOR.
+  git merge-base --is-ancestor bfd11c8fea HEAD  ->  ANCESTOR=NO
+  git merge-base --is-ancestor HEAD bfd11c8fea  ->  HEAD_ANCESTOR_OF_PRED=NO
+  git merge-base bfd11c8fea HEAD               ->  decb245cf294b3ef990d76c613c691f6572acc9e
+  git log -1 --format=%P bfd11c8fea            ->  decb245cf...   (single parent)
+  git log -1 --format=%P HEAD                 ->  48b13d2a3...   ->  decb245cf...
+
+  => bfd11c8fea and b488c747d are SIBLING commits, both rooted at decb245cf.
+     The predecessor was never merged into the incumbent line.
+
+PRESERVATION OF THE SYNCHRONOUS TERMINAL AUTHORITY (byte-identical at ENTRY_HEAD):
+  git diff --stat bfd11c8fea HEAD -- <the predecessor 5 changed files>  ->  EMPTY (exit 0, no hunks)
+    apps/vscode/src/sdk/cline-session-factory.ts
+    sdk/packages/agents/src/agent-runtime.ts
+    sdk/packages/shared/src/agents/execution-stagnation.ts
+    apps/vscode/src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts
+    sdk/packages/agents/src/agent-runtime.terminal-continuation-liveness01.tcl01c01.test.ts
+
+  The divergence between the two tips is confined to 4 UNRELATED files
+  introduced by the intervening LDC-01 correction commit 48b13d2a3:
+    apps/vscode/src/sdk/incident-evidence-mbt-facts.ts
+    apps/vscode/src/sdk/observation-eligibility.ts
+    (an EVIDENCE.md)
+    sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts
+
+THE LIVE SYNCHRONOUS CONTRACT AT ENTRY_HEAD:
+  sdk/packages/shared/src/agents/execution-stagnation.ts:258-260
+    readonly terminalAuthority?: (observation: ExecutionStagnationTerminalObservation) =>
+      { readonly terminate: true; readonly reason: string } | undefined;
+    (SYNCHRONOUS return type; the file's only "Promise" token is at line 238, inside a COMMENT
+     narrating that the predecessor's asynchronous shape was removed.)
+  sdk/packages/agents/src/agent-runtime.ts:2828
+    const decision = authority(this.buildTerminalAuthorityObservation());
+  apps/vscode/src/sdk/cline-session-factory.ts:1958
+    terminalAuthority: (observation) => { ... }
+
+NOTE: the predecessor's own commit message records that its ANCESTRY to this tree
+differed; this file records the VERIFIED relation, not the message's claim.

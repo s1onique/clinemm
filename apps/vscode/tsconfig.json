@@ -420,6 +420,17 @@
 		// Excluded here so `bun run check-types` does not see the
 		// base-config-incompatible import paths.
 		"src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
+		// (TCL-PR-02): the incident-shaped RED / zero-polling GREEN /
+		// obligation-settlement witness. Requires the same
+		// `@cline-internal/core/runtime/host/local-runtime-host`,
+		// `@cline-internal/core/session/services/file-session-service` and
+		// `@cline-internal/core/runtime/orchestration/session-runtime-orchestrator`
+		// aliases that resolve under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so `bun run check-types` does not see the
+		// base-config-incompatible import paths. (Mirror entry in
+		// `apps/vscode/vitest.config.ts` exclude array — keep them in sync.)
+		"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01: the production
 		// REACHABILITY witness for the R2 bounded-objective recovery.
 		// Requires the same

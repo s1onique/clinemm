@@ -1,0 +1,119 @@
+ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY (TCL-PR-02)
+THE NINE WITNESS ASSERTIONS — WHAT EACH ONE PROVES
+
+ARTIFACT: apps/vscode/src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts
+SUITE RESULT: 9 passed (9), EXIT 0
+
+PRODUCTION COMPOSITION UNDER TEST:
+  buildSessionConfig({mode:"act"})   <-- REAL producer
+    -> LocalRuntimeHost.startSession() <-- REAL forwarding seam
+       -> SessionRuntime               <-- REAL orchestrator
+          -> AgentRuntime              <-- REAL runtime
+  The ONLY replaced boundaries are the scripted model transport, the synthetic
+  tool handlers, and the finite iteration cap.
+
+EVIDENCE CLASSIFICATION (CORRECTED):
+  REAL_PRODUCTION_SEAM:
+    - buildSessionConfig (the real producer),
+    - LocalRuntimeHost / SessionRuntime (the real forwarding seam),
+    - AgentRuntime (the real runtime),
+    - the incumbent abort-cause RETENTION layer (the real module instance
+      production imports), with the incumbent trace recorder ARMED.
+  SYNTHETIC:
+    - the scripted model transport (deterministic; NO paid inference),
+    - the tool handlers — IN-MEMORY SYNTHETIC HANDLERS, each returning a canned
+      payload and spawning NO subprocess. The suite spawns NO process and
+      exercises NO real command tool or real subprocess; the
+      `command_status` / `cancel_command` names are WIRE NAMES only,
+    - the finite iteration cap — `maxIterations` is EXPLICITLY SUPPLIED by the
+      witness on every runtime it constructs.
+
+--- RED BLOCK (W0) ---
+RED-1  The incumbent production composition reaches the REAL runtime WITH the
+       production terminal authority (real producer -> real host -> captured
+       AgentConfig.executionStagnationPolicy.terminalAuthority is a function).
+RED-2  The incident-shaped recurrence (ONE absent job identity; every status/cancel
+       call returns the identical unknown_job payload) is ARRESTED BY THE
+       PRODUCTION AUTHORITY with RUNTIME-OWNED observation: the witness supplies
+       only tool RESULTS and the runtime's own classifyExecutionRound() owns the
+       productivity verdict. Result: status "aborted", reason
+       "execution_stagnation_recovery_exhausted", providerInvocations < the
+       WITNESS-SUPPLIED cap, toolHandlerInvocations == providerInvocations.
+RED-3  PAIRED CONTROL: stripping ONLY terminalAuthority from the SAME production
+       policy object restores the unbounded recurrence (model.requests.length ==
+       the WITNESS-SUPPLIED cap, status != "aborted"). This makes RED-2 a CAUSAL
+       discriminator, not a coincidence.
+
+--- GREEN BLOCK (W1): BOUNDED STAGNATION TERMINATION ---
+GREEN-1 BOUNDED STAGNATION TERMINATION — NOT ZERO MODEL POLLING.
+       The production recovery reaches its authoritative terminal disposition
+       after a BOUNDED number of rounds: status === "aborted",
+       providerInvocations < the WITNESS-SUPPLIED cap, and the counted
+       relation toolDispatches === providerInvocations (plus
+       result.iterations === providerInvocations).
+       THE LIMIT, STATED PLAINLY: equal provider and tool-dispatch counts DO
+       NOT EXCLUDE POLLING. A poll loop that dispatches one tool call per
+       model request satisfies the same equality, so the relation is
+       NECESSARY but NOT SUFFICIENT for a "no polling" claim. What GREEN-1
+       establishes is bounded stagnation termination; it does NOT establish
+       zero model polling.
+GREEN-2 A legitimate waiting observation (the PRODUCTION "running" envelope) is NOT
+       terminated: the authority was consulted (>=1) but did not terminate.
+GREEN-3 A meaningful-progress round (a real edit) is NOT terminated.
+
+--- OBLIGATION SETTLEMENT BLOCK (W2) ---
+P1    ACCEPTED — END-TO-END HOST ABORT-EVENT RETENTION. The REAL SessionRuntime
+       orchestrator publishes the session-bound run_terminated record; the
+       incumbent SDK abort-cause RETENTION layer cuts the snapshot; the witness
+       asserts attribution.abortOrigin === "runtime_controlled_stop",
+       status === "aborted", identity.sessionId === the run's own session,
+       truncated === false and droppedEventCount === 0. The witness NEVER
+       constructs a retention event. The attribution is real and
+       orchestrator-to-retention; the incumbent trace recorder is ARMED for
+       the run (it DEFAULTS to disabled, and with tracing off the retention
+       layer legitimately observes nothing).
+P2    NOT_EXECUTED — OUTSTANDING JOB-OBLIGATION CONSERVATION.
+P3    NOT_EXECUTED — DURABLE JOB-RESULT RECONCILIATION.
+       What the witness actually observes is the runtime's durable recovery
+       projection (runtime.snapshot().recovery) and asserts only that it is
+       STRUCTURALLY POPULATED: non-empty recovery state, defined secondStage,
+       numeric episodeFailures >= 0, maxEpisodeFailures > 0. That STRUCTURE
+       proves NEITHER that the outstanding BACKGROUND-JOB obligation was
+       SETTLED nor that any job result was RECONCILED durably — the
+       projection's shape is not a settlement record, and neither the
+       settlement call path nor a durable job-result store is observed here.
+       These two obligations remain NOT_EXECUTED and are carried to the
+       existing durable job-observation track.
+P4    FIXTURE_BOUND_ONLY — CONTAINMENT UNDER A WITNESS-SUPPLIED CAP.
+       `maxIterations` is EXPLICITLY SUPPLIED by the witness, so the bound
+       under test is the fixture's own cap and NOT the default production
+       execution budget. The degraded arm (production authority absent) is
+       contained by that cap: provider requests <= the cap and status !=
+       "aborted". The protected arm reaches "aborted" at a STRICTLY SMALLER
+       round count. The paired arms DO distinguish the two containment
+       mechanisms (which is what the predecessor's fixture-cap witness could
+       not), but DEFAULT PRODUCTION CONTAINMENT remains UNPROVEN: the default
+       production budget is never exercised here. Carried to the existing
+       execution-budget track.
+
+--- R2 PRODUCTION RECOVERY CONSERVATION ---
+       NOT_ESTABLISHED. The R2 bounded-objective recovery conservation is not
+       demonstrated by this suite. The recovery projection is read for
+       STRUCTURE only (see P2/P3 above); no conservation claim is made.
+
+--- THREE PRODUCTION FACTS P1 HAD TO HONOUR (each found by executed diagnosis) ---
+1. The retention layer cuts its snapshot from a run_terminated record, which the
+   ORCHESTRATOR publishes — the bare AgentRuntime does not, and the retention
+   layer refuses unbound records ("an unbound record cannot be attributed to a run").
+2. createAgentRuntimeConfig forwards
+   "input.modelBehaviorTraceSink ?? agentConfig.modelBehaviorTraceSink"
+   (agent-runtime-config-builder.ts:133) and the orchestrator passes the sink only
+   via deps — so the sink reaches the RUNTIME only through the agent config.
+   Without it the runtime's observeRunAbortRequested publishes no run_abort_requested
+   record and the abort ORIGIN cannot be attributed.
+3. The retention layer keeps its per-session runStates in MODULE SCOPE, so the
+   witness imports it from @cline/core exactly as production's
+   model-behavior-trace-runtime.ts does. Measured: bundle snapshots 1, source
+   snapshots 0 — the bridge source alias is a DIFFERENT module instance.
+   The incumbent trace recorder also DEFAULTS to disabled, so it must be armed
+   via the incumbent setModelBehaviorTraceEnabled(true) for any record to exist.

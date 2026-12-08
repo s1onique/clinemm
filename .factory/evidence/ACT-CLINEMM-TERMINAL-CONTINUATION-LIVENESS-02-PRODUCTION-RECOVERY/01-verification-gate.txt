@@ -1,0 +1,54 @@
+ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY (TCL-PR-02)
+VERIFICATION GATE — ACTUAL EXIT STATUSES
+
+ENTRY_HEAD: b488c747d96598e3bd87cfc9de0b97c7952f75e1
+Predecessor: bfd11c8feaa441731612aebd1910287a134bd3df (NOT an ancestor; sibling of ENTRY_HEAD via decb245cf)
+
+=== 1. WITNESS SUITE (the ACT deliverable) ===
+CMD: /opt/homebrew/bin/node node_modules/vitest/vitest.mjs run --config vitest.config.c2-4-c-bridge.ts src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts
+EXIT: 0   (Test Files 1 passed (1) / Tests 9 passed (9))
+
+=== 2. BASE TYPECHECK (apps/vscode tsc --noEmit) ===
+CMD: /opt/homebrew/bin/node ../../node_modules/typescript/bin/tsc --noEmit
+EXIT: 0   (0 diagnostics)
+
+=== 3. BRIDGE TYPECHECK (owns the witness) ===
+CMD: /opt/homebrew/bin/node ../../node_modules/typescript/bin/tsc -p tsconfig.c2-4-c-bridge.json --noEmit
+EXIT: 2   (4 diagnostics — ALL PRE-EXISTING, NONE FROM THIS ACT)
+
+=== 4. LINT (project invocation) ===
+CMD: biome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error <changed files>
+EXIT: 0   (Checked 2 files. No fixes applied.)
+
+=== 5. SDK BUILD ===
+NOT REQUIRED: this ACT changed NO sdk/packages source file.
+  (git status --short | grep sdk/packages -> no matches)
+
+=== 6. TERMINAL DISPOSITION ===
+ABORT_RETENTION_QUALIFIED_PRODUCTION_CONTAINMENT_UNPROVEN
+
+  The abort-cause RETENTION property (P1) is QUALIFIED at the production seam:
+  the incumbent orchestrator publishes the session-bound terminal record, the
+  incumbent retention layer cuts the snapshot, and the retained attribution
+  names the RUNTIME CONTROLLED STOP origin — with the incumbent trace
+  recorder ARMED for the run.
+
+  PRODUCTION CONTAINMENT IS UNPROVEN. The default production execution
+  budget is never exercised: `maxIterations` is EXPLICITLY SUPPLIED by the
+  witness on every runtime it constructs, so the containment bound under
+  test is FIXTURE_BOUND_ONLY (P4).
+
+  NOT EXECUTED AND CARRIED FORWARD:
+    - P2 outstanding job-obligation conservation  -> durable job-observation track
+    - P3 durable job-result reconciliation         -> durable job-observation track
+    - P4 default production resource containment  -> execution-budget track
+    - R2 production recovery conservation          -> NOT_ESTABLISHED (no track
+                                                      transfer; unproven)
+
+  THE PRODUCTION STAGNATION POLICY IS RETAINED. It is the incumbent
+  terminal authority and it is what makes P1's controlled stop possible.
+  The abort is a QUALIFIED outcome of a RETAINED production policy; what
+  remains unproven is the SEPARATE containment obligation.
+
+  NO NEW ACT, NO PRODUCTION CHANGE, NO BROAD RE-QUALIFICATION, NO NEW LARGE
+  WITNESS was added by this correction.

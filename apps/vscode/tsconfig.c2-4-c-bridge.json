@@ -268,7 +268,15 @@
 		// `CommandJobManager`. The alias resolves under this bridge project
 		// only (the base project excludes it for the same reason as every
 		// other bridge witness).
-		"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/loop-decision-capture.ldc01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
+		// (TCL-PR-02): the incident-shaped RED / zero-polling GREEN /
+		// obligation-settlement witness. It imports the REAL `LocalRuntimeHost`
+		// and the REAL `SessionRuntime` orchestrator through the
+		// `@cline-internal/core/...` aliases that resolve under this bridge
+		// project only (the base project excludes it for the same reason as
+		// every other bridge witness).
+		"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts"
 	],
 	"exclude": [
 		"node_modules",

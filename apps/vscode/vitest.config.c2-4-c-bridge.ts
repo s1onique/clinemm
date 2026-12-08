@@ -29,6 +29,11 @@ const sdkCoreSessionService = path.resolve(sdkCoreRoot, "session/services/file-s
 const sdkCoreTypesEvents = path.resolve(sdkCoreRoot, "types/events")
 const sdkCoreAgentMessageCodec = path.resolve(sdkCoreRoot, "runtime/config/agent-message-codec")
 const sdkCoreSessionRuntimeOrchestrator = path.resolve(sdkCoreRoot, "runtime/orchestration/session-runtime-orchestrator")
+// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
+// (TCL-PR-02): the REAL SDK abort-cause RETENTION module. The witness
+// observes the snapshot the INCUMBENT retention layer cut from the run's
+// OWN abort event; it never constructs a retention event.
+const sdkCoreSdkAbortCauseRetention = path.resolve(sdkCoreRoot, "runtime/observability/sdk-abort-cause-retention")
 // ACT-CLINEMM-FACTORIZE-F1-WORKING-CONTEXT-CARRIER-AUTHORITY01
 // (seventy-seventh-pass, CORRECTION02 real-producer-witness):
 // resolves to the REAL `createContextCompactionPrepareTurn`
@@ -643,6 +648,19 @@ export default defineConfig({
 			// incident-shaped recurrence remains reachable under it. Needs the
 			// `@cline-internal/core/...` aliases declared only here.
 			"src/sdk/__tests__/terminal-continuation-liveness01.production-closure.tclpc01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
+			// (TCL-PR-02): the INCIDENT-SHAPED RED + the ZERO-POLLING GREEN
+			// witness. Drives the REAL `buildSessionConfig()` producer (ACT
+			// mode), the REAL `LocalRuntimeHost` AgentConfig forwarding seam,
+			// and the REAL `AgentRuntime` with the PRODUCED policy, to close
+			// the two gaps the predecessor left open: (a) the fallback
+			// witnesses asserted against a FIXTURE iteration cap rather than
+			// the incumbent execution-budget authority, and (b) the
+			// host-classification witness MANUALLY constructed the retention
+			// events instead of letting the incumbent composition own and
+			// retain them. Needs the `@cline-internal/core/...` aliases
+			// declared only here.
+			"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
 			// epoch-propagation witness. It drives the REAL production
 			// session wiring (SdkSessionLifecycle -> VscodeSessionHost
@@ -711,6 +729,11 @@ export default defineConfig({
 			// resolves to the REAL SessionRuntime orchestrator class
 			// (sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts).
 			"@cline-internal/core/runtime/orchestration/session-runtime-orchestrator": sdkCoreSessionRuntimeOrchestrator,
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
+			// (TCL-PR-02): the REAL SDK abort-cause retention module, so the
+			// witness observes the snapshot the INCUMBENT retention layer cut
+			// from the run's OWN abort event.
+			"@cline-internal/core/runtime/observability/sdk-abort-cause-retention": sdkCoreSdkAbortCauseRetention,
 			// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION03-PROVIDER-BOUNDARY:
 			"@cline-internal/core/runtime/turn-queue/host-runtime-control-brand": sdkCoreHostRuntimeControlBrand,
 			// ACT-CLINEMM-FACTORIZE-F1-WORKING-CONTEXT-CARRIER-AUTHORITY01
