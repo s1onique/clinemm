@@ -24,6 +24,13 @@
 
 import { ResourceAdmissionEnvelope } from "@cline/agents";
 import type { AgentResourceLimits } from "@cline/shared";
+import {
+	AdditiveGrantAuthority,
+	type AdditiveGrantDecision,
+	type AdditiveGrantDelegation,
+	type AdditiveGrantEvidenceIdentity,
+	type AdditiveGrantVeto,
+} from "./task-resource-additive-grant-authority";
 
 /**
  * HCE-02 RESTART-AUTHORITY HOTFIX.
@@ -83,6 +90,16 @@ export interface TaskResourceBudgetAcquireOptions {
 
 export class TaskResourceBudgetAuthority {
 	private readonly budgets = new Map<string, ResourceAdmissionEnvelope>();
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The DELEGATED ADDITIVE GRANT authority this task owner holds for its
+	 * tasks. The task owner is the TRUSTED boundary: it is the only party
+	 * that reaches the incumbent `authorizeOperatorLimits` surface, and it is
+	 * the only party that installs the operator's delegated tranche
+	 * authority. The worker model has no surface here at all.
+	 */
+	private readonly grantAuthority = new AdditiveGrantAuthority();
 
 	/**
 	 * Resolve (or create) the ONE envelope owned by `taskId`.
@@ -115,7 +132,8 @@ export class TaskResourceBudgetAuthority {
 			) {
 				const envelope =
 					ResourceAdmissionEnvelope.requiringOperatorAuthorization(
-						options.authorizationMetadataUnavailable && !options.previouslyBudgeted
+						options.authorizationMetadataUnavailable &&
+							!options.previouslyBudgeted
 							? "task authorization metadata is unavailable after restart; accounting cannot be proven and no resource limits were re-declared"
 							: "task was budgeted before this restart; accounting is unavailable and no resource limits were re-declared",
 					);
@@ -137,6 +155,78 @@ export class TaskResourceBudgetAuthority {
 	/** Read-only view of the envelope currently owned by a task, if any. */
 	peek(taskId: string): ResourceAdmissionEnvelope | undefined {
 		return this.budgets.get(taskId);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the OPERATOR'S DELEGATED additive-grant authority for a task.
+	 *
+	 * This is the TRUSTED path. The delegation carries the ABSOLUTE operator
+	 * authorization ceiling and the permitted TRANCHE size, and it is applied
+	 * to the task's ONE live envelope. It never raises the authorization above
+	 * what the operator already declared, and it never mints a grant by
+	 * itself: minting requires fresh, qualifying, authoritative evidence
+	 * through {@link evaluateAdditiveGrant}.
+	 *
+	 * Calling this for a task with NO live envelope installs the delegation
+	 * for the task; the grant itself still requires the live envelope, so a
+	 * delegation can never resurrect a task that has no envelope.
+	 */
+	delegateAdditiveGrantAuthority(
+		taskId: string,
+		delegation: AdditiveGrantDelegation,
+	): void {
+		this.grantAuthority.delegate(taskId, delegation);
+		const envelope = this.budgets.get(taskId);
+		if (envelope) {
+			envelope.delegateAdditiveGrantAuthority({
+				authorizedLogicalRequests: delegation.authorizedLogicalRequests,
+				trancheSize: delegation.trancheSize,
+			});
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Record an AUTHORITATIVE veto that a delegated grant may never
+	 * override. The trusted task owner records these; they are never inferred
+	 * from a count, a model declaration or a ledger revision.
+	 */
+	markAdditiveGrantVeto(taskId: string, veto: AdditiveGrantVeto): void {
+		this.grantAuthority.markVeto(taskId, veto);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Evaluate and, if it qualifies, apply ONE delegated additive grant for a
+	 * task.
+	 *
+	 * The grant is applied to the task's ONE live envelope, and the whole
+	 * read-decide-apply sequence is SERIALIZED against the relevant
+	 * admission and cancellation authority, so a duplicate or concurrent
+	 * decision can never oversubscribe the allocation.
+	 *
+	 * @param taskId The host-owned task/session id.
+	 * @param evidence The committed evidence identity and its progress facts.
+	 */
+	evaluateAdditiveGrant(
+		taskId: string,
+		evidence: AdditiveGrantEvidenceIdentity,
+	): AdditiveGrantDecision {
+		const envelope = this.budgets.get(taskId);
+		if (!envelope) {
+			// No live envelope means no task-owned allocation to extend.
+			return { granted: false, reason: "NO_DELEGATED_AUTHORITY" };
+		}
+		return this.grantAuthority.evaluateAndApply(taskId, envelope, evidence);
+	}
+
+	/** The delegated additive-grant authority this owner holds (evidence only). */
+	get additiveGrantAuthority(): AdditiveGrantAuthority {
+		return this.grantAuthority;
 	}
 
 	/** Number of task-owned envelopes (evidence/telemetry only). */

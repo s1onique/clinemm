@@ -75,6 +75,28 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	private denialCount = 0;
 	private providerQuotaExhausted = false;
 	private lastQuotaReason: string | undefined;
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The DELEGATED ADDITIVE GRANT bookkeeping. Five DISTINCT facts are kept
+	 * apart, because conflating any two of them is exactly the abuse this
+	 * mechanism must exclude:
+	 *
+	 *   - CONSUMPTION     `logicalRequests`          (cumulative, never reset)
+	 *   - ALLOCATION      `maxLogicalRequests`       (the CURRENT ceiling)
+	 *   - AUTHORIZATION   `authorizedLogicalRequests`(the ABSOLUTE ceiling)
+	 *   - TRANCHE         `delegatedTrancheSize`     (permitted grant size)
+	 *   - EVIDENCE USE    `consumedGrantEvidence`    (already-minted grants)
+	 *
+	 * The ABSOLUTE authorization is the operator's ceiling: a delegated grant
+	 * may never raise it, and it is never derived from model-authored input.
+	 * The ALLOCATION is the ceiling currently in force; a grant accumulates
+	 * against it and is clamped by the ABSOLUTE authorization.
+	 */
+	private authorizedLogicalRequests: number | undefined;
+	private delegatedTrancheSize: number | undefined;
+	private readonly consumedGrantEvidence = new Set<string>();
 	/**
 	 * Set when the task-authority owner cannot restore the accounting of a task
 	 * that was already authorized (cross-process restart). It denies inference
@@ -90,6 +112,10 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		this.maxLogicalRequests = limits?.maxLogicalRequests;
 		this.maxPhysicalAttempts = limits?.maxPhysicalAttempts;
 		this.maxElapsedMs = limits?.maxElapsedMs;
+		// AER-02: the operator's ABSOLUTE authorization starts at the declared
+		// ceiling. A delegated grant may accumulate the ALLOCATION up to this
+		// ceiling, never above it.
+		this.authorizedLogicalRequests = limits?.maxLogicalRequests;
 		this.clock = limits?.clock ?? defaultClock;
 		this.startedAt = this.clock();
 	}
@@ -228,6 +254,128 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	}
 
 	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The OPERATOR-OWNED DELEGATION of additive grant authority.
+	 *
+	 * This is the ONLY way a task's ALLOCATION may exceed the ceiling that was
+	 * in force when the task was authorized. It is reached through the trusted
+	 * task owner (`TaskResourceBudgetAuthority`), never from model-authored
+	 * input: the caller supplies the ABSOLUTE authorization ceiling and the
+	 * permitted TRANCHE size, and this method records them as the delegated
+	 * authority. It does not itself mint a grant — minting is the separate
+	 * {@link applyDelegatedAdditiveGrant} operation, which requires fresh
+	 * qualifying evidence.
+	 *
+	 * The ABSOLUTE authorization may only ever be raised by the operator's own
+	 * `authorizeOperatorLimits` call. A delegation can never exceed the
+	 * authorization already in force, and a delegation can never raise it.
+	 */
+	delegateAdditiveGrantAuthority(authority: {
+		/** The ABSOLUTE operator ceiling for this task, in logical requests. */
+		readonly authorizedLogicalRequests: number;
+		/** The permitted TRANCHE size for a single additive grant. */
+		readonly trancheSize: number;
+	}): void {
+		validateLimit(
+			"authorizedLogicalRequests",
+			authority.authorizedLogicalRequests,
+		);
+		validateLimit("trancheSize", authority.trancheSize);
+		if (authority.trancheSize <= 0) {
+			throw new ResourceLimitConfigError("trancheSize", authority.trancheSize);
+		}
+		// The delegation can only ever NARROW the absolute ceiling. Raising the
+		// authorization is the operator's `authorizeOperatorLimits` authority
+		// alone.
+		const currentAuthorization = this.authorizedLogicalRequests;
+		this.authorizedLogicalRequests =
+			currentAuthorization === undefined
+				? authority.authorizedLogicalRequests
+				: Math.min(currentAuthorization, authority.authorizedLogicalRequests);
+		this.delegatedTrancheSize = authority.trancheSize;
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Apply ONE delegated additive grant to this envelope's ALLOCATION.
+	 *
+	 * The grant ACCUMULATES against the CURRENT ALLOCATION (the ceiling in
+	 * force), never against the consumed count — the consumed count does not
+	 * move between grants, so basing the tranche on it would mint the SAME
+	 * headroom over and over instead of accumulating.
+	 *
+	 * The grant is CLAMPED by the ABSOLUTE operator authorization. A grant can
+	 * therefore never lift the task above the operator's ceiling, and a grant
+	 * at that ceiling is refused.
+	 *
+	 * EVIDENCE NOVELTY: the caller MUST supply an evidence identity that has
+	 * not already been consumed by an earlier grant. A previously consumed
+	 * evidence identity can never mint a second grant, so a replayed receipt
+	 * (including after a continuation) is refused.
+	 *
+	 * This method is the ONLY mutation a grant performs, and it mutates ONLY
+	 * the logical-request allocation. Consumed counters, the elapsed-time
+	 * origin, the physical-attempt limit, unrelated limits and unrelated
+	 * standing blockers are all preserved.
+	 */
+	applyDelegatedAdditiveGrant(evidenceIdentity: string): {
+		granted: boolean;
+		reason?: string;
+		allocation?: number;
+		grantedBy?: number;
+	} {
+		// A grant can never restore LOST authorization: the accounting-loss
+		// denial is authoritative and survives every delegated grant.
+		if (this.accountingUnavailable) {
+			return { granted: false, reason: "RESOURCE_ACCOUNTING_UNAVAILABLE" };
+		}
+		// A grant can never override an operator cancellation (the provider
+		// quota blocker is the incumbent's operator-cancellation surface).
+		if (this.providerQuotaExhausted) {
+			return { granted: false, reason: "PROVIDER_QUOTA_EXHAUSTED" };
+		}
+		// Without a delegated authority there is NO delegated reserve: the
+		// incumbent fixed-budget behaviour is preserved exactly.
+		if (this.delegatedTrancheSize === undefined) {
+			return { granted: false, reason: "NO_DELEGATED_AUTHORITY" };
+		}
+		if (this.authorizedLogicalRequests === undefined) {
+			return { granted: false, reason: "NO_ABSOLUTE_AUTHORIZATION" };
+		}
+		// The evidence identity must be present and FRESH.
+		if (!evidenceIdentity) {
+			return { granted: false, reason: "NO_EVIDENCE_IDENTITY" };
+		}
+		if (this.consumedGrantEvidence.has(evidenceIdentity)) {
+			return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
+		}
+		const currentAllocation = this.maxLogicalRequests;
+		if (currentAllocation === undefined) {
+			return { granted: false, reason: "NO_ALLOCATION" };
+		}
+		// The tranche accumulates against the CURRENT ALLOCATION and is
+		// clamped by the ABSOLUTE authorization.
+		const unclamped = currentAllocation + this.delegatedTrancheSize;
+		const newAllocation = Math.min(unclamped, this.authorizedLogicalRequests);
+		if (newAllocation <= currentAllocation) {
+			// At (or above) the absolute ceiling: refuse. The evidence is
+			// NOT consumed, because no grant was minted.
+			return { granted: false, reason: "ABSOLUTE_AUTHORIZATION_REACHED" };
+		}
+		// The evidence is consumed as the grant is minted, so the SAME
+		// evidence can never mint a second grant.
+		this.consumedGrantEvidence.add(evidenceIdentity);
+		this.maxLogicalRequests = newAllocation;
+		return {
+			granted: true,
+			allocation: newAllocation,
+			grantedBy: newAllocation - currentAllocation,
+		};
+	}
+
+	/**
 	 * OPERATOR-OWNED clearance of a provider-declared quota blocker. It clears
 	 * exactly that standing blocker; every other counter, limit and blocker is
 	 * left untouched.
@@ -250,12 +398,98 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		this.accountingUnavailable = false;
 	}
 
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The AUTHORITATIVE vetoes a delegated grant may never override.
+	 *
+	 * - operator cancellation (the provider-quota blocker),
+	 * - accounting loss (`RESOURCE_ACCOUNTING_UNAVAILABLE`),
+	 * - blocked termination (an EXPLICIT host-declared veto),
+	 * - exhausted recovery (an EXPLICIT host-declared veto).
+	 *
+	 * The blocked-termination and exhausted-recovery vetoes are host-declared
+	 * facts: they are NOT inferred here, because the resource envelope does
+	 * not own the TWL execution lifecycle. The trusted task owner records them.
+	 */
+	private readonly hostVetoes = new Set<string>();
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Record an AUTHORITATIVE host veto that a delegated grant may never
+	 * override. The trusted task owner calls this; it is never reachable from
+	 * model-authored input.
+	 */
+	markHostVeto(veto: string): void {
+		this.hostVetoes.add(veto);
+	}
+
+	/** True when an authoritative host veto is in force. */
+	get hasHostVeto(): boolean {
+		return this.hostVetoes.size > 0;
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * True when this envelope holds a delegated additive-grant authority.
+	 */
+	get hasDelegatedGrantAuthority(): boolean {
+		return this.delegatedTrancheSize !== undefined;
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * A read-only view of the SEPARATED resource facts. This is the evidence
+	 * surface for the invariants `consumed <= allocated <= authorized`.
+	 */
+	grantState(): {
+		consumed: number;
+		allocated: number | undefined;
+		authorized: number | undefined;
+		trancheSize: number | undefined;
+		consumedEvidenceCount: number;
+	} {
+		return {
+			consumed: this.logicalRequests,
+			allocated: this.maxLogicalRequests,
+			authorized: this.authorizedLogicalRequests,
+			trancheSize: this.delegatedTrancheSize,
+			consumedEvidenceCount: this.consumedGrantEvidence.size,
+		};
+	}
+
+	/** True when the given evidence identity has already minted a grant. */
+	hasConsumedGrantEvidence(evidenceIdentity: string): boolean {
+		return this.consumedGrantEvidence.has(evidenceIdentity);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * True when the LOGICAL allocation (not the physical-attempt limit, not
+	 * the elapsed-time deadline, not any unrelated blocker) is what currently
+	 * blocks admission. This is the ONLY condition under which a delegated
+	 * grant may be evaluated: a grant is never evaluated while an unrelated
+	 * limit is the binding constraint.
+	 */
+	get logicalAllocationExhausted(): boolean {
+		return (
+			this.maxLogicalRequests !== undefined &&
+			this.logicalRequests >= this.maxLogicalRequests
+		);
+	}
+
 	/** True when admissions are blocked pending explicit operator authorization. */
 	get requiresOperatorAuthorization(): boolean {
 		return this.accountingUnavailable;
 	}
 
-	private deny(reason: AgentResourceDenialReason): AgentResourceAdmissionDecision {
+	private deny(
+		reason: AgentResourceDenialReason,
+	): AgentResourceAdmissionDecision {
 		this.denialCount += 1;
 		return { ok: false, reason };
 	}
