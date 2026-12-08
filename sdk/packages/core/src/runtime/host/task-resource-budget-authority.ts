@@ -26,10 +26,12 @@ import { ResourceAdmissionEnvelope } from "@cline/agents";
 import type { AgentResourceLimits } from "@cline/shared";
 import {
 	AdditiveGrantAuthority,
+	type AdditiveGrantCommittedStateReader,
 	type AdditiveGrantDecision,
 	type AdditiveGrantDelegation,
 	type AdditiveGrantEvidenceIdentity,
 	type AdditiveGrantVeto,
+	type AdditiveGrantVetoReader,
 } from "./task-resource-additive-grant-authority";
 
 /**
@@ -252,6 +254,34 @@ export class TaskResourceBudgetAuthority {
 			taskId,
 			envelope,
 			resolveEvidence,
+		);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the PRODUCTION admission-seam evaluator that reads the COMMITTED
+	 * TWL allocation state through the host's committed-evidence boundary.
+	 *
+	 * This is the production wiring of the delegated grant: the reader is
+	 * host-owned and returns the COMMITTED item, so the grant is decided
+	 * against committed authority rather than an optimistic fallback.
+	 */
+	installCommittedStateAdditiveGrantEvaluator(
+		taskId: string,
+		readCommittedState: AdditiveGrantCommittedStateReader,
+		readVetoes?: AdditiveGrantVetoReader,
+	): void {
+		const envelope = this.budgets.get(taskId);
+		if (!envelope) {
+			// No live envelope means there is no admission seam to extend.
+			return;
+		}
+		this.grantAuthority.installCommittedStateAdmissionSeamEvaluator(
+			taskId,
+			envelope,
+			readCommittedState,
+			readVetoes,
 		);
 	}
 

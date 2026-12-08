@@ -64,6 +64,7 @@ import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
+import type { CommittedGrantSnapshot } from "./resource-grant-evidence"
 import type { TWLRuntimeObservationAuthority } from "./runtime-evidence-reference"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
@@ -2024,6 +2025,138 @@ export function taskWorkLedgerSuffix(sessionId: string): string | null {
 
 export function taskWorkLedgerProjection(sessionId: string): TWLProjectionJson | null {
 	return registry.get(sessionId)?.projection() ?? null
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-01.
+ *
+ * The COMMITTED snapshot of a session's ledger, as the delegated additive
+ * grant's evidence boundary reads it.
+ *
+ * It returns `undefined` when the host owns NO live committed ledger for the
+ * session. That is the fail-closed case: without a committed ledger there is
+ * no committed evidence, so no grant can be justified.
+ *
+ * It never throws: an unreadable committed model is an unavailable authority,
+ * not an empty one.
+ */
+export function readCommittedGrantSnapshot(sessionId: string): CommittedGrantSnapshot | undefined {
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	try {
+		const model = binding.coordinator.model()
+		return {
+			activeItemId: model.activeItemId,
+			items: model.items.map((item) => ({
+				itemId: item.itemId,
+				state: item.state,
+				blockers: [...item.blockers],
+				receipts: item.receipts.map((receipt) => ({
+					receiptId: receipt.receiptId,
+					conditionId: receipt.conditionId,
+					verdict: receipt.verdict,
+					revision: receipt.revision,
+				})),
+				verificationCondition: item.verificationCondition,
+				renewalCount: item.renewalCount,
+				expiryCount: item.expiryCount,
+			})),
+			allocationHistoryComplete: model.allocationHistoryComplete,
+		}
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the committed snapshot for session ${sessionId}:`, error)
+		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-01.
+ *
+ * Whether the ledger's OWN allocation authority refused the last allocation
+ * proposal because the item's recovery episode was exhausted.
+ *
+ * It is the incumbent stagnation-recovery authority: an exhausted recovery
+ * episode is a reason the task is STUCK, never evidence that it deserves
+ * more resources.
+ *
+ * It reads the coordinator's committed renewal decision, so it is a
+ * COMMITTED fact rather than an inference. It never throws.
+ */
+export function readGrantStagnationExhausted(sessionId: string): boolean {
+	const binding = registry.get(sessionId)
+	if (!binding) return false
+	try {
+		const record = binding.coordinator.lastRenewalDecisionRecord()
+		if (!record) return false
+		return record.decision === "stagnation_exhausted"
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the renewal decision for session ${sessionId}:`, error)
+		// An unreadable authority is an unknown authority. The grant fails
+		// closed, so the unknown is reported as an exhausted recovery.
+		return true
+	}
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+ * — CORRECTION-01.
+ *
+ * Whether the TWL owner is HOLDING the task's termination because the task
+ * is in a dead end.
+ *
+ * It is the incumbent completion-hold dead-end authority: the observation is
+ * taken over the COMMITTED model, so it is a committed fact and never an
+ * inference.
+ *
+ * An unreadable ledger is NOT an established dead end (the incumbent
+ * authority's own rule), so it does not veto.
+ */
+export function readGrantBlockedTermination(sessionId: string): boolean {
+	try {
+		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
+		return observation?.outstanding === true
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the completion-hold observation for session ${sessionId}:`, error)
+		return false
+	}
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+ * — CORRECTION-01.
+ *
+ * Whether the OPERATOR cancelled the task.
+ *
+ * It is the incumbent ledger's own COMMITTED cancellation: the operator's
+ * `cancel` transition is committed to the ledger, so the committed status is
+ * the authority. A terminal ledger whose disposition is a cancellation is an
+ * operator cancellation.
+ *
+ * WHY THIS IS NOT THE PROVIDER-QUOTA BLOCKER
+ * -------------------------------------------
+ *
+ * A provider-declared quota exhaustion is a STANDING BLOCKER on the
+ * envelope, not an operator decision to stop the task. It already refuses
+ * every admission (including the grant path) through the incumbent
+ * `PROVIDER_QUOTA_EXHAUSTED` refusal, and it is deliberately NOT reported
+ * as a cancellation: reporting it as one would claim the operator stopped
+ * the task when the operator did not.
+ */
+export function readGrantOperatorCancelled(sessionId: string): boolean {
+	const binding = registry.get(sessionId)
+	if (!binding) return false
+	try {
+		const model = binding.coordinator.model()
+		if (model.status.kind !== "terminal") return false
+		const disposition = model.status.disposition ?? ""
+		const reason = model.status.reason ?? ""
+		return disposition === "cancelled" || disposition === "canceled" || reason === "cancelled" || reason === "canceled"
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the committed status for session ${sessionId}:`, error)
+		// An unreadable authority is an unknown authority. The grant fails
+		// closed, so the unknown is reported as a cancellation.
+		return true
+	}
 }
 
 /**

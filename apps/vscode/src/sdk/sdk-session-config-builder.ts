@@ -11,6 +11,13 @@ import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-proje
 import { readOperatorResourceGrantDelegation, readOperatorResourceLimits } from "./operator-resource-limits"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
+import { buildCommittedGrantStateReader, buildGrantVetoReader } from "./task-work-ledger/resource-grant-evidence"
+import {
+	readCommittedGrantSnapshot,
+	readGrantBlockedTermination,
+	readGrantOperatorCancelled,
+	readGrantStagnationExhausted,
+} from "./task-work-ledger/session-host"
 
 export interface SdkSessionConfigBuilderOptions {
 	stateManager: StateManager
@@ -83,6 +90,41 @@ export class SdkSessionConfigBuilder {
 		const operatorResourceGrantDelegation = readOperatorResourceGrantDelegation()
 		if (operatorResourceGrantDelegation !== undefined) {
 			config.resourceGrantDelegation = operatorResourceGrantDelegation
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install
+			// the HOST-OWNED committed-evidence READER.
+			//
+			// The delegated grant is decided against the COMMITTED Task Work
+			// Ledger projection, which this host owns. The reader is
+			// consulted ONLY at the exhausted-allocation admission moment, so
+			// a task that is not exhausted never reads the ledger.
+			//
+			// With no live committed ledger for the session the reader
+			// resolves `undefined`, which fails the grant closed.
+			const grantSessionId = config.sessionId
+			config.resourceGrantCommittedStateReader = grantSessionId
+				? buildCommittedGrantStateReader({
+						readCommittedSnapshot: () => readCommittedGrantSnapshot(grantSessionId),
+						readStagnationExhausted: () => readGrantStagnationExhausted(grantSessionId),
+					})
+				: undefined
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-01: connect the INCUMBENT veto authorities.
+			//
+			// The delegated grant may never override an operator
+			// cancellation, a blocked termination or an exhausted recovery
+			// episode. All three are incumbent authorities the host already
+			// owns, so they are read from the host rather than re-derived.
+			//
+			// The provider-quota blocker is deliberately NOT among them: it
+			// is a standing blocker on the envelope, not an operator
+			// decision to stop the task.
+			config.resourceGrantVetoReader = grantSessionId
+				? buildGrantVetoReader({
+						readOperatorCancelled: () => readGrantOperatorCancelled(grantSessionId),
+						readBlockedTermination: () => readGrantBlockedTermination(grantSessionId),
+						readRecoveryExhausted: () => readGrantStagnationExhausted(grantSessionId),
+					})
+				: undefined
 		}
 		if (this.options.onConsecutiveMistakeLimitReached) {
 			config.onConsecutiveMistakeLimitReached = this.options.onConsecutiveMistakeLimitReached

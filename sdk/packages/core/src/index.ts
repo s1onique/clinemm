@@ -601,6 +601,17 @@ export {
 } from "./runtime/host/host";
 export { LocalRuntimeHost } from "./runtime/host/local-runtime-host";
 export type {
+	AdditiveGrantCommittedStateReader,
+	AdditiveGrantDecision,
+	AdditiveGrantDelegation,
+	AdditiveGrantEvidenceIdentity,
+	AdditiveGrantProgressEvidence,
+	AdditiveGrantVeto,
+	AdditiveGrantVetoReader,
+	CommittedTwlItem,
+	CommittedTwlReceipt,
+} from "./runtime/host/task-resource-additive-grant-authority";
+export type {
 	CommandExecutionRuntimeService,
 	PendingPromptCountRead,
 	PendingPromptMutationResult,

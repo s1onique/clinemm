@@ -84,6 +84,18 @@ export interface AdditiveGrantProgressEvidence {
 	readonly incumbentRenewalCount: number;
 	/** Whether the recovery allowance for the current episode is spent. */
 	readonly recoveryAllowanceExhausted: boolean;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the COMMITTED REVISION of the PRECEDING GRANT
+	 * BOUNDARY, or `undefined` when no grant has been taken yet.
+	 *
+	 * It is what makes novelty mean "produced AFTER the last grant" rather
+	 * than merely "never consumed". Evidence at or before this revision was
+	 * already available to the previous decision, so it cannot justify
+	 * another grant: the work it describes was not done with the resources
+	 * the previous grant bought.
+	 */
+	readonly precedingGrantBoundaryRevision?: number;
 }
 
 /**
@@ -130,6 +142,21 @@ export interface AdditiveGrantEvidenceIdentity {
 	 * SAME identity, so the second one is recognised as a replay.
 	 */
 	readonly evidenceId: string;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the COMMITTED REVISION at which the evidence was
+	 * produced.
+	 *
+	 * It is the evidence's AGE in committed terms, and it is what binds the
+	 * evidence to the PRECEDING GRANT BOUNDARY: an identity that was already
+	 * produced before the last grant does not become fresh again merely
+	 * because it was never consumed. Without this, an unused-but-historical
+	 * identity could be harvested for another grant.
+	 *
+	 * `undefined` means the evidence carries no committed revision, so its
+	 * age is UNKNOWN. An unknown age fails closed.
+	 */
+	readonly evidenceRevision?: number;
 	/** The committed progress evidence itself. */
 	readonly progress: AdditiveGrantProgressEvidence;
 }
@@ -233,11 +260,13 @@ export function committedTwlReceiptIdentity(
  */
 export function additiveGrantEvidenceForCommittedItem(
 	item: CommittedTwlItem | undefined,
+	precedingGrantBoundaryRevision?: number,
 ): AdditiveGrantEvidenceIdentity | undefined {
 	// No committed item means no committed evidence.
 	if (!item) return undefined;
 	// The distinct qualifying identities, in committed order.
 	const identities: string[] = [];
+	const revisions: number[] = [];
 	const seen = new Set<string>();
 	for (const receipt of item.receipts ?? []) {
 		const identity = committedTwlReceiptIdentity(receipt);
@@ -245,6 +274,7 @@ export function additiveGrantEvidenceForCommittedItem(
 		if (seen.has(identity)) continue;
 		seen.add(identity);
 		identities.push(identity);
+		revisions.push(receipt.revision);
 	}
 	// The FRESHEST qualifying identity is the one that can justify a grant.
 	// The oldest is the one already consumed by an earlier grant, so the
@@ -252,28 +282,93 @@ export function additiveGrantEvidenceForCommittedItem(
 	// the envelope, which refuses a replayed identity.
 	const evidenceId = identities[identities.length - 1];
 	if (!evidenceId) return undefined;
+	// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	// — CORRECTION-01: the identities produced AFTER the preceding grant
+	// boundary. These are the only ones that can justify ANOTHER grant:
+	// everything at or before the boundary was already available to the
+	// previous decision.
+	const boundary = precedingGrantBoundaryRevision;
+	const isAfterBoundary = (revision: number): boolean =>
+		boundary === undefined || revision > boundary;
+	// The DISTINCT qualifying identities produced after the boundary.
+	const postBoundaryIdentities = identities.filter((_identity, index) =>
+		isAfterBoundary(revisions[index]),
+	);
 	return {
 		evidenceId,
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: the evidence's COMMITTED REVISION, which binds it
+		// to the preceding grant boundary.
+		evidenceRevision: revisions[revisions.length - 1],
 		progress: {
 			activeItemId: item.itemId,
 			incumbentBlockers: (item.blockers ?? []).length,
 			// The DISTINCT qualifying identities are the receipt credits; the
 			// count is a COROLLATE of the identities, never the identity.
-			incumbentDistinctReceiptIds: identities.length,
+			//
+			// CORRECTION-01: the credit that matters for ANOTHER grant is the
+			// credit produced AFTER the preceding grant boundary. Counting
+			// the whole history would let a grant be justified by evidence
+			// that predates the previous grant.
+			incumbentDistinctReceiptIds: postBoundaryIdentities.length,
 			// A committed NEGATIVE verdict is a disqualifying observation, so
 			// it is never counted as a qualifying credit. It is reported
 			// explicitly so the predicate can refuse it.
+			//
+			// CORRECTION-01: only the NEGATIVE receipts produced AFTER the
+			// preceding grant boundary disqualify the CURRENT evidence. A
+			// historical negative receipt is preserved (it is a real,
+			// committed observation) but it does not permanently disqualify
+			// a successful RED/GREEN repair that happened afterwards.
 			incumbentNegativeReceiptIds: (item.receipts ?? []).filter(
-				(receipt) => receipt.verdict === "unverified",
+				(receipt) =>
+					receipt.verdict === "unverified" &&
+					isAfterBoundary(receipt.revision),
 			).length,
 			incumbentObservationCovered:
 				item.observationCovered ?? item.allocationHistoryComplete ?? false,
 			incumbentDeclaredProgress: item.declaredProgress ?? identities.length > 0,
 			incumbentRenewalCount: item.renewalCount ?? 0,
 			recoveryAllowanceExhausted: item.recoveryAllowanceExhausted ?? false,
+			...(boundary === undefined ? {} : { precedingGrantBoundaryRevision: boundary }),
 		},
 	};
 }
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+ *
+ * The HOST-OWNED READER of the COMMITTED TWL allocation state.
+ *
+ * It is the seam between the committed ledger projection (which lives in the
+ * host that owns the ledger) and the grant authority (which lives here). The
+ * host supplies the reader; the authority calls it ONLY at the moment the
+ * logical allocation is exhausted.
+ *
+ * The reader MUST return the COMMITTED state — never an optimistic,
+ * partially-known or synthesized value. A reader that cannot establish the
+ * committed facts returns `undefined`, which fails the grant closed.
+ */
+export type AdditiveGrantCommittedStateReader = () => CommittedTwlItem | undefined;
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+ * — CORRECTION-01.
+ *
+ * The HOST-OWNED READER of the AUTHORITATIVE VETOES in force for a task.
+ *
+ * It is the seam between the incumbent authorities the host owns — the
+ * operator's cancellation, the TWL owner's blocked termination and the
+ * stagnation-recovery authority — and the grant authority.
+ *
+ * The host supplies the reader; the authority consults it at the moment the
+ * logical allocation is exhausted, so the vetoes are read exactly when they
+ * can matter.
+ *
+ * It returns the vetoes that are IN FORCE. An empty array means no veto is
+ * in force; it never means "unknown".
+ */
+export type AdditiveGrantVetoReader = () => readonly AdditiveGrantVeto[];
 
 /**
  * The OUTCOME of a delegated grant decision.
@@ -367,6 +462,38 @@ export class AdditiveGrantAuthority {
 	 * decision can interleave with it.
 	 */
 	private readonly applying = new Set<string>();
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The LAST grant decision taken per task.
+	 *
+	 * It is retained so the EXISTING resource diagnostics can carry the
+	 * decision, the refusal reason, the evidence identity and the allocation
+	 * delta. It is not a telemetry subsystem: it holds the decision the
+	 * authority already took and nothing else.
+	 */
+	private readonly lastDecisions = new Map<string, AdditiveGrantDecision>();
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the PRECEDING GRANT BOUNDARY per task.
+	 *
+	 * It is the COMMITTED REVISION at which the last grant was taken. It is
+	 * what makes novelty mean "produced AFTER the last grant" rather than
+	 * merely "never consumed": an identity that already existed at the
+	 * boundary was available to the previous decision, so it cannot justify
+	 * another grant.
+	 */
+	private readonly grantBoundaries = new Map<string, number>();
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the HOST-OWNED READER of the AUTHORITATIVE VETOES.
+	 *
+	 * It is installed alongside the committed-state reader, so the grant is
+	 * decided against the SAME incumbent authorities the host already owns:
+	 * the operator's cancellation, the TWL owner's blocked termination and
+	 * the stagnation-recovery authority.
+	 */
+	private vetoReader: AdditiveGrantVetoReader | undefined;
 
 	/** Record the operator's DELEGATED authority for a task. */
 	delegate(taskId: string, delegation: AdditiveGrantDelegation): void {
@@ -454,7 +581,23 @@ export class AdditiveGrantAuthority {
 			return { granted: false, reason: "NO_DELEGATED_AUTHORITY" };
 		}
 		// An AUTHORITATIVE veto is never overridden by a delegated grant.
+		//
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: the vetoes recorded ON this authority AND the
+		// vetoes the HOST-OWNED reader reports are both authoritative. The
+		// host reader carries the incumbent authorities (operator
+		// cancellation, blocked termination, exhausted recovery) that the
+		// host owns; the recorded vetoes carry the ones the trusted task
+		// owner declared directly.
+		//
+		// The host reader is consulted HERE, at the decision, so a veto
+		// raised between the exhaustion moment and the decision is still
+		// honoured.
 		if ((this.vetoes.get(taskId)?.size ?? 0) > 0) {
+			return { granted: false, reason: "AUTHORITATIVE_VETO" };
+		}
+		const hostVetoes = this.vetoReader?.() ?? [];
+		if (hostVetoes.length > 0) {
 			return { granted: false, reason: "AUTHORITATIVE_VETO" };
 		}
 		// Accounting loss is authoritative: a delegated grant can never
@@ -478,6 +621,27 @@ export class AdditiveGrantAuthority {
 		// evidence identity can never mint a second grant.
 		if (envelope.hasConsumedGrantEvidence(evidence.evidenceId)) {
 			return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
+		}
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: the evidence must have been produced AFTER the
+		// PRECEDING GRANT BOUNDARY.
+		//
+		// An identity that was already available to the previous decision
+		// cannot justify another grant: the work it describes was not done
+		// with the resources the previous grant bought. Without this check a
+		// merely-UNUSED but historical identity could be harvested for grant
+		// after grant, across item selection and continuation.
+		//
+		// An UNKNOWN evidence age fails closed: the evidence carries no
+		// committed revision, so its freshness cannot be established.
+		const boundary = this.grantBoundaries.get(taskId);
+		if (boundary !== undefined) {
+			if (evidence.evidenceRevision === undefined) {
+				return { granted: false, reason: "NO_QUALIFYING_EVIDENCE" };
+			}
+			if (evidence.evidenceRevision <= boundary) {
+				return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
+			}
 		}
 		if (!envelope.logicalAllocationExhausted) {
 			return { granted: false, reason: "ADDITIONAL_ALLOCATION_NOT_NEEDED" };
@@ -509,6 +673,17 @@ export class AdditiveGrantAuthority {
 				default:
 					return { granted: false, reason: "NO_DELEGATED_AUTHORITY" };
 			}
+		}
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: the grant is TAKEN, so the boundary moves to the
+		// evidence's committed revision. Everything at or before this
+		// revision was available to THIS decision, so it can never justify
+		// another grant.
+		//
+		// The boundary is recorded only when a grant was actually minted: a
+		// refusal must not move it, because a refusal consumed no resources.
+		if (evidence.evidenceRevision !== undefined) {
+			this.grantBoundaries.set(taskId, evidence.evidenceRevision);
 		}
 		return {
 			granted: true,
@@ -546,6 +721,10 @@ export class AdditiveGrantAuthority {
 	 * The evidence RESOLVER is host-owned and reads the COMMITTED TWL state.
 	 * It is called ONLY at the moment the allocation is exhausted, so a task
 	 * that is not exhausted never resolves evidence and never pays for it.
+	 *
+	 * The LAST grant outcome is retained on the authority so the incumbent
+	 * resource diagnostics can carry the decision, the reason, the evidence
+	 * identity and the allocation delta without a new telemetry subsystem.
 	 */
 	installAdmissionSeamEvaluator(
 		taskId: string,
@@ -554,16 +733,100 @@ export class AdditiveGrantAuthority {
 	): void {
 		envelope.setGrantEvaluator(() => {
 			const evidence = resolveEvidence();
+			// The evidence IDENTITY is what the decision is bound to, so a
+			// refusal that never resolved an evidence identity must not
+			// claim one.
 			if (!evidence) {
 				// No authoritative evidence could be resolved. The grant
 				// fails CLOSED and the incumbent refusal stands.
-				return { granted: false, reason: "NO_QUALIFYING_EVIDENCE" };
+				const refusal: AdditiveGrantDecision = {
+					granted: false,
+					reason: "NO_QUALIFYING_EVIDENCE",
+				};
+				this.lastDecisions.set(taskId, refusal);
+				// The refusal rides the EXISTING resource diagnostics, so the
+				// decision, the reason and the evidence identity are
+				// observable through the incumbent accounting surface.
+				envelope.recordGrantDecision({
+					granted: false,
+					reason: refusal.reason,
+				});
+				return { granted: false, reason: refusal.reason };
 			}
 			const decision = this.evaluateAndApply(taskId, envelope, evidence);
+			this.lastDecisions.set(taskId, decision);
+			if (!decision.granted) {
+				envelope.recordGrantDecision({
+					granted: false,
+					reason: decision.reason,
+					evidenceId: evidence.evidenceId,
+				});
+			}
 			return {
 				granted: decision.granted,
 				reason: decision.granted ? undefined : decision.reason,
 			};
 		});
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the PRODUCTION admission-seam evaluator that reads the
+	 * COMMITTED TWL allocation state through a host-owned reader.
+	 *
+	 * This is the production form of {@link installAdmissionSeamEvaluator}: the
+	 * evidence is derived from the COMMITTED item the reader returns, and the
+	 * reader is consulted ONLY at the exhausted-allocation moment.
+	 *
+	 * The reader is the host's committed-evidence boundary: it reads the
+	 * ledger's committed projection, never an optimistic or synthesized value.
+	 * A reader that cannot establish the committed facts returns `undefined`,
+	 * and the grant then fails CLOSED with the incumbent refusal standing.
+	 */
+	installCommittedStateAdmissionSeamEvaluator(
+		taskId: string,
+		envelope: ResourceAdmissionEnvelope,
+		readCommittedState: AdditiveGrantCommittedStateReader,
+		readVetoes?: AdditiveGrantVetoReader,
+	): void {
+		if (readVetoes !== undefined) {
+			this.vetoReader = readVetoes;
+		}
+		this.installAdmissionSeamEvaluator(taskId, envelope, () =>
+			additiveGrantEvidenceForCommittedItem(
+				readCommittedState(),
+				this.grantBoundaries.get(taskId),
+			),
+		);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01.
+	 *
+	 * The PRECEDING GRANT BOUNDARY in force for a task.
+	 *
+	 * It is the committed revision at which the task's last grant was taken.
+	 * `undefined` means no grant has been taken yet, so every committed
+	 * qualifying identity is still fresh.
+	 */
+	grantBoundaryFor(taskId: string): number | undefined {
+		return this.grantBoundaries.get(taskId);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The LAST grant decision taken for a task, as the incumbent resource
+	 * diagnostics read it.
+	 *
+	 * It is a READ-ONLY view of a decision the authority already took: it
+	 * introduces no new telemetry channel and no new subsystem. It carries the
+	 * decision, the refusal reason, the evidence identity that justified (or
+	 * failed to justify) the grant, and the allocation delta the grant moved.
+	 */
+	lastDecisionFor(taskId: string): AdditiveGrantDecision | undefined {
+		return this.lastDecisions.get(taskId);
 	}
 }

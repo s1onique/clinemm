@@ -98,6 +98,23 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	private delegatedTrancheSize: number | undefined;
 	private readonly consumedGrantEvidence = new Set<string>();
 	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the LAST delegated-grant decision.
+	 *
+	 * It is retained so the EXISTING resource diagnostics (`grantState()` and
+	 * `snapshot()`) can carry the decision, the refusal reason, the evidence
+	 * identity and the allocation delta. It is not a telemetry subsystem: it
+	 * holds the decision this envelope already took and nothing else.
+	 */
+	private lastGrantDecision:
+		| {
+				readonly granted: boolean;
+				readonly reason?: string;
+				readonly evidenceId?: string;
+				readonly allocationDelta?: number;
+		  }
+		| undefined;
+	/**
 	 * Set when the task-authority owner cannot restore the accounting of a task
 	 * that was already authorized (cross-process restart). It denies inference
 	 * with `RESOURCE_ACCOUNTING_UNAVAILABLE` until an EXPLICIT operator
@@ -213,6 +230,33 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		if (this.deadlineReached()) {
 			return this.deny("TASK_DEADLINE_EXHAUSTED");
 		}
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: the ABSOLUTE authorization is enforced AT
+		// ADMISSION.
+		//
+		// The allocation is the ceiling the grants accumulate against; the
+		// ABSOLUTE authorization is the ceiling the task may NEVER exceed.
+		// The two are enforced separately, so an allocation that was
+		// narrowed (or clamped by a revocation) below the authorization
+		// still binds, and an allocation that somehow sits above the
+		// authorization can never admit past it.
+		//
+		// Without this check a narrowing that only moved the allocation
+		// could be bypassed by an allocation that still exceeded the
+		// absolute ceiling: the task would then be admitted beyond the
+		// operator's own ceiling. The absolute ceiling therefore binds
+		// FIRST and unconditionally.
+		const absoluteCeiling = this.authorizedLogicalRequests;
+		if (
+			absoluteCeiling !== undefined &&
+			this.logicalRequests >= absoluteCeiling
+		) {
+			// The ABSOLUTE ceiling is reached. The delegated grant is NOT
+			// evaluated here: it cannot raise the absolute ceiling, so
+			// evaluating it could only ever be refused. The incumbent
+			// refusal stands.
+			return this.deny("LOGICAL_REQUEST_LIMIT_EXHAUSTED");
+		}
 		if (
 			this.maxLogicalRequests !== undefined &&
 			this.logicalRequests >= this.maxLogicalRequests
@@ -229,9 +273,15 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 					// still below the new ceiling, so the check is repeated
 					// on the SAME admission attempt and the operation is
 					// charged exactly once.
+					//
+					// The ABSOLUTE ceiling is re-checked too: a grant may
+					// never admit past the operator's ceiling, even when it
+					// raised the allocation.
 					if (
 						this.maxLogicalRequests !== undefined &&
-						this.logicalRequests < this.maxLogicalRequests
+						this.logicalRequests < this.maxLogicalRequests &&
+						(this.authorizedLogicalRequests === undefined ||
+							this.logicalRequests < this.authorizedLogicalRequests)
 					) {
 						this.logicalRequests += 1;
 						return { ok: true };
@@ -365,16 +415,50 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		// subsequent delegation may only NARROW it, so a later delegation can
 		// never raise the ceiling beyond what the operator first authorized.
 		const currentAuthorization = this.authorizedLogicalRequests;
-		if (
+		const isFirstDelegation =
 			currentAuthorization === undefined ||
-			this.delegatedTrancheSize === undefined
-		) {
+			this.delegatedTrancheSize === undefined;
+		if (isFirstDelegation) {
+			// A CONTRADICTORY INITIAL DELEGATION is refused.
+			//
+			// The delegation's absolute ceiling must be at least the
+			// allocation currently in force. A ceiling BELOW the live
+			// allocation would claim that the task may never exceed a
+			// number it has already passed, which is a contradiction rather
+			// than a narrowing: it would retroactively declare the operator's
+			// own declared limit invalid. Such a delegation is refused as a
+			// CONFIGURATION error, so it can never silently strand the task
+			// with a ceiling it has already outgrown.
+			if (
+				this.maxLogicalRequests !== undefined &&
+				authority.authorizedLogicalRequests < this.maxLogicalRequests
+			) {
+				throw new ResourceLimitConfigError(
+					"authorizedLogicalRequests",
+					authority.authorizedLogicalRequests,
+				);
+			}
 			this.authorizedLogicalRequests = authority.authorizedLogicalRequests;
 		} else {
+			// A NARROWING delegation lowers the absolute ceiling. It never
+			// raises it.
 			this.authorizedLogicalRequests = Math.min(
 				currentAuthorization,
 				authority.authorizedLogicalRequests,
 			);
+			// The narrowed ceiling is enforced IMMEDIATELY against the live
+			// allocation: the allocation is clamped down to the narrowed
+			// ceiling. The CONSUMED count is preserved — narrowing never
+			// refunds a consumed logical request — so a task that already
+			// consumed past the narrowed ceiling stays over its allocation
+			// and is refused by the incumbent exhaustion branch, exactly as
+			// it would be with any other exhausted allocation.
+			if (
+				this.maxLogicalRequests !== undefined &&
+				this.maxLogicalRequests > this.authorizedLogicalRequests
+			) {
+				this.maxLogicalRequests = this.authorizedLogicalRequests;
+			}
 		}
 		// The TRANCHE size is narrowed the same way: the FIRST delegation
 		// establishes it and a subsequent delegation may only lower it. A
@@ -385,6 +469,39 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 			this.delegatedTrancheSize === undefined
 				? authority.trancheSize
 				: Math.min(this.delegatedTrancheSize, authority.trancheSize);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-01.
+	 *
+	 * REVOKE the delegated additive-grant authority for this envelope.
+	 *
+	 * Revocation is the SAFE, ONE-WAY narrowing operation. It:
+	 *
+	 *   - removes the delegated tranche, so no FURTHER grant can ever be
+	 *     minted;
+	 *   - removes the delegated absolute authorization, so the envelope's
+	 *     allocation is clamped back to the operator's own declared ceiling
+	 *     and never above it;
+	 *   - PRESERVES the consumed count, the consumed evidence identities and
+	 *     the elapsed-time origin.
+	 *
+	 * It never RE-OPENS a closed dimension and never refunds a consumed
+	 * request: the historical consumption is preserved exactly, so a revoked
+	 * task cannot re-spend the requests it already used.
+	 */
+	revokeDelegatedAdditiveGrantAuthority(): void {
+		this.delegatedTrancheSize = undefined;
+		this.authorizedLogicalRequests = undefined;
+		// The allocation is clamped back to the operator's own declared
+		// ceiling. The CONSUMED count is preserved.
+		if (
+			this.maxLogicalRequests !== undefined &&
+			this.authorizedLogicalRequests !== undefined &&
+			this.maxLogicalRequests > this.authorizedLogicalRequests
+		) {
+			this.maxLogicalRequests = this.authorizedLogicalRequests;
+		}
 	}
 
 	/**
@@ -453,12 +570,31 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		if (newAllocation <= currentAllocation) {
 			// At (or above) the absolute ceiling: refuse. The evidence is
 			// NOT consumed, because no grant was minted.
+			//
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-01: the refusal is retained through the EXISTING
+			// resource diagnostics together with the evidence identity that
+			// failed to justify the grant.
+			this.lastGrantDecision = {
+				granted: false,
+				reason: "ABSOLUTE_AUTHORIZATION_REACHED",
+				evidenceId: evidenceIdentity,
+			};
 			return { granted: false, reason: "ABSOLUTE_AUTHORIZATION_REACHED" };
 		}
 		// The evidence is consumed as the grant is minted, so the SAME
 		// evidence can never mint a second grant.
 		this.consumedGrantEvidence.add(evidenceIdentity);
 		this.maxLogicalRequests = newAllocation;
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-01: retain the decision through the EXISTING resource
+		// diagnostics, so `grantState()` and `snapshot()` carry the decision,
+		// the evidence identity and the allocation delta.
+		this.lastGrantDecision = {
+			granted: true,
+			evidenceId: evidenceIdentity,
+			allocationDelta: newAllocation - currentAllocation,
+		};
 		return {
 			granted: true,
 			allocation: newAllocation,
@@ -542,6 +678,26 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		authorized: number | undefined;
 		trancheSize: number | undefined;
 		consumedEvidenceCount: number;
+		/**
+		 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		 * — CORRECTION-01: the LAST delegated-grant decision, as the
+		 * incumbent resource diagnostics read it.
+		 *
+		 * It is the decision this envelope already took, carried through the
+		 * EXISTING accounting surface: no new telemetry channel and no new
+		 * subsystem. It names the decision, the refusal reason, the evidence
+		 * identity that justified (or failed to justify) the grant, and the
+		 * allocation delta the grant moved.
+		 *
+		 * `undefined` means no grant decision has been taken yet, which is
+		 * an ABSENCE of a decision and never a fabricated one.
+		 */
+		lastGrantDecision?: {
+			readonly granted: boolean;
+			readonly reason?: string;
+			readonly evidenceId?: string;
+			readonly allocationDelta?: number;
+		};
 	} {
 		return {
 			consumed: this.logicalRequests,
@@ -549,7 +705,33 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 			authorized: this.authorizedLogicalRequests,
 			trancheSize: this.delegatedTrancheSize,
 			consumedEvidenceCount: this.consumedGrantEvidence.size,
+			...(this.lastGrantDecision === undefined
+				? {}
+				: { lastGrantDecision: this.lastGrantDecision }),
 		};
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01.
+	 *
+	 * Record the LAST delegated-grant DECISION on this envelope.
+	 *
+	 * It is the trusted task owner's write of the decision it took, so the
+	 * EXISTING resource diagnostics (`grantState()` and `snapshot()`) carry
+	 * the decision, the refusal reason, the evidence identity and the
+	 * allocation delta for BOTH outcomes — a grant and a refusal.
+	 *
+	 * It never mutates the accounting: the allocation, the consumed count
+	 * and the consumed evidence set are untouched by a recorded decision.
+	 */
+	recordGrantDecision(decision: {
+		readonly granted: boolean;
+		readonly reason?: string;
+		readonly evidenceId?: string;
+		readonly allocationDelta?: number;
+	}): void {
+		this.lastGrantDecision = decision;
 	}
 
 	/** True when the given evidence identity has already minted a grant. */
@@ -590,12 +772,24 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		physicalAttempts: number;
 		providerQuotaExhausted: boolean;
 		denialCount: number;
+		lastGrantDecision?: {
+			readonly granted: boolean;
+			readonly reason?: string;
+			readonly evidenceId?: string;
+			readonly allocationDelta?: number;
+		};
 	} {
 		return {
 			logicalRequests: this.logicalRequests,
 			physicalAttempts: this.physicalAttempts,
 			providerQuotaExhausted: this.providerQuotaExhausted,
 			denialCount: this.denialCount,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-01: the grant decision rides the EXISTING
+			// accounting snapshot, so no new diagnostics channel is needed.
+			...(this.lastGrantDecision === undefined
+				? {}
+				: { lastGrantDecision: this.lastGrantDecision }),
 		};
 	}
 

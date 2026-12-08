@@ -366,6 +366,41 @@ export interface CoreSessionConfig
 		readonly authorizedLogicalRequests: number;
 		readonly trancheSize: number;
 	};
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the HOST-OWNED
+	 * READER of the COMMITTED TWL allocation state.
+	 *
+	 * It is the committed-evidence boundary the delegated grant is decided
+	 * against. The runtime host calls it ONLY at the moment the task's logical
+	 * allocation is exhausted, so a task that is not exhausted never resolves
+	 * evidence and never pays for it.
+	 *
+	 * ABSENT means the host owns no committed ledger for this task, so no
+	 * grant can be justified and the incumbent refusal stands (fail closed).
+	 */
+	resourceGrantCommittedStateReader?: () =>
+		| import("../runtime/host/task-resource-additive-grant-authority").CommittedTwlItem
+		| undefined;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-01: the HOST-OWNED READER of the AUTHORITATIVE VETOES
+	 * in force for this task.
+	 *
+	 * It carries the incumbent authorities the host owns: the operator's
+	 * cancellation, the TWL owner's blocked termination and the
+	 * stagnation-recovery authority. A delegated grant may never override
+	 * any of them.
+	 *
+	 * The provider-quota blocker is deliberately NOT among them: it is a
+	 * standing blocker on the envelope, not an operator decision to stop
+	 * the task.
+	 *
+	 * ABSENT means the host supplies no veto authority, so the grant is
+	 * decided on the committed evidence alone.
+	 */
+	resourceGrantVetoReader?: () =>
+		| readonly import("../runtime/host/task-resource-additive-grant-authority").AdditiveGrantVeto[]
+		| undefined;
 	workspaceRoot?: string;
 	systemPrompt: string;
 	teamName?: string;

@@ -1702,6 +1702,34 @@ export class LocalRuntimeHost implements RuntimeHost {
 				sessionId,
 				configWithProvider.resourceGrantDelegation,
 			);
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install
+			// the PRODUCTION admission-seam evaluator on the trusted task
+			// owner.
+			//
+			// The evaluator reads the COMMITTED TWL allocation state through
+			// the host's committed-evidence boundary, and it is consulted ONLY
+			// at the exhausted-allocation admission moment. A delegation
+			// WITHOUT a reader therefore mints nothing, which is the
+			// fail-closed case.
+			//
+			// The reader is host-owned: it reads the ledger's committed
+			// projection, never an optimistic or synthesized value.
+			const committedStateReader =
+				configWithProvider.resourceGrantCommittedStateReader;
+			if (committedStateReader !== undefined) {
+				// The veto reader is HOST-OWNED. A reader that cannot
+				// establish the vetoes reports "no veto in force", which is
+				// the ABSENT case: the committed evidence alone then
+				// decides the grant.
+				const vetoReader = configWithProvider.resourceGrantVetoReader;
+				this.taskResourceBudgets.installCommittedStateAdditiveGrantEvaluator(
+					sessionId,
+					committedStateReader,
+					vetoReader === undefined
+						? undefined
+						: () => vetoReader() ?? [],
+				);
+			}
 		}
 		const agentConfig = {
 			distinctId: this.distinctId,

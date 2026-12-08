@@ -1347,6 +1347,23 @@ export interface AgentResourceBudget {
 		physicalAttempts: number;
 		providerQuotaExhausted: boolean;
 		denialCount: number;
+		/**
+		 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		 * — CORRECTION-01: the LAST delegated-grant decision, carried
+		 * through the EXISTING accounting surface.
+		 *
+		 * It names the decision, the refusal reason, the evidence identity
+		 * that justified (or failed to justify) the grant, and the allocation
+		 * delta the grant moved. It is absent when no grant decision has been
+		 * taken yet, which is an ABSENCE of a decision and never a fabricated
+		 * one.
+		 */
+		lastGrantDecision?: {
+			readonly granted: boolean;
+			readonly reason?: string;
+			readonly evidenceId?: string;
+			readonly allocationDelta?: number;
+		};
 	};
 }
 
