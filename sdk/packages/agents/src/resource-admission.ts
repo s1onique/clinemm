@@ -350,15 +350,41 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		if (authority.trancheSize <= 0) {
 			throw new ResourceLimitConfigError("trancheSize", authority.trancheSize);
 		}
-		// The delegation can only ever NARROW the absolute ceiling. Raising the
-		// authorization is the operator's `authorizeOperatorLimits` authority
-		// alone.
+		// The ABSOLUTE authorization is the OPERATOR's ceiling. It is
+		// established by the operator's own delegation, through the trusted
+		// task owner — never by model-authored input.
+		//
+		// It may RISE above the current allocation, because that is exactly
+		// what the operator is delegating: the headroom a granted tranche may
+		// accumulate into. It is clamped BY the allocation, never the other
+		// way round: conflating the two would make the absolute ceiling
+		// permanently equal to the allocation, and every tranche would then
+		// be clamped to no growth.
+		//
+		// The FIRST delegation establishes the operator's ceiling. A
+		// subsequent delegation may only NARROW it, so a later delegation can
+		// never raise the ceiling beyond what the operator first authorized.
 		const currentAuthorization = this.authorizedLogicalRequests;
-		this.authorizedLogicalRequests =
-			currentAuthorization === undefined
-				? authority.authorizedLogicalRequests
-				: Math.min(currentAuthorization, authority.authorizedLogicalRequests);
-		this.delegatedTrancheSize = authority.trancheSize;
+		if (
+			currentAuthorization === undefined ||
+			this.delegatedTrancheSize === undefined
+		) {
+			this.authorizedLogicalRequests = authority.authorizedLogicalRequests;
+		} else {
+			this.authorizedLogicalRequests = Math.min(
+				currentAuthorization,
+				authority.authorizedLogicalRequests,
+			);
+		}
+		// The TRANCHE size is narrowed the same way: the FIRST delegation
+		// establishes it and a subsequent delegation may only lower it. A
+		// later delegation can therefore never RAISE the permitted tranche,
+		// which is what makes it impossible for any later, less-trusted
+		// input to widen the delegated authority.
+		this.delegatedTrancheSize =
+			this.delegatedTrancheSize === undefined
+				? authority.trancheSize
+				: Math.min(this.delegatedTrancheSize, authority.trancheSize);
 	}
 
 	/**

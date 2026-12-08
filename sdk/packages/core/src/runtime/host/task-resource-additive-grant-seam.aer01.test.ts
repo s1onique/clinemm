@@ -77,21 +77,21 @@ const PILOT_ABSOLUTE = 1024;
 
 interface AuthoritativeProgressEvidence {
 	/** The quantum's committed owner. `null` means ownerless. */
-	readonly activeItemId: string | null
+	readonly activeItemId: string | null;
 	/** Blockers still outstanding against the current owner. */
-	readonly incumbentBlockers: number
+	readonly incumbentBlockers: number;
 	/** Distinct receipt ids recorded against the current owner. */
-	readonly incumbentDistinctReceiptIds: number
+	readonly incumbentDistinctReceiptIds: number;
 	/** Negative receipt ids recorded against the current owner. */
-	readonly incumbentNegativeReceiptIds: number
+	readonly incumbentNegativeReceiptIds: number;
 	/** Whether the current owner's observation was covered. */
-	readonly incumbentObservationCovered: boolean
+	readonly incumbentObservationCovered: boolean;
 	/** Whether the current owner DECLARED progress. */
-	readonly incumbentDeclaredProgress: boolean
+	readonly incumbentDeclaredProgress: boolean;
 	/** The renewal count for the current owner (a count, not evidence). */
-	readonly incumbentRenewalCount: number
+	readonly incumbentRenewalCount: number;
 	/** Whether the recovery allowance for the current episode is spent. */
-	readonly recoveryAllowanceExhausted: boolean
+	readonly recoveryAllowanceExhausted: boolean;
 }
 
 /**
@@ -115,12 +115,12 @@ interface AuthoritativeProgressEvidence {
  *   - the renewal COUNT — a count can repeat without new evidence.
  */
 function trancheIsJustified(evidence: AuthoritativeProgressEvidence): boolean {
-	if (evidence.activeItemId === null) return false
-	if (evidence.incumbentDistinctReceiptIds <= 0) return false
-	if (evidence.incumbentNegativeReceiptIds > 0) return false
-	if (!evidence.incumbentObservationCovered) return false
-	if (!evidence.incumbentDeclaredProgress) return false
-	return true
+	if (evidence.activeItemId === null) return false;
+	if (evidence.incumbentDistinctReceiptIds <= 0) return false;
+	if (evidence.incumbentNegativeReceiptIds > 0) return false;
+	if (!evidence.incumbentObservationCovered) return false;
+	if (!evidence.incumbentDeclaredProgress) return false;
+	return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -134,22 +134,26 @@ function trancheIsJustified(evidence: AuthoritativeProgressEvidence): boolean {
 
 interface TrancheGrantRequest {
 	/** The tranche size the operator authorizes for this grant. */
-	readonly tranche: number
+	readonly tranche: number;
 	/**
 	 * The task's CURRENT absolute ceiling, as the operator's boundary
 	 * tracks it. The tranche accumulates against THIS, never against the
 	 * consumed count.
 	 */
-	readonly currentCeiling: number
+	readonly currentCeiling: number;
 	/** The operator's ABSOLUTE ceiling for the task. */
-	readonly absoluteCeiling: number
+	readonly absoluteCeiling: number;
 	/** The authoritative progress evidence at the boundary. */
-	readonly evidence: AuthoritativeProgressEvidence
+	readonly evidence: AuthoritativeProgressEvidence;
 }
 
 type TrancheGrantOutcome =
-	| { readonly granted: true; readonly newCeiling: number; readonly grantedBy: number }
-	| { readonly granted: false; readonly reason: string }
+	| {
+			readonly granted: true;
+			readonly newCeiling: number;
+			readonly grantedBy: number;
+	  }
+	| { readonly granted: false; readonly reason: string };
 
 /**
  * Apply a tranche to the task's ONE live envelope.
@@ -167,9 +171,9 @@ function applyTrancheGrant(
 		return {
 			granted: false,
 			reason: "progress_not_established",
-		}
+		};
 	}
-	const consumed = envelope.snapshot().logicalRequests
+	const consumed = envelope.snapshot().logicalRequests;
 	// An ADDITIVE tranche accumulates against the CURRENT ABSOLUTE CEILING,
 	// not against the consumed count: the consumed count never moves
 	// between grants, so basing the tranche on it would mint the SAME
@@ -178,24 +182,24 @@ function applyTrancheGrant(
 	// The current ceiling is not readable from the envelope's public
 	// surface, so the caller carries it: the operator's boundary owns the
 	// running ceiling for the task.
-	const currentCeiling = request.currentCeiling
-	const unclamped = currentCeiling + request.tranche
-	const newCeiling = Math.min(unclamped, request.absoluteCeiling)
+	const currentCeiling = request.currentCeiling;
+	const unclamped = currentCeiling + request.tranche;
+	const newCeiling = Math.min(unclamped, request.absoluteCeiling);
 	if (newCeiling <= currentCeiling) {
 		return {
 			granted: false,
 			reason: "absolute_ceiling_reached",
-		}
+		};
 	}
 	// The ONLY mutation: an ABSOLUTE ceiling. Consumed counters, the
 	// elapsed-time origin, unrelated limits and unrelated standing blockers
 	// are all preserved by the real envelope.
-	envelope.authorizeOperatorLimits({ maxLogicalRequests: newCeiling })
+	envelope.authorizeOperatorLimits({ maxLogicalRequests: newCeiling });
 	return {
 		granted: true,
 		newCeiling,
 		grantedBy: newCeiling - currentCeiling,
-	}
+	};
 }
 
 const progressEvidence = (
@@ -210,97 +214,114 @@ const progressEvidence = (
 	incumbentRenewalCount: 1,
 	recoveryAllowanceExhausted: false,
 	...overrides,
-})
+});
 
 describe("AER-01 — the additive-grant production seam", () => {
 	describe("Q1 — allocation, absolute authorization and additive grant are distinct", () => {
-		it("the incumbent has NO additive-grant API: only ABSOLUTE ceiling replacement", () => {
+		it("the AER-01 incumbent had NO additive-grant API: only ABSOLUTE ceiling replacement", () => {
 			// The real envelope's operator-owned surface REPLACES the named
 			// limits. There is no accumulate/add/grant method that would
 			// express a tranche directly.
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
-			const prototype = Object.getPrototypeOf(envelope)
+			});
+			const prototype = Object.getPrototypeOf(envelope);
 			// Class methods are NON-ENUMERABLE, so the surface must be read
 			// with `getOwnPropertyNames` — `Object.keys` would report an
 			// empty surface and silently prove nothing.
-			const surface = Object.getOwnPropertyNames(prototype).filter((key) => key !== "constructor")
+			const surface = Object.getOwnPropertyNames(prototype).filter(
+				(key) => key !== "constructor",
+			);
 
-			expect(surface).toContain("authorizeOperatorLimits")
-			// An additive surface would have to be one of these names.
-			expect(surface.filter((key) => /grant|add|extend|tranche|increase/i.test(key))).toEqual([])
-		})
+			expect(surface).toContain("authorizeOperatorLimits");
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) DELIVERED
+			// the additive surface that this reconnaissance probe proved was
+			// ABSENT. The probe's finding was true AT THE TIME it was made;
+			// the successor ACT is exactly what closes that gap.
+			//
+			// The AER-01 finding is preserved as a HISTORICAL claim about the
+			// AER-01 incumbent, and the successor's surface is asserted
+			// explicitly so the two cannot be confused: AER-02 added a
+			// DELEGATED additive surface, which is a different thing from the
+			// ABSOLUTE replacement `authorizeOperatorLimits` provides.
+			const additiveSurface = surface.filter((key) =>
+				/grant|add|extend|tranche|increase/i.test(key),
+			);
+			expect(additiveSurface).toContain("delegateAdditiveGrantAuthority");
+			expect(additiveSurface).toContain("applyDelegatedAdditiveGrant");
+		});
 
 		it("allocation (owner) and absolute authorization (envelope) are separate facts", () => {
 			// The TWL allocation authority decides WHO owns the quantum; the
 			// resource envelope decides HOW MUCH that owner may consume.
 			// They are consulted at different boundaries and neither is
 			// derived from the other.
-			const authority = new TaskResourceBudgetAuthority()
-			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL }
+			const authority = new TaskResourceBudgetAuthority();
+			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL };
 
-			const owner = authority.acquire("task-a", limits)
-			expect(owner).toBeDefined()
-			expect(owner?.snapshot().logicalRequests).toBe(0)
+			const owner = authority.acquire("task-a", limits);
+			expect(owner).toBeDefined();
+			expect(owner?.snapshot().logicalRequests).toBe(0);
 
 			// An OWNERLESS allocation state changes nothing about the
 			// envelope: the envelope is not the allocation authority.
-			const ownerless = progressEvidence({ activeItemId: null })
-			expect(trancheIsJustified(ownerless)).toBe(false)
-			expect(owner?.snapshot().logicalRequests).toBe(0)
-		})
-	})
+			const ownerless = progressEvidence({ activeItemId: null });
+			expect(trancheIsJustified(ownerless)).toBe(false);
+			expect(owner?.snapshot().logicalRequests).toBe(0);
+		});
+	});
 
 	describe("Q2 — the grant lands on the OPERATOR-OWNED surface of the task's ONE envelope", () => {
 		it("the task authority hands back the SAME envelope for the SAME task id", () => {
-			const authority = new TaskResourceBudgetAuthority()
-			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL }
+			const authority = new TaskResourceBudgetAuthority();
+			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL };
 
-			const first = authority.acquire("task-a", limits)
-			expect(first).toBeDefined()
-			expect(first?.admitLogicalRequest().ok).toBe(true)
+			const first = authority.acquire("task-a", limits);
+			expect(first).toBeDefined();
+			expect(first?.admitLogicalRequest().ok).toBe(true);
 
 			// Recreation for the SAME task id reuses the SAME envelope, so
 			// the grant applied to it survives runtime recreation.
-			const recreated = authority.acquire("task-a", limits)
-			expect(recreated).toBe(first)
-			expect(recreated?.snapshot().logicalRequests).toBe(1)
+			const recreated = authority.acquire("task-a", limits);
+			expect(recreated).toBe(first);
+			expect(recreated?.snapshot().logicalRequests).toBe(1);
 
 			// A DIFFERENT task gets its OWN envelope: the budget is task-scoped.
-			const other = authority.acquire("task-b", limits)
-			expect(other).not.toBe(first)
-			expect(other?.snapshot().logicalRequests).toBe(0)
-		})
+			const other = authority.acquire("task-b", limits);
+			expect(other).not.toBe(first);
+			expect(other?.snapshot().logicalRequests).toBe(0);
+		});
 
 		it("the grant is reached through the task owner, never by mutating the counter", () => {
-			const authority = new TaskResourceBudgetAuthority()
-			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL }
-			const envelope = authority.acquire("task-c", limits)
-			expect(envelope).toBeDefined()
-			expect(envelope?.admitLogicalRequest().ok).toBe(true)
-			expect(envelope?.snapshot().logicalRequests).toBe(1)
+			const authority = new TaskResourceBudgetAuthority();
+			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL };
+			const envelope = authority.acquire("task-c", limits);
+			expect(envelope).toBeDefined();
+			expect(envelope?.admitLogicalRequest().ok).toBe(true);
+			expect(envelope?.snapshot().logicalRequests).toBe(1);
 
 			const outcome = applyTrancheGrant(envelope!, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
 				absoluteCeiling: PILOT_ABSOLUTE,
 				evidence: progressEvidence(),
-			})
+			});
 
-			expect(outcome.granted).toBe(true)
+			expect(outcome.granted).toBe(true);
 			// The new ABSOLUTE ceiling is the CURRENT ceiling + the tranche.
 			// The consumed count (1) is NOT the base: the tranche accumulates
 			// against the ceiling, so it is 512 + 128 = 640.
-			expect(outcome.granted && outcome.newCeiling).toBe(PILOT_INITIAL + PILOT_TRANCHE)
-			expect(outcome.granted && outcome.grantedBy).toBe(PILOT_TRANCHE)
+			expect(outcome.granted && outcome.newCeiling).toBe(
+				PILOT_INITIAL + PILOT_TRANCHE,
+			);
+			expect(outcome.granted && outcome.grantedBy).toBe(PILOT_TRANCHE);
 			// The CONSUMED count is preserved, never reset.
-			expect(envelope?.snapshot().logicalRequests).toBe(1)
+			expect(envelope?.snapshot().logicalRequests).toBe(1);
 			// And the new ceiling is in force: the task may continue.
-			expect(envelope?.admitLogicalRequest().ok).toBe(true)
-			expect(envelope?.snapshot().logicalRequests).toBe(2)
-		})
-	})
+			expect(envelope?.admitLogicalRequest().ok).toBe(true);
+			expect(envelope?.snapshot().logicalRequests).toBe(2);
+		});
+	});
 
 	describe("Q3 + Q5 — a tranche requires NEW, DISTINCT, POSITIVE evidence", () => {
 		it("UNCHANGED blockers do NOT justify a tranche", () => {
@@ -309,7 +330,7 @@ describe("AER-01 — the additive-grant production seam", () => {
 			// more resources.
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
@@ -319,18 +340,20 @@ describe("AER-01 — the additive-grant production seam", () => {
 					incumbentDistinctReceiptIds: 0,
 					incumbentDeclaredProgress: false,
 				}),
-			})
-			expect(outcome.granted).toBe(false)
-			expect(outcome.granted === false && outcome.reason).toBe("progress_not_established")
+			});
+			expect(outcome.granted).toBe(false);
+			expect(outcome.granted === false && outcome.reason).toBe(
+				"progress_not_established",
+			);
 			// No headroom was minted.
-			expect(envelope.exhausted).toBe(false)
-			expect(envelope.snapshot().logicalRequests).toBe(0)
-		})
+			expect(envelope.exhausted).toBe(false);
+			expect(envelope.snapshot().logicalRequests).toBe(0);
+		});
 
 		it("an EXHAUSTED recovery episode does NOT justify a tranche", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
@@ -340,15 +363,17 @@ describe("AER-01 — the additive-grant production seam", () => {
 					incumbentDeclaredProgress: false,
 					incumbentDistinctReceiptIds: 0,
 				}),
-			})
-			expect(outcome.granted).toBe(false)
-			expect(outcome.granted === false && outcome.reason).toBe("progress_not_established")
-		})
+			});
+			expect(outcome.granted).toBe(false);
+			expect(outcome.granted === false && outcome.reason).toBe(
+				"progress_not_established",
+			);
+		});
 
 		it("a NEGATIVE receipt disqualifies a tranche even when progress was declared", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
@@ -356,14 +381,14 @@ describe("AER-01 — the additive-grant production seam", () => {
 				evidence: progressEvidence({
 					incumbentNegativeReceiptIds: 1,
 				}),
-			})
-			expect(outcome.granted).toBe(false)
-		})
+			});
+			expect(outcome.granted).toBe(false);
+		});
 
 		it("an UNCOVERED observation disqualifies a tranche", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
@@ -371,16 +396,16 @@ describe("AER-01 — the additive-grant production seam", () => {
 				evidence: progressEvidence({
 					incumbentObservationCovered: false,
 				}),
-			})
-			expect(outcome.granted).toBe(false)
-		})
+			});
+			expect(outcome.granted).toBe(false);
+		});
 
 		it("a REPEATED renewal count alone does NOT justify a tranche", () => {
 			// The renewal COUNT can grow without any new evidence. It is
 			// therefore never sufficient on its own.
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
@@ -390,59 +415,61 @@ describe("AER-01 — the additive-grant production seam", () => {
 					incumbentDistinctReceiptIds: 0,
 					incumbentDeclaredProgress: false,
 				}),
-			})
-			expect(outcome.granted).toBe(false)
-		})
-	})
+			});
+			expect(outcome.granted).toBe(false);
+		});
+	});
 
 	describe("the grant is clamped by the operator's ABSOLUTE ceiling", () => {
 		it("the tranche never lifts the task above the absolute authorization", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			// Consume the task's whole initial allowance.
 			for (let i = 0; i < PILOT_INITIAL; i += 1) {
-				expect(envelope.admitLogicalRequest().ok).toBe(true)
+				expect(envelope.admitLogicalRequest().ok).toBe(true);
 			}
-			expect(envelope.snapshot().logicalRequests).toBe(PILOT_INITIAL)
+			expect(envelope.snapshot().logicalRequests).toBe(PILOT_INITIAL);
 			// The task is now at its ceiling.
-			expect(envelope.admitLogicalRequest().ok).toBe(false)
+			expect(envelope.admitLogicalRequest().ok).toBe(false);
 
 			const outcome = applyTrancheGrant(envelope, {
 				tranche: PILOT_TRANCHE,
 				currentCeiling: PILOT_INITIAL,
 				absoluteCeiling: PILOT_ABSOLUTE,
 				evidence: progressEvidence(),
-			})
-			expect(outcome.granted).toBe(true)
+			});
+			expect(outcome.granted).toBe(true);
 			// 512 consumed + 128 tranche = 640, which is BELOW the 1024
 			// absolute ceiling, so the full tranche lands.
-			expect(outcome.granted && outcome.newCeiling).toBe(PILOT_INITIAL + PILOT_TRANCHE)
-		})
+			expect(outcome.granted && outcome.newCeiling).toBe(
+				PILOT_INITIAL + PILOT_TRANCHE,
+			);
+		});
 
 		it("a tranche is CLAMPED at the absolute ceiling and then refuses", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			for (let i = 0; i < PILOT_INITIAL; i += 1) {
-				expect(envelope.admitLogicalRequest().ok).toBe(true)
+				expect(envelope.admitLogicalRequest().ok).toBe(true);
 			}
 			// Grant repeatedly, carrying the RUNNING ceiling: the tranche
 			// accumulates against the current ceiling, so the sequence is
 			// 512 -> 640 -> 768 -> 896 -> 1024 (clamped at the absolute).
-			let ceiling = PILOT_INITIAL
+			let ceiling = PILOT_INITIAL;
 			for (let i = 0; i < 4; i += 1) {
 				const outcome = applyTrancheGrant(envelope, {
 					tranche: PILOT_TRANCHE,
 					currentCeiling: ceiling,
-				absoluteCeiling: PILOT_ABSOLUTE,
+					absoluteCeiling: PILOT_ABSOLUTE,
 					evidence: progressEvidence(),
-				})
-				expect(outcome.granted).toBe(true)
-				if (outcome.granted) ceiling = outcome.newCeiling
+				});
+				expect(outcome.granted).toBe(true);
+				if (outcome.granted) ceiling = outcome.newCeiling;
 			}
 			// The ceiling stops at the operator's absolute authorization.
-			expect(ceiling).toBe(PILOT_ABSOLUTE)
+			expect(ceiling).toBe(PILOT_ABSOLUTE);
 
 			// And a FURTHER grant, at the absolute ceiling, is refused.
 			const refused = applyTrancheGrant(envelope, {
@@ -450,89 +477,93 @@ describe("AER-01 — the additive-grant production seam", () => {
 				currentCeiling: ceiling,
 				absoluteCeiling: PILOT_ABSOLUTE,
 				evidence: progressEvidence(),
-			})
-			expect(refused.granted).toBe(false)
-			expect(refused.granted === false && refused.reason).toBe("absolute_ceiling_reached")
-		})
-	})
+			});
+			expect(refused.granted).toBe(false);
+			expect(refused.granted === false && refused.reason).toBe(
+				"absolute_ceiling_reached",
+			);
+		});
+	});
 
 	describe("Q4 — consumption is conserved across cancellation, continuation, restart and recreation", () => {
 		it("a CANCELLED admission stays charged", () => {
 			const envelope = new ResourceAdmissionEnvelope({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
+			});
 			// A charged operation remains charged even if it later fails or
 			// is cancelled — the incumbent charges at admission, not at
 			// completion.
-			expect(envelope.admitLogicalRequest().ok).toBe(true)
-			expect(envelope.snapshot().logicalRequests).toBe(1)
+			expect(envelope.admitLogicalRequest().ok).toBe(true);
+			expect(envelope.snapshot().logicalRequests).toBe(1);
 			// "Cancellation" of the operation does not refund the charge.
-			expect(envelope.snapshot().logicalRequests).toBe(1)
-		})
+			expect(envelope.snapshot().logicalRequests).toBe(1);
+		});
 
 		it("CONTINUATION and RECREATION conserve the same counter", () => {
-			const authority = new TaskResourceBudgetAuthority()
-			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL }
-			const first = authority.acquire("task-d", limits)
-			expect(first?.admitLogicalRequest().ok).toBe(true)
+			const authority = new TaskResourceBudgetAuthority();
+			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL };
+			const first = authority.acquire("task-d", limits);
+			expect(first?.admitLogicalRequest().ok).toBe(true);
 
 			// Continuation: the same envelope, another charge.
-			expect(first?.admitLogicalRequest().ok).toBe(true)
-			expect(first?.snapshot().logicalRequests).toBe(2)
+			expect(first?.admitLogicalRequest().ok).toBe(true);
+			expect(first?.snapshot().logicalRequests).toBe(2);
 
 			// Runtime recreation for the SAME task: the SAME envelope.
-			const recreated = authority.acquire("task-d", limits)
-			expect(recreated).toBe(first)
-			expect(recreated?.snapshot().logicalRequests).toBe(2)
-			expect(recreated?.admitLogicalRequest().ok).toBe(true)
-			expect(recreated?.snapshot().logicalRequests).toBe(3)
-		})
+			const recreated = authority.acquire("task-d", limits);
+			expect(recreated).toBe(first);
+			expect(recreated?.snapshot().logicalRequests).toBe(2);
+			expect(recreated?.admitLogicalRequest().ok).toBe(true);
+			expect(recreated?.snapshot().logicalRequests).toBe(3);
+		});
 
 		it("RESTART fails CLOSED: a previously budgeted task is not silently unbounded", () => {
-			const authority = new TaskResourceBudgetAuthority()
+			const authority = new TaskResourceBudgetAuthority();
 			// A restored task that was PREVIOUSLY budgeted, with the
 			// operator's limits no longer declared, must not resume
 			// unbounded.
 			const restored = authority.acquire("task-restarted", undefined, {
 				restored: true,
 				previouslyBudgeted: true,
-			})
-			expect(restored).toBeDefined()
-			expect(restored?.requiresOperatorAuthorization).toBe(true)
-			const decision = restored!.admitLogicalRequest()
-			expect(decision.ok).toBe(false)
-			expect(decision.ok === false && decision.reason).toBe("RESOURCE_ACCOUNTING_UNAVAILABLE")
-		})
+			});
+			expect(restored).toBeDefined();
+			expect(restored?.requiresOperatorAuthorization).toBe(true);
+			const decision = restored!.admitLogicalRequest();
+			expect(decision.ok).toBe(false);
+			expect(decision.ok === false && decision.reason).toBe(
+				"RESOURCE_ACCOUNTING_UNAVAILABLE",
+			);
+		});
 
 		it("an explicitly re-authorized restored task resumes under the ABSOLUTE ceiling", () => {
-			const authority = new TaskResourceBudgetAuthority()
+			const authority = new TaskResourceBudgetAuthority();
 			const restored = authority.acquire("task-restarted-2", undefined, {
 				restored: true,
 				previouslyBudgeted: true,
-			})
-			expect(restored?.requiresOperatorAuthorization).toBe(true)
+			});
+			expect(restored?.requiresOperatorAuthorization).toBe(true);
 
 			// The operator re-authorizes: the ONLY lift for the accounting-loss
 			// denial.
 			restored!.authorizeAfterRestartAccountingLoss({
 				maxLogicalRequests: PILOT_INITIAL,
-			})
-			expect(restored?.requiresOperatorAuthorization).toBe(false)
-			expect(restored?.admitLogicalRequest().ok).toBe(true)
-			expect(restored?.snapshot().logicalRequests).toBe(1)
-		})
+			});
+			expect(restored?.requiresOperatorAuthorization).toBe(false);
+			expect(restored?.admitLogicalRequest().ok).toBe(true);
+			expect(restored?.snapshot().logicalRequests).toBe(1);
+		});
 
 		it("TASK RECREATION with a NEW task id gets an INDEPENDENT envelope", () => {
-			const authority = new TaskResourceBudgetAuthority()
-			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL }
-			const original = authority.acquire("task-e", limits)
-			expect(original?.admitLogicalRequest().ok).toBe(true)
+			const authority = new TaskResourceBudgetAuthority();
+			const limits: AgentResourceLimits = { maxLogicalRequests: PILOT_INITIAL };
+			const original = authority.acquire("task-e", limits);
+			expect(original?.admitLogicalRequest().ok).toBe(true);
 
-			const recreated = authority.acquire("task-f", limits)
-			expect(recreated).not.toBe(original)
-			expect(recreated?.snapshot().logicalRequests).toBe(0)
+			const recreated = authority.acquire("task-f", limits);
+			expect(recreated).not.toBe(original);
+			expect(recreated?.snapshot().logicalRequests).toBe(0);
 			// The ORIGINAL task's accounting is untouched by the new task.
-			expect(original?.snapshot().logicalRequests).toBe(1)
-		})
-	})
-})
+			expect(original?.snapshot().logicalRequests).toBe(1);
+		});
+	});
+});

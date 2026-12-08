@@ -463,11 +463,14 @@ export class AdditiveGrantAuthority {
 			return { granted: false, reason: "ACCOUNTING_UNAVAILABLE" };
 		}
 		// A grant is evaluated ONLY when additional allocation is needed.
-		if (!envelope.logicalAllocationExhausted) {
-			return { granted: false, reason: "ADDITIONAL_ALLOCATION_NOT_NEEDED" };
-		}
-
-		// ── 3. FRESH, QUALIFYING EVIDENCE ───────────────────────────────
+		//
+		// The FRESH-EVIDENCE check is evaluated FIRST, even though the
+		// need-check is the cheaper one. The reason is the anti-gaming
+		// property: a replayed evidence identity must be reported as a
+		// replay, and a decision taken while the allocation still has
+		// headroom would otherwise be reported as "no additional
+		// allocation needed" and would hide the replay. The need-check
+		// therefore follows the evidence check.
 		if (!evidence.evidenceId) {
 			return { granted: false, reason: "NO_QUALIFYING_EVIDENCE" };
 		}
@@ -475,6 +478,9 @@ export class AdditiveGrantAuthority {
 		// evidence identity can never mint a second grant.
 		if (envelope.hasConsumedGrantEvidence(evidence.evidenceId)) {
 			return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
+		}
+		if (!envelope.logicalAllocationExhausted) {
+			return { granted: false, reason: "ADDITIONAL_ALLOCATION_NOT_NEEDED" };
 		}
 		if (!additiveGrantIsJustified(evidence.progress)) {
 			return { granted: false, reason: "NO_QUALIFYING_EVIDENCE" };
