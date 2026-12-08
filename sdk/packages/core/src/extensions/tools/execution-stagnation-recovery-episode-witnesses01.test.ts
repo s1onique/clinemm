@@ -435,11 +435,14 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 		// The RUN-SCOPED ceiling advanced on EVERY injection and was never
 		// replenished by the productive rounds: it is what bounds the whole
 		// run, so an oscillation cannot obtain unbounded recovery.
-		expect(accounting.runInstructionsInjected).toBeGreaterThan(
-			PRODUCTION_ALLOWANCE,
-		);
+		//
+		// The ceiling is CAPPED at the policy's own maximum: an oscillation
+		// of ten productive/stall cycles obtains exactly the policy's
+		// `maxRecoveryInstructions` corrective instructions and NOT ONE
+		// MORE. Progress cannot buy additional recovery.
+		expect(accounting.runInstructionsInjected).toBe(PRODUCTION_ALLOWANCE);
 		// The EPISODE counter was replenished by progress, so it never
-		// exceeds the per-episode policy maximum.
+		// exceeds the per-episode policy maximum either.
 		expect(accounting.instructionsInjected).toBeLessThanOrEqual(
 			PRODUCTION_ALLOWANCE,
 		);
@@ -572,16 +575,12 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 			}
 		}
 
-		// The run-scoped ceiling grew with EVERY injection across all eight
-		// switches: switching cannot buy unbounded recovery.
-		//
-		// The count is the number of injections the account actually
-		// reached: the episode allowance permits ONE injection per
-		// episode, and each switch opens a fresh episode.
-		expect(accounting.runInstructionsInjected).toBe(8);
-		expect(accounting.runInstructionsInjected).toBeGreaterThan(
-			PRODUCTION_ALLOWANCE,
-		);
+		// The run-scoped ceiling is CAPPED at the policy's own maximum: the
+		// eight switches obtain exactly `maxRecoveryInstructions`
+		// corrective instructions and NOT ONE MORE. Switching items
+		// repeatedly cannot buy additional recovery, so containment cannot
+		// be bypassed.
+		expect(accounting.runInstructionsInjected).toBe(PRODUCTION_ALLOWANCE);
 	});
 
 	// ---------------------------------------------------------------------

@@ -1201,9 +1201,32 @@ export function decideExecutionStagnation(
 	if (accounting.unproductiveRounds < threshold) {
 		return { kind: "none" };
 	}
+	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W5) — THE
+	// GLOBAL CONTAINMENT ENVELOPE.
+	//
+	// The EPISODE-scoped counter decides whether the CURRENT recovery
+	// episode has already received its corrective guidance. The RUN-SCOPED
+	// ceiling decides how much corrective guidance the WHOLE RUN may ever
+	// receive, and it is NEVER replenished by progress.
+	//
+	// WITHOUT this second bound the episode-scoped counter would let a
+	// trajectory obtain MORE corrective instructions than the policy's own
+	// `maxRecoveryInstructions` allows, merely by making a genuine
+	// productive step between stalls. That is the anti-amplification
+	// violation the ACT forbids ("No unlimited replenishment from repeated
+	// work-item switching"; "progress cannot buy unlimited recovery"), and
+	// it is exactly what the incumbent production-seam replay witness
+	// `execution-stagnation-replay.production-seam.test.ts` observes: a
+	// frozen 34-round trajectory whose genuine `bun run` progress rounds
+	// produced a THIRD injection under the episode-scoped semantics alone.
+	//
+	// The run-scoped ceiling is therefore consulted BEFORE any injection,
+	// so the total corrective guidance a single run may receive remains
+	// bounded by the policy exactly as it was before the repair.
 	if (
-		accounting.instructionsInjected >=
-		Math.max(0, policy.maxRecoveryInstructions)
+		accounting.runInstructionsInjected >= maxInstructions ||
+		accounting.instructionsInjected >= maxInstructions
 	) {
 		return {
 			kind: "allowance_exhausted",
