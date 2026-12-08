@@ -3379,14 +3379,34 @@ export class AgentRuntime {
 	 * Whether a structured result reports a FAILED execution.
 	 *
 	 * The failure is read from the EXPLICIT fields the production tools
-	 * set: the observed `exitCode` (a non-zero code is a failure) and the
-	 * `ok` flag (false is a failure). The production tools return their
-	 * result as an ARRAY of operation results, so the array envelope is
-	 * walked as well. No prose is parsed.
+	 * set: the observed `exitCode` (a non-zero code is a failure), the
+	 * `ok` flag (false is a failure) and — ACT-CLINEMM-EXECUTION-STAGNATION-
+	 * FALSE-POSITIVE-01 — the production operation result's `success` flag
+	 * (false is a failure). The production tools return their result as an
+	 * ARRAY of operation results, so the array envelope is walked as well.
+	 * No prose is parsed.
 	 *
 	 * A result that carries NO execution outcome at all (neither `exitCode`
-	 * nor `ok`) is a MISSING outcome, not a failure, so it returns false
-	 * here; the MISSING case is handled by the caller.
+	 * nor `ok` nor `success`) is a MISSING outcome, not a failure, so it
+	 * returns false here; the MISSING case is handled by the caller.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — A FAILED ENTRY IS
+	 * NOT A FAILED BATCH.
+	 * ----------------------------------------------
+	 * The production `run_commands` result is a BATCH: one entry per
+	 * command, each with its OWN outcome. A batch may legitimately contain
+	 * a failure NEXT TO a successful execution (a test invocation whose
+	 * executable cannot be resolved next to the toolchain discovery that
+	 * DID run). Reading "ANY entry failed" as "the execution was a total
+	 * failure" discarded the successful execution and charged a producing
+	 * round to the stagnation streak.
+	 *
+	 * So the batch reading is: a batch reported a FAILED EXECUTION only when
+	 * EVERY entry failed. A batch with at least one successful entry is not
+	 * a total failure — and the `success: false` signal is still read
+	 * per-entry, so an all-failed batch is still emphatically a failure and
+	 * a failed command is never laundered into a verified engineering
+	 * success.
 	 */
 	private outputReportsFailureShape(output: unknown): boolean {
 		if (typeof output === "string") {
@@ -3401,24 +3421,31 @@ export class AgentRuntime {
 		if (!output || typeof output !== "object") {
 			return false;
 		}
+		if (Array.isArray(output)) {
+			// The production BATCH envelope: per-entry outcomes. The batch
+			// failed only when NO entry succeeded.
+			return (
+				output.length > 0 &&
+				output.every((entry) => this.outputReportsFailureShape(entry))
+			);
+		}
 		const record = output as Record<string, unknown>;
 		if (record.ok === false) {
+			return true;
+		}
+		// The production per-command operation result's own outcome flag.
+		if (record.success === false) {
 			return true;
 		}
 		if (typeof record.exitCode === "number" && record.exitCode !== 0) {
 			return true;
 		}
-		if (Array.isArray(output)) {
-			for (const entry of output) {
-				if (this.outputReportsFailureShape(entry)) {
-					return true;
-				}
-			}
-		}
 		return false;
 	}
 
 	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01.
+	 *
 	 * Classify the CURRENT execution round into a productivity signal.
 	 *
 	 * The classification is structural:
@@ -3439,6 +3466,48 @@ export class AgentRuntime {
 	 * evidence, but it is not a SUCCESSFUL execution, and reporting it as
 	 * one would let a generic command failure become positive evidence of
 	 * progress.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — THE ROUND'S
+	 * SUCCESSFUL EXECUTION IS NOT LOST TO A SIBLING FAILURE.
+	 * ------------------------------------------------------
+	 * The live incident `manual-incident-mxe3vo23-1-b7hs6a` (run
+	 * `run_aoNKbXCR`, iteration 20) recorded a command observation with
+	 * `outcome: "success"`, `executionInvoked: true`, and the very next
+	 * boundary aborted the run with `stopAuthority: "terminal_authority"`,
+	 * `stopReason: "execution_stagnation_recovery_exhausted"`.
+	 *
+	 * The cause was this collapse. A ROUND may contain SEVERAL tool calls:
+	 * the failing test invocation whose executable could not be resolved,
+	 * AND the toolchain discovery that DID run successfully. Each call was
+	 * classified on its own — one `"failed"`, one `"executed"` — but the
+	 * ROUND verdict gave the failure precedence over the successful
+	 * execution, so the round was reported `"failed"`.
+	 *
+	 * `"failed"` is deliberately not progress-shaped: it does not reset the
+	 * stagnation streak, and it is not one of `{edited, executed, awaiting}`
+	 * in `decideExecutionStagnationTermination`. So a round in which a
+	 * command genuinely RAN and produced its result was charged to the
+	 * stagnation streak as if nothing had run, the recovery allowance was
+	 * spent on a productive trajectory, and the run was terminated.
+	 *
+	 * The repair is bounded to the ORDERING of the round's own evidence:
+	 *
+	 *   - a SUCCESSFUL execution in the round is REAL, EXECUTED EVIDENCE.
+	 *     It ran and it produced its result. A sibling failure does not
+	 *     un-erase it, so the round is `executed`;
+	 *   - a successful EDIT keeps its precedence — it is the strongest
+	 *     progress signal;
+	 *   - a legitimate wait keeps its precedence — waiting on running work
+	 *     is not a stall;
+	 *   - the FAILURE remains recorded in `failedExecutions`, so a failed
+	 *     command is still never laundered into a productive execution and
+	 *     the streak accounting still sees it.
+	 *
+	 * A round in which NO call executed successfully is unchanged: a lone
+	 * failure is still `"failed"`, an inspection is still `"inspected"`,
+	 * and a tool-less round is still `"idle"`. In particular, a READ-ONLY
+	 * discovery that merely SUCCEEDED is still `"inspected"` and never
+	 * counts as progress.
 	 */
 	private classifyExecutionRound(): ExecutionRoundProductivity {
 		const facts = this.executionRoundFacts;

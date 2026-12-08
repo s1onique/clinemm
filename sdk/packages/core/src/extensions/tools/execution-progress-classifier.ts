@@ -76,7 +76,10 @@
  * THIS IS A RECOVERY HEURISTIC, NOT A SECURITY BOUNDARY. The command
  * authorization and sandbox policy are unchanged by this module.
  */
-import type { ExecutionStagnationPolicy } from "@cline/shared";
+import type {
+	ExecutionRoundProductivity,
+	ExecutionStagnationPolicy,
+} from "@cline/shared";
 import { findFileEditingCommand } from "./command-guard";
 
 /**
@@ -959,6 +962,20 @@ export function createHostExecutionProgressClassifier(): NonNullable<
 		if (result?.isError === true) {
 			return "failed";
 		}
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01.
+		//
+		// THE BATCH IS READ PER ENTRY, NOT AS A SINGLE AGGREGATE.
+		//
+		// The production `run_commands` result is an ARRAY of operation
+		// results, so a single call can contain SEVERAL independent
+		// outcomes — including one failed command next to one command that
+		// genuinely ran and succeeded. Reading the array's polarity as a
+		// whole let one failure erase a successful execution, which charged
+		// a productive round to the stagnation streak.
+		const batch = readOperationBatch(result?.output);
+		if (batch !== undefined) {
+			return classifyOperationBatch(batch, input);
+		}
 		// ACT-CLINEMM-EXECUTION-PROGRESS-CLASSIFIER-CORRECTION-01 —
 		// AMENDMENT-02: the POLARITY of the observation decides the verdict.
 		//
@@ -1236,6 +1253,133 @@ function readObservationPolarity(output: unknown): ObservationPolarity {
 		return "successful";
 	}
 	return "absent";
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01.
+ *
+ * THE PRODUCTION `run_commands` BATCH ENVELOPE, as a list of operation
+ * results, or `undefined` when the observation is not a batch.
+ *
+ * The production `run_commands` tool returns ONE `ToolOperationResult` per
+ * command (`sdk/packages/core/src/extensions/tools/definitions.ts`), and the
+ * per-command identity is positional: each entry carries the `query` it ran.
+ * The batch is therefore the only shape in which SEVERAL commands — and so
+ * several independent outcomes — arrive in a single observation.
+ */
+function readOperationBatch(output: unknown): readonly unknown[] | undefined {
+	if (typeof output === "string") {
+		// The production RUNNING envelope is a JSON STRING; a JSON-encoded
+		// batch is read structurally for the same reason.
+		try {
+			return readOperationBatch(JSON.parse(output));
+		} catch {
+			return undefined;
+		}
+	}
+	if (!Array.isArray(output) || output.length === 0) {
+		return undefined;
+	}
+	return output;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01.
+ *
+ * The command a BATCH ENTRY actually ran, from the production operation
+ * result's own `query` field, or `undefined` when the entry does not carry
+ * one.
+ *
+ * This is a DATA-SHAPE read of the production contract — the field the
+ * producer sets — never a prose read and never a provider-specific string
+ * comparison.
+ */
+function readEntryQuery(entry: unknown): string | undefined {
+	if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+		return undefined;
+	}
+	const query = (entry as Record<string, unknown>).query;
+	return typeof query === "string" && query.length > 0 ? query : undefined;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01.
+ *
+ * THE VERDICT FOR ONE `run_commands` BATCH, read PER ENTRY.
+ *
+ * THE DEFECT THIS REPAIRS
+ * -----------------------
+ * The polarity of a batch used to be read over the WHOLE envelope:
+ * `observationCarriesNegativeSignal` walks the array and returns TRUE when ANY
+ * entry carries a negative signal, so ONE failed command made the WHOLE batch
+ * "unsuccessful", and the hook reported `failed`.
+ *
+ * A batch may legitimately contain BOTH a failure AND a successful execution
+ * — the incident-shaped case is a test invocation whose executable cannot be
+ * resolved NEXT TO the toolchain discovery that DID run. Reporting that batch
+ * as a total failure DISCARDED the successful execution, the round was
+ * charged to the stagnation streak as if nothing had run, and the terminal
+ * authority eventually terminated a producing run.
+ *
+ * THE RULE
+ * --------
+ * Each entry is read on its OWN, and the entry's own `query` says what it
+ * ran. Then:
+ *
+ *   - a SUCCESSFUL entry whose command is a real EXECUTION → `executed`. It
+ *     ran and produced its result; that is real, executed evidence, and a
+ *     sibling failure does not un-erase it;
+ *   - no successful entry at all → `failed`. A batch in which EVERY command
+ *     failed is still a total failure — a failed command is never laundered
+ *     into verified engineering success;
+ *   - a batch in which EVERY entry succeeded and at least one command is a
+ *     real execution → `executed` (with every entry successful, the
+ *     established execution demonstrably succeeded);
+ *   - otherwise → `inspected`. The successful entries were read-only
+ *     discovery (or their identity is not established), so the round is NOT
+ *     progress: a read-only discovery does not become progress merely
+ *     because it succeeded.
+ *
+ * A mixed batch therefore stops being a TOTAL failure without ever claiming
+ * that a read-only round, or a failed round, was productive.
+ */
+function classifyOperationBatch(
+	batch: readonly unknown[],
+	input: unknown,
+): ExecutionRoundProductivity {
+	let sawSuccessfulEntry = false;
+	let sawUnsuccessfulEntry = false;
+	let sawSuccessfulExecution = false;
+	for (const entry of batch) {
+		// The per-entry polarity: exactly the production signals, read on
+		// the ENTRY instead of over the envelope.
+		if (readObservationPolarity(entry) !== "successful") {
+			sawUnsuccessfulEntry = true;
+			continue;
+		}
+		sawSuccessfulEntry = true;
+		const query = readEntryQuery(entry);
+		if (query === undefined) {
+			// The entry does not carry its own command, so the entry alone
+			// cannot establish that a real execution succeeded.
+			continue;
+		}
+		if (!isInspectionCommandInput({ commands: [query] })) {
+			sawSuccessfulExecution = true;
+		}
+	}
+	if (sawSuccessfulExecution) {
+		return "executed";
+	}
+	if (!sawSuccessfulEntry) {
+		return "failed";
+	}
+	if (!sawUnsuccessfulEntry && !isInspectionCommandInput(input)) {
+		// EVERY entry succeeded and the call contains a real execution:
+		// that execution demonstrably ran and succeeded.
+		return "executed";
+	}
+	return "inspected";
 }
 
 /**

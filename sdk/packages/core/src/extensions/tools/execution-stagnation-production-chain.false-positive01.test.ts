@@ -1,0 +1,345 @@
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — W3.
+ *
+ * THE FULL PRODUCTION CHAIN: REAL `AgentRuntime` + REAL production host
+ * classifier + REAL production terminal decision.
+ *
+ * THE LIVE INCIDENT
+ * -----------------
+ * `manual-incident-mxe3vo23-1-b7hs6a`, run `run_aoNKbXCR`, iteration 20,
+ * abort observation sequence 210, `stopAuthority: "terminal_authority"`,
+ * `stopReason: "execution_stagnation_recovery_exhausted"`.
+ *
+ * The captured trace shows a run that was demonstrably PRODUCING: verified
+ * source edits with matching readback, and COMMAND rounds whose observations
+ * carried `outcome: "success"` and `executionInvoked: true`. The run was
+ * nonetheless terminated with the reason that means "the runtime tried to
+ * recover from a stall, spent its allowance, and the trajectory never
+ * improved".
+ *
+ * THE DISCRIMINATOR (established by the W1 RED)
+ * ---------------------------------------------
+ * The production `run_commands` result is a BATCH — one `ToolOperationResult`
+ * per command, with the batch's own polarity read by
+ * `readObservationPolarity()`. That reading collapsed a batch containing BOTH
+ * a failed command AND a successfully executed command into a TOTAL failure,
+ * so a round in which a command genuinely ran and produced its result was
+ * charged to the stagnation streak as if nothing had run.
+ *
+ * WHAT THIS FILE PROVES
+ * ---------------------
+ * The four conservation/liveness properties, through the REAL production
+ * chain rather than any test-local re-implementation:
+ *
+ *   P1  the INCIDENT-SHAPED recoverable sequence CONTINUES (no termination);
+ *   P2  repeated MEANINGLESS SUCCESSFUL read-only commands do NOT defeat
+ *       containment — the run still terminates;
+ *   P3  a batch whose only successes are READ-ONLY DISCOVERY is NOT progress;
+ *   P4  GENUINE repeated stagnation (every command failed) still terminates.
+ *
+ * EVIDENCE CLASS
+ * --------------
+ *   REAL_PRODUCTION_SEAM: `AgentRuntime` (@cline/agents),
+ *     `createHostExecutionProgressClassifier` (@cline/core — the module the
+ *     VS Code session factory installs at `classifyToolCall`) and
+ *     `decideExecutionStagnationTermination` (@cline/shared — the module the
+ *     session factory installs at `terminalAuthority`).
+ *   SYNTHETIC: the scripted model and the tool handlers. Every batch envelope
+ *     is the PRODUCTION `ToolOperationResult[]` shape.
+ *   The command strings are CLASSIFICATION INPUTS ONLY and are NEVER executed.
+ */
+import { AgentRuntime } from "@cline/agents";
+import type {
+	AgentModel,
+	AgentModelEvent,
+	AgentModelRequest,
+	AgentTool,
+	ExecutionStagnationTerminalObservation,
+} from "@cline/shared";
+import { decideExecutionStagnationTermination } from "@cline/shared";
+import { describe, expect, it } from "vitest";
+import { createHostExecutionProgressClassifier } from "./execution-progress-classifier";
+
+/** The STABLE stop reason the exhausted-recovery authority reports. */
+const EXHAUSTED_REASON = "execution_stagnation_recovery_exhausted";
+
+/** The production stagnation policy constants. */
+const PRODUCTION_THRESHOLD = 5;
+const PRODUCTION_ALLOWANCE = 2;
+
+/** One entry of the production `run_commands` batch envelope. */
+interface BatchEntry {
+	query: string;
+	result: string;
+	error?: string;
+	success: boolean;
+}
+
+/** A deterministic scripted model. */
+class ScriptedModel implements AgentModel {
+	readonly requests: AgentModelRequest[] = [];
+
+	constructor(
+		private readonly steps: Array<
+			(request: AgentModelRequest) => Iterable<AgentModelEvent>
+		>,
+	) {}
+
+	async stream(
+		request: AgentModelRequest,
+	): Promise<AsyncIterable<AgentModelEvent>> {
+		this.requests.push(request);
+		const step = this.steps.shift();
+		if (!step) {
+			return (async function* () {})();
+		}
+		return (async function* () {
+			for (const event of step(request)) {
+				yield event;
+			}
+		})();
+	}
+}
+
+/** One round that calls a tool and asks for another round. */
+function toolRound(
+	toolCallId: string,
+	toolName: string,
+	input: unknown,
+): (request: AgentModelRequest) => Iterable<AgentModelEvent> {
+	return () => [
+		{
+			type: "tool-call-delta",
+			toolCallId,
+			toolName,
+			inputText: JSON.stringify(input),
+		},
+		{ type: "finish", reason: "tool-calls" },
+	];
+}
+
+/** One round that produces text and finishes. */
+function finishRound(): Iterable<AgentModelEvent> {
+	return [
+		{ type: "text-delta", text: "done" },
+		{ type: "finish", reason: "stop" },
+	];
+}
+
+/**
+ * The PRODUCTION `run_commands` tool, reduced to its observable contract: it
+ * returns ONE `ToolOperationResult` per command, each carrying its OWN
+ * `success` polarity.
+ */
+function createRunCommandsTool(
+	batches: readonly (readonly BatchEntry[])[],
+): AgentTool<unknown, unknown> {
+	let index = 0;
+	return {
+		name: "run_commands",
+		description: "Runs commands",
+		inputSchema: { type: "object" },
+		async execute() {
+			const batch = batches[index] ?? batches[batches.length - 1] ?? [];
+			index += 1;
+			return batch.map((entry) => ({ ...entry }));
+		},
+	} as unknown as AgentTool<unknown, unknown>;
+}
+
+/** What one production-chain trajectory produced. */
+interface TrajectoryOutcome {
+	readonly status: string;
+	readonly terminations: readonly string[];
+	readonly observations: readonly string[];
+}
+
+/**
+ * Drive ONE trajectory through the REAL production chain.
+ */
+async function runTrajectory(options: {
+	readonly rounds: number;
+	readonly batches: readonly (readonly BatchEntry[])[];
+}): Promise<TrajectoryOutcome> {
+	const tool = createRunCommandsTool(options.batches);
+	const steps: Array<
+		(request: AgentModelRequest) => Iterable<AgentModelEvent>
+	> = [];
+	for (let round = 0; round < options.rounds; round += 1) {
+		const batch = options.batches[round] ?? options.batches[0] ?? [];
+		steps.push(
+			toolRound(`call-${round}`, "run_commands", {
+				commands: batch.map((entry) => entry.query),
+			}),
+		);
+	}
+	steps.push(finishRound);
+	const terminations: string[] = [];
+	const observations: string[] = [];
+	const runtime = new AgentRuntime({
+		model: new ScriptedModel(steps),
+		tools: [tool],
+		executionStagnationPolicy: {
+			unproductiveRoundThreshold: PRODUCTION_THRESHOLD,
+			maxRecoveryInstructions: PRODUCTION_ALLOWANCE,
+			enabled: true,
+			// THE PRODUCTION HOST CLASSIFIER — the module the VS Code
+			// session factory installs at `classifyToolCall`.
+			classifyToolCall: createHostExecutionProgressClassifier(),
+			// THE PRODUCTION TERMINAL AUTHORITY — the pure shared decision.
+			terminalAuthority: (
+				observation: ExecutionStagnationTerminalObservation,
+			) => {
+				observations.push(
+					`${observation.roundProductivity}/streak=${observation.unproductiveRounds}/inj=${observation.recoveryInstructionsInjected}/reach=${observation.authorizedInterventionReachable}`,
+				);
+				const decision = decideExecutionStagnationTermination(observation, {
+					unproductiveRoundThreshold: PRODUCTION_THRESHOLD,
+					maxRecoveryInstructions: PRODUCTION_ALLOWANCE,
+					enabled: true,
+				});
+				if (decision.kind !== "terminate") {
+					return undefined;
+				}
+				terminations.push(decision.reason);
+				return { terminate: true as const, reason: decision.reason };
+			},
+		},
+	});
+	const result = await runtime.run("Fix the failing test.");
+	return { status: result.status, terminations, observations };
+}
+
+// ---------------------------------------------------------------------------
+// THE PRODUCTION BATCH SHAPES
+// ---------------------------------------------------------------------------
+
+/**
+ * THE INCIDENT-SHAPED BATCH.
+ *
+ * The test invocation whose EXECUTABLE CANNOT BE RESOLVED, next to the
+ * command that DID run and produce its result.
+ */
+const INCIDENT_BATCH: readonly BatchEntry[] = [
+	{
+		query: "cd /repo && bun run test:unit",
+		result: "",
+		error: "Command failed: bun: command not found",
+		success: false,
+	},
+	{
+		query: "cd /repo && node --version",
+		result: "v22.11.0\n",
+		success: true,
+	},
+];
+
+/** The batch whose ONLY success is a READ-ONLY discovery. */
+const READ_ONLY_SUCCESS_BATCH: readonly BatchEntry[] = [
+	{
+		query: "cd /repo && bun run test:unit",
+		result: "",
+		error: "Command failed: bun: command not found",
+		success: false,
+	},
+	{
+		query: "which node",
+		result: "/usr/local/bin/node\n",
+		success: true,
+	},
+];
+
+/** A MEANINGLESS command that SUCCEEDS, again and again. */
+const MEANINGLESS_SUCCESS_BATCH: readonly BatchEntry[] = [
+	{ query: "git status", result: "On branch main\n", success: true },
+];
+
+/** A batch in which EVERY command failed. */
+const ALL_FAILED_BATCH: readonly BatchEntry[] = [
+	{
+		query: "cd /repo && bun run test:unit",
+		result: "",
+		error: "Command failed: bun: command not found",
+		success: false,
+	},
+];
+
+/**
+ * Enough rounds to reach terminal exhaustion IF every round is unproductive:
+ * the allowance is spent at rounds 5 and 10, and the recovery is exhausted on
+ * round 11.
+ */
+const EXHAUSTION_ROUNDS = 11;
+
+describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W3 production chain", () => {
+	it("P1: the INCIDENT-SHAPED recoverable sequence CONTINUES instead of being terminated as exhausted", async () => {
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from({ length: EXHAUSTION_ROUNDS }, () => INCIDENT_BATCH),
+		});
+
+		// The run was NOT terminated by the stagnation authority: a command
+		// in that batch GENUINELY RAN and produced its result.
+		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("completed");
+		// Every round was reported as a productive EXECUTION, so the streak
+		// never advanced and the allowance was never spent.
+		expect(
+			outcome.observations.every((observation) =>
+				observation.startsWith("executed/streak=0/inj=0/"),
+			),
+		).toBe(true);
+	});
+
+	it("P2: repeated MEANINGLESS SUCCESSFUL commands do not defeat containment", async () => {
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from(
+				{ length: EXHAUSTION_ROUNDS },
+				() => MEANINGLESS_SUCCESS_BATCH,
+			),
+		});
+
+		// A read-only command that SUCCEEDED is not progress: the streak
+		// still advanced and the exhaustion authority still terminated.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("inspected/"),
+			),
+		).toBe(true);
+	});
+
+	it("P3: a batch whose only successes are READ-ONLY DISCOVERY is not progress", async () => {
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from(
+				{ length: EXHAUSTION_ROUNDS },
+				() => READ_ONLY_SUCCESS_BATCH,
+			),
+		});
+
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
+	});
+
+	it("P4: GENUINE repeated stagnation — every command failed — still terminates", async () => {
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from(
+				{ length: EXHAUSTION_ROUNDS },
+				() => ALL_FAILED_BATCH,
+			),
+		});
+
+		// A failed command is NEVER verified engineering success.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("failed/"),
+			),
+		).toBe(true);
+	});
+});
