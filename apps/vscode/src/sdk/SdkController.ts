@@ -177,6 +177,7 @@ import { observeMcpToolCompletion, observeMycPrimeResult } from "./myc-task-obse
 import { buildExtensionSnapshotFromState } from "./post-terminal-authority-diagnostic-builder"
 import { isPostTerminalAuthorityDiagnosticEffectivelyEnabled } from "./post-terminal-authority-diagnostic-runtime"
 import { createProductionModelProfilesOwner, type ModelProfilesOwnerDeps } from "./profile-store/owner"
+import type { ModelProfile } from "./profile-store/contracts"
 import {
 	PROVIDER_FAILURE_ERROR_TYPE,
 	PROVIDER_FAILURE_PHASE,
@@ -3111,20 +3112,38 @@ export class Controller {
 			// a typed instance, `SdkSessionConfigBuilder.build`
 			// routes through the typed projector — the legacy
 			// StateManager.getApiConfiguration() path is BYPASSED.
-			resolveProviderInstanceTyped: ({ historyItem, isResume }) => {
+			resolveProviderInstanceTyped: ({ historyItem, isResume, modelProfileId }) => {
 				// ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01-CORRECTION02
 				// (C6 BOUND_PROFILE_MISSING_INSTANCE_FAIL_CLOSED):
 				// When no owner is wired, treat as NONE_BOUND (legacy
 				// fallback to ApiConfiguration is correct). The factory
 				// handles the NONE_BOUND case via the
 				// `resolveProviderInstanceTyped` discriminated result.
-				if (!this.modelProfilesOwner) return { kind: "NONE_BOUND" } as const
+				//
+				// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: an EXPLICIT
+				// run-scoped selection is resolved even when the owner is
+				// absent — it MUST fail CLOSED (an explicit
+				// `unknown_profile`), never silently fall back to the
+				// default profile, because that would start the run on a
+				// model the caller did not ask for.
+				if (!this.modelProfilesOwner) {
+					return modelProfileId !== undefined
+						? ({
+								kind: "BOUND_BUT_BROKEN",
+								reason: "unknown_profile",
+								profileId: modelProfileId,
+								profileName: modelProfileId,
+								referencedInstanceId: undefined,
+							} as const)
+						: ({ kind: "NONE_BOUND" } as const)
+				}
 				const defaultProfileId = this.modelProfilesOwner.getDefaultProfileId?.()
 				return (
 					this.modelProfilesOwner.resolveActiveInstanceTyped?.({
 						historyItem,
 						isResume,
 						defaultProfileId,
+						...(modelProfileId !== undefined ? { modelProfileId } : {}),
 					}) ?? ({ kind: "NONE_BOUND" } as const)
 				)
 			},
@@ -3937,7 +3956,21 @@ export class Controller {
 					// and NO second execution loop, and it preserves the
 					// native editor and approval authority.
 					startAct: async (input) => {
-						const sessionId = await this.initTask(input.prompt)
+						// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the
+						// OPTIONAL run-scoped model profile is threaded
+						// into the EXISTING `initTask()` lifecycle. It is
+						// scoped to THIS call only — the global default
+						// profile id, the persisted task binding and every
+						// other profile are left untouched.
+						const sessionId = await this.initTask(
+							input.prompt,
+							undefined,
+							undefined,
+							undefined,
+							undefined,
+							undefined,
+							input.modelProfileId,
+						)
 						if (!sessionId) {
 							// `initTask` returned no session id. The start
 							// did NOT complete — no execution is running
@@ -3950,6 +3983,31 @@ export class Controller {
 							...(this.task?.taskId !== undefined ? { taskId: this.task.taskId } : {}),
 						}
 					},
+					// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the
+					// CONFIGURED model profiles, projected as identity +
+					// name + model id ONLY. The projection drops the
+					// profile's provider instance id, so no
+					// credential-bearing configuration can reach the MCP
+					// surface.
+					readModelProfiles: () => {
+						const owner = this.modelProfilesOwner
+						if (!owner) return []
+						return Object.values(owner.profilesStore.list() as Record<string, ModelProfile>)
+							.map((profile) => ({
+								profileId: profile.profileId,
+								name: profile.name,
+								modelId: profile.modelId,
+							}))
+							.filter((profile) => profile.profileId.length > 0)
+					},
+					// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model
+					// identity of the ACTIVE session, read from the
+					// controller's own session state — never a
+					// reconstruction, never a credential.
+					readModelIdentity: () => ({
+						...(this.getSessionModelId() !== undefined ? { effectiveModelId: this.getSessionModelId() } : {}),
+						...(this.getSessionProviderId() !== undefined ? { effectiveProviderId: this.getSessionProviderId() } : {}),
+					}),
 					// ACT-CLINEMM-MCP-SUPERVISION-V2-01: send ONE ordinary
 					// TEXT feedback message to the owned session.
 					//
@@ -5155,6 +5213,17 @@ export class Controller {
 		historyItem?: HistoryItem,
 		taskSettings?: Partial<Settings>,
 		cloudTarget?: CloudTarget,
+		/**
+		 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL,
+		 * RUN-SCOPED model profile selection.
+		 *
+		 * It is threaded into the coordinator's incumbent typed-instance
+		 * resolution seam, so the selected profile's provider instance
+		 * and credential are resolved exactly as the default profile's
+		 * are. It NEVER mutates the global default profile id, the
+		 * persisted task binding, or any other run's profile.
+		 */
+		modelProfileId?: string,
 	): Promise<string | undefined> {
 		// Fire-and-forget: ensure we have the latest remote config (enterprise
 		// policies like allowedMCPServers, provider lockdown, etc.) without
@@ -5214,7 +5283,7 @@ export class Controller {
 		//
 		// Clear the previous turn's completion signal so this turn's phase is computed fresh.
 		this.messageTranslatorState.clearTurnOutcome()
-		const sessionId = await this.taskStart.initTask(prompt, images, files, historyItem, taskSettings)
+		const sessionId = await this.taskStart.initTask(prompt, images, files, historyItem, taskSettings, modelProfileId)
 		// ACT-CLINEMM-COMPLETION-AUTHORITY-TRACE-CAPTURE-EXTENSION01 §21-B:
 		// Emit `task_started` to CCARD immediately after the
 		// `taskStart.initTask` returns its sessionId. The

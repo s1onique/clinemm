@@ -109,6 +109,8 @@ describe("ACT-CLINEMM-EMBEDDED-MCP-CONTROL-SEAM-RECON01 — production-shape aut
 			readPublishedTaskState: () => undefined,
 			readCurrentEpoch: () => 0,
 			readCurrentTurnPhase: () => undefined,
+			readModelProfiles: () => [],
+			readModelIdentity: () => ({}),
 			// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: this fixture is
 			// READ-ONLY. The mutation members exist so the authority
 			// shape stays complete; they are never exercised here.
@@ -172,6 +174,8 @@ describe("ACT-CLINEMM-EMBEDDED-MCP-CONTROL-SEAM-RECON01 — production-shape aut
 				readPublishedTaskState: () => undefined,
 				readCurrentEpoch: () => 0,
 				readCurrentTurnPhase: () => undefined,
+				readModelProfiles: () => [],
+				readModelIdentity: () => ({}),
 				// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: READ-ONLY
 				// fixture. The mutation members are never exercised.
 				readWorkspaceRoot: async () => "/tmp/csps-workspace",
@@ -194,7 +198,7 @@ describe("ACT-CLINEMM-EMBEDDED-MCP-CONTROL-SEAM-RECON01 — production-shape aut
 
 		const socket = await connectControlSeam(socketPath)
 		const client = new ControlSeamClient(handle!.token)
-		client.setWriter((payload) => socket?.write(payload))
+		client.setWriter((payload) => socket!.write(payload))
 		client.attach(socket!)
 		const response = await client.request("clinemm_get_run")
 

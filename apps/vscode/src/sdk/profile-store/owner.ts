@@ -97,6 +97,16 @@ export interface ModelProfilesOwnerDeps {
 		historyItem?: HistoryItem
 		isResume: boolean
 		defaultProfileId: string | undefined
+		/**
+		 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL
+		 * RUN-SCOPED model profile the caller selected for THIS
+		 * session.
+		 *
+		 * When present, the resolver MUST resolve THAT profile and MUST
+		 * NOT consult the default-profile precedence. When absent, the
+		 * resolver behaves EXACTLY as before.
+		 */
+		modelProfileId?: string
 	}) => ResolveActiveInstanceResult
 }
 
@@ -206,7 +216,7 @@ export type ResolveActiveInstanceResult =
 	| { kind: "NONE_BOUND" }
 	| {
 			kind: "BOUND_BUT_BROKEN"
-			reason: "profile_missing_providerInstanceId" | "instance_not_found"
+			reason: "profile_missing_providerInstanceId" | "instance_not_found" | "unknown_profile"
 			profileId: string
 			profileName: string
 			referencedInstanceId: string | undefined
@@ -385,6 +395,72 @@ export function projectExtensionStateModelProfiles(args: {
 		defaultModelProfileId: args.defaultProfileId ?? null,
 		activeModelProfileId: readActiveProfileIdFromHistoryItem(args.historyItem) ?? null,
 	}
+}
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: resolve the typed
+ * `ProviderConfigurationInstance` for an EXPLICITLY REQUESTED profile.
+ *
+ * This is the RUN-SCOPED counterpart of
+ * `resolveActiveInstanceTypedDiscriminated`: the caller named the
+ * profile, so the default-profile precedence is NOT consulted. The
+ * profile is validated against the incumbent stores and resolved
+ * exactly as the default profile is — same instance, same credential
+ * ownership, same typed seam.
+ *
+ * IT MUTATES NOTHING. The global default profile id, the persisted task
+ * binding and every other profile are untouched: the selection lives
+ * only in the caller's scope.
+ *
+ * The failure cases are EXPLICIT and DISTINGUISHED:
+ *   - `unknown_profile`       → the profile id names no known profile.
+ *   - `profile_missing_providerInstanceId` → the profile has no
+ *     instance binding (a corrupt/migrated profile).
+ *   - `instance_not_found`    → the profile references an instance that
+ *     no longer exists.
+ *
+ * All three are `BOUND_BUT_BROKEN`-shaped, so the caller fails closed
+ * on them exactly as it already does for a broken default binding.
+ */
+export function resolveRequestedInstanceTyped(
+	profilesStore: ProfilesStore,
+	instancesStore: InstancesStore,
+	modelProfileId: string,
+): ResolveActiveInstanceResult {
+	const profile = profilesStore.read(modelProfileId)
+	if (!profile) {
+		// The requested profile names nothing the incumbent store knows.
+		// The caller must fail EXPLICITLY — never silently fall back to
+		// the default profile, because that would start the run on a
+		// model the caller did not ask for.
+		return {
+			kind: "BOUND_BUT_BROKEN",
+			reason: "unknown_profile",
+			profileId: modelProfileId,
+			profileName: modelProfileId,
+			referencedInstanceId: undefined,
+		}
+	}
+	if (!profile.providerInstanceId) {
+		return {
+			kind: "BOUND_BUT_BROKEN",
+			reason: "profile_missing_providerInstanceId",
+			profileId: profile.profileId,
+			profileName: profile.name,
+			referencedInstanceId: undefined,
+		}
+	}
+	const instance = instancesStore.read(profile.providerInstanceId)
+	if (!instance) {
+		return {
+			kind: "BOUND_BUT_BROKEN",
+			reason: "instance_not_found",
+			profileId: profile.profileId,
+			profileName: profile.name,
+			referencedInstanceId: profile.providerInstanceId,
+		}
+	}
+	return { kind: "RESOLVED", instance }
 }
 
 /**
@@ -619,8 +695,15 @@ export function createProductionModelProfilesOwner(deps: ProductionOwnerDeps): M
 		// `ProviderConfigurationInstance` through the typed
 		// projector.
 		getDefaultProfileId: () => deps.stateManager.getGlobalStateKey(DEFAULT_MODEL_PROFILE_ID_KEY),
-		resolveActiveInstanceTyped: ({ historyItem, isResume, defaultProfileId }) =>
-			resolveActiveInstanceTypedDiscriminated(profilesStore, instancesStore, defaultProfileId, historyItem, isResume),
+		resolveActiveInstanceTyped: ({ historyItem, isResume, defaultProfileId, modelProfileId }) =>
+			// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: an EXPLICIT
+			// run-scoped selection resolves THAT profile; the
+			// default-profile precedence is consulted ONLY when the
+			// caller made no selection. Neither branch mutates global
+			// state.
+			modelProfileId !== undefined
+				? resolveRequestedInstanceTyped(profilesStore, instancesStore, modelProfileId)
+				: resolveActiveInstanceTypedDiscriminated(profilesStore, instancesStore, defaultProfileId, historyItem, isResume),
 	}
 }
 
@@ -659,10 +742,10 @@ class EmptyInstancesStore extends InstancesStore {
  *   2. `~/.cline/data/` (default)
  */
 function getDefaultDataDir(): string {
-	const fromEnv = process.env["CLINE_DATA_DIR"]
+	const fromEnv = process.env.CLINE_DATA_DIR
 	if (typeof fromEnv === "string" && fromEnv.length > 0) {
 		return fromEnv
 	}
-	const home = process.env["HOME"] ?? process.env["USERPROFILE"] ?? "/tmp"
+	const home = process.env.HOME ?? process.env.USERPROFILE ?? "/tmp"
 	return path.join(home, ".cline", "data")
 }

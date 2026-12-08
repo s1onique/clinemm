@@ -79,6 +79,8 @@ function makeAuthority(fixture: Fixture): ControlSeamAuthority {
 		readPublishedTaskState: () => fixture.published,
 		readCurrentEpoch: () => fixture.epoch ?? 4,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: READ-ONLY fixture.
 		// The mutation members are never exercised by the projection
 		// tests.
@@ -322,6 +324,14 @@ describe("ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01 — R3 other user-visible stat
 				"readCurrentEpoch",
 				"readCurrentTurnPhase",
 				"readIsRunning",
+				// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the authority gained two
+				// further READ members (`readModelProfiles` / `readModelIdentity`).
+				// They are pure READS of the controller's OWN configured-profile store
+				// and session state — they never evaluate the Elm kernel, never post
+				// state, and never trigger an agent execution, so the R4
+				// publication-boundary invariant is conserved.
+				"readModelIdentity",
+				"readModelProfiles",
 				"readPublishedTaskState",
 				"readQueuedPromptCount",
 				"readRuntimeSnapshot",

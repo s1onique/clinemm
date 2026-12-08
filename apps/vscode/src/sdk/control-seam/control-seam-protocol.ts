@@ -311,6 +311,21 @@ export interface ControlSeamStartActInput {
 	readonly requestId: string
 	readonly prompt: string
 	readonly expectedWorkspace: string
+	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL model
+	 * profile the caller wants THIS run to use.
+	 *
+	 * The profile is an EXISTING, already-configured `ModelProfile`
+	 * (see `src/sdk/profile-store/contracts.ts`). It is resolved and
+	 * validated by the incumbent provider configuration authority; the
+	 * seam NEVER invents a profile, never carries a credential, and
+	 * never mutates the global default profile.
+	 *
+	 * OMITTING this field preserves the incumbent behavior EXACTLY: the
+	 * run resolves its model through the unchanged default-profile
+	 * precedence.
+	 */
+	readonly modelProfileId?: string
 }
 
 /**
@@ -400,6 +415,16 @@ export const CONTROL_SEAM_MAX_FEEDBACK_LENGTH = 32_000
  * The maximum accepted `requestId` length, in characters.
  */
 export const CONTROL_SEAM_MAX_REQUEST_ID_LENGTH = 200
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the maximum accepted model
+ * profile id length, in characters.
+ *
+ * A profile id is an opaque, stable identity minted by the incumbent
+ * profile store — it is NOT free-form user text. The bound keeps a
+ * hostile caller from smuggling a large blob into the profile lookup.
+ */
+export const CONTROL_SEAM_MAX_MODEL_PROFILE_ID_LENGTH = 200
 
 /**
  * The maximum accepted `limit` for `clinemm_read_events`.
@@ -702,6 +727,19 @@ export interface ControlSeamCapabilities {
 	readonly readOnly: boolean
 	/** The extension-host build identity, so a client can pin what it talked to. */
 	readonly host: { readonly extensionVersion: string; readonly platform: string }
+	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profiles this
+	 * caller MAY select for a run.
+	 *
+	 * Present ONLY for a MUTATION-AUTHORIZED caller. A read-only caller
+	 * sees NO `modelProfiles` field at all — the read-only contract is
+	 * unchanged, and a client that cannot start a run has no reason to
+	 * enumerate the selectable models.
+	 *
+	 * The entries carry identity + name + model id ONLY. No credential,
+	 * no provider instance id, no endpoint.
+	 */
+	readonly modelProfiles?: readonly ControlSeamModelProfile[]
 }
 
 /**
@@ -795,6 +833,66 @@ export interface ControlSeamRunIdentity {
 	 * is NEVER a fabricated `idle` and NEVER an inferred completion.
 	 */
 	readonly taskState?: ControlSeamTaskState
+	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model identity of
+	 * the ACTIVE run.
+	 *
+	 * `requestedProfileId` is the profile the caller ASKED for on
+	 * `clinemm_start_act`; it is ABSENT when the caller omitted the
+	 * selection (the incumbent default-profile resolution applied).
+	 *
+	 * `effectiveModelId` is the model the run ACTUALLY resolved to,
+	 * read from the host's own session configuration. It is present
+	 * whenever the host could establish it.
+	 *
+	 * NEITHER field carries a credential, a provider instance id, a
+	 * secret, or any configuration value beyond the model identity.
+	 */
+	readonly model?: ControlSeamModelIdentity
+}
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model identity of a
+ * run.
+ *
+ * Every field is an IDENTIFIER. No credential, no api key, no header,
+ * no provider instance id, no endpoint.
+ */
+export interface ControlSeamModelIdentity {
+	/**
+	 * The profile the caller REQUESTED for this run. Absent when the
+	 * caller made no selection (incumbent behavior).
+	 */
+	readonly requestedProfileId?: string
+	/**
+	 * The model the run actually resolved to, read from the host's own
+	 * session configuration.
+	 */
+	readonly effectiveModelId?: string
+	/**
+	 * The provider the run actually resolved to, read from the host's
+	 * own session configuration.
+	 */
+	readonly effectiveProviderId?: string
+}
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: ONE authorized model
+ * profile, as discoverable through `clinemm_capabilities`.
+ *
+ * It carries the profile's identity, its display name and its model id.
+ * It NEVER carries the profile's provider instance id, an api key, a
+ * header, an endpoint, or any other credential-bearing configuration —
+ * the profile itself never holds one either (the instance owns the
+ * credential).
+ */
+export interface ControlSeamModelProfile {
+	/** The stable, opaque profile identity the caller passes back. */
+	readonly profileId: string
+	/** The user-facing display name. */
+	readonly name: string
+	/** The model this profile selects. */
+	readonly modelId: string
 }
 
 /**
@@ -809,6 +907,7 @@ const ALLOWED_RUN_IDENTITY_KEYS = new Set([
 	"queuedPromptCount",
 	"runId",
 	"taskState",
+	"model",
 ])
 
 /**
@@ -881,8 +980,49 @@ export function isControlSeamRunIdentity(value: unknown): value is ControlSeamRu
 	if (record.runtimeStatus !== undefined && typeof record.runtimeStatus !== "string") return false
 	if (record.runId !== undefined && typeof record.runId !== "string") return false
 	if (record.taskState !== undefined && !isControlSeamTaskState(record.taskState)) return false
+	if (record.model !== undefined && !isControlSeamModelIdentity(record.model)) return false
 	return true
 }
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: validate the model
+ * identity payload against the allow-list.
+ *
+ * Fails closed on any unexpected key and on a non-string identity.
+ */
+export function isControlSeamModelIdentity(value: unknown): value is ControlSeamModelIdentity {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+	const record = value as Record<string, unknown>
+	for (const key of Object.keys(record)) {
+		if (!ALLOWED_MODEL_IDENTITY_KEYS.has(key)) return false
+	}
+	if (record.requestedProfileId !== undefined && typeof record.requestedProfileId !== "string") return false
+	if (record.effectiveModelId !== undefined && typeof record.effectiveModelId !== "string") return false
+	if (record.effectiveProviderId !== undefined && typeof record.effectiveProviderId !== "string") return false
+	return true
+}
+
+/** Keys an allowed model identity may carry. */
+const ALLOWED_MODEL_IDENTITY_KEYS = new Set(["requestedProfileId", "effectiveModelId", "effectiveProviderId"])
+
+/**
+ * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: validate ONE discovered
+ * model profile against the allow-list.
+ */
+export function isControlSeamModelProfile(value: unknown): value is ControlSeamModelProfile {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false
+	const record = value as Record<string, unknown>
+	for (const key of Object.keys(record)) {
+		if (!ALLOWED_MODEL_PROFILE_KEYS.has(key)) return false
+	}
+	if (typeof record.profileId !== "string" || record.profileId.length === 0) return false
+	if (typeof record.name !== "string" || record.name.length === 0) return false
+	if (typeof record.modelId !== "string" || record.modelId.length === 0) return false
+	return true
+}
+
+/** Keys an allowed model profile may carry. */
+const ALLOWED_MODEL_PROFILE_KEYS = new Set(["profileId", "name", "modelId"])
 
 /**
  * Constant-time string comparison for the bearer token.
@@ -1005,12 +1145,25 @@ function decodeControlSeamWritePayload(op: ControlSeamOperationId, raw: unknown)
 		if (typeof inputRecord.expectedWorkspace !== "string" || inputRecord.expectedWorkspace.length === 0) {
 			return null
 		}
+		// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profile
+		// selection is OPTIONAL. When present it MUST be a non-empty
+		// string within the profile-id bound; the seam never accepts a
+		// profile object, a model id, or any credential material here.
+		if (inputRecord.modelProfileId !== undefined) {
+			if (typeof inputRecord.modelProfileId !== "string" || inputRecord.modelProfileId.length === 0) {
+				return null
+			}
+			if (inputRecord.modelProfileId.length > CONTROL_SEAM_MAX_MODEL_PROFILE_ID_LENGTH) {
+				return null
+			}
+		}
 		return {
 			op: "clinemm_start_act",
 			input: {
 				requestId: inputRecord.requestId,
 				prompt: inputRecord.prompt,
 				expectedWorkspace: inputRecord.expectedWorkspace,
+				...(inputRecord.modelProfileId !== undefined ? { modelProfileId: inputRecord.modelProfileId } : {}),
 			},
 		}
 	}

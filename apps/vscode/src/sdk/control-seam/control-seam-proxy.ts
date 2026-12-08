@@ -153,7 +153,16 @@ export function createControlSeamProxyServer(options: ControlSeamProxyOptions = 
 	server.registerTool(
 		"clinemm_capabilities",
 		{
-			description: "List the read-only operations the ClineMM control seam exposes.",
+			description: [
+				"List the read-only operations the ClineMM control seam exposes.",
+				"",
+				"A mutation-authorized client ALSO sees a `modelProfiles` list: the CONFIGURED",
+				"model profiles that clinemm_start_act may select for a run. Each entry carries",
+				"the profile id, its display name and its model id — never a credential, never a",
+				"provider instance id, never an endpoint.",
+				"",
+				"A read-only client sees no `modelProfiles` field at all.",
+			].join("\n"),
 			inputSchema: {},
 		},
 		async () => toToolResult(await call("clinemm_capabilities")),
@@ -175,6 +184,11 @@ export function createControlSeamProxyServer(options: ControlSeamProxyOptions = 
 				"  taskState.epoch: Conversation epoch of the published state.",
 				"  taskState.stateVersion: Publication version of the submitted state.",
 				"  taskState.label: The TaskHeader's user-facing label for that phase.",
+				"",
+				"  model.requestedProfileId: The model profile this client asked for on the start.",
+				"                       Absent when the client made no selection.",
+				"  model.effectiveModelId: The model the run actually resolved to.",
+				"  model.effectiveProviderId: The provider the run actually resolved to.",
 				"",
 				"running=false does NOT mean completed.",
 				"taskState.phase=completed is the published terminal presentation,",
@@ -230,6 +244,25 @@ export function createControlSeamProxyServer(options: ControlSeamProxyOptions = 
 						.describe(
 							"The workspace path this client believes the extension is installed in. It must match exactly.",
 						),
+					modelProfileId: z
+						.string()
+						.optional()
+						.describe(
+							[
+								"Optional: the id of a CONFIGURED model profile this run should use.",
+								"",
+								"Discover the selectable ids with clinemm_capabilities (the `modelProfiles` list),",
+								"which is visible only to mutation-authorized clients.",
+								"",
+								"The selection is RUN-SCOPED: it applies to this task only and never changes the",
+								"extension's global default profile or any other task's profile.",
+								"",
+								"An unknown profile, or a profile whose provider instance is missing, is REJECTED",
+								"explicitly — the run never silently falls back to a different model.",
+								"",
+								"Omit this field to keep the extension's incumbent default-model behavior.",
+							].join("\n"),
+						),
 				},
 				annotations: {
 					readOnlyHint: false,
@@ -246,6 +279,7 @@ export function createControlSeamProxyServer(options: ControlSeamProxyOptions = 
 							requestId: args.requestId,
 							prompt: args.prompt,
 							expectedWorkspace: args.expectedWorkspace,
+							...(args.modelProfileId !== undefined ? { modelProfileId: args.modelProfileId } : {}),
 						},
 					}),
 				),

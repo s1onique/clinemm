@@ -30,7 +30,7 @@ import { taskHeaderPhaseLabel } from "@shared/task-header-state-label"
 
 import type { PublishedTaskState } from "@/sdk/published-task-state"
 
-import type { ControlSeamRunIdentity, ControlSeamTaskState } from "./control-seam-protocol"
+import type { ControlSeamModelProfile, ControlSeamRunIdentity, ControlSeamTaskState } from "./control-seam-protocol"
 
 /**
  * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: the outcome of a
@@ -153,6 +153,32 @@ export interface ControlSeamAuthority {
 	 */
 	readCurrentTurnPhase(): string | undefined
 	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profiles the
+	 * controller has CONFIGURED, as identity + name + model id ONLY.
+	 *
+	 * This is a READ of the incumbent `ProfilesStore` — the same store
+	 * the Model Profiles settings surface reads. It NEVER returns the
+	 * profile's provider instance id, an api key, a header, an endpoint,
+	 * or any other credential-bearing configuration.
+	 *
+	 * The entries are the SELECTABLE set: a caller may name any of
+	 * them in `clinemm_start_act`. A profile that is present but whose
+	 * provider instance is missing still appears here — the failure is
+	 * reported explicitly at start time, not hidden at discovery time.
+	 */
+	readModelProfiles(): readonly ControlSeamModelProfile[]
+	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model identity of
+	 * the ACTIVE session, read from the controller's OWN session
+	 * configuration.
+	 *
+	 * `effectiveModelId` / `effectiveProviderId` are the values the
+	 * run actually resolved to. `requestedProfileId` is the profile the
+	 * MCP caller asked for on the start that produced this session —
+	 * ABSENT when the caller made no selection.
+	 */
+	readModelIdentity(): { readonly effectiveModelId?: string; readonly effectiveProviderId?: string }
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: the workspace the
 	 * extension host resolved from its OWN installed-workspace owner.
 	 *
@@ -173,7 +199,19 @@ export interface ControlSeamAuthority {
 	 * The returned outcome reports what the authoritative lifecycle
 	 * decided. `accepted` is returned ONLY with a REAL session id.
 	 */
-	startAct(input: { readonly prompt: string }): Promise<ControlSeamStartActAuthorityOutcome>
+	startAct(input: {
+		readonly prompt: string
+		/**
+		 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL model
+		 * profile the caller selected for THIS run.
+		 *
+		 * The implementation MUST resolve and validate it through the
+		 * incumbent provider configuration authority, and MUST pin it to
+		 * THIS run only. It MUST NOT mutate the global default profile,
+		 * the persisted task binding, or any other run's profile.
+		 */
+		readonly modelProfileId?: string
+	}): Promise<ControlSeamStartActAuthorityOutcome>
 	/**
 	 * ACT-CLINEMM-MCP-SUPERVISION-V2-01: send ONE ordinary TEXT feedback
 	 * message to the OWNED session through the EXISTING follow-up
@@ -309,6 +347,20 @@ export function readControlSeamRunIdentity(authority: ControlSeamAuthority): Con
 		taskId,
 		authority.readCurrentEpoch(),
 	)
+	// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model identity of
+	// the active run. It is a READ of the controller's own session
+	// configuration — never a reconstruction from the transcript, and
+	// never a credential.
+	const modelIdentity = authority.readModelIdentity()
+	const model =
+		modelIdentity.effectiveModelId !== undefined || modelIdentity.effectiveProviderId !== undefined
+			? {
+					...(modelIdentity.effectiveModelId !== undefined ? { effectiveModelId: modelIdentity.effectiveModelId } : {}),
+					...(modelIdentity.effectiveProviderId !== undefined
+						? { effectiveProviderId: modelIdentity.effectiveProviderId }
+						: {}),
+				}
+			: undefined
 	return {
 		sessionId,
 		running: authority.readIsRunning(),
@@ -317,5 +369,6 @@ export function readControlSeamRunIdentity(authority: ControlSeamAuthority): Con
 		...(runtimeStatus !== undefined ? { runtimeStatus } : {}),
 		...(runId !== undefined ? { runId } : {}),
 		...(taskState !== undefined ? { taskState } : {}),
+		...(model !== undefined ? { model } : {}),
 	}
 }

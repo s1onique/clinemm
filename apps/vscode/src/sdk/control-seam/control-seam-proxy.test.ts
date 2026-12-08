@@ -40,6 +40,8 @@ function makeAuthority(sessionId: string | undefined): ControlSeamAuthority {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => 0,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: READ-ONLY fixture.
 		// The mutation members are never exercised by the proxy tests.
 		readWorkspaceRoot: async () => "/tmp/csproxy-workspace",

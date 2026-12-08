@@ -91,6 +91,18 @@ export interface SdkTaskStartCoordinatorOptions {
 	resolveProviderInstanceTyped?: (input: {
 		historyItem?: HistoryItem
 		isResume: boolean
+		/**
+		 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL
+		 * RUN-SCOPED model profile the caller selected for THIS
+		 * session.
+		 *
+		 * When present, the resolver MUST resolve THAT profile (not the
+		 * default-profile precedence) and MUST report an explicit
+		 * failure when the profile is unknown or its provider instance
+		 * is missing. When absent, the resolver behaves EXACTLY as
+		 * before.
+		 */
+		modelProfileId?: string
 	}) => import("./profile-store/owner").ResolveActiveInstanceResult
 	/**
 	 * ACT-CLINEMM-TASK-CONTROL-LIVENESS01-FIX01: shared task-operation
@@ -172,6 +184,22 @@ export class SdkTaskStartCoordinator {
 		files?: string[],
 		historyItem?: HistoryItem,
 		taskSettings?: Partial<Settings>,
+		/**
+		 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL,
+		 * RUN-SCOPED model profile selection.
+		 *
+		 * When present, it OVERRIDES the default-profile precedence for
+		 * THIS session only. It is resolved through the incumbent
+		 * provider configuration authority (the same
+		 * `resolveProviderInstanceTyped` seam), so the profile's
+		 * provider instance and credential are resolved exactly as they
+		 * are for the default profile.
+		 *
+		 * It MUST NOT mutate the global default profile id, the
+		 * persisted task binding, or any other run's profile — the
+		 * override lives only in this call's scope.
+		 */
+		modelProfileId?: string,
 	): Promise<string | undefined> {
 		Logger.log(`[SdkController] initTask called: "${prompt?.substring(0, 50)}"`)
 		// ACT-CLINEMM-TASK-CONTROL-LIVENESS01-FIX01: capture the originating
@@ -220,6 +248,11 @@ export class SdkTaskStartCoordinator {
 			const providerInstanceResult = this.options.resolveProviderInstanceTyped?.({
 				historyItem,
 				isResume: !!historyItem,
+				// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the
+				// RUN-SCOPED override wins over the default-profile
+				// precedence for THIS session only. When it is absent,
+				// the resolver behaves EXACTLY as before.
+				...(modelProfileId !== undefined ? { modelProfileId } : {}),
 			})
 			if (providerInstanceResult && providerInstanceResult.kind === "BOUND_BUT_BROKEN") {
 				const r = providerInstanceResult

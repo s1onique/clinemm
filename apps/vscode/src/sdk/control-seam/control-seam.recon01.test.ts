@@ -66,6 +66,8 @@ function makeAuthority(fixture: AuthorityFixture = {}): ControlSeamAuthority {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => 0,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: READ-ONLY fixture.
 		// The mutation members are never exercised by the RECON01 tests.
 		readWorkspaceRoot: async () => "/tmp/crecon-workspace",

@@ -146,6 +146,8 @@ function makeAuthority(fixture: AuthorityFixture) {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => fixture.epoch ?? CURRENT_EPOCH,
 		readCurrentTurnPhase: () => fixture.phase,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		readWorkspaceRoot: async () => fixture.workspace,
 		startAct: async (_input: { readonly prompt: string }) => {
 			const sessionId = fixture.acceptedSessionId ?? "session-accepted"
@@ -228,7 +230,7 @@ async function send(harness: Harness, request: Record<string, unknown>): Promise
 			harness.token,
 			harness.writeToken !== undefined ? { writeToken: harness.writeToken } : {},
 		)
-		client.setWriter((payload) => socket?.write(payload))
+		client.setWriter((payload) => socket!.write(payload))
 		client.attach(socket!)
 		const response = await client.request(
 			request.op as "clinemm_get_run",

@@ -150,6 +150,8 @@ function makeAuthority(fixture: AuthorityFixture) {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => 0,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		readWorkspaceRoot: async () => fixture.workspace,
 		startAct: async (input: { readonly prompt: string }) => {
 			fixture.startCalls.push(input.prompt)
@@ -275,7 +277,7 @@ async function send(
 			harness.token,
 			options.withWriteToken && options.writeToken !== undefined ? { writeToken: options.writeToken } : {},
 		)
-		client.setWriter((payload) => socket?.write(payload))
+		client.setWriter((payload) => socket!.write(payload))
 		client.attach(socket!)
 		const response = await client.request(
 			request.op as "clinemm_get_run",
@@ -1036,7 +1038,7 @@ describe("ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01 - R6 safety and adversarial", 
 			fixture,
 		})
 		const handle = await server.start()
-		expect(handle?.writeToken).toBeDefined()
+		expect(handle!.writeToken).toBeDefined()
 		await server.dispose()
 		rmSync(dir, { recursive: true, force: true })
 	})

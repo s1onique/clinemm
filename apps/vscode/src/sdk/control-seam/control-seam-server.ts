@@ -234,6 +234,17 @@ export class ControlSeamServer {
 	 */
 	private ownedSessionId: string | undefined
 	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profile the
+	 * MCP caller REQUESTED for the owned session.
+	 *
+	 * Instance-local, like `ownedSessionId`: it is recorded when THIS
+	 * client's own start is accepted, and dropped on dispose so a
+	 * replaced host does not inherit it. It is `undefined` when the
+	 * caller made no selection — the incumbent default-profile
+	 * resolution applied.
+	 */
+	private ownedRequestedProfileId: string | undefined
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: the bounded buffer that
 	 * retains the EXISTING production events.
 	 */
@@ -460,7 +471,7 @@ export class ControlSeamServer {
 		readonly dirPath: string
 		readonly instanceId: string
 	}): Promise<ControlSeamMutationGrant | undefined> {
-		const env = this.options.env ?? process.env
+		const _env = this.options.env ?? process.env
 		const mutationOptInPath = this.options.mutationOptInPath ?? resolveControlSeamMutationOptInPath(options.dirPath)
 		const forced = this.options.forceMutationEnabled
 		// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: the operator's record
@@ -550,6 +561,10 @@ export class ControlSeamServer {
 		// the previous instance's ownership.
 		this.inFlightStartRequestId = undefined
 		this.ownedSessionId = undefined
+		// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the requested
+		// profile is instance-local state too — it MUST NOT survive a
+		// host replacement.
+		this.ownedRequestedProfileId = undefined
 		// ACT-CLINEMM-MCP-SUPERVISION-V2-01: drop the supervision
 		// reservation too. It is instance-local state and MUST NOT
 		// survive a host replacement.
@@ -904,7 +919,10 @@ export class ControlSeamServer {
 
 		let outcome: ControlSeamLedgerOutcome
 		try {
-			const authorityOutcome = await this.options.authority.startAct({ prompt: input.prompt })
+			const authorityOutcome = await this.options.authority.startAct({
+				prompt: input.prompt,
+				...(input.modelProfileId !== undefined ? { modelProfileId: input.modelProfileId } : {}),
+			})
 			outcome =
 				authorityOutcome.outcome === "accepted"
 					? {
@@ -931,6 +949,10 @@ export class ControlSeamServer {
 		// `clinemm_read_events` can be scoped to it.
 		if (outcome.status === "accepted") {
 			this.ownedSessionId = outcome.sessionId
+			// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: record the
+			// profile THIS client asked for, so `clinemm_get_run` can
+			// report the REQUESTED identity alongside the EFFECTIVE one.
+			this.ownedRequestedProfileId = input.modelProfileId
 		}
 		return this.startActResultFromLedger(outcome, input.requestId)
 	}
@@ -1687,8 +1709,19 @@ export class ControlSeamServer {
 	 * ledger NEVER stores the prompt itself, so a ledger dump cannot
 	 * leak task content.
 	 */
-	private fingerprintStartActPayload(input: { readonly prompt: string; readonly expectedWorkspace: string }): string {
-		return createHash("sha256").update(`${input.expectedWorkspace}${input.prompt}`, "utf8").digest("hex")
+	private fingerprintStartActPayload(input: {
+		readonly prompt: string
+		readonly expectedWorkspace: string
+		readonly modelProfileId?: string
+	}): string {
+		// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model profile
+		// selection is PART OF THE REQUEST IDENTITY. Two requests that
+		// differ only in their selected profile are DIFFERENT requests,
+		// so the second one must not replay the first one's recorded
+		// outcome under the same request id.
+		return createHash("sha256")
+			.update(`${input.expectedWorkspace}${input.prompt}${input.modelProfileId ?? ""}`, "utf8")
+			.digest("hex")
 	}
 
 	/** Build the `clinemm_start_act` response from a ledger outcome. */
@@ -1778,6 +1811,12 @@ export class ControlSeamServer {
 				extensionVersion: this.options.extensionVersion,
 				platform: this.options.platform,
 			},
+			// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the selectable
+			// model profiles are discoverable ONLY by a caller that may
+			// actually start a run. A read-only caller sees NO
+			// `modelProfiles` field at all — the read-only contract is
+			// unchanged, byte-for-byte.
+			...(isMutationAuthorized ? { modelProfiles: this.options.authority.readModelProfiles() } : {}),
 		}
 		return { v: CONTROL_SEAM_PROTOCOL_VERSION, ok: true, result: capabilities }
 	}
@@ -1799,11 +1838,21 @@ export class ControlSeamServer {
 		if (echoedSessionId !== undefined && echoedSessionId !== identity.sessionId) {
 			return controlSeamError(CONTROL_SEAM_ERROR_CODES.foreignSession, "session identifier does not match the active run")
 		}
+		// ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: attach the
+		// REQUESTED profile identity to the model identity, so a caller
+		// can see BOTH what it asked for and what the run actually
+		// resolved to. The requested id is attached ONLY when this
+		// server instance's OWN accepted start asked for it — a
+		// foreign or operator-started run never inherits a stale
+		// request id.
+		const requestedProfileId = this.ownedRequestedProfileId
+		const model = requestedProfileId !== undefined ? { ...(identity.model ?? {}), requestedProfileId } : identity.model
+		const result = model !== undefined ? { ...identity, model } : identity
 		// Fail closed on a widened payload.
-		if (!isControlSeamRunIdentity(identity)) {
+		if (!isControlSeamRunIdentity(result)) {
 			return controlSeamError(CONTROL_SEAM_ERROR_CODES.internal, "run identity failed the payload allow-list")
 		}
-		return { v: CONTROL_SEAM_PROTOCOL_VERSION, ok: true, result: identity }
+		return { v: CONTROL_SEAM_PROTOCOL_VERSION, ok: true, result }
 	}
 }
 

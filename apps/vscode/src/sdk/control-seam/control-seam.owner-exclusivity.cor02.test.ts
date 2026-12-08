@@ -174,6 +174,8 @@ try {
 			readPublishedTaskState: () => undefined,
 			readCurrentEpoch: () => 0,
 			readCurrentTurnPhase: () => undefined,
+			readModelProfiles: () => [],
+			readModelIdentity: () => ({}),
 			// ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: READ-ONLY
 			// fixture. The mutation members are never exercised here.
 			readWorkspaceRoot: async () => "/tmp/ccor02-workspace",

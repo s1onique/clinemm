@@ -25,6 +25,7 @@ import type {
 	ControlSeamStartActAuthorityOutcome,
 } from "./control-seam-authority"
 import { ControlSeamEventBuffer } from "./control-seam-event-buffer"
+import type { ControlSeamModelProfile } from "./control-seam-protocol"
 import { ControlSeamServer, type ControlSeamServerHandle } from "./control-seam-server"
 
 /**
@@ -77,10 +78,25 @@ export interface ControlSeamControllerSurface {
 	 */
 	readWorkspaceRoot(): Promise<string>
 	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the CONFIGURED model
+	 * profiles, projected as identity + name + model id ONLY. No
+	 * credential-bearing configuration reaches this surface.
+	 */
+	readModelProfiles(): readonly ControlSeamModelProfile[]
+	/**
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the model identity of
+	 * the ACTIVE session, read from the controller's own session state.
+	 */
+	readModelIdentity(): { readonly effectiveModelId?: string; readonly effectiveProviderId?: string }
+	/**
 	 * ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-01: start ONE task through
 	 * the EXISTING `initTask()` lifecycle.
+	 *
+	 * ACT-CLINEMM-MCP-WORKER-MODEL-SELECTION-01: the OPTIONAL
+	 * `modelProfileId` is the RUN-SCOPED model profile the caller
+	 * selected. It is pinned to THIS run only.
 	 */
-	startAct(input: { readonly prompt: string }): Promise<ControlSeamStartActAuthorityOutcome>
+	startAct(input: { readonly prompt: string; readonly modelProfileId?: string }): Promise<ControlSeamStartActAuthorityOutcome>
 	/**
 	 * ACT-CLINEMM-MCP-SUPERVISION-V2-01: send ONE ordinary TEXT feedback
 	 * message to the OWNED session through the EXISTING follow-up
@@ -120,6 +136,8 @@ export function createControlSeamAuthority(surface: ControlSeamControllerSurface
 		readPublishedTaskState: () => surface.readPublishedTaskState(),
 		readCurrentEpoch: () => surface.readCurrentEpoch(),
 		readCurrentTurnPhase: () => surface.readCurrentTurnPhase(),
+		readModelProfiles: () => surface.readModelProfiles(),
+		readModelIdentity: () => surface.readModelIdentity(),
 		readWorkspaceRoot: () => surface.readWorkspaceRoot(),
 		startAct: (input) => surface.startAct(input),
 		sendFeedback: (input) => surface.sendFeedback(input),

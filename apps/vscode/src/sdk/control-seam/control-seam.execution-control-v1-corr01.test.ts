@@ -129,6 +129,8 @@ function makeAuthority(fixture: AuthorityFixture) {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => 0,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		readWorkspaceRoot: async () => fixture.workspace,
 		startAct: async (input: { readonly prompt: string }) => {
 			fixture.startCalls.push(input.prompt)
@@ -227,7 +229,7 @@ async function send(
 			harness.token,
 			options.withWriteToken && options.writeToken !== undefined ? { writeToken: options.writeToken } : {},
 		)
-		client.setWriter((payload) => socket?.write(payload))
+		client.setWriter((payload) => socket!.write(payload))
 		client.attach(socket!)
 		const response = await client.request(
 			request.op as "clinemm_get_run",
@@ -576,7 +578,7 @@ describe("ACT-CLINEMM-MCP-EXECUTION-CONTROL-V1-CORR01 - C5 same-socket response 
 		expect(socket).toBeDefined()
 		try {
 			const client = new ControlSeamClient(harness.token, { writeToken: harness.writeToken! })
-			client.setWriter((payload) => socket?.write(payload))
+			client.setWriter((payload) => socket!.write(payload))
 			client.attach(socket!)
 
 			// The FIRST request is the SLOW one (the start is delayed).

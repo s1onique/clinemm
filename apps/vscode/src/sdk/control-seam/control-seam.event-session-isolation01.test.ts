@@ -134,6 +134,8 @@ function makeAuthority(fixture: AuthorityFixture) {
 		readPublishedTaskState: () => undefined,
 		readCurrentEpoch: () => 0,
 		readCurrentTurnPhase: () => undefined,
+		readModelProfiles: () => [],
+		readModelIdentity: () => ({}),
 		readWorkspaceRoot: async () => fixture.workspace,
 		startAct: async (input: { readonly prompt: string }) => {
 			fixture.startCalls.push(input.prompt)
