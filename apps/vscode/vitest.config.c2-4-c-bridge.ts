@@ -696,6 +696,16 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/host/local-runtime-host` alias
 			// declared only here.
 			"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — the PRINCIPAL
+			// H1 connected witness. Real `AgentRuntime` + scripted `AgentModel` +
+			// the REAL production `createVscodeRunCommandsTool` + REAL
+			// `CommandJobManager` + REAL `BackgroundNotifyCoordinator`. Launches
+			// two DEFAULT (non-notify) background jobs and asserts that both
+			// terminal facts reach the ACTUAL model-facing request at the next
+			// legitimate inference boundary, with zero model-originated
+			// `command_status` calls. Needs the `@cline-internal/core/...`
+			// aliases declared only here.
+			"src/sdk/__tests__/host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts",
 		],
 		testTimeout: 30_000,
 	},

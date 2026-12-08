@@ -260,6 +260,12 @@
 		// resolves under this bridge project only (the base project excludes
 		// it for the same reason as every other bridge witness).
 		"src/sdk/__tests__/application-host-continuation01.avhc01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the PRINCIPAL H1
+		// delivered-fact witness. It imports the REAL
+		// `@cline-internal/core/runtime/config/agent-message-codec` alias that
+		// resolves under this bridge project only (the base project excludes it
+		// for the same reason as every other bridge witness).
+		"src/sdk/__tests__/host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — W3:
 		// the loop-DECISION capture witness. It drives the REAL
 		// `SessionRuntime` orchestrator through the

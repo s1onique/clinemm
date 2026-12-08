@@ -369,14 +369,34 @@ describe("ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 / TCD01 — the connected RED
 		const binding = await attachLedger()
 		await driveLedgerTerminal(binding)
 
-		// The completion is HELD while the owned observations are outstanding,
-		// and the hold names the owned jobs.
+		// The completion is HELD while the owned observations are outstanding.
+		//
+		// CLASS A (PRESERVED) — the hold EXISTS, it excludes the foreign owner,
+		// and the owned identity set above is exactly the three owned jobs.
+		//
+		// CLASS B (UPDATED, ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01) — the
+		// multi-result hold NO LONGER enumerates every held jobId inline. The
+		// incumbent HCE-01/W7 repair replaced that inline list with ONE bounded
+		// batch directive (`command_status` with `{ "allOutstanding": true }`),
+		// because the inline list was precisely the tail that truncation cut
+		// off. The HOJO-01 repair additionally DELIVERS the terminal facts
+		// themselves to the model at the next request boundary, so the prompt is
+		// no longer the model's only source of identities. Asserting that the
+		// hold names each jobId therefore encoded the historical
+		// "settled only by model-originated polling of enumerated ids"
+		// expectation, not a conservation invariant. The replacement behaviour is
+		// established by connected executable evidence:
+		// `host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts`
+		// (real AgentRuntime: both terminal facts delivered, zero
+		// `command_status`, obligations settled) plus the HOJO Q2/Q3/Q5 witnesses.
+		// The assertion below is replaced with the CURRENT contract: the hold is
+		// still raised, states the true outstanding COUNT, and still never names
+		// the foreign owner's job.
 		const hold = await taskWorkLedgerCompletionHold(SESSION_ID)
 		expect(typeof hold).toBe("string")
 		expect(hold).toContain("Completion is HELD")
-		expect(hold).toContain(SUCCESS_JOB)
-		expect(hold).toContain(NONZERO_JOB)
-		expect(hold).toContain(DUPLICATE_JOB)
+		expect(hold).toContain("3 background")
+		expect(hold).toContain("allOutstanding")
 		// The FOREIGN job is NOT named: it is not this session's obligation.
 		expect(hold).not.toContain(FOREIGN_JOB)
 

@@ -2,11 +2,13 @@ import type { CoreSessionConfig } from "@cline/core"
 import type { AgentRuntimeHooks } from "@cline/shared"
 import type { ApiConfiguration } from "@shared/api"
 import type { StateManager } from "@/core/storage/StateManager"
+import type { BackgroundNotifyCoordinator } from "./background-notify-coordinator"
 import { buildSessionConfig, type SessionConfigInput } from "./cline-session-factory"
 import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
 import { MissingProviderInstanceCredentialError } from "./instance-store/contracts"
 import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-projector"
 import { readOperatorResourceLimits } from "./operator-resource-limits"
+import { composeHostOwnedJobObservationDelivery } from "./host-owned-job-observation-delivery"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
 
@@ -25,6 +27,24 @@ export interface SdkSessionConfigBuilderOptions {
 	 * by the runtime — it can never influence tool execution.
 	 */
 	onToolRuntimeOutcome?: NonNullable<AgentRuntimeHooks["onToolRuntimeOutcome"]>
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): resolver for the
+	 * incumbent notification/observation authority, used ONLY to transport the
+	 * terminal facts of DEFAULT (non-notify) background jobs into the next model
+	 * request.
+	 *
+	 * It is a RESOLVER (not a value) because the production `SdkController`
+	 * constructs its builder before the coordinator exists. Returning
+	 * `undefined` means the composition is skipped entirely and every request
+	 * stays byte-identical to the pre-ACT behaviour.
+	 */
+	getBackgroundNotifyCoordinator?: () => BackgroundNotifyCoordinator | undefined
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): resolve the task
+	 * identity that owns the CURRENT request's observations. The session comes
+	 * from the runtime snapshot; the task identity is the host's own.
+	 */
+	resolveObservationTaskId?: () => string | undefined
 }
 
 /**
@@ -71,10 +91,16 @@ export class SdkSessionConfigBuilder {
 		// runtime actually invokes (`VscodeSessionHost` hands
 		// `config.hooks` to the local runtime). It is idempotent, so
 		// the factory's own composition cannot double-inject.
-		config.hooks = composeTaskWorkLedgerBeforeTool(
-			composeTaskWorkLedgerBeforeModel(
-				buildAgentHooks(this.options.stateManager, this.options.emitHookMessage, input.cwd, config.sessionId),
+		config.hooks = composeHostOwnedJobObservationDelivery(
+			composeTaskWorkLedgerBeforeTool(
+				composeTaskWorkLedgerBeforeModel(
+					buildAgentHooks(this.options.stateManager, this.options.emitHookMessage, input.cwd, config.sessionId),
+				),
 			),
+			{
+				coordinator: this.options.getBackgroundNotifyCoordinator?.(),
+				resolveTaskId: () => this.options.resolveObservationTaskId?.(),
+			},
 		)
 		// ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01
 		// (TES-OUT-01): attach the host's read-only observer of the

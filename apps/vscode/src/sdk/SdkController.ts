@@ -128,6 +128,7 @@ import { captureBackgroundJobLivenessAuthorityRecord } from "./background-job-li
 import {
 	BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX,
 	BackgroundNotifyCoordinator,
+	type DeliveredTerminalFact,
 	formatCompletionContinuationPrompt,
 	recordTerminalReceiptFromLifecycle,
 } from "./background-notify-coordinator"
@@ -992,6 +993,30 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 	 * for the C4/C7/C8 ablation.
 	 */
 	invokeElmForProduction?: CompletionContinuationControlElmKernelInvoke
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
+	 *
+	 * CLAIM the host-collected terminal facts for the held identities so the
+	 * continuation CARRIES them instead of instructing the model to poll.
+	 *
+	 * Production supplies the `BackgroundNotifyCoordinator`-backed claim; when
+	 * absent the continuation keeps its pre-ACT poll shape byte-for-byte.
+	 */
+	claimDeliveredTerminalFacts?: (
+		sessionId: string,
+		taskId: string | undefined,
+		heldJobIds: readonly string[],
+	) => readonly DeliveredTerminalFact[]
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): settle the claimed
+	 * facts AFTER the continuation was accepted by the transport, through the
+	 * incumbent reconciliation. Never called when the send failed.
+	 */
+	settleDeliveredTerminalFacts?: (
+		sessionId: string,
+		taskId: string | undefined,
+		jobIds: readonly string[],
+	) => void
 	logger: { warn: (message: string) => void }
 }): (input: { sessionId: string; taskId: string | undefined; heldJobIds: readonly string[] }) => Promise<{
 	kind: "delivered" | "rejected" | "session_gone" | "no_held_job_ids"
@@ -1089,6 +1114,12 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			},
 			{ invokeElmForProduction: options.invokeElmForProduction },
 		)
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): CLAIM the
+		// host-collected terminal facts for the held identities so the
+		// continuation CARRIES the evidence. Without this the continuation would
+		// only instruct the model to rediscover facts the host already holds.
+		const claimedFacts: readonly DeliveredTerminalFact[] =
+			options.claimDeliveredTerminalFacts?.(sessionId, taskId, heldJobIds) ?? []
 		const prompt = formatCompletionContinuationPrompt({
 			heldJobIds,
 			sessionId,
@@ -1096,6 +1127,7 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			availableObservationMechanisms: toolNames.includes("command_status") ? ["command_status"] : [],
 			availableCompletionMechanisms: toolNames.includes("submit_and_exit") ? ["submit_and_exit"] : [],
 			runtimeControlDirective: directive,
+			deliveredTerminalFacts: claimedFacts,
 		})
 		// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION01-STRUCTURAL-BOUNDARY:
 		// Stamp the structural authority discriminator on the
@@ -1115,6 +1147,26 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			})
 			// Aggregate counter.
 			recordDelivered()
+			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the
+			// continuation was ACCEPTED by the transport, so the claimed facts
+			// are now incorporated and the obligations are settled through the
+			// incumbent reconciliation — exactly once, and only on the
+			// DELIVERED arm.
+			if (claimedFacts.length > 0) {
+				try {
+					options.settleDeliveredTerminalFacts?.(
+						sessionId,
+						taskId,
+						claimedFacts.map((fact) => fact.jobId),
+					)
+				} catch (settleError) {
+					options.logger.warn(
+						`[SdkController] completion-continuation fact settlement failed for sessionId=${sessionId}: ${
+							settleError instanceof Error ? settleError.message : String(settleError)
+						}`,
+					)
+				}
+			}
 			return { kind: "delivered" as const }
 		} catch (error: unknown) {
 			// Aggregate counter.
@@ -2021,6 +2073,14 @@ export class Controller {
 			onToolRuntimeOutcome: (ctx) => {
 				this.taskTelemetry.recordToolRuntimeOutcome(ctx.outcome, ctx.toolCall.toolCallId)
 			},
+			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the incumbent
+			// observation authority, wired so the terminal facts of DEFAULT
+			// (non-notify) background jobs are transported into the next model
+			// request instead of requiring a model-originated `command_status`.
+			// A RESOLVER is passed because this builder is constructed BEFORE the
+			// coordinator exists.
+			getBackgroundNotifyCoordinator: () => this.backgroundNotifyCoordinator,
+			resolveObservationTaskId: () => this.task?.taskId,
 		})
 		this.diffEdits = new SdkDiffEditCoordinator({
 			getCwd: () => this.getWorkspaceRoot(),
@@ -3517,6 +3577,27 @@ export class Controller {
 					const active = this.sessions?.getActiveSession()
 					const sid = active?.sessionId
 					return sid ? active?.sdkHost?.liveTools?.(sid) : undefined
+				},
+				// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): when
+				// completion is proposed while default (non-notify) terminal facts
+				// are still outstanding, the continuation CARRIES the actual facts
+				// the host already collected instead of instructing the model to
+				// poll for them. Claim and settlement both go through the incumbent
+				// coordinator; settlement happens only on the DELIVERED arm.
+				claimDeliveredTerminalFacts: (sessionId, taskId, heldJobIds) => {
+					const coordinator = this.backgroundNotifyCoordinator
+					if (!coordinator) return []
+					const held = new Set(heldJobIds)
+					return coordinator
+						.claimPendingNonNotifyDeliveriesForOwner(sessionId, taskId)
+						.filter((fact) => held.has(fact.jobId))
+				},
+				settleDeliveredTerminalFacts: (sessionId, taskId, jobIds) => {
+					this.backgroundNotifyCoordinator?.settleDeliveredNonNotifyObservations({
+						sessionId,
+						taskId,
+						jobIds,
+					})
 				},
 				logger: Logger,
 			}),

@@ -2340,6 +2340,24 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 								return
 							}
 							const snapshot = status.snapshot
+							// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01):
+							// retain the bounded output tail for a DEFAULT
+							// (non-notify) observation at the terminalization seam,
+							// BEFORE the manager's bounded FIFO reclaims the heavy
+							// snapshot. The coordinator call is a NO-OP when no
+							// non-notify observation exists for this job (notify jobs
+							// carry their evidence in the incumbent wake prompt), so
+							// the notify path is unaffected. This is pure RETENTION:
+							// it changes no obligation, settlement, capacity or
+							// authority, and it never delays command execution.
+							if (ownerResolution) {
+								options.backgroundNotifyCoordinator?.retainNonNotifyTerminalOutput({
+									jobId: launchedJobId,
+									sessionId: ownerResolution.sessionId,
+									taskId: ownerResolution.taskId,
+									outputTail: snapshot.stdout?.slice(-1024),
+								})
+							}
 							reportCommandProcessObservation(
 								context.metadata,
 								{

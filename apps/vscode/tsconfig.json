@@ -487,6 +487,14 @@
 		// entry in `vitest.config.ts` `exclude` array — keep them in sync;
 		// the RBE01 contract enforces this invariant.)
 		"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the PRINCIPAL H1
+		// delivered-fact witness. It imports the REAL
+		// `@cline-internal/core/runtime/config/agent-message-codec` alias, which
+		// resolves under `tsconfig.c2-4-c-bridge.json` only. Excluded here so the
+		// base compile does not see the base-config-incompatible import path
+		// (same rationale as every sibling bridge witness); the dedicated bridge
+		// project owns its typecheck.
+		"src/sdk/__tests__/host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: the connected
 		// production-interaction witness imports the REAL
 		// `createDefaultTools` from the SDK core package by DEEP RELATIVE
