@@ -1940,6 +1940,22 @@ export class Controller {
 			// (C2), the observation authority stays outstanding and the
 			// completion barrier keeps holding.
 			durableJobLifecycle: createDurableJobLifecycleStore({
+				// ACT-CLINEMM-DJO-01 (P0-3): the durable records are
+				// WRITTEN (the host's audit of what it observed) but NOT
+				// rehydrated into a live authority on construction.
+				//
+				// `recoverOnConstruction` is deliberately NOT set. A
+				// recovered obligation is only meaningful if the host
+				// ALSO re-installs it into the structures that enforce
+				// it — the coordinator's markers and held terminal
+				// results, which the completion barrier and
+				// `command_status` consult — and if the delivery
+				// evidence survives the restart. Neither is true yet, so
+				// rehydrating would publish an observation authority
+				// that nothing enforces. In-process accounting and the
+				// containment guard are qualified; cross-restart
+				// durable recovery stays DEFERRED until the coordinator
+				// re-installation and the evidence retention exist.
 				readPersisted: () => {
 					const persisted = this.stateManager.getGlobalStateKey(DURABLE_JOB_LIFECYCLE_STATE_KEY) as
 						| DurableJobLifecyclePersistedRecord[]

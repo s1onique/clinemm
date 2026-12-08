@@ -381,7 +381,7 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 		expect(recovered?.containment).toBe("gone")
 		// The recovery is idempotent: a repeated settlement of the
 		// recovered job does not change anything.
-		const settle = second.durable.settleReceipt(jobId)
+		const settle = await second.durable.settleReceiptAsync(jobId)
 		expect(settle.kind).toBe("already_settled")
 	})
 
@@ -512,8 +512,8 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 		expect(harness.durable.isDelivered(jobId)).toBe(false)
 		// The first delivery is recorded; a repeated compaction does NOT
 		// deliver it a second time.
-		expect(harness.durable.markDelivered(jobId)).toBe(true)
-		expect(harness.durable.markDelivered(jobId)).toBe(false)
+		expect(await harness.durable.markDeliveredAsync(jobId)).toBe(true)
+		expect(await harness.durable.markDeliveredAsync(jobId)).toBe(false)
 		expect(harness.durable.isDelivered(jobId)).toBe(true)
 	})
 
@@ -538,8 +538,8 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 		// The recovered obligation carries its settlement state, so a
 		// restored session never re-settles or re-delivers a fact.
 		expect(recovered?.receiptSettled).toBe(true)
-		expect(second.durable.markDelivered(jobId)).toBe(true)
-		expect(second.durable.markDelivered(jobId)).toBe(false)
+		expect(await second.durable.markDeliveredAsync(jobId)).toBe(true)
+		expect(await second.durable.markDeliveredAsync(jobId)).toBe(false)
 	})
 
 	// -------------------------------------------------------------------

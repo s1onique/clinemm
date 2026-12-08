@@ -323,6 +323,27 @@ export function createDurableJobLifecycleStore(dependencies: {
 	 * The maximum number of retained dispositions.
 	 */
 	maxRecords?: number
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-3) — OPT-IN cross-restart RECONSTRUCTION.
+	 *
+	 * The durable records are ALWAYS written (they are the host's audit
+	 * of what it observed). Rehydrating them into a LIVE authority on
+	 * construction is a SEPARATE, stronger claim, and it is only sound
+	 * when the host ALSO re-installs each recovered obligation into the
+	 * structures that actually enforce it — the coordinator's markers /
+	 * held terminal results, which the completion barrier and
+	 * `command_status` consult.
+	 *
+	 * The production host does NOT do that yet, and it does not retain
+	 * the delivery evidence across a restart either. A store that
+	 * rehydrated records into `outstandingGuards` alone would therefore
+	 * claim an observation authority that NOTHING enforces — an
+	 * unqualified second durability authority. Reconstruction is
+	 * therefore opt-in and the production wiring does not opt in:
+	 * in-process accounting and the containment guard are qualified,
+	 * cross-restart recovery is DEFERRED.
+	 */
+	recoverOnConstruction?: boolean
 }): DurableJobLifecycleStore {
 	return new DurableJobLifecycleStore({
 		maxRecords: dependencies.maxRecords,
@@ -339,34 +360,37 @@ export function createDurableJobLifecycleStore(dependencies: {
 			const records: DurableJobLifecyclePersistedRecord[] = (snapshot.records ?? []).map((record) => ({ ...record }))
 			return dependencies.writePersisted(records)
 		},
-		restore: () => {
-			const persisted = dependencies.readPersisted()
-			if (!persisted || persisted.length === 0) {
-				return undefined
-			}
-			// Rebuild the snapshot shape from the persisted records so
-			// the store's own restore path rehydrates the dispositions,
-			// the outstanding guards and the undelivered evidence.
-			return {
-				version: 1,
-				dispositions: persisted.map((record) => ({
-					jobId: record.jobId,
-					ownerSessionId: record.ownerSessionId,
-					ownerTaskId: record.ownerTaskId,
-					executionOutcome: record.executionOutcome,
-					containment: record.containment,
-					exitCode: record.exitCode ?? null,
-					signal: record.signal ?? null,
-					receiptSettled: record.receiptSettled,
-					delivered: record.delivered,
-					recordedAtMs: record.recordedAtMs,
-					evidenceUnavailable: record.evidenceUnavailable,
-					evidenceUnavailableReason: record.evidenceUnavailableReason ?? null,
-					reexecutionAllowed: false as const,
-				})),
-				records: persisted.map((record) => ({ ...record })),
-			}
-		},
+		restore:
+			dependencies.recoverOnConstruction === true
+				? () => {
+						const persisted = dependencies.readPersisted()
+						if (!persisted || persisted.length === 0) {
+							return undefined
+						}
+						// Rebuild the snapshot shape from the persisted records so
+						// the store's own restore path rehydrates the dispositions,
+						// the outstanding guards and the undelivered evidence.
+						return {
+							version: 1,
+							dispositions: persisted.map((record) => ({
+								jobId: record.jobId,
+								ownerSessionId: record.ownerSessionId,
+								ownerTaskId: record.ownerTaskId,
+								executionOutcome: record.executionOutcome,
+								containment: record.containment,
+								exitCode: record.exitCode ?? null,
+								signal: record.signal ?? null,
+								receiptSettled: record.receiptSettled,
+								delivered: record.delivered,
+								recordedAtMs: record.recordedAtMs,
+								evidenceUnavailable: record.evidenceUnavailable,
+								evidenceUnavailableReason: record.evidenceUnavailableReason ?? null,
+								reexecutionAllowed: false as const,
+							})),
+							records: persisted.map((record) => ({ ...record })),
+						}
+					}
+				: undefined,
 	})
 }
 
@@ -450,6 +474,36 @@ export class DurableJobLifecycleStore {
 	 * path.
 	 */
 	private readonly undeliveredEvidence = new Map<string, string>()
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-1): the jobs whose RECEIPT SETTLEMENT is
+	 * currently in flight.
+	 *
+	 * A settlement is a two-phase operation whose second phase is an
+	 * AWAITED durable commit. Before this guard, a second settlement for
+	 * the same job could start while the first commit was still
+	 * unresolved; both then published `settled` for a commit that had
+	 * not happened. A concurrent duplicate now gets the honest
+	 * non-success answer (`persistence_failed`) immediately: nothing has
+	 * been durably committed yet, so nothing may be reported as settled.
+	 */
+	private readonly inFlightSettlements = new Set<string>()
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-1): the serialization state of durable
+	 * WRITES.
+	 *
+	 * Lifecycle mutations and their persistence are serialized: at most
+	 * ONE durable commit is in flight at a time, and a commit that
+	 * arrives while another is in flight waits for it. Without this, two
+	 * interleaved mutations could each await their own sink write, and
+	 * the EARLIER (possibly failing) write could complete after the
+	 * later one and publish a stale snapshot over newer committed state.
+	 *
+	 * The serialization never delays the FIRST (idle) commit: when no
+	 * write is in flight the operation starts synchronously, so the
+	 * sink still observes the commit at the mutation's own call site.
+	 */
+	private writeInFlight = false
+	private readonly writeWaiters: Array<() => void> = []
 
 	constructor(options: DurableJobLifecycleStoreOptions = {}) {
 		this.maxRecords = Math.max(1, options.maxRecords ?? DEFAULT_MAX_RECORDS)
@@ -505,16 +559,26 @@ export class DurableJobLifecycleStore {
 	/**
 	 * The durable snapshot, for the host to persist or to inspect.
 	 */
-	snapshot(): DurableJobLifecycleSnapshot {
+	/**
+	 * The durable snapshot, for the host to persist.
+	 *
+	 * ACT-CLINEMM-DJO-01 (P0-1): the snapshot may be built WITH A
+	 * CANDIDATE — the uncommitted disposition a commit is about to
+	 * attempt. The candidate is written into the SNAPSHOT ONLY; the
+	 * retained record is never mutated before the commit is proven, so
+	 * no authoritative reader can observe an uncommitted candidate.
+	 */
+	snapshot(candidate?: DurableJobLifecycleDisposition): DurableJobLifecycleSnapshot {
+		const dispositions = this.dispositionsIncluding(candidate)
 		return {
 			version: 1,
-			dispositions: Array.from(this.records.values()).map((d) => ({ ...d })),
+			dispositions,
 			// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C2):
 			// the PERSISTED shape carries the OUTSTANDING GUARD and the
 			// UNDELIVERED EVIDENCE alongside the disposition, so the
 			// persistence boundary conserves the delivery and containment
 			// obligations — not just the fact.
-			records: Array.from(this.records.values()).map((d) => ({
+			records: dispositions.map((d) => ({
 				jobId: d.jobId,
 				ownerSessionId: d.ownerSessionId,
 				ownerTaskId: d.ownerTaskId,
@@ -532,6 +596,28 @@ export class DurableJobLifecycleStore {
 				undeliveredEvidence: this.undeliveredEvidence.get(d.jobId) ?? null,
 			})),
 		}
+	}
+
+	/**
+	 * The retained dispositions in stable insertion order, with the
+	 * candidate substituted for the job it targets. Pure: it never
+	 * mutates the retained set.
+	 */
+	private dispositionsIncluding(candidate: DurableJobLifecycleDisposition | undefined): DurableJobLifecycleDisposition[] {
+		const dispositions: DurableJobLifecycleDisposition[] = []
+		let replaced = false
+		for (const disposition of this.records.values()) {
+			if (candidate && disposition.jobId === candidate.jobId) {
+				dispositions.push({ ...candidate })
+				replaced = true
+				continue
+			}
+			dispositions.push({ ...disposition })
+		}
+		if (candidate && !replaced) {
+			dispositions.push({ ...candidate })
+		}
+		return dispositions
 	}
 
 	/**
@@ -664,39 +750,21 @@ export class DurableJobLifecycleStore {
 	 * the settlement FAILED so it can retry rather than release
 	 * authority it has not earned.
 	 */
-	settleReceipt(jobId: string): DurableSettlementResult {
-		const existing = this.records.get(jobId)
-		if (!existing) {
-			return { kind: "unknown_job", jobId }
-		}
-		if (existing.receiptSettled) {
-			return { kind: "already_settled", disposition: { ...existing } }
-		}
-		if (existing.evidenceUnavailable) {
-			// The evidence is permanently unavailable. The obligation
-			// may be settled ONLY through an EXPLICIT unavailable-evidence
-			// disposition — never as a success. The caller decides the
-			// authorized non-success disposition; this store records it.
-			return { kind: "evidence_unavailable", disposition: { ...existing } }
-		}
-		// PHASE 1 — prepare the candidate on a COPY. The retained
-		// record is untouched until the commit is proven.
-		const candidate: DurableJobLifecycleDisposition = { ...existing, receiptSettled: true }
-		// PHASE 2 — attempt the durable commit against the candidate.
-		const committed = this.commitDurably(candidate)
-		if (!committed) {
-			// The durable commit did NOT succeed (or could not be
-			// verified). The retained record stays UNSETTLED: the
-			// authoritative backing is conserved and the obligation
-			// stays outstanding. A failed settlement is NOT a
-			// successful durable settlement.
-			return { kind: "persistence_failed", disposition: { ...existing } }
-		}
-		// PHASE 3 — the commit is proven; promote the candidate into
-		// the retained record.
-		existing.receiptSettled = true
-		return { kind: "settled", disposition: { ...existing } }
-	}
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-2) — THE SYNCHRONOUS SETTLEMENT IS GONE.
+	 *
+	 * The predecessor exposed `settleReceipt(jobId)` as a SYNCHRONOUS
+	 * settlement. The production persistence adapter is bound to the
+	 * incumbent host mechanism, whose write path is DEBOUNCED and
+	 * therefore ASYNCHRONOUS, so a synchronous settlement can at best
+	 * observe that a write was ENQUEUED — never that it was committed.
+	 * Keeping it exposed meant a second, weaker settlement authority
+	 * existed next to the real one.
+	 *
+	 * Production never called it (the only call sites were tests), so it
+	 * is REMOVED and the ASYNCHRONOUS seam below is the single
+	 * settlement authority.
+	 */
 
 	/**
 	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
@@ -705,9 +773,7 @@ export class DurableJobLifecycleStore {
 	 *
 	 * The PRODUCTION persistence adapter is bound to the incumbent host
 	 * persistence mechanism, whose write path is DEBOUNCED and therefore
-	 * ASYNCHRONOUS. A synchronous `settleReceipt` cannot express "the
-	 * durable commit actually completed": at best it observes that the
-	 * write was ENQUEUED. This seam binds the settlement to the
+	 * ASYNCHRONOUS. It binds the settlement to the
 	 * incumbent mechanism's ACTUAL successful completion boundary — the
 	 * promise the adapter returns resolves only when the durable commit
 	 * has actually completed.
@@ -733,13 +799,30 @@ export class DurableJobLifecycleStore {
 			// disposition — never as a success.
 			return { kind: "evidence_unavailable", disposition: { ...existing } }
 		}
-		const candidate: DurableJobLifecycleDisposition = { ...existing, receiptSettled: true }
-		const committed = await this.commitDurablyAsync(candidate)
-		if (!committed) {
+		if (this.inFlightSettlements.has(jobId)) {
+			// ACT-CLINEMM-DJO-01 (P0-1): a settlement for this job is
+			// ALREADY in flight and its commit is NOT yet proven. A
+			// concurrent duplicate must not start a second commit and
+			// must not report a durable settlement: nothing has been
+			// committed, so the honest answer is a NON-success result
+			// and the obligation stays outstanding.
 			return { kind: "persistence_failed", disposition: { ...existing } }
 		}
-		existing.receiptSettled = true
-		return { kind: "settled", disposition: { ...existing } }
+		this.inFlightSettlements.add(jobId)
+		try {
+			const candidate: DurableJobLifecycleDisposition = { ...existing, receiptSettled: true }
+			if (!(await this.commitDurablyAsync(candidate))) {
+				return { kind: "persistence_failed", disposition: { ...existing } }
+			}
+			// The commit is proven: NOW promote the flag into the
+			// retained record. This is the only place the retained
+			// record changes, and it happens strictly after the
+			// acknowledged commit.
+			existing.receiptSettled = true
+			return { kind: "settled", disposition: { ...existing } }
+		} finally {
+			this.inFlightSettlements.delete(jobId)
+		}
 	}
 
 	/**
@@ -752,33 +835,13 @@ export class DurableJobLifecycleStore {
 	 * observation as settled-without-evidence so the completion gate
 	 * can block terminally instead of looping.
 	 */
-	recordEvidenceUnavailable(jobId: string, reason: string): DurableJobLifecycleDisposition | undefined {
-		const existing = this.records.get(jobId)
-		if (!existing) {
-			return undefined
-		}
-		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C2):
-		// the same verified-commit discipline as the settlement path. The
-		// candidate is prepared on a copy and promoted ONLY after the
-		// durable commit is proven, so a failed persistence attempt
-		// never reports a successful durable settlement.
-		const candidate: DurableJobLifecycleDisposition = {
-			...existing,
-			evidenceUnavailable: true,
-			evidenceUnavailableReason: reason,
-			receiptSettled: true,
-		}
-		if (!this.commitDurably(candidate)) {
-			// The commit failed: the retained record is unchanged, so the
-			// authoritative backing is conserved and the obligation stays
-			// outstanding.
-			return undefined
-		}
-		existing.evidenceUnavailable = true
-		existing.evidenceUnavailableReason = reason
-		existing.receiptSettled = true
-		return { ...existing }
-	}
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-2): the SYNCHRONOUS unavailable-evidence
+	 * disposition is REMOVED for the same reason as the synchronous
+	 * settlement — a debounced sink cannot acknowledge a commit
+	 * synchronously. `recordEvidenceUnavailableAsync` is the single
+	 * authority.
+	 */
 
 	/**
 	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
@@ -868,27 +931,14 @@ export class DurableJobLifecycleStore {
 	 *          when the fact was already delivered (a duplicate
 	 *          notification).
 	 */
-	markDelivered(jobId: string): boolean {
-		const existing = this.records.get(jobId)
-		if (!existing) {
-			return false
-		}
-		if (existing.delivered) {
-			return false
-		}
-		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C2):
-		// the delivery flag is promoted only after the durable commit is
-		// proven, and the UNDELIVERED EVIDENCE is dropped only then — a
-		// fact is never marked delivered against a commit that did not
-		// happen.
-		const candidate: DurableJobLifecycleDisposition = { ...existing, delivered: true }
-		if (!this.commitDurably(candidate)) {
-			return false
-		}
-		existing.delivered = true
-		this.undeliveredEvidence.delete(jobId)
-		return true
-	}
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-2): the SYNCHRONOUS delivery
+	 * acknowledgement is REMOVED. `markDeliveredAsync` is the single
+	 * delivery authority: a fact is marked delivered only against an
+	 * ACKNOWLEDGED durable commit, and a failed acknowledgement
+	 * PROPAGATES to the caller instead of being reported as a `false`
+	 * return the caller could ignore.
+	 */
 
 	/**
 	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3/C2).
@@ -1050,128 +1100,81 @@ export class DurableJobLifecycleStore {
 	 * stays outstanding.
 	 */
 	private async commitDurablyAsync(candidate: DurableJobLifecycleDisposition): Promise<boolean> {
-		if (!this.persist) {
+		const persist = this.persist
+		if (!persist) {
 			// No bound sink: the in-memory boundary. The host chose
 			// it explicitly, so the commit is accepted.
 			return true
 		}
-		const previousRecord = this.records.get(candidate.jobId)
-		const previousGuard = this.outstandingGuards.has(candidate.jobId)
-		const previousEvidence = this.undeliveredEvidence.get(candidate.jobId)
-		// Stage the candidate INTO the retained set so the snapshot
-		// the sink receives carries the candidate's state.
-		this.records.set(candidate.jobId, candidate)
-		try {
-			const outcome = this.persist(this.snapshot())
-			if (isPromiseLike(outcome)) {
-				const resolved = await outcome
-				if (resolved === true) {
+		return this.runExclusiveCommit(async () => {
+			try {
+				// ACT-CLINEMM-DJO-01 (P0-1): the candidate is handed to
+				// the sink through the SNAPSHOT ONLY. The retained record
+				// is untouched, so an authoritative reader never observes
+				// an uncommitted candidate and a failed commit has nothing
+				// to roll back.
+				const outcome = persist(this.snapshot(candidate))
+				if (isPromiseLike(outcome)) {
+					const resolved = await outcome
+					if (resolved === true) {
+						return true
+					}
+					// A resolved-but-unverified commit (the legacy `void`
+					// contract) did NOT prove the commit.
+					this.persistenceFailureCount += 1
+					this.lastPersistenceFailureReason = "durable_commit_unverified"
+					return false
+				}
+				if (outcome === true) {
 					return true
 				}
-				// A resolved-but-unverified commit (the legacy `void`
-				// contract) did NOT prove the commit.
-				this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
 				this.persistenceFailureCount += 1
 				this.lastPersistenceFailureReason = "durable_commit_unverified"
 				return false
-			}
-			if (outcome === true) {
-				return true
-			}
-			this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
-			this.persistenceFailureCount += 1
-			this.lastPersistenceFailureReason = "durable_commit_unverified"
-			return false
-		} catch (error) {
-			// A failed commit: the authoritative backing is conserved.
-			this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
-			this.persistenceFailureCount += 1
-			this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
-			return false
-		}
-	}
-
-	private commitDurably(candidate: DurableJobLifecycleDisposition): boolean {
-		if (!this.persist) {
-			// No bound sink: the in-memory boundary. The host chose
-			// it explicitly, so the commit is accepted.
-			return true
-		}
-		const previousRecord = this.records.get(candidate.jobId)
-		const previousGuard = this.outstandingGuards.has(candidate.jobId)
-		const previousEvidence = this.undeliveredEvidence.get(candidate.jobId)
-		// Stage the candidate INTO the retained set so the snapshot
-		// the sink receives carries the candidate's state.
-		this.records.set(candidate.jobId, candidate)
-		try {
-			const outcome = this.persist(this.snapshot())
-			// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): an ASYNCHRONOUS
-			// sink cannot report a synchronous durable commit. The
-			// incumbent host persistence mechanism is debounced and
-			// asynchronous, so the sink returns a PROMISE that resolves
-			// at the mechanism's ACTUAL successful completion boundary.
-			//
-			// A promise-returning sink is therefore NOT a successful
-			// commit: the settlement is reported as FAILED (the
-			// authoritative backing is conserved and the obligation
-			// stays outstanding) and the caller must await the
-			// asynchronous commit through the store's async seam
-			// (`settleReceiptAsync` / `recordEvidenceUnavailableAsync`
-			// / `markDeliveredAsync`) so the acknowledgement is bound
-			// to the real completion boundary.
-			if (isPromiseLike(outcome)) {
-				this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
+			} catch (error) {
+				// A failed commit: nothing was published, so the
+				// authoritative backing is untouched and the obligation
+				// stays outstanding.
 				this.persistenceFailureCount += 1
-				this.lastPersistenceFailureReason = "durable_commit_async_unverified"
+				this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
 				return false
 			}
-			if (outcome === true) {
-				return true
-			}
-			// UNVERIFIED commit: restore the retained backing.
-			this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
-			this.persistenceFailureCount += 1
-			this.lastPersistenceFailureReason = "durable_commit_unverified"
-			return false
-		} catch (error) {
-			// A failed commit: the authoritative backing is conserved.
-			this.restoreBacking(previousRecord, previousGuard, previousEvidence, candidate.jobId)
-			this.persistenceFailureCount += 1
-			this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
-			return false
-		}
+		})
 	}
 
 	/**
-	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
-	 *
-	 * Restore the AUTHORITATIVE BACKING that a failed (or unverifiable)
-	 * durable commit must conserve: the retained disposition, the
-	 * OUTSTANDING GUARD and the UNDELIVERED EVIDENCE.
-	 *
-	 * A failed commit must never leave the store looking as though the
-	 * obligation had been satisfied: the backing stays exactly as it
-	 * was before the candidate was staged, so the host keeps the
-	 * obligation outstanding and the completion barrier keeps holding.
+	 * ACT-CLINEMM-DJO-01 (P0-2): the SYNCHRONOUS commit is REMOVED with
+	 * the synchronous settlement it served. Every lifecycle mutation now
+	 * goes through `commitDurablyAsync`, which is the only path that can
+	 * bind an acknowledgement to the incumbent mechanism's real
+	 * completion boundary AND serialize writes (`runExclusiveCommit`).
 	 */
-	private restoreBacking(
-		previousRecord: DurableJobLifecycleDisposition | undefined,
-		previousGuard: boolean,
-		previousEvidence: string | undefined,
-		jobId: string,
-	): void {
-		if (previousRecord) {
-			this.records.set(jobId, previousRecord)
-		} else {
-			this.records.delete(jobId)
+
+	/**
+	 * ACT-CLINEMM-DJO-01 (P0-1): run a durable commit EXCLUSIVELY.
+	 *
+	 * At most one commit is in flight. When no commit is in flight the
+	 * operation starts SYNCHRONOUSLY (before this function's first
+	 * `await`), so the sink still observes the write at the caller's own
+	 * call site; a caller that arrives while a commit is in flight waits
+	 * for it to finish first. That is the serialization the persistence
+	 * acknowledgement depends on: commits complete in the order they were
+	 * requested, so an earlier failing commit can never land after — and
+	 * overwrite — a newer committed snapshot.
+	 */
+	private async runExclusiveCommit<T>(operation: () => Promise<T>): Promise<T> {
+		if (this.writeInFlight) {
+			await new Promise<void>((resolve) => {
+				this.writeWaiters.push(resolve)
+			})
 		}
-		if (!previousGuard) {
-			this.outstandingGuards.delete(jobId)
-		}
-		if (previousEvidence === undefined) {
-			this.undeliveredEvidence.delete(jobId)
-		} else {
-			this.undeliveredEvidence.set(jobId, previousEvidence)
+		this.writeInFlight = true
+		try {
+			return await operation()
+		} finally {
+			this.writeInFlight = false
+			const next = this.writeWaiters.shift()
+			next?.()
 		}
 	}
 
@@ -1179,18 +1182,31 @@ export class DurableJobLifecycleStore {
 	 * Persist the snapshot. A throwing sink is caught: the in-memory
 	 * accounting stays consistent and the failure is REPORTED, not
 	 * swallowed.
+	 *
+	 * ACT-CLINEMM-DJO-01 (P0-1): an ASYNCHRONOUS sink's rejection is
+	 * also observed. `record`/`retainUndeliveredEvidence` are advisory
+	 * writes on the same persistence boundary; a rejected promise there
+	 * must be counted, never left as an unhandled rejection.
 	 */
 	private persistSafely(): void {
-		if (!this.persist) {
+		const persist = this.persist
+		if (!persist) {
 			return
 		}
 		try {
-			this.persist(this.snapshot())
+			const outcome = persist(this.snapshot())
+			if (isPromiseLike(outcome)) {
+				void outcome.catch((error: unknown) => {
+					this.persistenceFailureCount += 1
+					this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
+				})
+			}
 		} catch (error) {
 			this.persistenceFailureCount += 1
 			this.lastPersistenceFailureReason = error instanceof Error ? error.message : String(error)
 		}
 	}
+
 	/**
 	 * The dispositions whose evidence is explicitly unavailable —
 	 * the terminal fact was never produced and no observation can

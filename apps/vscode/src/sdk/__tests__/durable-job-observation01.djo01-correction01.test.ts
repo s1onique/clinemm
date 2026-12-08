@@ -365,28 +365,39 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 		expect(record.undeliveredEvidence).toBe("the terminal fact payload")
 		expect(record.containment).toBe("substrate_unknown")
 
-		// A HOST RESTART: a NEW production host is constructed and it
-		// reads the state back through the SAME incumbent persistence
-		// boundary.
+		// A HOST RESTART: a NEW production host is constructed over the
+		// SAME incumbent persistence boundary.
+		//
+		// ACT-CLINEMM-DJO-01 (P0-3): the production host WRITES the
+		// durable record but does NOT rehydrate it into a live
+		// authority. Rehydrating would publish an observation authority
+		// that nothing enforces: the restarted coordinator has no marker
+		// and no held terminal result for the job, so neither the
+		// completion barrier nor `command_status` would ever consult it.
+		// Cross-restart recovery is therefore DEFERRED, and this witness
+		// pinpoints the exact boundary: the AUDIT survives, the live
+		// authority does not.
 		controller = new Controller(makeStubContext())
 		const restartedCoordinator = (controller as any).backgroundNotifyCoordinator
 		const restartedStore = restartedCoordinator.durableJobLifecycleStore()
 
-		// The OUTSTANDING GUARD survived the restart: the observation
-		// obligation is still live in the recovered host.
-		expect(restartedStore.isAuthorityOutstanding("cmd_p0_1_restart")).toBe(true)
-		expect(restartedStore.outstandingAuthorityJobIds()).toContain("cmd_p0_1_restart")
+		// The restarted production host does NOT claim the recovered
+		// obligation: no live guard is republished from the persisted
+		// record.
+		expect(restartedStore.isAuthorityOutstanding("cmd_p0_1_restart")).toBe(false)
+		expect(restartedStore.outstandingAuthorityJobIds()).not.toContain("cmd_p0_1_restart")
+		expect(restartedStore.undeliveredEvidenceFor("cmd_p0_1_restart")).toBe(null)
 
-		// The UNDELIVERED RESULT survived the restart: the fact can
-		// still be delivered to the model after the host came back.
-		expect(restartedStore.undeliveredEvidenceFor("cmd_p0_1_restart")).toBe("the terminal fact payload")
-
-		// The recovered disposition keeps the UNPROVEN containment
-		// VERBATIM — a restart never promotes an unknown to a success.
-		const recovered = restartedStore.get("cmd_p0_1_restart")
+		// The AUDIT record on disk is intact and truthful: the
+		// containment verdict is preserved VERBATIM (a restart never
+		// promotes an unknown to a success) and the evidence payload is
+		// still recorded there.
+		const persistedAfterRestart = StateManager.get().getGlobalStateKey(DURABLE_KEY as never) as any[]
+		const recovered = persistedAfterRestart.find((r: any) => r.jobId === "cmd_p0_1_restart")
 		expect(recovered).toBeTruthy()
 		expect(recovered?.containment).toBe("substrate_unknown")
 		expect(recovered?.evidenceUnavailable).toBe(true)
+		expect(recovered?.undeliveredEvidence).toBe("the terminal fact payload")
 	})
 })
 
