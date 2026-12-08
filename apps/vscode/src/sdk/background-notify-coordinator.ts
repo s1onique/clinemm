@@ -1792,6 +1792,44 @@ export type ObservationCapacityRecoveryPlan = {
  */
 const MAX_RECOVERY_JOB_IDS = 32
 
+/**
+ * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+ *
+ * The DISPOSITION of a host-owned settlement attempt for one held
+ * terminal observation.
+ *
+ * The classification is decided from the HOST'S OWN AUTHORITATIVE
+ * JOB STATE — never from the model's behaviour and never from the
+ * ABSENCE of a result:
+ *
+ *   - `terminal_with_retained_result` — a compact terminal receipt
+ *     (or a capacity-drop receipt) exists: the terminal fact IS
+ *     recoverable. The obligation is NOT settled: the model still
+ *     has to OBSERVE the fact, and settling it would DISCARD an
+ *     essential result.
+ *   - `terminal_with_unavailable_result` — the job terminalized
+ *     with an UNPROVEN containment postcondition and therefore has
+ *     NO receipt. The terminal fact can never be observed, so the
+ *     HOST settles the observation obligation.
+ *   - `explicitly_authorized_abandonment` — the host recorded an
+ *     explicit unavailable-evidence / capacity-refused disposition
+ *     that authorizes the host to settle it.
+ *   - `still_running` — the job is still live: NOT settled.
+ *   - `unknown_execution_state` — the host cannot establish the
+ *     job's lifecycle: NOT settled (fail closed).
+ *   - `retryable_observation_failure` — the observation itself
+ *     failed transiently: NOT settled.
+ *   - `not_owned` — the obligation belongs to another owner.
+ */
+export type HostOwnedTerminalSettlementDisposition =
+	| { kind: "terminal_with_retained_result"; jobId: string }
+	| { kind: "terminal_with_unavailable_result"; jobId: string; containmentFailed: string }
+	| { kind: "explicitly_authorized_abandonment"; jobId: string }
+	| { kind: "still_running"; jobId: string }
+	| { kind: "unknown_execution_state"; jobId: string }
+	| { kind: "retryable_observation_failure"; jobId: string }
+	| { kind: "not_owned"; jobId: string }
+
 export class BackgroundNotifyCoordinator {
 	/**
 	 * ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
@@ -3421,7 +3459,6 @@ export class BackgroundNotifyCoordinator {
 		}
 	}
 
-
 	/**
 	 * ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01:
 	 * Register a non-notify (fire-and-forget) terminal
@@ -4445,6 +4482,264 @@ export class BackgroundNotifyCoordinator {
 		// a previously refused admission could never succeed again.
 		this.settleObligationCredit(input.jobId)
 		return { kind: "resolved", receipt }
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+	 *
+	 * Release the OBSERVATION representations of a settled obligation
+	 * WITHOUT destroying the job-specific `containment_failed`
+	 * disposition.
+	 *
+	 * WHY THIS EXISTS. The incumbent single settlement path
+	 * (`settleObligationCredit`) removes EVERY representation of the
+	 * obligation, INCLUDING the job-specific terminal disposition. That
+	 * is correct for an OBSERVED fact: the model consumed it, so the
+	 * failure disposition has no obligation left to back.
+	 *
+	 * It is NOT correct for the HOTS-01 host-owned settlement of a
+	 * PERMANENTLY UNOBSERVABLE fact: the `containment_failed`
+	 * disposition is the job-specific evidence that the owned process
+	 * group may still be ALIVE, and the completion barrier's separate
+	 * containment classifier (`unresolvedContainmentFailuresForOwner`)
+	 * consults the controller-owned job-state projection — NOT this
+	 * map — to hold the C10 commit. Deleting the disposition here
+	 * would destroy the BCB-side backing of that guard while the
+	 * observation is settled, which is exactly the conservation failure
+	 * the incumbent `settleObligationCredit` comment warns about.
+	 *
+	 * The disposition stays RETAINED (it is bounded by
+	 * `MAX_TERMINAL_DISPOSITIONS` and reclaimed by
+	 * `evictReclaimableTerminalDispositions`, which skips
+	 * outstanding-backed entries). The OBSERVATION capacity credit IS
+	 * reclaimed, so the budget is not consumed forever by an
+	 * obligation that can never be satisfied.
+	 */
+	private releaseSettledObservationAuthority(jobId: string): void {
+		const before = this.outstandingObligationIdentities().size
+		this.nonNotifyOutputTails.delete(jobId)
+		this.nonNotifyOutputTruncated.delete(jobId)
+		this.deliveredNonNotifyJobIds.delete(jobId)
+		this.notificationMarkers.delete(jobId)
+		this.nonNotifyTerminalObservations.delete(jobId)
+		this.releaseSettledObligationRepresentations(jobId)
+		this.releaseSettledHeldNotification(jobId)
+		// The job-specific `containment_failed` disposition is
+		// DELIBERATELY RETAINED: it is the containment guard's backing,
+		// not a representation of the settled observation.
+		if (this.outstandingObligationIdentities().size < before) {
+			this.capacityProgressRevision += 1
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+	 *
+	 * The HOST-OWNED settlement of a held terminal observation.
+	 *
+	 * THE DEFECT THIS CLOSES: the ONLY way a held terminal observation
+	 * was ever discharged was a MODEL-AUTHORIZED `command_status` (Path B
+	 * `resolveObligation` for notify=true, Path C
+	 * `consumeNonNotifyTerminalObservation` for fire-and-forget). Every
+	 * host-owned "settlement" path (`settleRequiredResultConsumption`,
+	 * `settleDeliveredNonNotifyObservations`,
+	 * `composeHostOwnedJobObservationDelivery`) merely ENQUEUES a
+	 * continuation prompt that INSTRUCTS the model to call
+	 * `command_status`, or delivers facts that require a dispatched model
+	 * request. None of them settles the obligation itself.
+	 *
+	 * For a job that terminalized with an UNPROVEN containment
+	 * postcondition (`containment_failed`) the terminal fact is
+	 * PERMANENTLY unrecoverable BY CONSTRUCTION: such a terminalization
+	 * NEVER emits `command_job_terminal_committed`, so it NEVER has a
+	 * compact terminal receipt, and the manager's bounded FIFO will
+	 * eventually reclaim its heavy backing. Every `command_status` for it
+	 * therefore returns the truthful `observation_unavailable` ground,
+	 * forever, and the obligation can NEVER be discharged by the model.
+	 * The completion barrier then holds the C10 commit indefinitely and
+	 * the only termination is another model request — the
+	 * terminal-observation settlement livelock.
+	 *
+	 * THE CONSERVATION RULES THIS PRESERVES:
+	 *   - Execution terminality is NEVER inferred from result
+	 *     unavailability: the `containment_failed` disposition (the
+	 *     job-specific verdict recorded at the terminalization seam) is
+	 *     the authority, and it says the postcondition was UNPROVEN.
+	 *   - Result irrelevance is NEVER inferred from the absence of model
+	 *     consumption: a job WITH a retained receipt is never settled
+	 *     here.
+	 *   - The CONTAINMENT GUARD is preserved: settling the OBSERVATION
+	 *     does not release the retained `containment_failed`
+	 *     disposition, so the completion barrier's separate containment
+	 *     classifier keeps holding the C10 commit on it.
+	 *   - IDEMPOTENT: a second settlement of the same obligation is a
+	 *     no-op and NEVER double-releases the credit.
+	 *   - The owner triple is CONSERVED: a foreign owner can never
+	 *     settle another owner's obligation.
+	 */
+	settleTerminalObservation(input: {
+		jobId: string
+		sessionId: string
+		taskId: string | undefined
+		/**
+		 * Whether the job is still LIVE in the registry. The host
+		 * answers this from the job manager's authoritative active map
+		 * (`isJobActive`). `undefined` means UNKNOWN, which fails
+		 * closed.
+		 */
+		isJobActive?: (jobId: string) => boolean | undefined
+	}): HostOwnedTerminalSettlementDisposition {
+		if (this.disposed) {
+			return { kind: "unknown_execution_state", jobId: input.jobId }
+		}
+		if (!input.jobId || typeof input.jobId !== "string") {
+			return { kind: "not_owned", jobId: input.jobId }
+		}
+		// OWNER CONSERVATION: the obligation must be one THIS owner
+		// holds. A foreign owner can never settle it.
+		if (!this.ownsOutstandingObligation(input.jobId, input.sessionId, input.taskId)) {
+			return { kind: "not_owned", jobId: input.jobId }
+		}
+		// A STILL-RUNNING job is never settled: its terminal fact has
+		// not happened yet.
+		if (input.isJobActive?.(input.jobId) === true) {
+			return { kind: "still_running", jobId: input.jobId }
+		}
+		// A RETAINED terminal receipt means the terminal fact IS
+		// recoverable. The obligation is NOT settled here: the model
+		// still has to observe it, and settling it would DISCARD an
+		// essential result.
+		const receipt = this.terminalReceipts.get(input.jobId)
+		const capacityDrop = this.capacityDroppedReceipts.get(input.jobId)
+		if (receipt || capacityDrop) {
+			return { kind: "terminal_with_retained_result", jobId: input.jobId }
+		}
+		// The job-specific, per-job verdict recorded at the
+		// terminalization seam. This is the ONLY authority for the
+		// "the terminal fact will never exist" conclusion.
+		const disposition = this.terminalDispositions.get(input.jobId)
+		if (disposition?.kind === "containment_failed") {
+			// THE HOST SETTLES THE OBSERVATION. The terminal fact is
+			// permanently unrecoverable, so no observation can ever
+			// discharge this obligation.
+			//
+			// THE CONTAINMENT GUARD IS PRESERVED: the
+			// `containment_failed` disposition is NOT deleted here. It
+			// remains the job-specific evidence that the owned process
+			// group may still be ALIVE, and the completion barrier's
+			// separate containment classifier keeps holding the C10
+			// commit on it.
+			this.releaseSettledObservationAuthority(input.jobId)
+			return {
+				kind: "terminal_with_unavailable_result",
+				jobId: input.jobId,
+				containmentFailed: disposition.containmentFailed,
+			}
+		}
+		if (disposition?.kind === "capacity_refused") {
+			// The terminal fact was OBSERVED but refused at capacity.
+			//
+			// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+			// (HOTS-01-C01) — C2: THE CAPACITY REFUSAL IS NOT, BY
+			// ITSELF, AN ABANDONMENT AUTHORIZATION.
+			//
+			// The authoritative `TerminalDisposition` contract says the
+			// capacity-refusal disposition means "the terminal fact was
+			// OBSERVED but could not be ADMITTED because both bounded
+			// receipt stores were at cap. The obligation remains held;
+			// the host owns the disposition." So the fact was OBSERVED —
+			// it is not an essential result that must be preserved for
+			// the model, and the host DOES own the disposition.
+			//
+			// BUT the capacity-drop receipt is the drainable evidence for
+			// it. When that receipt is present, the branch above already
+			// returned `terminal_with_retained_result` and the model can
+			// still observe the fact through the canonical
+			// `observation: "capacity_drop"` path. So this branch is
+			// reached ONLY when the capacity-drop receipt is GONE: the
+			// observed fact is no longer recoverable by ANY path.
+			//
+			// In that state the host owns the disposition and the fact
+			// can never be delivered, so the host settles the
+			// OBSERVATION. The per-job verdict is RETAINED (not
+			// deleted): it is the host's record that the fact was
+			// observed-and-dropped, and it must survive so the
+			// deficiency is preserved rather than silently erased.
+			this.releaseSettledObservationAuthority(input.jobId)
+			return { kind: "explicitly_authorized_abandonment", jobId: input.jobId }
+		}
+		// The DURABLE store's explicit unavailable-evidence disposition.
+		//
+		// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+		// (HOTS-01-C01) — C2: THIS IS NOT AN ABANDONMENT
+		// AUTHORIZATION EITHER, AND THE REASONING IS EXACT.
+		//
+		// The authoritative durable-store contract says
+		// `evidenceUnavailable` is set when the containment verdict is
+		// NOT `gone` — "that class of job NEVER produced a terminal
+		// fact, so the evidence is permanently irrecoverable". So the
+		// membership records a PERMANENTLY UNRECOVERABLE FACT, not an
+		// operator-granted abandonment. It is therefore NOT evidence
+		// that the model authorized dropping an essential result; it is
+		// evidence that NO essential result exists to drop.
+		//
+		// The distinction matters for the CONSERVATION rule: the
+		// per-job verdict is what the host's own audit trail rests on,
+		// so it is RETAINED across the settlement (via
+		// `releaseSettledObservationAuthority`) instead of being deleted
+		// by `settleObligationCredit`.
+		//
+		// The durable record itself is the durable backing: it lives in
+		// the `DurableJobLifecycleStore` and survives a host restart, so
+		// the deficiency is preserved even though the coordinator's
+		// in-memory representation of the settled obligation is
+		// released.
+		const durable = this.options.durableJobLifecycle
+		if (durable?.evidenceUnavailableJobIds().includes(input.jobId)) {
+			this.releaseSettledObservationAuthority(input.jobId)
+			return { kind: "explicitly_authorized_abandonment", jobId: input.jobId }
+		}
+		// The job is NOT live (the registry reclaimed it) and the host has
+		// NO per-job verdict explaining why. That is an UNKNOWN execution
+		// state: fail closed, do not settle.
+		return { kind: "unknown_execution_state", jobId: input.jobId }
+	}
+
+	/**
+	 * Whether this owner still holds an OUTSTANDING observation
+	 * obligation for `jobId`. The identity space is the SAME one
+	 * `outstandingObligationIdentities` uses, so the settlement and the
+	 * barrier's held-obligation conjunct cannot disagree.
+	 */
+	private ownsOutstandingObligation(jobId: string, sessionId: string, taskId: string | undefined): boolean {
+		if (!this.outstandingObligationIdentities().has(`job:${jobId}`)) {
+			return false
+		}
+		const marker = this.notificationMarkers.get(jobId)
+		if (marker) {
+			return ownerKey(marker.sessionId, marker.taskId) === ownerKey(sessionId, taskId)
+		}
+		const reserved = this.reservedMarkers.get(jobId)
+		if (reserved) {
+			return ownerKey(reserved.sessionId, reserved.taskId) === ownerKey(sessionId, taskId)
+		}
+		const observation = this.nonNotifyTerminalObservations.get(jobId)
+		if (observation) {
+			return ownerKey(observation.sessionId, observation.taskId) === ownerKey(sessionId, taskId)
+		}
+		const held = this.heldTerminalResults.get(ownerKey(sessionId, taskId))
+		if (held?.some((entry) => entry.jobId === jobId)) {
+			return true
+		}
+		// The obligation is represented ONLY by the attached reservation
+		// permit. Its owner is the launch-time owner recorded at
+		// reservation time.
+		for (const record of this.pendingReservations.values()) {
+			if (record.attachedJobId === jobId) {
+				return ownerKey(record.sessionId, record.taskId) === ownerKey(sessionId, taskId)
+			}
+		}
+		return false
 	}
 
 	/**

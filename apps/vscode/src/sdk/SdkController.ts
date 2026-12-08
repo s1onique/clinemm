@@ -926,6 +926,98 @@ export function buildSdkControllerEnqueueTerminalWake(options: {
 }
 
 /**
+ * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+ *
+ * Build the SdkController-owned `settleOwnedTerminalObservations`
+ * callback used by `SdkSessionEventCoordinator` to let the HOST
+ * reconcile held terminal observations WITHOUT any model-authored
+ * `command_status`.
+ *
+ * WHY THIS IS AN EXTRACTED PRODUCTION BOUNDARY (and not an inline
+ * closure). The composed qualification witness must exercise the
+ * ACTUAL production settlement callback — a test-authored copy of it
+ * would establish nothing about the shipped behaviour, because the
+ * copy is free to disagree with production on every branch. This
+ * builder follows the incumbent
+ * `buildSdkControllerEnqueueCompletionContinuation` precedent: the
+ * production composition calls it, and the composed witness calls the
+ * SAME exported function, so there is exactly one implementation of
+ * the settlement policy.
+ *
+ * THE CONTRACT.
+ *   1. The reconciliation is bound to the OWNER TRIPLE: only the
+ *      active session's own held identities are settled, and only
+ *      against that owner's obligations. A foreign owner can never
+ *      settle another owner's obligation (the coordinator enforces
+ *      this independently and returns `not_owned`).
+ *   2. The job's LIVENESS is answered by the REGISTRY
+ *      (`VscodeSessionHost.isBackgroundJobActive` → the
+ *      `CommandJobManager`'s authoritative active map), so execution
+ *      terminality is NEVER inferred from result unavailability.
+ *      A registry that does not know the job answers `undefined`
+ *      (UNKNOWN) and the settlement fails closed on it.
+ *   3. ONLY the two dispositions that mean "the terminal fact can
+ *      NEVER be observed" are settled:
+ *        - `terminal_with_unavailable_result` — the job terminalized
+ *          with an UNPROVEN containment postcondition, so no compact
+ *          terminal receipt was ever produced and the terminal fact is
+ *          permanently unrecoverable. The observation credit is
+ *          released, but the job-specific `containment_failed`
+ *          disposition is RETAINED as the containment guard's backing.
+ *        - `explicitly_authorized_abandonment` — the host recorded an
+ *          explicit unavailable-evidence / capacity-refused
+ *          disposition authorizing the host to settle it.
+ *      A job WITH a retained terminal receipt is NEVER settled here:
+ *      the model still has to observe that fact, and settling it would
+ *      DISCARD an essential result.
+ */
+export function buildSdkControllerSettleOwnedTerminalObservations(options: {
+	/** The REAL `BackgroundNotifyCoordinator` (or `undefined` before wiring). */
+	getBackgroundNotifyCoordinator: () => BackgroundNotifyCoordinator | undefined
+	/** The active session (or `undefined`). */
+	getActiveSession: () => ActiveSession | undefined
+	/** The owner's task id, or `undefined`. */
+	getTaskId: () => string | undefined
+	/**
+	 * The job-liveness probe. Production supplies
+	 * `VscodeSessionHost.isBackgroundJobActive`; a host that does not
+	 * expose it answers `undefined` (UNKNOWN) and the settlement fails
+	 * closed.
+	 */
+	isBackgroundJobActive?: (jobId: string) => boolean | undefined
+}): (ownerSessionId: string, ownerTaskId: string | undefined, heldJobIds: readonly string[]) => readonly string[] {
+	return (ownerSessionId, ownerTaskId, heldJobIds) => {
+		const coordinator = options.getBackgroundNotifyCoordinator()
+		if (!coordinator) return []
+		const activeSession = options.getActiveSession()
+		if (!activeSession) return []
+		const host = activeSession.sdkHost as
+			| (VscodeSessionHost & {
+					isBackgroundJobActive?: (jobId: string) => boolean | undefined
+			  })
+			| undefined
+		const isJobActive = (jobId: string): boolean | undefined =>
+			host && typeof host.isBackgroundJobActive === "function" ? host.isBackgroundJobActive(jobId) : undefined
+		const settled: string[] = []
+		for (const jobId of heldJobIds) {
+			const disposition = coordinator.settleTerminalObservation({
+				jobId,
+				sessionId: ownerSessionId,
+				taskId: ownerTaskId,
+				isJobActive,
+			})
+			if (
+				disposition.kind === "terminal_with_unavailable_result" ||
+				disposition.kind === "explicitly_authorized_abandonment"
+			) {
+				settled.push(jobId)
+			}
+		}
+		return settled
+	}
+}
+
+/**
  * ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION03:
  *
  * Build the SdkController-owned `enqueueCompletionContinuation` callback
@@ -3513,6 +3605,35 @@ export class Controller {
 					) ?? []
 				)
 			},
+			// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+			//
+			// THE HOST-OWNED RECONCILIATION OF HELD TERMINAL
+			// OBSERVATIONS, wired to the production composition.
+			//
+			// The completion barrier consults this BEFORE it enqueues any
+			// continuation prompt. The host reconciles each held identity
+			// against the existing authoritative job state and the
+			// job-specific terminal dispositions, and settles ONLY the
+			// obligations whose terminal fact can NEVER be observed.
+			//
+			// A job WITH a retained terminal receipt is NEVER settled here:
+			// the model still has to observe that fact, and settling it
+			// would DISCARD an essential result.
+			//
+			// The job's LIVENESS is answered by the registry
+			// (`VscodeSessionHost.isBackgroundJobActive` → the
+			// `CommandJobManager`'s authoritative active map), so execution
+			// terminality is never inferred from result unavailability.
+			//
+			// The implementation lives in the exported production boundary
+			// `buildSdkControllerSettleOwnedTerminalObservations` so the
+			// composed qualification witness exercises THE SAME function
+			// production runs, instead of a test-authored copy.
+			settleOwnedTerminalObservations: buildSdkControllerSettleOwnedTerminalObservations({
+				getBackgroundNotifyCoordinator: () => this.backgroundNotifyCoordinator,
+				getActiveSession: () => this.sessions.getActiveSession(),
+				getTaskId: () => this.task?.taskId,
+			}),
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
 			// OOA-01) -- W1: IRRECOVERABLE OBSERVATION AUTHORITY.
 			//

@@ -1012,6 +1012,29 @@ export class VscodeSessionHost implements SdkSessionHost {
 	}
 
 	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+	 *
+	 * The host-owned JOB LIVENESS probe the terminal-settlement
+	 * reconciliation consults. It delegates to the
+	 * `CommandJobManager`'s authoritative active map
+	 * (`isJobActive`), so "is this job still running?" is answered by
+	 * the REGISTRY, never inferred from the absence of a result.
+	 *
+	 * `undefined` means UNKNOWN (the manager does not know the job) and
+	 * the settlement fails closed on it.
+	 */
+	isBackgroundJobActive(jobId: string): boolean | undefined {
+		if (!this.commandJobManager.isJobActive(jobId)) {
+			// The manager does not know the job: it is either terminal
+			// (its heavy backing was reclaimed) or unknown. The
+			// settlement distinguishes the two via its own per-job
+			// verdict, so the probe reports the registry's answer.
+			return this.commandJobManager.getActiveJobIds().includes(jobId) ? true : undefined
+		}
+		return true
+	}
+
+	/**
 	 * ACT-CLINEMM-BACKGROUND-COMMAND-OWNER-CORRELATION-CAPTURE01:
 	 *
 	 * INTERNAL read-only diagnostic accessor. Host-only extension

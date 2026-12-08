@@ -471,6 +471,42 @@ export interface SdkSessionEventCoordinatorOptions {
 	 */
 	getIrrecoverableOwnedTerminalJobIds?: (sessionId: string, taskId: string | undefined) => readonly string[]
 	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+	 *
+	 * The HOST-OWNED reconciliation of the owner's held terminal
+	 * observations, consulted at the completion-barrier boundary.
+	 *
+	 * WHY THE HOST NEEDS THIS. The ONLY discharge path for a held
+	 * terminal observation was a MODEL-AUTHORIZED `command_status`. For
+	 * a job that terminalized with an UNPROVEN containment postcondition
+	 * the terminal fact is PERMANENTLY unrecoverable BY CONSTRUCTION
+	 * (no `command_job_terminal_committed` event ⇒ no compact terminal
+	 * receipt ⇒ `observation_unavailable` forever), so the model can
+	 * NEVER discharge the obligation and the barrier holds the C10
+	 * commit indefinitely. The only termination is another model
+	 * request — the terminal-observation settlement livelock.
+	 *
+	 * This option lets the HOST reconcile those obligations itself,
+	 * using the existing authoritative job state and durable receipts,
+	 * and report what it decided so the barrier can re-evaluate the
+	 * completion gate WITHOUT the model reissuing an unchanged
+	 * completion request.
+	 *
+	 * The returned identities are the ones the host SETTLED. The
+	 * barrier uses them to decide whether the held set changed enough
+	 * to warrant a semantic continuation (a model invocation) or
+	 * whether the change was pure bookkeeping (NO model invocation).
+	 *
+	 * Optional: when absent the host cannot settle observations itself
+	 * and falls back to the pre-HOTS-01 behaviour (the continuation
+	 * prompt path). Production MUST wire this.
+	 */
+	settleOwnedTerminalObservations?: (
+		sessionId: string,
+		taskId: string | undefined,
+		heldJobIds: readonly string[],
+	) => readonly string[]
+	/**
 	 * ACT-CLINEMM-BACKGROUND-COMMAND-OWNER-CORRELATION-CAPTURE01:
 	 *
 	 * INTERNAL read-only diagnostic accessor that returns the
@@ -2991,6 +3027,57 @@ export class SdkSessionEventCoordinator {
 		// the held completion commits exactly once via the
 		// existing setTurnPhase("completed", ...) path below.
 		if (heldObligation) {
+			// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+			//
+			// THE HOST-OWNED RECONCILIATION, BEFORE ANY MODEL PROMPT.
+			//
+			// The held-obligation conjunct is the LAST gate that holds the
+			// C10 commit on a background job's terminal fact. Until now the
+			// ONLY way that gate could be released was a MODEL-AUTHORIZED
+			// `command_status` — the continuation prompt below merely
+			// INSTRUCTS the model to make that call. For a job that
+			// terminalized with an UNPROVEN containment postcondition the
+			// terminal fact is PERMANENTLY unrecoverable (no
+			// `command_job_terminal_committed` ⇒ no compact receipt ⇒
+			// `observation_unavailable` forever), so the model can NEVER
+			// discharge the obligation and the barrier holds forever.
+			//
+			// The HOST reconciles the held set FIRST, using the existing
+			// authoritative job state and durable receipts. The
+			// reconciliation is bound to the CURRENT owner triple and to
+			// the held identities read above, so it is idempotent for an
+			// unchanged obligation generation.
+			//
+			// SEMANTIC CONTINUATION (contract C): the model is invoked
+			// ONLY when newly available MATERIAL information requires model
+			// interpretation. A settlement that merely changes bookkeeping
+			// (the observation credit released, the obligation retired)
+			// carries NO new material information — the terminal fact was
+			// never recoverable — so it must NOT trigger a model request.
+			// The barrier therefore re-evaluates the completion gate
+			// DIRECTLY after the reconciliation.
+			const hotsSettledJobIds =
+				this.options.settleOwnedTerminalObservations?.(activeSession.sessionId, taskId, unconsumedOwnedTerminalJobIds) ??
+				[]
+			if (hotsSettledJobIds.length > 0) {
+				// The host settled at least one observation obligation. The
+				// completion intent is ALREADY RETAINED (the deferred
+				// completion barrier marker carries the session/task/epoch
+				// triple), so the authoritative gate is re-evaluated
+				// WITHOUT requiring the model to reissue an unchanged
+				// completion request.
+				//
+				// The re-evaluation re-reads every incumbent guard (the
+				// unconsumed-terminal conjunct, the running-job conjunct,
+				// the containment-failure conjunct and the Elm completion
+				// authority), so NO guard is bypassed and NO second
+				// completion authority is created.
+				Logger.warn(
+					`[SdkController] host-owned terminal settlement released ${hotsSettledJobIds.length} held observation obligation(s) for session ${activeSession.sessionId} (jobs=${hotsSettledJobIds.join(",")}); re-evaluating the completion gate without a model request`,
+				)
+				await this.reevaluateDeferredCompletionBarrier()
+				return
+			}
 			// ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01-CORRECTION03-LIVE-UPSTREAM-CALLBACK-DISCRIMINATOR:
 			// U8 discriminator. The actual `enqueueIfHeldEntered`
 			// counter is incremented INSIDE
@@ -5417,6 +5504,71 @@ export class SdkSessionEventCoordinator {
 								) ?? []
 							const heldObligationForC10 =
 								unconsumedOwnedTerminalResultsForC10 > 0 || unconsumedOwnedTerminalJobIdsForC10.length > 0
+							// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2:
+							// The HELD CONJUNCT AFTER the host-owned settlement. It is
+							// `true` only when the settlement did NOT release every
+							// held observation. The incumbent `heldObligationForC10`
+							// above is the PRE-settlement value (a source-shape witness
+							// anchors on its `const` declaration), so the post-settlement
+							// decision uses this separate binding.
+							let heldObligationForC10AfterSettlement = heldObligationForC10
+							// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
+							//
+							// THE HOST-OWNED RECONCILIATION AT THE C10 BARRIER
+							// (SITE A — the `submit_and_exit` hold site).
+							//
+							// This site computes `heldObligationForC10` INDEPENDENTLY
+							// of `reevaluateDeferredCompletionBarrier` (SITE B),
+							// so the host-owned settlement MUST be consulted here
+							// too: otherwise the completion is held by an
+							// observation obligation that the host can settle
+							// without any model involvement, and the run
+							// livelocks on the deferred marker.
+							//
+							// The reconciliation is bound to the CURRENT owner
+							// triple and to the held identities read above, so
+							// it is idempotent for an unchanged obligation
+							// generation. When it settles an obligation, the
+							// held set is RE-READ (the settlement released the
+							// credit) and the incumbent conjuncts are
+							// RE-EVALUATED — no guard is bypassed and no
+							// second completion authority is created.
+							//
+							// SEMANTIC CONTINUATION (contract C): the settlement
+							// of a PERMANENTLY UNOBSERVABLE fact carries NO new
+							// material information, so it must NOT produce a
+							// model request. The barrier simply proceeds to the
+							// incumbent completion path.
+							const hotsSettledAtC10 =
+								this.options.settleOwnedTerminalObservations?.(
+									activeSession.sessionId,
+									this.options.getTask?.()?.taskId,
+									unconsumedOwnedTerminalJobIdsForC10,
+								) ?? []
+							if (hotsSettledAtC10.length > 0) {
+								Logger.warn(
+									`[SdkController] host-owned terminal settlement released ${hotsSettledAtC10.length} held observation obligation(s) for session ${activeSession.sessionId} (jobs=${hotsSettledAtC10.join(",")}) at the C10 barrier; re-evaluating the completion gate without a model request`,
+								)
+								// THE HELD CONJUNCT IS RE-READ. The settlement
+								// released the observation credit, so the
+								// already-captured `heldObligationForC10` /
+								// count are STALE. The incumbent providers are
+								// re-read (each exactly once, per the §11
+								// invariant) so the barrier's decision reflects
+								// the SETTLED state. NO conjunct is bypassed:
+								// the running-job, containment-failure and
+								// outstanding-autonomous-work conjuncts are
+								// untouched, and the Elm completion authority
+								// remains the FINAL gate.
+								const hotsReReadCount =
+									this.options.getUnconsumedOwnedTerminalResultCount?.(activeSession.sessionId) ?? 0
+								const hotsReReadIds =
+									this.options.getUnconsumedOwnedTerminalJobIds?.(
+										activeSession.sessionId,
+										this.options.getTask?.()?.taskId,
+									) ?? []
+								heldObligationForC10AfterSettlement = hotsReReadCount > 0 || hotsReReadIds.length > 0
+							}
 							const suppressOriginatingCompletion = perJobSuppressOriginatingCompletion
 							// ACT-CLINEMM-P0-CONTAINMENT-FAILURE-C10-AUTHORITY-REPAIR01
 							// (CFC10AR01 -- SITE A): the CONTAINMENT conjunct.
@@ -5428,7 +5580,7 @@ export class SdkSessionEventCoordinator {
 							//     manager removes a job from the active map
 							//     on BOTH the clean path and the
 							//     containment-failure path;
-							//   - `heldObligationForC10` is the BCB's
+							//   - `heldObligationForC10AfterSettlement` is the BCB's
 							//     UNCONSUMED-TERMINAL-OBSERVATION count,
 							//     which drains when the agent OBSERVES the
 							//     terminal fact.
@@ -5463,7 +5615,7 @@ export class SdkSessionEventCoordinator {
 							const c10HoldConjuncts = {
 								outstandingAutonomousWork: outstandingAutonomousWork,
 								ownerStillRunningForC10: ownerStillRunningForC10,
-								heldObligationForC10: heldObligationForC10,
+								heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
 								suppressOriginatingCompletion: suppressOriginatingCompletion,
 								unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 							} as const
@@ -5473,7 +5625,7 @@ export class SdkSessionEventCoordinator {
 									? "unresolved_containment_failure"
 									: ownerStillRunningForC10
 										? "owner_still_running"
-										: heldObligationForC10
+										: heldObligationForC10AfterSettlement
 											? "held_obligation"
 											: outstandingAutonomousWork
 												? "outstanding_autonomous_work"
@@ -5483,7 +5635,7 @@ export class SdkSessionEventCoordinator {
 								outcome:
 									outstandingAutonomousWork ||
 									ownerStillRunningForC10 ||
-									heldObligationForC10 ||
+									heldObligationForC10AfterSettlement ||
 									suppressOriginatingCompletion ||
 									unresolvedContainmentFailuresForC10.length > 0
 										? "held"
@@ -5502,7 +5654,7 @@ export class SdkSessionEventCoordinator {
 									ownerStillRunningForC10: ownerStillRunningForC10,
 									unconsumedOwnedTerminalResultsForC10: unconsumedOwnedTerminalResultsForC10,
 									unconsumedOwnedTerminalJobIdsCount: unconsumedOwnedTerminalJobIdsForC10.length,
-									heldObligationForC10: heldObligationForC10,
+									heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
 									suppressOriginatingCompletion: suppressOriginatingCompletion,
 									unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 								},
@@ -5531,7 +5683,7 @@ export class SdkSessionEventCoordinator {
 							if (
 								outstandingAutonomousWork ||
 								ownerStillRunningForC10 ||
-								heldObligationForC10 ||
+								heldObligationForC10AfterSettlement ||
 								suppressOriginatingCompletion ||
 								unresolvedContainmentFailuresForC10.length > 0
 							) {
@@ -5602,7 +5754,7 @@ export class SdkSessionEventCoordinator {
 										holdReason: c10HoldReason,
 										outstandingAutonomousWork: outstandingAutonomousWork,
 										ownerStillRunningForC10: ownerStillRunningForC10,
-										heldObligationForC10: heldObligationForC10,
+										heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
 										suppressOriginatingCompletion: suppressOriginatingCompletion,
 										unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 										sameIdentityAsPreviousMarker: _bcbSameIdentity,
@@ -6024,7 +6176,7 @@ export class SdkSessionEventCoordinator {
 											ownedTerminalJobIdsForC10: unconsumedOwnedTerminalJobIdsForC10,
 											outstandingAutonomousWork,
 											ownerStillRunningForC10,
-											heldObligationForC10,
+											heldObligationForC10: heldObligationForC10AfterSettlement,
 											suppressOriginatingCompletion,
 											liveToolsAvailable: liveToolNames !== undefined,
 											liveToolsIncludesCommandStatus: liveToolNames?.includes("command_status") ?? false,
