@@ -13,6 +13,7 @@
  */
 
 import { type AgentTool, createTool } from "@cline/shared"
+import { probeTwlEligibleWork } from "./before-tool-admission"
 import type { TWLOpOutcome } from "./contracts"
 import type { TWLItemSpecInput } from "./coordinator"
 import type { TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
@@ -1258,12 +1259,43 @@ function refusalGuidance(
 			return {
 				nextStep: `The effective completion policy does not authorize semantic attestation, so "${subject}" stays outstanding until the host verifies its condition. Report the real state of the work instead of attesting.`,
 			}
-		case "item_not_eligible":
+		case "item_not_eligible": {
+			// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01).
+			//
+			// The incumbent guidance told the model to "choose an eligible
+			// outstanding item". When NO item is eligible that instruction names
+			// a selection that cannot be made — the exact impossible transition
+			// that amplified the HOTS-01 incident into a recovery loop.
+			//
+			// So the guidance BRANCHES on the committed ledger: with eligible work
+			// the incumbent instruction stands verbatim; with NO eligible work the
+			// refusal names no selection, no renewal and no reopening of a settled
+			// obligation, and states the lawful disposition instead.
+			//
+			// The probe reads the SAME committed fields the kernel's eligibility
+			// predicate reads, and the kernel still decides every transition.
+			const eligibleWork = probeTwlEligibleWork({
+				items: model.items.map((entry) => ({
+					itemId: entry.itemId,
+					state: entry.state,
+					blockers: entry.blockers,
+					dependencies: entry.dependencies,
+				})),
+				suspended: false,
+			})
+			if (eligibleWork === "no_eligible_work") {
+				return {
+					itemId: subject,
+					currentItem: active,
+					nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}", and no other item is eligible either, so no allocation can be established. Every recorded obligation is settled or otherwise ineligible: do not select, renew or reopen a settled obligation. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered.`,
+				}
+			}
 			return {
 				itemId: subject,
 				currentItem: active,
 				nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}". Inspect the ledger and choose an eligible outstanding item.`,
 			}
+		}
 		case "unknown_item":
 			return {
 				nextStep: `No item "${subject}" exists in this ledger. Inspect the ledger to read the current item identities.`,
