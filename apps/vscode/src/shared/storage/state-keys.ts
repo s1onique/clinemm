@@ -15,11 +15,11 @@ import { HistoryItem } from "@shared/HistoryItem"
 import { DEFAULT_MCP_DISPLAY_MODE, McpDisplayMode } from "@shared/McpDisplayMode"
 import { toLegacyApiProvider } from "@shared/model-catalog/provider-helpers"
 import { GlobalInstructionsFile } from "@shared/remote-config/schema"
+import type { DurableJobLifecyclePersistedRecord } from "@shared/storage/durable-job-lifecycle"
 import { Mode } from "@shared/storage/types"
 import { TelemetrySetting } from "@shared/TelemetrySetting"
 import { UserInfo } from "@shared/UserInfo"
 import { LanguageModelChatSelector } from "vscode"
-import type { DurableJobLifecyclePersistedRecord } from "@/sdk/durable-job-lifecycle-store"
 import { type BlobStoreSettings } from "./types"
 
 // ============================================================================

@@ -75,72 +75,42 @@
  * already uses.
  */
 
+import type {
+	DurableContainmentVerdict,
+	DurableJobExecutionOutcome,
+	DurableJobLifecyclePersistedRecord,
+} from "@shared/storage/durable-job-lifecycle"
 import type { CommandJobState } from "./command-job-manager"
 
-/**
- * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1).
- *
- * The PERSISTED SHAPE of one durable job lifecycle disposition.
- *
- * This is the wire form that crosses the incumbent host persistence
- * boundary (the file-backed global state). It is deliberately a
- * structural, self-describing record: the persisted value must
- * survive a host restart and a schema drift without the host
- * mistaking a foreign record for its own.
- *
- * It carries exactly the four DISTINCT concerns of the lifecycle
- * disposition:
- *
- *   1. EXECUTION OUTCOME — what the command did.
- *   2. CONTAINMENT — whether the owned process group was proven gone.
- *      `unknown` stays `unknown`; it is never promoted to a success.
- *   3. DURABLE RECEIPT SETTLEMENT — whether the host has durably
- *      accounted for the terminal fact.
- *   4. MODEL-FACING DELIVERY — whether the fact reached the model.
- *
- * It also carries the LAUNCH-TIME OWNER IDENTITY (session + task),
- * the OUTSTANDING GUARD (whether the observation authority is still
- * outstanding) and the UNDELIVERED EVIDENCE (the terminal fact's
- * payload) so that a recovered record can still back a delivery or
- * containment obligation after the host restarts.
- */
-export interface DurableJobLifecyclePersistedRecord {
-	readonly jobId: string
-	readonly ownerSessionId: string
-	readonly ownerTaskId: string | undefined
-	readonly executionOutcome: CommandJobState
-	readonly containment: DurableContainmentVerdict
-	readonly exitCode: number | null
-	readonly signal: string | null
-	readonly receiptSettled: boolean
-	readonly delivered: boolean
-	readonly recordedAtMs: number
-	readonly evidenceUnavailable: boolean
-	readonly evidenceUnavailableReason: string | null
-	readonly reexecutionAllowed: false
-	/**
-	 * Whether the OUTSTANDING observation authority for this job is
-	 * still outstanding. A record whose authority is still outstanding
-	 * is NEVER evicted from the bounded retention set: it is the
-	 * load-bearing backing of a live obligation.
-	 */
-	readonly authorityOutstanding: boolean
-	/**
-	 * The UNDELIVERED terminal evidence, when the fact has not yet
-	 * been delivered to the model. Bounded; never carries command
-	 * output beyond the incumbent evidence policy.
-	 */
-	readonly undeliveredEvidence: string | null
-}
+export type {
+	DurableContainmentVerdict,
+	DurableJobExecutionOutcome,
+	DurableJobLifecyclePersistedRecord,
+} from "@shared/storage/durable-job-lifecycle"
 
 /**
- * The CONTAINMENT verdict for an owned process group.
+ * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02 (DJO-C2).
  *
- * `gone` is the only value that proves the group was terminated.
- * `unknown` is explicitly preserved as unknown — the store never
- * promotes an unknown containment to a success.
+ * The host-owned execution outcome vocabulary and the shared, host-agnostic
+ * persisted-record vocabulary are kept BIDIRECTIONALLY ASSIGNABLE.
+ *
+ * The persisted record is declared in the shared type layer (so the
+ * webview compilation unit can resolve it), while the host remains the
+ * authority for the job's execution outcome. The two unions carry the same
+ * members, so the host can hand a `CommandJobState` to the persisted
+ * record and read a persisted record's outcome back as a `CommandJobState`
+ * — with no cast and no lossy widening.
+ *
+ * These two assertions are the MACHINE-CHECKABLE form of that claim: if a
+ * member is ever added to one union and not the other, the base compile
+ * fails here rather than silently widening the persisted schema.
  */
-export type DurableContainmentVerdict = "gone" | "substrate_alive" | "substrate_eperm" | "substrate_unknown" | "pgid_unset"
+type _HostOutcomeIsAssignableToSharedOutcome = CommandJobState extends DurableJobExecutionOutcome ? true : never
+type _SharedOutcomeIsAssignableToHostOutcome = DurableJobExecutionOutcome extends CommandJobState ? true : never
+const _hostOutcomeIsAssignableToSharedOutcome: _HostOutcomeIsAssignableToSharedOutcome = true
+const _sharedOutcomeIsAssignableToHostOutcome: _SharedOutcomeIsAssignableToHostOutcome = true
+void _hostOutcomeIsAssignableToSharedOutcome
+void _sharedOutcomeIsAssignableToHostOutcome
 
 /**
  * The DURABLE DISPOSITION of one background job's lifecycle.
