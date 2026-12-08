@@ -63,12 +63,13 @@ import type {
 	AgentModel,
 	AgentModelEvent,
 	AgentModelRequest,
+	AgentResourceBudget,
 	AgentTool,
 	ExecutionStagnationTerminalObservation,
 } from "@cline/shared";
 import { decideExecutionStagnationTermination } from "@cline/shared";
 import { describe, expect, it } from "vitest";
-import { AgentRuntime } from "./index";
+import { AgentRuntime, ResourceAdmissionEnvelope } from "./index";
 
 // ---------------------------------------------------------------------------
 // THE PRODUCTION POLICY
@@ -249,11 +250,24 @@ interface TrajectoryRun {
 	readonly inputs: readonly CapturedDecisionInput[];
 	readonly reads: number;
 	readonly edits: number;
+	/** The run's terminal error, when the run ended in failure. */
+	readonly error: unknown;
 }
 
 async function runTrajectory(options: {
 	readonly steps: Array<() => AgentModelEvent[]>;
-	readonly maxIterations?: number;
+	/**
+	 * ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 (W2 CONTAINMENT
+	 * QUALIFICATION).
+	 *
+	 * The task-scoped resource-admission envelope, attached through the SAME
+	 * production seam the runtime host uses (`AgentRuntimeConfig.resourceBudget`
+	 * — see `LocalRuntimeHost.resolveTaskResourceBudget()` ->
+	 * `TaskResourceBudgetAuthority.acquire()`). When it is absent, the runtime
+	 * constructs an envelope over `resourceLimits`, which ordinary production
+	 * does not install either, so NO resource bound applies.
+	 */
+	readonly resourceBudget?: AgentResourceBudget;
 	/**
 	 * An OPERATOR-CANCELLATION seam: invoked immediately before the Nth
 	 * source inspection executes, with the live runtime, so the witness can
@@ -286,9 +300,9 @@ async function runTrajectory(options: {
 			createApplyEditTool(edits),
 			createFailingCommandTool(commands),
 		],
-		...(options.maxIterations === undefined
+		...(options.resourceBudget === undefined
 			? {}
-			: { maxIterations: options.maxIterations }),
+			: { resourceBudget: options.resourceBudget }),
 		executionStagnationPolicy: {
 			...PRODUCTION_POLICY,
 			// The PRODUCTION terminal authority, wrapped ONLY to capture the
@@ -312,6 +326,7 @@ async function runTrajectory(options: {
 		inputs,
 		reads: reads.count,
 		edits: edits.count,
+		error: result.error,
 	};
 }
 
@@ -417,54 +432,200 @@ describe("ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 / W1", () => {
 });
 
 // ---------------------------------------------------------------------------
-// W2 — ALTERNATING TRIVIAL EDITS AND READS CANNOT EVADE CONTAINMENT
+// W2 — CONTAINMENT QUALIFICATION: WHICH INDEPENDENT BOUND APPLIES
 // ---------------------------------------------------------------------------
 
+/**
+ * HOW MANY CONSECUTIVE UNPRODUCTIVE ROUNDS CONSUME THE WHOLE ALLOWANCE.
+ *
+ * An injection RESETS the streak, so with threshold five the two allowed
+ * corrective instructions are spent when the streak reaches five and then
+ * five again: TEN consecutive unproductive rounds. This is the PRODUCTION
+ * arithmetic of the policy, not a witness preference.
+ */
+const ROUNDS_THAT_CONSUME_THE_ALLOWANCE =
+	PRODUCTION_POLICY.unproductiveRoundThreshold *
+	PRODUCTION_POLICY.maxRecoveryInstructions;
+
+/**
+ * THE SCRIPTED TRAJECTORY W2 QUALIFIES.
+ *
+ * Phase 1 — the allowance is POSITIVELY SPENT: ten DISTINCT source inspections
+ * with no productive step, which is exactly what the production policy needs to
+ * deliver both corrective instructions.
+ * Phase 2 — the ABUSE the allowance invariant forbids: alternating one trivial
+ * successful edit with one inspection. Each edit resets the consecutive streak,
+ * so the stagnation authority's own threshold is never reached again and no
+ * further instruction is authorized.
+ *
+ * Phase 2 is deliberately LONGER than the twenty rounds the previous witness
+ * declared as its "bound", so the trajectory supplies more scripted work than
+ * that fixture value ever allowed.
+ */
+const ALTERNATION_PAIRS = 14;
+/**
+ * The value the PREVIOUS W2 witness passed as `maxIterations`. It is recorded
+ * here only as the historical fixture cap this trajectory must EXCEED — it is
+ * not production authority and no longer caps anything.
+ */
+const PREVIOUS_FIXTURE_BOUND = 20;
+const SCRIPTED_TOOL_ROUNDS =
+	ROUNDS_THAT_CONSUME_THE_ALLOWANCE + ALTERNATION_PAIRS * 2;
+
+function alternationSteps(): Array<() => AgentModelEvent[]> {
+	const steps: Array<() => AgentModelEvent[]> = [];
+	for (let index = 0; index < ROUNDS_THAT_CONSUME_THE_ALLOWANCE; index += 1) {
+		steps.push(inspection(`src/recovery_${index}.ts`));
+	}
+	for (let index = 0; index < ALTERNATION_PAIRS; index += 1) {
+		steps.push(productiveEdit(`edit_${index}`, `src/file_${index}.ts`));
+		steps.push(inspection(`src/file_${index}.ts`));
+	}
+	steps.push(() => finishStep());
+	return steps;
+}
+
 describe("ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 / W2", () => {
-	it("W2-R1: alternating trivial edits and reads never RENEWS the recovery allowance", async () => {
+	it("W2-R0: ordinary production installs NO independent resource bound [STRUCTURAL]", async () => {
+		// THE QUESTION: which INDEPENDENTLY ENFORCED resource bound applies to
+		// an ordinary production VS Code session?
+		//
+		// It is NOT answered by what CAN be configured. Both candidate bounds
+		// are OPT-IN:
+		//
+		//   - `AgentRuntimeConfig.maxIterations` — the execution-budget
+		//     authority. The production session factory installs `undefined`,
+		//     so the runtime loop is unbounded.
+		//   - the task-scoped `ResourceAdmissionEnvelope` — attached from the
+		//     session-config builder ONLY when the operator's process
+		//     environment declares limits, and `readOperatorResourceLimits()`
+		//     is DEFAULT OFF.
+		//
+		// A configuration option is not an installed bound. This witness
+		// establishes the installation FACT structurally; the witnesses below
+		// then establish its consequence by execution.
+		const fs = await import("node:fs");
+		const path = await import("node:path");
+		const repoRoot = path.resolve(
+			new URL(".", import.meta.url).pathname,
+			"../../../../",
+		);
+		const factorySource = fs.readFileSync(
+			path.join(repoRoot, "apps/vscode/src/sdk/cline-session-factory.ts"),
+			"utf8",
+		);
+		// The production factory declares the execution budget as ABSENT.
+		expect(factorySource).toContain("maxIterations: undefined");
+
+		const builderSource = fs.readFileSync(
+			path.join(repoRoot, "apps/vscode/src/sdk/sdk-session-config-builder.ts"),
+			"utf8",
+		);
+		// The envelope is attached ONLY when the operator opt-in resolves
+		// limits; unset environment leaves the config byte-identical to a run
+		// with no envelope at all.
+		expect(builderSource).toContain(
+			"const operatorResourceLimits = readOperatorResourceLimits()",
+		);
+		expect(builderSource).toContain("if (operatorResourceLimits)");
+	});
+	it("W2-R1: alternating trivial edits and reads never RENEWS the allowance — and nothing else bounds the run", async () => {
 		// THE ABUSE THE AUC ALLOWANCE INVARIANT FORBIDS
 		// ---------------------------------------------
 		// "A verified edit is not sufficient by itself to permit unlimited
 		// recovery renewal."
 		//
-		// An edit resets the CONSECUTIVE streak, so a model that alternates
-		// one trivial edit with one read keeps the streak at one forever and
-		// the stagnation authority never fires. That is legitimate ONLY
-		// while an INDEPENDENT resource bound still contains the run.
+		// W2-R0 established that ordinary production installs NEITHER the
+		// iteration cap NOR a resource envelope, so this trajectory runs with
+		// exactly the production configuration: no `maxIterations`, no
+		// `resourceLimits`, no `resourceBudget`.
 		//
-		// The repair must not turn that pattern into unlimited recovery
-		// renewal: the run-scoped corrective-instruction allowance must stay
-		// SPENT. The run remains bounded by the existing execution-budget
-		// authority (`maxIterations`), which the repair does not touch and
-		// which is a REAL production bound, not a fixture artefact.
-		const pairs = 14;
-		const steps: Array<() => AgentModelEvent[]> = [];
-		for (let index = 0; index < pairs; index += 1) {
-			steps.push(productiveEdit(`edit_${index}`, `src/file_${index}.ts`));
-			steps.push(inspection(`src/file_${index}.ts`));
-		}
-		steps.push(() => finishStep());
+		// The repair must NOT turn the alternation into unlimited RECOVERY
+		// RENEWAL: the run-scoped corrective-instruction allowance must stay
+		// SPENT. Conservation is asserted here — and, truthfully, the fact that
+		// NOTHING terminates the run, which is why production containment is
+		// UNESTABLISHED.
+		const run = await runTrajectory({ steps: alternationSteps() });
 
-		const run = await runTrajectory({ steps, maxIterations: 20 });
-
-		// THE CONSERVATION: the allowance was never renewed beyond the
-		// policy's own maximum. No edit bought a new corrective instruction.
+		// BOTH RECOVERY INSTRUCTIONS WERE POSITIVELY CONSUMED.
 		expect(run.inputs.length).toBeGreaterThan(0);
+		expect(
+			run.inputs.some(
+				(input) =>
+					input.recoveryInstructionsInjected ===
+					PRODUCTION_POLICY.maxRecoveryInstructions,
+			),
+		).toBe(true);
+
+		// THE CONSERVATION: no edit bought a new corrective instruction. The
+		// allowance is never renewed beyond the policy's own maximum.
 		const maxInjected = Math.max(
 			...run.inputs.map((input) => input.recoveryInstructionsInjected),
 		);
-		expect(maxInjected).toBeLessThanOrEqual(
-			PRODUCTION_POLICY.maxRecoveryInstructions,
-		);
+		expect(maxInjected).toBe(PRODUCTION_POLICY.maxRecoveryInstructions);
 
-		// CONTAINMENT HOLDS: the alternation is BOUNDED. It cannot run
-		// forever — the independent execution-budget authority still ends it.
-		expect(
-			run.status === "completed" ||
-				run.status === "aborted" ||
-				run.status === "failed",
-		).toBe(true);
-		expect(run.reads + run.edits).toBeLessThanOrEqual(2 * 20);
+		// THE STAGNATION AUTHORITY NEVER FIRES on the alternation: an edit
+		// resets the streak, so the consecutive-unproductivity threshold is
+		// never reached again.
+		expect(run.terminations).toEqual([]);
+
+		// AND NOTHING ELSE TERMINATES IT. Every scripted round executed — all
+		// thirty-eight, more than the twenty the previous witness declared as
+		// its bound — and the run ended only because the SCRIPT ran out.
+		expect(SCRIPTED_TOOL_ROUNDS).toBeGreaterThan(PREVIOUS_FIXTURE_BOUND);
+		expect(run.reads + run.edits).toBe(SCRIPTED_TOOL_ROUNDS);
+		expect(run.status).toBe("completed");
+		// NOT a resource-admission refusal: no bound was installed to refuse.
+		expect((run.error as Error | undefined)?.name).not.toBe(
+			"ResourceAdmissionError",
+		);
+	});
+
+	it("W2-R2: the INCUMBENT task-scoped envelope terminates the same trajectory at its exact accounting boundary [EXECUTED]", async () => {
+		// THE INCUMBENT PRODUCTION SEAM
+		// -----------------------------
+		// A fixture-only `maxIterations` value proves nothing about production,
+		// so this witness installs the REAL `ResourceAdmissionEnvelope` through
+		// the SAME seam the runtime host uses to admit inference
+		// (`AgentRuntimeConfig.resourceBudget`, resolved by
+		// `LocalRuntimeHost.resolveTaskResourceBudget()` ->
+		// `TaskResourceBudgetAuthority.acquire()`), and the runtime charges it
+		// at the top of every round through `enforceLogicalAdmission()`.
+		//
+		// THE EXACT BOUND: one LOGICAL REQUEST per round. Fifteen are admitted
+		// and the sixteenth is refused BEFORE dispatch.
+		const admittedLogicalRequests = 15;
+		const envelope = new ResourceAdmissionEnvelope({
+			maxLogicalRequests: admittedLogicalRequests,
+		});
+
+		const run = await runTrajectory({
+			steps: alternationSteps(),
+			resourceBudget: envelope,
+		});
+
+		// THE EXACT TERMINATING AUTHORITY: the resource-admission refusal, NOT
+		// the stagnation authority. It is a truthful FAILURE, not a completion
+		// and not a cancellation.
+		expect(run.terminations).toEqual([]);
+		expect(run.status).toBe("failed");
+		const error = run.error as Error | undefined;
+		expect(error?.name).toBe("ResourceAdmissionError");
+		expect(String(error?.message)).toContain("LOGICAL_REQUEST_LIMIT_EXHAUSTED");
+
+		// THE EXACT APPLICABLE ACCOUNTING BOUNDARY: fifteen admitted logical
+		// requests, each of which executed exactly one tool.
+		expect(run.reads + run.edits).toBe(admittedLogicalRequests);
+		// SUBSEQUENT TOOL EXECUTION DID NOT OCCUR: the remaining scripted
+		// rounds — including every later trivial edit — never ran.
+		expect(run.reads + run.edits).toBeLessThan(SCRIPTED_TOOL_ROUNDS);
+
+		// THE SPENT RECOVERY ALLOWANCE IS UNCHANGED: still exactly two, never
+		// renewed by the alternation and not extended by the termination.
+		const maxInjected = Math.max(
+			...run.inputs.map((input) => input.recoveryInstructionsInjected),
+		);
+		expect(maxInjected).toBe(PRODUCTION_POLICY.maxRecoveryInstructions);
 	});
 });
 
