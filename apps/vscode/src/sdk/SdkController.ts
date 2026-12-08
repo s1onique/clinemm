@@ -126,10 +126,11 @@ import { persistAutomaticIncident } from "./automatic-incident-persistence"
 // back to the manager's per-job root-cause record.
 import { captureBackgroundJobLivenessAuthorityRecord } from "./background-job-liveness-authority"
 import {
+	admitDeliveredTerminalFacts,
 	BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX,
 	BackgroundNotifyCoordinator,
 	type DeliveredTerminalFact,
-	formatCompletionContinuationPrompt,
+	formatCompletionContinuationPromptWithFacts,
 	recordTerminalReceiptFromLifecycle,
 } from "./background-notify-coordinator"
 // ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01
@@ -1120,7 +1121,7 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 		// only instruct the model to rediscover facts the host already holds.
 		const claimedFacts: readonly DeliveredTerminalFact[] =
 			options.claimDeliveredTerminalFacts?.(sessionId, taskId, heldJobIds) ?? []
-		const prompt = formatCompletionContinuationPrompt({
+		const promptInput = {
 			heldJobIds,
 			sessionId,
 			taskId,
@@ -1128,7 +1129,13 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			availableCompletionMechanisms: toolNames.includes("submit_and_exit") ? ["submit_and_exit"] : [],
 			runtimeControlDirective: directive,
 			deliveredTerminalFacts: claimedFacts,
-		})
+		} as const
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — CONVERGENCE:
+		// the continuation reports the identities its OWN final budget actually
+		// represents, so settlement can never acknowledge a fact the model did
+		// not receive. Any remaining fact stays pending and is reconciled by the
+		// next request (or by the model's own `command_status`).
+		const { prompt, includedJobIds: deliveredJobIds } = formatCompletionContinuationPromptWithFacts(promptInput)
 		// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION01-STRUCTURAL-BOUNDARY:
 		// Stamp the structural authority discriminator on the
 		// `sdkHost.send` call so the queue round-trip preserves the
@@ -1148,17 +1155,14 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			// Aggregate counter.
 			recordDelivered()
 			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the
-			// continuation was ACCEPTED by the transport, so the claimed facts
-			// are now incorporated and the obligations are settled through the
-			// incumbent reconciliation — exactly once, and only on the
-			// DELIVERED arm.
-			if (claimedFacts.length > 0) {
+			// continuation was ACCEPTED by the transport, so the facts it
+			// actually CARRIES are incorporated and their obligations are
+			// settled through the incumbent reconciliation — exactly once, only
+			// on the DELIVERED arm, and only for represented identities, so an
+			// omitted fact stays pending instead of being silently credited.
+			if (deliveredJobIds.length > 0) {
 				try {
-					options.settleDeliveredTerminalFacts?.(
-						sessionId,
-						taskId,
-						claimedFacts.map((fact) => fact.jobId),
-					)
+					options.settleDeliveredTerminalFacts?.(sessionId, taskId, deliveredJobIds)
 				} catch (settleError) {
 					options.logger.warn(
 						`[SdkController] completion-continuation fact settlement failed for sessionId=${sessionId}: ${
@@ -3588,9 +3592,18 @@ export class Controller {
 					const coordinator = this.backgroundNotifyCoordinator
 					if (!coordinator) return []
 					const held = new Set(heldJobIds)
-					return coordinator
-						.claimPendingNonNotifyDeliveriesForOwner(sessionId, taskId)
+					// Non-destructive read: a continuation that is rejected or
+					// abandoned cannot suppress the facts. The held identities are
+					// filtered BEFORE anything is claimed, so the continuation can
+					// never name a job the barrier does not hold.
+					const pending = coordinator
+						.pendingNonNotifyDeliveriesForOwner(sessionId, taskId)
 						.filter((fact) => held.has(fact.jobId))
+					// The SAME real budget as the ordinary delivery path, applied to
+					// the FACTS: settlement later names exactly the identities the
+					// continuation actually carries, so a fact that does not fit
+					// stays pending and is reconciled by the next request.
+					return admitDeliveredTerminalFacts(pending).admitted
 				},
 				settleDeliveredTerminalFacts: (sessionId, taskId, jobIds) => {
 					this.backgroundNotifyCoordinator?.settleDeliveredNonNotifyObservations({

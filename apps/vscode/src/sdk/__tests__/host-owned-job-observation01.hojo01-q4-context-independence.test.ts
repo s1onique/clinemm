@@ -182,7 +182,7 @@ describe("HOJO01-Q4 — context independence", () => {
 
 		// With NO identity visible in the transcript, the claim is still scoped to
 		// the runtime session's owner triple.
-		const claimed = coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK)
+		const claimed = coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)
 		expect(claimed.map((fact) => fact.jobId)).toStrictEqual([mine])
 		expect(coordinator.unconsumedTerminalCountForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toBe(1)
 	})

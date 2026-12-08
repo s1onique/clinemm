@@ -559,6 +559,25 @@ describe("ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 / HOJO01 — principal H1 wi
 		expect(immediateWakes).toHaveLength(0)
 
 		// ------------------------------------------------------------------
+		// R5 — WAITING & CONTEXT CONSERVATION, measured on MODEL INVOCATIONS.
+		//
+		// While the job is still RUNNING there is no productive work remaining, so
+		// the wait must use the incumbent event-driven path: the wait window must
+		// produce ZERO additional MODEL invocations (a hook-call count would not
+		// prove this), deliver nothing, and keep both obligations held.
+		// ------------------------------------------------------------------
+		const invocationsAtWaitStart = model.requests.length
+		const heldDuringWait = coordinator.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)
+		await settleMicrotasks(20)
+		await new Promise((resolve) => setTimeout(resolve, 150))
+		const waitingModelInvocations = model.requests.length - invocationsAtWaitStart
+		expect(waitingModelInvocations, "waiting over unchanged state makes NO model invocation").toBe(0)
+		expect(heldDuringWait, "both obligations are held while the jobs run").toBe(2)
+		const lastWaitingRequest = requestText(model.requests[model.requests.length - 1] as AgentModelRequest)
+		expect(lastWaitingRequest.includes("Finished jobs:"), "a RUNNING job is never delivered").toBe(false)
+		expect(model.requestedToolNames).not.toContain("command_status")
+
+		// ------------------------------------------------------------------
 		// Both jobs reach terminal state for real.
 		// ------------------------------------------------------------------
 		for (const job of controlled) {
@@ -566,6 +585,15 @@ describe("ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 / HOJO01 — principal H1 wi
 		}
 		await waitUntil(() => jobManager.activeCount === 0, 20_000, "both jobs terminal")
 		await settleMicrotasks()
+
+		// R5 (continued): TERMINALIZATION DOES NOT ITSELF INVOKE THE MODEL.
+		// The host resumes the runtime through the incumbent event-driven path;
+		// it must not manufacture an inference to announce the fact, and the
+		// fact must not be missed either (turn 2 below delivers it).
+		expect(
+			model.requests.length - invocationsAtWaitStart,
+			"terminalization adds no model invocation of its own",
+		).toBe(0)
 
 		// The host KNOWS both jobs completed: it still owns both obligations.
 		expect(coordinator.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(2)
@@ -600,6 +628,10 @@ describe("ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 / HOJO01 — principal H1 wi
 			).test(delivered),
 			unsettledAfterFollowUp: coordinator.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID),
 			immediateWakes,
+			// R5: MODEL invocations observed during the waiting window, and the
+			// total invocation count across the whole connected journey.
+			waitingModelInvocations,
+			modelInvocationsAtWaitStart: invocationsAtWaitStart,
 			modelRequestCount: model.requests.length,
 			requestedToolNames: model.requestedToolNames,
 		}

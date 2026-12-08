@@ -111,7 +111,7 @@ describe("HOJO01-Q2 — notification semantics", () => {
 			taskId: TASK,
 			availableObservationMechanisms: ["command_status"],
 			availableCompletionMechanisms: ["submit_and_exit"],
-			deliveredTerminalFacts: coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK),
+			deliveredTerminalFacts: coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK),
 		})
 
 		// It IS the incumbent continuation...

@@ -118,7 +118,7 @@ describe("HOJO01-Q3 — conservation", () => {
 		// The overflow job keeps its OBLIGATION and its terminal classification,
 		// but cannot displace another obligation's retained output.
 		observe(coordinator, "job_q3_overflow", 4, SESSION, TASK, "Q3_OVERFLOW_OUT")
-		const claimed = coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK)
+		const claimed = coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)
 		const overflow = claimed.find((fact) => fact.jobId === "job_q3_overflow")
 		expect(overflow).toBeDefined()
 		expect(overflow?.exitCode).toBe(4)
@@ -134,13 +134,16 @@ describe("HOJO01-Q3 — conservation", () => {
 		observe(coordinator, jobId, 0, SESSION, TASK, "Q3_DUP_OUT")
 		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
 
-		const first = coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK)
-		expect(first).toHaveLength(1)
-		// Duplicate claim is a no-op.
-		expect(coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK)).toHaveLength(0)
+		// The pending read is NON-DESTRUCTIVE and idempotent: before an
+		// acknowledgement it returns the same fact every time, so a request that
+		// is abandoned cannot suppress it.
+		expect(coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)).toHaveLength(1)
+		expect(coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)).toHaveLength(1)
 
 		coordinator.settleDeliveredNonNotifyObservations({ sessionId: SESSION, taskId: TASK, jobIds: [jobId] })
 		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
+		// After the acknowledgement nothing remains pending.
+		expect(coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)).toHaveLength(0)
 		// Duplicate settlement is a no-op and never double-releases.
 		coordinator.settleDeliveredNonNotifyObservations({ sessionId: SESSION, taskId: TASK, jobIds: [jobId] })
 		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
@@ -182,7 +185,7 @@ describe("HOJO01-Q3 — conservation", () => {
 		observe(coordinator, "job_q3_theirs", 1, FOREIGN_SESSION, FOREIGN_TASK, "Q3_THEIRS_OUT")
 
 		// The owner's claim sees ONLY its own fact.
-		const mine = coordinator.claimPendingNonNotifyDeliveriesForOwner(SESSION, TASK)
+		const mine = coordinator.pendingNonNotifyDeliveriesForOwner(SESSION, TASK)
 		expect(mine.map((f) => f.jobId)).toStrictEqual(["job_q3_mine"])
 
 		// A foreign settlement cannot drain the owner's obligation.
@@ -227,6 +230,19 @@ describe("HOJO01-Q3 — conservation", () => {
 				sessionId: SESSION,
 				taskId: TASK,
 				permitId: reservation.permitId,
+			})
+			// The job is genuinely TERMINAL: settlement of a job with no recorded
+			// terminal fact is refused (a running job must never be settled to
+			// simulate capacity release), so the witness records the real
+			// terminal classification before settling.
+			coordinator.recordTerminalReceipt({
+				jobId,
+				sessionId: SESSION,
+				taskId: TASK,
+				terminalState: "exited",
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
 			})
 			firstJobId ??= jobId
 		}
