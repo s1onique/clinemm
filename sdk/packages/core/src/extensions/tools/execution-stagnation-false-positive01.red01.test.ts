@@ -1,74 +1,50 @@
 /**
- * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — RED W1.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — CORRECTION-01 / W1.
  *
- * THE LIVE INCIDENT
- * -----------------
- * `manual-incident-mxe3vo23-1-b7hs6a`, run `run_aoNKbXCR`, iteration 20.
+ * THE PRODUCTION BATCH CLASSIFICATION, AT THE REAL HOST CLASSIFIER.
  *
- * The captured model-behaviour trace shows:
+ * WHAT THE PREDECESSOR ESTABLISHED
+ * --------------------------------
+ * The production `run_commands` result is a BATCH (`ToolOperationResult[]`,
+ * one entry per command). Reading the envelope's polarity as a single
+ * aggregate let ONE failed command turn a batch that ALSO contained a
+ * successful command into a TOTAL failure, so a round in which a command
+ * genuinely ran and produced its result was charged to the stagnation streak
+ * as if nothing had run.
  *
- *   - seq163-166  a source EDIT was applied and its WRITE VERIFICATION
- *                 reported `readbackMatched: true` — VERIFIED PROGRESS;
- *   - seq175-178  a further edit was REJECTED (`invalid_patch`) — a
- *                 failed attempt, which is real evidence but not progress;
- *   - seq187-190  a further edit was applied and VERIFIED — VERIFIED PROGRESS;
- *   - seq198-200  a COMMAND ran and reported `outcome: "success"`,
- *                 `executionInvoked: true`;
- *   - seq207-209  a further COMMAND ran and reported `outcome: "success"`,
- *                 `executionInvoked: true`;
- *   - seq210       the run ABORTED with
- *                 `stopAuthority: "terminal_authority"` and
- *                 `stopReason: "execution_stagnation_recovery_exhausted"`.
+ * THE DEFECT THIS FILE CORRECTS
+ * -----------------------------
+ * That repair was witnessed with an INVALID POSITIVE FIXTURE. The "successful
+ * execution" of the incident-shaped batch was `node --version` — a VERSION
+ * QUERY. A version query reports which toolchain is installed: it builds
+ * nothing, tests nothing and produces no deliverable. It is INSPECTION, so
+ * eleven repetitions of [failed test + version query] are NOT progress, and
+ * asserting them as `executed` is stagnation EVASION — the containment
+ * authority could never fire on a trajectory that only inspected.
  *
- * A run that was demonstrably PRODUCING was terminated with the reason that
- * means "the runtime tried to recover from a stall, spent its recovery
- * allowance, and the trajectory never improved".
- *
- * THE DISCRIMINATOR
- * -----------------
- * The production `run_commands` tool returns a BATCH envelope:
- * `ToolOperationResult[]`, one entry per command, each carrying
- * `success: boolean` (`sdk/packages/core/src/extensions/tools/types.ts`).
- *
- * The PRODUCTION host classifier reads the batch's POLARITY
- * (`readObservationPolarity` in `execution-progress-classifier.ts`):
- *
- *   - `observationCarriesNegativeSignal` walks the array and returns TRUE if
- *     ANY entry carries a negative signal — so ONE failed command makes the
- *     WHOLE BATCH "unsuccessful";
- *   - `observationCarriesPositiveSignal` requires EVERY entry to carry a
- *     positive signal.
- *
- * The classifier therefore reports the batch as `"failed"`, the runtime
- * records `failedExecutions`, `classifyExecutionRound()` answers `"failed"`,
- * and `"failed"` is deliberately NOT progress-shaped: it does not reset the
- * streak and it is not one of `{edited, executed, awaiting}` in
- * `decideExecutionStagnationTermination`.
- *
- * THAT is the false positive: a batch containing BOTH a failed command AND a
- * successfully executed command is reported as a total failure, so a round
- * that DID produce a successful execution is charged to the streak as if
- * nothing ran.
- *
- * WHAT THIS FILE PROVES
- * ---------------------
- * It drives the REAL production classifier — the module the production
- * session factory installs at
- * `apps/vscode/src/sdk/cline-session-factory.ts` (`classifyToolCall:
- * createHostExecutionProgressClassifier()`) — and asserts the verdict for
- * the INCIDENT-SHAPED batch envelope.
- *
- * It is a RED: it FAILS against the current production behaviour, which is
- * exactly the receipt of the observed defect.
+ * WHAT THIS FILE PROVES (through the REAL production hook)
+ * -------------------------------------------------------
+ *   W1-C1  failed test + an INDEPENDENTLY SUCCESSFUL PRODUCTIVE execution
+ *          → `executed` (a separately established execution is conserved);
+ *   W1-C2  failed test + a SUCCESSFUL VERSION QUERY → `inspected`
+ *          (non-progress: the containment invariant);
+ *   W1-C3  failed test + a SUCCESSFUL EXECUTABLE-LOCATION QUERY, including
+ *          COMPOUND commands with a directory change → `inspected`;
+ *   W1-C4  a batch in which EVERY command failed → `failed`;
+ *   W1-C5  a READ-ONLY discovery that succeeded → `inspected`;
+ *   W1-C6  a MIXED batch (an explicit failure next to an entry with NO
+ *          outcome) → `failed`, and an EMPTY batch carries no evidence at
+ *          all: absence of failure is never promoted into positive
+ *          execution evidence.
  *
  * EVIDENCE CLASS
  * --------------
- *   REAL_PRODUCTION_SEAM: `createHostExecutionProgressClassifier` is the
- *     real production module and the real production hook.
+ *   REAL_PRODUCTION_SEAM: `createHostExecutionProgressClassifier` — the
+ *     module `apps/vscode/src/sdk/cline-session-factory.ts` installs at
+ *     `classifyToolCall`.
  *   SYNTHETIC: the batch envelopes, which are the PRODUCTION
- *     `ToolOperationResult[]` shape.
- *   The command strings are CLASSIFICATION INPUTS ONLY and are NEVER
- *     executed by this file.
+ *     `ToolOperationResult[]` shape. The command strings are CLASSIFICATION
+ *     INPUTS ONLY and are NEVER executed by this file.
  */
 
 import type { ExecutionRoundProductivity } from "@cline/shared";
@@ -82,28 +58,55 @@ type Verdict = ExecutionRoundProductivity | undefined;
  * The PRODUCTION `run_commands` batch envelope.
  *
  * `ToolOperationResult` is `{query, result, error?, success, duration?}`, and
- * the production tool returns ONE entry per command.
+ * the production tool returns ONE entry per command. `success` is optional
+ * HERE only so that an entry whose outcome was never reported can be
+ * expressed: the production contract sets it, and the MISSING case is one of
+ * the shapes this file must not promote into progress.
  */
 interface BatchEntry {
 	query: string;
 	result: unknown;
 	error?: string;
-	success: boolean;
+	success?: boolean;
 }
 
-/** The INCIDENT-SHAPED command batch. */
-const INCIDENT_BATCH: readonly BatchEntry[] = [
+/**
+ * THE VALID POSITIVE FIXTURE: a failed test invocation NEXT TO a command that
+ * genuinely executed and produced its result.
+ *
+ * `bun run build` builds the deliverable. It is a real EXECUTION — not a
+ * version query, not an executable-location query, not a read.
+ */
+const PRODUCTIVE_EXECUTION_BATCH: readonly BatchEntry[] = [
 	{
 		// The TEST invocation whose executable cannot be resolved.
-		query: "bun run test:unit",
+		query: "cd /repo && bun run test:unit",
 		result: "",
 		error: "Command failed: bun: command not found",
 		success: false,
 	},
 	{
-		// The TOOLCHAIN DISCOVERY that DID run successfully.
-		query: "command -v node && node --version",
-		result: "/usr/local/bin/node\nv22.11.0\n",
+		// The INDEPENDENTLY SUCCESSFUL productive execution.
+		query: "cd /repo && bun run build",
+		result: "Bundled 512 modules\n",
+		success: true,
+	},
+];
+
+/**
+ * THE P0 FIXTURE: the failed test invocation next to a SUCCESSFUL VERSION
+ * QUERY. This is the batch the predecessor asserted was `executed`.
+ */
+const VERSION_QUERY_BATCH: readonly BatchEntry[] = [
+	{
+		query: "cd /repo && bun run test:unit",
+		result: "",
+		error: "Command failed: bun: command not found",
+		success: false,
+	},
+	{
+		query: "cd /repo && node --version",
+		result: "v22.11.0\n",
 		success: true,
 	},
 ];
@@ -120,35 +123,68 @@ function classifyBatch(
 	);
 }
 
-describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
-	it("W1-R1: an incident-shaped batch that CONTAINS a successful execution is NOT reported as a total failure", () => {
-		// THE RED.
+describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / CORRECTION-01 / W1", () => {
+	it("W1-C1: failed test + an INDEPENDENTLY SUCCESSFUL PRODUCTIVE execution is progress", () => {
+		// THE CONSERVATION OF THE PREDECESSOR'S REPAIR.
 		//
-		// The batch contains ONE failed command and ONE SUCCESSFUL command.
-		// The successful command RAN and produced its evidence, so the
-		// batch is NOT a total failure and the round is not a
-		// progress-free round.
-		//
-		// Against the current production behaviour the classifier reports
-		// `"failed"` — the batch's successful execution is DISCARDED, the
-		// runtime charges the round to the stagnation streak as if nothing
-		// ran, and the terminal authority eventually terminates the run
-		// with `execution_stagnation_recovery_exhausted` — the exact
-		// false positive the live incident recorded.
-		const verdict = classifyBatch(INCIDENT_BATCH, [
-			"bun run test:unit",
-			"command -v node && node --version",
+		// A command in this batch genuinely BUILT the deliverable. A sibling
+		// failure does not un-erase an execution that ran and produced its
+		// result, so the round is `executed`.
+		const verdict = classifyBatch(PRODUCTIVE_EXECUTION_BATCH, [
+			"cd /repo && bun run test:unit",
+			"cd /repo && bun run build",
 		]);
 
-		expect(verdict).not.toBe("failed");
+		expect(verdict).toBe("executed");
 	});
 
-	it("W1-R2: a batch in which EVERY command failed is still reported as a failure", () => {
-		// THE CONSERVATION CONTROL.
+	it("W1-C2: failed test + a SUCCESSFUL VERSION QUERY is NOT progress", () => {
+		// THE P0 CORRECTION.
 		//
-		// The repair must NOT turn a genuinely failed batch into
-		// progress: "Failed command execution must not be interpreted as
-		// verified engineering success."
+		// `node --version` reports the installed runtime's version. It is an
+		// INSPECTION: nothing was built, tested or produced. The failed test
+		// must not be laundered into `executed` by a version query, and the
+		// version query must not be laundered into a productive execution.
+		const verdict = classifyBatch(VERSION_QUERY_BATCH, [
+			"cd /repo && bun run test:unit",
+			"cd /repo && node --version",
+		]);
+
+		expect(verdict).not.toBe("executed");
+		expect(verdict).toBe("inspected");
+	});
+
+	it("W1-C3: failed test + a SUCCESSFUL EXECUTABLE-LOCATION or VERSION query is NOT progress, including compound commands with directory changes", () => {
+		// `command -v` is the POSIX executable-location query — the shell
+		// spelling of `which`. It resolves a PATH and reads nothing else, so
+		// it is an inspection even though `command` is otherwise a
+		// transparent wrapper.
+		for (const query of [
+			"cd /repo && command -v node",
+			"cd /repo && which node",
+			"cd /repo && node --version",
+			"cd /repo && node -V",
+			"cd /repo && git --version",
+		]) {
+			const verdict = classifyBatch(
+				[
+					{
+						query: "cd /repo && bun run test:unit",
+						result: "",
+						error: "Command failed: bun: command not found",
+						success: false,
+					},
+					{ query, result: "/usr/local/bin/node\nv22.11.0\n", success: true },
+				],
+				["cd /repo && bun run test:unit", query],
+			);
+			expect(verdict, query).toBe("inspected");
+		}
+	});
+
+	it("W1-C4: a batch in which EVERY command failed is still a failure", () => {
+		// CONSERVATION CONTROL: a failed command is never laundered into
+		// verified engineering success.
 		const verdict = classifyBatch(
 			[
 				{
@@ -164,28 +200,44 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
 		expect(verdict).toBe("failed");
 	});
 
-	it("W1-R3: a READ-ONLY discovery that succeeded is still NOT progress", () => {
-		// THE SECOND CONSERVATION CONTROL.
-		//
-		// "Read-only discovery must not automatically count as progress
-		// merely because it succeeded." A successful inspection is
-		// `"inspected"`, never `"executed"`.
-		//
-		// `which` is one of the classifier's established INSPECTION
-		// programs (`INSPECTION_PROGRAMS`), so this control exercises the
-		// RULE rather than the vocabulary: a read-only discovery that
-		// succeeded is reported as an inspection, not as progress.
+	it("W1-C5: a READ-ONLY discovery that succeeded is NOT progress", () => {
+		// CONSERVATION CONTROL: a successful inspection is `inspected`,
+		// never `executed`.
 		const verdict = classifyBatch(
-			[
-				{
-					query: "which node",
-					result: "/usr/local/bin/node\n",
-					success: true,
-				},
-			],
+			[{ query: "which node", result: "/usr/local/bin/node\n", success: true }],
 			["which node"],
 		);
 
 		expect(verdict).toBe("inspected");
+	});
+
+	it("W1-C6: a MIXED failure + UNKNOWN outcome does not fabricate progress", () => {
+		// The second entry never reported an outcome: neither `success`, nor
+		// an `exitCode`, nor a terminal state. "No entry failed" is NOT "an
+		// entry succeeded", so the batch is a failure — not progress.
+		const verdict = classifyBatch(
+			[
+				{
+					query: "bun run test:unit",
+					result: "",
+					error: "Command failed: bun: command not found",
+					success: false,
+				},
+				{ query: "bun run build", result: "" },
+			],
+			["bun run test:unit", "bun run build"],
+		);
+
+		expect(verdict).not.toBe("executed");
+		expect(verdict).toBe("failed");
+	});
+
+	it("W1-C6b: an EMPTY batch carries no execution evidence at all", () => {
+		// `every`/`some` over no entries is vacuously true, so the empty
+		// envelope is rejected explicitly rather than read as progress.
+		const verdict = classifyBatch([], ["bun run build"]);
+
+		expect(verdict).not.toBe("executed");
+		expect(verdict).toBe("failed");
 	});
 });

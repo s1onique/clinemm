@@ -207,7 +207,7 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W2", () => {
 		const model = new ScriptedModel([
 			...Array.from({ length: 11 }, (_unused, index) =>
 				toolCallStep(`t${index}`, "run_commands", {
-					commands: ["bun run test:unit", "node --version"],
+					commands: ["bun run test:unit", "bun run build"],
 				}),
 			),
 			() => finishStep(),
@@ -223,7 +223,7 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W2", () => {
 							success: false,
 							error: "Command failed: bun: command not found",
 						},
-						{ query: "node --version", success: true },
+						{ query: "bun run build", success: true },
 					]),
 				),
 			],
@@ -317,6 +317,70 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W2", () => {
 		console.log("OBS:", JSON.stringify(observations));
 
 		// GENUINE repeated stagnation still terminates.
+		expect(terminations).toContain("execution_stagnation_recovery_exhausted");
+		expect(result.status).toBe("aborted");
+	});
+	it("W2-R3: a MIXED batch whose other entry reports NO outcome does not fabricate progress", async () => {
+		const calls = { count: 0 };
+		const terminations: string[] = [];
+		const observations: string[] = [];
+
+		// THE ABSENCE-OF-FAILURE CONTROL (the structural fallback reading).
+		//
+		// The batch pairs an EXPLICIT failure with an entry that never
+		// reported an outcome at all — no `success`, no `exitCode`. "Not
+		// every entry failed" is NOT "an entry succeeded": reading the
+		// absence of a failure as a success manufactured positive execution
+		// evidence out of nothing, and the stagnation authority could never
+		// fire.
+		const model = new ScriptedModel([
+			...Array.from({ length: 11 }, (_unused, index) =>
+				toolCallStep(`t${index}`, "run_commands", {
+					commands: ["bun run test:unit", "bun run build"],
+				}),
+			),
+			() => finishStep(),
+		]);
+
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(calls, () => [
+					{
+						query: "bun run test:unit",
+						result: "",
+						error: "Command failed: bun: command not found",
+						success: false,
+					},
+					// NO outcome field: the entry did not establish anything.
+					{ query: "bun run build", result: "" },
+				]),
+			],
+			executionStagnationPolicy: {
+				unproductiveRoundThreshold: 5,
+				maxRecoveryInstructions: 2,
+				enabled: true,
+				terminalAuthority: (observation) => {
+					observations.push(
+						`${observation.roundProductivity}/streak=${observation.unproductiveRounds}/inj=${observation.recoveryInstructionsInjected}/reach=${observation.authorizedInterventionReachable}`,
+					);
+					const decision = productionTerminalAuthority(observation);
+					if (decision) {
+						terminations.push(decision.reason);
+					}
+					return decision;
+				},
+			},
+		});
+
+		const result = await runtime.run("Fix the failing test.");
+
+		// CARDINALITY BEFORE `every`/`some`: `every` over no observations is
+		// vacuously true, so the collected set is pinned first.
+		expect(observations.length).toBeGreaterThan(0);
+		expect(
+			observations.some((observation) => observation.startsWith("executed/")),
+		).toBe(false);
 		expect(terminations).toContain("execution_stagnation_recovery_exhausted");
 		expect(result.status).toBe("aborted");
 	});

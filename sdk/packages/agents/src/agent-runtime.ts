@@ -3422,11 +3422,25 @@ export class AgentRuntime {
 			return false;
 		}
 		if (Array.isArray(output)) {
-			// The production BATCH envelope: per-entry outcomes. The batch
-			// failed only when NO entry succeeded.
-			return (
-				output.length > 0 &&
-				output.every((entry) => this.outputReportsFailureShape(entry))
+			// The production BATCH envelope: per-entry outcomes.
+			//
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 —
+			// CORRECTION-01: an entry that reports NO outcome is NOT a
+			// success. "No entry failed" and "an entry succeeded" are
+			// DIFFERENT readings, and reading the first as the second
+			// manufactured positive execution evidence out of a batch whose
+			// other entries never established an outcome at all.
+			//
+			// The batch therefore reports a failed execution unless at
+			// least one entry carries EXPLICIT success. An EMPTY batch
+			// carries no evidence and is a failed execution for the same
+			// reason — `every` over no entries is vacuously true, which is
+			// exactly how the empty envelope became progress.
+			if (output.length === 0) {
+				return true;
+			}
+			return !output.some((entry) =>
+				this.outputReportsExplicitSuccessShape(entry),
 			);
 		}
 		const record = output as Record<string, unknown>;
@@ -3438,6 +3452,51 @@ export class AgentRuntime {
 			return true;
 		}
 		if (typeof record.exitCode === "number" && record.exitCode !== 0) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — CORRECTION-01.
+	 *
+	 * Whether a structured result carries an EXPLICITLY SUCCESSFUL
+	 * execution.
+	 *
+	 * The positive evidence is the production operation result's own
+	 * `success: true` flag and an observed ZERO `exitCode`. The `ok` flag is
+	 * NOT positive evidence: it reports that the OBSERVATION was taken, not
+	 * that the COMMAND ran and succeeded.
+	 *
+	 * This is the counterpart `outputReportsFailureShape` needs in order to
+	 * read a BATCH honestly. "No entry failed" is not success: a batch whose
+	 * remaining entries never established an outcome at all would otherwise
+	 * be promoted into positive execution evidence purely by the ABSENCE of
+	 * a failure. Only an explicit success may do that.
+	 */
+	private outputReportsExplicitSuccessShape(output: unknown): boolean {
+		if (typeof output === "string") {
+			try {
+				return this.outputReportsExplicitSuccessShape(JSON.parse(output));
+			} catch {
+				return false;
+			}
+		}
+		if (!output || typeof output !== "object") {
+			return false;
+		}
+		if (Array.isArray(output)) {
+			// A nested envelope establishes success only when some entry
+			// explicitly does. An empty one establishes nothing.
+			return output.some((entry) =>
+				this.outputReportsExplicitSuccessShape(entry),
+			);
+		}
+		const record = output as Record<string, unknown>;
+		if (record.success === true) {
+			return true;
+		}
+		if (typeof record.exitCode === "number" && record.exitCode === 0) {
 			return true;
 		}
 		return false;

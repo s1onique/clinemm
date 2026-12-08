@@ -110,6 +110,7 @@ const INSPECTION_PROGRAMS: ReadonlySet<string> = new Set([
 	"tree",
 	"type",
 	"wc",
+	"whereis",
 	"which",
 	"whoami",
 ]);
@@ -216,6 +217,80 @@ const GIT_MUTATING_TAG_SUBCOMMANDS: ReadonlySet<string> = new Set(["tag"]);
  * `-s` creates a signed tag, `-v` verifies one.
  */
 const GIT_TAG_LISTING_FLAGS: ReadonlySet<string> = new Set(["-l", "--list"]);
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — CORRECTION-01.
+ *
+ * THE VERSION-QUERY FLAGS.
+ *
+ * A version query REPORTS what toolchain is installed. It builds nothing,
+ * tests nothing, and produces no deliverable, so it is an INSPECTION
+ * whatever program carries it: `node --version`, `python3 --version`,
+ * `git --version`, `java -version`, `ssh -V`.
+ *
+ * WHY THIS IS A CLOSED FLAG SET AND NOT A PROGRAM LIST
+ * ---------------------------------------------------
+ * The set of programs whose version can be asked for is open-ended (every
+ * toolchain, every runtime, every database client), so enumerating them
+ * would be unmaintainable and would silently regress for the next tool.
+ * The VERSION FLAG is the closed, bounded vocabulary: the shape is
+ * unambiguous and the program name does not change its semantics.
+ *
+ * `-v` is DELIBERATELY ABSENT. For many programs `-v` means VERBOSE
+ * (`curl -v`, `tar -v`) or INVERT-MATCH (`grep -v`), so accepting it would
+ * turn real execution into a claimed inspection. Only the unambiguous
+ * long form, the JVM single-dash form and the upper-case `-V` form are
+ * recognised.
+ *
+ * A version query that WRITES A FILE (`node --version > v.txt`) is a
+ * mutation and stays an execution: the command guard decides that, not
+ * this flag set.
+ */
+const VERSION_QUERY_FLAGS: ReadonlySet<string> = new Set([
+	"--version",
+	"-version",
+	"-V",
+]);
+
+/**
+ * Whether an invocation is a VERSION QUERY of the program it runs.
+ *
+ * The flag must be the FIRST argument: `node --version` asks node for its
+ * version, while `npm run build -- --version` passes the flag THROUGH to a
+ * different program and says nothing about what was executed.
+ */
+function isVersionQueryInvocation(program: string, args: string[]): boolean {
+	if (program.length === 0) {
+		return false;
+	}
+	const flag = args[0];
+	if (flag === undefined) {
+		return false;
+	}
+	return VERSION_QUERY_FLAGS.has(flag);
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — CORRECTION-01.
+ *
+ * THE EXECUTABLE-LOCATION QUERY.
+ *
+ * `command -v node` and `command -V node` ask the SHELL where a program is.
+ * They are the POSIX spelling of `which`: they resolve a path and read
+ * nothing else. `command` is otherwise a TRANSPARENT WRAPPER
+ * (`command git log` is the `git log` invocation), so the two flag forms
+ * must be recognised BEFORE the wrapper is unwrapped — otherwise `-v` is
+ * read as the program name and the query is reported as an unknown
+ * execution.
+ */
+function isExecutableLocationQuery(tokens: string[]): boolean {
+	const program = tokens[0]?.split("/").pop()?.toLowerCase();
+	if (program !== "command") {
+		return false;
+	}
+	const flag = tokens[1];
+	return flag === "-v" || flag === "-V";
+}
 
 /**
  * Whether a `git tag` invocation is a pure LISTING.
@@ -761,6 +836,14 @@ function classifySegment(segment: string): SegmentClassification {
 	if (effective.length === 0) {
 		return "inspection";
 	}
+	// (1b) EXECUTABLE-LOCATION QUERY — `command -v <program>`.
+	//
+	// Recognised BEFORE the wrapper unwrap, because `command` is a
+	// transparent wrapper and `-v` would otherwise be read as the program
+	// name. A location query resolves a path and reads nothing else.
+	if (isExecutableLocationQuery(effective)) {
+		return segmentWritesAFile(segment) ? "execution" : "inspection";
+	}
 	// (2) TRANSPORT.
 	const ssh = readSshInvocation(effective);
 	if (ssh !== undefined) {
@@ -775,6 +858,16 @@ function classifySegment(segment: string): SegmentClassification {
 	const { program, args } = unwrap(effective);
 	if (program.length === 0) {
 		return "unknown";
+	}
+	// (2b) VERSION QUERY — `<program> --version`, `<program> -V`.
+	//
+	// The flag set is closed and bounded, so this is a data-shape read of
+	// the invocation, not a guess about the program. A version query is
+	// INSPECTION for EVERY program, including the ones this module does not
+	// know: `node --version`, `go --version`, `java -version`,
+	// `git --version`. A version query that writes a file is a mutation.
+	if (isVersionQueryInvocation(program, args)) {
+		return segmentWritesAFile(segment) ? "execution" : "inspection";
 	}
 	// (3) MUTATION.
 	if (program === "git") {
