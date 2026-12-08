@@ -656,6 +656,8 @@ export type {
 	ModelBehaviorTraceRecorderOptions,
 	ModelBehaviorTraceRequestOutcome,
 	ModelBehaviorTraceSink,
+	ModelBehaviorTraceStopAuthority,
+	ModelBehaviorTraceStopReason,
 	ModelBehaviorTraceTerminalPath,
 	ModelBehaviorTraceToolCategory,
 	ModelBehaviorTraceTruncation,

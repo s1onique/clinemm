@@ -767,6 +767,65 @@ export type ModelBehaviorTraceAbortOrigin =
 	| "unknown";
 
 /**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01.
+ *
+ * WHICH production seam REQUESTED a runtime-controlled stop.
+ *
+ * `runtime_controlled_stop` is a SINGLE origin produced by SEVERAL distinct
+ * authorities: the completion gate, the terminal (execution-stagnation)
+ * authority, the bounded-recovery latch, the observation-capacity latch and
+ * the four runtime hook seams all terminate the run through the SAME
+ * `applyStopControl` sink. The origin alone therefore cannot say which
+ * authority decided the stop — which is exactly why an incident that reports
+ * only the origin cannot be diagnosed.
+ *
+ * The authority is declared by the seam that requests the stop, for the same
+ * reason the ORIGIN is: that seam is the only party that knows which
+ * production path initiated the termination. It is NEVER inferred afterwards
+ * from the terminal status.
+ *
+ * The set is restricted to authorities the runtime can observe at a REAL
+ * production seam. A classification the runtime cannot determine reliably is
+ * not defined, because a fabricated authority is worse than an absent one.
+ */
+export type ModelBehaviorTraceStopAuthority =
+	/** The completion gate rejected the completion (hold / dead-end). */
+	| "completion_gate"
+	/** The terminal authority (execution stagnation) decided to terminate. */
+	| "terminal_authority"
+	/** The bounded (second-stage) recovery latch exhausted the allowance. */
+	| "bounded_recovery_latch"
+	/** The observation-capacity authority refused to continue. */
+	| "observation_capacity"
+	/** A runtime hook requested the stop (beforeRun / beforeModel / ...). */
+	| "runtime_hook"
+	/** The stop was requested at a seam with no further classification. */
+	| "unclassified";
+
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01.
+ *
+ * The TYPED reason a runtime-controlled stop occurred.
+ *
+ * This is a CLOSED vocabulary, not a free-form message. A free-form reason
+ * would be exactly as unexportable as the existing `abortReason` (which the
+ * incident-export boundary deliberately drops), so a typed reason is what
+ * makes the stop diagnosable from an exported incident.
+ *
+ * `unclassified` is a FIRST-CLASS member: an unrecognized stop stays
+ * explicitly unknown and is never back-filled with a guess.
+ */
+export type ModelBehaviorTraceStopReason =
+	| "execution_stagnation_recovery_exhausted"
+	| "bounded_recovery_exhausted"
+	| "observation_capacity_exhausted"
+	| "completion_hold_dead_end"
+	| "twl_control_plane_bound_exhausted"
+	| "twl_work_plane_admission_denied"
+	| "operator_cancellation"
+	| "unclassified";
+
+/**
  * ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01.
  *
  * WHICH production path produced the SDK run-terminal result.

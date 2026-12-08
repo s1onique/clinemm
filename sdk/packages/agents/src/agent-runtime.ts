@@ -1059,6 +1059,106 @@ export type AgentRuntimeAbortOrigin =
 	/** The origin could not be determined. */
 	| "unknown";
 
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1).
+ *
+ * WHICH production authority requested a runtime-controlled stop.
+ *
+ * `runtime_controlled_stop` is ONE origin produced by SEVERAL authorities,
+ * and every one of them terminates through the SAME `applyStopControl`
+ * sink. The origin alone therefore cannot say which authority decided the
+ * stop. The authority is declared BY the seam that requests the stop —
+ * the only party that knows which production path initiated it — and is
+ * NEVER inferred afterwards from the terminal status.
+ */
+export type AgentRuntimeStopAuthority =
+	| "completion_gate"
+	| "terminal_authority"
+	| "bounded_recovery_latch"
+	| "observation_capacity"
+	| "runtime_hook"
+	| "unclassified";
+
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1).
+ *
+ * The TYPED reason a runtime-controlled stop occurred.
+ *
+ * A CLOSED vocabulary, not a free-form message: the free-form `abortReason`
+ * is deliberately DROPPED by the incident-export boundary, so only a typed
+ * reason survives an exported incident and makes the stop diagnosable.
+ *
+ * `unclassified` is a FIRST-CLASS member — an unrecognized stop stays
+ * explicitly unknown and is never back-filled with a guess.
+ */
+export type AgentRuntimeStopReason =
+	| "execution_stagnation_recovery_exhausted"
+	| "bounded_recovery_exhausted"
+	| "observation_capacity_exhausted"
+	| "completion_hold_dead_end"
+	| "twl_control_plane_bound_exhausted"
+	| "twl_work_plane_admission_denied"
+	| "operator_cancellation"
+	| "unclassified";
+
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1).
+ *
+ * Map a controlled stop's free-form reason onto the TYPED reason vocabulary.
+ *
+ * The mapping is a RECOGNITION of a KNOWN, PRODUCTION-OWNED reason token —
+ * the reason strings the runtime's own authorities and the host's ledger
+ * authorities produce. It is NOT a parse of prose and NOT a guess: a reason
+ * that matches no known token stays `unclassified`, which is an explicit
+ * statement that the cause is NOT known rather than an absent fact.
+ */
+export function classifyRuntimeStopReason(
+	reason: unknown,
+): AgentRuntimeStopReason {
+	if (typeof reason !== "string") {
+		return "unclassified";
+	}
+	const normalized = reason.trim();
+	if (normalized.length === 0) {
+		return "unclassified";
+	}
+	if (
+		normalized === "execution_stagnation_recovery_exhausted" ||
+		normalized.includes("execution_stagnation_recovery_exhausted")
+	) {
+		return "execution_stagnation_recovery_exhausted";
+	}
+	if (
+		normalized === "bounded_recovery_exhausted" ||
+		normalized.includes("bounded_recovery_exhausted")
+	) {
+		return "bounded_recovery_exhausted";
+	}
+	if (
+		normalized === "observation_capacity_exhausted" ||
+		normalized.includes("observation_capacity_exhausted")
+	) {
+		return "observation_capacity_exhausted";
+	}
+	if (
+		normalized.includes("twl_control_plane_bound_exhausted") ||
+		normalized.includes("no_item_owns_the_execution_quantum") ||
+		normalized.includes("no_admissible_successor")
+	) {
+		return "twl_control_plane_bound_exhausted";
+	}
+	if (
+		normalized.includes("twl_work_plane_admission_denied") ||
+		normalized.includes("work_plane_admission_denied")
+	) {
+		return "twl_work_plane_admission_denied";
+	}
+	if (normalized.includes("twl_completion_hold_dead_end")) {
+		return "completion_hold_dead_end";
+	}
+	return "unclassified";
+}
+
 function createMessage(
 	role: AgentMessage["role"],
 	content: AgentMessagePart[],
@@ -2114,7 +2214,22 @@ export class AgentRuntime {
 		// the retained evidence says who asked for the termination and not
 		// merely that the run ended abnormally. The event is fire-and-forget
 		// and failure-isolated: it cannot influence the abort.
-		this.observeRunAbortRequested(origin ?? "unknown", abortError);
+		//
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1): an
+		// operator cancellation through this PUBLIC API keeps its own
+		// authority and reason, so it stays distinguishable from a
+		// runtime-initiated controlled stop. A caller-declared origin
+		// (`explicit_abort_request`) is the operator's authority; the reason
+		// is the TYPED one when the caller's reason is a known token and
+		// `unclassified` otherwise — never a guess.
+		this.observeRunAbortRequested(
+			origin ?? "unknown",
+			abortError,
+			origin === "explicit_abort_request" ? "runtime_hook" : undefined,
+			origin === "explicit_abort_request"
+				? classifyRuntimeStopReason(abortError.message)
+				: undefined,
+		);
 		this.abortController.abort(abortError);
 	}
 
@@ -2749,7 +2864,10 @@ export class AgentRuntime {
 		// The TERMINATION is raised OUTSIDE the try/catch so the controlled stop
 		// is not swallowed and reclassified as a hold.
 		if (termination) {
-			this.applyStopControl({ stop: true, reason: termination.reason });
+			this.applyStopControl(
+				{ stop: true, reason: termination.reason },
+				"completion_gate",
+			);
 		}
 		if (!hold) return undefined;
 		const trimmed = hold.trim();
@@ -2847,7 +2965,10 @@ export class AgentRuntime {
 		}
 		// The TERMINATION is raised OUTSIDE the try/catch so the controlled
 		// stop is not swallowed and reclassified as a hold.
-		this.applyStopControl({ stop: true, reason: termination.reason });
+		this.applyStopControl(
+			{ stop: true, reason: termination.reason },
+			"terminal_authority",
+		);
 	}
 
 	/**
@@ -5585,7 +5706,7 @@ export class AgentRuntime {
 			const result = await hook({
 				snapshot: this.snapshot(),
 			});
-			this.applyStopControl(result);
+			this.applyStopControl(result, "runtime_hook");
 			// Collected here, injected after the run's input messages are
 			// pushed, so the block lands in the same turn as the user prompt.
 			if (result?.appendContext?.trim()) {
@@ -6924,7 +7045,7 @@ export class AgentRuntime {
 				request,
 			})) as AgentBeforeModelResult | undefined;
 			this.throwIfAborted();
-			this.applyStopControl(result);
+			this.applyStopControl(result, "runtime_hook");
 			if (result?.messages) {
 				request = { ...request, messages: cloneMessages(result.messages) };
 			}
@@ -7736,7 +7857,7 @@ export class AgentRuntime {
 				finishReason,
 				...(requestId ? { requestId } : {}),
 			})) as AgentStopControl | undefined;
-			this.applyStopControl(control);
+			this.applyStopControl(control, "runtime_hook");
 		}
 
 		// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: report the model request FINISH
@@ -7841,6 +7962,8 @@ export class AgentRuntime {
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
 				"bounded_recovery_exhausted",
+				"bounded_recovery_latch",
+				"bounded_recovery_exhausted",
 			);
 			throw new ControlledStopError("bounded_recovery_exhausted");
 		}
@@ -7858,6 +7981,8 @@ export class AgentRuntime {
 			this.observationCapacityBlockPending = false;
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
+				"observation_capacity_exhausted",
+				"observation_capacity",
 				"observation_capacity_exhausted",
 			);
 			throw new ControlledStopError("observation_capacity_exhausted");
@@ -8537,11 +8662,21 @@ export class AgentRuntime {
 	 * the termination was requested rides on the observation identity, which
 	 * is what binds the origin to the request it interrupted.
 	 *
+	 * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1):
+	 *   - `stopAuthority`     — WHICH production seam requested the stop,
+	 *   - `stopReason`        — the TYPED reason for the stop.
+	 *
+	 * Both are supplied by the AUTHORITATIVE decision seam, never
+	 * reconstructed here, and both are CLOSED vocabularies so they survive
+	 * the incident-export projection (a free-form reason does not).
+	 *
 	 * Fire-and-forget and failure-isolated.
 	 */
 	private observeRunAbortRequested(
 		origin: AgentRuntimeAbortOrigin,
 		reason: unknown,
+		stopAuthority?: AgentRuntimeStopAuthority,
+		stopReason?: AgentRuntimeStopReason,
 	): void {
 		const sink = this.config.modelBehaviorTraceSink;
 		if (!sink?.onRunAbortRequested) {
@@ -8564,6 +8699,8 @@ export class AgentRuntime {
 					initiator: "agent_runtime",
 					...(abortReason !== undefined ? { abortReason } : {}),
 					...(abortErrorName !== undefined ? { abortErrorName } : {}),
+					...(stopAuthority !== undefined ? { stopAuthority } : {}),
+					...(stopReason !== undefined ? { stopReason } : {}),
 				},
 			});
 		} catch {
@@ -9735,7 +9872,7 @@ export class AgentRuntime {
 						),
 					);
 				}
-				this.applyStopControl(result);
+				this.applyStopControl(result, "runtime_hook");
 				if (result?.skip) {
 					skipReason =
 						result.reason ?? `Tool ${tool.name} was blocked by a runtime hook`;
@@ -10220,7 +10357,7 @@ export class AgentRuntime {
 						),
 					);
 				}
-				this.applyStopControl(after);
+				this.applyStopControl(after, "runtime_hook");
 				if (after?.result) {
 					result = after.result;
 				}
@@ -11077,6 +11214,7 @@ export class AgentRuntime {
 
 	private applyStopControl(
 		control: AgentStopControl | undefined | undefined,
+		authority: AgentRuntimeStopAuthority = "unclassified",
 	): void {
 		if (!control?.stop) {
 			return;
@@ -11088,7 +11226,20 @@ export class AgentRuntime {
 		// ORIGIN. This is a runtime-initiated termination, and it is
 		// DISTINCT from an explicit user cancel — the two produce the same
 		// terminal `status` but a different cause.
-		this.observeRunAbortRequested("runtime_controlled_stop", control.reason);
+		//
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1):
+		// the STOP AUTHORITY and the TYPED STOP REASON are captured HERE,
+		// at the authoritative decision seam — the one place that knows
+		// which production authority requested the stop. They are NOT
+		// reconstructed afterwards from the terminal status or the free-form
+		// reason, so the retained evidence names the decision that actually
+		// stopped the run.
+		this.observeRunAbortRequested(
+			"runtime_controlled_stop",
+			control.reason,
+			authority,
+			classifyRuntimeStopReason(control.reason),
+		);
 		throw new ControlledStopError(control.reason);
 	}
 }

@@ -322,6 +322,45 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// controlled stop (`controlled_stop`) and from a provider failure
 	// (`caught_exception`).
 	terminalPath: new Set<string>(["resolved_run_result", "caught_exception", "controlled_stop", "observed_cancellation"]),
+	// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1): the
+	// STOP-AUTHORITY vocabulary.
+	//
+	// `runtime_controlled_stop` is ONE origin produced by SEVERAL distinct
+	// authorities (the completion gate, the terminal authority, the
+	// bounded-recovery latch, the observation-capacity latch and the runtime
+	// hook seams). The origin alone therefore cannot say which authority
+	// decided the stop -- which is exactly why an incident that carried only
+	// the origin could not be diagnosed. The authority is declared BY the
+	// seam that requests the stop, at the authoritative decision boundary.
+	//
+	// The set is CLOSED and mirrors `ModelBehaviorTraceStopAuthority`: a
+	// value outside it is dropped, never coerced.
+	stopAuthority: new Set<string>([
+		"completion_gate",
+		"terminal_authority",
+		"bounded_recovery_latch",
+		"observation_capacity",
+		"runtime_hook",
+		"unclassified",
+	]),
+	// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1): the
+	// TYPED STOP-REASON vocabulary.
+	//
+	// The free-form `abortReason` is deliberately NOT exported (a
+	// free-form string is the one shape that can carry content), so a TYPED
+	// reason is what makes a controlled stop diagnosable from an exported
+	// incident. The set is CLOSED and mirrors
+	// `ModelBehaviorTraceStopReason`.
+	stopReason: new Set<string>([
+		"execution_stagnation_recovery_exhausted",
+		"bounded_recovery_exhausted",
+		"observation_capacity_exhausted",
+		"completion_hold_dead_end",
+		"twl_control_plane_bound_exhausted",
+		"twl_work_plane_admission_denied",
+		"operator_cancellation",
+		"unclassified",
+	]),
 	// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the RUN-TERMINAL status.
 	//
 	// This is the ABORT OCCURRENCE fact, kept distinct from the origin and
