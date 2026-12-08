@@ -99,7 +99,7 @@ function buildHarness(
 	options: {
 		maxTerminalJobs?: number
 		containment?: "gone" | "alive"
-		persist?: (snapshot: DurableJobLifecycleSnapshot) => void
+		persist?: (snapshot: DurableJobLifecycleSnapshot) => undefined
 	} = {},
 ): Harness {
 	const manager = new CommandJobManager({

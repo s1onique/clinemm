@@ -1567,6 +1567,25 @@ export class Controller {
 	readonly stateManager: StateManager
 
 	/**
+	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
+	 *
+	 * The LAST persistence failure reported by the INCUMBENT host
+	 * persistence mechanism for the durable job lifecycle commit.
+	 *
+	 * The incumbent mechanism's write path is DEBOUNCED and it reports a
+	 * failed write through its own persistence-error channel rather than
+	 * by rejecting the flush promise. So a flush that RESOLVES is not by
+	 * itself proof that the durable commit happened: the commit is
+	 * acknowledged only when the flush completed AND the mechanism
+	 * reported no persistence error for it.
+	 *
+	 * This is the production adapter's own failure channel — NOT a
+	 * store-owned throwing callback — so the failure is exercised
+	 * through the PRODUCTION adapter and the real persistence boundary.
+	 */
+	private durableCommitFailure: string | undefined
+
+	/**
 	 * ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01:
 	 * Production owner for ModelProfile state. Lazy-initialized in the
 	 * constructor (after `sessions`, `providerChanges`, `taskHistory`,
@@ -1730,6 +1749,18 @@ export class Controller {
 	constructor(readonly context: ClineExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
+		// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the INCUMBENT
+		// persistence mechanism reports a failed write through its own
+		// persistence-error channel. The durable job lifecycle commit
+		// listens on that channel so its acknowledgement is bound to the
+		// mechanism's ACTUAL successful completion boundary: a flush that
+		// resolves while the mechanism reports a persistence error is NOT
+		// a successful durable commit.
+		this.stateManager.registerCallbacks({
+			onPersistenceError: (event) => {
+				this.durableCommitFailure = event.error instanceof Error ? event.error.message : String(event.error)
+			},
+		})
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
 		this.sdkTelemetry = createVscodeSdkTelemetryHandle()
 		this.statePostDebouncer = new StatePostDebouncer({
@@ -1916,13 +1947,26 @@ export class Controller {
 					return persisted
 				},
 				writePersisted: (records) => {
+					// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the durable
+					// acknowledgement is bound to the INCUMBENT persistence
+					// mechanism's ACTUAL successful completion boundary.
+					//
+					// `setGlobalState` only ENQUEUES a debounced write: it
+					// returns before the write has reached disk, so the
+					// predecessor's `return true` reported a durable commit
+					// that had not happened. The incumbent mechanism's real
+					// completion boundary is `flushPendingState()`, which
+					// bypasses the debounce and AWAITS the disk write.
+					//
+					// The adapter therefore returns a PROMISE that resolves
+					// only when the durable commit has actually completed.
+					// The store awaits that promise: the settlement is
+					// reported successful only at the real completion
+					// boundary, and a FAILED flush rejects — conserving the
+					// authoritative backing and keeping the observation
+					// obligation OUTSTANDING.
 					try {
 						this.stateManager.setGlobalState(DURABLE_JOB_LIFECYCLE_STATE_KEY, [...records])
-						// The write was accepted by the incumbent store. The
-						// store's debounced flush is the host's own
-						// durability contract; a rejection surfaces as a
-						// thrown error and is reported as a failed commit.
-						return true
 					} catch (error) {
 						Logger.warn(
 							`[SdkController] could not persist the durable job lifecycles: ${
@@ -1931,6 +1975,41 @@ export class Controller {
 						)
 						return false
 					}
+					return (
+						this.stateManager
+							.flushPendingState()
+							.then(() => true)
+							.catch((error: unknown) => {
+								Logger.warn(
+									`[SdkController] the durable job lifecycle commit did not complete: ${
+										error instanceof Error ? error.message : String(error)
+									}`,
+								)
+								return false
+							})
+							// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the
+							// incumbent mechanism's own persistence-error
+							// callback is the host's report of a FAILED durable
+							// write. The debounced flush swallows the error into
+							// that callback, so the flush itself may RESOLVE
+							// even though the write FAILED. The commit is
+							// therefore only acknowledged when the flush
+							// completed AND the mechanism reported no
+							// persistence error — the ACTUAL successful
+							// completion boundary of the incumbent mechanism.
+							.then((committed) => {
+								if (!committed) {
+									return false
+								}
+								if (this.durableCommitFailure !== undefined) {
+									const failure = this.durableCommitFailure
+									this.durableCommitFailure = undefined
+									Logger.warn(`[SdkController] the durable job lifecycle commit failed: ${failure}`)
+									return false
+								}
+								return true
+							})
+					)
 				},
 			}),
 			resolveActiveOwner: () => {

@@ -95,7 +95,7 @@ interface HarnessOptions {
 	/** The containment verdict the manager's postcondition probe returns. */
 	containment?: "gone" | "alive" | "unknown"
 	/** OPTIONAL durable persistence sink (simulates the host's store). */
-	persist?: (snapshot: DurableJobLifecycleSnapshot) => void
+	persist?: (snapshot: DurableJobLifecycleSnapshot) => undefined
 	/** OPTIONAL durable restoration source (simulates a host restart). */
 	restore?: () => DurableJobLifecycleSnapshot | undefined
 }

@@ -3505,7 +3505,36 @@ export class BackgroundNotifyCoordinator {
 		if (!store) {
 			return
 		}
-		const result = store.settleReceipt(jobId)
+		// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the durable
+		// acknowledgement must be bound to the incumbent persistence
+		// mechanism's ACTUAL successful completion boundary.
+		//
+		// The PRODUCTION persistence adapter is ASYNCHRONOUS — it awaits
+		// the incumbent mechanism's flush — so the synchronous
+		// `settleReceipt` cannot report a durable commit there: it would
+		// observe only that the write was ENQUEUED. The ASYNCENT settlement
+		// seam is therefore used, and its completion is awaited before any
+		// authority is released.
+		//
+		// The release decision is deferred to the async continuation, so
+		// the observation authority is released ONLY when the durable
+		// commit actually completed.
+		void this.settleDurableReceiptAsync(jobId, options)
+	}
+
+	/**
+	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
+	 *
+	 * The ASYNCHRONOUS durable settlement path. The durable commit is
+	 * awaited to the incumbent persistence mechanism's ACTUAL successful
+	 * completion boundary before ANY authority is released.
+	 */
+	private async settleDurableReceiptAsync(jobId: string, options?: { releaseAuthority?: boolean }): Promise<void> {
+		const store = this.options.durableJobLifecycle
+		if (!store) {
+			return
+		}
+		const result = await store.settleReceiptAsync(jobId)
 		if (result.kind === "unknown_job") {
 			// The durable store has no disposition for this job: the
 			// terminal fact was never accounted for by the host, so the
@@ -3566,7 +3595,7 @@ export class BackgroundNotifyCoordinator {
 			// containment guard must not be released against a backing
 			// that was never written.
 			const dispositionReason = `containment_unproven:${result.disposition.containment}`
-			const recorded = store.recordEvidenceUnavailable(jobId, dispositionReason)
+			const recorded = await store.recordEvidenceUnavailableAsync(jobId, dispositionReason)
 			if (!recorded) {
 				// The explicit disposition was NOT committed durably.
 				// Nothing is released; the obligation stays outstanding
@@ -3599,14 +3628,50 @@ export class BackgroundNotifyCoordinator {
 			// it is the backing that keeps the completion barrier
 			// holding against an UNPROVEN containment.
 			//
-			// Only the observation AUTHORITY is released — the live
-			// marker, the non-notify observation and the reserved
-			// marker — while the compact receipt and the job-specific
-			// containment disposition are PRESERVED as evidence.
-			this.releaseObservationAuthority(jobId)
-			// The durable store's authority guard is released only
-			// through this authorized reconciliation.
-			store.releaseOutstandingAuthority(jobId)
+			// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-2) — OBSERVATION
+			// SETTLEMENT IS SEPARATE FROM CONTAINMENT BLOCKING.
+			//
+			// The predecessor released BOTH authorities here: the
+			// coordinator's observation authority AND the durable
+			// store's outstanding authority. That was the load-bearing
+			// defect: `irrecoverableObservationJobIdsForOwner` — the
+			// accessor the completion barrier consults — reports the
+			// INTERSECTION of the retained `containment_failed`
+			// dispositions and the job identities the BCB still holds an
+			// OUTSTANDING observation obligation for. Releasing the
+			// observation authority EMPTIED that intersection, so the
+			// barrier stopped seeing an irrecoverable observation and
+			// SUCCESSFUL COMPLETION became possible against an UNPROVEN
+			// containment — the owned process group may still be ALIVE.
+			//
+			// A retained HISTORICAL terminal disposition is NOT proof of
+			// an ENFORCED containment guard: without the outstanding
+			// obligation the intersection is empty and the guard is
+			// merely history.
+			//
+			// The fix uses the INCUMBENT authorities and introduces NO
+			// second lifecycle authority: the coordinator's observation
+			// authority is NOT released here, so the outstanding
+			// obligation survives, and the durable store's outstanding
+			// authority guard is NOT released either. The containment
+			// guard therefore stays ENFORCED and the completion barrier
+			// keeps holding.
+			//
+			// The task still reaches a TRUTHFUL terminal NON-SUCCESS
+			// disposition: the completion barrier's own
+			// `observation_unavailable` fail-closed outcome is published
+			// from this same guard, so the run ends explicitly without
+			// any further autonomous inference.
+			this.options.recordNotifyDecision?.({
+				jobId,
+				sessionId: result.disposition.ownerSessionId,
+				taskId: result.disposition.ownerTaskId,
+				decision: "wake_dispatch_rejected",
+				reason: `durable_containment_guard_retained:${result.disposition.containment}:owner=${result.disposition.ownerSessionId}`,
+				heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
+				activeNotifyCount: 0,
+				capturedAtMs: this.options.now(),
+			})
 			return
 		}
 		// On the normal settlement path the terminal fact IS durably
@@ -4746,9 +4811,15 @@ export class BackgroundNotifyCoordinator {
 		if (!store) {
 			return
 		}
-		try {
-			store.markDelivered(jobId)
-		} catch (error) {
+		// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the delivery
+		// acknowledgement is bound to the incumbent persistence
+		// mechanism's ACTUAL successful completion boundary, exactly like
+		// the settlement path. The PRODUCTION adapter is asynchronous, so
+		// the acknowledgement is awaited to the real commit boundary: a
+		// fact is never marked delivered against a commit that did not
+		// happen, and the retained undelivered evidence survives a
+		// failed commit.
+		void store.markDeliveredAsync(jobId).catch((error: unknown) => {
 			// The delivery tracking must never break the delivery path
 			// itself. The failure is reported through the incumbent
 			// decision sink and the fact simply stays undelivered in
@@ -4760,7 +4831,7 @@ export class BackgroundNotifyCoordinator {
 				this.notificationMarkers.size + this.heldTerminalResults.size,
 				0,
 			)
-		}
+		})
 	}
 
 	/**
@@ -4992,21 +5063,61 @@ export class BackgroundNotifyCoordinator {
 				}
 			}
 			case "containment_no_wake": {
-				// The marker was already deleted upstream per the
-				// N9 contract. Consume the reserved marker and
-				// return.
+				// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-2) — THE
+				// CONTAINMENT GUARD MUST SURVIVE.
+				//
+				// The predecessor consumed the reserved marker, CLEARED
+				// the terminal receipt and RELEASED the attached permit
+				// here. That retired the OBSERVATION OBLIGATION for a
+				// `containment_failed` job — the class whose containment
+				// postcondition was NEVER PROVEN.
+				//
+				// `irrecoverableObservationJobIdsForOwner` — the accessor
+				// the completion barrier consults — reports the
+				// INTERSECTION of the retained `containment_failed`
+				// dispositions and the job identities the BCB still
+				// holds an OUTSTANDING observation obligation for.
+				// Retiring the obligation here EMPTIED that
+				// intersection, so the barrier stopped seeing an
+				// irrecoverable observation and SUCCESSFUL COMPLETION
+				// became possible against an UNPROVEN containment — the
+				// owned process group may still be ALIVE.
+				//
+				// A retained HISTORICAL terminal disposition is NOT
+				// proof of an ENFORCED containment guard: without the
+				// outstanding obligation the intersection is empty and
+				// the guard is merely history.
+				//
+				// The fix uses the INCUMBENT authorities and introduces
+				// NO second lifecycle authority: the marker, the
+				// reserved marker and the attached permit are RETAINED,
+				// so the outstanding observation obligation survives
+				// and the completion barrier keeps holding. The
+				// terminal fact can still be drained later through the
+				// `command_status` path, and the compact receipt stays
+				// as the drainable evidence.
+				//
+				// The task still reaches a TRUTHFUL terminal NON-SUCCESS
+				// disposition: the completion barrier's own
+				// `observation_unavailable` fail-closed outcome is
+				// published from this same guard, so the run ends
+				// explicitly WITHOUT any further autonomous inference.
+				// The LIVE marker is RESTORED — not merely the reserved
+				// one. `unconsumedOwnedTerminalJobIdsForOwner` (the
+				// accessor the completion barrier's BCB01 §0.1 conjunct
+				// consults) counts the LIVE `notificationMarkers`, the
+				// held queue and the non-notify observations — the
+				// reserved marker alone is INVISIBLE to it, so restoring
+				// only the reserved representation would leave the
+				// obligation invisible to the barrier and the guard
+				// unenforced.
+				//
+				// The compact receipt is retained too: it remains the
+				// drainable evidence for a later `command_status`, so
+				// the terminal fact can still be observed through the
+				// canonical path.
+				this.notificationMarkers.set(input.jobId, marker)
 				this.reservedMarkers.delete(input.jobId)
-				// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
-				// obligation is settled (N9 contract — no wake).
-				// Clear the receipt.
-				this.terminalReceipts.delete(input.jobId)
-				// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
-				// release the permit attached to this jobId.
-				const permitId = this.findAttachedPermitIdForJob(input.jobId)
-				if (permitId !== undefined) {
-					this.pendingReservations.delete(permitId)
-					this.attachedJobIdByPermitId.delete(permitId)
-				}
 				this.recordDecision(input.jobId, "containment_no_wake", undefined, 0, 0)
 				return { kind: "containment_no_wake", jobId: decision.jobId }
 			}
