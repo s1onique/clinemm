@@ -2367,9 +2367,18 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 								//      before the retention seam read it. The
 								//      delivered message then states that the
 								//      output was ALREADY incomplete.
-								//   2. The host's own tail cut — detected by the
-								//      formatter from the retained tail's length
-								//      against the per-fact cap.
+								//   2. The host's own tail cut — detected HERE, from
+								//      the UNTRUNCATED stream lengths, because the
+								//      cut happens immediately below. The
+								//      formatters downstream detect the host cut
+								//      by LENGTH against their per-fact cap, but
+								//      the tail they receive has ALREADY been
+								//      sliced to that same cap here, so their
+								//      length test can never fire for a
+								//      seam-produced tail. Without this conjunct
+								//      the seam's own cut is invisible and the
+								//      delivered message would present partial
+								//      evidence as if it were whole.
 								//
 								// The STDERR contract is preserved too: the
 								// incumbent combines stderr into stdout with the
@@ -2379,6 +2388,34 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 								// uses the SAME separator, so a diagnostic written
 								// to stderr is not silently lost from the
 								// delivered fact.
+								// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) —
+								// RESIDUAL CLEANUP. The truncation flag travels with
+								// the evidence as the UNION of TWO independent
+								// facts:
+								//
+								//   1. the JOB MANAGER's original truncation flag
+								//      (`snapshot.outputTruncated`), true when
+								//      EITHER stream already dropped content before
+								//      this seam read it; and
+								//   2. the HOST's own 1024-character tail cut
+								//      applied immediately below.
+								//
+								// The second conjunct is computed from the
+								// UNTRUNCATED stream lengths, BEFORE the cut, so
+								// it is observable here. It cannot be recovered
+								// downstream: the formatters detect the host cut
+								// by testing the RECEIVED tail's length against
+								// their per-fact cap, but the tail they receive
+								// has already been sliced to that very cap, so
+								// their length test never fires for a
+								// seam-produced tail.
+								//
+								// Without this conjunct, a job whose stdout
+								// exceeded the cut but whose manager flag was
+								// false was delivered as if COMPLETE, while the
+								// model received only the last 1024 characters.
+								const stdoutTruncatedByHost = (snapshot.stdout?.length ?? 0) > 1024
+								const stderrTruncatedByHost = (snapshot.stderr?.length ?? 0) > 1024
 								const stdoutTail = snapshot.stdout?.slice(-1024)
 								const stderrTail = snapshot.stderr?.slice(-1024)
 								const combinedTail =
@@ -2394,8 +2431,12 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 									outputTail: combinedTail,
 									// The producer's own truncation report travels with
 									// the evidence, so the formatter can say
-									// truthfully that the output was incomplete.
-									outputTruncated: snapshot.outputTruncated === true,
+									// truthfully that the output was incomplete —
+									// whether the incompleteness came from the job
+									// manager's retention cap or from this seam's
+									// own tail cut.
+									outputTruncated:
+										snapshot.outputTruncated === true || stdoutTruncatedByHost || stderrTruncatedByHost,
 								})
 							}
 							reportCommandProcessObservation(
