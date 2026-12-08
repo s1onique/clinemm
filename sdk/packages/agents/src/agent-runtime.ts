@@ -3107,6 +3107,11 @@ export class AgentRuntime {
 			toolNames: [...this.executionStagnation.toolNames],
 			editAttempts: this.executionStagnation.editAttempts,
 			roundProductivity: this.classifyExecutionRound(),
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3):
+			// this is the EPISODE-scoped counter. The terminal predicate
+			// reads it to decide whether the CURRENT recovery episode has
+			// received its corrective guidance. A resolved episode's debt
+			// therefore never authorizes a later stop.
 			recoveryInstructionsInjected:
 				this.executionStagnation.instructionsInjected,
 			authorizedInterventionReachable:
@@ -3757,7 +3762,12 @@ export class AgentRuntime {
 				phase: "started",
 				iteration: this.state.iteration,
 				unproductiveRounds: decision.unproductiveRounds,
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3):
+				// `attempt` is the EPISODE-scoped count; the run-scoped total
+				// is carried alongside it so the whole-run containment
+				// envelope remains observable.
 				attempt: this.executionStagnation.instructionsInjected,
+				runAttempts: this.executionStagnation.runInstructionsInjected,
 				maxRecoveryInstructions: policy.maxRecoveryInstructions,
 			},
 		});
@@ -4356,7 +4366,7 @@ export class AgentRuntime {
 				: "No edit was attempted in the unproductive round(s)",
 		);
 		observations.push(
-			`The runtime's corrective-instruction allowance is exhausted (${streak.instructionsInjected} instruction(s) were already delivered and produced no productive step)`,
+			`The runtime's corrective-instruction allowance is exhausted (${streak.instructionsInjected} instruction(s) were already delivered for the current recovery episode and produced no productive step)`,
 		);
 		observations.push(
 			`The working directory is available and the editor is enabled`,
@@ -6555,9 +6565,15 @@ export class AgentRuntime {
 				1,
 				Math.floor(policy.unproductiveRoundThreshold),
 			);
-			const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
-			const allowanceRemains =
-				this.executionStagnation.instructionsInjected < maxInstructions;
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the
+		// R1 allowance is now EPISODE-scoped. The corrective instruction is
+		// owed to the CURRENT episode, so the episode counter decides
+		// whether R1 can still act. The RUN-SCOPED ceiling
+		// (`runInstructionsInjected`) is the separate global containment
+		// envelope and is never replenished by progress.
+		const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+		const allowanceRemains =
+			this.executionStagnation.instructionsInjected < maxInstructions;
 			if (allowanceRemains) {
 				// (1) PENDING: the decision function would inject NOW.
 				const decision = decideExecutionStagnation(
@@ -6642,8 +6658,14 @@ export class AgentRuntime {
 		// condition here: it is a CONSECUTIVE counter that a further
 		// unproductive round raises to the threshold, so the seam is always
 		// reachable once the allowance is spent.
+		//
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the R2
+		// activation seam is a GLOBAL containment boundary, so it reads the
+		// RUN-SCOPED ceiling. R2 may therefore never be reached merely
+		// because an earlier episode was resolved by qualified progress:
+		// the whole-run budget of corrective guidance is finite.
 		const r1MaxInstructions = Math.max(0, r1Policy.maxRecoveryInstructions);
-		if (this.executionStagnation.instructionsInjected < r1MaxInstructions) {
+		if (this.executionStagnation.runInstructionsInjected < r1MaxInstructions) {
 			return false;
 		}
 		const maxActivations = Math.max(

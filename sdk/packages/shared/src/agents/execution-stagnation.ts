@@ -682,13 +682,20 @@ export function decideExecutionStagnationTermination(
 	}
 	// ---- THE RECOVERY ALLOWANCE MUST BE SPENT ----
 	//
-	// No authorized intervention remains reachable, but the run-scoped
-	// recovery allowance may still have room. If it does, the runtime's
+	// No authorized intervention remains reachable, but the RECOVERY
+	// EPISODE's allowance may still have room. If it does, the runtime's
 	// own R1 authority can still inject its corrective instruction, so the
 	// run CONTINUES.
 	//
 	// This guard keeps the decision from terminating a run in which the
 	// runtime's own corrective instruction has not yet had its chance.
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the counter
+	// read here is the EPISODE-scoped one. Qualified progress RESOLVES the
+	// episode, so a later episode is assessed against ITS OWN allowance
+	// rather than inheriting a resolved episode's debt. The RUN-SCOPED
+	// ceiling (`runInstructionsInjected`) is the separate global containment
+	// envelope and is never replenished by progress.
 	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
 	if (observation.recoveryInstructionsInjected < maxInstructions) {
 		return { kind: "continue" };
@@ -1028,8 +1035,32 @@ export type ExecutionStagnationDecision =
 export interface ExecutionStagnationAccounting {
 	/** Consecutive unproductive rounds observed so far. */
 	readonly unproductiveRounds: number;
-	/** How many corrective instructions the runtime has already injected. */
+	/**
+	 * How many corrective instructions the runtime has injected during the
+	 * CURRENT RECOVERY EPISODE.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01: this counter is
+	 * scoped to the RECOVERY EPISODE, not to the whole run. A recovery
+	 * episode is an UNRESOLVED stagnation condition; qualified progress
+	 * RESOLVES it, and a resolved episode's debt must not independently
+	 * authorize a later terminal stop.
+	 *
+	 * The episode-scoped counter is paired with the RUN-SCOPED
+	 * `runInstructionsInjected` ceiling, which bounds the TOTAL number of
+	 * corrective instructions a single run may ever receive. The episode
+	 * counter is what the terminal predicate reads; the run counter is what
+	 * bounds the whole-run amplification.
+	 */
 	readonly instructionsInjected: number;
+	/**
+	 * How many corrective instructions the runtime has injected across the
+	 * WHOLE RUN.
+	 *
+	 * This is the GLOBAL containment envelope for the stagnation recovery
+	 * mechanism: it is never replenished by progress, so no trajectory can
+	 * obtain unbounded corrective guidance however many episodes it opens.
+	 */
+	readonly runInstructionsInjected: number;
 	/** Tool names observed across the current unproductive streak. */
 	readonly toolNames: readonly string[];
 	/** Native edit attempts observed across the current unproductive streak. */
@@ -1043,6 +1074,7 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
 	return {
 		unproductiveRounds: 0,
 		instructionsInjected: 0,
+		runInstructionsInjected: 0,
 		toolNames: [],
 		editAttempts: 0,
 	};
@@ -1077,23 +1109,73 @@ export function foldExecutionRound(
 		observation.productivity === "executed" ||
 		observation.productivity === "awaiting"
 	) {
-		// The STREAK resets, but the instruction allowance is RUN-SCOPED and
-		// survives: a productive round between two stalls must NOT
-		// replenish the recovery allowance, otherwise an agent could
-		// alternate "one trivial progress step, then stall" forever and the
-		// recovery would never be bounded.
+		// The STREAK resets, and the RECOVERY EPISODE is RESOLVED.
+		//
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3) — THE
+		// REPAIR.
+		//
+		// THE DEFECT
+		// ----------
+		// The predecessor kept the corrective-instruction allowance on the
+		// RUN, so it survived every streak reset. The terminal predicate
+		// (`decideExecutionStagnationTermination`) reads that allowance as
+		// "has this run already been given its corrective guidance?", and
+		// the ONLY progress-sensitive branch of the predicate is the CURRENT
+		// round's productivity.
+		//
+		// The consequence was a STALE RECOVERY DEBT: a run that genuinely
+		// PRODUCED (a verified edit, a successful build) and then entered a
+		// NEW, bounded investigation episode inherited the OLD episode's
+		// spent allowance. The new episode's own corrective instruction was
+		// never delivered, and the terminal authority fired on the FIRST
+		// unproductive round of the new episode — terminating a run that was
+		// demonstrably productive.
+		//
+		// THE REPAIR
+		// ----------
+		// The allowance is scoped to the RECOVERY EPISODE. A recovery episode
+		// is an UNRESOLVED stagnation condition. Qualified progress RESOLVES
+		// it, so the episode's debt is discharged and a NEW episode starts
+		// from a fresh allowance. This is the ACT's invariant I2 ("Recovery
+		// recognizes qualified progress").
+		//
+		// WHAT THIS DOES NOT DO
+		// ---------------------
+		//   - It does NOT renew the GLOBAL containment envelope. The
+		//     RUN-SCOPED `runInstructionsInjected` is preserved here and is
+		//     NEVER replenished by progress, so the total corrective guidance
+		//     a single run may ever receive stays bounded. That is the
+		//     anti-amplification requirement: progress cannot buy unlimited
+		//     recovery.
+		//   - It does NOT reset the task-wide resource budget, authorize a
+		//     tool, renew an execution quantum or override cancellation. None
+		//     of those authorities is touched here.
+		//   - It does NOT weaken genuine-stagnation containment. A run that
+		//     NEVER progresses never opens a new episode, so its episode
+		//     counter climbs exactly as before and the terminal authority
+		//     still fires.
+		//   - It does NOT treat ACTIVITY as progress. Only the SAME
+		//     productivity verdicts that already reset the streak
+		//     (`edited` / `executed` / `awaiting`) resolve an episode. A
+		//     read-only inspection, a failed command, an idle round and a
+		//     tool-less round all remain non-progress and resolve NOTHING.
 		return {
 			unproductiveRounds: 0,
-			instructionsInjected: accounting.instructionsInjected,
+			// The episode is RESOLVED: its debt is discharged.
+			instructionsInjected: 0,
+			// The RUN-SCOPED ceiling is conserved and never replenished by
+			// progress.
+			runInstructionsInjected: accounting.runInstructionsInjected,
 			toolNames: [],
 			editAttempts: 0,
 		};
 	}
 	return {
 		unproductiveRounds: accounting.unproductiveRounds + 1,
-		// The instruction allowance is RUN-SCOPED, so it survives a streak
-		// reset. Only a new run resets it.
+		// The episode continues: its debt survives a non-productive round.
 		instructionsInjected: accounting.instructionsInjected,
+		// The RUN-SCOPED ceiling is conserved.
+		runInstructionsInjected: accounting.runInstructionsInjected,
 		toolNames: [...accounting.toolNames, ...observation.toolNames],
 		editAttempts: accounting.editAttempts + observation.editAttempts,
 	};
@@ -1144,10 +1226,16 @@ export function decideExecutionStagnation(
 /**
  * Fold a decision back into the accounting.
  *
- * An `inject` decision increments the run-scoped instruction counter (so
- * the SAME instruction can never be injected without bound) and resets the
- * STREAK (so the next injection needs a FRESH streak of unproductive rounds
- * rather than firing again on the very next round).
+ * An `inject` decision increments the EPISODE-scoped instruction counter, so
+ * the SAME instruction can never be injected without bound WITHIN ONE
+ * episode, and resets the STREAK (so the next injection needs a FRESH streak
+ * of unproductive rounds rather than firing again on the very next round).
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the injection
+ * ALSO increments the RUN-SCOPED ceiling, which is never replenished by
+ * progress. That run-scoped ceiling is the GLOBAL containment envelope: a
+ * trajectory that repeatedly resolves an episode with a trivial productive
+ * step and then stalls again can never obtain unbounded corrective guidance.
  */
 export function applyExecutionStagnationDecision(
 	accounting: ExecutionStagnationAccounting,
@@ -1158,7 +1246,10 @@ export function applyExecutionStagnationDecision(
 	}
 	return {
 		unproductiveRounds: 0,
+		// The EPISODE-scoped counter advances.
 		instructionsInjected: accounting.instructionsInjected + 1,
+		// The RUN-SCOPED ceiling advances and is NEVER replenished.
+		runInstructionsInjected: accounting.runInstructionsInjected + 1,
 		toolNames: [],
 		editAttempts: 0,
 	};
