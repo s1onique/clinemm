@@ -131,29 +131,6 @@ import {
 	formatCompletionContinuationPrompt,
 	recordTerminalReceiptFromLifecycle,
 } from "./background-notify-coordinator"
-// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1): the
-// PRODUCTION construction of the durable job lifecycle store, bound to
-// the INCUMBENT host persistence mechanism (the file-backed global state
-// owned by `StateManager`).
-//
-// The predecessor introduced the store as an OPTIONAL coordinator
-// dependency and every constructor call that supplied it lived in a
-// TEST file, so the capability was never reachable in the real host.
-// This factory is the production binding.
-import { createDurableJobLifecycleStore, type DurableJobLifecyclePersistedRecord } from "./durable-job-lifecycle-store"
-
-/**
- * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1): the
- * incumbent global-state key that carries the durable job lifecycle
- * dispositions.
- *
- * The key is declared in `apps/vscode/src/shared/storage/state-keys.ts`
- * (the single source of truth for storage keys). It is referenced here
- * through a local constant so the production binding and the key
- * declaration cannot drift apart.
- */
-const DURABLE_JOB_LIFECYCLE_STATE_KEY = "clineDurableJobLifecycles" as const
-
 // ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01
 import { projectBlockedRecovery } from "./blocked-recovery-projection"
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands"
@@ -1567,25 +1544,6 @@ export class Controller {
 	readonly stateManager: StateManager
 
 	/**
-	 * ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1).
-	 *
-	 * The LAST persistence failure reported by the INCUMBENT host
-	 * persistence mechanism for the durable job lifecycle commit.
-	 *
-	 * The incumbent mechanism's write path is DEBOUNCED and it reports a
-	 * failed write through its own persistence-error channel rather than
-	 * by rejecting the flush promise. So a flush that RESOLVES is not by
-	 * itself proof that the durable commit happened: the commit is
-	 * acknowledged only when the flush completed AND the mechanism
-	 * reported no persistence error for it.
-	 *
-	 * This is the production adapter's own failure channel — NOT a
-	 * store-owned throwing callback — so the failure is exercised
-	 * through the PRODUCTION adapter and the real persistence boundary.
-	 */
-	private durableCommitFailure: string | undefined
-
-	/**
 	 * ACT-CLINEMM-MODEL-PROFILES-PRODUCTION-WIRING01:
 	 * Production owner for ModelProfile state. Lazy-initialized in the
 	 * constructor (after `sessions`, `providerChanges`, `taskHistory`,
@@ -1749,18 +1707,6 @@ export class Controller {
 	constructor(readonly context: ClineExtensionContext) {
 		// StateManager must be initialized before creating the Controller
 		this.stateManager = StateManager.get()
-		// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the INCUMBENT
-		// persistence mechanism reports a failed write through its own
-		// persistence-error channel. The durable job lifecycle commit
-		// listens on that channel so its acknowledgement is bound to the
-		// mechanism's ACTUAL successful completion boundary: a flush that
-		// resolves while the mechanism reports a persistence error is NOT
-		// a successful durable commit.
-		this.stateManager.registerCallbacks({
-			onPersistenceError: (event) => {
-				this.durableCommitFailure = event.error instanceof Error ? event.error.message : String(event.error)
-			},
-		})
 		syncTelemetrySettingFromSharedGlobalSettings(this.stateManager)
 		this.sdkTelemetry = createVscodeSdkTelemetryHandle()
 		this.statePostDebouncer = new StatePostDebouncer({
@@ -1918,116 +1864,28 @@ export class Controller {
 		// disposed in `dispose()` so EPHEMERAL_ONLY is enforced
 		// on extension shutdown.
 		this.backgroundNotifyCoordinator = new BackgroundNotifyCoordinator({
-			// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1):
-			// install the DURABLE job lifecycle authority through the
-			// incumbent production host construction path.
+			// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): the DURABLE job
+			// lifecycle store is deliberately left UNBOUND in production.
 			//
-			// The predecessor left the store OPTIONAL and unbound: every
-			// constructor call that supplied it lived in a TEST file, so
-			// in the real host the terminalization seams recorded nothing
-			// and the whole durable observation capability was dead code.
+			// The reduced disposition HOST_CONTAINMENT_QUALIFIED_
+			// DURABLE_RECOVERY_DEFERRED is accepted: recovery is disabled, and
+			// with it the store's persistence serialization, delivery
+			// evidence retention and bounded guard retirement all remain
+			// UNQUALIFIED. Activating an unqualified persistence authority in
+			// the production host would publish a durable settlement the
+			// incumbent mechanisms do not enforce.
 			//
-			// The binding reuses the INCUMBENT file-backed global state
-			// owned by `StateManager` — the same authoritative store that
-			// already carries the host's global state. No external
-			// database and no new infrastructure is introduced, so there
-			// is exactly ONE persistence authority.
+			// The dependency is OPTIONAL and the coordinator's incumbent
+			// behaviour is unchanged when it is absent: the containment guard
+			// (`recordTerminalDisposition({ kind: "containment_failed" })`) and
+			// the host completion-stop / normal result delivery
+			// (`recordTerminalReceipt`) are BOTH incumbent paths that never
+			// consult the store. `settleDurableReceipt` returns immediately
+			// when the store is absent, so no durable-only side effect is lost.
 			//
-			// The sink reports COMMIT SUCCESS EXPLICITLY: `StateManager`'s
-			// write path is debounced, so an accepted enqueue is not by
-			// itself proof of a durable commit. When the write cannot be
-			// verified the store refuses to report a durable settlement
-			// (C2), the observation authority stays outstanding and the
-			// completion barrier keeps holding.
-			durableJobLifecycle: createDurableJobLifecycleStore({
-				// ACT-CLINEMM-DJO-01 (P0-3): the durable records are
-				// WRITTEN (the host's audit of what it observed) but NOT
-				// rehydrated into a live authority on construction.
-				//
-				// `recoverOnConstruction` is deliberately NOT set. A
-				// recovered obligation is only meaningful if the host
-				// ALSO re-installs it into the structures that enforce
-				// it — the coordinator's markers and held terminal
-				// results, which the completion barrier and
-				// `command_status` consult — and if the delivery
-				// evidence survives the restart. Neither is true yet, so
-				// rehydrating would publish an observation authority
-				// that nothing enforces. In-process accounting and the
-				// containment guard are qualified; cross-restart
-				// durable recovery stays DEFERRED until the coordinator
-				// re-installation and the evidence retention exist.
-				readPersisted: () => {
-					const persisted = this.stateManager.getGlobalStateKey(DURABLE_JOB_LIFECYCLE_STATE_KEY) as
-						| DurableJobLifecyclePersistedRecord[]
-						| undefined
-					return persisted
-				},
-				writePersisted: (records) => {
-					// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the durable
-					// acknowledgement is bound to the INCUMBENT persistence
-					// mechanism's ACTUAL successful completion boundary.
-					//
-					// `setGlobalState` only ENQUEUES a debounced write: it
-					// returns before the write has reached disk, so the
-					// predecessor's `return true` reported a durable commit
-					// that had not happened. The incumbent mechanism's real
-					// completion boundary is `flushPendingState()`, which
-					// bypasses the debounce and AWAITS the disk write.
-					//
-					// The adapter therefore returns a PROMISE that resolves
-					// only when the durable commit has actually completed.
-					// The store awaits that promise: the settlement is
-					// reported successful only at the real completion
-					// boundary, and a FAILED flush rejects — conserving the
-					// authoritative backing and keeping the observation
-					// obligation OUTSTANDING.
-					try {
-						this.stateManager.setGlobalState(DURABLE_JOB_LIFECYCLE_STATE_KEY, [...records])
-					} catch (error) {
-						Logger.warn(
-							`[SdkController] could not persist the durable job lifecycles: ${
-								error instanceof Error ? error.message : String(error)
-							}`,
-						)
-						return false
-					}
-					return (
-						this.stateManager
-							.flushPendingState()
-							.then(() => true)
-							.catch((error: unknown) => {
-								Logger.warn(
-									`[SdkController] the durable job lifecycle commit did not complete: ${
-										error instanceof Error ? error.message : String(error)
-									}`,
-								)
-								return false
-							})
-							// ACT-CLINEMM-DJO-01-FINAL-P0-REPAIR (P0-1): the
-							// incumbent mechanism's own persistence-error
-							// callback is the host's report of a FAILED durable
-							// write. The debounced flush swallows the error into
-							// that callback, so the flush itself may RESOLVE
-							// even though the write FAILED. The commit is
-							// therefore only acknowledged when the flush
-							// completed AND the mechanism reported no
-							// persistence error — the ACTUAL successful
-							// completion boundary of the incumbent mechanism.
-							.then((committed) => {
-								if (!committed) {
-									return false
-								}
-								if (this.durableCommitFailure !== undefined) {
-									const failure = this.durableCommitFailure
-									this.durableCommitFailure = undefined
-									Logger.warn(`[SdkController] the durable job lifecycle commit failed: ${failure}`)
-									return false
-								}
-								return true
-							})
-					)
-				},
-			}),
+			// The implementation (`durable-job-lifecycle-store.ts`) and its
+			// witnesses are PRESERVED for future development. Re-activating it
+			// requires the recovery qualification this disposition defers.
 			resolveActiveOwner: () => {
 				const active = this.sessions?.getActiveSession()
 				if (!active) {

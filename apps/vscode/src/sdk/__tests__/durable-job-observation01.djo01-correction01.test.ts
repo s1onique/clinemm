@@ -61,7 +61,11 @@ import {
 } from "../background-notify-coordinator"
 import { CommandJobManager } from "../command-job-manager"
 import { createCommandStatusTool } from "../command-status-tool"
-import { type DurableJobLifecycleSnapshot, DurableJobLifecycleStore } from "../durable-job-lifecycle-store"
+import {
+	createDurableJobLifecycleStore,
+	type DurableJobLifecycleSnapshot,
+	DurableJobLifecycleStore,
+} from "../durable-job-lifecycle-store"
 import { Controller } from "../SdkController"
 import { buildCompletionHostHarness, emitCompletionTurn } from "./durable-job-observation01.djo01-completion-harness"
 
@@ -160,25 +164,33 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 		}
 	})
 
-	it("the production host binds the durable job lifecycle authority", () => {
-		// Build the REAL production host. This is the SAME construction
-		// path the extension uses at activation.
+	it("the production host leaves the durable job lifecycle authority UNBOUND", () => {
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): the reduced disposition
+		// HOST_CONTAINMENT_QUALIFIED_DURABLE_RECOVERY_DEFERRED is accepted.
+		// The production host DELIBERATELY does not bind the durable store,
+		// because its persistence serialization, delivery evidence retention
+		// and bounded guard retirement remain UNQUALIFIED.
 		controller = new Controller(makeStubContext())
 
-		// The production host owns the notify coordinator. Reaching the
-		// durable store through the REAL coordinator is the only way to
-		// observe whether the production construction bound it.
+		// The production host STILL owns the notify coordinator — the
+		// incumbent containment guard and completion-stop live there.
 		const coordinator = (controller as any).backgroundNotifyCoordinator
 		expect(coordinator).toBeTruthy()
+
+		// The durable store is NOT bound in production. The implementation
+		// (`durable-job-lifecycle-store.ts`) is preserved for future work;
+		// only its PRODUCTION ACTIVATION is disabled.
 		const store = coordinator.durableJobLifecycleStore()
-		expect(store).toBeTruthy()
+		expect(store).toBeUndefined()
 	})
 
-	it("the production terminalization seam records a durable disposition", () => {
+	it("the production terminalization seam retains the INCUMBENT containment-failure disposition", () => {
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): with the durable store
+		// unbound, the terminalization seam must STILL conserve the truthful
+		// containment-failure evidence through the INCUMBENT coordinator.
 		controller = new Controller(makeStubContext())
 		const coordinator = (controller as any).backgroundNotifyCoordinator
-		const store = coordinator.durableJobLifecycleStore()
-		expect(store).toBeTruthy()
+		expect(coordinator.durableJobLifecycleStore()).toBeUndefined()
 
 		// Drive the PRODUCTION lifecycle recorder with the REAL
 		// containment-failure event shape. This is the exact seam the
@@ -195,22 +207,24 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 			pgid: 4242,
 		})
 
-		// The durable disposition must EXIST after the production seam
-		// fires, and it must carry the launch-time owner identity and
-		// the containment verdict verbatim.
-		const disposition = store.get("cmd_c1_probe")
+		// The INCUMBENT disposition must EXIST and preserve the containment
+		// verdict verbatim. This is the evidence conserved WITHOUT the store.
+		const disposition = coordinator.terminalDispositionFor("cmd_c1_probe")
 		expect(disposition).toBeTruthy()
-		expect(disposition.ownerSessionId).toBe("sess-c1")
-		expect(disposition.ownerTaskId).toBe("task-c1")
-		expect(disposition.containment).toBe("substrate_alive")
-		expect(disposition.evidenceUnavailable).toBe(true)
-		expect(disposition.receiptSettled).toBe(false)
+		expect(disposition.kind).toBe("containment_failed")
+		expect(disposition.containmentFailed).toBe("substrate_alive")
+		expect(disposition.sessionId).toBe("sess-c1")
+		expect(disposition.taskId).toBe("task-c1")
 	})
 
-	it("the durable disposition is persisted through the incumbent host persistence", async () => {
+	it("the isolated production host does NOT persist a durable disposition", async () => {
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): with the store unbound,
+		// the production terminalization seam must NOT write any durable
+		// record through the incumbent persistence. Its persistence
+		// serialization is UNQUALIFIED, so no production write is activated.
 		controller = new Controller(makeStubContext())
 		const coordinator = (controller as any).backgroundNotifyCoordinator
-		const store = coordinator.durableJobLifecycleStore()
+		expect(coordinator.durableJobLifecycleStore()).toBeUndefined()
 
 		recordTerminalReceiptFromLifecycle(coordinator, {
 			event: "command_job_containment_failed",
@@ -221,16 +235,12 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 			containmentFailed: "substrate_unknown",
 		})
 
-		// The incumbent file-backed global state must carry the
-		// durable records — NOT a test-owned captured snapshot variable.
 		await StateManager.get().flushPendingState()
 		const persisted = StateManager.get().getGlobalStateKey(DURABLE_KEY as never) as any
-		expect(Array.isArray(persisted)).toBe(true)
-		const record = persisted.find((r: any) => r.jobId === "cmd_c1_persist")
-		expect(record).toBeTruthy()
-		expect(record.ownerSessionId).toBe("sess-c1")
-		expect(record.containment).toBe("substrate_unknown")
-		expect(record.authorityOutstanding).toBe(true)
+		// The isolated host left the durable key untouched: no production
+		// durable disposition was written.
+		const records = Array.isArray(persisted) ? persisted : []
+		expect(records.find((r: any) => r.jobId === "cmd_c1_persist")).toBeUndefined()
 	})
 
 	// ------------------------------------------------------------------
@@ -255,11 +265,26 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 	// global state store itself, so the production adapter's own
 	// failure path runs for real.
 	// ------------------------------------------------------------------
-	it("P0-1: the production adapter reports NO durable settlement when the incumbent persistence write fails", async () => {
-		controller = new Controller(makeStubContext())
-		const coordinator = (controller as any).backgroundNotifyCoordinator
-		const store = coordinator.durableJobLifecycleStore()
-		expect(store).toBeTruthy()
+	it("P0-1: a store bound to the incumbent persistence reports NO durable settlement when the write fails", async () => {
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): the store is no longer
+		// bound in production, but its IMPLEMENTATION is preserved. This
+		// witness still exercises the store DIRECTLY against the REAL
+		// incumbent persistence boundary, so the deferred capability keeps
+		// its qualification coverage for future development.
+		const store = createDurableJobLifecycleStore({
+			readPersisted: () => StateManager.get().getGlobalStateKey(DURABLE_KEY as never) as never,
+			writePersisted: (records) => {
+				try {
+					StateManager.get().setGlobalState(DURABLE_KEY as never, [...records] as never)
+				} catch {
+					return false
+				}
+				return StateManager.get()
+					.flushPendingState()
+					.then(() => true)
+					.catch(() => false)
+			},
+		})
 
 		// The REAL incumbent file-backed global state store. The write
 		// failure is induced HERE — in the mechanism the production
@@ -334,10 +359,24 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 	// UNDELIVERED RESULT: those are the obligations the commit was
 	// supposed to conserve.
 	// ------------------------------------------------------------------
-	it("P0-1: an outstanding guard and an undelivered result survive an ACTUAL restart through the real persistence boundary", async () => {
-		controller = new Controller(makeStubContext())
-		const coordinator = (controller as any).backgroundNotifyCoordinator
-		const store = coordinator.durableJobLifecycleStore()
+	it("P0-1: a store bound to the incumbent persistence preserves an outstanding guard and undelivered result across restart", async () => {
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): the store is unbound in
+		// production; this witness keeps exercising the PRESERVED
+		// implementation directly against the REAL persistence boundary.
+		const store = createDurableJobLifecycleStore({
+			readPersisted: () => StateManager.get().getGlobalStateKey(DURABLE_KEY as never) as never,
+			writePersisted: (records) => {
+				try {
+					StateManager.get().setGlobalState(DURABLE_KEY as never, [...records] as never)
+				} catch {
+					return false
+				}
+				return StateManager.get()
+					.flushPendingState()
+					.then(() => true)
+					.catch(() => false)
+			},
+		})
 
 		// A disposition whose containment is UNPROVEN — the class whose
 		// observation obligation stays live. The evidence is retained
@@ -377,9 +416,24 @@ describe("ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 / C1 — producti
 		// Cross-restart recovery is therefore DEFERRED, and this witness
 		// pinpoints the exact boundary: the AUDIT survives, the live
 		// authority does not.
-		controller = new Controller(makeStubContext())
-		const restartedCoordinator = (controller as any).backgroundNotifyCoordinator
-		const restartedStore = restartedCoordinator.durableJobLifecycleStore()
+		// ACT-CLINEMM-DJO-01 (PRODUCTION ISOLATION): the restarted host does
+		// NOT bind the store in production. The PRESERVED implementation is
+		// reconstructed directly over the SAME incumbent persistence boundary
+		// so the deferred recovery boundary stays covered.
+		const restartedStore = createDurableJobLifecycleStore({
+			readPersisted: () => StateManager.get().getGlobalStateKey(DURABLE_KEY as never) as never,
+			writePersisted: (records) => {
+				try {
+					StateManager.get().setGlobalState(DURABLE_KEY as never, [...records] as never)
+				} catch {
+					return false
+				}
+				return StateManager.get()
+					.flushPendingState()
+					.then(() => true)
+					.catch(() => false)
+			},
+		})
 
 		// The restarted production host does NOT claim the recovered
 		// obligation: no live guard is republished from the persisted
