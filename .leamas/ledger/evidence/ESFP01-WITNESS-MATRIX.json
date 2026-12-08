@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ESFP01-WITNESS-MATRIX",
+  "kind": "file",
+  "title": "Witness matrix Q01-Q21 (green, conservation, adversarial, ablation)",
+  "relative_path": "sdk/packages/core/src/extensions/tools/execution-stagnation-recovery-episode-witnesses01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
+}

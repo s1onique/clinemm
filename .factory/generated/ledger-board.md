@@ -85,6 +85,7 @@
 
 ## EPIC-CLINEMM-IECR — EPIC-CLINEMM-IECR
 
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01` [task] ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — scope the stagnation recovery allowance to the recovery episode — open
 - `EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01` [task] TWL machine-condition admission and verification authority integrity — closed
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01` [task] PCK request protocol closure repair — closed
 - `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification — open
@@ -224,6 +225,7 @@
 - `EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01` [task] ACT-CLINEMM-GIT-SAFETY-LOCAL-FORCE-PUSH-GUARD01 — local pre-push force-push guard
 - `EPIC-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY/FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01` [task] ACT-CLINEMM-FILE-TOOL-WORKSPACE-REALPATH-AUTHORITY-RECON01 — file-tool workspace-escape authority recon
 - `EPIC-CLINEMM-HOST-TEST-INFRASTRUCTURE/HOST-TEST-RUNNER` [task] HOST-TEST RUNNER — author the host-orchestrated runner
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01` [task] ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — scope the stagnation recovery allowance to the recovery episode
 - `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification
 - `EPIC-CLINEMM-IECR/CMP-02` [task] Live compaction/accounting qualification
 - `EPIC-CLINEMM-IECR/CMP-03` [task] Semantic and counterevidence conservation

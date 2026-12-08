@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
+  "title": "ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — scope the stagnation recovery allowance to the recovery episode",
+  "summary": "Repair the runtime-controlled stop execution_stagnation_recovery_exhausted that terminated demonstrably producing runs. The recovery allowance was run-scoped and never replenished by qualified progress, so a new stagnation episode inherited a resolved episode debt and the terminal authority fired on the first unproductive round of the new episode.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P0",
+  "evidence_quality": "declared",
+  "revision": 5,
+  "acceptance_criteria": [
+    "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision).",
+    "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop.",
+    "Genuine stagnation remains bounded and the terminal authority still fires.",
+    "The global containment envelope is conserved: progress cannot buy unbounded recovery, and the run-scoped ceiling caps the total corrective instructions per run.",
+    "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
+  ],
+  "dependencies": [
+    {
+      "kind": "relates",
+      "ref": "EPIC-CLINEMM-IECR/REC-02",
+      "note": "The R1 productivity classification and effectiveness work item: the recovery allowance lifetime is part of the R1 recovery semantics."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ESFP01-RED-GREEN",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision)."
+    },
+    {
+      "evidence_id": "ESFP01-WITNESS-MATRIX",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
+    },
+    {
+      "evidence_id": "ESFP01-PRODUCTION-DELTA",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop."
+    }
+  ]
+}

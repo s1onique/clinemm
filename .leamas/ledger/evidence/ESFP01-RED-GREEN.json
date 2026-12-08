@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ESFP01-RED-GREEN",
+  "kind": "file",
+  "title": "Causal RED/GREEN at the real production seam (ARM A/B/C)",
+  "relative_path": "sdk/packages/core/src/extensions/tools/execution-stagnation-recovery-episode01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision)."
+}
