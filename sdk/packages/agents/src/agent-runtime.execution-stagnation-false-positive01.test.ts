@@ -268,14 +268,20 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W2", () => {
 		// progress. "Failed command execution must not be interpreted as
 		// verified engineering success."
 		const model = new ScriptedModel([
-			// ELEVEN unproductive rounds.
+			// ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01: the round
+			// count is the PRODUCTION arithmetic under the REPAIRED
+			// discriminator, not a guess and not the predecessor's 11.
 			//
-			// The count is the PRODUCTION arithmetic, not a guess: the R1
-			// threshold is five, the corrective-instruction allowance is
-			// two, and an injection RESETS the streak. So the allowance is
-			// spent on rounds five and ten, and the recovery is exhausted
-			// on round eleven.
-			...Array.from({ length: 11 }, (_unused, index) =>
+			// The R1 threshold is five and an injection RESETS the streak, so
+			// the allowance is spent on rounds five and ten; rounds eleven to
+			// fifteen then raise the streak to the threshold, where the
+			// exhausted allowance makes the exhaustion branch fire.
+			//
+			// The predecessor's eleven was calibrated to the DEFECT: it
+			// relied on terminating at a streak of ONE. The CLASSIFICATION
+			// control is unchanged — every round here is `failed`, and none
+			// may be read as a productive execution.
+			...Array.from({ length: 15 }, (_unused, index) =>
 				toolCallStep(`t${index}`, "run_commands", {
 					commands: ["bun run test:unit"],
 				}),
@@ -334,7 +340,12 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W2", () => {
 		// evidence out of nothing, and the stagnation authority could never
 		// fire.
 		const model = new ScriptedModel([
-			...Array.from({ length: 11 }, (_unused, index) =>
+			// ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01: same corrected
+			// cardinality as W2-R2 — the CLASSIFICATION control is
+			// unchanged (no entry may be read as a productive execution);
+			// only the round count that genuinely establishes stagnation
+			// under the REPAIRED discriminator changed.
+			...Array.from({ length: 15 }, (_unused, index) =>
 				toolCallStep(`t${index}`, "run_commands", {
 					commands: ["bun run test:unit", "bun run build"],
 				}),

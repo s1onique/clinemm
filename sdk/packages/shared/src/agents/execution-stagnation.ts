@@ -606,6 +606,68 @@ export function decideExecutionStagnationTermination(
 	) {
 		return { kind: "continue" };
 	}
+	// ---- (2) THE STAGNATION STREAK ----
+	//
+	// ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 — THE PROVEN
+	// DISCRIMINATOR.
+	//
+	// THE DEFECT
+	// ----------
+	// The predecessor read `roundProductivity` and nothing else about the
+	// trajectory: it had NO branch on `unproductiveRounds`. The field was
+	// carried in the observation and NEVER READ.
+	//
+	// Its remaining branches were (a) `authorizedInterventionReachable`,
+	// (b) `recoveryInstructionsInjected < maxRecoveryInstructions`, and
+	// (c) terminate. The recovery allowance is deliberately RUN-SCOPED and
+	// is never replenished by a productive round (`foldExecutionRound`
+	// preserves `instructionsInjected`, and that conservation is NOT
+	// changed here). So once the allowance was spent — and with R2 absent
+	// in ordinary production `isAuthorizedInterventionReachable()` returns
+	// false — the FIRST round that was not literally
+	// `edited`/`executed`/`awaiting` terminated the run. On a streak of
+	// ONE, against a policy whose own `unproductiveRoundThreshold` is
+	// five.
+	//
+	// THAT IS NOT STAGNATION. Stagnation is CONSECUTIVE unproductivity,
+	// which the policy already defines. A single read-only source
+	// inspection taken after verified edits and successful executions is
+	// bounded engineering EXPLORATION: the agent has made real progress
+	// and is establishing WHERE its next edit belongs. Terminating it on
+	// the strength of the spent allowance alone asserts that no authorized
+	// next action is possible, which the allowance does not establish —
+	// the allowance bounds CORRECTIVE GUIDANCE, not the run's ability to
+	// act.
+	//
+	// THE REPAIR
+	// ----------
+	// Termination additionally requires that the run has ACTUALLY STAGNATED:
+	// the consecutive unproductive streak must have reached the SAME
+	// threshold that governs the corrective instruction. This reuses the
+	// EXISTING policy value, so no threshold is inflated and no new
+	// constant is introduced.
+	//
+	// WHAT THIS DOES NOT DO
+	// ---------------------
+	//   - It does NOT renew the recovery allowance. A productive round
+	//     still replenishes NOTHING, so a verified edit can never buy
+	//     unlimited recovery renewal.
+	//   - It does NOT weaken containment. An unproductive trajectory still
+	//     terminates: repeated inspections (identical OR merely
+	//     distinct-looking), failed executions, and tool-less rounds all
+	//     raise the streak, and the streak reaches the threshold in a
+	//     BOUNDED number of rounds. Repeated meaningless inspection
+	//     therefore still terminates.
+	//   - It adds NO exploration exemption. The EXISTING execution-budget
+	//     authority remains the backstop for a run that keeps producing
+	//     work, and it is untouched.
+	//   - It does NOT resume anything. It only declines to TERMINATE a run
+	//     that has not established stagnation; the incumbent authorities
+	//     keep governing.
+	const threshold = Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
+	if (observation.unproductiveRounds < threshold) {
+		return { kind: "continue" };
+	}
 	// ---- (3) AUTHORIZED REMAINING RECOVERY ----
 	//
 	// The runtime still has an authorized intervention (its own corrective
@@ -640,7 +702,6 @@ export function decideExecutionStagnationTermination(
 		reason: EXECUTION_STAGNATION_TERMINATION_REASON,
 	};
 }
-
 
 /**
  * Render the exact runtime corrective message for an observed stagnation.

@@ -293,11 +293,23 @@ const ALL_FAILED_BATCH: readonly BatchEntry[] = [
 ];
 
 /**
- * Enough rounds to reach terminal exhaustion IF every round is unproductive:
- * the allowance is spent at rounds 5 and 10, and the recovery is exhausted on
- * round 11.
+ * Enough rounds to reach terminal exhaustion IF every round is unproductive.
+ *
+ * ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01: the correct cardinality
+ * under the REPAIRED discriminator.
+ *
+ * The R1 threshold is five and an injection RESETS the streak, so the
+ * allowance is spent at rounds five and ten; rounds eleven to fifteen then
+ * raise the consecutive streak to the threshold, where the exhausted
+ * allowance makes the exhaustion branch fire.
+ *
+ * The predecessor's eleven was calibrated to the DEFECT being repaired: the
+ * terminal decision had no streak branch at all, so it terminated on a
+ * streak of ONE. These controls assert CLASSIFICATION and CONTAINMENT, and
+ * both are unchanged — only the round count that genuinely establishes
+ * stagnation was corrected.
  */
-const EXHAUSTION_ROUNDS = 11;
+const EXHAUSTION_ROUNDS = 15;
 
 describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W3 production chain", () => {
 	it("P1: a batch containing a GENUINELY PRODUCTIVE execution continues instead of being terminated as exhausted", async () => {
