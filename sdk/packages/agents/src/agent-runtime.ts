@@ -152,6 +152,9 @@ import {
 	// three authorities cannot disagree about whether a corrective
 	// instruction can actually be injected.
 	isCorrectiveInstructionAvailable,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling.
+	resolveAbsoluteRecoveryCeiling,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -6608,11 +6611,21 @@ export class AgentRuntime {
 		// admission decision and the terminal decision use
 		// (`isCorrectiveInstructionAvailable`), so all three agree on the
 		// effective availability of a corrective instruction.
-		const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+		// two limits are DISTINCT. The EPISODE side reads the REPLENISHABLE
+		// per-episode allowance and the RUN side reads the ABSOLUTE
+		// recovery-consumption ceiling, so this consultation reports the
+		// SAME effective availability the admission decision actually has.
+		const maxEpisodeInstructions = Math.max(
+			0,
+			policy.maxRecoveryInstructions,
+		);
+		const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
 		const allowanceRemains = isCorrectiveInstructionAvailable(
 			this.executionStagnation.instructionsInjected,
 			this.executionStagnation.runInstructionsInjected,
-			maxInstructions,
+			maxEpisodeInstructions,
+			maxAbsoluteInstructions,
 		);
 		if (allowanceRemains) {
 				// (1) PENDING: the decision function would inject NOW.
@@ -6704,8 +6717,17 @@ export class AgentRuntime {
 		// RUN-SCOPED ceiling. R2 may therefore never be reached merely
 		// because an earlier episode was resolved by qualified progress:
 		// the whole-run budget of corrective guidance is finite.
-		const r1MaxInstructions = Math.max(0, r1Policy.maxRecoveryInstructions);
-		if (this.executionStagnation.runInstructionsInjected < r1MaxInstructions) {
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+		// R2 activation seam reads the ABSOLUTE recovery-consumption ceiling,
+		// not the replenishable per-episode allowance. R2 becomes reachable
+		// only once the WHOLE run's corrective-guidance budget is spent, so a
+		// trajectory that resolves episodes with qualified progress can never
+		// use progress to skip past the R2 seam, and R2 can never be reached
+		// while a fresh per-episode allowance is still available.
+		const r1AbsoluteCeiling = resolveAbsoluteRecoveryCeiling(r1Policy);
+		if (
+			this.executionStagnation.runInstructionsInjected < r1AbsoluteCeiling
+		) {
 			return false;
 		}
 		const maxActivations = Math.max(

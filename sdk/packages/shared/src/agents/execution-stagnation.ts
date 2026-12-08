@@ -153,10 +153,68 @@ export interface ExecutionStagnationPolicy {
 	readonly unproductiveRoundThreshold: number;
 	/**
 	 * The maximum number of corrective instructions the runtime may inject
-	 * for ONE run. This bounds the recovery allowance so a model that
-	 * ignores the instruction cannot be nudged forever.
+	 * for ONE RECOVERY EPISODE.
+	 *
+	 * This is the REPLENISHABLE per-episode allowance. Qualified progress
+	 * RESOLVES the episode, so a later episode starts from a fresh
+	 * allowance. It bounds how often the runtime may nudge the model within
+	 * a single unresolved stagnation condition.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): this
+	 * allowance alone does NOT bound the whole run - see
+	 * {@link ExecutionStagnationPolicy.maxTotalRecoveryInstructions}.
 	 */
 	readonly maxRecoveryInstructions: number;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01) — THE
+	 * ABSOLUTE RECOVERY-CONSUMPTION CEILING.
+	 *
+	 * THE TWO-LIMIT DISTINCTION
+	 * -------------------------
+	 * This is a SEPARATE, FINITE ceiling on the TOTAL number of corrective
+	 * instructions a single run may ever receive. It is NOT replenished by
+	 * qualified progress, by an episode boundary, or by anything else.
+	 *
+	 * WHY A SEPARATE CEILING IS REQUIRED
+	 * ----------------------------------
+	 * The predecessor used ONE number (`maxRecoveryInstructions`) for BOTH
+	 * the per-episode allowance and the whole-run ceiling. Because
+	 * `0 <= episodeInstructionsInjected <= runInstructionsInjected` holds for
+	 * every reachable accounting state, the shared availability calculation
+	 *
+	 *   episode < M  AND  run < M
+	 *
+	 * collapses to `run < M` - which is EXACTLY the ORIGINAL run-scoped
+	 * policy. The correction therefore changed ACCOUNTING VALUES (the
+	 * episode counter became replenishable) without changing BEHAVIOUR:
+	 * the executable discriminator over the multi-episode productive
+	 * trajectory measured identical injection rounds, identical progress
+	 * rounds, an identical terminal decision and an identical continuation
+	 * cardinality for the original baseline and the corrected
+	 * implementation.
+	 *
+	 * Distinguishing the two limits makes the replenishment REAL: a
+	 * productive trajectory can now obtain a fresh per-episode allowance in
+	 * a later episode, while the ABSOLUTE ceiling independently bounds the
+	 * total guidance the run may ever consume.
+	 *
+	 * THE ANTI-AMPLIFICATION GUARANTEE
+	 * --------------------------------
+	 * The ceiling is the independent envelope. A trajectory that oscillates
+	 * between productivity and stagnation can never obtain unbounded
+	 * corrective guidance, because the absolute ceiling is not replenished
+	 * by the progress that replenishes the episode allowance.
+	 *
+	 * WHEN ABSENT
+	 * ------------
+	 * When this value is absent or not a finite number, the effective
+	 * absolute ceiling is {@link ExecutionStagnationPolicy.maxRecoveryInstructions}
+	 * - the incumbent behaviour, in which both limits coincide. This keeps
+	 * every existing policy configuration meaningful WITHOUT a new
+	 * permanent configuration knob: the distinction only takes effect when
+	 * a host deliberately separates the two values.
+	 */
+	readonly maxTotalRecoveryInstructions?: number;
 	/**
 	 * Whether the runtime may inject the corrective instruction at all.
 	 * Defaults to disabled when the policy is absent.
@@ -382,11 +440,11 @@ export interface ExecutionStagnationTerminalObservation {
  * The answer is the CONJUNCTION of the two allowances:
  *
  *   canInject =
- *       episodeInstructionsInjected < maxRecoveryInstructions &&
- *       runInstructionsInjected   < maxRecoveryInstructions
+ *       episodeInstructionsInjected < maxEpisodeInstructions &&
+ *       runInstructionsInjected   < maxAbsoluteInstructions
  *
  * The EPISODE-scoped allowance answers "has the CURRENT recovery episode
- * already had its corrective guidance?". The RUN-scoped ceiling answers
+ * already had its corrective guidance?". The ABSOLUTE ceiling answers
  * "has the WHOLE RUN already had its corrective guidance?", and it is never
  * replenished by progress. A trajectory can therefore never obtain more
  * corrective guidance than the policy allows, however many episodes it
@@ -405,6 +463,25 @@ export interface ExecutionStagnationTerminalObservation {
  * conjunction is exactly the admission rule, so the terminal authority can
  * no longer disagree with what the runtime is actually able to do.
  *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01) — THE TWO
+ * DISTINCT LIMITS
+ * -----------------------------------------------------
+ * The predecessor passed the SAME `maxRecoveryInstructions` for both sides of
+ * the conjunction. Because `episode <= run` always holds, that made the
+ * conjunction collapse to `run < M` - the ORIGINAL run-scoped rule - so the
+ * replenishable episode allowance was STRUCTURALLY INERT and the
+ * implementation remained behaviourally equivalent to the original policy.
+ *
+ * This function now takes the two limits SEPARATELY, so a host may set:
+ *
+ *   - a REPLENISHABLE per-episode allowance, and
+ *   - a SEPARATE, FINITE absolute recovery-consumption ceiling.
+ *
+ * When the two limits coincide (the default), the collapse is harmless and
+ * the incumbent behaviour is preserved exactly. When they differ, the
+ * replenishment becomes REAL while the absolute ceiling independently bounds
+ * the total guidance the run may ever consume.
+ *
  * THIS FUNCTION IS PURE
  * ---------------------
  * It reads only the counters it is given and never mutates anything. It
@@ -412,18 +489,49 @@ export interface ExecutionStagnationTerminalObservation {
  *
  * @param episodeInstructionsInjected the EPISODE-scoped counter
  * @param runInstructionsInjected the RUN-scoped counter
- * @param maxRecoveryInstructions the policy's whole-run ceiling
+ * @param maxEpisodeInstructions the REPLENISHABLE per-episode allowance
+ * @param maxAbsoluteInstructions the FINITE absolute recovery-consumption
+ *   ceiling
  */
 export function isCorrectiveInstructionAvailable(
 	episodeInstructionsInjected: number,
 	runInstructionsInjected: number,
-	maxRecoveryInstructions: number,
+	maxEpisodeInstructions: number,
+	maxAbsoluteInstructions: number = maxEpisodeInstructions,
 ): boolean {
-	const maxInstructions = Math.max(0, maxRecoveryInstructions);
+	const maxEpisode = Math.max(0, maxEpisodeInstructions);
+	const maxAbsolute = Math.max(0, maxAbsoluteInstructions);
 	return (
-		episodeInstructionsInjected < maxInstructions &&
-		runInstructionsInjected < maxInstructions
+		episodeInstructionsInjected < maxEpisode &&
+		runInstructionsInjected < maxAbsolute
 	);
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01) — THE
+ * EFFECTIVE ABSOLUTE RECOVERY-CONSUMPTION CEILING OF A POLICY.
+ *
+ * This is the SINGLE place that resolves "what is the whole-run ceiling?"
+ * from a policy, so the injection ADMISSION decision, the R1 REACHABILITY
+ * consultation and the TERMINAL decision can never disagree about the
+ * absolute envelope - even if a host configures only the incumbent
+ * `maxRecoveryInstructions`.
+ *
+ * When the policy declares an explicit
+ * {@link ExecutionStagnationPolicy.maxTotalRecoveryInstructions}, that value
+ * is the absolute ceiling. Otherwise the absolute ceiling COINCIDES with the
+ * per-episode allowance, which is the incumbent behaviour.
+ *
+ * The function is PURE and MUST NOT throw.
+ */
+export function resolveAbsoluteRecoveryCeiling(
+	policy: ExecutionStagnationPolicy,
+): number {
+	const declared = policy.maxTotalRecoveryInstructions;
+	if (typeof declared === "number" && Number.isFinite(declared)) {
+		return Math.max(0, Math.floor(declared));
+	}
+	return Math.max(0, Math.floor(policy.maxRecoveryInstructions));
 }
 
 /**
@@ -814,12 +922,20 @@ export function decideExecutionStagnationTermination(
 	// The episode counter is NOT falsified to communicate run exhaustion:
 	// the run-wide fact is carried in its OWN observation field, so each
 	// counter keeps its own meaning.
-	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the two
+	// limits are now DISTINCT. The EPISODE side reads the REPLENISHABLE
+	// per-episode allowance, and the RUN side reads the ABSOLUTE
+	// recovery-consumption ceiling. The shared helper is the same one the
+	// admission decision uses, so the two authorities still cannot disagree.
+	const maxEpisodeInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
 	if (
 		isCorrectiveInstructionAvailable(
 			observation.recoveryInstructionsInjected,
 			observation.runRecoveryInstructionsInjected,
-			maxInstructions,
+			maxEpisodeInstructions,
+			maxAbsoluteInstructions,
 		)
 	) {
 		return { kind: "continue" };
@@ -1325,7 +1441,8 @@ export function decideExecutionStagnation(
 	if (accounting.unproductiveRounds < threshold) {
 		return { kind: "none" };
 	}
-	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	const maxEpisodeInstructions = Math.max(0, policy.maxRecoveryInstructions);
+	const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W5) — THE
 	// GLOBAL CONTAINMENT ENVELOPE.
 	//
@@ -1355,11 +1472,19 @@ export function decideExecutionStagnation(
 	// consultation and the terminal decision consume that SAME helper. So
 	// the three authorities can no longer disagree about what the runtime
 	// is actually able to do.
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the two
+	// limits are DISTINCT here too. The EPISODE side reads the REPLENISHABLE
+	// per-episode allowance (which qualified progress discharges), and the
+	// RUN side reads the ABSOLUTE recovery-consumption ceiling (which
+	// nothing replenishes). The replenishment is therefore REAL, and the
+	// anti-amplification envelope remains INDEPENDENT of it.
 	if (
 		!isCorrectiveInstructionAvailable(
 			accounting.instructionsInjected,
 			accounting.runInstructionsInjected,
-			maxInstructions,
+			maxEpisodeInstructions,
+			maxAbsoluteInstructions,
 		)
 	) {
 		return {

@@ -45,6 +45,7 @@ import {
 	FROZEN_R2_SESSION_ID,
 } from "./bounded-objective.fixture";
 import {
+	applyExecutionStagnationDecision,
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
 	foldExecutionRound,
@@ -95,12 +96,15 @@ function replayFrozenTrajectory(): Array<{
 			decision,
 		});
 		if (decision.kind === "inject") {
-			accounting = {
-				unproductiveRounds: 0,
-				instructionsInjected: accounting.instructionsInjected + 1,
-				toolNames: [],
-				editAttempts: 0,
-			};
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+			// (ESFP-01-C01) / ESFP-01: the replay must fold the decision back
+			// through the REAL accounting transition, so the EPISODE and
+			// RUN-SCOPED counters are advanced by the same production code the
+			// runtime uses. Hand-building the accounting here omitted the
+			// run-scoped counter, so the shared availability calculation read an
+			// undefined run counter and the eligibility point was reached a
+			// round early.
+			accounting = applyExecutionStagnationDecision(accounting, decision);
 		}
 	}
 	return trace;

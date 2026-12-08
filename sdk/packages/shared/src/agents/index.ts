@@ -101,6 +101,12 @@ export {
 	// this ONE function, so the three authorities cannot disagree about
 	// whether a corrective instruction can actually be injected.
 	isCorrectiveInstructionAvailable,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling of a
+	// policy. The admission decision, the R1 reachability consultation and
+	// the terminal decision all resolve the whole-run envelope through it,
+	// so the three authorities cannot disagree about the ceiling.
+	resolveAbsoluteRecoveryCeiling,
 	isExecutionStagnationNoticeMessage,
 	parseExecutionStagnationNoticeMessage,
 	type RecoveryOutputOverridePolicy,
