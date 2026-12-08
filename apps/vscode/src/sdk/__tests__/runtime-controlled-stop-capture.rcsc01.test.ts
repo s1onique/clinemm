@@ -187,4 +187,66 @@ describe("ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 — W2", () => {
 		// capture never invents one.
 		expect(operator.stopAuthority).toBeUndefined()
 	})
+
+	it("G7: RUNTIME-PRODUCED typed facts survive the incident-export boundary", () => {
+		// These are the EXACT payloads the runtime's `run_abort_requested`
+		// observation carries (see the producer inventory in
+		// `sdk/packages/agents/src/agent-runtime.runtime-controlled-stop-probe.probe01.test.ts`).
+		// The export boundary must carry every one of them UNCHANGED —
+		// a typed fact that the export drops is a fact the incident cannot
+		// use.
+		const runtimeProduced: Array<{
+			readonly authority: string
+			readonly reason: string
+		}> = [
+			{ authority: "completion_gate", reason: "completion_hold_dead_end" },
+			{
+				authority: "terminal_authority",
+				reason: "execution_stagnation_recovery_exhausted",
+			},
+			{ authority: "bounded_recovery_latch", reason: "bounded_recovery_exhausted" },
+			{
+				authority: "observation_capacity",
+				reason: "observation_capacity_exhausted",
+			},
+			{ authority: "runtime_hook", reason: "twl_control_plane_bound_exhausted" },
+			{
+				authority: "mistake_tracker",
+				reason: "twl_work_plane_admission_denied",
+			},
+			{ authority: "unclassified", reason: "unclassified" },
+		]
+
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing.
+		expect(runtimeProduced.length).toBeGreaterThan(0)
+
+		for (const entry of runtimeProduced) {
+			const projected = projectMbtPayload({
+				abortOrigin: "runtime_controlled_stop",
+				stopAuthority: entry.authority,
+				stopReason: entry.reason,
+				terminalPath: "controlled_stop",
+				status: "aborted",
+			})
+			expect(projected.stopAuthority).toBe(entry.authority)
+			expect(projected.stopReason).toBe(entry.reason)
+		}
+	})
+
+	it("G8: the operator cancellation's typed reason survives the export", () => {
+		// The runtime emits `stopReason: "operator_cancellation"` for an
+		// explicit operator cancellation and NO `stopAuthority`. Both
+		// facts must survive the export: the reason survives, and the
+		// absent authority stays ABSENT (never back-filled with a
+		// fabricated runtime authority).
+		const projected = projectMbtPayload({
+			abortOrigin: "explicit_abort_request",
+			stopReason: "operator_cancellation",
+			terminalPath: "observed_cancellation",
+			status: "aborted",
+		})
+		expect(projected.stopReason).toBe("operator_cancellation")
+		expect(projected.stopAuthority).toBeUndefined()
+	})
 })

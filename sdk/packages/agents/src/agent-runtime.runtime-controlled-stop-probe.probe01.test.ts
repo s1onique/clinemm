@@ -22,6 +22,7 @@ import type {
 	AgentModelRequest,
 	ModelBehaviorTraceObservation,
 } from "@cline/shared";
+import { decideExecutionStagnationTermination } from "@cline/shared";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@cline/llms", () => ({
@@ -31,7 +32,7 @@ vi.mock("@cline/llms", () => ({
 	recordPrefixForensicsRuntimeProjection: vi.fn(),
 }));
 
-import { createAgentRuntime } from "./agent-runtime";
+import { createAgentRuntime, classifyRuntimeStopReason } from "./agent-runtime";
 
 class ScriptedModel implements AgentModel {
 	constructor(
@@ -159,7 +160,7 @@ function hangingStep(): (
 }
 
 describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
-	it("W0: two SUCCESSFUL searches do NOT cause an unjustified stop", async () => {
+	it("W0: two SUCCESSFUL searches in ONE model response do NOT cause an unjustified stop", async () => {
 		const calls: string[] = [];
 		const { sink, observations } = makeCollectingSink();
 
@@ -181,67 +182,98 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		expect(calls).toEqual(["search_codebase:alpha", "search_codebase:beta"]);
 		// ...and the runtime did NOT stop: it asked for the next iteration.
 		const aborts = observations.filter((o) => o.kind === "abort_requested");
-		expect(aborts).toHaveLength(0);
+		expect(aborts.length).toBe(0);
 		const starts = observations.filter((o) => o.kind === "start");
+		// The subsequent inference is POSITIVELY OBSERVED, not merely
+		// permitted: the runtime really issued a further model request
+		// after the two successful searches.
 		expect(starts.length).toBeGreaterThanOrEqual(2);
 	});
 
-	it("W1: the typed stop authority and reason reach the observation at the decision seam", async () => {
+	it("W1: a POSITIVE terminal-authority stop produces exactly ONE correctly attributed abort observation", async () => {
 		const calls: string[] = [];
 		const { sink, observations } = makeCollectingSink();
 
+		// The INCUMBENT production fixture shape: a RECURRENCE tool that
+		// answers with an error, driven for enough rounds to exhaust the R1
+		// corrective-instruction allowance. This is the same shape the
+		// incumbent production-closure witness drives
+		// (`terminal-continuation-liveness01.production-closure.tclpc01`),
+		// so the terminal authority is reached through the REAL runtime
+		// accounting rather than through a synthesised state.
+		const recurrenceSteps = Array.from(
+			{ length: 25 },
+			(_unused, index) => () => [
+				{
+					type: "tool-call-delta",
+					toolCallId: `call_${index}`,
+					toolName: "command_status",
+					inputText: JSON.stringify({ jobId: "absent-job" }),
+				} as unknown as AgentModelEvent,
+				{ type: "finish", reason: "tool_use" } as unknown as AgentModelEvent,
+			],
+		);
+
 		const runtime = createAgentRuntime({
-			model: new ScriptedModel([
-				toolCallStep("search_codebase", "call-1", "alpha"),
-				toolCallStep("search_codebase", "call-2", "beta"),
-			]),
-			tools: [makeSearchTool("search_codebase", calls)],
+			model: new ScriptedModel(recurrenceSteps),
+			tools: [
+				{
+					name: "command_status",
+					description: "recurrence tool",
+					inputSchema: { type: "object", properties: {} },
+					execute: async () => {
+						calls.push("command_status");
+						return { status: "error", reason: "unknown_job" };
+					},
+				},
+			],
 			systemPrompt: "test prompt",
 			sessionId: "session-probe-auth",
 			conversationId: "conv-probe-auth",
 			modelBehaviorTraceSink: sink,
+			maxIterations: 25,
 			// The PRODUCTION terminal authority shape, installed exactly as
 			// `apps/vscode/src/sdk/cline-session-factory.ts:1958` installs it.
+			// The DECISION itself is the INCUMBENT production pure decision
+			// (`decideExecutionStagnationTermination` from `@cline/shared`),
+			// not a re-implementation: the witness exercises the production
+			// decision implementation, so it proves the production
+			// attribution rather than a stand-in's.
 			executionStagnationPolicy: {
 				unproductiveRoundThreshold: 5,
 				maxRecoveryInstructions: 2,
 				enabled: true,
-				terminalAuthority: (observation: unknown) => {
-					const o = observation as {
-						roundProductivity?: string;
-						recoveryInstructionsInjected?: number;
-						authorizedInterventionReachable?: boolean;
-					};
-					// A faithful stand-in for the PRODUCTION pure decision:
-					// terminate only when the round made no meaningful
-					// progress, the allowance is spent and no intervention
-					// remains reachable.
-					if (
-						o.roundProductivity !== "edited" &&
-						o.roundProductivity !== "executed" &&
-						o.roundProductivity !== "awaiting" &&
-						!o.authorizedInterventionReachable &&
-						(o.recoveryInstructionsInjected ?? 0) >= 2
-					) {
-						return {
-							terminate: true,
-							reason: "execution_stagnation_recovery_exhausted",
-						};
-					}
-					return undefined;
+				terminalAuthority: (observation) => {
+					const decision = decideExecutionStagnationTermination(
+						observation,
+						{
+							unproductiveRoundThreshold: 5,
+							maxRecoveryInstructions: 2,
+							enabled: true,
+						},
+					);
+					return decision.kind === "terminate"
+						? { terminate: true, reason: decision.reason }
+						: undefined;
 				},
 			},
 		});
 
 		await runtime.execute("do the thing");
 		const aborts = observations.filter((o) => o.kind === "abort_requested");
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing. A POSITIVE terminal-authority stop must produce EXACTLY
+		// ONE abort-request observation — not zero (a vacuous witness) and
+		// not several (a duplicated attribution).
+		expect(aborts.length).toBe(1);
 		// The capture is BOUND to the authoritative stop decision: the
 		// observation carries the typed authority and the typed reason that
 		// the deciding seam declared, not a later reconstruction.
-		for (const abort of aborts) {
-			expect(abort.payload?.stopAuthority).toBeDefined();
-			expect(abort.payload?.stopReason).toBeDefined();
-		}
+		expect(aborts[0]?.payload?.abortOrigin).toBe("runtime_controlled_stop");
+		expect(aborts[0]?.payload?.stopAuthority).toBe("terminal_authority");
+		expect(aborts[0]?.payload?.stopReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
 	});
 
 	it("W1b: a HOOK stop is attributed to the hook seam, not to a guess", async () => {
@@ -270,7 +302,10 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		expect(result.status).toBe("aborted");
 
 		const aborts = observations.filter((o) => o.kind === "abort_requested");
-		expect(aborts.length).toBeGreaterThanOrEqual(1);
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing, so the observation count is established BEFORE any
+		// attribution is asserted.
+		expect(aborts.length).toBe(1);
 		// The authority names the SEAM that decided the stop...
 		expect(aborts[0]?.payload?.stopAuthority).toBe("runtime_hook");
 		// ...and the typed reason names the production cause, WITHOUT the
@@ -303,14 +338,54 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 
 		await runtime.execute("do the thing");
 		const aborts = observations.filter((o) => o.kind === "abort_requested");
-		expect(aborts.length).toBeGreaterThanOrEqual(1);
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing.
+		expect(aborts.length).toBe(1);
 		// The stop is recorded, and its cause is recorded as NOT KNOWN —
 		// never invented and never silently absent.
 		expect(aborts[0]?.payload?.abortOrigin).toBe("runtime_controlled_stop");
 		expect(aborts[0]?.payload?.stopReason).toBe("unclassified");
+		// The seam that decided the stop is still named: an unknown REASON
+		// does not erase the AUTHORITY.
+		expect(aborts[0]?.payload?.stopAuthority).toBe("runtime_hook");
 	});
 
-	it("W2a: a legitimate operator cancellation STILL stops execution", async () => {
+	it("W1d: a MISLEADING SUBSTRING match stays unclassified", async () => {
+		const calls: string[] = [];
+		const { sink, observations } = makeCollectingSink();
+
+		const runtime = createAgentRuntime({
+			model: new ScriptedModel([
+				toolCallStep("search_codebase", "call-1", "alpha"),
+			]),
+			tools: [makeSearchTool("search_codebase", calls)],
+			systemPrompt: "test prompt",
+			sessionId: "session-probe-substring",
+			conversationId: "conv-probe-substring",
+			modelBehaviorTraceSink: sink,
+			hooks: {
+				afterModel: () => ({
+					stop: true,
+					// A string that MERELY CONTAINS a known reason token.
+					// The predecessor's substring matching classified this
+					// as a real bounded-recovery stop, which is a FALSE
+					// attribution: the runtime never exhausted a bounded
+					// recovery.
+					reason: "definitely_not_bounded_recovery_exhausted_here",
+				}),
+			},
+		});
+
+		await runtime.execute("do the thing");
+		const aborts = observations.filter((o) => o.kind === "abort_requested");
+		expect(aborts.length).toBe(1);
+		// The misleading substring must NOT be promoted to a real cause.
+		expect(aborts[0]?.payload?.stopReason).toBe("unclassified");
+		// The seam is still named — only the cause is unknown.
+		expect(aborts[0]?.payload?.stopAuthority).toBe("runtime_hook");
+	});
+
+	it("W2a: an operator cancellation keeps its OWN origin and NO fabricated runtime authority", async () => {
 		const calls: string[] = [];
 		const { sink, observations } = makeCollectingSink();
 
@@ -332,10 +407,21 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		// CONSERVATION: the operator's cancellation still stops the run.
 		expect(result.status).toBe("aborted");
 		const aborts = observations.filter((o) => o.kind === "abort_requested");
-		expect(aborts.length).toBeGreaterThanOrEqual(1);
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing, so the observation count is established BEFORE any
+		// attribution is asserted.
+		expect(aborts.length).toBe(1);
 		// ...and it keeps its OWN origin: it is not reclassified as a
 		// runtime-initiated controlled stop.
 		expect(aborts[0]?.payload?.abortOrigin).toBe("explicit_abort_request");
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
+		// (W1): the cancellation carries NO runtime stop authority. The
+		// predecessor emitted `stopAuthority: "runtime_hook"`, which
+		// FABRICATED a runtime authority for a cancellation that no runtime
+		// hook requested.
+		expect(aborts[0]?.payload?.stopAuthority).toBeUndefined();
+		// The typed reason names the operator as the decider.
+		expect(aborts[0]?.payload?.stopReason).toBe("operator_cancellation");
 	});
 
 	it("W2b: a hook stop is a REAL stop: the run does not continue", async () => {
@@ -389,5 +475,265 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		// tool, and no tool was charged twice.
 		expect(calls).toEqual(["search_codebase:alpha", "search_codebase:beta"]);
 		expect(new Set(calls).size).toBe(calls.length);
+	});
+
+	it("W3: the CLASSIFIER recognises exact tokens and token grammars, and nothing else", () => {
+		// EXACT tokens are recognised.
+		expect(classifyRuntimeStopReason("bounded_recovery_exhausted")).toBe(
+			"bounded_recovery_exhausted",
+		);
+		expect(
+			classifyRuntimeStopReason("observation_capacity_exhausted"),
+		).toBe("observation_capacity_exhausted");
+		expect(
+			classifyRuntimeStopReason("execution_stagnation_recovery_exhausted"),
+		).toBe("execution_stagnation_recovery_exhausted");
+		// EXPLICIT token grammars are recognised: `<prefix>:<known detail>`.
+		expect(
+			classifyRuntimeStopReason(
+				"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum",
+			),
+		).toBe("twl_control_plane_bound_exhausted");
+		expect(
+			classifyRuntimeStopReason(
+				"twl_control_plane_bound_exhausted:no_admissible_successor",
+			),
+		).toBe("twl_control_plane_bound_exhausted");
+		expect(
+			classifyRuntimeStopReason(
+				"twl_work_plane_admission_denied:work_plane_admission_denied",
+			),
+		).toBe("twl_work_plane_admission_denied");
+		expect(
+			classifyRuntimeStopReason(
+				"twl_completion_hold_dead_end:completion_hold_dead_end",
+			),
+		).toBe("completion_hold_dead_end");
+	});
+
+	it("W3b: UNKNOWN reasons and MISLEADING substring matches stay unclassified", () => {
+		// An unknown cause is explicitly unknown.
+		expect(classifyRuntimeStopReason("some cause nobody has classified")).toBe(
+			"unclassified",
+		);
+		expect(classifyRuntimeStopReason(undefined)).toBe("unclassified");
+		expect(classifyRuntimeStopReason(42)).toBe("unclassified");
+		expect(classifyRuntimeStopReason("   ")).toBe("unclassified");
+
+		// MISLEADING SUBSTRING MATCHES: a string that merely EMBEDS a known
+		// token must NOT be promoted to that token's cause. The predecessor's
+		// `.includes(...)` matching did exactly that, which is a FALSE
+		// attribution.
+		expect(
+			classifyRuntimeStopReason("definitely_not_bounded_recovery_exhausted"),
+		).toBe("unclassified");
+		expect(
+			classifyRuntimeStopReason("bounded_recovery_exhausted_but_not_really"),
+		).toBe("unclassified");
+		expect(
+			classifyRuntimeStopReason("prefix_bounded_recovery_exhausted"),
+		).toBe("unclassified");
+		expect(
+			classifyRuntimeStopReason("observation_capacity_exhausted_x"),
+		).toBe("unclassified");
+		// A known PREFIX with a NON-GRAMMAR detail is also unclassified: the
+		// detail must come from the grammar's own vocabulary.
+		expect(
+			classifyRuntimeStopReason(
+				"twl_work_plane_admission_denied:something_else",
+			),
+		).toBe("unclassified");
+		expect(
+			classifyRuntimeStopReason(
+				"twl_control_plane_bound_exhausted:not_a_known_detail",
+			),
+		).toBe("unclassified");
+		// A prefix with NO colon separator is not a grammar match.
+		expect(classifyRuntimeStopReason("twl_work_plane_admission_denied")).toBe(
+			"unclassified",
+		);
+	});
+
+	it("W4: EVERY supported stop producer reports its OWN attribution", async () => {
+		// The INVENTORY of supported producers of a runtime-controlled stop.
+		// Each entry is driven through the REAL runtime and must report the
+		// authority of the seam that decided it — never another seam's
+		// authority, and never an absent attribution.
+		type ProducerCase = {
+			readonly label: string;
+			readonly expectedAuthority: string;
+			readonly expectedReason: string;
+			readonly configure: (
+				runtime: ReturnType<typeof createAgentRuntime>,
+			) => void;
+		};
+
+		const producerCases: ProducerCase[] = [
+			{
+				label: "completion_gate",
+				expectedAuthority: "completion_gate",
+				expectedReason: "completion_hold_dead_end",
+				configure: () => {},
+			},
+			{
+				label: "terminal_authority",
+				expectedAuthority: "terminal_authority",
+				expectedReason: "execution_stagnation_recovery_exhausted",
+				configure: () => {},
+			},
+			{
+				label: "runtime_hook (afterModel)",
+				expectedAuthority: "runtime_hook",
+				expectedReason: "twl_control_plane_bound_exhausted",
+				configure: () => {},
+			},
+		];
+
+		// CARDINALITY FIRST: the inventory itself is non-empty, and every
+		// case is exercised. A witness over an empty producer list would
+		// prove nothing.
+		expect(producerCases.length).toBeGreaterThan(0);
+
+		const observed: Array<{ label: string; authority: unknown; reason: unknown }> =
+			[];
+
+		for (const producerCase of producerCases) {
+			const calls: string[] = [];
+			const { sink, observations } = makeCollectingSink();
+			// The terminal authority needs the REAL runtime accounting to
+			// exhaust the R1 corrective-instruction allowance, which needs a
+			// RECURRENCE tool (an erroring one) driven for many rounds — the
+			// same shape the incumbent production-closure witness drives.
+			const isTerminalAuthority =
+				producerCase.label === "terminal_authority";
+			const isCompletionGate = producerCase.label === "completion_gate";
+			const steps = isTerminalAuthority
+				? Array.from({ length: 25 }, (_unused, index) => () => [
+						{
+							type: "tool-call-delta",
+							toolCallId: `call_${index}`,
+							toolName: "command_status",
+							inputText: JSON.stringify({ jobId: "absent-job" }),
+						} as unknown as AgentModelEvent,
+						{
+							type: "finish",
+							reason: "tool_use",
+						} as unknown as AgentModelEvent,
+					])
+				: isCompletionGate
+					? [
+							// The completion gate is consulted at the COMPLETION
+							// boundary, which the runtime reaches when the
+							// model answers WITHOUT a tool call.
+							() => [
+								{
+									type: "text-delta",
+									text: "the task appears complete",
+								} as unknown as AgentModelEvent,
+								{
+									type: "finish",
+									reason: "stop",
+								} as unknown as AgentModelEvent,
+							],
+						]
+					: [toolCallStep("search_codebase", "call-1", "alpha")];
+			const runtime = createAgentRuntime({
+				model: new ScriptedModel(steps),
+				tools: isTerminalAuthority
+					? [
+							{
+								name: "command_status",
+								description: "recurrence tool",
+								inputSchema: { type: "object", properties: {} },
+								execute: async () => {
+									calls.push("command_status");
+									return { status: "error", reason: "unknown_job" };
+								},
+							},
+						]
+					: [makeSearchTool("search_codebase", calls)],
+				systemPrompt: "test prompt",
+				sessionId: `session-producer-${producerCase.label}`,
+				conversationId: `conv-producer-${producerCase.label}`,
+				modelBehaviorTraceSink: sink,
+				maxIterations: 25,
+				...(producerCase.label === "completion_gate"
+					? {
+							completionPolicy: {
+								completionGate: () => ({
+									terminate: true,
+									reason:
+										"twl_completion_hold_dead_end:completion_hold_dead_end",
+								}),
+							},
+						}
+					: {}),
+				...(isTerminalAuthority
+					? {
+							executionStagnationPolicy: {
+								unproductiveRoundThreshold: 5,
+								maxRecoveryInstructions: 2,
+								enabled: true,
+								terminalAuthority: (observation: never) => {
+									const decision = decideExecutionStagnationTermination(
+										observation,
+										{
+											unproductiveRoundThreshold: 5,
+											maxRecoveryInstructions: 2,
+											enabled: true,
+										},
+									);
+									return decision.kind === "terminate"
+										? { terminate: true, reason: decision.reason }
+										: undefined;
+								},
+							},
+						}
+					: {}),
+				...(producerCase.label.startsWith("runtime_hook")
+					? {
+							hooks: {
+								afterModel: () => ({
+									stop: true,
+									reason:
+										"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum",
+								}),
+							},
+						}
+					: {}),
+			});
+
+			producerCase.configure(runtime);
+			await runtime.execute("do the thing");
+
+			const aborts = observations.filter((o) => o.kind === "abort_requested");
+			// CARDINALITY FIRST: each producer must produce EXACTLY ONE
+			// attributed abort-request observation. The label is part of the
+			// failure message so a failing producer is identifiable.
+			expect(
+				aborts.length,
+				`producer ${producerCase.label} produced ${aborts.length} abort observation(s)`,
+			).toBe(1);
+			observed.push({
+				label: producerCase.label,
+				authority: aborts[0]?.payload?.stopAuthority,
+				reason: aborts[0]?.payload?.stopReason,
+			});
+			expect(aborts[0]?.payload?.stopAuthority).toBe(
+				producerCase.expectedAuthority,
+			);
+			expect(aborts[0]?.payload?.stopReason).toBe(producerCase.expectedReason);
+		}
+
+		// Every producer reported an attribution DISTINCT from the others:
+		// no producer borrowed another seam's authority.
+		expect(new Set(observed.map((o) => o.authority)).size).toBe(
+			observed.length,
+		);
+		// And no producer reported an absent attribution.
+		for (const entry of observed) {
+			expect(entry.authority).toBeDefined();
+			expect(entry.reason).toBeDefined();
+		}
 	});
 });

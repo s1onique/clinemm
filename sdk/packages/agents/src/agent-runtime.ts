@@ -1077,6 +1077,7 @@ export type AgentRuntimeStopAuthority =
 	| "bounded_recovery_latch"
 	| "observation_capacity"
 	| "runtime_hook"
+	| "mistake_tracker"
 	| "unclassified";
 
 /**
@@ -1102,15 +1103,77 @@ export type AgentRuntimeStopReason =
 	| "unclassified";
 
 /**
- * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1).
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01 (W1).
+ *
+ * The EXACT reason tokens the production authorities emit.
+ *
+ * These are the tokens the runtime's own authorities and the host's ledger
+ * authorities produce verbatim. A token that is not in this table is NOT
+ * recognised — there is no substring matching anywhere in this module.
+ */
+const RUNTIME_STOP_REASON_TOKENS = {
+	execution_stagnation_recovery_exhausted:
+		"execution_stagnation_recovery_exhausted",
+	bounded_recovery_exhausted: "bounded_recovery_exhausted",
+	observation_capacity_exhausted: "observation_capacity_exhausted",
+	operator_cancellation: "operator_cancellation",
+} as const;
+
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01 (W1).
+ *
+ * The EXPLICIT TOKEN GRAMMARS for the host-owned ledger reasons.
+ *
+ * A grammar is `<literal-prefix><":"><detail>` — the detail is a
+ * HOST-OWNED, machine-generated discriminator, never free-form prose.
+ * The grammar is matched EXACTLY: the prefix must be present, the colon
+ * separator must follow immediately, and the detail must be a non-empty
+ * token from the grammar's own detail vocabulary. A string that merely
+ * CONTAINS a known prefix in some other position (for example
+ * `"not_twl_work_plane_admission_denied:really"`) does NOT match.
+ */
+const RUNTIME_STOP_REASON_GRAMMARS: ReadonlyArray<{
+	readonly prefix: string;
+	readonly details: ReadonlySet<string>;
+	readonly reason: AgentRuntimeStopReason;
+}> = [
+	{
+		prefix: "twl_control_plane_bound_exhausted",
+		details: new Set([
+			"no_item_owns_the_execution_quantum",
+			"no_admissible_successor",
+		]),
+		reason: "twl_control_plane_bound_exhausted",
+	},
+	{
+		prefix: "twl_work_plane_admission_denied",
+		details: new Set(["work_plane_admission_denied"]),
+		reason: "twl_work_plane_admission_denied",
+	},
+	{
+		prefix: "twl_completion_hold_dead_end",
+		details: new Set(["completion_hold_dead_end"]),
+		reason: "completion_hold_dead_end",
+	},
+];
+
+/**
+ * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01 (W1).
  *
  * Map a controlled stop's free-form reason onto the TYPED reason vocabulary.
  *
- * The mapping is a RECOGNITION of a KNOWN, PRODUCTION-OWNED reason token —
- * the reason strings the runtime's own authorities and the host's ledger
- * authorities produce. It is NOT a parse of prose and NOT a guess: a reason
- * that matches no known token stays `unclassified`, which is an explicit
- * statement that the cause is NOT known rather than an absent fact.
+ * The mapping is a RECOGNITION of a KNOWN, PRODUCTION-OWNED reason:
+ *
+ *   - an EXACT token (`bounded_recovery_exhausted`), or
+ *   - an EXACT match of an explicitly defined token grammar
+ *     (`twl_work_plane_admission_denied:work_plane_admission_denied`).
+ *
+ * It is NOT a substring search and NOT a guess. A reason that matches no
+ * known token stays `unclassified`, which is an explicit statement that the
+ * cause is NOT known rather than an absent fact. In particular a
+ * MISLEADING substring — a string that merely embeds a known token
+ * somewhere, or embeds a known PREFIX without a grammar-conformant
+ * detail — stays `unclassified`.
  */
 export function classifyRuntimeStopReason(
 	reason: unknown,
@@ -1122,40 +1185,30 @@ export function classifyRuntimeStopReason(
 	if (normalized.length === 0) {
 		return "unclassified";
 	}
-	if (
-		normalized === "execution_stagnation_recovery_exhausted" ||
-		normalized.includes("execution_stagnation_recovery_exhausted")
-	) {
-		return "execution_stagnation_recovery_exhausted";
+	// 1. EXACT tokens.
+	const exact =
+		RUNTIME_STOP_REASON_TOKENS[
+			normalized as keyof typeof RUNTIME_STOP_REASON_TOKENS
+		];
+	if (exact) {
+		return exact;
 	}
-	if (
-		normalized === "bounded_recovery_exhausted" ||
-		normalized.includes("bounded_recovery_exhausted")
-	) {
-		return "bounded_recovery_exhausted";
+	// 2. EXPLICIT token grammars: `<prefix>:<detail>` where the detail is a
+	//    member of that grammar's own detail vocabulary.
+	for (const grammar of RUNTIME_STOP_REASON_GRAMMARS) {
+		const prefixLength = grammar.prefix.length;
+		if (!normalized.startsWith(grammar.prefix)) {
+			continue;
+		}
+		if (normalized.charAt(prefixLength) !== ":") {
+			continue;
+		}
+		const detail = normalized.slice(prefixLength + 1);
+		if (grammar.details.has(detail)) {
+			return grammar.reason;
+		}
 	}
-	if (
-		normalized === "observation_capacity_exhausted" ||
-		normalized.includes("observation_capacity_exhausted")
-	) {
-		return "observation_capacity_exhausted";
-	}
-	if (
-		normalized.includes("twl_control_plane_bound_exhausted") ||
-		normalized.includes("no_item_owns_the_execution_quantum") ||
-		normalized.includes("no_admissible_successor")
-	) {
-		return "twl_control_plane_bound_exhausted";
-	}
-	if (
-		normalized.includes("twl_work_plane_admission_denied") ||
-		normalized.includes("work_plane_admission_denied")
-	) {
-		return "twl_work_plane_admission_denied";
-	}
-	if (normalized.includes("twl_completion_hold_dead_end")) {
-		return "completion_hold_dead_end";
-	}
+	// 3. No known token and no grammar match: the cause is NOT KNOWN.
 	return "unclassified";
 }
 
@@ -2193,7 +2246,11 @@ export class AgentRuntime {
 	 * When the caller does not declare an origin, the origin is recorded as
 	 * `unknown` — an absent observation is never back-filled with a guess.
 	 */
-	abort(reason?: unknown, origin?: AgentRuntimeAbortOrigin): void {
+	abort(
+		reason?: unknown,
+		origin?: AgentRuntimeAbortOrigin,
+		stopAuthority?: AgentRuntimeStopAuthority,
+	): void {
 		if (!this.abortController) {
 			return;
 		}
@@ -2215,20 +2272,38 @@ export class AgentRuntime {
 		// merely that the run ended abnormally. The event is fire-and-forget
 		// and failure-isolated: it cannot influence the abort.
 		//
-		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1): an
-		// operator cancellation through this PUBLIC API keeps its own
-		// authority and reason, so it stays distinguishable from a
-		// runtime-initiated controlled stop. A caller-declared origin
-		// (`explicit_abort_request`) is the operator's authority; the reason
-		// is the TYPED one when the caller's reason is a known token and
-		// `unclassified` otherwise — never a guess.
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
+		// (W1): an operator cancellation through this PUBLIC API keeps its
+		// OWN attribution, so it stays distinguishable from a
+		// runtime-initiated controlled stop.
+		//
+		// The predecessor emitted `stopAuthority: "runtime_hook"` here,
+		// which FABRICATED a runtime authority for a cancellation that no
+		// runtime hook requested: an operator pressing stop is not a hook
+		// stop, and an incident reading "runtime_hook" would point the
+		// diagnosis at a seam that never ran.
+		//
+		// The corrected attribution for an explicit operator cancellation is
+		// the TYPED reason `operator_cancellation`, and it carries NO
+		// runtime stop authority at all — the `stopAuthority` field is
+		// OMITTED, because a stop AUTHORITY names a seam that can request a
+		// controlled stop and the public abort API is not one of them.
+		// Every other origin keeps the same conservation: no authority is
+		// invented for a termination the runtime did not itself decide.
+		//
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
+		// (W1): a producer that DOES declare an authority (the mistake
+		// tracker, and any other direct abort path) keeps it, so every
+		// supported stop producer reports its own attribution instead of
+		// reporting none.
+		const isOperatorCancellation = origin === "explicit_abort_request";
 		this.observeRunAbortRequested(
 			origin ?? "unknown",
 			abortError,
-			origin === "explicit_abort_request" ? "runtime_hook" : undefined,
-			origin === "explicit_abort_request"
-				? classifyRuntimeStopReason(abortError.message)
-				: undefined,
+			isOperatorCancellation ? undefined : stopAuthority,
+			isOperatorCancellation
+				? "operator_cancellation"
+				: classifyRuntimeStopReason(abortError.message),
 		);
 		this.abortController.abort(abortError);
 	}

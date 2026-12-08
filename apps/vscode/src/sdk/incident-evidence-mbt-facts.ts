@@ -341,6 +341,7 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		"bounded_recovery_latch",
 		"observation_capacity",
 		"runtime_hook",
+		"mistake_tracker",
 		"unclassified",
 	]),
 	// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1): the

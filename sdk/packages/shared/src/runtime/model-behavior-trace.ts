@@ -799,6 +799,13 @@ export type ModelBehaviorTraceStopAuthority =
 	| "observation_capacity"
 	/** A runtime hook requested the stop (beforeRun / beforeModel / ...). */
 	| "runtime_hook"
+	/**
+	 * The consecutive-mistake tracker requested the stop (its
+	 * `action: "stop"` decision). ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01:
+	 * the producer declares its OWN authority, so this seam is distinguishable
+	 * from an unclassified stop.
+	 */
+	| "mistake_tracker"
 	/** The stop was requested at a seam with no further classification. */
 	| "unclassified";
 

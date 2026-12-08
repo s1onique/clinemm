@@ -20,7 +20,11 @@
  */
 
 import { randomUUID } from "node:crypto";
-import type { AgentRuntime, AgentRuntimeAbortOrigin } from "@cline/agents";
+import type {
+	AgentRuntime,
+	AgentRuntimeAbortOrigin,
+	AgentRuntimeStopAuthority,
+} from "@cline/agents";
 import { createAgentRuntime } from "@cline/agents";
 import {
 	type AgentConfig,
@@ -588,6 +592,17 @@ export class SessionRuntime {
 	 * boundary) still reports the origin the ORIGINAL caller declared.
 	 */
 	private abortOrigin: AgentRuntimeAbortOrigin = "explicit_abort_request";
+	/**
+	 * ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01 (W1):
+	 * The producer-declared STOP AUTHORITY of the pending abort request.
+	 *
+	 * It is retained alongside the origin so a DEFERRED abort (one requested
+	 * before the runtime reached `run-started`, and forwarded later at that
+	 * existing lifecycle boundary) still reports the authority the ORIGINAL
+	 * producer declared. The lifecycle boundary itself is PRESERVED: the
+	 * abort is still forwarded at `run-started`, not earlier.
+	 */
+	private abortStopAuthority: AgentRuntimeStopAuthority | undefined;
 	/** Last abort reason requested for the active run. */
 	private abortReason: string | undefined;
 	/** Reference to the current run's `AgentRuntime` so `abort` can forward. */
@@ -984,6 +999,7 @@ export class SessionRuntime {
 	abort(
 		reason?: unknown,
 		origin: AgentRuntimeAbortOrigin = "explicit_abort_request",
+		stopAuthority?: AgentRuntimeStopAuthority,
 	): void {
 		const message =
 			typeof reason === "string"
@@ -996,6 +1012,7 @@ export class SessionRuntime {
 		this.abortRequested = true;
 		this.abortReason = message;
 		this.abortOrigin = origin;
+		this.abortStopAuthority = stopAuthority;
 		if (this.activeRunPromise) {
 			/**
 			 * Why this exists in hub mode:
@@ -1045,7 +1062,7 @@ export class SessionRuntime {
 			 */
 			void this.activeRunPromise.catch(() => {});
 		}
-		this.activeRuntime?.abort(message, origin);
+		this.activeRuntime?.abort(message, origin, stopAuthority);
 	}
 
 	/** Shut the session down after any active run drains. */
@@ -1540,7 +1557,11 @@ export class SessionRuntime {
 			// requested during finite startup and forward it at that existing lifecycle
 			// boundary instead of adding a second initialization-cancellation path.
 			if (event.type === "run-started" && this.abortRequested) {
-				runtime.abort(this.abortReason, this.abortOrigin);
+				runtime.abort(
+					this.abortReason,
+					this.abortOrigin,
+					this.abortStopAuthority,
+				);
 			}
 			runHealth?.observe(event);
 			this.handleRuntimeEvent(event);
@@ -2914,9 +2935,18 @@ export class SessionRuntime {
 				// ACT-CLINEMM-SDK-ABORT-CAUSE-RETENTION01: the mistake tracker's
 				// stop action is a RUNTIME-controlled stop, distinct from an
 				// explicit user cancel.
+				//
+				// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01
+				// -CORRECTION-01 (W1): the producer DECLARES its own
+				// authority. Without this declaration the abort observation
+				// carried NO `stopAuthority` at all, so the mistake tracker
+				// was indistinguishable from every other unclassified
+				// producer — the capture said nothing rather than saying
+				// "the mistake tracker decided this".
 				this.activeRuntime?.abort(
 					outcome.reason ?? outcome.message,
 					"runtime_controlled_stop",
+					"mistake_tracker",
 				);
 			}
 		});
