@@ -343,9 +343,6 @@ describe("HOJO01-CONV — R2-d completion-first conservation", () => {
 				// The SAME admission as the ordinary delivery path.
 				return admitDeliveredTerminalFacts(pending).admitted
 			},
-			settleDeliveredTerminalFacts: (sessionId, taskId, deliveredJobIds) => {
-				coordinator.settleDeliveredNonNotifyObservations({ sessionId, taskId, jobIds: deliveredJobIds })
-			},
 			logger: { warn: () => undefined },
 		})
 
@@ -361,11 +358,14 @@ describe("HOJO01-CONV — R2-d completion-first conservation", () => {
 		expect(represented.length).toBeLessThan(jobIds.length)
 		expect(prompt).not.toContain("command_status for each held jobId")
 
-		// CONSERVATION: only the represented identities were acknowledged; the
-		// rest are still held and are reconciled by subsequent requests.
-		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(jobIds.length - represented.length)
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE:
+		// the continuation has NO independent settlement boundary. Enqueue
+		// acceptance is not dispatch, so NOTHING is acknowledged here — every
+		// identity (represented or not) stays pending until the incumbent
+		// host-owned `beforeModel`/`afterModel` boundary carries and
+		// acknowledges it.
+		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(jobIds.length)
 
-		const remainder = jobIds.filter((jobId) => !represented.includes(jobId))
 		// Reconciled over more requests (each ordinary delivery has its own
 		// budget): every remaining identity must eventually arrive, and no
 		// identity may be credited without being delivered.
@@ -375,13 +375,13 @@ describe("HOJO01-CONV — R2-d completion-first conservation", () => {
 			const hooks = makeHooks(coordinator)
 			const context = boundary(SESSION, `drain-${attempt}`)
 			const text = deliveredText(await hooks.beforeModel(context))
-			const deliveredNow = remainder.filter((jobId) => !reconciled.includes(jobId) && text.includes(jobId))
+			const deliveredNow = jobIds.filter((jobId) => !reconciled.includes(jobId) && text.includes(jobId))
 			expect(deliveredNow.length, `drain attempt ${attempt} must make progress`).toBeGreaterThan(0)
 			await hooks.afterModel(context)
 			reconciled.push(...deliveredNow)
 			pendingBefore = coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)
 		}
-		expect(reconciled.sort()).toStrictEqual([...remainder].sort())
+		expect(reconciled.sort()).toStrictEqual([...jobIds].sort())
 		expect(coordinator.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
 	})
 })

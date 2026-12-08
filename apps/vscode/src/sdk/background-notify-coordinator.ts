@@ -603,6 +603,18 @@ export interface DeliveredTerminalFact {
 	readonly reason: string | undefined
 	readonly isContainmentFailed: boolean
 	readonly outputTail: string | undefined
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE.
+	 *
+	 * Whether the retained output is INCOMPLETE. `undefined` means the
+	 * producer did not report it (legacy shape); `false` means the output is
+	 * complete; `true` means content was dropped — either by the host's own
+	 * tail cut or by the job manager's per-stream retention cap.
+	 *
+	 * When `true`, the rendered block states the truncation explicitly, so
+	 * the message never implies the model has seen the whole output.
+	 */
+	readonly outputTruncated?: boolean | undefined
 }
 
 /** Byte ceiling for one rendered terminal-fact block set. */
@@ -627,9 +639,28 @@ function renderDeliveredTerminalFactBlock(fact: DeliveredTerminalFact): string {
 		fact.outputTail.length > DELIVERED_TERMINAL_FACT_OUTPUT_MAX_CHARS
 			? fact.outputTail.slice(-DELIVERED_TERMINAL_FACT_OUTPUT_MAX_CHARS)
 			: fact.outputTail
+	// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE.
+	//
+	// The truncation note is now the UNION of two independent facts:
+	//
+	//   - the HOST's own tail cut dropped earlier output (the retained tail
+	//     is longer than the per-fact cap), and
+	//   - the PRODUCER reported the retained output as already incomplete
+	//     (`outputTruncated` — the job manager dropped content from EITHER
+	//     stream before the retention seam read it).
+	//
+	// The predecessor only knew about the first, because it sliced the tail
+	// at the retention seam and handed the RESULT to the formatter as if it
+	// were complete. The producer's own truncation information was lost
+	// before formatting, so the message could present partial evidence as
+	// if it were whole.
+	const hostCut = fact.outputTail.length > DELIVERED_TERMINAL_FACT_OUTPUT_MAX_CHARS
+	const producerTruncated = fact.outputTruncated === true
 	const truncatedNote =
-		fact.outputTail.length > DELIVERED_TERMINAL_FACT_OUTPUT_MAX_CHARS
-			? "(output truncated by the host's retained-output cap)"
+		hostCut || producerTruncated
+			? producerTruncated && !hostCut
+				? "(output truncated by the host's retained-output cap; the job's output was already incomplete)"
+				: "(output truncated by the host's retained-output cap)"
 			: undefined
 	return [
 		...head,
@@ -960,10 +991,34 @@ export function formatCompletionContinuationPromptWithFacts(input: {
 	readonly runtimeControlDirective?: ContinuationDirective | undefined
 	readonly deliveredTerminalFacts?: readonly DeliveredTerminalFact[] | undefined
 }): { readonly prompt: string; readonly includedJobIds: readonly string[] } {
-	const prompt = formatCompletionContinuationPrompt(input)
 	const facts = input.deliveredTerminalFacts ?? []
-	const includedJobIds = facts.filter((fact) => prompt.includes(`Job: ${fact.jobId}`)).map((fact) => fact.jobId)
-	return { prompt, includedJobIds }
+	// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE.
+	//
+	// The predecessor inferred representation by SUBSTRING MATCHING the
+	// rendered prompt (`prompt.includes(`Job: ${fact.jobId}`)`). That is not an
+	// authoritative representation check:
+	//
+	//   - a fact whose OWN block was dropped from the prompt (it did not fit
+	//     the continuation's final budget) still matched whenever ANOTHER
+	//     fact's block or an arbitrary command output happened to contain
+	//     the same identity text, so an undelivered fact could be settled;
+	//   - arbitrary command OUTPUT that merely mentions another job's
+	//     identity authorized settlement of a fact the model never received.
+	//
+	// Representation is now decided STRUCTURALLY: the admission step
+	// (`admitDeliveredTerminalFacts`) already knows exactly which whole facts
+	// fit the delivery budget, and the prompt renders exactly those blocks.
+	// The included identities are therefore the ADMITTED identities — never a
+	// text search.
+	//
+	// The prompt is rendered from the SAME admitted set, so the two can never
+	// disagree: what the message represents is what it admits.
+	const admitted = admitDeliveredTerminalFacts(facts)
+	const prompt = formatCompletionContinuationPrompt({
+		...input,
+		deliveredTerminalFacts: admitted.admitted,
+	})
+	return { prompt, includedJobIds: admitted.includedJobIds }
 }
 
 /**
@@ -2007,6 +2062,24 @@ export class BackgroundNotifyCoordinator {
 	private readonly nonNotifyOutputTails = new Map<string, string>()
 
 	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE.
+	 *
+	 * The identities whose retained output tail is INCOMPLETE — either the
+	 * host's own tail cut removed earlier output, or the job manager had
+	 * already dropped content from EITHER stream before the retention seam
+	 * read it.
+	 *
+	 * Without this, the delivered message could present a partial tail as
+	 * if it were the whole output. The marker travels with the fact so the
+	 * formatter can state the truncation truthfully instead of implying that
+	 * the model has seen everything.
+	 *
+	 * Bounded by the same cap as the tail store; cleared with it on
+	 * settlement and on dispose.
+	 */
+	private readonly nonNotifyOutputTruncated = new Set<string>()
+
+	/**
 	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
 	 *
 	 * The non-notify identities ALREADY DELIVERED into a model request by the
@@ -2669,6 +2742,7 @@ export class BackgroundNotifyCoordinator {
 		// settled job must never pin capacity or suppress a future delivery of a
 		// DIFFERENT job that reuses the identity.
 		this.nonNotifyOutputTails.delete(jobId)
+		this.nonNotifyOutputTruncated.delete(jobId)
 		this.deliveredNonNotifyJobIds.delete(jobId)
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (P1):
 		// a GENUINE availability change is the loss of a RECOVERABLE
@@ -3180,6 +3254,23 @@ export class BackgroundNotifyCoordinator {
 		sessionId: string
 		taskId: string | undefined
 		outputTail: string | undefined
+		/**
+		 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE.
+		 *
+		 * Whether the OUTPUT the host retained was ALREADY truncated before
+		 * the tail was cut. The predecessor sliced the tail at the retention
+		 * seam (`snapshot.stdout?.slice(-1024)`) and then handed the RESULT
+		 * to the formatter as if it were complete — so the formatter could
+		 * not tell a COMPLETE tail from a TRUNCATED one, and the delivered
+		 * message could assert that it had shown output it never had.
+		 *
+		 * The incumbent truncation flag is the job manager's own
+		 * `outputTruncated` (which is true when EITHER stream dropped
+		 * content). When the host's own tail cut is what truncated the
+		 * evidence, the formatter marks it as truncated — the delivered
+		 * message then says truthfully that the output is incomplete.
+		 */
+		outputTruncated?: boolean | undefined
 	}): void {
 		if (this.disposed) return
 		if (!input.jobId || typeof input.jobId !== "string") return
@@ -3197,6 +3288,9 @@ export class BackgroundNotifyCoordinator {
 			return
 		}
 		this.nonNotifyOutputTails.set(input.jobId, tail)
+		if (input.outputTruncated === true) {
+			this.nonNotifyOutputTruncated.add(input.jobId)
+		}
 	}
 
 	/**
@@ -3234,6 +3328,7 @@ export class BackgroundNotifyCoordinator {
 		reason: string | undefined
 		isContainmentFailed: boolean
 		outputTail: string | undefined
+		outputTruncated: boolean
 	}> {
 		const key = ownerKey(sessionId, taskId)
 		const pending: Array<{
@@ -3243,6 +3338,7 @@ export class BackgroundNotifyCoordinator {
 			reason: string | undefined
 			isContainmentFailed: boolean
 			outputTail: string | undefined
+			outputTruncated: boolean
 		}> = []
 		for (const [jobId, observation] of this.nonNotifyTerminalObservations) {
 			if (ownerKey(observation.sessionId, observation.taskId) !== key) continue
@@ -3258,6 +3354,11 @@ export class BackgroundNotifyCoordinator {
 				reason: receipt.reason,
 				isContainmentFailed: receipt.isContainmentFailed,
 				outputTail: this.nonNotifyOutputTails.get(jobId),
+				// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL
+				// CLOSURE: the truncation marker travels WITH the fact, so the
+				// formatter can state the evidence's incompleteness truthfully
+				// instead of implying the model has seen everything.
+				outputTruncated: this.nonNotifyOutputTruncated.has(jobId),
 			})
 		}
 		return pending
@@ -5817,6 +5918,7 @@ export class BackgroundNotifyCoordinator {
 		// the observation obligations above, so they are process-ephemeral in
 		// exactly the same way.
 		this.nonNotifyOutputTails.clear()
+		this.nonNotifyOutputTruncated.clear()
 		this.deliveredNonNotifyJobIds.clear()
 		// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 		// compact terminal receipts are process-ephemeral too (the

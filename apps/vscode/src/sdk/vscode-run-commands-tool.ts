@@ -2351,11 +2351,51 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							// it changes no obligation, settlement, capacity or
 							// authority, and it never delays command execution.
 							if (ownerResolution) {
+								// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL
+								// CLOSURE: the retained evidence must carry its TRUTHFUL
+								// availability and truncation metadata.
+								//
+								// The predecessor sliced the tail HERE (`slice(-1024)`)
+								// and passed only the RESULT onward, so the
+								// formatter could not tell a complete tail from a
+								// truncated one, and the original truncation
+								// information was lost BEFORE formatting. Two facts
+								// are now preserved:
+								//
+								//   1. `outputTruncated` — the job manager's own flag,
+								//      true when EITHER stream dropped content
+								//      before the retention seam read it. The
+								//      delivered message then states that the
+								//      output was ALREADY incomplete.
+								//   2. The host's own tail cut — detected by the
+								//      formatter from the retained tail's length
+								//      against the per-fact cap.
+								//
+								// The STDERR contract is preserved too: the
+								// incumbent combines stderr into stdout with the
+								// literal `\n[stderr]\n` separator for the
+								// model-facing result (see the fast-path
+								// `combinedOutput` above). The retained evidence
+								// uses the SAME separator, so a diagnostic written
+								// to stderr is not silently lost from the
+								// delivered fact.
+								const stdoutTail = snapshot.stdout?.slice(-1024)
+								const stderrTail = snapshot.stderr?.slice(-1024)
+								const combinedTail =
+									stdoutTail !== undefined && stderrTail !== undefined && stderrTail.length > 0
+										? `${stdoutTail}\n[stderr]\n${stderrTail}`
+										: stdoutTail !== undefined && stdoutTail.length > 0
+											? stdoutTail
+											: stderrTail
 								options.backgroundNotifyCoordinator?.retainNonNotifyTerminalOutput({
 									jobId: launchedJobId,
 									sessionId: ownerResolution.sessionId,
 									taskId: ownerResolution.taskId,
-									outputTail: snapshot.stdout?.slice(-1024),
+									outputTail: combinedTail,
+									// The producer's own truncation report travels with
+									// the evidence, so the formatter can say
+									// truthfully that the output was incomplete.
+									outputTruncated: snapshot.outputTruncated === true,
 								})
 							}
 							reportCommandProcessObservation(

@@ -9,7 +9,7 @@
  *   corresponding host-owned observation obligation must be settled by the
  *   host — WITHOUT the model issuing `command_status`.
  *
- * WHAT THIS WITNESS IS
+ * WHAT THIS WITNESS IS — AND PRECISELY WHAT IT IS NOT
  *
  *   A CONNECTED runtime witness. The actual runtime is the production
  *   `AgentRuntime` from `@cline/agents`; the model is a scripted `AgentModel`
@@ -22,6 +22,39 @@
  *     1. the model transport (scripted `AgentModel`), and
  *     2. the child-process settle barrier, which decides WHEN the real child
  *        exits. It never decides how the application observes or resumes.
+ *
+ *   CLASSIFICATION — THIS IS AN INJECTED-SUPERVISOR WITNESS, NOT A
+ *   REAL-SUBPROCESS WITNESS.
+ *
+ *   Seam 2 above is an INJECTED SUPERVISOR: it substitutes the manager's
+ *   `spawnFactory` (`makeSupervisor(controlled)`), so NO real child process
+ *   is ever spawned and the terminal facts and outputs are SCRIPTED by the
+ *   witness rather than produced by a real command. The job LIFECYCLE
+ *   (admission, wait budget, deadline, terminal classification, the
+ *   observation authority) is the real production one, but the EXECUTION is
+ *   not.
+ *
+ *   This witness therefore establishes the DELIVERY AND SETTLEMENT CONTRACT
+ *   under full determinism — which is exactly what it is for. It is NOT a
+ *   real-subprocess qualification. The real-subprocess leg is supplied by
+ *   `host-owned-job-observation01.hojo01-real-subprocess.test.ts`, which was
+ *   imported from the independent implementation A (the remote-only commit
+ *   `ddfbc79df85e689ae1965c773faa4ad6fc3ba710`) and rebound to the LOCAL,
+ *   CONVERGED production delivery mechanism.
+ *
+ *   THE R5 MEASUREMENT IS NARROWER THAN "AUTONOMOUS RESUMPTION".
+ *
+ *   The R5 measurement below is taken BETWEEN TWO COMPLETED RUNTIME TURNS and
+ *   uses an EXPLICIT SUBSEQUENT CONTINUE CALL. It establishes that waiting
+ *   over unchanged state produces ZERO additional model invocations and that
+ *   both obligations stay held while the jobs run. It does NOT prove
+ *   AUTONOMOUS, EVENT-DRIVEN RESUMPTION — that is, it does not prove that
+ *   the runtime resumes on its own when a host event arrives, without an
+ *   explicit continue call. Autonomous resumption remains a LIVE-validation
+ *   obligation and is deliberately NOT claimed here. The implementation was
+ *   NOT expanded to close that evidence gap: no concrete safety defect was
+ *   reproduced by it, and widening the implementation to manufacture the
+ *   evidence would be exactly the kind of expansion this ACT forbids.
  *
  *   The witness NEVER calls `command_status`, never calls
  *   `consumeNonNotifyTerminalObservation`, never synthesizes a terminal receipt

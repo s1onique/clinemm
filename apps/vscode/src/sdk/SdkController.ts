@@ -1009,15 +1009,21 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 		heldJobIds: readonly string[],
 	) => readonly DeliveredTerminalFact[]
 	/**
-	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): settle the claimed
-	 * facts AFTER the continuation was accepted by the transport, through the
-	 * incumbent reconciliation. Never called when the send failed.
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE:
+	 * the independent completion-continuation SETTLEMENT seam is REMOVED.
+	 *
+	 * The predecessor settled the carried facts as soon as `sdkHost.send()`
+	 * ACCEPTED the prompt. Enqueue acceptance is not dispatch, so that was a
+	 * second, non-authoritative acknowledgement boundary that could release
+	 * an observation obligation for a fact the model never received — and it
+	 * duplicated the incumbent HOST-OWNED boundary (`beforeModel` claims,
+	 * `afterModel` settles, after the request was actually dispatched).
+	 *
+	 * The host-owned `beforeModel`/`afterModel` mechanism is now the ONLY
+	 * acknowledgement boundary. The continuation still CARRIES the facts
+	 * (delivery is not settlement); acknowledgement happens only when a
+	 * dispatched request actually carried and incorporated them.
 	 */
-	settleDeliveredTerminalFacts?: (
-		sessionId: string,
-		taskId: string | undefined,
-		jobIds: readonly string[],
-	) => void
 	logger: { warn: (message: string) => void }
 }): (input: { sessionId: string; taskId: string | undefined; heldJobIds: readonly string[] }) => Promise<{
 	kind: "delivered" | "rejected" | "session_gone" | "no_held_job_ids"
@@ -1130,11 +1136,14 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			runtimeControlDirective: directive,
 			deliveredTerminalFacts: claimedFacts,
 		} as const
-		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — CONVERGENCE:
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE:
 		// the continuation reports the identities its OWN final budget actually
 		// represents, so settlement can never acknowledge a fact the model did
 		// not receive. Any remaining fact stays pending and is reconciled by the
 		// next request (or by the model's own `command_status`).
+		//
+		// The identities are derived STRUCTURALLY by the formatter (its
+		// admission step), never by substring-matching the rendered prompt.
 		const { prompt, includedJobIds: deliveredJobIds } = formatCompletionContinuationPromptWithFacts(promptInput)
 		// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION01-STRUCTURAL-BOUNDARY:
 		// Stamp the structural authority discriminator on the
@@ -1154,23 +1163,35 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
 			})
 			// Aggregate counter.
 			recordDelivered()
-			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the
-			// continuation was ACCEPTED by the transport, so the facts it
-			// actually CARRIES are incorporated and their obligations are
-			// settled through the incumbent reconciliation — exactly once, only
-			// on the DELIVERED arm, and only for represented identities, so an
-			// omitted fact stays pending instead of being silently credited.
-			if (deliveredJobIds.length > 0) {
-				try {
-					options.settleDeliveredTerminalFacts?.(sessionId, taskId, deliveredJobIds)
-				} catch (settleError) {
-					options.logger.warn(
-						`[SdkController] completion-continuation fact settlement failed for sessionId=${sessionId}: ${
-							settleError instanceof Error ? settleError.message : String(settleError)
-						}`,
-					)
-				}
-			}
+			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — FINAL CLOSURE:
+			// the INDEPENDENT completion-continuation fact settlement is REMOVED.
+			//
+			// The predecessor settled the carried facts as soon as
+			// `sdkHost.send()` ACCEPTED the prompt. That is a SECOND
+			// acknowledgement boundary and it was not authoritative:
+			//
+			//   - ENQUEUE ACCEPTANCE is not DISPATCH. A prompt accepted by the
+			//     transport may never be dispatched (the session may be gone,
+			//     the run may be stopped, the request may be refused), so
+			//     settling here released the observation obligation for a fact
+			//     the model never received;
+			//   - it duplicated the incumbent HOST-OWNED boundary. The
+			//     continuation's `sdkHost.send` starts a model request, and
+			//     that request runs through the host-owned
+			//     `beforeModel`/`afterModel` delivery mechanism, which claims
+			//     in `beforeModel` and settles in `afterModel` — after the
+			//     request was ACTUALLY dispatched.
+			//
+			// The incumbent host-owned boundary is now the ONLY acknowledgement
+			// boundary. The continuation still CARRIES the facts (delivery is
+			// not settlement), and the facts stay PENDING until a dispatched
+			// request actually carried them and acknowledged them through
+			// `settleDeliveredNonNotifyObservations`.
+			//
+			// `deliveredJobIds` is therefore no longer consumed here; it is
+			// still computed by the formatter because the continuation must
+			// render ONLY the facts it actually represents.
+			void deliveredJobIds
 			return { kind: "delivered" as const }
 		} catch (error: unknown) {
 			// Aggregate counter.
@@ -3604,13 +3625,6 @@ export class Controller {
 					// continuation actually carries, so a fact that does not fit
 					// stays pending and is reconciled by the next request.
 					return admitDeliveredTerminalFacts(pending).admitted
-				},
-				settleDeliveredTerminalFacts: (sessionId, taskId, jobIds) => {
-					this.backgroundNotifyCoordinator?.settleDeliveredNonNotifyObservations({
-						sessionId,
-						taskId,
-						jobIds,
-					})
 				},
 				logger: Logger,
 			}),
