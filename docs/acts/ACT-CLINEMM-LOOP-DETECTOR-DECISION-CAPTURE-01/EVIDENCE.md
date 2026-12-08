@@ -1,6 +1,34 @@
 # ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 — Evidence
 
-**Terminal disposition: `LOOP_DECISION_CAPTURE_SOURCE_QUALIFIED`**
+**Terminal disposition: `LOOP_DECISION_CAPTURE_CORRECTED_SOURCE_QUALIFIED`**
+
+> **ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C1).**
+>
+> The disposition above is the **single** terminal disposition of this ACT
+> and of its CORRECTION-01. It supersedes the predecessor's
+> `LOOP_DECISION_CAPTURE_SOURCE_QUALIFIED`, which was the disposition of the
+> **uncorrected** LDC-01 delivery and was never re-declared after the
+> correction landed.
+>
+> The CORRECTION-01 delivery (`d1a6ca48d`, equivalently the `026983df2`
+> tree on `main`) changed **no** document under this directory, so the
+> correction's own disposition was never written into the ACT record and the
+> header continued to name the uncorrected value. That gap is the
+> documentary residue this section closes.
+>
+> **There is exactly ONE terminal disposition.** The two `HALT_*` shapes
+> that appear elsewhere in this ACT's record are **NOT** co-equal outcomes of
+> this ACT and did **NOT** occur:
+>
+> * `HALT_RED_NOT_REPRODUCED` — the **predecessor** LDOL-01's accepted
+>   disposition, recorded below for provenance. It is the disposition of a
+>   DIFFERENT ACT.
+> * `CAPTURE_INSUFFICIENT` — the **original incident's** classification,
+>   recorded below. It is the classification of the INCIDENT, not a
+>   disposition of this ACT.
+>
+> Neither is an alternative terminal disposition of LDC-01 or of its
+> CORRECTION-01, and neither is reported as having occurred here.
 
 **Predecessor:** ACT-CLINEMM-LOOP-DETECTOR-OBSERVATION-LIVENESS-01 (LDOL-01),
 delivery `f45389f36a72638f8e4362bc2e47eded63e96d71`, accepted disposition

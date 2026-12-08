@@ -39,6 +39,7 @@
  * default: an absent fact stays ABSENT. Missing is never zero.
  */
 import { categorizeTraceTool, UNAVAILABLE_FROM_TRACE } from "@cline/shared"
+import type { CommandJobState } from "./command-job-manager"
 
 /**
  * ACT-CLINEMM-MODEL-CONVERGENCE-01A (W1/W2): the producer's own
@@ -171,6 +172,36 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
  * finish vocabulary is `AgentModelFinishReason`, and the reasoning
  * vocabulary is `ReasoningLevel`.
  */
+/**
+ * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C7).
+ *
+ * THE JOB-LIFECYCLE-STATE VOCABULARY, DERIVED FROM THE AUTHORITY.
+ *
+ * The lifecycle state recorded on a captured observation decision is the
+ * `state` field of the job lifecycle authority (`CommandJobState`). The
+ * export boundary must therefore accept EXACTLY the states that authority
+ * can report.
+ *
+ * This list is not written out by hand: it is derived from the
+ * `CommandJobState` union itself, so it cannot drift from the authority.
+ * Adding a lifecycle state to the authority makes it exportable by
+ * construction; removing one removes it from the export by construction.
+ *
+ * The `satisfies` clause makes the derivation EXHAUSTIVE: if the
+ * authority gains a state and this list is not updated, the build fails
+ * rather than silently dropping the new state at export time.
+ */
+const JOB_LIFECYCLE_STATE_VOCABULARY: ReadonlySet<string> = new Set(
+	Object.keys({
+		running: true,
+		exited: true,
+		deadline_exceeded: true,
+		cancelled: true,
+		spawn_failed: true,
+		containment_failed: true,
+	} satisfies Record<CommandJobState, true>),
+)
+
 export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<string>>> = {
 	// ModelBehaviorTraceEditOperation
 	operation: new Set<string>(["create", "replace", "insert", "update", "delete", "move"]),
@@ -350,7 +381,24 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// The authoritative lifecycle state of the target job at decision time.
 	// It is the fact that separates "the job is genuinely running" from
 	// "the job is terminal".
-	observationJobState: new Set<string>(["running", "succeeded", "failed", "cancelled", "timeout"]),
+	// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C7).
+	//
+	// THE VOCABULARY IS DERIVED FROM THE AUTHORITY, NOT COPIED.
+	//
+	// The predecessor maintained an INDEPENDENT literal list
+	// (`running` / `succeeded` / `failed` / `cancelled` / `timeout`).
+	// That list did NOT match the job lifecycle authority: the authority
+	// reports `exited` / `deadline_exceeded` / `spawn_failed` /
+	// `containment_failed`, and NEVER reports `succeeded` / `failed` /
+	// `timeout`. Every legitimate lifecycle state was therefore SILENTLY
+	// DROPPED at the export boundary, while three tokens that can never
+	// occur were admitted.
+	//
+	// The allowlist is now DERIVED from the `CommandJobState` union, so it
+	// cannot drift from the authority again: a new lifecycle state becomes
+	// exportable by construction, and a removed one is dropped by
+	// construction. There is no second list to keep in sync.
+	observationJobState: JOB_LIFECYCLE_STATE_VOCABULARY,
 }
 
 /**

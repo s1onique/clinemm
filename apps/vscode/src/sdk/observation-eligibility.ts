@@ -321,10 +321,34 @@ export function createAuthorizedBoundedObservationEligibility(params: {
 		// GRANTS eligibility, because that IS knowable from the boolean:
 		// an eligible observation is an authorized bounded observation.
 		const eligible = commandJobManager.isAuthorizedBoundedObservationTarget(observedJobId, sessionId)
+		//
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C6).
+		//
+		// THE UNTRUSTED IDENTIFIER IS NOT ECHOED ON A REFUSAL.
+		//
+		// `observedJobId` is MODEL-SUPPLIED text. A boolean-only authority
+		// answers only "may this be observed?"; when it answers "no", the
+		// host has NOT recognized the identifier as a job it ever minted.
+		// Echoing the raw value into an exported decision record would
+		// present arbitrary model content as a trusted opaque host
+		// identifier -- the only part of the record that could carry
+		// unbounded or adversarial model content.
+		//
+		// The IDENTIFIED case is different: when the authority GRANTS
+		// eligibility, it has recognized the target, so the identifier is
+		// the host's own and may be reported.
+		//
+		// This mirrors the reason-reporting production path exactly
+		// (`CommandJobManager.describeAuthorizedBoundedObservationTarget`
+		// omits `jobId` on `unknown_or_stale_target` and echoes it only
+		// once the target has been recognized). The refusal reason
+		// (`refusal_reason_unavailable`) already records that the target
+		// was not recognized; the raw value adds no diagnostic value that
+		// the reason does not already carry.
 		return {
 			eligible,
 			reason: eligible ? "authorized_bounded_observation" : "refusal_reason_unavailable",
-			jobId: observedJobId,
+			...(eligible ? { jobId: observedJobId } : {}),
 			operationClass: "observation",
 			requestMode,
 		}

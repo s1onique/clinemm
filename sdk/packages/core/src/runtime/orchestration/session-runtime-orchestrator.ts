@@ -107,10 +107,7 @@ import {
 	type ConnectionUpdate,
 	normalizeConnectionUpdate,
 } from "../config/connection-update";
-import {
-	LoopDetectionTracker,
-	type LoopDetectionVerdict,
-} from "../safety/loop-detection";
+import { LoopDetectionTracker } from "../safety/loop-detection";
 import { MistakeTracker } from "../safety/mistake-tracker";
 import { isHostRuntimeControlMessage } from "../turn-queue/host-runtime-control-brand";
 import { RuntimeEventAdapter } from "./runtime-event-adapter";
@@ -2663,10 +2660,29 @@ export class SessionRuntime {
 				// at all, so it could not be told apart from a call that
 				// never reached the adjudicator). The observation is
 				// read-only and cannot influence the decision above.
+				//
+				// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C5).
+				//
+				// THE VERDICT CLASS STAYS INSIDE THE INCUMBENT VOCABULARY.
+				//
+				// The predecessor recorded the verdict class `"eligible"` for an
+				// authorized observation. That token is NOT a member of the
+				// incumbent verdict vocabulary (`ok` / `soft` / `hard`), so it was
+				// DROPPED by the incident-export allowlist and never reached an
+				// exported record. Two events sharing the name `loop_verdict` must
+				// carry consistent semantics, so the authorized case reports the
+				// incumbent `"ok"` class -- which is factually correct: no repeated
+				// call was detected, because the tracker was never consulted for
+				// this call.
+				//
+				// The AUTHORIZATION itself is carried by the decision fields
+				// (`observationEligible` / `observationReason`), never by the verdict
+				// class. The verdict class keeps its ONE meaning: the class the
+				// production loop detector assigned.
 				this.observeLoopDecision(
 					observationDecision,
 					toolName,
-					"eligible",
+					"ok",
 					toolCallId,
 				);
 				return;
@@ -2685,9 +2701,31 @@ export class SessionRuntime {
 		// detector's verdict to the read-only observation sink. The verdict
 		// itself is computed by the unchanged `LoopDetectionTracker`; this
 		// call only OBSERVES it and cannot influence it.
-		this.observeLoopVerdict(verdict, toolName);
-		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): correlate
-		// the REFUSAL reason with the verdict and the escalation.
+		//
+		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01-CORRECTION-01 (C5).
+		//
+		// EXACTLY ONE `loop_verdict` RECORD PER ADJUDICATION.
+		//
+		// The predecessor emitted TWO records for the same adjudication:
+		// `observeLoopVerdict` (the incumbent verdict-only record) and
+		// `observeLoopDecision` (the LDC-01 decision record). BOTH write to
+		// the SAME `onLoopVerdict` channel, so the recorder stored two
+		// entries for one adjudication, with the same verdict class and the
+		// same tool name. Any consumer counting `loop_verdict` records --
+		// including the canonical tracker statistics -- therefore counted
+		// every adjudication twice, and the two entries were
+		// indistinguishable on the channel itself.
+		//
+		// Only the decision record is emitted now. It is a strict SUPERSET
+		// of the incumbent verdict record: it carries the same verdict class
+		// (`ok` / `soft` / `hard`), the same tool name, the same
+		// `hasMessage` flag, and the same session/task/run identity, plus
+		// the LDC-01 decision fields. The incumbent consumer contract is
+		// therefore preserved byte-for-byte, and the channel now carries
+		// exactly one record per adjudication.
+		//
+		// LDC-01: correlate the REFUSAL reason with the verdict and the
+		// escalation.
 		this.observeLoopDecision(
 			observationDecision,
 			toolName,
@@ -2724,48 +2762,6 @@ export class SessionRuntime {
 	}
 
 	/**
-	 * ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01: report the production loop
-	 * detector's verdict to the read-only observation sink.
-	 *
-	 * The verdict is produced by the UNCHANGED `LoopDetectionTracker`. This
-	 * method only observes it — it never computes, re-derives, or alters a
-	 * verdict, and it never gates execution.
-	 */
-	private observeLoopVerdict(
-		verdict: LoopDetectionVerdict,
-		toolName: string,
-	): void {
-		const handler = this.modelBehaviorTraceSink?.onLoopVerdict;
-		if (!handler) {
-			return;
-		}
-		try {
-			handler({
-				...(this.config.sessionId ? { sessionId: this.config.sessionId } : {}),
-				...(this.conversation.getConversationId()
-					? { taskId: this.conversation.getConversationId() }
-					: {}),
-				...(this.activeRunId ? { runId: this.activeRunId } : {}),
-				...(this.config.providerId
-					? { providerId: this.config.providerId }
-					: {}),
-				...(this.config.modelId ? { modelId: this.config.modelId } : {}),
-				payload: {
-					verdict: verdict.kind,
-					toolName,
-					// The verdict MESSAGE is production-authored prose that
-					// names the tool. It is not recorded: the tool name and
-					// the verdict class are the machine-readable facts the
-					// offline analysis needs.
-					hasMessage: verdict.message !== undefined,
-				},
-			});
-		} catch {
-			// Failure isolation: the recorder must never affect the runtime.
-		}
-	}
-
-	/**
 	 * ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): report the
 	 * AUTHORITATIVE loop-adjudication DECISION to the read-only observation
 	 * sink.
@@ -2796,9 +2792,12 @@ export class SessionRuntime {
 	 *   produced the eligibility boolean; `undefined` means the host
 	 *   supplied no reason.
 	 * @param toolName the tool name (the existing channel already carries it)
-	 * @param verdictClass `"eligible"` for an authorized observation, or the
-	 *   production verdict class (`"ok"` / `"soft"` / `"hard"`) for a call
-	 *   that was counted by the tracker.
+	 * @param verdictClass the INCUMBENT production verdict class
+	 *   (`"ok"` / `"soft"` / `"hard"`). An authorized observation reports
+	 *   `"ok"`, because the loop tracker was never consulted for that call.
+	 *   The verdict class stays inside the incumbent vocabulary; the
+	 *   authorization itself is carried by the decision fields, never by a
+	 *   synthetic verdict token.
 	 */
 	private observeLoopDecision(
 		decision: LoopObservationDecision | undefined,
