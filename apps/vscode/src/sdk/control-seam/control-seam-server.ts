@@ -1708,6 +1708,42 @@ export class ControlSeamServer {
 	 * It is a SHA-256 over the canonical encoding of the payload. The
 	 * ledger NEVER stores the prompt itself, so a ledger dump cannot
 	 * leak task content.
+	 *
+	 * ACT-CLINEMM-MCP-INDEPENDENT-WORKER-01 CORRECTION01
+	 * (AMBIGUOUS FINGERPRINT SERIALIZATION):
+	 *
+	 * The original encoding was
+	 *   `${expectedWorkspace}${prompt}${modelProfileId ?? ""}`
+	 * — a bare CONCATENATION with no field delimiters. That encoding is
+	 * AMBIGUOUS: distinct field tuples can produce the SAME byte string,
+	 * so two genuinely different requests can share a fingerprint and a
+	 * replay of one can be answered with the other's recorded outcome.
+	 *
+	 * Concrete collision under the old encoding (all three are legal
+	 * requests):
+	 *   A: workspace="/w", prompt="ab", profile="c"   -> "/wabc"
+	 *   B: workspace="/w", prompt="a",  profile="bc"  -> "/wabc"
+	 * A and B are different runs with different profiles, yet they were
+	 * INDISTINGUISHABLE to the idempotency ledger.
+	 *
+	 * The fix mirrors the sibling `fingerprintSupervisionPayload`, which
+	 * was already corrected for exactly this defect: a canonical JSON
+	 * ARRAY encoding is SELF-DELIMITING, so no two distinct field
+	 * tuples can produce the same string. `null` distinguishes an
+	 * ABSENT optional field from an EMPTY one — so an omitted profile
+	 * never collides with an empty-string profile.
+	 *
+	 * IDEMPOTENCY COMPATIBILITY: the ledger is INSTANCE-LOCAL and
+	 * IN-MEMORY (`ControlSeamOperationLedger`), so no persisted
+	 * fingerprint exists to migrate. The compatibility that DOES matter
+	 * is BEHAVIOURAL: a request that omits `modelProfileId` must keep
+	 * producing a STABLE fingerprint across replays, so an identical
+	 * replay still resolves to the recorded outcome instead of a
+	 * conflict. The canonical encoding satisfies that — the same input
+	 * always serializes to the same bytes — and it additionally keeps
+	 * the "differing profile under the same request id is a CONFLICT,
+	 * not a replay" contract that the delivered implementation
+	 * established.
 	 */
 	private fingerprintStartActPayload(input: {
 		readonly prompt: string
@@ -1719,8 +1755,19 @@ export class ControlSeamServer {
 		// differ only in their selected profile are DIFFERENT requests,
 		// so the second one must not replay the first one's recorded
 		// outcome under the same request id.
+		//
+		// ACT-CLINEMM-MCP-INDEPENDENT-WORKER-01 CORRECTION01: the
+		// encoding is a canonical JSON ARRAY (self-delimiting), NOT a
+		// bare concatenation. See the doc comment above.
 		return createHash("sha256")
-			.update(`${input.expectedWorkspace}${input.prompt}${input.modelProfileId ?? ""}`, "utf8")
+			.update(
+				JSON.stringify([
+					input.expectedWorkspace,
+					input.prompt,
+					input.modelProfileId ?? null,
+				]),
+				"utf8",
+			)
 			.digest("hex")
 	}
 
@@ -1845,7 +1892,35 @@ export class ControlSeamServer {
 		// server instance's OWN accepted start asked for it — a
 		// foreign or operator-started run never inherits a stale
 		// request id.
-		const requestedProfileId = this.ownedRequestedProfileId
+		//
+		// ACT-CLINEMM-MCP-INDEPENDENT-WORKER-01 CORRECTION02
+		// (REQUESTED PROFILE BOUND TO THE OWNED SESSION):
+		//
+		// The delivered implementation attached `ownedRequestedProfileId`
+		// to WHATEVER run happened to be active. That is a LEAK: the
+		// requested profile is a property of the session THIS client
+		// started, so it must only be reported for THAT session.
+		//
+		// Leak scenario under the delivered code:
+		//   1. this client starts a run with profile P  -> ownedSessionId=S1,
+		//      ownedRequestedProfileId=P
+		//   2. S1 ends / is replaced; the OPERATOR starts a different run
+		//      S2 in the UI (a different model, no MCP selection)
+		//   3. this client calls clinemm_get_run -> the response reports
+		//      requestedProfileId=P for S2
+		// The reported "requested" profile then contradicts the run's
+		// actual effective model, and it discloses THIS client's prior
+		// selection against a session it does not own.
+		//
+		// The fix: report the requested profile ONLY when the active
+		// session IS the session this client owns. For any other active
+		// session the field is OMITTED — the effective identity still
+		// describes the actual run, but the client never sees a requested
+		// profile it did not request for THAT run.
+		const requestedProfileId =
+			this.ownedSessionId !== undefined && this.ownedSessionId === identity.sessionId
+				? this.ownedRequestedProfileId
+				: undefined
 		const model = requestedProfileId !== undefined ? { ...(identity.model ?? {}), requestedProfileId } : identity.model
 		const result = model !== undefined ? { ...identity, model } : identity
 		// Fail closed on a widened payload.
