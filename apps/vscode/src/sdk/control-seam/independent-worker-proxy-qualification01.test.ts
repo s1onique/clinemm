@@ -47,12 +47,12 @@ import { parseInstanceSecretName } from "@shared/storage/instance-secret"
 import { afterEach, describe, expect, it } from "vitest"
 import { StateManager } from "@/core/storage/StateManager"
 import { createStorageContext } from "@/shared/storage/storage-context"
+import type { SessionConfigInput } from "../cline-session-factory"
 import type { ProviderConfigurationInstance } from "../instance-store/contracts"
 import { InstancesStore } from "../instance-store/instances-store"
 import { createProductionModelProfilesOwner } from "../profile-store/owner"
 import { ProfilesStore } from "../profile-store/profiles-store"
 import { ControlSeamEventBuffer } from "./control-seam-event-buffer"
-import { CONTROL_SEAM_PROTOCOL_VERSION, type ControlSeamResponse } from "./control-seam-protocol"
 import { ControlSeamServer } from "./control-seam-server"
 
 /** A short private root so the AF_UNIX socket path stays under the limit. */
@@ -137,7 +137,6 @@ function witnessInstance(modelId: string, instanceId: string): ProviderConfigura
 	}
 }
 
-
 /**
  * The process-wide REAL `StateManager` singleton.
  *
@@ -216,6 +215,10 @@ async function buildProductionSessionConfig(args: {
 	if (!resolve) {
 		throw new Error("production owner did not expose resolveActiveInstanceTyped")
 	}
+	// The PRODUCTION default-profile read, exactly as `SdkController` wires
+	// it: the owner reads the canonical default-profile id and the seam
+	// threads it into the typed resolver alongside the coordinator's input.
+	const readDefaultProfileId = owner.getDefaultProfileId ?? (() => undefined)
 
 	// The PRODUCTION session-config builder. Its `build` is the SOLE
 	// credential-resolution authority and the SOLE typed-projection
@@ -259,21 +262,26 @@ async function buildProductionSessionConfig(args: {
 			// evaluator can read back the config it produced. The recorder
 			// does NOT construct or alter the config — it only captures the
 			// object the production builder returned.
-			build: async (input: Parameters<SdkSessionConfigBuilder["build"]>[0]) => {
+			build: async (input: SessionConfigInput) => {
 				const config = await builder.build(input)
 				built = config as unknown as Record<string, unknown>
 				return config
 			},
 		} as never,
-		resolveSessionAutoApprovalOverride: () => ({ kind: "none" }),
+		resolveSessionAutoApprovalOverride: () => "none",
 		// THE PRODUCTION RESOLVER SEAM.
-		resolveProviderInstanceTyped: (input) => resolve(input),
+		resolveProviderInstanceTyped: (input) =>
+			resolve({
+				...input,
+				defaultProfileId: readDefaultProfileId(),
+			}),
 		taskOperationFence: new TaskOperationFence(),
-		buildStartSessionInput: (config, startInput) => ({
-			config,
-			interactive: true,
-			prompt: startInput.prompt,
-		}) as never,
+		buildStartSessionInput: (config, startInput) =>
+			({
+				config,
+				interactive: true,
+				prompt: startInput.prompt,
+			}) as never,
 		createHistoryItemFromSession: (id, task, modelId, cwd) => ({
 			id,
 			task,
@@ -301,14 +309,7 @@ async function buildProductionSessionConfig(args: {
 		setTurnPhase: () => undefined,
 	})
 
-	await coordinator.initTask(
-		"run the qualification",
-		undefined,
-		undefined,
-		undefined,
-		undefined,
-		args.modelProfileId,
-	)
+	await coordinator.initTask("run the qualification", undefined, undefined, undefined, undefined, args.modelProfileId)
 
 	if (built === undefined) {
 		// The production coordinator refused to start the session (a broken
