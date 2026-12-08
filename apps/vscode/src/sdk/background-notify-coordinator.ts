@@ -394,6 +394,14 @@ export type WakeDispatchDecision =
 	 * so the host can attribute it.
 	 */
 	| "wake_dispatch_settlement_threw"
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+	 * durable delivery tracking could not record the delivery. The wake
+	 * WAS delivered; only the durable bookkeeping failed, so the fact
+	 * stays undelivered in the durable store and the retained
+	 * undelivered evidence is preserved.
+	 */
+	| "durable_delivery_tracking_failed"
 
 /** Decision kind union for `NotifyDecisionRecord.decision`. */
 export type NotifyDecisionKind = ConsumeTerminalDecision["kind"] | WakeDispatchDecision
@@ -3429,7 +3437,25 @@ export class BackgroundNotifyCoordinator {
 		// released when the fact is DELIVERED or OBSERVED, or — for a
 		// job whose evidence is permanently unavailable — through the
 		// explicit unavailable-evidence disposition.
-		this.settleDurableReceipt(input.jobId)
+		//
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3):
+		// the durable settlement must NOT release the NOTIFICATION
+		// authority at this seam.
+		//
+		// The predecessor's `releaseObservationAuthority` deleted the
+		// live notification MARKER here. The marker is what the
+		// production delivery path (`consumeTerminal`) reads to decide
+		// whether to dispatch the wake — so deleting it at the
+		// terminalization seam made the delivery return `no_marker`,
+		// and the terminal result NEVER reached the model. That is the
+		// "terminal result lost" failure this ACT exists to repair.
+		//
+		// The notification authority is released only when the fact is
+		// actually DELIVERED (the acknowledged-delivery path) or
+		// OBSERVED (the model drained it through `command_status`).
+		// Until then the marker, the parked held result and the
+		// reserved permit are the delivery authority and MUST survive.
+		this.settleDurableReceipt(input.jobId, { releaseAuthority: false })
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
 		// a terminal fact BECAME KNOWN and is now recoverable through
 		// `command_status`. Recovery availability changed WITHOUT a
@@ -3474,7 +3500,7 @@ export class BackgroundNotifyCoordinator {
 	 * non-success terminal blocking state. The containment verdict is
 	 * preserved verbatim; `unknown` stays `unknown`.
 	 */
-	private settleDurableReceipt(jobId: string): void {
+	private settleDurableReceipt(jobId: string, options?: { releaseAuthority?: boolean }): void {
 		const store = this.options.durableJobLifecycle
 		if (!store) {
 			return
@@ -3487,17 +3513,76 @@ export class BackgroundNotifyCoordinator {
 			// outstanding. Nothing is released.
 			return
 		}
-		if (result.kind === "evidence_unavailable") {
-			// The evidence is permanently unavailable. The obligation
-			// is released through the EXPLICIT unavailable-evidence
-			// disposition recorded in the durable store — NOT as a
-			// success and NOT by silently waiving the obligation.
+		if (result.kind === "persistence_failed") {
+			// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C2):
+			// the durable commit FAILED (or could not be verified).
 			//
-			// This is the ONLY path that releases the observation credit
-			// WITHOUT the model observing anything. It is correct here
-			// because the job's terminal fact was NEVER produced: there
-			// is no compact receipt to preserve and no evidence for the
-			// owner to drain. The containment verdict stays UNKNOWN.
+			// The authoritative backing is conserved and the observation
+			// obligation STAYS OUTSTANDING: a failed persistence attempt
+			// must not report a successful durable settlement, and it
+			// must not release the observation authority against a
+			// backing that was never committed.
+			//
+			// Nothing is released here. The host keeps the obligation
+			// outstanding so the completion barrier keeps holding, and a
+			// LATER terminal event (or a later reconciliation attempt)
+			// can retry the commit.
+			this.options.recordNotifyDecision?.({
+				jobId,
+				sessionId: result.disposition.ownerSessionId,
+				taskId: result.disposition.ownerTaskId,
+				decision: "wake_dispatch_rejected",
+				reason: "durable_commit_failed",
+				heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
+				activeNotifyCount: 0,
+				capturedAtMs: this.options.now(),
+			})
+			return
+		}
+		if (result.kind === "evidence_unavailable") {
+			// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3):
+			// the evidence is permanently unavailable — the
+			// `containment_failed` class, whose terminal fact was NEVER
+			// produced and never will be.
+			//
+			// The EXPLICIT unavailable-evidence disposition is recorded in
+			// the durable store FIRST. That record is the truthful,
+			// bounded, non-success terminal disposition: it preserves the
+			// containment verdict VERBATIM (`unknown` stays `unknown`),
+			// records WHY the evidence is unavailable, and settles the
+			// receipt through the store's verified-commit discipline.
+			//
+			// The predecessor went straight to `settleObligationCredit`,
+			// which (a) never recorded the disposition in the durable
+			// store, so the store still showed an UNSETTLED receipt
+			// forever, and (b) DELETED the job-specific terminal
+			// disposition — destroying the containment guard's backing.
+			// Neither is acceptable: the authoritative backing must be
+			// preserved and the disposition must be explicit.
+			//
+			// If the disposition cannot be committed durably, the
+			// obligation STAYS OUTSTANDING: an uncommitted disposition
+			// must not be reported as a settled non-success, and the
+			// containment guard must not be released against a backing
+			// that was never written.
+			const dispositionReason = `containment_unproven:${result.disposition.containment}`
+			const recorded = store.recordEvidenceUnavailable(jobId, dispositionReason)
+			if (!recorded) {
+				// The explicit disposition was NOT committed durably.
+				// Nothing is released; the obligation stays outstanding
+				// and the completion barrier keeps holding.
+				this.options.recordNotifyDecision?.({
+					jobId,
+					sessionId: result.disposition.ownerSessionId,
+					taskId: result.disposition.ownerTaskId,
+					decision: "wake_dispatch_rejected",
+					reason: `durable_evidence_unavailable_uncommitted:${result.disposition.containment}:owner=${result.disposition.ownerSessionId}`,
+					heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
+					activeNotifyCount: 0,
+					capturedAtMs: this.options.now(),
+				})
+				return
+			}
 			this.options.recordNotifyDecision?.({
 				jobId,
 				sessionId: result.disposition.ownerSessionId,
@@ -3508,24 +3593,44 @@ export class BackgroundNotifyCoordinator {
 				activeNotifyCount: 0,
 				capturedAtMs: this.options.now(),
 			})
-			this.settleObligationCredit(jobId)
+			// The explicit unavailable-evidence disposition is now
+			// durably recorded. The CONTAINMENT GUARD is preserved: the
+			// job-specific terminal disposition is NOT deleted, because
+			// it is the backing that keeps the completion barrier
+			// holding against an UNPROVEN containment.
+			//
+			// Only the observation AUTHORITY is released — the live
+			// marker, the non-notify observation and the reserved
+			// marker — while the compact receipt and the job-specific
+			// containment disposition are PRESERVED as evidence.
+			this.releaseObservationAuthority(jobId)
+			// The durable store's authority guard is released only
+			// through this authorized reconciliation.
+			store.releaseOutstandingAuthority(jobId)
+			return
 		}
 		// On the normal settlement path the terminal fact IS durably
-		// accounted for, so the HOST releases the observation credit
-		// without requiring the model to poll.
+		// accounted for.
+		//
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released ONLY when the caller
+		// authorizes it. At the terminalization seam it is NOT
+		// authorized: the marker, the parked held result and the
+		// reserved permit are the DELIVERY authority, and releasing
+		// them before the fact is delivered loses the terminal result.
 		//
 		// The compact receipt REMAINS the drainable evidence — the
 		// incumbent capacity-conservation rule requires it to stay
 		// available to a later `command_status` (the owner may still
-		// want to read the terminal fact). So the release removes the
-		// MARKER and the attached reservation permit — the outstanding
-		// AUTHORITY — while keeping the receipt as backing.
+		// want to read the terminal fact).
 		//
-		// This is what makes the runtime correct when the model
-		// COMPLETELY FORGETS the job: the obligation is settled by the
-		// host's own accounting, not by the model remembering a job id
-		// and polling for it.
-		this.releaseObservationAuthority(jobId)
+		// When the authority IS released (the explicitly unavailable
+		// evidence class, where no delivery is possible), the release
+		// removes the MARKER and the attached reservation permit while
+		// keeping the receipt as backing.
+		if (options?.releaseAuthority !== false) {
+			this.releaseObservationAuthority(jobId)
+		}
 	}
 
 	/**
@@ -3568,27 +3673,39 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
-	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C2/C3).
 	 *
-	 * Release the observation authority for a job whose terminal fact is
-	 * PERMANENTLY UNRECOVERABLE — the `containment_failed` class, which
-	 * never produced a compact terminal receipt and never will.
+	 * REMOVED — this entry point was an UNSAFE and UNUSED
+	 * authority-release surface.
 	 *
-	 * This is the host-owned reconciliation that breaks the
-	 * lost-observation completion livelock. Before it, the ONLY way to
-	 * release this credit was a model-driven `command_status` that could
-	 * never succeed (the job had no receipt), so the credit leaked, the
-	 * completion gate kept holding, and the runtime livelocked on
-	 * repeated inference against an unchanged condition.
+	 * The predecessor exposed `releaseUnrecoverableObservationAuthority`
+	 * as a PUBLIC method that released the outstanding observation
+	 * authority for a `containment_failed` job. It was never called by
+	 * any production site — the only callers were the predecessor's own
+	 * test files — and it was UNSAFE: it released the CONTAINMENT
+	 * GUARD without preserving the explicit unavailable-evidence
+	 * disposition, without recording the durable receipt settlement, and
+	 * without any verification that the evidence was really
+	 * irrecoverable.
 	 *
-	 * The release is NOT a success: the durable store records the
-	 * explicit unavailable-evidence disposition, and the containment
-	 * verdict remains UNKNOWN. The compact receipt (absent here) and the
-	 * job-specific failure disposition are preserved as evidence.
+	 * Releasing that guard against an unproven containment would let the
+	 * completion barrier release and the task complete SUCCESSFULLY
+	 * while the owned process group may still be ALIVE — manufacturing a
+	 * containment success the evidence does not support.
+	 *
+	 * The authorized reconciliation for the `containment_failed` class
+	 * is the durable store's explicit unavailable-evidence disposition
+	 * (`recordEvidenceUnavailable`), reached through
+	 * `settleDurableReceipt`. That path preserves the containment
+	 * verdict VERBATIM, records the explicit unavailable-evidence
+	 * disposition, and keeps the guard until an authorized
+	 * reconciliation releases it.
+	 *
+	 * There is deliberately no replacement method here: the
+	 * authority-release surface for this class is the durable store's
+	 * settlement path, and it is not reachable through an unguarded
+	 * public entry point.
 	 */
-	releaseUnrecoverableObservationAuthority(jobId: string): void {
-		this.releaseObservationAuthority(jobId)
-	}
 
 	/**
 	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
@@ -4590,7 +4707,60 @@ export class BackgroundNotifyCoordinator {
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
 		// (W4): the settlement advances the progress revision exactly
 		// once, through the SINGLE authoritative settlement path.
+		//
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3):
+		// the DURABLE delivery tracking is connected to THIS actual
+		// production delivery — the acknowledgement that the terminal
+		// fact reached the owner.
+		//
+		// Before this, `markDelivered` was called ONLY from test files:
+		// the production delivery path never marked the fact delivered,
+		// so the durable store's delivery flag was dead in production
+		// and a recovered fact could be re-delivered after a restart.
+		//
+		// The acknowledgement is the AUTHORIZATION for delivery: it is
+		// the transport's proof that the wake landed. The durable store
+		// records it under the same verified-commit discipline as every
+		// other mutation (C2), so a failed commit leaves the fact
+		// marked undelivered and the evidence retained.
+		this.markDurablyDelivered(jobId)
 		this.settleObligationCredit(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3).
+	 *
+	 * Mark a job's terminal fact as DELIVERED in the durable store.
+	 *
+	 * This is the ONLY production call site of the durable delivery
+	 * tracking. It is invoked from the acknowledged-delivery path —
+	 * the transport's proof that the terminal fact reached the owner.
+	 *
+	 * The durable store's `markDelivered` performs its own verified
+	 * durable commit (C2): on a failed commit the fact stays
+	 * undelivered and the retained undelivered evidence is preserved.
+	 * This method therefore never reports a delivery it cannot prove.
+	 */
+	private markDurablyDelivered(jobId: string): void {
+		const store = this.options.durableJobLifecycle
+		if (!store) {
+			return
+		}
+		try {
+			store.markDelivered(jobId)
+		} catch (error) {
+			// The delivery tracking must never break the delivery path
+			// itself. The failure is reported through the incumbent
+			// decision sink and the fact simply stays undelivered in
+			// the durable store.
+			this.recordDecision(
+				jobId,
+				"durable_delivery_tracking_failed",
+				error instanceof Error ? error.message : String(error),
+				this.notificationMarkers.size + this.heldTerminalResults.size,
+				0,
+			)
+		}
 	}
 
 	/**

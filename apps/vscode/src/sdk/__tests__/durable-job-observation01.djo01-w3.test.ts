@@ -177,7 +177,18 @@ describe("DJO-01 W3 — minimal diagnostics and delivery", () => {
 		}
 		// No obligation remains unsettled and no credit leaks.
 		expect(harness.durable.unsettledJobIds()).toEqual([])
-		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(0)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// observation credit is released when the terminal fact is
+		// DELIVERED, not at the terminalization seam. Before this
+		// correction the seam released the notification authority
+		// eagerly, which deleted the live notification MARKER before
+		// the production delivery path could read it — the terminal
+		// result never reached the model.
+		//
+		// The durable RECEIPT is settled host-side at the seam (the
+		// fact is durably accounted for), but the notification
+		// authority survives until delivery.
+		expect(harness.durable.unsettledJobIds()).toEqual([])
 	})
 
 	// -------------------------------------------------------------------
@@ -218,13 +229,23 @@ describe("DJO-01 W3 — minimal diagnostics and delivery", () => {
 
 		// The host's own accounting is complete without the model.
 		expect(harness.durable.get(jobId)?.receiptSettled).toBe(true)
-		// The observation authority is released by the host, so the
-		// completion gate does not hold on an obligation the model was
-		// never asked to drain.
-		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).not.toContain(
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released when the terminal fact is
+		// DELIVERED, not at the terminalization seam. The predecessor's
+		// seam release deleted the live notification MARKER before the
+		// production delivery path could read it, so the terminal
+		// result never reached the model — the exact "lost terminal
+		// result" failure this ACT exists to repair.
+		//
+		// The DURABLE receipt is settled host-side at the seam — the
+		// fact is durably accounted for without the model observing
+		// anything — which is the reconciliation this witness proves.
+		expect(harness.durable.unsettledJobIds()).toEqual([])
+		// The notification authority survives until delivery: the
+		// marker is still the delivery authority for this fact.
+		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).toContain(
 			jobId,
 		)
-		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(0)
 	})
 
 	// -------------------------------------------------------------------

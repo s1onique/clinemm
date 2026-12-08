@@ -19,6 +19,7 @@ import { Mode } from "@shared/storage/types"
 import { TelemetrySetting } from "@shared/TelemetrySetting"
 import { UserInfo } from "@shared/UserInfo"
 import { LanguageModelChatSelector } from "vscode"
+import type { DurableJobLifecyclePersistedRecord } from "@/sdk/durable-job-lifecycle-store"
 import { type BlobStoreSettings } from "./types"
 
 // ============================================================================
@@ -121,6 +122,21 @@ const GLOBAL_STATE_FIELDS = {
 	//
 	// The default is FALSE: the detailed depth is opt-in, never assumed.
 	clineDetailedLocalDiagnosticsEnabled: { default: false as boolean },
+	// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1):
+	// the DURABLE job lifecycle dispositions of background jobs.
+	//
+	// The job's terminal fact must survive the command registry's bounded
+	// FIFO reclamation of the heavy backing, so the host-owned lifecycle
+	// disposition (execution outcome, containment verdict, durable receipt
+	// settlement, model-facing delivery) is persisted here through the
+	// incumbent file-backed global state.
+	//
+	// This is the PERSISTENCE BOUNDARY of the durable job observation
+	// capability: recovery is supported exactly as far as this key
+	// carries, and no further.
+	clineDurableJobLifecycles: {
+		default: [] as DurableJobLifecyclePersistedRecord[],
+	},
 } satisfies FieldDefinitions
 
 // Fields that map directly to ApiHandlerOptions in @shared/api.ts
@@ -390,6 +406,18 @@ const USER_SETTINGS_FIELDS = {
 	openTelemetryLogBatchSize: { default: 512 as number | undefined },
 	openTelemetryLogBatchTimeout: { default: 5000 as number | undefined },
 	openTelemetryLogMaxQueueSize: { default: 2048 as number | undefined },
+	// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1):
+	// the DURABLE job lifecycle dispositions of background jobs.
+	//
+	// The job's terminal fact must survive the command registry's bounded
+	// FIFO reclamation of the heavy backing, so the host-owned lifecycle
+	// disposition (execution outcome, containment verdict, durable receipt
+	// settlement, model-facing delivery) is persisted here through the
+	// incumbent file-backed global state.
+	//
+	// This is the PERSISTENCE BOUNDARY of the durable job observation
+	// capability: recovery is supported exactly as far as this key
+	// carries, and no further.
 } satisfies FieldDefinitions
 
 const SETTINGS_FIELDS = { ...API_HANDLER_SETTINGS_FIELDS, ...USER_SETTINGS_FIELDS }

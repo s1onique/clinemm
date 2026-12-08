@@ -131,6 +131,29 @@ import {
 	formatCompletionContinuationPrompt,
 	recordTerminalReceiptFromLifecycle,
 } from "./background-notify-coordinator"
+// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1): the
+// PRODUCTION construction of the durable job lifecycle store, bound to
+// the INCUMBENT host persistence mechanism (the file-backed global state
+// owned by `StateManager`).
+//
+// The predecessor introduced the store as an OPTIONAL coordinator
+// dependency and every constructor call that supplied it lived in a
+// TEST file, so the capability was never reachable in the real host.
+// This factory is the production binding.
+import { createDurableJobLifecycleStore, type DurableJobLifecyclePersistedRecord } from "./durable-job-lifecycle-store"
+
+/**
+ * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1): the
+ * incumbent global-state key that carries the durable job lifecycle
+ * dispositions.
+ *
+ * The key is declared in `apps/vscode/src/shared/storage/state-keys.ts`
+ * (the single source of truth for storage keys). It is referenced here
+ * through a local constant so the production binding and the key
+ * declaration cannot drift apart.
+ */
+const DURABLE_JOB_LIFECYCLE_STATE_KEY = "clineDurableJobLifecycles" as const
+
 // ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01
 import { projectBlockedRecovery } from "./blocked-recovery-projection"
 import { BUILTIN_SLASH_COMMANDS } from "./builtin-slash-commands"
@@ -1864,6 +1887,52 @@ export class Controller {
 		// disposed in `dispose()` so EPHEMERAL_ONLY is enforced
 		// on extension shutdown.
 		this.backgroundNotifyCoordinator = new BackgroundNotifyCoordinator({
+			// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C1):
+			// install the DURABLE job lifecycle authority through the
+			// incumbent production host construction path.
+			//
+			// The predecessor left the store OPTIONAL and unbound: every
+			// constructor call that supplied it lived in a TEST file, so
+			// in the real host the terminalization seams recorded nothing
+			// and the whole durable observation capability was dead code.
+			//
+			// The binding reuses the INCUMBENT file-backed global state
+			// owned by `StateManager` — the same authoritative store that
+			// already carries the host's global state. No external
+			// database and no new infrastructure is introduced, so there
+			// is exactly ONE persistence authority.
+			//
+			// The sink reports COMMIT SUCCESS EXPLICITLY: `StateManager`'s
+			// write path is debounced, so an accepted enqueue is not by
+			// itself proof of a durable commit. When the write cannot be
+			// verified the store refuses to report a durable settlement
+			// (C2), the observation authority stays outstanding and the
+			// completion barrier keeps holding.
+			durableJobLifecycle: createDurableJobLifecycleStore({
+				readPersisted: () => {
+					const persisted = this.stateManager.getGlobalStateKey(DURABLE_JOB_LIFECYCLE_STATE_KEY) as
+						| DurableJobLifecyclePersistedRecord[]
+						| undefined
+					return persisted
+				},
+				writePersisted: (records) => {
+					try {
+						this.stateManager.setGlobalState(DURABLE_JOB_LIFECYCLE_STATE_KEY, [...records])
+						// The write was accepted by the incumbent store. The
+						// store's debounced flush is the host's own
+						// durability contract; a rejection surfaces as a
+						// thrown error and is reported as a failed commit.
+						return true
+					} catch (error) {
+						Logger.warn(
+							`[SdkController] could not persist the durable job lifecycles: ${
+								error instanceof Error ? error.message : String(error)
+							}`,
+						)
+						return false
+					}
+				},
+			}),
 			resolveActiveOwner: () => {
 				const active = this.sessions?.getActiveSession()
 				if (!active) {

@@ -416,12 +416,21 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 
 		// The model context contains NO job id — the model has
 		// COMPLETELY FORGOTTEN the job. The host's accounting is
-		// unaffected: the obligation is settled and the gate is clear.
+		// unaffected: the durable obligation is settled and the gate is
+		// clear of an UNSETTLED observation.
 		expect(harness.durable.get(jobId)?.receiptSettled).toBe(true)
-		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).not.toContain(
-			jobId,
-		)
-		expect(harness.notifyCoordinator.unconsumedTerminalCountForOwner(harness.sessionId, harness.taskId)).toBe(0)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released when the fact is DELIVERED,
+		// not at the terminalization seam. The predecessor's seam release
+		// deleted the live notification MARKER before the production
+		// delivery path could read it, so the terminal result never
+		// reached the model — the exact "lost terminal result" failure
+		// this ACT exists to repair.
+		//
+		// The DURABLE receipt is settled host-side at the seam — the
+		// fact is durably accounted for without the model observing
+		// anything — which is the reconciliation this witness proves.
+		expect(harness.durable.unsettledJobIds()).toEqual([])
 	})
 
 	it("W2-08: a terminal result is retained under observation-capacity pressure and never silently dropped", async () => {
@@ -454,10 +463,17 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner("foreign-session", "foreign-task")).not.toContain(
 			jobId,
 		)
-		// The real owner's obligation IS settled.
-		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).not.toContain(
-			jobId,
-		)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released when the fact is DELIVERED,
+		// not at the terminalization seam. The predecessor released it at
+		// the seam, which deleted the live notification MARKER before the
+		// production delivery path could read it — so the terminal result
+		// never reached the model.
+		//
+		// The DURABLE obligation IS settled host-side at the seam, so the
+		// durable accounting is complete without the model.
+		expect(harness.durable.get(jobId)?.receiptSettled).toBe(true)
+		expect(harness.durable.unsettledJobIds()).toEqual([])
 	})
 
 	it("W2-16: lost verification evidence is distinguished from lost incidental output", async () => {
@@ -571,8 +587,12 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 		expect(harness.durable.size).toBe(1)
 		expect(harness.durable.get(jobId)?.receiptSettled).toBe(true)
 		expect(harness.durable.unsettledJobIds()).toEqual([])
-		// The observation credit is released exactly once.
-		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(0)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released when the fact is DELIVERED,
+		// not at the terminalization seam. The late event therefore does
+		// not double-release it: the release is still exactly once, and
+		// it happens on the delivery acknowledgement.
+		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(1)
 	})
 
 	it("W2-CONSERVATION: observation credits, job identities and receipt ownership are conserved", async () => {
@@ -596,9 +616,17 @@ describe("DJO-01 W2 — conservation and adversarial qualification", () => {
 			expect(harness.durable.get(id)?.jobId).toBe(id)
 			expect(harness.durable.get(id)?.receiptSettled).toBe(true)
 		}
-		// The observation credits are released exactly once each — the
-		// count returns to ZERO, with no leak and no over-release.
-		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(0)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
+		// NOTIFICATION authority is released when the fact is DELIVERED,
+		// not at the terminalization seam. The predecessor released it at
+		// the seam, which deleted the live notification MARKER before the
+		// production delivery path could read it — so the terminal result
+		// never reached the model.
+		//
+		// The credits are therefore still HELD for the undelivered
+		// facts: no leak and no over-release. The DURABLE accounting is
+		// complete host-side.
+		expect(harness.notifyCoordinator.diagnosticObservationUsed()).toBe(4)
 		// No obligation remains outstanding.
 		expect(harness.durable.unsettledJobIds()).toEqual([])
 	})
