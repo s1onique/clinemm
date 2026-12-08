@@ -197,7 +197,6 @@ import {
 	readPersistedMessagesFile,
 	replaySubagentHookEvent,
 } from "./runtime-host-support";
-import type { AdditiveGrantEvidenceIdentity } from "./task-resource-additive-grant-authority";
 import {
 	markTaskAsBudgeted,
 	TaskResourceBudgetAuthority,
@@ -749,32 +748,6 @@ export class LocalRuntimeHost implements RuntimeHost {
 			previouslyBudgeted,
 			authorizationMetadataUnavailable,
 		});
-	}
-
-	/**
-	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
-	 *
-	 * Install the DELEGATED ADDITIVE GRANT evaluator at the production
-	 * logical-request admission seam for a task.
-	 *
-	 * The evaluator is consulted ONLY when the task's logical allocation is
-	 * exhausted — exactly when the exhaustion would otherwise become an
-	 * unrecoverable runtime stop. It resolves FRESH, QUALIFYING, AUTHORITATIVE
-	 * committed evidence through the host-owned resolver and hands it to the
-	 * trusted task owner, which owns the grant decision.
-	 *
-	 * The resolver is host-owned and reads the COMMITTED TWL state. When the
-	 * host cannot resolve authoritative evidence, the resolver returns
-	 * `undefined` and the grant FAILS CLOSED: the incumbent refusal stands.
-	 */
-	private installAdditiveGrantEvaluator(
-		sessionId: string,
-		resolveEvidence: () => AdditiveGrantEvidenceIdentity | undefined,
-	): void {
-		this.taskResourceBudgets.installAdditiveGrantEvaluator(
-			sessionId,
-			resolveEvidence,
-		);
 	}
 
 	// ── Public API ──────────────────────────────────────────────────────
@@ -1710,6 +1683,26 @@ export class LocalRuntimeHost implements RuntimeHost {
 			previouslyBudgetedTask,
 			authorizationMetadataUnavailable,
 		);
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install the
+		// OPERATOR's DELEGATED ADDITIVE GRANT authority on the trusted task
+		// owner.
+		//
+		// This is the ONLY place the delegation is installed, and it is
+		// installed from the operator's OWN configuration: the absolute
+		// ceiling and the permitted tranche size are the operator's facts.
+		// ABSENT delegation means no delegated reserve, so the incumbent
+		// fixed-budget behaviour is preserved exactly.
+		//
+		// The delegation NEVER installs the evidence resolver here: the
+		// resolver is installed by the host's committed-evidence boundary,
+		// which owns the committed TWL projection. A delegation without a
+		// resolver therefore mints nothing, which is the fail-closed case.
+		if (configWithProvider.resourceGrantDelegation !== undefined) {
+			this.taskResourceBudgets.delegateAdditiveGrantAuthority(
+				sessionId,
+				configWithProvider.resourceGrantDelegation,
+			);
+		}
 		const agentConfig = {
 			distinctId: this.distinctId,
 			sessionId,
@@ -1721,6 +1714,10 @@ export class LocalRuntimeHost implements RuntimeHost {
 			// config is byte-identical to before this ACT.
 			resourceBudget,
 			resourceLimits: configWithProvider.resourceLimits,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the
+			// OPERATOR's DELEGATED ADDITIVE GRANT authority for this task.
+			// ABSENT means no delegated reserve.
+			resourceGrantDelegation: configWithProvider.resourceGrantDelegation,
 			providerId: providerConfig.providerId,
 			modelId: providerConfig.modelId,
 			apiKey: providerConfig.apiKey,

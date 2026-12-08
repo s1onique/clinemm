@@ -5,10 +5,10 @@ import type { StateManager } from "@/core/storage/StateManager"
 import type { BackgroundNotifyCoordinator } from "./background-notify-coordinator"
 import { buildSessionConfig, type SessionConfigInput } from "./cline-session-factory"
 import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
+import { composeHostOwnedJobObservationDelivery } from "./host-owned-job-observation-delivery"
 import { MissingProviderInstanceCredentialError } from "./instance-store/contracts"
 import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-projector"
-import { readOperatorResourceLimits } from "./operator-resource-limits"
-import { composeHostOwnedJobObservationDelivery } from "./host-owned-job-observation-delivery"
+import { readOperatorResourceGrantDelegation, readOperatorResourceLimits } from "./operator-resource-limits"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
 
@@ -73,6 +73,17 @@ export class SdkSessionConfigBuilder {
 		// lifetime) constructs and conserves the one envelope per task.
 		const operatorResourceLimits = readOperatorResourceLimits()
 		config.resourceLimits = operatorResourceLimits
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the
+		// OPERATOR's DELEGATED ADDITIVE GRANT authority.
+		//
+		// It is ABSENT unless the operator explicitly delegated a reserve AND
+		// the capability is effectively enabled. ABSENT means no delegated
+		// reserve, and the incumbent fixed-budget behaviour is preserved
+		// exactly.
+		const operatorResourceGrantDelegation = readOperatorResourceGrantDelegation()
+		if (operatorResourceGrantDelegation !== undefined) {
+			config.resourceGrantDelegation = operatorResourceGrantDelegation
+		}
 		if (this.options.onConsecutiveMistakeLimitReached) {
 			config.onConsecutiveMistakeLimitReached = this.options.onConsecutiveMistakeLimitReached
 		}

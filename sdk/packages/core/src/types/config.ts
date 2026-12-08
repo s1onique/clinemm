@@ -334,7 +334,11 @@ export interface CoreSessionConfig
 	completionPolicy?: {
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
+		) =>
+			| Promise<string | AgentCompletionGateDecision | undefined>
+			| string
+			| AgentCompletionGateDecision
+			| undefined;
 	};
 	/**
 	 * HCE-02 CORRECTION-01: operator-authorized resource limits for THIS task.
@@ -345,6 +349,23 @@ export interface CoreSessionConfig
 	 * it recreates for the task. DEFAULT OFF when absent.
 	 */
 	resourceLimits?: import("@cline/shared").AgentResourceLimits;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the OPERATOR's
+	 * DELEGATED ADDITIVE GRANT authority for this task.
+	 *
+	 * It is the ABSOLUTE ceiling the task may EVER reach and the permitted
+	 * size of ONE additive grant. It is DISTINCT from `resourceLimits`, which
+	 * is the task's CURRENT allocation.
+	 *
+	 * It is read only from the operator's own configuration boundary, so
+	 * nothing in a task, a prompt or a model response can supply or raise it.
+	 * ABSENT means no delegated reserve, and the incumbent fixed-budget
+	 * behaviour is preserved exactly.
+	 */
+	resourceGrantDelegation?: {
+		readonly authorizedLogicalRequests: number;
+		readonly trancheSize: number;
+	};
 	workspaceRoot?: string;
 	systemPrompt: string;
 	teamName?: string;
