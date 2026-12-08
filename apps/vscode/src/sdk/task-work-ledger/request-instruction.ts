@@ -152,6 +152,43 @@ const DECOMPOSITION_INTENT =
 const SCOPED_CHILD_DECOMPOSITION =
 	" A breakdown of this item is still permitted if it genuinely contains independent obligations."
 
+/**
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 (W4) — the DECOMPOSED
+ * PARENT statement.
+ *
+ * A decomposed parent is a CONTAINER, and the generic leaf-oriented focus
+ * sentence is FALSE for it: it cannot be "finished" by execution, because its
+ * own completion condition — not its children's — is what governs it, and the
+ * kernel admits `request_verification` on it only once every child is
+ * dispositioned (`mayRequestVerification` / `childrenResolved` in the Elm
+ * kernel, Domain.elm:1015-1026 and Transition.elm:1358-1368).
+ *
+ * So a decomposed parent told only "work this item now, and finish it before
+ * starting anything else" is told to do something it cannot do, and is never
+ * told the one route that CAN discharge it. The only remaining visible move is
+ * to create a NEW obligation that the model can finish — which is exactly the
+ * replacement-obligation proliferation observed in the 2026-12-08 incident
+ * (five `-v2` obligations verified while the originals stayed outstanding).
+ *
+ * This statement is therefore MANDATORY for the `decomposed-parent` standing
+ * and states only TRUE facts about COMMITTED state:
+ *
+ *   - the item is a decomposed container that is still OUTSTANDING;
+ *   - its own completion condition still governs it (the children never
+ *     satisfy it — `dependenciesSatisfied` requires a terminal disposition);
+ *   - once its children are settled, `request_verification` on THIS item is
+ *     its lawful settlement;
+ *   - creating a replacement obligation does NOT discharge it.
+ *
+ * It grants no authority, relaxes no refusal, and changes no kernel
+ * semantics: every statement is a restatement of what the kernel already
+ * enforces.
+ */
+const DECOMPOSED_PARENT_SETTLEMENT =
+	"Decomposed parent: this item is a decomposed container that is still OUTSTANDING — its own completion condition " +
+	"still governs it, and its children do not satisfy it. Once its children are settled, settle THIS item with " +
+	"request_verification against its own condition; creating a replacement obligation does NOT discharge it."
+
 /** How many sibling item identities are named as out of scope. */
 const SIBLING_LIMIT = 4
 
@@ -391,6 +428,16 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 				// root to "finish it before starting anything else" for 32 rounds.
 				lines.push(`Decomposition: ${DECOMPOSITION_OPPORTUNITY}`)
 				lines.push(DECOMPOSITION_INTENT)
+			} else if (standing === "decomposed-parent") {
+				// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 (W4). A
+				// decomposed parent CANNOT be finished by execution, so the
+				// leaf-oriented focus sentence is false for it. It is replaced by
+				// the statement of what the shape actually requires: the parent is
+				// still outstanding, its own condition governs it, and
+				// `request_verification` on THIS item is its lawful settlement
+				// once its children are dispositioned.
+				lines.push(DECOMPOSED_PARENT_SETTLEMENT)
+				lines.push(focusLine(plan.namedSiblings, outOfScope.length, false))
 			} else {
 				lines.push(focusLine(plan.namedSiblings, outOfScope.length, standing === "scoped-child"))
 			}

@@ -1,0 +1,169 @@
+/**
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 (W3) — the controlled
+ * causal discriminator for the residual gap.
+ *
+ * W2 established, executably, that the KERNEL already supports the settlement
+ * the incident failed to reach: a decomposed parent reaches its OWN
+ * verification once its children are dispositioned, and its dependents then
+ * become selectable. The kernel is therefore NOT the discriminating factor.
+ *
+ * This witness discriminates the REMAINING candidate: the MODEL-FACING
+ * guidance surface. It renders the REAL instruction for the incident-shaped
+ * decomposed parent and asks the single decisive question:
+ *
+ *   Does the instruction tell the model that this item is a DECOMPOSED
+ *   container that is STILL OUTSTANDING, and that it must be settled with
+ *   request_verification against its OWN condition once its children are done?
+ *
+ * A decomposed parent falls into the `else` branch of the instruction composer
+ * (`request-instruction.ts`), which renders only the generic LEAF-oriented
+ * focus sentence — the same sentence the undecomposed-root case was corrected
+ * away from. Nothing in that branch states the parent's outstanding status or
+ * names the lawful settlement operation for it.
+ *
+ * The instruction renderer is the REAL production renderer
+ * (`renderActiveObjectiveInstruction`), fed a REAL committed snapshot shape.
+ * Nothing here re-implements a transition.
+ */
+
+import { describe, expect, it } from "vitest"
+import { renderActiveObjectiveInstruction } from "../task-work-ledger/request-instruction"
+import type { TWLSnapshotJson, TWLWorkItemJson } from "../task-work-ledger/elm-bridge"
+
+function workItem(overrides: Partial<TWLWorkItemJson> & { itemId: string }): TWLWorkItemJson {
+	return {
+		parentItemId: null,
+		title: `work ${overrides.itemId}`,
+		state: "pending",
+		dependencies: [],
+		blockers: [],
+		evidenceRefs: [],
+		checkpoint: null,
+		nextAction: null,
+		verificationCondition: null,
+		conditionId: `cond:${overrides.itemId}`,
+		pendingRequestRevision: null,
+		receipts: [],
+		childItemIds: [],
+		assuranceRequirement: "host_verification",
+		...overrides,
+	} as TWLWorkItemJson
+}
+
+/**
+ * The incident-shaped committed snapshot at the moment the model is told what
+ * to do next: `mutation-accounting` is DECOMPOSED, owns two probe children
+ * that are still open, and its own condition is an `exists:` artifact
+ * condition.
+ */
+function decomposedParentSnapshot(): TWLSnapshotJson {
+	return {
+		schemaVersion: 3,
+		sessionId: "session-1",
+		taskId: "task-1",
+		revision: 240,
+		status: { kind: "initialized" },
+		parent: {
+			objective: "incident-shaped dependency settlement",
+			completionCondition: "exists:evidence/final-report.md",
+		},
+		items: [
+			workItem({
+				itemId: "root",
+				title: "root obligation",
+				state: "in_progress",
+				verificationCondition: "exists:evidence/final-report.md",
+				conditionId: "cond:exists:evidence/final-report.md",
+			}),
+			workItem({
+				itemId: "mutation-accounting",
+				title: "mutation accounting",
+				state: "decomposed",
+				verificationCondition: "exists:evidence/mutation-accounting.md",
+				conditionId: "cond:exists:evidence/mutation-accounting.md",
+			}),
+			workItem({
+				itemId: "probe-new-file-existing-dir",
+				parentItemId: "mutation-accounting",
+				title: "probe existing dir",
+				state: "pending",
+			}),
+			workItem({
+				itemId: "probe-new-file-new-dir",
+				parentItemId: "mutation-accounting",
+				title: "probe new dir",
+				state: "pending",
+			}),
+			workItem({
+				itemId: "cross-subnet-isolation",
+				title: "cross subnet isolation",
+				state: "pending",
+				dependencies: ["mutation-accounting"],
+			}),
+		],
+		activeItemId: "mutation-accounting",
+		quantum: { roundsUsed: 63, roundLimit: 8 },
+		suspended: false,
+		lastTransitionId: null,
+		terminalReason: null,
+		completionPolicy: "semantic_attestation_authorized",
+	} as unknown as TWLSnapshotJson
+}
+
+describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-parent guidance discriminator", () => {
+	it("the instruction for a DECOMPOSED parent states it is still outstanding and names request_verification as its settlement", () => {
+		const text = renderActiveObjectiveInstruction({
+			snapshot: decomposedParentSnapshot(),
+			engineeringRevision: 240,
+		})
+		expect(text).not.toBeNull()
+		if (text === null) throw new Error("expected an instruction")
+
+		// THE CONTRACT under test: the model must be told that this item is a
+		// decomposed container that is STILL OUTSTANDING, and how to settle it.
+		//
+		// Without this, the model has no way to know from the repeated
+		// instruction that the lawful route is
+		// `request_verification` on the PARENT once its children are done.
+		const mentionsDecomposed = /decompos/i.test(text)
+		const mentionsOutstanding = /outstanding|still .*(unsettled|open)/i.test(text)
+		const namesSettlementOperation = /request_verification/.test(text)
+
+		// `request_verification` IS advertised by the mandatory intents line for
+		// every item — that part of the contract is already met.
+		expect(namesSettlementOperation).toBe(true)
+
+		// The two that are NOT met today.
+		expect(
+			{
+				mentionsDecomposed,
+				mentionsOutstanding,
+				namesSettlementOperation,
+			},
+			"a decomposed parent must be told it is still outstanding and how to settle it",
+		).toEqual({
+			mentionsDecomposed: true,
+			mentionsOutstanding: true,
+			namesSettlementOperation: true,
+		})
+	})
+
+	it("CONTROL: the same instruction does not tell an UNDECOMPOSED root to settle itself", () => {
+		// The negative control: the remedy must be scoped to the decomposed
+		// parent, not sprayed onto every item. This keeps the fix bounded and
+		// preserves the existing undecomposed-root decomposition guidance.
+		const snapshot = decomposedParentSnapshot()
+		const undecomposed = {
+			...snapshot,
+			items: snapshot.items.filter((item) => item.parentItemId !== "mutation-accounting"),
+			activeItemId: "root",
+		} as unknown as TWLSnapshotJson
+
+		const text = renderActiveObjectiveInstruction({ snapshot: undecomposed, engineeringRevision: 240 })
+		expect(text).not.toBeNull()
+		if (text === null) throw new Error("expected an instruction")
+		// The undecomposed root keeps the DECOMPOSITION guidance instead.
+		expect(text).toContain("Decomposition:")
+		expect(text).not.toMatch(/still outstanding/i)
+	})
+})
