@@ -189,6 +189,51 @@ const DECOMPOSED_PARENT_SETTLEMENT =
 	"still governs it, and its children do not satisfy it. Once its children are settled, settle THIS item with " +
 	"request_verification against its own condition; creating a replacement obligation does NOT discharge it."
 
+/**
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02 — the
+ * SEMANTIC decomposed parent.
+ *
+ * `request_verification` alone does NOT settle a SEMANTIC parent. The
+ * incumbent kernel says so, and it was established EXECUTABLY against the real
+ * transition kernel (not by reading it):
+ *
+ *   - `attestCompletion` (Transition.elm) is the ONLY path to `Attested`, and
+ *     it requires `item.state == AwaitingVerification` (guard 3) plus
+ *     `assuranceRequirement == AllowSemanticAttestation` (guard 2) plus the
+ *     effective policy authorizing attestation (guard 1). A DIRECT
+ *     `attest_completion` on a decomposed parent is REFUSED with
+ *     `AttestationWithoutRequest`.
+ *   - `request_verification` on the parent IS admitted once its children are
+ *     dispositioned (`mayRequestVerification` → `childrenResolved`), and it
+ *     moves the parent to `AwaitingVerification` — which is exactly the state
+ *     the attestation guard requires.
+ *
+ * So the authorized settlement route for a SEMANTIC decomposed parent is a
+ * TWO-STEP sequence: `request_verification` (which asks the host, and which
+ * the host answers with the semantic residue) FOLLOWED BY `attest_completion`
+ * with an evidence-backed account. `request_verification` ALONE leaves the
+ * parent outstanding, because a host observation can establish a machine-
+ * verifiable condition but NOT a semantic one.
+ *
+ * The generic statement above therefore names only `request_verification`,
+ * which for a semantic parent directs it EXCLUSIVELY toward an operation that
+ * cannot settle it. That is the exact failure mode this ACT class is about: an
+ * obligation with no visible terminal route. This variant names the whole
+ * lawful route instead.
+ *
+ * NO NEW POLICY, ABSTRACTION, PROTOCOL OR ENVIRONMENT VARIABLE: the branch is
+ * taken from the EXISTING `item.assuranceRequirement` classification (the same
+ * field `conditionLine` already reads), and the operations it names are the
+ * EXISTING `request_verification` and `attest_completion` intents already
+ * advertised in `INTENTS_LINE`.
+ */
+const DECOMPOSED_PARENT_SEMANTIC_SETTLEMENT =
+	"Decomposed parent: this item is a decomposed container that is still OUTSTANDING — its own completion condition " +
+	"still governs it, and its children do not satisfy it. Its condition is SEMANTIC: once its children are settled, " +
+	"request_verification on THIS item AND then attest_completion are both required; request_verification alone does " +
+	"NOT settle it. A replacement obligation does NOT discharge it."
+
+
 /** How many sibling item identities are named as out of scope. */
 const SIBLING_LIMIT = 4
 
@@ -292,23 +337,34 @@ function focusLine(named: readonly string[], outOfScopeCount: number, allowFurth
  * are not the model's assignment, and the model must not start them while this
  * container is still open. That restriction is stated in the parent's own terms
  * — they are not settled until THIS item is settled.
+ *
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02: the
+ * settlement operation named here is ASSURANCE-AWARE. For a HOST-VERIFIED
+ * parent the lawful settlement is `request_verification` alone (a host
+ * observation then disposes of it). For a SEMANTIC parent, `request_verification`
+ * alone does NOT settle it — the terminal disposition is `Attested`, reached by
+ * `attest_completion` after the request — so naming `request_verification`
+ * alone here would again point the semantic parent exclusively at an operation
+ * that cannot settle it. The scope restriction itself is unchanged in both
+ * cases: the siblings stay out of scope until THIS item is settled.
  */
-function decomposedParentScopeLine(named: readonly string[], outOfScopeCount: number): string {
+function decomposedParentScopeLine(named: readonly string[], outOfScopeCount: number, semantic: boolean): string {
+	const settlement = semantic ? "request_verification followed by attest_completion" : "request_verification"
 	if (outOfScopeCount === 0) {
-		return "Scope: this decomposed parent is your only assignment; settle it with request_verification as stated above."
+		return `Scope: this decomposed parent is your only assignment; settle it with ${settlement} as stated above.`
 	}
 	const plural = outOfScopeCount === 1 ? "is" : "are"
 	if (named.length === 0) {
 		return (
 			`Scope: ${outOfScopeCount} other ${outOfScopeCount === 1 ? "item" : "items"} ${plural} NOT your current assignment; ` +
-			`do not work ${outOfScopeCount === 1 ? "it" : "them"} until this decomposed parent is settled by request_verification.`
+			`do not work ${outOfScopeCount === 1 ? "it" : "them"} until this decomposed parent is settled by ${settlement}.`
 		)
 	}
 	const extra = outOfScopeCount > named.length ? ` (+${outOfScopeCount - named.length} more)` : ""
 	return (
 		`Scope: ${named.join(", ")}${extra} ` +
 		`${named.length === 1 ? "is a different item and is" : "are different items and are"} NOT your current assignment; ` +
-		`do not work ${named.length === 1 ? "it" : "them"} until this decomposed parent is settled by request_verification.`
+		`do not work ${named.length === 1 ? "it" : "them"} until this decomposed parent is settled by ${settlement}.`
 	)
 }
 
@@ -466,8 +522,18 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 			// generic "establish the next concrete step" sentence: for that shape
 			// the truthful next step IS the breakdown-or-direct-execution decision,
 			// and the two statements would contradict each other by repetition.
+			//
+			// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02. The
+			// SAME principle applies to a DECOMPOSED PARENT: its truthful next step
+			// IS the settlement of the container, which the settlement statement
+			// already names in full. A recorded next action is still shown when
+			// there is one, but when there is none the generic "establish the next
+			// concrete step" sentence is omitted — it would name a step the model
+			// cannot take (the container is settled, not worked) and it consumed
+			// budget that the mandatory settlement statement needs.
 			const rootWithoutNextAction = standing === "undecomposed-root" && (plan.dropNext || plan.next.text.length === 0)
-			if (!rootWithoutNextAction) {
+			const parentWithoutNextAction = standing === "decomposed-parent" && (plan.dropNext || plan.next.text.length === 0)
+			if (!rootWithoutNextAction && !parentWithoutNextAction) {
 				lines.push(nextActionLine(plan.next, plan.dropNext))
 			}
 			if (standing === "undecomposed-root") {
@@ -504,8 +570,21 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 				// siblings are still out of scope, and the parent is still the
 				// active assignment — but it is stated WITHOUT the leaf-oriented
 				// completion imperative.
-				lines.push(DECOMPOSED_PARENT_SETTLEMENT)
-				lines.push(decomposedParentScopeLine(plan.namedSiblings, outOfScope.length))
+				//
+				// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02.
+				// The settlement route is ASSURANCE-AWARE, from the EXISTING
+				// `item.assuranceRequirement` classification. A HOST-VERIFIED
+				// parent is settled by `request_verification` alone. A SEMANTIC
+				// parent is NOT: `attest_completion` is the only path to
+				// `Attested`, it requires the item to be `AwaitingVerification`,
+				// and a host observation cannot establish a semantic condition —
+				// so the semantic parent's route is `request_verification` and
+				// THEN `attest_completion`. Stating `request_verification` alone
+				// for a semantic parent would point it exclusively at an
+				// operation that cannot settle it.
+				const semanticParent = item.assuranceRequirement === "semantic_attestation"
+				lines.push(semanticParent ? DECOMPOSED_PARENT_SEMANTIC_SETTLEMENT : DECOMPOSED_PARENT_SETTLEMENT)
+				lines.push(decomposedParentScopeLine(plan.namedSiblings, outOfScope.length, semanticParent))
 			} else {
 				lines.push(focusLine(plan.namedSiblings, outOfScope.length, standing === "scoped-child"))
 			}

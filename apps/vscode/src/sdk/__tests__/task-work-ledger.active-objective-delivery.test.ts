@@ -800,8 +800,21 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		// corrected to the ACTUAL contract: the settlement statement stands, the
 		// sibling-scope restriction is preserved, and the leaf-oriented
 		// imperative is ABSENT.
+		//
+		// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02.
+		//
+		// The settlement route named here is now ASSURANCE-AWARE, and this
+		// fixture's root is SEMANTIC: it has NO machine-checkable condition
+		// (`Done when: no machine-checkable condition was authorized for this
+		// item; completion requires an evidence-backed attestation
+		// (semantic_attestation)`), so its lawful settlement is
+		// `request_verification` FOLLOWED BY `attest_completion` — the
+		// incumbent assertion pinned the HOST-VERIFIED wording
+		// ("settle THIS item with request_verification") onto a semantic
+		// parent, which would have directed it exclusively at an operation
+		// that cannot settle it.
 		expect(text).toContain("Decomposed parent:")
-		expect(text).toContain("settle THIS item with request_verification")
+		expect(text).toContain("request_verification on THIS item AND then attest_completion")
 		expect(text).not.toContain("Focus: work this item now")
 		expect(text).not.toMatch(/finish it before starting anything else/i)
 		expect(text).not.toMatch(/until this item is checkpointed, attested or blocked/i)

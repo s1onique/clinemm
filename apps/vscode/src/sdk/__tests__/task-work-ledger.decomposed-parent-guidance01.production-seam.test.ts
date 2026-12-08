@@ -166,4 +166,126 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		expect(text).toContain("Decomposition:")
 		expect(text).not.toMatch(/still outstanding/i)
 	})
+
+	// -----------------------------------------------------------------------
+	// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02 — the
+	// SEMANTIC decomposed parent.
+	//
+	// The host-verified parent's settlement route is `request_verification`
+	// alone: the host observation that answers it disposes of the item
+	// (`Verified`). The SEMANTIC parent's route is NOT that. The incumbent
+	// kernel says so, and it was established EXECUTABLY against the real
+	// transition kernel:
+	//
+	//   - `attest_completion` is the ONLY path to `Attested`, and it requires
+	//     the item to be `AwaitingVerification` (Transition.elm guard 3) and
+	//     its assurance class to be `AllowSemanticAttestation` (guard 2). A
+	//     DIRECT `attest_completion` on the decomposed parent is REFUSED with
+	//     `AttestationWithoutRequest`.
+	//   - `request_verification` on the parent IS admitted once its children
+	//     are dispositioned (`mayRequestVerification` → `childrenResolved`),
+	//     and it moves the parent to `AwaitingVerification` — exactly the
+	//     state the attestation guard requires.
+	//
+	// So the semantic parent's authorized settlement is `request_verification`
+	// AND THEN `attest_completion`. Emitting only `request_verification` for
+	// it — as the incumbent text did — directs a semantic parent EXCLUSIVELY
+	// toward an operation that cannot settle it, which is precisely the
+	// "obligation with no visible terminal route" failure class this ACT is
+	// about.
+	// -----------------------------------------------------------------------
+
+	it("names the FULL settlement route for a SEMANTIC decomposed parent, not request_verification alone", () => {
+		const snapshot = decomposedParentSnapshot()
+		const semanticParent = {
+			...snapshot,
+			items: snapshot.items.map((item) =>
+				item.itemId === "mutation-accounting"
+					? { ...item, assuranceRequirement: "semantic_attestation" }
+					: item,
+			),
+		} as unknown as TWLSnapshotJson
+
+		const text = renderActiveObjectiveInstruction({ snapshot: semanticParent, engineeringRevision: 240 })
+		expect(text).not.toBeNull()
+		if (text === null) throw new Error("expected an instruction")
+
+		// The DECOMPOSED-PARENT framing and the outstanding status are
+		// unchanged by the assurance class — a semantic parent is still a
+		// container that is still outstanding.
+		expect(text).toMatch(/decompos/i)
+		expect(text).toMatch(/outstanding/i)
+
+		// The DECISIVE assertion: the semantic parent's lawful settlement is
+		// named IN FULL. `attest_completion` must appear — it is the only path
+		// to the terminal `Attested` disposition for a semantic item, and a
+		// host observation cannot establish a semantic condition.
+		expect(text, "a semantic parent must be told attest_completion is required").toContain("attest_completion")
+
+		// And the statement must not claim that `request_verification` ALONE
+		// settles it. This is the exclusivity defect: instructing the model
+		// exclusively toward an operation incapable of settling the item.
+		//
+		// The precise shape of the defect is "settled by request_verification"
+		// with NOTHING after it — i.e. the operation named as the settlement
+		// route and nothing more. The correct semantic text says "settled by
+		// request_verification followed by attest_completion", so the defect
+		// pattern must exclude that continuation.
+		expect(
+			text,
+			"a semantic parent must not be told request_verification alone settles it",
+		).not.toMatch(/settle (this item )?with request_verification against its own condition/i)
+		expect(
+			text,
+			"a semantic parent must not be told request_verification alone settles it",
+		).not.toMatch(/settled by request_verification(?!\s+followed by attest_completion)/i)
+
+		// And the CORRECT full route IS what it is told: both operations, in
+		// order, and an explicit statement that the request alone is not
+		// enough.
+		expect(text).toMatch(/request_verification on THIS item AND then attest_completion/i)
+		expect(text).toMatch(/request_verification alone does NOT settle it/i)
+	})
+
+	it("keeps the HOST-VERIFIED decomposed parent's route on request_verification alone", () => {
+		// The control on the other side of the branch: the host-verified
+		// parent's route is UNCHANGED. Its lawful settlement really is
+		// `request_verification` alone (the host observation disposes of it),
+		// so the assurance-aware variant must not leak into it.
+		const text = renderActiveObjectiveInstruction({
+			snapshot: decomposedParentSnapshot(),
+			engineeringRevision: 240,
+		})
+		expect(text).not.toBeNull()
+		if (text === null) throw new Error("expected an instruction")
+
+		expect(text).toMatch(/settle (this item )?with request_verification against its own condition/i)
+		// The semantic route must NOT be offered for a host-verified parent.
+		expect(text, "a host-verified parent must not be sent down the attestation route").not.toContain(
+			"attest_completion with",
+		)
+	})
+
+	it("keeps the SIBLING scope restriction intact for a semantic decomposed parent", () => {
+		// The scope restriction is not assurance-dependent: the siblings stay
+		// out of scope until THIS item is settled. The correction changed only
+		// WHICH settlement operation is named.
+		const snapshot = decomposedParentSnapshot()
+		const semanticParent = {
+			...snapshot,
+			items: snapshot.items.map((item) =>
+				item.itemId === "mutation-accounting"
+					? { ...item, assuranceRequirement: "semantic_attestation" }
+					: item,
+			),
+		} as unknown as TWLSnapshotJson
+
+		const text = renderActiveObjectiveInstruction({ snapshot: semanticParent, engineeringRevision: 240 })
+		expect(text).not.toBeNull()
+		if (text === null) throw new Error("expected an instruction")
+
+		expect(text).toMatch(/Scope:/)
+		expect(text).toMatch(/NOT your current assignment/i)
+	})
 })
+

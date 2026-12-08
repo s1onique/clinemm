@@ -429,6 +429,31 @@ r5_blockerResolutionNeedsNoWorkPlaneOwnership =
 {-| R6 — a verified REPLACEMENT obligation must NOT settle the original, and
 must NOT make the original's dependents eligible. There is no supersession
 protocol; replacements are additional obligations.
+
+ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-02 (R6): the
+EXPECTED mandatory-outstanding set was WRONG here, and the kernel was right.
+
+The original expectation listed only the two engineering obligations
+(`mutation-accounting`, `cross-subnet-isolation`) and silently EXCLUDED the
+ledger's own `root` obligation. That exclusion is not the kernel's semantics:
+`mandatoryOutstanding` is `List.map .itemId (outstandingItems model)`, and
+`outstandingItems` is `List.filter isOutstanding model.items` over EVERY item
+in the ledger, where `isOutstanding` is "not yet dispositioned" (`Verified`,
+`Attested` or `Withdrawn`). The `root` item is a first-class work item in that
+list, and in this fixture it has NOT been dispositioned — it is still `Pending`.
+So the kernel's mandatory-outstanding set legitimately contains `root`.
+
+This is the SAME accounting the completion authority uses: `evaluateCompletion`
+counts `List.length (outstandingItems m)` and holds parent completion while
+`outstanding > 0`, and the root is only settled by its own host verification or
+attestation (`rootDisposed`). Excluding `root` from the mandatory set would have
+asserted a completion-accounting fiction in which the root obligation could
+never hold the completion claim — which is the opposite of the kernel's rule.
+
+The witness's CONTRACT is preserved unchanged and is what it always was: the
+verified REPLACEMENT must not settle the ORIGINAL, and the original's dependent
+must stay ineligible. Only the incorrect expectation changed; the kernel
+semantics were NOT touched.
 -}
 r6_replacementVerificationDoesNotSettleTheOriginal : Test
 r6_replacementVerificationDoesNotSettleTheOriginal =
@@ -449,8 +474,12 @@ r6_replacementVerificationDoesNotSettleTheOriginal =
                 [ \_ -> expectItem "mutation-accounting-v2" replacementVerified (\i -> Expect.equal Verified i.state)
                 , \_ -> expectItem "mutation-accounting" replacementVerified (\i -> Expect.equal Pending i.state)
                 , \_ ->
+                    -- The replacement's verification did NOT discharge the
+                    -- original: the original is still outstanding, and so is the
+                    -- dependent that waits on it. The ledger's own `root`
+                    -- obligation is outstanding too, and the kernel counts it.
                     Expect.equal
-                        [ "mutation-accounting", "cross-subnet-isolation" ]
+                        [ "root", "mutation-accounting", "cross-subnet-isolation" ]
                         (mandatoryOutstanding replacementVerified)
                 , \_ ->
                     case
