@@ -36,11 +36,13 @@
  *
  * OPERATOR POLICY UNDER TEST
  * --------------------------
- *   The executable boundary witnesses use a SMALL approved test limit
- *   (3 logical requests) so the boundary is observable without executing
- *   hundreds of requests. The proposed dogfood value (512 logical requests)
- *   is a POLICY value, not an executable test limit: it is asserted to be
- *   finite and round-trip parsable, and it is never reached by the tests.
+ *   PRAA-01 DEFAULT RESOURCE POLICY AMENDMENT (operator-authorized): the
+ *   logical-request dimension is DEFAULT ON at the canonical 512 per task, so
+ *   an unconfigured production host is still finite. The executable boundary
+ *   witnesses use a SMALL approved test limit (3 logical requests) so the
+ *   boundary is observable without executing hundreds of requests; the
+ *   production default (512) is asserted separately where the default itself
+ *   is the subject.
  */
 
 import { mkdtempSync, rmSync } from "node:fs"
@@ -49,7 +51,12 @@ import { join } from "node:path"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { StateManager } from "@/core/storage/StateManager"
 import { createStorageContext } from "@/shared/storage/storage-context"
-import { OPERATOR_RESOURCE_LIMIT_ENV, readOperatorResourceLimits } from "../operator-resource-limits"
+import {
+	DEFAULT_MAX_LOGICAL_REQUESTS,
+	OPERATOR_RESOURCE_LIMIT_ENV,
+	OperatorResourceLimitConfigError,
+	readOperatorResourceLimits,
+} from "../operator-resource-limits"
 import { SdkSessionConfigBuilder } from "../sdk-session-config-builder"
 
 // The real session factory initializes the distinct-id service, which
@@ -66,9 +73,6 @@ vi.mock("@/services/logging/distinctId", async (importOriginal) => {
 
 /** The SMALL approved test limit used by every executable boundary witness. */
 const TEST_LIMIT = 3
-
-/** The PROVISIONAL dogfood policy value (operator-approval subject). */
-const PROPOSED_DOGFOOD_LOGICAL_REQUESTS = 512
 
 /** Build an env map containing ONLY the operator's resource-limit variables. */
 function envWith(overrides: Record<string, string | undefined>): NodeJS.ProcessEnv {
@@ -122,7 +126,7 @@ function makeTrivialTools(executed: string[]) {
 	return [make("apply_patch"), make("read_file")] as never
 }
 
-describe("PRAA-01 §1 — operator policy resolution (configuration, not code)", () => {
+describe("PRAA-01 §1 — default resource policy resolution (configuration, not code)", () => {
 	const envKeys = [
 		OPERATOR_RESOURCE_LIMIT_ENV.maxLogicalRequests,
 		OPERATOR_RESOURCE_LIMIT_ENV.maxPhysicalAttempts,
@@ -145,25 +149,70 @@ describe("PRAA-01 §1 — operator policy resolution (configuration, not code)",
 		}
 	})
 
-	it("is DEFAULT OFF: no arbitrary production-wide budget is installed", () => {
-		expect(readOperatorResourceLimits()).toBeUndefined()
+	it("W1: NO environment configuration installs the canonical 512 logical-request default", () => {
+		// The one canonical policy value lives at this host boundary.
+		expect(DEFAULT_MAX_LOGICAL_REQUESTS).toBe(512)
+		// No environment variable at all: the envelope is FINITE, not absent.
+		expect(readOperatorResourceLimits()).toEqual({ maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS })
+		expect(readOperatorResourceLimits(envWith({}))).toEqual({ maxLogicalRequests: 512 })
+		expect(Number.isFinite(readOperatorResourceLimits().maxLogicalRequests)).toBe(true)
 	})
 
-	it("the provisional dogfood policy value (512) parses to a finite logical-request bound", () => {
-		process.env[OPERATOR_RESOURCE_LIMIT_ENV.maxLogicalRequests] = String(PROPOSED_DOGFOOD_LOGICAL_REQUESTS)
-		const limits = readOperatorResourceLimits()
-		expect(limits).toEqual({ maxLogicalRequests: PROPOSED_DOGFOOD_LOGICAL_REQUESTS })
-		expect(Number.isFinite(limits?.maxLogicalRequests)).toBe(true)
-	})
-
-	it("the operator may declare a larger bound without adding a second authority", () => {
+	it("W2: an explicit valid override produces the overridden limit", () => {
 		// Operator override precedence: the process environment is the ONLY
 		// authority, and a later declaration is a new envelope, not a
 		// second budget authority.
+		process.env[OPERATOR_RESOURCE_LIMIT_ENV.maxLogicalRequests] = "7"
+		expect(readOperatorResourceLimits()).toEqual({ maxLogicalRequests: 7 })
+
 		const small = readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "3" }))
 		const larger = readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "512" }))
 		expect(small).toEqual({ maxLogicalRequests: 3 })
 		expect(larger).toEqual({ maxLogicalRequests: 512 })
+		// An override ABOVE the default is still one authority, not a second one.
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "1024" }))).toEqual({
+			maxLogicalRequests: 1024,
+		})
+	})
+
+	it("W3: an explicit zero preserves zero-limit semantics", () => {
+		// `0` is a PRESENT, finite limit that authorizes NO admission — it must
+		// never be coerced into the default.
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "0" }))).toEqual({
+			maxLogicalRequests: 0,
+		})
+	})
+
+	it("W4: other dimensions are configured independently of the logical-request default", () => {
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_PHYSICAL_ATTEMPTS: "5" }))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+			maxPhysicalAttempts: 5,
+		})
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_ELAPSED_MS: "1000" }))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+			maxElapsedMs: 1000,
+		})
+		// Declaring the optional dimensions changes nothing about the default.
+		expect(
+			readOperatorResourceLimits(
+				envWith({
+					CLINE_RESOURCE_MAX_PHYSICAL_ATTEMPTS: "9",
+					CLINE_RESOURCE_MAX_ELAPSED_MS: "11000",
+				}),
+			),
+		).toEqual({ maxLogicalRequests: 512, maxPhysicalAttempts: 9, maxElapsedMs: 11000 })
+	})
+
+	it("W5: an INVALID override raises — it never falls back to unbounded", () => {
+		const read = (value: string) => () => readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: value }))
+		expect(read("-1")).toThrow(OperatorResourceLimitConfigError)
+		expect(read("1.5")).toThrow(OperatorResourceLimitConfigError)
+		expect(read("not-a-number")).toThrow(OperatorResourceLimitConfigError)
+		// An empty / whitespace-only value is treated as ABSENT, so the finite
+		// default still applies (never an unbounded envelope).
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "   " }))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+		})
 	})
 })
 
@@ -187,7 +236,7 @@ describe("PRAA-01 §2 — the approved budget reaches the real session-factory p
 
 	beforeEach(() => {
 		previousValue = process.env[key]
-		process.env[key] = String(TEST_LIMIT)
+		delete process.env[key]
 	})
 
 	afterEach(() => {
@@ -195,7 +244,26 @@ describe("PRAA-01 §2 — the approved budget reaches the real session-factory p
 		else process.env[key] = previousValue
 	})
 
+	it("W6: real session-config construction installs the 512 DEFAULT with NO environment configuration", async () => {
+		// No override: the builder must still install a FINITE default bound.
+		const builder = new SdkSessionConfigBuilder({
+			stateManager: StateManager.get(),
+			emitHookMessage: vi.fn(),
+		})
+		const config = await builder.build({ cwd: process.cwd() })
+
+		// The canonical default is what the runtime host actually receives.
+		expect(config.resourceLimits).toEqual({ maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS })
+
+		// The production envelope over that declaration is finite and empty.
+		const { ResourceAdmissionEnvelope } = await import("@cline/agents")
+		const envelope = new ResourceAdmissionEnvelope(config.resourceLimits)
+		expect(envelope.snapshot().logicalRequests).toBe(0)
+		expect(envelope.exhausted).toBe(false)
+	})
+
 	it("SdkSessionConfigBuilder.build() attaches a FINITE task-scoped bound to the real config", async () => {
+		process.env[key] = String(TEST_LIMIT)
 		const builder = new SdkSessionConfigBuilder({
 			stateManager: StateManager.get(),
 			emitHookMessage: vi.fn(),
@@ -214,6 +282,20 @@ describe("PRAA-01 §2 — the approved budget reaches the real session-factory p
 		const envelope = new ResourceAdmissionEnvelope(config.resourceLimits)
 		expect(envelope.snapshot().logicalRequests).toBe(0)
 		expect(envelope.exhausted).toBe(false)
+	})
+
+	it("an explicit zero reaches the real config as a zero-limit declaration", async () => {
+		process.env[key] = "0"
+		const builder = new SdkSessionConfigBuilder({
+			stateManager: StateManager.get(),
+			emitHookMessage: vi.fn(),
+		})
+		const config = await builder.build({ cwd: process.cwd() })
+		expect(config.resourceLimits).toEqual({ maxLogicalRequests: 0 })
+
+		const { ResourceAdmissionEnvelope } = await import("@cline/agents")
+		const envelope = new ResourceAdmissionEnvelope(config.resourceLimits)
+		expect(envelope.exhausted).toBe(true)
 	})
 })
 
@@ -344,5 +426,115 @@ describe("PRAA-01 §3 — the installed bound is an effective containment bounda
 		expect(result.status).toBe("aborted")
 		expect(boundedEnvelope.exhausted).toBe(false)
 		expect(boundedEnvelope.snapshot().logicalRequests).toBeLessThanOrEqual(TEST_LIMIT)
+	})
+})
+
+describe("PRAA-01 §4 — restart fail-closed survives the default being configured [EXECUTED]", () => {
+	/**
+	 * The REAL task-authority owner (`TaskResourceBudgetAuthority`) — the class
+	 * `LocalRuntimeHost.resolveTaskResourceBudget()` delegates to.
+	 *
+	 * It is loaded through the vitest module runner from its live TypeScript
+	 * source (not the bundled `@cline/core` entry, which the base config aliases
+	 * to a stub). The specifier is assembled at runtime so the extension's
+	 * `rootDir` typecheck does not treat an out-of-project SDK source file as
+	 * part of this project; the module itself is the unmodified production
+	 * class.
+	 */
+	async function authorityClass() {
+		const specifier = join(process.cwd(), "../../sdk/packages/core/src/runtime/host/task-resource-budget-authority")
+		const module = (await import(/* @vite-ignore */ specifier)) as {
+			TaskResourceBudgetAuthority: new () => {
+				acquire(
+					taskId: string,
+					limits: { maxLogicalRequests?: number } | undefined,
+					options?: { restored?: boolean; previouslyBudgeted?: boolean },
+				):
+					| {
+							admitLogicalRequest(): unknown
+							snapshot(): { logicalRequests: number }
+							exhausted: boolean
+							requiresOperatorAuthorization: boolean
+					  }
+					| undefined
+			}
+		}
+		return module.TaskResourceBudgetAuthority
+	}
+
+	it("W7: same-task recreation reuses the consumed envelope (accounting preserved)", async () => {
+		const TaskResourceBudgetAuthority = await authorityClass()
+		const authority = new TaskResourceBudgetAuthority()
+		const limits = readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: String(TEST_LIMIT) }))
+
+		const first = authority.acquire("task-accounting", limits)
+		expect(first).toBeDefined()
+		for (let i = 0; i < TEST_LIMIT; i += 1) {
+			expect(first?.admitLogicalRequest()).toEqual({ ok: true })
+		}
+		expect(first?.admitLogicalRequest()).toEqual({ ok: false, reason: "LOGICAL_REQUEST_LIMIT_EXHAUSTED" })
+		expect(first?.snapshot().logicalRequests).toBe(TEST_LIMIT)
+
+		// Same task, same process: the SAME envelope comes back — consumed
+		// accounting is conserved, never renewed.
+		const recreated = authority.acquire("task-accounting", limits)
+		expect(recreated).toBe(first)
+		expect(recreated?.snapshot().logicalRequests).toBe(TEST_LIMIT)
+		expect(recreated?.exhausted).toBe(true)
+	})
+
+	it("W8: a PREVIOUSLY BUDGETED cross-process restart gets no fresh allowance from the new default", async () => {
+		const TaskResourceBudgetAuthority = await authorityClass()
+
+		// PROCESS A: the task is explicitly budgeted and consumes its budget.
+		const processA = new TaskResourceBudgetAuthority()
+		const envelopeA = processA.acquire("task-restart", { maxLogicalRequests: TEST_LIMIT })
+		expect(envelopeA).toBeDefined()
+		for (let i = 0; i < TEST_LIMIT; i += 1) {
+			expect(envelopeA?.admitLogicalRequest()).toEqual({ ok: true })
+		}
+		expect(envelopeA?.exhausted).toBe(true)
+
+		// PROCESS B: a fresh authority (restart) holds NO live accounting for
+		// the task, and the DEFAULT policy is now configured — every task
+		// resolves to a finite 512 envelope. That must NOT become a fresh
+		// allowance for a task that was already budgeted.
+		const defaultLimits = readOperatorResourceLimits(envWith({}))
+		expect(defaultLimits).toEqual({ maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS })
+
+		const processB = new TaskResourceBudgetAuthority()
+		const envelopeB = processB.acquire("task-restart", defaultLimits, {
+			restored: true,
+			previouslyBudgeted: true,
+		})
+		expect(envelopeB).toBeDefined()
+		// It denies until an EXPLICIT operator authorization arrives...
+		expect(envelopeB?.requiresOperatorAuthorization).toBe(true)
+		expect(envelopeB?.admitLogicalRequest()).toEqual({ ok: false, reason: "RESOURCE_ACCOUNTING_UNAVAILABLE" })
+		expect(envelopeB?.exhausted).toBe(true)
+		// ...and it is NOT the same envelope as process A (separate process),
+		// nor a restarted copy of its counter.
+		expect(envelopeB).not.toBe(envelopeA)
+		expect(envelopeB?.snapshot().logicalRequests).toBe(0)
+
+		// The consumed counter is NOT silently re-minted: a fresh 512
+		// allowance would have admitted the next request.
+		const afterRestore = envelopeB?.admitLogicalRequest()
+		expect(afterRestore).toEqual({ ok: false, reason: "RESOURCE_ACCOUNTING_UNAVAILABLE" })
+		expect(envelopeB?.snapshot().logicalRequests).toBe(0)
+	})
+
+	it("W8: the restart gate is not lifted by merely declaring the default limits", async () => {
+		const TaskResourceBudgetAuthority = await authorityClass()
+		const processB = new TaskResourceBudgetAuthority()
+		const envelope = processB.acquire(
+			"task-restart-2",
+			{ maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS },
+			{ restored: true },
+		)
+		// A restored task with no live accounting always fails closed, even
+		// when the limits look generous.
+		expect(envelope?.requiresOperatorAuthorization).toBe(true)
+		expect(envelope?.admitLogicalRequest()).toEqual({ ok: false, reason: "RESOURCE_ACCOUNTING_UNAVAILABLE" })
 	})
 })

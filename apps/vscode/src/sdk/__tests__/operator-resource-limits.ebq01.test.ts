@@ -48,6 +48,7 @@
 
 import { describe, expect, it } from "vitest"
 import {
+	DEFAULT_MAX_LOGICAL_REQUESTS,
 	OPERATOR_RESOURCE_LIMIT_ENV,
 	OperatorResourceLimitConfigError,
 	readOperatorResourceLimits,
@@ -93,8 +94,13 @@ describe("EBQ-01 W2.a — effective environment-variable names", () => {
 })
 
 describe("EBQ-01 W2.a — parsing and precedence", () => {
-	it("is DEFAULT OFF when no dimension is declared", () => {
-		expect(readOperatorResourceLimits(envWith({}))).toBeUndefined()
+	it("DEFAULT ON: the logical-request dimension resolves to the canonical 512 default", () => {
+		// PRAA-01 DEFAULT RESOURCE POLICY AMENDMENT: an unconfigured host is
+		// still FINITE — the logical-request default is installed.
+		expect(readOperatorResourceLimits(envWith({}))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+		})
+		expect(DEFAULT_MAX_LOGICAL_REQUESTS).toBe(512)
 	})
 
 	it("an explicit 0 is a PRESENT limit that authorizes no admission", () => {
@@ -102,18 +108,21 @@ describe("EBQ-01 W2.a — parsing and precedence", () => {
 		expect(limits).toEqual({ maxLogicalRequests: 0 })
 	})
 
-	it("an ABSENT dimension is absent from the parsed limits (it stays disabled)", () => {
+	it("an ABSENT optional dimension is absent from the parsed limits (it stays disabled)", () => {
+		// Only the OPTIONAL dimensions can be absent; the logical-request
+		// dimension carries the default and never disappears.
 		const limits = readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_PHYSICAL_ATTEMPTS: "5" }))
-		expect(limits).toEqual({ maxPhysicalAttempts: 5 })
-		expect("maxLogicalRequests" in (limits ?? {})).toBe(false)
-		expect("maxElapsedMs" in (limits ?? {})).toBe(false)
+		expect(limits).toEqual({ maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS, maxPhysicalAttempts: 5 })
+		expect("maxElapsedMs" in limits).toBe(false)
 	})
 
-	it("tolerates surrounding whitespace but rejects an empty value as absent", () => {
+	it("tolerates surrounding whitespace but reads an empty value as absent (default applies)", () => {
 		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "  42  " }))).toEqual({
 			maxLogicalRequests: 42,
 		})
-		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "   " }))).toBeUndefined()
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_MAX_LOGICAL_REQUESTS: "   " }))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+		})
 	})
 
 	it("rejects a negative or non-integer value explicitly", () => {
@@ -128,8 +137,14 @@ describe("EBQ-01 W2.a — parsing and precedence", () => {
 		)
 	})
 
-	it("the restart-authorization flag is opt-in and only meaningful with limits", () => {
-		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_AUTHORIZE_RESTART_ACCOUNTING_LOSS: "1" }))).toBeUndefined()
+	it("the restart-authorization flag is opt-in and only visible alongside a limit", () => {
+		// The flag alone never conjures a budget; but because the logical-request
+		// default is now installed, the flag attaches to THAT finite envelope
+		// rather than producing an unbounded one.
+		expect(readOperatorResourceLimits(envWith({ CLINE_RESOURCE_AUTHORIZE_RESTART_ACCOUNTING_LOSS: "1" }))).toEqual({
+			maxLogicalRequests: DEFAULT_MAX_LOGICAL_REQUESTS,
+			authorizeRestartAccountingLoss: true,
+		})
 		expect(
 			readOperatorResourceLimits(
 				envWith({

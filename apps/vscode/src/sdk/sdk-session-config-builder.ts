@@ -39,17 +39,20 @@ export class SdkSessionConfigBuilder {
 
 	async build(input: SessionConfigInput): Promise<Awaited<ReturnType<typeof buildSessionConfig>>> {
 		const config = await buildSessionConfig(input)
-		// HCE-02 CORRECTION-01 (W0): operator-owned opt-in for task-scoped
-		// inference resource limits. Read ONLY from the operator's process
-		// environment, so containment is activatable without editing source and
-		// no task/model content can raise it. DEFAULT OFF: unset env leaves the
-		// config byte-identical to before this ACT, and the task-authority owner
-		// (the runtime host that owns the session lifetime) constructs and
-		// conserves the one envelope per task.
+		// HCE-02 CORRECTION-01 (W0), amended by PRAA-01 DEFAULT RESOURCE
+		// POLICY AMENDMENT: task-scoped inference resource limits at the
+		// VSCode host policy boundary. Read ONLY from the operator's process
+		// environment, so containment is activatable without editing source
+		// and no task/model content can raise it. The logical-request
+		// dimension is now DEFAULT ON (512 per task) and is installed even
+		// when the environment declares nothing; an explicit
+		// `CLINE_RESOURCE_MAX_LOGICAL_REQUESTS` — including an explicit `0` —
+		// still overrides it, and malformed values still raise before any
+		// session is constructed (never a silent unbounded fallback). The
+		// task-authority owner (the runtime host that owns the session
+		// lifetime) constructs and conserves the one envelope per task.
 		const operatorResourceLimits = readOperatorResourceLimits()
-		if (operatorResourceLimits) {
-			config.resourceLimits = operatorResourceLimits
-		}
+		config.resourceLimits = operatorResourceLimits
 		if (this.options.onConsecutiveMistakeLimitReached) {
 			config.onConsecutiveMistakeLimitReached = this.options.onConsecutiveMistakeLimitReached
 		}
