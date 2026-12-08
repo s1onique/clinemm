@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "provenanceVerification": "VERIFIED",
+  "build": {
+    "schemaVersion": 1,
+    "sourceHead": "20112a86923307272995b25c551972eada516e30",
+    "extensionVersion": "4.1.26-20112a869",
+    "sourcePackagePath": "apps/vscode/package.json",
+    "sourcePackageSha256": "7150d5678771634a9169164c4e6325935be13c8526cb009034738cc0c8beeeff",
+    "sourcePackageBytes": 27958,
+    "bundledExtensionSha256": "a777a125d6f49bea74fead437b20b4c0b05fedcb498549ca5a5f852897db5515",
+    "sourceQualification": "SOURCE_QUALIFIED",
+    "sourceQualificationGate": "bun run vscode:prepublish",
+    "sourceQualificationChecks": [
+      "generated_source_preparation:bun run sync-parser-helper",
+      "generated_source_preparation:bun run protos",
+      "canonical_lint:bun run lint",
+      "canonical_lint:bun run lint:proto",
+      "host_typescript:bunx tsc --noEmit",
+      "compatibility_typescript:bun run check-types:compat",
+      "webview_typescript:cd webview-ui && bunx tsc --noEmit"
+    ],
+    "sourceTree": "dda7f980def04c59efe32ffdb339112ab4229229"
+  },
+  "runtime": {
+    "runtimeInstanceId": "extension-host-86605-mxe7lk97",
+    "extensionVersion": "4.1.26-20112a869",
+    "hostPlatform": "darwin",
+    "hostArchitecture": "arm64",
+    "onDiskBundleSha256": "a777a125d6f49bea74fead437b20b4c0b05fedcb498549ca5a5f852897db5515"
+  }
+}

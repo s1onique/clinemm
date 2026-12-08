@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "incidentId": "manual-incident-mxee0kzw-2-whu1uz",
+  "generatedAt": "2026-12-08T07:38:19.337Z",
+  "incidentIdentity": {
+    "sessionId": "1796711681451_hkwyi",
+    "taskId": "1796711681451_hkwyi",
+    "epoch": 17,
+    "barrierId": "UNOBSERVED",
+    "coordinatorInstanceId": "coord-1",
+    "extensionHostInstanceId": "extension-host-86605-mxe7lk97"
+  },
+  "identityResolution": {
+    "kind": "live",
+    "scope": "CURRENT_EXECUTION",
+    "taskId": "1796711681451_hkwyi",
+    "sessionId": "1796711681451_hkwyi",
+    "epoch": 17,
+    "coordinatorInstanceId": "coord-1",
+    "extensionHostInstanceId": "extension-host-86605-mxe7lk97",
+    "reason": "the subject's execution identity was established by the host's current execution authority",
+    "contradictions": [],
+    "candidateEpochs": [
+      16,
+      17
+    ]
+  },
+  "trigger": "manual_operator_report",
+  "openedAt": "2026-12-08T07:38:15.500Z",
+  "updatedAt": "2026-12-08T07:38:15.500Z",
+  "revision": 1,
+  "observedPhase": "UNOBSERVED",
+  "completionCommitted": false,
+  "completionCommittedObservation": "UNOBSERVED",
+  "captureCoverage": {
+    "inventoryAvailable": true,
+    "omissions": [],
+    "acquisitionFailures": [],
+    "recordLossGaps": [
+      {
+        "sourceId": "hep_twl_allocation_shadow_availability",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-hep-twl-allocation-shadow-availability.jsonl"
+      },
+      {
+        "sourceId": "dogfood_feature_configuration",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-dogfood-feature-configuration.jsonl"
+      },
+      {
+        "sourceId": "hep_compaction_shadow_availability",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-hep-shadow-availability.jsonl"
+      },
+      {
+        "sourceId": "completion_incident_flight_recorder",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1607,
+        "selectedRecordCount": 110,
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-completion-flight-recorder.jsonl"
+      },
+      {
+        "sourceId": "turn_state_writer_provenance",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 50,
+        "selectedRecordCount": 5,
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-turn-state-writers.jsonl"
+      },
+      {
+        "sourceId": "bcb_observation_unavailable_capture",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-bcb-observation-unavailable.jsonl"
+      },
+      {
+        "sourceId": "post_terminal_authority_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 64,
+        "selectedRecordCount": 36,
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-post-terminal-authority.jsonl"
+      },
+      {
+        "sourceId": "continuation_cardinality_authority",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 512,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-continuation-cardinality.jsonl"
+      },
+      {
+        "sourceId": "model_behavior_trace",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 6258,
+        "selectedRecordCount": 1832,
+        "reason": "the trace carries no epoch, so its records are selected by session identity and are task-level observations, never incident-exact",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-model-behavior-trace.jsonl"
+      },
+      {
+        "sourceId": "background_owner_correlation",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 6,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "evictedRecordCount": 0,
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-background-owner-correlation.jsonl"
+      },
+      {
+        "sourceId": "background_job_liveness_authority",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 256,
+        "selectedRecordCount": 29,
+        "evictedRecordCount": 5267,
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-background-job-liveness.jsonl"
+      },
+      {
+        "sourceId": "task_header_selector_input",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "IDENTITY_UNBOUND",
+        "recordCount": 64,
+        "selectedRecordCount": 36,
+        "reason": "the selector input carries no task identity, so its records are contextual presentation evidence and cannot satisfy exact-subject coverage",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-task-header-selector-input.jsonl"
+      },
+      {
+        "sourceId": "completion_authority_elm_counters",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "completion_continuation_delivery_counters",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "completion_continuation_upstream_counters",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "continuation_cardinality_counters",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "lifecycle_clear_recorder",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "cancel_liveness_diagnostic",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "extension_host_hotloop_diagnostic",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      },
+      {
+        "sourceId": "roundc_latency_trace",
+        "availability": "EVICTED",
+        "armed": true,
+        "identityScope": "SESSION_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 0,
+        "reason": "the subject's records were retained at this capture's boundary and were dropped by this incident's own snapshot byte bound, so this is a record loss and not an identity mismatch",
+        "omission": false,
+        "recordLoss": true,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-contextual-counters.jsonl"
+      }
+    ],
+    "notGaps": [
+      {
+        "sourceId": "twl_allocation_telemetry",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-twl-allocation.jsonl"
+      },
+      {
+        "sourceId": "host_ownership_diagnostic",
+        "availability": "DISABLED",
+        "armed": false,
+        "identityScope": "TASK_SCOPED",
+        "recordCount": 0,
+        "selectedRecordCount": 0,
+        "reason": "not_armed",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-host-ownership.jsonl"
+      },
+      {
+        "sourceId": "observation_capacity_diagnostic",
+        "availability": "AVAILABLE",
+        "armed": true,
+        "identityScope": "HOST_SCOPED",
+        "recordCount": 1,
+        "selectedRecordCount": 1,
+        "reason": "the observation-capacity diagnostic carries the live observation-capacity coordinator's own capacity, reservation, representation and recovery counts with no task identity, so it is host-scoped contextual evidence and is never subject-attributable",
+        "omission": false,
+        "recordLoss": false,
+        "acquisitionFailure": false,
+        "memberPath": "evidence-observation-capacity.jsonl"
+      }
+    ],
+    "recordLoss": {
+      "established": true,
+      "recordCount": 1615,
+      "reasons": [
+        "records dropped by this incident's own snapshot byte bound: 1615",
+        "hep_twl_allocation_shadow_availability reported record loss (EVICTED)",
+        "dogfood_feature_configuration reported record loss (EVICTED)",
+        "hep_compaction_shadow_availability reported record loss (EVICTED)",
+        "completion_incident_flight_recorder reported record loss (AVAILABLE)",
+        "turn_state_writer_provenance reported record loss (AVAILABLE)",
+        "bcb_observation_unavailable_capture reported record loss (EVICTED)",
+        "post_terminal_authority_diagnostic reported record loss (AVAILABLE)",
+        "continuation_cardinality_authority reported record loss (EVICTED)",
+        "model_behavior_trace reported record loss (AVAILABLE)",
+        "background_owner_correlation reported record loss (EVICTED)",
+        "background_job_liveness_authority reported record loss (AVAILABLE)",
+        "task_header_selector_input reported record loss (AVAILABLE)",
+        "completion_authority_elm_counters reported record loss (EVICTED)",
+        "completion_continuation_delivery_counters reported record loss (EVICTED)",
+        "completion_continuation_upstream_counters reported record loss (EVICTED)",
+        "continuation_cardinality_counters reported record loss (EVICTED)",
+        "lifecycle_clear_recorder reported record loss (EVICTED)",
+        "cancel_liveness_diagnostic reported record loss (EVICTED)",
+        "extension_host_hotloop_diagnostic reported record loss (EVICTED)",
+        "roundc_latency_trace reported record loss (EVICTED)"
+      ],
+      "unclassified": false
+    },
+    "complete": false
+  },
+  "files": [
+    {
+      "file": "summary.json",
+      "sha256": "a4e37eb4bcb128e66641a902250a4963af659857423214272c0390ceb31fd0a5",
+      "bytes": 16258
+    },
+    {
+      "file": "build-identity.json",
+      "sha256": "8bcb94eb1cc5171a551da95a7ff247d41a9bfeea0708d2931bc4337bd2030ebf",
+      "bytes": 1344
+    },
+    {
+      "file": "coverage.json",
+      "sha256": "a16957019efe5ad2cacc04ba41817db895dc2ddc29ceabf8c455e856137d0eb2",
+      "bytes": 472
+    },
+    {
+      "file": "completion-timeline.jsonl",
+      "sha256": "d151183c9a85967336582523f4f2833708e1cd5a413a69f364fd379998b0485f",
+      "bytes": 250
+    },
+    {
+      "file": "containment-provenance.json",
+      "sha256": "8bcd78dbe561c99bcdc141b6447a13b54423e7c456752dc4fe24f5e7eb413f5b",
+      "bytes": 207
+    },
+    {
+      "file": "reconciliation-timeline.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "phase-writers.jsonl",
+      "sha256": "f5fbc059135f9f3afdb20c1e725aabd712597ae03b98ec8acd5dbbbfea811d8a",
+      "bytes": 333
+    },
+    {
+      "file": "continuation-summary.json",
+      "sha256": "d3ebe6ff6bc242da372fe645bac98740195f6300915ec78e3aa53ec6424bdf2c",
+      "bytes": 65
+    },
+    {
+      "file": "evidence-completion-flight-recorder.jsonl",
+      "sha256": "5f87a9156738de4d6c9e8c707a954fe17da1cdce63057bfb0b3341a92cfa0671",
+      "bytes": 141695
+    },
+    {
+      "file": "evidence-turn-state-writers.jsonl",
+      "sha256": "b9802c337992974cbe836f9e841f42d3a21effc2536f378862cbebd05eec52c5",
+      "bytes": 1234
+    },
+    {
+      "file": "evidence-bcb-observation-unavailable.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-continuation-cardinality.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-task-header-selector-input.jsonl",
+      "sha256": "31c3b6ad4b5a01bc268b5acbda04097997ad33ef782eac8e5d93603400a49278",
+      "bytes": 8970
+    },
+    {
+      "file": "evidence-model-behavior-trace.jsonl",
+      "sha256": "d083bd223da1669e1040fb633201964c39d285b6014df8129bbef452f7eea6a4",
+      "bytes": 939672
+    },
+    {
+      "file": "evidence-background-owner-correlation.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-background-job-liveness.jsonl",
+      "sha256": "4b0ed4fce329adf467b1e4506c92e79f64260c5925aaedb35279c64ac98f1ea9",
+      "bytes": 3199
+    },
+    {
+      "file": "evidence-host-ownership.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-post-terminal-authority.jsonl",
+      "sha256": "887d7ce250b375418449d1f70dca919789609f1c50b3c4149598b731e2281902",
+      "bytes": 5976
+    },
+    {
+      "file": "evidence-contextual-counters.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-hep-shadow-availability.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-hep-twl-allocation-shadow-availability.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-dogfood-feature-configuration.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "evidence-twl-allocation.jsonl",
+      "sha256": "682adb3bc9eff22b4d0a14c852d940ec824eee7301332f0cc22b8d87eb7a630e",
+      "bytes": 2689
+    },
+    {
+      "file": "evidence-observation-capacity.jsonl",
+      "sha256": "13ed95b2e6f0a9d30083ec705de1ec1ba355bac563f9fb218ed01ff7b32dffa6",
+      "bytes": 359
+    },
+    {
+      "file": "evidence-index.json",
+      "sha256": "40e5c8be5f7256240ac7fcf23e8d609b88194f07707be0e9ff2bb5ec7af5fbef",
+      "bytes": 13637
+    },
+    {
+      "file": "README.txt",
+      "sha256": "431c3030be0a8a8d9bc95552e2909d7222d9d213d6446a19f300d2ce7de9d653",
+      "bytes": 1272
+    }
+  ],
+  "manifestIntegrity": {
+    "selfExcluded": true,
+    "selfPath": "manifest.json",
+    "selfDigestPublishedOutOfBand": true,
+    "memberCount": 27
+  },
+  "sources": [
+    {
+      "file": "summary.json",
+      "status": "available"
+    },
+    {
+      "file": "build-identity.json",
+      "status": "available"
+    },
+    {
+      "file": "coverage.json",
+      "status": "available"
+    },
+    {
+      "file": "completion-timeline.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "containment-provenance.json",
+      "status": "available"
+    },
+    {
+      "file": "reconciliation-timeline.jsonl",
+      "status": "unavailable",
+      "availabilityReason": "unknown",
+      "recordCount": 0,
+      "exportTimeArming": "armed"
+    },
+    {
+      "file": "phase-writers.jsonl",
+      "status": "available",
+      "recordCount": 4
+    },
+    {
+      "file": "continuation-summary.json",
+      "status": "unavailable",
+      "availabilityReason": "no_matching_records",
+      "recordCount": 0
+    },
+    {
+      "file": "evidence-completion-flight-recorder.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-turn-state-writers.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-bcb-observation-unavailable.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-continuation-cardinality.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-task-header-selector-input.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-model-behavior-trace.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-background-owner-correlation.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-background-job-liveness.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-host-ownership.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-post-terminal-authority.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-contextual-counters.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-hep-shadow-availability.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-hep-twl-allocation-shadow-availability.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-dogfood-feature-configuration.jsonl",
+      "status": "unavailable"
+    },
+    {
+      "file": "evidence-twl-allocation.jsonl",
+      "status": "available"
+    },
+    {
+      "file": "evidence-observation-capacity.jsonl",
+      "status": "available",
+      "recordCount": 1
+    },
+    {
+      "file": "evidence-index.json",
+      "status": "available"
+    },
+    {
+      "file": "README.txt",
+      "status": "available"
+    }
+  ],
+  "loss": {
+    "cifrEvictedCapsules": 0,
+    "cifrEvictedRecords": 0,
+    "cifrCapsuleDroppedRecords": 0,
+    "cifrCheckpointTruncatedCapsules": 0,
+    "cifrCheckpointTruncatedRecords": 0,
+    "bjlaProtectedProvenanceEvictions": 0,
+    "incidentSnapshotTruncations": 1615,
+    "persistenceFailures": 0,
+    "exportOmissions": 0,
+    "loss": true
+  },
+  "omissions": [],
+  "privacy": {
+    "excluded": [
+      "command bodies",
+      "stdout/stderr",
+      "environment variables",
+      "API keys and secrets",
+      "model prompts and responses",
+      "raw tool-call payloads",
+      "workspace file contents",
+      "absolute filesystem paths",
+      "Git remote URLs",
+      "authentication material"
+    ]
+  }
+}

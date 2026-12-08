@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "incidentId": "manual-incident-mxee0kzw-2-whu1uz",
+  "blockingJobIds": [],
+  "coverage": [],
+  "loss": {
+    "cifrEvictedCapsules": 0,
+    "cifrEvictedRecords": 0,
+    "cifrCapsuleDroppedRecords": 0,
+    "cifrCheckpointTruncatedCapsules": 0,
+    "cifrCheckpointTruncatedRecords": 0,
+    "bjlaProtectedProvenanceEvictions": 0,
+    "incidentSnapshotTruncations": 1615,
+    "persistenceFailures": 0,
+    "exportOmissions": 0,
+    "loss": true
+  }
+}

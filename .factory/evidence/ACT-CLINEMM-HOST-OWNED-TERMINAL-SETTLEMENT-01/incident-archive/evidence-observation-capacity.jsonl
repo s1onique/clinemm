@@ -1,0 +1,1 @@
+{"capacity":{"limit":256,"used":1,"distinctOutstandingObligations":1},"reservations":{"unattached":0,"attached":1},"representations":{"notificationMarkers":0,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":1,"primaryReceipts":0,"secondaryReceipts":0},"recovery":{"state":"idle","reason":null,"progressRevision":615,"recoveryRevision":46}}
