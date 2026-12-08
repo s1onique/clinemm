@@ -1186,12 +1186,22 @@ export function classifyRuntimeStopReason(
 		return "unclassified";
 	}
 	// 1. EXACT tokens.
-	const exact =
-		RUNTIME_STOP_REASON_TOKENS[
+	//
+	// The lookup is CLOSED: only an OWN property of the token table is a
+	// known token. A plain index lookup would also reach `Object.prototype`
+	// members -- `RUNTIME_STOP_REASON_TOKENS["constructor"]` yields the
+	// `Object` constructor and `["__proto__"]` yields `Object.prototype`,
+	// both truthy -- so a reason like `"constructor"` would be classified as
+	// a known token instead of staying `unclassified`.
+	if (
+		Object.hasOwn(
+			RUNTIME_STOP_REASON_TOKENS,
+			normalized as keyof typeof RUNTIME_STOP_REASON_TOKENS,
+		)
+	) {
+		return RUNTIME_STOP_REASON_TOKENS[
 			normalized as keyof typeof RUNTIME_STOP_REASON_TOKENS
 		];
-	if (exact) {
-		return exact;
 	}
 	// 2. EXPLICIT token grammars: `<prefix>:<detail>` where the detail is a
 	//    member of that grammar's own detail vocabulary.
@@ -2297,10 +2307,29 @@ export class AgentRuntime {
 		// supported stop producer reports its own attribution instead of
 		// reporting none.
 		const isOperatorCancellation = origin === "explicit_abort_request";
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
+		// (W1): a RUNTIME-controlled stop that declares NO authority still
+		// carries a CLOSED, TYPED authority value: `"unclassified"`.
+		//
+		// The predecessor OMITTED the field entirely in that case, so the
+		// capture said NOTHING about the authority -- the same silent
+		// absence that made the pre-correction mistake tracker
+		// indistinguishable from every other unclassified producer.
+		// `"unclassified"` states explicitly that the cause is NOT KNOWN,
+		// which is a fact the incident-export boundary can carry (an absent
+		// field cannot be distinguished from a producer that never ran).
+		//
+		// The operator cancellation keeps its OWN conservation: it carries
+		// NO runtime stop authority at all, because a stop AUTHORITY names
+		// a seam that can request a controlled stop and the public abort API
+		// is not one of them.
+		const effectiveStopAuthority = isOperatorCancellation
+			? undefined
+			: (stopAuthority ?? "unclassified");
 		this.observeRunAbortRequested(
 			origin ?? "unknown",
 			abortError,
-			isOperatorCancellation ? undefined : stopAuthority,
+			effectiveStopAuthority,
 			isOperatorCancellation
 				? "operator_cancellation"
 				: classifyRuntimeStopReason(abortError.message),

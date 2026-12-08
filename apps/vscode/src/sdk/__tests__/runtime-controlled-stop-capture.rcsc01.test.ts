@@ -104,6 +104,26 @@ describe("ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 — W2", () => {
 		expect(projected.stopAuthority).toBe("unclassified")
 	})
 
+	it("G3b: an EXPLICITLY unclassified authority survives the export", () => {
+		// A runtime-controlled stop whose producer declared NO authority now
+		// carries the CLOSED, TYPED value `"unclassified"` — an explicit
+		// statement that the deciding seam is NOT KNOWN, rather than the
+		// field's silent absence (which is indistinguishable from a producer
+		// that never ran).
+		//
+		// The export boundary must carry that value UNCHANGED: an explicit
+		// "not known" is a fact an incident can use.
+		const projected = projectMbtPayload({
+			abortOrigin: "runtime_controlled_stop",
+			stopAuthority: "unclassified",
+			stopReason: "unclassified",
+			terminalPath: "controlled_stop",
+			status: "aborted",
+		})
+		expect(projected.stopAuthority).toBe("unclassified")
+		expect(projected.stopReason).toBe("unclassified")
+	})
+
 	it("G4: an out-of-vocabulary value is DROPPED, never coerced", () => {
 		const projected = projectMbtPayload({
 			abortOrigin: "runtime_controlled_stop",

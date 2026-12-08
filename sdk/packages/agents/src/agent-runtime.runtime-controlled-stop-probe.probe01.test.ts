@@ -424,6 +424,48 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		expect(aborts[0]?.payload?.stopReason).toBe("operator_cancellation");
 	});
 
+	it("W2c: a runtime-controlled stop with NO declared authority says so explicitly", async () => {
+		const calls: string[] = [];
+		const { sink, observations } = makeCollectingSink();
+
+		const runtime = createAgentRuntime({
+			model: new ScriptedModel([hangingStep()]),
+			tools: [makeSearchTool("search_codebase", calls)],
+			systemPrompt: "test prompt",
+			sessionId: "session-probe-undeclared-authority",
+			conversationId: "conv-probe-undeclared-authority",
+			modelBehaviorTraceSink: sink,
+		});
+
+		const running = runtime.execute("do the thing");
+		// Let the request reach the provider.
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		// A RUNTIME-controlled stop that declares NO authority: the origin is
+		// the runtime-controlled one, but no seam is named.
+		runtime.abort(
+			"some cause nobody has classified",
+			"runtime_controlled_stop",
+		);
+		const result = await running;
+
+		expect(result.status).toBe("aborted");
+		const aborts = observations.filter((o) => o.kind === "abort_requested");
+		// CARDINALITY FIRST: an assertion over an empty collection proves
+		// nothing, so the observation count is established BEFORE any
+		// attribution is asserted.
+		expect(aborts.length).toBe(1);
+		expect(aborts[0]?.payload?.abortOrigin).toBe("runtime_controlled_stop");
+		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
+		// (W1): the authority is EXPLICITLY unknown, not silently ABSENT.
+		//
+		// The predecessor omitted the field entirely, so the capture said
+		// NOTHING about the authority — indistinguishable from a producer
+		// that never ran at all.
+		expect(aborts[0]?.payload?.stopAuthority).toBe("unclassified");
+		// The reason is likewise explicitly unknown.
+		expect(aborts[0]?.payload?.stopReason).toBe("unclassified");
+	});
+
 	it("W2b: a hook stop is a REAL stop: the run does not continue", async () => {
 		const calls: string[] = [];
 		const { sink, observations } = makeCollectingSink();
@@ -552,6 +594,25 @@ describe("PROBE/WITNESS: incident-shaped runtime controlled stop", () => {
 		expect(classifyRuntimeStopReason("twl_work_plane_admission_denied")).toBe(
 			"unclassified",
 		);
+	});
+
+	it("W3c: PROTOTYPE KEYS are not stop reasons", () => {
+		// The token table is an ordinary object, so an index lookup also
+		// reaches `Object.prototype` members. The predecessor's plain index
+		// lookup therefore classified `"constructor"` as the `Object`
+		// constructor, `"toString"` as `Object.prototype.toString` and
+		// `"__proto__"` as `Object.prototype` — all TRUTHY, so all promoted
+		// to a "known token" instead of staying `unclassified`.
+		//
+		// The lookup is now CLOSED: only an OWN property of the table is a
+		// known token, so a prototype key is explicitly unknown.
+		expect(classifyRuntimeStopReason("constructor")).toBe("unclassified");
+		expect(classifyRuntimeStopReason("toString")).toBe("unclassified");
+		expect(classifyRuntimeStopReason("__proto__")).toBe("unclassified");
+		// The classification is a STRING, never an inherited object or
+		// function that happens to be truthy.
+		expect(typeof classifyRuntimeStopReason("constructor")).toBe("string");
+		expect(typeof classifyRuntimeStopReason("__proto__")).toBe("string");
 	});
 
 	it("W4: EVERY supported stop producer reports its OWN attribution", async () => {
