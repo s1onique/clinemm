@@ -1260,7 +1260,8 @@ function refusalGuidance(
 				nextStep: `The effective completion policy does not authorize semantic attestation, so "${subject}" stays outstanding until the host verifies its condition. Report the real state of the work instead of attesting.`,
 			}
 		case "item_not_eligible": {
-			// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01).
+			// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01) — FINAL
+			// AMENDMENT.
 			//
 			// The incumbent guidance told the model to "choose an eligible
 			// outstanding item". When NO item is eligible that instruction names
@@ -1272,6 +1273,18 @@ function refusalGuidance(
 			// refusal names no selection, no renewal and no reopening of a settled
 			// obligation, and states the lawful disposition instead.
 			//
+			// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+			//
+			// The predecessor answered ONE text for every ineligible ledger, which
+			// told the model to "conclude the run through the existing completion
+			// authority" even when obligations were still outstanding. That is a
+			// FALSE completion instruction, so the guidance now distinguishes:
+			//
+			//   - ALL SETTLED            — conclude through the completion authority;
+			//   - OUTSTANDING, NONE ELIGIBLE — report incomplete / blocked, do NOT
+			//     claim completion;
+			//   - SUSPENDED             — an explicit resume is required.
+			//
 			// The probe reads the SAME committed fields the kernel's eligibility
 			// predicate reads, and the kernel still decides every transition.
 			const eligibleWork = probeTwlEligibleWork({
@@ -1281,13 +1294,29 @@ function refusalGuidance(
 					blockers: entry.blockers,
 					dependencies: entry.dependencies,
 				})),
-				suspended: false,
+				// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL
+				// AMENDMENT: the predecessor hardcoded `suspended: false` here,
+				// which made a SUSPENDED ledger indistinguishable from an active
+				// one. The fact IS available at this seam (the refusal is raised
+				// from a committed outcome whose authoritative projection
+				// carries `suspended`), so it is READ rather than assumed.
+				//
+				// When the fact is not established it is passed as `undefined`,
+				// which the probe treats as UNKNOWN — never as "not suspended".
+				suspended: model.suspended,
 			})
-			if (eligibleWork === "no_eligible_work") {
+			if (eligibleWork === "all_obligations_settled") {
 				return {
 					itemId: subject,
 					currentItem: active,
-					nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}", and no other item is eligible either, so no allocation can be established. Every recorded obligation is settled or otherwise ineligible: do not select, renew or reopen a settled obligation. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered.`,
+					nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}", and no other item is eligible either, so no allocation can be established. Every recorded obligation is settled: do not select, renew or reopen a settled obligation. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered.`,
+				}
+			}
+			if (eligibleWork === "outstanding_but_none_eligible") {
+				return {
+					itemId: subject,
+					currentItem: active,
+					nextStep: `"${subject}" is not eligible for ${operation} in state "${item?.state ?? "unknown"}", and no other item is eligible either, so no allocation can be established. Outstanding obligations remain: the run is NOT complete. Record the real blocker (report_blocker) or the real checkpoint, then report the run as incomplete or blocked through submit_and_exit. Do not claim completion, and do not select, renew or reopen a settled obligation.`,
 				}
 			}
 			return {
@@ -1309,6 +1338,21 @@ function refusalGuidance(
 
 interface TWLSnapshotJsonLike {
 	readonly activeItemId: string | null
+	/**
+	 * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+	 *
+	 * Whether the ledger is SUSPENDED.
+	 *
+	 * The predecessor hardcoded `suspended: false` at the refusal seam, which
+	 * made a suspended ledger indistinguishable from an active one. The fact
+	 * IS available here: the refusal is raised from a committed outcome whose
+	 * authoritative projection carries `suspended`, so the seam reads it from
+	 * there instead of assuming it.
+	 *
+	 * `undefined` means "NOT ESTABLISHED at this seam" and is treated as
+	 * "unknown" by the probe, never as "not suspended".
+	 */
+	readonly suspended?: boolean
 	readonly items: readonly {
 		readonly itemId: string
 		readonly state: string
@@ -1503,7 +1547,12 @@ function settlementOf(
 			const evidenceLocations = authority?.() ?? []
 			const guidance = refusalGuidance(
 				outcome.violation,
-				outcome.model,
+				// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL
+				// AMENDMENT: the committed snapshot carries the ledger's
+				// suspension state, so the refusal seam reads it instead of
+				// assuming it. `TWLSnapshotJson.suspended` is a required
+				// boolean, so this seam always establishes the fact.
+				{ ...outcome.model, suspended: outcome.model.suspended },
 				operation,
 				outcome.projection.mandatoryOutstanding,
 				{

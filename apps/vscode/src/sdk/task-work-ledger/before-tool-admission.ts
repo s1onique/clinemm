@@ -150,8 +150,37 @@ export type TwlWorkPlaneAdmissionDecision =
  * `Domain.elm`): `pending`, `in_progress`, `blocked`, `awaiting_verification`.
  * A DISPOSED item (`verified`, `attested`, `decomposed`, `withdrawn`) is settled
  * and can never take the quantum again.
+ *
+ * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+ *
+ * The WIRE names, not the kernel's PascalCase constructors: the snapshot the
+ * probe reads carries the encoded names, and an eligibility proxy that matched
+ * the constructors would read every wire item as DISPOSED.
  */
 const TWL_OPEN_ITEM_STATES: ReadonlySet<string> = new Set(["pending", "in_progress", "blocked", "awaiting_verification"])
+
+/**
+ * The ledger's ROOT item is a CONTAINER, not independent work.
+ *
+ * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+ *
+ * The kernel's root item carries the immutable parent obligation. Its state
+ * stays `in_progress` for the whole life of the ledger and its blockers and
+ * dependencies stay EMPTY, so a naive eligibility probe always sees it as
+ * "eligible work". That masked the whole `outstanding_but_none_eligible`
+ * branch: with one blocked child, the root alone kept answering
+ * `eligible_work_exists`, and the denial never reached the incomplete/blocked
+ * guidance.
+ *
+ * The root is never independently selectable — it is the PARENT obligation,
+ * and it is disposed only through the ledger's completion gate, not by taking
+ * the quantum. So it is not work that could lawfully take the quantum, and the
+ * probe must not count it as such.
+ *
+ * The kernel still decides every transition: this only narrows which item
+ * the probe reads, it does not restate the eligibility predicate.
+ */
+const TWL_ROOT_ITEM_ID = "root"
 
 /**
  * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01) — the
@@ -187,13 +216,57 @@ const TWL_OPEN_ITEM_STATES: ReadonlySet<string> = new Set(["pending", "in_progre
  * keeps the incumbent instruction (least of all may this repair be able to
  * break a session whose binding was disposed mid-run).
  */
-export type TWLEligibleWorkProbe = "eligible_work_exists" | "no_eligible_work" | "unknown"
+export type TWLEligibleWorkProbe =
+	/** Work exists that could lawfully take the quantum. */
+	| "eligible_work_exists"
+	/**
+	 * Every obligation is SETTLED: nothing is outstanding at all.
+	 *
+	 * This is the ONLY state in which "conclude the run through the existing
+	 * completion authority" is unconditionally the right guidance.
+	 */
+	| "all_obligations_settled"
+	/**
+	 * Obligations REMAIN OUTSTANDING, but none of them is eligible to take the
+	 * quantum (every outstanding item is blocked or dependency-bound).
+	 *
+	 * This is NOT a settled ledger: the task still owes work, so the truthful
+	 * disposition is an INCOMPLETE / BLOCKED report, not a completion.
+	 */
+	| "outstanding_but_none_eligible"
+	/**
+	 * The ledger is SUSPENDED: an explicit resume is required before any
+	 * allocation is lawful.
+	 *
+	 * Suspension is respected, not worked around, and it is never reported as
+	 * "disposed".
+	 */
+	| "ledger_suspended"
+	/**
+	 * The committed state could not be read (or is not shaped as expected).
+	 *
+	 * UNKNOWN is NEVER classified as disposed: it keeps the incumbent
+	 * behaviour, so this repair can never break a session.
+	 */
+	| "unknown"
 
 /**
  * Probe the COMMITTED ledger for work that could lawfully take the quantum.
  *
  * Never throws: an unreadable committed model answers `unknown`, which is
- * deliberately NOT `no_eligible_work`.
+ * deliberately NOT `all_obligations_settled`.
+ *
+ * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+ *
+ * The predecessor collapsed four distinct ledger states into two answers, and
+ * the collapse was UNSOUND in the dangerous direction: "outstanding but none
+ * eligible" and "ledger suspended" both answered `no_eligible_work`, so the
+ * denial told the model to "conclude the run through the existing completion
+ * authority" while work was still outstanding. That is an INCORRECT
+ * completion instruction for a ledger that still owes work.
+ *
+ * The probe now distinguishes all four, because only ONE of them (every
+ * obligation settled) justifies an unconditional completion recommendation.
  */
 export function probeTwlEligibleWork(snapshot: {
 	readonly items: readonly {
@@ -202,18 +275,62 @@ export function probeTwlEligibleWork(snapshot: {
 		readonly blockers: readonly string[]
 		readonly dependencies: readonly string[]
 	}[]
-	readonly suspended: boolean
+	/**
+	 * Whether the ledger is SUSPENDED.
+	 *
+	 * `undefined` means the fact was NOT ESTABLISHED at the calling seam. It is
+	 * deliberately NOT read as "not suspended": an unknown suspension state
+	 * answers `unknown`, so it can never be classified as disposed.
+	 */
+	readonly suspended: boolean | undefined
 }): TWLEligibleWorkProbe {
 	try {
-		if (snapshot.suspended) return "no_eligible_work"
+		// The suspension state must be ESTABLISHED before anything else can be
+		// classified. An unestablished fact is UNKNOWN, never "not suspended".
+		if (snapshot.suspended === undefined) return "unknown"
+		if (snapshot.suspended) return "ledger_suspended"
 		// A DEPENDENCY on an item that is itself DISPOSED is resolved; the
 		// kernel resolves it the same way (`unresolvedDependencies` in the Elm
 		// kernel). A dependency on anything else is unresolved.
+		//
+		// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+		//
+		// WHY THIS PREDICATE IS READ HERE AND NOT DELEGATED.
+		//
+		// The Elm kernel is the only eligibility authority, but it publishes NO
+		// eligibility projection on the wire: `encodeProjection` (Codec.elm)
+		// exposes the counts, `mandatoryOutstanding`, `suspended` and `terminal`,
+		// but the kernel's own `eligibilityRefusal` predicate
+		// (Transition.elm) never crosses the wire. So there is no incumbent
+		// authoritative ELIGIBILITY projection to reuse, and a host-side reading
+		// of the committed fields is structurally required.
+		//
+		// The incumbent host-side eligibility proxy in `allocation-advisory.ts`
+		// CANNOT be reused as-is: its `isOpenTwlState` matches the PascalCase
+		// kernel constructors ("Pending", "InProgress"), while the wire state
+		// names the snapshot actually carries are snake_case ("pending",
+		// "in_progress") — see `workStateName` in Domain.elm and `encodeState`
+		// in Codec.elm. Delegating to it therefore classified EVERY wire item
+		// as DISPOSED, which collapsed every ledger state into
+		// "all_obligations_settled" — precisely the false completion
+		// instruction this amendment exists to remove.
+		//
+		// So this predicate reads the WIRE state names directly, and it mirrors
+		// the kernel's `eligibilityRefusal` — open state, no outstanding
+		// blockers, no unresolved dependency, ledger not suspended. The kernel
+		// still decides every transition; this is a PROXY, not a second
+		// authority, and no new bridge is built for it.
 		const disposed = new Set(
 			snapshot.items.filter((item) => !TWL_OPEN_ITEM_STATES.has(item.state)).map((item) => item.itemId),
 		)
+		let outstanding = 0
 		for (const item of snapshot.items) {
+			// The ROOT item is the parent CONTAINER, never independently
+			// selectable work; it must not mask an outstanding-but-ineligible
+			// ledger (see `TWL_ROOT_ITEM_ID`).
+			if (item.itemId === TWL_ROOT_ITEM_ID) continue
 			if (!TWL_OPEN_ITEM_STATES.has(item.state)) continue
+			outstanding += 1
 			if ((item.blockers ?? []).length > 0) continue
 			const unresolvedDependencies = (item.dependencies ?? []).filter(
 				(dependency) => dependency !== item.itemId && !disposed.has(dependency),
@@ -221,7 +338,10 @@ export function probeTwlEligibleWork(snapshot: {
 			if (unresolvedDependencies.length > 0) continue
 			return "eligible_work_exists"
 		}
-		return "no_eligible_work"
+		// Nothing is eligible. The remaining distinction is whether ANY
+		// obligation is still OUTSTANDING: an outstanding-but-ineligible ledger
+		// still owes work, and must not be reported as disposed.
+		return outstanding > 0 ? "outstanding_but_none_eligible" : "all_obligations_settled"
 	} catch {
 		return "unknown"
 	}
@@ -270,25 +390,50 @@ export function decideWorkPlaneAdmission(input: {
 	}
 	if (owner !== null && owner !== undefined) return { admit: true, reason: "allocation_present" }
 
-	// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01).
+	// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01) — FINAL
+	// AMENDMENT.
 	//
-	// NO ELIGIBLE WORK EXISTS: every committed item is settled, blocked or
-	// dependency-bound, so NO lawful allocation can be established. The denial
-	// is PRESERVED for this ordinary work-plane call, but its text names NO
-	// selection, no renewal and no reopening of a settled obligation — because
-	// there is none to name. It states the lawful disposition instead: the
-	// obligation set is settled, so the run must be concluded through the
-	// existing COMPLETION authority, or the outstanding host-owned observation
-	// must be reconciled without more model polling.
+	// The denial text is now STATE-SPECIFIC. The predecessor answered the same
+	// text for "every obligation is settled" and for "obligations are still
+	// outstanding but none is eligible", and both told the model to conclude
+	// through the completion authority — which is a FALSE completion
+	// instruction whenever work is still owed.
 	//
-	// This creates NO new authority: `submit_and_exit` / `attempt_completion`
-	// remain admitted by the incumbent `independent_authority` classification
-	// above, and no completion is AUTHORIZED here — the completion-control
-	// authority is unchanged and still decides.
-	if (eligibleWork === "no_eligible_work") {
+	// EACH CASE NAMES ITS OWN LAWFUL DISPOSITION:
+	//
+	//   - ALL OBLIGATIONS SETTLED — the only case that unconditionally
+	//     recommends concluding through the existing completion authority.
+	//   - OUTSTANDING BUT NONE ELIGIBLE — work is still owed; the truthful
+	//     disposition is an INCOMPLETE / BLOCKED report through the incumbent
+	//     control mechanisms, NOT a completion.
+	//   - LEDGER SUSPENDED — suspension is respected: an explicit resume is
+	//     required, and no allocation may be established around it.
+	//   - UNKNOWN — never classified as disposed; the incumbent behaviour
+	//     stands so a session can never be broken by this repair.
+	//
+	// None of these creates NEW authority: `submit_and_exit` /
+	// `attempt_completion` remain admitted by the incumbent
+	// `independent_authority` classification above, and no completion is
+	// AUTHORIZED here — the completion-control authority is unchanged and still
+	// decides.
+	if (eligibleWork === "all_obligations_settled") {
 		return {
 			admit: false,
-			reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every recorded obligation is settled or otherwise ineligible, so no allocation can be established. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered; do not select, renew or reopen a settled obligation.`,
+			reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every recorded obligation is settled, so no allocation can be established. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered; do not select, renew or reopen a settled obligation.`,
+		}
+	}
+
+	if (eligibleWork === "outstanding_but_none_eligible") {
+		return {
+			admit: false,
+			reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Outstanding obligations remain, but each is blocked or waiting on an unresolved dependency, so no allocation can be established. The run is NOT complete: report it as incomplete or blocked through the existing control mechanisms (task_work_ledger report_blocker / checkpoint, then submit_and_exit with that account). Do not claim completion, and do not select, renew or reopen a settled obligation.`,
+		}
+	}
+
+	if (eligibleWork === "ledger_suspended") {
+		return {
+			admit: false,
+			reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and the ledger is suspended, so "${input.toolName}" was not admitted. Suspension requires an explicit resume before any allocation is lawful; it is not a settled ledger and it is not a completed run. Resume the ledger through the existing control mechanisms, or report the run as suspended and incomplete. Do not select, renew or reopen a settled obligation.`,
 		}
 	}
 
