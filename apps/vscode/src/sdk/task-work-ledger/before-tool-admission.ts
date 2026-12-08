@@ -160,22 +160,66 @@ export type TwlWorkPlaneAdmissionDecision =
 const TWL_OPEN_ITEM_STATES: ReadonlySet<string> = new Set(["pending", "in_progress", "blocked", "awaiting_verification"])
 
 /**
- * The ledger's ROOT item is a CONTAINER, not independent work.
+ * The committed item states the kernel treats as DISPOSED (settled or withdrawn).
  *
- * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL AMENDMENT.
+ * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01 CORRECTION.
  *
- * The kernel's root item carries the immutable parent obligation. Its state
- * stays `in_progress` for the whole life of the ledger and its blockers and
- * dependencies stay EMPTY, so a naive eligibility probe always sees it as
- * "eligible work". That masked the whole `outstanding_but_none_eligible`
- * branch: with one blocked child, the root alone kept answering
- * `eligible_work_exists`, and the denial never reached the incomplete/blocked
- * guidance.
+ * This is an EXPLICIT ALLOWLIST, not the complement of the open set.
  *
- * The root is never independently selectable — it is the PARENT obligation,
- * and it is disposed only through the ledger's completion gate, not by taking
- * the quantum. So it is not work that could lawfully take the quantum, and the
- * probe must not count it as such.
+ * The predecessor derived "disposed" as "the state is not one of the OPEN
+ * names", so ANY unrecognized state string — a state the kernel has never
+ * emitted, a future kernel state, a corrupted or truncated wire name — was
+ * silently classified as DISPOSED. Because the probe's final answer for a
+ * snapshot with no outstanding work is `all_obligations_settled`, that
+ * misreading is a FALSE COMPLETION instruction: a ledger whose items carry an
+ * unknown state was reported as fully settled and the denial told the model to
+ * conclude through the completion authority.
+ *
+ * The kernel emits exactly eight state names (`workStateName` in
+ * `Domain.elm`): the four OPEN names above and the four DISPOSED names below.
+ * A state outside that closed set is NOT ESTABLISHED as disposed, so the
+ * probe answers "unknown" for it — never `all_obligations_settled`.
+ */
+const TWL_DISPOSED_ITEM_STATES: ReadonlySet<string> = new Set(["verified", "attested", "decomposed", "withdrawn"])
+
+/**
+ * The ledger's ROOT item is a CONTAINER — but only ONCE IT HAS BEEN
+ * DECOMPOSED.
+ *
+ * ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01 CORRECTION.
+ *
+ * The predecessor UNCONDITIONALLY excluded the root from eligibility, on the
+ * ground that the root is "the parent container, never independently
+ * selectable work". That premise is true only for a DECOMPOSED coordinating
+ * parent: the kernel's `breakdown` gives a NON-ROOT parent the `Decomposed`
+ * state, while it leaves the ROOT at `InProgress` (`Transition.elm`,
+ * `parentState = if parentItemId == "root" then InProgress else Decomposed`).
+ * A root that has been decomposed stays a COORDINATING container: its scoped
+ * children carry the work, and the root must not mask an
+ * outstanding-but-ineligible ledger by always looking eligible.
+ *
+ * But a STANDALONE root is NOT a container: when the root is the ONLY item, it
+ * is the work-bearing obligation itself. The kernel's own root-only
+ * allocation behaviour is real — `selectItem` consults `eligibilityRefusal`
+ * uniformly, with no root exemption, so a standalone root with an open state
+ * and no blockers or dependencies IS eligible and CAN take the quantum.
+ * Excluding it unconditionally reported such a ledger as
+ * `all_obligations_settled`, which is a FALSE COMPLETION instruction: work
+ * was outstanding and the run was not finished.
+ *
+ * So the root is distinguished by the committed state of its CHILDREN:
+ *
+ *   - the root HAS children  -> a decomposed COORDINATING parent: it is not
+ *     independently selectable work, and it must not mask an
+ *     outstanding-but-ineligible ledger;
+ *   - the root has NO children -> a STANDALONE work-bearing root: it is
+ *     ordinary work and is judged by the same predicate as any other item.
+ *
+ * The child count is read from the committed `childItemIds` the kernel encodes
+ * (`Codec.elm`). When that fact is NOT ESTABLISHED at the calling seam, the
+ * probe answers "unknown" rather than guessing — the equivalence to the
+ * kernel cannot be established cheaply, so the probe must not report an
+ * obligation as settled.
  *
  * The kernel still decides every transition: this only narrows which item
  * the probe reads, it does not restate the eligibility predicate.
@@ -274,6 +318,18 @@ export function probeTwlEligibleWork(snapshot: {
 		readonly state: string
 		readonly blockers: readonly string[]
 		readonly dependencies: readonly string[]
+		/**
+		 * The item's committed CHILD item ids.
+		 *
+		 * `undefined` means the fact was NOT ESTABLISHED at the calling seam. It
+		 * is used ONLY to decide whether the ROOT is a decomposed coordinating
+		 * parent or a standalone work-bearing obligation: without it the
+		 * equivalence to the kernel cannot be established cheaply, so the probe
+		 * answers `unknown` rather than reporting an obligation as settled.
+		 *
+		 * For a NON-root item the fact is irrelevant and is not required.
+		 */
+		readonly childItemIds?: readonly string[]
 	}[]
 	/**
 	 * Whether the ledger is SUSPENDED.
@@ -320,15 +376,40 @@ export function probeTwlEligibleWork(snapshot: {
 		// blockers, no unresolved dependency, ledger not suspended. The kernel
 		// still decides every transition; this is a PROXY, not a second
 		// authority, and no new bridge is built for it.
+		//
+		// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01
+		// CORRECTION 2: an EXPLICIT ALLOWLIST of disposed states.
+		//
+		// Every item's state must be a state the kernel actually emits. An
+		// UNRECOGNIZED state is NOT established as disposed, so the whole
+		// snapshot answers `unknown` — it must never be reported as
+		// `all_obligations_settled`, which is a false completion instruction.
+		for (const item of snapshot.items) {
+			if (!TWL_OPEN_ITEM_STATES.has(item.state) && !TWL_DISPOSED_ITEM_STATES.has(item.state)) return "unknown"
+		}
 		const disposed = new Set(
-			snapshot.items.filter((item) => !TWL_OPEN_ITEM_STATES.has(item.state)).map((item) => item.itemId),
+			snapshot.items.filter((item) => TWL_DISPOSED_ITEM_STATES.has(item.state)).map((item) => item.itemId),
 		)
 		let outstanding = 0
 		for (const item of snapshot.items) {
-			// The ROOT item is the parent CONTAINER, never independently
-			// selectable work; it must not mask an outstanding-but-ineligible
-			// ledger (see `TWL_ROOT_ITEM_ID`).
-			if (item.itemId === TWL_ROOT_ITEM_ID) continue
+			// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01
+			// CORRECTION 1: the ROOT is not unconditionally excluded.
+			//
+			// The root is a decomposed COORDINATING parent when it HAS committed
+			// children; it is then not independently selectable work and must not
+			// mask an outstanding-but-ineligible ledger. A root with NO children
+			// is a STANDALONE work-bearing obligation: the kernel's
+			// `eligibilityRefusal` applies to it uniformly (there is no root
+			// exemption in `selectItem`), so it can lawfully take the quantum and
+			// it is outstanding work that must be counted.
+			//
+			// When the child fact is NOT ESTABLISHED the equivalence to the
+			// kernel cannot be established cheaply, so the probe answers
+			// `unknown` instead of guessing.
+			if (item.itemId === TWL_ROOT_ITEM_ID) {
+				if (item.childItemIds === undefined) return "unknown"
+				if (item.childItemIds.length > 0) continue
+			}
 			if (!TWL_OPEN_ITEM_STATES.has(item.state)) continue
 			outstanding += 1
 			if ((item.blockers ?? []).length > 0) continue

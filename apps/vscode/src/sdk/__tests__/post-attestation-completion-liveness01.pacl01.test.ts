@@ -798,30 +798,148 @@ describe("ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 / PACL-01", () => 
 		expect(unknown).not.toBe("outstanding_but_none_eligible")
 	})
 
-	it("GREEN — the ROOT container is not counted as eligible work", async () => {
-		// The root is the parent CONTAINER: it is open and unblocked for the
-		// whole life of the ledger, so a probe that counted it would always see
-		// "eligible work" and the outstanding-but-ineligible branch would be
-		// unreachable.
+	it("GREEN — the ROOT is eligible work only when it is STANDALONE, and a decomposed root is a container", async () => {
+		// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01
+		// CORRECTION 1.
+		//
+		// The predecessor asserted that a root alone was `all_obligations_settled`.
+		// That assertion was INCORRECT: it excluded the root from eligibility
+		// UNCONDITIONALLY, so a STANDALONE work-bearing root — the only item in
+		// the ledger, and therefore the obligation itself — was reported as
+		// fully settled. That is a FALSE COMPLETION instruction for a ledger
+		// that still owes work: the denial told the model to conclude through
+		// the completion authority while the obligation was outstanding.
+		//
+		// THE REAL KERNEL'S ROOT-ONLY ALLOCATION BEHAVIOUR.
+		//
+		// `selectItem` (Transition.elm) consults `eligibilityRefusal`
+		// UNIFORMLY, with no root exemption: a root with an open state, no
+		// blockers and no dependencies IS eligible and CAN take the quantum. The
+		// probe must therefore count a standalone root as outstanding work.
+		//
+		// The root is a COORDINATING CONTAINER only once it has been decomposed:
+		// the kernel's `breakdown` gives a non-root parent the `Decomposed`
+		// state but leaves the ROOT at `InProgress`. So the distinguishing
+		// incumbent committed state is the root's committed CHILD ids.
+		//
+		// A DECOMPOSED root with a blocked child: the root is a container, the
+		// child is owed but ineligible, so the ledger is outstanding-but-
+		// ineligible. The root must not mask it by always looking eligible.
 		expect(
 			probeTwlEligibleWork({
 				items: [
-					{ itemId: "root", state: "in_progress", blockers: [], dependencies: [] },
+					{
+						itemId: "root",
+						state: "in_progress",
+						blockers: [],
+						dependencies: [],
+						childItemIds: ["w1"],
+					},
 					{ itemId: "w1", state: "blocked", blockers: ["b"], dependencies: [] },
 				],
 				suspended: false,
 			}),
 		).toBe("outstanding_but_none_eligible")
 
-		// With the root alone and no other obligation, the ledger is settled:
-		// the root is disposed through the completion gate, not by taking the
-		// quantum.
+		// A STANDALONE root — the only item, no children — is the work-bearing
+		// obligation itself. The kernel would let it take the quantum, so it is
+		// outstanding, eligible work and NOT a settled ledger.
+		expect(
+			probeTwlEligibleWork({
+				items: [
+					{
+						itemId: "root",
+						state: "in_progress",
+						blockers: [],
+						dependencies: [],
+						childItemIds: [],
+					},
+				],
+				suspended: false,
+			}),
+		).toBe("eligible_work_exists")
+
+		// A standalone root that is BLOCKED is outstanding but ineligible — not
+		// settled.
+		expect(
+			probeTwlEligibleWork({
+				items: [
+					{
+						itemId: "root",
+						state: "blocked",
+						blockers: ["b"],
+						dependencies: [],
+						childItemIds: [],
+					},
+				],
+				suspended: false,
+			}),
+		).toBe("outstanding_but_none_eligible")
+
+		// When the child fact is NOT ESTABLISHED at the seam, the equivalence to
+		// the kernel cannot be established cheaply, so the probe answers
+		// "unknown" rather than reporting the obligation as settled.
 		expect(
 			probeTwlEligibleWork({
 				items: [{ itemId: "root", state: "in_progress", blockers: [], dependencies: [] }],
 				suspended: false,
 			}),
-		).toBe("all_obligations_settled")
+		).toBe("unknown")
+	})
+
+	it("GREEN — an UNRECOGNIZED item state is UNKNOWN, never reported as settled", async () => {
+		// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01
+		// CORRECTION 2.
+		//
+		// The predecessor derived "disposed" as "the state is not one of the
+		// OPEN names", so ANY unrecognized state was silently classified as
+		// DISPOSED — and a snapshot whose only item carried such a state was
+		// reported `all_obligations_settled`, a FALSE COMPLETION instruction.
+		//
+		// The kernel emits exactly eight state names (`workStateName` in
+		// Domain.elm). A state outside that closed set is NOT ESTABLISHED as
+		// disposed, so the probe must answer "unknown".
+		const unknownState = probeTwlEligibleWork({
+			items: [
+				{
+					itemId: "w1",
+					state: "awaiting_host_confirmation",
+					blockers: [],
+					dependencies: [],
+					childItemIds: [],
+				},
+			],
+			suspended: false,
+		})
+		expect(unknownState).toBe("unknown")
+		// It must NEVER be classified as disposed, and above all never as
+		// "all_obligations_settled", which is the false completion instruction.
+		expect(unknownState).not.toBe("all_obligations_settled")
+		expect(unknownState).not.toBe("eligible_work_exists")
+		expect(unknownState).not.toBe("outstanding_but_none_eligible")
+
+		// An unknown state on ANY item poisons the whole snapshot: the probe
+		// cannot claim the remaining items are settled either.
+		expect(
+			probeTwlEligibleWork({
+				items: [
+					{ itemId: "w1", state: "verified", blockers: [], dependencies: [], childItemIds: [] },
+					{ itemId: "w2", state: "some_future_state", blockers: [], dependencies: [], childItemIds: [] },
+				],
+				suspended: false,
+			}),
+		).toBe("unknown")
+
+		// Every DISPOSED state the kernel actually emits IS still recognized as
+		// disposed, so the allowlist does not break the settled ledger.
+		for (const state of ["verified", "attested", "decomposed", "withdrawn"]) {
+			expect(
+				probeTwlEligibleWork({
+					items: [{ itemId: "w1", state, blockers: [], dependencies: [], childItemIds: [] }],
+					suspended: false,
+				}),
+			).toBe("all_obligations_settled")
+		}
 	})
 
 	it("GREEN — operator cancellation REMAINS EFFECTIVE with no allocation", async () => {

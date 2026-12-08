@@ -1293,6 +1293,14 @@ function refusalGuidance(
 					state: entry.state,
 					blockers: entry.blockers,
 					dependencies: entry.dependencies,
+					// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — PACL-01
+					// CORRECTION 1: the committed child ids are the incumbent
+					// committed state that distinguishes a DECOMPOSED coordinating
+					// root from a STANDALONE work-bearing root. They are READ
+					// here, never assumed: without them the equivalence to the
+					// kernel cannot be established and the probe answers
+					// "unknown".
+					childItemIds: entry.childItemIds,
 				})),
 				// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 — FINAL
 				// AMENDMENT: the predecessor hardcoded `suspended: false` here,
