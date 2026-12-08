@@ -2253,6 +2253,43 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					// collapsing every terminal into "Completed".
 					start.terminalPromise.then(({ jobId, terminalState }) => {
 						notifyBackgroundStateChange(false, jobId, terminalState, ownerResolution?.sessionId)
+						// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01):
+						// retain the TERMINAL FACT (classification, REAL exit
+						// code, containment verdict and BOUNDED output) on the
+						// non-notify observation so the host can DELIVER it at
+						// the next inference boundary. The obligation itself was
+						// established at the RUNNING handoff; this only fills in
+						// the payload. Fire-and-forget: it never adds an `await`
+						// to the command path.
+						if (
+							!notifyRequested &&
+							options.backgroundNotifyCoordinator &&
+							typeof options.backgroundNotifyCoordinator.recordNonNotifyTerminalFact === "function"
+						) {
+							const coordinator = options.backgroundNotifyCoordinator
+							void manager
+								.status({ jobId, waitMs: 0 })
+								.then((status) => {
+									if (!status.ok) return
+									const snapshot = status.snapshot
+									coordinator.recordNonNotifyTerminalFact({
+										jobId,
+										terminalState: snapshot.state,
+										exitCode: snapshot.exitCode,
+										reason: snapshot.signal,
+										isContainmentFailed: snapshot.state === "containment_failed",
+										// The snapshot is BOUNDED by the manager's
+										// retained-output cap; the delivery must not
+										// claim to have seen more than that.
+										outputTail: snapshot.stdout?.slice(-MAX_RESPONSE_OUTPUT_CHARS),
+										outputTruncated: snapshot.outputTruncated === true,
+									})
+								})
+								.catch(() => {
+									// Failure isolation: retaining the fact can never
+									// affect command execution or the projection.
+								})
+						}
 						// ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION
 						// (CORR-NONNOTIFY-HANDOFF-01): the non-notify
 						// observation obligation is now established at the

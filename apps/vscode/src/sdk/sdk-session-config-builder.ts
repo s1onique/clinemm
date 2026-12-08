@@ -4,6 +4,11 @@ import type { ApiConfiguration } from "@shared/api"
 import type { StateManager } from "@/core/storage/StateManager"
 import { buildSessionConfig, type SessionConfigInput } from "./cline-session-factory"
 import { buildAgentHooks, type HookMessageEmitter } from "./hooks-adapter"
+import {
+	composeHostOwnedTerminalFactDelivery,
+	createHostOwnedTerminalFactDeliveryHook,
+	type HostOwnedTerminalFactDeliveryOptions,
+} from "./host-owned-terminal-fact-delivery"
 import { MissingProviderInstanceCredentialError } from "./instance-store/contracts"
 import { applyTypedProviderInstanceToConfig } from "./instance-store/typed-projector"
 import { readOperatorResourceLimits } from "./operator-resource-limits"
@@ -25,6 +30,17 @@ export interface SdkSessionConfigBuilderOptions {
 	 * by the runtime — it can never influence tool execution.
 	 */
 	onToolRuntimeOutcome?: NonNullable<AgentRuntimeHooks["onToolRuntimeOutcome"]>
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): optional
+	 * host-owned delivery of DEFAULT (notify-disabled) background terminal
+	 * facts.
+	 *
+	 * When supplied, the builder composes the delivery hook LAST onto the
+	 * session's `beforeModel` bag, so retained terminal facts for the owner are
+	 * incorporated into the next provider request and their observation
+	 * obligations settle exactly once. When omitted, the hook bag is unchanged.
+	 */
+	terminalFactDelivery?: HostOwnedTerminalFactDeliveryOptions
 }
 
 /**
@@ -76,6 +92,16 @@ export class SdkSessionConfigBuilder {
 				buildAgentHooks(this.options.stateManager, this.options.emitHookMessage, input.cwd, config.sessionId),
 			),
 		)
+		// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): compose the
+		// host-owned terminal-fact delivery LAST, so it appends to whichever
+		// message list the incumbent beforeModel contributions produced. When
+		// the host supplies no delivery options the bag is returned unchanged.
+		if (this.options.terminalFactDelivery) {
+			config.hooks = composeHostOwnedTerminalFactDelivery(
+				config.hooks,
+				createHostOwnedTerminalFactDeliveryHook(this.options.terminalFactDelivery),
+			)
+		}
 		// ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01
 		// (TES-OUT-01): attach the host's read-only observer of the
 		// runtime's authoritative typed tool outcome.

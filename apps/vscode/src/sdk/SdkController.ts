@@ -2013,6 +2013,29 @@ export class Controller {
 			stateManager: this.stateManager,
 			emitHookMessage: (msg) => this.messages.emitHookMessage(msg),
 			onConsecutiveMistakeLimitReached: (context) => this.interactions.handleConsecutiveMistakeLimitReached(context),
+			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01): the host
+			// already knows which DEFAULT (notify-disabled) background jobs
+			// reached terminal state. This seam DELIVERS those facts at the next
+			// protocol-valid inference boundary and settles the corresponding
+			// observation obligations exactly once — instead of instructing the
+			// model to rediscover them through `command_status`.
+			//
+			// The owner is resolved with the SAME closure shape the coordinator
+			// uses, and the coordinator itself enforces ownership on both the
+			// read and the settlement side, so a session switch cannot deliver
+			// or settle another owner's facts.
+			terminalFactDelivery: {
+				resolveOwner: () => {
+					const active = this.sessions?.getActiveSession()
+					if (!active) {
+						return undefined
+					}
+					return { sessionId: active.sessionId, taskId: this.task?.taskId }
+				},
+				getPendingFacts: (owner) =>
+					this.backgroundNotifyCoordinator?.pendingNonNotifyTerminalFactsForOwner(owner.sessionId, owner.taskId) ?? [],
+				settleFacts: (input) => this.backgroundNotifyCoordinator?.deliverNonNotifyTerminalFacts(input) ?? [],
+			},
 			// ACT-CLINEMM-TOOL-EXECUTION-SEMANTICS-OUTCOME-PROJECTION01
 			// (TES-OUT-01): the host's read-only observer of the runtime's
 			// authoritative typed tool outcome. The identity used for the

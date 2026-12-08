@@ -363,6 +363,59 @@ export type TerminalDisposition =
 			readonly recordedAtMs: number
 	  }
 
+/**
+ * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
+ *
+ * A retained record of a DEFAULT (notify-disabled) background job's terminal
+ * fact, owned by the launch-time `(sessionId, taskId)` triple.
+ *
+ * The record has two jobs:
+ *   1. it carries the OBSERVATION OBLIGATION (the BCB01 §0.1 second conjunct
+ *      counts it until the terminal fact has been INCORPORATED into a model
+ *      request), and
+ *   2. it is the DELIVERY PAYLOAD for the host-owned delivery boundary
+ *      (`createHostOwnedTerminalFactDeliveryHook`), so the model never has to
+ *      rediscover a fact the host already knows.
+ *
+ * `terminalState` is absent while the job is still running and is filled in
+ * exactly once, at terminality, by `recordNonNotifyTerminalFact`.
+ */
+export interface NonNotifyTerminalObservationRecord {
+	readonly sessionId: string
+	readonly taskId: string | undefined
+	/** The terminal classification, once the job reached terminal state. */
+	terminalState?: CommandJobState
+	/** The REAL observed exit code. NEVER defaulted to 0. */
+	exitCode?: number
+	/** The terminal reason / signal, verbatim from the manager. */
+	reason?: string
+	/** The containment-failure verdict for this terminal fact. */
+	isContainmentFailed?: boolean
+	/**
+	 * BOUNDED command output retained at terminality, so a delivered fact
+	 * carries evidence and not merely an exit code. Bounded by the job
+	 * manager's retained-output cap (the caller passes the tail).
+	 */
+	outputTail?: string
+	/** True when the manager's retained output was truncated. */
+	outputTruncated?: boolean
+	/** When the terminal fact was recorded (monotonic option clock). */
+	recordedAtMs?: number
+}
+
+/** A terminal fact ready for host-owned delivery to the model. */
+export interface PendingTerminalFact {
+	readonly jobId: string
+	readonly sessionId: string
+	readonly taskId: string | undefined
+	readonly terminalState: CommandJobState
+	readonly exitCode: number | undefined
+	readonly reason: string | undefined
+	readonly isContainmentFailed: boolean
+	readonly outputTail: string | undefined
+	readonly outputTruncated: boolean
+}
+
 /** Result of a consumeTerminal call. Used by tests + diagnostic capture. */
 export type ConsumeTerminalDecision =
 	| { kind: "no_marker" }
@@ -1820,7 +1873,7 @@ export class BackgroundNotifyCoordinator {
 	 * agent must still observe each terminal fact before the
 	 * BCB01 §0.1 completion commit is allowed.
 	 */
-	private readonly nonNotifyTerminalObservations = new Map<string, { sessionId: string; taskId: string | undefined }>()
+	private readonly nonNotifyTerminalObservations = new Map<string, NonNotifyTerminalObservationRecord>()
 
 	/**
 	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
@@ -3074,6 +3127,121 @@ export class BackgroundNotifyCoordinator {
 		// (`existing`), not the caller's input, so a cross-owner consume can
 		// never drive another owner's completion.
 		this.notifyOwnedTerminalSetDrained(existing.sessionId, existing.taskId)
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
+	 *
+	 * Record the TERMINAL FACT for a DEFAULT (notify-disabled) background job.
+	 * The observation obligation was already established at the RUNNING
+	 * handoff by `recordNonNotifyTerminalObservation`; this call fills in the
+	 * authoritative terminal classification and the BOUNDED evidence the host
+	 * will deliver.
+	 *
+	 * Idempotent: a repeated terminal event for the same jobId replaces the
+	 * terminal payload in place (never allocates a second obligation), so
+	 * duplicate manager events cannot double-count capacity.
+	 *
+	 * Owner isolation: the `(sessionId, taskId)` triple is taken from the
+	 * RETAINED observation, never from the caller, so a later lifecycle event
+	 * carrying a different active-task identity cannot misattribute the fact.
+	 */
+	recordNonNotifyTerminalFact(input: {
+		jobId: string
+		terminalState: CommandJobState
+		exitCode: number | undefined
+		reason: string | undefined
+		isContainmentFailed: boolean
+		outputTail: string | undefined
+		outputTruncated?: boolean
+	}): { kind: "recorded" } | { kind: "no_obligation" } {
+		if (this.disposed) return { kind: "no_obligation" }
+		if (!input.jobId || typeof input.jobId !== "string") return { kind: "no_obligation" }
+		const existing = this.nonNotifyTerminalObservations.get(input.jobId)
+		if (!existing) {
+			// The obligation may have been settled already (the owner drained it
+			// explicitly). A late duplicate terminal event must not resurrect it.
+			return { kind: "no_obligation" }
+		}
+		this.nonNotifyTerminalObservations.set(input.jobId, {
+			sessionId: existing.sessionId,
+			taskId: existing.taskId,
+			terminalState: input.terminalState,
+			exitCode: input.exitCode,
+			reason: input.reason,
+			isContainmentFailed: input.isContainmentFailed,
+			outputTail: input.outputTail,
+			outputTruncated: input.outputTruncated === true,
+			recordedAtMs: this.options.now(),
+		})
+		return { kind: "recorded" }
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
+	 *
+	 * The terminal facts OWNED by `(sessionId, taskId)` that have NOT yet been
+	 * incorporated into a model request. Running jobs are NOT included — there
+	 * is nothing to deliver for them.
+	 *
+	 * This is the READ side of host-owned delivery: it never mutates, never
+	 * settles and never manufactures an observation.
+	 */
+	pendingNonNotifyTerminalFactsForOwner(sessionId: string, taskId: string | undefined): PendingTerminalFact[] {
+		if (this.disposed) return []
+		const key = ownerKey(sessionId, taskId)
+		const facts: PendingTerminalFact[] = []
+		for (const [jobId, observation] of this.nonNotifyTerminalObservations) {
+			if (ownerKey(observation.sessionId, observation.taskId) !== key) continue
+			const terminalState = observation.terminalState
+			if (!terminalState || terminalState === "running") continue
+			facts.push({
+				jobId,
+				sessionId: observation.sessionId,
+				taskId: observation.taskId,
+				terminalState,
+				exitCode: observation.exitCode,
+				reason: observation.reason,
+				isContainmentFailed: observation.isContainmentFailed === true,
+				outputTail: observation.outputTail,
+				outputTruncated: observation.outputTruncated === true,
+			})
+		}
+		return facts
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01).
+	 *
+	 * The SETTLEMENT boundary for host-owned delivery. Called by the delivery
+	 * hook ONLY after the terminal facts have been incorporated into the
+	 * provider-bound request projection that the runtime actually sends.
+	 *
+	 * Each named job is settled through the incumbent non-notify consumer, so
+	 * capacity credit is reclaimed exactly once and the causal drain
+	 * notification still runs. A jobId that is not a retained non-notify
+	 * observation owned by `(sessionId, taskId)` is refused — a foreign owner
+	 * can never drain an obligation it does not own.
+	 *
+	 * Returns the jobIds that were actually settled.
+	 */
+	deliverNonNotifyTerminalFacts(input: { sessionId: string; taskId: string | undefined; jobIds: readonly string[] }): string[] {
+		if (this.disposed) return []
+		const settled: string[] = []
+		for (const jobId of input.jobIds) {
+			const existing = this.nonNotifyTerminalObservations.get(jobId)
+			if (!existing) continue
+			if (ownerKey(existing.sessionId, existing.taskId) !== ownerKey(input.sessionId, input.taskId)) {
+				continue
+			}
+			this.consumeNonNotifyTerminalObservation({
+				jobId,
+				sessionId: existing.sessionId,
+				taskId: existing.taskId,
+			})
+			settled.push(jobId)
+		}
+		return settled
 	}
 
 	/**
