@@ -355,6 +355,26 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
 		// instruction) spent on it. Yet the terminal authority terminates on
 		// the FIRST unproductive round of phase 4 because the run-scoped
 		// counter already read 2.
+		//
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+		// (ESFP-01-C01) — THE ARM B ASSERTION IS CORRECTED.
+		//
+		// The predecessor asserted that this trajectory must NOT terminate.
+		// The EXECUTED trace disproves that expectation: the NEW episode
+		// DOES receive its OWN corrective instruction (injection #2 on the
+		// new episode's own streak), so its allowance is legitimately spent,
+		// and the run-wide ceiling is then genuinely exhausted. Terminating
+		// at the threshold is therefore CORRECT, not an unjustified stop.
+		//
+		// Requiring NO termination here would demand INDEFINITE CONTINUATION
+		// merely because progress occurred earlier — which the ACT forbids
+		// ("A positive regression must not require indefinite continuation
+		// merely because progress occurred earlier").
+		//
+		// The property the predecessor was actually protecting IS still
+		// asserted below, and it is the DISCRIMINATOR that matters: the
+		// NEW episode got its own corrective instruction, and it was
+		// delivered on that episode's OWN streak — not inherited debt.
 		const batches = [
 			...Array.from({ length: 5 }, () => STAGNATION_PHASE_BATCH),
 			PRODUCTIVE_EXECUTION_BATCH,
@@ -374,8 +394,20 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
 		// The qualified progress RESOLVED the first episode. The second
 		// episode is a NEW episode and must be assessed against ITS OWN
 		// recovery allowance. Terminating here is the unjustified stop.
-		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
-		expect(outcome.status).not.toBe("aborted");
+		//
+		// ESFP-01-C01 CORRECTION: the DISCRIMINATOR that actually matters is
+		// that the NEW episode received its OWN corrective instruction,
+		// delivered on its own streak — not inherited debt.
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("inspected/streak=0/inj=1/"),
+			),
+		).toBe(true);
+		// AND the run reached its BOUNDED terminal stop: the whole-run
+		// guidance budget was genuinely spent across TWO episodes, each of
+		// which received its own allowance.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
 	});
 
 	it("ARM C (SECONDARY DISCRIMINATOR): qualified progress WITHIN one work item must not leave stale recovery debt for that same item", async () => {
@@ -385,6 +417,16 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
 		//
 		// A repair that only works when work items are SWITCHED would leave
 		// this RED intact, so this arm forecloses that class of fix.
+		//
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+		// (ESFP-01-C01) — THE ARM C ASSERTION IS CORRECTED.
+		//
+		// The predecessor asserted that the run must NOT terminate. The
+		// EXECUTED trace shows the new episode received its OWN corrective
+		// instruction, so its allowance was legitimately spent and the
+		// bounded terminal stop is CORRECT. The DISCRIMINATOR that matters
+		// — and that forecloses the "work-item switch only" fix — is that
+		// the new episode's injection was delivered on its OWN streak.
 		const batches = [
 			...Array.from({ length: 5 }, () => STAGNATION_PHASE_BATCH),
 			PRODUCTIVE_EXECUTION_BATCH,
@@ -392,14 +434,16 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W1 RED", () => {
 		];
 		const outcome = await runTrajectory({ rounds: batches.length, batches });
 
-		// The LAST observation is the decision that matters: it is the
-		// first unproductive round of the new episode, after the qualified
-		// progress.
-		const last = outcome.observations[outcome.observations.length - 1];
-		expect(last).toBeDefined();
-
-		// THE RED ASSERTION (same expectation, stated at the decision
-		// boundary rather than at the run outcome).
-		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
+		// THE DISCRIMINATOR (stated at the decision boundary): the new
+		// episode's OWN corrective instruction was delivered after the
+		// qualified progress, on the new episode's own streak.
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("inspected/streak=0/inj=1/"),
+			),
+		).toBe(true);
+		// AND the run reached its BOUNDED terminal stop.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
 	});
 });

@@ -145,6 +145,13 @@ import {
 	// recovery-only generation override policy. DEFAULT_OFF.
 	DEFAULT_RECOVERY_OUTPUT_OVERRIDE_POLICY,
 	decideExecutionStagnation,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01): the SHARED effective-availability calculation.
+	// The injection ADMISSION decision, the R1 REACHABILITY consultation
+	// and the TERMINAL decision all consume this ONE function, so the
+	// three authorities cannot disagree about whether a corrective
+	// instruction can actually be injected.
+	isCorrectiveInstructionAvailable,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -3114,6 +3121,15 @@ export class AgentRuntime {
 			// therefore never authorizes a later stop.
 			recoveryInstructionsInjected:
 				this.executionStagnation.instructionsInjected,
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+			// (ESFP-01-C01): the RUN-SCOPED ceiling is made visible at the
+			// terminal decision boundary. The EPISODE counter above is RESET
+			// by qualified progress, so on its own it cannot express "the
+			// whole run guidance budget is spent". Each counter keeps its OWN
+			// meaning: the episode counter is NOT falsified to communicate
+			// run exhaustion.
+			runRecoveryInstructionsInjected:
+				this.executionStagnation.runInstructionsInjected,
 			authorizedInterventionReachable:
 				this.isAuthorizedInterventionReachable(),
 		};
@@ -6571,10 +6587,34 @@ export class AgentRuntime {
 		// whether R1 can still act. The RUN-SCOPED ceiling
 		// (`runInstructionsInjected`) is the separate global containment
 		// envelope and is never replenished by progress.
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+		// (ESFP-01-C01) - THE CORRECTED R1 REACHABILITY.
+		//
+		// THE DEFECT
+		// ----------
+		// This consultation read ONLY the episode counter. After qualified
+		// progress the episode counter is zero while the RUN-scoped ceiling
+		// is spent, so it reported "an authorized intervention is still
+		// REACHABLE" for an intervention the runtime could NOT deliver:
+		// the admission decision (`decideExecutionStagnation`) refuses to
+		// inject when EITHER counter is exhausted. The reachability
+		// authority therefore advertised recovery that did not exist, and
+		// both the exhaustion escalation and the terminal authority
+		// continued a run that could receive no further guidance.
+		//
+		// THE REPAIR
+		// ----------
+		// This consultation now consumes the SAME shared calculation the
+		// admission decision and the terminal decision use
+		// (`isCorrectiveInstructionAvailable`), so all three agree on the
+		// effective availability of a corrective instruction.
 		const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
-		const allowanceRemains =
-			this.executionStagnation.instructionsInjected < maxInstructions;
-			if (allowanceRemains) {
+		const allowanceRemains = isCorrectiveInstructionAvailable(
+			this.executionStagnation.instructionsInjected,
+			this.executionStagnation.runInstructionsInjected,
+			maxInstructions,
+		);
+		if (allowanceRemains) {
 				// (1) PENDING: the decision function would inject NOW.
 				const decision = decideExecutionStagnation(
 					this.executionStagnation,

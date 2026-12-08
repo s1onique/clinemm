@@ -6,7 +6,7 @@
   "relative_path": "sdk/packages/core/src/extensions/tools/execution-stagnation-recovery-episode-witnesses01.test.ts",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
   "quality": "declared",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
+  "withdrawn_criterion": "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
 }

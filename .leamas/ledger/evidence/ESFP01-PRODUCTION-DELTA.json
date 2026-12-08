@@ -6,7 +6,7 @@
   "relative_path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
   "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
   "quality": "declared",
-  "revision": 1,
+  "revision": 2,
   "class": "structural",
-  "criterion": "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop."
+  "withdrawn_criterion": "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop."
 }

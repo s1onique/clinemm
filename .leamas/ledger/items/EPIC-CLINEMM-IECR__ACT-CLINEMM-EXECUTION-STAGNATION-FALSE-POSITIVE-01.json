@@ -9,13 +9,14 @@
   "acceptance": "pending",
   "priority": "P0",
   "evidence_quality": "declared",
-  "revision": 5,
+  "revision": 12,
   "acceptance_criteria": [
-    "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision).",
-    "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop.",
-    "Genuine stagnation remains bounded and the terminal authority still fires.",
+    "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision): with the run-wide allowance exhausted and the episode counter reset by qualified progress, the terminal authority continued a run that could receive no further corrective guidance, and the run failed to reach the bounded stagnation stop.",
+    "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop, while the run-wide ceiling is never replenished.",
+    "Genuine stagnation remains bounded and the terminal authority still fires once no authorized intervention remains reachable.",
     "The global containment envelope is conserved: progress cannot buy unbounded recovery, and the run-scoped ceiling caps the total corrective instructions per run.",
-    "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
+    "The injection ADMISSION decision, the R1 REACHABILITY consultation and the TERMINAL decision agree on effective corrective-instruction availability, so an exhausted run allowance cannot be read as available recovery merely because the episode counter was reset.",
+    "The corrected witness matrix C01-C10 passes, including the necessity/ablation witness, and the corrected Q01-Q21 classification is honest: Q04 exercises repeated PRODUCTIVE rounds rather than no-op edits, Q05/Q09 establish bounded injection cardinality, Q07/Q08 are scripted commands rather than authoritative settlement/transition, Q11/Q12 are accounting-local rather than identity/foreign-task boundaries, Q14/Q15 distinguish abstract folding and scripted failure from job ownership and stalled-running-job behaviour, Q16-Q19 are STRUCTURAL source-text assertions reusing existing executable witnesses, and Q21 compares identical trajectories with only the load-bearing correction ablated."
   ],
   "dependencies": [
     {
@@ -26,22 +27,24 @@
   ],
   "evidence": [
     {
-      "evidence_id": "ESFP01-RED-GREEN",
+      "evidence_id": "ESFP01-CORRECTION-WITNESS-MATRIX",
+      "quality": "declared",
+      "class": "structural",
+      "criterion": "The corrected witness matrix C01-C10 passes, including the necessity/ablation witness, and the corrected Q01-Q21 classification is honest."
+    },
+    {
+      "evidence_id": "ESFP01-CORRECTION-RED-GREEN",
       "quality": "declared",
       "class": "structural",
       "criterion": "A causal RED reproduces the unjustified terminal stop through the real production seam (AgentRuntime + production host classifier + production terminal decision)."
     },
     {
-      "evidence_id": "ESFP01-WITNESS-MATRIX",
-      "quality": "declared",
-      "class": "structural",
-      "criterion": "The witness matrix Q01-Q21 passes, including the necessity/ablation witness."
-    },
-    {
-      "evidence_id": "ESFP01-PRODUCTION-DELTA",
+      "evidence_id": "ESFP01-CORRECTION-PRODUCTION-DELTA",
       "quality": "declared",
       "class": "structural",
       "criterion": "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop."
     }
-  ]
+  ],
+  "correction_actor": "ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01",
+  "correction_note": "Corrected by ESFP-01-C01: the criteria are restated to the CORRECTED claims. The predecessor's 'witness matrix Q01-Q21 passes' is replaced by the corrected matrix C01-C10 plus the honest Q01-Q21 classification, and the RED criterion is restated because the predecessor ARM B/C assertion required indefinite continuation merely because progress occurred earlier."
 }

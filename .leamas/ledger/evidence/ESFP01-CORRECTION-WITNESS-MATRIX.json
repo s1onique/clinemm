@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ESFP01-CORRECTION-WITNESS-MATRIX",
+  "kind": "file",
+  "title": "Corrected witness matrix C01-C10 (green, conservation, adversarial, ablation) plus the corrected Q01-Q21 classification",
+  "relative_path": "sdk/packages/core/src/extensions/tools/execution-stagnation-run-allowance-exhaustion01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "The corrected witness matrix C01-C10 passes, including the necessity/ablation witness, and the corrected Q01-Q21 classification is honest."
+}

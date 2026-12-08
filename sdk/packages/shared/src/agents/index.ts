@@ -94,6 +94,13 @@ export {
 	decideExecutionStagnationTermination,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	foldExecutionRound,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01): the SHARED effective corrective-instruction
+	// availability calculation. The injection ADMISSION decision, the R1
+	// REACHABILITY consultation and the TERMINAL decision all consume
+	// this ONE function, so the three authorities cannot disagree about
+	// whether a corrective instruction can actually be injected.
+	isCorrectiveInstructionAvailable,
 	isExecutionStagnationNoticeMessage,
 	parseExecutionStagnationNoticeMessage,
 	type RecoveryOutputOverridePolicy,

@@ -337,6 +337,93 @@ export interface ExecutionStagnationTerminalObservation {
 	 * `allowance_exhausted` seam.
 	 */
 	readonly authorizedInterventionReachable: boolean;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	 * (ESFP-01-C01) - THE RUN-SCOPED CEILING, MADE VISIBLE TO THE TERMINAL
+	 * AUTHORITY.
+	 *
+	 * WHY THIS FACT IS ADDED
+	 * ----------------------
+	 * The predecessor's terminal observation carried ONLY the EPISODE-scoped
+	 * counter (`recoveryInstructionsInjected`). A recovery episode is an
+	 * UNRESOLVED stagnation condition, and QUALIFIED PROGRESS RESOLVES it -
+	 * so the episode counter is reset to zero by progress while the RUN-scoped
+	 * ceiling is NOT replenished.
+	 *
+	 * That made the terminal authority structurally BLIND to run exhaustion.
+	 * The injection ADMISSION authority (`decideExecutionStagnation`) refuses
+	 * to inject when EITHER counter is exhausted, so after a resolved episode
+	 * the runtime could inject NOTHING, while the terminal predicate still
+	 * read `recoveryInstructionsInjected < maxRecoveryInstructions`,
+	 * concluded that "the runtime's own corrective instruction has not yet had
+	 * its chance", and CONTINUED. A sustained stagnation then never reached
+	 * its bounded terminal stop.
+	 *
+	 * This fact makes the run-wide consumption observable at the decision
+	 * boundary, so the terminal authority can distinguish "the current episode
+	 * still has its own allowance" from "the whole run's guidance budget is
+	 * spent". It is RUNTIME-OWNED, OBSERVABLE and already computed by the
+	 * runtime's own stagnation accounting - it introduces no new authority, no
+	 * new telemetry and no new wire field.
+	 */
+	readonly runRecoveryInstructionsInjected: number;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+ * (ESFP-01-C01) - THE EFFECTIVE CORRECTIVE-INSTRUCTION AVAILABILITY.
+ *
+ * THE SINGLE SHARED CALCULATION
+ * ------------------------------
+ * Every recovery authority - the injection ADMISSION decision, the R1
+ * REACHABILITY consultation and the TERMINAL decision - must agree on ONE
+ * question: "is a corrective instruction still available?".
+ *
+ * The answer is the CONJUNCTION of the two allowances:
+ *
+ *   canInject =
+ *       episodeInstructionsInjected < maxRecoveryInstructions &&
+ *       runInstructionsInjected   < maxRecoveryInstructions
+ *
+ * The EPISODE-scoped allowance answers "has the CURRENT recovery episode
+ * already had its corrective guidance?". The RUN-scoped ceiling answers
+ * "has the WHOLE RUN already had its corrective guidance?", and it is never
+ * replenished by progress. A trajectory can therefore never obtain more
+ * corrective guidance than the policy allows, however many episodes it
+ * opens.
+ *
+ * WHY THE CONJUNCTION (AND NOT THE EPISODE ALONE)
+ * -------------------------------------------------
+ * The EPISODE counter alone is INSUFFICIENT as a statement about global
+ * availability: after qualified progress it reads zero even when the run's
+ * guidance budget is entirely spent. Reading it alone let the terminal
+ * authority continue on the false premise that guidance remained
+ * available. Reading the RUN counter alone would be insufficient too: it
+ * would let a FRESH episode inherit an older episode's exhaustion and
+ * terminate a run before the new episode's own corrective instruction had
+ * a chance - the stale-debt defect the predecessor repair introduced. The
+ * conjunction is exactly the admission rule, so the terminal authority can
+ * no longer disagree with what the runtime is actually able to do.
+ *
+ * THIS FUNCTION IS PURE
+ * ---------------------
+ * It reads only the counters it is given and never mutates anything. It
+ * MUST NOT throw.
+ *
+ * @param episodeInstructionsInjected the EPISODE-scoped counter
+ * @param runInstructionsInjected the RUN-scoped counter
+ * @param maxRecoveryInstructions the policy's whole-run ceiling
+ */
+export function isCorrectiveInstructionAvailable(
+	episodeInstructionsInjected: number,
+	runInstructionsInjected: number,
+	maxRecoveryInstructions: number,
+): boolean {
+	const maxInstructions = Math.max(0, maxRecoveryInstructions);
+	return (
+		episodeInstructionsInjected < maxInstructions &&
+		runInstructionsInjected < maxInstructions
+	);
 }
 
 /**
@@ -696,8 +783,45 @@ export function decideExecutionStagnationTermination(
 	// rather than inheriting a resolved episode's debt. The RUN-SCOPED
 	// ceiling (`runInstructionsInjected`) is the separate global containment
 	// envelope and is never replenished by progress.
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01) - THE CORRECTED GUARD.
+	//
+	// THE DEFECT
+	// ----------
+	// The predecessor read ONLY the episode counter here. But the episode
+	// counter is RESET by qualified progress, while the RUN-scoped ceiling
+	// is not. So after a resolved episode the predecessor concluded that the
+	// runtime "still had room" for a corrective instruction - while the
+	// injection ADMISSION authority (`decideExecutionStagnation`) refused to
+	// inject anything at all, because the run-wide budget was spent. The
+	// terminal authority therefore continued a run that could receive NO
+	// further corrective guidance, and a sustained stagnation never reached
+	// its bounded terminal stop.
+	//
+	// THE REPAIR
+	// ----------
+	// The guard now consumes the SAME shared calculation the admission
+	// decision uses (`isCorrectiveInstructionAvailable`). The terminal
+	// authority asks the identical question the runtime asks, so it can no
+	// longer disagree with what the runtime is actually able to do:
+	//
+	//   - the EPISODE allowance available AND the RUN allowance available ->
+	//     the runtime can still inject -> CONTINUE;
+	//   - either exhausted -> no corrective instruction can be injected ->
+	//     the recovery is genuinely spent.
+	//
+	// The episode counter is NOT falsified to communicate run exhaustion:
+	// the run-wide fact is carried in its OWN observation field, so each
+	// counter keeps its own meaning.
 	const maxInstructions = Math.max(0, policy.maxRecoveryInstructions);
-	if (observation.recoveryInstructionsInjected < maxInstructions) {
+	if (
+		isCorrectiveInstructionAvailable(
+			observation.recoveryInstructionsInjected,
+			observation.runRecoveryInstructionsInjected,
+			maxInstructions,
+		)
+	) {
 		return { kind: "continue" };
 	}
 	// ---- (4) EXHAUSTED RECOVERY WITHOUT PROGRESS ----
@@ -1224,9 +1348,19 @@ export function decideExecutionStagnation(
 	// The run-scoped ceiling is therefore consulted BEFORE any injection,
 	// so the total corrective guidance a single run may receive remains
 	// bounded by the policy exactly as it was before the repair.
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01): the admission rule is now stated ONCE, in
+	// `isCorrectiveInstructionAvailable()`, and the R1 reachability
+	// consultation and the terminal decision consume that SAME helper. So
+	// the three authorities can no longer disagree about what the runtime
+	// is actually able to do.
 	if (
-		accounting.runInstructionsInjected >= maxInstructions ||
-		accounting.instructionsInjected >= maxInstructions
+		!isCorrectiveInstructionAvailable(
+			accounting.instructionsInjected,
+			accounting.runInstructionsInjected,
+			maxInstructions,
+		)
 	) {
 		return {
 			kind: "allowance_exhausted",

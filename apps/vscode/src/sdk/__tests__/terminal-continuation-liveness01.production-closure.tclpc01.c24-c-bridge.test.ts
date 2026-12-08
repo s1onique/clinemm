@@ -807,6 +807,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			editAttempts: 0,
 			roundProductivity: "idle",
 			recoveryInstructionsInjected: 0,
+			runRecoveryInstructionsInjected: 0,
 			authorizedInterventionReachable: true,
 		})
 		expect(returned).not.toBeInstanceOf(Promise)

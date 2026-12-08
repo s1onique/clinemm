@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "evidence_id": "ESFP01-CORRECTION-PRODUCTION-DELTA",
+  "kind": "file",
+  "title": "Production delta: episode-scoped recovery allowance with a run-scoped ceiling, and the shared effective-availability calculation all three authorities consume",
+  "relative_path": "sdk/packages/shared/src/agents/execution-stagnation.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01",
+  "quality": "declared",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "Qualified progress resolves the recovery episode, so a resolved episode debt cannot authorize a later terminal stop."
+}

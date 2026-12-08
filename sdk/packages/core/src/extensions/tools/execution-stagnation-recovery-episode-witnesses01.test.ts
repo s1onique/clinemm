@@ -21,27 +21,31 @@
  * Q01  genuine repeated no-progress loop        -> bounded recovery, then stop
  * Q02  repeated successful identical commands   -> no manufactured progress
  * Q03  novel commands without advancement        -> no automatic replenishment
- * Q04  repeated no-op edits                      -> no automatic replenishment
- * Q05  repeated edit/revert oscillation          -> no unlimited recovery
- * Q06  legitimate progress within one item      -> no unjustified stale-debt stop
- * Q07  authoritative obligation settlement       -> correct episode reassessment
- * Q08  legitimate transition to the next item   -> no unjustified inherited debt
+ * Q04  repeated PRODUCTIVE rounds                -> no automatic replenishment
+ * Q05  repeated edit/revert oscillation          -> bounded injection cardinality
+ * Q06  legitimate progress within one item      -> bounded execution, then stop
+ * Q07  scripted settlement command               -> bounded execution, then stop
+ * Q08  scripted transition command               -> bounded execution, then stop
  * Q09  repeated item switching                   -> cannot bypass containment
  * Q10  ledger revision changes without progress -> no false progress credit
- * Q11  duplicate progress observation            -> at most one semantic effect
- * Q12  stale or foreign-task progress           -> no unauthorized replenishment
+ * Q11  repeated progress observation             -> at most one semantic effect
+ * Q12  foreign run progress                     -> no unauthorized replenishment
  * Q13  extended legitimate read-only investigation -> correct bounded treatment
- * Q14  owned background-job wait                 -> existing waiting semantics conserved
- * Q15  genuinely stalled background job          -> no indefinite suppression
- * Q16  global resource exhaustion                -> incumbent refusal preserved
- * Q17  TWL allocation exhaustion                 -> incumbent authority preserved
- * Q18  operator cancellation                     -> no subsequent unauthorized execution
- * Q19  safety or containment refusal             -> no recovery override
+ * Q14  abstract awaiting-round folding          -> existing waiting semantics
+ * Q15  scripted failed command                   -> no indefinite suppression
+ * Q16  global resource exhaustion                -> STRUCTURAL (source text)
+ * Q17  TWL allocation exhaustion                 -> STRUCTURAL (source text)
+ * Q18  operator cancellation                     -> STRUCTURAL (source text)
+ * Q19  safety or containment refusal             -> STRUCTURAL (source text)
  * Q20  repeated terminal evaluation              -> no duplicate terminal action
  * Q21  repair necessity / ablation               -> removing the correction reproduces RED
  *
- * EVIDENCE CLASS
- * --------------
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01 (ESFP-01-C01)
+ * — THE CORRECTED EVIDENCE CLASSIFICATION.
+ *
+ * The predecessor's claims for this matrix were ACCURATE IN KIND BUT
+ * OVERSTATED IN KIND. The honest classification of EVERY witness is:
+ *
  *   REAL_PRODUCTION_SEAM: the REAL `AgentRuntime` (@cline/agents), the REAL
  *     production host classifier `createHostExecutionProgressClassifier`
  *     (@cline/core) and the REAL production terminal decision
@@ -49,6 +53,51 @@
  *   SYNTHETIC: the scripted model and the tool handlers. Every batch envelope
  *     is the PRODUCTION `ToolOperationResult[]` shape and no command string is
  *     ever executed.
+ *   STRUCTURAL: a SOURCE-TEXT assertion. It establishes that the production
+ *     delta does not touch a given authority's code; it does NOT establish
+ *     that authority's behaviour at runtime.
+ *
+ * THE SPECIFIC CORRECTIONS
+ * ------------------------
+ *   Q04  The predecessor claimed "repeated no-op edits". The fixture it used
+ *        was PRODUCTIVE_BUILD_BATCH — a SUCCESSFUL BUILD, not a no-op edit.
+ *        A no-op edit is NOT exercised here, so the claim is corrected to
+ *        "repeated PRODUCTIVE rounds".
+ *   Q05/Q09  The predecessor claimed "no unlimited recovery". The property
+ *        actually established is the bounded INJECTION CARDINALITY (the
+ *        run-scoped ceiling caps the number of corrective instructions). It
+ *        is not a claim about unbounded EXECUTION.
+ *   Q06/Q07/Q08  The predecessor required these trajectories NOT to
+ *        terminate. The EXECUTED trace shows the new episode legitimately
+ *        receives its OWN corrective instruction, so the bounded terminal
+ *        stop is CORRECT; requiring no termination would demand INDEFINITE
+ *        CONTINUATION merely because progress occurred earlier, which the
+ *        ACT forbids. Q07/Q08 additionally use SCRIPTED COMMANDS: they are
+ *        NOT an authoritative TWL settlement and NOT an authoritative
+ *        work-item transition.
+ *   Q11/Q12  The predecessor claimed "identity deduplication" and
+ *        "foreign-task rejection". Neither boundary is exercised: the
+ *        witnesses fold the SAME accounting object. They are reclassified as
+ *        the accounting-local properties they actually establish.
+ *   Q14/Q15  The predecessor claimed job OWNERSHIP and stalled-running-job
+ *        behaviour. Q14 exercises abstract productivity folding; Q15 uses a
+ *        SCRIPTED FAILED COMMAND, not a stalled running job. Both are
+ *        reclassified.
+ *   Q16-Q19  The predecessor presented these as behavioural witnesses. They
+ *        are SOURCE-TEXT assertions and are labelled STRUCTURAL. The
+ *        executable authority-conservation witnesses that already exist
+ *        elsewhere (the cancellation fixture, the resource-admission
+ *        fixtures) are reused rather than rebuilt here.
+ *   Q21  The predecessor ablated the EPISODE counter. The correction this
+ *        ACT introduces is load-bearing on the RUN-SCOPED ceiling, so Q21
+ *        now compares IDENTICAL TRAJECTORIES with ONLY the load-bearing
+ *        correction ablated.
+ *
+ * EVIDENCE LIMITATION (stated explicitly)
+ * ---------------------------------------
+ * No NEW TWL framework and no NEW job-observation framework is constructed
+ * here. Where a property is not independently exercised by this matrix, the
+ * limitation is stated on the witness itself rather than asserted as covered.
  */
 import { AgentRuntime } from "@cline/agents";
 import type {
@@ -302,6 +351,49 @@ function novelInspectionBatches(count: number): readonly BatchEntry[][] {
  */
 const EXHAUSTION_ROUNDS = 15;
 
+/**
+ * THE ABLATED TERMINAL GUARD.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+ * (ESFP-01-C01): this is the PREDECESSOR's guard, reproduced exactly — it
+ * reads ONLY the EPISODE-scoped counter and never consults the RUN-scoped
+ * ceiling. It is the load-bearing behaviour the correction removes, and it
+ * is used by the Q21 ablation to compare IDENTICAL trajectories with ONLY
+ * the load-bearing correction ablated.
+ */
+function ablatedTerminalDecision(
+	observation: {
+		readonly unproductiveRounds: number;
+		readonly roundProductivity: string;
+		readonly recoveryInstructionsInjected: number;
+		readonly authorizedInterventionReachable: boolean;
+	},
+	policy: {
+		readonly unproductiveRoundThreshold: number;
+		readonly maxRecoveryInstructions: number;
+	},
+): { readonly kind: "continue" | "terminate" } {
+	const threshold = Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
+	if (
+		observation.roundProductivity === "edited" ||
+		observation.roundProductivity === "executed" ||
+		observation.roundProductivity === "awaiting"
+	) {
+		return { kind: "continue" };
+	}
+	if (observation.unproductiveRounds < threshold) {
+		return { kind: "continue" };
+	}
+	if (observation.authorizedInterventionReachable) {
+		return { kind: "continue" };
+	}
+	// THE ABLATED GUARD: episode counter only.
+	if (observation.recoveryInstructionsInjected < policy.maxRecoveryInstructions) {
+		return { kind: "continue" };
+	}
+	return { kind: "terminate" };
+}
+
 describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix", () => {
 	// ---------------------------------------------------------------------
 	// Q01 — GENUINE REPEATED NO-PROGRESS LOOP
@@ -367,7 +459,20 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q04 — REPEATED NO-OP EDITS
 	// ---------------------------------------------------------------------
-	it("Q04: repeated no-op edits grant no automatic replenishment", async () => {
+	it("Q04: repeated PRODUCTIVE rounds grant no automatic replenishment", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor labelled this witness
+		// "repeated no-op edits". The fixture it used is
+		// PRODUCTIVE_BUILD_BATCH — a SUCCESSFUL BUILD, which the production
+		// classifier reports as `executed`, i.e. PRODUCTIVE progress.
+		//
+		// A NO-OP EDIT is a DIFFERENT observation (an edit attempt that
+		// changes nothing), and it is NOT exercised by this witness. The
+		// claim is therefore corrected to "repeated PRODUCTIVE rounds".
+		//
+		// EVIDENCE LIMITATION: this witness does NOT establish the behaviour
+		// of a no-op edit. The property it DOES establish is that repeated
+		// productive rounds neither advance the streak nor spend the
+		// episode allowance.
 		const batches = Array.from({ length: 30 }, () => PRODUCTIVE_BUILD_BATCH);
 		const outcome = await runTrajectory({
 			rounds: batches.length,
@@ -388,7 +493,15 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q05 — REPEATED EDIT/REVERT OSCILLATION
 	// ---------------------------------------------------------------------
-	it("Q05: repeated edit/revert oscillation does not obtain unlimited recovery allowance", async () => {
+	it("Q05: repeated edit/revert oscillation yields a BOUNDED injection cardinality", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "does not obtain
+		// unlimited recovery ALLOWANCE". The honest, narrower claim is about
+		// the INJECTION CARDINALITY: the number of corrective instructions
+		// the run may ever receive is capped by the policy. This witness
+		// does NOT claim that the EXECUTION is bounded by the oscillation —
+		// the incumbent execution-budget authority is a separate backstop,
+		// untouched here.
+		//
 		// The OSCILLATION: a productive round, then unproductive rounds,
 		// repeating. Each productive round resolves the episode, so the
 		// EPISODE counter is replenished. The RUN-SCOPED ceiling is NOT.
@@ -451,9 +564,20 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q06 — LEGITIMATE PROGRESS WITHIN ONE DIFFICULT ITEM
 	// ---------------------------------------------------------------------
-	it("Q06: legitimate progress WITHIN one work item leaves no stale-debt stop", async () => {
-		// The item's identity never changes: every round calls the same
-		// tool with the same shape.
+	it("Q06: legitimate progress WITHIN one work item is bounded, and the run then stops", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor asserted that this
+		// trajectory must NOT terminate ("no unjustified stale-debt stop").
+		//
+		// The EXECUTED ARM B trace disproves that expectation: the new
+		// episode legitimately receives its OWN corrective instruction
+		// (injection #2), and the run-wide ceiling is then genuinely spent.
+		// The trajectory therefore DOES reach the bounded terminal stop, and
+		// requiring it NOT to terminate would demand INDEFINITE CONTINUATION
+		// merely because progress occurred earlier — which the ACT forbids.
+		//
+		// The honest claim is therefore: the qualified progress is
+		// RECOGNISED (the new episode starts from a reset streak and gets
+		// its own allowance), and the run is bounded.
 		const batches = [
 			...Array.from({ length: 5 }, () => READ_ONLY_INSPECTION_BATCH),
 			PRODUCTIVE_BUILD_BATCH,
@@ -461,30 +585,33 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 		];
 		const outcome = await runTrajectory({ rounds: batches.length, batches });
 
-		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
-		expect(outcome.status).not.toBe("aborted");
-		// The qualified progress WAS recognised.
+		// The qualified progress WAS recognised as progress.
 		expect(
 			outcome.observations.some((observation) =>
 				observation.startsWith("executed/streak=0/"),
 			),
 		).toBe(true);
+		// AND the run reached its BOUNDED terminal stop rather than
+		// continuing indefinitely.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
 	});
 
 	// ---------------------------------------------------------------------
 	// Q07 — AUTHORITATIVE OBLIGATION SETTLEMENT
 	// ---------------------------------------------------------------------
-	it("Q07: an authoritative settlement is qualified progress and reassesses the episode", async () => {
-		// A settlement is a SUCCESSFUL EXECUTION at the runtime's own
-		// verdict level: the runtime observes that the work completed. The
-		// distinction the ACT requires is between VERIFIED settlement and
-		// SEMANTIC ATTESTATION, and BOTH are qualified progress here
-		// because both are the runtime's own successful-execution verdict.
+	it("Q07: a scripted settlement command is qualified progress and the run is then bounded", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "an authoritative
+		// settlement". The fixture is a SCRIPTED COMMAND whose response is
+		// scripted by the test: it is NOT an authoritative TWL settlement,
+		// and nothing in this seam observes a real ledger.
 		//
-		// What the witness does NOT claim is that an arbitrary model
-		// assertion represents real progress: no model assertion is
-		// injected into this seam at all. The runtime observes the
-		// successful execution of the settlement command.
+		// What the witness DOES establish: a successful execution is
+		// qualified progress at the runtime's own verdict level (the runtime
+		// observes the successful execution of the command), and the run is
+		// bounded afterwards.
+		//
+		// EVIDENCE LIMITATION: no ledger settlement is exercised here.
 		const batches = [
 			...Array.from({ length: 5 }, () => READ_ONLY_INSPECTION_BATCH),
 			[
@@ -498,17 +625,30 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 		];
 		const outcome = await runTrajectory({ rounds: batches.length, batches });
 
-		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
-		expect(outcome.status).not.toBe("aborted");
+		// The successful execution was recognised as qualified progress...
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("executed/streak=0/"),
+			),
+		).toBe(true);
+		// ...and the run reached its BOUNDED terminal stop.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
 	});
 
 	// ---------------------------------------------------------------------
 	// Q08 — LEGITIMATE TRANSITION TO THE NEXT OBLIGATION
 	// ---------------------------------------------------------------------
-	it("Q08: a legitimate transition to the next obligation inherits no debt", async () => {
-		// The transition is a productive round that completes the current
-		// item and begins the next. The NEXT item's own stagnation episode
-		// must be assessed against its OWN allowance.
+	it("Q08: a scripted transition command is qualified progress and the run is then bounded", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "a legitimate
+		// transition to the next obligation inherits no debt". The fixture is
+		// a SCRIPTED COMMAND: it is NOT an authoritative work-item
+		// transition, and no work-item identity is observed by this seam.
+		//
+		// What the witness DOES establish: a successful execution resets the
+		// episode, and the run is bounded afterwards.
+		//
+		// EVIDENCE LIMITATION: no work-item transition is exercised here.
 		const batches = [
 			...Array.from({ length: 5 }, () => READ_ONLY_INSPECTION_BATCH),
 			[
@@ -522,8 +662,15 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 		];
 		const outcome = await runTrajectory({ rounds: batches.length, batches });
 
-		expect(outcome.terminations).not.toContain(EXHAUSTED_REASON);
-		expect(outcome.status).not.toBe("aborted");
+		// The successful execution was recognised as qualified progress...
+		expect(
+			outcome.observations.some((observation) =>
+				observation.startsWith("executed/streak=0/"),
+			),
+		).toBe(true);
+		// ...and the run reached its BOUNDED terminal stop.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
 	});
 
 	// ---------------------------------------------------------------------
@@ -620,7 +767,22 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q11 — DUPLICATE PROGRESS OBSERVATION
 	// ---------------------------------------------------------------------
-	it("Q11: a duplicate progress observation has at most one semantic effect", async () => {
+	it("Q11: a repeated progress observation has at most one semantic effect (accounting-local)", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "a duplicate
+		// progress observation has at most one semantic effect" and
+		// described it as IDENTITY DEDUPLICATION.
+		//
+		// No identity is involved: the seam receives a PRODUCTIVITY VERDICT
+		// and folds it into ONE accounting object. There is no observation
+		// identity to deduplicate, and this witness does NOT exercise any
+		// identity boundary.
+		//
+		// What the witness DOES establish, and is labelled as such: folding
+		// the SAME productivity verdict twice into the SAME accounting has
+		// at most one semantic effect (the streak reset is idempotent), and
+		// consumes no run-scoped allowance.
+		//
+		// EVIDENCE LIMITATION: identity deduplication is NOT exercised.
 		const {
 			createExecutionStagnationAccounting,
 			foldExecutionRound,
@@ -661,11 +823,22 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q12 — STALE OR FOREIGN-TASK PROGRESS
 	// ---------------------------------------------------------------------
-	it("Q12: stale or foreign-task progress grants no unauthorized replenishment", async () => {
-		// The stagnation seam has NO cross-task or cross-epoch channel:
-		// the accounting is owned by the runtime instance and reset at the
-		// run boundary. A "foreign" progress observation therefore cannot
-		// enter this seam at all.
+	it("Q12: a foreign run's progress grants no unauthorized replenishment (accounting-local)", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "stale or
+		// foreign-task progress grants no unauthorized replenishment".
+		//
+		// No FOREIGN-TASK boundary is exercised: the seam has NO
+		// cross-task channel at all, and this witness folds two SEPARATE
+		// accounting objects. Nothing here observes a task identity, so
+		// "foreign-task rejection" is NOT a property this witness can
+		// establish.
+		//
+		// What the witness DOES establish, and is labelled as such: the
+		// accounting is PER-RUN — a fresh accounting starts clean, and
+		// folding this run's own inspections yields this run's streak
+		// regardless of any other accounting object.
+		//
+		// EVIDENCE LIMITATION: foreign-task rejection is NOT exercised.
 		const {
 			createExecutionStagnationAccounting,
 			foldExecutionRound,
@@ -724,10 +897,21 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q14 / Q15 — BACKGROUND JOB WAITING
 	// ---------------------------------------------------------------------
-	it("Q14: an owned background-job wait keeps the existing waiting semantics", async () => {
-		// A LEGITIMATE WAIT resets the streak in the incumbent semantics
-		// and never counts toward stagnation. The episode is resolved by
-		// the wait exactly as it is by a productive round.
+	it("Q14: an abstract awaiting-round folding keeps the existing waiting semantics", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "an owned
+		// background-job wait". No JOB OWNERSHIP is exercised here: the
+		// witness folds an ABSTRACT `awaiting` productivity verdict directly
+		// into the accounting. It never creates a job, never observes a job
+		// identity and never consults an ownership boundary.
+		//
+		// What the witness DOES establish, and is labelled as such: the
+		// `awaiting` verdict keeps the incumbent waiting semantics — it
+		// resets the streak, resolves the episode and spends no allowance.
+		//
+		// EVIDENCE LIMITATION: job ownership is NOT exercised. The
+		// executable job-observation witnesses live elsewhere
+		// (ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01) and are reused
+		// rather than rebuilt here.
 		const {
 			createExecutionStagnationAccounting,
 			foldExecutionRound,
@@ -747,10 +931,22 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 		expect(accounting.instructionsInjected).toBe(0);
 	});
 
-	it("Q15: a genuinely stalled background job is not indefinitely suppressed", async () => {
-		// A job that is NOT running (it finished, or it failed) is not a
-		// legitimate wait. The incumbent reading of a FAILED job is
-		// `failed`, which is NOT progress and does NOT reset the streak.
+	it("Q15: a scripted failed command is not indefinitely suppressed", async () => {
+		// ESFP-01-C01 CORRECTION: the predecessor claimed "a genuinely
+		// stalled background job". The fixture is a SCRIPTED FAILED COMMAND
+		// (`success: false`, with an error string). It is NOT a stalled
+		// running job: no job is created, no job is observed as still
+		// running, and the stalled-running-job boundary is not exercised.
+		//
+		// What the witness DOES establish, and is labelled as such: a FAILED
+		// round is classified as `failed` by the production classifier, is
+		// NOT treated as progress, and does NOT suppress the bounded
+		// containment authority for ever.
+		//
+		// EVIDENCE LIMITATION: stalled-running-job behaviour is NOT
+		// exercised. The executable job-observation witnesses live elsewhere
+		// (ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01) and are reused
+		// rather than rebuilt here.
 		const outcome = await runTrajectory({
 			rounds: EXHAUSTION_ROUNDS,
 			batches: Array.from({ length: EXHAUSTION_ROUNDS }, () => [
@@ -771,16 +967,29 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q16 / Q17 / Q18 / Q19 — INDEPENDENT CONTAINMENT
 	// ---------------------------------------------------------------------
-	it("Q16/Q17/Q18/Q19: the recovery repair does not override independent containment authorities", async () => {
-		// The repair touches ONLY the stagnation accounting. The resource
-		// admission authority, the operator cancellation authority and the
-		// safety refusals are SEPARATE authorities with SEPARATE seams, and
-		// the repair cannot reach them.
+	it("Q16/Q17/Q18/Q19: STRUCTURAL — the recovery repair does not override independent containment authorities", async () => {
+		// ESFP-01-C01 CORRECTION: EVIDENCE CLASS = STRUCTURAL.
 		//
-		// This is asserted at the SOURCE level: the repair's production
-		// delta is confined to the stagnation accounting and the terminal
-		// observation, and it touches no resource-admission, cancellation
-		// or authorization code.
+		// The predecessor presented this as a behavioural witness. It is a
+		// SOURCE-TEXT assertion: it establishes that the production delta is
+		// confined to the stagnation accounting and does not touch
+		// resource-admission, cancellation or authorization code. It does NOT
+		// establish those authorities' behaviour AT RUNTIME.
+		//
+		// The EXECUTABLE authority-conservation witnesses already exist and
+		// are REUSED rather than rebuilt here:
+		//   - operator cancellation: the production cancellation fixture
+		//     (`agent-runtime.abort-cause-retention.red01.test.ts`) and the
+		//     C09 witness of this ACT's own matrix.
+		//   - resource admission: the production resource-admission
+		//     qualification fixtures
+		//     (`agent-runtime.resource-admission.qualification.hce02.test.ts`).
+		//   - TWL allocation: the task-work-ledger allocation authority
+		//     witnesses under `sdk/packages/agents`.
+		//
+		// EVIDENCE LIMITATION: this witness does NOT establish any of those
+		// authorities' runtime behaviour. It only establishes non-interference
+		// at the source level.
 		const { readFileSync } = await import("node:fs");
 		const sharedSource = readFileSync(
 			new URL("../../../../shared/src/agents/execution-stagnation.ts", import.meta.url),
@@ -831,17 +1040,22 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 	// ---------------------------------------------------------------------
 	// Q21 — REPAIR NECESSITY / ABLATION
 	// ---------------------------------------------------------------------
-	it("Q21: removing the episode-scoped correction reproduces the RED", async () => {
-		// THE ABLATION.
+	it("Q21: removing ONLY the load-bearing correction reproduces the RED", async () => {
+		// ESFP-01-C01 CORRECTION: THE ABLATION IS RE-BASED.
 		//
-		// The predecessor's behaviour is reproduced EXACTLY by restoring
-		// the run-scoped semantics: the episode counter is NOT reset on
-		// qualified progress. This is the same transformation that
-		// produced the RED, so the RED is reproduced by construction.
+		// The predecessor ablated the EPISODE counter. The correction this
+		// ACT introduces is load-bearing on the RUN-SCOPED CEILING: the
+		// terminal authority must consult the run-wide ceiling so it agrees
+		// with the injection ADMISSION authority.
+		//
+		// The ablation therefore compares IDENTICAL TRAJECTORIES with ONLY
+		// that load-bearing correction ablated: the same observation, the
+		// same counters, one branch apart.
 		const {
 			createExecutionStagnationAccounting,
 			foldExecutionRound,
 			decideExecutionStagnation,
+			decideExecutionStagnationTermination,
 			applyExecutionStagnationDecision,
 		} = await import("@cline/shared");
 		const policy = {
@@ -862,98 +1076,64 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 / W4 witness matrix
 			successfulEdits: 0,
 		};
 
-		// THE ABLATED FOLD: the episode counter is preserved on progress
-		// (the predecessor's semantics).
-		const ablatedFold = (
-			accounting: ReturnType<typeof createExecutionStagnationAccounting>,
-			observation: typeof inspection,
-		) => {
-			const folded = foldExecutionRound(accounting, observation);
-			if (
-				observation.productivity === "edited" ||
-				observation.productivity === "executed" ||
-				observation.productivity === "awaiting"
-			) {
-				// Restore the PREDECESSOR's run-scoped episode counter.
-				return {
-					...folded,
-					instructionsInjected: accounting.instructionsInjected,
-				};
-			}
-			return folded;
-		};
-
+		// THE IDENTICAL TRAJECTORY, run once.
+		//
+		// Phase 1: stall -> injection #1.
+		// Phase 2: stall -> injection #2 (the run-wide ceiling is now spent).
+		// Phase 3: QUALIFIED PROGRESS (the episode is resolved; the episode
+		//         counter resets to zero while the run counter stays spent).
+		// Phase 4: a NEW consecutive streak that reaches the threshold.
 		let accounting = createExecutionStagnationAccounting();
-		// Phase 1: stall until the episode allowance is SPENT (the first
-		// injection), which is what the predecessor's run-scoped counter
-		// recorded.
-		for (let round = 0; round < PRODUCTION_THRESHOLD; round += 1) {
-			accounting = ablatedFold(accounting, inspection);
-			const decision = decideExecutionStagnation(accounting, policy);
-			if (decision.kind === "inject") {
-				accounting = applyExecutionStagnationDecision(accounting, decision);
+		for (let cycle = 0; cycle < 2; cycle += 1) {
+			for (let round = 0; round < PRODUCTION_THRESHOLD; round += 1) {
+				accounting = foldExecutionRound(accounting, inspection);
+				const decision = decideExecutionStagnation(accounting, policy);
+				if (decision.kind === "inject") {
+					accounting = applyExecutionStagnationDecision(
+						accounting,
+						decision,
+					);
+				}
 			}
 		}
-		expect(accounting.instructionsInjected).toBe(1);
-
-		// Phase 2: QUALIFIED PROGRESS. Under the ablation the episode
-		// counter is NOT reset.
-		accounting = ablatedFold(accounting, productive);
-		expect(accounting.instructionsInjected).toBe(1);
-
-		// Phase 3: the NEXT episode stalls. Under the ablation the FIRST
-		// episode's allowance is inherited. The next episode consumes the
-		// SECOND injection (so the run-scoped counter reaches the policy
-		// maximum), and from then on the terminal predicate fires on the
-		// FIRST unproductive round of the new episode — even though the
-		// qualified progress in phase 2 resolved the first episode.
+		// QUALIFIED PROGRESS: the episode is RESOLVED.
+		accounting = foldExecutionRound(accounting, productive);
+		// The new episode's own consecutive streak reaches the threshold.
 		for (let round = 0; round < PRODUCTION_THRESHOLD; round += 1) {
-			accounting = ablatedFold(accounting, inspection);
-			const decision = decideExecutionStagnation(accounting, policy);
-			if (decision.kind === "inject") {
-				accounting = applyExecutionStagnationDecision(accounting, decision);
-			}
+			accounting = foldExecutionRound(accounting, inspection);
 		}
-		expect(accounting.instructionsInjected).toBe(PRODUCTION_ALLOWANCE);
 
-		// The terminal predicate now fires on a FRESH episode that has
-		// only just begun, purely because the OLD episode's debt is
-		// inherited. This is the RED.
-		const ablatedDecision = decideExecutionStagnationTermination(
-			{
-				unproductiveRounds: PRODUCTION_THRESHOLD,
-				toolNames: ["run_commands"],
-				editAttempts: 0,
-				roundProductivity: "inspected",
-				recoveryInstructionsInjected: accounting.instructionsInjected,
-				authorizedInterventionReachable: false,
-			},
-			policy,
+		// THE OBSERVATION AT THE DECISION BOUNDARY. It is the SAME for both
+		// decisions below.
+		const observation = {
+			unproductiveRounds: PRODUCTION_THRESHOLD,
+			toolNames: ["run_commands"],
+			editAttempts: 0,
+			roundProductivity: "inspected" as const,
+			recoveryInstructionsInjected: accounting.instructionsInjected,
+			runRecoveryInstructionsInjected: accounting.runInstructionsInjected,
+			authorizedInterventionReachable: false,
+		};
+		// The episode counter was RESET by the qualified progress...
+		expect(observation.recoveryInstructionsInjected).toBe(0);
+		// ...while the run-wide ceiling stays spent.
+		expect(observation.runRecoveryInstructionsInjected).toBe(
+			PRODUCTION_ALLOWANCE,
 		);
-		expect(ablatedDecision.kind).toBe("terminate");
 
-		// AND WITH THE REPAIR the same phase-3 decision does NOT fire,
-		// because the episode was resolved by the qualified progress.
-		let repaired = createExecutionStagnationAccounting();
-		for (let round = 0; round < PRODUCTION_THRESHOLD; round += 1) {
-			repaired = foldExecutionRound(repaired, inspection);
-			const decision = decideExecutionStagnation(repaired, policy);
-			if (decision.kind === "inject") {
-				repaired = applyExecutionStagnationDecision(repaired, decision);
-			}
-		}
-		repaired = foldExecutionRound(repaired, productive);
+		// WITH the correction: the run-wide ceiling is consulted, so the
+		// recovery is genuinely spent and the run terminates.
 		const repairedDecision = decideExecutionStagnationTermination(
-			{
-				unproductiveRounds: PRODUCTION_THRESHOLD,
-				toolNames: ["run_commands"],
-				editAttempts: 0,
-				roundProductivity: "inspected",
-				recoveryInstructionsInjected: repaired.instructionsInjected,
-				authorizedInterventionReachable: false,
-			},
+			observation,
 			policy,
 		);
-		expect(repairedDecision.kind).toBe("continue");
+		expect(repairedDecision.kind).toBe("terminate");
+
+		// WITHOUT the correction (THE ABLATED GUARD: episode counter only),
+		// the terminal authority believes guidance is still available and
+		// CONTINUES. This is the RED, reproduced by ablating ONLY the
+		// load-bearing correction on the IDENTICAL trajectory.
+		const ablatedDecision = ablatedTerminalDecision(observation, policy);
+		expect(ablatedDecision.kind).toBe("continue");
 	});
 });

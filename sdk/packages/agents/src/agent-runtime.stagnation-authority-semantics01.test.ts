@@ -111,6 +111,10 @@ interface CapturedDecisionInput {
 	readonly roundProductivity: string;
 	readonly unproductiveRounds: number;
 	readonly recoveryInstructionsInjected: number;
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01): the RUN-SCOPED ceiling, captured alongside the
+	// episode counter so the decision boundary is fully observable.
+	readonly runRecoveryInstructionsInjected: number;
 	readonly authorizedInterventionReachable: boolean;
 }
 
@@ -121,6 +125,8 @@ function describeDecisionInput(
 		roundProductivity: observation.roundProductivity,
 		unproductiveRounds: observation.unproductiveRounds,
 		recoveryInstructionsInjected: observation.recoveryInstructionsInjected,
+		runRecoveryInstructionsInjected:
+			observation.runRecoveryInstructionsInjected,
 		authorizedInterventionReachable:
 			observation.authorizedInterventionReachable,
 	};
@@ -763,6 +769,8 @@ describe("ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 / W5", () => {
 				roundProductivity:
 					input.roundProductivity as ExecutionStagnationTerminalObservation["roundProductivity"],
 				recoveryInstructionsInjected: input.recoveryInstructionsInjected,
+				runRecoveryInstructionsInjected:
+					input.runRecoveryInstructionsInjected,
 				authorizedInterventionReachable: input.authorizedInterventionReachable,
 			};
 
@@ -787,6 +795,8 @@ describe("ACT-CLINEMM-STAGNATION-AUTHORITY-SEMANTICS-01 / W5", () => {
 			editAttempts: 0,
 			roundProductivity: "inspected",
 			recoveryInstructionsInjected: PRODUCTION_POLICY.maxRecoveryInstructions,
+			runRecoveryInstructionsInjected:
+				PRODUCTION_POLICY.maxRecoveryInstructions,
 			authorizedInterventionReachable: false,
 		};
 		expect(
