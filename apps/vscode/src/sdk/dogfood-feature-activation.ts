@@ -48,6 +48,19 @@ export const HEP_COMPACTION_SHADOW_FEATURE_ID = "hep-compaction-shadow"
 export const HEP_TWL_ALLOCATION_SHADOW_FEATURE_ID = "hep-twl-allocation-shadow"
 
 /**
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 — the feature identities of the
+ * DELIVERED task-work-ledger runtime capabilities.
+ *
+ * Each one is a mechanism with its OWN production resolver and its OWN
+ * qualified operating mode. The profile makes them REACHABLE; it never
+ * widens what the mechanism itself decides.
+ */
+export const TWL_WORK_PLANE_ADMISSION_FEATURE_ID = "twl-work-plane-admission"
+export const TWL_CONTROL_PLANE_BOUND_FEATURE_ID = "twl-control-plane-bound"
+export const TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID = "twl-completion-hold-dead-end"
+export const TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID = "twl-progress-sensitive-renewal"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -58,6 +71,21 @@ export interface DogfoodFeatureActivationState {
 	readonly hepCompactionShadowArmed: boolean
 	/** Whether the HEP TWL allocation shadow is armed. */
 	readonly hepTwlAllocationShadowArmed: boolean
+	/**
+	 * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the EFFECTIVE activation bits of
+	 * the delivered task-work-ledger capabilities.
+	 *
+	 * These are the RESOLVED activation decisions only. Each mechanism still
+	 * decides, on its own durable state and under its own qualified mode,
+	 * whether to act. A `true` here means "the capability is REACHABLE in
+	 * this process", never "the capability will enforce".
+	 */
+	readonly twl: {
+		readonly workPlaneAdmission: boolean
+		readonly controlPlaneBound: boolean
+		readonly completionHoldDeadEnd: boolean
+		readonly progressSensitiveRenewal: boolean
+	}
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -104,6 +132,16 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 	const state: DogfoodFeatureActivationState = {
 		hepCompactionShadowArmed: isDogfoodFeatureEnabled(HEP_COMPACTION_SHADOW_FEATURE_ID, env, profile),
 		hepTwlAllocationShadowArmed: isDogfoodFeatureEnabled(HEP_TWL_ALLOCATION_SHADOW_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the delivered task-work-ledger
+		// capabilities are resolved through the SAME registry, so the profile
+		// is their single activation authority and an explicit operator
+		// override still wins over the profile default.
+		twl: {
+			workPlaneAdmission: isDogfoodFeatureEnabled(TWL_WORK_PLANE_ADMISSION_FEATURE_ID, env, profile),
+			controlPlaneBound: isDogfoodFeatureEnabled(TWL_CONTROL_PLANE_BOUND_FEATURE_ID, env, profile),
+			completionHoldDeadEnd: isDogfoodFeatureEnabled(TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID, env, profile),
+			progressSensitiveRenewal: isDogfoodFeatureEnabled(TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID, env, profile),
+		},
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -142,4 +180,35 @@ export function resolveHepCompactionShadowArmedFromProfile(): boolean | undefine
  */
 export function resolveHepTwlAllocationShadowArmedFromProfile(): boolean | undefined {
 	return activationState?.hepTwlAllocationShadowArmed
+}
+
+/**
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 — the EFFECTIVE activation bit of a
+ * delivered task-work-ledger capability, per the resolved registry.
+ *
+ * When the registry has NOT spoken this returns `undefined`, so the caller
+ * falls back to its OWN incumbent env-var reading. That preserves the
+ * pre-ACT behaviour exactly for any caller that runs before extension
+ * activation, and it is why this function is a tri-state rather than a
+ * boolean: "the profile has not spoken" is NOT "the capability is off".
+ *
+ * The returned bit is the ACTIVATION decision only. The mechanism's own
+ * qualified operating mode, safety boundary and resource ceiling are
+ * untouched by it.
+ */
+export function resolveTwlCapabilityEnabledFromProfile(featureId: string): boolean | undefined {
+	const twl = activationState?.twl
+	if (twl === undefined) return undefined
+	switch (featureId) {
+		case TWL_WORK_PLANE_ADMISSION_FEATURE_ID:
+			return twl.workPlaneAdmission
+		case TWL_CONTROL_PLANE_BOUND_FEATURE_ID:
+			return twl.controlPlaneBound
+		case TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID:
+			return twl.completionHoldDeadEnd
+		case TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID:
+			return twl.progressSensitiveRenewal
+		default:
+			return undefined
+	}
 }

@@ -41,7 +41,7 @@ import {
 	DOGFOOD_FEATURE_REGISTRY,
 	getDogfoodFeatureDefinition,
 	isDogfoodFeatureEnabled,
-	listDogfoodDefaultOnFeatureIds,
+	listUnqualifiedDogfoodDefaultOnFeatureIds,
 	parseDogfoodFeatureOverride,
 	resolveDogfoodFeatureStates,
 	toFeatureProfile,
@@ -162,11 +162,21 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 		expect(compaction).toBeUndefined()
 		expect(getHepCompactionShadowAvailability().availability).toBe("DISABLED")
 
-		// Every other registered feature is also OFF in the stable profile:
-		// the stable profile adds NOTHING.
-		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
-			expect(stable.get(definition.id)?.enabled).toBe(false)
-		}
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the stable profile adds
+		// NOTHING. Every registered feature is OFF in the stable profile
+		// EXCEPT the ones whose INCUMBENT production default was already
+		// ON — the stable default records the incumbent truth, so the
+		// stable profile conserves the existing production behaviour
+		// exactly.
+		//
+		// The completion-hold dead-end termination is the one such
+		// capability: ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01
+		// made it enabled by default (its environment variable is the
+		// explicit DISABLE opt-out), so it is ON in BOTH profiles.
+		const stableEnabled = DOGFOOD_FEATURE_REGISTRY.filter((definition) => stable.get(definition.id)?.enabled).map(
+			(definition) => definition.id,
+		)
+		expect(stableEnabled).toEqual(["twl-completion-hold-dead-end"])
 	})
 
 	// ------------------------------------------------------------------
@@ -312,19 +322,32 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 		expect(states.get("hep-policy-decision")?.enabled).toBe(false)
 		expect(states.get("agent-authored-policy-admission")?.enabled).toBe(false)
 
-		// Every behaviour-changing or authority-bearing feature stays OFF.
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the protection is now
+		// expressed precisely. A behaviour-changing or authority-bearing
+		// feature may be enabled in dogfood ONLY as a QUALIFIED capability
+		// — one whose own ACT already qualified its operating mode — and
+		// NEVER as an unqualified default-on. The unqualified guarantee
+		// (observational AND authority-free) still describes exactly the
+		// two HEP shadows.
 		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
 			const state = states.get(definition.id)
 			if (definition.behaviour === "CHANGES" || definition.authorityImpact === "SECURITY_OR_AUTHORITY") {
-				expect(state?.enabled, `${definition.id} must not be enabled by the dogfood profile`).toBe(false)
 				expect(definition.classification).not.toBe("DOGFOOD_DEFAULT_ON")
+				if (state?.enabled) {
+					// Enabled, but ONLY under the qualified classification,
+					// which asserts the profile made it REACHABLE and did
+					// not widen its authority.
+					expect(definition.classification).toBe("DOGFOOD_DEFAULT_ON_QUALIFIED")
+				} else {
+					// Not enabled: it carries an explicit exclusion.
+					expect(["EXPLICIT_OPT_IN", "TEMPORARY_FORENSIC", "RETIRED"]).toContain(definition.classification)
+				}
 			}
 		}
 
-		// Only OBSERVATIONAL, authority-free features may be default-on,
-		// and the ONLY ones that are are the two HEP shadows.
-		expect(listDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
-		for (const id of listDogfoodDefaultOnFeatureIds()) {
+		// The unqualified default-on set is unchanged: the two HEP shadows.
+		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+		for (const id of listUnqualifiedDogfoodDefaultOnFeatureIds()) {
 			const definition = getDogfoodFeatureDefinition(id)
 			expect(definition?.behaviour).toBe("OBSERVES")
 			expect(definition?.authorityImpact).toBe("NONE")
@@ -449,8 +472,16 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 	//      explicitly approved feature activation.
 	// ------------------------------------------------------------------
 	it("W9: existing production behaviour is unchanged except for approved activation", () => {
-		// The ONLY features the dogfood profile changes are the two
-		// qualified observational HEP shadows.
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the approved activation set
+		// grew. The dogfood profile now changes the two qualified
+		// observational HEP shadows AND the delivered task-work-ledger
+		// capabilities whose INCUMBENT default was OFF (so enabling them
+		// in dogfood is exactly the ACT's mission).
+		//
+		// The completion-hold dead-end termination is NOT in this set: its
+		// incumbent default was already ON, so the profile changes
+		// nothing for it in either profile — its stable default records
+		// the incumbent truth.
 		const stable = resolveDogfoodFeatureStates(STABLE_ENV)
 		const dogfood = resolveDogfoodFeatureStates(DOGFOOD_ENV)
 		const changed: string[] = []
@@ -461,7 +492,13 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 				changed.push(definition.id)
 			}
 		}
-		expect(changed).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+		expect(changed).toEqual([
+			"hep-compaction-shadow",
+			"hep-twl-allocation-shadow",
+			"twl-work-plane-admission",
+			"twl-control-plane-bound",
+			"twl-progress-sensitive-renewal",
+		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit
 		// operator opt-in still arms the shadow in the stable profile.
@@ -499,10 +536,19 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 
 		// The registry's classification is stable and every feature
 		// declares one.
+		//
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 adds one classification:
+		// `DOGFOOD_DEFAULT_ON_QUALIFIED` is the dogfood default of a
+		// DELIVERED capability whose own ACT already qualified its
+		// operating mode.
 		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
-			expect(["DOGFOOD_DEFAULT_ON", "EXPLICIT_OPT_IN", "TEMPORARY_FORENSIC", "RETIRED"]).toContain(
-				definition.classification,
-			)
+			expect([
+				"DOGFOOD_DEFAULT_ON",
+				"DOGFOOD_DEFAULT_ON_QUALIFIED",
+				"EXPLICIT_OPT_IN",
+				"TEMPORARY_FORENSIC",
+				"RETIRED",
+			]).toContain(definition.classification)
 		}
 	})
 })

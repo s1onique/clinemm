@@ -174,6 +174,7 @@
  *     decision is a pure function of the committed ledger state.
  */
 
+import { resolveTwlCapabilityEnabledFromProfile, TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import { observeTaskWorkLedgerCompletionHoldDeadEnd, taskWorkLedgerCompletionHold } from "./session-host"
 
 /**
@@ -225,8 +226,23 @@ export function readCompletionHoldDeadEndEnvironmentOverride(): boolean | undefi
  * dischargeable work is ever terminated.
  */
 export function resolveCompletionHoldDeadEndPolicy(): { readonly enabled: boolean } {
+	// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the resolved dogfood profile is
+	// the capability's activation authority. The EXPLICIT operator override
+	// still wins (it is read FIRST), so an operator can always disable the
+	// termination, and the profile only fills in the ABSENT case.
+	//
+	// When the profile has NOT spoken (`undefined`), the incumbent
+	// env-var-only behaviour is preserved verbatim.
+	//
+	// NOTE the polarity difference this module already carries: its
+	// incumbent default is ENABLED and its environment variable is the
+	// explicit DISABLE opt-out. The profile decision is only consulted for
+	// the ABSENT case, so that default survives the wiring unchanged.
 	const override = readCompletionHoldDeadEndEnvironmentOverride()
-	return { enabled: override === undefined ? true : override }
+	if (override !== undefined) return { enabled: override }
+	const fromProfile = resolveTwlCapabilityEnabledFromProfile(TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID)
+	if (fromProfile !== undefined) return { enabled: fromProfile }
+	return { enabled: true }
 }
 
 /** The facts the decision is made from. */

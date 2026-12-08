@@ -68,6 +68,28 @@ import { type ClineMmRuntimeProfile, resolveClineMmRuntimeProfile } from "./dogf
 export type DogfoodFeatureClassification =
 	/** Qualified observational functionality: ON by default in dogfood, OFF in stable. */
 	| "DOGFOOD_DEFAULT_ON"
+	/**
+	 * A DELIVERED, QUALIFIED runtime capability: ON by default in dogfood,
+	 * OFF in stable — but the mechanism's OWN qualified operating mode is
+	 * preserved verbatim.
+	 *
+	 * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01. This classification exists so the
+	 * dogfood profile can activate a delivered capability WITHOUT erasing the
+	 * boundary its own ACT drew. The rule it encodes is the ACT's own:
+	 * "enabling a shadow does not authorize enforcement".
+	 *
+	 * Concretely, activating the capability here means the mechanism's
+	 * PRODUCTION RESOLVER runs in dogfood with its own qualified mode: the
+	 * mechanism still decides, on its own durable state, whether to observe,
+	 * to shadow, or to enforce. What the profile changes is REACHABILITY —
+	 * the mechanism is no longer unreachable behind an environment variable
+	 * nobody sets — not the mechanism's decision.
+	 *
+	 * It is deliberately NOT `DOGFOOD_DEFAULT_ON`: that classification is
+	 * reserved for features that OBSERVE and carry no authority, because
+	 * only those can be enabled with no further qualification at all.
+	 */
+	| "DOGFOOD_DEFAULT_ON_QUALIFIED"
 	/** Never activated by a profile default; an explicit operator override is required. */
 	| "EXPLICIT_OPT_IN"
 	/** Bounded diagnostic scaffolding with a removal trigger; never default-on. */
@@ -166,6 +188,25 @@ export interface DogfoodFeatureDefinition {
 	 * stable default.
 	 */
 	readonly dogfoodOnly: boolean
+	/**
+	 * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 — WHY this feature is EXCLUDED
+	 * from the dogfood profile, when it is.
+	 *
+	 * `null` for a feature that IS enabled in dogfood (there is nothing
+	 * to justify) and for a feature that is not excluded for a stated
+	 * reason.
+	 *
+	 * An EXCLUSION is one of the four outcomes the ACT permits: the
+	 * mechanism is incompatible, unsafe, removed, or requires SEPARATE
+	 * OPERATOR AUTHORITY. This field states which, so the exclusion is
+	 * auditable and not a silent omission.
+	 *
+	 * The executable conservation check
+	 * (`apps/vscode/scripts/check-dogfood-feature-conservation.ts`) reads
+	 * this field and FAILS when an excluded capability carries no
+	 * justification.
+	 */
+	readonly justification?: string
 }
 
 /**
@@ -244,6 +285,24 @@ export interface ResolvedDogfoodFeatureState {
  * free of security/authority impact may be `DOGFOOD_DEFAULT_ON`. Every
  * behaviour-changing experiment is classified `EXPLICIT_OPT_IN` against its
  * own existing approval scope.
+ *
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 amends this rule with ONE additional
+ * classification, `DOGFOOD_DEFAULT_ON_QUALIFIED`, and it is the amendment
+ * that makes the profile complete:
+ *
+ *   - `DOGFOOD_DEFAULT_ON` is unchanged: observational, authority-free, and
+ *     enabled with no further qualification at all.
+ *   - `DOGFOOD_DEFAULT_ON_QUALIFIED` is for a DELIVERED capability whose own
+ *     ACT already qualified its operating mode (typically a behaviour-changing
+ *     mechanism that is only ever reachable through a durable-state decision).
+ *     The profile makes it REACHABLE; it does NOT widen the mechanism's own
+ *     decision, its own safety boundary, its own resource ceiling or its own
+ *     authorization requirement.
+ *   - Everything else stays `EXPLICIT_OPT_IN` / `TEMPORARY_FORENSIC` /
+ *     `RETIRED`, i.e. NOT activated by a profile default.
+ *
+ * The registry therefore no longer leaves a delivered capability stranded
+ * behind an environment variable that no ordinary dogfood launch sets.
  */
 export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	{
@@ -304,13 +363,78 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	{
 		id: "twl-work-plane-admission",
 		label: "TWL work-plane admission enforcement (behaviour-changing)",
-		classification: "EXPLICIT_OPT_IN",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_TWL_WORK_PLANE_ADMISSION",
 		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "twl-control-plane-bound",
+		label: "TWL control-plane bound (behaviour-changing)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_CONTROL_PLANE_BOUND",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "twl-completion-hold-dead-end",
+		label: "TWL completion-hold dead-end termination (behaviour-changing)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_COMPLETION_HOLD_DEAD_END",
+		// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: this capability's INCUMBENT
+		// default is ENABLED (ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01
+		// made the environment variable the explicit DISABLE opt-out), so the
+		// stable default is TRUE. Recording it as false would have CHANGED
+		// the non-dogfood behaviour — the exact conservation the ACT
+		// forbids — so the profile records the incumbent truth.
+		stableDefault: true,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "twl-progress-sensitive-renewal",
+		label: "TWL progress-sensitive renewal (behaviour-changing)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
+		id: "task-work-ledger-enablement",
+		label: "Task-work-ledger enablement (execution authority)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TASK_WORK_LEDGER",
+		stableDefault: false,
 		dogfoodDefault: false,
 		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is the ledger's own execution enablement, and it is resolved per SESSION and per MODEL identity (see task-work-ledger/activation-policy.ts), not by a process-wide profile default. The profile has no business widening the authority that turns the whole ledger on for every model in the install; the incumbent model-scoped default table and the explicit operator override remain the authority.",
+	},
+	{
+		id: "twl-semantic-attestation",
+		label: "TWL semantic attestation authorization (model authority)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_SEMANTIC_ATTESTATION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch authorizes the MODEL to dispose of semantic obligations (attest them). It is deliberately INDEPENDENT of the ledger's enablement — enabling the ledger must never silently authorize the model to discharge obligations — so it is excluded from every profile default and stays an explicit operator act.",
 	},
 	{
 		id: "experimental-sandbox",
@@ -514,9 +638,42 @@ export function isDogfoodFeatureEnabled(
  *
  * This is the authoritative list of features that an ordinary dogfood
  * launch activates WITHOUT any individual environment variable.
+ *
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the list now covers BOTH
+ * default-on classifications — `DOGFOOD_DEFAULT_ON` (observational,
+ * authority-free) and `DOGFOOD_DEFAULT_ON_QUALIFIED` (a delivered
+ * capability whose own ACT already qualified its operating mode).
+ *
+ * The two lists are kept SEPARATE as well, so a consumer that requires
+ * the stricter guarantee (observational, authority-free, enabled with no
+ * further qualification at all) can still ask for exactly that set.
  */
 export function listDogfoodDefaultOnFeatureIds(): readonly DogfoodFeatureId[] {
 	return DOGFOOD_FEATURE_REGISTRY.filter(
-		(definition) => definition.classification === "DOGFOOD_DEFAULT_ON" && definition.dogfoodDefault,
+		(definition) =>
+			(definition.classification === "DOGFOOD_DEFAULT_ON" ||
+				definition.classification === "DOGFOOD_DEFAULT_ON_QUALIFIED") &&
+			definition.dogfoodDefault,
+	).map((definition) => definition.id)
+}
+
+/**
+ * The feature identities that are default-on in dogfood AND carry no
+ * security/authority impact — i.e. the ones that are enabled with NO
+ * further qualification at all.
+ *
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: this is the narrower set that the
+ * unqualified guarantee applies to. The `DOGFOOD_DEFAULT_ON_QUALIFIED`
+ * members are deliberately NOT in it: they are enabled in dogfood, but each
+ * one keeps its own mechanism's qualified operating mode, its own safety
+ * boundary and its own authorization requirement.
+ */
+export function listUnqualifiedDogfoodDefaultOnFeatureIds(): readonly DogfoodFeatureId[] {
+	return DOGFOOD_FEATURE_REGISTRY.filter(
+		(definition) =>
+			definition.classification === "DOGFOOD_DEFAULT_ON" &&
+			definition.dogfoodDefault &&
+			definition.authorityImpact === "NONE" &&
+			definition.behaviour === "OBSERVES",
 	).map((definition) => definition.id)
 }

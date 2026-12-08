@@ -25,6 +25,17 @@ Toolchain is pre-installed and persisted in the VM: generated gRPC/proto code, t
 - **Test:** `bun run test:unit` (bun-based, ~984 tests, no VS Code host needed). `bun run test:integration` (`@vscode/test-electron`, downloads a VS Code build, runs under the GUI libs) and `bun run test:e2e` (Playwright) exercise a real extension host — heavier, and the GUI libs for them are already installed.
 - One-time deps (already installed, listed here in case they must be recreated): ripgrep via `bun run download-ripgrep`; VS Code test GUI libs per `CONTRIBUTING.md` (`libnss3`, `libatk*`, `libgbm1`, `xvfb`, etc.).
 
+### Dogfood feature profile — permanent rule
+
+**Every newly delivered runtime capability is enabled in the dogfood profile by default. Manual environment-variable activation must not be an ordinary dogfood prerequisite.**
+
+- The dogfood feature profile is the **centralized, typed registry** in `apps/vscode/src/sdk/dogfood-feature-profile.ts` (`DOGFOOD_FEATURE_REGISTRY`). A newly delivered runtime capability **must be registered there at the moment it is introduced**, with its classification, its per-profile defaults and — when it is excluded — an explicit justification.
+- The **production activation seam** is `apps/vscode/src/sdk/dogfood-feature-activation.ts` (`applyDogfoodFeatureActivationProfile`, called from `apps/vscode/src/extension.ts`). A capability's own production resolver must read its **effective** state from that seam, so an ordinary dogfood launch activates it with no environment variable of its own.
+- Precedence is frozen: an **explicit operator override wins** over the profile default, in either profile. The profile only fills in the ABSENT case.
+- Preserving a mechanism's **qualified operating mode** is mandatory: enabling a capability in dogfood makes it *reachable*, never *authoritative*. A behaviour-changing or authority-bearing mechanism is registered as `DOGFOOD_DEFAULT_ON_QUALIFIED` — it keeps its own decision, safety boundary and resource ceiling, and the unqualified default-on set stays exactly the observational, authority-free capabilities.
+- **Exclusions are permitted, and must be justified.** A capability may stay out of the dogfood profile only when it is incompatible, unsafe, removed, or requires **separate operator authority** (e.g. the ledger's own execution enablement, or the model's semantic-attestation authority). Record the reason in the registry entry's `justification` field.
+- **Recurrence guard:** `bun apps/vscode/scripts/check-dogfood-feature-conservation.ts` scans the production source for runtime capability switches and fails when one is neither enabled in dogfood nor carries an explicit, justified exclusion. Run it before landing a new runtime capability.
+
 ## Factory board durability
 
 The legacy board is **retired from the active repository tree**. Git history is

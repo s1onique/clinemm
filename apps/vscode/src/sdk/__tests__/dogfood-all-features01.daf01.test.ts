@@ -1,0 +1,238 @@
+/**
+ * ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the qualification witnesses
+ * for the COMPLETED dogfood feature profile.
+ *
+ * These witnesses drive the ACTUAL PRODUCTION RESOLUTION PATH: the real
+ * registry (`@/sdk/dogfood-feature-profile`), the real activation seam
+ * (`@/sdk/dogfood-feature-activation`) and the REAL production resolvers of
+ * the delivered task-work-ledger capabilities.
+ *
+ * They do NOT assert against a table of flag constants: every claim about a
+ * capability is made by reading the bit the PRODUCTION resolver returns.
+ *
+ * The incumbent qualification suite is `dogfood-feature-profile.test.ts`
+ * (nine witnesses, W1..W9). This file does NOT duplicate it and does NOT
+ * weaken it: it covers the capabilities the profile gained, and it
+ * re-asserts the incumbent invariants the amendment could have broken.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import {
+	applyDogfoodFeatureActivationProfile,
+	resetDogfoodFeatureActivationProfile,
+	resolveTwlCapabilityEnabledFromProfile,
+} from "@/sdk/dogfood-feature-activation"
+import {
+	DOGFOOD_FEATURE_REGISTRY,
+	getDogfoodFeatureDefinition,
+	listDogfoodDefaultOnFeatureIds,
+	listUnqualifiedDogfoodDefaultOnFeatureIds,
+	resolveDogfoodFeatureStates,
+} from "@/sdk/dogfood-feature-profile"
+import { resolveWorkPlaneAdmissionPolicy } from "@/sdk/task-work-ledger/before-tool-admission"
+import { resolveCompletionHoldDeadEndPolicy } from "@/sdk/task-work-ledger/completion-hold-dead-end"
+import { resolveControlPlaneBoundPolicy } from "@/sdk/task-work-ledger/control-plane-bound"
+import { resolveProgressSensitiveRenewalPolicy } from "@/sdk/task-work-ledger/renewal-policy"
+
+const DOGFOOD_ENV = { CLINEMM_RUNTIME_PROFILE: "dogfood" } as NodeJS.ProcessEnv
+const STABLE_ENV = { CLINEMM_RUNTIME_PROFILE: "public" } as NodeJS.ProcessEnv
+
+/**
+ * The DELIVERED capabilities the ACT named, each with the production
+ * resolver that decides its effective state.
+ */
+const DELIVERED_CAPABILITIES = [
+	{
+		id: "twl-work-plane-admission",
+		envVar: "CLINEMM_TWL_WORK_PLANE_ADMISSION",
+		resolver: () => resolveWorkPlaneAdmissionPolicy().enabled,
+	},
+	{
+		id: "twl-control-plane-bound",
+		envVar: "CLINEMM_TWL_CONTROL_PLANE_BOUND",
+		resolver: () => resolveControlPlaneBoundPolicy().enabled,
+	},
+	{
+		id: "twl-completion-hold-dead-end",
+		envVar: "CLINEMM_TWL_COMPLETION_HOLD_DEAD_END",
+		resolver: () => resolveCompletionHoldDeadEndPolicy().enabled,
+	},
+	{
+		id: "twl-progress-sensitive-renewal",
+		envVar: "CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL",
+		resolver: () => resolveProgressSensitiveRenewalPolicy().enabled,
+	},
+] as const
+
+describe("ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the completed dogfood feature profile", () => {
+	beforeEach(() => {
+		resetDogfoodFeatureActivationProfile()
+	})
+
+	afterEach(() => {
+		resetDogfoodFeatureActivationProfile()
+	})
+
+	it("DAF1: the dogfood profile enables every delivered capability without any environment variable", () => {
+		// The environment carries ONLY the trusted profile marker. No
+		// capability's own variable is present.
+		for (const capability of DELIVERED_CAPABILITIES) {
+			expect(DOGFOOD_ENV[capability.envVar]).toBeUndefined()
+		}
+
+		// The REAL activation seam resolves the profile.
+		const activation = applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(activation.profile).toBe("dogfood")
+
+		// Every delivered capability is enabled, and the REAL production
+		// resolver agrees.
+		for (const capability of DELIVERED_CAPABILITIES) {
+			expect(capability.resolver(), `${capability.id} must be enabled in dogfood`).toBe(true)
+		}
+
+		// Both HEP production shadows are enabled too.
+		expect(activation.hepCompactionShadowArmed).toBe(true)
+		expect(activation.hepTwlAllocationShadowArmed).toBe(true)
+
+		// The source of each decision is the PROFILE DEFAULT, not an
+		// environment override.
+		const states = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+		for (const capability of DELIVERED_CAPABILITIES) {
+			expect(states.get(capability.id)?.enabled).toBe(true)
+			expect(states.get(capability.id)?.source).toBe("PROFILE_DEFAULT")
+		}
+	})
+
+	it("DAF2: an explicit operator disable overrides the dogfood default for every delivered capability", () => {
+		for (const capability of DELIVERED_CAPABILITIES) {
+			// The operator's explicit disable is read FIRST by the
+			// production resolver, so it wins over the profile default.
+			const env = {
+				...DOGFOOD_ENV,
+				[capability.envVar]: "0",
+			} as NodeJS.ProcessEnv
+			applyDogfoodFeatureActivationProfile(env)
+			expect(capability.resolver(), `${capability.envVar}=0 must disable ${capability.id}`).toBe(false)
+		}
+	})
+
+	it("DAF3: the stable profile conserves the existing production defaults", () => {
+		applyDogfoodFeatureActivationProfile(STABLE_ENV)
+
+		// Every delivered capability keeps its INCUMBENT stable default:
+		// the three whose incumbent default was DISABLED stay disabled.
+		expect(resolveWorkPlaneAdmissionPolicy().enabled).toBe(false)
+		expect(resolveControlPlaneBoundPolicy().enabled).toBe(false)
+		expect(resolveProgressSensitiveRenewalPolicy().enabled).toBe(false)
+		// The completion-hold dead end's INCUMBENT default was ENABLED
+		// (its environment variable is the explicit DISABLE opt-out), and
+		// that default is conserved verbatim.
+		expect(resolveCompletionHoldDeadEndPolicy().enabled).toBe(true)
+
+		// The stable profile changes NOTHING that the dogfood profile did
+		// not change: the two HEP shadows stay off.
+		const states = resolveDogfoodFeatureStates(STABLE_ENV)
+		expect(states.get("hep-compaction-shadow")?.enabled).toBe(false)
+		expect(states.get("hep-twl-allocation-shadow")?.enabled).toBe(false)
+	})
+
+	it("DAF4: the excluded mechanisms stay excluded under the dogfood profile", () => {
+		const states = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+
+		// The authority-bearing / behaviour-changing mechanisms that require
+		// SEPARATE OPERATOR AUTHORITY are not activated by the profile.
+		for (const id of [
+			"hep-policy-decision",
+			"agent-authored-policy-admission",
+			"experimental-sandbox",
+			"prefix-forensics-capture",
+			"task-state-shadow-differential",
+		]) {
+			expect(states.get(id)?.enabled, `${id} must stay excluded from the dogfood profile`).toBe(false)
+		}
+
+		// An excluded mechanism's classification is never a default-on one.
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			if (definition.dogfoodDefault) continue
+			expect(["DOGFOOD_DEFAULT_ON", "DOGFOOD_DEFAULT_ON_QUALIFIED"]).not.toContain(definition.classification)
+		}
+	})
+
+	it("DAF5: enabling a capability in dogfood preserves its qualified operating mode", () => {
+		applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+
+		// The qualified capabilities are enabled, and they are enabled AS
+		// QUALIFIED capabilities: their own classification records that
+		// the profile made them REACHABLE, not that the profile widened
+		// their authority.
+		for (const capability of DELIVERED_CAPABILITIES) {
+			const definition = getDogfoodFeatureDefinition(capability.id)
+			expect(definition?.classification).toBe("DOGFOOD_DEFAULT_ON_QUALIFIED")
+			// The behaviour and authority classes are UNCHANGED: the
+			// mechanism still changes behaviour and still carries
+			// authority, and the profile did not rewrite that.
+			expect(definition?.behaviour).toBe("CHANGES")
+			expect(definition?.authorityImpact).toBe("SECURITY_OR_AUTHORITY")
+			// The mechanism's own decision still governs: the capability is
+			// reachable, and its own resolver decides what to do.
+			expect(capability.resolver()).toBe(true)
+		}
+
+		// The narrower, unqualified guarantee still describes exactly the
+		// observational, authority-free capabilities.
+		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+	})
+
+	it("DAF6: the conservation check — every capability is enabled in dogfood or explicitly excluded", () => {
+		const states = resolveDogfoodFeatureStates(DOGFOOD_ENV)
+		const defaultOn = new Set(listDogfoodDefaultOnFeatureIds())
+
+		for (const definition of DOGFOOD_FEATURE_REGISTRY) {
+			const state = states.get(definition.id)
+			const enabled = state?.enabled === true
+
+			if (enabled) {
+				// An enabled capability is a default-on capability.
+				expect(defaultOn.has(definition.id), `${definition.id} is enabled but not default-on`).toBe(true)
+				continue
+			}
+
+			// An excluded capability carries an EXPLICIT justification: its
+			// classification is one of the three that are never activated
+			// by a profile default.
+			expect(
+				["EXPLICIT_OPT_IN", "TEMPORARY_FORENSIC", "RETIRED"],
+				`${definition.id} is excluded without an explicit classification`,
+			).toContain(definition.classification)
+		}
+
+		// Every registered capability is resolvable — nothing is stranded
+		// outside the registry.
+		expect(states.size).toBe(DOGFOOD_FEATURE_REGISTRY.length)
+	})
+
+	it("DAF7: the unresolved seam conserves the incumbent env-var behaviour", () => {
+		// Before the seam speaks, every production resolver falls back to
+		// its own incumbent env-var reading — the pre-ACT behaviour.
+		resetDogfoodFeatureActivationProfile()
+		expect(resolveTwlCapabilityEnabledFromProfile("twl-control-plane-bound")).toBeUndefined()
+
+		const original = process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND
+		try {
+			// With the seam UNRESOLVED and no env var, the incumbent
+			// default (disabled) is preserved.
+			delete process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND
+			expect(resolveControlPlaneBoundPolicy().enabled).toBe(false)
+
+			// With the seam UNRESOLVED and an explicit env var, the legacy
+			// opt-in still works verbatim.
+			process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND = "1"
+			expect(resolveControlPlaneBoundPolicy().enabled).toBe(true)
+		} finally {
+			if (original === undefined) {
+				delete process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND
+			} else {
+				process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND = original
+			}
+		}
+	})
+})

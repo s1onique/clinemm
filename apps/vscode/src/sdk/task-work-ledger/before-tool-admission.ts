@@ -75,6 +75,7 @@
 
 import type { AgentBeforeToolContext, AgentBeforeToolResult, AgentRuntimeHooks } from "@cline/shared"
 import { Logger } from "@shared/services/Logger"
+import { resolveTwlCapabilityEnabledFromProfile, TWL_WORK_PLANE_ADMISSION_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import { TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { getTaskWorkLedgerBinding } from "./session-host"
 
@@ -131,8 +132,22 @@ export function readWorkPlaneAdmissionEnvironmentOverride(): boolean | undefined
 
 /** The EFFECTIVE policy. The DEFAULT is DISABLED. */
 export function resolveWorkPlaneAdmissionPolicy(): { readonly enabled: boolean } {
+	// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the resolved dogfood profile is
+	// the capability's activation authority. The EXPLICIT operator override
+	// still wins (it is read FIRST), so an operator can always disable the
+	// enforcement, and the profile only fills in the ABSENT case.
+	//
+	// When the profile has NOT spoken (`undefined`), the incumbent
+	// env-var-only behaviour is preserved verbatim.
+	//
+	// Enabling the capability here does NOT widen the enforcement itself: the
+	// admission decision below is still a pure function of the COMMITTED
+	// ledger ownership, and the exempt-tool registry is unchanged.
 	const override = readWorkPlaneAdmissionEnvironmentOverride()
-	return { enabled: override === true }
+	if (override !== undefined) return { enabled: override }
+	const fromProfile = resolveTwlCapabilityEnabledFromProfile(TWL_WORK_PLANE_ADMISSION_FEATURE_ID)
+	if (fromProfile !== undefined) return { enabled: fromProfile }
+	return { enabled: false }
 }
 
 /** The stable prefix of every denial reason this module produces. */

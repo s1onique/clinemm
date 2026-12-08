@@ -55,6 +55,7 @@
  * so an isolated experiment needs no user-settings surface.
  */
 
+import { resolveTwlCapabilityEnabledFromProfile, TWL_CONTROL_PLANE_BOUND_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import { observeTaskWorkLedgerControlPlaneExhaustion } from "./session-host"
 
 /**
@@ -105,7 +106,18 @@ export function readControlPlaneBoundEnvironmentOverride(): boolean | undefined 
 
 /** The EFFECTIVE policy. The DEFAULT is DISABLED. */
 export function resolveControlPlaneBoundPolicy(): { readonly enabled: boolean } {
-	return { enabled: readControlPlaneBoundEnvironmentOverride() === true }
+	// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the resolved dogfood profile is
+	// the capability's activation authority. The EXPLICIT operator override
+	// still wins (it is read FIRST), so an operator can always disable the
+	// bound, and the profile only fills in the ABSENT case.
+	//
+	// When the profile has NOT spoken (`undefined`), the incumbent
+	// env-var-only behaviour is preserved verbatim.
+	const override = readControlPlaneBoundEnvironmentOverride()
+	if (override !== undefined) return { enabled: override }
+	const fromProfile = resolveTwlCapabilityEnabledFromProfile(TWL_CONTROL_PLANE_BOUND_FEATURE_ID)
+	if (fromProfile !== undefined) return { enabled: fromProfile }
+	return { enabled: false }
 }
 
 /**

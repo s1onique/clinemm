@@ -72,6 +72,10 @@
  * transition. The kernel remains the only authority that commits anything.
  */
 
+import {
+	resolveTwlCapabilityEnabledFromProfile,
+	TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID,
+} from "@/sdk/dogfood-feature-activation"
 import type { TWLWorkItemJson } from "./elm-bridge"
 import { classifyVerificationCondition } from "./host-verification"
 
@@ -175,9 +179,23 @@ export function readProgressSensitiveRenewalEnvironmentOverride(): boolean | und
  * did before this ACT.
  */
 export function resolveProgressSensitiveRenewalPolicy(): ProgressSensitiveRenewalPolicy {
+	// ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01: the resolved dogfood profile is
+	// the capability's activation authority. The EXPLICIT operator override
+	// still wins (it is read FIRST), so an operator can always disable the
+	// experiment, and the profile only fills in the ABSENT case.
+	//
+	// When the profile has NOT spoken (`undefined`), the incumbent
+	// env-var-only behaviour is preserved verbatim — including the incumbent
+	// DISABLED default.
+	//
+	// The EXPERIMENTAL PARAMETERS are unchanged by the wiring: the profile
+	// decides only whether the mechanism is REACHABLE, never how many
+	// renewals it permits.
 	const override = readProgressSensitiveRenewalEnvironmentOverride()
-	if (override === undefined) return DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY
-	return { ...DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY, enabled: override }
+	if (override !== undefined) return { ...DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY, enabled: override }
+	const fromProfile = resolveTwlCapabilityEnabledFromProfile(TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID)
+	if (fromProfile !== undefined) return { ...DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY, enabled: fromProfile }
+	return DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY
 }
 
 /**
