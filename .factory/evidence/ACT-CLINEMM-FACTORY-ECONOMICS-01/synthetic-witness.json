@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08T03:59:07.439Z",
+  "clineDataDir": "/tmp/fe-synthetic",
+  "inputs": {
+    "usageRecords": 3,
+    "usageRecordsParsed": 3,
+    "usageRecordsRejected": 0,
+    "sessionsDiscovered": 1,
+    "sessionsAnalysed": 1,
+    "promptCaptures": 0,
+    "workLedgers": 1
+  },
+  "selection": "top 5 sessions by estimated cost (expensive/non-convergent executions are not excluded)",
+  "totals": {
+    "physicalAttempts": 3,
+    "logicalRequests": 2,
+    "retryAttempts": 1,
+    "costEstimatedUsd": 0.045,
+    "actualCostAvailable": false,
+    "inputTokens": 4000,
+    "outputTokens": 400,
+    "cacheReadTokens": 800,
+    "reasoningTokens": 0,
+    "chargedRounds": 2
+  },
+  "activityTotals": {
+    "discovery": {
+      "attempts": 1,
+      "costUsd": 0.01,
+      "inputTokens": 1000,
+      "outputTokens": 100,
+      "cacheReadTokens": 400
+    },
+    "implementation": {
+      "attempts": 1,
+      "costUsd": 0.02,
+      "inputTokens": 2000,
+      "outputTokens": 200,
+      "cacheReadTokens": 0
+    },
+    "verification": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "governance": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "recovery": {
+      "attempts": 1,
+      "costUsd": 0.015,
+      "inputTokens": 1000,
+      "outputTokens": 100,
+      "cacheReadTokens": 400
+    },
+    "delivery": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "mixed": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "unknown": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    }
+  },
+  "crossCheck": {
+    "sessionCostSumUsd": 0.045,
+    "activityCostSumUsd": 0.045,
+    "conserved": true,
+    "cacheReadIsSubsetOfInput": true,
+    "notes": [
+      "physical attempts are counted from usage-observability records, NOT from summed observedAttemptCount (which would double count)",
+      "cacheReadTokens is a priced subcategory of prompt tokens and is never added to input tokens",
+      "retryCostUsd is a subset overlay of the recovery slice, not an additional charge",
+      "reasoning tokens are a subcategory of completion tokens and are never added to output tokens"
+    ]
+  },
+  "sessions": [
+    {
+      "sessionId": "s-synthetic",
+      "providerId": "synthetic",
+      "modelId": "synthetic-model",
+      "attempts": {
+        "physical": 3,
+        "logical": 2,
+        "retryAttempts": 1,
+        "maxAttemptsPerLogicalRequest": 2,
+        "observedAttemptCountSum": 3
+      },
+      "tokens": {
+        "inputTokens": 4000,
+        "outputTokens": 400,
+        "cacheReadTokens": 800,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 3200,
+        "billableTotal": 3600
+      },
+      "cost": {
+        "estimatedUsd": 0.045,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 0.0225
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-01-01T00:00:00.000Z",
+        "lastAttemptAt": "2026-01-01T00:01:30.000Z",
+        "inferenceSpanMs": 90000,
+        "nonInferenceGapMs": 85000,
+        "nonInferenceGapShare": 0.9444
+      },
+      "twl": {
+        "roundsUsed": 2,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": null,
+        "itemCount": 0
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 0,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": null,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 1,
+          "costUsd": 0.01,
+          "inputTokens": 1000,
+          "outputTokens": 100,
+          "cacheReadTokens": 400
+        },
+        "implementation": {
+          "attempts": 1,
+          "costUsd": 0.02,
+          "inputTokens": 2000,
+          "outputTokens": 200,
+          "cacheReadTokens": 0
+        },
+        "verification": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "governance": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "recovery": {
+          "attempts": 1,
+          "costUsd": 0.015,
+          "inputTokens": 1000,
+          "outputTokens": 100,
+          "cacheReadTokens": 400
+        },
+        "delivery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "mixed": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "unknown": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 2,
+        "ambiguousMatches": 0,
+        "unmatched": 0,
+        "retryCostUsd": 0.015
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    }
+  ],
+  "unavailableGlobally": [
+    {
+      "metric": "cost.actualUsd",
+      "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+    },
+    {
+      "metric": "timeToFirstDecisiveEvidence",
+      "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+    },
+    {
+      "metric": "timeToLastAcceptedVerification",
+      "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+    },
+    {
+      "metric": "postVerificationExecutionTail",
+      "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+    },
+    {
+      "metric": "twl.renewals",
+      "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+    },
+    {
+      "metric": "wallTime.waitingVsToolExecution",
+      "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+    }
+  ],
+  "methodology": {
+    "correlation": "attempt<->assistant-message coupling uses exact payload identity (inputTokens|outputTokens|cost); chronology never invents a coupling",
+    "classificationModel": "deterministic tool-name mapping over recorded tool_use blocks, dominant category, ties -> mixed, no match -> unknown; no LLM in the path",
+    "doubleCountingControls": [
+      "one charge per usage-observability record",
+      "one charge per logical request per physical attempt ordinal",
+      "activity partition is exclusive and exhaustive over attempts",
+      "token subcategories are reported as subsets, never summed into headline totals"
+    ],
+    "toolActivityMap": {
+      "read_files": "discovery",
+      "read_file": "discovery",
+      "search_files": "discovery",
+      "search_codebase": "discovery",
+      "list_files": "discovery",
+      "grep": "discovery",
+      "ls": "discovery",
+      "fetch_web_content": "discovery",
+      "skills": "discovery",
+      "use_skill": "discovery",
+      "editor": "implementation",
+      "write_to_file": "implementation",
+      "replace_in_file": "implementation",
+      "apply_patch": "implementation",
+      "run_commands": "verification",
+      "execute_command": "verification",
+      "task_work_ledger": "governance",
+      "ask_question": "governance",
+      "plan_mode_respond": "governance",
+      "act_mode_respond": "governance",
+      "submit_and_exit": "delivery",
+      "attempt_completion": "delivery"
+    }
+  }
+}

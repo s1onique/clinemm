@@ -1,0 +1,17 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/economics/factory-economics.test.ts:
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m cost partition is exclusive, exhaustive and conserved[0m [0m[2m[3.85ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m retries are charged to recovery and are never double charged[0m [0m[2m[1.79ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m missing messages and missing work ledger degrade explicitly, never silently[0m [0m[2m[1.27ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m a malformed usage record is rejected, not synthesised from its filename[0m [0m[2m[0.75ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m tool classification is deterministic and ties stay explicit[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m CORRECTION-01: fingerprint collisions are ambiguous on BOTH sides and are never attributed[0m [0m[2m[1.35ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m CORRECTION-01: a cancelled session with exit code zero is NOT a verified success[0m [0m[2m[1.30ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m CORRECTION-01: missing usage quantities are counted as missing, never as observed zero[0m [0m[2m[1.44ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m CORRECTION-01: genuine mixed activity is reported as mixed, not forced into one class[0m [0m[2m[1.19ms[0m[2m][0m
+
+[0m[32m 9 pass[0m
+[0m[2m 0 fail[0m
+ 101 expect() calls
+Ran 9 tests across 1 file. [0m[2m[[1m193.00ms[0m[2m][0m

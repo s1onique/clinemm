@@ -1,0 +1,1875 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08T03:58:51.710Z",
+  "clineDataDir": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm4/cline-data",
+  "inputs": {
+    "usageRecords": 8560,
+    "usageRecordsParsed": 8556,
+    "usageRecordsRejected": 4,
+    "sessionsDiscovered": 47,
+    "sessionsAnalysed": 12,
+    "promptCaptures": 8578,
+    "workLedgers": 47
+  },
+  "selection": "top 12 sessions by estimated cost (expensive/non-convergent executions are not excluded)",
+  "totals": {
+    "physicalAttempts": 4532,
+    "logicalRequests": 4532,
+    "retryAttempts": 0,
+    "costEstimatedUsd": 81.25401914,
+    "actualCostAvailable": false,
+    "inputTokens": 1281011246,
+    "outputTokens": 1796006,
+    "cacheReadTokens": 1273049821,
+    "reasoningTokens": 100749,
+    "chargedRounds": 36
+  },
+  "activityTotals": {
+    "discovery": {
+      "attempts": 149,
+      "costUsd": 1.99072306,
+      "inputTokens": 31454532,
+      "outputTokens": 23404,
+      "cacheReadTokens": 31146195
+    },
+    "implementation": {
+      "attempts": 586,
+      "costUsd": 8.74146206,
+      "inputTokens": 129047623,
+      "outputTokens": 527169,
+      "cacheReadTokens": 127912409
+    },
+    "verification": {
+      "attempts": 2393,
+      "costUsd": 46.39535844,
+      "inputTokens": 746659948,
+      "outputTokens": 601730,
+      "cacheReadTokens": 743538174
+    },
+    "governance": {
+      "attempts": 671,
+      "costUsd": 11.53234892,
+      "inputTokens": 181606423,
+      "outputTokens": 275239,
+      "cacheReadTokens": 180403653
+    },
+    "recovery": {
+      "attempts": 0,
+      "costUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0
+    },
+    "delivery": {
+      "attempts": 117,
+      "costUsd": 2.5286707,
+      "inputTokens": 35696258,
+      "outputTokens": 202987,
+      "cacheReadTokens": 35127580
+    },
+    "mixed": {
+      "attempts": 211,
+      "costUsd": 2.85386246,
+      "inputTokens": 41434891,
+      "outputTokens": 63021,
+      "cacheReadTokens": 40517840
+    },
+    "unknown": {
+      "attempts": 405,
+      "costUsd": 7.2115935,
+      "inputTokens": 115111571,
+      "outputTokens": 102456,
+      "cacheReadTokens": 114403970
+    }
+  },
+  "crossCheck": {
+    "sessionCostSumUsd": 81.25401914,
+    "activityCostSumUsd": 81.25401914,
+    "conserved": true,
+    "cacheReadIsSubsetOfInput": true,
+    "notes": [
+      "physical attempts are counted from usage-observability records, NOT from summed observedAttemptCount (which would double count)",
+      "cacheReadTokens is a priced subcategory of prompt tokens and is never added to input tokens",
+      "retryCostUsd is a subset overlay of the recovery slice, not an additional charge",
+      "reasoning tokens are a subcategory of completion tokens and are never added to output tokens"
+    ]
+  },
+  "sessions": [
+    {
+      "sessionId": "1796565898843_8rc28",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 1418,
+        "logical": 1418,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 1418
+      },
+      "tokens": {
+        "inputTokens": 527134470,
+        "outputTokens": 537681,
+        "cacheReadTokens": 524550565,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 2583905,
+        "billableTotal": 3121586
+      },
+      "cost": {
+        "estimatedUsd": 32.8934226,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 5.4822371
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-06T14:05:02.258Z",
+        "lastAttemptAt": "2026-12-06T20:52:59.597Z",
+        "inferenceSpanMs": 24477339,
+        "nonInferenceGapMs": 12209185,
+        "nonInferenceGapShare": 0.4988
+      },
+      "twl": {
+        "roundsUsed": 6,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 9
+      },
+      "interventions": {
+        "operator": 69,
+        "system": 16,
+        "resume": 1
+      },
+      "outcome": {
+        "sessionStatus": "cancelled",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 17,
+          "costUsd": 0.17435274,
+          "inputTokens": 2587751,
+          "outputTokens": 2604,
+          "cacheReadTokens": 2521239
+        },
+        "implementation": {
+          "attempts": 61,
+          "costUsd": 0.49980774,
+          "inputTokens": 6112293,
+          "outputTokens": 81587,
+          "cacheReadTokens": 5965769
+        },
+        "verification": {
+          "attempts": 826,
+          "costUsd": 22.41831894,
+          "inputTokens": 366596785,
+          "outputTokens": 219411,
+          "cacheReadTokens": 365933374
+        },
+        "governance": {
+          "attempts": 193,
+          "costUsd": 4.13668248,
+          "inputTokens": 66071800,
+          "outputTokens": 38872,
+          "cacheReadTokens": 65547933
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 69,
+          "costUsd": 1.31896392,
+          "inputTokens": 17190752,
+          "outputTokens": 131727,
+          "cacheReadTokens": 16651392
+        },
+        "mixed": {
+          "attempts": 12,
+          "costUsd": 0.11150856,
+          "inputTokens": 1434740,
+          "outputTokens": 3178,
+          "cacheReadTokens": 1344696
+        },
+        "unknown": {
+          "attempts": 240,
+          "costUsd": 4.23378822,
+          "inputTokens": 67140349,
+          "outputTokens": 60302,
+          "cacheReadTokens": 66586162
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 1405,
+        "ambiguousMatches": 0,
+        "unmatched": 13,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796537490278_cg9xv",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 415,
+        "logical": 415,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 415
+      },
+      "tokens": {
+        "inputTokens": 117163502,
+        "outputTokens": 141683,
+        "cacheReadTokens": 116531584,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 631918,
+        "billableTotal": 773601
+      },
+      "cost": {
+        "estimatedUsd": 7.35149004,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 7.35149004
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-06T06:11:33.883Z",
+        "lastAttemptAt": "2026-12-06T06:55:42.713Z",
+        "inferenceSpanMs": 2648830,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 1,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 6
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 4,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "implementation": {
+          "attempts": 70,
+          "costUsd": 1.34258526,
+          "inputTokens": 21054113,
+          "outputTokens": 46832,
+          "cacheReadTokens": 20957696
+        },
+        "verification": {
+          "attempts": 242,
+          "costUsd": 4.06629006,
+          "inputTokens": 65403625,
+          "outputTokens": 49752,
+          "cacheReadTokens": 65060416
+        },
+        "governance": {
+          "attempts": 32,
+          "costUsd": 0.63517566,
+          "inputTokens": 9819013,
+          "outputTokens": 29043,
+          "cacheReadTokens": 9772416
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.030075,
+          "inputTokens": 476686,
+          "outputTokens": 1059,
+          "cacheReadTokens": 475840
+        },
+        "mixed": {
+          "attempts": 48,
+          "costUsd": 0.83235444,
+          "inputTokens": 13119870,
+          "outputTokens": 11946,
+          "cacheReadTokens": 12991424
+        },
+        "unknown": {
+          "attempts": 22,
+          "costUsd": 0.44500962,
+          "inputTokens": 7290195,
+          "outputTokens": 3051,
+          "cacheReadTokens": 7273792
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 411,
+        "ambiguousMatches": 0,
+        "unmatched": 4,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796590700956_s3qh4",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 363,
+        "logical": 363,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 363
+      },
+      "tokens": {
+        "inputTokens": 103882046,
+        "outputTokens": 142783,
+        "cacheReadTokens": 103312128,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 569918,
+        "billableTotal": 712701
+      },
+      "cost": {
+        "estimatedUsd": 6.54104268,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 3.27052134
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-06T20:58:23.649Z",
+        "lastAttemptAt": "2026-12-06T21:32:16.268Z",
+        "inferenceSpanMs": 2032619,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 2,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 6
+      },
+      "interventions": {
+        "operator": 1,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 22,
+          "costUsd": 0.43425468,
+          "inputTokens": 7025694,
+          "outputTokens": 3753,
+          "cacheReadTokens": 6991488
+        },
+        "implementation": {
+          "attempts": 60,
+          "costUsd": 1.11999876,
+          "inputTokens": 16951186,
+          "outputTokens": 65955,
+          "cacheReadTokens": 16852096
+        },
+        "verification": {
+          "attempts": 185,
+          "costUsd": 3.30013716,
+          "inputTokens": 53026518,
+          "outputTokens": 39136,
+          "cacheReadTokens": 52728256
+        },
+        "governance": {
+          "attempts": 68,
+          "costUsd": 1.21772478,
+          "inputTokens": 19334049,
+          "outputTokens": 27300,
+          "cacheReadTokens": 19230208
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 2,
+          "costUsd": 0.06168798,
+          "inputTokens": 974149,
+          "outputTokens": 2583,
+          "cacheReadTokens": 973568
+        },
+        "mixed": {
+          "attempts": 10,
+          "costUsd": 0.14105646,
+          "inputTokens": 2226629,
+          "outputTokens": 2285,
+          "cacheReadTokens": 2206976
+        },
+        "unknown": {
+          "attempts": 16,
+          "costUsd": 0.26618286,
+          "inputTokens": 4343821,
+          "outputTokens": 1771,
+          "cacheReadTokens": 4329536
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 362,
+        "ambiguousMatches": 0,
+        "unmatched": 1,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796533808263_qste1",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 335,
+        "logical": 335,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 335
+      },
+      "tokens": {
+        "inputTokens": 100114468,
+        "outputTokens": 145916,
+        "cacheReadTokens": 99571072,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 543396,
+        "billableTotal": 689312
+      },
+      "cost": {
+        "estimatedUsd": 6.31238232,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 6.31238232
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-06T05:10:11.827Z",
+        "lastAttemptAt": "2026-12-06T05:49:05.063Z",
+        "inferenceSpanMs": 2333236,
+        "nonInferenceGapMs": 98215,
+        "nonInferenceGapShare": 0.0421
+      },
+      "twl": {
+        "roundsUsed": 1,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 7
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 11,
+          "costUsd": 0.19471134,
+          "inputTokens": 3134633,
+          "outputTokens": 1654,
+          "cacheReadTokens": 3115264
+        },
+        "implementation": {
+          "attempts": 111,
+          "costUsd": 2.06699154,
+          "inputTokens": 31903111,
+          "outputTokens": 94824,
+          "cacheReadTokens": 31740544
+        },
+        "verification": {
+          "attempts": 124,
+          "costUsd": 2.33231646,
+          "inputTokens": 37803293,
+          "outputTokens": 22553,
+          "cacheReadTokens": 37648896
+        },
+        "governance": {
+          "attempts": 48,
+          "costUsd": 0.90382068,
+          "inputTokens": 14406546,
+          "outputTokens": 19413,
+          "cacheReadTokens": 14339328
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.02892876,
+          "inputTokens": 458658,
+          "outputTokens": 1142,
+          "cacheReadTokens": 458496
+        },
+        "mixed": {
+          "attempts": 13,
+          "costUsd": 0.21394752,
+          "inputTokens": 3027244,
+          "outputTokens": 4109,
+          "cacheReadTokens": 2913152
+        },
+        "unknown": {
+          "attempts": 27,
+          "costUsd": 0.57166602,
+          "inputTokens": 9380983,
+          "outputTokens": 2221,
+          "cacheReadTokens": 9355392
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 331,
+        "ambiguousMatches": 0,
+        "unmatched": 4,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796593574764_apr31",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 319,
+        "logical": 319,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 319
+      },
+      "tokens": {
+        "inputTokens": 74933044,
+        "outputTokens": 137705,
+        "cacheReadTokens": 74439552,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 493492,
+        "billableTotal": 631197
+      },
+      "cost": {
+        "estimatedUsd": 4.77966672,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 1.59322224
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-06T21:46:17.735Z",
+        "lastAttemptAt": "2026-12-06T22:15:04.424Z",
+        "inferenceSpanMs": 1726689,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 3,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 6
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 29,
+          "costUsd": 0.37284024,
+          "inputTokens": 5894528,
+          "outputTokens": 4569,
+          "cacheReadTokens": 5837504
+        },
+        "implementation": {
+          "attempts": 14,
+          "costUsd": 0.10957644,
+          "inputTokens": 1364858,
+          "outputTokens": 17056,
+          "cacheReadTokens": 1334784
+        },
+        "verification": {
+          "attempts": 190,
+          "costUsd": 2.95039386,
+          "inputTokens": 46569143,
+          "outputTokens": 80811,
+          "cacheReadTokens": 46322176
+        },
+        "governance": {
+          "attempts": 45,
+          "costUsd": 0.6910239,
+          "inputTokens": 10830105,
+          "outputTokens": 19431,
+          "cacheReadTokens": 10755520
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.02540436,
+          "inputTokens": 399378,
+          "outputTokens": 1121,
+          "cacheReadTokens": 398976
+        },
+        "mixed": {
+          "attempts": 29,
+          "costUsd": 0.46255542,
+          "inputTokens": 7288161,
+          "outputTokens": 6213,
+          "cacheReadTokens": 7213952
+        },
+        "unknown": {
+          "attempts": 11,
+          "costUsd": 0.1678725,
+          "inputTokens": 2586871,
+          "outputTokens": 8504,
+          "cacheReadTokens": 2576640
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 314,
+        "ambiguousMatches": 0,
+        "unmatched": 5,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796687007803_mr74v",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 299,
+        "logical": 299,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 299
+      },
+      "tokens": {
+        "inputTokens": 72914867,
+        "outputTokens": 107441,
+        "cacheReadTokens": 72485632,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 429235,
+        "billableTotal": 536676
+      },
+      "cost": {
+        "estimatedUsd": 4.60683762,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 0.76780627
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-07T23:43:31.279Z",
+        "lastAttemptAt": "2026-12-08T00:11:08.543Z",
+        "inferenceSpanMs": 1657264,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 6,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 4
+      },
+      "interventions": {
+        "operator": 8,
+        "system": 4,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "cancelled",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 14,
+          "costUsd": 0.19892442,
+          "inputTokens": 3207603,
+          "outputTokens": 2052,
+          "cacheReadTokens": 3190912
+        },
+        "implementation": {
+          "attempts": 41,
+          "costUsd": 0.58433706,
+          "inputTokens": 8720819,
+          "outputTokens": 37738,
+          "cacheReadTokens": 8654976
+        },
+        "verification": {
+          "attempts": 137,
+          "costUsd": 2.02120938,
+          "inputTokens": 32385211,
+          "outputTokens": 25440,
+          "cacheReadTokens": 32187008
+        },
+        "governance": {
+          "attempts": 47,
+          "costUsd": 0.70913118,
+          "inputTokens": 11221573,
+          "outputTokens": 18535,
+          "cacheReadTokens": 11164928
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 8,
+          "costUsd": 0.19009632,
+          "inputTokens": 2885560,
+          "outputTokens": 13382,
+          "cacheReadTokens": 2881792
+        },
+        "mixed": {
+          "attempts": 19,
+          "costUsd": 0.24247182,
+          "inputTokens": 3688957,
+          "outputTokens": 3635,
+          "cacheReadTokens": 3619072
+        },
+        "unknown": {
+          "attempts": 33,
+          "costUsd": 0.66066744,
+          "inputTokens": 10805144,
+          "outputTokens": 6659,
+          "cacheReadTokens": 10786944
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 295,
+        "ambiguousMatches": 0,
+        "unmatched": 4,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796495264234_zu6tv",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M4",
+      "attempts": {
+        "physical": 251,
+        "logical": 251,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 251
+      },
+      "tokens": {
+        "inputTokens": 60946825,
+        "outputTokens": 153837,
+        "cacheReadTokens": 60295352,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 100749,
+        "billableInputExclCache": 651473,
+        "billableTotal": 805310
+      },
+      "cost": {
+        "estimatedUsd": 4.3251626,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 4.3251626
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-05T18:27:48.009Z",
+        "lastAttemptAt": "2026-12-05T21:47:14.332Z",
+        "inferenceSpanMs": 11966323,
+        "nonInferenceGapMs": 8930313,
+        "nonInferenceGapShare": 0.7463
+      },
+      "twl": {
+        "roundsUsed": 1,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 8
+      },
+      "interventions": {
+        "operator": 32,
+        "system": 6,
+        "resume": 1
+      },
+      "outcome": {
+        "sessionStatus": "failed",
+        "exitCode": 1,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "failed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 3,
+          "costUsd": 0.0220555,
+          "inputTokens": 319754,
+          "outputTokens": 432,
+          "cacheReadTokens": 315644
+        },
+        "implementation": {
+          "attempts": 32,
+          "costUsd": 0.4848398,
+          "inputTokens": 5692172,
+          "outputTokens": 30497,
+          "cacheReadTokens": 5637328
+        },
+        "verification": {
+          "attempts": 123,
+          "costUsd": 1.9610727,
+          "inputTokens": 28344915,
+          "outputTokens": 27514,
+          "cacheReadTokens": 27916160
+        },
+        "governance": {
+          "attempts": 20,
+          "costUsd": 0.433409,
+          "inputTokens": 6390163,
+          "outputTokens": 21772,
+          "cacheReadTokens": 6361576
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 29,
+          "costUsd": 0.7574251,
+          "inputTokens": 11530162,
+          "outputTokens": 45017,
+          "cacheReadTokens": 11510300
+        },
+        "mixed": {
+          "attempts": 27,
+          "costUsd": 0.354881,
+          "inputTokens": 4015052,
+          "outputTokens": 19261,
+          "cacheReadTokens": 3936664
+        },
+        "unknown": {
+          "attempts": 17,
+          "costUsd": 0.3114795,
+          "inputTokens": 4654607,
+          "outputTokens": 9344,
+          "cacheReadTokens": 4617680
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 234,
+        "ambiguousMatches": 0,
+        "unmatched": 17,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796689989154_zrce1",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 277,
+        "logical": 277,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 277
+      },
+      "tokens": {
+        "inputTokens": 59870183,
+        "outputTokens": 95969,
+        "cacheReadTokens": 59505920,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 364263,
+        "billableTotal": 460232
+      },
+      "cost": {
+        "estimatedUsd": 3.7947969,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 1.2649323
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-08T00:33:12.204Z",
+        "lastAttemptAt": "2026-12-08T00:59:09.057Z",
+        "inferenceSpanMs": 1556853,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 3,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 6
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 8,
+          "costUsd": 0.09737394,
+          "inputTokens": 1548451,
+          "outputTokens": 1181,
+          "cacheReadTokens": 1535744
+        },
+        "implementation": {
+          "attempts": 38,
+          "costUsd": 0.48915396,
+          "inputTokens": 7312670,
+          "outputTokens": 32248,
+          "cacheReadTokens": 7263936
+        },
+        "verification": {
+          "attempts": 163,
+          "costUsd": 2.28848628,
+          "inputTokens": 36524614,
+          "outputTokens": 39816,
+          "cacheReadTokens": 36319488
+        },
+        "governance": {
+          "attempts": 47,
+          "costUsd": 0.65541252,
+          "inputTokens": 10345754,
+          "outputTokens": 16801,
+          "cacheReadTokens": 10285312
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.02140854,
+          "inputTokens": 333569,
+          "outputTokens": 1085,
+          "cacheReadTokens": 333184
+        },
+        "mixed": {
+          "attempts": 16,
+          "costUsd": 0.17660238,
+          "inputTokens": 2727417,
+          "outputTokens": 4028,
+          "cacheReadTokens": 2693568
+        },
+        "unknown": {
+          "attempts": 4,
+          "costUsd": 0.06635928,
+          "inputTokens": 1077708,
+          "outputTokens": 810,
+          "cacheReadTokens": 1074688
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 274,
+        "ambiguousMatches": 0,
+        "unmatched": 3,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796625478499_86jo5",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 243,
+        "logical": 243,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 243
+      },
+      "tokens": {
+        "inputTokens": 47084994,
+        "outputTokens": 100735,
+        "cacheReadTokens": 46718720,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 366274,
+        "billableTotal": 467009
+      },
+      "cost": {
+        "estimatedUsd": 3.0338874,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 0.5056479
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-07T06:38:01.378Z",
+        "lastAttemptAt": "2026-12-07T06:59:46.317Z",
+        "inferenceSpanMs": 1304939,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 6,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 7
+      },
+      "interventions": {
+        "operator": 1,
+        "system": 4,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 11,
+          "costUsd": 0.12186216,
+          "inputTokens": 1926788,
+          "outputTokens": 1474,
+          "cacheReadTokens": 1908096
+        },
+        "implementation": {
+          "attempts": 26,
+          "costUsd": 0.2620458,
+          "inputTokens": 3675886,
+          "outputTokens": 26440,
+          "cacheReadTokens": 3635200
+        },
+        "verification": {
+          "attempts": 126,
+          "costUsd": 1.6413783,
+          "inputTokens": 25898393,
+          "outputTokens": 42913,
+          "cacheReadTokens": 25748480
+        },
+        "governance": {
+          "attempts": 46,
+          "costUsd": 0.57968148,
+          "inputTokens": 8966834,
+          "outputTokens": 20329,
+          "cacheReadTokens": 8894848
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 2,
+          "costUsd": 0.03893778,
+          "inputTokens": 596471,
+          "outputTokens": 2524,
+          "cacheReadTokens": 595968
+        },
+        "mixed": {
+          "attempts": 13,
+          "costUsd": 0.12737466,
+          "inputTokens": 1787763,
+          "outputTokens": 2936,
+          "cacheReadTokens": 1718656
+        },
+        "unknown": {
+          "attempts": 19,
+          "costUsd": 0.26260722,
+          "inputTokens": 4232859,
+          "outputTokens": 4119,
+          "cacheReadTokens": 4217472
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 235,
+        "ambiguousMatches": 0,
+        "unmatched": 8,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796683953762_7zbad",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 212,
+        "logical": 212,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 212
+      },
+      "tokens": {
+        "inputTokens": 41459963,
+        "outputTokens": 76083,
+        "cacheReadTokens": 41110144,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 349819,
+        "billableTotal": 425902
+      },
+      "cost": {
+        "estimatedUsd": 2.66285394,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 0.88761798
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-07T22:52:36.849Z",
+        "lastAttemptAt": "2026-12-07T23:12:04.604Z",
+        "inferenceSpanMs": 1167755,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 3,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 4
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 6,
+          "costUsd": 0.0520491,
+          "inputTokens": 784085,
+          "outputTokens": 953,
+          "cacheReadTokens": 768000
+        },
+        "implementation": {
+          "attempts": 53,
+          "costUsd": 0.70439394,
+          "inputTokens": 10781071,
+          "outputTokens": 34140,
+          "cacheReadTokens": 10712064
+        },
+        "verification": {
+          "attempts": 98,
+          "costUsd": 1.19134746,
+          "inputTokens": 18833255,
+          "outputTokens": 17071,
+          "cacheReadTokens": 18662976
+        },
+        "governance": {
+          "attempts": 40,
+          "costUsd": 0.5137605,
+          "inputTokens": 7972207,
+          "outputTokens": 19082,
+          "cacheReadTokens": 7920000
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.01911504,
+          "inputTokens": 290592,
+          "outputTokens": 894,
+          "cacheReadTokens": 288064
+        },
+        "mixed": {
+          "attempts": 3,
+          "costUsd": 0.01978794,
+          "inputTokens": 191859,
+          "outputTokens": 602,
+          "cacheReadTokens": 160384
+        },
+        "unknown": {
+          "attempts": 11,
+          "costUsd": 0.16239996,
+          "inputTokens": 2606894,
+          "outputTokens": 3341,
+          "cacheReadTokens": 2598656
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 211,
+        "ambiguousMatches": 0,
+        "unmatched": 1,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796692808257_wkfz3",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 212,
+        "logical": 212,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 212
+      },
+      "tokens": {
+        "inputTokens": 39595771,
+        "outputTokens": 79180,
+        "cacheReadTokens": 38943616,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 652155,
+        "billableTotal": 731335
+      },
+      "cost": {
+        "estimatedUsd": 2.62727946,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 1.31363973
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-08T01:20:11.886Z",
+        "lastAttemptAt": "2026-12-08T01:48:14.649Z",
+        "inferenceSpanMs": 1682763,
+        "nonInferenceGapMs": 670430,
+        "nonInferenceGapShare": 0.3984
+      },
+      "twl": {
+        "roundsUsed": 2,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 5
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 16,
+        "resume": 5
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 13,
+          "costUsd": 0.14448276,
+          "inputTokens": 2314322,
+          "outputTokens": 2161,
+          "cacheReadTokens": 2301696
+        },
+        "implementation": {
+          "attempts": 38,
+          "costUsd": 0.53595882,
+          "inputTokens": 7379555,
+          "outputTokens": 24566,
+          "cacheReadTokens": 7114112
+        },
+        "verification": {
+          "attempts": 103,
+          "costUsd": 1.2629289,
+          "inputTokens": 19984407,
+          "outputTokens": 21395,
+          "cacheReadTokens": 19825280
+        },
+        "governance": {
+          "attempts": 47,
+          "costUsd": 0.57824904,
+          "inputTokens": 8897600,
+          "outputTokens": 24975,
+          "cacheReadTokens": 8837504
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.01904148,
+          "inputTokens": 287670,
+          "outputTokens": 1448,
+          "cacheReadTokens": 287488
+        },
+        "mixed": {
+          "attempts": 8,
+          "costUsd": 0.06708474,
+          "inputTokens": 461755,
+          "outputTokens": 2494,
+          "cacheReadTokens": 310144
+        },
+        "unknown": {
+          "attempts": 2,
+          "costUsd": 0.01953372,
+          "inputTokens": 270462,
+          "outputTokens": 2141,
+          "cacheReadTokens": 267392
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 211,
+        "ambiguousMatches": 0,
+        "unmatched": 1,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    },
+    {
+      "sessionId": "1796629111260_5pjp3",
+      "providerId": "minimax",
+      "modelId": "MiniMax-M3",
+      "attempts": {
+        "physical": 188,
+        "logical": 188,
+        "retryAttempts": 0,
+        "maxAttemptsPerLogicalRequest": 1,
+        "observedAttemptCountSum": 188
+      },
+      "tokens": {
+        "inputTokens": 35911113,
+        "outputTokens": 76993,
+        "cacheReadTokens": 35585536,
+        "cacheWriteTokens": 0,
+        "reasoningTokens": 0,
+        "billableInputExclCache": 325577,
+        "billableTotal": 402570
+      },
+      "cost": {
+        "estimatedUsd": 2.32519686,
+        "actualUsd": null,
+        "basis": "sum(clineUsage.totalCost) — catalog-priced estimate, not an invoiced amount",
+        "costPerChargedRound": 1.16259843
+      },
+      "wallTime": {
+        "firstAttemptAt": "2026-12-07T07:38:34.004Z",
+        "lastAttemptAt": "2026-12-07T07:52:09.856Z",
+        "inferenceSpanMs": 815852,
+        "nonInferenceGapMs": 0,
+        "nonInferenceGapShare": 0
+      },
+      "twl": {
+        "roundsUsed": 2,
+        "roundLimit": 8,
+        "renewalsObservable": false,
+        "allocationTracking": true,
+        "allocationHistoryComplete": true,
+        "itemCount": 6
+      },
+      "interventions": {
+        "operator": 0,
+        "system": 3,
+        "resume": 0
+      },
+      "outcome": {
+        "sessionStatus": "completed",
+        "exitCode": 0,
+        "ledgerTerminalReason": null,
+        "terminalOutcome": "completed"
+      },
+      "activity": {
+        "discovery": {
+          "attempts": 15,
+          "costUsd": 0.17781618,
+          "inputTokens": 2710923,
+          "outputTokens": 2571,
+          "cacheReadTokens": 2660608
+        },
+        "implementation": {
+          "attempts": 42,
+          "costUsd": 0.54177294,
+          "inputTokens": 8099889,
+          "outputTokens": 35286,
+          "cacheReadTokens": 8043904
+        },
+        "verification": {
+          "attempts": 76,
+          "costUsd": 0.96147894,
+          "inputTokens": 15289789,
+          "outputTokens": 15918,
+          "cacheReadTokens": 15185664
+        },
+        "governance": {
+          "attempts": 38,
+          "costUsd": 0.4782777,
+          "inputTokens": 7350779,
+          "outputTokens": 19686,
+          "cacheReadTokens": 7294080
+        },
+        "recovery": {
+          "attempts": 0,
+          "costUsd": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0
+        },
+        "delivery": {
+          "attempts": 1,
+          "costUsd": 0.01758642,
+          "inputTokens": 272611,
+          "outputTokens": 1005,
+          "cacheReadTokens": 272512
+        },
+        "mixed": {
+          "attempts": 13,
+          "costUsd": 0.10423752,
+          "inputTokens": 1465444,
+          "outputTokens": 2334,
+          "cacheReadTokens": 1409152
+        },
+        "unknown": {
+          "attempts": 3,
+          "costUsd": 0.04402716,
+          "inputTokens": 721678,
+          "outputTokens": 193,
+          "cacheReadTokens": 719616
+        }
+      },
+      "classification": {
+        "matchedByPayloadIdentity": 187,
+        "ambiguousMatches": 0,
+        "unmatched": 1,
+        "retryCostUsd": 0
+      },
+      "unavailable": [
+        {
+          "metric": "cost.actualUsd",
+          "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+        },
+        {
+          "metric": "timeToFirstDecisiveEvidence",
+          "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+        },
+        {
+          "metric": "timeToLastAcceptedVerification",
+          "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+        },
+        {
+          "metric": "postVerificationExecutionTail",
+          "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+        },
+        {
+          "metric": "twl.renewals",
+          "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+        },
+        {
+          "metric": "wallTime.waitingVsToolExecution",
+          "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+        }
+      ]
+    }
+  ],
+  "unavailableGlobally": [
+    {
+      "metric": "cost.actualUsd",
+      "reason": "no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate"
+    },
+    {
+      "metric": "timeToFirstDecisiveEvidence",
+      "reason": "no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity"
+    },
+    {
+      "metric": "timeToLastAcceptedVerification",
+      "reason": "verification acceptance lives in work-ledger item state, not in a per-session timestamped stream"
+    },
+    {
+      "metric": "postVerificationExecutionTail",
+      "reason": "requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session"
+    },
+    {
+      "metric": "twl.renewals",
+      "reason": "the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured"
+    },
+    {
+      "metric": "wallTime.waitingVsToolExecution",
+      "reason": "non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time"
+    }
+  ],
+  "methodology": {
+    "correlation": "attempt<->assistant-message coupling uses exact payload identity (inputTokens|outputTokens|cost); chronology never invents a coupling",
+    "classificationModel": "deterministic tool-name mapping over recorded tool_use blocks, dominant category, ties -> mixed, no match -> unknown; no LLM in the path",
+    "doubleCountingControls": [
+      "one charge per usage-observability record",
+      "one charge per logical request per physical attempt ordinal",
+      "activity partition is exclusive and exhaustive over attempts",
+      "token subcategories are reported as subsets, never summed into headline totals"
+    ],
+    "toolActivityMap": {
+      "read_files": "discovery",
+      "read_file": "discovery",
+      "search_files": "discovery",
+      "search_codebase": "discovery",
+      "list_files": "discovery",
+      "grep": "discovery",
+      "ls": "discovery",
+      "fetch_web_content": "discovery",
+      "skills": "discovery",
+      "use_skill": "discovery",
+      "editor": "implementation",
+      "write_to_file": "implementation",
+      "replace_in_file": "implementation",
+      "apply_patch": "implementation",
+      "run_commands": "verification",
+      "execute_command": "verification",
+      "task_work_ledger": "governance",
+      "ask_question": "governance",
+      "plan_mode_respond": "governance",
+      "act_mode_respond": "governance",
+      "submit_and_exit": "delivery",
+      "attempt_completion": "delivery"
+    }
+  }
+}

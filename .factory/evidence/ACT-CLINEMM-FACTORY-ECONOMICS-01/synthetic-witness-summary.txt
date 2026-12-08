@@ -1,0 +1,28 @@
+wrote .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-01/synthetic-witness.json
+Factory economics baseline — 2026-12-08T03:59:07.439Z
+source: /tmp/fe-synthetic
+inputs: 3/3 usage records, 1/1 sessions, 1 work ledgers, 0 prompt captures
+totals: attempts=3 logical=2 retries=1 rounds=2 cost(est)=$0.045000 cost(actual)=unavailable
+tokens: input=4000 output=400 cacheRead=800 reasoning=0
+cross-check: conserved=true cacheReadSubsetOfInput=true
+
+activity                 attempts      cost(est)   share
+discovery                     1      $0.010000   22.2%
+implementation                1      $0.020000   44.4%
+verification                  0      $0.000000    0.0%
+governance                    0      $0.000000    0.0%
+recovery                      1      $0.015000   33.3%
+delivery                      0      $0.000000    0.0%
+mixed                         0      $0.000000    0.0%
+unknown                       0      $0.000000    0.0%
+
+session                     attempts log retry rounds   cost(est)  gap%  outcome
+s-synthetic                       3   2     1      2    $0.045000   94%  completed
+
+unavailable (declared):
+  - cost.actualUsd: no invoiced provider bill is present in any captured surface; clineUsage.totalCost is a catalog-priced estimate
+  - timeToFirstDecisiveEvidence: no persisted marker records when evidence became decisive; deriving it from message order would invent a causal identity
+  - timeToLastAcceptedVerification: verification acceptance lives in work-ledger item state, not in a per-session timestamped stream
+  - postVerificationExecutionTail: requires timeToLastAcceptedVerification, which the captured surfaces do not timestamp per session
+  - twl.renewals: the persisted work-ledger snapshot carries a cumulative quantum.roundsUsed counter only; no renewal event log is captured
+  - wallTime.waitingVsToolExecution: non-inference gaps mix tool execution, operator latency and harness waiting; captured surfaces do not attribute gap time

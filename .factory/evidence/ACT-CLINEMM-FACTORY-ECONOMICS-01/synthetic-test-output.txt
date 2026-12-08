@@ -1,0 +1,13 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+factory/scripts/economics/factory-economics.test.ts:
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m cost partition is exclusive, exhaustive and conserved[0m [0m[2m[4.69ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m retries are charged to recovery and are never double charged[0m [0m[2m[1.96ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m missing messages and missing work ledger degrade explicitly, never silently[0m [0m[2m[1.30ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m a malformed usage record is rejected, not synthesised from its filename[0m [0m[2m[0.71ms[0m[2m][0m
+[0m[32m✓[0m [0msynthetic accounting witnesses[2m >[0m[1m tool classification is deterministic and ties stay explicit[0m [0m[2m[0.04ms[0m[2m][0m
+
+[0m[32m 5 pass[0m
+[0m[2m 0 fail[0m
+ 49 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m50.00ms[0m[2m][0m
