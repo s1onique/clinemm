@@ -32,6 +32,27 @@
  * Every witness asserts the VIOLATED CONTRACT, not merely an observed state
  * name. A witness that passes refutes its hypothesis; a witness that fails
  * identifies a genuine production defect.
+ *
+ * EVIDENCE SCOPE (ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01,
+ * C1) — READ THIS BEFORE READING ANY ASSERTION BELOW.
+ *
+ * These witnesses are KERNEL RECEIPT-CONSUMPTION witnesses, and their evidence
+ * scope is exactly that: they demonstrate that the KERNEL accepts a
+ * `host_observation` receipt that is BOUND to the item's committed condition
+ * identity and to the request revision the kernel recorded, and that the
+ * resulting item state follows from that receipt.
+ *
+ * They do NOT demonstrate AUTHORITATIVE HOST VERDICT DERIVATION. The verdict
+ * argument of `consumeVerification` is supplied HERE, by the test, because the
+ * point of these witnesses is the kernel's handling of a receipt — not the
+ * host's derivation of one. A verdict handed to the kernel as an INPUT can
+ * never refute an incorrect verifier.
+ *
+ * The AUTHORITATIVE derivation — the host observing the live filesystem and
+ * deriving the verdict itself — is qualified separately, at the real
+ * model-facing `request_verification` operation, in
+ * `task-work-ledger.dependency-settlement-recovery01.verifier-authority01.test.ts`.
+ * That witness NEVER supplies a verdict.
  */
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -39,8 +60,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
 import type { TWLItemSpecInput, TWLOpOutcome } from "../task-work-ledger/contracts"
+import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
 import { SidecarTWLSnapshotStore } from "../task-work-ledger/snapshot-store"

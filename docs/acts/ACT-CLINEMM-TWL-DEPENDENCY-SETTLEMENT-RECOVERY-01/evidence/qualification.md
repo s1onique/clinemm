@@ -45,7 +45,101 @@ Executed by
 | V27 | Explicit operator cancellation | **NOT EXERCISED HERE** — the cancellation path is untouched by this repair and is covered by the incumbent `T10` Elm-native witness |
 | V28 | Existing background observation obligations | **NOT APPLICABLE** — this repair touches no background-job or observation-authority path |
 | V29 | Feature-disabled behaviour | **PASS** — the decomposed-parent statement does not leak into any other instruction shape, and the undecomposed root keeps its `Decomposition:` guidance |
-| V30 | Incident-shaped end-to-end sequence | **PASS** — every obligation settles (`mutation-accounting`, `cross-subnet-isolation`, `central-telemetry-values`, `repair-proposal`, `final-report`) inside a **frozen** transition bound of 64 |
+| V30 | Incident-shaped end-to-end sequence | **PASS** — every obligation settles (`mutation-accounting`, `cross-subnet-isolation`, `central-telemetry-values`, `repair-proposal`, `final-report`, `probe-a`, `probe-b`) inside a **frozen** transition bound of 64. CORRECTION-01: the witness now also asserts the exact outstanding count (`["root"]` before the root settles, `[]` after), the root disposition (`in_progress` before its own verification; `host_verification` assurance; no attestations), the authoritative completion evaluation (`not_persisted` = HELD before the root settles; `committed` after), and the successful terminal status (`terminal` / `completed`). **CLASSIFICATION: SCRIPTED PRODUCTION-SEAM SETTLEMENT REACHABILITY.** The operation sequence is fixed by the test — the model chooses nothing — so this proves the kernel CAN reach lawful settlement along this sequence. It proves nothing about whether a model WOULD follow the new guidance. |
+
+---
+
+## 1.1 CORRECTION-01 - authoritative verifier and guidance qualification (added)
+
+ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01 corrected the
+EVIDENCE BOUNDARY of the delivered witnesses and the decomposed-parent guidance
+contract. The rows below are the CORRECTION-01 evidence.
+
+### 1.1.1 The delivered witnesses' evidence scope was narrower than it read
+
+The delivered `production-seam` and `conservation` suites settle obligations by
+calling `consumeVerification(..., "verified" | "unverified", ...)` with the
+verdict LITERALLY SUPPLIED BY THE TEST. That demonstrates **kernel
+receipt-consumption** - that the kernel accepts a receipt BOUND to the
+committed condition identity and the recorded request revision, and that the
+item state follows - and NOT that the host independently DERIVED the verdict
+from an observation. A verdict handed to the kernel as an INPUT cannot refute
+an incorrect verifier.
+
+Both files now carry this statement in their header, and point at the
+authoritative witness below.
+
+### 1.1.2 The authoritative artifact-verification witness
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.verifier-authority01.test.ts`
+- **PASS (5/5)**.
+
+It drives the REAL model-facing `task_work_ledger` operation
+`request_verification`, which enters `binding.verifyItem(itemId)` ->
+`TaskWorkLedgerCoordinator.verifyItem()` (`coordinator.ts:1303-1356`): the
+contract is DERIVED from the item's COMMITTED condition, the verdict is DERIVED
+by `verifyItemContract` observing the LIVE filesystem through
+`defaultVerificationDeps(workspaceRoots)`, and the receipt is bound to the
+COMMITTED `conditionId` and `pendingRequestRevision`. **The test never supplies
+a verdict.**
+
+| Case | Authoritative verdict derived by the host | Resulting disposition |
+| --- | --- | --- |
+| 1. artifact exists before declaration | `verified` ("artifact present") | item `verified`; receipt bound to the committed condition and request identity |
+| 2. artifact created after declaration | `verified` | item `verified` (the host re-evaluates the LIVE filesystem) |
+| 3. artifact absent at verification | `unverified` ("artifact missing") | item `in_progress` - OUTSTANDING and re-verifiable; the refusal is recorded truthfully on the receipt |
+| 4. DECOMPOSED PARENT's own artifact absent after BOTH children settle | `unverified` ("artifact missing") | parent NOT settled; the dependent's `select` is REFUSED and it stays `pending` - missing parent evidence prevents settlement AND dependent eligibility |
+| 5. the parent's artifact is created LATE | `verified` | the ORIGINAL parent settles to `verified`; NO `-v2` replacement item exists and the item count is exactly 5; the dependent becomes eligible again (`in_progress`) |
+
+**The actual verifier does NOT contradict the expected contract**, so no P0 halt
+was required. The delivered ACT's directional conclusion (the host re-evaluates
+live; a decomposed parent reaches its own verification once its children settle;
+a late-created artifact satisfies its condition) is CONFIRMED at the
+authoritative boundary, not merely at the receipt-consumption boundary.
+
+### 1.1.3 The decomposed-parent guidance contract
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.decomposed-parent-guidance01.correction01.test.ts`
+- **PASS (5/5)**, against REAL committed coordinator snapshots.
+
+| State | Asserted actionable instruction |
+| --- | --- |
+| A. decomposed parent, eligible outstanding children | the settlement statement stands ("still OUTSTANDING", "its own completion condition still governs it", "settle THIS item with request_verification", "creating a replacement obligation does NOT discharge it"); the leaf-oriented imperative is ABSENT |
+| B. decomposed parent, children ALL dispositioned | the settlement statement SURVIVES the transition from outstanding children to settled children - this is the state in which the parent's own settlement becomes lawful; the leaf-oriented imperative is ABSENT; the parent's own condition is still named ("Done when:") |
+| C. decomposed parent, genuinely blocked child | the settlement statement stands; the statement remains conditional on the children ("Once its children are settled"); the leaf-oriented imperative is ABSENT |
+| D. ordinary leaf | KEEPS the existing leaf-oriented focus instruction ("Focus: work this item now"); gains NO settlement statement |
+| E. undecomposed root | KEEPS the `Decomposition:` guidance and the `propose_breakdown` intent; gains NO settlement statement |
+
+The assertions are on the ACTUAL ACTIONABLE INSTRUCTION, not on the mere
+presence of the words "decomposed", "outstanding" or "request_verification".
+
+**Two production defects were corrected** (see REPORT.md section 2): the
+decomposed-parent branch emitted the generic leaf-oriented `focusLine`
+ALONGSIDE the settlement statement, and `decompositionStanding` classified a
+parent whose children had ALL settled as a non-container, so the settlement
+guidance vanished at exactly the moment it became actionable. Ablation:
+restoring the delivered behaviours makes states A, B and C FAIL while D and E
+still PASS.
+
+**SEMANTIC ASSURANCE CONSERVATION:** no semantic obligation is directed toward
+a host-verification operation that cannot settle it. The renderer states the
+parent's OWN condition verbatim through the existing `conditionLine`, and the
+settlement statement is scoped to the container shape.
+
+### 1.1.4 CORRECTION-01 executable gates
+
+| Gate | Result |
+| --- | --- |
+| New authoritative verifier witness | **PASS** - 5/5 |
+| Corrected guidance witnesses | **PASS** - 5/5 |
+| The three ACT-owned TypeScript suites | **PASS** - 7 + 10 + 2 tests |
+| Relevant instruction-delivery suite (`active-objective-delivery`) | **PASS** - 23/23 (one stale assertion corrected - see REPORT.md section 2) |
+| Canonical host TypeScript qualification (`bun run check-types`) | **PASS** - exit 0 |
+| Relevant lint (biome, changed files) | **PASS** - 0 errors |
+| Elm kernel suite | **1 pre-existing failure**, unchanged: `R6 a verified replacement does not settle the original obligation`. **Proven pre-existing**: the same test fails identically at the delivered HEAD (33 passed / 1 failed in both runs). |
+| Full `src/sdk/__tests__/` scope vs the delivered baseline | **NO NEW FAILURES** - with the correction: 172 failed / 4918 passed (579 files); at the delivered HEAD: 175 failed / 4905 passed (577 files). The correction REDUCED the failure count by 3 and introduced no new failing suite. |
+| CPB / resume witness (V25) | **NOT_EXECUTED** - preserved; the CPB/stagnation protections are untouched and were not reopened |
+| Live / paid-model qualification | **NOT_EXECUTED** - operator-owned |
 
 **Scenarios not separately exercised** are marked with a specific reason above;
 each is either covered by an incumbent witness that this ACT did not reopen,

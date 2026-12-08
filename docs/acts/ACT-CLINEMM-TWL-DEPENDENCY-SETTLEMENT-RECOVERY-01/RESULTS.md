@@ -4,6 +4,16 @@
 **HISTORICAL_CAUSALITY:** `HISTORICAL_CAUSE_UNPROVEN`
 **LIVE_QUALIFICATION:** `NOT_EXECUTED`
 
+> **CORRECTION-01**: the delivered witnesses are KERNEL RECEIPT-CONSUMPTION
+> witnesses (their verdict was supplied by the test). The AUTHORITATIVE host
+> derivation is now qualified separately at the real model-facing
+> `request_verification` operation, where the verdict is derived by the host and
+> never supplied. Two decomposed-parent guidance defects were corrected, the V30
+> witness was completed with the exact outstanding-count / root-disposition /
+> completion-evaluation / terminal-status assertions and reclassified as
+> SCRIPTED PRODUCTION-SEAM SETTLEMENT REACHABILITY. See REPORT.md section 1.5
+> and `evidence/qualification.md` section 1.1.
+
 ---
 
 ## 1. Executable gates
@@ -91,11 +101,37 @@ not touch the instruction composer.
 
 ### 2.2 Gates deliberately not executed
 
-- **CPB and execution-stagnation suites** — the repair touches only the
-  instruction composer; no CPB, stagnation or allocation policy file was
-  modified, so reopening qualified unrelated behaviour was not warranted.
+- **CPB and execution-stagnation suites (the V25 contract)** — the repair
+  touches only the instruction composer; no CPB, stagnation or allocation
+  policy file was modified, so reopening qualified unrelated behaviour was not
+  warranted. **This contract remains `NOT_EXECUTED`.** No runtime CPB/resume
+  witness was executed by this ACT or by CORRECTION-01.
 - **Live / paid-model qualification** — operator-owned, explicitly out of
-  scope for this ACT.
+  scope for this ACT. **Remains `NOT_EXECUTED`.**
+
+### 2.3 CORRECTION-01 baseline comparison against the delivered HEAD
+
+The full `src/sdk/__tests__/` scope was run twice: once with CORRECTION-01
+applied, once with the changes stashed (i.e. at the delivered HEAD).
+
+| Run | Test files | Tests |
+| --- | --- | --- |
+| With CORRECTION-01 | 86 failed, 487 passed, 6 skipped (579) | 172 failed, 4918 passed, 43 skipped (5133) |
+| At the delivered HEAD | 87 failed, 484 passed, 6 skipped (577) | 175 failed, 4905 passed, 43 skipped (5123) |
+
+CORRECTION-01 therefore introduces **NO new failing suite** and REDUCES the
+failure count by 3. The ~172-175 failures are pre-existing at the delivered
+HEAD and lie outside this ACT's boundary (myc-prime, natural-exit,
+premature-handoff, runtime-evidence, evaluator-identity, telemetry and
+comparable unrelated tracks). No pre-existing failure was masked.
+
+The Elm kernel suite has **one** failure, `R6 a verified replacement does not
+settle the original obligation`. It is **proven pre-existing**: the same test
+fails identically at the delivered HEAD (33 passed / 1 failed in both runs).
+
+The separately reported pre-existing unrelated persistence failure
+(`task-work-ledger.elm01.test.ts > D2/W8-4 a failed persistence does not poison
+the next transition`) is preserved unchanged.
 
 ---
 

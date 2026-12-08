@@ -778,7 +778,7 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		expect(text.length).toBeLessThanOrEqual(1200)
 	})
 
-	it("preserves the EXISTING coordination semantics for a DECOMPOSED PARENT", async () => {
+	it("preserves the coordination semantics for a DECOMPOSED PARENT without the leaf-oriented imperative", async () => {
 		const attached = await attach(SESSION)
 		await decompose(attached)
 		// The root already owns open children, so it is a coordination parent.
@@ -787,8 +787,24 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 
 		expect(text).not.toContain("Decomposition: If this objective")
 		expect(text).not.toContain(SCOPED_CHILD_CLAUSE)
-		expect(text).toContain("Focus: work this item now")
 		expect(text).toContain("checkpoint {operation, checkpointId, summary}")
+
+		// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01 (C2).
+		//
+		// The incumbent assertion here was `expect(text).toContain("Focus: work this
+		// item now")`, i.e. it pinned the LEAF-oriented imperative onto a
+		// decomposed CONTAINER. That imperative is FALSE for this shape: a
+		// decomposed parent is SETTLED by `request_verification` against its own
+		// condition and can be neither finished by execution nor checkpointed,
+		// attested or blocked into a settlement. The assertion is therefore
+		// corrected to the ACTUAL contract: the settlement statement stands, the
+		// sibling-scope restriction is preserved, and the leaf-oriented
+		// imperative is ABSENT.
+		expect(text).toContain("Decomposed parent:")
+		expect(text).toContain("settle THIS item with request_verification")
+		expect(text).not.toContain("Focus: work this item now")
+		expect(text).not.toMatch(/finish it before starting anything else/i)
+		expect(text).not.toMatch(/until this item is checkpointed, attested or blocked/i)
 		expect(text.length).toBeLessThanOrEqual(1200)
 	})
 

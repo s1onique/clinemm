@@ -274,6 +274,45 @@ function focusLine(named: readonly string[], outOfScopeCount: number, allowFurth
 }
 
 /**
+ * The sibling-scope restriction for a DECOMPOSED PARENT, stated WITHOUT the
+ * leaf-oriented completion imperative.
+ *
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01 (C2).
+ *
+ * The generic `focusLine` cannot be reused here: every one of its forms ends
+ * with an imperative about FINISHING the active item — "finish it before
+ * starting anything else", or "until this item is checkpointed, attested or
+ * blocked". A decomposed parent is a CONTAINER: it is settled by
+ * `request_verification` against its OWN condition, and for a machine-checkable
+ * condition it can be NEITHER checkpointed NOR attested NOR blocked into a
+ * settlement. So the imperative is not merely unhelpful for this shape, it is
+ * FALSE.
+ *
+ * What IS true, and is preserved here, is the SCOPE restriction: the siblings
+ * are not the model's assignment, and the model must not start them while this
+ * container is still open. That restriction is stated in the parent's own terms
+ * — they are not settled until THIS item is settled.
+ */
+function decomposedParentScopeLine(named: readonly string[], outOfScopeCount: number): string {
+	if (outOfScopeCount === 0) {
+		return "Scope: this decomposed parent is your only assignment; settle it with request_verification as stated above."
+	}
+	const plural = outOfScopeCount === 1 ? "is" : "are"
+	if (named.length === 0) {
+		return (
+			`Scope: ${outOfScopeCount} other ${outOfScopeCount === 1 ? "item" : "items"} ${plural} NOT your current assignment; ` +
+			`do not work ${outOfScopeCount === 1 ? "it" : "them"} until this decomposed parent is settled by request_verification.`
+		)
+	}
+	const extra = outOfScopeCount > named.length ? ` (+${outOfScopeCount - named.length} more)` : ""
+	return (
+		`Scope: ${named.join(", ")}${extra} ` +
+		`${named.length === 1 ? "is a different item and is" : "are different items and are"} NOT your current assignment; ` +
+		`do not work ${named.length === 1 ? "it" : "them"} until this decomposed parent is settled by request_verification.`
+	)
+}
+
+/**
  * How the active item stands with respect to decomposition.
  *
  * ACT-CLINEMM-TWL-DECOMPOSITION-GUIDANCE-01 (W2). The classification is read
@@ -291,14 +330,23 @@ function focusLine(named: readonly string[], outOfScopeCount: number, allowFurth
  *     remains permitted;
  *   - `decomposed-parent`: an item that already owns open children, so the
  *     existing coordination and completion semantics are preserved unchanged.
+ *
+ * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01 (C2): a
+ * parent WHOSE CHILDREN ARE ALL DISPOSITIONED is STILL a decomposed parent, and
+ * it is the exact state in which its own settlement becomes lawful. The
+ * incumbent classification read only OPEN children, so a parent whose children
+ * had all settled REGRESSED to `undecomposed-root`/`scoped-child` and LOST the
+ * settlement statement — the guidance vanished at precisely the moment it became
+ * actionable, and the model was handed the leaf-oriented focus sentence
+ * instead. The classification now reads the parent's OWN committed state: an
+ * item that has children at all is a container, and a container is settled, not
+ * executed.
  */
 type TWLDecompositionStanding = "undecomposed-root" | "scoped-child" | "decomposed-parent"
 
 function decompositionStanding(snapshot: TWLSnapshotJson, item: TWLWorkItemJson): TWLDecompositionStanding {
-	const openChildren = snapshot.items.some(
-		(candidate) => candidate.parentItemId === item.itemId && !DISPOSITIONED_STATES.has(candidate.state),
-	)
-	if (openChildren) return "decomposed-parent"
+	const children = snapshot.items.filter((candidate) => candidate.parentItemId === item.itemId)
+	if (children.length > 0) return "decomposed-parent"
 	return item.parentItemId === null ? "undecomposed-root" : "scoped-child"
 }
 
@@ -436,8 +484,28 @@ export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput)
 				// still outstanding, its own condition governs it, and
 				// `request_verification` on THIS item is its lawful settlement
 				// once its children are dispositioned.
+				//
+				// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01
+				// (C2). The generic `focusLine` is NOT emitted for this shape. It
+				// ends in "work this item now, and finish it before starting
+				// anything else" (or "do not work <siblings> until this item is
+				// checkpointed, attested or blocked") — BOTH are leaf-oriented
+				// imperatives about an item that can only be SETTLED by
+				// `request_verification` against its own condition, and the
+				// "checkpointed, attested or blocked" form is additionally a
+				// FALSE account of a host-verification obligation: a decomposed
+				// parent whose condition is machine-checkable cannot be
+				// checkpointed into completion, nor attested, nor blocked into a
+				// settlement. Emitting it next to the settlement statement told
+				// the model two incompatible things at once, and the leaf-shaped
+				// one is the one the incident's model acted on.
+				//
+				// The LEGITIMATE sibling-scope restriction is preserved — the
+				// siblings are still out of scope, and the parent is still the
+				// active assignment — but it is stated WITHOUT the leaf-oriented
+				// completion imperative.
 				lines.push(DECOMPOSED_PARENT_SETTLEMENT)
-				lines.push(focusLine(plan.namedSiblings, outOfScope.length, false))
+				lines.push(decomposedParentScopeLine(plan.namedSiblings, outOfScope.length))
 			} else {
 				lines.push(focusLine(plan.namedSiblings, outOfScope.length, standing === "scoped-child"))
 			}

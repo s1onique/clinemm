@@ -6,6 +6,20 @@
 **HISTORICAL_CAUSALITY:** `HISTORICAL_CAUSE_UNPROVEN`
 **LIVE_QUALIFICATION:** `NOT_EXECUTED`
 
+> **CORRECTION-01** (ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01)
+> corrected the EVIDENCE BOUNDARY of the delivered witnesses and the
+> decomposed-parent guidance contract. The delivered witnesses were KERNEL
+> RECEIPT-CONSUMPTION witnesses whose verdict was SUPPLIED BY THE TEST; the
+> authoritative host derivation is now qualified separately, at the real
+> model-facing `request_verification` operation, where the verdict is derived by
+> the host and never supplied. Two decomposed-parent guidance defects were
+> corrected (section 2). The V30 witness was completed with the exact
+> outstanding-count, root-disposition, completion-evaluation and terminal-status
+> assertions, and reclassified as SCRIPTED PRODUCTION-SEAM SETTLEMENT
+> REACHABILITY. Full detail: section 2 and `evidence/qualification.md` section
+> 1.1. `HISTORICAL_CAUSALITY` remains `HISTORICAL_CAUSE_UNPROVEN` and
+> `LIVE_QUALIFICATION` remains `NOT_EXECUTED`.
+
 ---
 
 ## 1. The headline
@@ -26,6 +40,136 @@ boundary was found in the **model-facing instruction surface**, not in the
 reducer, the verifier, the dependency semantics or the persistence contract.
 
 The repair is one string and one branch.
+
+---
+
+## 1.5 CORRECTION-01 - what changed, and what the evidence now says
+
+### 1.5.1 The delivered witnesses' evidence scope was narrower than it read
+
+The delivered `production-seam` and `conservation` suites settle their
+obligations by calling `consumeVerification(itemId, receiptId,
+"host_observation", "verified" | "unverified", conditionId, requestRevision)`
+with the VERDICT LITERALLY SUPPLIED BY THE TEST. That demonstrates KERNEL
+RECEIPT CONSUMPTION - the kernel accepts a receipt bound to the committed
+condition identity and the recorded request revision, and the item state
+follows - and NOT that the host independently DERIVED the verdict from an
+observation. A verdict handed to the kernel as an INPUT cannot refute an
+incorrect verifier: it would pass just as happily if the host were inverted.
+
+Both suites now state their evidence scope in their header and point at the
+authoritative witness. Their assertions are PRESERVED.
+
+### 1.5.2 The authoritative artifact-verification witness (C1)
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.verifier-authority01.test.ts`
+- **PASS (5/5)**. It drives the REAL model-facing `request_verification`
+operation, which enters `TaskWorkLedgerCoordinator.verifyItem()`: the contract
+is derived from the COMMITTED condition, the verdict is derived by
+`verifyItemContract` observing the LIVE filesystem, and the receipt is bound to
+the COMMITTED `conditionId` and `pendingRequestRevision`. **The test never
+supplies a verdict.**
+
+The five cases: artifact present before declaration (`verified`); artifact
+created after declaration (`verified`); artifact absent (`unverified`, the item
+stays `in_progress` and OUTSTANDING); a DECOMPOSED PARENT's own artifact
+absent after both children settle (`unverified`, the parent does NOT settle and
+its dependent's `select` is REFUSED - missing parent evidence prevents
+settlement AND dependent eligibility); and the parent's artifact created LATE
+(`verified` - the ORIGINAL parent settles, with NO `-v2` replacement item and
+the item count exactly 5, and the dependent becomes eligible again).
+
+**The actual verifier does NOT contradict the expected contract**, so no P0
+halt was required. The ACT's directional conclusion is CONFIRMED at the
+authoritative boundary.
+
+### 1.5.3 The decomposed-parent guidance contract (C2)
+
+Two production defects were corrected in
+`apps/vscode/src/sdk/task-work-ledger/request-instruction.ts`:
+
+1. The decomposed-parent branch emitted the generic leaf-oriented `focusLine`
+   ALONGSIDE the settlement statement. Every `focusLine` form ends with an
+   imperative about FINISHING the active item ("work this item now, and finish
+   it before starting anything else", or "do not work <siblings> until this item
+   is checkpointed, attested or blocked"). Both are FALSE for a decomposed
+   CONTAINER: it is settled by `request_verification` against its OWN
+   condition, and a machine-checkable parent can be NEITHER checkpointed NOR
+   attested NOR blocked into a settlement. The branch now emits a
+   `decomposedParentScopeLine` that preserves the LEGITIMATE sibling-scope
+   restriction without the leaf-oriented imperative.
+2. `decompositionStanding` classified a parent by its OPEN children only, so a
+   parent whose children had ALL been dispositioned REGRESSED to a
+   non-container standing and LOST the settlement statement - the guidance
+   vanished at exactly the moment it became actionable (the moment
+   `request_verification` on the parent becomes lawful), and the leaf-oriented
+   focus sentence took its place. The classification now reads the parent's own
+   committed state: an item that HAS children is a container.
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.decomposed-parent-guidance01.correction01.test.ts`
+- **PASS (5/5)** against REAL committed coordinator snapshots: state A
+   (outstanding children), state B (all children dispositioned - the guidance
+   SURVIVES the transition), state C (genuinely blocked child), state D
+   (ordinary leaf - KEEPS the leaf-oriented focus instruction), state E
+   (undecomposed root - KEEPS the `Decomposition:` guidance). The assertions are
+   on the ACTUAL ACTIONABLE INSTRUCTION, not on keyword presence.
+
+**ABLATION (necessity proven by execution):** restoring BOTH delivered
+behaviours makes states A, B and C FAIL while D and E still PASS. The
+correction is load-bearing and correctly scoped.
+
+**SEMANTIC ASSURANCE CONSERVATION:** no semantic obligation is directed toward
+a host-verification operation that cannot settle it. The renderer states the
+parent's OWN condition verbatim through the existing `conditionLine`, and the
+settlement statement is scoped to the container shape. No generalized guidance
+infrastructure was added.
+
+One existing assertion was corrected rather than preserved:
+`task-work-ledger.active-objective-delivery.test.ts` pinned
+`expect(text).toContain("Focus: work this item now")` onto a DECOMPOSED PARENT
+- it asserted the very leaf-oriented imperative this correction removes. It now
+asserts the corrected contract. That suite is 23/23 PASS.
+
+### 1.5.4 Convergence and terminal evidence (C3)
+
+The V30 witness now asserts, in addition to the item states: the exact
+outstanding obligation count (`["root"]` before the root settles, `[]` after);
+the root disposition (`in_progress` before its own verification,
+`host_verification` assurance, no attestations); the AUTHORITATIVE completion
+evaluation (`not_persisted` - HELD - before the root settles; `committed` after);
+and the successful terminal status (`terminal` / `completed`).
+
+**CLASSIFICATION: SCRIPTED PRODUCTION-SEAM SETTLEMENT REACHABILITY.** The
+operation sequence is fixed by the test; the model chooses nothing. The witness
+proves the kernel CAN reach lawful settlement along that sequence. It does NOT
+prove that a model WOULD follow the new guidance.
+
+The five claims are distinguished as follows:
+
+| Claim | Qualified? | By what |
+| --- | --- | --- |
+| Renderer RED/GREEN | **YES** | the C2 guidance witnesses, with ablation |
+| Authoritative verifier correctness | **YES** | the C1 witness, at the model-facing `request_verification` operation |
+| Kernel settlement reachability | **YES** | V30, as scripted production-seam reachability |
+| Model operation choice | **NO** | a scripted sequence cannot qualify a choice |
+| Live behavioural convergence | **NO** | `NOT_EXECUTED` (operator-owned) |
+
+### 1.5.5 CORRECTION-01 executable gates
+
+| Gate | Result |
+| --- | --- |
+| New authoritative verifier witness | **PASS** - 5/5 |
+| Corrected guidance witnesses | **PASS** - 5/5 |
+| The three ACT-owned TypeScript suites | **PASS** - 7 + 10 + 2 tests |
+| Relevant instruction-delivery suite | **PASS** - 23/23 |
+| Canonical host TypeScript qualification (`bun run check-types`) | **PASS** - exit 0 |
+| Relevant lint (biome, changed files) | **PASS** - 0 errors |
+| Elm kernel suite | **1 pre-existing failure**, unchanged and proven pre-existing (identical at the delivered HEAD: 33 passed / 1 failed in both runs) |
+| Full `src/sdk/__tests__/` scope vs the delivered baseline | **NO NEW FAILURES** - 172 failed / 4918 passed with the correction, against 175 failed / 4905 passed at the delivered HEAD |
+| CPB / resume witness | **NOT_EXECUTED** - preserved |
+| Live / paid-model qualification | **NOT_EXECUTED** - operator-owned |
+
+---
 
 ---
 
