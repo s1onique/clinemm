@@ -61,6 +61,19 @@ export const TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID = "twl-completion-hold-dead
 export const TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID = "twl-progress-sensitive-renewal"
 
 /**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — the feature
+ * identity of the DELIVERED bounded autonomous logical-request budget
+ * extension capability.
+ *
+ * The capability is a delivered, qualified mechanism with its OWN production
+ * resolver: it still decides, on its own durable committed state, whether a
+ * delegated additive grant is justified. The profile makes it REACHABLE; it
+ * never widens the operator's absolute authorization or the permitted tranche
+ * size, which come from the operator's own resource limits.
+ */
+export const AUTONOMOUS_EXECUTION_RESOURCE_GRANT_FEATURE_ID = "autonomous-execution-resource-grant"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -86,6 +99,17 @@ export interface DogfoodFeatureActivationState {
 		readonly completionHoldDeadEnd: boolean
 		readonly progressSensitiveRenewal: boolean
 	}
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the EFFECTIVE
+	 * activation bit of the delivered bounded autonomous logical-request
+	 * budget extension capability.
+	 *
+	 * This is the REACHABILITY decision only. It does NOT delegate a larger
+	 * resource ceiling: the absolute authorization and the permitted tranche
+	 * size come from the OPERATOR's own resource limits, so a dogfood launch
+	 * with no operator limits grants nothing at all.
+	 */
+	readonly autonomousExecutionResourceGrant: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -142,6 +166,16 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 			completionHoldDeadEnd: isDogfoodFeatureEnabled(TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID, env, profile),
 			progressSensitiveRenewal: isDogfoodFeatureEnabled(TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID, env, profile),
 		},
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the
+		// delivered bounded autonomous logical-request budget extension
+		// capability is resolved through the SAME registry, so the profile is
+		// its single activation authority and an explicit operator override
+		// still wins over the profile default.
+		//
+		// This bit is REACHABILITY only. It does not delegate a larger
+		// resource ceiling: the operator's own resource limits remain the
+		// authority for the absolute authorization and the tranche size.
+		autonomousExecutionResourceGrant: isDogfoodFeatureEnabled(AUTONOMOUS_EXECUTION_RESOURCE_GRANT_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -180,6 +214,34 @@ export function resolveHepCompactionShadowArmedFromProfile(): boolean | undefine
  */
 export function resolveHepTwlAllocationShadowArmedFromProfile(): boolean | undefined {
 	return activationState?.hepTwlAllocationShadowArmed
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — the EFFECTIVE
+ * activation bit of the delivered bounded autonomous logical-request budget
+ * extension capability, per the resolved registry.
+ *
+ * When the registry has NOT spoken this returns `undefined`, so the caller
+ * falls back to its OWN incumbent behaviour. That preserves the pre-ACT
+ * behaviour exactly for any caller that runs before extension activation,
+ * and it is why this function is a tri-state rather than a boolean: "the
+ * profile has not spoken" is NOT "the capability is off".
+ *
+ * WHAT THIS BIT DOES NOT DO
+ * -------------------------
+ * It does NOT delegate a larger resource ceiling. The absolute operator
+ * authorization and the permitted tranche size are the OPERATOR's facts and
+ * are read from the operator's own resource limits. Activating this
+ * capability therefore makes the delegated grant REACHABLE, and nothing
+ * more: with no operator resource limits there is no envelope, no delegated
+ * authority, and therefore no grant.
+ *
+ * The mechanism's own qualified operating mode — the fresh committed
+ * evidence requirement, the veto precedence, the serialization and the
+ * absolute-ceiling clamp — is untouched by it.
+ */
+export function resolveAutonomousExecutionResourceGrantEnabledFromProfile(): boolean | undefined {
+	return activationState?.autonomousExecutionResourceGrant
 }
 
 /**

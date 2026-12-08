@@ -411,6 +411,38 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		id: "autonomous-execution-resource-grant",
+		label: "Autonomous execution resource additive grant (behaviour-changing)",
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02). The
+		// delivered capability is a DELIVERED, QUALIFIED mechanism whose own
+		// operating mode is preserved verbatim: the mechanism still decides,
+		// on its own durable committed state, whether a delegated additive
+		// grant is justified.
+		//
+		// What the profile changes is REACHABILITY — the delegated grant is
+		// no longer unreachable behind an environment variable nobody sets.
+		// What the profile does NOT do is delegate a larger resource ceiling:
+		// the ABSOLUTE authorization and the permitted tranche size come from
+		// the OPERATOR's own resource limits, never from this profile. A
+		// dogfood launch with no operator resource limits therefore grants
+		// nothing at all, because no envelope and no delegated authority
+		// exist.
+		//
+		// It is authority-bearing, so it is `DOGFOOD_DEFAULT_ON_QUALIFIED`
+		// rather than the unqualified `DOGFOOD_DEFAULT_ON` (which is reserved
+		// for observational, authority-free capabilities).
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		// The override is DISCLOSED for the operator's explicit disable, and
+		// it is NOT required for ordinary dogfood activation: the profile
+		// default already enables the capability.
+		overrideEnvVar: "CLINEMM_AUTONOMOUS_EXECUTION_RESOURCE_GRANT",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		id: "task-work-ledger-enablement",
 		label: "Task-work-ledger enablement (execution authority)",
 		classification: "EXPLICIT_OPT_IN",
