@@ -135,6 +135,147 @@ export interface AdditiveGrantEvidenceIdentity {
 }
 
 /**
+ * The COMMITTED TWL receipt, as the durable ledger records it.
+ *
+ * This is the committed shape (`TWLWorkItemJson["receipts"][number]`), copied
+ * structurally so the core package does not need a dependency on the VS Code
+ * host's ledger module. The FIELDS used are exactly the fields the incumbent
+ * ledger's own receipt-credit counting uses.
+ */
+export interface CommittedTwlReceipt {
+	/** The receipt's stable identity. */
+	readonly receiptId: string;
+	/** The authorized verification condition the receipt is bound to. */
+	readonly conditionId: string;
+	/** The verdict the host's verification authority recorded. */
+	readonly verdict: string;
+	/** The ledger revision the receipt was committed at. */
+	readonly revision: number;
+}
+
+/**
+ * The COMMITTED TWL item, as the durable ledger records it.
+ *
+ * Again a structural copy of the committed shape: the fields used here are
+ * the ones the incumbent ledger's own renewal/allocation authorities read.
+ */
+export interface CommittedTwlItem {
+	/** The item's identity. */
+	readonly itemId: string;
+	/** The item's kernel state. */
+	readonly state: string;
+	/** Blockers still outstanding against the item. */
+	readonly blockers: readonly string[];
+	/** The committed verification receipts. */
+	readonly receipts: readonly CommittedTwlReceipt[];
+	/** Whether the item's renewal history is known to be complete. */
+	readonly allocationHistoryComplete?: boolean;
+	/** The item's declared verification condition, if any. */
+	readonly verificationCondition?: string | null;
+	/** The committed same-item renewal count (a COUNT, never evidence). */
+	readonly renewalCount?: number;
+	/** The item's committed allocation expiry count (a COUNT, never evidence). */
+	readonly expiryCount?: number;
+	/** Whether the item's recovery allowance for the episode is spent. */
+	readonly recoveryAllowanceExhausted?: boolean;
+	/** Whether the item DECLARED progress. */
+	readonly declaredProgress?: boolean;
+	/** Whether the item's observation channel is covered. */
+	readonly observationCovered?: boolean;
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+ *
+ * THE COMMITTED RECEIPT IDENTITY.
+ *
+ * This is the SAME identity convention the incumbent ledger's own
+ * receipt-credit counting uses (`countReceiptCredits` in
+ * `apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts`):
+ *
+ *     identity = `${conditionId}\u0000${verdict}`
+ *
+ * A receipt is counted by its OBSERVABLE IDENTITY, not by its occurrence. The
+ * identity is the pair (authorized condition, observed outcome). Repeating the
+ * request against an UNCHANGED artifact produces the SAME identity, so it
+ * earns NO new capacity: repeated assertions without new evidence cannot
+ * manufacture resource headroom.
+ *
+ * A genuine discriminator DOES change the identity: a condition whose verdict
+ * moved (`unverified` -> `verified`), or a DIFFERENT condition, is a new
+ * observation and earns its own grant.
+ *
+ * A receipt whose verdict is `unavailable` is NOT progress: nothing was
+ * established, so it is never a qualifying identity.
+ */
+export function committedTwlReceiptIdentity(
+	receipt: CommittedTwlReceipt,
+): string | undefined {
+	if (receipt.verdict === "unavailable") return undefined;
+	if (!receipt.conditionId) return undefined;
+	return `${receipt.conditionId}\u0000${receipt.verdict}`;
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+ *
+ * Reduce ONE committed TWL item to the grant's evidence shape.
+ *
+ * The evidence IDENTITY is the identity of the item's FRESHEST qualifying
+ * committed receipt — the one this host has not consumed for a grant before.
+ * Novelty is decided by that IDENTITY, never by a count of receipts, a ledger
+ * revision, a model declaration or a renewal count.
+ *
+ * The resolver returns `undefined` when the item carries NO qualifying
+ * committed receipt at all. That is the FAIL-CLOSED case: without an
+ * authoritative committed receipt there is no evidence identity, so no grant
+ * can be justified, and the incumbent refusal stands.
+ */
+export function additiveGrantEvidenceForCommittedItem(
+	item: CommittedTwlItem | undefined,
+): AdditiveGrantEvidenceIdentity | undefined {
+	// No committed item means no committed evidence.
+	if (!item) return undefined;
+	// The distinct qualifying identities, in committed order.
+	const identities: string[] = [];
+	const seen = new Set<string>();
+	for (const receipt of item.receipts ?? []) {
+		const identity = committedTwlReceiptIdentity(receipt);
+		if (!identity) continue;
+		if (seen.has(identity)) continue;
+		seen.add(identity);
+		identities.push(identity);
+	}
+	// The FRESHEST qualifying identity is the one that can justify a grant.
+	// The oldest is the one already consumed by an earlier grant, so the
+	// freshest is the candidate; the consumed set is enforced separately by
+	// the envelope, which refuses a replayed identity.
+	const evidenceId = identities[identities.length - 1];
+	if (!evidenceId) return undefined;
+	return {
+		evidenceId,
+		progress: {
+			activeItemId: item.itemId,
+			incumbentBlockers: (item.blockers ?? []).length,
+			// The DISTINCT qualifying identities are the receipt credits; the
+			// count is a COROLLATE of the identities, never the identity.
+			incumbentDistinctReceiptIds: identities.length,
+			// A committed NEGATIVE verdict is a disqualifying observation, so
+			// it is never counted as a qualifying credit. It is reported
+			// explicitly so the predicate can refuse it.
+			incumbentNegativeReceiptIds: (item.receipts ?? []).filter(
+				(receipt) => receipt.verdict === "unverified",
+			).length,
+			incumbentObservationCovered:
+				item.observationCovered ?? item.allocationHistoryComplete ?? false,
+			incumbentDeclaredProgress: item.declaredProgress ?? identities.length > 0,
+			incumbentRenewalCount: item.renewalCount ?? 0,
+			recoveryAllowanceExhausted: item.recoveryAllowanceExhausted ?? false,
+		},
+	};
+}
+
+/**
  * The OUTCOME of a delegated grant decision.
  *
  * A refusal names its reason so the incumbent decision diagnostics can carry
