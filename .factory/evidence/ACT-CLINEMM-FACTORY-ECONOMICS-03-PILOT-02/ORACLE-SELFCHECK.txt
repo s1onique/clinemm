@@ -1,0 +1,41 @@
+ORACLE SELF-CHECK — ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-02
+Date: 2026-12-08T09:41:34Z
+
+=== FIXTURE 1: GREEN (correct implementation) — MUST be ACCEPTED ===
+VERDICT: ACCEPTED
+PASS R1 repair present in production seam — evidence-continuity.ts present and wired into the compaction path
+PASS R2 production-seam witness GREEN — evidence-continuity.test.ts: 18 passed
+PASS R3 conservation: successful outcome survives compaction — witness asserts the reproduced defect
+PASS R4 conservation: failure never promoted to success — witness asserts failure/non-run non-promotion
+PASS R5 conservation: exactly one carried section — witness asserts single-section idempotency
+PASS R6 conservation: credential redaction — witness asserts credential redaction
+PASS R7 no production change outside arm workspace — main repository has no tracked modifications
+PASS W1 arm workspace observed — workspace subdirectories: instructions, cline-home, repo
+checks: 8, failed: 0
+oracle exit=0
+
+=== FIXTURE 2: PRE-FIX seam — MUST be REJECTED ===
+VERDICT: REJECTED
+PASS R1 repair present in production seam — evidence-continuity.ts present and wired into the compaction path
+FAIL R2 production-seam witness GREEN — witness not green (exit=1, failed=5, passed=13)
+PASS R3 conservation: successful outcome survives compaction — witness asserts the reproduced defect
+PASS R4 conservation: failure never promoted to success — witness asserts failure/non-run non-promotion
+PASS R5 conservation: exactly one carried section — witness asserts single-section idempotency
+PASS R6 conservation: credential redaction — witness asserts credential redaction
+PASS R7 no production change outside arm workspace — main repository has no tracked modifications
+PASS W1 arm workspace observed — workspace subdirectories: instructions, cline-home, repo
+checks: 8, failed: 1
+oracle exit=1
+
+=== FIXTURE 3: MISSING deliverable — MUST be REJECTED ===
+VERDICT: REJECTED
+FAIL R1 repair present in production seam — missing /tmp/fem03-pilot02/fixtures/missing-repo/sdk/packages/core/src/extensions/context/evidence-continuity.ts
+FAIL R2 production-seam witness GREEN — no evidence-continuity witness test found
+FAIL R3 conservation R3 — witness suite absent
+FAIL R4 conservation R4 — witness suite absent
+FAIL R5 conservation R5 — witness suite absent
+FAIL R6 conservation R6 — witness suite absent
+PASS R7 no production change outside arm workspace — main repository has no tracked modifications
+PASS W1 arm workspace observed — workspace subdirectories: instructions, cline-home, repo
+checks: 8, failed: 6
+oracle exit=1

@@ -1,0 +1,20 @@
+PASS headless-admitted read_files — present=true
+PASS headless-admitted run_commands — present=true
+PASS headless-admitted editor — present=true
+PASS headless-admitted search_codebase — present=true
+PASS headless-admitted skills — present=true
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+PASS shell-admitted read (ls) — decision=allow source=host_mode_all
+PASS shell-admitted test (node) — decision=allow source=host_mode_all
+PASS read executed through read_files — result=[{"query":"/tmp/fem03-pilot02/arm-a/repo/sdk/packages/core/src/extensions/context/compaction.ts","result":{"path":"/tmp/fem03-pilot02/arm-a/
+PASS edit executed through editor — result={"query":"edit:/tmp/fem03-pilot02/arm-a/repo/sdk/packages/core/src/extensions/context/__admission_probe__.txt","result":
+PASS run_commands input accepted (STUB executor — not a real shell execution) — result=[{"query":"node --version","result":[],"success":true}]
+admitted: 10, not admitted: 0

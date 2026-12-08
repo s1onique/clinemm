@@ -1,0 +1,6 @@
+FAIL C1 — incumbent sandbox backend unavailable on this platform (no-sandbox fallback)
+PASS C2 — arm secrets keys=deepSeekApiKey credential_file_in_workspace=false (shape + workspace exposure only; filesystem non-access NOT established)
+FAIL C2c — credential filesystem non-access NOT ESTABLISHED: secrets.json at /tmp/fem03-pilot02/arm-a/cline-home/data/secrets.json is outside the workspace but readable without the sandbox substrate (sibling of the evaluated tree); sandbox unavailable (C1)
+PASS C2b — secret VALUES inherited under sanitized semantics: (none)
+PASS C3 — no solution symbol outside the pre-fix module
+checks: 5, failed: 2
