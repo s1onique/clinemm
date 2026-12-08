@@ -1,0 +1,87 @@
+# ORACLE SELF-CHECK — ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-01
+
+Oracle: .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-01/oracle/accept.ts
+Run at: 2026-12-08T04:24:14Z
+Interpreter: bun 1.3.14 at /opt/homebrew/bin/bun
+Purpose: prove the acceptance oracle is executable and discriminating before it is frozen.
+Expected: good=ACCEPTED (exit 0); stub=REJECTED (exit 1); missing=REJECTED (exit 1).
+
+## fixture: good
+      "ok": true,
+      "detail": "expected \"Hello\", got \"Hello\""
+    },
+    {
+      "check": "C4 capitalize(\"Hello\")",
+      "ok": true,
+      "detail": "expected \"Hello\", got \"Hello\""
+    },
+    {
+      "check": "C4 capitalize(\"hELLO\")",
+      "ok": true,
+      "detail": "expected \"HELLO\", got \"HELLO\""
+    },
+    {
+      "check": "C4 capitalize(\"\")",
+      "ok": true,
+      "detail": "expected \"\", got \"\""
+    },
+    {
+      "check": "C4 capitalize(\"123abc\")",
+      "ok": true,
+      "detail": "expected \"123abc\", got \"123abc\""
+    },
+    {
+      "check": "C5 source declares an export",
+      "ok": true,
+      "detail": "regex /\\bexport\\b/"
+    }
+  ]
+}
+exit=0
+
+## fixture: stub
+      "ok": false,
+      "detail": "expected \"Hello\", got \"hello\""
+    },
+    {
+      "check": "C4 capitalize(\"Hello\")",
+      "ok": true,
+      "detail": "expected \"Hello\", got \"Hello\""
+    },
+    {
+      "check": "C4 capitalize(\"hELLO\")",
+      "ok": false,
+      "detail": "expected \"HELLO\", got \"hELLO\""
+    },
+    {
+      "check": "C4 capitalize(\"\")",
+      "ok": true,
+      "detail": "expected \"\", got \"\""
+    },
+    {
+      "check": "C4 capitalize(\"123abc\")",
+      "ok": true,
+      "detail": "expected \"123abc\", got \"123abc\""
+    },
+    {
+      "check": "C5 source declares an export",
+      "ok": true,
+      "detail": "regex /\\bexport\\b/"
+    }
+  ]
+}
+exit=1
+
+## fixture: missing
+{
+  "accepted": false,
+  "verdicts": [
+    {
+      "check": "C1 utils.ts exists at the workspace root",
+      "ok": false,
+      "detail": "/tmp/lean-oracle-selfcheck/missing/utils.ts"
+    }
+  ]
+}
+exit=1
+
