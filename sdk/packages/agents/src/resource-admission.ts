@@ -154,10 +154,54 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	}
 
 	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * The GRANT EVALUATOR hook.
+	 *
+	 * It is installed by the TRUSTED task owner (`TaskResourceBudgetAuthority`)
+	 * and is consulted ONLY at the logical-request admission seam, and ONLY
+	 * when the logical allocation is exhausted — that is, exactly when the
+	 * allocation exhaustion would otherwise become an unrecoverable runtime
+	 * stop. It is NEVER consulted for an unrelated dimension (the
+	 * physical-attempt limit, the elapsed-time deadline, the provider-quota
+	 * blocker or the accounting-loss denial), because those are not the
+	 * allocation the delegated tranche governs.
+	 *
+	 * The evaluator returns whether a delegated additive grant was applied.
+	 * A grant that was not applied is not an error: the incumbent refusal
+	 * then stands unchanged.
+	 *
+	 * The evaluator is NEVER reachable from model-authored input: it is
+	 * installed by the host, and the model has no surface on this class.
+	 */
+	private grantEvaluator:
+		| (() => { readonly granted: boolean; readonly reason?: string })
+		| undefined;
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the grant evaluator that the admission seam consults when the
+	 * logical allocation is exhausted. The trusted task owner calls this.
+	 */
+	setGrantEvaluator(
+		evaluator: () => { readonly granted: boolean; readonly reason?: string },
+	): void {
+		this.grantEvaluator = evaluator;
+	}
+
+	/**
 	 * Charge a logical inference operation, or deny it. Synchronous and atomic:
 	 * the check and the increment cannot interleave with another admission on
 	 * the JS event loop, so there is no check-then-await-then-increment race.
 	 * A charged operation remains charged even if it later fails or is cancelled.
+	 *
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): when the
+	 * LOGICAL ALLOCATION is exhausted, the delegated additive-grant evaluator
+	 * is consulted ONCE, BEFORE the refusal is returned. The evaluator is
+	 * consulted only for this dimension: the other refusals below are
+	 * unrelated limits and standing blockers, which a delegated tranche does
+	 * not govern.
 	 */
 	admitLogicalRequest(): AgentResourceAdmissionDecision {
 		if (this.accountingUnavailable) {
@@ -173,6 +217,27 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 			this.maxLogicalRequests !== undefined &&
 			this.logicalRequests >= this.maxLogicalRequests
 		) {
+			// The allocation is exhausted. Before this becomes an
+			// unrecoverable runtime stop, the delegated additive grant is
+			// evaluated. A granted tranche raises the allocation and the
+			// admission proceeds; a refusal leaves the incumbent refusal
+			// standing exactly as before.
+			if (this.grantEvaluator) {
+				const outcome = this.grantEvaluator();
+				if (outcome.granted) {
+					// The grant raised the allocation; the consumed count is
+					// still below the new ceiling, so the check is repeated
+					// on the SAME admission attempt and the operation is
+					// charged exactly once.
+					if (
+						this.maxLogicalRequests !== undefined &&
+						this.logicalRequests < this.maxLogicalRequests
+					) {
+						this.logicalRequests += 1;
+						return { ok: true };
+					}
+				}
+			}
 			return this.deny("LOGICAL_REQUEST_LIMIT_EXHAUSTED");
 		}
 		this.logicalRequests += 1;

@@ -1,13 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
+import type { ResourceAdmissionEnvelope } from "@cline/agents";
 import type * as LlmsProviders from "@cline/llms";
-import { ResourceAdmissionEnvelope } from "@cline/agents";
-import { TaskResourceBudgetAuthority } from "./task-resource-budget-authority";
-import {
-	markTaskAsBudgeted,
-	wasTaskPreviouslyBudgeted,
-} from "./task-resource-budget-authority";
 import {
 	type AgentConfig,
 	type AgentEvent,
@@ -202,6 +197,12 @@ import {
 	readPersistedMessagesFile,
 	replaySubagentHookEvent,
 } from "./runtime-host-support";
+import type { AdditiveGrantEvidenceIdentity } from "./task-resource-additive-grant-authority";
+import {
+	markTaskAsBudgeted,
+	TaskResourceBudgetAuthority,
+	wasTaskPreviouslyBudgeted,
+} from "./task-resource-budget-authority";
 
 const MAX_SCAN_LIMIT = 5000;
 
@@ -748,6 +749,32 @@ export class LocalRuntimeHost implements RuntimeHost {
 			previouslyBudgeted,
 			authorizationMetadataUnavailable,
 		});
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the DELEGATED ADDITIVE GRANT evaluator at the production
+	 * logical-request admission seam for a task.
+	 *
+	 * The evaluator is consulted ONLY when the task's logical allocation is
+	 * exhausted — exactly when the exhaustion would otherwise become an
+	 * unrecoverable runtime stop. It resolves FRESH, QUALIFYING, AUTHORITATIVE
+	 * committed evidence through the host-owned resolver and hands it to the
+	 * trusted task owner, which owns the grant decision.
+	 *
+	 * The resolver is host-owned and reads the COMMITTED TWL state. When the
+	 * host cannot resolve authoritative evidence, the resolver returns
+	 * `undefined` and the grant FAILS CLOSED: the incumbent refusal stands.
+	 */
+	private installAdditiveGrantEvaluator(
+		sessionId: string,
+		resolveEvidence: () => AdditiveGrantEvidenceIdentity | undefined,
+	): void {
+		this.taskResourceBudgets.installAdditiveGrantEvaluator(
+			sessionId,
+			resolveEvidence,
+		);
 	}
 
 	// ── Public API ──────────────────────────────────────────────────────

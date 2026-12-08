@@ -224,6 +224,37 @@ export class TaskResourceBudgetAuthority {
 		return this.grantAuthority.evaluateAndApply(taskId, envelope, evidence);
 	}
 
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
+	 *
+	 * Install the PRODUCTION logical-request admission-seam grant evaluator on
+	 * a task's envelope.
+	 *
+	 * This is what makes the delegated grant reachable at the real admission
+	 * seam: the envelope consults the evaluator ONLY when the logical
+	 * allocation is exhausted — that is, exactly when the exhaustion would
+	 * otherwise become an unrecoverable runtime stop.
+	 *
+	 * The `resolveEvidence` resolver is host-owned and reads the COMMITTED TWL
+	 * state. It is invoked only at the exhausted-allocation moment, so a task
+	 * that is not exhausted never resolves evidence.
+	 */
+	installAdditiveGrantEvaluator(
+		taskId: string,
+		resolveEvidence: () => AdditiveGrantEvidenceIdentity | undefined,
+	): void {
+		const envelope = this.budgets.get(taskId);
+		if (!envelope) {
+			// No live envelope means there is no admission seam to extend.
+			return;
+		}
+		this.grantAuthority.installAdmissionSeamEvaluator(
+			taskId,
+			envelope,
+			resolveEvidence,
+		);
+	}
+
 	/** The delegated additive-grant authority this owner holds (evidence only). */
 	get additiveGrantAuthority(): AdditiveGrantAuthority {
 		return this.grantAuthority;
