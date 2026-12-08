@@ -63,7 +63,7 @@ describe("ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 / pure contract", () => {
 		expect(decideExecutionStagnation(accounting, POLICY).kind).toBe("inject");
 	});
 
-	it("a productive round resets the streak but NOT the instruction allowance", () => {
+	it("a productive round resets the streak AND the episode allowance, but NOT the run-scoped ceiling", () => {
 		let accounting = createExecutionStagnationAccounting();
 		accounting = foldExecutionRound(accounting, INSPECTED);
 		accounting = foldExecutionRound(accounting, INSPECTED);
@@ -82,8 +82,17 @@ describe("ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 / pure contract", () => {
 			successfulEdits: 1,
 		});
 		expect(accounting.unproductiveRounds).toBe(0);
-		// ...but the RUN-SCOPED allowance survives it.
-		expect(accounting.instructionsInjected).toBe(1);
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01: the
+		// instruction allowance is scoped to the RECOVERY EPISODE. A
+		// recovery episode is an UNRESOLVED stagnation condition, and
+		// qualified progress RESOLVES it, so the episode's debt is
+		// discharged and a NEW episode starts from a fresh allowance.
+		expect(accounting.instructionsInjected).toBe(0);
+		// ...but the RUN-SCOPED ceiling survives it, and is NEVER
+		// replenished by progress. That ceiling is the global containment
+		// envelope: the total corrective guidance a single run may ever
+		// receive stays bounded, so progress cannot buy unbounded recovery.
+		expect(accounting.runInstructionsInjected).toBe(1);
 	});
 
 	it("a legitimately WAITING round does not count toward the streak", () => {
