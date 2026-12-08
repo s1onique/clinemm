@@ -6,7 +6,9 @@ Entry HEAD (runtime-discovered): `99dd0a82c8d2123441d4f901f99fd027650a0ab7`
 
 Delivery: the corrected analyzer, the W2 probe and the evidence in this directory are
 committed together; the exact delivered source HEAD is the commit that contains this file
-(`git log -1 --format=%H -- .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-01-CORRECTION-01/TERMINAL-REPORT.md`).
+(`git log -1 --format=%H -- .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-01-CORRECTION-01/TERMINAL-REPORT.md`),
+which is `61dc27a58` for the analyzers/baseline/probe delivery. Repository state at delivery:
+clean working tree.
 
 The original FEM-01 evidence under `.factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-01/` is
 **untouched**. Its baseline is accepted as evidence of **recorded estimated expenditure**,
