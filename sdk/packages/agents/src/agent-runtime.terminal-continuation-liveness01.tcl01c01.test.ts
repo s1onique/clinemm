@@ -496,7 +496,7 @@ describe("TCL01-C01 W1 — model/tool loop continuation vs. coordinator gate", (
 				unproductiveRoundThreshold: 5,
 				maxRecoveryInstructions: 2,
 				enabled: true,
-				terminalAuthority: async () => ({
+				terminalAuthority: () => ({
 					terminate: true as const,
 					reason: "execution_stagnation_no_progress",
 				}),

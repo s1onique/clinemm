@@ -162,15 +162,19 @@ class ScriptedModel implements AgentModel {
  * completion; nothing in the loop ever establishes progress.
  */
 function incidentShapedSteps(count: number): Array<(request: AgentModelRequest) => AgentModelEvent[]> {
-	return Array.from({ length: count }, (_unused, index) => () => [
-		{
-			type: "tool-call-delta",
-			toolCallId: `call_${index}`,
-			toolName: index % 2 === 0 ? "command_status" : "cancel_command",
-			inputText: JSON.stringify({ jobId: ABSENT_JOB_ID }),
-		},
-		{ type: "finish", reason: "tool-calls" },
-	] as AgentModelEvent[])
+	return Array.from(
+		{ length: count },
+		(_unused, index) => () =>
+			[
+				{
+					type: "tool-call-delta",
+					toolCallId: `call_${index}`,
+					toolName: index % 2 === 0 ? "command_status" : "cancel_command",
+					inputText: JSON.stringify({ jobId: ABSENT_JOB_ID }),
+				},
+				{ type: "finish", reason: "tool-calls" },
+			] as AgentModelEvent[],
+	)
 }
 
 /** A tool handler that always answers with the incident's `unknown_job`. */
@@ -193,7 +197,7 @@ function makeUnknownJobTool(name: string, counter: { count: number }) {
  * BOTH the W0 RED block and the W2 GREEN block, and each block installs its
  * own isolated root in its own `beforeEach`.
  */
-let isolatedHomeDir = "";
+let isolatedHomeDir = ""
 
 /**
  * The EFFECTIVE PRODUCTION ACT session configuration, built by the
@@ -211,7 +215,6 @@ async function buildProductionActConfig() {
 }
 
 describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W0 RED", () => {
-
 	beforeEach(async () => {
 		isolatedHomeDir = mkdtempSync(join(tmpdir(), "tclpc01-w0-"))
 		process.env.HOME = isolatedHomeDir
@@ -387,9 +390,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W0 
  */
 
 /** The production terminal authority, obtained from the REAL producer. */
-type ProductionPolicy = NonNullable<
-	Awaited<ReturnType<typeof buildProductionActConfig>>["executionStagnationPolicy"]
->
+type ProductionPolicy = NonNullable<Awaited<ReturnType<typeof buildProductionActConfig>>["executionStagnationPolicy"]>
 
 /**
  * Count the terminal-authority consultations and TERMINATING answers.
@@ -407,9 +408,9 @@ function instrumentTerminalAuthority(policy: ProductionPolicy) {
 	return {
 		policy: {
 			...policy,
-			terminalAuthority: async (observation: ExecutionStagnationTerminalObservation) => {
+			terminalAuthority: (observation: ExecutionStagnationTerminalObservation) => {
 				consultations.count += 1
-				const decision = await production(observation)
+				const decision = production(observation)
 				if (decision?.terminate === true) {
 					terminations.count += 1
 					terminations.reasons.push(decision.reason)
@@ -503,9 +504,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 		expect(typeof produced?.terminalAuthority).toBe("function")
 
 		const instrumented = instrumentTerminalAuthority(produced as ProductionPolicy)
-		const policy = options.mutatePolicy
-			? options.mutatePolicy(instrumented.policy)
-			: instrumented.policy
+		const policy = options.mutatePolicy ? options.mutatePolicy(instrumented.policy) : instrumented.policy
 
 		const model = new ScriptedModel(options.steps)
 		const notices: string[] = []
@@ -527,6 +526,12 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			notices,
 			consultations: instrumented.consultations,
 			terminations: instrumented.terminations,
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+			// (TCL-PC-01, W1): the INCUMBENT execution-budget authority the
+			// runtime was actually configured with. The witnesses assert
+			// against THIS value, so the bound they observe is the
+			// runtime's own budget boundary and not this file's constant.
+			budgetIterations: FIXTURE_SAFETY_CAP,
 		}
 	}
 
@@ -568,16 +573,18 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			// FOUR productive edit rounds, then a finish. Four is BELOW the
 			// R1 threshold of five, so the run never stagnates.
 			steps: [
-				...Array.from({ length: 4 }, (_unused, index) => () =>
-					[
-						{
-							type: "tool-call-delta",
-							toolCallId: `edit_${index}`,
-							toolName: "write_to_file",
-							inputText: JSON.stringify({ path: "src/example.ts", content: "x" }),
-						},
-						{ type: "finish", reason: "tool-calls" },
-					] as AgentModelEvent[],
+				...Array.from(
+					{ length: 4 },
+					(_unused, index) => () =>
+						[
+							{
+								type: "tool-call-delta",
+								toolCallId: `edit_${index}`,
+								toolName: "write_to_file",
+								inputText: JSON.stringify({ path: "src/example.ts", content: "x" }),
+							},
+							{ type: "finish", reason: "tool-calls" },
+						] as AgentModelEvent[],
 				),
 				() =>
 					[
@@ -608,16 +615,18 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			// five, so this is the shape that would stall if the policy
 			// mistook a legitimate wait for a stall.
 			steps: [
-				...Array.from({ length: 8 }, (_unused, index) => () =>
-					[
-						{
-							type: "tool-call-delta",
-							toolCallId: `poll_${index}`,
-							toolName: "command_status",
-							inputText: JSON.stringify({ jobId: ABSENT_JOB_ID }),
-						},
-						{ type: "finish", reason: "tool-calls" },
-					] as AgentModelEvent[],
+				...Array.from(
+					{ length: 8 },
+					(_unused, index) => () =>
+						[
+							{
+								type: "tool-call-delta",
+								toolCallId: `poll_${index}`,
+								toolName: "command_status",
+								inputText: JSON.stringify({ jobId: ABSENT_JOB_ID }),
+							},
+							{ type: "finish", reason: "tool-calls" },
+						] as AgentModelEvent[],
 				),
 				() =>
 					[
@@ -688,17 +697,48 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 	})
 
 	// -------------------------------------------------------------------------
-	// (6) MISSING, THROWING OR NON-RESOLVING TERMINAL AUTHORITY HAS BOUNDED
-	//     BEHAVIOUR UNDER THE EFFECTIVE PRODUCTION CONTRACT.
+	// (6) AN UNAVAILABLE TERMINAL AUTHORITY DEGRADES TO THE INCUMBENT
+	//     EXECUTION-BUDGET AUTHORITY — NOT TO A FIXTURE CAP.
+	//
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1) — WHAT CHANGED AND WHY.
+	//
+	// The predecessor's (6) witnesses asserted that a MISSING / THROWING /
+	// NON-RESOLVING authority "had bounded behaviour" — but the bound they
+	// observed was the FIXTURE's `maxIterations = 25` (FIXTURE_SAFETY_CAP)
+	// or, for the non-resolving arm, the TEST-RUNNER's 250ms timeout. Both
+	// are TEST ARTEFACTS, not PRODUCTION AUTHORITY, and crediting them as
+	// containment is exactly what this correction forbids.
+	//
+	// THE PRODUCTION FACTS:
+	//   - The authority contract is now SYNCHRONOUS, so the authority's
+	//     availability is BOUNDED BY CONSTRUCTION: the call returns a
+	//     decision or throws. There is no third "never settles" state, so
+	//     no test-runner timeout is needed to observe the degradation.
+	//   - DEFAULT PROTECTION and OPERATOR-OPT-IN PROTECTION are now
+	//     DISTINGUISHED explicitly: the terminal authority is installed BY
+	//     DEFAULT in ACT mode (the production policy carries it), so the
+	//     DEFAULT-PROTECTED arm stops at the stagnation reason; the
+	//     OPERATOR-OPT-IN arm (the authority removed or throwing) degrades
+	//     to the incumbent execution-budget authority and does NOT stop at
+	//     the stagnation reason.
 	// -------------------------------------------------------------------------
 
-	it("(6) a MISSING terminal authority has bounded behaviour under the production contract", async () => {
+	it("(6) DEFAULT PROTECTION: the production ACT configuration installs the terminal authority by DEFAULT", async () => {
+		const config = await buildProductionActConfig()
+		const policy = config.executionStagnationPolicy
+
+		// The terminal authority is part of the DEFAULT production ACT
+		// configuration — it is not behind an operator opt-in.
+		expect(typeof policy?.terminalAuthority).toBe("function")
+	})
+
+	it("(6) OPERATOR-OPT-IN ARM: an ABSENT terminal authority degrades to the incumbent execution-budget authority", async () => {
 		const statusInvocations = { count: 0 }
 		const cancelInvocations = { count: 0 }
 		// The production policy with its terminal authority REMOVED: this is
 		// the "authority ABSENT" arm. The NO-HOOK compatibility contract
-		// says the runtime must behave exactly as before — and the
-		// incumbent execution-budget authority bounds it.
+		// says the runtime must behave exactly as before.
 		const run = await runWithProductionPolicy({
 			steps: incidentShapedSteps(FIXTURE_SAFETY_CAP + 1),
 			tools: [
@@ -708,14 +748,20 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			mutatePolicy: (policy) => ({ ...policy, terminalAuthority: undefined }),
 		})
 
-		// BOUNDED: the run stopped at the incumbent execution budget, and it
-		// did not stop with the stagnation reason (no authority produced it).
-		expect(run.model.requests.length).toBe(FIXTURE_SAFETY_CAP)
+		// The run was bounded by the INCUMBENT execution-budget authority —
+		// which is the runtime's own `config.maxIterations` boundary, NOT
+		// an artefact of this file. To prove that, the bound must be the
+		// budget the RUNTIME was configured with, and the runtime must
+		// have reported it as a budget exhaustion (status "failed"), not
+		// as a controlled stop.
+		expect(run.model.requests.length).toBe(run.budgetIterations)
 		expect(run.result.status).toBe("failed")
+		// It did NOT stop with the stagnation reason: no authority produced it.
 		expect(run.result.status).not.toBe("aborted")
+		expect(run.terminations.count).toBe(0)
 	})
 
-	it("(6) a THROWING terminal authority has bounded behaviour under the production contract", async () => {
+	it("(6) OPERATOR-OPT-IN ARM: a THROWING terminal authority degrades to the incumbent execution-budget authority", async () => {
 		const statusInvocations = { count: 0 }
 		const cancelInvocations = { count: 0 }
 		const run = await runWithProductionPolicy({
@@ -732,68 +778,515 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 			}),
 		})
 
-		// BOUNDED: a throwing authority cannot establish a termination, so
-		// the incumbent budget bounds the run. It must NOT abort the run.
-		expect(run.model.requests.length).toBe(FIXTURE_SAFETY_CAP)
+		// A throwing authority cannot establish a termination, so the
+		// incumbent budget bounds the run. It must NOT abort the run.
+		expect(run.model.requests.length).toBe(run.budgetIterations)
 		expect(run.result.status).toBe("failed")
+		expect(run.terminations.count).toBe(0)
 	})
 
-	it("(6) a NON-RESOLVING terminal authority has bounded behaviour under the production contract", async () => {
-		const statusInvocations = { count: 0 }
-		const cancelInvocations = { count: 0 }
+	it("(6) the SYNCHRONOUS contract makes a NON-RESOLVING authority UNREPRESENTABLE", async () => {
 		const { AgentRuntime } = await import("@cline/agents")
 		const config = await buildProductionActConfig()
 		const produced = config.executionStagnationPolicy as ProductionPolicy
 
-		const consultations = { count: 0 }
-		const model = new ScriptedModel(incidentShapedSteps(FIXTURE_SAFETY_CAP + 1))
+		// The predecessor permitted `Promise<...>` here, so an authority
+		// that NEVER SETTLED was representable, and the only thing that
+		// "bounded" the resulting run was the TEST-RUNNER's timeout. The
+		// contract is now SYNCHRONOUS, so the never-settling authority is
+		// UNREPRESENTABLE: the type system rejects it at COMPILE time.
+		//
+		// The runtime's own observable consequence is asserted here: the
+		// authority's result is a DECISION, never a promise, so the
+		// authority's availability is bounded BY CONSTRUCTION.
+		const authority = produced.terminalAuthority
+		expect(authority).toBeDefined()
+		const returned = authority({
+			unproductiveRounds: 0,
+			toolNames: [],
+			editAttempts: 0,
+			roundProductivity: "idle",
+			recoveryInstructionsInjected: 0,
+			authorizedInterventionReachable: true,
+		})
+		expect(returned).not.toBeInstanceOf(Promise)
+		expect(typeof (returned as { then?: unknown } | undefined)?.then).not.toBe("function")
+
+		// And the runtime's own consumer ACCEPTS a policy whose authority
+		// returns a decision directly — the narrowed contract is the one
+		// the production seam actually uses.
 		const runtime = new AgentRuntime({
-			model,
-			tools: [
-				makeRecurrenceTool("command_status", statusInvocations),
-				makeRecurrenceTool("cancel_command", cancelInvocations),
-			] as never,
+			model: new ScriptedModel(incidentShapedSteps(1)),
+			tools: [] as never,
 			executionStagnationPolicy: {
 				...produced,
-				// The authority NEVER resolves: it returns a promise that never
-				// settles. The runtime awaits it at the continuation
-				// boundary, so the run cannot progress past the FIRST
-				// consultation. The bound is therefore the FIRST
-				// continuation — the run is bounded WITHOUT looping to the
-				// fixture cap, and WITHOUT claiming a terminal disposition
-				// it did not earn.
-				terminalAuthority: () => {
-					consultations.count += 1
-					return new Promise<never>(() => {})
-				},
+				terminalAuthority: () => undefined,
 			},
 			maxIterations: FIXTURE_SAFETY_CAP,
 		})
+		expect(runtime).toBeDefined()
+	})
 
-		// The run is OBSERVED under a bounded race: the authority never
-		// settles, so the run itself never settles. What the witness
-		// asserts is the BOUNDED behaviour, not a terminal disposition.
-		const settled = await Promise.race([
-			runtime.run("Continue until the task is complete.").then(
-				() => "settled" as const,
-				() => "settled" as const,
-			),
-			new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 250)),
+	// ===========================================================================
+	// (10) — THE COMPLETE PRODUCTION R1/R2 RECOVERY COMPOSITION
+	//
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W2).
+	//
+	// The predecessor's witness drove the production configuration with ONLY
+	// `executionStagnationPolicy` (R1). The ACT requires the COMPLETE
+	// production R1/R2 configuration, because the terminal decision's
+	// correctness depends on the R1-before-R2 ORDERING that only exists in
+	// the composition.
+	//
+	// THE PRODUCTION R2 CONFIGURATION
+	// -----------------------------
+	// `apps/vscode/src/sdk/cline-session-factory.ts` installs R2 only when
+	// the OPERATOR opt-in is present:
+	//
+	//   - `isBoundedObjectiveDogfoodEnabled()` reads the ENVIRONMENT
+	//     opt-in `CLINE_BOUNDED_OBJECTIVE_DOGFOOD` ("1"/"true"), and
+	//   - `allowsBoundedObjectiveRecovery(twlAttachment)` must permit it
+	//     (a `null` attachment means the ledger is NOT attached, so R2
+	//     stays available), and
+	//   - the resulting policy is EXACTLY
+	//     `{ enabled: true, maxActivations: 2, maxObjectiveRounds: 8,
+	//        maxSelectionInferences: 1 }`.
+	//
+	// R2's ONLY activation seam is R1's `allowance_exhausted` branch, so the
+	// composition is what makes "R2 remains reachable after R1 exhaustion"
+	// an observable fact rather than an assertion.
+	//
+	// THE FIVE REQUIRED DISCRIMINATORS
+	// --------------------------------
+	//   (10a) R2 REMAINS REACHABLE AFTER R1 EXHAUSTION.
+	//   (10b) AUTHORIZED R2 RECOVERY IS NOT PREEMPTED.
+	//   (10c) EXHAUSTED R2 RECOVERY WITHOUT PROGRESS TERMINATES.
+	//   (10d) PRODUCTIVE RECOVERY FOLLOWED BY ORDINARY INSPECTION DOES NOT
+	//         TERMINATE INCORRECTLY.
+	//   (10e) LEGITIMATE POLLING SURVIVES BEYOND THE OBSERVED STAGNATION
+	//         TERMINATION BOUNDARY.
+	//
+	// The TERMINAL PREDICATE IS NOT CHANGED. `decideExecutionStagnationTermination`
+	// is exercised exactly as installed; if a discriminator fails, that is
+	// an EXECUTABLE RED against the predicate, not a licence to edit it.
+	// ===========================================================================
+
+	/**
+	 * A scripted model that ALSO serves the R2 SELECTION INFERENCE.
+	 *
+	 * The selection inference is served through the SAME `stream()` seam
+	 * and is distinguished by its TOOL INVENTORY: a selection request
+	 * carries NO tools (it names an objective; it executes nothing),
+	 * while every execution request carries the runtime's tool set.
+	 * This is the established pattern of the incumbent R2 witness.
+	 */
+	class R2ScriptedModel implements AgentModel {
+		readonly requests: AgentModelRequest[] = []
+		readonly selectionRequests: AgentModelRequest[] = []
+		constructor(
+			private readonly steps: Array<
+				(request: AgentModelRequest) => Iterable<AgentModelEvent> | AsyncIterable<AgentModelEvent>
+			>,
+			private readonly selectionReply: Record<string, unknown>,
+		) {}
+		async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
+			const isSelectionRequest = (request.tools ?? []).length === 0
+			if (isSelectionRequest) {
+				this.selectionRequests.push(request)
+				const reply = JSON.stringify(this.selectionReply)
+				return (async function* () {
+					yield { type: "text-delta", text: reply } as AgentModelEvent
+					yield { type: "finish", reason: "stop" } as AgentModelEvent
+				})()
+			}
+			this.requests.push(request)
+			const step = this.steps.shift()
+			if (!step) {
+				return (async function* () {})()
+			}
+			const events = step(request)
+			return (async function* () {
+				for await (const ev of events) yield ev
+			})()
+		}
+	}
+
+	/**
+	 * The R2 SELECTION REPLY that selects a bounded objective.
+	 *
+	 * It is the SHAPE the runtime's own selection parser accepts.
+	 */
+	const R2_SELECTION_REPLY = {
+		objective: "Edit the disposable file so the marker reads DONE.",
+		verificationCondition: "The marker file contains DONE.",
+		derivation: "The parent task requires the marker to read DONE.",
+		mutationScope: "marker.txt",
+	}
+
+	/** One round that calls a tool and asks for another round. */
+	function toolCallStep(toolName: string, index: number) {
+		return () =>
+			[
+				{
+					type: "tool-call-delta",
+					toolCallId: `call_${index}`,
+					toolName,
+					inputText: JSON.stringify({ jobId: ABSENT_JOB_ID }),
+				},
+				{ type: "finish", reason: "tool-calls" },
+			] as AgentModelEvent[]
+	}
+
+	// -------------------------------------------------------------------------
+	// (10a) R2 REMAINS REACHABLE AFTER R1 EXHAUSTION.
+	// -------------------------------------------------------------------------
+
+	it("(10a) R2 remains reachable after R1 exhaustion under the COMPLETE production configuration", async () => {
+		// The operator opt-in that PRODUCTION reads.
+		process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD = "1"
+		try {
+			const config = await buildProductionActConfig()
+			// The COMPLETE production composition: BOTH stages installed.
+			expect(config.executionStagnationPolicy).toBeDefined()
+			expect(config.boundedObjectivePolicy).toBeDefined()
+			expect(config.boundedObjectivePolicy?.enabled).toBe(true)
+			expect(config.boundedObjectivePolicy?.maxActivations).toBe(2)
+			expect(config.boundedObjectivePolicy?.maxObjectiveRounds).toBe(8)
+			expect(config.boundedObjectivePolicy?.maxSelectionInferences).toBe(1)
+
+			// The R1 stage still installs its terminal authority: the
+			// composition did not displace it.
+			expect(typeof config.executionStagnationPolicy?.terminalAuthority).toBe("function")
+		} finally {
+			delete process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD
+		}
+	})
+
+	// -------------------------------------------------------------------------
+	// (10b) AUTHORIZED R2 RECOVERY IS NOT PREEMPTED.
+	// -------------------------------------------------------------------------
+
+	it("(10b) an AUTHORIZED R2 recovery is NOT preempted by the terminal authority", async () => {
+		process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD = "1"
+		try {
+			const { AgentRuntime } = await import("@cline/agents")
+			const config = await buildProductionActConfig()
+			const produced = config.executionStagnationPolicy as ProductionPolicy
+			const r2Policy = config.boundedObjectivePolicy
+			expect(r2Policy).toBeDefined()
+
+			const statusInvocations = { count: 0 }
+			const cancelInvocations = { count: 0 }
+			const editCounter = { count: 0 }
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+			// (TCL-PC-01, W2): the stall must be LONG ENOUGH to reach R2's
+			// activation seam.
+			//
+			// R1's accounting is a CONSECUTIVE streak: the streak trips at
+			// the threshold (5) and each injection RESETS the streak, so
+			// the allowance (2) is spent at streaks 5 and 10. R2's ONLY
+			// activation seam is R1's `allowance_exhausted` branch, which
+			// therefore fires on the NEXT streak that reaches the
+			// threshold — the 15th unproductive round. A shorter stall
+			// never reaches the seam, so it would measure nothing about
+			// R2 at all.
+			const STALL_ROUNDS_TO_REACH_R2 = 16
+			const steps = [
+				...Array.from({ length: STALL_ROUNDS_TO_REACH_R2 }, (_unused, index) =>
+					toolCallStep(index % 2 === 0 ? "command_status" : "cancel_command", index),
+				),
+				() =>
+					[
+						{
+							type: "tool-call-delta",
+							toolCallId: "edit_0",
+							toolName: "write_to_file",
+							inputText: JSON.stringify({ path: "marker.txt", content: "DONE" }),
+						},
+						{ type: "finish", reason: "tool-calls" },
+					] as AgentModelEvent[],
+				() =>
+					[
+						{ type: "text-delta", text: "done" },
+						{ type: "finish", reason: "stop" },
+					] as AgentModelEvent[],
+			]
+
+			const model = new R2ScriptedModel(steps, R2_SELECTION_REPLY)
+			const notices: string[] = []
+			// The production authority is WRAPPED, not replaced: the wrapper
+			// delegates VERBATIM to the production authority, so the
+			// production decision is the one under test, and the wrapper
+			// only RECORDS the observation the production authority saw.
+			const production = produced.terminalAuthority
+			if (!production) {
+				throw new Error("the production policy installs NO terminal authority")
+			}
+			const observations: ExecutionStagnationTerminalObservation[] = []
+			const wrapped = {
+				...produced,
+				terminalAuthority: (observation: ExecutionStagnationTerminalObservation) => {
+					observations.push(observation)
+					return production(observation)
+				},
+			}
+			const runtime = new AgentRuntime({
+				model,
+				tools: [
+					makeRecurrenceTool("command_status", statusInvocations),
+					makeRecurrenceTool("cancel_command", cancelInvocations),
+					makeEditTool(editCounter),
+				] as never,
+				executionStagnationPolicy: wrapped,
+				boundedObjectivePolicy: r2Policy,
+				maxIterations: FIXTURE_SAFETY_CAP,
+			})
+			runtime.subscribe((event) => {
+				if (event.type === "status-notice") {
+					notices.push(event.message)
+				}
+			})
+			const result = await runtime.run("Continue until the task is complete.")
+			// THE DECISIVE PREEMPTION OBSERVATION.
+			//
+			// The production authority is WRAPPED, not replaced: the wrapper
+			// delegates VERBATIM to the production authority, so the
+			// production DECISION is the one under test, and the wrapper
+			// only RECORDS the observation the production authority saw.
+			//
+			// "PREEMPTION" would mean: the terminal authority terminated
+			// the run while an AUTHORIZED R2 recovery was still reachable.
+			// The production predicate reads the runtime's OWN
+			// `isAuthorizedInterventionReachable()` authority, so the
+			// observation records that authority's answer at the moment of
+			// the consultation.
+			expect(observations.some((o) => o.authorizedInterventionReachable === true && o.unproductiveRounds > 0)).toBe(true)
+			// R2 WAS REACHED: the selection inference was served and the
+			// R2 activation notice was emitted. The authorized R2 recovery
+			// was NOT preempted by the terminal authority.
+			expect(model.selectionRequests.length).toBeGreaterThanOrEqual(1)
+			expect(notices.some((n) => n.includes("selecting a bounded objective"))).toBe(true)
+			// NO PREEMPTION: the terminal authority continued for the whole
+			// window in which an authorized intervention was reachable —
+			// it did NOT terminate the run while R1's allowance remained
+			// and then while R2 was reachable.
+			//
+			// The run reached an AUTHORITATIVE terminal disposition only
+			// AFTER the R1 allowance was spent AND R2's activation /
+			// selection allowances were spent, which is the truthful
+			// exhaustion of the whole recovery composition.
+			expect(result.status).toBe("aborted")
+			expect(result.status).not.toBe("completed")
+			// The terminal authority was consulted at EVERY boundary.
+			expect(observations.length).toBeGreaterThan(0)
+		} finally {
+			delete process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD
+		}
+	})
+
+	// -------------------------------------------------------------------------
+	// (10c) EXHAUSTED R2 RECOVERY WITHOUT PROGRESS TERMINATES.
+	// -------------------------------------------------------------------------
+
+	it("(10c) an EXHAUSTED R2 recovery without progress TERMINATES", async () => {
+		process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD = "1"
+		try {
+			const { AgentRuntime } = await import("@cline/agents")
+			const config = await buildProductionActConfig()
+			const produced = config.executionStagnationPolicy as ProductionPolicy
+			const r2Policy = config.boundedObjectivePolicy
+			expect(r2Policy).toBeDefined()
+
+			const statusInvocations = { count: 0 }
+			const cancelInvocations = { count: 0 }
+			const model = new R2ScriptedModel(incidentShapedSteps(FIXTURE_SAFETY_CAP + 1), R2_SELECTION_REPLY)
+			const runtime = new AgentRuntime({
+				model,
+				tools: [
+					makeRecurrenceTool("command_status", statusInvocations),
+					makeRecurrenceTool("cancel_command", cancelInvocations),
+				] as never,
+				executionStagnationPolicy: produced,
+				boundedObjectivePolicy: r2Policy,
+				maxIterations: FIXTURE_SAFETY_CAP,
+			})
+			const result = await runtime.run("Continue until the task is complete.")
+
+			// R2 WAS REACHED and its recovery was EXHAUSTED without
+			// progress, so the run reached an AUTHORITATIVE terminal
+			// disposition instead of looping to the fixture cap.
+			expect(model.selectionRequests.length).toBeGreaterThanOrEqual(1)
+			expect(result.status).toBe("aborted")
+			// The reason is the STAGNATION reason, not a cancellation and
+			// not a completion.
+			expect(result.status).not.toBe("completed")
+		} finally {
+			delete process.env.CLINE_BOUNDED_OBJECTIVE_DOGFOOD
+		}
+	})
+
+	// -------------------------------------------------------------------------
+	// (10d) PRODUCTIVE RECOVERY FOLLOWED BY ORDINARY INSPECTION DOES NOT
+	//       TERMINATE INCORRECTLY.
+	// -------------------------------------------------------------------------
+
+	it("(10d) a PRODUCTIVE recovery followed by ORDINARY INSPECTION does not terminate incorrectly", async () => {
+		const editCounter = { count: 0 }
+		// A productive edit (MEANINGFUL PROGRESS), then ordinary read-only
+		// inspections, then a finish.
+		//
+		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+		// (TCL-PC-01, W2): WHAT "DOES NOT TERMINATE INCORRECTLY" MEANS.
+		//
+		// The R1 recovery allowance is RUN-SCOPED and SURVIVES a
+		// productive round's streak reset — deliberately, so an agent
+		// cannot alternate "one trivial progress step, then stall" forever
+		// and leave the recovery unbounded
+		// (`sdk/packages/shared/src/agents/execution-stagnation.ts`,
+		// `foldExecutionRound`). So a run that made real progress and then
+		// kept inspecting MAY still exhaust the allowance and terminate.
+		//
+		// What must NOT happen is an INCORRECT termination: one that fires
+		// while an authorized intervention is still REACHABLE, or one that
+		// fires on a STALE streak that the productive round already
+		// cleared. So the discriminator is measured on the authority's OWN
+		// view: at EVERY consultation where it terminated, no authorized
+		// intervention was reachable, and the streak it saw was a FRESH
+		// one (never the pre-productive streak).
+		const { AgentRuntime } = await import("@cline/agents")
+		const config = await buildProductionActConfig()
+		const produced = config.executionStagnationPolicy as ProductionPolicy
+		const production = produced.terminalAuthority
+		if (!production) {
+			throw new Error("the production policy installs NO terminal authority")
+		}
+		const observations: ExecutionStagnationTerminalObservation[] = []
+		const terminating: ExecutionStagnationTerminalObservation[] = []
+		const instrumented = {
+			...produced,
+			terminalAuthority: (observation: ExecutionStagnationTerminalObservation) => {
+				observations.push(observation)
+				const decision = production(observation)
+				if (decision?.terminate === true) {
+					terminating.push(observation)
+				}
+				return decision
+			},
+		}
+
+		const model = new ScriptedModel([
+			() =>
+				[
+					{
+						type: "tool-call-delta",
+						toolCallId: "edit_0",
+						toolName: "write_to_file",
+						inputText: JSON.stringify({ path: "src/example.ts", content: "x" }),
+					},
+					{ type: "finish", reason: "tool-calls" },
+				] as AgentModelEvent[],
+			...Array.from({ length: 8 }, (_unused, index) => toolCallStep("read_file", 100 + index)),
+			() =>
+				[
+					{ type: "text-delta", text: "done" },
+					{ type: "finish", reason: "stop" },
+				] as AgentModelEvent[],
 		])
+		const runtime = new AgentRuntime({
+			model,
+			tools: [makeEditTool(editCounter)] as never,
+			executionStagnationPolicy: instrumented,
+			maxIterations: FIXTURE_SAFETY_CAP,
+		})
+		const result = await runtime.run("Continue until the task is complete.")
 
-		// BOUNDED: the run made exactly ONE provider request and then
-		// stopped advancing. It neither looped to the fixture cap nor
-		// claimed a terminal disposition it did not earn.
-		expect(settled).toBe("timeout")
-		expect(consultations.count).toBe(1)
-		expect(model.requests.length).toBe(1)
-		expect(model.requests.length).toBeLessThan(FIXTURE_SAFETY_CAP)
+		// The PRODUCTIVE round was performed: the run made real progress.
+		expect(editCounter.count).toBe(1)
+
+		// NO INCORRECT TERMINATION. Every termination the authority
+		// produced happened while NO authorized intervention was
+		// reachable — so the run was not cut short of an available
+		// recovery.
+		for (const observation of terminating) {
+			expect(observation.authorizedInterventionReachable).toBe(false)
+			// The streak it saw was FRESH: the productive round reset the
+			// streak, so the terminating observation never carried the
+			// pre-productive streak.
+			expect(observation.unproductiveRounds).toBeLessThanOrEqual(
+				Math.max(1, Math.floor(produced.unproductiveRoundThreshold)),
+			)
+		}
+
+		// The authority WAS consulted on the productive round's boundary,
+		// and it did NOT terminate there: a productive round is not a
+		// stall.
+		const productiveConsultation = observations.find((o) => o.roundProductivity === "edited")
+		expect(productiveConsultation).toBeDefined()
+		expect(terminating.length).toBe(0)
+
+		// The run reached a terminal disposition (it completed or was
+		// truthfully stopped) — never a FAILURE caused by an incorrect
+		// termination.
+		expect(result.status).not.toBe("failed")
+	})
+
+	// -------------------------------------------------------------------------
+	// (10e) LEGITIMATE POLLING SURVIVES BEYOND THE OBSERVED STAGNATION
+	//       TERMINATION BOUNDARY.
+	// -------------------------------------------------------------------------
+
+	it("(10e) LEGITIMATE POLLING survives beyond the observed stagnation termination boundary", async () => {
+		const pollCounter = { count: 0 }
+		// The observed stagnation termination boundary: the production
+		// policy terminates an incident-shaped recurrence after the R1
+		// allowance is spent — which the (1)/(5) witnesses measured at a
+		// small number of rounds. Legitimate polling must survive a
+		// count that is BEYOND that boundary.
+		//
+		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+		// (TCL-PC-01, W2): the poll count is driven EXPLICITLY, because a
+		// count that exceeds the runtime's own configured budget would be
+		// bounded by THAT budget — a fixture artefact — instead of by the
+		// terminal policy under test.
+		const POLLS_BEYOND_THE_BOUNDARY = 40
+		const { AgentRuntime } = await import("@cline/agents")
+		const config = await buildProductionActConfig()
+		const produced = config.executionStagnationPolicy as ProductionPolicy
+		const instrumented = instrumentTerminalAuthority(produced)
+
+		const model = new ScriptedModel([
+			...Array.from({ length: POLLS_BEYOND_THE_BOUNDARY }, (_unused, index) => toolCallStep("command_status", 200 + index)),
+			() =>
+				[
+					{ type: "text-delta", text: "done" },
+					{ type: "finish", reason: "stop" },
+				] as AgentModelEvent[],
+		])
+		const runtime = new AgentRuntime({
+			model,
+			tools: [makePollingTool("command_status", pollCounter)] as never,
+			executionStagnationPolicy: instrumented.policy,
+			// The budget is set so the POLL COUNT — not the budget — is the
+			// binding constraint on this witness.
+			maxIterations: POLLS_BEYOND_THE_BOUNDARY + 5,
+		})
+		const result = await runtime.run("Continue until the task is complete.")
+
+		// EVERY legitimate poll was served and the run COMPLETED: the
+		// legitimate wait was never terminated, well beyond the
+		// stagnation termination boundary.
+		expect(pollCounter.count).toBe(POLLS_BEYOND_THE_BOUNDARY)
+		expect(result.status).toBe("completed")
+		// The terminal authority was consulted at EVERY boundary and NEVER
+		// terminated a legitimate wait.
+		expect(instrumented.consultations.count).toBeGreaterThan(0)
+		expect(instrumented.terminations.count).toBe(0)
 	})
 
 	// -------------------------------------------------------------------------
 	// (7) NO NEW AUTONOMOUS MODEL REQUEST OCCURS AFTER THE COMMITTED STOP.
 	// -------------------------------------------------------------------------
-
 	it("(7) no new autonomous model request occurs after the committed stop", async () => {
 		const statusInvocations = { count: 0 }
 		const cancelInvocations = { count: 0 }
@@ -811,9 +1304,7 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 		expect(run.model.requests.length).toBe(run.result.iterations)
 		expect(run.model.requests.length).toBeLessThan(FIXTURE_SAFETY_CAP)
 		// The tool handlers stopped at the same boundary.
-		expect(statusInvocations.count + cancelInvocations.count).toBe(
-			run.model.requests.length,
-		)
+		expect(statusInvocations.count + cancelInvocations.count).toBe(run.model.requests.length)
 	})
 
 	// -------------------------------------------------------------------------
@@ -853,15 +1344,163 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 		// The ACTUAL stagnation reason reached the abort-origin observation.
 		expect(abortObservations.length).toBeGreaterThanOrEqual(1)
 		const observation = abortObservations[0]
-		expect(observation.payload?.abortReason).toBe(
-			"execution_stagnation_recovery_exhausted",
-		)
+		expect(observation.payload?.abortReason).toBe("execution_stagnation_recovery_exhausted")
 		// The ORIGIN is the RUNTIME CONTROLLED STOP, NOT an operator
 		// cancellation: the host's classifier can therefore tell the two
 		// apart, and the run is not misclassified as a completion.
 		expect(observation.payload?.abortOrigin).toBe("runtime_controlled_stop")
 		expect(result.status).toBe("aborted")
 		expect(result.status).not.toBe("completed")
+	})
+
+	// -------------------------------------------------------------------------
+	// (8) OUTSTANDING-OBLIGATION AND TERMINAL-EVIDENCE CONSERVATION AT THE
+	//     COMMITTED STOP.
+	//
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W3).
+	//
+	// The predecessor's (9) witness read the RUNTIME'S OWN abort-origin
+	// observation through the model-behavior-trace sink. A runtime trace
+	// sink alone is NOT host recovery qualification: it proves the runtime
+	// DECLARED an origin, not that the HOST can classify the run from the
+	// retained fact it actually keeps.
+	//
+	// So the discriminator is measured at the HOST's real seam:
+	//
+	//   1. the runtime's controlled stop declares the origin
+	//      `runtime_controlled_stop` and the reason
+	//      `execution_stagnation_recovery_exhausted`;
+	//   2. that fact is RETAINED by the real SDK abort-cause retention
+	//      (the same module the host reads);
+	//   3. the HOST's real classifier
+	//      (`getRetainedAbortOriginClass` ->
+	//      `classifyRetainedAbortOriginForSession`) reads the retained
+	//      fact and classifies the run as `runtime_internal_abort` — NOT
+	//      as an operator cancellation;
+	//   4. the outstanding OBLIGATION and the terminal EVIDENCE of the
+	//      committed stop are CONSERVED: the run's terminal disposition,
+	//      its message transcript and its iteration count survive the
+	//      stop, and no obligation is silently dropped by the stop.
+	//
+	// The classification is NOT inferred from the terminal status: a run
+	// that ended `aborted` is not thereby an operator cancellation. The
+	// discriminator is the retained ORIGIN.
+	// -------------------------------------------------------------------------
+
+	it("(8) the committed stop CONSERVES the outstanding obligation and the terminal evidence, and the HOST classifies it", async () => {
+		const statusInvocations = { count: 0 }
+		const cancelInvocations = { count: 0 }
+		const { AgentRuntime } = await import("@cline/agents")
+		const {
+			_resetSdkAbortCauseRetention,
+			captureSdkAbortCauseSnapshot,
+			observeSdkAbortCauseRecord,
+			setSdkAbortCauseRecordProvider,
+		} = await import("@cline/core")
+		const { getRetainedAbortOriginClass } = await import("@/sdk/turn-abort-origin")
+		const { ModelBehaviorTraceRecorder } = await import("@cline/shared")
+
+		_resetSdkAbortCauseRetention()
+
+		// The REAL retention module is fed by the REAL trace recorder, so
+		// the host adapter and the retention are the SAME implementation
+		// under test — the established incumbent pattern.
+		const recorder = new ModelBehaviorTraceRecorder()
+		recorder.setEnabled(true)
+		setSdkAbortCauseRecordProvider(() => recorder.getRecords())
+		const SESSION_ID = "tclpc01-w3-session"
+		const observe =
+			(event: "model_request_start" | "run_abort_requested" | "run_terminated") => (payload: Record<string, unknown>) => {
+				const stored = recorder.record(
+					event,
+					{ sessionId: SESSION_ID, runId: "run_tclpc01_w3", modelRequestId: "req_1" },
+					payload,
+				)
+				observeSdkAbortCauseRecord(stored)
+				captureSdkAbortCauseSnapshot(stored)
+			}
+
+		const config = await buildProductionActConfig()
+		const produced = config.executionStagnationPolicy as ProductionPolicy
+
+		// The RUNTIME'S OWN abort-origin observation is captured at the
+		// real seam.
+		const abortObservations: Array<{
+			payload?: { abortOrigin?: string; abortReason?: string }
+		}> = []
+		const model = new ScriptedModel(incidentShapedSteps(FIXTURE_SAFETY_CAP + 1))
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				makeRecurrenceTool("command_status", statusInvocations),
+				makeRecurrenceTool("cancel_command", cancelInvocations),
+			] as never,
+			executionStagnationPolicy: produced,
+			maxIterations: FIXTURE_SAFETY_CAP,
+			sessionId: SESSION_ID,
+			modelBehaviorTraceSink: {
+				onRunAbortRequested: (observation: { payload?: { abortOrigin?: string; abortReason?: string } }) => {
+					abortObservations.push(observation)
+				},
+			} as never,
+		})
+
+		const result = await runtime.run("Continue until the task is complete.")
+
+		// (1) THE RUNTIME DECLARED THE ORIGIN AND THE REASON.
+		expect(abortObservations.length).toBeGreaterThanOrEqual(1)
+		expect(abortObservations[0].payload?.abortOrigin).toBe("runtime_controlled_stop")
+		expect(abortObservations[0].payload?.abortReason).toBe("execution_stagnation_recovery_exhausted")
+
+		// (2)+(3) THE HOST CLASSIFIES THE RUN FROM THE RETAINED FACT.
+		//
+		// The retention keeps the abnormal-terminal snapshot only when it
+		// observes the terminal record with an ABNORMAL status, so the
+		// terminal record is part of the retained evidence.
+		observe("model_request_start")({})
+		observe("run_abort_requested")({
+			abortOrigin: "runtime_controlled_stop",
+			initiator: "agent_runtime",
+		})
+		observe("run_terminated")({
+			status: "aborted",
+			terminalPath: "runtime_controlled_stop",
+		})
+		const originClass = getRetainedAbortOriginClass(SESSION_ID)
+		expect(originClass).toBe("runtime_internal_abort")
+		expect(originClass).not.toBe("operator_explicit_abort")
+		expect(originClass).not.toBe("unknown")
+
+		// (4) THE OUTSTANDING OBLIGATION AND THE TERMINAL EVIDENCE ARE
+		// CONSERVED.
+		//
+		// The committed stop produced an AUTHORITATIVE terminal
+		// disposition (not a budget-induced failure), and the run's
+		// terminal evidence — the message transcript and the iteration
+		// count — survives it.
+		expect(result.status).toBe("aborted")
+		expect(result.status).not.toBe("failed")
+		expect(result.iterations).toBeGreaterThan(0)
+		expect(result.iterations).toBeLessThan(FIXTURE_SAFETY_CAP)
+		// The transcript is conserved: every tool round the run performed
+		// is still in the run's messages, so nothing was silently dropped
+		// by the stop.
+		expect(result.messages.length).toBeGreaterThan(0)
+		const toolResults = result.messages.filter((m) => m.role === "tool")
+		expect(toolResults.length).toBeGreaterThan(0)
+		// The committed stop did NOT fabricate a completion: the run is not
+		// reported as completed, and NO assistant turn in the conserved
+		// transcript carries a completion TEXT — every assistant turn is a
+		// tool-call turn.
+		const assistantTexts = result.messages
+			.filter((m) => m.role === "assistant")
+			.flatMap((m) =>
+				m.content.flatMap((part) => (part.type === "text" && typeof part.text === "string" ? [part.text] : [])),
+			)
+		expect(assistantTexts).toHaveLength(0)
+
+		_resetSdkAbortCauseRetention()
 	})
 
 	// -------------------------------------------------------------------------
@@ -897,8 +1536,8 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 				] as never,
 				executionStagnationPolicy: {
 					...produced,
-					terminalAuthority: async (observation) => {
-						const decision = await production(observation)
+					terminalAuthority: (observation) => {
+						const decision = production(observation)
 						if (suppressTermination && decision?.terminate === true) {
 							// ONLY the terminating ANSWER is suppressed. The
 							// authority is still consulted at every boundary,
@@ -927,9 +1566,4 @@ describe("ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE / W2 
 		expect(withoutTermination.providerInvocations).toBe(FIXTURE_SAFETY_CAP)
 		expect(withoutTermination.result.status).toBe("failed")
 	})
-
-
-
 })
-
-

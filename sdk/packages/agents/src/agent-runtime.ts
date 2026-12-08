@@ -2809,9 +2809,23 @@ export class AgentRuntime {
 		}
 		let termination: { readonly terminate: true; readonly reason: string } | undefined;
 		try {
-			const decision = await authority(
-				this.buildTerminalAuthorityObservation(),
-			);
+			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+			// (TCL-PC-01, W1): the authority contract is SYNCHRONOUS.
+			//
+			// The predecessor permitted an asynchronous authority, which
+			// made the authority's own availability UNBOUNDED: an
+			// authority that never settled left this boundary awaiting
+			// forever, and the only thing that "bounded" the resulting
+			// run was the fixture's cap or the test-runner's timeout.
+			// Neither is production authority.
+			//
+			// There is NO legitimate asynchronous consumer: this is the
+			// ONLY consumer of the hook, and the production policy that
+			// installs it is a PURE, SYNCHRONOUS decision over
+			// runtime-owned facts. The call is therefore SYNCHRONOUS and
+			// its availability is BOUNDED BY CONSTRUCTION: it either
+			// returns a decision or throws, and both are handled here.
+			const decision = authority(this.buildTerminalAuthorityObservation());
 			if (
 				typeof decision === "object" &&
 				decision !== null &&

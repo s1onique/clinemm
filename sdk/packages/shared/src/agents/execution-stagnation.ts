@@ -230,13 +230,34 @@ export interface ExecutionStagnationPolicy {
 	 *     treated as "no opinion": the loop continues under the existing
 	 *     execution-budget authority.
 	 *   - When it is ABSENT, the runtime behaves EXACTLY as before.
+	 *
+	 * ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	 * (TCL-PC-01, W1) — THE CONTRACT IS SYNCHRONOUS.
+	 * ----------------------------------------------
+	 * The predecessor (TCL-01-C01) permitted an ASYNCHRONOUS authority
+	 * (`Promise<...>`). That permitted shape made the authority's own
+	 * availability UNBOUNDED: an authority that never settled left the
+	 * runtime awaiting forever, and the only thing that "bounded" the
+	 * resulting run was the FIXTURE's cap or the TEST-RUNNER's timeout.
+	 * Neither is production authority.
+	 *
+	 * There is NO legitimate asynchronous consumer: the ONLY consumer of
+	 * this hook is the runtime's own tool-result continuation boundary,
+	 * and the production policy that installs it is a PURE, SYNCHRONOUS
+	 * decision over runtime-owned facts. So the contract is narrowed to
+	 * the SYNCHRONOUS pure decision it actually is.
+	 *
+	 * With a synchronous contract the authority's availability is
+	 * BOUNDED BY CONSTRUCTION: the call either returns a decision or
+	 * throws, and both cases are handled at the call site. A missing,
+	 * throwing or otherwise unavailable authority therefore degrades to
+	 * "no terminal authority is established" and the run continues under
+	 * the INCUMBENT execution-budget authority — which is real production
+	 * authority, not a fixture artefact.
 	 */
 	readonly terminalAuthority?: (
 		observation: ExecutionStagnationTerminalObservation,
-	) =>
-		| Promise<{ readonly terminate: true; readonly reason: string } | undefined>
-		| { readonly terminate: true; readonly reason: string }
-		| undefined;
+	) => { readonly terminate: true; readonly reason: string } | undefined;
 }
 
 /**

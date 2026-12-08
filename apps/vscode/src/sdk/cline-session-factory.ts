@@ -1940,6 +1940,21 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 						// argument, an unchanged result, an unknown job
 						// identity, a terminal ledger, or one failed
 						// recovery attempt.
+						//
+						// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-
+						// PRODUCTION-CLOSURE (TCL-PC-01, W1): the authority
+						// is SYNCHRONOUS. It is a PURE decision over
+						// runtime-owned facts, and the runtime's
+						// tool-result continuation boundary is its ONLY
+						// consumer, so an asynchronous shape would make
+						// the authority's own availability unbounded for
+						// no legitimate consumer. A synchronous contract
+						// bounds that availability BY CONSTRUCTION: the
+						// call returns a decision or throws, and both
+						// degrade to "no terminal authority is
+						// established", leaving the INCUMBENT
+						// execution-budget authority as the real
+						// production backstop.
 						terminalAuthority: (observation) => {
 							const decision = decideExecutionStagnationTermination(
 								observation,
@@ -1951,10 +1966,8 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 									maxRecoveryInstructions: 2,
 									enabled: true,
 								},
-							);
-							return decision.kind === "terminate"
-								? { terminate: true, reason: decision.reason }
-								: undefined;
+							)
+							return decision.kind === "terminate" ? { terminate: true, reason: decision.reason } : undefined
 						},
 					},
 					// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2):
