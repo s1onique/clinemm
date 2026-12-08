@@ -411,6 +411,16 @@
 		// Excluded here so `bun run check-types` does not see the
 		// base-config-incompatible import paths.
 		"src/sdk/__tests__/autonomous-execution-recovery.production-reachability01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+		// PRODUCTION ACTIVATION witness for the amended TWO-LIMIT
+		// execution-stagnation policy. Requires the
+		// `@cline-internal/core/runtime/host/local-runtime-host` and
+		// `@cline-internal/core/session/services/file-session-service`
+		// aliases that resolve under `tsconfig.c2-4-c-bridge.json` only.
+		// Excluded here so `bun run check-types` does not see the
+		// base-config-incompatible import paths. Same rationale as the
+		// R1 production-reachability witness above.
+		"src/sdk/__tests__/execution-stagnation.production-policy-activation.esfp01.test.ts",
 		// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 		// (TCL-PC-01): the W0 RED / W2 GREEN production-reachability witness
 		// for the production terminal authority. Requires the same

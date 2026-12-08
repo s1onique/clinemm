@@ -1054,6 +1054,49 @@ export function resolveOllamaProviderConfig(config: ApiConfiguration, modelId: s
  */
 const LOCAL_SERVER_PROVIDERS = new Set(["lmstudio", "ollama", "openai-compatible", "litellm"])
 
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01) — THE
+ * PRODUCTION EXECUTION-STAGNATION POLICY.
+ *
+ * THIS IS THE SINGLE SOURCE OF THE PRODUCTION POLICY'S LIMITS.
+ *
+ * The runtime and the terminal authority MUST consume the SAME effective
+ * policy, so the limits are declared ONCE here and the terminal authority
+ * is handed this very object. Before this ACT the terminal authority
+ * re-built its own literal policy inside the callback, which made it
+ * structurally possible for the two authorities to disagree about the
+ * effective recovery allowance.
+ *
+ * THE TWO LIMITS ARE DISTINCT
+ * ---------------------------
+ *   - `maxRecoveryInstructions` is the REPLENISHABLE per-episode
+ *     allowance. Qualified progress RESOLVES a recovery episode, so a
+ *     later episode starts from a fresh allowance.
+ *   - `maxTotalRecoveryInstructions` is the SEPARATE, FINITE absolute
+ *     recovery-consumption ceiling for the WHOLE run. Nothing replenishes
+ *     it, so a trajectory that oscillates between progress and stagnation
+ *     can never obtain unbounded corrective guidance.
+ *
+ * The absolute ceiling of FOUR is deliberately LARGER than the per-episode
+ * allowance of TWO: that is what makes the replenishment observable while
+ * the absolute envelope independently bounds the whole run.
+ *
+ * When `maxTotalRecoveryInstructions` is ABSENT, the shared resolver
+ * (`resolveAbsoluteRecoveryCeiling`) falls back to
+ * `maxRecoveryInstructions`, so the two limits coincide and the incumbent
+ * behaviour is preserved exactly. This ACT deliberately separates them.
+ *
+ * There is NO environment variable, settings toggle, provider-specific
+ * workaround or additional configuration subsystem: the production policy
+ * is this constant.
+ */
+export const PRODUCTION_EXECUTION_STAGNATION_POLICY = {
+	unproductiveRoundThreshold: 5,
+	maxRecoveryInstructions: 2,
+	maxTotalRecoveryInstructions: 4,
+	enabled: true,
+} as const
+
 const LOCAL_NETWORK_ADDRESSES = new BlockList()
 for (const [address, prefix] of [
 	["127.0.0.0", 8],
@@ -1909,9 +1952,25 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 			? {}
 			: {
 					executionStagnationPolicy: {
-						unproductiveRoundThreshold: 5,
-						maxRecoveryInstructions: 2,
-						enabled: true,
+						// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01
+						// (ESFP-01): the PRODUCTION policy is declared ONCE, in
+						// `PRODUCTION_EXECUTION_STAGNATION_POLICY`, and the
+						// terminal authority below is handed THAT SAME object.
+						//
+						// The predecessor spelled the limits out TWICE - once
+						// here for the runtime and once inside the terminal
+						// authority's callback - which made it structurally
+						// possible for the two authorities to disagree about
+						// the effective recovery allowance. Spreading the
+						// limits was ALSO what kept the amended two-limit
+						// mechanism INERT in production: the absolute ceiling
+						// was never configured, so the shared resolver fell
+						// back to the per-episode allowance and the two limits
+						// coincided.
+						//
+						// The runtime and the terminal authority now consume
+						// the SAME effective policy object.
+						...PRODUCTION_EXECUTION_STAGNATION_POLICY,
 						classifyToolCall: createHostExecutionProgressClassifier(),
 						// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-
 						// PRODUCTION-CLOSURE (TCL-PC-01, W1): the PRODUCTION
@@ -1958,14 +2017,17 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 						terminalAuthority: (observation) => {
 							const decision = decideExecutionStagnationTermination(
 								observation,
-								// The SAME policy this authority belongs to,
-								// so the decision reads the SAME run-scoped
-								// recovery allowance the runtime uses.
-								{
-									unproductiveRoundThreshold: 5,
-									maxRecoveryInstructions: 2,
-									enabled: true,
-								},
+								// The SAME policy object the runtime consumes, so
+								// the decision reads the SAME effective
+								// recovery allowances - the replenishable
+								// per-episode allowance AND the finite
+								// absolute ceiling - that the runtime uses.
+								//
+								// The predecessor re-built a separate literal
+								// policy here, which omitted the absolute
+								// ceiling entirely. This authority therefore
+								// now consumes the SAME effective policy.
+								PRODUCTION_EXECUTION_STAGNATION_POLICY,
 							)
 							return decision.kind === "terminate" ? { terminate: true, reason: decision.reason } : undefined
 						},

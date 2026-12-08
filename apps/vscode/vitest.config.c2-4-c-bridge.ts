@@ -621,6 +621,18 @@ export default defineConfig({
 			// REAL `AgentRuntime` with the PRODUCED policy. Needs the
 			// `@cline-internal/core/...` aliases declared only here.
 			"src/sdk/__tests__/autonomous-execution-recovery.production-reachability01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01):
+			// PRODUCTION ACTIVATION of the amended TWO-LIMIT
+			// execution-stagnation policy. Drives the REAL
+			// `buildSessionConfig()` producer and the REAL
+			// `LocalRuntimeHost` AgentConfig forwarding seam, asserting
+			// that the ACTUAL production host obtains the DISTINCT
+			// effective limits 2/4 (a replenishable per-episode allowance
+			// of TWO and a finite absolute ceiling of FOUR) and that the
+			// terminal authority consumes the SAME effective policy.
+			// Needs the `@cline-internal/core/...` aliases declared only
+			// here.
+			"src/sdk/__tests__/execution-stagnation.production-policy-activation.esfp01.test.ts",
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01: production
 			// REACHABILITY of the R2 bounded-objective recovery. Drives the
 			// REAL `buildSessionConfig()` producer (ACT vs PLAN), the REAL
