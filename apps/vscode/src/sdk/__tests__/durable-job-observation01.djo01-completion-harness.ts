@@ -83,6 +83,12 @@ export function buildCompletionHostHarness(
 		// The REAL containment-guard read the completion barrier consults.
 		getIrrecoverableOwnedTerminalJobIds: (_ownerSessionId: string, ownerTaskId: string | undefined) =>
 			notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, ownerTaskId),
+		// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+		// (HOTS-01-C01) — C2 REPAIR: the owner's UNRECOVERABLE SETTLED
+		// terminal observations (the facts the host-owned settlement
+		// released because they could never be delivered).
+		getUnrecoverableSettledOwnedTerminalJobIds: (_ownerSessionId: string, ownerTaskId: string | undefined) =>
+			notifyCoordinator.unrecoverableSettledObservationJobIdsForOwner(sessionId, ownerTaskId),
 		getPendingPromptCount: () => ({ available: true, count: 0 }),
 		getActiveNotifyCount: () => 0,
 		hasActiveNotify: (jobId: string) => notifyCoordinator.hasActiveNotify(jobId),

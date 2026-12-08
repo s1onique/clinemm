@@ -471,6 +471,39 @@ export interface SdkSessionEventCoordinatorOptions {
 	 */
 	getIrrecoverableOwnedTerminalJobIds?: (sessionId: string, taskId: string | undefined) => readonly string[]
 	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+	 * (HOTS-01-C01) — C2 REPAIR.
+	 *
+	 * The owner's UNRECOVERABLE SETTLED terminal observations: the
+	 * terminal facts the host-owned settlement released because they
+	 * could never be delivered by ANY path.
+	 *
+	 * WHY THIS IS NEEDED. The `capacity_refused` disposition records a
+	 * job whose terminal fact was OBSERVED but refused at capacity. The
+	 * host-owned settlement releases that observation and RETAINS the
+	 * verdict — but the retained verdict was not consulted by any
+	 * completion gate: the containment classifier reads the
+	 * controller-level projection map, where a capacity-refused job
+	 * never appears (its containment was proven `gone`). The held
+	 * obligation is gone from the held set once settled, so NOTHING
+	 * held the completion commit: the run completed SUCCESSFULLY while
+	 * the owner's terminal fact was permanently unrecoverable.
+	 *
+	 * This read closes that hole at the SAME boundary the existing
+	 * irrecoverable-observation read is consulted: the host learns
+	 * that an owned terminal fact is permanently gone and the
+	 * completion transitions to EXPLICIT failed/blocked quiescence
+	 * instead of committing a success the evidence does not support.
+	 *
+	 * CONSERVATION: the read does NOT consume the disposition. The
+	 * per-job verdict stays retained and explicit operator recovery
+	 * remains available.
+	 *
+	 * Optional: when absent the host cannot detect an unrecoverable
+	 * SETTLED observation. Production MUST wire this.
+	 */
+	getUnrecoverableSettledOwnedTerminalJobIds?: (sessionId: string, taskId: string | undefined) => readonly string[]
+	/**
 	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01 (HOTS-01) — W2.
 	 *
 	 * The HOST-OWNED reconciliation of the owner's held terminal
@@ -1306,6 +1339,47 @@ export class SdkSessionEventCoordinator {
 		// was still unresolved at admission time.
 		this.captureContainmentLedgerBlockingSet(sessionId, "commit_boundary", unresolvedAtCommit, containmentLedgerDetailCommit)
 		return unresolvedAtCommit
+	}
+
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+	 * (HOTS-01-C01) — C2 REPAIR: the commit-boundary revalidation of the
+	 * UNRECOVERABLE SETTLED observations.
+	 *
+	 * WHY THIS IS NEEDED. The `capacity_refused` disposition records a
+	 * job whose terminal fact was OBSERVED but refused at capacity. When
+	 * the capacity-drop receipt is also gone, the observed fact is no
+	 * longer recoverable by ANY path — the model's `command_status` can
+	 * never return it.
+	 *
+	 * The host-owned settlement releases that observation and RETAINS
+	 * the verdict, but the retained verdict was not consulted by any
+	 * completion gate: the containment classifier reads the
+	 * controller-level projection map, where a capacity-refused job never
+	 * appears (its containment was proven `gone`, so it was never
+	 * classified `containment_failed`). The held obligation is gone from
+	 * the held set once settled, so NOTHING held the completion commit:
+	 * the run completed SUCCESSFULLY while the owner's terminal fact was
+	 * permanently unrecoverable.
+	 *
+	 * WHAT THIS READS. The owner's unrecoverable SETTLED observations —
+	 * the terminal facts the host-owned settlement released because they
+	 * could never be delivered.
+	 *
+	 * WHY THE COMMIT BOUNDARY. This is the SAME boundary the
+	 * containment revalidation uses: it is the last authoritative read
+	 * before the commit, so a deficiency that appears during the Elm
+	 * authority flush cannot slip through. No provider call is made and
+	 * no second Elm consult is performed.
+	 *
+	 * CONSERVATION. The read does NOT consume anything: the per-job
+	 * verdict stays retained, the deficiency stays visible, and explicit
+	 * operator recovery remains available.
+	 */
+	private unrecoverableSettledObservationsAtCommitBoundary(sessionId: string): string[] {
+		const unrecoverableSettled =
+			this.options.getUnrecoverableSettledOwnedTerminalJobIds?.(sessionId, this.options.getTask?.()?.taskId) ?? []
+		return [...unrecoverableSettled]
 	}
 
 	/**
@@ -3277,6 +3351,43 @@ export class SdkSessionEventCoordinator {
 			},
 			blockingJobIds: unresolvedContainmentFailuresForDeferredC10,
 		})
+		// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+		// (HOTS-01-C01) — C2 REPAIR: the DEFERRED RE-EVALUATION hold.
+		//
+		// A terminal fact the host-owned settlement released because it
+		// could NEVER be delivered (the `capacity_refused` branch with
+		// no capacity-drop receipt) is gone for good. The held
+		// obligation is already released, so the held-obligation
+		// conjunct does NOT hold the commit — WITHOUT this hold the
+		// re-evaluation would CLEAR the deferred marker and commit the
+		// completion successfully while the owner's terminal fact was
+		// permanently unrecoverable.
+		//
+		// The read does NOT consume anything: the per-job verdict stays
+		// retained, the deficiency stays visible, and explicit operator
+		// recovery remains available.
+		const unrecoverableSettledForDeferredC10 = this.unrecoverableSettledObservationsAtCommitBoundary(activeSession.sessionId)
+		if (unrecoverableSettledForDeferredC10.length > 0) {
+			Logger.warn(
+				`[SdkController] outstanding obligations resolved for session ${activeSession.sessionId} but an unrecoverable settled observation remains (jobs=${unrecoverableSettledForDeferredC10.join(",")}); holding the deferred completion (HOTS-01-C01 barrier)`,
+			)
+			this.captureAutomaticIncident({
+				stage: "completion_held",
+				outcome: "unrecoverable_settled_observation",
+				sessionId: activeSession.sessionId,
+				taskId,
+				epoch: marker.epoch,
+				barrierId: this.currentBarrierId(activeSession.sessionId, taskId, marker.epoch),
+				detail: {
+					holdReason: "unrecoverable_settled_observation",
+					unrecoverableSettledJobIds: unrecoverableSettledForDeferredC10,
+				},
+				blockingJobIds: unrecoverableSettledForDeferredC10,
+			})
+			// The marker is PRESERVED (not cleared) — this is a hold,
+			// not a clearance.
+			return
+		}
 		if (unresolvedContainmentFailuresForDeferredC10.length > 0) {
 			Logger.warn(
 				`[SdkController] outstanding obligations resolved for session ${activeSession.sessionId} but an unresolved containment failure remains (jobs=${unresolvedContainmentFailuresForDeferredC10.join(",")}); holding the deferred completion (CFC10AR01 barrier)`,
@@ -6016,7 +6127,30 @@ export class SdkSessionEventCoordinator {
 											activeSession.sessionId,
 											this.options.getTask?.()?.taskId,
 										) ?? []
-									const hasIrrecoverableOwnedObservation = irrecoverableOwnedJobIds.length > 0
+									// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+									// (HOTS-01-C01) — C2 REPAIR: the UNRECOVERABLE
+									// SETTLED observations.
+									//
+									// A terminal fact the host-owned settlement released
+									// because it could NEVER be delivered (the
+									// `capacity_refused` branch with no capacity-drop
+									// receipt) is gone for good: no `command_status`
+									// can return it. The held obligation is already
+									// released, so the held-obligation conjunct does
+									// NOT hold the commit — WITHOUT this read the run
+									// would complete SUCCESSFULLY while the owner's
+									// terminal fact was permanently unrecoverable.
+									//
+									// The read does NOT consume anything: the per-job
+									// verdict stays retained and explicit operator
+									// recovery remains available.
+									const unrecoverableSettledOwnedJobIds =
+										this.options.getUnrecoverableSettledOwnedTerminalJobIds?.(
+											activeSession.sessionId,
+											this.options.getTask?.()?.taskId,
+										) ?? []
+									const hasIrrecoverableOwnedObservation =
+										irrecoverableOwnedJobIds.length > 0 || unrecoverableSettledOwnedJobIds.length > 0
 									const sameObligationAlreadyObservationUnavailable =
 										this.deferredCompletionBarrier?.reason === "observation_unavailable"
 									// ACT-CLINEMM-BCB-CAPTURE01 (eligibility-taken branch):
@@ -6277,6 +6411,34 @@ export class SdkSessionEventCoordinator {
 								const unresolvedContainmentFailuresAtCommit = this.unresolvedContainmentFailuresAtCommitBoundary(
 									activeSession.sessionId,
 								)
+								// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+								// (HOTS-01-C01) — C2 REPAIR: the commit-boundary
+								// revalidation of the UNRECOVERABLE SETTLED observations.
+								//
+								// A terminal fact the host-owned settlement released
+								// because it could NEVER be delivered (the
+								// `capacity_refused` branch with no capacity-drop
+								// receipt) is gone for good. The held obligation is
+								// already released, so the held-obligation conjunct
+								// does NOT hold the commit — WITHOUT this revalidation
+								// the run would complete SUCCESSFULLY while the
+								// owner's terminal fact was permanently
+								// unrecoverable.
+								const unrecoverableSettledAtCommit = this.unrecoverableSettledObservationsAtCommitBoundary(
+									activeSession.sessionId,
+								)
+								if (unrecoverableSettledAtCommit.length > 0) {
+									Logger.warn(
+										`[SdkController] Elm completion-authority authorized the C10 commit for session ${activeSession.sessionId} but an unrecoverable settled observation is known at the commit boundary (jobs=${unrecoverableSettledAtCommit.join(",")}); holding the completion (HOTS-01-C01 revalidation)`,
+									)
+									this.deferredCompletionBarrier = {
+										sessionId: activeSession.sessionId,
+										taskId: this.options.getTask?.()?.taskId,
+										epoch: this.options.messageTranslatorState.getMinter().epoch,
+										deferredAt: Date.now(),
+									}
+									return
+								}
 								if (unresolvedContainmentFailuresAtCommit.length > 0) {
 									Logger.warn(
 										`[SdkController] Elm completion-authority authorized the C10 commit for session ${activeSession.sessionId} but an unresolved containment failure is known at the commit boundary (jobs=${unresolvedContainmentFailuresAtCommit.join(",")}); holding the completion (CFC10AR01 revalidation)`,

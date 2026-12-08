@@ -176,8 +176,8 @@ import { getMycPrimeResult, resolveMycServerName, runMycPrimeOnSessionStart } fr
 import { observeMcpToolCompletion, observeMycPrimeResult } from "./myc-task-observation"
 import { buildExtensionSnapshotFromState } from "./post-terminal-authority-diagnostic-builder"
 import { isPostTerminalAuthorityDiagnosticEffectivelyEnabled } from "./post-terminal-authority-diagnostic-runtime"
-import { createProductionModelProfilesOwner, type ModelProfilesOwnerDeps } from "./profile-store/owner"
 import type { ModelProfile } from "./profile-store/contracts"
+import { createProductionModelProfilesOwner, type ModelProfilesOwnerDeps } from "./profile-store/owner"
 import {
 	PROVIDER_FAILURE_ERROR_TYPE,
 	PROVIDER_FAILURE_PHASE,
@@ -3677,6 +3677,32 @@ export class Controller {
 					) ?? []
 				)
 			},
+			// ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+			// (HOTS-01-C01) — C2 REPAIR: the owner's UNRECOVERABLE
+			// SETTLED terminal observations.
+			//
+			// The terminal facts the host-owned settlement released
+			// because they could NEVER be delivered (the
+			// `capacity_refused` branch with no capacity-drop receipt).
+			// The held obligation is already released, so the
+			// held-obligation conjunct does NOT hold the completion
+			// commit; WITHOUT this read the run would complete
+			// SUCCESSFULLY while the owner's terminal fact was
+			// permanently unrecoverable.
+			//
+			// The read does NOT consume the disposition: the per-job
+			// verdict stays retained and explicit operator recovery
+			// remains available.
+			getUnrecoverableSettledOwnedTerminalJobIds: (ownerSessionId, taskId) => {
+				const activeSession = this.sessions.getActiveSession()
+				if (!activeSession) return []
+				return (
+					this.backgroundNotifyCoordinator?.unrecoverableSettledObservationJobIdsForOwner(
+						ownerSessionId ?? activeSession.sessionId,
+						taskId,
+					) ?? []
+				)
+			},
 			// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
 			// Per-job liveness probe consumed by the C10
 			// completion-result filter (the message-level filter at
@@ -4006,7 +4032,9 @@ export class Controller {
 					// reconstruction, never a credential.
 					readModelIdentity: () => ({
 						...(this.getSessionModelId() !== undefined ? { effectiveModelId: this.getSessionModelId() } : {}),
-						...(this.getSessionProviderId() !== undefined ? { effectiveProviderId: this.getSessionProviderId() } : {}),
+						...(this.getSessionProviderId() !== undefined
+							? { effectiveProviderId: this.getSessionProviderId() }
+							: {}),
 					}),
 					// ACT-CLINEMM-MCP-SUPERVISION-V2-01: send ONE ordinary
 					// TEXT feedback message to the owned session.

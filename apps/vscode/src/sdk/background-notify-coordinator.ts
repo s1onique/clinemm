@@ -2282,6 +2282,80 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01-CORRECTION-01
+	 * (HOTS-01-C01) — C2 REPAIR: the UNRECOVERABLE SETTLED
+	 * OBSERVATIONS of this owner.
+	 *
+	 * THE DEFECT THIS REPAIRS. The `capacity_refused` disposition
+	 * records a job whose terminal fact WAS OBSERVED but could not be
+	 * ADMITTED because both bounded receipt stores were at cap. When
+	 * the capacity-drop receipt is ALSO gone, the observed fact is no
+	 * longer recoverable by ANY path — the model's `command_status`
+	 * can never return it.
+	 *
+	 * `settleTerminalObservation` settles that observation (the host
+	 * owns the disposition and the fact can never be delivered), and
+	 * the per-job verdict is RETAINED so the deficiency is not
+	 * silently erased. But RETAINING a verdict is not ENFORCING it:
+	 * the completion barrier's containment classifier reads the
+	 * controller-level per-job projection map, and a capacity-refused
+	 * job never appears there (its containment was proven `gone`, so it
+	 * was never classified `containment_failed`). The result was that
+	 * once the observation was settled, NOTHING held the completion
+	 * commit — the run completed SUCCESSFULLY while the owner's
+	 * terminal fact was permanently unrecoverable. The retained
+	 * verdict was a record nobody consulted.
+	 *
+	 * WHAT THIS READS. The retained `capacity_refused` dispositions
+	 * owned by this owner whose observation obligation was SETTLED by
+	 * the host-owned settlement — i.e. the terminal fact is gone for
+	 * good and no observation can ever recover it.
+	 *
+	 * WHY THE SETTLED SET, NOT THE OUTSTANDING SET. The outstanding
+	 * set is already covered by the held-obligation conjunct (the
+	 * unconsumed-observation count holds the commit on its own). What
+	 * was MISSING is precisely the SETTLED case: the obligation is
+	 * gone from the held set, so nothing else holds the commit.
+	 *
+	 * CONSERVATION. The read does NOT consume the disposition: the
+	 * per-job verdict stays retained, the deficiency stays visible,
+	 * and explicit operator recovery remains available.
+	 *
+	 * OWNER ISOLATION. Only dispositions recorded for the SAME
+	 * (sessionId, taskId) owner are reported; a foreign owner's
+	 * unrecoverable observation never blocks this owner's completion.
+	 */
+	unrecoverableSettledObservationJobIdsForOwner(sessionId: string, taskId: string | undefined): string[] {
+		if (this.disposed) {
+			return []
+		}
+		const outstanding = this.outstandingObligationIdentities()
+		const result: string[] = []
+		for (const [jobId, disposition] of this.terminalDispositions) {
+			if (disposition.kind !== "capacity_refused") {
+				continue
+			}
+			if (disposition.sessionId !== sessionId || disposition.taskId !== taskId) {
+				continue
+			}
+			// The capacity-drop receipt is the ONLY path that can still
+			// deliver the observed fact. While it exists the fact is
+			// recoverable and the observation must NOT be blocked.
+			if (this.capacityDroppedReceipts.has(jobId)) {
+				continue
+			}
+			// A STILL-OUTSTANDING obligation is already covered by the
+			// held-obligation conjunct. This read reports the SETTLED
+			// ones: the fact is gone for good.
+			if (outstanding.has(`job:${jobId}`)) {
+				continue
+			}
+			result.push(jobId)
+		}
+		return result
+	}
+
+	/**
 	 * ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 	 *
 	 * Compact per-job terminal-fact receipts (see
