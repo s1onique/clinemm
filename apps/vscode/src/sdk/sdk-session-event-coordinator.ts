@@ -5615,7 +5615,7 @@ export class SdkSessionEventCoordinator {
 							const c10HoldConjuncts = {
 								outstandingAutonomousWork: outstandingAutonomousWork,
 								ownerStillRunningForC10: ownerStillRunningForC10,
-								heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
+								heldObligationForC10: heldObligationForC10AfterSettlement,
 								suppressOriginatingCompletion: suppressOriginatingCompletion,
 								unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 							} as const
@@ -5654,7 +5654,7 @@ export class SdkSessionEventCoordinator {
 									ownerStillRunningForC10: ownerStillRunningForC10,
 									unconsumedOwnedTerminalResultsForC10: unconsumedOwnedTerminalResultsForC10,
 									unconsumedOwnedTerminalJobIdsCount: unconsumedOwnedTerminalJobIdsForC10.length,
-									heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
+									heldObligationForC10: heldObligationForC10AfterSettlement,
 									suppressOriginatingCompletion: suppressOriginatingCompletion,
 									unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 								},
@@ -5754,7 +5754,7 @@ export class SdkSessionEventCoordinator {
 										holdReason: c10HoldReason,
 										outstandingAutonomousWork: outstandingAutonomousWork,
 										ownerStillRunningForC10: ownerStillRunningForC10,
-										heldObligationForC10AfterSettlement: heldObligationForC10AfterSettlement,
+										heldObligationForC10: heldObligationForC10AfterSettlement,
 										suppressOriginatingCompletion: suppressOriginatingCompletion,
 										unresolvedContainmentFailureCount: unresolvedContainmentFailuresForC10.length,
 										sameIdentityAsPreviousMarker: _bcbSameIdentity,
