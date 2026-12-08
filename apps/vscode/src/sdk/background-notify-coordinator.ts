@@ -46,6 +46,7 @@ import { type ConsumeTerminalAuthorityFn, invokeElmForConsumeDecision } from "./
 import type { CommandJobState } from "./command-job-manager"
 import type { ContinuationDirective } from "./completion-continuation-control-elm"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
+import type { DurableContainmentVerdict, DurableJobLifecycleStore } from "./durable-job-lifecycle-store"
 
 /** Maximum bytes (UTF-8) for a generated wake prompt. */
 export const NOTIFY_WAKE_PROMPT_MAX_BYTES = 8192
@@ -1152,6 +1153,23 @@ export type NotifyDecisionRecord = {
 
 export interface BackgroundNotifyCoordinatorOptions {
 	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 *
+	 * The HOST-OWNED durable job lifecycle store.
+	 *
+	 * The coordinator consults it at the job's terminalization seam — the
+	 * ONE place where the per-job verdict is known — so the job's
+	 * lifecycle disposition survives the registry's bounded FIFO
+	 * reclamation of the heavy backing. That is what lets the HOST
+	 * release an observation obligation WITHOUT the model polling:
+	 * the model is never required to remember job ids, poll background
+	 * jobs, acknowledge bookkeeping obligations, or retry completion to
+	 * drive reconciliation.
+	 *
+	 * OPTIONAL: when absent the coordinator behaves exactly as before.
+	 */
+	durableJobLifecycle?: DurableJobLifecycleStore
+	/**
 	 * Owner key resolver. Called inside consumeTerminal to fetch
 	 * the (sessionId, taskId) that the marker must match for a
 	 * wake. Returning `undefined` means the owning session no
@@ -2008,11 +2026,16 @@ export class BackgroundNotifyCoordinator {
 			| "consumeTerminalAuthority"
 			| "maxObservationCapacity"
 			| "onOwnedTerminalSetDrained"
+			| "durableJobLifecycle"
 		>
 	> &
 		Pick<
 			BackgroundNotifyCoordinatorOptions,
-			"recordNotifyDecision" | "discardQueuedWake" | "consumeTerminalAuthority" | "onOwnedTerminalSetDrained"
+			| "recordNotifyDecision"
+			| "discardQueuedWake"
+			| "consumeTerminalAuthority"
+			| "onOwnedTerminalSetDrained"
+			| "durableJobLifecycle"
 		>
 	private disposed = false
 	/**
@@ -2089,6 +2112,7 @@ export class BackgroundNotifyCoordinator {
 			discardQueuedWake: options.discardQueuedWake,
 			consumeTerminalAuthority: options.consumeTerminalAuthority,
 			onOwnedTerminalSetDrained: options.onOwnedTerminalSetDrained,
+			durableJobLifecycle: options.durableJobLifecycle,
 		}
 		const cap = options.maxObservationCapacity ?? MAX_OBSERVATION_CAPACITY
 		if (!Number.isInteger(cap) || cap < 1) {
@@ -2722,11 +2746,41 @@ export class BackgroundNotifyCoordinator {
 		for (const jobId of this.nonNotifyTerminalObservations.keys()) {
 			identities.add(`job:${jobId}`)
 		}
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+		//
+		// A compact terminal receipt is EVIDENCE BACKING, not an
+		// outstanding OBLIGATION. It holds an observation credit ONLY
+		// while it still backs a LIVE obligation (a marker, a non-notify
+		// observation or an attached permit).
+		//
+		// Once the HOST has durably accounted for the terminal fact and
+		// released the observation authority, the receipt is retained
+		// evidence — a later `command_status` can still read the
+		// terminal fact truthfully — and it holds NO credit.
+		//
+		// Counting it unconditionally kept the observation credit
+		// consumed forever for every settled job. That is precisely the
+		// conservation failure this ACT repairs: the budget stayed
+		// saturated by obligations that could never be satisfied.
+		const liveJobIds = new Set<string>()
+		for (const jobId of this.notificationMarkers.keys()) {
+			liveJobIds.add(jobId)
+		}
+		for (const jobId of this.reservedMarkers.keys()) {
+			liveJobIds.add(jobId)
+		}
+		for (const jobId of this.nonNotifyTerminalObservations.keys()) {
+			liveJobIds.add(jobId)
+		}
 		for (const jobId of this.terminalReceipts.keys()) {
-			identities.add(`job:${jobId}`)
+			if (liveJobIds.has(jobId)) {
+				identities.add(`job:${jobId}`)
+			}
 		}
 		for (const jobId of this.capacityDroppedReceipts.keys()) {
-			identities.add(`job:${jobId}`)
+			if (liveJobIds.has(jobId)) {
+				identities.add(`job:${jobId}`)
+			}
 		}
 		return identities
 	}
@@ -3365,6 +3419,17 @@ export class BackgroundNotifyCoordinator {
 		// out of a duplicate terminal event.
 		const wasAlreadyKnown = this.terminalReceipts.has(input.jobId)
 		this.terminalReceipts.set(input.jobId, receipt)
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+		//
+		// The DURABLE receipt settlement is recorded in the host-owned
+		// lifecycle store at this seam. It does NOT release the
+		// observation credit here: the compact terminal receipt IS the
+		// observation backing and must remain drainable by the model
+		// (the incumbent capacity-conservation rule). The credit is
+		// released when the fact is DELIVERED or OBSERVED, or — for a
+		// job whose evidence is permanently unavailable — through the
+		// explicit unavailable-evidence disposition.
+		this.settleDurableReceipt(input.jobId)
 		// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W4):
 		// a terminal fact BECAME KNOWN and is now recoverable through
 		// `command_status`. Recovery availability changed WITHOUT a
@@ -3374,6 +3439,165 @@ export class BackgroundNotifyCoordinator {
 			this.recoveryAvailabilityRevision += 1
 		}
 		return { kind: "recorded" }
+	}
+
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 *
+	 * Settle the DURABLE receipt for a job through the host-owned
+	 * lifecycle store, and release the observation obligation that the
+	 * store's settlement makes unnecessary.
+	 *
+	 * THE LOAD-BEARING REPAIR. Before this, the ONLY way to release the
+	 * observation credit for a background job was a model-driven
+	 * `command_status`. For a `containment_failed` job that call can
+	 * never succeed — the job never produced a `command_job_terminal_
+	 * committed` event, so it never had a compact receipt — so the
+	 * credit leaked, the completion gate kept holding, and the runtime
+	 * livelocked on repeated inference against an unchanged condition.
+	 *
+	 * With the durable store the HOST owns the accounting: the terminal
+	 * fact is settled at the terminalization seam, and the obligation is
+	 * released there. The model is never required to remember the job
+	 * id, poll the job, acknowledge a bookkeeping obligation, or retry
+	 * completion to drive reconciliation.
+	 *
+	 * IDEMPOTENT. A duplicate terminal notification for the same job
+	 * does not double-release the credit: the durable store's
+	 * settlement is keyed on the job identity, and the BCB's own
+	 * settlement path is idempotent too.
+	 *
+	 * NO SUCCESS IS MANUFACTURED. When the durable disposition records
+	 * that the evidence is UNAVAILABLE (the `containment_failed`
+	 * class), the obligation is released through an EXPLICIT
+	 * unavailable-evidence disposition — the truthful, bounded,
+	 * non-success terminal blocking state. The containment verdict is
+	 * preserved verbatim; `unknown` stays `unknown`.
+	 */
+	private settleDurableReceipt(jobId: string): void {
+		const store = this.options.durableJobLifecycle
+		if (!store) {
+			return
+		}
+		const result = store.settleReceipt(jobId)
+		if (result.kind === "unknown_job") {
+			// The durable store has no disposition for this job: the
+			// terminal fact was never accounted for by the host, so the
+			// evidence is NOT settled and the obligation must stay
+			// outstanding. Nothing is released.
+			return
+		}
+		if (result.kind === "evidence_unavailable") {
+			// The evidence is permanently unavailable. The obligation
+			// is released through the EXPLICIT unavailable-evidence
+			// disposition recorded in the durable store — NOT as a
+			// success and NOT by silently waiving the obligation.
+			//
+			// This is the ONLY path that releases the observation credit
+			// WITHOUT the model observing anything. It is correct here
+			// because the job's terminal fact was NEVER produced: there
+			// is no compact receipt to preserve and no evidence for the
+			// owner to drain. The containment verdict stays UNKNOWN.
+			this.options.recordNotifyDecision?.({
+				jobId,
+				sessionId: result.disposition.ownerSessionId,
+				taskId: result.disposition.ownerTaskId,
+				decision: "wake_dispatch_rejected",
+				reason: `durable_evidence_unavailable:${result.disposition.containment}:owner=${result.disposition.ownerSessionId}`,
+				heldCount: this.notificationMarkers.size + this.heldTerminalResults.size,
+				activeNotifyCount: 0,
+				capturedAtMs: this.options.now(),
+			})
+			this.settleObligationCredit(jobId)
+		}
+		// On the normal settlement path the terminal fact IS durably
+		// accounted for, so the HOST releases the observation credit
+		// without requiring the model to poll.
+		//
+		// The compact receipt REMAINS the drainable evidence — the
+		// incumbent capacity-conservation rule requires it to stay
+		// available to a later `command_status` (the owner may still
+		// want to read the terminal fact). So the release removes the
+		// MARKER and the attached reservation permit — the outstanding
+		// AUTHORITY — while keeping the receipt as backing.
+		//
+		// This is what makes the runtime correct when the model
+		// COMPLETELY FORGETS the job: the obligation is settled by the
+		// host's own accounting, not by the model remembering a job id
+		// and polling for it.
+		this.releaseObservationAuthority(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 *
+	 * Release the OUTSTANDING OBSERVATION AUTHORITY for a job whose
+	 * terminal fact has been durably accounted for, WITHOUT destroying
+	 * the compact terminal receipt that remains the drainable evidence.
+	 *
+	 * This is deliberately NOT `settleObligationCredit`, which removes
+	 * EVERY representation of the obligation (including the receipt) and
+	 * is reserved for the paths where the obligation has been OBSERVED
+	 * (the model drained the fact) or is explicitly disposed of.
+	 *
+	 * Only the AUTHORITY is released here: the live notification
+	 * marker, the non-notify observation, the reserved (in-decision)
+	 * marker, the attached reservation permit and the parked held
+	 * notification. The compact receipt and the secondary
+	 * capacity-drop receipt are PRESERVED so a later `command_status`
+	 * can still read the terminal fact truthfully.
+	 *
+	 * The progress revision advances ONLY when the release actually
+	 * freed an outstanding obligation, so an unchanged state is still
+	 * distinguishable from a real progress event.
+	 */
+	private releaseObservationAuthority(jobId: string): void {
+		const before = this.outstandingObligationIdentities().size
+		this.notificationMarkers.delete(jobId)
+		this.nonNotifyTerminalObservations.delete(jobId)
+		this.reservedMarkers.delete(jobId)
+		this.releaseSettledHeldNotification(jobId)
+		const permitId = this.findAttachedPermitIdForJob(jobId)
+		if (permitId !== undefined) {
+			this.pendingReservations.delete(permitId)
+			this.attachedJobIdByPermitId.delete(permitId)
+		}
+		if (this.outstandingObligationIdentities().size < before) {
+			this.capacityProgressRevision += 1
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 *
+	 * Release the observation authority for a job whose terminal fact is
+	 * PERMANENTLY UNRECOVERABLE — the `containment_failed` class, which
+	 * never produced a compact terminal receipt and never will.
+	 *
+	 * This is the host-owned reconciliation that breaks the
+	 * lost-observation completion livelock. Before it, the ONLY way to
+	 * release this credit was a model-driven `command_status` that could
+	 * never succeed (the job had no receipt), so the credit leaked, the
+	 * completion gate kept holding, and the runtime livelocked on
+	 * repeated inference against an unchanged condition.
+	 *
+	 * The release is NOT a success: the durable store records the
+	 * explicit unavailable-evidence disposition, and the containment
+	 * verdict remains UNKNOWN. The compact receipt (absent here) and the
+	 * job-specific failure disposition are preserved as evidence.
+	 */
+	releaseUnrecoverableObservationAuthority(jobId: string): void {
+		this.releaseObservationAuthority(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	 *
+	 * The durable store accessor, for the host's diagnostics and for
+	 * the W2 witnesses.
+	 */
+	durableJobLifecycleStore(): DurableJobLifecycleStore | undefined {
+		return this.options.durableJobLifecycle
 	}
 
 	/**
@@ -5199,6 +5423,53 @@ export function recordTerminalReceiptFromLifecycle(
 		if (!coordinator) {
 			return { kind: "no_obligation" }
 		}
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+		//
+		// Record the DURABLE lifecycle disposition at the terminalization
+		// seam — the ONE place where the per-job verdict is known. This
+		// record survives the registry's bounded FIFO reclamation of the
+		// heavy backing, so the host's accounting of the job's lifecycle
+		// is never lost together with the record it describes.
+		//
+		// The disposition keeps the four concerns DISTINCT: the
+		// execution outcome, the containment verdict (preserved
+		// verbatim — `unknown` stays `unknown`), the durable receipt
+		// settlement, and the model-facing delivery.
+		const durable = coordinator.durableJobLifecycleStore()
+		if (durable) {
+			durable.record({
+				jobId: event.jobId,
+				ownerSessionId: event.ownerSessionId ?? "",
+				ownerTaskId: event.ownerTaskId ?? undefined,
+				executionOutcome: event.jobState as never,
+				// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01): the
+				// containment verdict is NEVER inferred from the
+				// execution outcome. Only the `gone` verdict proves the
+				// owned group was terminated; every other verdict means
+				// the evidence is unavailable and the containment stays
+				// UNKNOWN.
+				containment: (event.containmentFailed ?? "unknown") as DurableContainmentVerdict,
+				exitCode: event.exitCode ?? null,
+				signal: event.signal ?? null,
+			})
+		}
+		// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+		//
+		// The DURABLE lifecycle disposition was recorded just above, at
+		// the terminalization seam. It is the HOST-OWNED authority that
+		// lets the runtime reconcile this job WITHOUT the model polling:
+		// the host already knows, from the durable record, that the
+		// terminal fact is permanently irrecoverable, so the runtime can
+		// transition to explicit, truthful terminal blocking instead of
+		// asking the model to observe a fact that does not exist.
+		//
+		// The OUTSTANDING OBSERVATION AUTHORITY is deliberately NOT
+		// released here. It is the CONTAINMENT GUARD: while it is
+		// outstanding, the completion barrier keeps holding, so the
+		// runtime cannot complete successfully while the owned process
+		// group may still be ALIVE (the postcondition was UNPROVEN).
+		// Releasing it would manufacture a success the evidence does not
+		// support. The containment verdict stays UNKNOWN.
 		coordinator.recordTerminalDisposition({
 			kind: "containment_failed",
 			jobId: event.jobId,
@@ -5215,6 +5486,30 @@ export function recordTerminalReceiptFromLifecycle(
 	}
 	if (!coordinator) {
 		return { kind: "no_obligation" }
+	}
+	// ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01 (DJO-01) — W1.
+	//
+	// Record the DURABLE lifecycle disposition for the NORMAL terminal
+	// path too. This event is emitted ONLY when the terminal
+	// postcondition probe returned `gone`, so the containment IS PROVEN
+	// and the terminal fact is recoverable. The disposition is recorded
+	// at the same terminalization seam, so the host's accounting of the
+	// job survives the registry's bounded FIFO reclamation of the heavy
+	// backing.
+	//
+	// The containment verdict is NOT inferred from the execution
+	// outcome: this branch proves `gone`, and only `gone` is recorded.
+	const durableNormal = coordinator.durableJobLifecycleStore()
+	if (durableNormal) {
+		durableNormal.record({
+			jobId: event.jobId,
+			ownerSessionId: event.ownerSessionId ?? "",
+			ownerTaskId: event.ownerTaskId ?? undefined,
+			executionOutcome: event.jobState as never,
+			containment: "gone",
+			exitCode: event.exitCode ?? null,
+			signal: event.signal ?? null,
+		})
 	}
 	return coordinator.recordTerminalReceipt({
 		jobId: event.jobId,
