@@ -243,7 +243,14 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 export witness
 		expect(exportedHistory?.length ?? 0).toBeGreaterThan(0)
 
 		// THE ALLOWED FIELDS SURVIVE EXPORT.
-		expect(exportedPayload.stagnationTerminalOutcome).toBe("applied")
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2):
+		// the ABORT-REQUEST boundary reports REQUESTED. The run's terminal
+		// disposition is not committed at that boundary, so an applied
+		// outcome MUST NOT be claimed there; the committed outcome is
+		// observed separately, through the incumbent downstream termination
+		// evidence.
+		expect(exportedPayload.stagnationTerminalOutcome).toBe("requested")
 		expect(exportedPayload.stagnationTerminalEvaluation).toBe("recovery_exhausted")
 		expect(exportedPayload.stagnationUnproductiveRoundThreshold).toBe(PRODUCTION_POLICY.unproductiveRoundThreshold)
 		expect(exportedPayload.stagnationMaxRecoveryInstructions).toBe(PRODUCTION_POLICY.maxRecoveryInstructions)

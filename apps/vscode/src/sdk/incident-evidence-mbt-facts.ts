@@ -223,6 +223,29 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	// rather than copied as free-form text.
 	"stagnationStopReason",
 	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE TERMINAL EVALUATION IDENTITY AND THE APPLICATION RECORD.
+	//
+	// The ABORT-REQUEST boundary reports REQUESTED: the run's terminal
+	// disposition is not committed there, so an applied outcome must never
+	// be claimed there. The COMMITTED outcome is observed separately, at
+	// the boundary that actually commits it, on the incumbent downstream
+	// termination channel.
+	//
+	// `stagnationTerminalEvaluationSeq` is the IDENTITY of the terminal
+	// evaluation the request boundary recorded; the application record
+	// points AT it, so the exported evidence resolves the committed outcome
+	// BY EQUALITY against the very evaluation that was concluded — never
+	// by chronology and never by the mere presence of both records.
+	//
+	// `stagnationTerminalApplication` is the application RECORD itself,
+	// carried on the downstream termination channel so it survives the
+	// export. It is a bounded structure of closed-vocabulary verdicts,
+	// numeric counters and opaque identities — never content.
+	"stagnationTerminalEvaluationSeq",
+	"stagnationTerminalApplication",
+	//
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 	//
 	// THE APPEND-FAILURE DISCLOSURE AND THE MEASURED VOLUME.
@@ -592,10 +615,19 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	//
 	// `stagnationTerminalEvaluation` names the evaluation that CONCLUDED
 	// the recovery was exhausted; `stagnationTerminalOutcome` names the
-	// APPLIED outcome. They are distinct facts: an evaluation is not an
-	// application.
+	// outcome AT THE BOUNDARY THAT REPORTED IT. They are distinct facts:
+	// an evaluation is not an application.
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// `requested` is the outcome the ABORT-REQUEST boundary reports: the
+	// stop was concluded and requested there, but the run's terminal
+	// disposition was not yet committed, so an applied outcome MUST NOT be
+	// claimed there. `applied` and `not_applied` are the outcomes the
+	// DISPOSITION-COMMIT boundary observes, and they are observed SEPARATELY
+	// — they are never reported at the request boundary.
 	stagnationTerminalEvaluation: new Set<string>(["recovery_exhausted"]),
-	stagnationTerminalOutcome: new Set<string>(["applied", "not_applied"]),
+	stagnationTerminalOutcome: new Set<string>(["requested", "applied", "not_applied"]),
 	//
 	// The productivity verdict of a recorded round. The set mirrors
 	// `ExecutionRoundProductivity` in the SDK.
@@ -947,6 +979,29 @@ export function projectMbtPayload(payload: unknown): Record<string, unknown> {
 			const projected = projectStagnationDecisionHistory(value)
 			if (projected.length > 0) {
 				out[key] = projected
+			}
+			continue
+		}
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// (5b) THE TERMINAL APPLICATION RECORD.
+		//
+		// The application record is a SINGLE bounded structure, so it is
+		// projected here for the same reason the decision history is: the
+		// incumbent "structures are never copied" rule would drop it
+		// silently.
+		//
+		// It is projected with the SAME per-record rules the decision
+		// history uses — closed-vocabulary verdicts, numeric counters and
+		// opaque identities only — so it can never carry user text. It is
+		// projected as a decision-history record, so the exported evidence
+		// resolves the committed outcome BY IDENTITY against the very
+		// evaluation the request boundary recorded.
+		if (key === "stagnationTerminalApplication") {
+			const projected = projectStagnationDecisionHistory([value])
+			if (projected.length > 0) {
+				out[key] = projected[0]
 			}
 			continue
 		}

@@ -242,6 +242,7 @@ interface Reconstruction {
 function reconstruct(
 	payload: Record<string, unknown>,
 	history: readonly ExportedRecord[],
+	downstreamApplication?: ExportedRecord,
 ): Reconstruction {
 	const rounds = history
 		.filter((record) => record.kind === "round_observation")
@@ -278,15 +279,24 @@ function reconstruct(
 	// THE APPLIED OUTCOME.
 	//
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
 	//
 	// The abort-request boundary reports the outcome as REQUESTED,
 	// because the run's terminal disposition is committed later. The
 	// applied outcome is therefore read from the SEPARATE
 	// `terminal_application` record, which joins to the requested stop
 	// through the terminal evaluation identity.
-	const terminalApplication = history
-		.filter((record) => record.kind === "terminal_application")
-		.at(-1);
+	//
+	// C2: that record arrives on the INCUMBENT DOWNSTREAM TERMINATION
+	// CHANNEL, because the request-boundary history is a snapshot taken
+	// BEFORE the application exists. When it is absent, the applied
+	// outcome is UNKNOWN — never assumed, and never substituted with a
+	// false "applied".
+	const terminalApplication =
+		downstreamApplication ??
+		history
+			.filter((record) => record.kind === "terminal_application")
+			.at(-1);
 	// WHICH LIMITS WERE EXHAUSTED — read from the captured evaluations.
 	const exhaustedLimits = [
 		...new Set(
@@ -397,12 +407,23 @@ function reconstruct(
 		};
 	});
 	// TERMINAL EVALUATION -> REQUESTED STOP -> APPLIED OUTCOME.
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// The application record arrives on the INCUMBENT DOWNSTREAM TERMINATION
+	// CHANNEL, because the request-boundary history is a snapshot taken
+	// BEFORE the application exists. It is resolved by IDENTITY: the link
+	// holds only when the application POINTS AT the evaluation record.
 	const terminalChain = terminalEvaluations.map((evaluation) => {
-		const application = history.find(
-			(record) =>
-				record.kind === "terminal_application" &&
-				record.terminalEvaluationSeq === evaluation.seq,
-		);
+		const application =
+			downstreamApplication !== undefined &&
+			downstreamApplication.terminalEvaluationSeq === evaluation.seq
+				? downstreamApplication
+				: history.find(
+						(record) =>
+							record.kind === "terminal_application" &&
+							record.terminalEvaluationSeq === evaluation.seq,
+					);
 		return {
 			evaluationSeq: evaluation.seq,
 			terminalEvaluation: evaluation.terminalEvaluation,
@@ -463,8 +484,11 @@ async function drive(options: {
 	payload: Record<string, unknown>;
 	history: ExportedRecord[];
 	requests: AgentModelRequest[];
+	downstreamApplication?: ExportedRecord;
+	downstreamOutcome?: string;
 }> {
 	const observations: Array<Record<string, unknown>> = [];
+	const downstream: Array<Record<string, unknown>> = [];
 	const requests: AgentModelRequest[] = [];
 	const push = (observation: Record<string, unknown>) => {
 		observations.push(observation);
@@ -492,6 +516,14 @@ async function drive(options: {
 					modelBehaviorTraceSink: {
 						onRunAbortRequested: (observation) =>
 							push(observation.payload as Record<string, unknown>),
+						// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02
+						// (C2): the INCUMBENT DOWNSTREAM TERMINATION CHANNEL.
+						// The committed outcome arrives here — separately from
+						// the abort request, which reports REQUESTED.
+						onRunTerminated: (observation) =>
+							downstream.push(
+								observation.payload as Record<string, unknown>,
+							),
 					},
 				}
 			: {}),
@@ -512,7 +544,32 @@ async function drive(options: {
 	const payload = (observations[0] ?? {}) as Record<string, unknown>;
 	const history = (payload.stagnationDecisionHistory ??
 		[]) as ExportedRecord[];
-	return { payload, history, requests };
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE APPLICATION RECORD COMES FROM THE DOWNSTREAM TERMINATION CHANNEL.
+	//
+	// The request-boundary history is a SNAPSHOT taken at the request
+	// boundary, so it cannot contain the application record — that record is
+	// produced LATER, at the boundary that commits the terminal
+	// disposition. The reader resolves it on the downstream channel.
+	const downstreamPayload = downstream[0];
+	return {
+		payload,
+		history,
+		requests,
+		...(downstreamPayload?.stagnationTerminalApplication !== undefined
+			? {
+					downstreamApplication: downstreamPayload
+						.stagnationTerminalApplication as ExportedRecord,
+				}
+			: {}),
+		...(downstreamPayload?.stagnationTerminalOutcome !== undefined
+			? {
+					downstreamOutcome: downstreamPayload
+						.stagnationTerminalOutcome as string,
+				}
+			: {}),
+	};
 }
 
 
@@ -521,7 +578,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 	// E2 — THE CAUSAL-INTERPRETATION WITNESS.
 	// ---------------------------------------------------------------------
 	it("E2: an independent reader of the exported evidence can answer the nine questions", async () => {
-		const { payload, history } = await drive({
+		const { payload, history, downstreamApplication } = await drive({
 			rounds: [
 				"inspection",
 				"inspection",
@@ -530,7 +587,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 			],
 			withSink: true,
 		});
-		const reader = reconstruct(payload, history);
+		const reader = reconstruct(payload, history, downstreamApplication);
 
 		// (1) WHAT WAS THE EFFECTIVE STAGNATION POLICY?
 		expect(reader.effectivePolicy).toEqual({
@@ -584,16 +641,19 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 
 		// (8) WAS THE STOP ACTUALLY APPLIED?
 		//
-		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
 		//
-		// The abort observation is DEFERRED to the boundary that actually
-		// commits the run's terminal disposition, so the single exported
-		// abort record carries the outcome that was actually applied — it
-		// is never a requested stop described as a committed one.
+		// The abort-request boundary reports REQUESTED: the run's terminal
+		// disposition is not committed there, so an applied outcome must
+		// never be claimed there. The abort observation is NOT deferred and
+		// NOT re-emitted — it occurs exactly once, at its original
+		// boundary, with its original reason and authority.
 		//
-		// The applied outcome is ALSO carried independently by the
-		// `terminal_application` record, so the two agree by identity.
-		expect(reader.terminalOutcome).toBe("applied");
+		// The applied outcome is carried SEPARATELY by the
+		// `terminal_application` record on the incumbent downstream
+		// termination channel, and it joins to the requested stop BY
+		// IDENTITY through the terminal evaluation sequence.
+		expect(reader.terminalOutcome).toBe("requested");
 		expect(reader.appliedOutcome).toBe("applied");
 
 		// (9) IS ANY REQUIRED HISTORICAL EVIDENCE MISSING?
@@ -616,7 +676,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 	// exist AND that they resolve to the record they name — so a
 	// chronological coincidence can never satisfy it.
 	it("E3: the causal chain resolves by explicit identity, not by chronology", async () => {
-		const { payload, history } = await drive({
+		const { payload, history, downstreamApplication } = await drive({
 			rounds: [
 				"inspection",
 				"inspection",
@@ -625,7 +685,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 			],
 			withSink: true,
 		});
-		const reader = reconstruct(payload, history);
+		const reader = reconstruct(payload, history, downstreamApplication);
 		const bySeq = new Map(history.map((record) => [record.seq, record]));
 
 		// THE CONSUMED TOOL CLASSIFICATION -> ROUND VERDICT -> ACCEPTED
@@ -686,6 +746,12 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 
 		// THE TERMINAL EVALUATION -> REQUESTED STOP -> APPLIED OUTCOME
 		// LINK.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// The application record arrives on the INCUMBENT DOWNSTREAM
+		// TERMINATION CHANNEL, so it is resolved THERE — the request-boundary
+		// history is a snapshot taken before the application existed.
 		const terminalLinks = reader.causalChain.terminalChain;
 		expect(terminalLinks.length).toBeGreaterThan(0);
 		for (const link of terminalLinks) {
@@ -694,9 +760,14 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 			expect(link.applicationSeq).toBeDefined();
 			expect(link.terminalOutcome).toBe("applied");
 			// The referenced application really is a terminal application.
-			expect(bySeq.get(link.applicationSeq ?? -1)?.kind).toBe(
-				"terminal_application",
-			);
+			const referenced =
+				downstreamApplication?.seq === link.applicationSeq
+					? downstreamApplication
+					: bySeq.get(link.applicationSeq ?? -1);
+			expect(referenced?.kind).toBe("terminal_application");
+			// AND the application points AT this very evaluation — the
+			// link resolves BY EQUALITY, not by chronology.
+			expect(referenced?.terminalEvaluationSeq).toBe(link.evaluationSeq);
 		}
 	});
 });

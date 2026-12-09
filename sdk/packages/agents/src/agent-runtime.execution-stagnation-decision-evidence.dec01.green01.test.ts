@@ -603,8 +603,14 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		);
 
 		// THE STOP APPLICATION IS SEPARATELY REPRESENTED.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2):
+		// the ABORT-REQUEST boundary reports REQUESTED. The run's terminal
+		// disposition is not committed at that boundary, so an applied
+		// outcome MUST NOT be claimed there. The committed outcome is
+		// observed separately, at the disposition-commit boundary.
 		expect(payload.stagnationTerminalEvaluation).toBe("recovery_exhausted");
-		expect(payload.stagnationTerminalOutcome).toBe("applied");
+		expect(payload.stagnationTerminalOutcome).toBe("requested");
 
 		// THE INCIDENT EXPORT CONTAINS A SUFFICIENT CAUSAL CHAIN.
 		expect(history.length).toBeGreaterThan(0);
@@ -654,11 +660,16 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		expect(payload.stagnationLastAcceptedProgressSeq).toBeUndefined();
 		expect(payload.stagnationLastRecoveryChargeSeq).toBeUndefined();
 
-		// THE APPLIED OUTCOME IS STILL REPORTED TRUTHFULLY.
+		// THE REQUEST BOUNDARY REPORTS REQUESTED.
 		//
-		// The applied outcome is a fact about the RUN, not about the
-		// stagnation mechanism, so it survives an unrelated stop reason.
-		expect(payload.stagnationTerminalOutcome).toBe("applied");
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// The abort-request boundary reports REQUESTED, because the run's
+		// terminal disposition is not committed there. The committed
+		// outcome is observed SEPARATELY, at the boundary that commits it
+		// — never claimed at the request boundary.
+		expect(payload.stagnationTerminalOutcome).toBe("requested");
+		expect(payload.stagnationTerminalOutcome).not.toBe("applied");
 	});
 
 	// ---------------------------------------------------------------------

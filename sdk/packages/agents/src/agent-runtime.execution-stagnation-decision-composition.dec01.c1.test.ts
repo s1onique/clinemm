@@ -1,5 +1,5 @@
 /**
- * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
  *
  * THE LOAD-BEARING COMPOSITION WITNESS.
  *
@@ -19,6 +19,24 @@
  *
  * The reader answers the DEC-01 causal questions using ONLY the exported
  * facts — it never consults the in-memory payload.
+ *
+ * WHAT C2 CHANGES IN THIS WITNESS
+ * -------------------------------
+ * The predecessor (C1) asserted that the abort-request observation carried
+ * the APPLIED outcome, because C1 SUPPRESSED the abort-request observation
+ * at its own boundary and re-emitted it later. That was a change to the
+ * semantics of the incumbent abort-request channel.
+ *
+ * This witness now asserts the CORRECTED semantics:
+ *
+ *   - the abort-request observation occurs EXACTLY ONCE, at its original
+ *     boundary, with its ORIGINAL reason and its ORIGINAL authority;
+ *   - the request boundary reports REQUESTED, never APPLIED;
+ *   - the COMMITTED outcome is observed SEPARATELY, through the incumbent
+ *     downstream termination evidence;
+ *   - the exported archive resolves the evaluation/request/application
+ *     identities BY EQUALITY, not merely by record presence;
+ *   - a FOREIGN stop reason acquires NO stagnation evaluation.
  *
  * WHAT IS REAL HERE
  * -----------------
@@ -173,6 +191,21 @@ interface CausalAnswer {
 		readonly stopReason: string | undefined
 		readonly applicationOutcome: string | undefined
 		readonly resolved: boolean
+		/**
+		 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		 *
+		 * The identities resolved BY EQUALITY.
+		 *
+		 * `evaluationSeq` is the sequence identity of the terminal
+		 * evaluation record; `applicationEvaluationSeq` is the identity the
+		 * application record POINTS AT. `identityMatches` is true only when
+		 * they are the SAME identity — not merely when both records exist.
+		 */
+		readonly evaluationSeq: number | undefined
+		readonly applicationEvaluationSeq: number | undefined
+		readonly applicationSeq: number | undefined
+		readonly identityMatches: boolean
+		readonly evaluationRecordCount: number
 	}
 	readonly missingEvidence: ReadonlyArray<string>
 }
@@ -180,6 +213,7 @@ interface CausalAnswer {
 function readExportedFacts(
 	payload: Record<string, unknown>,
 	history: readonly ExportedRecord[],
+	downstreamApplication?: ExportedRecord,
 ): CausalAnswer {
 	const bySeq = new Map(history.map((record) => [record.seq, record]))
 	const charges = history
@@ -224,12 +258,24 @@ function readExportedFacts(
 					round.productivity === record.productivity,
 			}
 		})
-	const terminalEvaluation = history
-		.filter((record) => record.kind === "terminal_evaluation")
-		.at(-1)
-	const application = history
-		.filter((record) => record.kind === "terminal_application")
-		.at(-1)
+	const terminalEvaluations = history.filter(
+		(record) => record.kind === "terminal_evaluation",
+	)
+	const terminalEvaluation = terminalEvaluations.at(-1)
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE APPLICATION RECORD COMES FROM THE DOWNSTREAM TERMINATION CHANNEL.
+	//
+	// The request-boundary history is a SNAPSHOT taken at the request
+	// boundary, so it cannot contain the application record — that record is
+	// produced LATER, at the boundary that commits the terminal
+	// disposition. The application therefore arrives on the incumbent
+	// downstream termination evidence, and the reader resolves it there.
+	const application =
+		downstreamApplication ??
+		history
+			.filter((record) => record.kind === "terminal_application")
+			.at(-1)
 	const missingEvidence: string[] = []
 	if (history.length === 0) {
 		missingEvidence.push("no decision history was captured")
@@ -243,6 +289,19 @@ function readExportedFacts(
 	}
 	if (application === undefined) {
 		missingEvidence.push("no terminal application record was exported")
+	}
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE TERMINAL EVALUATION IS RECORDED EXACTLY ONCE.
+	//
+	// One stop decision must produce exactly ONE terminal evaluation. Two
+	// evaluations for one decision means the exported identity depended on
+	// whether the projection had been built, and the causal chain would
+	// name an evaluation that is not the one the application joined to.
+	if (terminalEvaluations.length > 1) {
+		missingEvidence.push(
+			`the terminal evaluation was recorded ${terminalEvaluations.length} times for one decision`,
+		)
 	}
 	return {
 		effectivePolicy: {
@@ -265,6 +324,18 @@ function readExportedFacts(
 			stopReason: payload.stagnationStopReason as string | undefined,
 			applicationOutcome: application?.terminalOutcome,
 			resolved: application !== undefined && terminalEvaluation !== undefined,
+			evaluationSeq: terminalEvaluation?.seq,
+			applicationEvaluationSeq: application?.terminalEvaluationSeq,
+			applicationSeq: application?.seq,
+			// The identity is RESOLVED BY EQUALITY: the application record
+			// must point AT the evaluation record that exists, and the
+			// evaluation the request boundary reported must be the SAME one.
+			identityMatches:
+				terminalEvaluation !== undefined &&
+				application !== undefined &&
+				application.terminalEvaluationSeq !== undefined &&
+				application.terminalEvaluationSeq === terminalEvaluation.seq,
+			evaluationRecordCount: terminalEvaluations.length,
 		},
 		missingEvidence,
 	}
@@ -276,18 +347,34 @@ function readExportedFacts(
  * It returns the payload the runtime's own sink received at the abort
  * boundary — the same payload the incumbent recorder stores and the
  * incumbent export projects — together with the ASSEMBLED REQUESTS the
- * model actually received.
+ * model actually received and the INCUMBENT downstream termination
+ * evidence.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+ *
+ * The abort-request observations are returned as a LIST, not as the first
+ * one found: the witness must be able to assert that the observation
+ * occurred EXACTLY ONCE, and that it carried the ORIGINAL reason and the
+ * ORIGINAL authority attribution.
  */
 async function driveRuntime(
 	trajectory: Array<"inspection" | "productive">,
 ): Promise<{
 	payload: Record<string, unknown>
 	requests: Array<AgentModelRequest>
+	abortObservations: ReadonlyArray<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	>
+	committedStatuses: ReadonlyArray<string>
+	terminatedObservations: ReadonlyArray<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	>
 }> {
 	const observations: Array<
 		ModelBehaviorTraceObservation & { readonly kind: string }
 	> = []
 	const requests: Array<AgentModelRequest> = []
+	const committedStatuses: Array<string> = []
 	const push = (kind: string, observation: ModelBehaviorTraceObservation) => {
 		observations.push({ ...observation, kind })
 	}
@@ -326,6 +413,11 @@ async function driveRuntime(
 				push("start", o),
 			onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
 				push("abort_requested", o),
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2):
+			// the INCUMBENT DOWNSTREAM TERMINATION CHANNEL. The committed
+			// outcome is observed HERE — separately from the abort request.
+			onRunTerminated: (o: ModelBehaviorTraceObservation) =>
+				push("terminated", o),
 		},
 		maxIterations: trajectory.length + 10,
 		executionStagnationPolicy: {
@@ -341,15 +433,45 @@ async function driveRuntime(
 			},
 		},
 	})
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE INCUMBENT DOWNSTREAM TERMINATION EVIDENCE.
+	//
+	// The committed outcome is NOT observable from the abort-request
+	// channel: the abort request only says the stop was REQUESTED. The
+	// layer that ACTUALLY commits the run's terminal disposition emits the
+	// incumbent `run-finished` event, and that event carries the committed
+	// `status`.
+	//
+	// The HOST-side `onRunTerminated` channel observes the SAME committed
+	// disposition one layer above the runtime; it is not emitted by the
+	// runtime itself, so the runtime-level witness observes the incumbent
+	// `run-finished` boundary that actually commits the disposition.
+	runtime.subscribe((event) => {
+		if (event.type === "run-finished") {
+			committedStatuses.push(event.result.status)
+		}
+	})
 	await runtime.run("do the thing")
 
-	const abort = observations.find((o) => o.kind === "abort_requested")
-	expect(abort).toBeDefined()
-	const payload = (abort?.payload ?? {}) as Record<string, unknown>
-	return { payload, requests }
+	const abortObservations = observations.filter(
+		(o) => o.kind === "abort_requested",
+	)
+	const terminatedObservations = observations.filter(
+		(o) => o.kind === "terminated",
+	)
+	expect(abortObservations.length).toBeGreaterThan(0)
+	const payload = (abortObservations[0]?.payload ?? {}) as Record<string, unknown>
+	return {
+		payload,
+		requests,
+		abortObservations,
+		committedStatuses,
+		terminatedObservations,
+	}
 }
 
-describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1) — the runtime-side composition witness", () => {
+describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2) — the runtime-side composition witness", () => {
 	it("the REAL runtime produces an INTERNALLY CONSISTENT, identity-bound causal chain", async () => {
 		// THE TRAJECTORY.
 		//
@@ -360,7 +482,13 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1) — th
 		//     while the RUN-scoped allowance is preserved;
 		//   - later GENUINE stagnation, so the recovery allowance is spent
 		//     and the terminal authority concludes.
-		const { payload, requests } = await driveRuntime([
+		const {
+			payload,
+			requests,
+			abortObservations,
+			committedStatuses,
+			terminatedObservations,
+		} = await driveRuntime([
 			...Array.from({ length: 6 }, () => "inspection" as const),
 			"productive",
 			...Array.from({ length: 30 }, () => "inspection" as const),
@@ -368,7 +496,43 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1) — th
 		const history = (payload.stagnationDecisionHistory ?? []) as ExportedRecord[]
 		expect(history.length).toBeGreaterThan(0)
 
-		const answer = readExportedFacts(payload, history)
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// THE COMMITTED OUTCOME ARRIVES ON THE INCUMBENT DOWNSTREAM
+		// TERMINATION CHANNEL, SEPARATELY FROM THE REQUEST BOUNDARY.
+		const terminatedPayload = terminatedObservations[0]?.payload as
+			| Record<string, unknown>
+			| undefined
+		const downstreamApplication = terminatedPayload
+			?.stagnationTerminalApplication as ExportedRecord | undefined
+
+		const answer = readExportedFacts(payload, history, downstreamApplication)
+
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// (0) THE ABORT-REQUEST OBSERVATION OCCURS EXACTLY ONCE, AT ITS
+		// ORIGINAL BOUNDARY, WITH ITS ORIGINAL REASON AND AUTHORITY.
+		//
+		// The predecessor (C1) suppressed this observation at the request
+		// boundary and re-emitted it later, so the incumbent abort-origin
+		// attribution was observed late and with a borrowed reason. The
+		// observation is now emitted exactly once, at the boundary that
+		// requested the stop.
+		expect(abortObservations.length).toBe(1)
+		const abortPayload = abortObservations[0]?.payload as
+			| Record<string, unknown>
+			| undefined
+		expect(abortPayload).toBeDefined()
+		// The ORIGINAL reason survives unchanged.
+		expect(abortPayload?.abortReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		)
+		// The ORIGINAL authority attribution survives unchanged.
+		expect(abortPayload?.stopAuthority).toBe("terminal_authority")
+		expect(abortPayload?.stopReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		)
+		expect(abortPayload?.abortOrigin).toBe("runtime_controlled_stop")
 
 		// (1) WHICH POLICY DID THE EVALUATOR CONSUME?
 		expect(answer.effectivePolicy.unproductiveRoundThreshold).toBe(
@@ -437,20 +601,55 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1) — th
 		expect(reset?.runInstructionsBefore).toBe(reset?.runInstructionsAfter)
 		expect(reset?.runInstructionsAfter ?? 0).toBeGreaterThanOrEqual(1)
 
-		// (6) DID THE RECOVERY REALLY EXHAUST, AND WAS THE STOP APPLIED?
+		// (6) DID THE RECOVERY REALLY EXHAUST, AND WAS THE STOP REQUESTED?
 		expect(answer.terminal.evaluation).toBe("recovery_exhausted")
 		expect(answer.terminal.stopReason).toBe(
 			"execution_stagnation_recovery_exhausted",
 		)
-		// The applied outcome is bound to the terminal evaluation by
-		// IDENTITY, and it is the outcome that was actually applied.
-		expect(answer.terminal.resolved).toBe(true)
-		expect(answer.terminal.outcome).toBe("applied")
-		expect(answer.terminal.applicationOutcome).toBe("applied")
+		// The REQUEST boundary reports REQUESTED — never APPLIED. The run's
+		// terminal disposition is not committed at that boundary, so an
+		// applied outcome MUST NOT be claimed there.
+		expect(answer.terminal.outcome).toBe("requested")
+		expect(answer.terminal.outcome).not.toBe("applied")
 
-		// (7) IS ANY REQUIRED HISTORICAL EVIDENCE MISSING?
+		// (7) THE COMMITTED OUTCOME IS OBSERVED SEPARATELY.
+		//
+		// It is observed through the INCUMBENT downstream termination
+		// evidence — the boundary that ACTUALLY commits the run's terminal
+		// disposition — NOT through the abort-request channel.
+		expect(committedStatuses.length).toBeGreaterThan(0)
+		expect(committedStatuses).toContain("aborted")
+		expect(terminatedObservations.length).toBe(1)
+		expect(terminatedPayload?.status).toBe("aborted")
+		// The downstream termination evidence carries the COMMITTED outcome.
+		expect(terminatedPayload?.stagnationTerminalOutcome).toBe("applied")
+		// And it carries the APPLICATION RECORD, so the exported evidence
+		// resolves the committed outcome BY IDENTITY.
+		const application = downstreamApplication
+		expect(application).toBeDefined()
+		expect(application?.terminalOutcome).toBe("applied")
+		expect(application?.terminalEvaluationSeq).toBe(
+			answer.terminal.evaluationSeq,
+		)
+		// The application record's identity MATCHES the evaluation the
+		// request boundary recorded — by equality, not by chronology.
+		expect(answer.terminal.identityMatches).toBe(true)
+
+		// (8) THE IDENTITIES RESOLVE BY EQUALITY, NOT BY PRESENCE.
+		//
+		// The terminal evaluation was recorded EXACTLY ONCE, at its actual
+		// authority boundary, and the application record POINTS AT that
+		// very record.
+		expect(answer.terminal.evaluationRecordCount).toBe(1)
+		expect(answer.terminal.evaluationSeq).toBeDefined()
+		expect(answer.terminal.applicationSeq).toBeDefined()
+		expect(answer.terminal.applicationEvaluationSeq).toBe(
+			answer.terminal.evaluationSeq,
+		)
+		expect(answer.terminal.identityMatches).toBe(true)
+		expect(answer.terminal.resolved).toBe(true)
+
+		// (9) IS ANY REQUIRED HISTORICAL EVIDENCE MISSING?
 		expect(answer.missingEvidence).toEqual([])
 	})
 })
-
-
