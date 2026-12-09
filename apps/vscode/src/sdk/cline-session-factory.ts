@@ -92,6 +92,7 @@ import {
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
+import { observeExecutionStagnationSettlement } from "./task-work-ledger/execution-stagnation-settlement"
 import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
 import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
@@ -2029,7 +2030,39 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 								// now consumes the SAME effective policy.
 								PRODUCTION_EXECUTION_STAGNATION_POLICY,
 							)
-							return decision.kind === "terminate" ? { terminate: true, reason: decision.reason } : undefined
+							if (decision.kind !== "terminate") {
+								return undefined
+							}
+							// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01
+							// (ESTS-01) — THE BOUNDED TERMINAL SETTLEMENT.
+							//
+							// The stagnation authority decides the STOP. It
+							// cannot decide the SETTLEMENT: its observation
+							// deliberately carries only round-shaped facts,
+							// so it never reads the committed task state.
+							// The run therefore used to end with a TRUTHFUL
+							// stop reason and NO obligation truth at all.
+							//
+							// So the HOST consults the INCUMBENT settlement
+							// authority here, exactly ONCE per terminal
+							// decision, and settles the run to a truthful
+							// disposition when the committed state supports
+							// one. The settlement is HOST-GENERATED: it
+							// performs ZERO additional model requests, no
+							// command execution and no ledger mutation.
+							//
+							// FAIL-CLOSED: an UNKNOWN committed state never
+							// claims a settlement, so the incumbent
+							// stagnation stop stands unchanged. The stop
+							// REASON changes only when the committed state
+							// positively establishes the disposition.
+							const settlement = observeExecutionStagnationSettlement(
+								input.sessionId?.trim() || undefined,
+							)
+							if (settlement.disposition === "unknown") {
+								return { terminate: true, reason: decision.reason }
+							}
+							return { terminate: true, reason: settlement.reason }
 						},
 					},
 					// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2):
