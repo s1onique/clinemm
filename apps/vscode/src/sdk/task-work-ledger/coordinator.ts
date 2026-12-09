@@ -57,6 +57,7 @@ import {
 	deriveEffectiveAssurance,
 	effectiveObservationRoots,
 	findInvalidlySettledItems,
+	isBehaviouralCondition,
 	TWL_MACHINE_CONDITION_SYNTAX,
 	type TWLAdmissionScan,
 	type TWLArtifactAdmissibility,
@@ -66,6 +67,7 @@ import {
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
+import { isRuntimeEvidenceReference } from "./runtime-evidence-reference"
 import {
 	countReceiptCredits,
 	decideTwlRenewal,
@@ -1444,6 +1446,54 @@ export class TaskWorkLedgerCoordinator {
 			}
 			if (ok) resolved.push(ref)
 			else unresolved.push(ref)
+		}
+		// ACT-CLINEMM-FACTORY-LEAN-ADHERENCE-02 (FLA-02) — THE OUTCOME-PRESERVING
+		// COMPLETION BOUND.
+		//
+		// A BEHAVIORAL acceptance condition cannot be discharged by the EXISTENCE
+		// of an artifact. The host's own contract says so: resolving an evidence
+		// reference establishes "validity of the reference, NOT semantic
+		// correctness" (the comment above), and `verifyItemContract` answers a
+		// semantic claim `unavailable` — never `verified`. So for a prose
+		// condition the ONLY evidence that can stand for the required behaviour
+		// is evidence of the behaviour having been EXERCISED.
+		//
+		// The incumbent substrate already distinguishes the two carriers:
+		//
+		//   - a FILESYSTEM artifact reference establishes that the artifact is
+		//     PRESENT — and nothing more;
+		//   - a RUNTIME TERMINAL OBSERVATION (`command-job:<jobId>`) establishes
+		//     that a real command ran and reached a terminal state.
+		//
+		// A file's presence is therefore admissible evidence for an ARTIFACT
+		// requirement and stays admissible as SUPPORTING evidence, but it can no
+		// longer be the ONLY thing that discharges an explicitly behavioural
+		// condition. This is the narrowest bound that closes the demonstrated
+		// gap:
+		//
+		//   - artifact-existence requirements are unaffected — they are
+		//     machine-checkable obligations and never reach this path;
+		//   - a behavioural condition may still be attested with file evidence
+		//     PLUS an executable observation (the legitimate shape);
+		//   - the refusal is TRUTHFUL: it says the evidence does not establish the
+		//     required condition, and names what would.
+		//
+		// A condition the host cannot decide and the model cannot evidence is
+		// REPORTED as such. The limitation is preserved rather than pretended
+	// away: this is not a semantic theorem prover, and it does not decide
+		// whether the account is TRUE.
+		const behaviouralCondition =
+			contractForItem(current).kind === "semantic_claim" &&
+			isBehaviouralCondition(current.verificationCondition)
+		const hasExecutableEvidence = resolved.some((ref) => isRuntimeEvidenceReference(ref))
+		if (behaviouralCondition && resolved.length > 0 && !hasExecutableEvidence) {
+			return {
+				kind: "refused",
+				violation: `behavioural_condition_requires_executable_evidence:${input.itemId}`,
+				model: this.committed,
+				projection: this.projection,
+				unresolvedEvidenceRefs: resolved,
+			}
 		}
 		const outcome = await this.run({
 			tag: "attest_semantic_completion",

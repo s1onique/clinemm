@@ -710,6 +710,89 @@ export function findInvalidlySettledItems(
 }
 
 /**
+ * ACT-CLINEMM-FACTORY-LEAN-ADHERENCE-02 (FLA-02) — THE BEHAVIOURAL-CONDITION
+ * CLASSIFIER.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The completion contract must distinguish two kinds of PROSE condition, because
+ * the evidence that discharges them is not the same:
+ *
+ *   - an ARTIFACT-PROPERTY condition ("the docs explain why two decimals are
+ *     required", "the report records which files exist"). The cited artifact's
+ *     CONTENT is the evidence, and reading that file is exactly what the model
+ *     did. File evidence is the RIGHT evidence here, and the incumbent
+ *     attestation semantics for it are conserved unchanged.
+ *
+ *   - a BEHAVIOURAL condition ("the widget is wired into the production host so
+ *     that it renders", "the parser is connected to the caller"). The claim is
+ *     about something OCCURRING. No file's presence establishes it, so an
+ *     artifact's mere EXISTENCE cannot discharge it — that is the demonstrated
+ *     CE-01 gap, where file-existence child obligations silently replaced a
+ *     behavioural root condition.
+ *
+ * HOW THE DISTINCTION IS MADE
+ * ---------------------------
+ * By the SHAPE OF THE CLAIM, not by a keyword list and not by a new policy
+ * language. The classifier is deliberately narrow and CONSERVATIVE:
+ *
+ *   - it applies ONLY to a condition the host classifies as `semantic_claim`
+ *     (a machine-checkable condition is decided by the host and never reaches
+ *     the attestation path, so artifact-existence requirements are untouched);
+ *   - it recognises the SUBJECT of the claim: a BEHAVIOURAL condition names a
+ *     SYSTEM-LEVEL ACT of the delivered work (it is connected, wired,
+ *     integrated, rendered, invoked, reaches, produces, works). A condition
+ *     about a document's or a report's CONTENT does not, and is untouched;
+ *   - anything it cannot classify with confidence is left ALONE. A false
+ *     positive would refuse legitimate work; a false negative merely leaves
+ *     the pre-existing behaviour in place. The default is therefore
+ *     "not behavioural", and the limitation is PRESERVED rather than pretended
+ *     away: this is not a semantic theorem prover, and it never decides whether
+ *     an account is TRUE.
+ *
+ * The classifier never reads artifact contents and never invents authority.
+ *
+ * THE TOKEN LIST IS DELIBERATELY NARROW
+ * ------------------------------------
+ * Only words that name a SYSTEM-LEVEL ACT OF THE DELIVERED WORK appear here.
+ * Words that also occur in ordinary artifact-property claims are ABSENT, and
+ * their absence is load-bearing:
+ *
+ *   - "run" / "running" is ABSENT: "the obligation was settled by this run" is
+ *     a claim about a PROCESS ARTIFACT (the run's report), and the run's report
+ *     file IS the evidence for it. (The incumbent mode-matrix witness settles
+ *     exactly such an obligation against `settled-report.txt`, and it must keep
+ *     working.)
+ *   - "work" / "live" / "active" / "operate" are ABSENT: they occur in claims
+ *     about a document's or a report's content.
+ *   - "execut(ed|es|ing)" alone is ABSENT for the same reason; the
+ *     behaviourally decisive form is "executing the required behaviour", which
+ *     the EXERCIS/INVOKE/REACH/RENDER forms already cover.
+ *
+ * A word that is genuinely ambiguous between the two kinds of claim is left
+ * out, so the classifier errs toward CONSERVING the incumbent behaviour: a
+ * false positive would refuse legitimate work, while a false negative merely
+ * leaves the pre-existing behaviour in place.
+ */
+const BEHAVIOURAL_SUBJECT_PATTERN =
+	/\b(wired|wiring|connect(?:ed|ion|ing)?|integrat(?:ed|ion|ing|e)|render(?:ed|ing|s)?|invok(?:ed|es|ing)|reach(?:ed|es|ing)|produc(?:ed|es|ing)|exercis(?:ed|es|ing)|end[- ]to[- ]end|deploy(?:ed|ment)?|hook(?:ed|ing)?|attach(?:ed|ment)?|regist(?:ered|ration))\b/i
+
+/**
+ * True when a PROSE condition states a behavioural requirement about the
+ * delivered work, rather than a property of an artifact's content.
+ *
+ * The condition text is the operator's OWN acceptance requirement, so this reads
+ * the requirement the operator wrote. An absent or empty condition is never
+ * behavioural: with no declared requirement there is nothing to weaken.
+ */
+export function isBehaviouralCondition(condition: string | null): boolean {
+	if (condition === null) return false
+	const trimmed = condition.trim()
+	if (trimmed.length === 0) return false
+	return BEHAVIOURAL_SUBJECT_PATTERN.test(trimmed)
+}
+
+/**
  * Derive the host verification contract for an item from its AUTHORIZED
  * verification condition.
  *
