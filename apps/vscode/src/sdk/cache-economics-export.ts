@@ -43,11 +43,9 @@
 import {
 	aggregateSessionCacheAccounting,
 	computeCacheEconomics,
-	normalizeCacheAccounting,
 	type CacheAvailability,
 	type CacheAttemptEvidence,
 	type CacheAttemptIdentity,
-	type CanonicalCacheAccounting,
 	type CostProvenance,
 	type SessionCacheAccounting,
 } from "@cline/shared"
