@@ -34,14 +34,14 @@
  * NO MODEL REQUEST, NO NETWORK REQUEST, NO SEMANTIC ORACLE is involved.
  */
 
+import { describe, expect, it } from "vitest";
 import {
 	createExecutionStagnationAccounting,
+	type ExecutionRoundObservation,
 	foldExecutionRound,
 	MAX_RETAINED_OBSERVATION_IDS,
 	resolveObservationNoveltyAllowance,
-	type ExecutionRoundObservation,
 } from "./execution-stagnation";
-import { describe, expect, it } from "vitest";
 
 /** The PRODUCTION policy (5 / 2 / 4). */
 const PRODUCTION_POLICY = {
@@ -52,7 +52,9 @@ const PRODUCTION_POLICY = {
 } as const;
 
 /** One unproductive inspection round carrying the given observation identities. */
-function inspectedRound(observationIds: readonly string[]): ExecutionRoundObservation {
+function inspectedRound(
+	observationIds: readonly string[],
+): ExecutionRoundObservation {
 	return {
 		productivity: "inspected",
 		toolNames: ["read_files"],
@@ -99,6 +101,135 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		const short = driveNovelSequence(50);
 		expect(long.seen).toBe(short.seen);
 		expect(long.seen).toBeLessThanOrEqual(MAX_RETAINED_OBSERVATION_IDS);
+	});
+
+	it("P1-02: the RETAINED UNION is ALSO explicitly bounded and saturates", () => {
+		// THE DEFECT THIS WITNESS CLOSES.
+		//
+		// `seenObservationIds` was bounded at 32, but the RETAINED UNION
+		// (`observationIds`) was NOT: every fold computed
+		//
+		//   observationIds: [...new Set([...accounting.observationIds, ...round])]
+		//
+		// which is an APPEND, so the union grew by one identity per round
+		// for the whole episode. 500 rounds produced a 500-entry collection.
+		//
+		// The union duplicated the episode evidence that `seenObservationIds`
+		// already held, and it was UNBOUNDED.
+		const long = driveNovelSequence(500);
+		const short = driveNovelSequence(50);
+
+		// The retained union must SATURATE: a longer sequence must not
+		// hold more than a shorter one.
+		expect(long.reference).toBe(short.reference);
+		expect(long.reference).toBeLessThanOrEqual(MAX_RETAINED_OBSERVATION_IDS);
+
+		// And it must be bounded in the ABSTRACT too, not merely equal
+		// across two lengths.
+		expect(long.reference).toBe(MAX_RETAINED_OBSERVATION_IDS);
+	});
+
+	it("P1-02: BOTH retained collections saturate under a single oversized BATCH", () => {
+		// The batch dimension is the sharper case. The production read and
+		// search tools are BATCH tools: ONE invocation may report hundreds
+		// of distinct observation identities in a single round.
+		//
+		// The predecessor appended the whole batch to the retained union, so
+		// ONE fold could produce an arbitrarily large collection.
+		let accounting = createExecutionStagnationAccounting();
+		const batch = Array.from({ length: 500 }, (_, index) => `batch-${index}`);
+		accounting = foldExecutionRound(
+			accounting,
+			inspectedRound(batch),
+			PRODUCTION_POLICY,
+		);
+
+		// BOTH retained collections are bounded.
+		expect(accounting.seenObservationIds.length).toBeLessThanOrEqual(
+			MAX_RETAINED_OBSERVATION_IDS,
+		);
+		expect(accounting.observationIds.length).toBeLessThanOrEqual(
+			MAX_RETAINED_OBSERVATION_IDS,
+		);
+		expect(accounting.seenObservationIds.length).toBe(
+			MAX_RETAINED_OBSERVATION_IDS,
+		);
+		expect(accounting.observationIds.length).toBe(MAX_RETAINED_OBSERVATION_IDS);
+	});
+
+	it("P1-02: the batch's COMPLETE evidence is preserved during the CURRENT decision", () => {
+		// The bound applies to the RETAINED union, NEVER to the round's own
+		// input. A batch that carries a REPEATED observation must still be
+		// recognised as a repetition, even though the retained union keeps
+		// only the most recent window.
+		//
+		// Establish a streak, then present a batch that mixes a novel
+		// identity with one the episode has already seen. The mixed batch
+		// must NOT be an advance: the comparison consults the round's own
+		// COMPLETE identity set.
+		let accounting = foldExecutionRound(
+			createExecutionStagnationAccounting(),
+			inspectedRound(["established"]),
+			PRODUCTION_POLICY,
+		);
+		expect(accounting.unproductiveRounds).toBe(1);
+
+		// A batch of 100 identities, one of which the episode has already
+		// seen. The round's own evidence is NOT truncated before the
+		// comparison, so the repeated identity is still detected.
+		const batch = Array.from({ length: 100 }, (_, index) => `batch-${index}`);
+		batch.push("established");
+		accounting = foldExecutionRound(
+			accounting,
+			inspectedRound(batch),
+			PRODUCTION_POLICY,
+		);
+
+		// Charged to the streak: the mixed batch established nothing new.
+		expect(accounting.unproductiveRounds).toBe(2);
+		expect(accounting.noveltyAdvances).toBe(0);
+	});
+
+	it("P1-02: eviction CANNOT replenish the novelty grace", () => {
+		// Eviction can only make an OLD observation look NEW again, so it
+		// can at worst cost a missed repeat detection. It must NEVER create
+		// novelty authority.
+		//
+		// This witness saturates BOTH retained collections — and then keeps
+		// going, so that eviction is actively happening — and asserts that
+		// the number of graces granted stays within the finite allowance.
+		let accounting = createExecutionStagnationAccounting();
+		let graces = 0;
+		for (let index = 0; index < 400; index += 1) {
+			const before = accounting;
+			accounting = foldExecutionRound(
+				accounting,
+				inspectedRound([`novel-${index}`]),
+				PRODUCTION_POLICY,
+			);
+			if (accounting.noveltyAdvances > before.noveltyAdvances) {
+				graces += 1;
+			}
+			// Both collections are saturated well before the end.
+			expect(accounting.seenObservationIds.length).toBeLessThanOrEqual(
+				MAX_RETAINED_OBSERVATION_IDS,
+			);
+			expect(accounting.observationIds.length).toBeLessThanOrEqual(
+				MAX_RETAINED_OBSERVATION_IDS,
+			);
+		}
+
+		// The grace budget is the SEPARATE, finite counter. Eviction never
+		// increases it.
+		expect(graces).toBeLessThanOrEqual(
+			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+		);
+		expect(accounting.noveltyAdvances).toBeLessThanOrEqual(
+			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+		);
+		expect(accounting.noveltyAdvances).toBe(
+			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+		);
 	});
 
 	it("the history does NOT accumulate duplicates", () => {

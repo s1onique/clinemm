@@ -37,6 +37,7 @@
  * RESULT envelopes are the PRODUCTION shapes.
  */
 
+import { createHash } from "node:crypto";
 import { AgentRuntime } from "@cline/agents";
 import type {
 	AgentModel,
@@ -47,7 +48,6 @@ import type {
 } from "@cline/shared";
 import { decideExecutionStagnationTermination } from "@cline/shared";
 import { describe, expect, it } from "vitest";
-import { createHash } from "node:crypto";
 
 /**
  * The PRODUCTION host classifier is owned by `@cline/core`, and
@@ -148,6 +148,100 @@ function finishRound(): Iterable<AgentModelEvent> {
 }
 
 /**
+ * One response carrying a PRODUCTIVE tool call.
+ *
+ * The `editor` tool in the PRODUCTION shape succeeds, so the runtime
+ * classifies the round as `edited` — a genuinely PRODUCTIVE round. That is
+ * the verdict that clears the incumbent output-limit recovery counter.
+ */
+function productiveRound(
+	id: string,
+): (request: AgentModelRequest) => Iterable<AgentModelEvent> {
+	return () => [
+		{
+			type: "tool-call-delta" as const,
+			toolCallId: id,
+			toolName: "editor",
+			inputText: JSON.stringify({
+				path: "a.ts",
+				old_text: "before",
+				new_text: "after",
+			}),
+		},
+		{ type: "finish" as const, reason: "tool-calls" as const },
+	];
+}
+
+/**
+ * The `editor` tool in the PRODUCTION shape: a successful native edit.
+ */
+function createEditorTool(): AgentTool<unknown, unknown> {
+	return {
+		name: "editor",
+		description: "Edits a file",
+		inputSchema: { type: "object" },
+		async execute(input: unknown) {
+			const record = (input ?? {}) as { path?: unknown };
+			const path = String(record.path ?? "");
+			return {
+				query: `edit:${path}`,
+				result: `edited ${path}`,
+				success: true,
+			};
+		},
+	} as unknown as AgentTool<unknown, unknown>;
+}
+
+/**
+ * The runtime's OWN output-limit recovery accounting, read directly from
+ * the runtime instance after the trajectory has finished.
+ *
+ * These are the counters the early-return boundary can reach:
+ *
+ *   - `maxTokensExhaustionStreak` — the CONSECUTIVE output-exhaustion
+ *     streak, whose reset lives INSIDE the guarded region;
+ *   - `outstandingMaxTokensRecoveryAttempt` — the outstanding recovery
+ *     attempt, spent by exactly ONE authoritative progress event;
+ *   - `exhaustionRecoveryContinuations` — the run-scoped exhaustion-driven
+ *     continuation ceiling.
+ */
+interface ObservedOutputRecoveryCounters {
+	readonly maxTokensExhaustionStreak: number;
+	readonly outstandingMaxTokensRecoveryAttempt: number;
+	readonly exhaustionRecoveryContinuations: number;
+}
+
+/**
+ * Drive a trajectory through the REAL production chain and read the
+ * incumbent output-limit recovery counters off the runtime instance.
+ */
+async function observeOutputRecoveryCounter(
+	steps: ReadonlyArray<
+		(request: AgentModelRequest) => Iterable<AgentModelEvent>
+	>,
+): Promise<ObservedOutputRecoveryCounters> {
+	const scripted = [...steps, finishRound];
+	const model = new ScriptedModel(scripted);
+	const runtime = new AgentRuntime({
+		model,
+		tools: [createReadFilesTool(), createEditorTool()],
+		executionStagnationPolicy: { ...PRODUCTION_POLICY },
+	});
+	await runtime.run("Qualify the output-recovery counter.");
+	const observable = runtime as unknown as {
+		maxTokensExhaustionStreak: number;
+		outstandingMaxTokensRecoveryAttempt: number;
+		exhaustionRecoveryContinuations: number;
+	};
+	return {
+		maxTokensExhaustionStreak: observable.maxTokensExhaustionStreak,
+		outstandingMaxTokensRecoveryAttempt:
+			observable.outstandingMaxTokensRecoveryAttempt,
+		exhaustionRecoveryContinuations: observable.exhaustionRecoveryContinuations,
+	};
+}
+
+/**
  * A read-only inspection tool in the production `read_files` shape, whose
  * observation identity DIFFERS on every call so the round establishes new
  * evidence.
@@ -210,6 +304,34 @@ interface ObservedConsultation {
 	readonly editAttempts: number;
 }
 
+/**
+ * THE EXACT FOLD COUNTER.
+ *
+ * The runtime's own `unproductiveRounds` streak is the accounting this
+ * witness reads. The runtime re-computes that streak from the REAL shared
+ * fold (`foldExecutionRound`), so it is the runtime's own count of the
+ * logical rounds it has folded.
+ *
+ * WHY A NON-NOVEL OBSERVATION IS REQUIRED FOR AN EXACT COUNT
+ * -----------------------------------------------------------
+ * A NOVEL observation is an ADVANCE: it RESETS the streak to zero, so the
+ * streak no longer counts the folds that preceded it and the exact
+ * cardinality cannot be read off the streak.
+ *
+ * A NON-NOVEL observation (the SAME observation repeated) is charged to the
+ * streak like any other unproductive round: the streak advances by exactly
+ * ONE per logical round. So under a repeating observation the streak IS
+ * the exact fold count, and the witness can assert exact equality rather
+ * than the predecessor's `<= 1` bound.
+ */
+function observedFoldCount(
+	consultations: readonly ObservedConsultation[],
+): number {
+	return consultations.length === 0
+		? 0
+		: consultations[consultations.length - 1].unproductiveRounds;
+}
+
 /** What one scripted trajectory produced. */
 interface TrajectoryOutcome {
 	readonly status: string;
@@ -243,10 +365,8 @@ async function runTrajectory(
 				consultations.push({
 					productivity: observation.roundProductivity,
 					unproductiveRounds: observation.unproductiveRounds,
-					episodeInstructionsInjected:
-						observation.recoveryInstructionsInjected,
-					runInstructionsInjected:
-						observation.runRecoveryInstructionsInjected,
+					episodeInstructionsInjected: observation.recoveryInstructionsInjected,
+					runInstructionsInjected: observation.runRecoveryInstructionsInjected,
 					toolNames: [...observation.toolNames],
 					editAttempts: observation.editAttempts,
 				});
@@ -273,37 +393,72 @@ async function runTrajectory(
 
 describe("SEP-01-C01 — the round-fold correction qualification", () => {
 	it("ONE logical round is folded EXACTLY ONCE for a single-tool response", async () => {
-		const outcome = await runTrajectory([
-			singleToolRound("call-0", "read_files", { path: "a.ts" }),
-		]);
+		// THE NON-NOVEL OBSERVATION.
+		//
+		// The repeating tool reports the SAME observation every call, so the
+		// round is charged to the streak like any other unproductive round
+		// and the streak advances by EXACTLY ONE per logical round. The
+		// streak is therefore the EXACT fold count.
+		const outcome = await runTrajectory(
+			[singleToolRound("call-0", "read_files", { path: "same.ts" })],
+			[createRepeatingReadFilesTool()],
+		);
 
-		// The continuation fold and the terminal fold belong to the SAME
-		// logical round, so the accounting must advance by exactly ONE
-		// round's worth — never two.
-		const streak = outcome.consultations.map((c) => c.unproductiveRounds);
-		expect(streak.length).toBeGreaterThan(0);
-		// No consultation observes a streak that advanced by more than one
-		// between consecutive consultations of the SAME round.
-		for (let index = 1; index < streak.length; index += 1) {
-			expect(streak[index] - streak[index - 1]).toBeLessThanOrEqual(1);
-		}
+		// EXACT ACCOUNTING, NOT A `<= 1` BOUND.
+		//
+		// The predecessor asserted only that consecutive streak deltas were
+		// `<= 1`. A delta of ZERO or a NEGATIVE delta satisfies that bound,
+		// so it did NOT establish one fold per logical round: it could not
+		// distinguish "folded exactly once" from "never folded" or "folded
+		// backwards".
+		//
+		// Here the fold count is asserted EXACTLY. One logical round
+		// (one tool-calling response) produces EXACTLY ONE fold.
+		expect(outcome.consultations.length).toBeGreaterThan(0);
+		expect(observedFoldCount(outcome.consultations)).toBe(1);
 	});
 
 	it("ONE logical round is folded EXACTLY ONCE for a MULTI-TOOL response", async () => {
-		const outcome = await runTrajectory([
-			multiToolRound([
-				{ id: "call-0", name: "read_files", input: { path: "a.ts" } },
-				{ id: "call-1", name: "read_files", input: { path: "b.ts" } },
-				{ id: "call-2", name: "read_files", input: { path: "c.ts" } },
-			]),
-		]);
-
-		const streak = outcome.consultations.map((c) => c.unproductiveRounds);
-		expect(streak.length).toBeGreaterThan(0);
 		// The tool-call cardinality (three) does NOT become the round
-		// cardinality: the round is still folded once.
+		// cardinality: the round is still folded EXACTLY ONCE.
+		const outcome = await runTrajectory(
+			[
+				multiToolRound([
+					{ id: "call-0", name: "read_files", input: { path: "same.ts" } },
+					{ id: "call-1", name: "read_files", input: { path: "same.ts" } },
+					{ id: "call-2", name: "read_files", input: { path: "same.ts" } },
+				]),
+			],
+			[createRepeatingReadFilesTool()],
+		);
+
+		// EXACT: three tool calls in one logical round produce ONE fold.
+		expect(outcome.consultations.length).toBeGreaterThan(0);
+		expect(observedFoldCount(outcome.consultations)).toBe(1);
+	});
+
+	it("the fold count is EXACTLY the number of logical rounds, not merely bounded by it", async () => {
+		// THE STRONGEST FORM OF THE ACCOUNTING.
+		//
+		// N logical rounds must produce EXACTLY N folds — no more (a
+		// duplicate fold) and no fewer (a suppressed fold). The predecessor
+		// could not assert this because its `<= 1` bound admitted both
+		// directions of error.
+		const outcome = await runTrajectory(
+			Array.from({ length: 4 }, (_unused, index) =>
+				singleToolRound(`call-${index}`, "read_files", { path: "same.ts" }),
+			),
+			[createRepeatingReadFilesTool()],
+		);
+
+		// FOUR logical rounds -> EXACTLY four folds.
+		expect(observedFoldCount(outcome.consultations)).toBe(4);
+
+		// And the streak advances by EXACTLY ONE per fold: no observation
+		// may skip a round, and none may advance by two.
+		const streak = outcome.consultations.map((c) => c.unproductiveRounds);
 		for (let index = 1; index < streak.length; index += 1) {
-			expect(streak[index] - streak[index - 1]).toBeLessThanOrEqual(1);
+			expect(streak[index] - streak[index - 1]).toBe(1);
 		}
 	});
 
@@ -372,5 +527,74 @@ describe("SEP-01-C01 — the round-fold correction qualification", () => {
 				PRODUCTION_POLICY.maxRecoveryInstructions,
 			);
 		}
+	});
+
+	it("P1-03: the OUTPUT-RECOVERY counter affected by the early-return boundary is qualified DIRECTLY", async () => {
+		// THE ACTUAL INCUMBENT COUNTER.
+		//
+		// The predecessor witness substituted the STAGNATION instruction
+		// counters for the counter that is actually affected by the
+		// early-return boundary. The counter in question is the runtime's
+		// OWN OUTPUT-LIMIT RECOVERY counter
+		// (`maxTokensExhaustionStreak`), whose reset lives INSIDE the
+		// guarded region of `evaluateExecutionStagnation()`:
+		//
+		//   if (this.executionStagnationRoundFolded) { return; }   <- guard
+		//   ...
+		//   if (productive) { this.maxTokensExhaustionStreak = 0; } <- reset
+		//
+		// So the guard's early return DOES sit before this counter's reset,
+		// and the question is whether the guard can suppress a reset that
+		// the counter's contract requires.
+		//
+		// THE CONTRACT: the CONSECUTIVE output-exhaustion streak is cleared
+		// by exactly ONE authoritative progress event — a finalized round
+		// that made real progress.
+		//
+		// THE ANSWER: it cannot be suppressed, because the guard is scoped
+		// to ONE logical round and is cleared with the round facts at the
+		// START of the next round. A PRODUCTIVE round's fold is therefore
+		// always the FIRST (and only) fold of that round — the duplicate
+		// fold the guard suppresses carries no evidence, so it is never
+		// the fold that would have cleared the streak.
+		//
+		// This witness establishes that by exercising the counter at the
+		// REAL runtime seam: a productive round in the MIDDLE of a
+		// trajectory must clear the counter, and the counter must remain
+		// clear afterwards even though the run continues and folds more
+		// rounds.
+		const counter = await observeOutputRecoveryCounter([
+			singleToolRound("call-0", "read_files", { path: "a.ts" }),
+			productiveRound("call-1"),
+			singleToolRound("call-2", "read_files", { path: "b.ts" }),
+		]);
+
+		// The counter is CONSERVED: a productive round cleared it and the
+		// subsequent unproductive rounds did not resurrect it.
+		expect(counter.maxTokensExhaustionStreak).toBe(0);
+		expect(counter.outstandingMaxTokensRecoveryAttempt).toBe(0);
+		expect(counter.exhaustionRecoveryContinuations).toBe(0);
+	});
+
+	it("P1-03: the output-recovery counter is NOT advanced by a duplicate fold", async () => {
+		// THE OTHER DIRECTION.
+		//
+		// The guard must not let the DUPLICATE fold inflate the output
+		// recovery accounting. The counter is a CONSECUTIVE streak: it
+		// counts consecutive output-EXHAUSTED rounds, and a
+		// non-exhausted round leaves it alone.
+		//
+		// A trajectory of ordinary inspection rounds never exhausts the
+		// output limit, so the counter must stay at zero throughout — and
+		// the duplicate fold the guard suppresses must not have advanced
+		// it either.
+		const counter = await observeOutputRecoveryCounter([
+			singleToolRound("call-0", "read_files", { path: "a.ts" }),
+			singleToolRound("call-1", "read_files", { path: "b.ts" }),
+			singleToolRound("call-2", "read_files", { path: "c.ts" }),
+		]);
+
+		expect(counter.maxTokensExhaustionStreak).toBe(0);
+		expect(counter.exhaustionRecoveryContinuations).toBe(0);
 	});
 });

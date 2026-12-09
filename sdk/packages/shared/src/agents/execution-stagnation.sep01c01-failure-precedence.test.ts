@@ -26,17 +26,19 @@
  * the authority boundary for "can novelty override a failure?".
  */
 
+import { describe, expect, it } from "vitest";
 import {
 	applyExecutionStagnationDecision,
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
+	type ExecutionRoundObservation,
 	foldExecutionRound,
+	isCanonicalObservationDigest,
+	readVerifiedObservationFact,
 	readVerifiedObservationIdentities,
 	resolveObservationNoveltyAllowance,
 	TRUSTED_OBSERVATION_PRODUCERS,
-	type ExecutionRoundObservation,
 } from "./execution-stagnation";
-import { describe, expect, it } from "vitest";
 
 /** The PRODUCTION policy (5 / 2 / 4). */
 const PRODUCTION_POLICY = {
@@ -45,6 +47,20 @@ const PRODUCTION_POLICY = {
 	maxTotalRecoveryInstructions: 4,
 	enabled: true,
 } as const;
+
+/**
+ * A CANONICAL SHA-256 hex digest.
+ *
+ * SEP-01-C01 (P1-04): the observation identity reader now enforces the
+ * producer's own digest contract at the trusted boundary, so a witness that
+ * exercises the reader must use a well-formed identity.
+ */
+const CANONICAL_DIGEST_A =
+	"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb";
+
+/** A SECOND canonical digest, distinct from {@link CANONICAL_DIGEST_A}. */
+const CANONICAL_DIGEST_B =
+	"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d";
 
 /** One round carrying the given productivity verdict and observation identities. */
 function round(
@@ -121,11 +137,7 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 	});
 
 	it("the incumbent PRODUCIVE verdicts still reset the streak and resolve the episode", () => {
-		for (const productivity of [
-			"edited",
-			"executed",
-			"awaiting",
-		] as const) {
+		for (const productivity of ["edited", "executed", "awaiting"] as const) {
 			const accounting = foldAll([
 				round("inspected", ["seed"]),
 				round(productivity),
@@ -181,6 +193,128 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		expect(readVerifiedObservationIdentities([null, undefined])).toEqual([]);
 	});
 
+	it("P1-04: a NON-CANONICAL identity establishes NOTHING", () => {
+		// THE DIGEST CONTRACT, ENFORCED AT THE TRUSTED BOUNDARY.
+		//
+		// The predecessor accepted ANY nonempty string as an observation
+		// identity. But digest INEQUALITY is the discriminator the whole
+		// mechanism rests on, so an identity that is not a well-formed
+		// SHA-256 hex digest cannot establish that two observations differ
+		// or that they match.
+		//
+		// Every one of these is a NONEMPTY STRING that the predecessor
+		// accepted and that now establishes NOTHING.
+		const rejected: readonly unknown[] = [
+			// Not 64 characters.
+			"claimed-observation",
+			"a".repeat(63),
+			"a".repeat(65),
+			// Not lowercase hexadecimal.
+			"A".repeat(64),
+			`${"a".repeat(63)}Z`,
+			`${"a".repeat(63)}-`,
+			// Whitespace-padded but otherwise digest-shaped.
+			` ${"a".repeat(64)}`,
+			// A digest of the WRONG algorithm's shape.
+			"a".repeat(32),
+			"a".repeat(128),
+		];
+		for (const identity of rejected) {
+			expect(
+				readVerifiedObservationIdentities({
+					observation: { observationId: identity },
+				}),
+			).toEqual([]);
+			expect(
+				readVerifiedObservationFact({
+					observation: { observationId: identity },
+				}),
+			).toBeUndefined();
+		}
+
+		// The canonical digest IS accepted, and the contract predicate
+		// agrees with the reader.
+		expect(isCanonicalObservationDigest(CANONICAL_DIGEST_A)).toBe(true);
+		expect(
+			readVerifiedObservationIdentities({
+				observation: { observationId: CANONICAL_DIGEST_A },
+			}),
+		).toEqual([CANONICAL_DIGEST_A]);
+		expect(
+			readVerifiedObservationFact({
+				observation: { observationId: CANONICAL_DIGEST_A },
+			}),
+		).toEqual({ observationId: CANONICAL_DIGEST_A });
+	});
+
+	it("P1-04: a FAILED operation's observation establishes NOTHING", () => {
+		// THE OPERATION-POLARITY RULE.
+		//
+		// An operation that did not SUCCEED produced no observation, so the
+		// fact riding on its envelope asserts nothing. The `success` flag is
+		// the production envelope's own polarity field, so this is read by
+		// DATA SHAPE, not by a host-specific name.
+		const failed = readVerifiedObservationIdentities({
+			success: false,
+			observation: { observationId: CANONICAL_DIGEST_A },
+		});
+		expect(failed).toEqual([]);
+		expect(
+			readVerifiedObservationFact({
+				success: false,
+				observation: { observationId: CANONICAL_DIGEST_A },
+			}),
+		).toBeUndefined();
+
+		// A SUCCEEDED operation's observation IS established.
+		const succeeded = readVerifiedObservationIdentities({
+			success: true,
+			observation: { observationId: CANONICAL_DIGEST_A },
+		});
+		expect(succeeded).toEqual([CANONICAL_DIGEST_A]);
+	});
+
+	it("P1-04: a batch's FAILED operations contribute NOTHING while its SUCCEEDED ones are conserved", () => {
+		// THE BATCH DIMENSION.
+		//
+		// The production read and search tools are BATCH tools: one
+		// invocation carries one operation result per operation. A batch
+		// that mixes a failed operation with successful ones must
+		// contribute ONLY the successful operations' identities, and the
+		// failed operation's identity must not buy a grace.
+		const batch = [
+			{
+				query: "read:a.ts",
+				result: "content of a.ts",
+				success: true,
+				observation: { observationId: CANONICAL_DIGEST_A },
+			},
+			{
+				query: "read:missing.ts",
+				error: "ENOENT",
+				success: false,
+				// A FAILED operation that nevertheless carries a fact: the
+				// fact asserts NOTHING and contributes no identity.
+				observation: { observationId: CANONICAL_DIGEST_B },
+			},
+			{
+				query: "read:b.ts",
+				result: "content of b.ts",
+				success: true,
+				observation: { observationId: CANONICAL_DIGEST_B },
+			},
+		];
+		const identities = readVerifiedObservationIdentities(batch);
+		// Only the SUCCEEDED operations contribute — and note that the
+		// failed operation's identity (CANONICAL_DIGEST_B) is present
+		// because the THIRD operation legitimately reported it, not
+		// because the second operation did.
+		expect(identities).toEqual([CANONICAL_DIGEST_A, CANONICAL_DIGEST_B]);
+
+		// The FAILED operation alone contributes nothing.
+		expect(readVerifiedObservationIdentities([batch[1]])).toEqual([]);
+	});
+
 	it("an UNTRUSTED producer's claimed fact grants NO progress authority", () => {
 		// The runtime only reads a fact from a TRUSTED observation
 		// producer. A tool that is not one carries no authority, so its
@@ -194,13 +328,21 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// A fact read from an UNTRUSTED producer's output carries no
 		// authority at the consumer: the runtime never consults it, so the
 		// accounting is unaffected by the claim.
+		//
+		// SEP-01-C01 (P1-04): the identity used here is a CANONICAL
+		// SHA-256 hex digest, because the reader now enforces the
+		// producer's own digest contract at the trusted boundary. A
+		// well-formed digest read from an untrusted producer still carries
+		// NO AUTHORITY — the authority is what the runtime withholds, and
+		// that is established by the producer allow-list above, not by the
+		// reader.
 		const claimed = readVerifiedObservationIdentities({
-			observation: { observationId: "claimed-observation" },
+			observation: { observationId: CANONICAL_DIGEST_A },
 		});
 		// The reader itself is shape-based, so the CLAIM is well-formed;
 		// the AUTHORITY is what the runtime withholds, and that is
 		// established by the producer allow-list above.
-		expect(claimed).toEqual(["claimed-observation"]);
+		expect(claimed).toEqual([CANONICAL_DIGEST_A]);
 	});
 
 	it("a RECOVERY INJECTION advances the episode and run counters exactly once", () => {
@@ -214,7 +356,11 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// streak rather than recognised as advances, and the streak reaches
 		// the incumbent threshold.
 		let accounting = createExecutionStagnationAccounting();
-		for (let index = 0; index < PRODUCTION_POLICY.unproductiveRoundThreshold; index += 1) {
+		for (
+			let index = 0;
+			index < PRODUCTION_POLICY.unproductiveRoundThreshold;
+			index += 1
+		) {
 			accounting = foldExecutionRound(
 				accounting,
 				round("inspected", ["repeated-observation"]),

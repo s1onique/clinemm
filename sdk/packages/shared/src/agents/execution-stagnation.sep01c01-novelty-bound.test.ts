@@ -37,27 +37,49 @@
  *
  * WHAT THIS FILE IS
  * -----------------
- * A witness against the PURE production decision function
- * (`foldExecutionRound` / `decideExecutionStagnation`), which is the seam
- * where the streak, the episode allowance and the run ceiling are decided.
- * The runtime's own terminal authority is a pure consumer of that decision,
- * so the decision IS the authority boundary for "can novelty buy
- * continuation?".
+ * A witness against the REAL production decision seams:
+ *
+ *   - `foldExecutionRound` — the fold, with the REAL PRODUCTION POLICY;
+ *   - `decideExecutionStagnation` — the REAL injection ADMISSION decision;
+ *   - `applyExecutionStagnationDecision` — the REAL recovery transition
+ *     (the production way the accounting advances after an injection);
+ *   - `decideExecutionStagnationTermination` — the REAL TERMINAL PREDICATE
+ *     that actually terminates a run.
+ *
+ * THE P1-01 CORRECTION
+ * ---------------------
+ * The predecessor witness called `foldExecutionRound` WITHOUT the production
+ * policy. `resolveObservationNoveltyAllowance(undefined)` returns 0, so the
+ * novelty mechanism under test was DISABLED for the whole 200-round
+ * trajectory: every round was charged to the streak and no grace was ever
+ * granted. The witness therefore proved a property of the
+ * allowance-EXHAUSTED path while claiming to prove the property of the
+ * allowance-GRANTED path, and it never exercised the real recovery
+ * transition or the real terminal predicate at all.
+ *
+ * This witness now drives the REAL policy, the REAL recovery transition and
+ * the REAL terminal predicate, and asserts ACTUAL BOUNDED TERMINATION with
+ * the canonical reason `execution_stagnation_recovery_exhausted` for a
+ * CONTINUALLY NOVEL but IRRELEVANT observation sequence.
  *
  * NO MODEL REQUEST, NO NETWORK REQUEST, NO SEMANTIC ORACLE is involved: the
  * identities are OPAQUE DIGESTS and the witness never judges usefulness.
  */
 
+import { describe, expect, it } from "vitest";
 import {
+	applyExecutionStagnationDecision,
 	createExecutionStagnationAccounting,
 	decideExecutionStagnation,
+	decideExecutionStagnationTermination,
+	EXECUTION_STAGNATION_TERMINATION_REASON,
+	type ExecutionRoundObservation,
+	type ExecutionStagnationAccounting,
+	type ExecutionStagnationTerminalObservation,
 	foldExecutionRound,
 	remainingObservationNoveltyAdvances,
 	resolveObservationNoveltyAllowance,
-	type ExecutionRoundObservation,
-	type ExecutionStagnationAccounting,
 } from "./execution-stagnation";
-import { describe, expect, it } from "vitest";
 
 /** The PRODUCTION policy (5 / 2 / 4). */
 const PRODUCTION_POLICY = {
@@ -68,7 +90,9 @@ const PRODUCTION_POLICY = {
 } as const;
 
 /** One unproductive inspection round carrying the given observation identities. */
-function inspectedRound(observationIds: readonly string[]): ExecutionRoundObservation {
+function inspectedRound(
+	observationIds: readonly string[],
+): ExecutionRoundObservation {
 	return {
 		productivity: "inspected",
 		toolNames: ["read_files"],
@@ -79,60 +103,180 @@ function inspectedRound(observationIds: readonly string[]): ExecutionRoundObserv
 }
 
 /**
+ * THE REAL RECOVERY TRANSITION.
+ *
+ * The production runtime applies an injection by folding the decision back
+ * into the accounting through `applyExecutionStagnationDecision`. The
+ * predecessor witness re-implemented that transition BY HAND, which meant the
+ * witness never exercised the production transition at all — and the
+ * hand-written transition omitted the production's `noveltyAdvances: 0`
+ * reset, so the accounting the witness observed was NOT the production
+ * accounting.
+ *
+ * This helper consumes the REAL transition.
+ */
+function applyProductionInjection(
+	accounting: ExecutionStagnationAccounting,
+): ExecutionStagnationAccounting {
+	const decision = decideExecutionStagnation(accounting, PRODUCTION_POLICY);
+	if (decision.kind !== "inject") {
+		return accounting;
+	}
+	return applyExecutionStagnationDecision(accounting, decision);
+}
+
+/**
+ * THE REAL TERMINAL PREDICATE.
+ *
+ * `decideExecutionStagnationTermination` is the production terminal authority
+ * the runtime installs. Its observation is built from the runtime's own
+ * accounting facts, exactly as the runtime builds it.
+ */
+function terminationObservation(
+	accounting: ExecutionStagnationAccounting,
+	roundProductivity: ExecutionRoundObservation["productivity"],
+): ExecutionStagnationTerminalObservation {
+	return {
+		unproductiveRounds: accounting.unproductiveRounds,
+		toolNames: accounting.toolNames,
+		editAttempts: accounting.editAttempts,
+		roundProductivity,
+		recoveryInstructionsInjected: accounting.instructionsInjected,
+		runRecoveryInstructionsInjected: accounting.runInstructionsInjected,
+		// The R2 bounded-objective authority is absent in ordinary
+		// production, so no intervention remains reachable once R1 is
+		// exhausted.
+		authorizedInterventionReachable: false,
+	};
+}
+
+/**
  * The scenario under probe: a trajectory that reads UNRELATED content on
  * every round. Every round's observation is genuinely NEW (the digest
  * differs), and every round is objectively IRRELEVANT to the objective —
  * which is precisely the case no digest-based discriminator can separate
  * from legitimate reconnaissance.
+ *
+ * EVERY production seam is REAL here:
+ *
+ *   - the fold runs with the REAL PRODUCTION POLICY, so the novelty
+ *     mechanism is genuinely ENABLED and genuinely grants graces;
+ *   - the injection transition is the REAL `applyExecutionStagnationDecision`;
+ *   - the terminal decision is the REAL
+ *     `decideExecutionStagnationTermination`.
+ *
+ * The loop returns as soon as the REAL terminal predicate terminates the run,
+ * so the returned `roundsExecuted` IS the observed bounded termination point.
  */
 function novelIrrelevantTrajectory(rounds: number): {
 	readonly final: ExecutionStagnationAccounting;
 	readonly injections: number;
 	readonly streakPeak: number;
+	readonly gracesGranted: number;
+	readonly terminated: boolean;
+	readonly terminationReason: string | undefined;
+	readonly roundsExecuted: number;
 } {
 	let accounting = createExecutionStagnationAccounting();
 	let injections = 0;
 	let streakPeak = 0;
+	let gracesGranted = 0;
+	let terminated = false;
+	let terminationReason: string | undefined;
+	let roundsExecuted = 0;
 	for (let index = 0; index < rounds; index += 1) {
+		roundsExecuted = index + 1;
 		// A CONTINUALLY NOVEL but IRRELEVANT observation: a distinct digest
 		// on every round, carrying no information about the objective.
+		const before = accounting;
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound([`novel-irrelevant-${index}`]),
+			// THE REAL PRODUCTION POLICY. The predecessor omitted it, which
+			// DISABLED the novelty mechanism under test.
+			PRODUCTION_POLICY,
 		);
+		if (accounting.noveltyAdvances > before.noveltyAdvances) {
+			gracesGranted += 1;
+		}
 		streakPeak = Math.max(streakPeak, accounting.unproductiveRounds);
-		const decision = decideExecutionStagnation(accounting, PRODUCTION_POLICY);
-		if (decision.kind === "inject") {
+
+		// THE REAL INJECTION ADMISSION + THE REAL RECOVERY TRANSITION.
+		const beforeInjection = accounting;
+		accounting = applyProductionInjection(accounting);
+		if (
+			accounting.runInstructionsInjected >
+			beforeInjection.runInstructionsInjected
+		) {
 			injections += 1;
-			// The production runtime applies the injection: the episode
-			// counter advances and the streak restarts.
-			accounting = {
-				...accounting,
-				unproductiveRounds: 0,
-				instructionsInjected: accounting.instructionsInjected + 1,
-				runInstructionsInjected: accounting.runInstructionsInjected + 1,
-			};
+		}
+
+		// THE REAL TERMINAL PREDICATE.
+		const terminal = decideExecutionStagnationTermination(
+			terminationObservation(accounting, "inspected"),
+			PRODUCTION_POLICY,
+		);
+		if (terminal.kind === "terminate") {
+			terminated = true;
+			terminationReason = terminal.reason;
+			break;
 		}
 	}
-	return { final: accounting, injections, streakPeak };
+	return {
+		final: accounting,
+		injections,
+		streakPeak,
+		gracesGranted,
+		terminated,
+		terminationReason,
+		roundsExecuted,
+	};
 }
 
 describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
-	it("a continually NOVEL but IRRELEVANT sequence cannot evade stagnation enforcement indefinitely", () => {
+	it("a continually NOVEL but IRRELEVANT sequence ACTUALLY TERMINATES at the bounded terminal stop", () => {
 		// A LONG novelty sequence: far more rounds than the threshold.
 		const outcome = novelIrrelevantTrajectory(200);
 
-		// THE BOUND.
+		// THE BOUND, ASSERTED AS AN OBSERVED TERMINATION.
 		//
 		// Novelty may grant a BOUNDED grace, so the run may legitimately
-		// continue for a while. It may NOT continue indefinitely: the
-		// recovery machinery MUST become reachable, so the corrective
-		// instruction is actually delivered and the run-scoped ceiling is
-		// actually consumed.
+		// continue for a while. It may NOT continue indefinitely: the REAL
+		// terminal predicate MUST fire, with the CANONICAL reason.
 		//
-		// Before the correction the streak was reset to zero on EVERY
-		// novel round, so the threshold was NEVER reached, no instruction
-		// was ever injected, and the run continued for all 200 rounds.
+		// Before the SEP-01-C01 correction the streak was reset to zero on
+		// EVERY novel round, so the threshold was NEVER reached, no
+		// instruction was ever injected, the run-scoped ceiling was never
+		// consumed, and the run continued for all 200 rounds.
+		expect(outcome.terminated).toBe(true);
+		expect(outcome.terminationReason).toBe(
+			EXECUTION_STAGNATION_TERMINATION_REASON,
+		);
+		expect(outcome.terminationReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
+
+		// The termination must be BOUNDED: the run must stop FAR short of
+		// the 200-round budget the trajectory was given. An unbounded
+		// continuation would exhaust the budget instead of terminating.
+		expect(outcome.roundsExecuted).toBeLessThan(200);
+
+		// THE NOVELTY MECHANISM WAS GENUINELY ENABLED.
+		//
+		// This is the P1-01 correction's own discriminator. The predecessor
+		// witness omitted the production policy, so
+		// `resolveObservationNoveltyAllowance(undefined)` returned 0 and the
+		// mechanism under test was DISABLED: no grace was EVER granted and
+		// the witness proved a property of the allowance-EXHAUSTED path
+		// while claiming to prove the allowance-GRANTED path.
+		//
+		// Here the mechanism is genuinely live, so at least one grace was
+		// actually granted — AND the run still terminated.
+		expect(outcome.gracesGranted).toBeGreaterThan(0);
+
+		// The corrective instruction is actually delivered: the recovery
+		// machinery MUST become reachable, so the run-scoped ceiling is
+		// actually consumed.
 		expect(outcome.injections).toBeGreaterThan(0);
 
 		// The streak must be able to CLIMB under a novelty sequence. If
@@ -152,15 +296,54 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		);
 	});
 
+	it("the terminal predicate terminates a run whose recovery allowance is spent, with the canonical reason", () => {
+		// THE REAL TERMINAL PREDICATE, DIRECTLY.
+		//
+		// The predecessor witness never consulted the terminal authority at
+		// all, so it never established that the run actually STOPS. This
+		// asserts the predicate's own contract at the boundary the runtime
+		// uses.
+		const spent = {
+			unproductiveRounds: PRODUCTION_POLICY.unproductiveRoundThreshold,
+			toolNames: ["read_files"],
+			editAttempts: 0,
+			roundProductivity: "inspected" as const,
+			// The EPISODE allowance is spent.
+			recoveryInstructionsInjected: PRODUCTION_POLICY.maxRecoveryInstructions,
+			// The RUN-scoped ceiling is spent too.
+			runRecoveryInstructionsInjected:
+				PRODUCTION_POLICY.maxTotalRecoveryInstructions,
+			authorizedInterventionReachable: false,
+		};
+
+		const decision = decideExecutionStagnationTermination(
+			spent,
+			PRODUCTION_POLICY,
+		);
+		expect(decision.kind).toBe("terminate");
+		expect(decision.kind === "terminate" ? decision.reason : undefined).toBe(
+			EXECUTION_STAGNATION_TERMINATION_REASON,
+		);
+
+		// A run that is still BELOW the threshold has not established
+		// stagnation and must NOT be terminated, whatever the allowance
+		// state is.
+		const belowThreshold = decideExecutionStagnationTermination(
+			{ ...spent, unproductiveRounds: 0 },
+			PRODUCTION_POLICY,
+		);
+		expect(belowThreshold.kind).toBe("continue");
+	});
+
 	it("the novelty allowance is FINITE and is NOT automatically renewed by the novelty event that consumes it", () => {
 		// The bound must be a FIXED, FINITE quantity derived from the
 		// production policy — not a counter that a novel round increments
 		// forever.
 		const accounting = createExecutionStagnationAccounting();
 		expect(accounting.noveltyAdvances).toBe(0);
-		expect(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
-		).toBe(PRODUCTION_POLICY.unproductiveRoundThreshold);
+		expect(resolveObservationNoveltyAllowance(PRODUCTION_POLICY)).toBe(
+			PRODUCTION_POLICY.unproductiveRoundThreshold,
+		);
 		expect(
 			remainingObservationNoveltyAdvances(accounting, PRODUCTION_POLICY),
 		).toBe(PRODUCTION_POLICY.unproductiveRoundThreshold);
@@ -186,7 +369,11 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		//
 		// The bound is the allowance, not the streak value: the advance may
 		// reset the streak only a FINITE number of times.
-		accounting = foldExecutionRound(accounting, inspectedRound(["b"]), PRODUCTION_POLICY);
+		accounting = foldExecutionRound(
+			accounting,
+			inspectedRound(["b"]),
+			PRODUCTION_POLICY,
+		);
 		expect(accounting.unproductiveRounds).toBe(0);
 		expect(accounting.noveltyAdvances).toBe(1);
 		expect(
@@ -212,10 +399,7 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		);
 		const allowance = resolveObservationNoveltyAllowance(PRODUCTION_POLICY);
 		let rounds = 0;
-		while (
-			accounting.noveltyAdvances < allowance &&
-			rounds < allowance * 4
-		) {
+		while (accounting.noveltyAdvances < allowance && rounds < allowance * 4) {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound([`novel-${rounds}`]),

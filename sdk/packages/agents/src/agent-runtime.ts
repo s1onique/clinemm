@@ -3512,6 +3512,25 @@ export class AgentRuntime {
 		if (!TRUSTED_OBSERVATION_PRODUCERS.includes(toolName)) {
 			return;
 		}
+		// SEP-01-C01 (P1-04): THE OUTER RESULT-POLARITY RULE.
+		//
+		// The runtime's own dispatch flag says whether the tool CALL
+		// succeeded. A call that FAILED produced no observation to report,
+		// so any fact riding on its envelope asserts nothing and must not
+		// establish an observation identity.
+		//
+		// This is the SAME polarity the incumbent classification already
+		// applies to this result (`result?.isError !== true` gates a
+		// successful edit or execution). Applying it to the observation
+		// channel as well means the two channels can never disagree about
+		// whether the call happened.
+		//
+		// ABSENCE IS "NOT ESTABLISHED": a result with no `isError` flag
+		// establishes no failure, so the per-operation polarity inside the
+		// envelope decides on its own.
+		if (result?.isError === true) {
+			return;
+		}
 		// SEP-01-C01: THE CARDINALITY-PRESERVING READ.
 		//
 		// The production read and search tools are BATCH tools: one

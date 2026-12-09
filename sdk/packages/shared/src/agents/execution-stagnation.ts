@@ -544,6 +544,14 @@ export function readVerifiedObservationFact(
 			return undefined;
 		}
 		const record = value as Record<string, unknown>;
+		// SEP-01-C01 (P1-04): THE OPERATION-POLARITY RULE.
+		//
+		// An operation that did not SUCCEED established no observation, so
+		// its fact asserts nothing. The `success` flag is the production
+		// envelope's own polarity field.
+		if (record.success === false) {
+			return undefined;
+		}
 		const observation = record.observation;
 		if (
 			!observation ||
@@ -553,10 +561,8 @@ export function readVerifiedObservationFact(
 			return undefined;
 		}
 		const fact = observation as Record<string, unknown>;
-		if (
-			typeof fact.observationId !== "string" ||
-			fact.observationId.length === 0
-		) {
+		// SEP-01-C01 (P1-04): THE CANONICAL DIGEST CONTRACT.
+		if (!isCanonicalObservationDigest(fact.observationId)) {
 			return undefined;
 		}
 		return { observationId: fact.observationId };
@@ -627,6 +633,19 @@ export function readVerifiedObservationIdentities(
 			return;
 		}
 		const record = value as Record<string, unknown>;
+		// SEP-01-C01 (P1-04): THE OPERATION-POLARITY RULE.
+		//
+		// An operation that did not SUCCEED established no observation, so
+		// its fact asserts nothing and contributes no identity. The
+		// `success` flag is the production envelope's own polarity field.
+		//
+		// ABSENCE IS "NOT ESTABLISHED": an envelope carrying no `success`
+		// field is not treated as a failed operation — it establishes no
+		// per-operation outcome, and the identity is read on its own
+		// merits.
+		if (record.success === false) {
+			return;
+		}
 		const observation = record.observation;
 		if (
 			!observation ||
@@ -636,10 +655,12 @@ export function readVerifiedObservationIdentities(
 			return;
 		}
 		const fact = observation as Record<string, unknown>;
-		if (
-			typeof fact.observationId !== "string" ||
-			fact.observationId.length === 0
-		) {
+		// SEP-01-C01 (P1-04): THE CANONICAL DIGEST CONTRACT.
+		//
+		// The producer's contract is a plain SHA-256 hex digest. A string
+		// that is not one is not the digest of anything, so it can never
+		// establish that two observations differ or that they match.
+		if (!isCanonicalObservationDigest(fact.observationId)) {
 			return;
 		}
 		if (!seen.has(fact.observationId)) {
@@ -649,6 +670,57 @@ export function readVerifiedObservationIdentities(
 	};
 	read(output);
 	return identities;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01, P1-04) — THE CANONICAL OBSERVATION DIGEST CONTRACT.
+ *
+ * The observation identity the production producer reports is a plain
+ * SHA-256 hex digest of the observation it actually returned. This
+ * predicate is the SINGLE place where that contract is stated, and both
+ * readers consume it, so the two can never disagree about what an identity
+ * is.
+ *
+ * THE CONTRACT
+ * ------------
+ * The value MUST be:
+ *
+ *   - a string;
+ *   - exactly 64 characters long (a SHA-256 digest is 32 bytes);
+ *   - composed ONLY of lowercase hexadecimal digits.
+ *
+ * WHY THE CONTRACT IS ENFORCED
+ * -----------------------------
+ * Digest INEQUALITY is the discriminator the whole mechanism rests on: the
+ * runtime concludes that two observations DIFFER from the fact that their
+ * identities differ. An identity that is not a digest of anything cannot
+ * support that conclusion, so accepting one would let a malformed or
+ * truncated identity masquerade as evidence that the observation advanced.
+ *
+ * This is a SYNTACTIC check on the identity's SHAPE — it establishes only
+ * that the value IS a well-formed digest, never that it is the CORRECT
+ * digest of any particular observation. That judgement belongs to the
+ * producer that owns the observation, and it is not re-derived here.
+ *
+ * The function is PURE and MUST NOT throw.
+ */
+export function isCanonicalObservationDigest(value: unknown): value is string {
+	if (typeof value !== "string") {
+		return false;
+	}
+	if (value.length !== 64) {
+		return false;
+	}
+	for (let index = 0; index < value.length; index += 1) {
+		const code = value.charCodeAt(index);
+		const isDigit = code >= 0x30 && code <= 0x39;
+		const isLowerHex = code >= 0x61 && code <= 0x66;
+		if (!isDigit && !isLowerHex) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**
@@ -1544,6 +1616,46 @@ export interface ExecutionStagnationAccounting {
 	 * They are consumed only by the observation-advance comparison. They are
 	 * NOT a progress history: a productive round clears them along with the
 	 * streak, so no per-run history is retained.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+	 * (SEP-01-C01) — THE RETAINED UNION IS NOW EXPLICITLY BOUNDED.
+	 *
+	 * THE DEFECT THIS REPAIRS
+	 * -----------------------
+	 * The doc comment above claimed this list "is REPLACED (never appended
+	 * to) on every round", but the implementation did the OPPOSITE: every
+	 * fold computed
+	 *
+	 *   observationIds: [...new Set([...accounting.observationIds, ...round])]
+	 *
+	 * which is an APPEND. So the retained union grew by one identity per
+	 * round for the WHOLE episode: 500 rounds produced a 500-entry
+	 * collection, and a single round carrying 500 distinct batch identities
+	 * produced a 500-entry collection in ONE fold. It was UNBOUNDED, and it
+	 * duplicated the episode evidence that `seenObservationIds` already
+	 * holds.
+	 *
+	 * WHY THE REDUNDANCY MATTERS
+	 * ---------------------------
+	 * `observationAdvanced` folds `accounting.observationIds` into the
+	 * comparison reference (so a trimmed episode history still compares
+	 * soundly). That fold-in is what made the unbounded union load-bearing:
+	 * the union existed so that the PREVIOUS round's identities would still
+	 * be visible after the episode's bounded history had evicted them.
+	 *
+	 * The bound below preserves that property WITHOUT the unbounded
+	 * accumulation: the union is bounded by the SAME explicit retention
+	 * window, so it holds the MOST RECENT distinct identities — which
+	 * always includes the previous round's identities, because the previous
+	 * round is by definition the most recent producer of them. The
+	 * comparison therefore still sees everything it needs, and the
+	 * collection's cardinality is bounded for the whole run.
+	 *
+	 * The batch's COMPLETE evidence is preserved during the CURRENT
+	 * decision: `observationAdvanced` compares the round's own identities
+	 * against the reference, and the round's own identities are never
+	 * truncated before that comparison. The bound applies to the RETAINED
+	 * union, never to the round's own input.
 	 */
 	readonly observationIds: readonly string[];
 	/**
@@ -1759,7 +1871,6 @@ function mergeObservationHistory(
 	return merged.slice(merged.length - MAX_RETAINED_OBSERVATION_IDS);
 }
 
-
 /**
  * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
  *
@@ -1863,8 +1974,7 @@ function observationAdvanced(
 	// unproductive round. The threshold becomes reachable and the incumbent
 	// recovery machinery takes over.
 	if (
-		accounting.noveltyAdvances >=
-		resolveObservationNoveltyAllowance(policy)
+		accounting.noveltyAdvances >= resolveObservationNoveltyAllowance(policy)
 	) {
 		return false;
 	}
@@ -2003,15 +2113,27 @@ export function foldExecutionRound(
 			runInstructionsInjected: accounting.runInstructionsInjected,
 			toolNames: [...accounting.toolNames, ...observation.toolNames],
 			editAttempts: accounting.editAttempts + observation.editAttempts,
+			// SEP-01-C01: THE RETAINED UNION IS BOUNDED.
+			//
 			// The comparison reference becomes the union of what the
 			// reference already held and what this round produced, so the
 			// round's own identities are the reference for the next round.
-			observationIds: [
-				...new Set([
-					...accounting.observationIds,
-					...(observation.observationIds ?? []),
-				]),
-			],
+			//
+			// SEP-01-C01 (P1-02): the union is BOUNDED by the SAME explicit
+			// retention window as the episode history. The predecessor
+			// appended without bound, so the retained union grew by one
+			// identity per round for the whole episode — an unbounded
+			// collection that duplicated the episode evidence.
+			//
+			// Bounding it preserves the comparison property that made it
+			// load-bearing: the union holds the MOST RECENT distinct
+			// identities, so it always includes the PREVIOUS round's
+			// identities, which is exactly what `observationAdvanced` folds
+			// into the reference.
+			observationIds: mergeObservationHistory(
+				accounting.observationIds,
+				observation.observationIds,
+			),
 			// SEP-01-C01: the EPISODE's seen-set is PRESERVED and extended,
 			// within the BOUNDED retention window. An advance does NOT
 			// un-observe anything, so a later round that repeats one of those
@@ -2147,15 +2269,18 @@ export function foldExecutionRound(
 		// set, so the union keeps the iteration's complete evidence while
 		// the reference is still being accumulated.
 		//
-		// The union is BOUNDED by the number of distinct identities the
-		// iteration produced, and it is cleared when the episode is
-		// resolved.
-		observationIds: [
-			...new Set([
-				...accounting.observationIds,
-				...(observation.observationIds ?? []),
-			]),
-		],
+		// SEP-01-C01 (P1-02): the union is BOUNDED by the same explicit
+		// retention window as the episode history. The predecessor appended
+		// without bound, so the retained union grew by one identity per
+		// round for the whole episode.
+		//
+		// The bound applies to the RETAINED union only. The round's OWN
+		// identities are never truncated before the comparison, so a batch's
+		// COMPLETE evidence is preserved during the current decision.
+		observationIds: mergeObservationHistory(
+			accounting.observationIds,
+			observation.observationIds,
+		),
 		// SEP-01: the EPISODE's seen-set is the UNION of every identity
 		// the episode has produced, so a repeated observation is
 		// recognised even when the round's own identity set alternates

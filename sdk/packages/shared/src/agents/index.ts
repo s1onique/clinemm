@@ -94,6 +94,12 @@ export {
 	decideExecutionStagnationTermination,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
 	foldExecutionRound,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+	// (SEP-01-C01, P1-04): the CANONICAL SHA-256 DIGEST CONTRACT the trusted
+	// boundary enforces on an observation identity. It is the SINGLE place
+	// the contract is stated, and both readers consume it, so they can never
+	// disagree about what an identity is.
+	isCanonicalObservationDigest,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
 	// (ESFP-01-C01): the SHARED effective corrective-instruction
 	// availability calculation. The injection ADMISSION decision, the R1
