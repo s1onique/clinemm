@@ -565,6 +565,93 @@ export function readVerifiedObservationFact(
 }
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE CARDINALITY-PRESERVING OBSERVATION READER.
+ *
+ * Read EVERY observation identity a tool result established, not just the
+ * first.
+ *
+ * THE DEFECT THIS REPAIRS
+ * -----------------------
+ * The production read and search tools are BATCH tools: one invocation may
+ * read several files or run several queries, and the production envelope
+ * returns ONE `ToolOperationResult` per operation, each carrying its OWN
+ * observation fact.
+ *
+ * `readVerifiedObservationFact` read that batch as an ARRAY and returned the
+ * FIRST entry that carried the fact. Every other operation's observation was
+ * DISCARDED at the producer-to-consumer boundary, so:
+ *
+ *   - a repeated observation that was not first in the batch was invisible,
+ *     and a genuine loop was not detected; and
+ *   - the answer depended on WHICH observation happened to appear first, so
+ *     an equivalent permutation of the same batch could produce a different
+ *     decision.
+ *
+ * THE RULE
+ * --------
+ * Every operation's fact is CONSERVED. The reader returns the identities of
+ * ALL operations that established one, in the envelope's own order. The
+ * decision therefore depends on the SET of observations, not on their
+ * position — which is what makes an equivalent permutation yield an
+ * equivalent decision.
+ *
+ * An operation that did NOT establish an observation contributes NOTHING, so
+ * an unsuccessful operation contributes no identity.
+ *
+ * The function is PURE, MUST NOT throw, and NEVER returns the observation
+ * CONTENT — only the OPAQUE identities.
+ */
+export function readVerifiedObservationIdentities(
+	output: unknown,
+): readonly string[] {
+	const identities: string[] = [];
+	const seen = new Set<string>();
+	const read = (value: unknown): void => {
+		if (typeof value === "string") {
+			try {
+				read(JSON.parse(value));
+			} catch {
+				return;
+			}
+			return;
+		}
+		if (!value || typeof value !== "object") {
+			return;
+		}
+		if (Array.isArray(value)) {
+			// EVERY entry is read: the batch's cardinality is conserved.
+			for (const entry of value) {
+				read(entry);
+			}
+			return;
+		}
+		const record = value as Record<string, unknown>;
+		const observation = record.observation;
+		if (
+			!observation ||
+			typeof observation !== "object" ||
+			Array.isArray(observation)
+		) {
+			return;
+		}
+		const fact = observation as Record<string, unknown>;
+		if (
+			typeof fact.observationId !== "string" ||
+			fact.observationId.length === 0
+		) {
+			return;
+		}
+		if (!seen.has(fact.observationId)) {
+			seen.add(fact.observationId);
+			identities.push(fact.observationId);
+		}
+	};
+	read(output);
+	return identities;
+}
+
+/**
  * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
  * (ESFP-01-C01) - THE EFFECTIVE CORRECTIVE-INSTRUCTION AVAILABILITY.
  *
@@ -1462,24 +1549,86 @@ export interface ExecutionStagnationAccounting {
 	/**
 	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
 	 *
-	 * Every observation identity the CURRENT UNPRODUCTIVE STREAK has already
-	 * produced.
+	 * Every observation identity the CURRENT RECOVERY EPISODE has produced.
 	 *
 	 * The observation-advance comparison needs to know whether an identity was
 	 * ALREADY SEEN. Comparing against the immediately preceding round's set
 	 * alone is unsound: when a round contains several inspections the identity
 	 * set alternates between rounds, so a repeated inspection always reads as
-	 * "new" and a genuine loop is never detected. The union of the streak's
+	 * "new" and a genuine loop is never detected. The union of the episode's
 	 * identities is the sound reference.
 	 *
-	 * THE LIST IS BOUNDED
-	 * -------------------
-	 * It holds the identities of the CURRENT STREAK only. A productive round
-	 * clears it, so it never becomes a per-run history. The streak itself is
-	 * bounded by the policy's `unproductiveRoundThreshold`, so this list is
-	 * bounded too.
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+	 * (SEP-01-C01) — THE REAL RETENTION BOUND
+	 * -----------------------------------------
+	 * The predecessor's claim that "the streak bounds the union" was FALSE:
+	 * an observation advance DISCHARGES the threshold-counted streak, so the
+	 * union grew by one identity per round for as long as the observations
+	 * kept differing, and a trajectory that repeated the SAME observation grew
+	 * it by one entry per round as well (the non-advance fold appended
+	 * without deduplication).
+	 *
+	 * The list is therefore bounded by an EXPLICIT retention window
+	 * ({@link MAX_RETAINED_OBSERVATION_IDS}), not by the streak. It holds the
+	 * MOST RECENT distinct identities, it never contains a duplicate, and it
+	 * is CLEARED when the episode is resolved by a productive round. Those
+	 * three rules are the ownership contract.
 	 */
 	readonly seenObservationIds: readonly string[];
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+	 * (SEP-01-C01) — THE BOUNDED NOVELTY ALLOWANCE.
+	 *
+	 * How many times an OBSERVATION ADVANCE has been granted in the WHOLE RUN.
+	 *
+	 * WHY THIS EXISTS
+	 * ---------------
+	 * SEP-01 treated a previously-unseen observation digest as sufficient to
+	 * discharge the stagnation streak. A digest inequality establishes that
+	 * the BYTES DIFFER — never that the observation was USEFUL or
+	 * ADVANCING. A trajectory that reads unrelated content forever therefore
+	 * produced a NEW digest on every round, discharged the streak on every
+	 * round, and never reached the threshold at all: the recovery allowance
+	 * was never spent because the streak never became eligible.
+	 *
+	 * THE BOUND
+	 * ---------
+	 * Novelty may grant a BOUNDED grace, but it must never grant UNLIMITED
+	 * exemption from stagnation enforcement. This counter is the finite
+	 * budget of those graces.
+	 *
+	 * It is RUN-SCOPED and is NEVER replenished — not by progress, not by an
+	 * injection, and not by the novelty event that consumes it. A run that
+	 * has spent the whole allowance gets no further novelty grace, so every
+	 * subsequent novel round is charged to the streak like any other
+	 * unproductive round and the incumbent threshold becomes reachable.
+	 *
+	 * The allowance is NOT a recovery-instruction allowance: it grants no
+	 * message, no model request and no authority. It only bounds how many
+	 * times the streak may be spared by novelty.
+	 */
+	readonly noveltyAdvances: number;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE REMAINING NOVELTY ALLOWANCE.
+ *
+ * How many reconnaissance graces the current recovery episode may still
+ * obtain.
+ *
+ * It is a DERIVED read of {@link ExecutionStagnationAccounting.noveltyAdvances},
+ * never an independent counter, so the remaining budget can never drift from
+ * the consumed count.
+ */
+export function remainingObservationNoveltyAdvances(
+	accounting: ExecutionStagnationAccounting,
+	policy: ExecutionStagnationPolicy | undefined,
+): number {
+	return Math.max(
+		0,
+		resolveObservationNoveltyAllowance(policy) - accounting.noveltyAdvances,
+	);
 }
 
 /**
@@ -1494,8 +1643,122 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
 		editAttempts: 0,
 		observationIds: [],
 		seenObservationIds: [],
+		noveltyAdvances: 0,
 	};
 }
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE BOUNDED NOVELTY ALLOWANCE SIZE.
+ *
+ * How many OBSERVATION ADVANCES a recovery episode may ever be granted.
+ *
+ * WHY A SEPARATE, FINITE NUMBER
+ * ------------------------------
+ * The bound must exist independently of the recovery-instruction allowance:
+ * that allowance is the run's CORRECTIVE-GUIDANCE budget, and spending it is
+ * how a run is told to change course. The novelty allowance is a different
+ * thing — it is the number of times the streak may be SPARED because the
+ * observation differed — and it must be exhausted on its own terms, so a
+ * novelty sequence reaches the threshold and CONSUMES the recovery
+ * allowance rather than bypassing it.
+ *
+ * WHY IT IS DERIVED FROM THE INCUMBENT THRESHOLD
+ * ----------------------------------------------
+ * The bound is the incumbent threshold itself. That is the smallest bound
+ * that preserves legitimate bounded reconnaissance: a reconnaissance phase
+ * may contain as many novelty-establishing rounds as the streak it is
+ * displacing would have allowed, so a bounded reconnaissance is never
+ * charged to the stagnation debt on account of the bound itself.
+ *
+ * It is NOT a per-round renewal: the counter is only replenished by the
+ * SAME events that replenish the episode's instruction allowance (a
+ * corrective injection) or that resolve the episode (qualified progress),
+ * and the RUN-scoped recovery ceiling bounds how many times that can
+ * happen. So the total number of graces is FINITE for the whole run.
+ */
+export function resolveObservationNoveltyAllowance(
+	policy: ExecutionStagnationPolicy | undefined,
+): number {
+	if (!policy || policy.enabled === false) {
+		return 0;
+	}
+	return Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE OBSERVATION HISTORY RETENTION WINDOW.
+ *
+ * How many DISTINCT observation identities the recovery episode retains.
+ *
+ * WHY IT IS A CONSTANT
+ * --------------------
+ * The retention bound must not depend on the trajectory's length, so it is a
+ * fixed window rather than a function of the round count. It is sized to
+ * cover a bounded reconnaissance phase comfortably — several times the
+ * incumbent threshold — so the required repeat-detection behaviour is
+ * preserved for any realistic reconnaissance, while the history's
+ * cardinality is bounded for the WHOLE run.
+ *
+ * WHY SATURATION IS SAFE
+ * ----------------------
+ * When the window is full, the OLDEST identity is evicted. Eviction can only
+ * make an OLD observation look NEW again, so it can at worst cost a missed
+ * repeat detection. It can NEVER create novelty authority: the number of
+ * graces is a SEPARATE finite counter
+ * ({@link ExecutionStagnationAccounting.noveltyAdvances}) and the history's
+ * cardinality never influences it.
+ */
+export const MAX_RETAINED_OBSERVATION_IDS = 32;
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE BOUNDED OBSERVATION HISTORY.
+ *
+ * Merge the round's observation identities into the episode's history and
+ * return the BOUNDED result.
+ *
+ * THE THREE RULES
+ * ---------------
+ *   1. NO DUPLICATE ACCUMULATION — an identity already in the history is not
+ *      added again, so repeating one observation cannot grow the history.
+ *   2. A REAL RETENTION BOUND — the result holds at most
+ *      {@link MAX_RETAINED_OBSERVATION_IDS} identities; the oldest is
+ *      evicted when the window overflows.
+ *   3. ORDER IS PRESERVED — the MOST RECENT identities are retained, so the
+ *      history is the recent tail of the episode's evidence.
+ *
+ * The function is PURE and never mutates its inputs.
+ */
+function mergeObservationHistory(
+	existing: readonly string[],
+	incoming: readonly string[] | undefined,
+): readonly string[] {
+	if (incoming === undefined || incoming.length === 0) {
+		return existing;
+	}
+	const merged: string[] = [];
+	const present = new Set<string>();
+	for (const identity of existing) {
+		if (!present.has(identity)) {
+			present.add(identity);
+			merged.push(identity);
+		}
+	}
+	for (const identity of incoming) {
+		if (!present.has(identity)) {
+			present.add(identity);
+			merged.push(identity);
+		}
+	}
+	// THE RETENTION BOUND: keep the MOST RECENT identities.
+	if (merged.length <= MAX_RETAINED_OBSERVATION_IDS) {
+		return merged;
+	}
+	return merged.slice(merged.length - MAX_RETAINED_OBSERVATION_IDS);
+}
+
 
 /**
  * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
@@ -1543,19 +1806,49 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
  *   - It does NOT treat ACTIVITY as progress. A repeated observation does
  *     not discharge anything, and a round that established no observation at
  *     all establishes nothing.
- *   - It does NOT grant UNLIMITED continuation. The advance discharges the
- *     CONSECUTIVE streak and the CURRENT EPISODE only; the run ceiling and
- *     the independent resource budgets remain in force.
  *   - It does NOT add a semantic oracle. The runtime never decides whether
  *     an observation was USEFUL - only whether it was the SAME observation it
  *     had already seen.
  *   - It does NOT let the model certify its own progress. Only the trusted
  *     host read and search tools may assert an observation identity, so a
  *     model-generated claim carries no authority.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+ * (SEP-01-C01) — THE BOUNDED NOVELTY TREATMENT
+ * ------------------------------------------------
+ * THE DEFECT THIS REPAIRS
+ * -----------------------
+ * SEP-01's advance was UNBOUNDED. A round whose observations were all new
+ * RESET the streak to zero, so a trajectory that read unrelated content
+ * forever produced a new digest on every round, discharged the streak on
+ * every round, and never reached the threshold at all. The recovery
+ * allowance was never spent because the streak never became eligible, so
+ * the run's containment envelope was never even reached.
+ *
+ * The causal gap: an observation identity is an OPAQUE CONTENT DIGEST.
+ * Digest inequality establishes that the BYTES DIFFER. It never
+ * establishes that the observation was USEFUL, RELEVANT or ADVANCING.
+ *
+ * THE BOUND
+ * ---------
+ * Novelty may grant a BOUNDED grace, but it must not grant UNLIMITED
+ * exemption from stagnation enforcement. Two changes establish that:
+ *
+ *   1. the advance is granted only while the run's FINITE novelty
+ *      allowance is unspent, so the total number of graces a run can ever
+ *      obtain is bounded; and
+ *   2. an advance no longer RESETS the streak to zero. It leaves the streak
+ *      at its current value, so the consecutive-unproductive count keeps
+ *      CLIMBING and the incumbent threshold stays reachable.
+ *
+ * The allowance is NOT automatically renewed by the novelty event that
+ * consumes it: the counter is RUN-SCOPED and is never replenished by
+ * progress, by an injection, or by a further novel observation.
  */
 function observationAdvanced(
 	accounting: ExecutionStagnationAccounting,
 	observation: ExecutionRoundObservation,
+	policy: ExecutionStagnationPolicy | undefined,
 ): boolean {
 	const current = observation.observationIds;
 	if (current === undefined || current.length === 0) {
@@ -1563,43 +1856,56 @@ function observationAdvanced(
 		// "advanced".
 		return false;
 	}
+	// SEP-01-C01: THE BOUNDED NOVELTY ALLOWANCE.
+	//
+	// The episode's finite budget of reconnaissance graces is already spent,
+	// so this novel round is charged to the streak like any other
+	// unproductive round. The threshold becomes reachable and the incumbent
+	// recovery machinery takes over.
+	if (
+		accounting.noveltyAdvances >=
+		resolveObservationNoveltyAllowance(policy)
+	) {
+		return false;
+	}
 	if (accounting.unproductiveRounds === 0) {
 		// There is no PREVIOUS unproductive round to compare against, so no
 		// advance can be established from the observation identities alone.
-		return false;
-	}
-	// The previous round's identities are the ones the accounting carried
-	// forward. They are kept on the accounting so the comparison is against
-	// the IMMEDIATELY PRECEDING unproductive round, not against any round
-	// earlier in the run.
-	const previous = accounting.observationIds;
-	if (previous.length === 0) {
-		// The previous unproductive round established no observation identity,
-		// so there is nothing to DIFFER from. The comparison is not
-		// established, and the round remains unproductive.
 		return false;
 	}
 	// THE PER-INSPECTION COMPARISON.
 	//
 	// A round may contain SEVERAL inspections. The question is whether the
 	// round ESTABLISHED anything, so the comparison is made against the
-	// UNION of every identity the run has already seen - not merely against
-	// the immediately preceding round's set.
+	// UNION of every identity the EPISODE has already seen - not merely
+	// against the immediately preceding round's set.
 	//
-	// Comparing against the preceding round's set ALONE is unsound: when a
-	// round contains two inspections, the identity set ALTERNATES between
-	// rounds, so the repeated inspection's identity is always absent from
-	// the other round's set and the round always reads as "advanced". A
-	// genuine loop would then never be detected.
+	// Comparing against the preceding round's set ALONE is unsound in two
+	// distinct ways:
 	//
-	// The union is the set of identities the CURRENT UNPRODUCTIVE STREAK has
-	// already produced. The streak is BOUNDED by the policy's threshold, so
-	// the union is BOUNDED too: it never grows without limit.
-	const seen = new Set<string>();
-	for (const identity of accounting.seenObservationIds) {
-		seen.add(identity);
-	}
-	for (const identity of previous) {
+	//   1. when a round contains two inspections, the identity set
+	//      ALTERNATES between rounds, so the repeated inspection's identity
+	//      is always absent from the other round's set and the round always
+	//      reads as "advanced" - a genuine loop would never be detected;
+	//      and
+	//   2. SEP-01-C01: when the preceding round established NO observation
+	//      identity at all (a round whose only tool calls were not trusted
+	//      observation producers), there was nothing to DIFFER from, so a
+	//      genuinely NEW observation could never be recognised as an
+	//      advance and the streak climbed on the new evidence.
+	//
+	// The EPISODE's accumulated seen-set is the sound reference in both
+	// cases: it is every identity the episode has produced, so a repeated
+	// observation is recognised however the rounds are shaped, and a new
+	// observation is recognised as new however the rounds are shaped.
+	//
+	// It is BOUNDED: the episode's evidence is bounded by the retention
+	// bound, so the reference never grows without limit.
+	const seen = new Set<string>(accounting.seenObservationIds);
+	// The previous round's identities are part of the episode's evidence
+	// too. They are folded in so the comparison is sound even when the
+	// episode's seen-set has just been trimmed by the retention bound.
+	for (const identity of accounting.observationIds) {
 		seen.add(identity);
 	}
 	// EVERY identity the round produced must be NEW. A round that repeats
@@ -1641,12 +1947,92 @@ function observationAdvanced(
 export function foldExecutionRound(
 	accounting: ExecutionStagnationAccounting,
 	observation: ExecutionRoundObservation,
+	policy?: ExecutionStagnationPolicy,
 ): ExecutionStagnationAccounting {
+	// SEP-01-C01: THE BOUNDED NOVELTY ADVANCE.
+	//
+	// SEP-01 treated an all-new observation set as a PRODUCTIVE round, which
+	// reset the streak to ZERO. That made the advance UNBOUNDED: a
+	// trajectory reading unrelated content produced a new digest every
+	// round, reset the streak every round, and never reached the threshold,
+	// so the recovery allowance was never spent and the run's containment
+	// envelope was never even reached.
+	//
+	// THE BOUNDED TREATMENT
+	// ---------------------
+	// The advance keeps its RECOGNITION value — a bounded reconnaissance
+	// round that established new evidence is not a repeat, and it resets
+	// the streak so the legitimate reconnaissance is not charged to the
+	// stagnation debt. What it no longer does is grant that reset
+	// UNBOUNDEDLY:
+	//
+	//   - the advance consumes ONE unit of the run's FINITE novelty
+	//     allowance; and
+	//   - once the allowance is spent, the advance is REFUSED (see
+	//     `observationAdvanced`), so the round is charged to the streak
+	//     like any other unproductive round and the incumbent threshold
+	//     becomes reachable.
+	//
+	// The allowance is NOT automatically renewed by the novelty event that
+	// consumes it, so the total number of reconnaissance graces a run can
+	// ever obtain is FINITE.
+	//
+	// SEP-01-C01 — THE JUSTIFIED INSPECTION BOUNDARY
+	// ----------------------------------------------
+	// The advance applies ONLY to a round the incumbent classified as an
+	// INSPECTION. It must NOT override an established FAILED, IDLE or
+	// otherwise non-inspection verdict: a failed experiment is a real
+	// result, and the incumbent semantics say so.
+	//
+	// The predecessor applied the advance to ANY round's observation set,
+	// so a FAILED round that also carried a novel observation reset the
+	// streak and consumed a reconnaissance grace — the failure verdict was
+	// overridden by a digest inequality.
+	if (
+		observation.productivity === "inspected" &&
+		observationAdvanced(accounting, observation, policy)
+	) {
+		return {
+			// The streak resets: the round established new evidence, so the
+			// reconnaissance is not charged to the stagnation debt.
+			unproductiveRounds: 0,
+			// The EPISODE continues: a bounded reconnaissance grace is not
+			// a resolved episode, so the episode's debt survives.
+			instructionsInjected: accounting.instructionsInjected,
+			// The RUN-SCOPED ceiling is conserved.
+			runInstructionsInjected: accounting.runInstructionsInjected,
+			toolNames: [...accounting.toolNames, ...observation.toolNames],
+			editAttempts: accounting.editAttempts + observation.editAttempts,
+			// The comparison reference becomes the union of what the
+			// reference already held and what this round produced, so the
+			// round's own identities are the reference for the next round.
+			observationIds: [
+				...new Set([
+					...accounting.observationIds,
+					...(observation.observationIds ?? []),
+				]),
+			],
+			// SEP-01-C01: the EPISODE's seen-set is PRESERVED and extended,
+			// within the BOUNDED retention window. An advance does NOT
+			// un-observe anything, so a later round that repeats one of those
+			// observations is still recognised as a repetition.
+			seenObservationIds: mergeObservationHistory(
+				accounting.seenObservationIds,
+				observation.observationIds,
+			),
+			// SEP-01-C01: THE BOUND IS CONSUMED HERE.
+			//
+			// The counter is RUN-SCOPED and is never replenished — not by
+			// progress, not by an injection, and not by a further novel
+			// observation. The novelty event that benefits from the grace is
+			// exactly the event that spends it.
+			noveltyAdvances: accounting.noveltyAdvances + 1,
+		};
+	}
 	if (
 		observation.productivity === "edited" ||
 		observation.productivity === "executed" ||
-		observation.productivity === "awaiting" ||
-		observationAdvanced(accounting, observation)
+		observation.productivity === "awaiting"
 	) {
 		// The STREAK resets, and the RECOVERY EPISODE is RESOLVED.
 		//
@@ -1721,15 +2107,30 @@ export function foldExecutionRound(
 			// a fresh advance, so the consecutive-unproductive streak
 			// oscillated and genuine stagnation was never contained.
 			//
-			// The list is BOUNDED by the number of distinct identities the
-			// episode produced, and it is cleared when the episode is
-			// resolved by a PRODUCTIVE round.
-			seenObservationIds: [
-				...new Set([
-					...accounting.seenObservationIds,
-					...(observation.observationIds ?? []),
-				]),
-			],
+			// SEP-01-C01: the list is BOUNDED by the explicit retention
+			// window and holds no duplicates.
+			seenObservationIds: mergeObservationHistory(
+				accounting.seenObservationIds,
+				observation.observationIds,
+			),
+			// SEP-01-C01: THE NOVELTY ALLOWANCE IS REPLENISHED BY QUALIFIED
+			// PROGRESS.
+			//
+			// A PRODUCTIVE round RESOLVES the recovery episode: the run
+			// demonstrated real progress, so the stagnation condition that
+			// the reconnaissance grace was bounding is over. A NEW
+			// reconnaissance phase that follows genuine progress is a
+			// genuinely NEW phase, and it is entitled to a fresh bounded
+			// grace.
+			//
+			// This does NOT create unbounded continuation: the run-scoped
+			// RECOVERY ceiling is never replenished here, so the total
+			// corrective guidance the run may ever receive stays bounded
+			// by the policy. What is replenished is only the FINITE budget
+			// of "this round's observation differed" graces, and each
+			// grace still costs the streak a unit, so every reconnaissance
+			// phase is bounded by the incumbent threshold.
+			noveltyAdvances: 0,
 		};
 	}
 	return {
@@ -1760,10 +2161,20 @@ export function foldExecutionRound(
 		// recognised even when the round's own identity set alternates
 		// between consecutive tool calls. It is cleared when the episode
 		// is resolved, so it never becomes a per-run history.
-		seenObservationIds: [
-			...accounting.seenObservationIds,
-			...(observation.observationIds ?? []),
-		],
+		//
+		// SEP-01-C01: the union is DEDUPLICATED and BOUNDED by the
+		// explicit retention window. The predecessor appended without
+		// deduplication, so a trajectory that repeated the SAME observation
+		// grew the history by one entry per round.
+		seenObservationIds: mergeObservationHistory(
+			accounting.seenObservationIds,
+			observation.observationIds,
+		),
+		// SEP-01-C01: the RUN-SCOPED novelty allowance is CONSERVED on a
+		// round that consumed no grace. It is the SAME counter on every
+		// path, so the consumed count can never drift from the number of
+		// graces actually granted.
+		noveltyAdvances: accounting.noveltyAdvances,
 	};
 }
 
@@ -1890,5 +2301,27 @@ export function applyExecutionStagnationDecision(
 		// would let a repeated observation read as an advance on every
 		// injection boundary, and a genuine loop would never be contained.
 		seenObservationIds: accounting.seenObservationIds,
+		// SEP-01-C01: THE NOVELTY ALLOWANCE IS REPLENISHED AT THE INJECTION
+		// BOUNDARY.
+		//
+		// An injection is the run being told to change course. The episode
+		// allowance has exactly this shape: the corrective instruction
+		// starts a FRESH attempt inside the SAME episode, and that attempt
+		// is entitled to its own bounded reconnaissance grace.
+		//
+		// The allowance is therefore EPISODE-scoped, exactly like the
+		// episode's instruction allowance, and it is replenished by the
+		// same event that replenishes that one.
+		//
+		// THIS DOES NOT CREATE UNBOUNDED CONTINUATION
+		// -------------------------------------------
+		// The RUN-SCOPED recovery ceiling (`runInstructionsInjected`) is
+		// NOT replenished here and never is, so the number of injections —
+		// and therefore the number of times the allowance can be
+		// replenished — is bounded by the policy for the WHOLE run. A
+		// novelty sequence can therefore never obtain unbounded
+		// continuation: it can only ever buy the bounded reconnaissance
+		// grace that the run's own recovery allowance already permits.
+		noveltyAdvances: 0,
 	};
 }

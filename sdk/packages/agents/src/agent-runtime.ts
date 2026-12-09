@@ -187,7 +187,10 @@ import {
 	type RecoveryOutputOverridePolicy,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
 	// the trusted observation-fact reader and the trusted producer paths.
-	readVerifiedObservationFact,
+	// SEP-01-C01: the CARDINALITY-PRESERVING reader is the one the runtime
+	// consumes, so a batch's every operation's observation crosses the
+	// producer-to-consumer boundary.
+	readVerifiedObservationIdentities,
 	renderBoundedObjectiveInstruction,
 	requiresSignedReasoningCapability,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
@@ -3509,17 +3512,27 @@ export class AgentRuntime {
 		if (!TRUSTED_OBSERVATION_PRODUCERS.includes(toolName)) {
 			return;
 		}
-		const observation = readVerifiedObservationFact(result?.output);
-		if (observation === undefined) {
+		// SEP-01-C01: THE CARDINALITY-PRESERVING READ.
+		//
+		// The production read and search tools are BATCH tools: one
+		// invocation may read several files or run several queries, and the
+		// production envelope returns ONE operation result per operation,
+		// each carrying its OWN observation fact.
+		//
+		// The predecessor read only the FIRST fact, so every other
+		// operation's evidence was discarded at this boundary. Reading
+		// EVERY identity conserves the whole batch, and it makes the
+		// round's evidence depend on the SET of observations rather than on
+		// which observation happened to appear first.
+		const identities = readVerifiedObservationIdentities(result?.output);
+		if (identities.length === 0) {
 			return;
 		}
-		this.executionRoundFacts.observationIds.push(observation.observationId);
+		this.executionRoundFacts.observationIds.push(...identities);
 		// SEP-01: the ITERATION's accumulated evidence set. Every fold of
 		// this iteration sees it, so a multi-tool response cannot make the
 		// second tool call read as an "advance" against the first.
-		this.executionRoundFacts.iterationObservationIds.push(
-			observation.observationId,
-		);
+		this.executionRoundFacts.iterationObservationIds.push(...identities);
 	}
 
 	/**
@@ -4019,6 +4032,7 @@ export class AgentRuntime {
 		this.executionStagnation = foldExecutionRound(
 			this.executionStagnation,
 			observation,
+			policy,
 		);
 		const decision = decideExecutionStagnation(
 			this.executionStagnation,

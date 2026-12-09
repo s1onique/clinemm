@@ -109,6 +109,11 @@ export {
 	// The observation identity is the machine-observable evidence that
 	// separates a bounded, advancing reconnaissance from a repeated one.
 	readVerifiedObservationFact,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
+	// (SEP-01-C01): the CARDINALITY-PRESERVING observation reader. The
+	// production read and search tools are BATCH tools, so the reader
+	// conserves EVERY operation's observation rather than only the first.
+	readVerifiedObservationIdentities,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
 	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling of a
 	// policy. The admission decision, the R1 reachability consultation and

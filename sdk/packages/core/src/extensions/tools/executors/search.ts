@@ -391,7 +391,24 @@ export function createSearchExecutor(
 				);
 			}
 
-			return capSearchOutput(resultLines.join("\n"));
+			const capped = capSearchOutput(resultLines.join("\n"));
+			// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01
+			// (SEP-01-C01): THE RIPGREP FAST PATH REPORTS ITS FACT TOO.
+			//
+			// The predecessor reported the observation only on the FALLBACK
+			// path, so when ripgrep was available — which is the production
+			// default — the search tool established NO observation fact at
+			// all. Every search observation was silently "not established",
+			// and the search tool carried no observation authority in
+			// production.
+			//
+			// The executor owns the observation it actually produced, so it
+			// reports that observation's OPAQUE identity. It is never the
+			// result text.
+			reportObservation(readObservationFactReporter(context.metadata), {
+				observationId: digestObservation(capped),
+			});
+			return capped;
 		}
 
 		// Fallback to manual regex search
