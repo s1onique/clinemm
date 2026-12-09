@@ -7,10 +7,15 @@
  */
 
 import * as fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import * as path from "node:path";
 import type { AgentToolContext } from "@cline/shared";
 import type { ApplyPatchInput } from "../schemas";
-import type { ApplyPatchExecutor } from "../types";
+import type {
+	ApplyPatchExecutor,
+	MutationFactReporter,
+	ToolMutationFact,
+} from "../types";
 import {
 	BASH_WRAPPERS,
 	DiffError,
@@ -25,6 +30,7 @@ import {
 	countPatchTargets,
 	type EditObservation,
 	readEditObservation,
+	readMutationFactReporter,
 } from "./edit-observation";
 import {
 	classifyEditInputPathKind,
@@ -36,6 +42,42 @@ import {
 	normalizeLineEndings,
 	normalizeNewFileLineEndings,
 } from "./line-endings";
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * THE OPAQUE CONTENT DIGEST.
+ *
+ * The mutation fact travels from the writer to the progress classifier, and
+ * the classifier must be able to COMPARE two versions without ever seeing the
+ * file's bytes. So the version is a digest of the content, never the content.
+ */
+function digestContent(content: string): string {
+	return createHash("sha256").update(content, "utf8").digest("hex");
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * Report the VERIFIED mutation fact on the ADDITIVE channel.
+ *
+ * A reporter that THROWS must never fail the write: the write already
+ * happened, so the fact's delivery is best-effort and the operation's own
+ * outcome is preserved.
+ */
+function reportMutation(
+	reporter: MutationFactReporter | undefined,
+	mutation: ToolMutationFact,
+): void {
+	if (!reporter) {
+		return;
+	}
+	try {
+		reporter(mutation);
+	} catch {
+		// The fact is diagnostic. Its delivery NEVER changes the outcome.
+	}
+}
 
 export interface PatchFileChange {
 	type: PatchActionType;
@@ -64,6 +106,18 @@ export interface ApplyPatchExecutorOptions {
 	 * @default true
 	 */
 	restrictToCwd?: boolean;
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+	 *
+	 * The ADDITIVE channel on which the executor REPORTS the VERIFIED
+	 * mutation fact it established from the write it actually performed.
+	 *
+	 * It is ADDITIVE: it never changes what the executor returns, and an
+	 * executor that does not call it simply reports no fact. The fact's
+	 * ABSENCE means "not established" — never "unchanged".
+	 */
+	onMutation?: MutationFactReporter;
 }
 
 function resolveFilePath(
@@ -329,8 +383,17 @@ async function applyChanges(
 	encoding: BufferEncoding,
 	restrictToCwd: boolean,
 	observation?: EditObservation,
-): Promise<string[]> {
+): Promise<{ touched: string[]; mutation: ToolMutationFact }> {
 	const touched: string[] = [];
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the patch's OWN
+	// VERIFIED content comparison, accumulated across every patched file.
+	//
+	// The digests are accumulated into ONE pair, so the fact describes the
+	// patch as a whole: the PRE digest covers the pre-patch state of every
+	// touched file and the POST digest covers the post-patch state.
+	let preDigest = "";
+	let postDigest = "";
+	let contentChanged = false;
 
 	for (const [filePath, change] of Object.entries(changes)) {
 		const sourceAbsPath = resolveFilePath(cwd, filePath, restrictToCwd);
@@ -375,6 +438,13 @@ async function applyChanges(
 					});
 				}
 				touched.push(`${filePath}: [deleted]`);
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a
+				// DELETE advances the destination (the content is gone), so
+				// the pre/post digests differ whenever the file had content.
+				preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
+				postDigest += `${filePath}:\n`;
+				contentChanged =
+					contentChanged || (change.oldContent ?? "").length > 0;
 				break;
 			}
 			case PatchActionType.ADD: {
@@ -396,6 +466,11 @@ async function applyChanges(
 					});
 				}
 				touched.push(filePath);
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: an ADD
+				// advances the destination (the file did not exist before).
+				preDigest += `${filePath}:\n`;
+				postDigest += `${filePath}:${change.newContent}\n`;
+				contentChanged = contentChanged || change.newContent.length > 0;
 				break;
 			}
 			case PatchActionType.UPDATE: {
@@ -428,6 +503,14 @@ async function applyChanges(
 						});
 					}
 					touched.push(`${filePath} -> ${change.movePath}`);
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a
+					// MOVE advances the destination — the old path's content
+					// is gone and the new path holds the content.
+					preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
+					postDigest += `${change.movePath}:${change.newContent}\n`;
+					contentChanged =
+						contentChanged ||
+						(change.oldContent ?? "") !== change.newContent;
 				} else {
 					const pre = observation
 						? await observation.measurePreWrite(
@@ -447,6 +530,17 @@ async function applyChanges(
 						});
 					}
 					touched.push(filePath);
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: an
+					// in-place UPDATE advances the destination only when the
+					// patched content DIFFERS from the content it replaced.
+					// A patch that rewrites text with IDENTICAL text is a
+					// well-formed patch that changes nothing, and the fact
+					// must say so.
+					preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
+					postDigest += `${filePath}:${change.newContent}\n`;
+					contentChanged =
+						contentChanged ||
+						(change.oldContent ?? "") !== change.newContent;
 				}
 				break;
 			}
@@ -472,7 +566,14 @@ async function applyChanges(
 		}
 	}
 
-	return touched;
+	return {
+		touched,
+		mutation: {
+			contentVersionPre: digestContent(preDigest),
+			contentVersionPost: digestContent(postDigest),
+			contentChanged,
+		},
+	};
 }
 
 /**
@@ -519,6 +620,13 @@ export function createApplyPatchExecutor(
 		// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: the
 		// observation channel is OPTIONAL and inert when the trace is OFF.
 		const observation = readEditObservation(context.metadata, "apply_patch");
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the VERIFIED
+		// mutation fact reporter travels on the tool context, which is the
+		// channel the executor already reads. Its ABSENCE means the fact is
+		// NOT ESTABLISHED — never "unchanged".
+		const reporter =
+			options.onMutation ??
+			readMutationFactReporter(context.metadata);
 
 		if (observation) {
 			// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: the RUNTIME
@@ -540,7 +648,7 @@ export function createApplyPatchExecutor(
 				encoding,
 				restrictToCwd,
 			});
-			const touched = await applyChanges(
+			const { touched, mutation } = await applyChanges(
 				changes,
 				cwd,
 				encoding,
@@ -566,6 +674,12 @@ export function createApplyPatchExecutor(
 			if (fuzz > 0) {
 				responseLines.push(`Note: Patch applied with fuzz factor ${fuzz}`);
 			}
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the
+			// patch's OWN VERIFIED content comparison is REPORTED on the
+			// ADDITIVE channel, so the progress classifier can tell a patch
+			// that advanced the workspace from one that rewrote text with
+			// identical text — WITHOUT changing what this executor returns.
+			reportMutation(reporter, mutation);
 			return responseLines.join("\n");
 		} catch (error) {
 			// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: a failure

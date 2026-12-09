@@ -5,15 +5,21 @@
  */
 
 import * as fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import * as path from "node:path";
 import type { AgentToolContext } from "@cline/shared";
 import type { EditFileInput } from "../schemas";
-import type { EditorExecutor } from "../types";
+import type {
+	EditorExecutor,
+	MutationFactReporter,
+	ToolMutationFact,
+} from "../types";
 import {
 	classifyEditFailure,
 	type EditObservation,
 	EditOperationError,
 	readEditObservation,
+	readMutationFactReporter,
 } from "./edit-observation";
 import {
 	classifyEditInputPathKind,
@@ -24,6 +30,45 @@ import {
 	normalizeLineEndings,
 	normalizeNewFileLineEndings,
 } from "./line-endings";
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * THE OPAQUE CONTENT DIGEST.
+ *
+ * The mutation fact travels from the writer to the progress classifier, and
+ * the classifier must be able to COMPARE two versions without ever seeing the
+ * file's bytes. So the version is a digest of the content, never the content.
+ *
+ * The digest is a plain SHA-256 hex string. It is NOT an ephemeral identity
+ * (the telemetry channel's own fingerprint is), because the fact has to be
+ * comparable ACROSS two independent measurements taken inside ONE write —
+ * which is exactly what establishes whether the write advanced the file.
+ */
+function digestContent(content: string): string {
+	return createHash("sha256").update(content, "utf8").digest("hex");
+}
+
+/**
+ * Report the VERIFIED mutation fact on the ADDITIVE channel.
+ *
+ * A reporter that THROWS must never fail the write: the write already
+ * happened, so the fact's delivery is best-effort and the operation's own
+ * outcome is preserved.
+ */
+function reportMutation(
+	reporter: MutationFactReporter | undefined,
+	mutation: ToolMutationFact,
+): void {
+	if (!reporter) {
+		return;
+	}
+	try {
+		reporter(mutation);
+	} catch {
+		// The fact is diagnostic. Its delivery NEVER changes the outcome.
+	}
+}
 
 /**
  * Options for the editor executor
@@ -47,6 +92,18 @@ export interface EditorExecutorOptions {
 	 * @default 200
 	 */
 	maxDiffLines?: number;
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+	 *
+	 * The ADDITIVE channel on which the executor REPORTS the VERIFIED
+	 * mutation fact it established from the write it actually performed.
+	 *
+	 * It is ADDITIVE: it never changes what the executor returns, and an
+	 * executor that does not call it simply reports no fact. The fact's
+	 * ABSENCE means "not established" — never "unchanged".
+	 */
+	onMutation?: MutationFactReporter;
 }
 
 function resolveFilePath(
@@ -153,6 +210,7 @@ async function createFile(
 	fileText: string,
 	encoding: BufferEncoding,
 	observation?: EditObservation,
+	reporter?: MutationFactReporter,
 ): Promise<string> {
 	const normalized = normalizeNewFileLineEndings(fileText);
 	const pre = observation
@@ -170,6 +228,16 @@ async function createFile(
 			removed: 0,
 		});
 	}
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a CREATION always
+	// establishes the destination's content, because the file did not exist
+	// before the write. The PRE version is therefore the digest of the EMPTY
+	// content, and the write advanced the destination unless it wrote an
+	// empty file.
+	reportMutation(reporter, {
+		contentVersionPre: digestContent(""),
+		contentVersionPost: digestContent(normalized),
+		contentChanged: normalized.length > 0,
+	});
 	return `File created successfully at: ${filePath}`;
 }
 
@@ -189,6 +257,7 @@ async function replaceInFile(
 	encoding: BufferEncoding,
 	maxDiffLines: number,
 	observation?: EditObservation,
+	reporter?: MutationFactReporter,
 ): Promise<string> {
 	const content = await fs.readFile(filePath, encoding);
 	const eol = detectLineEnding(content);
@@ -226,6 +295,24 @@ async function replaceInFile(
 		});
 	}
 
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the write's OWN
+	// VERIFIED content comparison.
+	//
+	// `content` is what the file held BEFORE the write and `updated` is what
+	// it holds AFTER it. Comparing them establishes whether the write
+	// ADVANCED the destination at all — a fact the input shape cannot
+	// establish, because a replacement of text with IDENTICAL text is a
+	// well-formed edit that changes nothing.
+	//
+	// The versions are OPAQUE DIGESTS, never the content itself: the fact
+	// travels to the progress classifier, which must be able to compare two
+	// versions without ever seeing the file's bytes.
+	reportMutation(reporter, {
+		contentVersionPre: digestContent(content),
+		contentVersionPost: digestContent(updated),
+		contentChanged: content !== updated,
+	});
+
 	const diff = createLineDiff(content, updated, maxDiffLines);
 	return `Edited ${filePath}\n${diff}`;
 }
@@ -236,6 +323,7 @@ async function insertInFile(
 	newStr: string,
 	encoding: BufferEncoding,
 	observation?: EditObservation,
+	reporter?: MutationFactReporter,
 ): Promise<string> {
 	const content = await fs.readFile(filePath, encoding);
 	const eol = detectLineEnding(content);
@@ -265,6 +353,14 @@ async function insertInFile(
 		});
 	}
 
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the write's OWN
+	// VERIFIED content comparison, exactly as for the replacement path.
+	reportMutation(reporter, {
+		contentVersionPre: digestContent(content),
+		contentVersionPost: digestContent(updated),
+		contentChanged: content !== updated,
+	});
+
 	return `Inserted content at line ${insertLineOneBased} in ${filePath}.`;
 }
 
@@ -291,6 +387,13 @@ export function createEditorExecutor(
 		// undefined, so NO extra read, NO fingerprint and NO allocation
 		// happen on the disabled path.
 		const observation = readEditObservation(context.metadata, "editor");
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the VERIFIED
+		// mutation fact reporter travels on the tool context, which is the
+		// channel the executor already reads. Its ABSENCE means the fact is
+		// NOT ESTABLISHED — never "unchanged".
+		const reporter =
+			options.onMutation ??
+			readMutationFactReporter(context.metadata);
 		const filePath = resolveFilePath(cwd, input.path, restrictToCwd);
 
 		if (observation) {
@@ -340,6 +443,7 @@ export function createEditorExecutor(
 				encoding,
 				maxDiffLines,
 				observation,
+				reporter,
 			);
 			observation?.reportApplication("applied", {
 				noOp: observation.fileMutations.every(
@@ -393,6 +497,7 @@ async function runEditorOperation(
 	encoding: BufferEncoding,
 	maxDiffLines: number,
 	observation?: EditObservation,
+	reporter?: MutationFactReporter,
 ): Promise<string> {
 	if (input.insert_line != null) {
 		return insertInFile(
@@ -401,11 +506,18 @@ async function runEditorOperation(
 			input.new_text,
 			encoding,
 			observation,
+			reporter,
 		);
 	}
 
 	if (!(await fileExists(filePath))) {
-		return createFile(filePath, input.new_text, encoding, observation);
+		return createFile(
+			filePath,
+			input.new_text,
+			encoding,
+			observation,
+			reporter,
+		);
 	}
 	if (input.old_text == null) {
 		// R3 (upstream `2f0f78bb8e` editor null recovery): upstream spells the
@@ -429,5 +541,6 @@ async function runEditorOperation(
 		encoding,
 		maxDiffLines,
 		observation,
+		reporter,
 	);
 }

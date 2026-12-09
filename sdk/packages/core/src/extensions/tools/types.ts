@@ -22,6 +22,39 @@ import type {
 // =============================================================================
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * THE VERIFIED MUTATION FACT.
+ *
+ * A mutation tool that WRITES to the workspace can report, from the write it
+ * actually performed, whether the destination's CONTENT advanced.
+ *
+ * THE FACTS ARE DATA-SHAPE FACTS
+ * -------------------------------
+ * `contentVersionPre` and `contentVersionPost` are the content versions the
+ * writer measured BEFORE and AFTER the write. They are opaque identifiers,
+ * never file content, never a path, never prose.
+ *
+ * `contentChanged` is the writer's OWN VERIFIED conclusion: it is true only
+ * when both versions were measured and they differ. When the measurement was
+ * skipped (`contentVersionPre` or `contentVersionPost` is absent) the writer
+ * does NOT claim a change, so `contentChanged` is `false` and the fact is
+ * carried as "not established" rather than as "unchanged".
+ */
+export interface ToolMutationFact {
+	/** The content version measured BEFORE the write, when it was measured. */
+	readonly contentVersionPre?: string;
+	/** The content version measured AFTER the write, when it was measured. */
+	readonly contentVersionPost?: string;
+	/**
+	 * Whether the write VERIFIEDLY ADVANCED the destination's content.
+	 *
+	 * `true` only when BOTH versions were measured and they DIFFER.
+	 */
+	readonly contentChanged: boolean;
+}
+
+/**
  * Result from a single tool operation
  */
 export interface ToolOperationResult {
@@ -35,6 +68,17 @@ export interface ToolOperationResult {
 	success: boolean;
 	/** Duration in MS */
 	duration?: number;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+	 *
+	 * The VERIFIED mutation fact, when the operation was a workspace write
+	 * that measured the destination's content before and after the write.
+	 *
+	 * It is ABSENT for every operation that did not write to the workspace,
+	 * and for every write whose measurement was skipped. Its absence means
+	 * "not established" — never "unchanged".
+	 */
+	mutation?: ToolMutationFact;
 }
 
 export type FileReadResultContent = string | Array<TextContent | ImageContent>;
@@ -104,6 +148,16 @@ export type WebFetchExecutor = (
  * @param cwd - Current working directory for filesystem operations
  * @param context - Tool execution context
  * @returns A formatted operation result string
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the executor's
+ * STRING contract is UNCHANGED. Its direct callers — the diff-edit
+ * coordinator and the incumbent executor suites — depend on it.
+ *
+ * The VERIFIED mutation fact travels on an ADDITIVE, SEPARATE channel: the
+ * executor REPORTS the fact through {@link EditorExecutorOptions}'s
+ * `onMutation` callback, and the tool envelope carries it to the progress
+ * classifier. A host executor that does not report the fact is still valid:
+ * the fact's ABSENCE means "not established", never "unchanged".
  */
 export type EditorExecutor = (
 	input: EditFileInput,
@@ -118,12 +172,30 @@ export type EditorExecutor = (
  * @param cwd - Current working directory for filesystem operations
  * @param context - Tool execution context
  * @returns A formatted operation result string
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the executor's
+ * STRING contract is UNCHANGED. The VERIFIED mutation fact travels on the
+ * ADDITIVE `onMutation` channel, exactly as for the editor executor.
  */
 export type ApplyPatchExecutor = (
 	input: ApplyPatchInput,
 	cwd: string,
 	context: AgentToolContext,
 ) => Promise<string>;
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * THE ADDITIVE MUTATION-FACT CHANNEL.
+ *
+ * A mutation executor REPORTS the verified fact it established to the tool
+ * envelope through this callback. The callback is ADDITIVE: it never changes
+ * what the executor returns, and an executor that does not call it simply
+ * reports no fact.
+ */
+export type MutationFactReporter = (
+	mutation: ToolMutationFact,
+) => void;
 
 /**
  * Executor for invoking configured skills

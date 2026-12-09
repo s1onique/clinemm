@@ -1400,6 +1400,31 @@ export const EDIT_OBSERVATION_APPROVAL_METADATA_KEY =
 	"__clineModelBehaviorTraceApprovalOutcome";
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * The tool-context metadata key that carries the VERIFIED MUTATION FACT
+ * REPORTER into the mutation executor.
+ *
+ * WHY A CONTEXT KEY
+ * -----------------
+ * The tool envelope owns the reporter (it is the layer that assembles the
+ * result the progress classifier reads), but the executor owns the write.
+ * The executor is built by the HOST, so the tool envelope cannot inject a
+ * callback into it at construction time. The tool context is the channel the
+ * executor already reads, so the reporter travels there.
+ *
+ * WHY IT IS A FACT REPORTER AND NOT A SINK
+ * -----------------------------------------
+ * The reporter is BOUNDED: it carries ONE verified fact per write, and it is
+ * installed by the tool envelope that owns the write's result. It is not a
+ * telemetry stream and it establishes no authority.
+ *
+ * Its ABSENCE means the fact is NOT ESTABLISHED — never "unchanged".
+ */
+export const EDIT_MUTATION_REPORTER_METADATA_KEY =
+	"__clineEditMutationReporter";
+
+/**
  * ACT-CLINEMM-MODEL-BEHAVIOR-WORKSPACE-EFFECT-TRACE01 (R2).
  *
  * The tool-context metadata key that carries the WORKSPACE IDENTITY into the

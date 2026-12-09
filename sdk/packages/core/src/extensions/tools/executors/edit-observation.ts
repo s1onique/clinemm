@@ -60,6 +60,7 @@ import type {
 import {
 	classifyPatchOperationShape,
 	countPatchTargetsShape,
+	EDIT_MUTATION_REPORTER_METADATA_KEY,
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
@@ -72,6 +73,7 @@ import {
 	resetEditCheckpointRegistry,
 } from "./edit-checkpoint-registry";
 import type { EditTargetWorkspaceRoots } from "./edit-target-resolution";
+import type { ToolMutationFact } from "../types";
 import {
 	EDIT_OBSERVATION_MAX_FILE_BYTES,
 	readBackBounded,
@@ -94,11 +96,34 @@ export { EDIT_OBSERVATION_MAX_FILE_BYTES };
  * package depending on the other.
  */
 export {
+	EDIT_MUTATION_REPORTER_METADATA_KEY,
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
 	EDIT_OBSERVATION_WORKSPACE_METADATA_KEY,
 } from "@cline/shared";
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * Read the VERIFIED MUTATION FACT REPORTER from the tool context.
+ *
+ * The reporter is installed by the TOOL ENVELOPE that owns the write's
+ * result. `undefined` means no reporter is installed — the fact is then NOT
+ * ESTABLISHED, which is never the same as "unchanged".
+ */
+export function readMutationFactReporter(
+	metadata: Record<string, unknown> | undefined,
+): ((mutation: ToolMutationFact) => void) | undefined {
+	if (!metadata) {
+		return undefined;
+	}
+	const reporter = metadata[EDIT_MUTATION_REPORTER_METADATA_KEY];
+	if (typeof reporter !== "function") {
+		return undefined;
+	}
+	return reporter as (mutation: ToolMutationFact) => void;
+}
 
 /**
  * Read the authorization outcome the runtime handed down.

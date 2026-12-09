@@ -1323,6 +1323,37 @@ export function createHostExecutionProgressClassifier(): NonNullable<
 				? "executed"
 				: "inspected";
 		}
+		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+		//
+		// THE VERIFIED MUTATION FACT.
+		//
+		// A workspace write that VERIFIEDLY ADVANCED the destination's content
+		// is `edited`: the model produced real, durable progress toward the
+		// deliverable.
+		//
+		// A workspace write that did NOT advance the destination — a no-op
+		// edit, or an edit that rewrote text with identical text — is NOT
+		// progress. It is reported as `inspected`: the call SUCCEEDED, so it
+		// is not a failure, but it moved nothing, so it must not reset the
+		// stagnation streak.
+		//
+		// WHY THIS IS THE HOST'S AUTHORITY
+		// ------------------------------
+		// The host OWNS the write, so the host is the only layer that
+		// legitimately knows whether the destination advanced. The runtime's
+		// own structural classifier can only see the tool's INPUT SHAPE, and
+		// an edit-shaped input that changes nothing is indistinguishable from
+		// one that changes everything.
+		//
+		// WHY THE FACT IS READ BY DATA SHAPE
+		// ----------------------------------
+		// The fact is a `contentChanged` boolean plus two opaque content
+		// digests. It is NEVER a prose read and never a provider-specific
+		// string comparison.
+		const mutation = readVerifiedMutationFact(result?.output);
+		if (mutation !== undefined) {
+			return mutation.contentChanged ? "edited" : "inspected";
+		}
 		if (toolName !== "run_commands") {
 			return undefined;
 		}
@@ -1647,6 +1678,64 @@ function readObservationPolarity(output: unknown): ObservationPolarity {
 		return "successful";
 	}
 	return "absent";
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * THE VERIFIED MUTATION FACT, read from a tool observation.
+ *
+ * The fact is carried by the production mutation tools' result envelope as
+ * `mutation`: `{ contentVersionPre?, contentVersionPost?, contentChanged }`.
+ *
+ * The reading is a DATA-SHAPE read:
+ *
+ *   - a JSON string observation is parsed structurally, exactly as the
+ *     production `run_commands` RUNNING envelope is read;
+ *   - a single-object observation is read directly;
+ *   - an ARRAY observation (the production envelope may be wrapped in a
+ *     single-element array) is searched for the first entry that carries
+ *     the fact.
+ *
+ * `undefined` means the fact is NOT PRESENT — "not established", never
+ * "unchanged". A malformed fact is also `undefined`, so a broken envelope
+ * degrades to the incumbent behaviour instead of inventing a verdict.
+ */
+function readVerifiedMutationFact(
+	output: unknown,
+): { readonly contentChanged: boolean } | undefined {
+	const read = (value: unknown): { contentChanged: boolean } | undefined => {
+		if (typeof value === "string") {
+			try {
+				return read(JSON.parse(value));
+			} catch {
+				return undefined;
+			}
+		}
+		if (!value || typeof value !== "object") {
+			return undefined;
+		}
+		if (Array.isArray(value)) {
+			for (const entry of value) {
+				const candidate = read(entry);
+				if (candidate) {
+					return candidate;
+				}
+			}
+			return undefined;
+		}
+		const record = value as Record<string, unknown>;
+		const mutation = record.mutation;
+		if (!mutation || typeof mutation !== "object" || Array.isArray(mutation)) {
+			return undefined;
+		}
+		const fact = mutation as Record<string, unknown>;
+		if (typeof fact.contentChanged !== "boolean") {
+			return undefined;
+		}
+		return { contentChanged: fact.contentChanged };
+	};
+	return read(output);
 }
 
 /**

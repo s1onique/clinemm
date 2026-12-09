@@ -10,6 +10,7 @@ import {
 	COMMAND_PROCESS_OBSERVATION_INDEX_METADATA_KEY,
 	type CommandExecutionPlanEntry,
 	createTool,
+	EDIT_MUTATION_REPORTER_METADATA_KEY,
 	getDefaultShell,
 	getPowerShellEdition,
 	getShellKind,
@@ -76,6 +77,7 @@ import type {
 	SearchExecutor,
 	ShellExecutor,
 	SkillsExecutorWithMetadata,
+	ToolMutationFact,
 	ToolOperationResult,
 	VerifySubmitExecutor,
 	WebFetchExecutor,
@@ -983,6 +985,39 @@ export function createWebFetchTool(
 	});
 }
 
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ *
+ * Install the VERIFIED MUTATION FACT REPORTER on the tool context the
+ * executor reads.
+ *
+ * WHY THE CONTEXT
+ * ---------------
+ * The tool envelope owns the write's RESULT — and therefore the reporter
+ * that captures the verified fact. The executor owns the WRITE, and the
+ * executor is built by the HOST, so the envelope cannot inject a callback
+ * into it at construction time. The tool context is the channel the executor
+ * already reads, so the reporter travels there.
+ *
+ * WHY IT IS ADDITIVE
+ * ------------------
+ * The context is COPIED, never mutated: the caller's own metadata is
+ * preserved exactly, and only the reporter key is added. When the context
+ * carries no metadata, one is created.
+ */
+function withMutationReporter(
+	context: AgentToolContext,
+	reporter: (mutation: ToolMutationFact) => void,
+): AgentToolContext {
+	return {
+		...context,
+		metadata: {
+			...(context.metadata ?? {}),
+			[EDIT_MUTATION_REPORTER_METADATA_KEY]: reporter,
+		},
+	};
+}
+
 const APPLY_PATCH_TOOL_DESC = `Use \`apply_patch\` to edit files with the canonical freeform patch grammar. Pass the patch text directly as the \`input\` string. Prefer the exact format below:
 
 *** Begin Patch
@@ -1045,9 +1080,29 @@ export function createApplyPatchTool(
 			const patchInput =
 				typeof validate === "string" ? validate : validate.input;
 
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the
+			// VERIFIED mutation fact is captured on the ADDITIVE channel the
+			// executor reports it on, and it travels with the result so the
+			// progress classifier can tell a patch that advanced the
+			// workspace from one that rewrote text with identical text.
+			//
+			// A host executor that reports NO fact leaves the fact absent.
+			// Absence means "not established" — never "unchanged" — so the
+			// incumbent behaviour is preserved for every such host.
+			let mutation: ToolMutationFact | undefined;
+
 			try {
 				const result = await withTimeout(
-					executor({ input: patchInput }, cwd, context),
+					executor(
+						{ input: patchInput },
+						cwd,
+						// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02:
+						// the reporter travels on the tool context, which is
+						// the channel the executor already reads.
+						withMutationReporter(context, (fact) => {
+							mutation = fact;
+						}),
+					),
 					timeoutMs,
 					`apply_patch timed out after ${timeoutMs}ms`,
 				);
@@ -1056,6 +1111,7 @@ export function createApplyPatchTool(
 					query: "apply_patch",
 					result,
 					success: true,
+					...(mutation !== undefined ? { mutation } : {}),
 				};
 			} catch (error) {
 				const msg = formatError(error);
@@ -1108,9 +1164,29 @@ export function createEditorTool(
 				};
 			}
 
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the
+			// VERIFIED mutation fact is captured on the ADDITIVE channel the
+			// executor reports it on, and it travels with the result so the
+			// progress classifier can tell a mutation that advanced the
+			// destination from one that changed nothing.
+			//
+			// A host executor that reports NO fact leaves the fact absent.
+			// Absence means "not established" — never "unchanged" — so the
+			// incumbent behaviour is preserved for every such host.
+			let mutation: ToolMutationFact | undefined;
+
 			try {
 				const result = await withTimeout(
-					executor(validatedInput, cwd, context),
+					executor(
+						validatedInput,
+						cwd,
+						// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02:
+						// the reporter travels on the tool context, which is
+						// the channel the executor already reads.
+						withMutationReporter(context, (fact) => {
+							mutation = fact;
+						}),
+					),
 					timeoutMs,
 					`Editor operation timed out after ${timeoutMs}ms`,
 				);
@@ -1119,6 +1195,7 @@ export function createEditorTool(
 					query: `${operation}:${validatedInput.path}`,
 					result,
 					success: true,
+					...(mutation !== undefined ? { mutation } : {}),
 				};
 			} catch (error) {
 				const msg = formatError(error);

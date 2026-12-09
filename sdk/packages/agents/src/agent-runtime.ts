@@ -9088,11 +9088,141 @@ export class AgentRuntime {
 					...(abortErrorName !== undefined ? { abortErrorName } : {}),
 					...(stopAuthority !== undefined ? { stopAuthority } : {}),
 					...(stopReason !== undefined ? { stopReason } : {}),
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 (W4).
+					//
+					// THE STAGNATION DECISION FACTS, captured AT THE DECISION
+					// BOUNDARY.
+					//
+					// The stop reason says WHICH authority stopped the run. It
+					// does NOT say WHY that authority believed the run was
+					// stagnant: the counters it compared, the thresholds it
+					// compared them against, the last progress classification
+					// it accepted, and whether the progress it accepted RESET
+					// the accounting. Without those facts an exported
+					// incident cannot distinguish a justified exhaustion from
+					// an unjustified one.
+					//
+					// These facts are RUNTIME-OWNED, OBSERVABLE and already
+					// computed by the runtime's own stagnation authority. They
+					// are captured HERE — at the authoritative decision seam —
+					// and are NOT reconstructed afterwards.
+					...(stopAuthority === "terminal_authority"
+						? this.buildExecutionStagnationDecisionFacts()
+						: {}),
 				},
 			});
 		} catch {
 			// Failure isolation.
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 (W4).
+	 *
+	 * THE IDENTITY-BOUND STAGNATION DECISION FACTS.
+	 *
+	 * These are the facts the terminal (execution-stagnation) authority used
+	 * to decide that the run must stop, captured at the decision boundary.
+	 *
+	 * THEY ARE BOUNDED AND SCALAR. Every one is a COUNT, a THRESHOLD, a
+	 * CLOSED VERDICT TOKEN or a BOOLEAN — never file content, never command
+	 * text, never tool output. The tool NAMES are already carried by the
+	 * incumbent stagnation accounting and are deliberately NOT duplicated
+	 * here.
+	 *
+	 * THEY ARE DEFAULT-ON BUT INERT WHEN THE STAGNATION POLICY IS ABSENT:
+	 * with no policy there is no stagnation accounting, so the fact set is
+	 * empty and nothing is reported.
+	 */
+	private buildExecutionStagnationDecisionFacts(): Record<string, unknown> {
+		const policy = this.config.executionStagnationPolicy;
+		if (!policy || policy.enabled === false) {
+			return {};
+		}
+		const accounting = this.executionStagnation;
+		return {
+			// THE COUNTERS the authority compared.
+			//
+			// `unproductiveRounds` is the CONSECUTIVE unproductive streak at
+			// the decision boundary; the two instruction counters are the
+			// EPISODE-scoped allowance and the RUN-scoped absolute ceiling.
+			stagnationUnproductiveRounds: accounting.unproductiveRounds,
+			stagnationEpisodeInstructionsInjected: accounting.instructionsInjected,
+			stagnationRunInstructionsInjected: accounting.runInstructionsInjected,
+			// THE EFFECTIVE THRESHOLDS the authority compared them against.
+			stagnationUnproductiveRoundThreshold: Math.max(
+				1,
+				Math.floor(policy.unproductiveRoundThreshold),
+			),
+			stagnationMaxRecoveryInstructions: Math.max(
+				0,
+				policy.maxRecoveryInstructions,
+			),
+			stagnationMaxTotalRecoveryInstructions: Math.max(
+				0,
+				policy.maxTotalRecoveryInstructions ?? policy.maxRecoveryInstructions,
+			),
+			// THE LAST ACCEPTED PROGRESS CLASSIFICATION.
+			//
+			// This is the runtime's OWN `classifyExecutionRound()` verdict for
+			// the round that preceded the decision. It is the fact that
+			// separates meaningful progress from a non-progressing round.
+			stagnationLastRoundProductivity: this.classifyExecutionRound(),
+			// THE PROGRESS RESET OR NON-RESET REASON.
+			//
+			// `stagnationProgressReset` is true when the accepted progress
+			// CLEARED the streak and DISCHARGED the episode allowance. When
+			// it is false the streak ADVANCED, which is what the authority
+			// observed. The two are mutually exclusive, so the reason is
+			// never ambiguous.
+			stagnationProgressReset:
+				accounting.unproductiveRounds === 0 &&
+				accounting.instructionsInjected === 0,
+			// THE RECOVERY OUTCOME AND EXHAUSTION REASON.
+			//
+			// `stagnationRecoveryExhausted` says NO corrective instruction can
+			// be admitted any more. It consumes the SAME shared predicate the
+			// admission decision and the terminal decision consume
+			// (`isCorrectiveInstructionAvailable`), so the three authorities
+			// cannot disagree about whether the recovery is spent.
+			//
+			// The recovery is exhausted when EITHER limit is reached, so the
+			// fact is true when the EPISODE allowance or the absolute ceiling
+			// is spent — whichever bound first. That is precisely the
+			// distinction an exported incident needs: it says WHICH budget
+			// ran out.
+			stagnationRecoveryExhausted:
+				!isCorrectiveInstructionAvailable(
+					accounting.instructionsInjected,
+					accounting.runInstructionsInjected,
+					Math.max(0, policy.maxRecoveryInstructions),
+					Math.max(
+						0,
+						policy.maxTotalRecoveryInstructions ??
+							policy.maxRecoveryInstructions,
+					),
+				),
+			// WHICH BUDGET BOUND FIRST.
+			//
+			// `stagnationExhaustedBy` names the limit that actually ran out.
+			// It is a CLOSED vocabulary and it is the fact that distinguishes
+			// "the per-episode budget was spent" from "the whole-run ceiling
+			// was spent".
+			stagnationExhaustedBy:
+				accounting.instructionsInjected >=
+					Math.max(0, policy.maxRecoveryInstructions)
+					? "episode_allowance"
+					: accounting.runInstructionsInjected >=
+							Math.max(
+								0,
+								policy.maxTotalRecoveryInstructions ??
+									policy.maxRecoveryInstructions,
+							)
+						? "run_ceiling"
+						: "none",
+			stagnationAuthorizedInterventionReachable:
+				this.isAuthorizedInterventionReachable(),
+		};
 	}
 
 	/**

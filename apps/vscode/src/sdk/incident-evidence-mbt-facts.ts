@@ -155,6 +155,34 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	"canonicalized",
 	"destinationExistedBefore",
 	"contextWindow",
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 (W4).
+	//
+	// THE STAGNATION DECISION COUNTERS AND THRESHOLDS.
+	//
+	// The stop reason says WHICH authority stopped the run; these counters
+	// and thresholds say WHY that authority believed the run was stagnant.
+	// They are the facts that let an exported incident distinguish a
+	// JUSTIFIED exhaustion from an UNJUSTIFIED one.
+	//
+	// Every one is a COUNT or a THRESHOLD — never content.
+	"stagnationUnproductiveRounds",
+	"stagnationEpisodeInstructionsInjected",
+	"stagnationRunInstructionsInjected",
+	"stagnationUnproductiveRoundThreshold",
+	"stagnationMaxRecoveryInstructions",
+	"stagnationMaxTotalRecoveryInstructions",
+	//
+	// THE PROGRESS RESET / NON-RESET REASON, and the RECOVERY OUTCOME.
+	//
+	// `stagnationProgressReset` says the accepted progress CLEARED the
+	// streak and DISCHARGED the episode allowance; when it is false the
+	// streak ADVANCED. `stagnationRecoveryExhausted` says the recovery
+	// budget was spent, and `stagnationAuthorizedInterventionReachable`
+	// says an authorized intervention was still pending or reachable.
+	"stagnationProgressReset",
+	"stagnationRecoveryExhausted",
+	"stagnationAuthorizedInterventionReachable",
 ])
 
 /**
@@ -251,6 +279,33 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	]),
 	// the runtime mode
 	mode: new Set<string>(["act", "plan", "yolo", "zen", "auto"]),
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 (W4).
+	//
+	// THE LAST ACCEPTED PROGRESS CLASSIFICATION.
+	//
+	// This is the runtime's OWN `classifyExecutionRound()` verdict for the
+	// round that preceded the stagnation decision. It is the fact that
+	// separates meaningful progress from a non-progressing round, and so it
+	// is the fact that distinguishes a JUSTIFIED exhaustion from an
+	// UNJUSTIFIED one.
+	//
+	// The set is CLOSED and mirrors `ExecutionRoundProductivity`. A value
+	// outside it is DROPPED, never coerced.
+	stagnationLastRoundProductivity: new Set<string>(["edited", "executed", "failed", "inspected", "idle", "awaiting"]),
+	//
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 (W4).
+	//
+	// THE RECOVERY-EXHAUSTION REASON VOCABULARY.
+	//
+	// WHICH budget ran out is the fact that distinguishes "the per-episode
+	// corrective-instruction allowance was spent" from "the whole-run
+	// recovery ceiling was spent". Both produce the SAME stop reason, so
+	// without this fact an exported incident cannot say which one bound
+	// first.
+	//
+	// The set is CLOSED and a value outside it is DROPPED, never coerced.
+	stagnationExhaustedBy: new Set<string>(["episode_allowance", "run_ceiling", "none"]),
 	// the compaction strategy
 	strategy: new Set<string>(["basic", "agentic"]),
 	// the serialized wire thinking mode
