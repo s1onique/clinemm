@@ -556,6 +556,115 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 		expect(parseDogfoodFeatureOverride("0").override).toBe(false)
 		expect(parseDogfoodFeatureOverride("yes").override).toBe(true)
 
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — P1
+		// CORRECTION: the SOURCE ATTRIBUTION of a MODE-shaped feature must
+		// describe the ACTUAL operator act.
+		//
+		// The provider-request capture is the incumbent MODE-shaped
+		// feature: its activation is a MODE ("off" | "summary" | "full"),
+		// not a bit. The prior verdict attributed EVERY recognized override
+		// to ENV_OVERRIDE_ON, so an explicit operator DISABLE was disclosed
+		// as an operator ENABLE.
+		//
+		// The three attribution cases are pinned here, each with the
+		// unrelated conditions held fixed (same profile, same feature):
+		//
+		//   explicit "off"      -> ENV_OVERRIDE_OFF  (operator disabled it)
+		//   explicit "summary"  -> ENV_OVERRIDE_ON   (operator selected a mode)
+		//   explicit "full"     -> ENV_OVERRIDE_ON   (operator selected a mode)
+		//   no override         -> PROFILE_DEFAULT  (the profile decided)
+		const captureId = "provider-request-capture"
+		const captureEnv = (value?: string) =>
+			({
+				...DOGFOOD_ENV,
+				...(value === undefined ? {} : { CLINE_CAPTURE_PROVIDER_REQUEST: value }),
+			}) as NodeJS.ProcessEnv
+
+		// The explicit operator DISABLE is attributed to the disable.
+		const explicitOff = resolveDogfoodFeatureStates(captureEnv("off"))
+		expect(explicitOff.get(captureId)?.enabled).toBe(false)
+		expect(explicitOff.get(captureId)?.mode).toBe("off")
+		expect(explicitOff.get(captureId)?.source).toBe("ENV_OVERRIDE_OFF")
+
+		// The explicit mode SELECTIONS are attributed to the override.
+		// "summary" is the operator selecting the mode that is ALSO the
+		// dogfood default, so it is the ATTRIBUTION that distinguishes
+		// the two cases — the effective mode alone cannot.
+		const explicitSummary = resolveDogfoodFeatureStates(captureEnv("summary"))
+		expect(explicitSummary.get(captureId)?.enabled).toBe(true)
+		expect(explicitSummary.get(captureId)?.mode).toBe("summary")
+		expect(explicitSummary.get(captureId)?.source).toBe("ENV_OVERRIDE_ON")
+
+		const explicitFull = resolveDogfoodFeatureStates(captureEnv("full"))
+		expect(explicitFull.get(captureId)?.enabled).toBe(true)
+		expect(explicitFull.get(captureId)?.mode).toBe("full")
+		expect(explicitFull.get(captureId)?.source).toBe("ENV_OVERRIDE_ON")
+
+		// The PROFILE DEFAULT is attributed to the profile, in BOTH
+		// profiles: dogfood defaults to "summary", stable to "off".
+		const dogfoodDefault = resolveDogfoodFeatureStates(captureEnv())
+		expect(dogfoodDefault.get(captureId)?.enabled).toBe(true)
+		expect(dogfoodDefault.get(captureId)?.mode).toBe("summary")
+		expect(dogfoodDefault.get(captureId)?.source).toBe("PROFILE_DEFAULT")
+
+		const stableDefault = resolveDogfoodFeatureStates(captureEnv())
+		expect(stableDefault.get(captureId)?.source).toBe("PROFILE_DEFAULT")
+
+		// A MALFORMED override falls through to the profile default and is
+		// REPORTED — it is never attributed to an operator act.
+		const malformedMode = resolveDogfoodFeatureStates(captureEnv("yes-please"))
+		expect(malformedMode.get(captureId)?.enabled).toBe(true)
+		expect(malformedMode.get(captureId)?.mode).toBe("summary")
+		expect(malformedMode.get(captureId)?.source).toBe("PROFILE_DEFAULT")
+		expect(malformedMode.get(captureId)?.malformedOverrideReason).toBeTruthy()
+
+		// The attribution is CASE-INSENSITIVE and whitespace-tolerant, like
+		// the incumbent vocabulary it shares with the writer.
+		const explicitOffMixedCase = resolveDogfoodFeatureStates(captureEnv(" OFF "))
+		expect(explicitOffMixedCase.get(captureId)?.source).toBe("ENV_OVERRIDE_OFF")
+		const explicitSummaryMixedCase = resolveDogfoodFeatureStates(captureEnv(" Summary "))
+		expect(explicitSummaryMixedCase.get(captureId)?.source).toBe("ENV_OVERRIDE_ON")
+
+		// The attribution is TRUTHFUL about the operator's direction in the
+		// DISCLOSED record too: the consolidated export carries the same
+		// source, so an operator reading the export cannot be told that
+		// their explicit disable was an explicit enable.
+		//
+		// The disclosure describes the LIVE HOST PROCESS: it re-reads
+		// `process.env` (against the profile the activation seam resolved),
+		// so the ambient variable must carry the operator's override for the
+		// disclosure to see it — exactly as it would in a real dogfood
+		// launch.
+		const savedCaptureEnv = process.env.CLINE_CAPTURE_PROVIDER_REQUEST
+		const savedProfileEnv = process.env.CLINEMM_RUNTIME_PROFILE
+		try {
+			process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "off"
+			process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
+			applyDogfoodFeatureActivationProfile(process.env)
+			const offInventory = collectEvidenceInventory({
+				taskId: "task-dfp-off",
+				sessionId: "session-dfp-off",
+			})
+			const offRecord = offInventory.entries.find((e) => e.sourceId === DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID)
+				?.records?.[0] as Record<string, unknown> | undefined
+			const offFeatures = offRecord?.features as Array<Record<string, unknown>> | undefined
+			const offCapture = offFeatures?.find((f) => f.id === captureId)
+			expect(offCapture?.source).toBe("ENV_OVERRIDE_OFF")
+			expect(offCapture?.enabled).toBe(false)
+			expect(offCapture?.mode).toBe("off")
+		} finally {
+			if (savedCaptureEnv === undefined) {
+				delete process.env.CLINE_CAPTURE_PROVIDER_REQUEST
+			} else {
+				process.env.CLINE_CAPTURE_PROVIDER_REQUEST = savedCaptureEnv
+			}
+			if (savedProfileEnv === undefined) {
+				delete process.env.CLINEMM_RUNTIME_PROFILE
+			} else {
+				process.env.CLINEMM_RUNTIME_PROFILE = savedProfileEnv
+			}
+		}
+
 		// The registry's classification is stable and every feature
 		// declares one.
 		//

@@ -1843,7 +1843,55 @@ export function applyProviderRequestCaptureDiagnosticProfile(
 
 	// Capture mode: only mutate when the resolved mode differs from
 	// the recorder's default ("off") AND the operator didn't set it.
-	const captureShouldWrite = isDogfood && resolved.captureMode !== "off" && typeof wasCapture !== "string"
+	//
+	// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — P1
+	// CORRECTION (bounded configuration defect at the activation-to-writer
+	// boundary).
+	//
+	// THE DEFECT
+	// ----------
+	// The upstream writer (`sdk/packages/llms/src/providers/provider-
+	// request-capture.ts#readCaptureMode`) recognises ONLY "summary" and
+	// "full"; EVERY other value — including an explicit "off" and every
+	// MALFORMED token — resolves to "off" at the writer.
+	//
+	// The env adapter used to write ONLY when the operator had not set the
+	// variable at all. So when the operator DID set a MALFORMED value, the
+	// adapter left that value in place and the writer read it as "off" —
+	// while the effective disclosure reported `captureMode: "summary"`
+	// (the resolved profile default). The disclosure therefore CONTRADICTED
+	// the writer's ACTUAL mode: the operator was told "summary" while the
+	// writer captured nothing.
+	//
+	// THE BOUNDED REPAIR
+	// -------------------
+	// The RESOLVED value is what the effective disclosure reports, so the
+	// writer must receive THAT value. A MALFORMED operator value is
+	// therefore NORMALISED to the resolved mode — the value the operator's
+	// malformed input resolved to under the incumbent validation rule
+	// ("a malformed value falls through to the profile default").
+	//
+	// This does NOT widen operator authority:
+	//   - a WELL-FORMED operator value is NEVER overwritten (an explicit
+	//     "off" still disables the capture; "summary"/"full" are still
+	//     honoured verbatim);
+	//   - a malformed value is not an operator selection at all — the
+	//     incumbent resolver already discards it — so normalising it
+	//     applies the PROFILE DEFAULT, exactly as the resolver says;
+	//   - the public profile is untouched: its resolved mode is "off" and
+	//     the writer's default is already "off", so nothing is written.
+	//
+	// The write is therefore conditional on the resolved mode being one
+	// the writer would NOT already observe. When the resolved mode is
+	// "off" and the operator set nothing, the writer's own default is
+	// already "off" and no write happens.
+	const operatorCaptureRaw = wasCapture
+	const operatorCaptureIsRecognized =
+		typeof operatorCaptureRaw === "string" && ["off", "summary", "full"].includes(operatorCaptureRaw.trim().toLowerCase())
+	const captureShouldWrite =
+		isDogfood &&
+		resolved.captureMode !== "off" &&
+		(!operatorCaptureIsRecognized || operatorCaptureRaw.trim().toLowerCase() !== resolved.captureMode)
 	const captureFlipped = captureShouldWrite
 	if (captureShouldWrite) {
 		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = resolved.captureMode

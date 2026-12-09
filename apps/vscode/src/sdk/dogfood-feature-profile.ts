@@ -770,6 +770,24 @@ function resolveModeShapedFeatureState(
 			: null
 	const profileMode: DogfoodFeatureMode = profile === "dogfood" ? modes.dogfood : definition.dogfoodOnly ? "off" : modes.stable
 	const mode: DogfoodFeatureMode = hasOverride ? (normalized as DogfoodFeatureMode) : profileMode
+	// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — P1
+	// CORRECTION: the attribution must describe the ACTUAL override.
+	//
+	// A MODE-shaped feature is not on/off, so a single "ENV_OVERRIDE_ON"
+	// verdict cannot describe every override:
+	//
+	//   - an explicit `"off"`   -> the operator DISABLED the feature:
+	//                              ENV_OVERRIDE_OFF.
+	//   - an explicit `"summary"`
+	//     or `"full"`           -> the operator SELECTED a mode: the
+	//                              feature is active, so ENV_OVERRIDE_ON.
+	//   - the profile default   -> PROFILE_DEFAULT.
+	//
+	// The prior verdict attributed EVERY recognized override to
+	// ENV_OVERRIDE_ON, which reported an explicit operator DISABLE as an
+	// operator ENABLE. The disclosure is now truthful about the direction
+	// of the operator's act, and the profile default is still distinct
+	// from an operator override.
 	return {
 		id: definition.id,
 		label: definition.label,
@@ -777,7 +795,7 @@ function resolveModeShapedFeatureState(
 		behaviour: definition.behaviour,
 		authorityImpact: definition.authorityImpact,
 		enabled: mode !== "off",
-		source: hasOverride ? "ENV_OVERRIDE_ON" : "PROFILE_DEFAULT",
+		source: hasOverride ? (mode === "off" ? "ENV_OVERRIDE_OFF" : "ENV_OVERRIDE_ON") : "PROFILE_DEFAULT",
 		profile,
 		overrideEnvVar: definition.overrideEnvVar,
 		malformedOverrideReason: malformedReason,

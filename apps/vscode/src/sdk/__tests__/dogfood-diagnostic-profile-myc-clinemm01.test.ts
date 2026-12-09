@@ -600,6 +600,70 @@ describe("DPRC-01: the provider-request capture activation and disclosure", () =
 		expect(activated.captureMode).toBe("full")
 		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("full")
 	})
+
+	// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — P1
+	// CORRECTION: the effective DISCLOSURE must never CONTRADICT the
+	// writer's ACTUAL mode.
+	//
+	// THE BOUNDARY
+	// ----------
+	// The activation seam publishes the effective capture mode into
+	// `process.env.CLINE_CAPTURE_PROVIDER_REQUEST`, and the writer
+	// (`sdk/packages/llms/src/providers/provider-request-capture.ts`)
+	// reads that SAME variable — but with its OWN reader, which
+	// recognises ONLY "summary" and "full". Every other value, an
+	// explicit "off" and every MALFORMED token alike, resolves to
+	// "off" AT THE WRITER.
+	//
+	// Before the correction, a MALFORMED operator value was left in
+	// place by the env adapter (it refused to write over any value the
+	// operator had set), so the writer read it as "off" while the
+	// effective disclosure reported the resolved profile default
+	// "summary". The disclosure contradicted the writer: the operator
+	// was told "summary" while the writer captured nothing.
+	//
+	// THE REPAIR
+	// ---------
+	// A MALFORMED operator value is now NORMALISED to the RESOLVED mode
+	// — the value the incumbent resolver already resolved it to — so
+	// the writer observes exactly what the disclosure reports. A
+	// WELL-FORMED operator value is still never overwritten.
+	it("the effective disclosure never contradicts the writer's actual mode", () => {
+		// The writer's OWN reader, reproduced from the writer's seam
+		// (`provider-request-capture.ts#readCaptureMode`): it recognises
+		// only "summary" and "full"; everything else is "off".
+		const writerMode = (): "off" | "summary" | "full" => {
+			const raw = process.env.CLINE_CAPTURE_PROVIDER_REQUEST?.trim().toLowerCase()
+			if (raw === "summary" || raw === "full") {
+				return raw
+			}
+			return "off"
+		}
+
+		// Each case holds the unrelated conditions fixed (dogfood
+		// profile, same activation seam, same data root) and varies ONLY
+		// the operator's override value.
+		const cases: Array<{ raw: string; disclosed: "off" | "summary" | "full" }> = [
+			// A MALFORMED value: the disclosed mode is the resolved
+			// profile default, and the writer MUST observe it.
+			{ raw: "banana", disclosed: "summary" },
+			// A well-formed explicit disable: the operator's choice is
+			// preserved and the writer observes it.
+			{ raw: "off", disclosed: "off" },
+			// A well-formed explicit selection: preserved verbatim.
+			{ raw: "full", disclosed: "full" },
+			{ raw: "summary", disclosed: "summary" },
+		]
+
+		for (const testCase of cases) {
+			process.env.CLINE_CAPTURE_PROVIDER_REQUEST = testCase.raw
+			const activated = applyProviderRequestCaptureDiagnosticProfile(true, process.env, tmpRoot)
+			// The EFFECTIVE DISCLOSURE.
+			expect(activated.captureMode, `disclosure for ${testCase.raw}`).toBe(testCase.disclosed)
+			// The WRITER'S ACTUAL MODE.
+			expect(writerMode(), `writer mode for ${testCase.raw}`).toBe(testCase.disclosed)
+		}
+	})
 })
 
 describe("DPRC-01: the centralized registry is the authority for the dogfood default", () => {
