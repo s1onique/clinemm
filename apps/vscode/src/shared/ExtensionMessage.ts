@@ -1966,6 +1966,18 @@ export interface ClineApiReqInfo {
 	cacheWrites?: number
 	cacheReads?: number
 	cost?: number
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * provider's INCLUSIVE total input.
+	 *
+	 * `tokensIn` is the legacy DISJOINT bucket, so the inclusive total is
+	 * NOT reconstructible from it. Carrying the provider's own total lets a
+	 * consumer compute the cache-read share against the real denominator.
+	 *
+	 * It is OPTIONAL: it is absent when the producer could not establish it,
+	 * and it is never synthesized from the disjoint buckets.
+	 */
+	totalInputTokens?: number
 	cancelReason?: ClineApiReqCancelReason
 	streamingFailedMessage?: string
 }

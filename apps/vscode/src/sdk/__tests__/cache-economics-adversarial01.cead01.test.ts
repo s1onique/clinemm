@@ -148,8 +148,8 @@ describe("CE-01 W6 — adversarial witnesses", () => {
 		const { attemptRecords } = buildCacheEvidence({
 			captureArmed: true,
 			observations: [
-				{ tokensIn: 200, cacheReads: 800, cacheWrites: 0 },
-				{ tokensIn: 800, cacheReads: 200, cacheWrites: 0 },
+				{ tokensIn: 200, cacheReads: 800, cacheWrites: 0, totalInputTokens: 1_000 },
+				{ tokensIn: 800, cacheReads: 200, cacheWrites: 0, totalInputTokens: 1_000 },
 			],
 			identities: [
 				{
@@ -197,8 +197,8 @@ describe("CE-01 W6 — adversarial witnesses", () => {
 		const { summary } = buildCacheEvidence({
 			captureArmed: true,
 			observations: [
-				{ tokensIn: 100, cacheReads: 900, cacheWrites: 0 },
-				{ tokensIn: 900, cacheReads: 100, cacheWrites: 0 },
+				{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, totalInputTokens: 1_000 },
+				{ tokensIn: 900, cacheReads: 100, cacheWrites: 0, totalInputTokens: 1_000 },
 			],
 			identities: [{ receiptId: "r1" }, { receiptId: "r2" }],
 			contextBoundaries: [
@@ -213,7 +213,7 @@ describe("CE-01 W6 — adversarial witnesses", () => {
 		const { summary } = buildCacheEvidence({
 			captureArmed: true,
 			observations: [
-				{ tokensIn: 100, cacheReads: 900, cacheWrites: 0 },
+				{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, totalInputTokens: 1_000 },
 				{ tokensIn: 2_000 },
 			],
 			identities: [{ receiptId: "r1" }, { receiptId: "r2" }],
@@ -239,7 +239,7 @@ describe("CE-01 W6 — adversarial witnesses", () => {
 	it("A11: a session identity or attempt identity mismatch is not invented", () => {
 		const { attemptRecords } = buildCacheEvidence({
 			captureArmed: true,
-			observations: [{ tokensIn: 100, cacheReads: 900, cacheWrites: 0 }],
+			observations: [{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, totalInputTokens: 1_000 }],
 			// NO identity supplied for the observation.
 			identities: [],
 		})
@@ -278,7 +278,15 @@ describe("CE-01 W6 — the REAL archive boundary", () => {
 			cacheEvidence: {
 				captureArmed: true,
 				sessionId: "session-1",
-				observations: [{ tokensIn: 126_720, cacheReads: 757_568, cacheWrites: 0, tokensOut: 100 }],
+				observations: [
+					{
+						tokensIn: 126_720,
+						cacheReads: 757_568,
+						cacheWrites: 0,
+						tokensOut: 100,
+						totalInputTokens: 884_288,
+					},
+				],
 				identities: [
 					{ receiptId: "r1", modelRequestId: "mr1", modelId: "m", providerRequestId: "pr1" },
 				],

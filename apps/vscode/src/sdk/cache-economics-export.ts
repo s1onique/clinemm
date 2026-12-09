@@ -177,6 +177,37 @@ export interface CacheEvidenceSummary {
 	readonly truncated: boolean
 	readonly omittedRecords: number
 	readonly contextBoundaryCount: number
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * RETENTION DISCLOSURE.
+	 *
+	 * An archive containing only the SURVIVING records MUST NOT claim a
+	 * complete capture when earlier records were LOST. The disclosure carries
+	 * the retention capacity, the number of observations the producer
+	 * recorded, the number that survived and the number that were evicted, so
+	 * a reader can tell a complete capture from a truncated one.
+	 */
+	readonly retention?: CacheEvidenceRetentionDisclosure
+}
+
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the RETENTION
+ * DISCLOSURE written into the archive.
+ */
+export interface CacheEvidenceRetentionDisclosure {
+	/** The retention capacity of the source. */
+	readonly capacity: number
+	/** The number of observations the producer recorded into the scope. */
+	readonly recordsObserved: number
+	/** The number of observations that survived the capacity bound. */
+	readonly recordsRetained: number
+	/** The number of observations LOST to the capacity bound. */
+	readonly recordsEvicted: number
+	/**
+	 * Whether the capture was TRUNCATED — i.e. whether records were lost
+	 * upstream of the archive.
+	 */
+	readonly truncated: boolean
 }
 
 /**
@@ -195,6 +226,20 @@ export interface CacheEvidenceInput {
 	readonly contextBoundaries?: readonly CacheContextBoundary[]
 	/** Whether cache capture was armed for this incident. */
 	readonly captureArmed?: boolean
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * RETENTION ACCOUNTING of the retained usage evidence.
+	 *
+	 * It carries the capacity, the observed count and the eviction count, so
+	 * the archive can disclose a TRUNCATED capture instead of presenting the
+	 * surviving records as a complete capture.
+	 */
+	readonly retention?: {
+		readonly capacity: number
+		readonly recordsObserved: number
+		readonly recordsRetained: number
+		readonly recordsEvicted: number
+	}
 	/** The build/source identity, where available. */
 	readonly sourceIdentity?: { readonly sourceHead?: string; readonly extensionVersion?: string }
 	/** The export timestamp. */
@@ -396,6 +441,31 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		.map((b) => b.timestamp)
 		.filter((t): t is number => typeof t === "number")
 
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	// RETENTION DISCLOSURE.
+	//
+	// The archive's own `truncated` flag covers the EXPORT-side bound (the
+	// per-attempt member's own cap). The retention disclosure covers the
+	// UPSTREAM loss: records the producer recorded but the retention capacity
+	// evicted before the export ever saw them. A surviving record set with
+	// an eviction count above zero is a TRUNCATED capture, and the archive
+	// says so rather than presenting the survivors as a complete capture.
+	const retention = input.retention
+		? {
+				capacity: input.retention.capacity,
+				recordsObserved: input.retention.recordsObserved,
+				recordsRetained: input.retention.recordsRetained,
+				recordsEvicted: input.retention.recordsEvicted,
+				truncated: input.retention.recordsEvicted > 0,
+			}
+		: undefined
+
+	// The coverage is PARTIAL when the upstream capture lost records: the
+	// aggregate is computed over the SURVIVING population, so it cannot be
+	// presented as a complete capture.
+	const coverage: "COMPLETE" | "PARTIAL" =
+		session.coverage === "PARTIAL" || retention?.truncated === true ? "PARTIAL" : "COMPLETE"
+
 	// The cost provenance: a provider-REPORTED cost wins; otherwise an
 	// estimate from the pricing snapshot; otherwise UNAVAILABLE. A
 	// subscription-backed inference with no attributable per-attempt charge
@@ -436,11 +506,12 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 		attemptsObserved: session.attemptsWithKnownCacheAccounting,
 		attemptsMissing: session.attemptsWithoutKnownCacheAccounting,
 		attemptsWithKnownInputTokens: session.attemptsWithKnownInputTokens,
-		coverage: session.coverage,
+		coverage,
 		costProvenance,
 		truncated: omitted > 0,
 		omittedRecords: omitted,
 		contextBoundaryCount: boundaries.length,
+		...(retention !== undefined ? { retention } : {}),
 	}
 
 	return { summary, attemptRecords: records, contextBoundaries: boundaries, session }

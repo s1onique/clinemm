@@ -2702,6 +2702,10 @@ describe("translateSessionEvent — agent_event usage", () => {
 			cacheReads: 24478,
 			cacheWrites: 0,
 			cost: 0.0112674,
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// provider's INCLUSIVE total is preserved alongside the legacy
+			// disjoint buckets, so a consumer never has to reconstruct it.
+			totalInputTokens: 24481,
 		})
 		expect(result.usage).toEqual({
 			tokensIn: 3,
@@ -2709,6 +2713,7 @@ describe("translateSessionEvent — agent_event usage", () => {
 			cacheReads: 24478,
 			cacheWrites: 0,
 			totalCost: 0.0112674,
+			totalInputTokens: 24481,
 		})
 	})
 

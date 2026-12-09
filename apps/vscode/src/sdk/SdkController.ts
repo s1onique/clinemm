@@ -1986,6 +1986,18 @@ export class Controller {
 			// The shim starts as "unknown" (filtered out by getTaskModelId), so
 			// fresh sessions still resolve through their start metadata.
 			() => this.getTaskModelId() ?? this.getSessionModelId(),
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// AUTHORITATIVE session/task identity of the active task.
+			//
+			// The usage observation's identity is bound at the producer seam so
+			// the incident export can join the usage to its incident by
+			// IDENTITY and fail closed when the identity is insufficient. The
+			// ACTIVE SESSION's id is the session identity; the active task's
+			// id is the task identity. Both are the incumbent authorities.
+			() => ({
+				sessionId: this.sessions.getActiveSession()?.sessionId,
+				taskId: this.task?.taskId,
+			}),
 		)
 		// Warm the synchronous workspace-root snapshot used for display-path
 		// relativization (getWorkspaceRoot never rejects — it falls back internally).

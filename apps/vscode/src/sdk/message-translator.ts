@@ -86,6 +86,18 @@ export interface TranslationResult {
 		cacheWrites?: number
 		cacheReads?: number
 		totalCost?: number
+		/**
+		 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+		 * provider's INCLUSIVE total input, preserved BEFORE the legacy
+		 * disjoint-bucket translation.
+		 *
+		 * The legacy `tokensIn` bucket is DISJOINT (it excludes the cache
+		 * reads and the cache writes), so the inclusive total cannot be
+		 * reconstructed from it. Carrying the provider's own total is what
+		 * lets a consumer compute the cache-read SHARE against the real
+		 * denominator instead of against a bucket sum.
+		 */
+		totalInputTokens?: number
 	}
 }
 
@@ -122,10 +134,22 @@ function normalizeUsageEvent(usageEvent: {
 	const cacheReads = usageEvent.cacheReadTokens
 	const cacheWrites = usageEvent.cacheWriteTokens
 
-	// SDK provider usage reports inputTokens as the full request size, with
-	// cache reads/writes included. Classic Cline/webview metrics expect
-	// tokensIn, cacheReads, and cacheWrites to be disjoint buckets.
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	// INCLUSIVE TOTAL IS PRESERVED BEFORE THE LEGACY DISJOINT TRANSLATION.
 	//
+	// The SDK provider usage reports `inputTokens` as the FULL request size,
+	// with the cache reads and the cache writes ALREADY INCLUDED. The legacy
+	// `tokensIn` bucket is DISJOINT, so the inclusive total is NOT
+	// reconstructible from it: with the cache-write counter absent, the
+	// remainder `total - reads - writes` is unknown, and publishing
+	// `tokensIn: 0` in its place FABRICATED a zero uncached bucket that
+	// downstream consumers then read as cache evidence.
+	//
+	// The provider's own total is therefore carried through unchanged. A
+	// consumer that needs the uncached remainder derives it under the
+	// provider contract — never by assuming an unknown bucket is zero.
+	const totalInputTokens = usageEvent.inputTokens
+
 	// The derivation is only valid when BOTH cache counters are known: with an
 	// unknown counter the remainder is NOT established, so it stays undefined
 	// rather than absorbing the unknown bucket as zero.
@@ -140,7 +164,40 @@ function normalizeUsageEvent(usageEvent: {
 		cacheWrites,
 		cacheReads,
 		totalCost: usageEvent.cost ?? usageEvent.totalCost ?? 0,
+		totalInputTokens,
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Authoritative identity
+// ---------------------------------------------------------------------------
+
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): reads the
+ * session identity carried by an ENCLOSING session event.
+ *
+ * The identity is read from the event's OWN payload — the event IS the
+ * observation, so its own session identity is the strongest evidence
+ * available at this seam. An event that carries no usable identity yields
+ * `undefined`, never a synthesized value.
+ *
+ * The parameter is the enclosing `CoreSessionEvent`, not the inner agent
+ * event: the inner agent event carries the usage counters, while the
+ * enclosing event carries the session identity.
+ */
+function readSessionEventId(event: CoreSessionEvent): string | undefined {
+	const payload = (event as { payload?: { sessionId?: unknown } }).payload
+	const sessionId = payload?.sessionId
+	if (typeof sessionId !== "string") {
+		return undefined
+	}
+	const trimmed = sessionId.trim()
+	// The sentinel the incumbent uses for an unobserved identity is NOT an
+	// identity: it must fail closed rather than join by equality.
+	if (trimmed === "" || trimmed === "UNOBSERVED") {
+		return undefined
+	}
+	return trimmed
 }
 
 // ---------------------------------------------------------------------------
@@ -230,8 +287,26 @@ export class MessageTranslatorState {
 		private readonly getUiMode?: () => "plan" | "act" | "yolo" | undefined,
 		private readonly getCwd?: () => string | undefined,
 		private readonly getActiveModelId?: () => string | undefined,
+		/**
+		 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+		 * AUTHORITATIVE session/task identity of the active task.
+		 *
+		 * The usage observation's identity is bound at the producer seam, so
+		 * the incident export can join the usage to its incident by IDENTITY
+		 * and fail closed when the identity is insufficient. An absent
+		 * identity is reported as absent — never invented.
+		 */
+		private readonly getActiveTaskIdentity?: () => { sessionId?: string; taskId?: string },
 	) {
 		this.minter = minter
+	}
+
+	/**
+	 * The authoritative session/task identity of the active task, when the
+	 * host can supply it.
+	 */
+	activeTaskIdentity(): { sessionId?: string; taskId?: string } {
+		return this.getActiveTaskIdentity?.() ?? {}
 	}
 
 	/** Provider backing the active turn, if the host can supply it. */
@@ -1706,7 +1781,20 @@ function pushTurnErrorRows(
 	)
 }
 
-function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): ClineMessage[] {
+function translateAgentEvent(
+	event: AgentEvent,
+	state: MessageTranslatorState,
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * ENCLOSING session event's session identity.
+	 *
+	 * The inner agent event carries the usage counters; the enclosing
+	 * session event carries the session identity. The identity is threaded
+	 * in so the producer seam can bind the observation to the session that
+	 * produced it.
+	 */
+	sessionEvent?: CoreSessionEvent,
+): ClineMessage[] {
 	const messages: ClineMessage[] = []
 
 	switch (event.type) {
@@ -2459,6 +2547,22 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 			// api_req_started message's ClineApiReqInfo, so emit a follow-up
 			// api_req_started update carrying the usage data for cost display.
 			const usageEvent = normalizeUsageEvent(event)
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// AUTHORITATIVE session/task identity of the usage observation.
+			//
+			// The identity is bound at the producer seam from the host's
+			// authoritative task identity, and the session event's own
+			// sessionId is preferred when it is present — the event IS the
+			// observation, so its own identity is the strongest evidence.
+			//
+			// When the identity cannot be established the observation is
+			// recorded with NO identity rather than with an invented one, so
+			// the export's join fails closed and the usage is never
+			// attributed to an arbitrary incident.
+			const eventSessionId = sessionEvent ? readSessionEventId(sessionEvent) : undefined
+			const taskIdentity = state.activeTaskIdentity()
+			const usageSessionId = eventSessionId ?? taskIdentity.sessionId
+			const usageTaskId = taskIdentity.taskId
 			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
 			// RETAINED USAGE EVIDENCE seam.
 			//
@@ -2477,8 +2581,23 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 					cacheWrites: usageEvent.cacheWrites,
 					cacheReads: usageEvent.cacheReads,
 					cost: usageEvent.totalCost,
+					// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02):
+					// the provider's INCLUSIVE total, carried so the consumer
+					// never has to reconstruct it from the disjoint buckets.
+					totalInputTokens: usageEvent.totalInputTokens,
 				},
 				identity: {
+					// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02):
+					// the AUTHORITATIVE session/task identity, bound at the
+					// producer that observes the usage event.
+					//
+					// The export's join MUST fail closed on insufficient
+					// identity: a record with no session/task identity is
+					// never attributed to an arbitrary incident. The identity
+					// comes from the session event that carried the usage,
+					// not from a chronological position in the ring.
+					sessionId: usageSessionId,
+					taskId: usageTaskId,
 					// The receipt identity is the DUPLICATE-CONSERVATION key.
 					// It is bound at the producer that observes the usage
 					// event, so a retried attempt with a distinct receipt
@@ -2492,6 +2611,12 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 					// identity is never invented from an unrelated
 					// chronological position, and an absent receipt is
 					// never invented at all.
+					//
+					// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02):
+					// a minted observation id is NOT a provider usage receipt.
+					// The receipt's PHYSICAL-ATTEMPT identity is not available
+					// on this substrate, so the fact is DISCLOSED rather
+					// than papered over.
 					receiptId: `usage-${state.nextTs()}`,
 					timestamp: Date.now(),
 				},
@@ -2502,6 +2627,12 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 				cacheWrites: usageEvent.cacheWrites,
 				cacheReads: usageEvent.cacheReads,
 				cost: usageEvent.totalCost,
+				// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+				// provider's INCLUSIVE total travels to the header projection,
+				// so the share is computed against the real denominator.
+				...(usageEvent.totalInputTokens !== undefined
+					? { totalInputTokens: usageEvent.totalInputTokens }
+					: {}),
 			}
 			messages.push({
 				ts: state.nextTs(),
@@ -2738,7 +2869,10 @@ export function translateSessionEvent(event: CoreSessionEvent, state: MessageTra
 			}
 
 			// Agent events contain structured content (text, reasoning, tools)
-			const agentMessages = translateAgentEvent(agentEvent, state)
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// enclosing session event is threaded in so the usage producer
+			// seam can bind the observation to its session identity.
+			const agentMessages = translateAgentEvent(agentEvent, state, event)
 			result.messages.push(...agentMessages)
 
 			// Check for done/error events

@@ -70,6 +70,44 @@ export interface RetainedCacheUsageEvidence {
 	readonly captureArmed?: boolean
 	/** The retained records, in chronological order. */
 	readonly records: readonly RetainedCacheUsageRecord[]
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * RETENTION ACCOUNTING.
+	 *
+	 * An archive that contains only the SURVIVING records MUST NOT claim a
+	 * complete capture when earlier records were lost. The eviction counters
+	 * make the loss explicit, so the archive can report the capture as
+	 * PARTIAL rather than complete.
+	 */
+	readonly retention: RetainedCacheUsageRetention
+}
+
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the RETENTION
+ * ACCOUNTING of the usage evidence.
+ *
+ * THE CONTRACT
+ * ------------
+ * Every observation that was recorded is accounted for, whether it survived
+ * the retention capacity or was EVICTED. A consumer can therefore tell a
+ * complete capture from a truncated one:
+ *
+ *   - `recordsObserved` — the number of observations the producer recorded;
+ *   - `recordsRetained`  — the number that survived;
+ *   - `recordsEvicted`   — the number that were lost to the capacity bound.
+ *
+ * `recordsEvicted > 0` means the capture was TRUNCATED, and an archive must
+ * say so rather than presenting the surviving records as a complete capture.
+ */
+export interface RetainedCacheUsageRetention {
+	/** The retention capacity of the source. */
+	readonly capacity: number
+	/** The number of observations the producer recorded into this scope. */
+	readonly recordsObserved: number
+	/** The number of observations that survived the capacity bound. */
+	readonly recordsRetained: number
+	/** The number of observations that were LOST to the capacity bound. */
+	readonly recordsEvicted: number
 }
 
 
@@ -79,6 +117,11 @@ export interface RetainedCacheUsageEvidence {
  * It mirrors the incumbent ring semantics (bounded capacity, oldest-first
  * eviction) so the export's retention behaviour matches the other incident
  * evidence sources.
+ *
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the ring also
+ * accounts for EVICTED records. A ring that silently drops the oldest record
+ * makes an incomplete capture look like a complete one, so the loss is
+ * counted and disclosed.
  */
 const DEFAULT_CAPACITY = 512
 
@@ -87,6 +130,17 @@ interface UsageRing {
 	slot: Array<RetainedCacheUsageRecord | undefined>
 	head: number
 	count: number
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the number
+	 * of observations recorded into this scope, including those later
+	 * evicted.
+	 */
+	observed: number
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the number
+	 * of observations LOST to the capacity bound.
+	 */
+	evicted: number
 }
 
 const usageRing: UsageRing = {
@@ -94,6 +148,8 @@ const usageRing: UsageRing = {
 	slot: [],
 	head: 0,
 	count: 0,
+	observed: 0,
+	evicted: 0,
 }
 
 /**
@@ -123,6 +179,21 @@ export function getRetainedCacheUsageRecords(): readonly RetainedCacheUsageRecor
 }
 
 /**
+ * The RETENTION ACCOUNTING of the retained usage evidence.
+ *
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the loss is
+ * counted, so a truncated capture can never be reported as a complete one.
+ */
+export function getRetainedCacheUsageRetention(): RetainedCacheUsageRetention {
+	return {
+		capacity: usageRing.capacity,
+		recordsObserved: usageRing.observed,
+		recordsRetained: usageRing.count,
+		recordsEvicted: usageRing.evicted,
+	}
+}
+
+/**
  * Records ONE usage observation with its own identity.
  *
  * The identity is bound HERE, at the producer seam, so a later export can
@@ -131,18 +202,25 @@ export function getRetainedCacheUsageRecords(): readonly RetainedCacheUsageRecor
  */
 export function recordRetainedCacheUsage(record: RetainedCacheUsageRecord): void {
 	if (usageRing.capacity <= 0) {
+		// A non-positive capacity drops every observation. The loss is
+		// still COUNTED, so the archive discloses that nothing survived.
+		usageRing.observed += 1
+		usageRing.evicted += 1
 		return
 	}
 	if (usageRing.slot.length < usageRing.capacity) {
 		usageRing.slot[usageRing.count] = record
 	} else {
+		// The oldest record is EVICTED. The loss is accounted for.
 		usageRing.slot[usageRing.head] = record
+		usageRing.evicted += 1
 	}
 	if (usageRing.count < usageRing.capacity) {
 		usageRing.count += 1
 	} else {
 		usageRing.head = (usageRing.head + 1) % usageRing.capacity
 	}
+	usageRing.observed += 1
 }
 
 /**
@@ -171,6 +249,7 @@ export function readRetainedUsageEvidence(): RetainedCacheUsageEvidence | undefi
 	return {
 		captureArmed: retainedCaptureArmed,
 		records,
+		retention: getRetainedCacheUsageRetention(),
 	}
 }
 
@@ -184,5 +263,7 @@ export function clearRetainedCacheUsage(): void {
 	usageRing.slot = []
 	usageRing.head = 0
 	usageRing.count = 0
+	usageRing.observed = 0
+	usageRing.evicted = 0
 	retainedCaptureArmed = undefined
 }

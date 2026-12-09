@@ -100,7 +100,16 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("carries the retained usage evidence into the archive", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 126_720, cacheReads: 757_568, cacheWrites: 0, tokensOut: 100 },
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// producer's INCLUSIVE total is carried by the observation. The
+			// legacy disjoint buckets cannot reconstruct it.
+			observation: {
+				tokensIn: 126_720,
+				cacheReads: 757_568,
+				cacheWrites: 0,
+				tokensOut: 100,
+				totalInputTokens: 884_288,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 
@@ -128,11 +137,23 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("counts a duplicate receipt once and conserves the summary against the attempt member", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 100,
+				cacheReads: 900,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 1000,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 100,
+				cacheReads: 900,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 1000,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 
@@ -148,11 +169,23 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("does not attach a usage record with an unrelated identity", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 100,
+				cacheReads: 900,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 1000,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 5_000, cacheReads: 1, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 5_000,
+				cacheReads: 1,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 5_001,
+			},
 			identity: { sessionId: "other-session", taskId: "other-task", receiptId: "r2" },
 		})
 
@@ -248,7 +281,13 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		for (let index = 0; index < 3; index++) {
 			recordRetainedCacheUsage({
-				observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+				observation: {
+					tokensIn: 100,
+					cacheReads: 900,
+					cacheWrites: 0,
+					tokensOut: 10,
+					totalInputTokens: 1000,
+				},
 				identity: { sessionId: "session-1", taskId: "task-1", receiptId: `r${index}` },
 			})
 		}
@@ -263,9 +302,27 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 				sessionId: "session-1",
 				taskId: "task-1",
 				observations: [
-					{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
-					{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
-					{ tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+					{
+						tokensIn: 100,
+						cacheReads: 900,
+						cacheWrites: 0,
+						tokensOut: 10,
+						totalInputTokens: 1000,
+					},
+					{
+						tokensIn: 100,
+						cacheReads: 900,
+						cacheWrites: 0,
+						tokensOut: 10,
+						totalInputTokens: 1000,
+					},
+					{
+						tokensIn: 100,
+						cacheReads: 900,
+						cacheWrites: 0,
+						tokensOut: 10,
+						totalInputTokens: 1000,
+					},
 				],
 				identities: [
 					{ receiptId: "r0" },
@@ -293,7 +350,13 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("does not retain the previous session's usage after a session replacement", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 100,
+				cacheReads: 900,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 1000,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 		expect(summaryOf(connectedBundle()).attemptsObserved).toBe(1)
@@ -303,7 +366,13 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 		clearRetainedCacheUsage()
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 2_000, cacheReads: 0, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 2_000,
+				cacheReads: 0,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 2_000,
+			},
 			identity: { sessionId: "session-2", taskId: "task-2", receiptId: "r2" },
 		})
 
@@ -330,7 +399,13 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("does not carry sensitive payload into the archive", () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 100, cacheReads: 900, cacheWrites: 0, tokensOut: 10 },
+			observation: {
+				tokensIn: 100,
+				cacheReads: 900,
+				cacheWrites: 0,
+				tokensOut: 10,
+				totalInputTokens: 1000,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 		const attempts = connectedBundle().files.find(

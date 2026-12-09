@@ -77,6 +77,15 @@ export interface CacheAttemptObservation {
 	/** The provider-reported billed cost. */
 	readonly cost?: number
 	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	 * provider's INCLUSIVE total input.
+	 *
+	 * The producer carries the provider's own total because the legacy
+	 * disjoint buckets cannot reconstruct it. When it is absent the total is
+	 * NOT established — it is never derived from an incomplete bucket set.
+	 */
+	readonly totalInputTokens?: number
+	/**
 	 * The attempt's receipt identity.
 	 *
 	 * When the host can supply it, it is the DUPLICATE-CONSERVATION key: two
@@ -137,6 +146,7 @@ function readUsageObservation(message: ClineMessage): CacheAttemptObservation | 
 			cacheWrites?: unknown
 			cacheReads?: unknown
 			cost?: unknown
+			totalInputTokens?: unknown
 		}
 		const observation: CacheAttemptObservation = {
 			tokensIn: typeof parsed.tokensIn === "number" ? parsed.tokensIn : undefined,
@@ -144,12 +154,18 @@ function readUsageObservation(message: ClineMessage): CacheAttemptObservation | 
 			cacheWrites: typeof parsed.cacheWrites === "number" ? parsed.cacheWrites : undefined,
 			cacheReads: typeof parsed.cacheReads === "number" ? parsed.cacheReads : undefined,
 			cost: typeof parsed.cost === "number" ? parsed.cost : undefined,
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// producer's INCLUSIVE total, read verbatim. It is never
+			// synthesized from the disjoint buckets.
+			totalInputTokens:
+				typeof parsed.totalInputTokens === "number" ? parsed.totalInputTokens : undefined,
 		}
 		const carriesAnyCounter =
 			observation.tokensIn !== undefined ||
 			observation.tokensOut !== undefined ||
 			observation.cacheReads !== undefined ||
-			observation.cacheWrites !== undefined
+			observation.cacheWrites !== undefined ||
+			observation.totalInputTokens !== undefined
 		return carriesAnyCounter ? observation : undefined
 	} catch {
 		// Ignore JSON parse errors, exactly as the incumbent projection does.
@@ -169,25 +185,40 @@ function readUsageObservation(message: ClineMessage): CacheAttemptObservation | 
 export function projectCacheAttempt(
 	observation: CacheAttemptObservation,
 ): CanonicalCacheAccounting {
-	// The INCLUSIVE total the producer seam's disjoint buckets sum to. It is
-	// established only when the uncached bucket is known, because it is that
-	// bucket that carries the total's uncached remainder.
-	const totalInputTokens =
-		observation.tokensIn !== undefined
-			? observation.tokensIn +
-				(observation.cacheReads ?? 0) +
-				(observation.cacheWrites ?? 0)
-			: undefined
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	// INCLUSIVE TOTAL IS THE PRODUCER'S OWN FIGURE.
+	//
+	// The producer carries the provider's inclusive total, because the legacy
+	// disjoint buckets cannot reconstruct it: with the cache-write counter
+	// absent, `tokensIn` is a FABRICATED zero and summing it with the cache
+	// reads yields the cache reads alone — a total that is not the provider's.
+	//
+	// The total is therefore taken from the producer's own figure. When it is
+	// absent, the total is NOT established: it is never reconstructed from an
+	// incomplete bucket set, and the share stays unavailable rather than
+	// being computed against a fabricated denominator.
+	const totalInputTokens = observation.totalInputTokens
 
 	return normalizeCacheAccounting({
-		semantics: "DISJOINT",
+		semantics: totalInputTokens !== undefined ? "INCLUSIVE" : "DISJOINT",
 		counters: {
 			totalInputTokens,
 			// An ABSENT cache counter stays ABSENT: the accounting decides
 			// whether it can be established, not this projection.
 			cacheReadInputTokens: observation.cacheReads,
 			cacheWriteInputTokens: observation.cacheWrites,
-			reportedUncachedInputTokens: observation.tokensIn,
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// producer's own uncached bucket is reported ONLY when it is a
+			// genuine measurement. The legacy `tokensIn` is zero whenever the
+			// uncached remainder could not be derived, so it is NEVER used as
+			// the reported uncached bucket — that would publish a fabricated
+			// zero as an observed uncached count.
+			//
+			// The ordinary uncached quantity is left UNKNOWN here and derived
+			// by the canonical accounting under the INCLUSIVE contract, where
+			// it is `total - cacheRead` — a DERIVED quantity, correctly
+			// labelled as such.
+			reportedUncachedInputTokens: undefined,
 			outputTokens: observation.tokensOut,
 			providerReportedCost: observation.cost,
 		},

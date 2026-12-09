@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02) section 6",
+  "basis": "The provider's INCLUSIVE total is the capture's own reported request size (the AI SDK's normalized inputTokens.total). The cache reads are read from the capture's own cacheReadTokens field. The cache-WRITE bucket is never inferred.",
+  "populations": [
+    {
+      "identity": "1796452877387_95ljn",
+      "label": "MC-01A usage-observability corpus (the earlier 100-attempt corpus result)",
+      "source": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01A/evidence/usage-observability/",
+      "captured": 137,
+      "eligible": 137,
+      "unknown": 0,
+      "inclusive": 28607839,
+      "reads": 28184832,
+      "share": 0.985213598272837,
+      "write_known": 137,
+      "iterations": [
+        1,
+        136
+      ]
+    },
+    {
+      "identity": "1796468618932_wru9u",
+      "label": "MC-01A Arm A export member (the 40-record result)",
+      "source": "docs/acts/ACT-CLINEMM-MODEL-CONVERGENCE-01/evidence/arms/arm-a.export-member.jsonl",
+      "captured": 40,
+      "eligible": 40,
+      "unknown": 0,
+      "inclusive": 2098311,
+      "reads": 2060032,
+      "share": 0.9817572323645065,
+      "write_known": 0
+    }
+  ],
+  "notes": [
+    "BOTH populations are reported. The 40-record Arm A result does NOT silently replace the earlier 100-attempt corpus result.",
+    "The Arm A corpus carries NO cache-write bucket on ANY record: the write total and the ordinary-uncached total remain UNAVAILABLE there.",
+    "The usage-observability corpus DOES carry a cache-write bucket on every record, so its write total IS established.",
+    "FELT-01 Arm A control (inputTokens 884288, cacheReadTokens 757568) is NOT reproduced by either corpus, so it remains CONDITIONAL."
+  ]
+}

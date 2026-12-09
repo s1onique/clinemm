@@ -888,7 +888,9 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 	const sessionId = typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED"
 		? identity.sessionId
 		: undefined
-	const taskId = typeof identity.taskId === "string" ? identity.taskId : undefined
+	const taskId = typeof identity.taskId === "string" && identity.taskId !== "UNOBSERVED"
+		? identity.taskId
+		: undefined
 
 	// The retained usage evidence, read from the SAME host ring the export
 	// path already reads for its other sources.
@@ -907,20 +909,41 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 		}
 	}
 
-	// The IDENTITY BOUND JOIN. Only the records whose OWN session/task
-	// identity matches the incident's are attached to it. A record with an
-	// unrelated identity is never attached by an unrelated chronological
-	// position.
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): THE JOIN
+	// FAILS CLOSED ON INSUFFICIENT IDENTITY.
+	//
+	// The previous join compared each field only when BOTH sides carried
+	// one, so a record with NO identity compared `undefined !== undefined` as
+	// EQUAL and was admitted to EVERY incident: an unbound usage observation
+	// was attributed to an arbitrary incident.
+	//
+	// The rule is now EXACT and STRICT:
+	//
+	//   - the incident must carry BOTH a session and a task identity;
+	//   - a record must carry BOTH a session and a task identity;
+	//   - both must EQUAL the incident's.
+	//
+	// An unbound record (no identity) never joins. An incident with an
+	// unknown identity never admits a retained record.
+	if (sessionId === undefined || taskId === undefined) {
+		return {
+			captureArmed: usage.captureArmed,
+			sessionId,
+			taskId,
+			observations: [],
+			identities: [],
+			retention: usage.retention,
+		}
+	}
+
 	const bound = usage.records.filter((record) => {
 		const recordSession = record.identity.sessionId
 		const recordTask = record.identity.taskId
-		if (recordSession !== undefined && sessionId !== undefined && recordSession !== sessionId) {
+		if (recordSession === undefined || recordTask === undefined) {
+			// An UNBOUND record is never attributed to an incident.
 			return false
 		}
-		if (recordTask !== undefined && taskId !== undefined && recordTask !== taskId) {
-			return false
-		}
-		return true
+		return recordSession === sessionId && recordTask === taskId
 	})
 
 	return {
@@ -929,6 +952,7 @@ function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 		taskId,
 		observations: bound.map((record) => record.observation),
 		identities: bound.map((record) => record.identity),
+		retention: usage.retention,
 	}
 }
 

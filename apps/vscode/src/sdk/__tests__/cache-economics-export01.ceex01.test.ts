@@ -43,6 +43,14 @@ const observation = (tokensIn: number, cacheReads: number, cacheWrites = 0) => (
 	cacheReads,
 	cacheWrites,
 	tokensOut: 10,
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+	// producer's INCLUSIVE total.
+	//
+	// The legacy disjoint buckets cannot reconstruct it: with the cache-write
+	// counter absent, `tokensIn` is a FABRICATED zero, and summing it with the
+	// cache reads yields the cache reads alone. The producer therefore
+	// carries its own inclusive total, and the fixture must carry it too.
+	totalInputTokens: tokensIn + cacheReads + cacheWrites,
 })
 
 describe("CE-01 W4 — the mandatory cache members", () => {
