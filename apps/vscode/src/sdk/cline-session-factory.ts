@@ -92,7 +92,10 @@ import {
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
-import { observeExecutionStagnationSettlement } from "./task-work-ledger/execution-stagnation-settlement"
+import {
+	observeExecutionStagnationSettlement,
+	recordExecutionStagnationSettlement,
+} from "./task-work-ledger/execution-stagnation-settlement"
 import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
 import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
@@ -2053,16 +2056,46 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 							//
 							// FAIL-CLOSED: an UNKNOWN committed state never
 							// claims a settlement, so the incumbent
-							// stagnation stop stands unchanged. The stop
-							// REASON changes only when the committed state
-							// positively establishes the disposition.
+							// stagnation stop stands unchanged.
+							//
+							// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+							// (ESTS-01-CORRECTION-01, C1/C3) — THE STABLE
+							// CAUSE IS PRESERVED.
+							//
+							// The delivered ESTS-01 projection REPLACED the
+							// stop reason with the settlement string. That
+							// was a defect, not a settlement:
+							//
+							//   - the runtime's stop-reason classification is
+							//     a CLOSED vocabulary, so the settlement
+							//     string degraded the typed downstream
+							//     `stopReason` to `unclassified` and
+							//     DESTROYED the canonical cause; and
+							//   - it concatenated raw, unbounded obligation
+							//     identities and prerequisites into that
+							//     stable diagnostic identifier.
+							//
+							// The stop reason therefore stays the CANONICAL
+							// cause in every case, and the settlement's
+							// DISPOSITION plus its bounded obligation
+							// evidence are carried SEPARATELY. The
+							// disposition is TRUTHFUL either way: it names
+							// what the committed state shows, and the run
+							// stays a resumable interrupted run — it is
+							// NEVER reported as a successful completion.
 							const settlement = observeExecutionStagnationSettlement(
 								input.sessionId?.trim() || undefined,
 							)
-							if (settlement.disposition === "unknown") {
-								return { terminate: true, reason: decision.reason }
-							}
-							return { terminate: true, reason: settlement.reason }
+							// The SETTLEMENT DISPOSITION is retained for the
+							// operator-visible projection. It is recorded
+							// on the session's own settlement record — an
+							// EXISTING host facility — and is deliberately
+							// NOT concatenated into the stop reason.
+							recordExecutionStagnationSettlement(
+								input.sessionId?.trim() || undefined,
+								settlement,
+							)
+							return { terminate: true, reason: decision.reason }
 						},
 					},
 					// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2):

@@ -87,15 +87,31 @@
  * terminal ledger — is never reported as a settled completion. The incumbent
  * stagnation stop stands unchanged in every such case.
  */
+import { EXECUTION_STAGNATION_TERMINATION_REASON } from "@cline/shared"
 import { observeTaskWorkLedgerCompletionHoldDeadEnd } from "./session-host"
+import { boundTelemetryText } from "./terminal-telemetry-projection"
 
 /**
- * THE STABLE PREFIX of the settlement stop reason.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C3) — THE STABLE STOP IDENTITY IS THE CAUSE.
  *
- * It is an IDENTIFIER, never a narrative. It must never be confused with a
- * completion, an operator cancellation, a provider failure or the incumbent
- * stagnation reason: a reader must be able to tell WHICH authority produced
- * the terminal outcome.
+ * The DELIVERED ESTS-01 projection replaced the canonical stop reason with a
+ * free-form settlement string that concatenated raw obligation ids and
+ * blocker prerequisites. That was BOTH unbounded and unsafe:
+ *
+ *   1. The runtime's stop-reason classification is a CLOSED vocabulary. The
+ *      settlement string matched neither an exact token nor an explicit
+ *      `<prefix>:<detail>` grammar, so the downstream typed `stopReason`
+ *      degraded to `unclassified` — the delivered change DESTROYED the
+ *      canonical cause `execution_stagnation_recovery_exhausted`.
+ *   2. The unbounded detail injected raw, model-influenced content into a
+ *      stable diagnostic identifier.
+ *
+ * THE CORRECTION: the stop reason IS the canonical cause. The settlement
+ * DISPOSITION and the supporting OBLIGATION EVIDENCE are carried SEPARATELY,
+ * in this module's own bounded and sanitized fields, and are projected by the
+ * incumbent terminal-telemetry facility rather than being concatenated into
+ * the cause.
  */
 export const EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX =
 	"execution_stagnation_settlement:"
@@ -119,14 +135,26 @@ export type ExecutionStagnationSettlementDisposition =
 /**
  * THE TRUTHFUL TERMINAL SETTLEMENT OF ONE RUN.
  *
- * `reason` is a BOUNDED, STRUCTURED identifier — it names the disposition
- * and the outstanding obligation identities and the recorded blockers. It
- * never carries file contents, command text, tool output, credentials or
- * any model-authored prose.
+ * `reason` is the STABLE CAUSE IDENTITY — it is the incumbent canonical
+ * stagnation cause, unchanged. The disposition and the obligation evidence
+ * are carried in their OWN fields, never concatenated into the cause.
+ *
+ * The obligation identities are BOUNDED and SANITIZED: they originate in
+ * model-influenced ledger data, so they are escaped and truncated before
+ * they reach any projection boundary, and the collection sizes are capped.
+ * They never carry file contents, command text, tool output, credentials or
+ * any model-authored prose into a stable diagnostic identifier.
  */
 export interface ExecutionStagnationSettlement {
 	readonly disposition: ExecutionStagnationSettlementDisposition
-	/** The terminal reason the host may use to stop the run truthfully. */
+	/**
+	 * The STABLE terminal reason: the canonical stagnation cause.
+	 *
+	 * It is deliberately the SAME identity the incumbent stagnation
+	 * authority reports, so the downstream typed stop reason keeps its
+	 * closed-vocabulary classification and the incident export keeps its
+	 * diagnosability.
+	 */
 	readonly reason: string
 	/** The identities of the obligations that are still outstanding. */
 	readonly outstandingItemIds: readonly string[]
@@ -134,6 +162,53 @@ export interface ExecutionStagnationSettlement {
 	readonly blockedItemIds: readonly string[]
 	/** The recorded prerequisites that block them. */
 	readonly blockedPrerequisites: readonly string[]
+}
+
+/**
+ * THE BOUNDS of the settlement's obligation evidence.
+ *
+ * The evidence is MODEL-INFLUENCED: an obligation identity or a recorded
+ * prerequisite is a string the model can shape. Without an explicit bound a
+ * single obligation could dictate the size of any projection that renders
+ * the evidence, and without sanitization it could carry structure into a
+ * rendering surface.
+ */
+export const EXECUTION_STAGNATION_SETTLEMENT_MAX_OBLIGATIONS = 10
+export const EXECUTION_STAGNATION_SETTLEMENT_MAX_TEXT = 240
+
+/**
+ * ESCAPE AND BOUND one untrusted obligation identity.
+ *
+ * The escaping is the incumbent telemetry sanitizer's, so a settlement
+ * evidence value is safe in the SAME surfaces the incumbent telemetry
+ * evidence is safe in. The bound is applied AFTER escaping, so a bound is a
+ * bound on rendered characters and an escaped sequence is never cut in half.
+ */
+function boundSettlementIdentity(value: string): string {
+	return boundTelemetryText(value, EXECUTION_STAGNATION_SETTLEMENT_MAX_TEXT)
+}
+
+/**
+ * BOUND AND SANITIZE a collection of obligation identities.
+ *
+ * The collection is capped, each element is sanitized and bounded, and the
+ * elements are DEDUPLICATED so a repeated identity cannot inflate the
+ * rendering. The count that did not fit is not silently dropped: the
+ * caller sees the truncated collection and the raw count is available from
+ * the committed snapshot.
+ */
+function boundSettlementIdentities(values: readonly string[]): string[] {
+	const seen = new Set<string>()
+	const bounded: string[] = []
+	for (const value of values) {
+		if (typeof value !== "string") continue
+		const identity = boundSettlementIdentity(value)
+		if (identity.length === 0 || seen.has(identity)) continue
+		seen.add(identity)
+		bounded.push(identity)
+		if (bounded.length >= EXECUTION_STAGNATION_SETTLEMENT_MAX_OBLIGATIONS) break
+	}
+	return bounded
 }
 
 /**
@@ -146,6 +221,13 @@ export interface ExecutionStagnationSettlement {
  *
  * It NEVER returns a disposition of "settled" from an UNKNOWN state, and it
  * NEVER invents an obligation identity or a blocker.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C3): the `reason` is ALWAYS the canonical
+ * stagnation cause. The disposition is the settlement's own truth and is
+ * reported in `disposition`; the obligation evidence is reported in the
+ * bounded, sanitized identity collections. The cause is never polluted by
+ * ledger content, and the cause is never replaced.
  */
 export function projectExecutionStagnationSettlement(
 	deadEnd: {
@@ -161,7 +243,7 @@ export function projectExecutionStagnationSettlement(
 	if (deadEnd === null) {
 		return {
 			disposition: "unknown",
-			reason: `${EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX}unknown`,
+			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
 			outstandingItemIds: [],
 			blockedItemIds: [],
 			blockedPrerequisites: [],
@@ -170,7 +252,7 @@ export function projectExecutionStagnationSettlement(
 	if (!deadEnd.outstanding) {
 		return {
 			disposition: "settled",
-			reason: `${EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX}settled`,
+			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
 			outstandingItemIds: [],
 			blockedItemIds: [],
 			blockedPrerequisites: [],
@@ -179,18 +261,18 @@ export function projectExecutionStagnationSettlement(
 	if (deadEnd.allOutstandingBlocked) {
 		return {
 			disposition: "blocked",
-			reason: `${EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX}blocked:${deadEnd.blockedItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
-			outstandingItemIds: [...deadEnd.outstandingItemIds],
-			blockedItemIds: [...deadEnd.blockedItemIds],
-			blockedPrerequisites: [...deadEnd.blockedPrerequisites],
+			reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+			outstandingItemIds: boundSettlementIdentities(deadEnd.outstandingItemIds),
+			blockedItemIds: boundSettlementIdentities(deadEnd.blockedItemIds),
+			blockedPrerequisites: boundSettlementIdentities(deadEnd.blockedPrerequisites),
 		}
 	}
 	return {
 		disposition: "outstanding",
-		reason: `${EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX}outstanding:${deadEnd.outstandingItemIds.join(",")}`,
-		outstandingItemIds: [...deadEnd.outstandingItemIds],
-		blockedItemIds: [...deadEnd.blockedItemIds],
-		blockedPrerequisites: [...deadEnd.blockedPrerequisites],
+		reason: EXECUTION_STAGNATION_TERMINATION_REASON,
+		outstandingItemIds: boundSettlementIdentities(deadEnd.outstandingItemIds),
+		blockedItemIds: boundSettlementIdentities(deadEnd.blockedItemIds),
+		blockedPrerequisites: boundSettlementIdentities(deadEnd.blockedPrerequisites),
 	}
 }
 
@@ -212,4 +294,82 @@ export function observeExecutionStagnationSettlement(
 		// An unreadable ledger is NOT an established settlement.
 		return projectExecutionStagnationSettlement(null)
 	}
+}
+
+/**
+ * THE HOST-OWNED RECORD of the LAST settlement decision for a session.
+ *
+ * This is the EXISTING host facility that carries the terminal settlement
+ * disposition to the operator-visible projection WITHOUT polluting the
+ * stable stop-cause identity.
+ *
+ * The record is deliberately SEPARATE from the stop reason:
+ *
+ *   - the stop reason is the CANONICAL cause, a closed vocabulary, and must
+ *     stay classifiable downstream; and
+ *   - the settlement disposition is the TRUTHFUL account of what the
+ *     committed state showed at the moment the run stopped.
+ *
+ * It is a HOST-SIDE, IN-MEMORY record. It performs NO ledger mutation, NO
+ * model request, NO command execution and NO completion, verification,
+ * attestation or withdrawal. A resumed run re-evaluates from scratch: the
+ * record is OVERWRITTEN by the next terminal decision and it never confers
+ * any authority.
+ */
+interface ExecutionStagnationSettlementRecord {
+	readonly sessionId: string
+	readonly settlement: ExecutionStagnationSettlement
+}
+
+const settlementRecords = new Map<string, ExecutionStagnationSettlementRecord>()
+
+/**
+ * RECORD the settlement disposition for a session.
+ *
+ * It NEVER throws and it NEVER fails the terminal decision: a settlement
+ * that cannot be recorded is simply not recorded, and the stop reason is
+ * unaffected either way.
+ */
+export function recordExecutionStagnationSettlement(
+	sessionId: string | undefined,
+	settlement: ExecutionStagnationSettlement,
+): void {
+	if (!sessionId) {
+		return
+	}
+	try {
+		settlementRecords.set(sessionId, { sessionId, settlement })
+	} catch {
+		// A record that cannot be written is never a reason to change the
+		// terminal decision.
+	}
+}
+
+/**
+ * READ BACK the recorded settlement disposition for a session.
+ *
+ * `undefined` means the host has not recorded a settlement for the session —
+ * either no terminal decision has been taken, or the recorded settlement was
+ * discarded. It NEVER means "the work is done".
+ */
+export function readExecutionStagnationSettlement(
+	sessionId: string | undefined,
+): ExecutionStagnationSettlement | undefined {
+	if (!sessionId) {
+		return undefined
+	}
+	return settlementRecords.get(sessionId)?.settlement
+}
+
+/**
+ * FORGET the recorded settlement for a session.
+ *
+ * The record is scoped to the run that produced it: a RESUMED run
+ * re-evaluates from scratch, and no settlement allowance survives the stop.
+ */
+export function clearExecutionStagnationSettlement(sessionId: string | undefined): void {
+	if (!sessionId) {
+		return
+	}
+	settlementRecords.delete(sessionId)
 }

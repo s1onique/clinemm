@@ -1,0 +1,5 @@
+src/sdk/sdk-session-config-builder.ts(92,11): error TS2339: Property 'resourceGrantDelegation' does not exist on type 'CoreSessionConfig'.
+src/sdk/sdk-session-config-builder.ts(104,11): error TS2339: Property 'resourceGrantCommittedStateReader' does not exist on type 'CoreSessionConfig'.
+src/sdk/sdk-session-config-builder.ts(121,11): error TS2339: Property 'resourceGrantVetoReader' does not exist on type 'CoreSessionConfig'.
+src/sdk/task-work-ledger/resource-grant-evidence.ts(25,15): error TS2305: Module '"@cline/core"' has no exported member 'AdditiveGrantVeto'.
+src/sdk/task-work-ledger/resource-grant-evidence.ts(25,34): error TS2305: Module '"@cline/core"' has no exported member 'CommittedTwlItem'.

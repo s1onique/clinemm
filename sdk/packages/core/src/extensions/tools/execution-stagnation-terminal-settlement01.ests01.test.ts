@@ -30,15 +30,70 @@
  *
  * THE OBSERVED TAIL — AND WHAT IT DOES *NOT* SAY
  * -----------------------------------------------
- * Iterations 300..343 of the retained trace are ALL `outcome=success`,
- * `executionInvoked=true` tool calls (153 `command` + 90 `other` successes
- * across the run). The LAST committed edit is at iteration 131; the final
- * ~200 iterations contain NO committed file change at all.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C5) — THE ITERATION-RANGE CLAIM IS CORRECTED.
  *
- * So the incident did NOT show "successful tools but real progress". It
- * showed SUCCESSFUL TOOL INVOCATIONS THAT PRODUCED NO COMMITTED CHANGE.
- * That is the distinction the ACT demands (I03): successful tool execution
- * alone is not progress.
+ * The delivered header said: "Iterations 300..343 of the retained trace are
+ * ALL `outcome=success`, `executionInvoked=true` tool calls". That claim
+ * CONTRADICTED the very same header's own retained-tail listing, which
+ * records iteration 342 as `outcome=ERROR` with `executionInvoked=FALSE` — a
+ * command REJECTED BEFORE EXECUTION. Iteration 342 is inside the 300..343
+ * range, so the range cannot be uniformly successful.
+ *
+ * THE CORRECTED CLAIM: iterations 300..343 are ALMOST ENTIRELY successful
+ * tool invocations, with iteration 342 being the EXCEPTION — a command that
+ * was REJECTED before execution and therefore never ran at all.
+ *
+ * A SECOND, DISTINCT CORRECTION, and the more important one: the delivered
+ * header concluded from "the last committed edit is at iteration 131" that
+ * "the final ~200 iterations contain NO committed file change at all", and
+ * from that inferred that the tail showed "SUCCESSFUL TOOL INVOCATIONS THAT
+ * PRODUCED NO COMMITTED CHANGE".
+ *
+ * THAT INFERENCE IS NOT ESTABLISHED BY THE RETAINED TRACE, for two
+ * independent reasons:
+ *
+ *   1. The retained model-behaviour trace records TOOL INVOCATIONS and their
+ *      outcomes. It does NOT record the ledger's committed state, so it
+ *      cannot show whether an invocation produced a committed ledger
+ *      transition, a committed file change, or no commit at all.
+ *   2. Even a genuinely committed file edit is NOT the same fact as the
+ *      stagnation classifier's notion of progress. The production
+ *      classifier reads the round's tool-call outcomes and the host's
+ *      command-shape classification; a command the classifier treats as
+ *      INSPECTION is not progress EVEN IF it committed something.
+ *
+ * So the ABSENCE of committed file edits is NOT evidence of ABSENCE of
+ * meaningful progress, and the delivered header used it as exactly that.
+ *
+ * WHAT THE TRACE ACTUALLY SUPPORTS, AND WHAT IT DOES NOT:
+ *
+ *   HISTORICAL_STOP_CAUSE = CONFIRMED
+ *     The retained tail records `run_abort_requested` with
+ *     `abortOrigin: "runtime_controlled_stop"`,
+ *     `stopAuthority: "terminal_authority"` and
+ *     `stopReason: "execution_stagnation_recovery_exhausted"`. The STOP
+ *     CAUSE is an observed fact of the retained trace.
+ *
+ *   HISTORICAL_COMMITTED_TWL_STATE = UNAVAILABLE_FROM_TRACE
+ *     The retained trace carries no task-work-ledger state, so the
+ *     committed obligation state at the moment of the stop — whether
+ *     anything was blocked, outstanding or settled — is NOT recoverable
+ *     from it.
+ *
+ *   HISTORICAL_STAGNATION_CORRECTNESS = UNESTABLISHED
+ *     Whether the historical run's stagnation classification was CORRECT
+ *     cannot be established from the retained trace, because the trace
+ *     carries neither the stagnation accounting state nor the committed
+ *     ledger state that the classification would have to be judged
+ *     against. The tail's shape is CONSISTENT WITH genuine stagnation,
+ *     but consistency is not establishment.
+ *
+ * THE SOURCE BEHAVIOUR IS A SEPARATE MATTER, and it IS established here:
+ * the witnesses below drive the CURRENT SOURCE at the REAL production seam
+ * and decide what the current classifier does with the incident-shaped
+ * trajectory. Source behaviour and historical incident attribution are
+ * DIFFERENT claims and this file keeps them apart.
  *
  * The retained trace does NOT contain the stagnation accounting state, so
  * the counter values used below are explicitly SYNTHETIC and are derived
@@ -204,24 +259,48 @@ function finishRound(): Iterable<AgentModelEvent> {
 }
 
 /**
+ * One round that calls the NON-COMMAND tool.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C2): this is the call the delivered fixture never
+ * made. Without it the registered non-command tool was dead weight and the
+ * RED-3c discriminator compared two IDENTICAL executed trajectories.
+ */
+function otherToolRound(
+	toolCallId: string,
+	toolName: string,
+): (request: AgentModelRequest) => Iterable<AgentModelEvent> {
+	return () => [
+		{
+			type: "tool-call-delta",
+			toolCallId,
+			toolName,
+			inputText: JSON.stringify({}),
+		},
+		{ type: "finish", reason: "tool-calls" },
+	];
+}
+
+/**
  * The PRODUCTION `run_commands` tool, reduced to its observable contract: it
  * returns ONE `ToolOperationResult` per command, each carrying its OWN
  * `success` polarity.
  */
 function createRunCommandsTool(
 	batches: readonly (readonly BatchEntry[])[],
-): AgentTool<unknown, unknown> {
+): AgentTool<unknown, unknown> & { readonly invocationCount: () => number } {
 	let index = 0;
 	return {
 		name: "run_commands",
 		description: "Runs commands",
 		inputSchema: { type: "object" },
+		invocationCount: () => index,
 		async execute() {
 			const batch = batches[index] ?? batches[batches.length - 1] ?? [];
 			index += 1;
 			return batch.map((entry) => ({ ...entry }));
 		},
-	} as unknown as AgentTool<unknown, unknown>;
+	} as unknown as AgentTool<unknown, unknown> & { readonly invocationCount: () => number };
 }
 
 /**
@@ -232,21 +311,29 @@ function createRunCommandsTool(
  * 339..343 alone). A non-command tool carries NO `commands` array, so the
  * production classifier reads it as an INSPECTION unless it carries a
  * still-running marker.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C2): the tool COUNTS its own invocations. The
+ * delivered fixture registered this tool but never invoked it, so the
+ * RED-3c discriminator compared two IDENTICAL executed trajectories and
+ * proved nothing. The counter makes the invocation cardinality OBSERVABLE,
+ * so a witness can assert that the trajectories actually DIFFER.
  */
 function createOtherTool(
 	results: readonly unknown[],
-): AgentTool<unknown, unknown> {
+): AgentTool<unknown, unknown> & { readonly invocationCount: () => number } {
 	let index = 0;
 	return {
 		name: "ask_followup_question",
 		description: "Asks the operator a question",
 		inputSchema: { type: "object" },
+		invocationCount: () => index,
 		async execute() {
 			const result = results[index] ?? results[results.length - 1] ?? {};
 			index += 1;
 			return result;
 		},
-	} as unknown as AgentTool<unknown, unknown>;
+	} as unknown as AgentTool<unknown, unknown> & { readonly invocationCount: () => number };
 }
 
 /** ONE captured decision-boundary observation. */
@@ -270,6 +357,16 @@ interface TrajectoryOutcome {
 	readonly abortOrigin: string | undefined;
 	readonly stopAuthority: string | undefined;
 	readonly stopReason: string | undefined;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+	 * (ESTS-01-CORRECTION-01, C2): the ACTUAL invocation cardinality of the
+	 * non-command tool. A witness that compares two trajectories must be
+	 * able to establish that the trajectories really DIFFERED in what was
+	 * executed — otherwise the comparison is vacuous.
+	 */
+	readonly otherToolInvocationCount: number;
+	/** The number of `run_commands` tool invocations. */
+	readonly commandToolInvocationCount: number;
 }
 
 /**
@@ -282,13 +379,37 @@ interface TrajectoryOutcome {
 async function runTrajectory(options: {
 	readonly rounds: number;
 	readonly batches: readonly (readonly BatchEntry[])[];
-	/** The per-round non-command tool result, when the round has one. */
+	/**
+	 * The per-round non-command tool result, when the round has one.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+	 * (ESTS-01-CORRECTION-01, C2): when this array is supplied, the
+	 * non-command tool is ACTUALLY CALLED in the corresponding rounds. The
+	 * delivered fixture registered the tool but never invoked it, so the
+	 * RED-3c discriminator compared two IDENTICAL executed trajectories.
+	 */
 	readonly otherResults?: readonly unknown[];
+	/**
+	 * Which rounds carry a non-command tool call.
+	 *
+	 * `undefined` (the default) means: EVERY round carries one ONLY when
+	 * `otherResults` was supplied. A baseline trajectory that supplies no
+	 * `otherResults` therefore executes NO non-command call, so a
+	 * discriminator can compare a trajectory that DID make the call against
+	 * one that did NOT — and the two are guaranteed to differ.
+	 */
+	readonly otherRounds?: readonly number[];
 	/** Whether the policy's absolute ceiling is configured. */
 	readonly withAbsoluteCeiling?: boolean;
 }): Promise<TrajectoryOutcome> {
 	const tool = createRunCommandsTool(options.batches);
 	const otherTool = createOtherTool(options.otherResults ?? []);
+	const otherRounds =
+		options.otherRounds ??
+		(options.otherResults === undefined
+			? []
+			: Array.from({ length: options.rounds }, (_unused, round) => round));
+	const otherRoundsByIndex = new Set(otherRounds);
 	const steps: Array<
 		(request: AgentModelRequest) => Iterable<AgentModelEvent>
 	> = [];
@@ -299,6 +420,14 @@ async function runTrajectory(options: {
 				commands: batch.map((entry) => entry.query),
 			}),
 		);
+		// THE NON-COMMAND TOOL IS ACTUALLY CALLED. The delivered fixture
+		// never invoked it, so a trajectory that "established a blocker"
+		// executed exactly the same commands as one that did not.
+		if (otherRoundsByIndex.has(round)) {
+			steps.push(
+				otherToolRound(`other-call-${round}`, otherTool.name),
+			);
+		}
 	}
 	steps.push(finishRound);
 	const terminations: string[] = [];
@@ -362,6 +491,8 @@ async function runTrajectory(options: {
 		abortOrigin: attribution?.abortOrigin,
 		stopAuthority: attribution?.stopAuthority,
 		stopReason: attribution?.stopReason,
+		otherToolInvocationCount: otherTool.invocationCount(),
+		commandToolInvocationCount: tool.invocationCount(),
 	};
 }
 
@@ -385,7 +516,29 @@ const SUCCESSFUL_INSPECTION_BATCH: readonly BatchEntry[] = [
 ];
 
 /**
- * A GENUINELY PRODUCTIVE round: a real BUILD that produced an artifact.
+ * A round the PRODUCTION CLASSIFIER treats as PROGRESS-SHAPED.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+ * (ESTS-01-CORRECTION-01, C2/C5) — THE EVIDENCE CLASSIFICATION IS CORRECTED.
+ *
+ * The delivered header called this "A GENUINELY PRODUCTIVE round: a real
+ * BUILD that produced an artifact", and RED-3b called the distinction "a
+ * GENUINELY COMMITTED change versus a successful no-op". Both claims were
+ * overstated: this is a SCRIPTED, SUCCESSFUL BUILD RESPONSE. The command is
+ * NEVER EXECUTED (the file header already records that the command strings
+ * are CLASSIFICATION INPUTS ONLY), and the fixture does not observe any
+ * committed change of any kind — it observes only the CLASSIFICATION the
+ * production host classifier derives from the command's shape and the tool
+ * result envelope.
+ *
+ * So the material distinction this witness actually establishes is:
+ *
+ *   a round whose command the production classifier treats as PROGRESS-SHAPED
+ *   (an executed/build-shaped command) versus a round whose successful
+ *   command the classifier treats as INSPECTION (a read-only discovery).
+ *
+ * It is NOT a claim about committed file edits, and it is NOT a claim about
+ * the ledger. The witness title is corrected accordingly.
  */
 const PRODUCTIVE_BUILD_BATCH: readonly BatchEntry[] = [
 	{
@@ -481,7 +634,21 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / W3 RED", () 
 		).toBeGreaterThanOrEqual(PRODUCTION_THRESHOLD);
 	});
 
-	it("RED-3b: D1 — a GENUINELY COMMITTED change is distinguished from a successful no-op, and it CHANGES the decision", async () => {
+	it("RED-3b: D1 — a PROGRESS-SHAPED round is distinguished from a successful INSPECTION, and it CHANGES the decision", async () => {
+		// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+		// (ESTS-01-CORRECTION-01, C2/C5) — THE EVIDENCE CLASSIFICATION IS
+		// CORRECTED.
+		//
+		// The delivered title called this "a GENUINELY COMMITTED change versus
+		// a successful no-op". That overstated the evidence: neither
+		// trajectory commits anything observable. The fixture observes only
+		// the CLASSIFICATION the production host classifier derives from the
+		// round's command shape and tool-result envelope.
+		//
+		// The material distinction the witness actually establishes is that a
+		// PROGRESS-SHAPED command and an INSPECTION command are classified
+		// differently by the production classifier, and that this
+		// classification CHANGES the terminal decision.
 		const productive = await runTrajectory({
 			rounds: EXHAUSTION_ROUNDS,
 			batches: Array.from(
@@ -540,6 +707,20 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / W3 RED", () 
 				},
 			],
 		});
+
+		// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01
+		// (ESTS-01-CORRECTION-01, C2): THE COMPARISON IS NOT VACUOUS.
+		//
+		// The delivered fixture registered the non-command tool but never
+		// invoked it, so the two trajectories executed the IDENTICAL command
+		// sequence and the "negative" result proved nothing. The trajectory
+		// that claims to have established a blocker MUST actually have
+		// invoked the non-command tool that carries that fact.
+		expect(withBlocker.otherToolInvocationCount).toBeGreaterThan(0);
+		expect(withoutBlocker.otherToolInvocationCount).toBe(0);
+		expect(withBlocker.otherToolInvocationCount).not.toBe(
+			withoutBlocker.otherToolInvocationCount,
+		);
 
 		expect(withBlocker.terminations).toEqual(withoutBlocker.terminations);
 		expect(withBlocker.status).toBe(withoutBlocker.status);
@@ -886,5 +1067,207 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / W3 RED", () 
 		expect(Math.max(...runCounters)).toBeLessThanOrEqual(
 			PRODUCTION_ABSOLUTE_CEILING,
 		);
+	});
+});
+
+describe("ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01 / C1 — the ACTUAL terminal projection", () => {
+	it("C1-PROJ: the CANONICAL CAUSE survives the REAL runtime stop control and the REAL abort propagation", async () => {
+		// THE ACTUAL DOWNSTREAM CHAIN, EXERCISED.
+		//
+		// The delivered ESTS-01 evidence stopped at the terminal AUTHORITY:
+		// it asserted the reason the authority returned, without ever
+		// driving the runtime's stop control, the abort propagation or the
+		// host lifecycle transition that CONSUME that reason.
+		//
+		// The chain the correction has to keep intact is:
+		//
+		//   production terminal authority
+		//     -> runtime stop control (applyStopControl)
+		//     -> abort propagation (observeRunAbortRequested)
+		//     -> host lifecycle transition (status = "aborted")
+		//     -> terminal/resumable projection (the TYPED stopReason)
+		//
+		// This witness drives the REAL `AgentRuntime` with the REAL
+		// production terminal decision and reads the TYPED stop reason at
+		// the REAL abort seam.
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from(
+				{ length: EXHAUSTION_ROUNDS },
+				() => SUCCESSFUL_INSPECTION_BATCH,
+			),
+		});
+
+		// (1) THE HOST LIFECYCLE TRANSITION. The run ends ABORTED — a
+		// resumable interrupted run, NOT a successful completion. The
+		// correction must never force a successful completion.
+		expect(outcome.status).toBe("aborted");
+		expect(outcome.status).not.toBe("completed");
+
+		// (2) THE ABORT PROPAGATION carried the runtime-controlled origin
+		// and the terminal authority's attribution.
+		expect(outcome.abortOrigin).toBe("runtime_controlled_stop");
+		expect(outcome.stopAuthority).toBe("terminal_authority");
+
+		// (3) THE TERMINAL/RESUMABLE PROJECTION. The TYPED stop reason is
+		// the ONLY reason that survives the incident-export boundary, and
+		// it MUST be the canonical cause. This is the property the
+		// delivered ESTS-01 delta BROKE: its free-form settlement string
+		// matched no closed-vocabulary token and no explicit grammar, so
+		// the downstream classification degraded to "unclassified".
+		expect(outcome.stopReason).toBe(EXHAUSTED_REASON);
+		expect(outcome.stopReason).not.toBe("unclassified");
+
+		// (4) THE CAUSE IS NOT POLLUTED BY LEDGER CONTENT. The canonical
+		// cause carries no obligation identity, no prerequisite, no
+		// delimiter and no newline.
+		expect(outcome.stopReason).not.toContain(":");
+		expect(outcome.stopReason).not.toContain(",");
+		expect(outcome.stopReason).not.toMatch(/[\r\n]/);
+	});
+
+	it("C1-PROJ: a settlement-bearing terminal reason REMAINS CLASSIFIABLE downstream", async () => {
+		// THE ACTUAL CAPABILITY BOUNDARY, DOWNSTREAM.
+		//
+		// A terminal reason that is not in the runtime's closed
+		// stop-reason vocabulary degrades to "unclassified" when the
+		// incident export projects it, which destroys the diagnosability
+		// the closed vocabulary exists to provide.
+		//
+		// The correction keeps the canonical cause, so the settlement
+		// disposition travels SEPARATELY and cannot degrade the cause.
+		const outcome = await runTrajectory({
+			rounds: EXHAUSTION_ROUNDS,
+			batches: Array.from(
+				{ length: EXHAUSTION_ROUNDS },
+				() => SUCCESSFUL_INSPECTION_BATCH,
+			),
+		});
+
+		// The reason the runtime retained IS the reason the terminal
+		// authority produced — there is no substitution anywhere.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.stopReason).toBe(outcome.terminations[0]);
+
+		// AND the terminal status remains a truthful, resumable
+		// interruption — never a false success.
+		expect(outcome.status).toBe("aborted");
+	});
+});
+
+describe("ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-01 / C4 — the recovery conservation", () => {
+	it("C4-CONS: meaningful progress ENDS an episode, the cumulative ceiling is REACHED, and no FIFTH recovery instruction is authorized", async () => {
+		// THE MULTI-EPISODE TRAJECTORY.
+		//
+		// The incumbent ESFP-01 ARM B witness (execution-stagnation-recovery-episode01.test.ts)
+		// already establishes that qualified progress between two
+		// stagnation phases RESETS the episode and that the new episode
+		// receives its OWN corrective instruction. This witness REUSES that
+		// shape and adds the CONSERVATION arithmetic the incumbent witness
+		// does not observe: the RUN-SCOPED cumulative counter.
+		//
+		// The policy is UNCHANGED: { unproductiveRoundThreshold: 5,
+		// maxRecoveryInstructions: 2, maxTotalRecoveryInstructions: 4 }.
+		const batches = [
+			// EPISODE 1: read-only inspection. The streak reaches the
+			// threshold and the runtime spends recovery instruction #1.
+			...Array.from({ length: 5 }, () => SUCCESSFUL_INSPECTION_BATCH),
+			// MEANINGFUL PROGRESS #1: a genuine productive round. This ends
+			// episode 1 and starts a NEW episode.
+			PRODUCTIVE_BUILD_BATCH,
+			// EPISODE 2: read-only inspection. The streak reaches the
+			// threshold and the runtime spends recovery instruction #2.
+			...Array.from({ length: 5 }, () => SUCCESSFUL_INSPECTION_BATCH),
+			// MEANINGFUL PROGRESS #2: a second genuine productive round.
+			// This ends episode 2 and starts a THIRD episode.
+			//
+			// TWO progress rounds are REQUIRED to reach the absolute
+			// ceiling of four, and that is a property of the incumbent
+			// policy arithmetic, not of this fixture: the admission rule
+			// `isCorrectiveInstructionAvailable` requires BOTH the
+			// episode counter to be below the per-episode allowance of two
+			// AND the run counter to be below the absolute ceiling of four
+			// (sdk/packages/shared/src/agents/execution-stagnation.ts:496).
+			// Each episode can therefore spend at most the remainder of
+			// its own allowance, so a single reset leaves the run counter
+			// one short of the ceiling.
+			PRODUCTIVE_BUILD_BATCH,
+			// EPISODES 3..N: read-only inspection. The streak reaches the
+			// threshold repeatedly; the cumulative counter advances to the
+			// ABSOLUTE CEILING of four, after which no further recovery
+			// instruction is authorized and the run terminates.
+			...Array.from({ length: 20 }, () => SUCCESSFUL_INSPECTION_BATCH),
+		];
+		const outcome = await runTrajectory({ rounds: batches.length, batches });
+
+		// (1) MEANINGFUL PROGRESS ENDS AN EPISODE. The productive round was
+		// classified as progress and the streak RESET, so the next episode
+		// started from streak=0 rather than inheriting episode 1's debt.
+		const productiveBoundary = outcome.boundaries.find(
+			(boundary) => boundary.roundProductivity === "executed",
+		);
+		expect(productiveBoundary).toBeDefined();
+		expect(productiveBoundary?.unproductiveRounds).toBe(0);
+
+		// (2) THE EPISODE COUNTER RESETS AFTER THE PROGRESS. The episode
+		// counter had reached the episode allowance during episode 1; after
+		// the meaningful progress the next episode starts from zero again.
+		const episodeCounterAfterProgress = outcome.boundaries
+			.filter(
+				(boundary) =>
+					outcome.boundaries.indexOf(boundary) >
+					outcome.boundaries.indexOf(productiveBoundary as never),
+			)
+			.map((boundary) => boundary.episodeInstructionsInjected);
+		expect(Math.min(...episodeCounterAfterProgress)).toBe(0);
+
+		// (3) CUMULATIVE RECOVERY CONSUMPTION DOES NOT REGRESS. The
+		// run-scoped counter is MONOTONE across the whole trajectory,
+		// including across the meaningful progress.
+		const runCounters = outcome.boundaries.map(
+			(boundary) => boundary.runInstructionsInjected,
+		);
+		for (let index = 1; index < runCounters.length; index += 1) {
+			expect(runCounters[index]).toBeGreaterThanOrEqual(
+				runCounters[index - 1],
+			);
+		}
+
+		// (4) THE ABSOLUTE CEILING IS ACTUALLY REACHED. The run consumed
+		// the FULL ceiling of four recovery instructions — not merely some
+		// number below it.
+		expect(Math.max(...runCounters)).toBe(PRODUCTION_ABSOLUTE_CEILING);
+
+		// (5) NO FIFTH RECOVERY INSTRUCTION IS AUTHORIZED. The counter
+		// never exceeds the absolute ceiling, so a fifth instruction can
+		// never be granted.
+		expect(Math.max(...runCounters)).not.toBeGreaterThan(
+			PRODUCTION_ABSOLUTE_CEILING,
+		);
+		// And the episode allowance is respected per episode: no episode
+		// ever exceeded the per-episode allowance of two.
+		for (const boundary of outcome.boundaries) {
+			expect(boundary.episodeInstructionsInjected).toBeLessThanOrEqual(
+				PRODUCTION_EPISODE_ALLOWANCE,
+			);
+		}
+
+		// (6) ORDINARY PRODUCTIVE EXECUTION REMAINS AUTHORIZED. The
+		// productive round was NOT terminated — the run continued past it.
+		expect(
+			outcome.boundaries.findIndex(
+				(boundary) => boundary.roundProductivity === "executed",
+			),
+		).toBeGreaterThan(-1);
+		expect(outcome.boundaries.findIndex(
+			(boundary) => boundary.roundProductivity === "executed",
+		)).toBeLessThan(outcome.boundaries.length - 1);
+
+		// (7) SUBSEQUENT GENUINE STAGNATION TERMINATES. After the
+		// meaningful progress, the later episodes are genuinely stagnant
+		// and the run reaches the authoritative terminal stop.
+		expect(outcome.terminations).toContain(EXHAUSTED_REASON);
+		expect(outcome.status).toBe("aborted");
+		expect(outcome.status).not.toBe("completed");
 	});
 });
