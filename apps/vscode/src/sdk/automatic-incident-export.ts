@@ -62,6 +62,7 @@ import { mkdir } from "node:fs/promises"
 import { dirname, normalize, sep } from "node:path"
 import archiver from "archiver"
 import { type AutomaticIncident, buildAutomaticIncidentSummary, utf8ByteLength } from "./automatic-incident-capture"
+import { buildCacheEvidence, type CacheEvidenceInput } from "./cache-economics-export"
 import { type EvidenceInventory } from "./incident-evidence-inventory"
 import { buildIncidentCaptureCoverage } from "./incident-gap-report"
 
@@ -166,6 +167,19 @@ export const EXPORT_ARCHIVE_PATHS = [
 	// so an archive can distinguish an UNOBSERVED capacity from an
 	// absent one.
 	"evidence-observation-capacity.jsonl",
+	// ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the MANDATORY cache evidence.
+	//
+	// These members are ALWAYS present, even when the cache telemetry is
+	// unavailable — an archive with no cache evidence must still carry the
+	// TRUTHFUL availability metadata. The availability lives in
+	// `cache-evidence-summary.json`; it is never inferred from a member's
+	// byte length.
+	//
+	// The members carry COUNTS, IDS, TIMESTAMPS and CLASSIFICATIONS only:
+	// no prompts, no tool results, no provider headers, no credentials.
+	"cache-evidence-summary.json",
+	"cache-evidence-attempts.jsonl",
+	"cache-evidence-context-boundaries.jsonl",
 ] as const
 
 /**
@@ -517,6 +531,16 @@ export function buildAutomaticIncidentExportBundle(input: {
 	 * presented as a complete capture.
 	 */
 	readonly evidenceInventory?: EvidenceInventory
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the cache telemetry for the
+	 * subject.
+	 *
+	 * When it is ABSENT the cache members are still written (so the member
+	 * set stays fixed) but they carry the TRUTHFUL `CAPTURE_DISABLED`
+	 * availability rather than an empty file that could be mistaken for a
+	 * complete capture.
+	 */
+	readonly cacheEvidence?: CacheEvidenceInput
 }): AutomaticIncidentExportBundle {
 	const { incident } = input
 	const omissions: string[] = []
@@ -630,6 +654,35 @@ export function buildAutomaticIncidentExportBundle(input: {
 			null,
 			2,
 		)}\n`,
+	)
+
+	// --- THE MANDATORY CACHE EVIDENCE MEMBERS (CE-01) -------------------
+	//
+	// The cache members are written on EVERY export, even when the cache
+	// telemetry is unavailable. When the cache evidence is ABSENT, the
+	// summary carries the truthful `CAPTURE_DISABLED` availability, so an
+	// archive can never present a missing cache observation as a complete
+	// capture — and a missing member, an empty member and a zero-valued
+	// counter stay three distinguishable states.
+	const cache = buildCacheEvidence(
+		input.cacheEvidence ?? {
+			captureArmed: false,
+			observations: [],
+			identities: [],
+		},
+	)
+	add("cache-evidence-summary.json", `${JSON.stringify(cache.summary, null, 2)}\n`)
+	add(
+		"cache-evidence-attempts.jsonl",
+		cache.attemptRecords.length > 0
+			? `${cache.attemptRecords.map((r) => JSON.stringify(r)).join("\n")}\n`
+			: "",
+	)
+	add(
+		"cache-evidence-context-boundaries.jsonl",
+		cache.contextBoundaries.length > 0
+			? `${cache.contextBoundaries.map((b) => JSON.stringify(b)).join("\n")}\n`
+			: "",
 	)
 
 	add("README.txt", README_TEXT)

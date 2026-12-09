@@ -99,6 +99,7 @@ import {
 	resolveElapsedDisplayMs,
 	taskHeaderPresentationStateLabel,
 } from "./taskHeaderTelemetryHelpers"
+import { formatCacheDisclosure, type CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 
 interface TaskHeaderTelemetryProps {
 	telemetry: TaskHeaderTelemetryStrip | undefined
@@ -126,6 +127,15 @@ interface TaskHeaderTelemetryProps {
 				readonly t: boolean
 		  }
 		| undefined
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the HOST-PROJECTED cache
+	 * telemetry.
+	 *
+	 * The webview RENDERS this projection; it never computes a cache-read
+	 * share itself. When absent, the Cache section is not rendered at all —
+	 * an absent projection is an absent observation, not a zero.
+	 */
+	cacheTelemetry?: CacheTelemetryProjection | undefined
 }
 
 const LIVE_TICK_MS = 1_000
@@ -392,6 +402,7 @@ const TaskHeaderTelemetry: React.FC<TaskHeaderTelemetryProps> = ({
 	taskHeaderPresentation,
 	turnState,
 	diagnosticKnobs,
+	cacheTelemetry,
 }) => {
 	const state = taskHeaderPresentationStateLabel(taskHeaderPresentation, turnState)
 	// Local presentation timer — DOES NOT mutate telemetry authority.
@@ -570,6 +581,26 @@ const TaskHeaderTelemetry: React.FC<TaskHeaderTelemetryProps> = ({
 		? `V=${diagnosticKnobs.v ? "on" : "off"}, I=${diagnosticKnobs.i ? "on" : "off"}, A=${diagnosticKnobs.a ? "on" : "off"}, P=${diagnosticKnobs.p ? "on" : "off"}, D=${diagnosticKnobs.d ? "on" : "off"}, T=${diagnosticKnobs.t ? "on" : "off"}`
 		: ""
 
+	// ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the compact Cache section.
+	//
+	// The section is HOST-PROJECTED (`cacheTelemetry`), not computed in the
+	// webview: the webview renders the host's section string verbatim and
+	// never recomputes a share. The three truthfulness states are preserved
+	// by the projection:
+	//
+	//   "Cache 85.7%"  — a complete, measured aggregate;
+	//   "Cache 85.7%*" — a PARTIAL aggregate (the `*` marks it);
+	//   "Cache —"      — the cache accounting is unavailable.
+	//
+	// The disclosure surface is the incumbent `title` tooltip on the same
+	// chip, so no additional full-size dashboard and no persistent chart is
+	// introduced. The presentation is NEUTRAL: no red/green cache-quality
+	// threshold is applied, because a cache-read share is not a
+	// model-independent quality signal.
+	const cacheSection = cacheTelemetry?.section.text
+	const cacheTooltip = cacheTelemetry ? formatCacheDisclosure(cacheTelemetry) : undefined
+
+
 	return (
 		<div
 			aria-label="Task header runtime telemetry"
@@ -687,6 +718,15 @@ const TaskHeaderTelemetry: React.FC<TaskHeaderTelemetryProps> = ({
 				<span aria-hidden>{state.glyph}</span>
 				<span>{state.label}</span>
 			</span>
+			{cacheSection ? (
+				<span
+					aria-label={cacheTooltip}
+					className="inline-flex items-center gap-1"
+					data-testid="task-header-cache"
+					title={cacheTooltip}>
+					<span className="font-mono">{cacheSection}</span>
+				</span>
+			) : null}
 			{hasMechanismProjection && mechanism ? (
 				<span
 					aria-label={`Tool calls: ${telemetry.toolCalls}`}

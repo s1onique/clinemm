@@ -1,0 +1,431 @@
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01) — the MANDATORY CACHE EVIDENCE in
+ * the incident ZIP export.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The incumbent incident export (`apps/vscode/src/sdk/automatic-incident-export.ts`)
+ * already guarantees a FIXED member set: every inventoried member is written
+ * on every export, even when it is EMPTY, and the member's emptiness is always
+ * explained by an explicit AVAILABILITY entry in `evidence-index.json`. That is
+ * precisely the contract the ACT needs for cache telemetry:
+ *
+ *   "An archive with unavailable cache telemetry must still contain truthful
+ *    cache availability metadata."
+ *
+ * So the cache evidence is expressed in the incumbent idiom — a fixed set of
+ * members plus an explicit availability classification — rather than as a new
+ * export subsystem.
+ *
+ * THE AVAILABILITY CLASSIFICATIONS (TEL-05 reused)
+ * --------------------------------------------------
+ * The ACT requires these distinctions, and they must not collapse into one
+ * another:
+ *
+ *   CAPTURE_DISABLED     — cache capture was never armed;
+ *   NO_EVENTS            — capture ran and produced no events;
+ *   PROVIDER_UNAVAILABLE — the provider does not expose the quantity;
+ *   LIVE_UNOBSERVABLE    — the quantity exists but is not observable live;
+ *   PARTIAL              — some attempts captured, others not;
+ *   AVAILABLE            — captured and available.
+ *
+ * A MISSING member, an EMPTY member and a ZERO-VALUED counter are therefore
+ * three distinguishable states, never substitutes for one another.
+ *
+ * PRIVACY
+ * -------
+ * The cache evidence carries COUNTS, IDS, TIMESTAMPS and CLASSIFICATIONS
+ * only. It never carries prompts, tool results, raw provider headers,
+ * credentials or reasoning content. The per-attempt records are built from a
+ * STRICT ALLOWLIST of scalar fields, exactly like the incumbent
+ * `sanitizeDetail`, so an unexpected payload can never leak into the archive.
+ */
+import {
+	aggregateSessionCacheAccounting,
+	computeCacheEconomics,
+	normalizeCacheAccounting,
+	type CacheAvailability,
+	type CacheAttemptEvidence,
+	type CacheAttemptIdentity,
+	type CanonicalCacheAccounting,
+	type CostProvenance,
+	type SessionCacheAccounting,
+} from "@cline/shared"
+
+import { projectCacheAttempt, type CacheAttemptObservation } from "@shared/cacheTelemetryProjection"
+
+/**
+ * The cache telemetry schema version.
+ *
+ * A consumer can tell the cache evidence's shape from the archive's own
+ * schema version, so a later shape change is detectable rather than silent.
+ */
+export const CACHE_EVIDENCE_SCHEMA_VERSION = 1
+
+/**
+ * The TEL-05-style availability classification of the cache telemetry.
+ *
+ * These are the incumbent's classifications, reused verbatim so a reader who
+ * already understands the archive's availability semantics needs no new
+ * vocabulary.
+ */
+export type CacheEvidenceAvailability =
+	| "AVAILABLE"
+	| "CAPTURE_DISABLED"
+	| "NO_EVENTS"
+	| "PROVIDER_UNAVAILABLE"
+	| "LIVE_UNOBSERVABLE"
+	| "PARTIAL"
+
+/**
+ * The context/compaction boundary categories the ACT enumerates.
+ *
+ * These are OBSERVATIONS or CANDIDATE EXPLANATIONS, not causal claims: a
+ * boundary that was observed adjacent to a cache-read reduction does not
+ * establish causation.
+ */
+export type CacheContextBoundaryKind =
+	| "COMPACTION"
+	| "CONTEXT_EPOCH_CHANGE"
+	| "SYSTEM_INSTRUCTION_CHANGE"
+	| "TOOL_SCHEMA_CHANGE"
+	| "MODEL_CHANGE"
+	| "PROVIDER_CHANGE"
+	| "CACHE_POLICY_CHANGE"
+
+/**
+ * ONE observed context boundary.
+ *
+ * A boundary is recorded ONLY when it was actually observed. An unobserved
+ * boundary is never fabricated.
+ */
+export interface CacheContextBoundary {
+	readonly kind: CacheContextBoundaryKind
+	/** The boundary's timestamp, when known. */
+	readonly timestamp?: number
+	/** The context epoch AFTER the boundary, when known. */
+	readonly contextEpoch?: string
+	/**
+	 * Whether the boundary's relation to a cache-read change was VERIFIED
+	 * (a local request change), PROVIDER-CONFIRMED, TEMPORAL (adjacent in
+	 * time only), or UNOBSERVABLE (provider-side).
+	 */
+	readonly relation:
+		| "VERIFIED_LOCAL_CHANGE"
+		| "PROVIDER_CONFIRMED"
+		| "TEMPORAL_ONLY"
+		| "UNOBSERVABLE"
+}
+
+/**
+ * The per-attempt cache evidence record.
+ *
+ * Every field is a COUNT, an ID, a TIMESTAMP or a CLASSIFICATION. There is
+ * no free-text prompt content and no raw provider payload.
+ */
+export interface CacheAttemptEvidenceRecord {
+	readonly attemptId?: string
+	readonly modelRequestId?: string
+	readonly receiptId?: string
+	readonly providerRequestId?: string
+	readonly modelId?: string
+	readonly requestedProviderId?: string
+	readonly servingProviderId?: string
+	readonly contextEpoch?: string
+	readonly timestamp?: number
+	readonly totalInputTokens?: number
+	readonly cacheReadInputTokens?: number
+	readonly cacheWriteInputTokens?: number
+	readonly ordinaryUncachedInputTokens?: number
+	readonly nonReadInputTokens?: number
+	readonly outputTokens?: number
+	readonly reasoningTokens?: number
+	readonly providerReportedCost?: number
+	readonly estimatedCost?: number
+	readonly cacheAvailability: CacheAvailability
+	readonly costAvailability: string
+	readonly semantics: string
+	readonly mechanism: string
+	readonly anomalies: readonly { readonly kind: string; readonly detail: string }[]
+}
+
+/**
+ * The cache summary written to the archive.
+ *
+ * This is the MANDATORY member: it establishes the schema version, the
+ * availability, the session identity, the capture interval, the aggregate
+ * quantities, the token-weighted share, the observed/missing attempt counts,
+ * the cost provenance, and the truncation disclosure.
+ */
+export interface CacheEvidenceSummary {
+	readonly schemaVersion: number
+	readonly availability: CacheEvidenceAvailability
+	readonly sessionId?: string
+	readonly taskId?: string
+	readonly captureInterval?: { readonly from?: number; readonly to?: number }
+	readonly sourceIdentity?: { readonly sourceHead?: string; readonly extensionVersion?: string }
+	readonly exportedAt?: number
+	readonly totalInputTokens: number
+	readonly totalCacheReadInputTokens: number
+	readonly totalOrdinaryUncachedInputTokens?: number
+	readonly totalNonReadInputTokens?: number
+	readonly totalCacheWriteInputTokens?: number
+	readonly sessionCacheReadShare?: number
+	readonly attemptsObserved: number
+	readonly attemptsMissing: number
+	readonly attemptsWithKnownInputTokens: number
+	readonly coverage: "COMPLETE" | "PARTIAL"
+	readonly costProvenance: CostProvenance
+	readonly truncated: boolean
+	readonly omittedRecords: number
+	readonly contextBoundaryCount: number
+}
+
+/**
+ * The input to the cache evidence builder.
+ */
+export interface CacheEvidenceInput {
+	/** The incident's session identity, when known. */
+	readonly sessionId?: string
+	/** The incident's task identity, when known. */
+	readonly taskId?: string
+	/** The usage observations, in chronological order. */
+	readonly observations?: readonly CacheAttemptObservation[]
+	/** The per-attempt identities, bound to the observations by index. */
+	readonly identities?: readonly CacheAttemptIdentity[]
+	/** The observed context boundaries. */
+	readonly contextBoundaries?: readonly CacheContextBoundary[]
+	/** Whether cache capture was armed for this incident. */
+	readonly captureArmed?: boolean
+	/** The build/source identity, where available. */
+	readonly sourceIdentity?: { readonly sourceHead?: string; readonly extensionVersion?: string }
+	/** The export timestamp. */
+	readonly exportedAt?: number
+	/** The pricing snapshot used for any cost ESTIMATE. */
+	readonly pricing?: {
+		readonly uncachedInputRate: number
+		readonly cacheReadRate: number
+		readonly cacheWriteRate: number
+		readonly outputRate?: number
+		readonly currency: string
+		readonly pricingSource: string
+	}
+	/** The maximum number of per-attempt records to export. */
+	readonly maxAttemptRecords?: number
+}
+
+/**
+ * The default bound on the exported per-attempt records.
+ *
+ * The bundle growth is bounded, and the omission is DISCLOSED in the summary
+ * (`truncated` / `omittedRecords`) rather than being silently dropped.
+ */
+const DEFAULT_MAX_ATTEMPT_RECORDS = 512
+
+/**
+ * Establishes the ARCHIVE-LEVEL availability of the cache telemetry.
+ *
+ * The precedence is deliberate:
+ *
+ *   CAPTURE_DISABLED      the capture was never armed — nothing could exist;
+ *   NO_EVENTS             the capture ran and produced nothing;
+ *   PROVIDER_UNAVAILABLE  observations exist but carry no cache accounting;
+ *   PARTIAL               some attempts carry cache accounting, others do not;
+ *   AVAILABLE             the accounting is complete.
+ */
+export function classifyCacheEvidenceAvailability(input: {
+	readonly captureArmed?: boolean
+	readonly observationCount: number
+	readonly session: SessionCacheAccounting
+}): CacheEvidenceAvailability {
+	if (input.captureArmed === false) {
+		return "CAPTURE_DISABLED"
+	}
+	if (input.observationCount === 0) {
+		return "NO_EVENTS"
+	}
+	if (input.session.attemptsWithKnownCacheAccounting === 0) {
+		return "PROVIDER_UNAVAILABLE"
+	}
+	if (input.session.attemptsWithoutKnownCacheAccounting > 0) {
+		return "PARTIAL"
+	}
+	return "AVAILABLE"
+}
+
+/**
+ * Builds the per-attempt cache evidence records.
+ *
+ * The identity is bound to the observation BY INDEX: the observations and the
+ * identities are the same attempts in the same order. A missing identity
+ * yields a record with no ids — never an invented one.
+ */
+export function buildCacheAttemptEvidenceRecords(input: {
+	readonly observations: readonly CacheAttemptObservation[]
+	readonly identities: readonly CacheAttemptIdentity[]
+	readonly pricing?: CacheEvidenceInput["pricing"]
+	readonly maxRecords?: number
+}): { readonly records: readonly CacheAttemptEvidenceRecord[]; readonly omitted: number } {
+	const maxRecords = input.maxRecords ?? DEFAULT_MAX_ATTEMPT_RECORDS
+	const records: CacheAttemptEvidenceRecord[] = []
+
+	for (let index = 0; index < input.observations.length; index++) {
+		if (records.length >= maxRecords) {
+			break
+		}
+		const observation = input.observations[index]
+		const identity = input.identities[index]
+		const accounting = projectCacheAttempt(observation)
+		const economics = computeCacheEconomics(accounting, input.pricing)
+
+		records.push({
+			...(identity?.attemptId !== undefined ? { attemptId: identity.attemptId } : {}),
+			...(identity?.modelRequestId !== undefined
+				? { modelRequestId: identity.modelRequestId }
+				: {}),
+			...(identity?.receiptId !== undefined ? { receiptId: identity.receiptId } : {}),
+			...(identity?.providerRequestId !== undefined
+				? { providerRequestId: identity.providerRequestId }
+				: {}),
+			...(identity?.modelId !== undefined ? { modelId: identity.modelId } : {}),
+			...(identity?.requestedProviderId !== undefined
+				? { requestedProviderId: identity.requestedProviderId }
+				: {}),
+			...(identity?.servingProviderId !== undefined
+				? { servingProviderId: identity.servingProviderId }
+				: {}),
+			...(identity?.contextEpoch !== undefined ? { contextEpoch: identity.contextEpoch } : {}),
+			...(identity?.timestamp !== undefined ? { timestamp: identity.timestamp } : {}),
+			...(accounting.totalInputTokens !== undefined
+				? { totalInputTokens: accounting.totalInputTokens }
+				: {}),
+			...(accounting.cacheReadInputTokens !== undefined
+				? { cacheReadInputTokens: accounting.cacheReadInputTokens }
+				: {}),
+			...(accounting.cacheWriteInputTokens !== undefined
+				? { cacheWriteInputTokens: accounting.cacheWriteInputTokens }
+				: {}),
+			...(accounting.ordinaryUncachedInputTokens !== undefined
+				? { ordinaryUncachedInputTokens: accounting.ordinaryUncachedInputTokens }
+				: {}),
+			...(accounting.nonReadInputTokens !== undefined
+				? { nonReadInputTokens: accounting.nonReadInputTokens }
+				: {}),
+			...(accounting.outputTokens !== undefined ? { outputTokens: accounting.outputTokens } : {}),
+			...(accounting.reasoningTokens !== undefined
+				? { reasoningTokens: accounting.reasoningTokens }
+				: {}),
+			...(accounting.providerReportedCost !== undefined
+				? { providerReportedCost: accounting.providerReportedCost }
+				: {}),
+			...(economics.observedTotalCost !== undefined
+				? { estimatedCost: economics.observedTotalCost }
+				: {}),
+			cacheAvailability: accounting.cacheAvailability,
+			costAvailability: accounting.costAvailability,
+			semantics: accounting.semantics,
+			mechanism: accounting.mechanism,
+			anomalies: accounting.anomalies.map((a) => ({ kind: a.kind, detail: a.detail })),
+		})
+	}
+
+	return {
+		records,
+		omitted: Math.max(0, input.observations.length - records.length),
+	}
+}
+
+/**
+ * Builds the MANDATORY cache summary and the per-attempt / boundary members.
+ *
+ * The three members are returned together so the exporter writes them as one
+ * coherent set: a summary that says AVAILABLE while the attempt member is
+ * empty would be a false archive.
+ */
+export function buildCacheEvidence(input: CacheEvidenceInput): {
+	readonly summary: CacheEvidenceSummary
+	readonly attemptRecords: readonly CacheAttemptEvidenceRecord[]
+	readonly contextBoundaries: readonly CacheContextBoundary[]
+	readonly session: SessionCacheAccounting
+} {
+	const observations = input.observations ?? []
+	const identities = input.identities ?? []
+
+	// The session aggregate is computed from the SAME canonical accounting
+	// the per-attempt records use, so the summary and the attempt member can
+	// never disagree.
+	const evidence: CacheAttemptEvidence[] = observations.map((observation, index) => ({
+		identity: identities[index] ?? {},
+		accounting: projectCacheAttempt(observation),
+	}))
+	const session = aggregateSessionCacheAccounting(
+		evidence.map((e) => ({ receiptId: e.identity.receiptId, accounting: e.accounting })),
+	)
+
+	const availability = classifyCacheEvidenceAvailability({
+		captureArmed: input.captureArmed,
+		observationCount: observations.length,
+		session,
+	})
+
+	const { records, omitted } = buildCacheAttemptEvidenceRecords({
+		observations,
+		identities,
+		pricing: input.pricing,
+		maxRecords: input.maxAttemptRecords,
+	})
+
+	const boundaries = input.contextBoundaries ?? []
+	const timestamps = boundaries
+		.map((b) => b.timestamp)
+		.filter((t): t is number => typeof t === "number")
+
+	// The cost provenance: a provider-REPORTED cost wins; otherwise an
+	// estimate from the pricing snapshot; otherwise UNAVAILABLE. A
+	// subscription-backed inference with no attributable per-attempt charge
+	// is NOT replaced by a list-price estimate.
+	const anyReportedCost = evidence.some(
+		(e) => e.accounting.providerReportedCost !== undefined,
+	)
+	const costProvenance: CostProvenance = anyReportedCost
+		? "PROVIDER_REPORTED"
+		: input.pricing
+			? "ESTIMATED_FROM_PRICING"
+			: "UNAVAILABLE"
+
+	const summary: CacheEvidenceSummary = {
+		schemaVersion: CACHE_EVIDENCE_SCHEMA_VERSION,
+		availability,
+		...(input.sessionId !== undefined ? { sessionId: input.sessionId } : {}),
+		...(input.taskId !== undefined ? { taskId: input.taskId } : {}),
+		...(timestamps.length > 0
+			? { captureInterval: { from: Math.min(...timestamps), to: Math.max(...timestamps) } }
+			: {}),
+		...(input.sourceIdentity !== undefined ? { sourceIdentity: input.sourceIdentity } : {}),
+		...(input.exportedAt !== undefined ? { exportedAt: input.exportedAt } : {}),
+		totalInputTokens: session.totalInputTokens,
+		totalCacheReadInputTokens: session.totalCacheReadInputTokens,
+		...(session.totalOrdinaryUncachedInputTokens !== undefined
+			? { totalOrdinaryUncachedInputTokens: session.totalOrdinaryUncachedInputTokens }
+			: {}),
+		...(session.totalNonReadInputTokens !== undefined
+			? { totalNonReadInputTokens: session.totalNonReadInputTokens }
+			: {}),
+		...(session.totalCacheWriteInputTokens !== undefined
+			? { totalCacheWriteInputTokens: session.totalCacheWriteInputTokens }
+			: {}),
+		...(session.sessionCacheReadShare !== undefined
+			? { sessionCacheReadShare: session.sessionCacheReadShare }
+			: {}),
+		attemptsObserved: session.attemptsWithKnownCacheAccounting,
+		attemptsMissing: session.attemptsWithoutKnownCacheAccounting,
+		attemptsWithKnownInputTokens: session.attemptsWithKnownInputTokens,
+		coverage: session.coverage,
+		costProvenance,
+		truncated: omitted > 0,
+		omittedRecords: omitted,
+		contextBoundaryCount: boundaries.length,
+	}
+
+	return { summary, attemptRecords: records, contextBoundaries: boundaries, session }
+}

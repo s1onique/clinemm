@@ -5,6 +5,7 @@ import type {
 	TurnState,
 } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
+import type { CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import React, { useCallback, useLayoutEffect, useMemo, useState } from "react"
 import { CloudTaskBadge } from "@/components/cloud/CloudTaskBadge"
@@ -91,6 +92,15 @@ interface TaskHeaderProps {
 	 * knob reports the HOST-SUPPLIED live model-behavior flight-recorder
 	 * state (the webview never recomputes it).
 	 */
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the HOST-PROJECTED cache
+	 * telemetry for this task.
+	 *
+	 * The webview renders this projection verbatim and never computes a
+	 * cache-read share itself. Absent means "no cache observation for this
+	 * task" and renders nothing — an absent projection is not a zero.
+	 */
+	cacheTelemetry?: CacheTelemetryProjection
 	diagnosticKnobs?: {
 		readonly v: boolean
 		readonly i: boolean
@@ -143,6 +153,7 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 	taskHeaderPresentation: taskHeaderPresentationProp,
 	turnState: turnStateProp,
 	diagnosticKnobs: diagnosticKnobsProp,
+	cacheTelemetry,
 }) => {
 	const {
 		apiConfiguration,
@@ -290,6 +301,7 @@ const TaskHeader: React.FC<TaskHeaderProps> = ({
 						when the host has no canonical telemetry on the wire. */}
 						<div className="flex items-center justify-between gap-2 mt-0.5">
 							<TaskHeaderTelemetry
+								cacheTelemetry={cacheTelemetry}
 								diagnosticKnobs={diagnosticKnobs}
 								taskHeaderPresentation={taskHeaderPresentation}
 								telemetry={taskTelemetry}
