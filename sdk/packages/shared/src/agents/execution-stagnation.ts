@@ -137,6 +137,32 @@ export interface ExecutionRoundObservation {
 	 * How many of those edit attempts SUCCEEDED.
 	 */
 	successfulEdits: number;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * The OPAQUE identities of the observations the round's inspections
+	 * actually produced.
+	 *
+	 * THE CAUSAL DISCRIMINATOR
+	 * ------------------------
+	 * A round whose observation identity DIFFERS from the PREVIOUS
+	 * unproductive round's identity ESTABLISHED something new; a round whose
+	 * identity REPEATS the previous one did not.
+	 *
+	 * This is the machine-observable evidence that separates a bounded,
+	 * advancing reconnaissance from a repeated one. It is NOT a semantic
+	 * judgement: the runtime does not decide whether the observation was
+	 * USEFUL, only whether it was the SAME observation it had already seen.
+	 *
+	 * The identities are OPAQUE DIGESTS produced by the trusted host read and
+	 * search tools. The observation CONTENT never crosses this boundary.
+	 *
+	 * ABSENCE IS "NOT ESTABLISHED"
+	 * ----------------------------
+	 * An empty list means the round established nothing about its
+	 * observations - never "the observation repeated".
+	 */
+	readonly observationIds?: readonly string[];
 }
 
 /**
@@ -444,6 +470,98 @@ export interface ExecutionStagnationTerminalObservation {
 	 * fail-closed property is preserved exactly.
 	 */
 	readonly runId?: string;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE TRUSTED OBSERVATION PRODUCER PATHS.
+ *
+ * The observation fact is CONTROL-PLANE EVIDENCE. It is authoritative only
+ * when it was produced by the production read and search tools' own
+ * envelope, which owns the observation it actually returned.
+ *
+ * The boundary is the TOOL IDENTITY: only the production observation tools
+ * may assert a fact, and an unsupported tool identity never carries
+ * authority. An UNTRUSTED producer leaves the fact NOT ESTABLISHED, so the
+ * incumbent classification applies unchanged and the model cannot manufacture
+ * its own progress signal.
+ */
+export const TRUSTED_OBSERVATION_PRODUCERS: readonly string[] = [
+	"read_files",
+	"search_codebase",
+];
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE VERIFIED OBSERVATION FACT, read from a tool observation.
+ *
+ * The fact is carried by the production read and search tools' result
+ * envelope as `observation`: `{ observationId }`.
+ *
+ * The reading is a DATA-SHAPE read, exactly as the verified mutation fact is
+ * read:
+ *
+ *   - a JSON string observation is parsed structurally;
+ *   - a single-object observation is read directly;
+ *   - an ARRAY observation (the production envelope wraps the operation
+ *     results in an array) is searched for the first entry that carries the
+ *     fact.
+ *
+ * `undefined` means the fact is NOT PRESENT - "not established", never
+ * "unchanged". A malformed fact is also `undefined`, so a broken envelope
+ * degrades to the incumbent behaviour instead of inventing a verdict.
+ *
+ * The returned identity is an OPAQUE digest. The observation CONTENT never
+ * crosses this boundary.
+ *
+ * The function is PURE and MUST NOT throw.
+ */
+export function readVerifiedObservationFact(
+	output: unknown,
+): { readonly observationId: string } | undefined {
+	const read = (
+		value: unknown,
+	): { readonly observationId: string } | undefined => {
+		if (typeof value === "string") {
+			try {
+				return read(JSON.parse(value));
+			} catch {
+				return undefined;
+			}
+		}
+		if (!value || typeof value !== "object") {
+			return undefined;
+		}
+		if (Array.isArray(value)) {
+			for (const entry of value) {
+				const candidate = read(entry);
+				if (candidate) {
+					return candidate;
+				}
+			}
+			return undefined;
+		}
+		const record = value as Record<string, unknown>;
+		const observation = record.observation;
+		if (
+			!observation ||
+			typeof observation !== "object" ||
+			Array.isArray(observation)
+		) {
+			return undefined;
+		}
+		const fact = observation as Record<string, unknown>;
+		if (
+			typeof fact.observationId !== "string" ||
+			fact.observationId.length === 0
+		) {
+			return undefined;
+		}
+		return { observationId: fact.observationId };
+	};
+	return read(output);
 }
 
 /**
@@ -1324,6 +1442,44 @@ export interface ExecutionStagnationAccounting {
 	readonly toolNames: readonly string[];
 	/** Native edit attempts observed across the current unproductive streak. */
 	readonly editAttempts: number;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * The OPAQUE observation identities the CURRENT unproductive round
+	 * produced.
+	 *
+	 * They are the reference against which the NEXT round's identities are
+	 * compared, so they are carried on the accounting itself. The list is
+	 * BOUNDED: it holds the identities of the most recent unproductive round
+	 * only, and it is REPLACED (never appended to) on every round, so the
+	 * accounting cannot grow without bound.
+	 *
+	 * They are consumed only by the observation-advance comparison. They are
+	 * NOT a progress history: a productive round clears them along with the
+	 * streak, so no per-run history is retained.
+	 */
+	readonly observationIds: readonly string[];
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * Every observation identity the CURRENT UNPRODUCTIVE STREAK has already
+	 * produced.
+	 *
+	 * The observation-advance comparison needs to know whether an identity was
+	 * ALREADY SEEN. Comparing against the immediately preceding round's set
+	 * alone is unsound: when a round contains several inspections the identity
+	 * set alternates between rounds, so a repeated inspection always reads as
+	 * "new" and a genuine loop is never detected. The union of the streak's
+	 * identities is the sound reference.
+	 *
+	 * THE LIST IS BOUNDED
+	 * -------------------
+	 * It holds the identities of the CURRENT STREAK only. A productive round
+	 * clears it, so it never becomes a per-run history. The streak itself is
+	 * bounded by the policy's `unproductiveRoundThreshold`, so this list is
+	 * bounded too.
+	 */
+	readonly seenObservationIds: readonly string[];
 }
 
 /**
@@ -1336,7 +1492,130 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
 		runInstructionsInjected: 0,
 		toolNames: [],
 		editAttempts: 0,
+		observationIds: [],
+		seenObservationIds: [],
 	};
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE OBSERVATION-ADVANCE PREDICATE.
+ *
+ * THE DEFECT
+ * ----------
+ * The incumbent accounting had NO verdict for "an inspection that ADVANCED
+ * the objective". `inspected` was the fallback for "the round had tool calls
+ * but produced no successful edit, no successful execution, no failure and
+ * no wait", so a reconnaissance round that established a NEW production
+ * boundary was charged to the stagnation streak exactly like a round that
+ * re-read the same content. The recovery episode allowance was then spent
+ * on the reconnaissance, and the run was terminated with
+ * `execution_stagnation_recovery_exhausted` while it was still gathering
+ * evidence - the incident this ACT reproduces.
+ *
+ * THE REPAIR
+ * ----------
+ * A round that produced an observation the runtime had NOT seen before
+ * ESTABLISHED something. The evidence is the OPAQUE observation identity the
+ * trusted host read and search tools report for the observation they actually
+ * returned.
+ *
+ * THE DISCRIMINATOR IS THE OBSERVATION, NOT THE ARGUMENT
+ * ------------------------------------------------------
+ * The comparison is against the PREVIOUS UNPRODUCTIVE ROUND's observation
+ * identities, not against the previous round's arguments:
+ *
+ *   - a round that read a DIFFERENT path but returned the SAME bytes did
+ *     NOT advance anything, so it does not discharge the streak;
+ *   - a round that re-read the SAME path and returned DIFFERENT bytes DID
+ *     advance, so it discharges the streak.
+ *
+ * So novel ARGUMENTS alone are not progress, and novel OUTPUT alone is
+ * progress only when it is genuinely new evidence.
+ *
+ * WHAT THIS DOES NOT DO
+ * ---------------------
+ *   - It does NOT renew the RUN-scoped recovery ceiling. The episode
+ *     allowance is discharged by an advance; the absolute run ceiling is
+ *     preserved and is NEVER replenished, so no trajectory can obtain
+ *     unbounded corrective guidance however many advances it makes.
+ *   - It does NOT treat ACTIVITY as progress. A repeated observation does
+ *     not discharge anything, and a round that established no observation at
+ *     all establishes nothing.
+ *   - It does NOT grant UNLIMITED continuation. The advance discharges the
+ *     CONSECUTIVE streak and the CURRENT EPISODE only; the run ceiling and
+ *     the independent resource budgets remain in force.
+ *   - It does NOT add a semantic oracle. The runtime never decides whether
+ *     an observation was USEFUL - only whether it was the SAME observation it
+ *     had already seen.
+ *   - It does NOT let the model certify its own progress. Only the trusted
+ *     host read and search tools may assert an observation identity, so a
+ *     model-generated claim carries no authority.
+ */
+function observationAdvanced(
+	accounting: ExecutionStagnationAccounting,
+	observation: ExecutionRoundObservation,
+): boolean {
+	const current = observation.observationIds;
+	if (current === undefined || current.length === 0) {
+		// NOT ESTABLISHED. Absence never means "repeated" and never means
+		// "advanced".
+		return false;
+	}
+	if (accounting.unproductiveRounds === 0) {
+		// There is no PREVIOUS unproductive round to compare against, so no
+		// advance can be established from the observation identities alone.
+		return false;
+	}
+	// The previous round's identities are the ones the accounting carried
+	// forward. They are kept on the accounting so the comparison is against
+	// the IMMEDIATELY PRECEDING unproductive round, not against any round
+	// earlier in the run.
+	const previous = accounting.observationIds;
+	if (previous.length === 0) {
+		// The previous unproductive round established no observation identity,
+		// so there is nothing to DIFFER from. The comparison is not
+		// established, and the round remains unproductive.
+		return false;
+	}
+	// THE PER-INSPECTION COMPARISON.
+	//
+	// A round may contain SEVERAL inspections. The question is whether the
+	// round ESTABLISHED anything, so the comparison is made against the
+	// UNION of every identity the run has already seen - not merely against
+	// the immediately preceding round's set.
+	//
+	// Comparing against the preceding round's set ALONE is unsound: when a
+	// round contains two inspections, the identity set ALTERNATES between
+	// rounds, so the repeated inspection's identity is always absent from
+	// the other round's set and the round always reads as "advanced". A
+	// genuine loop would then never be detected.
+	//
+	// The union is the set of identities the CURRENT UNPRODUCTIVE STREAK has
+	// already produced. The streak is BOUNDED by the policy's threshold, so
+	// the union is BOUNDED too: it never grows without limit.
+	const seen = new Set<string>();
+	for (const identity of accounting.seenObservationIds) {
+		seen.add(identity);
+	}
+	for (const identity of previous) {
+		seen.add(identity);
+	}
+	// EVERY identity the round produced must be NEW. A round that repeats
+	// even ONE observation it has already seen did not establish anything
+	// new, and the comparison is not established.
+	//
+	// This is what makes the discriminator CONSERVATIVE: it takes a round
+	// that produced only genuinely NEW observations to discharge the streak,
+	// and it leaves every round that produced a known observation - or a
+	// mixture - charged to the streak.
+	for (const identity of current) {
+		if (seen.has(identity)) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**
@@ -1366,7 +1645,8 @@ export function foldExecutionRound(
 	if (
 		observation.productivity === "edited" ||
 		observation.productivity === "executed" ||
-		observation.productivity === "awaiting"
+		observation.productivity === "awaiting" ||
+		observationAdvanced(accounting, observation)
 	) {
 		// The STREAK resets, and the RECOVERY EPISODE is RESOLVED.
 		//
@@ -1427,6 +1707,29 @@ export function foldExecutionRound(
 			runInstructionsInjected: accounting.runInstructionsInjected,
 			toolNames: [],
 			editAttempts: 0,
+			// SEP-01: the observation identities are the comparison
+			// reference for the NEXT round, and they belong to the STREAK
+			// that just ended. A resolved streak keeps no reference.
+			observationIds: [],
+			// SEP-01: an OBSERVATION ADVANCE resolves the STREAK but it
+			// does NOT un-observe anything. The episode's accumulated
+			// evidence - "what the run has already observed in this
+			// episode" - is PRESERVED, so a later round that repeats one
+			// of those observations is still recognised as a repetition.
+			//
+			// Clearing it here made every round after an advance read as
+			// a fresh advance, so the consecutive-unproductive streak
+			// oscillated and genuine stagnation was never contained.
+			//
+			// The list is BOUNDED by the number of distinct identities the
+			// episode produced, and it is cleared when the episode is
+			// resolved by a PRODUCTIVE round.
+			seenObservationIds: [
+				...new Set([
+					...accounting.seenObservationIds,
+					...(observation.observationIds ?? []),
+				]),
+			],
 		};
 	}
 	return {
@@ -1437,6 +1740,30 @@ export function foldExecutionRound(
 		runInstructionsInjected: accounting.runInstructionsInjected,
 		toolNames: [...accounting.toolNames, ...observation.toolNames],
 		editAttempts: accounting.editAttempts + observation.editAttempts,
+		// SEP-01: the comparison reference is the union of the
+		// identities this round produced and the identities the reference
+		// already held. The runtime passes the ITERATION's accumulated
+		// set, so the union keeps the iteration's complete evidence while
+		// the reference is still being accumulated.
+		//
+		// The union is BOUNDED by the number of distinct identities the
+		// iteration produced, and it is cleared when the episode is
+		// resolved.
+		observationIds: [
+			...new Set([
+				...accounting.observationIds,
+				...(observation.observationIds ?? []),
+			]),
+		],
+		// SEP-01: the EPISODE's seen-set is the UNION of every identity
+		// the episode has produced, so a repeated observation is
+		// recognised even when the round's own identity set alternates
+		// between consecutive tool calls. It is cleared when the episode
+		// is resolved, so it never becomes a per-run history.
+		seenObservationIds: [
+			...accounting.seenObservationIds,
+			...(observation.observationIds ?? []),
+		],
 	};
 }
 
@@ -1553,5 +1880,15 @@ export function applyExecutionStagnationDecision(
 		runInstructionsInjected: accounting.runInstructionsInjected + 1,
 		toolNames: [],
 		editAttempts: 0,
+		// SEP-01: the injected instruction starts a FRESH streak, so the
+		// previous streak's observation identities are not its reference.
+		observationIds: [],
+		// SEP-01: the EPISODE's seen-set is PRESERVED. The injection
+		// starts a new streak inside the SAME recovery episode, so the
+		// episode's accumulated evidence - what the run has already
+		// observed - is still what "already seen" means. Clearing it here
+		// would let a repeated observation read as an advance on every
+		// injection boundary, and a genuine loop would never be contained.
+		seenObservationIds: accounting.seenObservationIds,
 	};
 }

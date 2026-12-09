@@ -114,6 +114,69 @@ export interface ToolOperationResult {
 	 * "not established" — never "unchanged".
 	 */
 	mutation?: ToolMutationFact;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * The VERIFIED observation-advance fact, when the operation was a
+	 * read-only inspection that measured the identity of the observation it
+	 * actually produced.
+	 *
+	 * It is ABSENT for every operation that did not measure an observation,
+	 * and for every measurement that was skipped. Its absence means "not
+	 * established" - never "unchanged".
+	 */
+	observation?: ToolObservationFact;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE VERIFIED OBSERVATION-ADVANCE FACT.
+ *
+ * An INSPECTION tool that actually performed a read or a search can report,
+ * from the observation it actually produced, an OPAQUE IDENTITY of what it
+ * returned.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The runtime's round classification has no verdict for "an inspection that
+ * ADVANCED the objective". `inspected` is the fallback for "the round had
+ * tool calls but produced no successful edit, no successful execution, no
+ * failure and no wait", so a reconnaissance round that established a NEW
+ * production boundary was charged to the stagnation streak exactly like a
+ * round that re-read the same content. The recovery episode allowance was
+ * then spent on the reconnaissance and the run was terminated with
+ * `execution_stagnation_recovery_exhausted` while it was still gathering
+ * evidence.
+ *
+ * WHAT THE FACT IS
+ * ----------------
+ * `observationId` is an OPAQUE DIGEST of the observation the tool actually
+ * produced. It is NEVER the observation itself: not the file content, not the
+ * search result text, not a path, not prose. Two rounds that returned the
+ * SAME observation carry the SAME digest; two rounds that returned DIFFERENT
+ * observations carry DIFFERENT digests.
+ *
+ * THE TRUST BOUNDARY
+ * ------------------
+ * The fact is CONTROL-PLANE EVIDENCE. Only the production read/search tools'
+ * own envelope may assert it, because only they own the observation they
+ * actually produced. An UNTRUSTED producer leaves the fact NOT ESTABLISHED,
+ * so the incumbent fallback applies unchanged.
+ *
+ * ABSENCE IS "NOT ESTABLISHED"
+ * ----------------------------
+ * The fact is ABSENT for every tool that did not measure an observation, and
+ * for every measurement that was skipped. Its absence means "not established"
+ * - never "unchanged" and never "unchanged, therefore unproductive".
+ */
+export interface ToolObservationFact {
+	/**
+	 * The OPAQUE identity of the observation the tool actually produced.
+	 *
+	 * It is a digest, never the observation content.
+	 */
+	readonly observationId: string;
 }
 
 export type FileReadResultContent = string | Array<TextContent | ImageContent>;
@@ -228,9 +291,7 @@ export type ApplyPatchExecutor = (
  * what the executor returns, and an executor that does not call it simply
  * reports no fact.
  */
-export type MutationFactReporter = (
-	mutation: ToolMutationFact,
-) => void;
+export type MutationFactReporter = (mutation: ToolMutationFact) => void;
 
 /**
  * Executor for invoking configured skills

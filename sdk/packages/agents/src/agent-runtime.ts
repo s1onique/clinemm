@@ -185,6 +185,9 @@ import {
 	// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01: the
 	// recovery-only generation override policy. DEFAULT_OFF.
 	type RecoveryOutputOverridePolicy,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
+	// the trusted observation-fact reader and the trusted producer paths.
+	readVerifiedObservationFact,
 	renderBoundedObjectiveInstruction,
 	requiresSignedReasoningCapability,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
@@ -200,6 +203,7 @@ import {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
+	TRUSTED_OBSERVATION_PRODUCERS,
 	toProviderVisibleMessages,
 	trimNonEmpty,
 	validateBoundedObjective,
@@ -1596,7 +1600,9 @@ export function stripControlPlaneMutationFact(
 		return output;
 	}
 	if (Array.isArray(output)) {
-		return output.map((entry) => stripControlPlaneMutationFact(entry, toolName));
+		return output.map((entry) =>
+			stripControlPlaneMutationFact(entry, toolName),
+		);
 	}
 	if (!output || typeof output !== "object") {
 		return output;
@@ -1868,6 +1874,55 @@ export class AgentRuntime {
 		failedExecutions: number;
 		awaitingBackgroundWork: boolean;
 		/**
+		 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+		 *
+		 * The OPAQUE identities of the observations the round's inspections
+		 * actually produced.
+		 *
+		 * SEP-01: the runtime's round classification had NO verdict for "an
+		 * inspection that ADVANCED the objective". `inspected` was the fallback
+		 * for "the round had tool calls but produced no successful edit, no
+		 * successful execution, no failure and no wait", so a reconnaissance
+		 * round that established a NEW production boundary was charged to the
+		 * stagnation streak exactly like a round that re-read the same content.
+		 * The recovery episode allowance was then spent on the reconnaissance
+		 * and the run was terminated with
+		 * `execution_stagnation_recovery_exhausted` while it was still
+		 * gathering evidence.
+		 *
+		 * These identities are the machine-observable evidence that separates
+		 * the two cases: a round whose observation identity DIFFERS from the
+		 * previous unproductive round's identity ESTABLISHED something; a round
+		 * whose identity REPEATS did not.
+		 *
+		 * They are OPAQUE DIGESTS. They never carry the observation content,
+		 * and only the trusted host read/search producers may assert them.
+		 */
+		observationIds: string[];
+		/**
+		 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+		 *
+		 * The observation identities the CURRENT ITERATION produced, across
+		 * ALL of its tool calls.
+		 *
+		 * The runtime folds an execution round at the TOOL-RESULT CONTINUATION
+		 * boundary, so a response that carries SEVERAL tool calls folds SEVERAL
+		 * rounds. The round facts are reset at the START of an iteration, so
+		 * this accumulator holds the iteration's COMPLETE evidence set and each
+		 * fold of that iteration sees it.
+		 *
+		 * WITHOUT the accumulator the comparison reference was replaced by each
+		 * tool call's own identity, so the second tool call of an iteration
+		 * always read as an "advance" and reset the streak. Genuine stagnation
+		 * was then contained only when the model happened to issue ONE tool call
+		 * per iteration - the behaviour depended on the model's BATCHING rather
+		 * than on the work.
+		 *
+		 * It is BOUNDED: it holds one iteration's identities and is cleared with
+		 * the round facts.
+		 */
+		iterationObservationIds: string[];
+		/**
 		 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 — AMENDMENT-01.
 		 *
 		 * The STRUCTURED EXECUTION RECEIPTS of this round. Each receipt
@@ -1883,6 +1938,8 @@ export class AgentRuntime {
 		executedCommands: 0,
 		failedExecutions: 0,
 		awaitingBackgroundWork: false,
+		observationIds: [],
+		iterationObservationIds: [],
 		receipts: [],
 	};
 	/**
@@ -1999,6 +2056,21 @@ export class AgentRuntime {
 	 * model has had its turn.
 	 */
 	private executionStagnationInstructionPending = false;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * Whether the CURRENT logical execution round has already been folded
+	 * into the stagnation accounting.
+	 *
+	 * The runtime consults the stagnation authority at the tool-result
+	 * continuation boundary AND at the terminal path of a response. Both
+	 * belong to the same logical round, so the round was folded twice and
+	 * the duplicate fold carried no evidence.
+	 *
+	 * The flag is cleared with the round facts, so it is scoped to ONE
+	 * logical round and never spans a round boundary.
+	 */
+	private executionStagnationRoundFolded = false;
 	/**
 	 * ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 CORRECTION-01.
 	 *
@@ -3331,6 +3403,7 @@ export class AgentRuntime {
 			);
 			if (hostVerdict !== undefined) {
 				this.applyHostProductivityVerdict(hostVerdict, result);
+				this.recordVerifiedObservationIdentity(toolName, result);
 				this.recordBoundedObjectiveReceipt(
 					toolName,
 					input,
@@ -3344,6 +3417,7 @@ export class AgentRuntime {
 				input,
 				result,
 			);
+			this.recordVerifiedObservationIdentity(toolName, result);
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 — AMENDMENT-01:
 			// the STRUCTURED RECEIPT is recorded for EVERY tool call, so the
 			// R2 verification gate can correlate the required executable
@@ -3403,6 +3477,49 @@ export class AgentRuntime {
 		} catch {
 			// Observation isolation: instrumentation NEVER affects a tool call.
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+	 *
+	 * Record the OPAQUE identity of the observation ONE tool call produced.
+	 *
+	 * THE TRUST BOUNDARY
+	 * ------------------
+	 * The identity is CONTROL-PLANE EVIDENCE. Only the production read and
+	 * search tools may assert it, because only they own the observation they
+	 * actually returned. An UNTRUSTED producer leaves the fact NOT
+	 * ESTABLISHED, so the incumbent classification applies unchanged and the
+	 * model cannot manufacture its own progress signal.
+	 *
+	 * THE FACT IS AN IDENTITY, NOT A CONTENT
+	 * -------------------------------------
+	 * The value is an OPAQUE DIGEST. The observation itself never crosses
+	 * this boundary.
+	 *
+	 * ABSENCE IS "NOT ESTABLISHED"
+	 * ----------------------------
+	 * A missing or malformed fact records NOTHING. It never means "the
+	 * observation repeated" and never means "the observation advanced".
+	 */
+	private recordVerifiedObservationIdentity(
+		toolName: string,
+		result: { output: unknown; isError?: boolean } | undefined,
+	): void {
+		if (!TRUSTED_OBSERVATION_PRODUCERS.includes(toolName)) {
+			return;
+		}
+		const observation = readVerifiedObservationFact(result?.output);
+		if (observation === undefined) {
+			return;
+		}
+		this.executionRoundFacts.observationIds.push(observation.observationId);
+		// SEP-01: the ITERATION's accumulated evidence set. Every fold of
+		// this iteration sees it, so a multi-tool response cannot make the
+		// second tool call read as an "advance" against the first.
+		this.executionRoundFacts.iterationObservationIds.push(
+			observation.observationId,
+		);
 	}
 
 	/**
@@ -3753,6 +3870,15 @@ export class AgentRuntime {
 			toolNames: [...this.executionRoundFacts.toolNames],
 			editAttempts: this.executionRoundFacts.editAttempts,
 			successfulEdits: this.executionRoundFacts.successfulEdits,
+			// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01
+			// (SEP-01): the OPAQUE observation identities the round's
+			// inspections actually produced. They are the machine-observable
+			// evidence that separates a bounded, advancing reconnaissance
+			// from a repeated one.
+			// SEP-01: the ITERATION's accumulated identities, so every
+			// fold of this iteration compares against the iteration's
+			// complete evidence set.
+			observationIds: [...this.executionRoundFacts.iterationObservationIds],
 		};
 	}
 
@@ -3778,6 +3904,31 @@ export class AgentRuntime {
 	 * information.
 	 */
 	private async evaluateExecutionStagnation(): Promise<void> {
+		// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+		//
+		// THE LOGICAL ROUND IS FOLDED ONCE.
+		//
+		// This method is consulted at BOTH the tool-result continuation
+		// boundary and the terminal path of a response. Both belong to the
+		// SAME logical execution round, so the round was folded TWICE: the
+		// continuation fold carried the round's evidence, and the terminal
+		// fold carried NOTHING (the round facts had already been reset) and
+		// therefore read as a SEPARATE unproductive round.
+		//
+		// The consequence was a STREAK THAT OSCILLATED: the continuation
+		// fold of a round that established a new observation reset the
+		// streak, and the duplicate terminal fold re-incremented it, so the
+		// consecutive-unproductive threshold was never reached and genuine
+		// stagnation was never contained.
+		//
+		// The repair folds the logical round ONCE, at the boundary where the
+		// round's evidence is complete. The incumbent threshold, the episode
+		// allowance, the run ceiling and the episode lifecycle keep their
+		// incumbent semantics; only the DUPLICATE fold is suppressed.
+		if (this.executionStagnationRoundFolded) {
+			return;
+		}
+		this.executionStagnationRoundFolded = true;
 		// ACT-CLINEMM-OUTPUT-LIMIT-RECOVERY-01 (W2).
 		//
 		// THE CONSECUTIVE RECOVERY COUNTER'S RESET IS POLICY-INDEPENDENT.
@@ -5209,6 +5360,8 @@ export class AgentRuntime {
 	 * Clear the facts observed for the current execution round.
 	 */
 	private resetExecutionRoundFacts(): void {
+		// SEP-01: a fresh logical round has not been folded yet.
+		this.executionStagnationRoundFolded = false;
 		this.executionRoundFacts = {
 			toolNames: [],
 			editAttempts: 0,
@@ -5216,6 +5369,8 @@ export class AgentRuntime {
 			executedCommands: 0,
 			failedExecutions: 0,
 			awaitingBackgroundWork: false,
+			observationIds: [],
+			iterationObservationIds: [],
 			receipts: [],
 		};
 	}
@@ -9259,8 +9414,7 @@ export class AgentRuntime {
 			// unrelated reason". The field is therefore renamed to the
 			// CURRENT-STATE predicate it actually evaluates, and the
 			// historical reset event is recorded as a DEC-01 input below.
-			stagnationStreakEmptyAtDecision:
-				accounting.unproductiveRounds === 0,
+			stagnationStreakEmptyAtDecision: accounting.unproductiveRounds === 0,
 			stagnationEpisodeAllowanceUndischargedAtDecision:
 				accounting.instructionsInjected === 0,
 			// THE RECOVERY OUTCOME AND EXHAUSTION REASON.
@@ -9276,17 +9430,15 @@ export class AgentRuntime {
 			// fact is true when the EPISODE allowance or the absolute ceiling
 			// is spent. It is a CURRENT exhaustion fact, not a record of
 			// which budget bound FIRST.
-			stagnationRecoveryExhausted:
-				!isCorrectiveInstructionAvailable(
-					accounting.instructionsInjected,
-					accounting.runInstructionsInjected,
-					Math.max(0, policy.maxRecoveryInstructions),
-					Math.max(
-						0,
-						policy.maxTotalRecoveryInstructions ??
-							policy.maxRecoveryInstructions,
-					),
+			stagnationRecoveryExhausted: !isCorrectiveInstructionAvailable(
+				accounting.instructionsInjected,
+				accounting.runInstructionsInjected,
+				Math.max(0, policy.maxRecoveryInstructions),
+				Math.max(
+					0,
+					policy.maxTotalRecoveryInstructions ?? policy.maxRecoveryInstructions,
 				),
+			),
 			// WHICH BUDGET IS CURRENTLY SPENT.
 			//
 			// `stagnationExhaustedBy` names the limit that is spent AT THE
@@ -9307,7 +9459,7 @@ export class AgentRuntime {
 			// input below.
 			stagnationCurrentlyExhaustedBy:
 				accounting.instructionsInjected >=
-					Math.max(0, policy.maxRecoveryInstructions)
+				Math.max(0, policy.maxRecoveryInstructions)
 					? "episode_allowance"
 					: accounting.runInstructionsInjected >=
 							Math.max(

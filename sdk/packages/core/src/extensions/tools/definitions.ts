@@ -20,10 +20,11 @@ import {
 	validateWithZod,
 	zodToJsonSchema,
 } from "@cline/shared";
-import { captureRunCommandsTimeout } from "../../services/telemetry/core-events";
 import { TOOLCHAIN_CACHE_REUSE_GUIDANCE } from "../../runtime/sandbox/toolchain-cache-roots";
+import { captureRunCommandsTimeout } from "../../services/telemetry/core-events";
 import { CommandExitError, CommandTerminationError } from "./executors/bash";
 import { isCommandProcessObservationChannelPresent } from "./executors/command-process-observation";
+import { withObservationReporter } from "./executors/observation-fact";
 import {
 	MAX_COMMAND_OUTPUT_CHARS,
 	MAX_READ_LINES,
@@ -78,6 +79,7 @@ import type {
 	ShellExecutor,
 	SkillsExecutorWithMetadata,
 	ToolMutationFact,
+	ToolObservationFact,
 	ToolOperationResult,
 	VerifySubmitExecutor,
 	WebFetchExecutor,
@@ -634,6 +636,11 @@ export function createReadFilesTool(
 
 			return Promise.all(
 				requests.map(async (request): Promise<ToolOperationResult> => {
+					// SEP-01: the VERIFIED observation fact the executor
+					// established, if any. It is published on the SEPARATE
+					// additive field, so the envelope's incumbent model-facing
+					// shape is unchanged.
+					let observation: ToolObservationFact | undefined;
 					const rangeError = getReadFileRangeError(request);
 					if (rangeError) {
 						return {
@@ -645,8 +652,21 @@ export function createReadFilesTool(
 					}
 
 					try {
+						// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01
+						// (SEP-01): the VERIFIED observation fact. The read
+						// tool owns the observation it actually produced, so it
+						// reports that observation's OPAQUE identity. It is never
+						// the content itself.
+						//
+						// The fact travels on the ADDITIVE tool-context channel, so
+						// the envelope's model-facing shape is unchanged.
 						const content = await withTimeout(
-							executor(request, context),
+							executor(
+								request,
+								withObservationReporter(context, (fact) => {
+									observation = fact;
+								}),
+							),
 							timeoutMs,
 							`File read timed out after ${timeoutMs}ms`,
 						);
@@ -654,6 +674,9 @@ export function createReadFilesTool(
 							query: formatReadFileQuery(request),
 							result: content,
 							success: true,
+							// SEP-01: the fact is PRESENT only when the executor
+							// established it. Its absence means "not established".
+							...(observation === undefined ? {} : { observation }),
 						};
 					} catch (error) {
 						const msg = formatError(error);
@@ -706,9 +729,21 @@ export function createSearchTool(
 
 			return Promise.all(
 				queries.map(async (query): Promise<ToolOperationResult> => {
+					// SEP-01: the VERIFIED observation fact the executor
+					// established, if any.
+					let observation: ToolObservationFact | undefined;
 					try {
+						// SEP-01: the VERIFIED observation fact, on the ADDITIVE
+						// tool-context channel. The envelope's model-facing shape
+						// is unchanged.
 						const results = await withTimeout(
-							executor(query, cwd, context),
+							executor(
+								query,
+								cwd,
+								withObservationReporter(context, (fact) => {
+									observation = fact;
+								}),
+							),
 							timeoutMs,
 							`Search timed out after ${timeoutMs}ms`,
 						);
@@ -716,6 +751,9 @@ export function createSearchTool(
 							query,
 							result: results,
 							success: true,
+							// SEP-01: the fact is PRESENT only when the executor
+							// established it. Its absence means "not established".
+							...(observation === undefined ? {} : { observation }),
 						};
 					} catch (error) {
 						const msg = formatError(error);
@@ -1504,7 +1542,7 @@ export function createDefaultTools(
 	// completion gates, and `ask_question` still requires BOTH
 	// `enableAskQuestion` and a real ask executor.
 	if (enableAskQuestion && executors.askQuestion) {
-		tools.push(createAskQuestionTool(executors.askQuestion))
+		tools.push(createAskQuestionTool(executors.askQuestion));
 	}
 
 	// Add submit_and_exit tool if enabled and executor provided

@@ -18,6 +18,11 @@ import {
 import type { ReadFileRequest } from "../schemas";
 import type { FileReadExecutor } from "../types";
 import {
+	digestObservation,
+	readObservationFactReporter,
+	reportObservation,
+} from "./observation-fact";
+import {
 	MAX_LINE_CHARS,
 	MAX_READ_LINES,
 	MAX_READ_OUTPUT_CHARS,
@@ -274,12 +279,24 @@ export function createFileReadExecutor(
 			);
 		}
 
-		return readTextWindow(
+		const content = await readTextWindow(
 			createReadStream(resolvedPath, { encoding }),
 			includeLineNumbers,
 			start_line,
 			end_line,
 			context.signal,
 		);
+		// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
+		// the VERIFIED observation fact. The executor owns the observation it
+		// actually produced, so it reports that observation's OPAQUE identity.
+		// It is never the content itself.
+		//
+		// The fact travels on the ADDITIVE channel, so the tool envelope's
+		// model-facing shape is unchanged. Its absence means "not
+		// established" - never "unchanged".
+		reportObservation(readObservationFactReporter(context.metadata), {
+			observationId: digestObservation(content),
+		});
+		return content;
 	};
 }

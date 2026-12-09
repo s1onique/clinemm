@@ -65,13 +65,13 @@ export type {
 	ExecutionStagnationAccounting,
 	ExecutionStagnationDecision,
 	ExecutionStagnationPolicy,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the pure production terminal decision.
+	ExecutionStagnationTerminalDecision,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
 	// (TCL-01-C01): the observable facts handed to the optional terminal
 	// authority at the tool-result continuation boundary.
 	ExecutionStagnationTerminalObservation,
-	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
-	// (TCL-PC-01, W1): the pure production terminal decision.
-	ExecutionStagnationTerminalDecision,
 	ParsedExecutionStagnationNotice,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the exact runtime
@@ -101,15 +101,21 @@ export {
 	// this ONE function, so the three authorities cannot disagree about
 	// whether a corrective instruction can actually be injected.
 	isCorrectiveInstructionAvailable,
+	isExecutionStagnationNoticeMessage,
+	parseExecutionStagnationNoticeMessage,
+	type RecoveryOutputOverridePolicy,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
+	// the trusted observation-fact reader and the trusted producer paths.
+	// The observation identity is the machine-observable evidence that
+	// separates a bounded, advancing reconnaissance from a repeated one.
+	readVerifiedObservationFact,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
 	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling of a
 	// policy. The admission decision, the R1 reachability consultation and
 	// the terminal decision all resolve the whole-run envelope through it,
 	// so the three authorities cannot disagree about the ceiling.
 	resolveAbsoluteRecoveryCeiling,
-	isExecutionStagnationNoticeMessage,
-	parseExecutionStagnationNoticeMessage,
-	type RecoveryOutputOverridePolicy,
+	TRUSTED_OBSERVATION_PRODUCERS,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the FROZEN FAILURE
 // WITNESS for the stall session. It records only aggregate, non-content

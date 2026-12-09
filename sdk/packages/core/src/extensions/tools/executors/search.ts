@@ -10,6 +10,11 @@ import * as path from "node:path";
 import type { AgentToolContext } from "@cline/shared";
 import { getFileIndex } from "../../../services/workspace";
 import type { SearchExecutor } from "../types";
+import {
+	digestObservation,
+	readObservationFactReporter,
+	reportObservation,
+} from "./observation-fact";
 import { MAX_LINE_CHARS, MAX_SEARCH_OUTPUT_CHARS } from "./output-limits";
 
 /**
@@ -495,7 +500,19 @@ export function createSearchExecutor(
 			);
 		}
 
-		return capSearchOutput(resultLines.join("\n"));
+		const capped = capSearchOutput(resultLines.join("\n"));
+		// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
+		// the VERIFIED observation fact. The executor owns the observation it
+		// actually produced, so it reports that observation's OPAQUE identity.
+		// It is never the result text.
+		//
+		// The fact travels on the ADDITIVE channel, so the tool envelope's
+		// model-facing shape is unchanged. Its absence means "not
+		// established" - never "unchanged".
+		reportObservation(readObservationFactReporter(context.metadata), {
+			observationId: digestObservation(capped),
+		});
+		return capped;
 	};
 }
 

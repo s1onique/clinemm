@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 /**
  * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1)
  *
@@ -1155,7 +1156,10 @@ const AUTHORITATIVE_LEDGER_EFFECT_KINDS: ReadonlySet<string> = new Set([
  *     alone never decides the verdict.
  *   - It never reads prose, item identities, titles or operation names.
  */
-const SETTLEMENT_COUNTER_FIELDS: readonly string[] = ["verifiedCount", "attestedCount"];
+const SETTLEMENT_COUNTER_FIELDS: readonly string[] = [
+	"verifiedCount",
+	"attestedCount",
+];
 
 /**
  * The settlement counters carried by a ledger projection.
@@ -1170,19 +1174,23 @@ const SETTLEMENT_COUNTER_FIELDS: readonly string[] = ["verifiedCount", "attested
  * be claimed from it.
  */
 function readSettlementCounters(projection: unknown): number[] | undefined {
-	if (!projection || typeof projection !== "object" || Array.isArray(projection)) {
-		return undefined
+	if (
+		!projection ||
+		typeof projection !== "object" ||
+		Array.isArray(projection)
+	) {
+		return undefined;
 	}
-	const record = projection as Record<string, unknown>
-	const counters: number[] = []
+	const record = projection as Record<string, unknown>;
+	const counters: number[] = [];
 	for (const field of SETTLEMENT_COUNTER_FIELDS) {
-		const value = record[field]
+		const value = record[field];
 		if (typeof value !== "number" || !Number.isFinite(value)) {
-			return undefined
+			return undefined;
 		}
-		counters.push(value)
+		counters.push(value);
 	}
-	return counters
+	return counters;
 }
 
 /**
@@ -1203,13 +1211,15 @@ function readSettlementCounters(projection: unknown): number[] | undefined {
  * settlement advancement: the classifier never claims a progress it cannot
  * read.
  */
-function ledgerCallSettledAnObligation(result: Record<string, unknown>): boolean {
-	const after = readSettlementCounters(result.projection)
-	const before = readSettlementCounters(result.settlementBefore)
+function ledgerCallSettledAnObligation(
+	result: Record<string, unknown>,
+): boolean {
+	const after = readSettlementCounters(result.projection);
+	const before = readSettlementCounters(result.settlementBefore);
 	if (after === undefined || before === undefined) {
-		return false
+		return false;
 	}
-	return after.some((counter, index) => counter > (before[index] ?? 0))
+	return after.some((counter, index) => counter > (before[index] ?? 0));
 }
 
 /**
@@ -1367,6 +1377,33 @@ export function createHostExecutionProgressClassifier(): NonNullable<
 			if (mutation !== undefined) {
 				return mutation.workspaceChanged ? "edited" : "inspected";
 			}
+		}
+		// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+		//
+		// THE VERIFIED OBSERVATION FACT.
+		//
+		// A read-only inspection that actually performed its work reports the
+		// OPAQUE identity of the observation it produced. The host owns the
+		// read and search tools, so the host is the layer that legitimately
+		// knows whether the observation it returned is the SAME observation
+		// the runtime saw last time.
+		//
+		// The fact carries the IDENTITY only - never the content - and it is
+		// CONTROL-PLANE EVIDENCE: only the production read/search tools' own
+		// envelope may assert it. An UNTRUSTED producer leaves the fact NOT
+		// ESTABLISHED, so the incumbent fallback applies unchanged.
+		//
+		// The host CANNOT decide, on its own, whether the observation
+		// ADVANCED anything - that is a comparison against the PREVIOUS
+		// round, and the runtime owns the streak. So the host does NOT
+		// return a verdict here. It returns `undefined` and lets the
+		// runtime's own observation-advance comparison consume the fact
+		// through the incumbent evidence path.
+		if (TRUSTED_OBSERVATION_PRODUCERS.includes(toolName)) {
+			// The fact is read BY DATA SHAPE. A malformed fact is
+			// `undefined`, so a broken envelope degrades to the incumbent
+			// behaviour instead of inventing a verdict.
+			readVerifiedObservationFact(result?.output);
 		}
 		if (toolName !== "run_commands") {
 			return undefined;
@@ -1734,10 +1771,123 @@ function readObservationPolarity(output: unknown): ObservationPolarity {
  */
 const TRUSTED_MUTATION_PRODUCERS: readonly string[] = ["editor", "apply_patch"];
 
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE TRUSTED OBSERVATION PRODUCER PATHS.
+ *
+ * The observation fact is CONTROL-PLANE EVIDENCE. It is authoritative only
+ * when it was produced by the production read/search tools' own envelope,
+ * which owns the observation it actually returned.
+ *
+ * The boundary is the TOOL IDENTITY: only the production observation tools
+ * may assert a fact, and an unsupported tool identity never carries
+ * authority. An UNTRUSTED producer leaves the fact NOT ESTABLISHED, so the
+ * incumbent fallback applies unchanged and the model cannot manufacture its
+ * own progress signal.
+ */
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE WITNESS-SIDE OBSERVATION DIGEST.
+ *
+ * The production read and search tools report the identity of the
+ * observation they actually returned. A witness that drives the REAL runtime
+ * through SYNTHETIC tool handlers has to report the SAME shape, or it does
+ * not exercise the repaired path at all.
+ *
+ * This is the same digest the production tools compute: a SHA-256 hex digest
+ * of the observation, never the observation itself.
+ */
+export function digestObservationForWitness(observation: unknown): string {
+	const payload =
+		typeof observation === "string"
+			? observation
+			: (JSON.stringify(observation) ?? "");
+	return createHash("sha256").update(payload, "utf8").digest("hex");
+}
+
+const TRUSTED_OBSERVATION_PRODUCERS: readonly string[] = [
+	"read_files",
+	"search_codebase",
+];
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
+ *
+ * THE VERIFIED OBSERVATION FACT, read from a tool observation.
+ *
+ * The fact is carried by the production read/search tools' result envelope
+ * as `observation`: `{ observationId }`.
+ *
+ * The reading is a DATA-SHAPE read, exactly as the verified mutation fact is
+ * read:
+ *
+ *   - a JSON string observation is parsed structurally;
+ *   - a single-object observation is read directly;
+ *   - an ARRAY observation (the production envelope wraps the operation
+ *     results in an array) is searched for the first entry that carries the
+ *     fact.
+ *
+ * `undefined` means the fact is NOT PRESENT - "not established", never
+ * "unchanged". A malformed fact is also `undefined`, so a broken envelope
+ * degrades to the incumbent behaviour instead of inventing a verdict.
+ *
+ * The returned identity is an OPAQUE digest. The observation CONTENT never
+ * crosses this boundary.
+ */
+function readVerifiedObservationFact(
+	output: unknown,
+): { readonly observationId: string } | undefined {
+	const read = (
+		value: unknown,
+	): { readonly observationId: string } | undefined => {
+		if (typeof value === "string") {
+			try {
+				return read(JSON.parse(value));
+			} catch {
+				return undefined;
+			}
+		}
+		if (!value || typeof value !== "object") {
+			return undefined;
+		}
+		if (Array.isArray(value)) {
+			for (const entry of value) {
+				const candidate = read(entry);
+				if (candidate) {
+					return candidate;
+				}
+			}
+			return undefined;
+		}
+		const record = value as Record<string, unknown>;
+		const observation = record.observation;
+		if (
+			!observation ||
+			typeof observation !== "object" ||
+			Array.isArray(observation)
+		) {
+			return undefined;
+		}
+		const fact = observation as Record<string, unknown>;
+		if (
+			typeof fact.observationId !== "string" ||
+			fact.observationId.length === 0
+		) {
+			return undefined;
+		}
+		return { observationId: fact.observationId };
+	};
+	return read(output);
+}
+
 function readVerifiedMutationFact(
 	output: unknown,
 ): { readonly workspaceChanged: boolean } | undefined {
-	const read = (value: unknown): { readonly workspaceChanged: boolean } | undefined => {
+	const read = (
+		value: unknown,
+	): { readonly workspaceChanged: boolean } | undefined => {
 		if (typeof value === "string") {
 			try {
 				return read(JSON.parse(value));
