@@ -422,7 +422,7 @@ export async function activate(context: vscode.ExtensionContext) {
 	// a bounded env adapter (Option B — upstream provider capture
 	// exposes ONLY env-backed configuration; ACT §32 forbids
 	// modifying upstream). In dogfood, the helper writes
-	//   CLINE_CAPTURE_PROVIDER_REQUEST=full
+	//   CLINE_CAPTURE_PROVIDER_REQUEST=summary
 	//   CLINE_CAPTURE_WIRE=false
 	//   CLINE_CAPTURE_CLEANUP=on
 	//   CLINE_DATA_DIR=<context.globalStorageUri.fsPath>

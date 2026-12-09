@@ -345,8 +345,20 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			}
 		}
 
-		// The unqualified default-on set is unchanged: the two HEP shadows.
-		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+		// The unqualified default-on set now covers the two HEP shadows AND
+		// the provider-request capture.
+		//
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) adds
+		// the provider-request capture: it OBSERVES production traffic, it
+		// carries NO execution authority, and its dogfood default is
+		// "summary" — the mode that retains NO raw provider payload. It
+		// therefore satisfies the unqualified guarantee exactly as the two
+		// HEP shadows do.
+		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual([
+			"hep-compaction-shadow",
+			"hep-twl-allocation-shadow",
+			"provider-request-capture",
+		])
 		for (const id of listUnqualifiedDogfoodDefaultOnFeatureIds()) {
 			const definition = getDogfoodFeatureDefinition(id)
 			expect(definition?.behaviour).toBe("OBSERVES")
@@ -482,6 +494,14 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 		// incumbent default was already ON, so the profile changes
 		// nothing for it in either profile — its stable default records
 		// the incumbent truth.
+		//
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) adds the
+		// provider-request capture to this set: the STABLE profile captures
+		// nothing (mode "off", the incumbent truth) and the DOGFOOD profile
+		// captures in "summary" mode. The `autonomous-execution-resource-
+		// grant` entry is also in the set — it was registered by AER-02 with
+		// a stable default of OFF and a dogfood default of ON, so the profile
+		// changes it too.
 		const stable = resolveDogfoodFeatureStates(STABLE_ENV)
 		const dogfood = resolveDogfoodFeatureStates(DOGFOOD_ENV)
 		const changed: string[] = []
@@ -498,6 +518,8 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			"twl-work-plane-admission",
 			"twl-control-plane-bound",
 			"twl-progress-sensitive-renewal",
+			"autonomous-execution-resource-grant",
+			"provider-request-capture",
 		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit

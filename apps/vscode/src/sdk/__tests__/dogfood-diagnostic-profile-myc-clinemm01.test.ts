@@ -33,7 +33,7 @@
  *   M8 (MDP-08) public default leaves singleton untouched on record attempt
  *
  *   R1 (MDP-09) public + capture env absent  -> provider capture off
- *   R2 (MDP-10) dogfood + capture env absent -> provider capture full
+ *   R2 (MDP-10) dogfood + capture env absent -> provider capture summary
  *   R3 (MDP-11) dogfood + explicit off       -> off
  *   R4 (MDP-12) public + explicit full       -> full
  *   R5 (MDP-13) explicit summary             -> summary
@@ -61,9 +61,14 @@ import {
 	DOGFOOD_PROVIDER_CAPTURE_CLEANUP_DEFAULT,
 	DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT,
 	DOGFOOD_PROVIDER_WIRE_CAPTURE_DEFAULT,
+	PROVIDER_REQUEST_CAPTURE_FEATURE_ID,
 	resolveEffectiveMycPrimeLiveDiag,
 	resolveEffectiveProviderRequestCapture,
+	resolveProviderRequestCaptureProfileMode,
 } from "../dogfood-diagnostic-profile"
+import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "../dogfood-feature-activation"
+import { getDogfoodFeatureDefinition, resolveDogfoodFeatureStates } from "../dogfood-feature-profile"
+import { collectEvidenceInventory, DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID } from "../incident-evidence-inventory"
 import {
 	getMycPrimeLiveDiag,
 	isMycPrimeLiveDiagEnabled,
@@ -236,10 +241,14 @@ describe("MDP-09..MDP-13: resolveEffectiveProviderRequestCapture precedence", ()
 		expect(r.source.captureMode).toBe("profile")
 	})
 
-	it("MDP-10: dogfood + capture env absent -> capture full", () => {
+	it("MDP-10: dogfood + capture env absent -> capture summary", () => {
 		const r = resolveEffectiveProviderRequestCapture({}, true, tmpRoot)
 		expect(r.captureMode).toBe(DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT)
-		expect(r.captureMode).toBe("full")
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+		// dogfood profile default is "summary" — NEVER "full". "full"
+		// retains the RAW provider payload and is an EXPLICIT OPERATOR
+		// SELECTION only.
+		expect(r.captureMode).toBe("summary")
 		expect(r.source.captureMode).toBe("profile")
 	})
 
@@ -266,7 +275,11 @@ describe("MDP-09..MDP-13: resolveEffectiveProviderRequestCapture precedence", ()
 
 	it("MDP-NEG-1: garbage capture env -> profile default", () => {
 		const r = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "banana" }, true, tmpRoot)
-		expect(r.captureMode).toBe("full")
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+		// incumbent validation behaviour is CONSERVED — a malformed
+		// override falls through to the PROFILE DEFAULT, which is now
+		// "summary".
+		expect(r.captureMode).toBe("summary")
 		expect(r.source.captureMode).toBe("profile")
 	})
 })
@@ -371,7 +384,7 @@ describe("MDP-17..MDP-18: cleanup", () => {
 describe("applyProviderRequestCaptureDiagnosticProfile activation", () => {
 	it("writes the EFFECTIVE values to process.env ONCE (dogfood default)", () => {
 		const result = applyProviderRequestCaptureDiagnosticProfile(true, {}, tmpRoot)
-		expect(result.captureMode).toBe("full")
+		expect(result.captureMode).toBe("summary")
 		expect(result.wireCapture).toBe(false)
 		expect(result.cleanup).toBe("on")
 		expect(result.dataDir).toBe(tmpRoot)
@@ -381,7 +394,7 @@ describe("applyProviderRequestCaptureDiagnosticProfile activation", () => {
 		// CLINE_CAPTURE_CLEANUP stay unset because their upstream
 		// defaults already match the resolved dogfood values (false
 		// and "on" respectively).
-		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("full")
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("summary")
 		expect(process.env.CLINE_CAPTURE_WIRE).toBeUndefined()
 		expect(process.env.CLINE_CAPTURE_CLEANUP).toBeUndefined()
 		expect(process.env.CLINE_DATA_DIR).toBe(tmpRoot)
@@ -427,7 +440,7 @@ describe("applyProviderRequestCaptureDiagnosticProfile activation", () => {
 		expect(r1.flipped).toBe(true)
 		const r2 = applyProviderRequestCaptureDiagnosticProfile(true, {}, tmpRoot)
 		expect(r2.flipped).toBe(false)
-		expect(r2.captureMode).toBe("full")
+		expect(r2.captureMode).toBe("summary")
 	})
 })
 
@@ -442,8 +455,8 @@ describe("AC1: activation order — myc seam armed BEFORE provider capture effec
 		expect(isMycPrimeLiveDiagEnabled()).toBe(true)
 
 		const cap = applyProviderRequestCaptureDiagnosticProfile(true, {}, tmpRoot)
-		expect(cap.captureMode).toBe("full")
-		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("full")
+		expect(cap.captureMode).toBe("summary")
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("summary")
 
 		startMycPrimeLiveDiag("hs-order")
 		expect(getMycPrimeLiveDiag("hs-order")).toBeDefined()
@@ -473,11 +486,11 @@ describe("AC2: public conservation — zero diagnostic state when public + no en
 // ============================================================================
 
 describe("AC3: dogfood integration — full set of effective values", () => {
-	it("dogfood + env absent -> myc ON, capture full, wire false, cleanup on, dataDir set", () => {
+	it("dogfood + env absent -> myc ON, capture summary, wire false, cleanup on, dataDir set", () => {
 		const myc = applyMycPrimeLiveDiagDiagnosticProfile(true, {})
 		const cap = applyProviderRequestCaptureDiagnosticProfile(true, {}, tmpRoot)
 		expect(myc.enabled).toBe(true)
-		expect(cap.captureMode).toBe("full")
+		expect(cap.captureMode).toBe("summary")
 		expect(cap.wireCapture).toBe(false)
 		expect(cap.cleanup).toBe("on")
 		expect(cap.dataDir).toBe(tmpRoot)
@@ -485,8 +498,184 @@ describe("AC3: dogfood integration — full set of effective values", () => {
 })
 
 // ============================================================================
-// Imports sanity
+// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01)
+// The EFFECTIVE PRECEDENCE MATRIX, driven through the REAL production
+// resolution and activation paths.
+//
+// EVIDENCE CLASSIFICATION: SYNTHETIC_REAL. The witnesses drive the REAL
+// `resolveEffectiveProviderRequestCapture` (the authoritative configuration
+// boundary) and the REAL `applyProviderRequestCaptureDiagnosticProfile`
+// (the production activation seam that publishes the resolved value to the
+// capture writer's environment).
+//
+// The matrix:
+//   dogfood  + no override        -> summary (profile default)
+//   stable   + no override        -> off    (incumbent default, unchanged)
+//   dogfood  + explicit "off"     -> off    (operator disable wins)
+//   dogfood  + explicit "summary" -> summary (operator selection wins)
+//   dogfood  + explicit "full"    -> full   (operator selection wins)
+//   dogfood  + malformed          -> summary (incumbent validation: fall
+//                                      through to the profile default)
 // ============================================================================
+
+describe("DPRC-01: the effective provider-request capture precedence matrix", () => {
+	it("resolves the whole matrix through the REAL authoritative resolver", () => {
+		// Dogfood selected, no explicit override -> summary capture.
+		const dogfoodDefault = resolveEffectiveProviderRequestCapture({}, true, tmpRoot)
+		expect(dogfoodDefault.captureMode).toBe("summary")
+		expect(dogfoodDefault.source.captureMode).toBe("profile")
+
+		// Normal (stable) profile, no explicit override -> incumbent
+		// default unchanged: capture is OFF.
+		const stableDefault = resolveEffectiveProviderRequestCapture({}, false, null)
+		expect(stableDefault.captureMode).toBe("off")
+		expect(stableDefault.source.captureMode).toBe("profile")
+
+		// Explicit operator disable -> capture disabled.
+		const disabled = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "off" }, true, tmpRoot)
+		expect(disabled.captureMode).toBe("off")
+		expect(disabled.source.captureMode).toBe("env")
+
+		// Explicit operator summary selection -> summary capture.
+		const summary = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "summary" }, true, tmpRoot)
+		expect(summary.captureMode).toBe("summary")
+		expect(summary.source.captureMode).toBe("env")
+
+		// Explicit operator full selection -> full capture, in BOTH
+		// profiles. Full capture is NEVER a profile default.
+		const fullDogfood = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "full" }, true, tmpRoot)
+		expect(fullDogfood.captureMode).toBe("full")
+		expect(fullDogfood.source.captureMode).toBe("env")
+		const fullStable = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "full" }, false, null)
+		expect(fullStable.captureMode).toBe("full")
+		expect(fullStable.source.captureMode).toBe("env")
+
+		// Invalid override -> the INCUMBENT validation behaviour: fall
+		// through to the profile default, never to a fail-open.
+		const invalid = resolveEffectiveProviderRequestCapture({ CLINE_CAPTURE_PROVIDER_REQUEST: "banana" }, true, tmpRoot)
+		expect(invalid.captureMode).toBe("summary")
+		expect(invalid.source.captureMode).toBe("profile")
+	})
+})
+
+describe("DPRC-01: the provider-request capture activation and disclosure", () => {
+	it("publishes the resolved dogfood default to the capture writer's environment", () => {
+		// The activation seam is the REAL production seam: it is what
+		// apps/vscode/src/extension.ts calls before the first provider
+		// request flows. The writer reads the SAME variable.
+		const activated = applyProviderRequestCaptureDiagnosticProfile(true, {}, tmpRoot)
+		expect(activated.captureMode).toBe("summary")
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("summary")
+		// The capture root is the extension's own writable data root, and
+		// it is NEVER inside the repository.
+		expect(activated.dataDir).toBe(tmpRoot)
+		expect(process.env.CLINE_DATA_DIR).toBe(tmpRoot)
+
+		// The stable profile publishes NOTHING: the capture stays off.
+		delete process.env.CLINE_CAPTURE_PROVIDER_REQUEST
+		delete process.env.CLINE_DATA_DIR
+		const stable = applyProviderRequestCaptureDiagnosticProfile(false, {}, tmpRoot)
+		expect(stable.captureMode).toBe("off")
+		expect(stable.dataDir).toBeNull()
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBeUndefined()
+		expect(process.env.CLINE_DATA_DIR).toBeUndefined()
+	})
+
+	it("an explicit operator disable OVERRIDES the dogfood default", () => {
+		// The operator sets the variable in the REAL environment, which is
+		// where the incumbent bounded env adapter looks before it writes.
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "off"
+		const activated = applyProviderRequestCaptureDiagnosticProfile(true, process.env, tmpRoot)
+		expect(activated.captureMode).toBe("off")
+		// The bounded env adapter does NOT write over a value the operator
+		// set, and the capture is NOT armed.
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("off")
+	})
+
+	it("an explicit operator full selection REMAINS operator-controlled", () => {
+		// The operator's explicit selection is preserved verbatim, and the
+		// adapter never overwrites it.
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "full"
+		const activated = applyProviderRequestCaptureDiagnosticProfile(true, process.env, tmpRoot)
+		expect(activated.captureMode).toBe("full")
+		expect(process.env.CLINE_CAPTURE_PROVIDER_REQUEST).toBe("full")
+	})
+})
+
+describe("DPRC-01: the centralized registry is the authority for the dogfood default", () => {
+	it("reads the profile default from the registry and resolves the operator override there too", () => {
+		// The registry is the single authority for the dogfood default.
+		expect(resolveProviderRequestCaptureProfileMode({}, true)).toBe("summary")
+		expect(resolveProviderRequestCaptureProfileMode({}, false)).toBe("off")
+
+		// The registry entry itself carries the per-profile modes.
+		const definition = getDogfoodFeatureDefinition(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)
+		expect(definition).toBeDefined()
+		expect(definition?.mode).toEqual({ stable: "off", dogfood: "summary" })
+		expect(definition?.overrideEnvVar).toBe("CLINE_CAPTURE_PROVIDER_REQUEST")
+
+		// The registry resolves the same states, with `enabled` DERIVED
+		// from the mode.
+		const dogfoodStates = resolveDogfoodFeatureStates({ CLINEMM_RUNTIME_PROFILE: "dogfood" } as NodeJS.ProcessEnv)
+		const dogfoodState = dogfoodStates.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)
+		expect(dogfoodState?.mode).toBe("summary")
+		expect(dogfoodState?.enabled).toBe(true)
+		expect(dogfoodState?.source).toBe("PROFILE_DEFAULT")
+
+		const stableStates = resolveDogfoodFeatureStates({ CLINEMM_RUNTIME_PROFILE: "public" } as NodeJS.ProcessEnv)
+		const stableState = stableStates.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)
+		expect(stableState?.mode).toBe("off")
+		expect(stableState?.enabled).toBe(false)
+
+		// The operator override wins over the profile default IN THE
+		// REGISTRY TOO, with the mode's own vocabulary.
+		const overridden = resolveDogfoodFeatureStates({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINE_CAPTURE_PROVIDER_REQUEST: "off",
+		} as NodeJS.ProcessEnv)
+		expect(overridden.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.mode).toBe("off")
+		expect(overridden.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.enabled).toBe(false)
+
+		const overriddenFull = resolveDogfoodFeatureStates({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINE_CAPTURE_PROVIDER_REQUEST: "full",
+		} as NodeJS.ProcessEnv)
+		expect(overriddenFull.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.mode).toBe("full")
+
+		// A MALFORMED override falls through to the profile default and the
+		// reason is REPORTED — it never fails open.
+		const malformed = resolveDogfoodFeatureStates({
+			CLINEMM_RUNTIME_PROFILE: "dogfood",
+			CLINE_CAPTURE_PROVIDER_REQUEST: "banana",
+		} as NodeJS.ProcessEnv)
+		expect(malformed.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.mode).toBe("summary")
+		expect(malformed.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.source).toBe("PROFILE_DEFAULT")
+		expect(malformed.get(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)?.malformedOverrideReason).toBeTruthy()
+	})
+
+	it("the existing capture DISCLOSURE reflects the effective activation state", () => {
+		// The consolidated incident export discloses the resolved feature
+		// configuration. The capture's effective MODE must appear there.
+		applyDogfoodFeatureActivationProfile({ CLINEMM_RUNTIME_PROFILE: "dogfood" } as NodeJS.ProcessEnv)
+		const inventory = collectEvidenceInventory({
+			taskId: "task-dprc01",
+			sessionId: "session-dprc01",
+		})
+		const configEntry = inventory.entries.find((e) => e.sourceId === DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID)
+		expect(configEntry).toBeDefined()
+		const record = configEntry?.records?.[0] as Record<string, unknown> | undefined
+		expect(record?.activeProfile).toBe("dogfood")
+		const features = record?.features as Array<Record<string, unknown>> | undefined
+		const capture = features?.find((f) => f.id === PROVIDER_REQUEST_CAPTURE_FEATURE_ID)
+		expect(capture).toBeDefined()
+		expect(capture?.enabled).toBe(true)
+		expect(capture?.mode).toBe("summary")
+		expect(capture?.source).toBe("PROFILE_DEFAULT")
+		// The override variable NAME is disclosed; its VALUE never is.
+		expect(capture?.overrideEnvVar).toBe("CLINE_CAPTURE_PROVIDER_REQUEST")
+		resetDogfoodFeatureActivationProfile()
+	})
+})
 
 describe("imports sanity", () => {
 	it("setMycPrimeLiveDiagEnabled is exported from myc-prime-live-diag and armable directly", () => {

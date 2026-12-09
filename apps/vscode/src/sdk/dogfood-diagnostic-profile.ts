@@ -1435,6 +1435,8 @@ export function applyExtensionHostTerminationAuthorityProfile(
 // instrumentation permanent.
 // ===========================================================================
 
+import { getDogfoodFeatureDefinition, resolveDogfoodFeatureState } from "./dogfood-feature-profile"
+import { resolveClineMmRuntimeProfile } from "./dogfood-runtime-profile"
 import { isMycEvaluationCaptureEnabled, setMycEvaluationCaptureEnabled } from "./myc-evaluation-capture"
 import { __resetMycPrimeLiveDiagForTests, isMycPrimeLiveDiagEnabled, setMycPrimeLiveDiagEnabled } from "./myc-prime-live-diag"
 
@@ -1449,10 +1451,76 @@ export type ProviderRequestCaptureMode = "off" | "summary" | "full"
 /**
  * Frozen dogfood defaults for provider-request capture.
  * (Per ACT-MYC-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE01 §10, §11, §16.)
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the dogfood
+ * profile default capture mode is `"summary"`, NOT `"full"`.
+ *
+ * WHY THE DEFAULT IS `"summary"`
+ * -----------------------------
+ * The incumbent dogfood default was `"full"`, which retains the RAW
+ * provider request payload (the `payload` field of a capture record). The
+ * `"summary"` mode retains the SAME record shape — the same correlation, the
+ * same AG-04 instruction provenance, the same attempt ordinal — but OMITS
+ * the raw payload entirely. It is therefore the NARROWEST mode that still
+ * carries the AG-04 provenance this ACT exists to qualify, and it is the
+ * mode that carries NO prompt content.
+ *
+ * `"full"` REMAINS available, but ONLY as an EXPLICIT OPERATOR SELECTION
+ * (`CLINE_CAPTURE_PROVIDER_REQUEST=full`). This ACT does not enable full
+ * capture, and it does not make full capture a side effect of the dogfood
+ * profile: the operator keeps the exclusive decision over whether raw
+ * provider payloads are retained.
+ *
+ * The PUBLIC (stable) default is unchanged: `"off"`.
  */
-export const DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT: ProviderRequestCaptureMode = "full"
+export const DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT: ProviderRequestCaptureMode = "summary"
 export const DOGFOOD_PROVIDER_WIRE_CAPTURE_DEFAULT: boolean = false
 export const DOGFOOD_PROVIDER_CAPTURE_CLEANUP_DEFAULT: "on" | "off" = "on"
+
+/**
+ * The feature identity of the provider-request capture in the CENTRALIZED
+ * dogfood feature registry.
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01). The registry
+ * is the SINGLE AUTHORITY for the dogfood profile default of the capture,
+ * so the registry entry and this resolver can never drift apart.
+ */
+export const PROVIDER_REQUEST_CAPTURE_FEATURE_ID = "provider-request-capture"
+
+/**
+ * The PROFILE DEFAULT capture mode, read from the CENTRALIZED dogfood
+ * feature registry.
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01). The registry
+ * entry carries the per-profile MODE, so the dogfood default is `"summary"`
+ * and the stable default is `"off"`.
+ *
+ * The registry is read WITHOUT the operator's override: the override is
+ * the CALLER's business (it is resolved by
+ * `resolveEffectiveProviderRequestCapture`, which honours the incumbent
+ * override vocabulary and validation). This function therefore answers
+ * exactly one question: "what does the PROFILE default say?".
+ *
+ * It is FAIL-CLOSED: an unregistered entry, or an entry that is not
+ * mode-shaped, yields `"off"`. A profile default can therefore never
+ * silently enable a capture the registry does not describe.
+ */
+export function resolveProviderRequestCaptureProfileMode(
+	env: NodeJS.ProcessEnv = process.env,
+	isDogfood: boolean = resolveClineMmRuntimeProfile(env) === "dogfood",
+): ProviderRequestCaptureMode {
+	const definition = getDogfoodFeatureDefinition(PROVIDER_REQUEST_CAPTURE_FEATURE_ID)
+	if (definition === undefined || definition.mode === undefined) {
+		return "off"
+	}
+	const profile = isDogfood ? "dogfood" : "stable"
+	const state = resolveDogfoodFeatureState(definition, {}, profile)
+	const mode = state.mode
+	if (mode === null) {
+		return "off"
+	}
+	return mode as ProviderRequestCaptureMode
+}
 
 // ---------------------------------------------------------------------------
 // M knob — myc prime live diagnostic
@@ -1595,16 +1663,28 @@ export function applyMycEvaluationCaptureProfile(isDogfood: boolean): { readonly
 //
 //   2. Profile default:
 //        dogfood ->
-//          captureMode = "full"   (so LIVE04 can prove payload contents)
+//          captureMode = "summary" (DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT)
 //          wireCapture = false    (DOGFOOD_PROVIDER_WIRE_CAPTURE_DEFAULT)
 //          cleanup    = "on"      (DOGFOOD_PROVIDER_CAPTURE_CLEANUP_DEFAULT;
 //                                   24h prune is the right safety net
-//                                   because `full` captures contain prompt
+//                                   because a `full` capture contains prompt
 //                                   content)
 //        public  ->
 //          captureMode = "off"    (public default OFF)
 //          wireCapture = false
 //          cleanup    = "on"
+//
+// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the dogfood
+// profile default capture mode is `"summary"`. `"summary"` retains the
+// FULL capture record shape — the request/attempt correlation, the AG-04
+// instruction provenance, the capture stage and the mode — but OMITS the
+// raw provider payload, so a dogfood capture carries NO prompt content.
+//
+// The operator's explicit selection always wins, in BOTH profiles:
+// `"off"` disables capture entirely, `"summary"` selects summary capture,
+// and `"full"` selects full (raw-payload) capture. `"full"` is NEVER
+// enabled by a profile default under this ACT.
+//
 // ---------------------------------------------------------------------------
 
 export interface ResolvedProviderRequestCapture {
@@ -1626,20 +1706,31 @@ export function resolveEffectiveProviderRequestCapture(
 	dataDir: string | null,
 ): ResolvedProviderRequestCapture {
 	// captureMode
+	//
+	// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+	// PROFILE DEFAULT is read from the CENTRALIZED dogfood feature registry
+	// (`provider-request-capture`), so the registry is the single authority
+	// for the dogfood default and this resolver cannot drift away from it.
+	//
+	// The EXPLICIT OPERATOR OVERRIDE keeps its INCUMBENT vocabulary and
+	// its INCUMBENT validation behaviour, unchanged: "full" / "summary" /
+	// "off" are honoured, and a MALFORMED value falls through to the
+	// profile default (never to "off", never to a fail-open).
 	const modeRaw = env.CLINE_CAPTURE_PROVIDER_REQUEST
 	let captureMode: ProviderRequestCaptureMode
 	let captureModeSource: "env" | "profile"
+	const profileMode = resolveProviderRequestCaptureProfileMode(env, isDogfood)
 	if (typeof modeRaw === "string" && modeRaw.length > 0) {
 		const normalized = modeRaw.trim().toLowerCase()
 		if (normalized === "full" || normalized === "summary" || normalized === "off") {
 			captureMode = normalized
 			captureModeSource = "env"
 		} else {
-			captureMode = isDogfood ? DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT : "off"
+			captureMode = profileMode
 			captureModeSource = "profile"
 		}
 	} else {
-		captureMode = isDogfood ? DOGFOOD_PROVIDER_CAPTURE_MODE_DEFAULT : "off"
+		captureMode = profileMode
 		captureModeSource = "profile"
 	}
 

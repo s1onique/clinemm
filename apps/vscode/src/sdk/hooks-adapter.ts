@@ -427,7 +427,7 @@ export function buildAgentHooks(
 			// ACT-MYC-CLINEMM03-LIVE-DIAG01: when diagnostic mode
 			// is enabled, stamp a stable captureId onto the
 			// request metadata so downstream provider-capture
-			// stages (CLINE_CAPTURE_PROVIDER_REQUEST=full,
+			// stages (CLINE_CAPTURE_PROVIDER_REQUEST=summary|full,
 			// CLINE_CAPTURE_WIRE=true) write files keyed by this
 			// id. Existing metadata is PRESERVED by structural
 			// merge: existing keys (`existing`, etc.) survive

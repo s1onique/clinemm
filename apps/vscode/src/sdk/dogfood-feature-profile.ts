@@ -207,6 +207,50 @@ export interface DogfoodFeatureDefinition {
 	 * justification.
 	 */
 	readonly justification?: string
+	/**
+	 * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — the
+	 * TRI-VALUED mode of a feature whose activation is a MODE rather than a
+	 * bit.
+	 *
+	 * The provider-request capture is not on/off: it is `"off"`,
+	 * `"summary"` or `"full"`. A boolean `dogfoodDefault` cannot express
+	 * that, and COLLAPSING it to a bit would LOSE the distinction that
+	 * matters most — that the dogfood default is `"summary"` (no raw
+	 * provider payload) and NOT `"full"` (raw provider payload retained).
+	 *
+	 * `null` for every ordinary bit-shaped feature, whose activation is
+	 * fully described by `stableDefault` / `dogfoodDefault`.
+	 *
+	 * When a feature declares a mode, the mode IS its activation state:
+	 * the resolved state exposes it as `mode`, and the feature's
+	 * `enabled` bit is derived from it (`mode !== "off"`). The registry
+	 * therefore never has two competing truths for one feature.
+	 */
+	readonly mode?: DogfoodFeatureModeProfile
+}
+
+/**
+ * The tri-valued activation mode of a MODE-shaped feature.
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01). The values
+ * mirror the incumbent provider-request capture vocabulary exactly
+ * (`apps/vscode/src/sdk/dogfood-diagnostic-profile.ts`), so the registry
+ * never invents a second vocabulary for the same mechanism.
+ */
+export type DogfoodFeatureMode = "off" | "summary" | "full"
+
+/**
+ * The PER-PROFILE modes of a MODE-shaped feature.
+ *
+ * The mode is resolved exactly like a boolean default: the ACTIVE
+ * PROFILE selects the mode, and the `dogfoodOnly` confinement forces
+ * `"off"` in the stable profile regardless of what `stable` says.
+ */
+export interface DogfoodFeatureModeProfile {
+	/** The mode in the STABLE profile. */
+	readonly stable: DogfoodFeatureMode
+	/** The mode in the DOGFOOD profile. */
+	readonly dogfood: DogfoodFeatureMode
 }
 
 /**
@@ -271,6 +315,18 @@ export interface ResolvedDogfoodFeatureState {
 	readonly malformedOverrideReason: string | null
 	/** Whether the feature is CONFINED to the dogfood profile. */
 	readonly dogfoodOnly: boolean
+	/**
+	 * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — the
+	 * EFFECTIVE MODE of a MODE-shaped feature.
+	 *
+	 * `null` for every ordinary bit-shaped feature, whose activation is
+	 * fully described by `enabled`.
+	 *
+	 * For a MODE-shaped feature this IS the activation state, and `enabled`
+	 * is DERIVED from it (`mode !== "off"`). The registry therefore never
+	 * carries two competing truths for one feature.
+	 */
+	readonly mode: DogfoodFeatureMode | null
 }
 
 /**
@@ -490,6 +546,41 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodDefault: false,
 		dogfoodOnly: false,
 	},
+	{
+		id: "provider-request-capture",
+		label: "Provider-request capture (observational, summary mode by default in dogfood)",
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+		// capture READS a provider request that the model would receive
+		// anyway and writes it to the extension's own writable data root.
+		// It never changes what the provider is sent, so it does not
+		// CHANGE production behaviour and it carries no execution
+		// authority.
+		//
+		// It DOES touch privacy: the incumbent `"full"` mode retains the raw
+		// provider payload. The dogfood default is therefore `"summary"`,
+		// which retains the correlation, the AG-04 instruction provenance
+		// and the payload SUMMARIES, but NO raw payload. The `"full"` mode
+		// remains an EXPLICIT OPERATOR SELECTION only.
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINE_CAPTURE_PROVIDER_REQUEST",
+		// The STABLE profile default is the INCUMBENT truth: the public
+		// install has always captured nothing unless the operator asked.
+		stableDefault: false,
+		// The DOGFOOD profile default is ON — and its MODE is "summary",
+		// never "full".
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+		// per-profile MODES. The registry never invents a second
+		// vocabulary for the capture: the mode values are exactly the
+		// incumbent capture vocabulary.
+		mode: {
+			stable: "off",
+			dogfood: "summary",
+		},
+	},
 ] as const
 
 /**
@@ -586,6 +677,21 @@ export function parseDogfoodFeatureOverride(raw: string | undefined): {
  * dogfood-confined feature is OFF in the stable profile whatever its stable
  * default says. An operator override is still honoured in either profile,
  * because the override is an explicit operator act, not a profile default.
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) — MODE-SHAPED
+ * FEATURES
+ * ------------------------------------------------------
+ * A feature that declares a `mode` is not on/off: its activation is a MODE
+ * (`"off" | "summary" | "full"`). Such a feature is resolved with the
+ * INCUMBENT vocabulary of that mechanism, NOT the boolean vocabulary:
+ *
+ *   - the operator override is read with the MODE's own parser, so the
+ *     operator's exact selection ("off" / "summary" / "full") is honoured
+ *     and a MALFORMED value falls through to the profile default with the
+ *     reason reported;
+ *   - the profile default is the profile's MODE;
+ *   - `enabled` is DERIVED from the mode (`mode !== "off"`), so the
+ *     registry never carries two competing truths for one feature.
  */
 export function resolveDogfoodFeatureState(
 	definition: DogfoodFeatureDefinition,
@@ -593,6 +699,9 @@ export function resolveDogfoodFeatureState(
 	profile: FeatureProfile,
 ): ResolvedDogfoodFeatureState {
 	const raw = definition.overrideEnvVar === null ? undefined : env[definition.overrideEnvVar]
+	if (definition.mode !== undefined) {
+		return resolveModeShapedFeatureState(definition, raw, env, profile)
+	}
 	const parsed = parseDogfoodFeatureOverride(raw)
 	if (parsed.override !== undefined) {
 		return {
@@ -607,6 +716,7 @@ export function resolveDogfoodFeatureState(
 			overrideEnvVar: definition.overrideEnvVar,
 			malformedOverrideReason: null,
 			dogfoodOnly: definition.dogfoodOnly,
+			mode: null,
 		}
 	}
 	// The profile default.
@@ -624,6 +734,55 @@ export function resolveDogfoodFeatureState(
 		overrideEnvVar: definition.overrideEnvVar,
 		malformedOverrideReason: parsed.malformedReason,
 		dogfoodOnly: definition.dogfoodOnly,
+		mode: null,
+	}
+}
+
+/**
+ * The recognized MODE tokens of a MODE-shaped feature.
+ *
+ * ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01). The tokens
+ * are the incumbent capture vocabulary, EXACTLY as the incumbent resolver
+ * accepts them: case-insensitive and whitespace-tolerant.
+ */
+const FEATURE_MODE_TOKENS: ReadonlySet<string> = new Set(["off", "summary", "full"])
+
+/**
+ * Resolve a MODE-SHAPED feature's effective state.
+ *
+ * The operator override is parsed with the MODE's own vocabulary, so the
+ * operator's exact selection is honoured. A MALFORMED value never fails
+ * open: it falls through to the profile default and the reason is
+ * REPORTED, exactly as the boolean path does.
+ */
+function resolveModeShapedFeatureState(
+	definition: DogfoodFeatureDefinition,
+	raw: string | undefined,
+	env: NodeJS.ProcessEnv,
+	profile: FeatureProfile,
+): ResolvedDogfoodFeatureState {
+	const modes = definition.mode as DogfoodFeatureModeProfile
+	const normalized = typeof raw === "string" ? raw.trim().toLowerCase() : ""
+	const hasOverride = normalized.length > 0 && FEATURE_MODE_TOKENS.has(normalized)
+	const malformedReason =
+		normalized.length > 0 && !FEATURE_MODE_TOKENS.has(normalized)
+			? "the override value is not a recognized mode token; it was ignored and the profile default was used"
+			: null
+	const profileMode: DogfoodFeatureMode = profile === "dogfood" ? modes.dogfood : definition.dogfoodOnly ? "off" : modes.stable
+	const mode: DogfoodFeatureMode = hasOverride ? (normalized as DogfoodFeatureMode) : profileMode
+	return {
+		id: definition.id,
+		label: definition.label,
+		classification: definition.classification,
+		behaviour: definition.behaviour,
+		authorityImpact: definition.authorityImpact,
+		enabled: mode !== "off",
+		source: hasOverride ? "ENV_OVERRIDE_ON" : "PROFILE_DEFAULT",
+		profile,
+		overrideEnvVar: definition.overrideEnvVar,
+		malformedOverrideReason: malformedReason,
+		dogfoodOnly: definition.dogfoodOnly,
+		mode,
 	}
 }
 

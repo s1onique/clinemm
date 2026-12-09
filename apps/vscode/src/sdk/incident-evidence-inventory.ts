@@ -1630,6 +1630,13 @@ function collectLiveEvidenceInventory(
 			authorityImpact: state.authorityImpact,
 			enabled: state.enabled,
 			source: state.source,
+			// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01): the
+			// EFFECTIVE MODE of a mode-shaped feature. It is part of the
+			// activation state, so it MUST be disclosed: an operator
+			// reading the export has to be able to tell a "summary"
+			// capture from a "full" one, and "full" retains the RAW
+			// provider payload. `null` for every bit-shaped feature.
+			mode: state.mode,
 			// The variable NAME only; the VALUE is never exported.
 			overrideEnvVar: state.overrideEnvVar,
 			malformedOverrideReason: state.malformedOverrideReason,
