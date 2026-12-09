@@ -42,10 +42,13 @@ import {
 	type AgentRuntimeRecoverySnapshot,
 	type AgentTool,
 	type BasicLogger,
+	buildInstructionCompositionProvenance,
 	type ContributionRegistry,
 	createContributionRegistry,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
 	EDIT_OBSERVATION_WORKSPACE_METADATA_KEY,
+	type InstructionCompositionProvenance,
+	type InstructionDocumentProvenance,
 	type ITelemetryService,
 	isLikelyAuthError,
 	type LegacyAgentUsage,
@@ -161,6 +164,34 @@ async function resolveRuleContent(
 		typeof rule.content === "function" ? await rule.content() : rule.content;
 	const trimmed = content.trim();
 	return trimmed.length > 0 ? trimmed : undefined;
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the contributing instruction
+ * documents of ONE registered rule.
+ *
+ * The resolver is READ at composition time, from the same live snapshot the
+ * rule's content is rendered from, so each document's content digest is a
+ * digest of the content ACTUALLY consumed by the composition.
+ *
+ * A rule with no document resolver contributes NO document identity. That is
+ * reported as an empty list rather than as a guess: the provenance of an
+ * unobservable document is never fabricated.
+ */
+async function resolveRuleDocuments(
+	rule: AgentExtensionRule,
+): Promise<ReadonlyArray<InstructionDocumentProvenance>> {
+	if (!rule.documents) {
+		return [];
+	}
+	try {
+		return await rule.documents();
+	} catch {
+		// A provenance resolver must never affect model execution. A failing
+		// resolver yields NO documents, which the composition records as an
+		// unavailable provenance rather than as a wrong one.
+		return [];
+	}
 }
 
 function mergeSystemPromptRules(
@@ -1130,10 +1161,27 @@ export class SessionRuntime {
 	// Private implementation
 	// -------------------------------------------------------------------
 
+	/**
+	 * The effective instruction composition and its provenance.
+	 *
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the composition seam is the
+	 * ONE place where the ACTUAL consumed instruction content is in hand, so
+	 * it is the ONE place where the composition identity can be computed
+	 * faithfully.
+	 *
+	 * The documents are collected from the SAME registered rules, in the SAME
+	 * effective order, and from the SAME live snapshot the rule content is
+	 * rendered from — so the recorded documents always describe the selection
+	 * that was actually composed.
+	 */
 	private async composeSystemPrompt(
 		availableToolNames: ReadonlySet<string>,
-	): Promise<string> {
+	): Promise<{
+		systemPrompt: string;
+		instructionProvenance?: InstructionCompositionProvenance;
+	}> {
 		const rules: string[] = [];
+		const documents: InstructionDocumentProvenance[] = [];
 		for (const rule of this.contributionRegistry.getRegisteredRules()) {
 			if (
 				rule.whenToolAvailable &&
@@ -1144,6 +1192,15 @@ export class SessionRuntime {
 			const content = await resolveRuleContent(rule);
 			if (content) {
 				rules.push(content);
+			}
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the contributing
+			// documents are collected for every rule that was CONSIDERED for
+			// this composition, in the same effective order as the rendered
+			// rules. A rule without a document resolver contributes no
+			// document identity — the provenance is never fabricated.
+			const ruleDocuments = await resolveRuleDocuments(rule);
+			if (ruleDocuments) {
+				documents.push(...ruleDocuments);
 			}
 		}
 		// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION05-INSTRUCTIONS-TRANSPORT:
@@ -1164,10 +1221,19 @@ export class SessionRuntime {
 			rules,
 		);
 		const continuation = this.runtimeTrustedContinuationInstruction;
-		if (continuation) {
-			return mergeSystemPromptRules(baseWithRules, [continuation]);
-		}
-		return baseWithRules;
+		const systemPrompt = continuation
+			? mergeSystemPromptRules(baseWithRules, [continuation])
+			: baseWithRules;
+		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the composition identity
+		// is computed from the ORDERED contributing documents and their
+		// CONSUMED content digests. When no document could be observed the
+		// provenance is explicitly UNAVAILABLE rather than reconstructed.
+		return {
+			systemPrompt,
+			instructionProvenance: buildInstructionCompositionProvenance(
+				documents,
+			),
+		};
 	}
 
 	private getRunAdmissionError(): Error | undefined {
@@ -1476,9 +1542,13 @@ export class SessionRuntime {
 			this.config.toolPolicies,
 		);
 		const tools = toolCallingDisabled ? [] : availableTools;
-		const systemPrompt = await this.composeSystemPrompt(
-			new Set(tools.map((tool) => tool.name)),
-		);
+		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the composition seam
+		// returns the composed prompt AND the provenance of the instruction
+		// composition it was composed from.
+		const { systemPrompt, instructionProvenance } =
+			await this.composeSystemPrompt(
+				new Set(tools.map((tool) => tool.name)),
+			);
 		// Seed initialMessages with the full prior transcript (including
 		// the user message we just appended) so multi-turn history is
 		// preserved across runs. Fixes P1 #1: prior turns were silently
@@ -1546,6 +1616,9 @@ export class SessionRuntime {
 			initialMessages,
 			completionPolicy: toolCallingDisabled ? null : undefined,
 			systemPrompt,
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the provenance of
+			// the instruction composition the system prompt was composed from.
+			instructionProvenance,
 		});
 		const runtime = this.createAgentRuntimeImpl(runtimeConfig);
 		this.activeRuntime = runtime;

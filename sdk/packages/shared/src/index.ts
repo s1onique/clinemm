@@ -744,6 +744,22 @@ export {
 	registerModelBehaviorWireReasoningObserver,
 	unregisterModelBehaviorWireReasoningObserver,
 } from "./runtime/model-wire-reasoning";
+// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the instruction-composition
+// provenance carrier — the ordered contributing document identities, the
+// deterministic digest of the ACTUALLY CONSUMED instruction content, and the
+// transport metadata key that binds the composition to an observed request.
+export type {
+	InstructionCompositionProvenance,
+	InstructionDocumentProvenance,
+	InstructionDocumentScope,
+} from "./runtime/instruction-provenance";
+export {
+	buildInstructionCompositionProvenance,
+	computeCompositionSha256,
+	INSTRUCTION_COMPOSITION_UNAVAILABLE,
+	INSTRUCTION_PROVENANCE_METADATA_KEY,
+	sha256Hex,
+} from "./runtime/instruction-provenance";
 // ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01: the shared primitives for
 // the post-compaction prefix-cache forensics boundary — the opt-in switch, the
 // KEYED fingerprint primitive and the structural request inventory.

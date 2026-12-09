@@ -10,6 +10,7 @@ import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
 } from "./user-instruction-config-loader";
+import { listRuleDocumentsFromWatcher } from "./instruction-document-provenance";
 
 type SkillsExecutorMetadataItem = {
 	id: string;
@@ -56,6 +57,14 @@ export interface CreateUserInstructionPluginOptions {
 	includeWorkflows?: boolean;
 	registerSkillsTool?: boolean;
 	allowedSkillNames?: ReadonlyArray<string>;
+	/**
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the session's workspace root.
+	 *
+	 * It is used ONLY to resolve instruction documents to a workspace-RELATIVE
+	 * source identity for the composition provenance. It never changes what is
+	 * discovered, selected or rendered.
+	 */
+	workspacePath?: string;
 }
 
 function normalizeSkillToken(token: string): string {
@@ -257,6 +266,18 @@ export function createUserInstructionPlugin(
 					id: "cline-user-instructions:rules",
 					source: "user-instruction-watcher",
 					content: () => loadRulesForSystemPromptFromWatcher(options.watcher),
+					// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ordered
+					// contributing instruction documents of this rule.
+					//
+					// The resolver reads the SAME live watcher snapshot the
+					// content renderer reads, so the recorded document list
+					// and the rendered rule section always describe the same
+					// effective selection, and each document's content digest
+					// is a digest of the content ACTUALLY consumed.
+					documents: () =>
+						listRuleDocumentsFromWatcher(options.watcher, {
+							workspacePath: options.workspacePath,
+						}),
 				});
 			}
 

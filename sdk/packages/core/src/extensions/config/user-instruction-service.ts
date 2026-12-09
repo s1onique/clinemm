@@ -260,10 +260,12 @@ class DefaultUserInstructionConfigService
 	implements UserInstructionConfigService
 {
 	private readonly watcher: UserInstructionConfigWatcher;
+	private readonly options: CreateUserInstructionConfigServiceOptions | undefined;
 	private ready: Promise<void> | undefined;
 	private stopped = false;
 
 	constructor(options?: CreateUserInstructionConfigServiceOptions) {
+		this.options = options;
 		this.watcher = createUserInstructionConfigWatcher(options);
 	}
 
@@ -339,6 +341,12 @@ class DefaultUserInstructionConfigService
 			...options,
 			watcher: this.watcher,
 			watcherReady: (this.ready ?? Promise.resolve()).catch(() => {}),
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the workspace root is
+			// carried so the composition provenance can resolve a
+			// workspace-RELATIVE document identity. It never affects
+			// discovery, selection or rendering.
+			workspacePath:
+				options.workspacePath ?? this.options?.rules?.workspacePath,
 		});
 	}
 }

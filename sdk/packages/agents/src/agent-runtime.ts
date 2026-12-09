@@ -178,6 +178,10 @@ import {
 	isAgentRuntimeControlConditionCarrier,
 	MODEL_BEHAVIOR_TRACE_UNAVAILABLE,
 	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the transport metadata key
+	// that carries the instruction-composition provenance from the runtime to
+	// the provider-request capture.
+	INSTRUCTION_PROVENANCE_METADATA_KEY,
 	mergeModelOptions,
 	normalizeJsonLikeStringsForSchema,
 	omitUnauthorizedReasoningBlocks,
@@ -7268,6 +7272,24 @@ export class AgentRuntime {
 			runId: this.state.runId,
 			iteration: this.state.iteration,
 			[MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY]: modelRequestId,
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the provenance of the
+			// effective instruction composition this request's system prompt was
+			// composed from.
+			//
+			// It rides the EXISTING transport metadata bag — the same channel
+			// the wire-reasoning correlation id uses — so it is never
+			// serialized into the provider body. An observed provider request
+			// can therefore be joined to its instruction composition WITHOUT
+			// changing what the provider receives.
+			//
+			// It is read from the config the composition seam populated, so it
+			// describes the composition of THIS request, never a later one.
+			...(this.config.instructionProvenance
+				? {
+						[INSTRUCTION_PROVENANCE_METADATA_KEY]:
+							this.config.instructionProvenance,
+					}
+				: {}),
 		});
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01: consume the
 		// ONE-SHOT recovery-only generation override, if one is pending and

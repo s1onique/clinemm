@@ -23,6 +23,7 @@ import type {
 	AgentRuntimePrepareTurnResult,
 	AgentTool,
 	BasicLogger,
+	InstructionCompositionProvenance,
 	ITelemetryService,
 	ModelBehaviorTraceSink,
 } from "@cline/shared";
@@ -89,6 +90,15 @@ export interface CreateAgentRuntimeConfigInput {
 	 * `agentConfig.systemPrompt`.
 	 */
 	readonly systemPrompt?: string;
+	/**
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the provenance of the
+	 * effective instruction composition the `systemPrompt` was composed from.
+	 *
+	 * It is carried alongside the composed prompt so the runtime can bind it
+	 * to the model request it issues, which is what makes an OBSERVED
+	 * provider request joinable to its instruction composition.
+	 */
+	readonly instructionProvenance?: InstructionCompositionProvenance;
 }
 
 /**
@@ -115,6 +125,7 @@ export function createAgentRuntimeConfig(
 		parentAgentId: input.parentAgentId,
 		agentRole: input.agentRole,
 		systemPrompt: input.systemPrompt ?? agentConfig.systemPrompt,
+		instructionProvenance: input.instructionProvenance,
 		messageModelInfo,
 		model: input.model,
 		modelOptions,

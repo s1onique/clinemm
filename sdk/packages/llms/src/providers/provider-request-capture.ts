@@ -9,7 +9,11 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import type { GatewayStreamRequest } from "@cline/shared";
+import type {
+	GatewayStreamRequest,
+	InstructionCompositionProvenance,
+	InstructionDocumentProvenance,
+} from "@cline/shared";
 import {
 	estimateTokens,
 	hasModelBehaviorWireReasoningObserver,
@@ -18,6 +22,9 @@ import {
 	// forensic capture's own switch is a THIRD, INDEPENDENT reason to wrap
 	// the provider fetch and to read the request body.
 	isPrefixForensicsEnabled,
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the transport metadata key
+	// that carries the instruction-composition provenance to this capture.
+	INSTRUCTION_PROVENANCE_METADATA_KEY,
 	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
 	notifyModelBehaviorWireReasoningObservers,
 } from "@cline/shared";
@@ -391,6 +398,90 @@ function writeCapture(record: Record<string, unknown>): void {
 	}
 }
 
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the instruction-composition
+ * provenance of a captured request.
+ *
+ * The provenance rides the EXISTING request metadata bag — the same channel
+ * the wire-reasoning correlation id uses — so it is never serialized into the
+ * provider body. Reading it here therefore CANNOT change what the provider
+ * receives.
+ *
+ * It is read DEFENSIVELY: the metadata bag is an untyped channel that other
+ * subsystems also write into, so a malformed value yields `undefined` rather
+ * than being coerced into a fabricated provenance.
+ */
+function captureInstructionProvenance(
+	request: GatewayStreamRequest,
+): InstructionCompositionProvenance | undefined {
+	const metadata =
+		request.metadata && typeof request.metadata === "object"
+			? request.metadata
+			: {};
+	const candidate = metadata[INSTRUCTION_PROVENANCE_METADATA_KEY];
+	if (!candidate || typeof candidate !== "object") {
+		return undefined;
+	}
+	const record = candidate as Partial<InstructionCompositionProvenance>;
+	const documents = Array.isArray(record.documents)
+		? record.documents.filter(
+				(document): document is InstructionDocumentProvenance =>
+					Boolean(document) &&
+					typeof document === "object" &&
+					typeof (document as InstructionDocumentProvenance).sourceId ===
+						"string" &&
+					typeof (document as InstructionDocumentProvenance)
+						.contentSha256 === "string",
+			)
+		: [];
+	const availability =
+		record.availability === "composed" ? "composed" : "unavailable";
+	return {
+		availability,
+		...(typeof record.compositionSha256 === "string"
+			? { compositionSha256: record.compositionSha256 }
+			: {}),
+		documents,
+	};
+}
+
+/**
+ * The instruction provenance block of a capture record.
+ *
+ * The provenance is reported with the OBSERVATION STAGE it was seen at, so a
+ * consumer can tell an SDK-level composition observation from a wire-level
+ * one. The composition provenance is observed at the SDK composition seam and
+ * travels with the request; it is NEVER promoted to wire-level evidence of
+ * what the provider received.
+ */
+function instructionProvenanceBlock(
+	request: GatewayStreamRequest,
+	stage: CaptureStage,
+): Record<string, unknown> {
+	const provenance = captureInstructionProvenance(request);
+	if (!provenance) {
+		return {
+			instructionProvenance: {
+				availability: "unavailable",
+				observationStage: stage,
+				// The composition was not observed for this request. The
+				// absence is reported explicitly and is NEVER reconstructed
+				// from the latest filesystem state.
+				compositionSha256: undefined,
+				documents: [],
+			},
+		};
+	}
+	return {
+		instructionProvenance: {
+			availability: provenance.availability,
+			observationStage: stage,
+			compositionSha256: provenance.compositionSha256,
+			documents: provenance.documents,
+		},
+	};
+}
+
 export function recordProviderRequestCapture(input: {
 	stage: CaptureStage;
 	request: GatewayStreamRequest;
@@ -418,6 +509,15 @@ export function recordProviderRequestCapture(input: {
 			captureStage: input.stage,
 			mode,
 			correlation: captureCorrelation(input.request),
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the instruction
+			// composition this captured request was composed with.
+			//
+			// It carries identities and digests ONLY — never raw instruction
+			// text — and it is recorded alongside the EXISTING correlation
+			// (task/session/request/attempt) without modifying the provider
+			// payload. The attempt ordinal written by `writeCapture` keeps
+			// the retry/attempt behaviour of the incumbent contract intact.
+			...instructionProvenanceBlock(input.request, input.stage),
 			...(input.wireReasoning && Object.keys(input.wireReasoning).length > 0
 				? { wireReasoning: input.wireReasoning }
 				: {}),

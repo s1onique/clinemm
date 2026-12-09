@@ -26,6 +26,7 @@ import type {
 	ToolPolicy,
 } from "./llms/tools";
 import type { BasicLogger } from "./logging/logger";
+import type { InstructionCompositionProvenance } from "./runtime/instruction-provenance";
 import type {
 	ITelemetryService,
 	TelemetryProperties,
@@ -1400,6 +1401,22 @@ export interface AgentRuntimeConfig {
 	parentAgentId?: string | null;
 	agentRole?: AgentRole;
 	systemPrompt?: string;
+	/**
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the provenance of the
+	 * effective instruction composition this runtime's system prompt was
+	 * composed from.
+	 *
+	 * It is the ordered list of contributing instruction documents and the
+	 * deterministic digest of the content ACTUALLY consumed by the
+	 * composition. The runtime carries it into the request's transport
+	 * metadata so an OBSERVED provider request can be joined to the
+	 * instruction composition it was composed with.
+	 *
+	 * It carries identities and digests only — never raw instruction text.
+	 * When the composition could not be observed it is ABSENT rather than
+	 * reconstructed from a later filesystem state.
+	 */
+	instructionProvenance?: InstructionCompositionProvenance;
 	messageModelInfo?: AgentMessage["modelInfo"];
 	model: AgentModel;
 	modelOptions?: Record<string, unknown>;

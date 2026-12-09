@@ -3,6 +3,7 @@ import type { AutomationEventEnvelope } from "../cron";
 import type { BasicLogger } from "../logging/logger";
 import type { ITelemetryService } from "../services/telemetry";
 import type { WorkspaceInfo } from "../session/workspace";
+import type { InstructionDocumentProvenance } from "../runtime/instruction-provenance";
 import type { ClientContext, UserContext } from "./context";
 
 export interface AgentExtensionCommand {
@@ -29,6 +30,22 @@ export interface AgentExtensionRule {
 	 * global-settings, and per-session policy filtering.
 	 */
 	whenToolAvailable?: string;
+	/**
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the instruction documents
+	 * this rule contributes to the effective composition.
+	 *
+	 * A resolver is used rather than a plain value so the provenance is read
+	 * at COMPOSITION time, from the SAME snapshot the rule's content is
+	 * rendered from. That is what makes the recorded content digest a
+	 * faithful digest of the content the model was actually instructed with,
+	 * rather than a digest of a later filesystem reread.
+	 *
+	 * When absent, the rule contributes NO document provenance: the
+	 * composition still records that the rule contributed content, but the
+	 * contributing document identities are unknown for that rule. The
+	 * provenance is never fabricated.
+	 */
+	documents?: () => ReadonlyArray<InstructionDocumentProvenance>;
 }
 
 export interface AgentExtensionMessageBuilder<TMessage = unknown> {
