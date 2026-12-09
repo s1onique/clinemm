@@ -170,32 +170,43 @@ export function accountCapturedUsage(
 		})
 	}
 
-	const uncached = numOrNull(usage.inputTokens)
+	const inputTokens = numOrNull(usage.inputTokens)
 	const reads = numOrNull(usage.cacheReadTokens)
 	const writes = numOrNull(usage.cacheWriteTokens)
 
-	// The inclusive total is established from the uncached bucket and the
-	// cache-read bucket, which the capture reports. The cache-WRITE bucket is
-	// INCLUDED when the capture reports it, and is EXCLUDED — not assumed
-	// zero — when the capture does not: a capture that omits its writes still
-	// establishes the uncached remainder and the cache reads, so the total is
-	// the uncached remainder plus the reads.
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+	// PRODUCER CONTRACT OF THE CAPTURED `inputTokens` FIELD.
 	//
-	// The write bucket itself stays UNKNOWN in that case — it is never read as
-	// an observed zero — so the cache-WRITE bucket is reported as unavailable
-	// rather than understated.
-	const totalInputTokens =
-		uncached !== null && reads !== null
-			? uncached + reads + (writes ?? 0)
-			: undefined
+	// The incumbent read the captured `inputTokens` as the UNCACHED bucket
+	// and then ADDED the cache reads back to build the inclusive total. That
+	// is only correct under a DISJOINT producer contract.
+	//
+	// The captured field is NOT a disjoint bucket: it is the AI SDK's
+	// normalized `inputTokens.total` (see
+	// sdk/packages/llms/src/providers/ai-sdk.ts, which reads
+	// `getNestedUsageValue(usage, "inputTokens", "total")` and falls back to
+	// `input_tokens` / `prompt_tokens`). That is the INCLUSIVE total: the
+	// provider's whole request size, with the cache reads already inside it.
+	//
+	// So the capture establishes the inclusive total DIRECTLY, and adding the
+	// cache reads to it again DOUBLE-COUNTS them. The denominator the share
+	// is computed against is the provider's own reported request size.
+	//
+	// The INCLUSIVE reading is also what makes the uncached remainder
+	// derivable: `total - reads` is the non-read bucket, and it is NOT the
+	// ordinary uncached bucket (which also contains the cache writes, and the
+	// capture reports no write bucket at all). The ordinary uncached bucket
+	// is therefore reported as unavailable rather than understated.
+	const totalInputTokens = inputTokens
 
 	return normalizeCacheAccounting({
-		semantics: "DISJOINT",
+		semantics: "INCLUSIVE",
 		counters: {
-			totalInputTokens,
+			totalInputTokens: totalInputTokens ?? undefined,
 			cacheReadInputTokens: reads ?? undefined,
+			// The capture reports NO cache-write bucket. It stays ABSENT — it
+			// is never read as an observed zero.
 			cacheWriteInputTokens: writes ?? undefined,
-			reportedUncachedInputTokens: uncached ?? undefined,
 			outputTokens: numOrNull(usage.outputTokens) ?? undefined,
 			reasoningTokens: numOrNull(usage.reasoningTokens) ?? undefined,
 			providerReportedCost: numOrNull(usage.totalCost) ?? undefined,
@@ -383,27 +394,55 @@ export function analyseSessionCacheEconomics(params: {
 	const logicalRequests = new Set(ordered.map((r) => r.modelRequestId)).size
 
 	// --- The cost figures --------------------------------------------------
-	const providerReportedCost = ordered.reduce((sum, record) => {
+	//
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+	// COMPLETENESS of the reported-cost population.
+	//
+	// The incumbent summed the reported costs over WHATEVER attempts
+	// reported one, and published the sum as the session's reported cost. A
+	// sum over a PARTIAL population is not the session's execution cost: it
+	// silently omits the attempts that reported nothing, so it understates
+	// the charge and reads as a complete figure.
+	//
+	// The sum is therefore published ONLY when EVERY attempt in the
+	// reconciled population reported a cost. Otherwise the quantity is
+	// SUPPRESSED and the reason is disclosed.
+	const reportedCostSum = ordered.reduce((sum, record) => {
 		const cost = numOrNull(record.clineUsage?.totalCost)
 		return cost === null ? sum : sum + cost
 	}, 0)
-	const anyReportedCost = ordered.some(
+	const attemptsWithReportedCost = ordered.filter(
 		(record) => numOrNull(record.clineUsage?.totalCost) !== null,
-	)
+	).length
+	const reportedCostIsComplete =
+		ordered.length > 0 && attemptsWithReportedCost === ordered.length
+	const providerReportedCost = reportedCostIsComplete ? reportedCostSum : undefined
 
 	// The session-level input cost is computed from the DISJOINT buckets.
+	//
+	// THE MODEL BOUNDARY. The pricing snapshot belongs to ONE model. When the
+	// session's attempts span more than one model, applying that snapshot
+	// across all of them would apply one model's rates to another model's
+	// attempts, so the estimated cost is SUPPRESSED.
+	const distinctModels = new Set(ordered.map((record) => record.modelId)).size
+	const pricingAppliesToEveryAttempt = distinctModels <= 1
+	const applicablePricing =
+		params.pricing && pricingAppliesToEveryAttempt ? params.pricing : undefined
+
 	const costEconomics = computeCacheEconomics(
 		{
 			...session,
 			...aggregateToAccounting(session),
 		},
-		params.pricing,
+		applicablePricing,
 	)
 
 	const acceptedOutcomeCount = params.acceptedOutcome?.acceptedOutcomeCount ?? null
-	const eligibleCost = anyReportedCost
-		? providerReportedCost
-		: (costEconomics.observedInputCost ?? null)
+	// The eligible cost is the COMPLETE execution cost only. A partial
+	// reported-cost sum and an input-only estimate are not complete
+	// execution costs, so neither may seed a cost per accepted outcome.
+	const completeExecutionCost = providerReportedCost
+	const eligibleCost = completeExecutionCost ?? null
 	// Zero accepted outcomes implies an UNDEFINED cost per accepted outcome,
 	// not zero. The same holds when the accepted outcome was never
 	// independently established.
@@ -464,17 +503,23 @@ export function analyseSessionCacheEconomics(params: {
 			availability: session.availability,
 		},
 		cost: {
-			...(anyReportedCost ? { providerReportedCost } : {}),
+			// The provider-REPORTED cost is published only when it covers the
+			// COMPLETE attempt population. A partial sum is suppressed rather
+			// than published as a complete execution cost.
+			...(providerReportedCost !== undefined ? { providerReportedCost } : {}),
+			// The ESTIMATED cost is the INPUT cost only. It is never labelled
+			// as the session's complete execution cost: the output cost is not
+			// part of it, and the provenance says ESTIMATED_FROM_PRICING.
 			...(costEconomics.observedInputCost !== undefined
 				? { estimatedCost: costEconomics.observedInputCost }
 				: {}),
-			provenance: anyReportedCost
+			provenance: providerReportedCost !== undefined
 				? "PROVIDER_REPORTED"
-				: params.pricing
+				: applicablePricing
 					? "ESTIMATED_FROM_PRICING"
 					: "UNAVAILABLE",
-			...(params.pricing ? { currency: params.pricing.currency } : {}),
-			...(params.pricing ? { pricingSource: params.pricing.pricingSource } : {}),
+			...(applicablePricing ? { currency: applicablePricing.currency } : {}),
+			...(applicablePricing ? { pricingSource: applicablePricing.pricingSource } : {}),
 			...(costEconomics.hypotheticalNoCacheInputCost !== undefined
 				? { hypotheticalNoCacheInputCost: costEconomics.hypotheticalNoCacheInputCost }
 				: {}),
@@ -498,7 +543,21 @@ export function analyseSessionCacheEconomics(params: {
  *
  * The session's totals ARE the aggregate of the eligible attempts, so the
  * cost computation over them is the session's input cost — computed once,
- * from the DISJOINT buckets, with no double subtraction.
+ * with no double subtraction.
+ *
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the aggregate
+ * follows the captured INCLUSIVE producer contract. The captured total is the
+ * provider's reported request size (the cache reads are already inside it), so
+ * the NON-READ bucket is `total - cacheReads`, and the ORDINARY UNCACHED
+ * bucket is NOT established: the capture reports no write bucket, so the
+ * non-read remainder cannot be split into "ordinary uncached" and "cache
+ * writes" without inventing a write count.
+ *
+ * The consequence for the COST is honest: the estimated input cost needs the
+ * ordinary uncached bucket, so it is only computable when the capture
+ * establishes that bucket. What remains computable is the counterfactual
+ * (the total priced with NO cache at all), which needs only the inclusive
+ * total.
  */
 function aggregateToAccounting(session: SessionCacheAccounting): CanonicalCacheAccounting {
 	return {
@@ -513,7 +572,7 @@ function aggregateToAccounting(session: SessionCacheAccounting): CanonicalCacheA
 		estimatedCost: undefined,
 		cacheAvailability: session.availability,
 		costAvailability: "PROVIDER_UNAVAILABLE",
-		semantics: "DISJOINT",
+		semantics: "INCLUSIVE",
 		mechanism: "PROVIDER_PROMPT_CACHE_READ",
 		source: {
 			totalInputTokens: session.totalInputTokens > 0 ? "OBSERVED" : "UNKNOWN",

@@ -429,6 +429,13 @@ export async function prepareAutomaticIncidentExport(input: {
 			phaseWriters: sources.phaseWriters,
 			continuationSummary: sources.continuationSummary,
 			evidenceInventory: inventory,
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+			// cache telemetry evidence, joined to this incident by its OWN
+			// identity (see `joinAutomaticIncidentExportSources`). This is
+			// the SAME shared builder the manual and the automatic export
+			// entrypoints both use, so the mandatory cache summary and the
+			// per-attempt cache records are written on BOTH paths.
+			cacheEvidence: sources.cacheEvidence,
 			sourceAvailability: {
 				"phase-writers.jsonl": sources.phaseWriterStatus,
 				// ACT-CLINEMM-TEL-05-CORRECTION-01 (P0): the capacity

@@ -266,6 +266,18 @@ export function buildCacheAttemptEvidenceRecords(input: {
 }): { readonly records: readonly CacheAttemptEvidenceRecord[]; readonly omitted: number } {
 	const maxRecords = input.maxRecords ?? DEFAULT_MAX_ATTEMPT_RECORDS
 	const records: CacheAttemptEvidenceRecord[] = []
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+	// DUPLICATE-RECEIPT CONSERVATION.
+	//
+	// Two records carrying the SAME receipt identity are the SAME usage and
+	// must not be exported twice: the archive would otherwise report a
+	// doubled attempt population that the summary's aggregate (which
+	// deduplicates) does not carry, so the summary and the attempt member
+	// would disagree.
+	//
+	// A retried attempt with a DISTINCT receipt carries distinct usage and
+	// therefore remains visible.
+	const seenReceipts = new Set<string>()
 
 	for (let index = 0; index < input.observations.length; index++) {
 		if (records.length >= maxRecords) {
@@ -273,6 +285,12 @@ export function buildCacheAttemptEvidenceRecords(input: {
 		}
 		const observation = input.observations[index]
 		const identity = input.identities[index]
+		if (identity?.receiptId !== undefined) {
+			if (seenReceipts.has(identity.receiptId)) {
+				continue
+			}
+			seenReceipts.add(identity.receiptId)
+		}
 		const accounting = projectCacheAttempt(observation)
 		const economics = computeCacheEconomics(accounting, input.pricing)
 

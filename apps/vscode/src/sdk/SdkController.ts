@@ -244,6 +244,9 @@ import { pickTaskHeaderPresentationForPublication } from "./task-header-elm-auth
 import { captureTaskHeaderSelectorInput } from "./task-header-selector-input-capture"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-side
+// cache telemetry projection that feeds the TaskHeader's Cache section.
+import { projectCacheTelemetry, type CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import {
 	createCanonicalRestorePhaseCallback,
 	selectTaskShadowArbiterSnapshot,
@@ -4738,6 +4741,41 @@ export class Controller {
 	 * This avoids using the VS Code extension host's `process.cwd()` (often `/`),
 	 * which produces invalid SDK workspace metadata with an empty hint.
 	 */
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the HOST-SIDE
+	 * cache telemetry projection for the state publication.
+	 *
+	 * This is the MISSING PRODUCTION LINK. The webview's TaskHeader already
+	 * consumed a `cacheTelemetry` projection (and the accounting module already
+	 * computed it), but no producer ever published the field on the wire — so
+	 * the Cache section was permanently absent in the installed build.
+	 *
+	 * The projection is a PURE read over the incumbent message stream:
+	 *   - it reads the SAME usage-bearing message kinds the incumbent
+	 *     `getApiMetrics` reads, so the cache numbers and the token numbers
+	 *     cannot drift apart;
+	 *   - it performs NO polling, NO provider request and NO diagnostic side
+	 *     effect — it is recomputed once per state publication;
+	 *   - it establishes NO accounting authority in the webview: the webview
+	 *     renders the host's section string verbatim.
+	 *
+	 * The projection is bound to the CURRENT task's message stream, so a
+	 * session replacement publishes the new task's accounting rather than
+	 * retaining the previous session's.
+	 */
+	private projectCacheTelemetryForPublication(
+		snapshotTask: TaskProxy | undefined,
+	): CacheTelemetryProjection | undefined {
+		const messages = snapshotTask?.messageStateHandler.getClineMessages()
+		if (!messages || messages.length === 0) {
+			// No usage observation for this task. An absent projection is an
+			// absent OBSERVATION — never a zero — so the header renders
+			// nothing rather than a fabricated "Cache 0%".
+			return undefined
+		}
+		return projectCacheTelemetry(messages)
+	}
+
 	private async getWorkspaceRoot(): Promise<string> {
 		try {
 			const { paths } = await HostProvider.workspace.getWorkspacePaths({})
@@ -8863,6 +8901,29 @@ export class Controller {
 				// canonical projection (it already returns the strip-or-
 				// undefined shape the wire field expects).
 				taskTelemetry: this.taskTelemetry.get(),
+				// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01):
+				// the HOST-PROJECTED cache telemetry.
+				//
+				// C01 root cause: the webview's TaskHeader already CONSUMED a
+				// `cacheTelemetry` projection and rendered a Cache section from
+				// it, but NO producer ever published that field — the host's
+				// state publication omitted it, so the section was
+				// permanently absent. The accounting module and the webview
+				// renderer were both independently qualified; the missing
+				// link was the HOST -> WIRE -> WEBVIEW publication.
+				//
+				// The projection is a PURE function of the incumbent message
+				// stream: it reads the SAME usage-bearing message kinds the
+				// incumbent `getApiMetrics` reads, so the cache numbers and the
+				// token numbers cannot drift apart. It is recomputed at
+				// publication time — no polling, no provider call, no
+				// diagnostic side effect, and no second accounting authority
+				// in the webview.
+				//
+				// The projection is bound to the CURRENT task's message stream,
+				// so a session replacement publishes the new task's accounting
+				// rather than retaining the previous session's.
+				cacheTelemetry: this.projectCacheTelemetryForPublication(snapshotTask),
 				// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: the TASK WORK LEDGER
 				// progress projection for the active task.
 				//

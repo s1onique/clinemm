@@ -121,15 +121,21 @@ describe("CE-01 W5 — the accounting contract", () => {
 		expect(accounting.cacheAvailability).toBe("PROVIDER_UNAVAILABLE")
 	})
 
-	test("establishes the inclusive total from the disjoint buckets", () => {
+	test("establishes the inclusive total from the captured producer contract", () => {
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+		// captured `inputTokens` is the AI SDK's normalized INCLUSIVE total
+		// (the provider's whole request size, with the cache reads already
+		// inside it), so the total is established DIRECTLY and the cache
+		// reads are NOT added to it a second time.
 		const accounting = accountCapturedUsage({
-			inputTokens: 100,
+			inputTokens: 1_000,
 			outputTokens: 10,
 			cacheReadTokens: 800,
 			cacheWriteTokens: 100,
 		})
 		expect(accounting.totalInputTokens).toBe(1_000)
-		expect(accounting.ordinaryUncachedInputTokens).toBe(100)
+		expect(accounting.semantics).toBe("INCLUSIVE")
+		// The non-read bucket is total - reads.
 		expect(accounting.nonReadInputTokens).toBe(200)
 		expect(accounting.anomalies).toHaveLength(0)
 	})

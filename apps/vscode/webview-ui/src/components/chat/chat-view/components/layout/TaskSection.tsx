@@ -1,4 +1,7 @@
 import type { ClineMessage, TaskHeaderTelemetryStrip, TurnState } from "@shared/ExtensionMessage"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-projected
+// cache telemetry, passed through verbatim to the TaskHeader's Cache section.
+import type { CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import type { TwlProgress } from "@shared/twl-progress"
 import React from "react"
 import TaskHeader from "@/components/chat/task-header/TaskHeader"
@@ -40,6 +43,11 @@ interface TaskSectionProps {
 	// LEDGER progress projection. Ephemeral derived data; the TaskHeader
 	// renders it verbatim and derives nothing from it.
 	twlProgress?: TwlProgress
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+	// host-projected cache telemetry for the current task. The TaskHeader
+	// renders it VERBATIM; the webview computes no cache-read share itself.
+	// Absent means "no cache observation for this task" and renders nothing.
+	cacheTelemetry?: CacheTelemetryProjection
 	turnState?: TurnState
 }
 
@@ -57,12 +65,18 @@ export const TaskSection: React.FC<TaskSectionProps> = ({
 	messageHandlers,
 	taskTelemetry,
 	twlProgress,
+	cacheTelemetry,
 	turnState,
 }) => {
 	return (
 		<TaskHeader
 			cacheReads={apiMetrics.totalCacheReads}
 			cacheWrites={apiMetrics.totalCacheWrites}
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): pass
+			// the HOST-PROJECTED cache telemetry through verbatim. The
+			// TaskHeader renders the host's section string; the webview
+			// establishes no second accounting authority.
+			cacheTelemetry={cacheTelemetry}
 			// ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 			// (twenty-first-pass): Boundary 5 — pass W through
 			// to TaskHeader so the ContextWindow component can

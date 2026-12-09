@@ -166,15 +166,34 @@ export const LOCAL_CACHE_MECHANISMS: readonly CacheMechanism[] = [
 ];
 
 /**
- * Whether a mechanism participates in the provider prompt-cache percentage.
+ * Whether a mechanism reports a PROVIDER PROMPT-CACHE counter at all.
+ *
+ * This is the WIDEST gate: it decides whether an observation may carry
+ * prompt-cache counters WITHOUT deciding whether it contributes to the share.
  */
 export function isProviderPromptCacheMechanism(
 	mechanism: CacheMechanism,
 ): boolean {
 	return (
 		mechanism === "PROVIDER_PROMPT_CACHE_READ" ||
-		mechanism === "PROVIDER_PROMPT_CACHE_WRITE" ||
-		mechanism === "FULL_RESPONSE_CACHE_HIT"
+		mechanism === "PROVIDER_PROMPT_CACHE_WRITE"
+	);
+}
+
+/**
+ * Whether a mechanism participates in the provider PROMPT-CACHE share.
+ *
+ * A FULL-RESPONSE cache hit is a DIFFERENT mechanism from a prompt-cache read:
+ * it caches the whole response rather than the prompt prefix, so its tokens
+ * carry no prompt-cache semantics and it never contributes to the prompt-cache
+ * share. The two gates are deliberately distinct: a full-response hit may
+ * still carry counters (they are simply not prompt-cache counters), while a
+ * local engine's counters are not token-semantics-equivalent at all.
+ */
+export function isPromptCacheShareMechanism(mechanism: CacheMechanism): boolean {
+	return (
+		mechanism === "PROVIDER_PROMPT_CACHE_READ" ||
+		mechanism === "PROVIDER_PROMPT_CACHE_WRITE"
 	);
 }
 
@@ -534,10 +553,29 @@ export function normalizeCacheAccounting(
 	}
 
 	// --- Availability -------------------------------------------------------
+	//
+	// The availability is decided by the SAME eligibility authority that
+	// decides the share, so a consumer can never read an "AVAILABLE" label
+	// beside a share that the eligibility rules exclude.
+	//
+	// The order matters:
+	//   1. a CONTRADICTORY partition is rejected outright — no share, no cost;
+	//   2. a NON-PROMPT-CACHE mechanism (a local engine's prefix/expert-cache
+	//      statistic, or a full-response cache hit) is LIVE-UNOBSERVABLE for
+	//      prompt-cache purposes: its counters carry no equivalent token
+	//      semantics, so it contributes NOTHING to the prompt-cache share;
+	//   3. otherwise the provider's own reporting decides.
 	let cacheAvailability: CacheAvailability;
-	if (anomalies.some((a) => a.kind === "CACHE_READS_EXCEED_TOTAL_INPUT")) {
+	const partitionIsContradictory = anomalies.some(
+		(a) =>
+			a.kind === "CACHE_READS_EXCEED_TOTAL_INPUT" ||
+			a.kind === "PARTITION_DOES_NOT_SUM" ||
+			a.kind === "UNCOMPATIBLE_WITH_INCLUSIVE_TOTAL" ||
+			a.kind === "NEGATIVE_COUNTER",
+	);
+	if (partitionIsContradictory) {
 		cacheAvailability = "CONTRADICTORY";
-	} else if (!isProviderPromptCacheMechanism(mechanism)) {
+	} else if (!isPromptCacheShareMechanism(mechanism)) {
 		cacheAvailability = "LIVE_UNOBSERVABLE";
 	} else if (cacheReadInputTokens === undefined && cacheWriteInputTokens === undefined) {
 		cacheAvailability = "PROVIDER_UNAVAILABLE";
@@ -617,10 +655,17 @@ export interface CacheReadShareResult {
 export function computeCacheReadShare(
 	accounting: CanonicalCacheAccounting,
 ): CacheReadShareResult {
-	const { cacheReadInputTokens, totalInputTokens, cacheAvailability, anomalies } =
+	const { cacheReadInputTokens, totalInputTokens, cacheAvailability, anomalies, mechanism } =
 		accounting;
 
 	if (cacheAvailability === "CONTRADICTORY") {
+		return { availability: cacheAvailability, anomalies };
+	}
+	// THE ELIGIBILITY AUTHORITY. A NON-PROMPT-CACHE mechanism contributes
+	// NOTHING to the prompt-cache share: a local engine's prefix/expert-cache
+	// statistic and a full-response cache hit carry no equivalent token
+	// semantics, so including them would fabricate a share.
+	if (!isPromptCacheShareMechanism(mechanism)) {
 		return { availability: cacheAvailability, anomalies };
 	}
 	if (cacheReadInputTokens === undefined || totalInputTokens === undefined) {
@@ -746,7 +791,22 @@ export function aggregateSessionCacheAccounting(
 
 		const a = attempt.accounting;
 
-		if (a.cacheReadInputTokens !== undefined) {
+		// --- The VALID MEASUREMENT ------------------------------------------
+		//
+		// A measurement is VALID only when it is an ELIGIBLE observation: the
+		// provider reported a cache-read count AND an inclusive total input
+		// AND the accounting is not contradictory AND the mechanism is a
+		// prompt-cache mechanism. A counter being PRESENT is not enough: a
+		// contradictory or non-prompt-cache observation is an INVALID
+		// measurement and must not be reported as a known one.
+		const measurementIsValid =
+			a.cacheReadInputTokens !== undefined &&
+			a.totalInputTokens !== undefined &&
+			a.totalInputTokens > 0 &&
+			a.cacheAvailability !== "CONTRADICTORY" &&
+			isPromptCacheShareMechanism(a.mechanism);
+
+		if (measurementIsValid) {
 			attemptsWithKnownCacheAccounting += 1;
 		} else {
 			attemptsWithoutKnownCacheAccounting += 1;
@@ -756,11 +816,7 @@ export function aggregateSessionCacheAccounting(
 		}
 
 		// --- The eligible population ----------------------------------------
-		const eligible =
-			a.cacheReadInputTokens !== undefined &&
-			a.totalInputTokens !== undefined &&
-			a.totalInputTokens > 0 &&
-			a.cacheAvailability !== "CONTRADICTORY";
+		const eligible = measurementIsValid;
 
 		if (!eligible) {
 			continue;

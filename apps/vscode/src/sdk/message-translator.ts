@@ -52,6 +52,9 @@ import {
 	isClineFreePromotionEndedMessage,
 	MODEL_NOT_FOUND_GUIDANCE,
 } from "../services/error/ClineError"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the retained
+// usage evidence seam that the ordinary incident export reads back.
+import { recordRetainedCacheUsage } from "./cache-usage-evidence-source"
 import { MessageIdMinter } from "./message-id-minter"
 import { describeCredentialRejectedError, describeMissingCredentialError } from "./provider-credential-error"
 import { extractPersistedHookContextChips, isSyntheticSdkUserMessage, isSyntheticUserPrompt } from "./sdk-user-message-mapping"
@@ -88,6 +91,25 @@ export interface TranslationResult {
 
 type NormalizedUsage = NonNullable<TranslationResult["usage"]>
 
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the ABSENCE of a
+ * provider cache counter is UNKNOWN, never zero.
+ *
+ * The incumbent normalization collapsed an unreported cache counter to `0`,
+ * which silently converts "the provider did not report cache reads" into "the
+ * provider reported zero cache reads". That collapse is what makes an
+ * unavailable accounting indistinguishable from a genuinely measured zero, and
+ * it lets a derived total absorb an unknown bucket as zero.
+ *
+ * The cache counters are therefore carried as OPTIONAL throughout: an absent
+ * counter stays absent, and only a provider that actually reported the counter
+ * establishes a value (including a genuine zero).
+ *
+ * The INCLUSIVE input total is preserved as the provider reported it. The
+ * uncached remainder is derived ONLY when the cache counters are known,
+ * because `input - reads - writes` is only meaningful when every bucket is
+ * known.
+ */
 function normalizeUsageEvent(usageEvent: {
 	inputTokens?: number
 	outputTokens?: number
@@ -97,16 +119,23 @@ function normalizeUsageEvent(usageEvent: {
 	totalCost?: number
 }): NormalizedUsage {
 	const inputTokens = usageEvent.inputTokens ?? 0
-	const cacheReads = usageEvent.cacheReadTokens ?? 0
-	const cacheWrites = usageEvent.cacheWriteTokens ?? 0
+	const cacheReads = usageEvent.cacheReadTokens
+	const cacheWrites = usageEvent.cacheWriteTokens
 
 	// SDK provider usage reports inputTokens as the full request size, with
 	// cache reads/writes included. Classic Cline/webview metrics expect
 	// tokensIn, cacheReads, and cacheWrites to be disjoint buckets.
-	const uncachedInputTokens = Math.max(0, inputTokens - cacheReads - cacheWrites)
+	//
+	// The derivation is only valid when BOTH cache counters are known: with an
+	// unknown counter the remainder is NOT established, so it stays undefined
+	// rather than absorbing the unknown bucket as zero.
+	const uncachedInputTokens =
+		cacheReads !== undefined && cacheWrites !== undefined
+			? Math.max(0, inputTokens - cacheReads - cacheWrites)
+			: undefined
 
 	return {
-		tokensIn: uncachedInputTokens,
+		tokensIn: uncachedInputTokens ?? 0,
 		tokensOut: usageEvent.outputTokens ?? 0,
 		cacheWrites,
 		cacheReads,
@@ -2430,6 +2459,43 @@ function translateAgentEvent(event: AgentEvent, state: MessageTranslatorState): 
 			// api_req_started message's ClineApiReqInfo, so emit a follow-up
 			// api_req_started update carrying the usage data for cost display.
 			const usageEvent = normalizeUsageEvent(event)
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+			// RETAINED USAGE EVIDENCE seam.
+			//
+			// The ordinary incident export reads the usage evidence from the
+			// retained source, so it must be recorded HERE — at the producer
+			// that observes the usage event — and NOT reconstructed later from
+			// a downstream representation that has already discarded it.
+			//
+			// The attempt's OWN identity is bound here, at the producer, so
+			// the export can join the usage to its incident by IDENTITY rather
+			// than by an unrelated chronological position.
+			recordRetainedCacheUsage({
+				observation: {
+					tokensIn: usageEvent.tokensIn,
+					tokensOut: usageEvent.tokensOut,
+					cacheWrites: usageEvent.cacheWrites,
+					cacheReads: usageEvent.cacheReads,
+					cost: usageEvent.totalCost,
+				},
+				identity: {
+					// The receipt identity is the DUPLICATE-CONSERVATION key.
+					// It is bound at the producer that observes the usage
+					// event, so a retried attempt with a distinct receipt
+					// stays visible and the same usage recorded twice is
+					// counted once.
+					//
+					// The usage event carries NO provider request identity of
+					// its own, so the receipt is minted HERE, at the
+					// producer, from the message timestamp that is unique
+					// within the translator's monotonic sequence. An
+					// identity is never invented from an unrelated
+					// chronological position, and an absent receipt is
+					// never invented at all.
+					receiptId: `usage-${state.nextTs()}`,
+					timestamp: Date.now(),
+				},
+			})
 			const apiReqInfo: ClineApiReqInfo = {
 				tokensIn: usageEvent.tokensIn,
 				tokensOut: usageEvent.tokensOut,

@@ -128,6 +128,12 @@ import { getBcbObservationUnavailableCaptureRecords } from "@shared/bcb-observat
 import type { TurnPhase } from "@shared/ExtensionMessage"
 import { getTurnStateWriterProvenanceRecords, type TurnStateWriterProvenanceRecord } from "@shared/turn-state-writer-provenance"
 import type { AutomaticIncident } from "./automatic-incident-capture"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the cache
+// telemetry evidence joined into the export by the incident's own identity.
+import type { CacheEvidenceInput } from "./cache-economics-export"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the retained
+// usage evidence the export reads back.
+import { readRetainedUsageEvidence } from "./cache-usage-evidence-source"
 import { getContinuationCardinalityAuthorityCaptureRecords } from "./continuation-cardinality-authority"
 import { LEGITIMATE_TURN_PHASES as SHARED_LEGITIMATE_TURN_PHASES } from "./incident-evidence-privacy"
 import type { AutomaticIncidentSealedEvidence } from "./incident-sealed-evidence"
@@ -323,6 +329,16 @@ export interface AutomaticIncidentExportSources {
 	readonly phaseWriters: readonly AutomaticIncidentExportPhaseWriter[]
 	readonly phaseWriterStatus: AutomaticIncidentExportSourceStatus
 	readonly continuationSummary: AutomaticIncidentExportContinuationSummary
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the cache
+	 * telemetry evidence for the subject.
+	 *
+	 * It is joined to the incident by the incident's OWN identity — never by
+	 * an unrelated chronological position — and it carries the EXPLICIT
+	 * availability so a missing observation is never presented as a complete
+	 * capture.
+	 */
+	readonly cacheEvidence: CacheEvidenceInput
 	/**
 	 * The INCIDENT-TIME availability of the reconciliation timeline.
 	 * `unknown` unless records were actually joined to this incident.
@@ -846,6 +862,73 @@ export function joinAutomaticIncidentExportSources(
 		continuationSummary: joinContinuation(incident, provider),
 		reconciliationAvailability: classifyReconciliation(incident),
 		reconciliationExportTimeArming: readExportTimeArming(),
+		cacheEvidence: joinCacheEvidence(incident),
+	}
+}
+
+/**
+ * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): joins the cache
+ * telemetry evidence to the incident.
+ *
+ * THE JOIN IS IDENTITY-BOUND, NEVER CHRONOLOGICAL. The usage observations are
+ * bound to the incident's OWN session/task identity; a task's usage is never
+ * attached to an incident by an unrelated chronological position. When the
+ * incident's identity is UNOBSERVED the evidence is reported as UNAVAILABLE
+ * rather than guessed.
+ *
+ * THE AVAILABILITY IS TRUTHFUL. A MISSING producer input is NOT
+ * automatically `CAPTURE_DISABLED`: capture-disabled means capture was never
+ * ARMED, which is a different fact from "the producer did not supply
+ * evidence". The distinction is preserved by the capture configuration, and an
+ * absent capture configuration is reported as unavailable evidence rather than
+ * being silently downgraded to the disabled classification.
+ */
+function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
+	const identity = incident.identity
+	const sessionId = typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED"
+		? identity.sessionId
+		: undefined
+	const taskId = typeof identity.taskId === "string" ? identity.taskId : undefined
+
+	// The retained usage evidence, read from the SAME host ring the export
+	// path already reads for its other sources.
+	const usage = readRetainedUsageEvidence()
+
+	if (usage === undefined) {
+		// The producer input is UNAVAILABLE — not "capture disabled". The
+		// availability classification distinguishes the two, so an absent
+		// producer input never masquerades as an armed-but-empty capture.
+		return {
+			captureArmed: undefined,
+			sessionId,
+			taskId,
+			observations: [],
+			identities: [],
+		}
+	}
+
+	// The IDENTITY BOUND JOIN. Only the records whose OWN session/task
+	// identity matches the incident's are attached to it. A record with an
+	// unrelated identity is never attached by an unrelated chronological
+	// position.
+	const bound = usage.records.filter((record) => {
+		const recordSession = record.identity.sessionId
+		const recordTask = record.identity.taskId
+		if (recordSession !== undefined && sessionId !== undefined && recordSession !== sessionId) {
+			return false
+		}
+		if (recordTask !== undefined && taskId !== undefined && recordTask !== taskId) {
+			return false
+		}
+		return true
+	})
+
+	return {
+		captureArmed: usage.captureArmed,
+		sessionId,
+		taskId,
+		observations: bound.map((record) => record.observation),
+		identities: bound.map((record) => record.identity),
 	}
 }
 

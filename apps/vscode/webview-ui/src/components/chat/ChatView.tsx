@@ -66,6 +66,13 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 		// part of it. Absent means "no ledger for this task", and the
 		// TaskHeader renders nothing in that case.
 		twlProgress,
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+		// HOST-PROJECTED cache telemetry for the current task. It is
+		// EPHEMERAL derived data — the webview renders the host's section
+		// string verbatim and never re-derives a cache-read share. Absent
+		// means "no cache observation for this task" and the TaskHeader
+		// renders nothing.
+		cacheTelemetry,
 		// ACT-CLINEMM-COMPACTION-WORKING-CONTEXT-HEADER-TRANSPORT-REPAIR01
 		// (twenty-first-pass): Boundary 5 — pull the
 		// runtime-published W from the webview
@@ -444,6 +451,12 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 						// webview renders it verbatim — it derives nothing.
 						turnState={turnState}
 						twlProgress={twlProgress}
+						// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01):
+						// pass the HOST-PROJECTED cache telemetry through to the
+						// TaskHeader. The webview renders the host's section
+						// string verbatim and computes no cache-read share
+						// itself, so there is exactly ONE accounting authority.
+						cacheTelemetry={cacheTelemetry}
 					/>
 				) : (
 					<WelcomeSection

@@ -54,6 +54,9 @@ export type SessionAutoApprovalArmedState = SessionAutoApprovalOverride
 import { BrowserSettings } from "./BrowserSettings"
 import { ClineFeatureSetting } from "./ClineFeatureSetting"
 import { BannerCardData } from "./cline/banner"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-side
+// cache telemetry projection published on the wire for the TaskHeader.
+import type { CacheTelemetryProjection } from "./cacheTelemetryProjection"
 import { ClineRulesToggles } from "./cline-rules"
 import type { CloudTaskTargetView, CurrentCloudTaskInfo } from "./cloud/cloud-sessions"
 import { HistoryItem } from "./HistoryItem"
@@ -187,6 +190,20 @@ export interface ExtensionState {
 	 * across the visible task's multiple turns/follow-ups.
 	 */
 	taskTelemetry?: TaskHeaderTelemetryStrip
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
+	 * HOST-PROJECTED cache telemetry for the current task.
+	 *
+	 * The host projects this at the state-publication boundary from the
+	 * incumbent message stream (see
+	 * `SdkController.projectCacheTelemetryForPublication`). The webview
+	 * renders the projection's section string VERBATIM and never computes a
+	 * cache-read share itself, so there is exactly ONE accounting authority.
+	 *
+	 * Absent means "no cache observation for this task" and the header renders
+	 * NOTHING — an absent projection is an absent observation, never a zero.
+	 */
+	cacheTelemetry?: CacheTelemetryProjection
 	/**
 	 * ACT-CLINEMM-TWL-HEADER-PROGRESS-01 — the host-published TASK WORK
 	 * LEDGER progress projection for the active task.

@@ -291,6 +291,7 @@ export {
 	formatCompactCacheHeader,
 	formatCompactTokenCount,
 	isProviderPromptCacheMechanism,
+	isPromptCacheShareMechanism,
 	LOCAL_CACHE_MECHANISMS,
 	normalizeCacheAccounting,
 	partitionCacheAttempts,
