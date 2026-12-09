@@ -1674,6 +1674,20 @@ export class TaskWorkLedgerCoordinator {
 		// ORIGINAL advancement decision is preserved across the recovery —
 		// it is never re-inferred from the operation tag alone.
 		const advancesEngineering = interrupted.advancesEngineering
+		// ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 —
+		// FINAL CONSERVATION PROBE (ESSC-01): the settlement state BEFORE
+		// this re-drive commit, captured BEFORE the commit replaces it.
+		//
+		// The predecessor read `this.projection` AFTER `commitCandidate()`
+		// had already replaced it with the committed projection, so the
+		// supplied before-state was the POST-commit state: the before/after
+		// pair was ALWAYS equal and the strict-counter branch could never
+		// observe a settlement increase on a re-driven transition — a
+		// genuine settlement advance was laundered as non-progress.
+		//
+		// The ordinary commit path captures the before-state the same way
+		// (before `commitCandidate()`); this re-drive path now does too.
+		const settlementBefore = this.projection
 		if (!this.commitCandidate(step, advancesEngineering, { tag: interrupted.tag, arguments: interrupted.arguments })) {
 			return {
 				kind: "commit_failed",
@@ -1701,7 +1715,7 @@ export class TaskWorkLedgerCoordinator {
 			// FINAL CONSERVATION PROBE (ESSC-01): the settlement state BEFORE
 			// the re-drive commit. The re-drive is A's own application, so
 			// the before state is the state A was formed against.
-			settlementBefore: this.projection,
+			settlementBefore,
 		}
 	}
 

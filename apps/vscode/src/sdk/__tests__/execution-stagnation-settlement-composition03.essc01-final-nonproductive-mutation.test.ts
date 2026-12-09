@@ -65,12 +65,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { PRODUCTION_EXECUTION_STAGNATION_POLICY } from "../cline-session-factory"
 import type { TWLItemSpecInput, TWLOpOutcome } from "../task-work-ledger/contracts"
 import { TWL_ASSURANCE_SEMANTIC_ATTESTATION } from "../task-work-ledger/contracts"
+import { TaskWorkLedgerCoordinator } from "../task-work-ledger/coordinator"
+import { defaultVerificationDeps } from "../task-work-ledger/host-verification"
+import { resolveTaskWorkLedgerKernelPath } from "../task-work-ledger/kernel-path"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
 	getTaskWorkLedgerBinding,
 } from "../task-work-ledger/session-host"
+import { SidecarTWLSnapshotStore, TWLSnapshotError } from "../task-work-ledger/snapshot-store"
 
 // ---------------------------------------------------------------------------
 // The host's ambient infrastructure is mocked EXACTLY as the incumbent
@@ -428,6 +432,60 @@ function readSettlementCounters(projection: unknown): readonly number[] | undefi
 	return counters
 }
 
+/**
+ * The INCUMBENT interrupted-operation recovery fixture: the production
+ * durable sidecar with a controllable fault seam.
+ *
+ * Two fault shapes, both taken from the incumbent persistence-recovery
+ * fixtures (`task-work-ledger.persistence-recovery01.correction01.r*`):
+ *
+ *   - `fail_before` — the write does NOT reach the disk, so the candidate
+ *     provably did NOT land and the owed mutation is still OWED after the
+ *     recovery. This is the shape that reaches the re-drive.
+ *   - `lose_ack` — the candidate DID land but the acknowledgement was lost,
+ *     so the reconciliation adopts the durable candidate VERBATIM.
+ */
+class FaultStore extends SidecarTWLSnapshotStore {
+	private failNextWrite = false
+	private loseAck = false
+
+	constructor(dir: string) {
+		super(dir)
+	}
+
+	/** Fail the NEXT write before it lands. */
+	armFailNextWrite(): void {
+		this.failNextWrite = true
+	}
+
+	/** Let the NEXT write land but lose its acknowledgement. */
+	armLoseAck(): void {
+		this.loseAck = true
+	}
+
+	clear(): void {
+		this.failNextWrite = false
+		this.loseAck = false
+	}
+
+	override write(snapshot: Parameters<SidecarTWLSnapshotStore["write"]>[0]): ReturnType<SidecarTWLSnapshotStore["write"]> {
+		if (this.failNextWrite) {
+			this.failNextWrite = false
+			throw new TWLSnapshotError(
+				`cannot commit ledger sidecar (Error: ENOSPC: no space left on device, write)`,
+				"write_failed",
+			)
+		}
+		if (this.loseAck) {
+			this.loseAck = false
+			// The candidate DID land; only the acknowledgement was lost.
+			super.write(snapshot)
+			throw new TWLSnapshotError(`cannot commit sidecar (Error: EIO: i/o error, read)`, "write_failed")
+		}
+		return super.write(snapshot)
+	}
+}
+
 /** The OBSERVED PRODUCTION ROUND CLASSIFICATION. */
 interface ObservedRound {
 	/** The production-derived productivity verdict for the round. */
@@ -476,8 +534,18 @@ async function runComposition(
 	const tool: AgentTool = {
 		...realTool,
 		execute: async (input: unknown, context: AgentToolContext) => {
-			const result = await realTool.execute(input, context)
 			const observation = settlements[settlements.length - 1]
+			// The ACTUAL pre-transition committed state is OBSERVED BEFORE the
+			// operation runs.
+			//
+			// Reading it AFTER `realTool.execute(...)` would observe the
+			// POST-commit state, so the reference would be indistinguishable
+			// from the supplied after-state and the before-state correspondence
+			// could not be established at all.
+			if (observation) {
+				observation.committedBeforeCounters = readSettlementCounters(coordinator.operatorProjection())
+			}
+			const result = await realTool.execute(input, context)
 			if (observation) {
 				const record = readSettlementRecord(result)
 				observation.disposition = record.disposition
@@ -485,11 +553,6 @@ async function runComposition(
 				observation.effectKind = record.effectKind
 				observation.projectionCounters = record.projectionCounters
 				observation.settlementBeforeCounters = record.settlementBeforeCounters
-				// The ACTUAL pre-transition committed state, read from the
-				// coordinator's own committed model.
-				observation.committedBeforeCounters = readSettlementCounters(
-					coordinator.operatorProjection(),
-				)
 			}
 			return result
 		},
@@ -517,8 +580,7 @@ async function runComposition(
 				effectKind: undefined,
 				projectionCounters: undefined,
 				settlementBeforeCounters: undefined,
-				expectedRevision:
-					typeof input.expectedRevision === "number" ? input.expectedRevision : undefined,
+				expectedRevision: typeof input.expectedRevision === "number" ? input.expectedRevision : undefined,
 				committedBeforeCounters: undefined,
 			}
 			settlements.push(observation)
@@ -943,14 +1005,220 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL c
 		expect(settlement.projectionCounters).toBeDefined()
 		// The before-state carries the SAME SHAPE as the after-state, so the
 		// classifier can compare them at all.
-		expect(settlement.settlementBeforeCounters?.length).toBe(
-			settlement.projectionCounters?.length,
-		)
+		expect(settlement.settlementBeforeCounters?.length).toBe(settlement.projectionCounters?.length)
 		// The checkpoint settled nothing, so no counter strictly increased.
 		expect(
 			settlement.projectionCounters?.some(
 				(counter, index) => counter > (settlement.settlementBeforeCounters?.[index] ?? 0),
 			),
 		).toBe(false)
+	})
+})
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — REDRIVE
+ * REPAIR WITNESS.
+ *
+ * THE DEFECT THIS WITNESS REPRODUCES
+ * ---------------------------------
+ * `redriveExactInterruptedOperation` (coordinator.ts) returns the
+ * settlement state BEFORE the re-drive commit. The predecessor read
+ * `this.projection` AFTER `commitCandidate()` had already replaced that
+ * field with the COMMITTED projection, so the supplied before-state was
+ * the POST-commit state.
+ *
+ * The consequence is a laundering of genuine settlement advancement: the
+ * before/after pair was ALWAYS equal on a re-driven transition, so the
+ * host classifier's strict-counter branch could never observe a
+ * settlement increase there — a real settlement advance was classified as
+ * non-progress on the re-drive path, exactly the failure the strict-counter
+ * branch exists to prevent.
+ *
+ * THE INCUMBENT FIXTURE
+ * ---------------------
+ * The interruption is produced with the INCUMBENT interrupted-operation
+ * recovery fixture: the production durable sidecar with a controllable
+ * fault seam, the shape `task-work-ledger.persistence-recovery01.correction01.r*`
+ * already uses. The recovery is the PRODUCTION recovery path: the exact
+ * re-proposal of the interrupted request is re-driven by
+ * `redriveExactInterruptedOperation`.
+ *
+ * WHAT IS REAL HERE
+ * -----------------
+ * The REAL coordinator over the REAL compiled Elm kernel and the REAL
+ * durable sidecar. The ONLY substituted boundaries are the durable
+ * location and the fault seam. The settlement counters are read back from
+ * the REAL production projection the production code supplied.
+ */
+describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — REDRIVE repair", () => {
+	it("RED/GREEN: a re-driven settlement carries the PRE-commit before-state", async () => {
+		const sessionsDir = join(root, "redrive-sessions")
+		const store = new FaultStore(sessionsDir)
+		// THE SETTLEMENT ARTIFACT. The interrupted settlement is a REAL host
+		// verification, so the condition must be decidable by the production
+		// host-verification authority.
+		const artifact = join(workspace, "evidence", "child-a.md")
+		mkdirSync(join(workspace, "evidence"), { recursive: true })
+		// The `structure:` condition requires the DECLARED MARKER to be
+		// present in the artifact, exactly as the incumbent persistence-
+		// recovery fixture writes it.
+		writeFileSync(artifact, "evidence\n", "utf8")
+		const coordinator = await TaskWorkLedgerCoordinator.open({
+			sessionId: "ESSC01-REDRIVE",
+			taskId: "ESSC01-REDRIVE",
+			objective: "qualify the re-drive before-state attribution",
+			completionCondition: null,
+			roundLimit: 8,
+			items: [
+				{
+					itemId: "child-a",
+					title: "mandatory child that settles",
+					verificationCondition: `structure:${artifact}:evidence`,
+				},
+			],
+			kernelPath: resolveTaskWorkLedgerKernelPath(),
+			store,
+			verificationDeps: defaultVerificationDeps([workspace]),
+		})
+		try {
+			await coordinator.selectItem("child-a")
+
+			// ── THE INTERRUPTED SETTLEMENT ──────────────────────────────────
+			//
+			// The SETTLEMENT is the interrupted operation: it advances the
+			// settlement counters, so it is the operation whose re-drive must
+			// carry a DIFFERENT before/after pair.
+			//
+			// `request_verification` makes the item ELIGIBLE and is durable
+			// on its own; it settles NOTHING. The RECEIPT
+			// (`consume_verification`) is the transition that actually
+			// advances the settlement counters — the Elm kernel's
+			// `verifiedCount` counts the items in state `Verified`, and only
+			// the receipt's `VerdictVerified` puts an item there.
+			//
+			// So the interruption is armed on the RECEIPT's write: the
+			// request is already durable, and the receipt provably did NOT
+			// reach the disk. The receipt's mutation is the OWED mutation,
+			// and its re-drive is the transition whose before/after pair must
+			// discriminate.
+			const requested = await coordinator.requestVerification("child-a")
+			expect(requested.kind).toBe("committed")
+			if (requested.kind !== "committed") return
+			const bound = coordinator.model().items.find((item) => item.itemId === "child-a")
+			expect(bound?.pendingRequestRevision).not.toBeNull()
+			expect(bound?.conditionId).toBeDefined()
+
+			store.armFailNextWrite()
+			const interrupted = await coordinator.consumeVerification(
+				"child-a",
+				"receipt-1",
+				"host_observation",
+				"verified",
+				bound?.conditionId ?? "",
+				bound?.pendingRequestRevision ?? -1,
+			)
+			expect(interrupted.kind).toBe("commit_failed")
+			// The mutation is still OWED: the debt is admission-relevant.
+			expect(coordinator.pendingInterruptedOperation()).not.toBeNull()
+
+			// ── THE RECOVERY ───────────────────────────────────────────────
+			//
+			// The fault is removed, so the re-drive's persistence succeeds.
+			store.clear()
+			const redriven = await coordinator.consumeVerification(
+				"child-a",
+				"receipt-1",
+				"host_observation",
+				"verified",
+				bound?.conditionId ?? "",
+				bound?.pendingRequestRevision ?? -1,
+			)
+
+			// THE RE-DRIVE COMMITTED: the interrupted request was applied
+			// exactly once, through its own authority.
+			expect(redriven.kind).toBe("committed")
+			if (redriven.kind !== "committed") return
+			// The debt is DISCHARGED once the commit is established.
+			expect(coordinator.pendingInterruptedOperation()).toBeNull()
+
+			// ── THE RE-DRIVE'S BEFORE-STATE IS THE PRE-COMMIT STATE ───────
+			//
+			// The supplied before-state must be the state the transition was
+			// formed AGAINST — NOT the committed state. The before/after pair
+			// must therefore DISCRIMINATE: the settlement counters of the
+			// committed (after) state are strictly greater than the
+			// before-state's, because the re-driven settlement ADVANCED the
+			// ledger's settled obligations.
+			const before = readSettlementCounters(redriven.settlementBefore)
+			const after = readSettlementCounters(redriven.projection)
+			expect(before).toBeDefined()
+			expect(after).toBeDefined()
+			// THE DISCRIMINATING FACT: a settlement counter strictly
+			// increased across the re-driven transition. With the
+			// predecessor's post-commit before-state this pair was EQUAL and
+			// the fact was unobservable.
+			expect(after?.some((counter, index) => counter > (before?.[index] ?? 0))).toBe(true)
+			// The before-state is the PRE-COMMIT state: it is strictly LESS
+			// than the after-state on the advanced counter.
+			expect(after).not.toEqual(before)
+		} finally {
+			coordinator.dispose()
+		}
+	})
+
+	it("GREEN: adopting an ALREADY-DURABLE candidate must NOT receive duplicate progress credit", async () => {
+		const sessionsDir = join(root, "adopt-sessions")
+		const store = new FaultStore(sessionsDir)
+		const coordinator = await TaskWorkLedgerCoordinator.open({
+			sessionId: "ESSC01-ADOPT",
+			taskId: "ESSC01-ADOPT",
+			objective: "qualify the adopted-candidate disposition",
+			completionCondition: null,
+			roundLimit: 8,
+			items: [
+				{
+					itemId: "child-a",
+					title: "mandatory child that settles",
+					assuranceRequirement: TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+				},
+			],
+			kernelPath: resolveTaskWorkLedgerKernelPath(),
+			store,
+			verificationDeps: defaultVerificationDeps([workspace]),
+		})
+		try {
+			await coordinator.selectItem("child-a")
+
+			// ── THE CANDIDATE LANDS, THE ACKNOWLEDGEMENT IS LOST ───────────
+			//
+			// `lose_ack` is the incumbent fault shape: the candidate DID reach
+			// the disk, but the acknowledgement was lost, so the coordinator
+			// enters AMBIGUITY.
+			store.armLoseAck()
+			const interrupted = await coordinator.requestVerification("child-a")
+			expect(interrupted.kind).toBe("commit_failed")
+
+			// ── THE RECOVERY PROVES THE CANDIDATE WAS DURABLE ─────────────
+			//
+			// The reconciliation adopts the durable candidate VERBATIM. No
+			// NEW settlement advancement occurred: the candidate was ALREADY
+			// durable, so the recovery settles nothing new.
+			store.clear()
+			const reconciled = await coordinator.reconcile()
+			expect(reconciled.kind).toBe("committed")
+
+			if (reconciled.kind !== "committed") return
+			const before = readSettlementCounters(reconciled.settlementBefore)
+			const after = readSettlementCounters(reconciled.projection)
+			expect(before).toBeDefined()
+			expect(after).toBeDefined()
+			// NO DUPLICATE PROGRESS CREDIT: the adopted candidate advanced
+			// nothing, so the before/after pair is EQUAL and the
+			// strict-counter branch cannot fire on the adoption.
+			expect(after).toEqual(before)
+			expect(after?.some((counter, index) => counter > (before?.[index] ?? 0))).toBe(false)
+		} finally {
+			coordinator.dispose()
+		}
 	})
 })
