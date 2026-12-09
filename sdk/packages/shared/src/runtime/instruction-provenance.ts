@@ -102,12 +102,46 @@ export interface InstructionDocumentProvenance {
 	/**
 	 * The document's human-facing name, when the source provides one.
 	 *
-	 * Advisory only: it is NOT part of the composition identity, because a
-	 * rename that leaves the content unchanged does not change what the model
-	 * was instructed with.
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the name
+	 * is a MATERIAL RENDERED PROPERTY, not mere advice. The renderer emits
+	 * the document's name as a heading (`## <name>`), so a name change alters
+	 * the composed prompt text even when the instruction body is unchanged.
+	 * The name therefore participates in the composition identity, and a
+	 * rename that leaves the body unchanged DOES change the composition.
 	 */
 	readonly name?: string;
 }
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): how complete
+ * an instruction-provenance observation is.
+ *
+ * The observation SCOPE is fixed and narrow: it describes the instruction
+ * DOCUMENTS that contributed RENDERED content to the effective composition.
+ * It says nothing about the base system prompt, the trusted continuation, or
+ * any other prompt segment, and it says nothing about what the model attended
+ * to, understood or obeyed.
+ *
+ * The three values distinguish COMPLETE from PARTIAL from UNAVAILABLE so a
+ * consumer can never mistake a partial observation for a complete one:
+ *
+ * - `complete` — every instruction document that contributed rendered
+ *   content was observed, and every contributing document's identity and
+ *   consumed-content digest are known.
+ * - `partial` — at least one contributing document was observed, but at least
+ *   one contributing document could NOT be observed (its provenance resolver
+ *   failed, or the rule that rendered content has no document resolver). The
+ *   documents list contains ONLY the observed ones. The identity is ABSENT:
+ *   a partial observation must not carry a composition identity, because an
+ *   identity over an incomplete inventory does not describe the composition.
+ * - `unavailable` — nothing could be observed. The documents list is empty
+ *   and the identity is absent. The provenance is NEVER reconstructed from a
+ *   later filesystem state.
+ */
+export type InstructionProvenanceAvailability =
+	| "complete"
+	| "partial"
+	| "unavailable";
 
 /**
  * The provenance of ONE effective instruction composition.
@@ -126,10 +160,11 @@ export interface InstructionCompositionProvenance {
 	 * different content, a different selection, and a different effective
 	 * ordering.
 	 *
-	 * It is ABSENT when the composition could not be observed: an
-	 * unavailable composition has NO identity, because inventing one would
-	 * be a guess. A consumer that requires an identity must treat its
-	 * absence as "provenance unavailable", never as "the default
+	 * It is PRESENT ONLY for a `complete` observation. It is ABSENT for a
+	 * `partial` observation (the document inventory is incomplete, so no
+	 * digest can honestly describe the composition) and ABSENT for an
+	 * `unavailable` observation. A consumer that requires an identity must
+	 * treat its absence as "provenance unavailable", never as "the default
 	 * composition".
 	 */
 	readonly compositionSha256?: string;
@@ -138,18 +173,24 @@ export interface InstructionCompositionProvenance {
 	 *
 	 * The order is the EFFECTIVE composition order, which is the order in
 	 * which the documents' content reached the composed result.
+	 *
+	 * ONLY RENDERED contributions appear here. A document whose content was
+	 * not rendered into the composition is not a contributor and is never
+	 * reported as one.
 	 */
 	readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
 	/**
-	 * How the provenance was observed.
+	 * How complete the provenance observation is.
 	 *
-	 * - `composed` — the composition was observed at the SDK composition
-	 *   seam, where the consumed content was in hand.
-	 * - `unavailable` — the composition could not be observed; the documents
-	 *   list is empty and the identity is absent. The provenance is NEVER
-	 *   reconstructed from a later filesystem state.
+	 * - `complete` — the composition was observed at the SDK composition
+	 *   seam, where the consumed content was in hand, and every contributing
+	 *   document was observed.
+	 * - `partial` — some contributing documents were observed and some were
+	 *   not. The identity is absent.
+	 * - `unavailable` — the composition could not be observed at all; the
+	 *   documents list is empty and the identity is absent.
 	 */
-	readonly availability: "composed" | "unavailable";
+	readonly availability: InstructionProvenanceAvailability;
 }
 
 /**
@@ -174,6 +215,14 @@ export function sha256Hex(value: string): string {
  *   - a changed effective order changes the digest even when the SET of
  *     documents is unchanged.
  *
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the digest also
+ * covers each document's RENDERED NAME. The name is a material rendered
+ * property — the renderer emits it as the document's heading — so a rename
+ * that leaves the instruction body unchanged still changes the composed
+ * prompt and therefore changes the composition identity. An absent name is
+ * encoded as an explicit empty marker, so "no name" and "a name" can never
+ * serialize to the same byte string.
+ *
  * The per-field length prefix makes the encoding unambiguous: two different
  * lists can never serialize to the same byte string.
  */
@@ -186,6 +235,7 @@ export function computeCompositionSha256(
 			document.scope,
 			document.sourceId,
 			document.contentSha256,
+			document.name ?? "",
 		];
 		return fields.map((field) => `${field.length}:${field}`).join("|");
 	});
@@ -203,23 +253,67 @@ export function computeCompositionSha256(
 export const INSTRUCTION_COMPOSITION_UNAVAILABLE: InstructionCompositionProvenance =
 	Object.freeze({
 		availability: "unavailable",
-		documents: Object.freeze([]) as ReadonlyArray<InstructionDocumentProvenance>,
+		documents: Object.freeze(
+			[],
+		) as ReadonlyArray<InstructionDocumentProvenance>,
 	});
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the outcome
+ * of ONE atomic composition observation.
+ *
+ * The composition seam performs ONE resolution operation that yields the
+ * rendered content AND the document provenance from the SAME immutable
+ * selected snapshot. The outcome therefore states, as a fact about that one
+ * observation, whether the observation was complete.
+ */
+export interface InstructionCompositionObservation {
+	/** The rendered instruction content of the composition. */
+	readonly content: string;
+	/**
+	 * The ordered documents whose content was ACTUALLY RENDERED.
+	 *
+	 * ONLY rendered contributions appear here. A document whose content was
+	 * not rendered is not a contributor.
+	 */
+	readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
+	/**
+	 * Whether every contributing document was observed.
+	 *
+	 * `false` when at least one rendered contribution could not be attributed
+	 * to an observed document.
+	 */
+	readonly complete: boolean;
+}
 
 /**
  * Build the provenance of an observed composition.
  *
- * The caller supplies the documents in their EFFECTIVE composition order,
- * with the content digest of the content ACTUALLY consumed.
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the builder
+ * now distinguishes COMPLETE from PARTIAL from UNAVAILABLE.
+ *
+ * The composition identity is minted ONLY for a COMPLETE observation. A
+ * partial observation carries the observed documents but NO identity: a
+ * digest over an incomplete document inventory would claim to describe a
+ * composition whose contributors are not fully known, and that is exactly
+ * the falsely-attributed composition this correction exists to prevent.
  */
 export function buildInstructionCompositionProvenance(
 	documents: ReadonlyArray<InstructionDocumentProvenance>,
+	options?: { complete?: boolean },
 ): InstructionCompositionProvenance {
 	if (documents.length === 0) {
 		return INSTRUCTION_COMPOSITION_UNAVAILABLE;
 	}
+	const complete = options?.complete !== false;
+	if (!complete) {
+		return {
+			availability: "partial",
+			documents: documents.map((document) => ({ ...document })),
+		};
+	}
 	return {
-		availability: "composed",
+		availability: "complete",
 		compositionSha256: computeCompositionSha256(documents),
 		documents: documents.map((document) => ({ ...document })),
 	};

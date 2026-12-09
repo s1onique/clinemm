@@ -15,16 +15,20 @@ import type {
 	InstructionDocumentProvenance,
 } from "@cline/shared";
 import {
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the
+	// composition digest is RECOMPUTED at the capture boundary to verify that
+	// the claimed identity is consistent with the document inventory.
+	computeCompositionSha256,
 	estimateTokens,
 	hasModelBehaviorWireReasoningObserver,
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the transport metadata key
+	// that carries the instruction-composition provenance to this capture.
+	INSTRUCTION_PROVENANCE_METADATA_KEY,
 	isModelBehaviorWireReasoningObserverActive,
 	// ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-CORRECTION01: the
 	// forensic capture's own switch is a THIRD, INDEPENDENT reason to wrap
 	// the provider fetch and to read the request body.
 	isPrefixForensicsEnabled,
-	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the transport metadata key
-	// that carries the instruction-composition provenance to this capture.
-	INSTRUCTION_PROVENANCE_METADATA_KEY,
 	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
 	notifyModelBehaviorWireReasoningObservers,
 } from "@cline/shared";
@@ -399,8 +403,103 @@ function writeCapture(record: Record<string, unknown>): void {
 }
 
 /**
- * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the instruction-composition
- * provenance of a captured request.
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the explicit
+ * allowlist of instruction-document fields that may be EXPORTED.
+ *
+ * The provenance carrier is an untyped transport channel, so a record arriving
+ * here may carry arbitrary extra fields. Only these fields are projected onto
+ * the exported document; every other field is DROPPED. An unexpected field is
+ * never exported, so it cannot leak operator data or misrepresent the
+ * document.
+ */
+const INSTRUCTION_DOCUMENT_FIELD_ALLOWLIST = [
+	"sourceId",
+	"scope",
+	"contentSha256",
+	"name",
+] as const;
+
+/**
+ * The scopes a document identity may carry.
+ *
+ * A scope outside this set is not a known identity, so the document is
+ * rejected rather than exported with an unrecognized scope.
+ */
+const INSTRUCTION_DOCUMENT_SCOPES = new Set([
+	"workspace",
+	"global",
+	"package",
+	"unknown",
+]);
+
+/**
+ * Whether a string is a well-formed digest.
+ *
+ * The composition and content digests are lowercase hex SHA-256 values. A
+ * record carrying anything else is malformed and is rejected, so an invalid
+ * digest can never be presented as a valid identity.
+ */
+function isSha256Hex(value: unknown): value is string {
+	return (
+		typeof value === "string" &&
+		value.length === 64 &&
+		/^[0-9a-f]{64}$/.test(value)
+	);
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): validate and
+ * project ONE document of an incoming provenance record.
+ *
+ * Returns `undefined` for a malformed document. A malformed document is
+ * REJECTED, not silently downgraded: a document with an invalid digest, an
+ * unknown scope or a non-string identity cannot be described truthfully.
+ */
+function projectInstructionDocument(
+	candidate: unknown,
+): InstructionDocumentProvenance | undefined {
+	if (!candidate || typeof candidate !== "object") {
+		return undefined;
+	}
+	const record = candidate as Record<string, unknown>;
+	const sourceId = record.sourceId;
+	const scope = record.scope;
+	const contentSha256 = record.contentSha256;
+	if (typeof sourceId !== "string" || sourceId.length === 0) {
+		return undefined;
+	}
+	if (typeof scope !== "string" || !INSTRUCTION_DOCUMENT_SCOPES.has(scope)) {
+		return undefined;
+	}
+	if (!isSha256Hex(contentSha256)) {
+		return undefined;
+	}
+	const name = record.name;
+	if (name !== undefined && typeof name !== "string") {
+		return undefined;
+	}
+	// Project the ALLOWLIST only: unexpected metadata fields are dropped.
+	// The projection is driven by the allowlist itself, so a field that is
+	// not on the list can never reach the exported record.
+	const projected: Record<string, unknown> = {};
+	for (const field of INSTRUCTION_DOCUMENT_FIELD_ALLOWLIST) {
+		if (field === "name") {
+			if (typeof name === "string") {
+				projected.name = name;
+			}
+			continue;
+		}
+		const value = record[field];
+		if (typeof value === "string") {
+			projected[field] = value;
+		}
+	}
+	return projected as unknown as InstructionDocumentProvenance;
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the
+ * instruction-composition provenance of a captured request.
  *
  * The provenance rides the EXISTING request metadata bag — the same channel
  * the wire-reasoning correlation id uses — so it is never serialized into the
@@ -410,6 +509,23 @@ function writeCapture(record: Record<string, unknown>): void {
  * It is read DEFENSIVELY: the metadata bag is an untyped channel that other
  * subsystems also write into, so a malformed value yields `undefined` rather
  * than being coerced into a fabricated provenance.
+ *
+ * AG-04-C1: the record is VALIDATED, not merely read.
+ *
+ *   - The availability must be one of the known values.
+ *   - An `unavailable` record may NOT carry a composition identity: an
+ *     unavailable composition has no identity, so one that does is
+ *     inconsistent and is REJECTED.
+ *   - A `partial` record may NOT carry a composition identity either: an
+ *     identity over an incomplete document inventory falsely attributes a
+ *     composition.
+ *   - A `complete` record MUST carry a well-formed composition identity.
+ *   - The composition identity must be CONSISTENT with the document
+ *     inventory: it is recomputed from the projected documents and must
+ *     match. A mismatch means the identity does not describe the documents
+ *     it claims to describe, and the record is REJECTED.
+ *   - Every document is validated and projected through the field
+ *     allowlist; a malformed document invalidates the whole record.
  */
 function captureInstructionProvenance(
 	request: GatewayStreamRequest,
@@ -422,27 +538,52 @@ function captureInstructionProvenance(
 	if (!candidate || typeof candidate !== "object") {
 		return undefined;
 	}
-	const record = candidate as Partial<InstructionCompositionProvenance>;
-	const documents = Array.isArray(record.documents)
-		? record.documents.filter(
-				(document): document is InstructionDocumentProvenance =>
-					Boolean(document) &&
-					typeof document === "object" &&
-					typeof (document as InstructionDocumentProvenance).sourceId ===
-						"string" &&
-					typeof (document as InstructionDocumentProvenance)
-						.contentSha256 === "string",
-			)
-		: [];
-	const availability =
-		record.availability === "composed" ? "composed" : "unavailable";
-	return {
-		availability,
-		...(typeof record.compositionSha256 === "string"
-			? { compositionSha256: record.compositionSha256 }
-			: {}),
-		documents,
-	};
+	const record = candidate as Record<string, unknown>;
+	const availability = record.availability;
+	if (
+		availability !== "complete" &&
+		availability !== "partial" &&
+		availability !== "unavailable"
+	) {
+		return undefined;
+	}
+	const rawDocuments = record.documents;
+	if (!Array.isArray(rawDocuments)) {
+		return undefined;
+	}
+	const documents: InstructionDocumentProvenance[] = [];
+	for (const rawDocument of rawDocuments) {
+		const projected = projectInstructionDocument(rawDocument);
+		if (!projected) {
+			// A malformed document invalidates the record: a composition whose
+			// inventory contains an undescribable entry cannot be described
+			// truthfully.
+			return undefined;
+		}
+		documents.push(projected);
+	}
+	const compositionSha256 = record.compositionSha256;
+	if (availability === "unavailable" || availability === "partial") {
+		// An unavailable or partial composition has NO identity. A record that
+		// carries one is inconsistent and is rejected outright.
+		if (compositionSha256 !== undefined) {
+			return undefined;
+		}
+		if (availability === "unavailable" && documents.length > 0) {
+			return undefined;
+		}
+		return { availability, documents };
+	}
+	// `complete`: the identity is REQUIRED and must be well formed.
+	if (!isSha256Hex(compositionSha256)) {
+		return undefined;
+	}
+	// The identity must be consistent with the document inventory it claims
+	// to describe.
+	if (computeCompositionSha256(documents) !== compositionSha256) {
+		return undefined;
+	}
+	return { availability, compositionSha256, documents };
 }
 
 /**
@@ -453,6 +594,12 @@ function captureInstructionProvenance(
  * one. The composition provenance is observed at the SDK composition seam and
  * travels with the request; it is NEVER promoted to wire-level evidence of
  * what the provider received.
+ *
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the block
+ * reports the validated record as it is. A rejected or absent record is
+ * reported as `unavailable` with NO identity and NO documents — an
+ * unavailable composition never carries a supposedly valid composition
+ * identity.
  */
 function instructionProvenanceBlock(
 	request: GatewayStreamRequest,
@@ -464,7 +611,8 @@ function instructionProvenanceBlock(
 			instructionProvenance: {
 				availability: "unavailable",
 				observationStage: stage,
-				// The composition was not observed for this request. The
+				// The composition was not observed for this request, or the
+				// observed record was malformed and was rejected. The
 				// absence is reported explicitly and is NEVER reconstructed
 				// from the latest filesystem state.
 				compositionSha256: undefined,

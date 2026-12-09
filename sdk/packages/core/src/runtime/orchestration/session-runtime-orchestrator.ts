@@ -167,31 +167,58 @@ async function resolveRuleContent(
 }
 
 /**
- * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the contributing instruction
- * documents of ONE registered rule.
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the ONE
+ * atomic observation of a registered rule's contribution to the composition.
  *
- * The resolver is READ at composition time, from the same live snapshot the
- * rule's content is rendered from, so each document's content digest is a
- * digest of the content ACTUALLY consumed by the composition.
+ * The content AND the document provenance are derived from the SAME
+ * resolution operation. A rule therefore contributes its rendered content and
+ * its document provenance together, or contributes an explicitly
+ * unobservable contribution — the two can never come from different
+ * snapshots.
  *
- * A rule with no document resolver contributes NO document identity. That is
- * reported as an empty list rather than as a guess: the provenance of an
- * unobservable document is never fabricated.
+ * A rule that renders content but exposes NO document resolver contributes an
+ * UNOBSERVABLE contribution: the content reached the prompt, but the
+ * contributing documents are unknown. The observation is then INCOMPLETE and
+ * the composition identity must not be minted over it.
+ *
+ * A rule whose content is not rendered (empty, whitespace-only, or filtered
+ * out) contributes NO document provenance: only RENDERED contributions are
+ * contributors.
  */
-async function resolveRuleDocuments(
+interface RuleCompositionContribution {
+	/** The rendered content of the rule, when it rendered anything. */
+	readonly content?: string;
+	/** The ordered documents of the rule's rendered content. */
+	readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
+	/** Whether the rule rendered content that could not be fully attributed. */
+	readonly complete: boolean;
+}
+
+async function resolveRuleContribution(
 	rule: AgentExtensionRule,
-): Promise<ReadonlyArray<InstructionDocumentProvenance>> {
-	if (!rule.documents) {
-		return [];
+): Promise<RuleCompositionContribution> {
+	const content = await resolveRuleContent(rule);
+	// A rule whose content is not rendered contributes NOTHING: it is not a
+	// contributor, so it never appears in the document inventory.
+	if (!content) {
+		return { documents: [], complete: true };
 	}
+	if (!rule.documents) {
+		// The content WAS rendered, but no document resolver exists. The
+		// contributing documents are unknown, so the observation is
+		// incomplete. No document identity is fabricated.
+		return { content, documents: [], complete: false };
+	}
+	let documents: ReadonlyArray<InstructionDocumentProvenance>;
 	try {
-		return await rule.documents();
+		documents = await rule.documents();
 	} catch {
 		// A provenance resolver must never affect model execution. A failing
-		// resolver yields NO documents, which the composition records as an
-		// unavailable provenance rather than as a wrong one.
-		return [];
+		// resolver yields NO documents, which makes the observation
+		// INCOMPLETE rather than falsely complete.
+		return { content, documents: [], complete: false };
 	}
+	return { content, documents, complete: true };
 }
 
 function mergeSystemPromptRules(
@@ -1182,6 +1209,10 @@ export class SessionRuntime {
 	}> {
 		const rules: string[] = [];
 		const documents: InstructionDocumentProvenance[] = [];
+		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the
+		// observation is complete only when EVERY rendered contribution was
+		// fully attributed to observed documents.
+		let complete = true;
 		for (const rule of this.contributionRegistry.getRegisteredRules()) {
 			if (
 				rule.whenToolAvailable &&
@@ -1189,18 +1220,19 @@ export class SessionRuntime {
 			) {
 				continue;
 			}
-			const content = await resolveRuleContent(rule);
-			if (content) {
-				rules.push(content);
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): ONE
+			// atomic resolution yields the rendered content AND the document
+			// provenance together, so the content and the provenance can never
+			// be attributed to different snapshots.
+			const contribution = await resolveRuleContribution(rule);
+			if (contribution.content) {
+				rules.push(contribution.content);
 			}
-			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the contributing
-			// documents are collected for every rule that was CONSIDERED for
-			// this composition, in the same effective order as the rendered
-			// rules. A rule without a document resolver contributes no
-			// document identity — the provenance is never fabricated.
-			const ruleDocuments = await resolveRuleDocuments(rule);
-			if (ruleDocuments) {
-				documents.push(...ruleDocuments);
+			if (contribution.documents.length > 0) {
+				documents.push(...contribution.documents);
+			}
+			if (!contribution.complete) {
+				complete = false;
 			}
 		}
 		// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION05-INSTRUCTIONS-TRANSPORT:
@@ -1224,15 +1256,19 @@ export class SessionRuntime {
 		const systemPrompt = continuation
 			? mergeSystemPromptRules(baseWithRules, [continuation])
 			: baseWithRules;
-		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the composition identity
-		// is computed from the ORDERED contributing documents and their
-		// CONSUMED content digests. When no document could be observed the
-		// provenance is explicitly UNAVAILABLE rather than reconstructed.
+		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the
+		// composition identity is computed from the ORDERED contributing
+		// documents and their CONSUMED content digests, and is minted ONLY
+		// when the observation was COMPLETE. When no document could be
+		// observed the provenance is explicitly UNAVAILABLE; when only some
+		// contributing documents could be observed the provenance is
+		// explicitly PARTIAL and carries NO identity — a digest over an
+		// incomplete inventory would falsely attribute a composition.
 		return {
 			systemPrompt,
-			instructionProvenance: buildInstructionCompositionProvenance(
-				documents,
-			),
+			instructionProvenance: buildInstructionCompositionProvenance(documents, {
+				complete,
+			}),
 		};
 	}
 
@@ -1546,9 +1582,7 @@ export class SessionRuntime {
 		// returns the composed prompt AND the provenance of the instruction
 		// composition it was composed from.
 		const { systemPrompt, instructionProvenance } =
-			await this.composeSystemPrompt(
-				new Set(tools.map((tool) => tool.name)),
-			);
+			await this.composeSystemPrompt(new Set(tools.map((tool) => tool.name)));
 		// Seed initialMessages with the full prior transcript (including
 		// the user message we just appended) so multi-turn history is
 		// preserved across runs. Fixes P1 #1: prior turns were silently

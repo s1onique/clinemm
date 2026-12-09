@@ -84,23 +84,23 @@ import type {
 	AgentModelFinishReason,
 	AgentModelRequest,
 	AgentModelToolActivity,
+	AgentResourceBudget,
 	AgentRunResult,
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	// the typed runtime control condition for an exhausted observation
+	// capacity budget.
+	AgentRuntimeControlCondition,
 	AgentRuntimeEvent,
 	AgentRuntimeExecutionState,
 	AgentRuntimeHooks,
 	AgentRuntimeRecoverySnapshot,
 	AgentRuntimeStateSnapshot,
-	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
-	// the typed runtime control condition for an exhausted observation
-	// capacity budget.
-	AgentRuntimeControlCondition,
 	AgentStopControl,
 	AgentTool,
 	AgentToolCallPart,
 	AgentToolDefinition,
 	AgentToolResult,
 	AgentUsage,
-	AgentResourceBudget,
 	AgentRuntimeConfig as BaseAgentRuntimeConfig,
 	CaptureTaskLifecycleEventInput,
 	CommandExecutionPlan,
@@ -118,10 +118,6 @@ import type {
 	ToolPolicy,
 	ToolRuntimeOutcome,
 } from "@cline/shared";
-import {
-	ResourceAdmissionEnvelope,
-	ResourceAdmissionError,
-} from "./resource-admission";
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
@@ -145,21 +141,6 @@ import {
 	// recovery-only generation override policy. DEFAULT_OFF.
 	DEFAULT_RECOVERY_OUTPUT_OVERRIDE_POLICY,
 	decideExecutionStagnation,
-	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
-	// (ESFP-01-C01): the SHARED effective-availability calculation.
-	// The injection ADMISSION decision, the R1 REACHABILITY consultation
-	// and the TERMINAL decision all consume this ONE function, so the
-	// three authorities cannot disagree about whether a corrective
-	// instruction can actually be injected.
-	isCorrectiveInstructionAvailable,
-	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
-	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling.
-	resolveAbsoluteRecoveryCeiling,
-	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
-	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
-	// The pure DECISION itself lives in `@cline/shared` and is consumed by
-	// the HOST policy; the runtime only supplies the authoritative facts.
-	type ExecutionStagnationTerminalObservation,
 	// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01: the rejection
 	// diagnosis that names the failing field or reference.
 	describeBoundedObjectiveRejection,
@@ -167,21 +148,33 @@ import {
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
+	// The pure DECISION itself lives in `@cline/shared` and is consumed by
+	// the HOST policy; the runtime only supplies the authoritative facts.
+	type ExecutionStagnationTerminalObservation,
 	estimateRequestInputTokens,
 	estimateTokens,
 	extractScopePaths,
 	foldExecutionRound,
-	isPathWithinCanonicalRoot,
-	isProviderDispatchRecordRequired,
-	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
-	// the structural recogniser for the typed runtime control condition.
-	isAgentRuntimeControlConditionCarrier,
-	MODEL_BEHAVIOR_TRACE_UNAVAILABLE,
-	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
 	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the transport metadata key
 	// that carries the instruction-composition provenance from the runtime to
 	// the provider-request capture.
 	INSTRUCTION_PROVENANCE_METADATA_KEY,
+	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
+	// the structural recogniser for the typed runtime control condition.
+	isAgentRuntimeControlConditionCarrier,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+	// (ESFP-01-C01): the SHARED effective-availability calculation.
+	// The injection ADMISSION decision, the R1 REACHABILITY consultation
+	// and the TERMINAL decision all consume this ONE function, so the
+	// three authorities cannot disagree about whether a corrective
+	// instruction can actually be injected.
+	isCorrectiveInstructionAvailable,
+	isPathWithinCanonicalRoot,
+	isProviderDispatchRecordRequired,
+	MODEL_BEHAVIOR_TRACE_UNAVAILABLE,
+	MODEL_BEHAVIOR_WIRE_REASONING_REQUEST_ID_METADATA_KEY,
 	mergeModelOptions,
 	normalizeJsonLikeStringsForSchema,
 	omitUnauthorizedReasoningBlocks,
@@ -194,6 +187,9 @@ import {
 	type RecoveryOutputOverridePolicy,
 	renderBoundedObjectiveInstruction,
 	requiresSignedReasoningCapability,
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling.
+	resolveAbsoluteRecoveryCeiling,
 	resolveBoundedObjectiveVerification,
 	sanitizeTraceErrorMessage,
 	TASK_CANCELLED_EVENT,
@@ -209,6 +205,10 @@ import {
 	validateBoundedObjective,
 } from "@cline/shared";
 import { nanoid } from "nanoid";
+import {
+	ResourceAdmissionEnvelope,
+	ResourceAdmissionError,
+} from "./resource-admission";
 import {
 	buildToolOutcomeClassificationInput,
 	classifyToolRuntimeOutcome,
@@ -1314,6 +1314,46 @@ function cloneMessages(messages: readonly AgentMessage[]): AgentMessage[] {
 	}));
 }
 
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): invalidate the
+ * instruction-composition provenance of a request.
+ *
+ * When the EFFECTIVE system prompt of a request is replaced, the composition
+ * provenance that was minted for the ORIGINAL prompt no longer describes the
+ * instruction content associated with the request. Rather than retain a
+ * composition identity that misdescribes the prompt, the provenance is
+ * REMOVED from the request's transport metadata bag.
+ *
+ * The capture boundary then reports the composition as `unavailable`, which is
+ * the honest observation: the instruction documents behind the replaced prompt
+ * are not known at the observation boundary.
+ *
+ * The request is otherwise returned unchanged — the invalidation touches ONLY
+ * the provenance carrier, never the provider payload.
+ */
+function invalidateInstructionProvenance(
+	request: AgentModelRequest,
+): AgentModelRequest {
+	const options = request.options;
+	if (!options || typeof options !== "object") {
+		return request;
+	}
+	const metadata = options.metadata;
+	if (!metadata || typeof metadata !== "object") {
+		return request;
+	}
+	const metadataBag = metadata as Record<string, unknown>;
+	if (!Object.hasOwn(metadataBag, INSTRUCTION_PROVENANCE_METADATA_KEY)) {
+		return request;
+	}
+	const nextMetadataBag = { ...metadataBag };
+	delete nextMetadataBag[INSTRUCTION_PROVENANCE_METADATA_KEY];
+	return {
+		...request,
+		options: { ...options, metadata: nextMetadataBag },
+	};
+}
+
 function usageDelta(
 	start: AgentUsage,
 	end: AgentUsage,
@@ -2191,12 +2231,14 @@ export class AgentRuntime {
 		// task-authority-owned envelope so it survives runtime recreation; else
 		// mint one over the operator limits. Absent limits = DEFAULT OFF.
 		this.resourceAdmission =
-			config.resourceBudget ?? new ResourceAdmissionEnvelope(config.resourceLimits);
+			config.resourceBudget ??
+			new ResourceAdmissionEnvelope(config.resourceLimits);
 		// HCE-02 CORRECTION-01 (W2): containment is configured only when the
 		// operator supplied an envelope or explicit limits. Retry suppression is
 		// independent of this flag.
 		this.resourceAdmissionEnforcing =
-			config.resourceBudget !== undefined || config.resourceLimits !== undefined;
+			config.resourceBudget !== undefined ||
+			config.resourceLimits !== undefined;
 		this.telemetryProviderId =
 			trimNonEmpty(config.messageModelInfo?.provider) ??
 			("providerId" in config ? trimNonEmpty(config.providerId) : undefined);
@@ -2964,7 +3006,9 @@ export class AgentRuntime {
 		const gate = this.config.completionPolicy?.completionGate;
 		if (!gate) return undefined;
 		let hold: string | undefined;
-		let termination: { readonly terminate: true; readonly reason: string } | undefined;
+		let termination:
+			| { readonly terminate: true; readonly reason: string }
+			| undefined;
 		try {
 			const decision = await gate(this.config.sessionId?.trim() || undefined);
 			// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): a
@@ -2972,7 +3016,11 @@ export class AgentRuntime {
 			// this try/catch. Consuming it inside would let the catch convert
 			// the `ControlledStopError` into a conservative HOLD, which would
 			// re-prompt the model instead of terminating the run.
-			if (typeof decision === "object" && decision !== null && decision.terminate === true) {
+			if (
+				typeof decision === "object" &&
+				decision !== null &&
+				decision.terminate === true
+			) {
 				termination = decision;
 			}
 			hold = typeof decision === "string" ? decision : undefined;
@@ -3043,7 +3091,9 @@ export class AgentRuntime {
 		if (!authority) {
 			return;
 		}
-		let termination: { readonly terminate: true; readonly reason: string } | undefined;
+		let termination:
+			| { readonly terminate: true; readonly reason: string }
+			| undefined;
 		try {
 			// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 			// (TCL-PC-01, W1): the authority contract is SYNCHRONOUS.
@@ -3137,8 +3187,7 @@ export class AgentRuntime {
 			// run exhaustion.
 			runRecoveryInstructionsInjected:
 				this.executionStagnation.runInstructionsInjected,
-			authorizedInterventionReachable:
-				this.isAuthorizedInterventionReachable(),
+			authorizedInterventionReachable: this.isAuthorizedInterventionReachable(),
 			// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 			// (ESTS-01-CORRECTION-02, C2): the runtime's OWN run identity, so a
 			// host-side settlement can be scoped to the run that produced it and
@@ -6593,50 +6642,50 @@ export class AgentRuntime {
 				1,
 				Math.floor(policy.unproductiveRoundThreshold),
 			);
-		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the
-		// R1 allowance is now EPISODE-scoped. The corrective instruction is
-		// owed to the CURRENT episode, so the episode counter decides
-		// whether R1 can still act. The RUN-SCOPED ceiling
-		// (`runInstructionsInjected`) is the separate global containment
-		// envelope and is never replenished by progress.
-		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
-		// (ESFP-01-C01) - THE CORRECTED R1 REACHABILITY.
-		//
-		// THE DEFECT
-		// ----------
-		// This consultation read ONLY the episode counter. After qualified
-		// progress the episode counter is zero while the RUN-scoped ceiling
-		// is spent, so it reported "an authorized intervention is still
-		// REACHABLE" for an intervention the runtime could NOT deliver:
-		// the admission decision (`decideExecutionStagnation`) refuses to
-		// inject when EITHER counter is exhausted. The reachability
-		// authority therefore advertised recovery that did not exist, and
-		// both the exhaustion escalation and the terminal authority
-		// continued a run that could receive no further guidance.
-		//
-		// THE REPAIR
-		// ----------
-		// This consultation now consumes the SAME shared calculation the
-		// admission decision and the terminal decision use
-		// (`isCorrectiveInstructionAvailable`), so all three agree on the
-		// effective availability of a corrective instruction.
-		// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
-		// two limits are DISTINCT. The EPISODE side reads the REPLENISHABLE
-		// per-episode allowance and the RUN side reads the ABSOLUTE
-		// recovery-consumption ceiling, so this consultation reports the
-		// SAME effective availability the admission decision actually has.
-		const maxEpisodeInstructions = Math.max(
-			0,
-			policy.maxRecoveryInstructions,
-		);
-		const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
-		const allowanceRemains = isCorrectiveInstructionAvailable(
-			this.executionStagnation.instructionsInjected,
-			this.executionStagnation.runInstructionsInjected,
-			maxEpisodeInstructions,
-			maxAbsoluteInstructions,
-		);
-		if (allowanceRemains) {
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (W3): the
+			// R1 allowance is now EPISODE-scoped. The corrective instruction is
+			// owed to the CURRENT episode, so the episode counter decides
+			// whether R1 can still act. The RUN-SCOPED ceiling
+			// (`runInstructionsInjected`) is the separate global containment
+			// envelope and is never replenished by progress.
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01
+			// (ESFP-01-C01) - THE CORRECTED R1 REACHABILITY.
+			//
+			// THE DEFECT
+			// ----------
+			// This consultation read ONLY the episode counter. After qualified
+			// progress the episode counter is zero while the RUN-scoped ceiling
+			// is spent, so it reported "an authorized intervention is still
+			// REACHABLE" for an intervention the runtime could NOT deliver:
+			// the admission decision (`decideExecutionStagnation`) refuses to
+			// inject when EITHER counter is exhausted. The reachability
+			// authority therefore advertised recovery that did not exist, and
+			// both the exhaustion escalation and the terminal authority
+			// continued a run that could receive no further guidance.
+			//
+			// THE REPAIR
+			// ----------
+			// This consultation now consumes the SAME shared calculation the
+			// admission decision and the terminal decision use
+			// (`isCorrectiveInstructionAvailable`), so all three agree on the
+			// effective availability of a corrective instruction.
+			// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
+			// two limits are DISTINCT. The EPISODE side reads the REPLENISHABLE
+			// per-episode allowance and the RUN side reads the ABSOLUTE
+			// recovery-consumption ceiling, so this consultation reports the
+			// SAME effective availability the admission decision actually has.
+			const maxEpisodeInstructions = Math.max(
+				0,
+				policy.maxRecoveryInstructions,
+			);
+			const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
+			const allowanceRemains = isCorrectiveInstructionAvailable(
+				this.executionStagnation.instructionsInjected,
+				this.executionStagnation.runInstructionsInjected,
+				maxEpisodeInstructions,
+				maxAbsoluteInstructions,
+			);
+			if (allowanceRemains) {
 				// (1) PENDING: the decision function would inject NOW.
 				const decision = decideExecutionStagnation(
 					this.executionStagnation,
@@ -6734,9 +6783,7 @@ export class AgentRuntime {
 		// use progress to skip past the R2 seam, and R2 can never be reached
 		// while a fresh per-episode allowance is still available.
 		const r1AbsoluteCeiling = resolveAbsoluteRecoveryCeiling(r1Policy);
-		if (
-			this.executionStagnation.runInstructionsInjected < r1AbsoluteCeiling
-		) {
+		if (this.executionStagnation.runInstructionsInjected < r1AbsoluteCeiling) {
 			return false;
 		}
 		const maxActivations = Math.max(
@@ -8095,10 +8142,7 @@ export class AgentRuntime {
 							// silent denial is introduced. Only a fixed
 							// classification token is recorded — never the
 							// provider's raw error body.
-							if (
-								event.errorQuota ??
-								isProviderQuotaExhaustion(event.error)
-							) {
+							if (event.errorQuota ?? isProviderQuotaExhaustion(event.error)) {
 								this.state.lastErrorQuotaExhausted = true;
 								if (this.resourceAdmissionEnforcing) {
 									this.resourceAdmission.markProviderQuotaExhausted(
@@ -9756,7 +9800,28 @@ export class AgentRuntime {
 			next = { ...next, messages: cloneMessages(preparedMessages) };
 		}
 		if (result.systemPrompt !== undefined) {
+			// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the
+			// host replaced the EFFECTIVE system prompt of this request. The
+			// instruction provenance that rides the request metadata describes
+			// the ORIGINAL composed prompt, so after the replacement it no
+			// longer describes the prompt that is actually sent.
+			//
+			// The provenance is therefore INVALIDATED here, at the same
+			// authoritative transition that changed the prompt. The request
+			// never carries a composition identity that does not describe its
+			// associated instruction content.
+			//
+			// The invalidation is expressed by REMOVING the provenance from the
+			// request metadata. The capture boundary then reports the
+			// composition as unavailable, which is the honest observation: the
+			// instruction documents behind the REPLACED prompt are unknown.
+			//
+			// A replacement that leaves the prompt IDENTICAL is not a change:
+			// the provenance stays bound to the prompt it describes.
 			next = { ...next, systemPrompt: result.systemPrompt };
+			if (next.systemPrompt !== request.systemPrompt) {
+				next = invalidateInstructionProvenance(next);
+			}
 		}
 		return next;
 	}
@@ -10647,11 +10712,8 @@ export class AgentRuntime {
 				// on the carrier — never by parsing the message) and hand
 				// it to the runtime control authority.
 				if (isAgentRuntimeControlConditionCarrier(error)) {
-					runtimeControlPlaneOutcome =
-						"observation_capacity_exhausted";
-					this.applyObservationCapacityControlCondition(
-						error.controlCondition,
-					);
+					runtimeControlPlaneOutcome = "observation_capacity_exhausted";
+					this.applyObservationCapacityControlCondition(error.controlCondition);
 				}
 				// C1.2: if the runtime's abort signal fired, classify as
 				// runtime_aborted rather than as a generic executor

@@ -64,9 +64,7 @@ function makeGatewayRequest(
 }
 
 /** The capture records written to `dir`, in file order. */
-function readCaptureRecords(
-	dir: string,
-): Array<Record<string, unknown>> {
+function readCaptureRecords(dir: string): Array<Record<string, unknown>> {
 	return readdirSync(dir)
 		.filter((file) => file.endsWith(".provider-request.json"))
 		.sort()
@@ -273,6 +271,239 @@ describe("AG-04 instruction provenance at the provider-request boundary", () => 
 			(record) => record.captureStage === "wire_request",
 		)?.attempt;
 		expect(wireStageAttempt).toBe(1);
+	});
+
+	it("AG-04-C1 W9: a PARTIAL observation cannot masquerade as complete and carries NO identity", () => {
+		const dir = mkdtempSync(join(tmpdir(), "ag04c1-partial-"));
+		captureDirs.push(dir);
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "summary";
+		process.env.CLINE_CAPTURE_DIR = dir;
+
+		// One observed document and ONE UNOBSERVABLE contributing document: the
+		// observation is partial, so no identity may be minted over the
+		// incomplete inventory.
+		const partial = buildInstructionCompositionProvenance(
+			[
+				{
+					sourceId: "AGENTS.md",
+					scope: "workspace",
+					contentSha256: "e".repeat(64),
+					name: "Workspace AGENTS.md",
+				},
+			],
+			{ complete: false },
+		);
+		expect(partial.availability).toBe("partial");
+		expect(partial.compositionSha256).toBeUndefined();
+
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(partial, { captureId: "cap-partial" }),
+			payload: { body: WIRE_BODY },
+		});
+
+		const records = readCaptureRecords(dir);
+		expect(records).toHaveLength(1);
+		const provenance = provenanceOf(records[0] ?? {});
+		expect(provenance.availability).toBe("partial");
+		// A partial observation never carries a composition identity.
+		expect(provenance.compositionSha256).toBeUndefined();
+		// Only the OBSERVED document is reported; the unobservable one is not
+		// fabricated.
+		expect(provenance.documents).toHaveLength(1);
+	});
+
+	it("AG-04-C1 W10: a malformed or inconsistent record is REJECTED, not downgraded to complete", () => {
+		const dir = mkdtempSync(join(tmpdir(), "ag04c1-malformed-"));
+		captureDirs.push(dir);
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "summary";
+		process.env.CLINE_CAPTURE_DIR = dir;
+
+		const document = {
+			sourceId: "AGENTS.md",
+			scope: "workspace",
+			contentSha256: "f".repeat(64),
+			name: "Workspace AGENTS.md",
+		};
+		const validIdentity = buildInstructionCompositionProvenance([
+			document,
+		]).compositionSha256;
+
+		// (a) A composed record with an INVALID digest.
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "complete",
+					compositionSha256: "not-a-digest",
+					documents: [document],
+				},
+				{ captureId: "cap-bad-digest" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+		// (b) An UNAVAILABLE record that nevertheless carries an identity.
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "unavailable",
+					compositionSha256: validIdentity,
+					documents: [],
+				},
+				{ captureId: "cap-unavailable-with-identity" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+		// (c) A composition digest INCONSISTENT with its document inventory.
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "complete",
+					compositionSha256: "0".repeat(64),
+					documents: [document],
+				},
+				{ captureId: "cap-inconsistent" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+		// (d) A document carrying an invalid content digest.
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "complete",
+					compositionSha256: validIdentity,
+					documents: [{ ...document, contentSha256: "short" }],
+				},
+				{ captureId: "cap-bad-document" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+		// (e) An unknown availability value.
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "composed",
+					compositionSha256: validIdentity,
+					documents: [document],
+				},
+				{ captureId: "cap-unknown-availability" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+
+		const records = readCaptureRecords(dir);
+		expect(records).toHaveLength(5);
+		for (const record of records) {
+			const provenance = provenanceOf(record);
+			// Every malformed record degrades to UNAVAILABLE with no identity.
+			expect(provenance.availability).toBe("unavailable");
+			expect(provenance.compositionSha256).toBeUndefined();
+			expect(provenance.documents).toEqual([]);
+		}
+	});
+
+	it("AG-04-C1 W11: unexpected document metadata fields are NOT exported", () => {
+		const dir = mkdtempSync(join(tmpdir(), "ag04c1-allowlist-"));
+		captureDirs.push(dir);
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "summary";
+		process.env.CLINE_CAPTURE_DIR = dir;
+
+		const document = {
+			sourceId: "AGENTS.md",
+			scope: "workspace",
+			contentSha256: "1".repeat(64),
+			name: "Workspace AGENTS.md",
+			// Unexpected fields that must never reach the exported record.
+			absolutePath: "/Users/operator/secret/AGENTS.md",
+			operatorNote: "internal",
+			extra: { nested: true },
+		};
+		const identity = buildInstructionCompositionProvenance([
+			{
+				sourceId: document.sourceId,
+				scope: document.scope,
+				contentSha256: document.contentSha256,
+				name: document.name,
+			},
+		]).compositionSha256;
+
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(
+				{
+					availability: "complete",
+					compositionSha256: identity,
+					documents: [document],
+				},
+				{ captureId: "cap-allowlist" },
+			),
+			payload: { body: WIRE_BODY },
+		});
+
+		const records = readCaptureRecords(dir);
+		expect(records).toHaveLength(1);
+		const provenance = provenanceOf(records[0] ?? {});
+		expect(provenance.availability).toBe("complete");
+		const documents = provenance.documents as Array<Record<string, unknown>>;
+		expect(documents).toHaveLength(1);
+		const exported = documents[0] ?? {};
+		expect(Object.keys(exported).sort()).toEqual([
+			"contentSha256",
+			"name",
+			"scope",
+			"sourceId",
+		]);
+		expect(exported.absolutePath).toBeUndefined();
+		expect(exported.operatorNote).toBeUndefined();
+		expect(exported.extra).toBeUndefined();
+	});
+
+	it("AG-04-C1 W12: capture ENABLED preserves the provider payload and the incumbent correlation", () => {
+		const dir = mkdtempSync(join(tmpdir(), "ag04c1-enabled-"));
+		captureDirs.push(dir);
+		process.env.CLINE_CAPTURE_PROVIDER_REQUEST = "summary";
+		process.env.CLINE_CAPTURE_DIR = dir;
+
+		const payload = { body: WIRE_BODY };
+		const before = JSON.stringify(payload);
+		const provenance = buildInstructionCompositionProvenance([
+			{
+				sourceId: "AGENTS.md",
+				scope: "workspace",
+				contentSha256: "2".repeat(64),
+				name: "Workspace AGENTS.md",
+			},
+		]);
+
+		recordProviderRequestCapture({
+			stage: "ai_sdk_prompt",
+			request: makeGatewayRequest(provenance, {
+				sessionId: "session-1",
+				taskId: "task-1",
+				runId: "run-1",
+			}),
+			payload,
+		});
+
+		// The provider payload is untouched by the capture.
+		expect(JSON.stringify(payload)).toBe(before);
+		const records = readCaptureRecords(dir);
+		expect(records).toHaveLength(1);
+		const correlation = (records[0]?.correlation ?? {}) as Record<
+			string,
+			unknown
+		>;
+		// The incumbent correlation and retention contract survive.
+		expect(correlation.sessionId).toBe("session-1");
+		expect(correlation.taskId).toBe("task-1");
+		expect(correlation.runId).toBe("run-1");
+		expect(provenanceOf(records[0] ?? {}).compositionSha256).toBe(
+			provenance.compositionSha256,
+		);
 	});
 
 	it("W8: unavailable provenance is EXPLICITLY represented and never fabricated", () => {

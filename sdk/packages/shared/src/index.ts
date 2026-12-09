@@ -749,9 +749,11 @@ export {
 // deterministic digest of the ACTUALLY CONSUMED instruction content, and the
 // transport metadata key that binds the composition to an observed request.
 export type {
+	InstructionCompositionObservation,
 	InstructionCompositionProvenance,
 	InstructionDocumentProvenance,
 	InstructionDocumentScope,
+	InstructionProvenanceAvailability,
 } from "./runtime/instruction-provenance";
 export {
 	buildInstructionCompositionProvenance,
