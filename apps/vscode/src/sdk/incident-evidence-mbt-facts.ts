@@ -191,6 +191,26 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	"stagnationRecoveryExhausted",
 	"stagnationExhaustionPredicatePrecedence",
 	"stagnationAuthorizedInterventionReachable",
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+	//
+	// THE DECISION-EVIDENCE COUNTERS AND IDENTITIES.
+	//
+	// The incumbent facts above are CURRENT-STATE predicates. These are the
+	// facts that make the DECISION HISTORY explainable: which progress
+	// observation was accepted, which recovery attempt was charged, and how
+	// much of the bounded history was retained or lost.
+	//
+	// Every one is a COUNT or an IDENTITY — never content.
+	"stagnationLastAcceptedProgressIteration",
+	"stagnationLastAcceptedProgressSeq",
+	"stagnationLastRecoveryAttempt",
+	"stagnationLastRecoveryChargeSeq",
+	"stagnationDecisionHistoryTruncated",
+	"stagnationDecisionHistoryDroppedCount",
+	"stagnationDecisionHistoryDroppedFromSeq",
+	"stagnationDecisionHistoryDroppedToSeq",
+	"stagnationDecisionHistoryRetainedCount",
 ])
 
 /**
@@ -510,6 +530,26 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// exportable by construction, and a removed one is dropped by
 	// construction. There is no second list to keep in sync.
 	observationJobState: JOB_LIFECYCLE_STATE_VOCABULARY,
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+	//
+	// THE DECISION-EVIDENCE CLOSED VOCABULARIES.
+	//
+	// Every string the decision evidence carries is a CLOSED token drawn
+	// from the SDK's own decision-history vocabulary. A value outside the
+	// set is DROPPED — never redacted, never replaced — so a decision fact
+	// can never become a covert channel for free-form text.
+	//
+	// `stagnationTerminalEvaluation` names the evaluation that CONCLUDED
+	// the recovery was exhausted; `stagnationTerminalOutcome` names the
+	// APPLIED outcome. They are distinct facts: an evaluation is not an
+	// application.
+	stagnationTerminalEvaluation: new Set<string>(["recovery_exhausted"]),
+	stagnationTerminalOutcome: new Set<string>(["applied", "not_applied"]),
+	//
+	// The productivity verdict of a recorded round. The set mirrors
+	// `ExecutionRoundProductivity` in the SDK.
+	stagnationDecisionHistoryProductivity: new Set<string>(["edited", "executed", "failed", "inspected", "idle", "awaiting"]),
 }
 
 /**
@@ -828,6 +868,29 @@ export function projectMbtPayload(payload: unknown): Record<string, unknown> {
 	const out: Record<string, unknown> = {}
 
 	for (const [key, value] of Object.entries(source)) {
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+		//
+		// (5a) THE BOUNDED DECISION HISTORY.
+		//
+		// The decision history is an ARRAY of bounded records, so the
+		// incumbent "structures are never copied" rule would drop it
+		// silently. It is projected HERE instead: every record is reduced
+		// to closed-vocabulary verdicts, numeric counters, boolean
+		// predicates and opaque identities. Nothing in a record can carry
+		// user text, so the projection is exactly as safe as the scalar
+		// rules.
+		//
+		// The projection is ADDITIVE and BOUNDED: it adds one key, and the
+		// number of projected records is capped so a malformed producer
+		// cannot inflate the export.
+		if (key === "stagnationDecisionHistory") {
+			const projected = projectStagnationDecisionHistory(value)
+			if (projected.length > 0) {
+				out[key] = projected
+			}
+			continue
+		}
 		// (1) NUMERIC / BOOLEAN FACT, on the explicit allowlist.
 		if (typeof value === "boolean") {
 			if (MBT_NUMERIC_FACT_KEYS.has(key)) {
@@ -874,5 +937,172 @@ export function projectMbtPayload(payload: unknown): Record<string, unknown> {
 		}
 	}
 
+	return out
+}
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+ *
+ * The maximum number of decision-history records the EXPORT projects.
+ *
+ * It mirrors the SDK's own retained capacity, so the export never carries
+ * more records than the runtime retained, and a malformed producer cannot
+ * inflate the exported archive.
+ */
+const MBT_DECISION_HISTORY_MAX_RECORDS = 512
+
+/**
+ * The CLOSED vocabulary of a decision-history record's kind.
+ */
+const MBT_DECISION_HISTORY_KINDS: ReadonlySet<string> = new Set<string>([
+	"round_observation",
+	"round_accounting",
+	"progress_acceptance",
+	"recovery_evaluation",
+	"recovery_injection",
+	"terminal_evaluation",
+	"terminal_application",
+])
+
+/**
+ * The CLOSED vocabulary of a decision-history record's transition.
+ */
+const MBT_DECISION_HISTORY_TRANSITIONS: ReadonlySet<string> = new Set<string>([
+	"advanced",
+	"preserved",
+	"streak_reset",
+	"episode_reset",
+	"episode_reset_run_preserved",
+	"episode_charged",
+	"none",
+])
+
+/**
+ * The CLOSED vocabulary of a decision-history record's evaluation reason.
+ */
+const MBT_DECISION_HISTORY_EVALUATION_REASONS: ReadonlySet<string> = new Set<string>([
+	"below_threshold",
+	"available",
+	"episode_allowance_exhausted",
+	"run_ceiling_exhausted",
+	"both_exhausted",
+	"policy_absent",
+])
+
+/**
+ * The CLOSED vocabulary of a decision-history record's injection outcome.
+ */
+const MBT_DECISION_HISTORY_INJECTION_OUTCOMES: ReadonlySet<string> = new Set<string>(["injected", "prepared_not_injected"])
+
+/**
+ * The CLOSED vocabulary of a decision-history record's terminal outcome.
+ */
+const MBT_DECISION_HISTORY_TERMINAL_OUTCOMES: ReadonlySet<string> = new Set<string>(["applied", "not_applied"])
+
+/**
+ * Project the BOUNDED DECISION HISTORY into its privacy-safe form.
+ *
+ * Every record is reduced to closed-vocabulary verdicts, numeric counters,
+ * boolean predicates and opaque identities. A value outside its vocabulary
+ * is DROPPED — never redacted, never replaced — so a decision record can
+ * never become a covert channel for free-form text.
+ *
+ * An absent fact stays ABSENT: nothing is defaulted and nothing is zeroed.
+ */
+export function projectStagnationDecisionHistory(value: unknown): Array<Record<string, unknown>> {
+	if (!Array.isArray(value)) {
+		return []
+	}
+	const out: Array<Record<string, unknown>> = []
+	for (const entry of value) {
+		if (out.length >= MBT_DECISION_HISTORY_MAX_RECORDS) {
+			break
+		}
+		if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+			continue
+		}
+		const source = entry as Record<string, unknown>
+		const record: Record<string, unknown> = {}
+
+		const kind = ownValue(source, "kind")
+		if (typeof kind === "string" && MBT_DECISION_HISTORY_KINDS.has(kind)) {
+			record.kind = kind
+		}
+
+		const seq = ownValue(source, "seq")
+		if (typeof seq === "number" && Number.isFinite(seq)) {
+			record.seq = seq
+		}
+
+		const iteration = ownValue(source, "iteration")
+		if (typeof iteration === "number" && Number.isFinite(iteration)) {
+			record.iteration = iteration
+		}
+
+		const productivity = ownValue(source, "productivity")
+		if (
+			typeof productivity === "string" &&
+			MBT_STRING_FACT_VOCABULARIES.stagnationDecisionHistoryProductivity?.has(productivity)
+		) {
+			record.productivity = productivity
+		}
+
+		const progressAccepted = ownValue(source, "progressAccepted")
+		if (typeof progressAccepted === "boolean") {
+			record.progressAccepted = progressAccepted
+		}
+
+		const transition = ownValue(source, "transition")
+		if (typeof transition === "string" && MBT_DECISION_HISTORY_TRANSITIONS.has(transition)) {
+			record.transition = transition
+		}
+
+		for (const key of [
+			"unproductiveRoundsBefore",
+			"unproductiveRoundsAfter",
+			"episodeInstructionsBefore",
+			"episodeInstructionsAfter",
+			"runInstructionsBefore",
+			"runInstructionsAfter",
+			"attempt",
+			"effectiveUnproductiveRoundThreshold",
+			"effectiveMaxRecoveryInstructions",
+			"effectiveMaxTotalRecoveryInstructions",
+		]) {
+			const numeric = ownValue(source, key)
+			if (typeof numeric === "number" && Number.isFinite(numeric)) {
+				record[key] = numeric
+			}
+		}
+
+		const evaluationReason = ownValue(source, "evaluationReason")
+		if (typeof evaluationReason === "string" && MBT_DECISION_HISTORY_EVALUATION_REASONS.has(evaluationReason)) {
+			record.evaluationReason = evaluationReason
+		}
+
+		const injectionOutcome = ownValue(source, "injectionOutcome")
+		if (typeof injectionOutcome === "string" && MBT_DECISION_HISTORY_INJECTION_OUTCOMES.has(injectionOutcome)) {
+			record.injectionOutcome = injectionOutcome
+		}
+
+		const terminalOutcome = ownValue(source, "terminalOutcome")
+		if (typeof terminalOutcome === "string" && MBT_DECISION_HISTORY_TERMINAL_OUTCOMES.has(terminalOutcome)) {
+			record.terminalOutcome = terminalOutcome
+		}
+
+		const stopReason = ownValue(source, "stopReason")
+		if (typeof stopReason === "string" && stopReason.length > 0 && stopReason.length <= 128) {
+			record.stopReason = stopReason
+		}
+
+		const modelRequestId = ownValue(source, "modelRequestId")
+		if (typeof modelRequestId === "string" && MBT_OPAQUE_IDENTITY_SHAPES.modelRequestId?.test(modelRequestId)) {
+			record.modelRequestId = modelRequestId
+		}
+
+		if (Object.keys(record).length > 0) {
+			out.push(record)
+		}
+	}
 	return out
 }

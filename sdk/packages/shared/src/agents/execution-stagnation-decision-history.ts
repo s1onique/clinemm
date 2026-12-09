@@ -1,0 +1,439 @@
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+ *
+ * THE BOUNDED EXECUTION-STAGNATION DECISION HISTORY.
+ *
+ * WHAT THIS MODULE IS
+ * -------------------
+ * The incumbent terminal snapshot reports CURRENT-STATE predicates only: the
+ * consecutive unproductive count, the episode-scoped and run-scoped
+ * instruction counters, the effective thresholds and the last round's
+ * productivity verdict. Those facts answer "what does the accounting look
+ * like NOW", but they CANNOT answer "what actually happened".
+ *
+ * The incumbent runtime does not retain the event history, and its own source
+ * says so: the runtime "does not retain the event history that would
+ * support" a historical reset event, and it "does not retain the event
+ * history that would establish which bound first" for the exhaustion
+ * ordering.
+ *
+ * This module defines the MISSING evidence as a BOUNDED, IDENTITY-BOUND
+ * record of the decisions the runtime actually took — never a retrospective
+ * reconstruction.
+ *
+ * WHAT THIS MODULE DOES NOT DO
+ * -----------------------------
+ * It defines no authority, no policy and no lifecycle of its own:
+ *
+ *   - it does not decide anything;
+ *   - it does not count anything;
+ *   - it does not inject anything;
+ *   - it does not mutate the runtime's accounting.
+ *
+ * The RUNTIME owns the accounting; this module owns the VOCABULARY of the
+ * history it records. Every record is produced from a value the runtime had
+ * ALREADY computed, so a record can never disagree with the decision it
+ * describes.
+ *
+ * PRIVACY / HONESTY DISCIPLINE
+ * -----------------------------
+ * A decision record carries ONLY closed-vocabulary verdicts, numeric
+ * accounting values, boolean predicates and opaque identities. It NEVER
+ * carries a prompt, a tool input, a tool output, a command string, a file
+ * path or a message body.
+ */
+
+/**
+ * The KIND of a decision-history record.
+ *
+ * The vocabulary separates the seven distinctions the incident evidence
+ * must make:
+ *
+ *   - `round_observation`      — an OBSERVATION: the productivity verdict
+ *                                the runtime classified for one round.
+ *   - `round_accounting`       — an ACCOUNTING TRANSITION: the before/after
+ *                                values as they were APPLIED.
+ *   - `progress_acceptance`    — an OBSERVATION: a progress round that the
+ *                                stagnation mechanism ACCEPTED.
+ *   - `recovery_evaluation`    — an EVALUATION: the recovery eligibility
+ *                                decision and its reason.
+ *   - `recovery_injection`     — a RECOVERY ACTION: an instruction that was
+ *                                actually injected and charged.
+ *   - `terminal_evaluation`    — a TERMINAL DECISION: the evaluation that
+ *                                concluded the recovery was exhausted.
+ *   - `terminal_application`   — an APPLIED OUTCOME: whether the stop was
+ *                                actually applied.
+ */
+export type ExecutionStagnationDecisionRecordKind =
+	| "round_observation"
+	| "round_accounting"
+	| "progress_acceptance"
+	| "recovery_evaluation"
+	| "recovery_injection"
+	| "terminal_evaluation"
+	| "terminal_application";
+
+/**
+ * The TRANSITION an accounting record reports.
+ *
+ * The distinction matters: a counter that is zero does NOT establish that a
+ * reset occurred, and a counter above zero does NOT establish when it
+ * advanced. The transition names what actually happened.
+ */
+export type ExecutionStagnationAccountingTransition =
+	/** The consecutive unproductive-round counter advanced by one. */
+	| "advanced"
+	/** The consecutive unproductive-round counter was preserved. */
+	| "preserved"
+	/** The consecutive unproductive-round counter was reset to zero. */
+	| "streak_reset"
+	/** The EPISODE-scoped allowance was discharged to zero. */
+	| "episode_reset"
+	/** The RUN-scoped ceiling was preserved while the episode was discharged. */
+	| "episode_reset_run_preserved"
+	/** The EPISODE-scoped allowance advanced by one (an injection). */
+	| "episode_charged"
+	/** No accounting transition was applied at this boundary. */
+	| "none";
+
+/**
+ * WHY a recovery evaluation concluded what it concluded.
+ *
+ * This is the CLOSED vocabulary that distinguishes "the allowance remains"
+ * from "the allowance is spent", and it names WHICH limit was spent
+ * WITHOUT claiming a historical ordering that the evidence cannot establish.
+ */
+export type ExecutionStagnationRecoveryEvaluationReason =
+	/** The streak had not yet reached the effective threshold. */
+	| "below_threshold"
+	/** A corrective instruction was admitted; both limits still had room. */
+	| "available"
+	/** The EPISODE-scoped allowance was spent. */
+	| "episode_allowance_exhausted"
+	/** The RUN-scoped absolute ceiling was spent. */
+	| "run_ceiling_exhausted"
+	/** Both limits were spent at this boundary. */
+	| "both_exhausted"
+	/** No stagnation policy was configured, so no evaluation was possible. */
+	| "policy_absent";
+
+/**
+ * Whether a recorded recovery instruction was ACTUALLY injected.
+ *
+ * The incumbent distinguishes PLANNING from INJECTION, and this vocabulary
+ * preserves that distinction: an instruction that was prepared but never
+ * carried by an assembled request is not reported as injected.
+ */
+export type ExecutionStagnationRecoveryInjectionOutcome =
+	/** The instruction was assembled into the next model request. */
+	| "injected"
+	/** The instruction was prepared but never reached a request. */
+	| "prepared_not_injected";
+
+/**
+ * The APPLIED outcome of a terminal stop.
+ *
+ * A recommendation is not an application. The runtime reports the applied
+ * outcome only when it actually applied it.
+ */
+export type ExecutionStagnationTerminalOutcome =
+	/** The stop was requested and the run's terminal disposition committed. */
+	"applied";
+/** The terminal authority concluded a stop, but the run continued. */
+
+/**
+ * ONE decision-history record.
+ *
+ * Every field is a scalar, a closed-vocabulary verdict, an opaque identity
+ * or a boolean. There is no free-form text slot and no structure slot.
+ */
+export interface ExecutionStagnationDecisionRecord {
+	/**
+	 * The kind of record. See {@link ExecutionStagnationDecisionRecordKind}.
+	 */
+	readonly kind: ExecutionStagnationDecisionRecordKind;
+	/**
+	 * The MONOTONIC sequence number of this record within the history.
+	 *
+	 * It establishes ORDER, not causal dependence. A causal claim requires the
+	 * explicit identity references below.
+	 */
+	readonly seq: number;
+	/**
+	 * The runtime iteration the record was produced at.
+	 *
+	 * It is the runtime's own counter, so it identifies the round boundary
+	 * the record was taken at.
+	 */
+	readonly iteration: number;
+	/**
+	 * The identity of the round the record belongs to.
+	 *
+	 * This is the CAUSAL PREDECESSOR reference: a progress-acceptance record
+	 * names the round whose verdict was accepted, and a recovery-injection
+	 * record names the round that triggered it.
+	 */
+	readonly roundSeq?: number;
+	/**
+	 * The identity of the round that FOLLOWED this one, when the record
+	 * caused a subsequent round.
+	 */
+	readonly nextRoundSeq?: number;
+	/**
+	 * The productivity verdict the runtime classified for the round.
+	 *
+	 * It is the verdict the runtime ACTUALLY CONSUMED, never a
+	 * reclassification performed for telemetry.
+	 */
+	readonly productivity?: string;
+	/**
+	 * Whether the round's verdict was accepted as meaningful progress by the
+	 * stagnation mechanism.
+	 */
+	readonly progressAccepted?: boolean;
+	/**
+	 * The ACCOUNTING TRANSITION applied at this boundary.
+	 */
+	readonly transition?: ExecutionStagnationAccountingTransition;
+	/** The consecutive unproductive-round count BEFORE the transition. */
+	readonly unproductiveRoundsBefore?: number;
+	/** The consecutive unproductive-round count AFTER the transition. */
+	readonly unproductiveRoundsAfter?: number;
+	/** The EPISODE-scoped allowance BEFORE the transition. */
+	readonly episodeInstructionsBefore?: number;
+	/** The EPISODE-scoped allowance AFTER the transition. */
+	readonly episodeInstructionsAfter?: number;
+	/** The RUN-scoped ceiling BEFORE the transition. */
+	readonly runInstructionsBefore?: number;
+	/** The RUN-scoped ceiling AFTER the transition. */
+	readonly runInstructionsAfter?: number;
+	/**
+	 * The recovery evaluation's reason. See
+	 * {@link ExecutionStagnationRecoveryEvaluationReason}.
+	 */
+	readonly evaluationReason?: ExecutionStagnationRecoveryEvaluationReason;
+	/**
+	 * The recovery attempt's identity within the run.
+	 */
+	readonly attempt?: number;
+	/**
+	 * Whether the recovery instruction was actually injected.
+	 */
+	readonly injectionOutcome?: ExecutionStagnationRecoveryInjectionOutcome;
+	/**
+	 * The provider request the recovery instruction became part of.
+	 *
+	 * It is recorded ONLY when the instruction actually reached an assembled
+	 * request, so its presence is itself evidence of injection.
+	 */
+	readonly modelRequestId?: string;
+	/**
+	 * Whether the terminal stop was actually applied.
+	 */
+	readonly terminalOutcome?: ExecutionStagnationTerminalOutcome;
+	/**
+	 * The terminal stop reason, as the canonical bounded identifier.
+	 */
+	readonly stopReason?: string;
+	/**
+	 * The effective thresholds the evaluator consumed.
+	 */
+	readonly effectiveUnproductiveRoundThreshold?: number;
+	/** The effective EPISODE-scoped allowance the evaluator consumed. */
+	readonly effectiveMaxRecoveryInstructions?: number;
+	/** The effective RUN-scoped ceiling the evaluator consumed. */
+	readonly effectiveMaxTotalRecoveryInstructions?: number;
+}
+
+/**
+ * The maximum number of decision-history records the runtime retains.
+ *
+ * The bound is a CAPACITY, not a promise of completeness: when the history
+ * overflows, the oldest records are evicted and the loss is DISCLOSED
+ * through {@link ExecutionStagnationDecisionHistory.truncation}.
+ */
+export const EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS = 512;
+
+/**
+ * The maximum serialized byte volume the runtime retains.
+ *
+ * It exists so a pathological trajectory cannot grow the history without
+ * bound, and so the retained volume is measurable.
+ */
+export const EXECUTION_STAGNATION_DECISION_HISTORY_MAX_BYTES = 262_144;
+
+/**
+ * The bounded decision history.
+ *
+ * It is a RING BUFFER: when it overflows, the OLDEST record is evicted and
+ * the eviction is counted and disclosed. It never grows without bound.
+ *
+ * The history is OBSERVATIONAL: appending a record never influences the
+ * runtime's accounting, verdicts or decisions.
+ */
+export class ExecutionStagnationDecisionHistory {
+	private readonly retained: ExecutionStagnationDecisionRecord[] = [];
+	private nextSeq = 1;
+	private evictedCount = 0;
+	private evictedFromSeq: number | undefined;
+	private evictedToSeq: number | undefined;
+	private byteVolume = 0;
+
+	constructor(
+		private readonly maxRecords: number = EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
+		private readonly maxBytes: number = EXECUTION_STAGNATION_DECISION_HISTORY_MAX_BYTES,
+	) {}
+
+	/**
+	 * Append ONE record.
+	 *
+	 * The record's sequence number is ASSIGNED here, so the order is the
+	 * order of the boundary that produced it. A record that fails to
+	 * serialize is DROPPED — a capture failure is never presented as a
+	 * complete capture.
+	 */
+	append(
+		record: Omit<ExecutionStagnationDecisionRecord, "seq">,
+	): ExecutionStagnationDecisionRecord | undefined {
+		try {
+			const stamped: ExecutionStagnationDecisionRecord = {
+				...record,
+				seq: this.nextSeq++,
+			};
+			this.retained.push(stamped);
+			this.byteVolume += estimateRecordBytes(stamped);
+			this.enforceBounds();
+			return stamped;
+		} catch {
+			// A capture failure must never interrupt execution.
+			return undefined;
+		}
+	}
+
+	/**
+	 * Enforce the bounded capacity.
+	 *
+	 * The OLDEST records are evicted first. The evicted range is disclosed so
+	 * a consumer can tell that history was lost.
+	 */
+	private enforceBounds(): void {
+		while (
+			this.retained.length > this.maxRecords ||
+			this.byteVolume > this.maxBytes
+		) {
+			const evicted = this.retained.shift();
+			if (evicted === undefined) {
+				break;
+			}
+			this.byteVolume -= estimateRecordBytes(evicted);
+			this.evictedCount += 1;
+			this.evictedFromSeq =
+				this.evictedFromSeq === undefined
+					? evicted.seq
+					: Math.min(this.evictedFromSeq, evicted.seq);
+			this.evictedToSeq =
+				this.evictedToSeq === undefined
+					? evicted.seq
+					: Math.max(this.evictedToSeq, evicted.seq);
+		}
+	}
+
+	/**
+	 * The retained records, oldest first.
+	 */
+	records(): readonly ExecutionStagnationDecisionRecord[] {
+		return [...this.retained];
+	}
+
+	/**
+	 * The most recent record, when one exists.
+	 */
+	last(): ExecutionStagnationDecisionRecord | undefined {
+		return this.retained[this.retained.length - 1];
+	}
+
+	/**
+	 * The retained record count.
+	 */
+	retainedCount(): number {
+		return this.retained.length;
+	}
+
+	/**
+	 * The approximate retained byte volume.
+	 */
+	retainedBytes(): number {
+		return this.byteVolume;
+	}
+
+	/**
+	 * The LOSS DISCLOSURE.
+	 *
+	 * `truncated` is true when at least one record was evicted. The evicted
+	 * RANGE tells a consumer exactly which part of the history is missing,
+	 * so a missing predecessor is identifiable as missing rather than
+	 * inferred to have never existed.
+	 */
+	truncation(): {
+		readonly truncated: boolean;
+		readonly droppedCount: number;
+		readonly droppedFromSeq?: number;
+		readonly droppedToSeq?: number;
+		readonly retainedCount: number;
+		readonly retainedBytes: number;
+		readonly maxRecords: number;
+		readonly maxBytes: number;
+	} {
+		return {
+			truncated: this.evictedCount > 0,
+			droppedCount: this.evictedCount,
+			...(this.evictedFromSeq !== undefined
+				? { droppedFromSeq: this.evictedFromSeq }
+				: {}),
+			...(this.evictedToSeq !== undefined
+				? { droppedToSeq: this.evictedToSeq }
+				: {}),
+			retainedCount: this.retained.length,
+			retainedBytes: this.byteVolume,
+			maxRecords: this.maxRecords,
+			maxBytes: this.maxBytes,
+		};
+	}
+
+	/**
+	 * Drop every retained record.
+	 *
+	 * It exists for the RUN-LIFECYCLE boundary: a new run starts with an
+	 * empty history, so no decision evidence from one execution can be
+	 * attributed to another.
+	 */
+	clear(): void {
+		this.retained.length = 0;
+		this.nextSeq = 1;
+		this.evictedCount = 0;
+		this.evictedFromSeq = undefined;
+		this.evictedToSeq = undefined;
+		this.byteVolume = 0;
+	}
+}
+
+/**
+ * The approximate serialized size of ONE record.
+ *
+ * It is an ESTIMATE, not an exact byte count: it counts the fixed key
+ * overhead plus the length of every string value. It exists so the retained
+ * volume is bounded and MEASURABLE, not to be an exact serializer.
+ */
+export function estimateRecordBytes(
+	record: ExecutionStagnationDecisionRecord,
+): number {
+	let bytes = 64;
+	for (const value of Object.values(record)) {
+		if (typeof value === "string") {
+			bytes += value.length + 2;
+		} else if (typeof value === "number" || typeof value === "boolean") {
+			bytes += 8;
+		}
+	}
+	return bytes;
+}

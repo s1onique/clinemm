@@ -136,5 +136,26 @@ export {
 	FROZEN_STALL_ROUND_TOOL_NAMES,
 	FROZEN_STALL_SESSION_ID,
 } from "./execution-stagnation.fixture";
+export type {
+	ExecutionStagnationAccountingTransition,
+	ExecutionStagnationDecisionRecord,
+	ExecutionStagnationDecisionRecordKind,
+	ExecutionStagnationRecoveryEvaluationReason,
+	ExecutionStagnationRecoveryInjectionOutcome,
+	ExecutionStagnationTerminalOutcome,
+} from "./execution-stagnation-decision-history";
+// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the BOUNDED
+// execution-stagnation DECISION HISTORY — the identity-bound record of the
+// decisions the runtime actually took (round verdicts, accounting
+// transitions, accepted progress, recovery evaluation/injection/charge and
+// the terminal decision and its applied outcome).
+//
+// It is OBSERVATIONAL: it defines no authority and mutates no accounting.
+export {
+	EXECUTION_STAGNATION_DECISION_HISTORY_MAX_BYTES,
+	EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
+	ExecutionStagnationDecisionHistory,
+	estimateRecordBytes,
+} from "./execution-stagnation-decision-history";
 export * from "./recovery/types";
 export * from "./types";
