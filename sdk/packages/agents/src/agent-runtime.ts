@@ -1561,10 +1561,42 @@ function textFromToolMessage(message: AgentMessage | undefined): string {
  * The strip is a pure, structural projection of the ENVELOPE SHAPE. It
  * never reads, parses or matches prose, and it removes ONLY the envelope's
  * own `mutation` field.
+ *
+ * ESFP-02-C01 -- CROSS-TOOL OUTPUT CONSERVATION.
+ *
+ * The predecessor applied this projection to EVERY tool result. That was
+ * TOO BROAD: an UNRELATED structured tool output may legitimately carry
+ * its own `mutation` field, and the unconditional strip silently deleted
+ * it, so the model received a DIFFERENT structured output than the tool
+ * actually produced.
+ *
+ * The removal is therefore restricted to the TRUSTED NATIVE MUTATION-TOOL
+ * ENVELOPE whose control-plane fact the runtime actually owns. The
+ * boundary is the TOOL IDENTITY, exactly as the progress classifier's own
+ * trusted-producer gate already is
+ * (`createHostExecutionProgressClassifier` reads the fact only for
+ * `editor` / `apply_patch`).
+ *
+ * For every other producer the output is returned BYTE-IDENTICAL: a
+ * string, an array, and any unrelated structured object all pass through
+ * untouched, including a malformed `mutation` value.
  */
-function stripControlPlaneMutationFact(output: unknown): unknown {
+const TRUSTED_CONTROL_PLANE_MUTATION_PRODUCERS: readonly string[] = [
+	"editor",
+	"apply_patch",
+];
+
+export function stripControlPlaneMutationFact(
+	output: unknown,
+	toolName: string,
+): unknown {
+	// NOT a trusted producer: the output is not the runtime's own
+	// control-plane envelope, so nothing is removed from it.
+	if (!TRUSTED_CONTROL_PLANE_MUTATION_PRODUCERS.includes(toolName)) {
+		return output;
+	}
 	if (Array.isArray(output)) {
-		return output.map((entry) => stripControlPlaneMutationFact(entry));
+		return output.map((entry) => stripControlPlaneMutationFact(entry, toolName));
 	}
 	if (!output || typeof output !== "object") {
 		return output;
@@ -11033,7 +11065,14 @@ export class AgentRuntime {
 				// STRIPPED from the model-facing content. The classifier
 				// above already read it from the unstripped output, so its
 				// authority is unchanged.
-				output: stripControlPlaneMutationFact(result.output),
+				//
+				// ESFP-02-C01: the removal is restricted to the TRUSTED
+				// native mutation-tool envelope. An unrelated producer's
+				// structured output is conserved EXACTLY.
+				output: stripControlPlaneMutationFact(
+					result.output,
+					prepared.toolCall.toolName,
+				),
 				isError: result.isError,
 			},
 		]);

@@ -39,6 +39,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentToolContext } from "@cline/shared";
+import { stripControlPlaneMutationFact } from "@cline/agents";
 import { createHostExecutionProgressClassifier } from "./execution-progress-classifier";
 import {
 	createApplyPatchTool,
@@ -212,7 +213,7 @@ describe("ESFP-02 C1 — workspace mutation conservation", () => {
 		);
 	});
 
-	it("W6: the fact is CONTROL-PLANE ONLY -- it does not reach the model-facing result", async () => {
+	it("W6: the fact is CONTROL-PLANE ONLY -- the model-facing projection removes it, and the classifier still reads it", async () => {
 		// THE MODEL-FACING SEPARATION.
 		//
 		// The fact exists so the host's progress classifier can classify a
@@ -221,12 +222,28 @@ describe("ESFP-02 C1 — workspace mutation conservation", () => {
 		// provider-visible tool result, so it leaked into the provider
 		// request.
 		//
-		// The runtime strips the fact at the model-facing boundary
-		// (`stripControlPlaneMutationFact`). This witness asserts the
-		// STRUCTURAL property the strip must preserve: the fact is
-		// removable from the envelope's own `mutation` field alone, and
-		// everything else -- including the model-facing `result` -- is
-		// untouched.
+		// ESFP-02-C01 -- THIS WITNESS IS CORRECTED.
+		//
+		// The predecessor asserted only the ENVELOPE SHAPE (`Object.keys`
+		// equals a fixed list). That assertion did NOT observe the
+		// model-facing projection at all: it never applied the runtime's
+		// strip, so it could not distinguish "the fact is removed at the
+		// model-facing boundary" from "the fact happens to be absent from
+		// the envelope". It therefore passed while the committed runtime
+		// applied the strip to EVERY tool result.
+		//
+		// The corrected witness observes the REAL model-facing projection:
+		// it applies the runtime's OWN boundary function to the PRODUCTION
+		// envelope the production tool returned, and asserts that the fact
+		// is GONE from the model-facing value while the model-facing
+		// content survives EXACTLY.
+		//
+		// The runtime-side observation — that this projection is applied at
+		// the real request-assembly boundary, and that an unrelated
+		// producer's own `mutation` field is conserved — is witnessed by
+		// `sdk/packages/agents/src/agent-runtime.control-plane-mutation-fact-projection.esfp02-c01.test.ts`,
+		// which drives the REAL `AgentRuntime` and reads the request the
+		// runtime actually assembled.
 		const tool = createEditorTool(createEditorExecutor(), { cwd: workspace });
 		const result = (await tool.execute(
 			{ path: "model-facing.ts", new_text: "export const m = 1;\n" },
@@ -239,9 +256,38 @@ describe("ESFP-02 C1 — workspace mutation conservation", () => {
 		expect(result.result).toBe(
 			`File created successfully at: ${join(workspace, "model-facing.ts")}`,
 		);
-		// The envelope carries NO other control-plane fields, so stripping
-		// the fact leaves exactly the model-facing content.
-		expect(Object.keys(result).sort()).toEqual(["mutation", "query", "result", "success"]);
+
+		// THE REAL PROJECTION, applied to the PRODUCTION envelope.
+		const modelFacing = stripControlPlaneMutationFact(result, "editor") as
+			| Record<string, unknown>
+			| undefined;
+
+		// THE FACT IS GONE from the model-facing value.
+		expect(modelFacing).toBeDefined();
+		expect(modelFacing?.mutation).toBeUndefined();
+		expect("mutation" in (modelFacing ?? {})).toBe(false);
+
+		// And EVERYTHING ELSE survives EXACTLY: the model-facing content
+		// the provider request carries is the envelope minus the fact.
+		// The assertion is made against the PRODUCTION envelope's own
+		// fields, so the witness does not restate a hand-copied shape.
+		expect(modelFacing).toEqual({
+			query: result.query,
+			result: result.result,
+			success: true,
+		});
+		// The ONLY difference between the control-plane envelope and the
+		// model-facing value is the removed fact.
+		expect(Object.keys(modelFacing ?? {}).sort()).toEqual(
+			Object.keys(result)
+				.filter((key) => key !== "mutation")
+				.sort(),
+		);
+
+		// AND THE CLASSIFIER'S AUTHORITY IS UNCHANGED: it still reads the
+		// fact from the UNSTRIPPED envelope, so the workspace-advancing
+		// write is still classified `edited`.
+		expect(classify("editor", result)).toBe("edited");
 	});
 
 	it("W4: a no-op edit that changes NOTHING is still NOT progress", async () => {

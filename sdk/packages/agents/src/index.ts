@@ -79,6 +79,23 @@ export {
 	createAgentRuntime,
 } from "./agent-runtime";
 
+/**
+ * ESFP-02-C01 -- CROSS-TOOL OUTPUT CONSERVATION.
+ *
+ * The model-facing projection that removes the control-plane mutation fact
+ * from the TRUSTED native mutation-tool envelope (`editor`, `apply_patch`).
+ *
+ * It is exported so the model-facing separation can be witnessed against the
+ * runtime's OWN boundary function rather than a re-implementation of it: a
+ * witness that re-implements the projection cannot detect a divergence
+ * between the projection it asserts and the projection production applies.
+ *
+ * For every producer that is NOT a trusted native mutation tool the output
+ * is returned UNCHANGED, so an unrelated structured tool output keeps its
+ * own `mutation` field.
+ */
+export { stripControlPlaneMutationFact } from "./agent-runtime";
+
 // Bounded tool/protocol recovery — runtime policy enforcement for
 // AgentRuntime. Contract types live in `@cline/shared`; the state machine
 // implementation lives in `@cline/agents/src/runtime/recovery/`.
