@@ -1,30 +1,45 @@
 #!/usr/bin/env bun
 /**
- * ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01 (VA-01) — THE MUTATION HARNESS.
+ * ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01 (VA-01) — CORRECTION-01 —
+ * THE MUTATION HARNESS.
  *
  * WHAT THIS IS
  * ------------
  * A bounded, SELF-CONTAINED harness that applies ONE precise, exact-match
- * production mutation at a time, executes the focused suites, records the
- * verdict, and RESTORES the production file from a byte-exact copy.
+ * production mutation at a time, executes the focused suites against the
+ * mutated source, and records the verdict.
  *
  * It is the §10.1 option-2 instrument ("small isolated mutation scripts or
  * explicit controlled patches"), chosen because the repository carries NO
  * mutation dependency and the ACT forbids introducing heavyweight tooling
  * without a demonstrated necessity.
  *
- * THE SAFETY CONTRACT
- * -------------------
- *   1. The target file is copied to a backup BEFORE any mutation.
- *   2. A mutation is applied ONLY if its anchor occurs EXACTLY ONCE.
- *   3. The mutated file's SHA-256 is recorded.
- *   4. The focused suites are executed against the mutated source.
- *   5. The backup is restored, and the restored SHA-256 is compared with the
- *      PRE-MUTATION hash. A mismatch is INFRASTRUCTURE_ERROR, never a verdict.
- *   6. The harness exits non-zero if ANY restoration failed.
- *
- * No mutant is ever committed: the harness restores before it returns, and the
- * caller is responsible for the final `git status` check.
+ * THE SAFETY CONTRACT (CORRECTION-01)
+ * -----------------------------------
+ *   1. The ACTIVE DEVELOPMENT CHECKOUT IS NEVER MUTATED. Every mutation is
+ *      applied inside a DISPOSABLE `git worktree` created at the pinned HEAD.
+ *   2. The harness NEVER runs `git checkout -- <file>` on the operator's
+ *      checkout. There is no automatic restoration path at all: the harness
+ *      does not own, and therefore never destroys, operator-authored changes.
+ *   3. The target content MUST equal the pinned pristine hash before anything
+ *      runs. Unknown source content is REFUSED — with NO file modification of
+ *      any kind. A hash mismatch is NOT evidence that an interrupted mutation
+ *      owns the file, so a mismatch never triggers a restoration.
+ *   4. Unexpected TRACKED DIRT in the checkout is REFUSED, again without
+ *      modifying any file.
+ *   5. A mutation is applied ONLY if its anchor occurs EXACTLY ONCE.
+ *   6. Each execution is BOUND to the exact source under test: the worktree
+ *      is created from the pinned commit, and the mutated file's SHA-256 and
+ *      the pinned pristine SHA-256 are both recorded in the result.
+ *   7. BASELINE and AMPLIFIED result artifacts are distinguished: a clean
+ *      calibration writes `baseline-*` artifacts, a mutated run writes
+ *      `amplified-*` artifacts.
+ *   8. A FAILED clean calibration produces a FAILING EXIT STATUS. A clean
+ *      baseline that does not pass is an INFRASTRUCTURE_ERROR, never a
+ *      survivor.
+ *   9. INFRASTRUCTURE ERRORS are never reported as assertion kills. The
+ *      verdict vocabulary is closed: an infrastructure error is its own
+ *      verdict and its own exit status.
  *
  * USAGE
  * -----
@@ -36,17 +51,20 @@
 
 import { createHash } from "node:crypto";
 import {
-	copyFileSync,
 	existsSync,
+	mkdirSync,
+	mkdtempSync,
 	readFileSync,
+	readdirSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const REPO_ROOT = join(import.meta.dir, "..", "..");
-const TARGET = join(
-	REPO_ROOT,
+const TARGET_RELATIVE = join(
 	"apps",
 	"vscode",
 	"src",
@@ -54,8 +72,52 @@ const TARGET = join(
 	"task-work-ledger",
 	"before-tool-admission.ts",
 );
-const VSCODE_ROOT = join(REPO_ROOT, "apps", "vscode");
-const BACKUP = join(REPO_ROOT, "tmp", "va01-mutation-backup.ts");
+const TARGET = join(REPO_ROOT, TARGET_RELATIVE);
+/** This harness's own source, relative to the repository root. */
+const HARNESS_RELATIVE = join("factory", "scripts", "va01-mutation-harness.ts");
+
+/**
+ * The ACT's OWN deliverables, relative to the repository root.
+ *
+ * The correction updates these documents and the witness suite in place — the
+ * terminal report, the witness/economics records and the witness test file — so
+ * a tracked change to one of them is the ACT's own work, not UNEXPECTED DIRT.
+ * Everything else that is tracked and modified is still refused.
+ */
+const OWNED_EVIDENCE_RELATIVES: readonly string[] = [
+	join(
+		".factory",
+		"evidence",
+		"ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01",
+		"README.md",
+	),
+	join(
+		".factory",
+		"evidence",
+		"ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01",
+		"terminal-report.md",
+	),
+	join(
+		".factory",
+		"evidence",
+		"ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01",
+		"w3-mcdc-witness-matrix.md",
+	),
+	join(
+		".factory",
+		"evidence",
+		"ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01",
+		"w6-w7-economics.md",
+	),
+	join(
+		"apps",
+		"vscode",
+		"src",
+		"sdk",
+		"__tests__",
+		"task-work-ledger.verification-amplification01.va01-mcdc-witness.test.ts",
+	),
+];
 
 /** The focused suites, as paths relative to apps/vscode. */
 const DEFAULT_SUITES = [
@@ -224,24 +286,28 @@ function suiteFiles(): string[] {
 }
 
 /**
- * Execute the focused suites and report the outcome.
+ * Execute the focused suites against the given checkout and report the outcome.
  *
  * The classification follows §10.5 strictly: a failure is only an assertion
  * kill when the run reached a test assertion. A broken discovery, an
  * infrastructure error, or an unrelated failure is INFRASTRUCTURE_ERROR.
+ *
+ * `vscodeRoot` is the checkout the suites run in. For a mutation run this is
+ * the DISPOSABLE WORKTREE, never the operator's active checkout.
  */
 async function runSuites(
 	label: string,
+	vscodeRoot: string,
 ): Promise<{ exitCode: number; output: string }> {
 	const args = [
-		join(VSCODE_ROOT, "node_modules", ".bin", "vitest"),
+		join(vscodeRoot, "node_modules", ".bin", "vitest"),
 		"run",
 		"--config",
 		"vitest.config.ts",
 		...suiteFiles(),
 	];
 	const proc = Bun.spawn(args, {
-		cwd: VSCODE_ROOT,
+		cwd: vscodeRoot,
 		stdout: "pipe",
 		stderr: "pipe",
 		env: {
@@ -255,8 +321,45 @@ async function runSuites(
 	]);
 	const output = `${stdout}\n${stderr}`;
 	const exitCode = await proc.exited;
-	await writeFileSync(join(REPO_ROOT, "tmp", `va01-${label}.log`), output);
+	const logDir = join(REPO_ROOT, "tmp");
+	if (existsSync(logDir)) {
+		writeFileSync(join(logDir, `va01-${label}.log`), output);
+	}
 	return { exitCode, output };
+}
+
+/** Run a git command in the repository and return its exit code and output. */
+function git(args: string[], cwd: string = REPO_ROOT): { exitCode: number; output: string } {
+	const proc = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+	const stdout = proc.stdout ? new TextDecoder().decode(proc.stdout) : "";
+	const stderr = proc.stderr ? new TextDecoder().decode(proc.stderr) : "";
+	return { exitCode: proc.exitCode, output: `${stdout}\n${stderr}` };
+}
+
+/**
+ * The TRACKED dirt in the operator's checkout, EXCLUDING the files this
+ * harness owns.
+ *
+ * The target itself is checked separately, against the pinned pristine hash,
+ * because it is the file under test. The harness's OWN source file is also
+ * excluded: editing the harness is how this correction is delivered, so
+ * treating the harness's own tracked change as "unexpected dirt" would make
+ * the harness refuse to run against the very change that made it safe.
+ *
+ * Any OTHER tracked modification is UNEXPECTED DIRT: the harness refuses
+ * rather than guessing that an interrupted mutation produced it.
+ */
+function trackedDirtExcludingOwnedFiles(): string[] {
+	const result = git(["status", "--porcelain", "--untracked-files=no"]);
+	if (result.exitCode !== 0) {
+		throw new Error(`git status failed: ${result.output}`);
+	}
+	const owned = new Set([TARGET_RELATIVE, HARNESS_RELATIVE, ...OWNED_EVIDENCE_RELATIVES]);
+	const lines = result.output.split("\n").filter((line) => line.trim().length > 0);
+	return lines.filter((line) => {
+		const path = line.slice(3).trim();
+		return !owned.has(path);
+	});
 }
 
 /**
@@ -284,13 +387,354 @@ function classify(output: string, exitCode: number): string {
 /**
  * The PINNED hash of the UNMODIFIED production source.
  *
- * The harness REFUSES to run against any file whose hash differs, and it
- * RESTORES the pinned source before doing anything. This is the self-healing
- * gate that a stale backup cannot defeat: the backup is only ever taken from
- * a file that has already been proven to equal this hash.
+ * The harness REFUSES to run against any file whose hash differs. It does NOT
+ * restore the pinned source: a hash mismatch is not evidence that an
+ * interrupted mutation owns the file, and the harness does not own — and
+ * therefore never destroys — operator-authored changes. The refusal happens
+ * BEFORE any file is modified, so a refused run leaves the checkout untouched.
  */
 const PINNED_PRISTINE_SHA256 =
 	"f7d879d39593b2528df60c5919dd6b40cc7f9d3a03037c10b6032d103233200b";
+
+/**
+ * The PINNED commit the isolated execution is bound to.
+ *
+ * The disposable worktree is created from THIS commit, so the source under
+ * test is the exact source the inventory was frozen against.
+ */
+const PINNED_SOURCE_COMMIT = "f71e6df85694f8bb2d12ad57d8f5febb08341a2e";
+
+/** The exit status for an infrastructure error. Never an assertion kill. */
+const EXIT_INFRASTRUCTURE_ERROR = 3;
+/** The exit status for a refused run (unknown content, unexpected dirt). */
+const EXIT_REFUSED = 5;
+/** The exit status for a failed clean calibration. */
+const EXIT_CALIBRATION_FAILED = 6;
+
+/**
+ * A DISPOSABLE, ISOLATED checkout for one execution.
+ *
+ * `git worktree` is the incumbent mechanism in this repository for a
+ * secondary checkout, so it is reused rather than a new isolation platform.
+ * The worktree is created at the pinned commit, the mutation is applied
+ * THERE, the suites run THERE, and the whole worktree is removed afterwards.
+ *
+ * The operator's active checkout is never written to.
+ */
+interface IsolatedCheckout {
+	readonly root: string;
+	readonly vscodeRoot: string;
+	readonly targetPath: string;
+}
+
+function createIsolatedCheckout(): IsolatedCheckout {
+	const root = mkdtempSync(join(tmpdir(), "va01-mutation-wt-"));
+	const added = git(["worktree", "add", "--detach", root, PINNED_SOURCE_COMMIT]);
+	if (added.exitCode !== 0) {
+		rmSync(root, { recursive: true, force: true });
+		throw new Error(`could not create the isolated worktree: ${added.output}`);
+	}
+	// The worktree carries the SOURCE, not the dependency store. The existing
+	// installs are SYMLINKED in, so the suites run against the same resolved
+	// dependencies the operator's checkout uses. A symlink is a read-only
+	// view of the dependency store: the mutated SOURCE is the worktree's own
+	// copy, and nothing writes through the link.
+	//
+	// The WORKSPACE package links are copied as RELATIVE links that resolve
+	// inside the worktree, so `@cline/core` and friends resolve to the
+	// worktree's own source — the isolation is total.
+	const workspaceRoot = join(root, "apps", "vscode");
+	// The dependency store is mirrored ENTRY BY ENTRY, so the worktree owns a
+	// REAL `node_modules` directory whose entries are links. Linking the
+	// store as one directory would shadow the workspace package links, whose
+	// relative paths must resolve INSIDE the worktree.
+	mirrorDependencyStore(join(REPO_ROOT, "apps", "vscode", "node_modules"), join(workspaceRoot, "node_modules"));
+	mirrorDependencyStore(join(REPO_ROOT, "node_modules"), join(root, "node_modules"));
+	linkWorkspacePackages(root);
+	linkPackageScopes(root);
+	linkBuildOutputs(root);
+	linkElmKernelBundle(root);
+	linkGeneratedProtobufs(root);
+	return {
+		root,
+		vscodeRoot: workspaceRoot,
+		targetPath: join(root, TARGET_RELATIVE),
+	};
+}
+
+/**
+ * Mirror one dependency store into the isolated checkout, ENTRY BY ENTRY.
+ *
+ * The worktree gets a real `node_modules` directory whose entries are links
+ * into the operator's store. Each entry is linked by name, so the workspace
+ * scope (`@cline/*`) can be replaced with links that resolve INSIDE the
+ * worktree instead of back into the operator's checkout.
+ */
+function mirrorDependencyStore(source: string, destination: string): void {
+	if (!existsSync(source)) return;
+	try {
+		mkdirSync(destination, { recursive: true });
+	} catch {
+		return;
+	}
+	for (const entry of readdirSync(source)) {
+		const target = join(destination, entry);
+		if (existsSync(target)) continue;
+		try {
+			symlinkSync(join(source, entry), target, "junction");
+		} catch {
+			// A link that cannot be made is not fatal here: the suite run will
+			// report an INFRASTRUCTURE_ERROR, never a survivor and never a kill.
+		}
+	}
+}
+
+/**
+ * Link the GENERATED PROTOBUF outputs into the isolated checkout.
+ *
+ * `apps/vscode/src/shared/proto/` is a GENERATED output (`protos` task) and is
+ * gitignored, so a fresh worktree has none of it and the `@shared/proto/...`
+ * aliases resolve to nothing.
+ *
+ * These are GENERATED ARTIFACTS, not the source under test. The mutation
+ * target is the host-side seam's SOURCE, which the worktree always owns its
+ * own copy of.
+ */
+function linkGeneratedProtobufs(root: string): void {
+	const operatorProto = join(REPO_ROOT, "apps", "vscode", "src", "shared", "proto");
+	if (!existsSync(operatorProto)) return;
+	const destination = join(root, "apps", "vscode", "src", "shared", "proto");
+	if (existsSync(destination)) return;
+	try {
+		mkdirSync(join(root, "apps", "vscode", "src", "shared"), { recursive: true });
+		symlinkSync(operatorProto, destination, "dir");
+	} catch {
+		// A link that cannot be made is not fatal here: the suite run will
+		// report an INFRASTRUCTURE_ERROR, never a survivor and never a kill.
+	}
+}
+
+/**
+ * Link the ELM KERNEL BUNDLE into the isolated checkout.
+ *
+ * The TWL kernel is an Elm program whose compiled bundle is a gitignored
+ * BUILD OUTPUT (`vendor/*.js`). A fresh worktree has no bundle, so every
+ * ledger-backed test refuses to run.
+ *
+ * The bundle is a BUILD ARTIFACT of the kernel source, not the source under
+ * test: the mutation target is the HOST-side seam's source, which the
+ * worktree always owns its own copy of.
+ */
+function linkElmKernelBundle(root: string): void {
+	const operatorVendor = join(REPO_ROOT, "apps", "vscode", "elm", "task-work-ledger", "vendor");
+	if (!existsSync(operatorVendor)) return;
+	const destination = join(root, "apps", "vscode", "elm", "task-work-ledger", "vendor");
+	// The worktree already carries an EMPTY `vendor/` directory (its
+	// `.gitignore` is tracked), so the directory is created when absent and
+	// the BUILD OUTPUTS are linked into it entry by entry.
+	try {
+		mkdirSync(destination, { recursive: true });
+	} catch {
+		return;
+	}
+	for (const entry of readdirSync(operatorVendor)) {
+		const target = join(destination, entry);
+		if (existsSync(target)) continue;
+		try {
+			symlinkSync(join(operatorVendor, entry), target, "junction");
+		} catch {
+			// A link that cannot be made is not fatal here: the suite run will
+			// report an INFRASTRUCTURE_ERROR, never a survivor and never a kill.
+		}
+	}
+}
+
+/**
+ * Link the BUILT package outputs into the isolated checkout.
+ *
+ * A workspace package's `package.json` entry points at `dist/`, and `dist/` is
+ * a gitignored BUILD OUTPUT: a fresh worktree has no built packages, so the
+ * suites cannot resolve the workspace entry points.
+ *
+ * The built output is a BUILD ARTIFACT of the source under test, not the
+ * source under test itself: the file the mutation changes is the seam's
+ * SOURCE, which the worktree always owns its own copy of. Linking the
+ * artifacts in makes the isolated execution possible without building in the
+ * worktree.
+ */
+function linkBuildOutputs(root: string): void {
+	const operatorPackages = join(REPO_ROOT, "sdk", "packages");
+	if (!existsSync(operatorPackages)) return;
+	for (const packageName of readdirSync(operatorPackages)) {
+		const built = join(operatorPackages, packageName, "dist");
+		if (!existsSync(built)) continue;
+		const destination = join(root, "sdk", "packages", packageName, "dist");
+		if (existsSync(destination)) continue;
+		try {
+			mkdirSync(join(root, "sdk", "packages", packageName), { recursive: true });
+			symlinkSync(built, destination, "dir");
+		} catch {
+			// A link that cannot be made is not fatal here: the suite run will
+			// report an INFRASTRUCTURE_ERROR, never a survivor and never a kill.
+		}
+	}
+}
+
+/**
+ * Recreate the PER-PACKAGE `@cline` scopes inside the isolated checkout.
+ *
+ * Each SDK package carries its own `node_modules/@cline/<pkg>` links, which
+ * resolve to its SIBLING packages. Mirroring the store entry by entry copies
+ * links that point back into the operator's checkout, so every one of them is
+ * replaced by a link that resolves inside the worktree.
+ */
+function linkPackageScopes(root: string): void {
+	const operatorPackages = join(REPO_ROOT, "sdk", "packages");
+	if (!existsSync(operatorPackages)) return;
+	for (const packageName of readdirSync(operatorPackages)) {
+		const operatorScope = join(operatorPackages, packageName, "node_modules", "@cline");
+		if (!existsSync(operatorScope)) continue;
+		const scope = join(root, "sdk", "packages", packageName, "node_modules", "@cline");
+		try {
+			mkdirSync(scope, { recursive: true });
+		} catch {
+			continue;
+		}
+		for (const entry of readdirSync(operatorScope)) {
+			const destination = join(scope, entry);
+			// The mirrored link points into the operator's checkout; it is
+			// REPLACED by a link that resolves inside the worktree.
+			try {
+				rmSync(destination, { force: true });
+			} catch {
+				continue;
+			}
+			const sibling = join(root, "sdk", "packages", entry);
+			if (!existsSync(sibling)) continue;
+			try {
+				symlinkSync(join("..", "..", "..", entry), destination, "dir");
+			} catch {
+				// A link that cannot be made is not fatal here.
+			}
+		}
+	}
+}
+
+/**
+ * Recreate the WORKSPACE package links inside the isolated checkout.
+ *
+ * `apps/vscode/node_modules/@cline/<pkg>` points at `sdk/packages/<pkg>`
+ * through a RELATIVE path. A plain symlink of the whole directory would
+ * resolve back into the operator's checkout, so the links are recreated one
+ * by one, each resolving inside the worktree.
+ */
+function linkWorkspacePackages(root: string): void {
+	const scope = join(root, "apps", "vscode", "node_modules", "@cline");
+	const operatorScope = join(REPO_ROOT, "apps", "vscode", "node_modules", "@cline");
+	if (!existsSync(operatorScope)) return;
+	if (!existsSync(scope)) {
+		try {
+			mkdirSync(scope, { recursive: true });
+		} catch {
+			return;
+		}
+	}
+	for (const entry of readdirSync(operatorScope)) {
+		const destination = join(scope, entry);
+		// The mirrored link points into the operator's checkout; it is
+		// REPLACED by a link that resolves inside the worktree, so the
+		// workspace source under test is the worktree's own copy.
+		try {
+			rmSync(destination, { force: true });
+		} catch {
+			continue;
+		}
+		const packageSource = join(root, "sdk", "packages", entry);
+		if (!existsSync(packageSource)) continue;
+		try {
+			symlinkSync(join("..", "..", "..", "..", "sdk", "packages", entry), destination, "dir");
+		} catch {
+			// A link that cannot be made is not fatal here.
+		}
+	}
+}
+
+/**
+ * Remove the disposable worktree.
+ *
+ * The worktree is REMOVED, never reset: `git worktree remove --force`
+ * discards the mutated file with the worktree. The operator's checkout is not
+ * touched by this operation at all.
+ */
+function removeIsolatedCheckout(checkout: IsolatedCheckout): void {
+	git(["worktree", "remove", "--force", checkout.root]);
+	git(["worktree", "prune"]);
+	rmSync(checkout.root, { recursive: true, force: true });
+}
+
+/**
+ * Refuse the run, WITHOUT modifying any file.
+ *
+ * Every refusal path goes through here, so the refusal itself is a single
+ * audited behaviour: nothing is written, nothing is restored, and the exit
+ * status distinguishes the refusal reason.
+ */
+function refuse(reason: string, detail: string, exitCode: number): never {
+	console.error(`REFUSED: ${reason}`);
+	console.error(detail);
+	console.error(
+		"no file was modified; the harness never restores the operator's checkout",
+	);
+	process.exit(exitCode);
+}
+
+/**
+ * Verify the operator's checkout is in a state the harness may proceed from.
+ *
+ * Two independent gates, both checked BEFORE anything is created or written:
+ *
+ *   1. The target file MUST equal the pinned pristine hash. Unknown source
+ *      content is REFUSED. A mismatch is NEVER treated as an interrupted
+ *      mutation to be healed, because a hash mismatch does not prove that
+ *      the harness owns the file.
+ *   2. There must be NO unexpected tracked dirt. The target itself is
+ *      excluded (gate 1 owns it); everything else is the operator's business
+ *      and is never touched.
+ */
+function assertCheckoutIsSafe(): void {
+	if (!existsSync(TARGET)) {
+		refuse(
+			"the target file is missing",
+			`target: ${TARGET}`,
+			EXIT_INFRASTRUCTURE_ERROR,
+		);
+	}
+	const currentHash = sha256(TARGET);
+	if (currentHash !== PINNED_PRISTINE_SHA256) {
+		refuse(
+			"the target file does not match the pinned pristine source",
+			`sha256=${currentHash}\nexpected=${PINNED_PRISTINE_SHA256}`,
+			EXIT_REFUSED,
+		);
+	}
+	let dirt: string[] = [];
+	try {
+		dirt = trackedDirtExcludingOwnedFiles();
+	} catch (error) {
+		refuse(
+			"the checkout state could not be read",
+			String(error),
+			EXIT_INFRASTRUCTURE_ERROR,
+		);
+	}
+	if (dirt.length > 0) {
+		refuse(
+			"the checkout carries unexpected tracked changes",
+			dirt.join("\n"),
+			EXIT_REFUSED,
+		);
+	}
+}
 
 async function main(): Promise<void> {
 	const arg = process.argv[2];
@@ -318,81 +762,86 @@ async function main(): Promise<void> {
 		process.exit(2);
 	}
 
-	// 0. SELF-HEAL: the source MUST already be the pinned pristine content.
-	// If a previous run was interrupted, the file is restored from git BEFORE
-	// any backup is taken, so a stale backup can never become the pristine
-	// reference.
-	if (!existsSync(TARGET)) {
-		console.error(`INFRASTRUCTURE_ERROR: target missing: ${TARGET}`);
-		process.exit(3);
-	}
-	const currentHash = sha256(TARGET);
-	if (currentHash !== PINNED_PRISTINE_SHA256) {
-		console.error(
-			`INFRASTRUCTURE_ERROR: target is not pristine (${currentHash} != ${PINNED_PRESTINE_SHA256}); ` +
-				`restoring from git before any mutation`,
-		);
-		const restore = Bun.spawnSync(["git", "checkout", "--", TARGET], {
-			cwd: REPO_ROOT,
-		});
-		if (restore.exitCode !== 0) {
-			console.error(
-				"INFRASTRUCTURE_ERROR: could not restore the pristine source; aborting",
-			);
-			process.exit(5);
-		}
-		const healedHash = sha256(TARGET);
-		if (healedHash !== PINNED_PRISTINE_SHA256) {
-			console.error(
-				`INFRASTRUCTURE_ERROR: restoration did not reach the pinned hash (${healedHash})`,
-			);
-			process.exit(5);
-		}
-		console.log(`HEALED target from git; sha256=${healedHash}`);
-	}
+	// 0. SAFETY GATE — refuse without modifying any file.
+	//    The target MUST equal the pinned pristine hash. A hash mismatch is
+	//    NOT evidence of an interrupted mutation to be healed, and the
+	//    harness never restores the operator's checkout. There must also be
+	//    no unexpected tracked dirt.
+	assertCheckoutIsSafe();
 
-	// 1. BACKUP the verified unmodified source.
-	copyFileSync(TARGET, BACKUP);
-	const pristineHash = sha256(TARGET);
-	if (pristineHash !== PINNED_PRISTINE_SHA256) {
-		console.error(
-			`INFRASTRUCTURE_ERROR: backup does not match the pinned hash (${pristineHash})`,
-		);
-		process.exit(5);
+	// 1. ISOLATED EXECUTION — a disposable worktree at the pinned commit.
+	//    The operator's checkout is never written to.
+	let checkout: IsolatedCheckout
+	try {
+		checkout = createIsolatedCheckout();
+	} catch (error) {
+		console.error(`INFRASTRUCTURE_ERROR: ${String(error)}`);
+		process.exit(EXIT_INFRASTRUCTURE_ERROR);
 	}
 
 	try {
-		if (isCalibration) {
-			const clean = await runSuites("calibration-clean");
-			console.log(
-				`C1 clean control: exit=${clean.exitCode} verdict=${classify(clean.output, clean.exitCode)}`,
+		// 2. BIND the execution to the exact source under test: the isolated
+		//    checkout's copy of the target must equal the pinned hash.
+		const worktreeHash = sha256(checkout.targetPath);
+		if (worktreeHash !== PINNED_PRISTINE_SHA256) {
+			console.error(
+				`INFRASTRUCTURE_ERROR: the isolated checkout's source is not the pinned source (${worktreeHash})`,
 			);
-			console.log(`C1 source sha256=${pristineHash}`);
+			process.exit(EXIT_INFRASTRUCTURE_ERROR);
+		}
+
+		if (isCalibration) {
+			// 3. BASELINE calibration. A failed clean baseline is an
+			//    INFRASTRUCTURE_ERROR with a FAILING EXIT STATUS — never a
+			//    survivor and never a kill.
+			const clean = await runSuites("baseline-calibration", checkout.vscodeRoot);
+			const verdict = classify(clean.output, clean.exitCode);
+			console.log(
+				JSON.stringify({
+					artifact: "baseline",
+					calibration: "clean",
+					verdict,
+					exitCode: clean.exitCode,
+					sourceCommit: PINNED_SOURCE_COMMIT,
+					pristineSha256: PINNED_PRISTINE_SHA256,
+				}),
+			);
+			if (verdict !== "SURVIVED") {
+				console.error(
+					`INFRASTRUCTURE_ERROR: the clean baseline did not pass (verdict=${verdict}, exit=${clean.exitCode})`,
+				);
+				process.exit(EXIT_CALIBRATION_FAILED);
+			}
 			return;
 		}
 
 		const target = mutant as Mutant;
-		const original = readFileSync(TARGET, "utf8");
+		const original = readFileSync(checkout.targetPath, "utf8");
 		const occurrences = countOccurrences(original, target.original);
 		if (occurrences !== 1) {
 			console.log(
 				JSON.stringify({
+					artifact: "amplified",
 					mutant: target.id,
 					verdict: "INVALID_MUTANT",
 					reason: `anchor occurs ${occurrences} times, expected exactly 1`,
+					sourceCommit: PINNED_SOURCE_COMMIT,
+					pristineSha256: PINNED_PRISTINE_SHA256,
 				}),
 			);
+			process.exitCode = 2;
 			return;
 		}
 		const mutated = original.replace(target.original, target.mutated);
-		writeFileSync(TARGET, mutated);
-		const mutantHash = sha256(TARGET);
-		console.log(`MUTANT ${target.id} applied; sha256=${mutantHash}`);
+		writeFileSync(checkout.targetPath, mutated);
+		const mutantHash = sha256(checkout.targetPath);
+		console.log(`MUTANT ${target.id} applied in the isolated checkout; sha256=${mutantHash}`);
 
-		const run = await runSuites(`mutant-${target.id}`);
+		const run = await runSuites(`amplified-mutant-${target.id}`, checkout.vscodeRoot);
 		const verdict = classify(run.output, run.exitCode);
 		console.log(
 			JSON.stringify({
+				artifact: "amplified",
 				mutant: target.id,
 				invariant: target.invariant,
 				verdict,
@@ -400,21 +849,21 @@ async function main(): Promise<void> {
 				safetyRelevant: target.safetyRelevant,
 				expectedDifference: target.expectedDifference,
 				mutatedSha256: mutantHash,
+				sourceCommit: PINNED_SOURCE_COMMIT,
+				pristineSha256: PINNED_PRISTINE_SHA256,
 			}),
 		);
-	} finally {
-		// 5. RESTORE and 6. VERIFY the restoration byte-exactly.
-		copyFileSync(BACKUP, TARGET);
-		const restoredHash = sha256(TARGET);
-		if (restoredHash !== pristineHash) {
-			console.error(
-				`INFRASTRUCTURE_ERROR: restoration failed: ${restoredHash} != ${pristineHash}`,
-			);
-			process.exitCode = 4;
-		} else {
-			console.log(`RESTORED sha256=${restoredHash} (matches pristine)`);
+		// An INFRASTRUCTURE_ERROR is never reported as an assertion kill, and it
+		// never leaves the harness reporting success.
+		if (verdict === "INFRASTRUCTURE_ERROR") {
+			process.exitCode = EXIT_INFRASTRUCTURE_ERROR;
 		}
-		rmSync(BACKUP, { force: true });
+	} finally {
+		// 4. DISPOSE the isolated checkout. The mutated file is discarded WITH
+		//    the worktree. There is no restoration of the operator's checkout,
+		//    because the operator's checkout was never modified.
+		removeIsolatedCheckout(checkout);
+		console.log("ISOLATED checkout disposed; the active checkout was never modified");
 	}
 }
 

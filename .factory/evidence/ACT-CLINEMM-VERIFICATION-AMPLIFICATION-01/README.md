@@ -26,7 +26,7 @@ platform was built, and no evidence database was created.
 | Path | Role |
 |---|---|
 | `apps/vscode/src/sdk/__tests__/task-work-ledger.verification-amplification01.va01-mcdc-witness.test.ts` | 22 executed source-level independence witnesses (W3). No production change. |
-| `factory/scripts/va01-mutation-harness.ts` | The mutation harness: exact-match apply → execute → byte-exact restore, with a pinned pristine-hash self-heal gate. No dependency. |
+| `factory/scripts/va01-mutation-harness.ts` | The mutation harness (CORRECTION-01): exact-match apply → execute, inside a DISPOSABLE ISOLATED `git worktree` at the pinned source commit. It performs NO automatic restoration and NEVER mutates the operator's active checkout; an unknown target hash or unexpected tracked dirt is a REFUSAL that modifies no file. No dependency. |
 
 ## §14.2 EVIDENCE IDENTITY
 
@@ -72,7 +72,7 @@ frozen meaningful safety-relevant mutants** aimed at its most consequential deci
 No verification gap existed, and none was manufactured to justify the ACT. What the
 ACT nonetheless leaves behind is reusable: an explicit frozen decision inventory, 32
 executed independence witnesses, a frozen mutant inventory with exact reproducible
-patches, and a self-healing, dependency-free harness — so the next change to this seam
+patches, and a safe, dependency-free harness — so the next change to this seam
 can be qualified against an existing executable oracle instead of by reasoning about
 correctness from scratch. The recurring cost of that oracle is **+0.17 s** (≈4% of a
 4.21 s focused gate), with **0 new dependencies** and **zero production semantic

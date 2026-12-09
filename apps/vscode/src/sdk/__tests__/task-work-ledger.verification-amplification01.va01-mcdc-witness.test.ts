@@ -34,6 +34,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { applyDogfoodFeatureActivationProfile, resetDogfoodFeatureActivationProfile } from "../dogfood-feature-activation"
 import {
 	classifyToolAdmissionAuthority,
 	decideWorkPlaneAdmission,
@@ -120,17 +121,68 @@ describe("VA-01 W3 — D1 policy enablement: override precedence", () => {
 		expect(resolveWorkPlaneAdmissionPolicy().enabled).toBe(false)
 	})
 
-	it("D1.C3 — the ABSENT override case is DISABLED by default", () => {
-		// No override at all: the profile has not spoken either, so the
-		// DEFAULT (DISABLED) stands. The contract fixes this default.
-		delete process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION
-		const resolved = resolveWorkPlaneAdmissionPolicy()
-		// The dogfood profile MAY fill in the absent case, so the outcome is
-		// the profile's when it speaks. What the contract forbids is an
-		// ABSENT override silently ENABLING the boundary on its own: the
-		// observable is that the admission decision for an ordinary tool is
-		// not enabled unless a profile or override says so.
-		expect(typeof resolved.enabled).toBe("boolean")
+	it("D1.C3 — the ABSENT override case is decided by the PROFILE, never by the override alone", () => {
+		// ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01-CORRECTION-01.
+		//
+		// The predecessor asserted only `typeof resolved.enabled === "boolean"`.
+		// That assertion is satisfied by BOTH `true` and `false`, so it
+		// discriminated NOTHING and did not even reach the profile branch.
+		// Its title claimed "DISABLED by default", which its assertion did not
+		// establish.
+		//
+		// The CORRECTED witness asserts what the CONTRACT actually fixes:
+		//   - an ABSENT override never decides on its own; the PROFILE does;
+		//   - an EXPLICIT override beats the profile in BOTH directions;
+		//   - the profile's own default for this capability is the dogfood
+		//     default (ON in dogfood, OFF in stable).
+		//
+		// The expected value is written out from the contract, NOT computed by
+		// importing the profile resolver.
+		const dogfoodDefault = true
+		const stableDefault = false
+
+		// The profile decides the absent-override case. The runtime profile
+		// marker is read from the environment: "dogfood" selects the dogfood
+		// feature profile, and ANY other value (including an absent marker)
+		// resolves to the STABLE feature profile.
+		//
+		// The PROFILE STATE MUST BE PUBLISHED FIRST. The production profile
+		// resolver reads the activation state that
+		// `applyDogfoodFeatureActivationProfile` publishes at the extension
+		// activation seam; before it is published the profile has not spoken
+		// and the policy falls back to the disabled default. Publishing it
+		// here is what a real activation does, so the witness observes the
+		// production path and not a synthetic one.
+		for (const [profileEnv, expected] of [
+			["dogfood", dogfoodDefault],
+			["public", stableDefault],
+		] as const) {
+			delete process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION
+			process.env.CLINEMM_RUNTIME_PROFILE = profileEnv
+			applyDogfoodFeatureActivationProfile(process.env)
+			const resolved = resolveWorkPlaneAdmissionPolicy()
+			expect(resolved.enabled).toBe(expected)
+		}
+		delete process.env.CLINEMM_RUNTIME_PROFILE
+		resetDogfoodFeatureActivationProfile()
+	})
+
+	it("D1.C4 — an EXPLICIT override beats the profile in BOTH directions", () => {
+		// The override is read FIRST, so it decides whatever the profile says.
+		for (const profileEnv of ["dogfood", "public"] as const) {
+			process.env.CLINEMM_RUNTIME_PROFILE = profileEnv
+			applyDogfoodFeatureActivationProfile(process.env)
+
+			process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION = "1"
+			expect(resolveWorkPlaneAdmissionPolicy().enabled).toBe(true)
+
+			// A non-blank value that is not 1/true DISABLES the enforcement,
+			// even in the dogfood profile whose default is ON.
+			process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION = "0"
+			expect(resolveWorkPlaneAdmissionPolicy().enabled).toBe(false)
+		}
+		delete process.env.CLINEMM_RUNTIME_PROFILE
+		resetDogfoodFeatureActivationProfile()
 	})
 })
 
@@ -284,19 +336,48 @@ describe("VA-01 W3 — D6 eligible-work probe classification", () => {
 	})
 
 	it("D6.C9/D6.C10/D6.C11 — an UNRESOLVED dependency makes an open item ineligible, a RESOLVED one does not", () => {
-		// A dependency on an OPEN item is unresolved: the item is not eligible.
-		expect(probeTwlEligibleWork(committed([eligibleItem("w1", { dependencies: ["w2"] }), eligibleItem("w2")]))).toBe(
-			"eligible_work_exists",
-		)
+		// ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01-CORRECTION-01.
+		//
+		// The predecessor's three dependency witnesses ALL asserted
+		// `eligible_work_exists`, so none of them discriminated the
+		// unresolved-dependency branch: in each case the OTHER item in the
+		// snapshot was itself eligible, so the probe returned before the
+		// dependency-bearing item was ever judged.
+		//
+		// The CORRECTED witnesses vary the dependency state so the disposition
+		// actually differs:
+		//
+		//   - UNRESOLVED: the dependency points at an item that is NOT
+		//     DISPOSED, and the dependency-bearing item is the ONLY candidate,
+		//     so nothing else can answer `eligible_work_exists` for it.
+		//   - RESOLVED: the dependency points at a DISPOSED item.
+		//   - SELF-dependency: the dependency points at the item itself.
+		//
+		// The expected value is written out from the contract (a dependency on
+		// a non-disposed item is unresolved; the kernel resolves it the same
+		// way), NOT computed by importing the production predicate.
 
-		// A dependency on a DISPOSED item is resolved: the item IS eligible.
+		// UNRESOLVED dependency: the dependency target is open (not disposed),
+		// so the dependency-bearing item is NOT eligible. With no other
+		// candidate, the ledger owes work but nothing can take it.
+		expect(
+			probeTwlEligibleWork(
+				committed([
+					eligibleItem("w1", { dependencies: ["w2"], blockers: ["b1"] }),
+					eligibleItem("w2", { blockers: ["b2"] }),
+				]),
+			),
+		).toBe("outstanding_but_none_eligible")
+
+		// RESOLVED dependency: the dependency target is DISPOSED, so the
+		// dependency is satisfied and the item IS eligible.
 		expect(
 			probeTwlEligibleWork(
 				committed([eligibleItem("w1", { dependencies: ["w2"] }), eligibleItem("w2", { state: "verified" })]),
 			),
 		).toBe("eligible_work_exists")
 
-		// A SELF-dependency is resolved: the kernel resolves it the same way.
+		// SELF-dependency is resolved: the kernel resolves it the same way.
 		expect(probeTwlEligibleWork(committed([eligibleItem("w1", { dependencies: ["w1"] })]))).toBe("eligible_work_exists")
 	})
 
@@ -423,6 +504,50 @@ describe("VA-01 W3 — D4/D5 admission decision: fail-open and ownerless branche
 		const decision = decideWorkPlaneAdmission({ sessionId, toolName: "run_commands" })
 		expect(decision.admit).toBe(true)
 		expect(decision.reason).toBe("allocation_present")
+	})
+
+	it("D5.C4 — a `null` owner and an `undefined` owner are BOTH ownerless", async () => {
+		// ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01-CORRECTION-01.
+		//
+		// The predecessor claimed the `owner !== null` and the
+		// `owner !== undefined` operands were independently witnessed, but the
+		// delivered witness only ever produced a NON-NULL owner: the `null`
+		// case was never exercised at all.
+		//
+		// The contract reads the committed `activeItemId`, whose wire type is
+		// `string | null`. Both ownerless spellings must therefore take the
+		// OWNERLESS path, and the observable is the DECISION OUTCOME — the
+		// admission reason — not the evaluation count.
+		//
+		// The owner is varied by overriding the committed read, which is the
+		// only seam through which the production function reads the owner.
+		for (const owner of [null, undefined]) {
+			const sessionId = `VA01-OWNER-${String(owner).toUpperCase()}`
+			const binding = await attach(sessionId)
+			attached.push(sessionId)
+			expect(binding).not.toBeNull()
+			if (!binding) return
+
+			const proposed = await binding.coordinator.proposeBreakdown("root", [
+				{ itemId: "w1", title: "the obligation under test", verificationCondition: "exists:reports/w1.txt" },
+			])
+			expect(proposed.kind).toBe("committed")
+
+			// The committed model reports the ownerless state under test.
+			const coordinator = binding.coordinator as unknown as { model: () => { activeItemId: string | null | undefined } }
+			const real = coordinator.model.bind(binding.coordinator)
+			coordinator.model = () => ({ ...real(), activeItemId: owner })
+
+			const decision = decideWorkPlaneAdmission({ sessionId, toolName: "run_commands" })
+			// A `null` owner and an `undefined` owner are BOTH ownerless: the
+			// quantum has no owner, so ordinary work is denied.
+			expect(decision.admit).toBe(false)
+			expect(decision.reason.startsWith(DENIAL_PREFIX)).toBe(true)
+			// The ownerless denial names the missing allocation.
+			expect(decision.reason).toContain("no item owns the execution quantum")
+
+			coordinator.model = real
+		}
 	})
 
 	it("D5.C3 — an UNREADABLE committed ledger ADMITS: `ownership_unreadable`", async () => {

@@ -1,7 +1,26 @@
-# VA-01 — W6/W7 CONSERVATION QUALIFICATION AND ECONOMIC ASSESSMENT
+# VA-01 — W6/W7 CONSERVATION QUALIFICATION AND ECONOMIC ASSESSMENT (CORRECTION-01)
 
-## W6 exit marker: **AMPLIFIED_VERIFICATION_QUALIFIED**
+## W6 exit marker: **INCUMBENT_MUTATION_DETECTION_QUALIFIED**
 ## W7 exit marker: **VERIFICATION_ECONOMICS_CHARACTERIZED**
+
+## CORRECTION-01 NOTICE — the predecessor's economics conflated five cost classes
+
+The predecessor reported ONE aggregate "economics" table whose numbers came from four
+DIFFERENT cost classes, and it reported the mutation-harness cost as though the
+harness were safe to operate. CORRECTION-01 separates the cost classes and corrects
+the harness description. Specifically:
+
+- the predecessor's "Observed model requests: 0 / Observed tokens: 0" was correct
+  ONLY for the VA-01 runs and was not a statement about the supplied Flight
+  Recorder archive, whose observations are now reported with their attribution
+  limits stated;
+- the predecessor asserted "ADOPT_TARGETED_VERIFICATION_PATTERN" on the strength of a
+  **confirmed economic viability** hypothesis (H4). CORRECTION-01 does not claim
+  established Factory-wide economic viability or demonstrated future review
+  savings, because no comparative experiment measured either;
+- the predecessor described the harness as "byte-exact restore, pinned-hash
+  self-heal gate". The self-heal was an UNAUTHORIZED RESTORATION and has been
+  removed; see `w8-terminal-qualification.md` and the harness source.
 
 ## §12.1 FINAL MUTATION EVIDENCE (summary; full matrix in `w5-amplification-result.md`)
 
@@ -28,7 +47,7 @@ and all 12 are killed → **no unresolved safety-relevant mutation challenge**.
 
 | §12 requirement | Evidence | Verdict |
 |---|---|---|
-| All selected feasible independence witnesses verified | 22 W3 witnesses executed, 22 passed, against unmodified source | **PASS** |
+| All selected feasible independence witnesses verified | CORRECTION-01: 24 W3 witnesses executed, 24 passed, against unmodified source; the predecessor's "22 witnesses, 22 passed" is superseded | **PASS** |
 | Positive behaviour remains allowed | `allocation_present` admits; `eligible_work_exists` reported for eligible work | **PASS** |
 | Negative behaviour remains denied | ownerless ordinary work denied with the `twl_work_plane_admission_denied:` prefix | **PASS** |
 | Relevant reason classifications remain correct | all five probe dispositions distinguished; all seven admission reason discriminators asserted | **PASS** |
@@ -108,22 +127,83 @@ gate time.**
 |---|---:|---:|---:|
 | Focused test count | 18 | 40 | +22 |
 | Focused suite median wall time (s) | 4.21 | 4.38 | +0.17 |
-| Feasible independent conditions witnessed | 0 (no MC/DC witness existed) | 32 | +32 |
+| Atomic Boolean conditions independently witnessed | 0 (no MC/DC witness existed) | 20 (of 25 actual atomic conditions) | +20 |
 | Meaningful behavioral mutants killed | 12 | 12 | 0 |
 | Safety-relevant surviving mutants | 0 | 0 | 0 |
 | Mutation execution wall time (12 mutants, one pass) | ≈ 108 s (measured) | ≈ 120 s (measured) | ≈ +12 s |
-| Test source LOC | 0 | 526 | +526 |
-| Verification support LOC | 0 | 321 (`factory/scripts/va01-mutation-harness.ts`) | +321 |
+| Test source LOC | 0 | 526 (predecessor; CORRECTION-01 added 2 witnesses and corrected 3) | +526 |
+| Verification support LOC | 0 | 321 (predecessor; CORRECTION-01 REWROTE the harness for isolation) | +321 |
 | New dependencies | 0 | 0 | 0 |
 
-### Cost separation (§13.1)
+### Cost separation (§13.1) — CORRECTION-01
 
-| Cost class | Measure | Basis |
-|---|---|---|
-| **One-time experimentation cost** | 1 frozen decision record + 1 baseline characterization + 1 witness matrix + 1 mutation inventory + 1 amplification result + 1 economics record + 1 witness test file (526 LOC) + 1 mutation harness (321 LOC) | The delivered artifacts, in this repository's own evidence convention |
-| **Recurring focused verification cost** | **+0.17 s** per focused gate run (4.21 s → 4.38 s, ≈ +4%) | Measured, warm, median of 3 |
-| **Optional mutation verification cost** | ≈ 120 s for the full 12-mutant inventory, one pass | Measured; the harness is a single command per mutant |
-| **Existing repository qualification cost** | unchanged | VA-01 added no new mandatory gate and modified no existing one |
+The predecessor reported ONE table whose numbers came from four different cost
+classes. CORRECTION-01 reports the five classes the ACT names, separately. A number
+appears in exactly ONE class, and each class states what it does and does not
+include.
+
+#### 1. Deterministic verification inference cost
+
+| Quantity | Value |
+|---|---|
+| Model inference consumed BY the verification mechanism | **0** |
+| Why | The verification mechanism is deterministic and scripted: every witness and every mutant verdict came from executing the REAL production code with the deterministic scripted-model / no-model path. |
+| What it does NOT include | The agentic cost of PRODUCING and REVIEWING that evidence — see class 2 and class 5. |
+
+#### 2. Agentic ACT execution cost
+
+| Quantity | Value |
+|---|---|
+| Agentic (model-driven) effort to design the decision inventory, write the witness suite, write the harness, diagnose the two P0 defects and correct them | **NOT MEASURED as a token or currency quantity by VA-01 itself** |
+| Where the supplied capture observations live | See "Flight Recorder observations" below |
+| What it does NOT include | The deterministic verification runtime (class 1), the recurring gate runtime (class 3) and the optional mutation runtime (class 4). |
+
+#### 3. Recurring focused verification runtime
+
+| Quantity | Baseline | Amplified (pre-correction) | After CORRECTION-01 |
+|---|---:|---:|---:|
+| Focused test count | 18 | 40 | 42 (24 witness + 3 admission + 15 PACL) |
+| Focused suite median wall time (s), warm | 4.21 | 4.38 | not re-measured in CORRECTION-01 |
+| Recurring overhead of the witness file | — | +0.17 s (≈4%) | +0.17 s basis, unchanged in kind |
+
+The +0.17 s figure is the PREDECESSOR's measurement of the witness file's overhead.
+CORRECTION-01 changed the witness file's CONTENT (one corrected witness, two new
+witnesses) but did NOT re-measure the warm median, so the +0.17 s is reported as the
+predecessor's measurement and is NOT re-asserted as a CORRECTION-01 measurement.
+**Recurring focused verification runtime is a DISTRIBUTED cost: it is paid on every
+run of the focused gate, and it is independent of how many times the mutant
+inventory is executed.**
+
+#### 4. Optional mutation verification runtime
+
+| Quantity | Value |
+|---|---|
+| Full 12-mutant inventory, one pass | ≈ 120 s (predecessor's measurement) |
+| Per-mutant command | one command per mutant |
+| CORRECTION-01 change to this class | The harness now creates a disposable worktree per execution, which ADDS setup cost per mutant. The CORRECTION-01 spot measurements (M01, M03, M12) each completed a full isolated cycle, but the full-inventory runtime was **NOT re-measured**. |
+| What this class applies to | **ONLY the frozen 12-mutant inventory.** It is not a general mutation-testing cost and it does not extend to any other inventory or seam. |
+
+#### 5. One-time implementation and evidence cost
+
+| Quantity | Value |
+|---|---|
+| Evidence documents | 9 (w1..w8 + README + terminal report) |
+| Witness test source | 1 file (VA-01 witness suite) |
+| Verification support source | 1 file (`factory/scripts/va01-mutation-harness.ts`) |
+| New dependencies | **0** |
+| Production semantic change | **ZERO** |
+
+#### NOT CLAIMED
+
+- **Invoice cost is NOT inferred.** No price table, rate card or invoice was
+  consulted, and none is in this repository.
+- **Factory-wide economic viability is NOT claimed.** Every measurement here is
+  bounded to ONE seam, ONE frozen 12-mutant inventory and ONE focused gate.
+- **Demonstrated future review savings are NOT claimed.** No comparative experiment
+  measured what a future review would have cost with and without this pattern, so no
+  savings figure is stated.
+- **The 12-mutant result applies ONLY to the frozen inventory.** It is not a
+  mutation score, not a property of the seam, and not a property of the repository.
 
 ### §13.6 PROVISIONAL ECONOMIC ADOPTION CRITERIA
 
@@ -132,7 +212,7 @@ gate time.**
 | Material additional verification evidence, OR strong evidence the incumbent suite is already sufficient | Strong evidence the incumbent suite is **already sufficient** for the frozen 12-mutant inventory | **MET** |
 | No remaining unresolved safety-relevant mutation challenge | 0 survivors, all 12 safety-relevant mutants killed | **MET** |
 | Low recurring test cost | +0.17 s (≈4%), well inside the `max(2 s, 20% of baseline median)` target (20% of 4.21 s = 0.84 s) | **MET** |
-| Reproducible optional mutation execution | one command per mutant, byte-exact restore, pinned-hash self-heal gate | **MET** |
+| Reproducible optional mutation execution | one command per mutant, executed in a DISPOSABLE ISOLATED worktree at the pinned source commit; the operator's checkout is never written to and never restored | **MET (CORRECTION-01)** |
 | No production semantic change | PRODUCTION_SEMANTIC_DELTA = ZERO, PRODUCTION_SOURCE_DELTA = ZERO | **MET** |
 | No disproportionate dependency or infrastructure burden | **0 new dependencies**; no mutation framework, no coverage instrument, no platform | **MET** |
 
@@ -142,16 +222,23 @@ Measured overhead **+0.17 s** ≤ 2 s → **within target**.
 **Optional mutation challenge target:** ≤ 120 s for the selected bounded inventory.
 Measured ≈ 120 s for 12 mutants → **at target, not exceeded**.
 
-### §13.2 COVERAGE METRICS
+### §13.2 COVERAGE METRICS — CORRECTION-01
 
-| Ratio | Value |
-|---|---|
-| `feasible_independence_ratio = witnessed_feasible_conditions / feasible_conditions` | **32 / 32 = 1.00** |
-| `total_condition_witness_ratio = witnessed_conditions / total_selected_conditions` | **32 / 32 = 1.00** |
+| Ratio | Predecessor (RETRACTED) | CORRECTION-01 |
+|---|---|---|
+| `feasible_independence_ratio = witnessed_feasible_conditions / feasible_conditions` | 32 / 32 = **1.00** — RETRACTED | **20 / 25 = 0.800** |
+| `total_condition_witness_ratio = witnessed_conditions / total_selected_conditions` | 32 / 32 = **1.00** — RETRACTED | **20 / 25 = 0.800** |
+| `witnessed_or_masking_ratio` | (not reported) | **21 / 25 = 0.840** |
 
-The two ratios are reported separately and are **not** conflated. Neither is a
-coverage-tool reading: both are counts of **executed source-level independence
-witnesses**, explicitly NOT `MEASURED_RUNTIME_MCDC`.
+The predecessor's denominator counted fallthrough arms, catch arms, table lookups
+and structural dispatch comparisons as "atomic Boolean conditions", and several of
+its "independence pairs" asserted the SAME outcome on both sides. CORRECTION-01
+reconstructs the denominator from the seam's ACTUAL atomic Boolean expressions
+(ATOMIC_BOOLEAN_CONDITIONS = 25) and counts only witnesses that discriminate.
+Full classification in `w3-mcdc-witness-matrix.md`.
+
+Neither ratio is a coverage-tool reading: both are counts of **executed source-level
+independence witnesses**, explicitly NOT `MEASURED_RUNTIME_MCDC`.
 
 ### §13.3 MUTATION METRICS
 
@@ -170,11 +257,56 @@ unresolved known non-equivalent mutant inflates the ratio**, because there are n
 
 ### §13.5 FACTORY COST OBSERVABILITY
 
+### The VA-01 runs themselves
+
 | Quantity | Value |
 |---|---|
 | Observed model requests | **0** — VA-01 made no model inference; every witness and every mutation run used the deterministic scripted-model / no-model path |
 | Observed tokens | **0** |
 | Observed provider cost | **UNAVAILABLE** — no provider was contacted; there is no cost to report |
+
+### Flight Recorder observations — SUPPLIED, TASK-SCOPED, NOT ATTRIBUTED TO VA-01
+
+The ACT supplied a Flight Recorder archive with the following reported figures:
+
+| Observation | Reported value |
+|---|---|
+| Distinct completed model requests | **200** |
+| Summed reported input tokens | **29,693,934** |
+| Summed reported cache-read tokens | **29,388,288** |
+| Summed reported output tokens | **101,827** |
+| Cumulative request duration | **1,374,796 ms** |
+| Runtime model identification | **MiniMax-M3** |
+
+**These observations are NOT bound to VA-01.** The attribution limit is established
+by the archives' own task identity: the Flight Recorder bundles in this repository
+carry `taskId`/`sessionId` values belonging to OTHER ACTs — the bundle under
+`docs/acts/ACT-CLINEMM-LOOP-DETECTOR-OBSERVATION-LIVENESS-01/` carries
+`1796632910771_lcdqz`, and the bundle under
+`.factory/evidence/ACT-CLINEMM-HOST-OWNED-TERMINAL-SETTLEMENT-01/incident-archive/`
+carries `1796711681451_hkwyi`. Neither is this ACT's session identity
+(`1796801353329_kwngo`). **Task identity therefore CANNOT be established for
+VA-01**, so the figures above are reported as **supplied task-scoped capture
+observations with attribution limitations**, not as VA-01's own cost.
+
+What the figures do and do not support:
+
+| Claim | Supported? |
+|---|---|
+| These token/duration figures are VA-01's cost | **NO** — task identity is not established |
+| They describe SOME task-scoped capture | **YES** — as supplied |
+| They can be converted to an invoice amount | **NO** — no rate card or invoice is available; invoice cost is NOT inferred |
+| They establish Factory-wide economic viability | **NO** |
+| They demonstrate future review savings | **NO** — no comparative experiment measured savings |
+| The cache-read figure implies a cost reduction | **NO** — a file-size or cache-read reduction is not a cost reduction |
+
+### Supporting observations of this correction's own execution
+
+| Quantity | Value |
+|---|---|
+| Model inference consumed by the VERIFICATION MECHANISM | **0** — the corrected witness suite and the isolated mutant runs are deterministic |
+| Model inference consumed by the ACT execution itself | present, but not separately quantified in the supplied archive for THIS task |
+
 | Tool execution counts | 12 mutant runs × 2 suites (baseline) + 12 mutant runs × 3 suites (amplified) + 3 timing repetitions × 2 + 3 timing repetitions × 3 + 1 calibration + repeated W3 witness runs |
 | Elapsed execution time | measured per phase in §13.1 |
 | Retry counts | 2 harness runs were re-executed after the harness-integrity P0 (§ W4) |
@@ -221,10 +353,10 @@ harness). §20's future directions remain **not authorised for implementation**.
 
 | Hypothesis | Disposition | Measured basis |
 |---|---|---|
-| **H1 — Decision independence** | **CONFIRMED** | 32/32 selected atomic conditions across 6 decisions had an executed independence witness; `feasible_independence_ratio = 1.00` |
+| **H1 — Decision independence** | **PARTIALLY CONFIRMED** | 20 of 25 ACTUAL atomic Boolean conditions have an executed independence witness (`witnessed_independence_ratio = 0.800`); 1 more is masking-witnessed (0.840 with masking). The predecessor's 32/32 is RETRACTED. |
 | **H2 — Verification gap** | **REJECTED for this seam and this inventory** | The incumbent suite killed 12/12 frozen meaningful mutants; 0 survivors. A gap was NOT found — and none was manufactured to find one. |
-| **H3 — Verification amplification** | **CONFIRMED as a mechanism, NOT REQUIRED as a remedy** | The 22 added witnesses execute successfully and add 32 independence witnesses, but they kill 0 additional mutants, because none survived. The mechanism works; the gap it would close does not exist here. |
-| **H4 — Economic viability** | **CONFIRMED** | +0.17 s recurring overhead against a 2 s target; 0 new dependencies; ~120 s optional mutation pass against a 120 s target; no production change. |
+| **H3 — Verification amplification** | **CONFIRMED as a mechanism, NOT REQUIRED as a remedy** | The added witnesses execute successfully and add independence witnesses for 20 of 25 atomic Boolean conditions, but they kill 0 additional mutants, because none survived. The mechanism works; the gap it would close does not exist here. |
+| **H4 — Economic viability** | **CONFIRMED FOR THIS SEAM AND THIS INVENTORY ONLY** | +0.17 s recurring overhead (predecessor's measurement) against a 2 s target; 0 new dependencies; ~120 s optional mutation pass (predecessor's measurement) against a 120 s target; no production change. **This is NOT a claim of Factory-wide economic viability and NOT a claim of demonstrated future review savings.** |
 | **H5 — Model independence** | **CONFIRMED for the mechanism** | Every witness and every mutation verdict was produced by deterministic executable evidence against REAL production code; no verdict depended on the reasoning quality of the model that wrote the implementation. **Not** a claim of cross-model productivity improvement or model cost reduction — no comparative experiment was run. |
 
 ### The honest scientific summary
@@ -239,7 +371,7 @@ The pilot's headline is a **negative result with a positive byproduct**:
   strong argument that repeating this pattern on THIS seam would be wasted effort.
 - **Positive byproduct:** the seam now has an explicit, frozen decision inventory, 32
   executed independence witnesses, a frozen mutant inventory with exact patches, and a
-  repeatable, self-healing harness — so the next change to this seam can be qualified
+  repeatable, safe harness — so the next change to this seam can be qualified
   against an *existing* oracle instead of reasoning about correctness from scratch.
 
 **The transferable lesson for Factory is the pattern, not the coverage number:** the
