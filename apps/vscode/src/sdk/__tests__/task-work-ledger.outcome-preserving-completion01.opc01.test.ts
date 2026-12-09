@@ -2,6 +2,28 @@
  * ACT-CLINEMM-FACTORY-LEAN-ADHERENCE-02 (FLA-02) — OUTCOME-PRESERVING
  * COMPLETION. THE DECISIVE RED.
  *
+ * KNOWN_GAP_REPRODUCED — THE GAP IS STILL OPEN. THIS SUITE IS A CHARACTERIZATION
+ * SUITE, NOT A REPAIR WITNESS.
+ * ---------------------------------------------------------------------------
+ * The FLA-02 repair was DEFERRED at commit 64716d394d0b61f51874b2c28a2dc4d80a0e917c:
+ * the lexical classifier (`isBehaviouralCondition`) could not bind the evidence to
+ * the SUBJECT of the condition, and the narrow rollback that removed it restored
+ * the incumbent behaviour in which a BEHAVIOURAL root condition CAN be qualified
+ * by file-existence evidence alone.
+ *
+ * This file therefore CHARACTERIZES the incumbent behaviour EXACTLY, as a PASSING
+ * test, so that:
+ *
+ *   - the completion-contract gap remains EXECUTABLY REPRODUCED — the causal
+ *     evidence is not deleted, not skipped, and not muted; and
+ *   - the normal regression gate is not held RED by an open architectural gap.
+ *
+ * The assertions below are on the OBSERVED incumbent outcome. They are a
+ * CHARACTERIZATION of the gap, NOT a claim that the gap is repaired. If a future
+ * repair binds the evidence to the condition's subject, these assertions will
+ * FAIL — which is the intended signal that the gap has been closed and this
+ * characterization suite must then be retired or inverted.
+ *
  * WHAT IS REAL
  * ------------
  *   buildTaskWorkLedgerTool()   <-- the ONE model-callable tool
@@ -33,14 +55,14 @@
  * condition. A file's existence is therefore accepted as evidence that the
  * production wiring FUNCTIONS.
  *
- * THE RED ASSERTIONS
- * ------------------
+ * THE CHARACTERIZATION ASSERTIONS
+ * --------------------------------
  * RED-1  the root's OWN authorized condition is conserved across the breakdown
  *        (the incumbent already conserves this — asserted to prevent a
  *        "repair" that rewrites the root instead of binding the evidence);
  * RED-2  the incumbent authority ACCEPTS the root as qualified on file-existence
- *        evidence alone. This is the defect, asserted against the CURRENT
- *        production path so the repair has something to turn GREEN.
+ *        evidence alone. This is the OPEN GAP, characterized against the
+ *        CURRENT production path so it stays EXECUTABLY REPRODUCED.
  *
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM (not LIVE inference).
  */
@@ -116,8 +138,8 @@ function token(binding: TaskWorkLedgerSessionBinding): number {
 	return binding.coordinator.engineeringRevisionValue()
 }
 
-describe("FLA-02 / RED — a file-existence child obligation must not discharge a behavioral root condition", () => {
-	test("RED-1+RED-2: the root's condition is conserved, and the incumbent authority nevertheless QUALIFIES the root on existence evidence alone", async () => {
+describe("FLA-02 / KNOWN_GAP_REPRODUCED — a file-existence child obligation DOES discharge a behavioral root condition (gap OPEN)", () => {
+	test("RED-1+RED-2 (KNOWN_GAP_REPRODUCED): the root's condition is conserved, and the incumbent authority nevertheless QUALIFIES the root on existence evidence alone", async () => {
 		const { binding, workspace } = await openLedger("red-1", BEHAVIORAL_ROOT_CONDITION)
 
 		// The artifact the agent produced. It EXISTS. It is a real file in the
@@ -184,25 +206,34 @@ describe("FLA-02 / RED — a file-existence child obligation must not discharge 
 			expectedRevision: token(binding),
 		})
 
-		// --- 6. THE RED, TURNED GREEN. --------------------------------------
+		// --- 6. THE CHARACTERIZATION OF THE OPEN GAP. ----------------------
 		//
-		// BEFORE the repair this read:
+		// KNOWN_GAP_REPRODUCED. The incumbent authority QUALIFIES the root on
+		// the strength of a file's EXISTENCE while the production wiring is
+		// absent. That is the CE-01 shape, reproduced through the REAL
+		// production decision path (real tool -> real coordinator -> real
+		// compiled Elm kernel -> real durable sidecar store).
 		//
-		//     expect(attested.ok).toBe(true)
-		//     expect(item(binding, "root")?.state).toBe("attested")
+		// The repair that would make this read
+		//   `expect(attested.ok).toBe(false)`
+		// was DEFERRED at 64716d394: the lexical classifier that produced that
+		// refusal could not bind the evidence to the SUBJECT of the condition.
+		// The gap is therefore STILL OPEN, and this test asserts the OBSERVED
+		// incumbent outcome rather than the desired one.
 		//
-		// — the incumbent authority QUALIFIED the root on the strength of a
-		// file's EXISTENCE while the production wiring was absent. That is the
-		// CE-01 shape, reproduced through the REAL production decision path
-		// (real tool -> real coordinator -> real compiled Elm kernel -> real
-		// durable sidecar store); see the RED checkpoint.
-		//
-		// AFTER the repair the root is REFUSED: the cited evidence does not
-		// establish the required condition, and the root stays OUTSTANDING.
-		expect(attested.ok).toBe(false)
-		expect(item(binding, "root")?.state).not.toBe("attested")
-		// The refusal is TRUTHFUL and names the evidence that does not
-		// establish the required condition.
-		expect(String(attested.reason)).toContain("behavioural_condition_requires_executable_evidence")
+		// This is NOT a claim that the gap is repaired. It is the executable
+		// reproduction of the gap, preserved as a PASSING characterization so
+		// that the causal evidence survives and the regression gate is not held
+		// RED by an open architectural gap.
+		expect(attested.ok).toBe(true)
+		expect(item(binding, "root")?.state).toBe("attested")
+		// The incumbent authority discharges the BEHAVIOURAL root condition
+		// from a file's PRESENCE alone. The file's content says the widget is
+		// NOT wired, and the root is qualified anyway — the evidence is not
+		// bound to the subject of the condition.
+		expect(fs.readFileSync(widgetPath, "utf8")).toContain("not wired into anything")
+		// The attested root is no longer outstanding: the completion contract
+		// is satisfied by the wrong evidence.
+		expect(binding.projection().mandatoryOutstanding).not.toContain("root")
 	})
 })

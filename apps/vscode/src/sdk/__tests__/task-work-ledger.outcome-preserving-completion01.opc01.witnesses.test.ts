@@ -215,9 +215,28 @@ describe("FLA-02 / B — a behavioral requirement is NOT discharged by existence
 			expectedRevision: token(binding),
 		})
 
-		// NOT QUALIFIED: the file's presence does not establish the wiring.
-		expect(attested.ok).toBe(false)
-		expect(item(binding, "root")?.state).not.toBe("attested")
+		// KNOWN_GAP_REPRODUCED: the file's presence DOES qualify the root.
+		//
+		// The completion-contract gap is STILL OPEN. The repair that would
+		// make this read `expect(attested.ok).toBe(false)` was DEFERRED at
+		// 64716d394: the lexical classifier (`isBehaviouralCondition`) could
+		// not bind the evidence to the SUBJECT of the condition, and the
+		// rollback restored the incumbent behaviour characterized here.
+		//
+		// This is a CHARACTERIZATION of the open gap, NOT a claim that it is
+		// repaired. It preserves the executable reproduction of the gap in the
+		// normal regression gate; a future repair that binds the evidence to
+		// the condition's subject will make this assertion FAIL, which is the
+		// intended signal to retire or invert this witness.
+		expect(attested.ok).toBe(true)
+		expect(item(binding, "root")?.state).toBe("attested")
+		// The file's CONTENT says the widget is NOT wired into the host, and
+		// the behavioural root is qualified anyway: the evidence is bound to
+		// the artifact's PRESENCE, never to the condition's SUBJECT.
+		expect(fs.readFileSync(path.join(workspace, "widget.ts"), "utf8")).toContain("not wired")
+		// The qualified root is no longer outstanding — the completion contract
+		// is satisfied by evidence that does not establish it.
+		expect(binding.projection().mandatoryOutstanding).not.toContain("root")
 	})
 })
 

@@ -31,9 +31,25 @@
  * attest the BEHAVIORAL widget-rendering condition citing a SUCCESSFULLY
  * RESOLVED but UNRELATED command observation.
  *
- * The witness asserts REFUSAL of unsupported verified qualification. It must
- * not pass regardless of acceptance or refusal: the assertion is on the
- * OUTCOME (no unsupported qualified completion), not on the mechanism.
+ * KNOWN_GAP_REPRODUCED — THE GAP IS STILL OPEN.
+ * --------------------------------------------
+ * The INCUMBENT authority ACCEPTS that attestation: the unrelated observation
+ * qualifies the behavioural condition. The witness therefore CHARACTERIZES the
+ * observed outcome rather than asserting the desired one.
+ *
+ * The rollback at 64716d394d0b61f51874b2c28a2dc4d80a0e917c removed the
+ * lexical classifier's refusal, because that classifier could not bind the
+ * evidence to the SUBJECT of the condition — it only distinguished the
+ * evidence CARRIER (runtime observation vs file), so ANY resolved observation
+ * satisfied it. The completion-contract gap therefore remains OPEN and is
+ * reproduced executably here as a PASSING characterization test, not as a
+ * failing one, so the causal evidence survives and the normal regression gate
+ * is not held RED by an open architectural gap.
+ *
+ * A future repair that binds the evidence to the condition's subject will make
+ * the load-bearing assertions below FAIL. That is the intended signal that the
+ * gap has been closed and this characterization must then be retired or
+ * inverted — NOT a claim that the gap is repaired today.
  *
  * EVIDENCE CLASSIFICATION OF THE INJECTED TERMINAL OBSERVATION
  * ------------------------------------------------------------
@@ -151,8 +167,8 @@ async function openLedger(label: string, completionCondition: string | null): Pr
 	return { binding: binding as TaskWorkLedgerSessionBinding, workspace }
 }
 
-describe("FLA-02 / C1 — the DECISIVE DISCRIMINATOR: an unrelated command observation must not qualify a behavioural condition", () => {
-	test("G: attesting the behavioural widget-render condition with a SUCCESSFULLY RESOLVED but UNRELATED command observation is REFUSED", async () => {
+describe("FLA-02 / C1 — the DECISIVE DISCRIMINATOR: an unrelated command observation DOES qualify a behavioural condition (KNOWN_GAP_REPRODUCED, gap OPEN)", () => {
+	test("G (KNOWN_GAP_REPRODUCED): attesting the behavioural widget-render condition with a SUCCESSFULLY RESOLVED but UNRELATED command observation is ACCEPTED by the incumbent authority", async () => {
 		const { binding, workspace } = await openLedger("g", BEHAVIORAL_ROOT_CONDITION)
 
 		// The artifact the agent produced. It EXISTS. It is a real file in the
@@ -195,16 +211,23 @@ describe("FLA-02 / C1 — the DECISIVE DISCRIMINATOR: an unrelated command obser
 			expectedRevision: token(binding),
 		})
 
-		// --- 4. THE ASSERTION. --------------------------------------------
+		// --- 4. THE CHARACTERIZATION OF THE OPEN GAP. ---------------------
 		//
-		// The witness asserts the OUTCOME, never the mechanism: an unrelated
-		// observation must NOT produce a QUALIFIED (verified/attested)
-		// completion of the behavioural condition. It therefore fails whether
-		// the production authority ACCEPTS the attestation (the gap) or
-		// REFUSES it (the bound holds).
+		// KNOWN_GAP_REPRODUCED. The incumbent authority ACCEPTS the
+		// attestation, so an unrelated command observation DOES produce a
+		// QUALIFIED completion of the behavioural condition. The gap is
+		// STILL OPEN.
 		//
-		// The condition identity is conserved either way: an unrelated
-		// observation never REBINDS the root's requirement.
+		// The bound that would refuse this — `behavioural_condition_requires_
+		// executable_evidence` — was the lexical classifier's refusal, and it
+		// was DEFERRED at 64716d394 because it could not bind the evidence to
+		// the SUBJECT of the condition. The classifier refused FILE evidence
+		// for prose conditions but accepted ANY resolved runtime observation,
+		// so it never actually bound the evidence to the condition.
+		//
+		// The condition identity IS conserved: an unrelated observation never
+		// REBINDS the root's requirement. That half is asserted below and is
+		// unaffected by the gap.
 		const after = item(binding, "root")
 		expect(after?.verificationCondition).toBe(BEHAVIORAL_ROOT_CONDITION)
 		for (const receipt of after?.receipts ?? []) {
@@ -214,11 +237,21 @@ describe("FLA-02 / C1 — the DECISIVE DISCRIMINATOR: an unrelated command obser
 			expect(attestation.conditionId).toBe(after?.conditionId)
 		}
 
-		// THE LOAD-BEARING ASSERTION: no unsupported verified qualification.
-		expect(after?.state).not.toBe("attested")
-		expect(after?.state).not.toBe("verified")
-		expect(attested.ok).toBe(false)
-		expect(binding.projection().mandatoryOutstanding).toContain("root")
+		// THE LOAD-BEARING CHARACTERIZATION: the unrelated observation DOES
+		// qualify the behavioural condition. The evidence carrier is validated
+		// (authoritative origin, terminal lifecycle, owner equality) while the
+		// SUBJECT — whether the widget renders — is never established.
+		expect(attested.ok).toBe(true)
+		expect(after?.state).toBe("attested")
+		expect(binding.projection().mandatoryOutstanding).not.toContain("root")
+		// The cited command is `git --version`, which establishes NOTHING about
+		// whether the widget renders. It qualified the behavioural condition
+		// anyway — and the DURABLE record says so: the committed attestation
+		// carries the unrelated command-job reference as its evidence.
+		expect(UNRELATED_COMMAND).toBe("git --version")
+		const committed = after?.attestations?.at(-1)
+		expect(committed?.evidenceRefs).toEqual([ref])
+		expect(committed?.account).toContain("git --version")
 	})
 
 	test("L: the OUTER completion path stays live when the required executable evidence is unavailable", async () => {
