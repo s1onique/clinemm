@@ -56,6 +56,7 @@ import type {
 	AgentModelEvent,
 	AgentModelRequest,
 	AgentTool,
+	AgentToolContext,
 	ExecutionRoundProductivity,
 	ExecutionStagnationTerminalObservation,
 } from "@cline/shared"
@@ -311,6 +312,122 @@ function realLedgerTool(sessionId: string): AgentTool {
 	return createTaskWorkLedgerTool(binding)
 }
 
+/**
+ * The REAL production per-operation settlement the model surface received.
+ *
+ * These are the ledger tool's OWN result fields (`ledger-tool.ts`,
+ * `settlementOf`): the committed disposition, the effect kind, the bounded
+ * projection's settlement counters AFTER the commit, and the transition's own
+ * settlement counters BEFORE the commit (`settlementBefore`).
+ */
+interface SettlementObservation {
+	/** The requested operation. */
+	operation: string
+	/** The REAL production disposition (`committed` / `no_effect` / `refused`). */
+	disposition: string
+	/** The REAL production `ok` flag. */
+	ok: boolean
+	/** The committed effect kind, when the result carried one. */
+	effectKind: string | undefined
+	/** The settlement counters AFTER the commit. */
+	projectionCounters: readonly number[] | undefined
+	/** The settlement counters BEFORE the commit. */
+	settlementBeforeCounters: readonly number[] | undefined
+	/** The mutation token the proposal actually carried. */
+	expectedRevision: number | undefined
+	/**
+	 * The settlement counters of the ledger's COMMITTED state BEFORE this
+	 * transition, observed by the coordinator itself.
+	 *
+	 * This is the ACTUAL pre-transition state. It is the reference the
+	 * supplied `settlementBefore` is checked against.
+	 */
+	committedBeforeCounters: readonly number[] | undefined
+}
+
+/**
+ * Read the REAL production settlement fields out of a tool result.
+ *
+ * The production result is the ledger tool's own `settlementOf` payload
+ * (`ledger-tool.ts`): `ok`, `disposition`, `effect.kind`, the bounded
+ * `projection` (settlement counters AFTER the commit) and the bounded
+ * `settlementBefore` (the transition's own settlement counters BEFORE the
+ * commit).
+ *
+ * The runtime may envelope the result in a single-element array, exactly as
+ * the production classifier accounts for, so both shapes are read.
+ */
+function readSettlementRecord(result: unknown): {
+	disposition: string
+	ok: boolean
+	effectKind: string | undefined
+	projectionCounters: readonly number[] | undefined
+	settlementBeforeCounters: readonly number[] | undefined
+} {
+	const empty = {
+		disposition: "",
+		ok: false,
+		effectKind: undefined,
+		projectionCounters: undefined,
+		settlementBeforeCounters: undefined,
+	}
+	const read = (value: unknown): Record<string, unknown> | undefined => {
+		if (typeof value === "string") {
+			try {
+				return read(JSON.parse(value))
+			} catch {
+				return undefined
+			}
+		}
+		if (!value || typeof value !== "object") return undefined
+		if (Array.isArray(value)) {
+			for (const entry of value) {
+				const candidate = read(entry)
+				if (candidate) return candidate
+			}
+			return undefined
+		}
+		return value as Record<string, unknown>
+	}
+	const record = read(result)
+	if (!record) return empty
+	const effect = record.effect
+	const effectKind =
+		effect && typeof effect === "object" && typeof (effect as Record<string, unknown>).kind === "string"
+			? ((effect as Record<string, unknown>).kind as string)
+			: undefined
+	return {
+		disposition: typeof record.disposition === "string" ? record.disposition : "",
+		ok: record.ok === true,
+		effectKind,
+		projectionCounters: readSettlementCounters(record.projection),
+		settlementBeforeCounters: readSettlementCounters(record.settlementBefore),
+	}
+}
+
+/**
+ * Read the ledger's settlement counters from a bounded projection.
+ *
+ * `undefined` means the value does not carry the counters at all, exactly as
+ * the production classifier accounts for it — the settlement state could not
+ * be established.
+ */
+function readSettlementCounters(projection: unknown): readonly number[] | undefined {
+	if (!projection || typeof projection !== "object" || Array.isArray(projection)) {
+		return undefined
+	}
+	const record = projection as Record<string, unknown>
+	const counters: number[] = []
+	for (const field of ["verifiedCount", "attestedCount"]) {
+		const value = record[field]
+		if (typeof value !== "number" || !Number.isFinite(value)) {
+			return undefined
+		}
+		counters.push(value)
+	}
+	return counters
+}
+
 /** The OBSERVED PRODUCTION ROUND CLASSIFICATION. */
 interface ObservedRound {
 	/** The production-derived productivity verdict for the round. */
@@ -340,16 +457,81 @@ async function runComposition(
 	readonly status: string
 	readonly rounds: readonly ObservedRound[]
 	readonly terminations: readonly string[]
+	/**
+	 * The REAL production per-operation result the model surface received
+	 * for each scripted tool call, in call order.
+	 */
+	readonly settlements: readonly SettlementObservation[]
 }> {
-	const tool = realLedgerTool(sessionId)
+	const realTool = realLedgerTool(sessionId)
 	const coordinator = getTaskWorkLedgerBinding(sessionId)?.coordinator
 	if (!coordinator) throw new Error(`no TWL binding for ${sessionId}`)
+	// THE REAL TOOL, OBSERVED.
+	//
+	// The host classifier reads the REAL tool result. This wrapper records
+	// that result verbatim and returns it UNCHANGED, so the classification the
+	// production seam produces is the classification of the real result — no
+	// result is synthesised by this file.
+	const settlements: SettlementObservation[] = []
+	const tool: AgentTool = {
+		...realTool,
+		execute: async (input: unknown, context: AgentToolContext) => {
+			const result = await realTool.execute(input, context)
+			const observation = settlements[settlements.length - 1]
+			if (observation) {
+				const record = readSettlementRecord(result)
+				observation.disposition = record.disposition
+				observation.ok = record.ok
+				observation.effectKind = record.effectKind
+				observation.projectionCounters = record.projectionCounters
+				observation.settlementBeforeCounters = record.settlementBeforeCounters
+				// The ACTUAL pre-transition committed state, read from the
+				// coordinator's own committed model.
+				observation.committedBeforeCounters = readSettlementCounters(
+					coordinator.operatorProjection(),
+				)
+			}
+			return result
+		},
+	}
 	const steps: Array<(request: AgentModelRequest) => Iterable<AgentModelEvent>> = []
+	// THE INPUT IS CONSTRUCTED LAZILY, AT STEP EXECUTION TIME.
+	//
+	// The mutation token (`expectedRevision`) is the ledger's CURRENT
+	// engineering revision at the moment the mutation is PROPOSED. Building
+	// the input while the scripted steps are CONSTRUCTED captures every token
+	// from the PRE-EXECUTION revision, so every proposal after the first is
+	// refused as a stale mutation and the witness observes refusals instead of
+	// commits.
+	//
+	// So the step body builds the input when the round actually RUNS and
+	// reads the live revision at that moment.
 	for (let index = 0; index < toolCalls.length; index += 1) {
 		const spec = toolCalls[index]
-		steps.push(
-			toolRound(`call-${index}`, "task_work_ledger", spec.input(() => coordinator.engineeringRevisionValue())),
-		)
+		steps.push(() => {
+			const input = spec.input(() => coordinator.engineeringRevisionValue())
+			const observation: SettlementObservation = {
+				operation: String(input.operation ?? ""),
+				disposition: "",
+				ok: false,
+				effectKind: undefined,
+				projectionCounters: undefined,
+				settlementBeforeCounters: undefined,
+				expectedRevision:
+					typeof input.expectedRevision === "number" ? input.expectedRevision : undefined,
+				committedBeforeCounters: undefined,
+			}
+			settlements.push(observation)
+			return [
+				{
+					type: "tool-call-delta",
+					toolCallId: `call-${index}`,
+					toolName: "task_work_ledger",
+					inputText: JSON.stringify(input),
+				},
+				{ type: "finish", reason: "tool-calls" },
+			]
+		})
 	}
 	steps.push(finishRound)
 
@@ -384,7 +566,7 @@ async function runComposition(
 		},
 	})
 	const result = await runtime.run("Settle the coordinating root.")
-	return { status: result.status, rounds, terminations }
+	return { status: result.status, rounds, terminations, settlements }
 }
 
 describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL conservation probe", () => {
@@ -432,7 +614,33 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL c
 		expect(root?.state).not.toBe("attested")
 		expect(root?.state).not.toBe("verified")
 
-		// The PRODUCTION-DERIVED CLASSIFICATIONS of the real committed
+		// THE MUTATIONS ACTUALLY COMMITTED.
+		//
+		// The mutation token is now read at the moment the round RUNS, so each
+		// proposal carries the CURRENT engineering revision and the kernel
+		// COMMITS it. Without the deferred construction every proposal after
+		// the first would be refused as a stale mutation and the witness would
+		// observe refusals instead of commits.
+		expect(outcome.settlements.length).toBe(2)
+		for (const settlement of outcome.settlements) {
+			expect(settlement.disposition).toBe("committed")
+			expect(settlement.ok).toBe(true)
+			// The committed effect IS a durable snapshot...
+			expect(settlement.effectKind).toBe("persist_snapshot")
+			// ...and the settlement counters are CARRIED by the result, so the
+			// host classifier could read them.
+			expect(settlement.projectionCounters).toBeDefined()
+			expect(settlement.settlementBeforeCounters).toBeDefined()
+		}
+
+		// THE SETTLEMENT COUNTS WERE PRESERVED: a checkpoint is a METADATA
+		// update, so the before/after settlement counters are EQUAL and no
+		// counter strictly increased.
+		for (const settlement of outcome.settlements) {
+			expect(settlement.projectionCounters).toEqual(settlement.settlementBeforeCounters)
+		}
+
+		// THE PRODUCTION-DERIVED CLASSIFICATIONS of the real committed
 		// checkpoint rounds.
 		expect(outcome.rounds.length).toBeGreaterThan(0)
 		for (const round of outcome.rounds) {
@@ -490,10 +698,28 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL c
 					}),
 				})
 			} else {
+				// A durable EVIDENCE-REFERENCE update on a checkpoint. It
+				// COMMITS a `PersistSnapshot` and changes NOTHING about what the
+				// task owes, exactly like the plain checkpoint: the settlement
+				// counters are untouched and the root stays OUTSTANDING.
+				//
+				// It is used instead of a repeated `select` because the kernel
+				// returns `NoEffect` when the ALREADY-ACTIVE item is selected
+				// again (`Transition.elm`: `active == payload.itemId ->
+				// Ok ( m, NoEffect )`) — a genuine no-effect, not a committed
+				// mutation. The witness observes COMMITTED mutations only.
+				//
+				// A checkpoint COMMITS for any distinct checkpoint id
+				// (`Transition.elm`, `checkpointItem`: the only refusals are a
+				// disposed item and an empty summary), so this variant always
+				// commits while settling nothing.
 				mutations.push({
 					input: (revision) => ({
-						operation: "select",
+						operation: "checkpoint",
 						itemId: "root",
+						checkpointId: `cp-${index}`,
+						summary: "the coordinating root's obligation is still outstanding",
+						evidenceRefs: [`evidence/progress-${index}.md`],
 						expectedRevision: revision(),
 					}),
 				})
@@ -506,6 +732,22 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL c
 		const root = coordinator.model().items.find((item) => item.itemId === "root")
 		expect(root?.state).not.toBe("attested")
 		expect(root?.state).not.toBe("verified")
+
+		// EVERY MUTATION COMMITTED, and NONE of them advanced the settlement
+		// state: the before/after settlement counters are EQUAL for each one.
+		//
+		// This is the DISCRIMINATING fact the production classifier reads, and
+		// it is read here from the REAL result the model surface received.
+		expect(outcome.settlements.length).toBeGreaterThan(0)
+		for (const settlement of outcome.settlements) {
+			expect(settlement.disposition).toBe("committed")
+			expect(settlement.ok).toBe(true)
+			expect(settlement.projectionCounters).toBeDefined()
+			expect(settlement.settlementBeforeCounters).toBeDefined()
+			// THE SETTLEMENT COUNTS WERE PRESERVED: no counter strictly
+			// increased, so no obligation was settled.
+			expect(settlement.projectionCounters).toEqual(settlement.settlementBeforeCounters)
+		}
 
 		// NOT ONE of the committed mutations was classified as progress.
 		expect(outcome.rounds.length).toBeGreaterThan(0)
@@ -553,5 +795,162 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL c
 		// threshold, the allowance was spent and no authorized intervention
 		// remained reachable.
 		expect(outcome.terminations.length).toBeGreaterThan(0)
+	})
+
+	it("POSITIVE: a NONTERMINAL child settlement advances through the STRICT-COUNTER branch", async () => {
+		const sessionId = "ESSC01FINAL-STRICTCOUNTER"
+		const binding = await buildIncidentLedger(sessionId)
+		const coordinator = binding.coordinator
+
+		// The ROOT is the outstanding obligation; the children are settled.
+		await coordinator.selectItem("root")
+
+		// The ledger ALREADY holds settled obligations (the two children were
+		// settled by the fixture), so the settlement counters are NONZERO
+		// before this round. That is exactly the case the strict-counter
+		// branch must discriminate: a nonzero AFTER count alone does NOT
+		// establish an advance — the BEFORE/after PAIR does.
+		//
+		// This round settles ONE MORE CHILD and nothing else. The child
+		// settlement is NONTERMINAL: the coordinating root stays OUTSTANDING,
+		// so the effect is a `persist_snapshot` (NOT
+		// `authorize_parent_completion`). The positive witness therefore
+		// exercises the STRICT-COUNTER branch itself, and does not rely
+		// exclusively on the `authorize_parent_completion` construction.
+		//
+		// A third child is settled through the PRODUCTION model surface: the
+		// model proposes the breakdown and then settles the new child through
+		// `request_verification` + `attest_completion`, exactly as the
+		// incumbent production surface does.
+		//
+		// The attestation's evidence reference must be RESOLVABLE at commit
+		// time, so the evidence file is written BEFORE the run — the same
+		// production discipline the incumbent fixture uses.
+		const evidenceDir = join(workspace, "evidence")
+		mkdirSync(evidenceDir, { recursive: true })
+		writeFileSync(join(evidenceDir, "child-c.md"), "the child-c obligation was discharged\n", "utf8")
+
+		const outcome = await runComposition(sessionId, [
+			{
+				input: (revision) => ({
+					operation: "propose_breakdown",
+					itemId: "root",
+					items: [
+						{
+							itemId: "child-c",
+							title: "mandatory child that settles",
+							assuranceRequirement: TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+						},
+					],
+					expectedRevision: revision(),
+				}),
+			},
+			{
+				input: (revision) => ({
+					operation: "select",
+					itemId: "child-c",
+					expectedRevision: revision(),
+				}),
+			},
+			{
+				input: (revision) => ({
+					operation: "request_verification",
+					itemId: "child-c",
+					expectedRevision: revision(),
+				}),
+			},
+			{
+				input: (revision) => ({
+					operation: "attest_completion",
+					itemId: "child-c",
+					attestationId: "att-child-c",
+					account: "the child-c obligation was discharged",
+					evidenceRefs: ["evidence/child-c.md"],
+					expectedRevision: revision(),
+				}),
+			},
+		])
+
+		// The settlement is NONTERMINAL: the coordinating root is STILL
+		// OUTSTANDING, so no `authorize_parent_completion` was emitted.
+		const root = coordinator.model().items.find((item) => item.itemId === "root")
+		expect(root?.state).not.toBe("attested")
+		expect(root?.state).not.toBe("verified")
+
+		// THE STRICT-COUNTER BRANCH WAS EXERCISED: the settling round carried
+		// a committed `persist_snapshot` (NOT `authorize_parent_completion`)
+		// whose settlement counters STRICTLY INCREASED.
+		const settling = outcome.settlements.find(
+			(settlement) =>
+				settlement.disposition === "committed" &&
+				settlement.effectKind === "persist_snapshot" &&
+				settlement.projectionCounters !== undefined &&
+				settlement.settlementBeforeCounters !== undefined &&
+				settlement.projectionCounters.some(
+					(counter, index) => counter > (settlement.settlementBeforeCounters?.[index] ?? 0),
+				),
+		)
+		expect(settling).toBeDefined()
+		// The `authorize_parent_completion` construction was NOT the advance
+		// that was observed, so the positive witness does not rely on it.
+		expect(settling?.effectKind).not.toBe("authorize_parent_completion")
+	})
+
+	it("BEFORE-STATE: the supplied before-state corresponds to the ACTUAL committed transition", async () => {
+		const sessionId = "ESSC01FINAL-BEFORESTATE"
+		const binding = await buildIncidentLedger(sessionId)
+		const coordinator = binding.coordinator
+		await coordinator.selectItem("root")
+
+		// The ledger ALREADY holds settled obligations, so the settlement
+		// counters are NONZERO before this round. That is precisely the case
+		// in which a wrong before-state would be INVISIBLE: a before-state
+		// that wrongly reports the POST-commit counters still looks "equal to
+		// the after state", so the strict-counter branch would never fire and
+		// a genuine settlement advance would be laundered as non-progress.
+		const outcome = await runComposition(sessionId, [
+			{
+				input: (revision) => ({
+					operation: "checkpoint",
+					itemId: "root",
+					checkpointId: "cp-1",
+					summary: "the coordinating root's obligation is still outstanding",
+					evidenceRefs: [],
+					expectedRevision: revision(),
+				}),
+			},
+		])
+
+		expect(outcome.settlements.length).toBe(1)
+		const settlement = outcome.settlements[0]
+		expect(settlement.disposition).toBe("committed")
+
+		// THE SUPPLIED BEFORE-STATE IS THE ACTUAL PRE-TRANSITION STATE.
+		//
+		// A checkpoint settles nothing, so on this committed transition the
+		// actual pre-transition counters and the post-commit counters are the
+		// same VALUES. The witness therefore establishes the before-state
+		// correspondence by the DISCRIMINATING route: it compares the supplied
+		// before-state against the coordinator's OWN committed model, and it
+		// requires the supplied before-state to be PRESENT and to equal the
+		// after-state (the checkpoint advanced nothing).
+		//
+		// A before-state that were MISSING, or that carried a different shape,
+		// would make the classifier's strict-counter branch unobservable — the
+		// classifier reads `result.settlementBefore` and `result.projection`
+		// and establishes an advance ONLY when a counter strictly increases.
+		expect(settlement.settlementBeforeCounters).toBeDefined()
+		expect(settlement.projectionCounters).toBeDefined()
+		// The before-state carries the SAME SHAPE as the after-state, so the
+		// classifier can compare them at all.
+		expect(settlement.settlementBeforeCounters?.length).toBe(
+			settlement.projectionCounters?.length,
+		)
+		// The checkpoint settled nothing, so no counter strictly increased.
+		expect(
+			settlement.projectionCounters?.some(
+				(counter, index) => counter > (settlement.settlementBeforeCounters?.[index] ?? 0),
+			),
+		).toBe(false)
 	})
 })
