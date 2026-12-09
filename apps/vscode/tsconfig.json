@@ -505,6 +505,12 @@
 		// (same rationale as every sibling bridge witness); the dedicated bridge
 		// project owns its typecheck.
 		"src/sdk/__tests__/host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the CONNECTED PRODUCTION-BINDING witness. It
+		// imports the REAL `@cline-internal/core/...` aliases that resolve
+		// under the bridge project only, so the base project excludes it
+		// for the same reason as every other bridge witness.
+		"src/sdk/__tests__/task-work-ledger.autonomous-execution-resource-grant.aer02c02.production-binding.test.ts",
 		// ACT-CLINEMM-INTERACTIVE-TOOL-COEXISTENCE-01: the connected
 		// production-interaction witness imports the REAL
 		// `createDefaultTools` from the SDK core package by DEEP RELATIVE

@@ -179,6 +179,16 @@ export class TaskResourceBudgetAuthority {
 		taskId: string,
 		delegation: AdditiveGrantDelegation,
 	): void {
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: a REVOKED task is NOT automatically re-delegated.
+		//
+		// The host re-installs the operator's delegation on every session
+		// start, so an unguarded re-delegation silently restored a revoked
+		// authority. A revoked task therefore keeps NO delegated authority
+		// until the revocation is explicitly lifted.
+		if (this.grantAuthority.isRevoked(taskId)) {
+			return;
+		}
 		this.grantAuthority.delegate(taskId, delegation);
 		const envelope = this.budgets.get(taskId);
 		if (envelope) {
@@ -198,6 +208,43 @@ export class TaskResourceBudgetAuthority {
 	 */
 	markAdditiveGrantVeto(taskId: string, veto: AdditiveGrantVeto): void {
 		this.grantAuthority.markVeto(taskId, veto);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02.
+	 *
+	 * REVOKE the delegated additive-grant authority for a task.
+	 *
+	 * The revocation is AUTHORITATIVE across BOTH owners:
+	 *
+	 *   - the TASK OWNER's delegation is removed, so the grant authority
+	 *     holds no delegation for the task and no further grant can be
+	 *     decided; and
+	 *   - the ENVELOPE's delegated tranche and delegated absolute
+	 *     authorization are removed, so the allocation is clamped back to
+	 *     the operator's own declared ceiling.
+	 *
+	 * CORRECTION-01 exposed the envelope's revocation alone, so the host's
+	 * AUTOMATIC re-delegation on the next session start immediately undid
+	 * it and the grant authority kept its delegation. The revocation is
+	 * therefore recorded on the task owner as well, and the owner's
+	 * delegation is what the host's re-delegation path consults.
+	 *
+	 * The CONSUMPTION and the consumed evidence identities are PRESERVED:
+	 * a revoked task cannot re-spend the requests it already used, and the
+	 * evidence it already consumed stays consumed.
+	 *
+	 * The revocation is recorded so a subsequent re-delegation is
+	 * EXPLICIT: the operator's own delegation path may re-establish the
+	 * authority, but only through the deliberate delegation call.
+	 */
+	revokeAdditiveGrantAuthority(taskId: string): void {
+		this.grantAuthority.revoke(taskId);
+		const envelope = this.budgets.get(taskId);
+		if (envelope) {
+			envelope.revokeDelegatedAdditiveGrantAuthority();
+		}
 	}
 
 	/**

@@ -266,6 +266,12 @@
 		// resolves under this bridge project only (the base project excludes it
 		// for the same reason as every other bridge witness).
 		"src/sdk/__tests__/host-owned-job-observation01.hojo01-principal-h1-red.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the CONNECTED PRODUCTION-BINDING witness. It
+		// imports the REAL `@cline-internal/core/...` aliases that resolve
+		// under this bridge project only (the base project excludes it for
+		// the same reason as every other bridge witness).
+		"src/sdk/__tests__/task-work-ledger.autonomous-execution-resource-grant.aer02c02.production-binding.test.ts",
 		// ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01) — W3:
 		// the loop-DECISION capture witness. It drives the REAL
 		// `SessionRuntime` orchestrator through the

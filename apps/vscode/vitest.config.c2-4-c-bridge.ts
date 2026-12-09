@@ -708,6 +708,17 @@ export default defineConfig({
 			// `@cline-internal/core/runtime/host/local-runtime-host` alias
 			// declared only here.
 			"src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the CONNECTED PRODUCTION-BINDING witness.
+			// Drives the REAL `LocalRuntimeHost` (the trusted task owner),
+			// the REAL committed Task Work Ledger (the compiled Elm kernel
+			// over the durable sidecar), the REAL host-owned committed-
+			// evidence and veto readers, and the REAL `ResourceAdmission
+			// Envelope` admission seam the runtime calls before every
+			// provider dispatch. Only the model transport is substituted.
+			// Needs the `@cline-internal/core/...` aliases declared only
+			// here.
+			"src/sdk/__tests__/task-work-ledger.autonomous-execution-resource-grant.aer02c02.production-binding.test.ts",
 			// ACT-CLINEMM-HOST-OWNED-JOB-OBSERVATION-01 (HOJO-01) — the PRINCIPAL
 			// H1 connected witness. Real `AgentRuntime` + scripted `AgentModel` +
 			// the REAL production `createVscodeRunCommandsTool` + REAL

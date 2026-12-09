@@ -33,6 +33,14 @@ const DISPOSITIONED_STATES = new Set(["verified", "attested", "withdrawn"])
 
 /** The COMMITTED facts this reader needs from the ledger's snapshot. */
 export interface CommittedGrantSnapshot {
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: the ledger's COMMITTED REVISION.
+	 *
+	 * It is the DECISION-TIME watermark the grant boundary records, so every
+	 * committed fact available to the decision is at or before it.
+	 */
+	readonly revision: number
 	readonly activeItemId: string | null
 	readonly items: readonly {
 		readonly itemId: string
@@ -47,6 +55,17 @@ export interface CommittedGrantSnapshot {
 		readonly verificationCondition?: string | null
 		readonly renewalCount?: number
 		readonly expiryCount?: number
+		/**
+		 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		 * — CORRECTION-02: whether the owner DECLARED progress.
+		 *
+		 * It is a COMMITTED LEDGER FACT. It is never inferred from the
+		 * presence of a receipt: an absent declaration is an UNKNOWN
+		 * declaration, and an unknown authority fact is never treated as a
+		 * qualifying one.
+		 */
+		readonly declaredProgress?: boolean
+		readonly observationCovered?: boolean
 	}[]
 	readonly allocationHistoryComplete?: boolean
 }
@@ -68,6 +87,16 @@ export function committedTwlItemForGrant(
 		readonly observationCovered: boolean
 		readonly declaredProgress: boolean
 		readonly recoveryAllowanceExhausted: boolean
+		/**
+		 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		 * — CORRECTION-02: the COMMITTED DECISION-TIME LEDGER WATERMARK.
+		 *
+		 * It is the ledger's committed revision as it stood when the
+		 * committed state was read for this decision. It is what the grant
+		 * boundary records, so every committed fact available to the
+		 * decision is at or before it.
+		 */
+		readonly committedRevision: number
 	},
 ): CommittedTwlItem {
 	return {
@@ -83,7 +112,15 @@ export function committedTwlItemForGrant(
 		verificationCondition: item.verificationCondition ?? null,
 		allocationHistoryComplete: options.allocationHistoryComplete,
 		observationCovered: options.observationCovered,
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the COMMITTED declaration, carried verbatim.
+		//
+		// It is NEVER fabricated as `true`. An absent declaration is an
+		// UNKNOWN declaration and it stays unknown, so the predicate fails
+		// closed rather than accepting an item that never declared
+		// anything.
 		declaredProgress: options.declaredProgress,
+		committedRevision: options.committedRevision,
 		renewalCount: item.renewalCount ?? 0,
 		expiryCount: item.expiryCount ?? 0,
 		recoveryAllowanceExhausted: options.recoveryAllowanceExhausted,
@@ -121,6 +158,20 @@ export function buildCommittedGrantStateReader(input: {
 	 * allocation proposal (the stagnation-recovery authority).
 	 */
 	readonly readStagnationExhausted: () => boolean
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: whether the owner DECLARED progress.
+	 *
+	 * It is the COMMITTED ledger fact established by the incumbent
+	 * `observe_progress` operation. It is read from the committed model and
+	 * never inferred from the presence of a receipt.
+	 *
+	 * It returns `boolean | undefined`: `undefined` means the authority
+	 * could NOT be established. An UNKNOWN declaration is NOT a declared
+	 * progress, so the grant fails closed rather than accepting an item
+	 * whose declaration could not be read.
+	 */
+	readonly readDeclaredProgress: () => boolean | undefined
 }): () => CommittedTwlItem | undefined {
 	return () => {
 		const snapshot = input.readCommittedSnapshot()
@@ -161,10 +212,17 @@ export function buildCommittedGrantStateReader(input: {
 		return committedTwlItemForGrant(item, {
 			allocationHistoryComplete: true,
 			observationCovered: true,
-			// DECLARED progress is a COMMITTED ledger fact, established by the
-			// incumbent `observe_progress` operation. It is never inferred
-			// from the presence of a receipt.
-			declaredProgress: true,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the COMMITTED declaration, read from the
+			// committed model. It is never asserted unconditionally.
+			//
+			// An UNKNOWN declaration (the authority could not be
+			// established) is NOT a declared progress, so the grant fails
+			// closed.
+			declaredProgress: input.readDeclaredProgress() === true,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the COMMITTED DECISION-TIME LEDGER WATERMARK.
+			committedRevision: snapshot.revision,
 			recoveryAllowanceExhausted: false,
 		})
 	}
@@ -210,28 +268,58 @@ export function buildGrantVetoReader(input: {
 	/**
 	 * Whether the operator CANCELLED the task. The host owns the
 	 * cancellation lifecycle, so it is the host's own authority.
+	 *
+	 * It returns `boolean | undefined`: `undefined` means the authority
+	 * could NOT be established. An unknown authority is NOT a veto, and it
+	 * is never reported as one.
 	 */
-	readonly readOperatorCancelled: () => boolean
+	readonly readOperatorCancelled: () => boolean | undefined
 	/**
 	 * Whether the TWL owner is HOLDING the task's termination because it is
 	 * in a dead end.
+	 *
+	 * It is the INCUMBENT completion-hold dead-end authority: the ledger
+	 * really holds completion AND every outstanding obligation is blocked.
+	 * Outstanding RUNNABLE work is NOT a blocked termination.
+	 *
+	 * It returns `boolean | undefined`: `undefined` means the authority
+	 * could NOT be established. An unknown authority is NOT a veto.
 	 */
-	readonly readBlockedTermination: () => boolean
+	readonly readBlockedTermination: () => boolean | undefined
 	/**
 	 * Whether the ledger's OWN allocation authority refused the last
 	 * allocation proposal because the recovery episode was exhausted.
+	 *
+	 * It returns `boolean | undefined`: `undefined` means the authority
+	 * could NOT be established. An unknown authority is NOT a veto.
 	 */
-	readonly readRecoveryExhausted: () => boolean
+	readonly readRecoveryExhausted: () => boolean | undefined
 }): () => readonly AdditiveGrantVeto[] {
 	return () => {
 		const vetoes: AdditiveGrantVeto[] = []
-		if (input.readOperatorCancelled()) {
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: an UNKNOWN authority is NOT a veto.
+		//
+		// CORRECTION-01 reported an unreadable authority as a veto
+		// ("fails closed"), which made a transient read failure look like an
+		// operator cancellation or an exhausted recovery. That is an
+		// optimistic fallback in the wrong direction: it invented an
+		// authority the host could not establish.
+		//
+		// The ABSENT case is now distinguished from the UNKNOWN case: an
+		// authority that reports `false` says "no veto in force"; an
+		// authority that reports `undefined` says "not established", and
+		// it contributes no veto.
+		const cancelled = input.readOperatorCancelled()
+		if (cancelled === true) {
 			vetoes.push("operator_cancellation")
 		}
-		if (input.readBlockedTermination()) {
+		const blocked = input.readBlockedTermination()
+		if (blocked === true) {
 			vetoes.push("blocked_termination")
 		}
-		if (input.readRecoveryExhausted()) {
+		const recovery = input.readRecoveryExhausted()
+		if (recovery === true) {
 			vetoes.push("exhausted_recovery")
 		}
 		return vetoes

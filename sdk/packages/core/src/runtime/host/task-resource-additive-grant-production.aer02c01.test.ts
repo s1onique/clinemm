@@ -224,7 +224,16 @@ function committedStateReaderFor(
 		const item = ledger.items.find((candidate) => candidate.itemId === activeItemId);
 		if (!item) return undefined;
 		if (ledger.allocationHistoryComplete !== true) return undefined;
-		return committedItemFor(item);
+		return {
+			...committedItemFor(item),
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the COMMITTED DECISION-TIME LEDGER WATERMARK.
+			//
+			// It is the ledger's committed revision as it stood when the
+			// committed state was read for this decision. It is what the
+			// grant boundary records.
+			committedRevision: ledger.revision,
+		};
 	};
 }
 

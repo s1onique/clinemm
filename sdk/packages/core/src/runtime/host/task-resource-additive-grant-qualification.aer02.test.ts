@@ -785,12 +785,20 @@ describe("AER-02 — bounded autonomous logical-request budget extensions", () =
 				"PHYSICAL_ATTEMPT_LIMIT_EXHAUSTED",
 			);
 
-			// A grant does not touch the physical limit: the logical grant
-			// still works, and the physical refusal stands.
+			// A grant does not touch the physical limit: the physical
+			// refusal stands.
+			//
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: because the physical limit ALREADY prevents
+			// a useful dispatch, a logical tranche cannot buy one, so the
+			// grant is REFUSED. Minting it would only inflate the
+			// allocation with capacity that can never be used.
 			exhaustInitialAllowance(envelope);
-			expect(envelope.admitLogicalRequest().ok).toBe(true);
-			expect(envelope.grantState().allocated).toBe(
-				PILOT_INITIAL + PILOT_TRANCHE,
+			const refused = envelope.admitLogicalRequest();
+			expect(refused.ok).toBe(false);
+			expect(envelope.grantState().allocated).toBe(PILOT_INITIAL);
+			expect(envelope.grantState().lastGrantDecision?.reason).toBe(
+				"UNRELATED_HARD_LIMIT_BLOCKS_DISPATCH",
 			);
 			expect(envelope.admitPhysicalAttempt().ok).toBe(false);
 		});

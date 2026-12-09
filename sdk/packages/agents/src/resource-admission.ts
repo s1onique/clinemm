@@ -740,6 +740,30 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 	}
 
 	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02.
+	 *
+	 * True when an UNRELATED HARD LIMIT already prevents a useful dispatch.
+	 *
+	 * A delegated tranche buys LOGICAL requests. When the physical-attempt
+	 * limit or the elapsed-time deadline already blocks the dispatch, the
+	 * tranche cannot buy a useful dispatch, so minting it would only inflate
+	 * the allocation with capacity that can never be used.
+	 *
+	 * The provider-quota blocker and the accounting-loss denial are NOT
+	 * included: they are STANDING BLOCKERS on the envelope that refuse every
+	 * admission outright (including the grant path), so they are already
+	 * enforced elsewhere and are not "an unrelated hard limit".
+	 */
+	get unrelatedHardLimitPreventsDispatch(): boolean {
+		return (
+			(this.maxPhysicalAttempts !== undefined &&
+				this.physicalAttempts >= this.maxPhysicalAttempts) ||
+			this.deadlineReached()
+		);
+	}
+
+	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02).
 	 *
 	 * True when the LOGICAL allocation (not the physical-attempt limit, not

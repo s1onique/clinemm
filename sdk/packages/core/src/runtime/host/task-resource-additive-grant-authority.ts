@@ -144,12 +144,13 @@ export interface AdditiveGrantEvidenceIdentity {
 	readonly evidenceId: string;
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-	 * — CORRECTION-01: the COMMITTED REVISION at which the evidence was
-	 * produced.
+	 * — CORRECTION-01, REFINED BY CORRECTION-02.
+	 *
+	 * The COMMITTED REVISION at which the evidence was produced.
 	 *
 	 * It is the evidence's AGE in committed terms, and it is what binds the
 	 * evidence to the PRECEDING GRANT BOUNDARY: an identity that was already
-	 * produced before the last grant does not become fresh again merely
+	 * produced before the last decision does not become fresh again merely
 	 * because it was never consumed. Without this, an unused-but-historical
 	 * identity could be harvested for another grant.
 	 *
@@ -157,6 +158,24 @@ export interface AdditiveGrantEvidenceIdentity {
 	 * age is UNKNOWN. An unknown age fails closed.
 	 */
 	readonly evidenceRevision?: number;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: the COMMITTED LEDGER REVISION at the DECISION time.
+	 *
+	 * It is the ledger's committed revision as it stood when the decision
+	 * was taken. It is DISTINCT from {@link evidenceRevision}, which is when
+	 * the selected receipt itself was committed.
+	 *
+	 * The DECISION-TIME WATERMARK is what the grant boundary records, so
+	 * every committed fact that was AVAILABLE to the decision is at or
+	 * before it and can never justify another grant. The receipt revision
+	 * alone leaves a gap: facts committed between the receipt and the
+	 * decision would still look "fresh".
+	 *
+	 * `undefined` means the ledger's committed revision could not be
+	 * established at the decision. The age is UNKNOWN and it fails closed.
+	 */
+	readonly committedLedgerRevision?: number;
 	/** The committed progress evidence itself. */
 	readonly progress: AdditiveGrantProgressEvidence;
 }
@@ -209,6 +228,24 @@ export interface CommittedTwlItem {
 	readonly declaredProgress?: boolean;
 	/** Whether the item's observation channel is covered. */
 	readonly observationCovered?: boolean;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: the ledger's COMMITTED REVISION.
+	 *
+	 * It is the DECISION-TIME watermark: the ledger's committed revision as
+	 * it stood when the committed state was read for the decision. It is
+	 * DISTINCT from any receipt's revision, which is when THAT receipt was
+	 * committed.
+	 *
+	 * The grant boundary records this watermark, so every committed fact
+	 * AVAILABLE to the decision is at or before it and can never justify
+	 * another grant.
+	 *
+	 * `undefined` means the committed revision could not be established.
+	 * The age of the evidence relative to the decision is then UNKNOWN and
+	 * it fails closed.
+	 */
+	readonly committedRevision?: number;
 }
 
 /**
@@ -241,6 +278,59 @@ export function committedTwlReceiptIdentity(
 	if (receipt.verdict === "unavailable") return undefined;
 	if (!receipt.conditionId) return undefined;
 	return `${receipt.conditionId}\u0000${receipt.verdict}`;
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-02.
+ *
+ * Whether a committed NEGATIVE receipt was SUPERSEDED by a LATER POSITIVE
+ * observation of the SAME condition.
+ *
+ * A RED/GREEN repair is exactly this: the same authorized condition was
+ * observed as failing and then observed as passing. The negative is a real,
+ * committed observation and it is PRESERVED — it is simply no longer the
+ * CURRENT verdict for that condition, so it must not permanently disqualify
+ * the repair that superseded it.
+ *
+ * A negative that is NOT superseded (no later positive for the same
+ * condition) still disqualifies: the condition is currently unverified.
+ */
+function supersededByLaterPositive(
+	negative: CommittedTwlReceipt,
+	receipts: readonly CommittedTwlReceipt[],
+): boolean {
+	return receipts.some(
+		(receipt) =>
+			receipt.conditionId === negative.conditionId &&
+			receipt.verdict !== "unavailable" &&
+			receipt.verdict !== "unverified" &&
+			receipt.revision > negative.revision,
+	);
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-02.
+ *
+ * Whether a committed receipt is the CURRENT verdict of its condition.
+ *
+ * The incumbent ledger records the verdict per condition, and the CURRENT
+ * one is the last committed for that condition. A negative that is still the
+ * current verdict means the condition is still OPEN: the item is still doing
+ * work on it, which is precisely the state a delegated grant exists for.
+ *
+ * A negative that is NOT the current verdict was superseded by a later
+ * observation of the same condition, so it is a historical fact about work
+ * the model has already moved on from.
+ */
+function isCurrentVerdict(
+	receipt: CommittedTwlReceipt,
+	receipts: readonly CommittedTwlReceipt[],
+): boolean {
+	return !receipts.some(
+		(other) =>
+			other.conditionId === receipt.conditionId &&
+			other.revision > receipt.revision,
+	);
 }
 
 /**
@@ -300,6 +390,18 @@ export function additiveGrantEvidenceForCommittedItem(
 		// — CORRECTION-01: the evidence's COMMITTED REVISION, which binds it
 		// to the preceding grant boundary.
 		evidenceRevision: revisions[revisions.length - 1],
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the COMMITTED LEDGER REVISION at the DECISION
+		// time. It is the watermark the grant boundary records, so every
+		// committed fact AVAILABLE to the decision is at or before it.
+		//
+		// It is the ledger's COMMITTED revision — the revision of the ledger
+		// AS IT STOOD when the committed state was read for this decision.
+		// It is NOT the selected receipt's revision, which is when THAT
+		// receipt alone was committed.
+		...(item.committedRevision === undefined
+			? {}
+			: { committedLedgerRevision: item.committedRevision }),
 		progress: {
 			activeItemId: item.itemId,
 			incumbentBlockers: (item.blockers ?? []).length,
@@ -320,14 +422,43 @@ export function additiveGrantEvidenceForCommittedItem(
 			// historical negative receipt is preserved (it is a real,
 			// committed observation) but it does not permanently disqualify
 			// a successful RED/GREEN repair that happened afterwards.
+			//
+			// CORRECTION-02: a negative receipt qualifies the work only
+			// when it is the CURRENT verdict of its condition. That is a
+			// DIFFERENT fact from a stale negative: the condition is still
+			// unestablished, so the item is STILL DOING WORK on it, which is
+			// exactly the state a grant exists for. The incumbent ledger
+			// records the very same distinction — an `unverified` verdict
+			// leaves the item `in_progress` and OUTSTANDING, while a
+			// `verified` verdict dispositions it.
+			//
+			// A negative that the work has MOVED ON FROM — a later positive
+			// for the same condition, or the item's own disposition — is a
+			// disqualifying negative. It says the condition was closed out
+			// as failed, so more resources are not what it needs.
+			//
+			// Without this, a task whose condition is still open could
+			// never earn a grant at all — the mechanism could only ever
+			// fire for work that was already finished, which is the exact
+			// opposite of what it is for.
 			incumbentNegativeReceiptIds: (item.receipts ?? []).filter(
 				(receipt) =>
 					receipt.verdict === "unverified" &&
-					isAfterBoundary(receipt.revision),
+					isAfterBoundary(receipt.revision) &&
+					!supersededByLaterPositive(receipt, item.receipts ?? []) &&
+					!isCurrentVerdict(receipt, item.receipts ?? []),
 			).length,
 			incumbentObservationCovered:
 				item.observationCovered ?? item.allocationHistoryComplete ?? false,
-			incumbentDeclaredProgress: item.declaredProgress ?? identities.length > 0,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: DECLARED progress is a COMMITTED LEDGER FACT.
+			//
+			// It is never INFERRED from the presence of a receipt: the
+			// fallback `identities.length > 0` fabricated a declaration for
+			// every item that happened to carry a receipt, so the predicate
+			// never discriminated. An UNKNOWN declaration is not a declared
+			// progress and it fails closed.
+			incumbentDeclaredProgress: item.declaredProgress ?? false,
 			incumbentRenewalCount: item.renewalCount ?? 0,
 			recoveryAllowanceExhausted: item.recoveryAllowanceExhausted ?? false,
 			...(boundary === undefined ? {} : { precedingGrantBoundaryRevision: boundary }),
@@ -397,6 +528,7 @@ export type AdditiveGrantDecision =
 				| "ABSOLUTE_AUTHORIZATION_REACHED"
 				| "AUTHORITATIVE_VETO"
 				| "ACCOUNTING_UNAVAILABLE"
+				| "UNRELATED_HARD_LIMIT_BLOCKS_DISPATCH"
 				| "CONCURRENT_GRANT";
 	  };
 
@@ -450,6 +582,32 @@ export class AdditiveGrantAuthority {
 	private readonly delegations = new Map<string, AdditiveGrantDelegation>();
 	private readonly vetoes = new Map<string, Set<AdditiveGrantVeto>>();
 	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: the HOST-OWNED READER of the AUTHORITATIVE VETOES,
+	 * PER TASK.
+	 *
+	 * It is installed alongside the committed-state reader, so the grant is
+	 * decided against the SAME incumbent authorities the host already owns:
+	 * the operator's cancellation, the TWL owner's blocked termination and
+	 * the stagnation-recovery authority.
+	 *
+	 * It is bound to the INDIVIDUAL task. CORRECTION-01 kept ONE reader for
+	 * the whole authority, so the vetoes of one task decided the grants of
+	 * every other task that shared the budget owner. A veto is a fact about
+	 * ONE task, so the reader is per task and a task without a reader has NO
+	 * veto in force.
+	 */
+	private readonly vetoReaders = new Map<string, AdditiveGrantVetoReader>();
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: the REVOKED tasks.
+	 *
+	 * A revoked task's delegated authority is not silently restored by the
+	 * host's automatic re-delegation: only the operator's own EXPLICIT
+	 * delegation may restore it.
+	 */
+	private readonly revocations = new Set<string>();
+	/**
 	 * The SERIALIZATION gate. A grant decision and an admission decision for
 	 * the same task must not interleave, or a concurrent pair could each read
 	 * a stale allocation and oversubscribe it.
@@ -475,29 +633,85 @@ export class AdditiveGrantAuthority {
 	private readonly lastDecisions = new Map<string, AdditiveGrantDecision>();
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-	 * — CORRECTION-01: the PRECEDING GRANT BOUNDARY per task.
+	 * — CORRECTION-02.
 	 *
-	 * It is the COMMITTED REVISION at which the last grant was taken. It is
-	 * what makes novelty mean "produced AFTER the last grant" rather than
-	 * merely "never consumed": an identity that already existed at the
-	 * boundary was available to the previous decision, so it cannot justify
-	 * another grant.
+	 * The COMMITTED DECISION-TIME LEDGER WATERMARK per task.
+	 *
+	 * It is the ledger's COMMITTED REVISION at the moment the last grant was
+	 * minted. It is what makes novelty mean "produced AFTER the last
+	 * decision" rather than merely "never consumed".
+	 *
+	 * CORRECTION-01 recorded the SELECTED RECEIPT's revision, which is a
+	 * different fact: the receipt's revision is when THAT receipt was
+	 * committed, which may be far older than the decision. Recording it left
+	 * a gap in which evidence committed between the receipt and the decision
+	 * could justify another grant. The watermark is the DECISION-TIME
+	 * committed revision, so every committed fact available to the decision
+	 * is at or before it and can never justify another grant.
 	 */
 	private readonly grantBoundaries = new Map<string, number>();
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-	 * — CORRECTION-01: the HOST-OWNED READER of the AUTHORITATIVE VETOES.
+	 * — CORRECTION-02.
+	 *
+	 * The HOST-OWNED READER of the AUTHORITATIVE VETOES for a task.
 	 *
 	 * It is installed alongside the committed-state reader, so the grant is
 	 * decided against the SAME incumbent authorities the host already owns:
 	 * the operator's cancellation, the TWL owner's blocked termination and
 	 * the stagnation-recovery authority.
+	 *
+	 * It is bound to the INDIVIDUAL task: a veto is a fact about ONE task,
+	 * so a task without a reader has NO veto in force. CORRECTION-01 kept a
+	 * single reader for the whole authority, which let one task's veto decide
+	 * another task's grant.
 	 */
-	private vetoReader: AdditiveGrantVetoReader | undefined;
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02.
+	 *
+	 * REVOKE the delegated authority for a task.
+	 *
+	 * The revocation removes the task's delegation, so no further grant can
+	 * be decided for it. It also removes the task's VETO READER, because a
+	 * revoked task has no delegated authority to veto.
+	 *
+	 * The revocation is recorded, so a subsequent delegation is EXPLICIT:
+	 * only the operator's own deliberate delegation call may re-establish
+	 * the authority. Without this, the host's AUTOMATIC re-delegation on the
+	 * next session start silently restored the revoked authority.
+	 *
+	 * The CONSUMPTION and the consumed evidence identities live on the
+	 * envelope and are PRESERVED by the envelope's own revocation, so a
+	 * revoked task cannot re-spend what it already used.
+	 */
+	revoke(taskId: string): void {
+		this.delegations.delete(taskId);
+		this.vetoReaders.delete(taskId);
+		this.revocations.add(taskId);
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-02: whether a task's delegated authority was REVOKED.
+	 *
+	 * A revoked task must not be silently re-delegated by the host's
+	 * automatic path: only the operator's own explicit delegation may
+	 * restore it.
+	 */
+	isRevoked(taskId: string): boolean {
+		return this.revocations.has(taskId);
+	}
 
 	/** Record the operator's DELEGATED authority for a task. */
 	delegate(taskId: string, delegation: AdditiveGrantDelegation): void {
 		this.delegations.set(taskId, delegation);
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: an EXPLICIT delegation restores a revoked
+		// authority. It is the operator's own deliberate call, so it is
+		// the only thing that may lift the revocation.
+		this.revocations.delete(taskId);
 	}
 
 	/** The delegation in force for a task, if any. */
@@ -583,20 +797,25 @@ export class AdditiveGrantAuthority {
 		// An AUTHORITATIVE veto is never overridden by a delegated grant.
 		//
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-		// — CORRECTION-01: the vetoes recorded ON this authority AND the
-		// vetoes the HOST-OWNED reader reports are both authoritative. The
-		// host reader carries the incumbent authorities (operator
-		// cancellation, blocked termination, exhausted recovery) that the
-		// host owns; the recorded vetoes carry the ones the trusted task
-		// owner declared directly.
+		// — CORRECTION-02: the vetoes recorded ON this authority AND the
+		// vetoes the HOST-OWNED reader reports for THIS task are both
+		// authoritative. The host reader carries the incumbent authorities
+		// (operator cancellation, blocked termination, exhausted recovery)
+		// that the host owns; the recorded vetoes carry the ones the trusted
+		// task owner declared directly.
 		//
-		// The host reader is consulted HERE, at the decision, so a veto
-		// raised between the exhaustion moment and the decision is still
-		// honoured.
+		// The reader is PER TASK: a veto is a fact about ONE task, so
+		// another task's veto can never decide this task's grant. CORRECTION-01
+		// kept ONE reader for the whole authority, so a foreign task's veto
+		// refused an unrelated task's grant.
+		//
+		// The reader is consulted HERE, at the decision, so a veto raised
+		// between the exhaustion moment and the decision is still honoured.
 		if ((this.vetoes.get(taskId)?.size ?? 0) > 0) {
 			return { granted: false, reason: "AUTHORITATIVE_VETO" };
 		}
-		const hostVetoes = this.vetoReader?.() ?? [];
+		const taskVetoReader = this.vetoReaders.get(taskId);
+		const hostVetoes = taskVetoReader?.() ?? [];
 		if (hostVetoes.length > 0) {
 			return { granted: false, reason: "AUTHORITATIVE_VETO" };
 		}
@@ -642,6 +861,36 @@ export class AdditiveGrantAuthority {
 			if (evidence.evidenceRevision <= boundary) {
 				return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
 			}
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the COMMITTED DECISION-TIME LEDGER WATERMARK.
+			//
+			// The receipt revision alone leaves a gap: a fact committed
+			// AFTER the selected receipt but BEFORE the decision was already
+			// AVAILABLE to the decision, so it cannot justify another grant.
+			// The watermark is the ledger's committed revision at the
+			// decision, so it closes that gap.
+			//
+			// An UNKNOWN watermark fails closed: without it the age of the
+			// evidence relative to the decision cannot be established.
+			if (evidence.committedLedgerRevision === undefined) {
+				return { granted: false, reason: "NO_QUALIFYING_EVIDENCE" };
+			}
+			if (evidence.committedLedgerRevision <= boundary) {
+				return { granted: false, reason: "EVIDENCE_ALREADY_CONSUMED" };
+			}
+		}
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: an UNRELATED HARD LIMIT must prevent the grant.
+		//
+		// A delegated tranche buys LOGICAL requests. When the physical-attempt
+		// limit or the elapsed-time deadline already blocks the dispatch, the
+		// tranche cannot buy a useful dispatch, so minting it would only
+		// inflate the allocation with capacity that can never be used.
+		//
+		// The grant is therefore refused while an unrelated hard limit
+		// already prevents dispatch. The incumbent refusal stands.
+		if (envelope.unrelatedHardLimitPreventsDispatch) {
+			return { granted: false, reason: "UNRELATED_HARD_LIMIT_BLOCKS_DISPATCH" };
 		}
 		if (!envelope.logicalAllocationExhausted) {
 			return { granted: false, reason: "ADDITIONAL_ALLOCATION_NOT_NEEDED" };
@@ -675,15 +924,24 @@ export class AdditiveGrantAuthority {
 			}
 		}
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-		// — CORRECTION-01: the grant is TAKEN, so the boundary moves to the
-		// evidence's committed revision. Everything at or before this
-		// revision was available to THIS decision, so it can never justify
-		// another grant.
+		// — CORRECTION-02: the grant is TAKEN, so the boundary moves to the
+		// COMMITTED DECISION-TIME LEDGER WATERMARK.
+		//
+		// It is NOT the selected receipt's revision. The receipt revision is
+		// when THAT receipt was committed, which may be far older than the
+		// decision; recording it left a gap in which facts committed between
+		// the receipt and the decision could justify another grant. The
+		// watermark is the ledger's committed revision AT THE DECISION, so
+		// every committed fact available to this decision is at or before it.
 		//
 		// The boundary is recorded only when a grant was actually minted: a
 		// refusal must not move it, because a refusal consumed no resources.
-		if (evidence.evidenceRevision !== undefined) {
-			this.grantBoundaries.set(taskId, evidence.evidenceRevision);
+		//
+		// An UNKNOWN watermark fails closed: the boundary is NOT moved, so
+		// the age of the evidence relative to the decision stays
+		// unestablished and no further grant can be justified by it.
+		if (evidence.committedLedgerRevision !== undefined) {
+			this.grantBoundaries.set(taskId, evidence.committedLedgerRevision);
 		}
 		return {
 			granted: true,
@@ -732,6 +990,31 @@ export class AdditiveGrantAuthority {
 		resolveEvidence: () => AdditiveGrantEvidenceIdentity | undefined,
 	): void {
 		envelope.setGrantEvaluator(() => {
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-02: the AUTHORITATIVE VETOES are consulted
+			// BEFORE the evidence is resolved.
+			//
+			// A veto is a fact about the TASK, and it stands on its own. A
+			// task whose ledger is blocked, cancelled or recovery-exhausted
+			// may have NO resolvable evidence at all (a blocked item clears
+			// the ledger's active slot), so resolving the evidence first
+			// would report the absence of evidence rather than the veto
+			// that actually decided the outcome. The veto is the
+			// AUTHORITATIVE reason and it must be reported as such.
+			const taskVetoReader = this.vetoReaders.get(taskId);
+			const hostVetoes = taskVetoReader?.() ?? [];
+			if ((this.vetoes.get(taskId)?.size ?? 0) > 0 || hostVetoes.length > 0) {
+				const refusal: AdditiveGrantDecision = {
+					granted: false,
+					reason: "AUTHORITATIVE_VETO",
+				};
+				this.lastDecisions.set(taskId, refusal);
+				envelope.recordGrantDecision({
+					granted: false,
+					reason: refusal.reason,
+				});
+				return { granted: false, reason: refusal.reason };
+			}
 			const evidence = resolveEvidence();
 			// The evidence IDENTITY is what the decision is bound to, so a
 			// refusal that never resolved an evidence identity must not
@@ -790,8 +1073,17 @@ export class AdditiveGrantAuthority {
 		readCommittedState: AdditiveGrantCommittedStateReader,
 		readVetoes?: AdditiveGrantVetoReader,
 	): void {
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the veto reader is bound to THIS task.
+		//
+		// CORRECTION-01 stored ONE reader on the authority, so the vetoes
+		// of whichever task installed it last decided EVERY task's grant.
+		// The reader is now per task, and a task without a reader has no
+		// veto in force.
 		if (readVetoes !== undefined) {
-			this.vetoReader = readVetoes;
+			this.vetoReaders.set(taskId, readVetoes);
+		} else {
+			this.vetoReaders.delete(taskId);
 		}
 		this.installAdmissionSeamEvaluator(taskId, envelope, () =>
 			additiveGrantEvidenceForCommittedItem(

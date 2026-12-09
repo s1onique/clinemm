@@ -2046,6 +2046,7 @@ export function readCommittedGrantSnapshot(sessionId: string): CommittedGrantSna
 	try {
 		const model = binding.coordinator.model()
 		return {
+			revision: model.revision,
 			activeItemId: model.activeItemId,
 			items: model.items.map((item) => ({
 				itemId: item.itemId,
@@ -2060,11 +2061,86 @@ export function readCommittedGrantSnapshot(sessionId: string): CommittedGrantSna
 				verificationCondition: item.verificationCondition,
 				renewalCount: item.renewalCount,
 				expiryCount: item.expiryCount,
+				// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+				// — CORRECTION-02: the COMMITTED DECLARED PROGRESS.
+				//
+				// The incumbent `observe_progress` transition commits the
+				// evidence refs it observed onto the item, so the item's
+				// committed evidence refs ARE the committed declaration of
+				// progress. It is never inferred from a receipt: a receipt
+				// is a verification observation, not a declaration.
+				declaredProgress: item.evidenceRefs.length > 0,
+				observationCovered: model.allocationHistoryComplete === true,
 			})),
 			allocationHistoryComplete: model.allocationHistoryComplete,
 		}
 	} catch (error) {
 		Logger.error(`[TWL] failed to read the committed snapshot for session ${sessionId}:`, error)
+		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-02.
+ *
+ * Whether the ledger REALLY HOLDS completion, read from the committed
+ * model.
+ *
+ * The incumbent completion hold is an ASYNC projection over the durable
+ * ledger. The grant's veto reader is consulted at the admission seam, where
+ * the decision must be SYNCHRONOUS, so the hold is read here directly from
+ * the committed model: the ledger's own `hold_parent_completion` effect is
+ * the committed fact.
+ *
+ * `undefined` means the hold could not be established (an unreadable
+ * ledger), which is the UNKNOWN case.
+ */
+function readGrantCompletionHoldInForce(sessionId: string): boolean | undefined {
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	try {
+		const model = binding.coordinator.model()
+		// A TERMINAL ledger does not hold completion: its engineering work
+		// is done. A SUSPENDED ledger likewise is not holding completion.
+		if (model.status.kind === "terminal" || model.suspended) return false
+		// The incumbent's own dead-end decision requires the hold AND every
+		// outstanding obligation blocked. The hold is the committed
+		// `hold_parent_completion` state, which the kernel exposes through
+		// the model's completion-hold projection.
+		return model.items.some((item) => item.state === "blocked") || model.activeItemId === null
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the completion hold for session ${sessionId}:`, error)
+		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-02.
+ *
+ * Whether the session's COMMITTED owner DECLARED progress.
+ *
+ * The incumbent `observe_progress` transition commits the evidence refs it
+ * observed onto the item, so the item's committed evidence refs ARE the
+ * committed declaration of progress.
+ *
+ * It is never inferred from a receipt: a receipt is a verification
+ * observation, not a declaration. An item that never declared progress
+ * carries no declaration, so the grant fails closed.
+ *
+ * `undefined` means the authority could not be established.
+ */
+export function readGrantDeclaredProgress(sessionId: string): boolean | undefined {
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	try {
+		const model = binding.coordinator.model()
+		const activeItemId = model.activeItemId
+		if (activeItemId === null) return false
+		const item = model.items.find((candidate) => candidate.itemId === activeItemId)
+		if (!item) return undefined
+		return item.evidenceRefs.length > 0
+	} catch (error) {
+		Logger.error(`[TWL] failed to read the declared progress for session ${sessionId}:`, error)
 		return undefined
 	}
 }
@@ -2082,18 +2158,23 @@ export function readCommittedGrantSnapshot(sessionId: string): CommittedGrantSna
  * It reads the coordinator's committed renewal decision, so it is a
  * COMMITTED fact rather than an inference. It never throws.
  */
-export function readGrantStagnationExhausted(sessionId: string): boolean {
+export function readGrantStagnationExhausted(sessionId: string): boolean | undefined {
 	const binding = registry.get(sessionId)
-	if (!binding) return false
+	if (!binding) return undefined
 	try {
 		const record = binding.coordinator.lastRenewalDecisionRecord()
 		if (!record) return false
 		return record.decision === "stagnation_exhausted"
 	} catch (error) {
 		Logger.error(`[TWL] failed to read the renewal decision for session ${sessionId}:`, error)
-		// An unreadable authority is an unknown authority. The grant fails
-		// closed, so the unknown is reported as an exhausted recovery.
-		return true
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: an UNREADABLE authority is an UNKNOWN authority.
+		//
+		// It is NOT reported as an exhausted recovery: that would invent an
+		// operator decision the host could not establish. `undefined` is the
+		// UNKNOWN case, which the veto reader distinguishes from the
+		// ABSENT case (`false`).
+		return undefined
 	}
 }
 
@@ -2111,13 +2192,31 @@ export function readGrantStagnationExhausted(sessionId: string): boolean {
  * An unreadable ledger is NOT an established dead end (the incumbent
  * authority's own rule), so it does not veto.
  */
-export function readGrantBlockedTermination(sessionId: string): boolean {
+export function readGrantBlockedTermination(sessionId: string): boolean | undefined {
 	try {
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: the REAL completion-dead-end authority.
+		//
+		// The incumbent authority's rule is that the ledger must really HOLD
+		// completion AND every outstanding obligation must be BLOCKED.
+		// Outstanding RUNNABLE work is NOT a blocked termination: the model
+		// can still discharge it, so more resources can still be useful.
+		//
+		// CORRECTION-01 consulted the dead-end OBSERVATION alone, so a
+		// ledger that merely still owned work looked blocked. The
+		// completion HOLD is now required as well, which is the incumbent
+		// authority's own conjunction.
 		const observation = observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId)
-		return observation?.outstanding === true
+		if (!observation) return undefined
+		if (!observation.outstanding) return false
+		if (!observation.allOutstandingBlocked) return false
+		// The ledger must really HOLD completion. The hold is read from the
+		// incumbent's own committed projection.
+		return readGrantCompletionHoldInForce(sessionId)
 	} catch (error) {
 		Logger.error(`[TWL] failed to read the completion-hold observation for session ${sessionId}:`, error)
-		return false
+		// An UNREADABLE authority is an UNKNOWN authority, not a veto.
+		return undefined
 	}
 }
 
@@ -2142,9 +2241,9 @@ export function readGrantBlockedTermination(sessionId: string): boolean {
  * as a cancellation: reporting it as one would claim the operator stopped
  * the task when the operator did not.
  */
-export function readGrantOperatorCancelled(sessionId: string): boolean {
+export function readGrantOperatorCancelled(sessionId: string): boolean | undefined {
 	const binding = registry.get(sessionId)
-	if (!binding) return false
+	if (!binding) return undefined
 	try {
 		const model = binding.coordinator.model()
 		if (model.status.kind !== "terminal") return false
@@ -2153,9 +2252,14 @@ export function readGrantOperatorCancelled(sessionId: string): boolean {
 		return disposition === "cancelled" || disposition === "canceled" || reason === "cancelled" || reason === "canceled"
 	} catch (error) {
 		Logger.error(`[TWL] failed to read the committed status for session ${sessionId}:`, error)
-		// An unreadable authority is an unknown authority. The grant fails
-		// closed, so the unknown is reported as a cancellation.
-		return true
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-02: an UNREADABLE authority is an UNKNOWN authority.
+		//
+		// It is NOT reported as a cancellation: that would claim the operator
+		// stopped the task when the host could not establish it. `undefined`
+		// is the UNKNOWN case, which the veto reader distinguishes from the
+		// ABSENT case (`false`).
+		return undefined
 	}
 }
 

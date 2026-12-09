@@ -15,6 +15,7 @@ import { buildCommittedGrantStateReader, buildGrantVetoReader } from "./task-wor
 import {
 	readCommittedGrantSnapshot,
 	readGrantBlockedTermination,
+	readGrantDeclaredProgress,
 	readGrantOperatorCancelled,
 	readGrantStagnationExhausted,
 } from "./task-work-ledger/session-host"
@@ -104,7 +105,17 @@ export class SdkSessionConfigBuilder {
 			config.resourceGrantCommittedStateReader = grantSessionId
 				? buildCommittedGrantStateReader({
 						readCommittedSnapshot: () => readCommittedGrantSnapshot(grantSessionId),
-						readStagnationExhausted: () => readGrantStagnationExhausted(grantSessionId),
+						readStagnationExhausted: () => readGrantStagnationExhausted(grantSessionId) === true,
+						// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+						// — CORRECTION-02: the COMMITTED DECLARED PROGRESS.
+						//
+						// It is read from the committed model's own evidence
+						// refs — the refs the incumbent `observe_progress`
+						// transition commits. It is never asserted
+						// unconditionally: an item that never declared
+						// progress carries no declaration and the grant
+						// fails closed.
+						readDeclaredProgress: () => readGrantDeclaredProgress(grantSessionId),
 					})
 				: undefined
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
@@ -118,6 +129,10 @@ export class SdkSessionConfigBuilder {
 			// The provider-quota blocker is deliberately NOT among them: it
 			// is a standing blocker on the envelope, not an operator
 			// decision to stop the task.
+			//
+			// CORRECTION-02: the reader is bound to THIS session's task,
+			// and an UNKNOWN authority (an unreadable one) is never
+			// reported as a veto.
 			config.resourceGrantVetoReader = grantSessionId
 				? buildGrantVetoReader({
 						readOperatorCancelled: () => readGrantOperatorCancelled(grantSessionId),
