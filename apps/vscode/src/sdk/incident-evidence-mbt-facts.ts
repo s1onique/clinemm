@@ -211,6 +211,62 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	"stagnationDecisionHistoryDroppedFromSeq",
 	"stagnationDecisionHistoryDroppedToSeq",
 	"stagnationDecisionHistoryRetainedCount",
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// THE STAGNATION STOP REASON.
+	//
+	// It is the runtime's own typed stop reason for the stagnation stop,
+	// carried beside the decision evidence so an exported incident names
+	// the stop that concluded the recorded decisions. It is a STRING
+	// fact, so it is validated against the closed stop-reason vocabulary
+	// rather than copied as free-form text.
+	"stagnationStopReason",
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE TERMINAL EVALUATION IDENTITY AND THE APPLICATION RECORD.
+	//
+	// The ABORT-REQUEST boundary reports REQUESTED: the run's terminal
+	// disposition is not committed there, so an applied outcome must never
+	// be claimed there. The COMMITTED outcome is observed separately, at
+	// the boundary that actually commits it, on the incumbent downstream
+	// termination channel.
+	//
+	// `stagnationTerminalEvaluationSeq` is the IDENTITY of the terminal
+	// evaluation the request boundary recorded; the application record
+	// points AT it, so the exported evidence resolves the committed outcome
+	// BY EQUALITY against the very evaluation that was concluded — never
+	// by chronology and never by the mere presence of both records.
+	//
+	// `stagnationTerminalApplication` is the application RECORD itself,
+	// carried on the downstream termination channel so it survives the
+	// export. It is a bounded structure of closed-vocabulary verdicts,
+	// numeric counters and opaque identities — never content.
+	"stagnationTerminalEvaluationSeq",
+	"stagnationTerminalApplication",
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// THE APPEND-FAILURE DISCLOSURE AND THE MEASURED VOLUME.
+	//
+	// A record that could not be captured at all is counted here, so the
+	// loss is disclosed rather than silent. The retained volume is
+	// reported together with the flag that says whether it is an estimate
+	// — the byte bound is enforced against the SAME estimate, so the
+	// claim and the measurement cannot disagree.
+	"stagnationDecisionHistoryAppendFailureCount",
+	"stagnationDecisionHistoryRetainedBytes",
+	"stagnationDecisionHistoryRetainedBytesIsEstimate",
+	//
+	// THE EFFECTIVE POLICY THE EVALUATOR CONSUMED.
+	//
+	// These are the thresholds and allowances the runtime's own authority
+	// compared against. Carrying them through the export keeps the
+	// recorded decisions explainable.
+	"stagnationEffectiveUnproductiveRoundThreshold",
+	"stagnationEffectiveMaxRecoveryInstructions",
+	"stagnationEffectiveMaxTotalRecoveryInstructions",
 ])
 
 /**
@@ -453,6 +509,23 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		"operator_cancellation",
 		"unclassified",
 	]),
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+	//
+	// THE STAGNATION STOP REASON VOCABULARY.
+	//
+	// It is the SAME closed vocabulary as the incumbent `stopReason` fact:
+	// the runtime's own typed stop-reason authority. It is not a second
+	// list that could drift from the first.
+	stagnationStopReason: new Set<string>([
+		"execution_stagnation_recovery_exhausted",
+		"bounded_recovery_exhausted",
+		"observation_capacity_exhausted",
+		"completion_hold_dead_end",
+		"twl_control_plane_bound_exhausted",
+		"twl_work_plane_admission_denied",
+		"operator_cancellation",
+		"unclassified",
+	]),
 	// ACT-CLINEMM-ABORT-ORIGIN-RECOVERY-01: the RUN-TERMINAL status.
 	//
 	// This is the ABORT OCCURRENCE fact, kept distinct from the origin and
@@ -542,10 +615,19 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	//
 	// `stagnationTerminalEvaluation` names the evaluation that CONCLUDED
 	// the recovery was exhausted; `stagnationTerminalOutcome` names the
-	// APPLIED outcome. They are distinct facts: an evaluation is not an
-	// application.
+	// outcome AT THE BOUNDARY THAT REPORTED IT. They are distinct facts:
+	// an evaluation is not an application.
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// `requested` is the outcome the ABORT-REQUEST boundary reports: the
+	// stop was concluded and requested there, but the run's terminal
+	// disposition was not yet committed, so an applied outcome MUST NOT be
+	// claimed there. `applied` and `not_applied` are the outcomes the
+	// DISPOSITION-COMMIT boundary observes, and they are observed SEPARATELY
+	// — they are never reported at the request boundary.
 	stagnationTerminalEvaluation: new Set<string>(["recovery_exhausted"]),
-	stagnationTerminalOutcome: new Set<string>(["applied", "not_applied"]),
+	stagnationTerminalOutcome: new Set<string>(["requested", "applied", "not_applied"]),
 	//
 	// The productivity verdict of a recorded round. The set mirrors
 	// `ExecutionRoundProductivity` in the SDK.
@@ -581,6 +663,15 @@ export const MBT_OPAQUE_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
 	observationJobId: /^[A-Za-z0-9_-]{1,64}$/,
 	// the provider's request identity (the wire attempt's own id)
 	requestId: /^[A-Za-z0-9_-]{1,64}$/,
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// THE RUN-UNIQUE RECOVERY ATTEMPT REFERENCE.
+	//
+	// It is minted by the runtime as `recovery_attempt_<runId>_<ordinal>`,
+	// so it carries no content: it is an opaque identity, never a prompt,
+	// a tool name, a command or a message.
+	recoveryAttemptRef: /^[A-Za-z0-9_-]{1,128}$/,
 	// the keyed fingerprints (file identity, argument fingerprint)
 	fileIdentity: /^[0-9a-f]{16,64}$/,
 	argumentFingerprint: /^[0-9a-f]{16,64}$/,
@@ -891,6 +982,29 @@ export function projectMbtPayload(payload: unknown): Record<string, unknown> {
 			}
 			continue
 		}
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// (5b) THE TERMINAL APPLICATION RECORD.
+		//
+		// The application record is a SINGLE bounded structure, so it is
+		// projected here for the same reason the decision history is: the
+		// incumbent "structures are never copied" rule would drop it
+		// silently.
+		//
+		// It is projected with the SAME per-record rules the decision
+		// history uses — closed-vocabulary verdicts, numeric counters and
+		// opaque identities only — so it can never carry user text. It is
+		// projected as a decision-history record, so the exported evidence
+		// resolves the committed outcome BY IDENTITY against the very
+		// evaluation the request boundary recorded.
+		if (key === "stagnationTerminalApplication") {
+			const projected = projectStagnationDecisionHistory([value])
+			if (projected.length > 0) {
+				out[key] = projected[0]
+			}
+			continue
+		}
 		// (1) NUMERIC / BOOLEAN FACT, on the explicit allowlist.
 		if (typeof value === "boolean") {
 			if (MBT_NUMERIC_FACT_KEYS.has(key)) {
@@ -959,6 +1073,7 @@ const MBT_DECISION_HISTORY_KINDS: ReadonlySet<string> = new Set<string>([
 	"round_accounting",
 	"progress_acceptance",
 	"recovery_evaluation",
+	"recovery_charge",
 	"recovery_injection",
 	"terminal_evaluation",
 	"terminal_application",
@@ -997,7 +1112,55 @@ const MBT_DECISION_HISTORY_INJECTION_OUTCOMES: ReadonlySet<string> = new Set<str
 /**
  * The CLOSED vocabulary of a decision-history record's terminal outcome.
  */
-const MBT_DECISION_HISTORY_TERMINAL_OUTCOMES: ReadonlySet<string> = new Set<string>(["applied", "not_applied"])
+const MBT_DECISION_HISTORY_TERMINAL_OUTCOMES: ReadonlySet<string> = new Set<string>(["requested", "applied", "not_applied"])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * THE PREPARATION REQUEST IDENTITY SHAPE.
+ *
+ * `createUID("req")` mints `req_` + a nanoid suffix. It is the id the
+ * runtime records for the request a corrective instruction became part of,
+ * and it is the SAME identity the request is issued under across provider
+ * retries — so it is the correct join key for the recovery-charge ->
+ * assembled-request link.
+ *
+ * It is a bounded opaque identifier, never free-form text.
+ */
+const MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID: RegExp = /^req_[A-Za-z0-9_-]{1,64}$/
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * THE CLOSED vocabulary of a decision-history record's TERMINAL EVALUATION.
+ */
+const MBT_DECISION_HISTORY_TERMINAL_EVALUATIONS: ReadonlySet<string> = new Set<string>(["recovery_exhausted", "unavailable"])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * THE CLOSED vocabulary of a decision-history record's STOP REASON.
+ *
+ * It is the RUNTIME's own canonical stop-reason vocabulary
+ * (`AgentRuntimeStopReason`), not a list written out here: the value is
+ * copied ONLY when it is a member of the authority's own vocabulary, so a
+ * nested stop reason can never become a covert channel for free-form text.
+ *
+ * The predecessor accepted ANY non-empty string up to 128 characters, which
+ * let an arbitrary sensitive-text sentinel ride into the exported archive.
+ * A value outside this vocabulary is now DROPPED — never redacted, never
+ * replaced.
+ */
+const MBT_DECISION_HISTORY_STOP_REASONS: ReadonlySet<string> = new Set<string>([
+	"execution_stagnation_recovery_exhausted",
+	"bounded_recovery_exhausted",
+	"observation_capacity_exhausted",
+	"completion_hold_dead_end",
+	"twl_control_plane_bound_exhausted",
+	"twl_work_plane_admission_denied",
+	"operator_cancellation",
+	"unclassified",
+])
 
 /**
  * Project the BOUNDED DECISION HISTORY into its privacy-safe form.
@@ -1091,12 +1254,62 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 		}
 
 		const stopReason = ownValue(source, "stopReason")
-		if (typeof stopReason === "string" && stopReason.length > 0 && stopReason.length <= 128) {
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the nested stop reason is restricted to the RUNTIME's own
+		// canonical stop-reason vocabulary. A value outside it is DROPPED —
+		// never redacted, never replaced — so it can never become a covert
+		// channel for free-form text.
+		if (typeof stopReason === "string" && MBT_DECISION_HISTORY_STOP_REASONS.has(stopReason)) {
 			record.stopReason = stopReason
 		}
 
+		const terminalEvaluation = ownValue(source, "terminalEvaluation")
+		if (typeof terminalEvaluation === "string" && MBT_DECISION_HISTORY_TERMINAL_EVALUATIONS.has(terminalEvaluation)) {
+			record.terminalEvaluation = terminalEvaluation
+		}
+
+		// THE CAUSAL PREDECESSOR REFERENCES.
+		//
+		// They are numeric identities, so they are copied only when they
+		// are finite non-negative integers — they can carry no text.
+		for (const key of ["roundSeq", "nextRoundSeq", "chargeSeq", "terminalEvaluationSeq"]) {
+			const reference = ownValue(source, key)
+			if (typeof reference === "number" && Number.isInteger(reference) && reference >= 0) {
+				record[key] = reference
+			}
+		}
+
+		// THE RUN-UNIQUE ATTEMPT REFERENCE.
+		//
+		// It is an opaque identity, so it is copied only when it matches
+		// the incumbent opaque-identity shape — never as free-form text.
+		const recoveryAttemptRef = ownValue(source, "recoveryAttemptRef")
+		if (typeof recoveryAttemptRef === "string" && MBT_OPAQUE_IDENTITY_SHAPES.recoveryAttemptRef?.test(recoveryAttemptRef)) {
+			record.recoveryAttemptRef = recoveryAttemptRef
+		}
+
 		const modelRequestId = ownValue(source, "modelRequestId")
-		if (typeof modelRequestId === "string" && MBT_OPAQUE_IDENTITY_SHAPES.modelRequestId?.test(modelRequestId)) {
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the request identity is validated against the INCUMBENT record
+		// identity rule (`model_request_` + the producer-minted suffix).
+		//
+		// The predecessor consulted MBT_OPAQUE_IDENTITY_SHAPES, which does
+		// NOT declare `modelRequestId` — the shape lives in
+		// MBT_RECORD_IDENTITY_RULES — so the lookup always returned
+		// undefined and the real request identity was silently DROPPED from
+		// the export.
+		//
+		// The rule also accepts the PREPARATION request identity
+		// (`createUID("req")` -> `req_…`), which is the id the runtime
+		// records for the request the corrective instruction became part
+		// of. It is the SAME identity the request is issued under across
+		// provider retries, so it is the correct join key for the
+		// recovery-charge -> assembled-request link.
+		if (
+			typeof modelRequestId === "string" &&
+			(MBT_RECORD_IDENTITY_RULES.modelRequestId?.shape.test(modelRequestId) ||
+				MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID.test(modelRequestId))
+		) {
 			record.modelRequestId = modelRequestId
 		}
 

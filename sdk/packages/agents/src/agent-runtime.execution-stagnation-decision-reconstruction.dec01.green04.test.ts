@@ -138,6 +138,17 @@ interface ExportedRecord {
 	readonly runInstructionsAfter?: number;
 	readonly evaluationReason?: string;
 	readonly attempt?: number;
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+	// the CAUSAL PREDECESSOR REFERENCES the export carries, so the reader
+	// can join the facts BY IDENTITY and not by chronology.
+	readonly roundSeq?: number;
+	readonly nextRoundSeq?: number;
+	readonly chargeSeq?: number;
+	readonly recoveryAttemptRef?: string;
+	readonly terminalEvaluationSeq?: number;
+	readonly terminalEvaluation?: string;
+	readonly injectionOutcome?: string;
+	readonly modelRequestId?: string;
 }
 
 /**
@@ -183,12 +194,55 @@ interface Reconstruction {
 	readonly exhaustedLimits: ReadonlyArray<string>;
 	readonly terminalEvaluation: string | undefined;
 	readonly terminalOutcome: string | undefined;
+	readonly appliedOutcome: string | undefined;
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE RESOLVED CAUSAL CHAIN.
+	 *
+	 * Every link is resolved by an explicit identity reference carried by
+	 * the export — never by chronology.
+	 */
+	readonly causalChain: {
+		readonly classificationToVerdictToAcceptance: ReadonlyArray<{
+			readonly acceptanceSeq: number;
+			readonly roundSeq: number | undefined;
+			readonly roundProductivity: string | undefined;
+			readonly acceptedProductivity: string | undefined;
+			readonly resolved: boolean;
+		}>;
+		readonly verdictToEvaluationToCharge: ReadonlyArray<{
+			readonly chargeSeq: number;
+			readonly evaluationSeq: number | undefined;
+			readonly roundSeq: number | undefined;
+			readonly evaluationReason: string | undefined;
+			readonly roundProductivity: string | undefined;
+			readonly attempt: number;
+			readonly recoveryAttemptRef: string | undefined;
+		}>;
+		readonly chargeToRequest: ReadonlyArray<{
+			readonly inclusionSeq: number;
+			readonly chargeSeq: number | undefined;
+			readonly recoveryAttemptRef: string | undefined;
+			readonly injectionOutcome: string | undefined;
+			readonly modelRequestId: string | undefined;
+			readonly sameAttempt: boolean;
+		}>;
+		readonly terminalChain: ReadonlyArray<{
+			readonly evaluationSeq: number;
+			readonly terminalEvaluation: string | undefined;
+			readonly applicationSeq: number | undefined;
+			readonly terminalOutcome: string | undefined;
+			readonly resolved: boolean;
+		}>;
+	};
 	readonly missingEvidence: ReadonlyArray<string>;
 }
 
 function reconstruct(
 	payload: Record<string, unknown>,
 	history: readonly ExportedRecord[],
+	downstreamApplication?: ExportedRecord,
 ): Reconstruction {
 	const rounds = history
 		.filter((record) => record.kind === "round_observation")
@@ -216,11 +270,33 @@ function reconstruct(
 			runInstructionsAfter: record.runInstructionsAfter ?? 0,
 		}));
 	const recoveryInjections = history
-		.filter((record) => record.kind === "recovery_injection")
+		.filter((record) => record.kind === "recovery_charge")
 		.map((record) => ({
 			iteration: record.iteration,
 			attempt: record.attempt ?? 0,
+			recoveryAttemptRef: record.recoveryAttemptRef ?? "unknown",
 		}));
+	// THE APPLIED OUTCOME.
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// The abort-request boundary reports the outcome as REQUESTED,
+	// because the run's terminal disposition is committed later. The
+	// applied outcome is therefore read from the SEPARATE
+	// `terminal_application` record, which joins to the requested stop
+	// through the terminal evaluation identity.
+	//
+	// C2: that record arrives on the INCUMBENT DOWNSTREAM TERMINATION
+	// CHANNEL, because the request-boundary history is a snapshot taken
+	// BEFORE the application exists. When it is absent, the applied
+	// outcome is UNKNOWN — never assumed, and never substituted with a
+	// false "applied".
+	const terminalApplication =
+		downstreamApplication ??
+		history
+			.filter((record) => record.kind === "terminal_application")
+			.at(-1);
 	// WHICH LIMITS WERE EXHAUSTED — read from the captured evaluations.
 	const exhaustedLimits = [
 		...new Set(
@@ -250,6 +326,112 @@ function reconstruct(
 	if (acceptedProgress.length === 0) {
 		missingEvidence.push("no progress observation was accepted");
 	}
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// THE CAUSAL CHAIN, RESOLVED BY IDENTITY.
+	//
+	// Each link is resolved by the explicit predecessor reference the
+	// export carries — never by chronology. A link whose reference is
+	// absent is reported as UNAVAILABLE, never as false.
+	const bySeq = new Map(history.map((record) => [record.seq, record]));
+	const roundObservations = history.filter(
+		(record) => record.kind === "round_observation",
+	);
+	const acceptances = history.filter(
+		(record) => record.kind === "progress_acceptance",
+	);
+	const evaluations = history.filter(
+		(record) => record.kind === "recovery_evaluation",
+	);
+	const charges = history.filter((record) => record.kind === "recovery_charge");
+	const inclusions = history.filter(
+		(record) => record.kind === "recovery_injection",
+	);
+	const terminalEvaluations = history.filter(
+		(record) => record.kind === "terminal_evaluation",
+	);
+	// CONSUMED TOOL CLASSIFICATION -> ROUND VERDICT -> ACCEPTED PROGRESS.
+	const classificationToVerdictToAcceptance = acceptances.map((acceptance) => {
+		const round = acceptance.roundSeq !== undefined
+			? bySeq.get(acceptance.roundSeq)
+			: undefined;
+		return {
+			acceptanceSeq: acceptance.seq,
+			roundSeq: acceptance.roundSeq,
+			roundProductivity: round?.productivity,
+			acceptedProductivity: acceptance.productivity,
+			// The link is RESOLVED when the referenced round exists and its
+			// verdict is the one that was accepted.
+			resolved:
+				round !== undefined &&
+				round.kind === "round_observation" &&
+				round.productivity === acceptance.productivity,
+		};
+	});
+	// ROUND VERDICT -> RECOVERY EVALUATION -> ACCOUNTING CHARGE.
+	const verdictToEvaluationToCharge = charges.map((charge) => {
+		const evaluation = charge.roundSeq !== undefined
+			? bySeq.get(charge.roundSeq)
+			: undefined;
+		const round = evaluation?.roundSeq !== undefined
+			? bySeq.get(evaluation.roundSeq)
+			: undefined;
+		return {
+			chargeSeq: charge.seq,
+			evaluationSeq: charge.roundSeq,
+			roundSeq: evaluation?.roundSeq,
+			evaluationReason: evaluation?.evaluationReason,
+			roundProductivity: round?.productivity,
+			attempt: charge.attempt ?? 0,
+			recoveryAttemptRef: charge.recoveryAttemptRef,
+		};
+	});
+	// RECOVERY CHARGE -> ASSEMBLED REQUEST, WHEN OBSERVABLE.
+	const chargeToRequest = inclusions.map((inclusion) => {
+		const charge = inclusion.chargeSeq !== undefined
+			? bySeq.get(inclusion.chargeSeq)
+			: undefined;
+		return {
+			inclusionSeq: inclusion.seq,
+			chargeSeq: inclusion.chargeSeq,
+			recoveryAttemptRef: inclusion.recoveryAttemptRef,
+			injectionOutcome: inclusion.injectionOutcome,
+			modelRequestId: inclusion.modelRequestId,
+			// The SAME attempt: the charge and the inclusion belong to one
+			// attempt, joined by the run-unique reference.
+			sameAttempt:
+				charge !== undefined &&
+				charge.kind === "recovery_charge" &&
+				charge.recoveryAttemptRef !== undefined &&
+				charge.recoveryAttemptRef === inclusion.recoveryAttemptRef,
+		};
+	});
+	// TERMINAL EVALUATION -> REQUESTED STOP -> APPLIED OUTCOME.
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// The application record arrives on the INCUMBENT DOWNSTREAM TERMINATION
+	// CHANNEL, because the request-boundary history is a snapshot taken
+	// BEFORE the application exists. It is resolved by IDENTITY: the link
+	// holds only when the application POINTS AT the evaluation record.
+	const terminalChain = terminalEvaluations.map((evaluation) => {
+		const application =
+			downstreamApplication !== undefined &&
+			downstreamApplication.terminalEvaluationSeq === evaluation.seq
+				? downstreamApplication
+				: history.find(
+						(record) =>
+							record.kind === "terminal_application" &&
+							record.terminalEvaluationSeq === evaluation.seq,
+					);
+		return {
+			evaluationSeq: evaluation.seq,
+			terminalEvaluation: evaluation.terminalEvaluation,
+			applicationSeq: application?.seq,
+			terminalOutcome: application?.terminalOutcome,
+			resolved: application !== undefined,
+		};
+	});
 	return {
 		effectivePolicy: {
 			unproductiveRoundThreshold:
@@ -268,6 +450,24 @@ function reconstruct(
 			| string
 			| undefined,
 		terminalOutcome: payload.stagnationTerminalOutcome as string | undefined,
+		// THE APPLIED OUTCOME IS READ FROM THE APPLICATION RECORD.
+		//
+		// The requested-stop outcome at the abort-request boundary is
+		// "requested"; the committed outcome comes from the
+		// `terminal_application` record. When that record is absent the
+		// applied outcome is UNKNOWN — never assumed, and never
+		// substituted with a false "applied".
+		appliedOutcome: terminalApplication?.terminalOutcome as
+			| string
+			| undefined,
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the resolved causal chain, carried to the reader.
+		causalChain: {
+			classificationToVerdictToAcceptance,
+			verdictToEvaluationToCharge,
+			chargeToRequest,
+			terminalChain,
+		},
 		missingEvidence,
 	};
 }
@@ -284,8 +484,11 @@ async function drive(options: {
 	payload: Record<string, unknown>;
 	history: ExportedRecord[];
 	requests: AgentModelRequest[];
+	downstreamApplication?: ExportedRecord;
+	downstreamOutcome?: string;
 }> {
 	const observations: Array<Record<string, unknown>> = [];
+	const downstream: Array<Record<string, unknown>> = [];
 	const requests: AgentModelRequest[] = [];
 	const push = (observation: Record<string, unknown>) => {
 		observations.push(observation);
@@ -313,6 +516,14 @@ async function drive(options: {
 					modelBehaviorTraceSink: {
 						onRunAbortRequested: (observation) =>
 							push(observation.payload as Record<string, unknown>),
+						// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02
+						// (C2): the INCUMBENT DOWNSTREAM TERMINATION CHANNEL.
+						// The committed outcome arrives here — separately from
+						// the abort request, which reports REQUESTED.
+						onRunTerminated: (observation) =>
+							downstream.push(
+								observation.payload as Record<string, unknown>,
+							),
 					},
 				}
 			: {}),
@@ -333,7 +544,32 @@ async function drive(options: {
 	const payload = (observations[0] ?? {}) as Record<string, unknown>;
 	const history = (payload.stagnationDecisionHistory ??
 		[]) as ExportedRecord[];
-	return { payload, history, requests };
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+	//
+	// THE APPLICATION RECORD COMES FROM THE DOWNSTREAM TERMINATION CHANNEL.
+	//
+	// The request-boundary history is a SNAPSHOT taken at the request
+	// boundary, so it cannot contain the application record — that record is
+	// produced LATER, at the boundary that commits the terminal
+	// disposition. The reader resolves it on the downstream channel.
+	const downstreamPayload = downstream[0];
+	return {
+		payload,
+		history,
+		requests,
+		...(downstreamPayload?.stagnationTerminalApplication !== undefined
+			? {
+					downstreamApplication: downstreamPayload
+						.stagnationTerminalApplication as ExportedRecord,
+				}
+			: {}),
+		...(downstreamPayload?.stagnationTerminalOutcome !== undefined
+			? {
+					downstreamOutcome: downstreamPayload
+						.stagnationTerminalOutcome as string,
+				}
+			: {}),
+	};
 }
 
 
@@ -342,7 +578,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 	// E2 — THE CAUSAL-INTERPRETATION WITNESS.
 	// ---------------------------------------------------------------------
 	it("E2: an independent reader of the exported evidence can answer the nine questions", async () => {
-		const { payload, history } = await drive({
+		const { payload, history, downstreamApplication } = await drive({
 			rounds: [
 				"inspection",
 				"inspection",
@@ -351,7 +587,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 			],
 			withSink: true,
 		});
-		const reader = reconstruct(payload, history);
+		const reader = reconstruct(payload, history, downstreamApplication);
 
 		// (1) WHAT WAS THE EFFECTIVE STAGNATION POLICY?
 		expect(reader.effectivePolicy).toEqual({
@@ -404,7 +640,21 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 		);
 
 		// (8) WAS THE STOP ACTUALLY APPLIED?
-		expect(reader.terminalOutcome).toBe("applied");
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// The abort-request boundary reports REQUESTED: the run's terminal
+		// disposition is not committed there, so an applied outcome must
+		// never be claimed there. The abort observation is NOT deferred and
+		// NOT re-emitted — it occurs exactly once, at its original
+		// boundary, with its original reason and authority.
+		//
+		// The applied outcome is carried SEPARATELY by the
+		// `terminal_application` record on the incumbent downstream
+		// termination channel, and it joins to the requested stop BY
+		// IDENTITY through the terminal evaluation sequence.
+		expect(reader.terminalOutcome).toBe("requested");
+		expect(reader.appliedOutcome).toBe("applied");
 
 		// (9) IS ANY REQUIRED HISTORICAL EVIDENCE MISSING?
 		expect(reader.missingEvidence).toEqual([]);
@@ -413,5 +663,111 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 reconstruction
 		const serialized = JSON.stringify(reader, null, 2);
 		expect(serialized.length).toBeGreaterThan(0);
 		expect(serialized).toContain('"terminalOutcome": "applied"');
+	});
+
+	// ---------------------------------------------------------------------
+	// E3 — THE CAUSAL-IDENTITY WITNESS.
+	// ---------------------------------------------------------------------
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// Every link below is resolved by an EXPLICIT identity reference
+	// carried by the export. The witness asserts that the references
+	// exist AND that they resolve to the record they name — so a
+	// chronological coincidence can never satisfy it.
+	it("E3: the causal chain resolves by explicit identity, not by chronology", async () => {
+		const { payload, history, downstreamApplication } = await drive({
+			rounds: [
+				"inspection",
+				"inspection",
+				"productive",
+				...Array.from({ length: 30 }, () => "inspection" as const),
+			],
+			withSink: true,
+		});
+		const reader = reconstruct(payload, history, downstreamApplication);
+		const bySeq = new Map(history.map((record) => [record.seq, record]));
+
+		// THE CONSUMED TOOL CLASSIFICATION -> ROUND VERDICT -> ACCEPTED
+		// PROGRESS LINK.
+		//
+		// The acceptance references the ROUND whose verdict it accepted,
+		// and that round exists in the exported history and carries the
+		// SAME verdict.
+		const acceptanceLinks = reader.causalChain.classificationToVerdictToAcceptance;
+		expect(acceptanceLinks.length).toBe(1);
+		const acceptanceLink = acceptanceLinks[0];
+		expect(acceptanceLink?.roundSeq).toBeDefined();
+		expect(acceptanceLink?.resolved).toBe(true);
+		expect(acceptanceLink?.roundProductivity).toBe(
+			acceptanceLink?.acceptedProductivity,
+		);
+		// The referenced round really is a round observation.
+		expect(bySeq.get(acceptanceLink?.roundSeq ?? -1)?.kind).toBe(
+			"round_observation",
+		);
+
+		// THE ROUND VERDICT -> RECOVERY EVALUATION -> ACCOUNTING CHARGE
+		// LINK.
+		//
+		// Each charge references the evaluation that admitted it, and that
+		// evaluation references the round whose verdict produced it.
+		const chargeLinks = reader.causalChain.verdictToEvaluationToCharge;
+		expect(chargeLinks.length).toBe(PRODUCTION_POLICY.maxRecoveryInstructions);
+		for (const link of chargeLinks) {
+			expect(link.evaluationSeq).toBeDefined();
+			expect(link.roundSeq).toBeDefined();
+			expect(link.evaluationReason).toBeDefined();
+			expect(link.roundProductivity).toBeDefined();
+			// The referenced evaluation really is a recovery evaluation.
+			expect(bySeq.get(link.evaluationSeq ?? -1)?.kind).toBe(
+				"recovery_evaluation",
+			);
+			// The referenced round really is a round observation.
+			expect(bySeq.get(link.roundSeq ?? -1)?.kind).toBe("round_observation");
+		}
+
+		// THE RECOVERY CHARGE -> ASSEMBLED REQUEST LINK.
+		//
+		// Each inclusion references its charge, both carry the SAME
+		// run-unique attempt reference, and the request identity is
+		// present because inclusion was OBSERVED.
+		const requestLinks = reader.causalChain.chargeToRequest;
+		expect(requestLinks.length).toBeGreaterThan(0);
+		for (const link of requestLinks) {
+			expect(link.chargeSeq).toBeDefined();
+			expect(link.sameAttempt).toBe(true);
+			expect(bySeq.get(link.chargeSeq ?? -1)?.kind).toBe("recovery_charge");
+			if (link.injectionOutcome === "injected") {
+				// THE ACTUAL REQUEST IDENTITY WAS RECORDED.
+				expect(typeof link.modelRequestId).toBe("string");
+			}
+		}
+
+		// THE TERMINAL EVALUATION -> REQUESTED STOP -> APPLIED OUTCOME
+		// LINK.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// The application record arrives on the INCUMBENT DOWNSTREAM
+		// TERMINATION CHANNEL, so it is resolved THERE — the request-boundary
+		// history is a snapshot taken before the application existed.
+		const terminalLinks = reader.causalChain.terminalChain;
+		expect(terminalLinks.length).toBeGreaterThan(0);
+		for (const link of terminalLinks) {
+			expect(link.terminalEvaluation).toBe("recovery_exhausted");
+			expect(link.resolved).toBe(true);
+			expect(link.applicationSeq).toBeDefined();
+			expect(link.terminalOutcome).toBe("applied");
+			// The referenced application really is a terminal application.
+			const referenced =
+				downstreamApplication?.seq === link.applicationSeq
+					? downstreamApplication
+					: bySeq.get(link.applicationSeq ?? -1);
+			expect(referenced?.kind).toBe("terminal_application");
+			// AND the application points AT this very evaluation — the
+			// link resolves BY EQUALITY, not by chronology.
+			expect(referenced?.terminalEvaluationSeq).toBe(link.evaluationSeq);
+		}
 	});
 });

@@ -142,6 +142,9 @@ export type {
 	ExecutionStagnationDecisionRecordKind,
 	ExecutionStagnationRecoveryEvaluationReason,
 	ExecutionStagnationRecoveryInjectionOutcome,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1): the
+	// closed vocabulary of the ACTUAL terminal evaluation.
+	ExecutionStagnationTerminalEvaluation,
 	ExecutionStagnationTerminalOutcome,
 } from "./execution-stagnation-decision-history";
 // ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the BOUNDED

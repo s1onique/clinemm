@@ -187,8 +187,83 @@ interface HistoryRecord {
 }
 
 /**
- * Drive the REAL runtime through the given sequence of rounds.
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * THE TOOL THAT RAISES THE PRODUCTION OBSERVATION-CAPACITY CONTROL
+ * CONDITION.
+ *
+ * The tool throws the incumbent TYPED control carrier, so the runtime's own
+ * control authority escalates to the blocked disposition and the run stops
+ * at the model-stream entry with the incumbent observation-capacity stop
+ * reason.
+ *
+ * This is a REAL non-stagnation controlled stop, not a simulated one.
  */
+const UNRELATED_STOP_TOOLS = [
+	{
+		name: "command_status",
+		description: "recurrence tool",
+		inputSchema: { type: "object", properties: {} },
+		execute: async () => {
+			throw Object.assign(new Error("observation capacity exhausted"), {
+				controlCondition: {
+					kind: "observation_capacity_exhausted",
+					disposition: "blocked",
+					progressRevision: 1,
+					reason: "observation capacity exhausted",
+				},
+			});
+		},
+	},
+] as const;
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * Drive the REAL runtime to a REAL UNRELATED controlled stop.
+ *
+ * The stop is raised by the PRODUCTION bounded-recovery latch authority
+ * (`applyStopControl` with the `bounded_recovery_latch` authority), so the
+ * exported abort observation carries the incumbent bounded-recovery stop
+ * reason rather than the stagnation one.
+ *
+ * This is NOT a negative control: the stop happens, the run terminates, and
+ * the abort observation is produced. It exercises a genuine non-stagnation
+ * terminal path.
+ */
+async function driveWithUnrelatedStop(): Promise<{
+	observations: Array<ModelBehaviorTraceObservation & { readonly kind: string }>;
+}> {
+	const { sink, observations } = makeCollectingSink();
+	const scripted = new ScriptedModel(
+		Array.from({ length: 3 }, (_, index) => inspectionStep(index)),
+	);
+	const innerStream = scripted.stream.bind(scripted);
+	const model: AgentModel = {
+		stream: async (request: AgentModelRequest) => innerStream(request),
+	};
+	const runtime = createAgentRuntime({
+		model,
+		tools: UNRELATED_STOP_TOOLS as never,
+		systemPrompt: "test prompt",
+		sessionId: "session-dec01-unrelated-stop",
+		conversationId: "conv-dec01-unrelated-stop",
+		modelBehaviorTraceSink: sink,
+		maxIterations: 10,
+		// The stagnation policy is PRESENT, so the stagnation accounting
+		// runs — the point of the witness is that an UNRELATED stop does
+		// not inherit the stagnation facts.
+		executionStagnationPolicy: {
+			...PRODUCTION_POLICY,
+			terminalAuthority: undefined,
+		},
+	});
+	await runtime
+		.execute("do the thing")
+		.catch(() => undefined);
+	return { observations };
+}
+
 async function drive(options: {
 	readonly rounds: readonly RoundKind[];
 	readonly sessionId?: string;
@@ -357,10 +432,17 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		const payload = terminalPayload(observations);
 		const history = historyOf(payload);
 
-		// THE RECOVERY ELIGIBILITY AND THE INJECTION ARE DISTINGUISHABLE.
+		// THE RECOVERY ELIGIBILITY, THE CHARGE AND THE REQUEST INCLUSION
+		// ARE THREE DISTINGUISHABLE FACTS.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		// A charge establishes that the accounting moved; it does NOT
+		// establish that any instruction reached a request.
 		const evaluations = history.filter((r) => r.kind === "recovery_evaluation");
+		const charges = history.filter((r) => r.kind === "recovery_charge");
 		const injections = history.filter((r) => r.kind === "recovery_injection");
 		expect(evaluations.length).toBeGreaterThan(0);
+		expect(charges.length).toBeGreaterThan(0);
 		expect(injections.length).toBeGreaterThan(0);
 		// The evaluation that ADMITTED the instruction is distinct from the
 		// charge that recorded it.
@@ -369,13 +451,52 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		);
 
 		// THE CHARGE TRANSITION IS PRESERVED.
-		const firstCharge = injections[0];
+		const firstCharge = charges[0];
 		expect(firstCharge?.transition).toBe("episode_charged");
 		expect(firstCharge?.episodeInstructionsBefore).toBe(0);
 		expect(firstCharge?.episodeInstructionsAfter).toBe(1);
 		expect(firstCharge?.runInstructionsBefore).toBe(0);
 		expect(firstCharge?.runInstructionsAfter).toBe(1);
 		expect(firstCharge?.attempt).toBe(1);
+
+		// THE RUN-UNIQUE ATTEMPT REFERENCE.
+		//
+		// The episode-local counter alone cannot identify an attempt: an
+		// episode reset discharges it. The attempt reference is unique
+		// within the run, and it is the identity that joins the charge to
+		// the request inclusion of the SAME attempt.
+		expect(typeof firstCharge?.recoveryAttemptRef).toBe("string");
+		expect(firstCharge?.recoveryAttemptRef?.length ?? 0).toBeGreaterThan(0);
+		// Every attempt reference is DISTINCT, even though the
+		// episode-scoped counter repeats across an episode reset.
+		const attemptRefs = charges.map((c) => c.recoveryAttemptRef);
+		expect(new Set(attemptRefs).size).toBe(attemptRefs.length);
+
+		// THE CHARGE JOINS TO THE REQUEST INCLUSION.
+		//
+		// The inclusion references the charge it belongs to, so the causal
+		// join is an explicit identity reference and not chronology.
+		const included = injections.filter((r) => r.injectionOutcome === "injected");
+		expect(included.length).toBeGreaterThan(0);
+		for (const inclusion of included) {
+			expect(inclusion.recoveryAttemptRef).toBeDefined();
+			expect(inclusion.chargeSeq).toBeDefined();
+			// The referenced charge EXISTS in the captured history.
+			expect(
+				charges.some((c) => c.seq === inclusion.chargeSeq),
+			).toBe(true);
+			// And it is the SAME attempt.
+			expect(
+				charges.some(
+					(c) =>
+						c.seq === inclusion.chargeSeq &&
+						c.recoveryAttemptRef === inclusion.recoveryAttemptRef,
+				),
+			).toBe(true);
+			// THE ACTUAL REQUEST IDENTITY IS RECORDED, because inclusion
+			// was OBSERVED at the request-assembly boundary.
+			expect(typeof inclusion.modelRequestId).toBe("string");
+		}
 
 		// THE RECOVERY INSTRUCTION WAS GENUINELY INJECTED INTO AN ASSEMBLED
 		// MODEL REQUEST.
@@ -411,7 +532,11 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		expect(acceptances[0]?.runInstructionsAfter).toBe(1);
 
 		// A PREVIOUSLY SPENT NONZERO RUN ALLOWANCE REMAINS SPENT.
-		const laterCharge = injections.at(-1);
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the ACCOUNTING CHARGE carries the transition; the request
+		// inclusion does not.
+		const laterCharge = charges.at(-1);
 		expect(laterCharge?.runInstructionsBefore).toBeGreaterThanOrEqual(1);
 		expect(laterCharge?.runInstructionsAfter).toBe(
 			(laterCharge?.runInstructionsBefore ?? 0) + 1,
@@ -456,7 +581,11 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		expect(exhausted.length).toBeGreaterThan(0);
 
 		// THE EXHAUSTED ACCOUNTING IS SUPPORTED BY CAPTURED TRANSITIONS.
-		const charges = history.filter((r) => r.kind === "recovery_injection");
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the ACCOUNTING CHARGE is the record that carries the transition,
+		// and it is distinct from the request inclusion.
+		const charges = history.filter((r) => r.kind === "recovery_charge");
 		expect(charges.length).toBe(PRODUCTION_POLICY.maxRecoveryInstructions);
 		expect(charges.at(-1)?.episodeInstructionsAfter).toBe(
 			PRODUCTION_POLICY.maxRecoveryInstructions,
@@ -474,13 +603,73 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 GREEN witnesse
 		);
 
 		// THE STOP APPLICATION IS SEPARATELY REPRESENTED.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2):
+		// the ABORT-REQUEST boundary reports REQUESTED. The run's terminal
+		// disposition is not committed at that boundary, so an applied
+		// outcome MUST NOT be claimed there. The committed outcome is
+		// observed separately, at the disposition-commit boundary.
 		expect(payload.stagnationTerminalEvaluation).toBe("recovery_exhausted");
-		expect(payload.stagnationTerminalOutcome).toBe("applied");
+		expect(payload.stagnationTerminalOutcome).toBe("requested");
 
 		// THE INCIDENT EXPORT CONTAINS A SUFFICIENT CAUSAL CHAIN.
 		expect(history.length).toBeGreaterThan(0);
 		expect(payload.stagnationDecisionHistoryTruncated).toBe(false);
 		expect(payload.stagnationDecisionHistoryDroppedCount).toBe(0);
+	});
+
+	// ---------------------------------------------------------------------
+	// WITNESS D — AN UNRELATED TERMINAL REASON.
+	// ---------------------------------------------------------------------
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// This witness exercises a REAL non-stagnation controlled stop through
+	// the production authority path, so the stagnation-specific facts are
+	// shown to be restricted to the applicable actual stop reason.
+	//
+	// It is NOT a negative control: the stop DOES happen, the run DOES
+	// terminate, and the exported abort observation IS produced. What it
+	// establishes is that a foreign stop reason does not inherit the
+	// stagnation mechanism's evaluation.
+	it("Witness D: an unrelated terminal reason carries no stagnation evaluation or stagnation facts", async () => {
+		const { observations } = await driveWithUnrelatedStop();
+		const payload = terminalPayload(observations);
+
+		// THE STOP REALLY HAPPENED, UNDER AN UNRELATED REASON.
+		//
+		// The stop is the PRODUCTION observation-capacity control
+		// authority's, raised from the typed control carrier — a genuine
+		// non-stagnation controlled stop.
+		expect(payload.stopReason).toBe("observation_capacity_exhausted");
+		expect(payload.stopAuthority).toBe("observation_capacity");
+		expect(payload.abortOrigin).toBe("runtime_controlled_stop");
+
+		// THE STAGNATION EVALUATION DOES NOT APPLY.
+		//
+		// The evaluation is reported as UNAVAILABLE rather than borrowed
+		// from the stagnation mechanism, and it is never a fabricated
+		// "recovery_exhausted".
+		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
+
+		// THE STAGNATION-SPECIFIC FACTS ARE ABSENT.
+		//
+		// The last accepted progress and the last recovery charge belong to
+		// the stagnation mechanism, so they are not attributed to a stop
+		// the stagnation mechanism did not conclude.
+		expect(payload.stagnationLastAcceptedProgressSeq).toBeUndefined();
+		expect(payload.stagnationLastRecoveryChargeSeq).toBeUndefined();
+
+		// THE REQUEST BOUNDARY REPORTS REQUESTED.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-02 (C2).
+		//
+		// The abort-request boundary reports REQUESTED, because the run's
+		// terminal disposition is not committed there. The committed
+		// outcome is observed SEPARATELY, at the boundary that commits it
+		// — never claimed at the request boundary.
+		expect(payload.stagnationTerminalOutcome).toBe("requested");
+		expect(payload.stagnationTerminalOutcome).not.toBe("applied");
 	});
 
 	// ---------------------------------------------------------------------
