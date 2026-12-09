@@ -150,7 +150,21 @@ product.
 7. **Proportional verification.** Match verification to the actual correctness
    and safety risks. Verify at the smallest seam that proves the change, and
    prefer focused production-seam tests, causal discriminators and conservation
-   checks over broad ceremonial completeness.
+   checks over broad ceremonial completeness. For changed load-bearing
+   production decisions, prefer independently discriminating behavioural
+   witnesses over aggregate coverage claims: establish the independent
+   influence of the relevant decision conditions using legitimate production
+   inputs, holding unrelated logical conditions fixed within each pair, and
+   assert production-observable outcomes derived from the contract. Reuse
+   incumbent tests before adding witnesses, and report ordinary behavioural
+   coverage, demonstrated condition independence, and infeasible or
+   unobservable conditions as distinct, honest classes. For stateful
+   behaviour, prefer conservation, transition and sequence invariants when they
+   give stronger correctness evidence. Targeted mutation challenges are
+   optional and need a genuinely isolated execution environment. Stop once the
+   load-bearing correctness property is established — no MC/DC percentage,
+   repository-wide mutation threshold, extra verification framework or
+   separate evidence round is required.
 8. **Immediate escalation of unchanged external prerequisites.** Do not
    repeatedly investigate an unchanged blocker, reissue rejected operations, or
    manufacture progress through ledger churn. Escalate promptly and preserve
