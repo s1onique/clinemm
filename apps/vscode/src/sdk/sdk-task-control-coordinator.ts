@@ -12,6 +12,7 @@ import {
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import { isAbortError, type SdkSessionLifecycle } from "./sdk-session-lifecycle"
+import { getRunIdForSession } from "./canonical-event-subscription"
 import type { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import { TaskOperationFence } from "./task-operation-fence"
@@ -82,8 +83,17 @@ export interface SdkTaskControlCoordinatorOptions {
 	 * was actually cancelled. Returning `undefined` attaches no footer (TWL is
 	 * positively not in use for that session). The call is wrapped so a telemetry
 	 * failure can never affect cancellation.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-03
+	 * (ESTS-01-CORRECTION-03, C1) — THE RUN IDENTITY IS FORWARDED.
+	 *
+	 * The `runId` argument is the RUNTIME'S OWN run identity for the cancelled
+	 * run — the same identity the settlement writer used (`observation.runId`).
+	 * The settlement record is keyed by `(sessionId, runId)`, so a caller that
+	 * omits the run identity reads a DIFFERENT key and can never observe the
+	 * settlement that belongs to the run it is publishing.
 	 */
-	resolveCancelledTerminalTelemetryReport?: (sessionId: string) => ClineTerminalTelemetryReport | undefined
+	resolveCancelledTerminalTelemetryReport?: (sessionId: string, runId?: string) => ClineTerminalTelemetryReport | undefined
 }
 
 export class SdkTaskControlCoordinator {
@@ -104,12 +114,25 @@ export class SdkTaskControlCoordinator {
 	 * It never throws — a telemetry failure must not be able to break (or change
 	 * the outcome of) a cancellation — and it defaults to the PRODUCTION resolver
 	 * bound to the session that was actually cancelled.
+	 *
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-03
+	 * (ESTS-01-CORRECTION-03, C1) — THE RUNTIME-OWNED RUN IDENTITY IS FORWARDED.
+	 *
+	 * The settlement record is keyed by `(sessionId, runId)`, and the WRITER
+	 * recorded it under the RUNTIME'S OWN run identity (`observation.runId`).
+	 * The publication therefore forwards that SAME identity: the run that is
+	 * being published is the run whose settlement is read.
+	 *
+	 * It is NOT substituted by a session-only lookup and it does NOT retrieve
+	 * "the latest" arbitrary settlement. The identity comes from the retained
+	 * runtime run id for THIS session, which the incumbent canonical event
+	 * subscription already retains from the runtime's own `run-started` event.
 	 */
-	private resolveCancelledTerminalTelemetryReport(sessionId: string): ClineTerminalTelemetryReport | undefined {
+	private resolveCancelledTerminalTelemetryReport(sessionId: string, runId?: string): ClineTerminalTelemetryReport | undefined {
 		try {
 			const provided = this.options.resolveCancelledTerminalTelemetryReport
-			if (provided) return provided(sessionId)
-			return resolveTerminalTelemetryReportForSession(sessionId, "aborted")
+			if (provided) return provided(sessionId, runId)
+			return resolveTerminalTelemetryReportForSession(sessionId, "aborted", runId)
 		} catch (error) {
 			Logger.warn(
 				`[SdkController] Terminal telemetry report unavailable at the cancel publication seam; the cancellation is unaffected: ${
@@ -295,7 +318,19 @@ export class SdkTaskControlCoordinator {
 		//     (`appendFreshResumeMessage` / `appendLegacyTaskWarningAndResumeMessage`)
 		//     never passes through here, so restoring a task cannot fabricate
 		//     terminal telemetry or rewrite the footer a prior run persisted.
-		const cancelledTelemetry = this.resolveCancelledTerminalTelemetryReport(sessionId)
+		//
+		// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-03
+		// (ESTS-01-CORRECTION-03, C1) — THE RUN IDENTITY IS FORWARDED.
+		//
+		// The publication carries the RUNTIME'S OWN run identity for THIS
+		// session — the same identity the settlement writer used — so the
+		// operator-facing projection reads the settlement that belongs to the
+		// run being published. The identity is retained by the incumbent
+		// canonical event subscription from the runtime's own `run-started`
+		// event; it is NEVER a session-only lookup and NEVER "the latest"
+		// arbitrary settlement.
+		const cancelledRunId = getRunIdForSession(sessionId)
+		const cancelledTelemetry = this.resolveCancelledTerminalTelemetryReport(sessionId, cancelledRunId)
 		if (cancelledTelemetry !== undefined) {
 			resumeMessage.terminalTelemetryReport = cancelledTelemetry
 		}

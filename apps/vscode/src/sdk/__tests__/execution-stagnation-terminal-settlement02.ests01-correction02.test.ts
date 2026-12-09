@@ -53,6 +53,16 @@ import {
 	disposeTaskWorkLedgerBinding,
 	resolveTerminalTelemetryReportForSession,
 } from "../task-work-ledger/session-host"
+import {
+	clearRunIdForSession,
+	getRunIdForSession,
+	subscribeCanonicalRuntimeEventsToShadow,
+} from "../canonical-event-subscription"
+import { SdkTaskControlCoordinator, type SdkTaskControlCoordinatorOptions } from "../sdk-task-control-coordinator"
+import { TaskOperationFence } from "../task-operation-fence"
+import type { AgentRuntimeEvent } from "@cline/shared"
+import type { ClineMessage, ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
+import type { TaskShadowHostWiring } from "../task-state-shadow-host-wiring"
 
 // ---------------------------------------------------------------------------
 // The production configuration producer
@@ -397,4 +407,174 @@ describe("ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 		expect(mocks.getProviderSettingsManager.mock.calls.length).toBe(modelCallsAtStop)
 		expect(mocks.stateManager.setGlobalState.mock.calls.length).toBe(toolCallsAtStop)
 	})
+
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-03
+	 * (ESTS-01-CORRECTION-03, C1) — THE ACTUAL CALLER.
+	 *
+	 * The case above drives the PRODUCTION WRITER and reads the PRODUCTION
+	 * CONSUMER directly. It does NOT prove that the OPERATOR-FACING
+	 * PUBLICATION PATH reaches the consumer with the run identity: the
+	 * publication happens in `SdkTaskControlCoordinator.cancelTask`, and the
+	 * settlement record is keyed by `(sessionId, runId)`.
+	 *
+	 * So this case drives the ACTUAL CALLER:
+	 *
+	 *   buildSessionConfig()                       <-- the PRODUCTION producer
+	 *     -> executionStagnationPolicy.terminalAuthority
+	 *        -> recordExecutionStagnationSettlement(sessionId, observation.runId)
+	 *                                            <-- the PRODUCTION writer
+	 *           -> SdkTaskControlCoordinator.cancelTask()
+	 *              -> resolveCancelledTerminalTelemetryReport(sessionId, runId)
+	 *                 -> resolveTerminalTelemetryReportForSession(sessionId,
+	 *                                      "aborted", runId)
+	 *                    -> withSettlement(...)      <-- the PRODUCTION consumer
+	 *
+	 * The RUN IDENTITY reaches the publication boundary from the RUNTIME'S OWN
+	 * `run-started` event, which the incumbent canonical event subscription
+	 * retains per session. This case drives that SAME production seam (a real
+	 * `run-started` event with `snapshot.runId`), so the identity is the
+	 * runtime's own, not a fabricated one.
+	 *
+	 * NECESSITY: if the coordinator stopped forwarding the run identity, the
+	 * publication would read the settlement under the `no-run` sentinel key
+	 * and publish NO settlement — while the registry still held a perfectly
+	 * correct record. THIS case FAILS in that situation; the direct
+	 * `resolveTerminalTelemetryReportForSession(sessionId, "aborted", RUN_ID)`
+	 * call in the case above does NOT.
+	 */
+	it("C1: the ACTUAL PUBLICATION PATH forwards the runtime's own run identity, so the operator sees the settlement of the run it published", async () => {
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const sessionId = "ESTS-C3-CALLER"
+		const RUN_ID = "run-caller-primary"
+
+		// THE PRODUCTION PRODUCER + the PRODUCTION WRITER.
+		const config = await buildSessionConfig({
+			cwd: join(root, "workspace"),
+			mode: "act",
+			sessionId,
+		})
+		const policy = config.executionStagnationPolicy
+		expect(typeof policy?.terminalAuthority).toBe("function")
+
+		await buildIncidentStateAttached(sessionId)
+
+		// The runtime's own run identity reaches the host through the
+		// incumbent canonical event subscription, which retains it from the
+		// runtime's own `run-started` event.
+		const unsubscribe = subscribeCanonicalRuntimeEventsToShadow(
+			{
+				subscribeRuntimeEvents: (listener: (sessionId: string, event: AgentRuntimeEvent) => void) => {
+					listener(sessionId, {
+						type: "run-started",
+						snapshot: { runId: RUN_ID },
+					} as unknown as AgentRuntimeEvent)
+					return () => {}
+				},
+			},
+			{ observeCanonicalRuntimeEvent: () => {} } as unknown as TaskShadowHostWiring,
+			sessionId,
+		)
+		try {
+			// The retained identity is the RUNTIME'S OWN.
+			expect(getRunIdForSession(sessionId)).toBe(RUN_ID)
+
+			// THE PRODUCTION WRITER records the settlement under that SAME
+			// runtime-owned run identity.
+			const stopped = policy?.terminalAuthority?.(exhaustedObservation(RUN_ID))
+			expect(stopped?.terminate).toBe(true)
+			expect(stopped?.reason).toBe("execution_stagnation_recovery_exhausted")
+
+			// THE ACTUAL CALLER. The coordinator's cancel path is the
+			// operator-facing aborted-outcome publication.
+			const published = await publishThroughTheActualCaller(sessionId)
+
+			// The publication carries the SETTLEMENT OF THE PUBLISHED RUN.
+			const settlement = published.terminalTelemetryReport?.executionStagnationSettlement
+			expect(settlement).toBeDefined()
+			expect(settlement?.disposition).toBe("blocked")
+			expect(settlement?.reason).toBe("execution_stagnation_recovery_exhausted")
+			expect(settlement?.blockedItemIds).toContain("qual-externally-blocked")
+			expect(settlement?.blockedPrerequisites).toContain("external-prerequisite-not-yet-granted")
+
+			// The publication is truthful about the outcome: it is an
+			// ABORTED run, never a successful completion.
+			expect(published.terminalTelemetryReport?.runtimeOutcome).toBe("aborted")
+			expect(published.terminalTelemetryReport?.successfulCompletion).not.toBe(true)
+
+			// THE FORWARDING IS EXACT: the run identity the publication used is
+			// the runtime's own, and it is the SAME identity the writer used.
+			expect(published.forwardedRunId).toBe(RUN_ID)
+		} finally {
+			unsubscribe()
+			clearRunIdForSession(sessionId)
+		}
+	})
 })
+
+/**
+ * THE ACTUAL CALLER: `SdkTaskControlCoordinator.cancelTask`.
+ *
+ * It drives the REAL coordinator, so the publication seam under test is the
+ * production one. The report is observed through the message the coordinator
+ * PUBLISHES — the `resume_task` ask it appends and emits.
+ *
+ * The coordinator's `resolveCancelledTerminalTelemetryReport` seam is
+ * deliberately NOT injected: the coordinator then takes its PRODUCTION DEFAULT
+ * path, which is the code under correction. Injecting the seam would REPLACE
+ * the code under correction with a test-supplied resolver and the witness would
+ * no longer be a production-consumer witness at all — the settlement would be
+ * read by the test, not by the production resolver.
+ */
+async function publishThroughTheActualCaller(sessionId: string): Promise<{
+	terminalTelemetryReport: ClineTerminalTelemetryReport | undefined
+	forwardedRunId: string | undefined
+}> {
+	const appended: ClineMessage[] = []
+
+	const coordinator = new SdkTaskControlCoordinator({
+		sessions: {
+			getActiveSession: () => ({
+				sessionId,
+				sdkHost: { abort: vi.fn().mockResolvedValue(undefined) },
+				unsubscribe: vi.fn(),
+				isRunning: true,
+			}),
+			endActiveSession: vi.fn(),
+			setRunning: vi.fn(),
+		} as unknown as SdkTaskControlCoordinatorOptions["sessions"],
+		interactions: { clearPending: vi.fn() } as unknown as SdkTaskControlCoordinatorOptions["interactions"],
+		messages: {
+			appendAndEmit: (messages: ClineMessage[]) => {
+				appended.push(...messages)
+			},
+			appendMessages: vi.fn(),
+			cancelPendingSave: vi.fn(),
+			finalizeMessagesForSave: vi.fn((messages: ClineMessage[]) => messages),
+		} as unknown as SdkTaskControlCoordinatorOptions["messages"],
+		taskHistory: {
+			getClineMessages: vi.fn().mockResolvedValue([]),
+			getSessionStatus: vi.fn().mockResolvedValue(undefined),
+			isLegacyTask: vi.fn().mockResolvedValue(false),
+			findHistoryItem: vi.fn(),
+		} as unknown as SdkTaskControlCoordinatorOptions["taskHistory"],
+		getTask: () => undefined,
+		setTask: vi.fn(),
+		onAskResponse: vi.fn().mockResolvedValue(undefined),
+		resetMessageTranslator: vi.fn(),
+		raiseCancelFence: vi.fn(),
+		setTurnPhase: vi.fn(),
+		postStateToWebview: vi.fn().mockResolvedValue(undefined),
+		taskOperationFence: new TaskOperationFence(),
+		clearTaskSettings: vi.fn().mockResolvedValue(undefined),
+		rebuilds: { runTaskTransition: vi.fn(async (operation: () => Promise<unknown>) => operation()) },
+	} as unknown as SdkTaskControlCoordinatorOptions)
+
+	await coordinator.cancelTask()
+
+	const resumeAsk = appended.find((message) => message.ask === "resume_task")
+	return {
+		terminalTelemetryReport: resumeAsk?.terminalTelemetryReport,
+		forwardedRunId: getRunIdForSession(sessionId),
+	}
+}
