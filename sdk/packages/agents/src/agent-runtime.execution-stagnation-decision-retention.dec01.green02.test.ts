@@ -34,6 +34,10 @@ import {
 	// decision-history capacity contract, exercised directly by the
 	// retention witness.
 	ExecutionStagnationDecisionHistory,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1): the
+	// incumbent capacity bound, asserted against by the REAL-runtime
+	// overflow witness.
+	EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
 } from "@cline/shared";
 import { describe, expect, it, vi } from "vitest";
 
@@ -203,6 +207,74 @@ async function drive(options: {
 					: undefined;
 			},
 		},
+	});
+	const result = await runtime.execute("do the thing");
+	return { observations, requests, toolOutcomes, status: result.status };
+}
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * Drive the REAL runtime WITHOUT the incumbent ACTIVATION.
+ *
+ * The stagnation policy is NOT configured, so there is no stagnation
+ * accounting and nothing to capture — while the sink is PRESENT and would
+ * happily receive observations. This qualifies the capture by the
+ * incumbent activation seam rather than by the presence of a test sink.
+ */
+async function driveWithoutPolicy(options: {
+	readonly rounds: number;
+	readonly withSink: boolean;
+	readonly sessionId?: string;
+}): Promise<{
+	observations: Array<ModelBehaviorTraceObservation & { readonly kind: string }>;
+	requests: Array<AgentModelRequest>;
+	toolOutcomes: string[];
+}> {
+	const observations: Array<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	> = [];
+	const requests: Array<AgentModelRequest> = [];
+	const toolOutcomes: string[] = [];
+	const push = (kind: string, observation: ModelBehaviorTraceObservation) => {
+		observations.push({ ...observation, kind });
+	};
+	const sink = {
+		onModelRequestStart: (o: ModelBehaviorTraceObservation) => push("start", o),
+		onModelRequestFinish: (o: ModelBehaviorTraceObservation) => push("finish", o),
+		onModelRequestError: (o: ModelBehaviorTraceObservation) => push("error", o),
+		onModelRequestAbort: (o: ModelBehaviorTraceObservation) => push("abort", o),
+		onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
+			push("abort_requested", o),
+		onRunTerminated: (o: ModelBehaviorTraceObservation) => push("terminated", o),
+	};
+	const steps = Array.from({ length: options.rounds }, (_unused, index) =>
+		inspectionStep(index),
+	);
+	const scripted = new ScriptedModel(steps);
+	const innerStream = scripted.stream.bind(scripted);
+	const model: AgentModel = {
+		stream: async (request: AgentModelRequest) => {
+			requests.push(request);
+			return innerStream(request);
+		},
+	};
+	const runtime = createAgentRuntime({
+		model,
+		tools: TOOLS.map((tool) => ({
+			...tool,
+			execute: async () => {
+				const outcome = await tool.execute();
+				toolOutcomes.push(JSON.stringify(outcome));
+				return outcome;
+			},
+		})) as never,
+		systemPrompt: "test prompt",
+		sessionId: options.sessionId ?? "session-dec01-no-policy",
+		conversationId: "conv-dec01-no-policy",
+		maxIterations: options.rounds + 5,
+		...(options.withSink ? { modelBehaviorTraceSink: sink } : {}),
+		// NO `executionStagnationPolicy`: the incumbent ACTIVATION is absent.
 	});
 	const result = await runtime.execute("do the thing");
 	return { observations, requests, toolOutcomes, status: result.status };
@@ -435,5 +507,262 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 retention & ne
 			JSON.stringify(o.payload).includes("stagnationTerminalOutcome"),
 		);
 		expect(terminalClaims.length).toBe(0);
+	});
+
+	// ---------------------------------------------------------------------
+	// WITNESS J — THE INCUMBENT ACTIVATION, NOT A MISSING TEST SINK.
+	// ---------------------------------------------------------------------
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// The capture's enable/disable behaviour must be qualified using the
+	// INCUMBENT ACTIVATION, not merely the absence of a test sink. The
+	// incumbent activation is the STAGNATION POLICY itself: with no policy
+	// (or a disabled one) there is no stagnation accounting, so there is
+	// nothing to capture.
+	//
+	// This is NOT a negative control: the run really executes, the model
+	// really receives requests, and the runtime really dispositions the
+	// run. What it establishes is that the capture is qualified by the
+	// incumbent activation seam.
+	it("Witness J: the capture is qualified by the INCUMBENT ACTIVATION, not by a missing sink", async () => {
+		// (a) THE ACTIVATION IS PRESENT: the policy is configured and
+		// enabled, so the capture produces the decision evidence.
+		const activated = await drive({
+			rounds: 25,
+			withSink: true,
+			sessionId: "session-dec01-activation-on",
+		});
+		const activatedAbort = activated.observations.find(
+			(o) => o.kind === "abort_requested",
+		);
+		const activatedPayload = (activatedAbort?.payload ??
+			{}) as Record<string, unknown>;
+		const activatedHistory = (activatedPayload.stagnationDecisionHistory ??
+			[]) as Array<Record<string, unknown>>;
+		expect(activatedHistory.length).toBeGreaterThan(0);
+		// The effective policy the evaluator consumed is disclosed.
+		expect(activatedPayload.stagnationUnproductiveRoundThreshold).toBe(
+			PRODUCTION_POLICY.unproductiveRoundThreshold,
+		);
+		expect(activatedPayload.stagnationMaxRecoveryInstructions).toBe(
+			PRODUCTION_POLICY.maxRecoveryInstructions,
+		);
+		expect(
+			activatedPayload.stagnationMaxTotalRecoveryInstructions,
+		).toBe(PRODUCTION_POLICY.maxTotalRecoveryInstructions);
+
+		// (b) THE ACTIVATION IS ABSENT: the policy is NOT configured, so
+		// there is no stagnation accounting and NOTHING is captured — even
+		// though the sink is PRESENT and would happily receive observations.
+		const withoutActivation = await driveWithoutPolicy({
+			rounds: 25,
+			withSink: true,
+			sessionId: "session-dec01-activation-off",
+		});
+		const withoutActivationAbort = withoutActivation.observations.find(
+			(o) => o.kind === "abort_requested",
+		);
+		// The run still executed and the sink still received observations.
+		expect(withoutActivation.observations.length).toBeGreaterThan(0);
+		const withoutActivationPayload = (withoutActivationAbort?.payload ??
+			{}) as Record<string, unknown>;
+		// The decision evidence is ABSENT because the activation is absent
+		// — not because a sink was missing.
+		expect(withoutActivationPayload.stagnationDecisionHistory).toBeUndefined();
+		expect(
+			withoutActivationPayload.stagnationUnproductiveRoundThreshold,
+		).toBeUndefined();
+	});
+
+	// ---------------------------------------------------------------------
+	// WITNESS K — MULTIPLE RUNS ON THE SAME RUNTIME.
+	// ---------------------------------------------------------------------
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// The decision history is RUN-SCOPED. A second run on the SAME runtime
+	// starts with an EMPTY history, so no decision evidence from the first
+	// execution can be attributed to the second — and the sequence
+	// numbering restarts with it.
+	it("Witness K: a second run on the SAME runtime starts with an EMPTY history", async () => {
+		const observations: Array<
+			ModelBehaviorTraceObservation & { readonly kind: string }
+		> = [];
+		const push = (kind: string, observation: ModelBehaviorTraceObservation) => {
+			observations.push({ ...observation, kind });
+		};
+		// The model supplies FRESH steps for EVERY run, so the second run
+		// on the same runtime really executes rather than failing on an
+		// exhausted script.
+		const model: AgentModel = {
+			stream: async (request: AgentModelRequest) => {
+				const step = inspectionStep(0);
+				return (async function* () {
+					for (const event of step(request)) {
+						yield event;
+					}
+				})();
+			},
+		};
+		const runtime = createAgentRuntime({
+			model,
+			tools: TOOLS as never,
+			systemPrompt: "test prompt",
+			sessionId: "session-dec01-multi-run",
+			conversationId: "conv-dec01-multi-run",
+			modelBehaviorTraceSink: {
+				onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
+					push("abort_requested", o),
+			},
+			maxIterations: 30,
+			executionStagnationPolicy: {
+				...PRODUCTION_POLICY,
+				terminalAuthority: (observation) => {
+					const decision = decideExecutionStagnationTermination(
+						observation,
+						PRODUCTION_POLICY,
+					);
+					return decision.kind === "terminate"
+						? { terminate: true, reason: decision.reason }
+						: undefined;
+				},
+			},
+		});
+
+		// THE FIRST RUN.
+		await runtime.execute("first run");
+		const firstAbort = observations.find((o) => o.kind === "abort_requested");
+		const firstPayload = (firstAbort?.payload ?? {}) as Record<string, unknown>;
+		const firstHistory = (firstPayload.stagnationDecisionHistory ??
+			[]) as Array<Record<string, unknown>>;
+		expect(firstHistory.length).toBeGreaterThan(0);
+		const firstSeqs = firstHistory.map((record) => record.seq as number);
+		expect(Math.min(...firstSeqs)).toBe(1);
+
+		// THE SECOND RUN, ON THE SAME RUNTIME.
+		observations.length = 0;
+		await runtime.execute("second run");
+		const secondAbort = observations.find((o) => o.kind === "abort_requested");
+		const secondPayload = (secondAbort?.payload ?? {}) as Record<string, unknown>;
+		const secondHistory = (secondPayload.stagnationDecisionHistory ??
+			[]) as Array<Record<string, unknown>>;
+		expect(secondHistory.length).toBeGreaterThan(0);
+		const secondSeqs = secondHistory.map((record) => record.seq as number);
+		// THE SEQUENCE NUMBERING RESTARTED: the second run's history is
+		// its OWN, and it did not continue the first run's numbering.
+		expect(Math.min(...secondSeqs)).toBe(1);
+	});
+
+	// ---------------------------------------------------------------------
+	// WITNESS L — ACTUAL RUNTIME HISTORY OVERFLOW.
+	// ---------------------------------------------------------------------
+	//
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	//
+	// The bounded retention must be exercised against the REAL runtime,
+	// not only against the capacity contract in isolation: a LONG
+	// PRODUCTIVE trajectory followed by GENUINE STAGNATION, so the
+	// history really overflows and the loss disclosure is really
+	// produced.
+	//
+	// The overflow is exercised with the REAL runtime's own capacity, so
+	// the retained count is bounded by the incumbent bound and the
+	// disclosure names the evicted range.
+	it("Witness L: the REAL runtime overflows its history and DISCLOSES the loss", async () => {
+		const observations: Array<
+			ModelBehaviorTraceObservation & { readonly kind: string }
+		> = [];
+		const push = (kind: string, observation: ModelBehaviorTraceObservation) => {
+			observations.push({ ...observation, kind });
+		};
+		// A LONG PRODUCTIVE TRAJECTORY, then GENUINE STAGNATION.
+		//
+		// Every productive round is accepted and resets the streak, so the
+		// trajectory really produces hundreds of decision records before
+		// the stagnation begins.
+		const steps: Array<
+			(request: AgentModelRequest) => Iterable<AgentModelEvent>
+		> = [];
+		for (let index = 0; index < 400; index += 1) {
+			steps.push(() => [
+				{
+					type: "tool-call-delta",
+					toolCallId: `call_${index}`,
+					toolName: "write_to_file",
+					inputText: JSON.stringify({
+						path: "src/example.ts",
+						new_text: "export const value = 1;\n",
+					}),
+				} as unknown as AgentModelEvent,
+				{ type: "finish", reason: "tool_use" } as unknown as AgentModelEvent,
+			]);
+		}
+		// Then GENUINE STAGNATION: unproductive rounds until the recovery
+		// allowance is spent and the terminal authority concludes.
+		for (let index = 0; index < 40; index += 1) {
+			steps.push(inspectionStep(index));
+		}
+		const scripted = new ScriptedModel(steps);
+		const innerStream = scripted.stream.bind(scripted);
+		const model: AgentModel = {
+			stream: async (request: AgentModelRequest) => innerStream(request),
+		};
+		const runtime = createAgentRuntime({
+			model,
+			tools: TOOLS as never,
+			systemPrompt: "test prompt",
+			sessionId: "session-dec01-overflow",
+			conversationId: "conv-dec01-overflow",
+			modelBehaviorTraceSink: {
+				onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
+					push("abort_requested", o),
+			},
+			maxIterations: 460,
+			executionStagnationPolicy: {
+				...PRODUCTION_POLICY,
+				terminalAuthority: (observation) => {
+					const decision = decideExecutionStagnationTermination(
+						observation,
+						PRODUCTION_POLICY,
+					);
+					return decision.kind === "terminate"
+						? { terminate: true, reason: decision.reason }
+						: undefined;
+				},
+			},
+		});
+		await runtime.execute("do the thing");
+
+		const abort = observations.find((o) => o.kind === "abort_requested");
+		expect(abort).toBeDefined();
+		const payload = (abort?.payload ?? {}) as Record<string, unknown>;
+		const history = (payload.stagnationDecisionHistory ??
+			[]) as Array<Record<string, unknown>>;
+
+		// THE HISTORY REALLY OVERFLOWED.
+		expect(history.length).toBeGreaterThan(0);
+		expect(payload.stagnationDecisionHistoryTruncated).toBe(true);
+		// The loss is COUNTED and DISCLOSED.
+		expect(
+			(payload.stagnationDecisionHistoryDroppedCount as number) ?? 0,
+		).toBeGreaterThan(0);
+		// The evicted RANGE is named, so the missing part is identifiable
+		// as missing rather than inferred to have never existed.
+		expect(payload.stagnationDecisionHistoryDroppedFromSeq).toBeDefined();
+		expect(payload.stagnationDecisionHistoryDroppedToSeq).toBeDefined();
+		// The retained count is bounded by the incumbent bound.
+		expect(history.length).toBeLessThanOrEqual(
+			EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
+		);
+		// THE APPEND-FAILURE DISCLOSURE IS PRESENT AND ZERO.
+		expect(payload.stagnationDecisionHistoryAppendFailureCount).toBe(0);
+		// THE MEASURED VOLUME IS REPORTED, AND IT IS AN ESTIMATE.
+		expect(typeof payload.stagnationDecisionHistoryRetainedBytes).toBe(
+			"number",
+		);
+		expect(payload.stagnationDecisionHistoryRetainedBytesIsEstimate).toBe(
+			true,
+		);
 	});
 });

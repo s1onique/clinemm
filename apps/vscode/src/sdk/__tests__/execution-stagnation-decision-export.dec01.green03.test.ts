@@ -206,7 +206,12 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 export witness
 			epoch: EPOCH,
 		} as never)
 		const bundle = buildAutomaticIncidentExportBundle({
-			incident,
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+			// `captureAutomaticIncident` returns `AutomaticIncident | undefined`
+			// (it is undefined when capture is disabled). The assertion above
+			// establishes that it is defined, so the narrowing is asserted
+			// here rather than assumed.
+			incident: incident as never,
 			buildIdentity: BUILD_IDENTITY,
 			evidenceInventory: inventory,
 		})
@@ -254,12 +259,22 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE — DEC-01 export witness
 		// A reviewer can find the accepted progress and the recovery charges
 		// inside the exported history, and each carries its own identity.
 		const exportedAcceptances = exportedHistory?.filter((record) => record.kind === "progress_acceptance")
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the ACCOUNTING CHARGE carries the transition; the REQUEST
+		// INCLUSION carries the attempt identity and the request identity.
+		const exportedCharges = exportedHistory?.filter((record) => record.kind === "recovery_charge")
 		const exportedInjections = exportedHistory?.filter((record) => record.kind === "recovery_injection")
+		expect(exportedCharges?.length ?? 0).toBeGreaterThan(0)
+		for (const record of exportedCharges ?? []) {
+			expect(typeof record.seq).toBe("number")
+			expect(typeof record.iteration).toBe("number")
+			expect(record.transition).toBe("episode_charged")
+		}
 		expect(exportedInjections?.length ?? 0).toBeGreaterThan(0)
 		for (const record of exportedInjections ?? []) {
 			expect(typeof record.seq).toBe("number")
 			expect(typeof record.iteration).toBe("number")
-			expect(record.transition).toBe("episode_charged")
+			expect(typeof record.recoveryAttemptRef).toBe("string")
 		}
 		// The accepted progress (when the trajectory had one) is joinable
 		// by its own identity.

@@ -114,6 +114,10 @@ import type {
 	ExecutionStagnationAccountingTransition,
 	ExecutionStagnationDecisionRecord,
 	ExecutionStagnationRecoveryEvaluationReason,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1): the
+	// closed vocabulary of the ACTUAL terminal evaluation.
+	ExecutionStagnationTerminalEvaluation,
+	ExecutionStagnationTerminalOutcome,
 	LiveAgentRuntimeEvent,
 	LiveAgentRuntimeStateSnapshot,
 	ModelBehaviorTraceEditApprovalOutcome,
@@ -1874,6 +1878,68 @@ export class AgentRuntime {
 	 */
 	private readonly executionStagnationDecisionHistory =
 		new ExecutionStagnationDecisionHistory();
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE PENDING RECOVERY INCLUSION.
+	 *
+	 * It is set at the ACCOUNTING CHARGE boundary and consumed at the
+	 * REQUEST-ASSEMBLY boundary, where the assembled request is inspected
+	 * for the runtime-owned corrective instruction.
+	 *
+	 * While it is set, the instruction's presence in a request is NOT yet
+	 * established — it is UNKNOWN. Only the assembly boundary can turn it
+	 * into an observed fact, and it does so by recording a separate
+	 * `recovery_injection` record.
+	 */
+	private pendingExecutionStagnationInjection:
+		| {
+				readonly recoveryAttemptRef: string;
+				readonly chargeSeq: number | undefined;
+				readonly attempt: number;
+				readonly iteration: number;
+		  }
+		| undefined;
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE RUN-UNIQUE ATTEMPT ORDINAL.
+	 *
+	 * It advances once per recovery charge and is RESET with the run-scoped
+	 * accounting, so the attempt references it produces are unique within
+	 * one run and can never collide across runs.
+	 */
+	private executionStagnationRecoveryAttemptOrdinal = 0;
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE PENDING TERMINAL APPLICATION.
+	 *
+	 * It is set at the abort-REQUEST boundary, where the stop is
+	 * requested but NOT yet applied, and consumed at the boundary where
+	 * the run's terminal disposition is ACTUALLY committed.
+	 *
+	 * While it is set, the applied outcome is UNKNOWN — it must never be
+	 * reported as "applied" from the request boundary.
+	 */
+	private pendingExecutionStagnationTerminalApplication:
+		| {
+				readonly iteration: number;
+				readonly terminalEvaluation:
+					| ExecutionStagnationTerminalEvaluation
+					| undefined;
+				readonly terminalEvaluationSeq: number | undefined;
+				readonly stopReason: AgentRuntimeStopReason | undefined;
+				/**
+				 * The authority that REQUESTED the stop.
+				 *
+				 * It is carried so the deferred observation reports the
+				 * authority that actually decided the stop, never a
+				 * borrowed one.
+				 */
+				readonly stopAuthority: AgentRuntimeStopAuthority | undefined;
+		  }
+		| undefined;
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).
 	 *
@@ -3969,7 +4035,18 @@ export class AgentRuntime {
 			observation.productivity === "edited" ||
 			observation.productivity === "executed" ||
 			observation.productivity === "awaiting";
-		this.recordExecutionStagnationDecision({
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE ROUND IDENTITY.
+		//
+		// The round observation is the record that names the round the
+		// runtime CONSUMED a verdict for. Its sequence number is the
+		// identity that every later record joins to — the acceptance, the
+		// recovery evaluation and the recovery charge all reference it.
+		//
+		// It is assigned at the boundary that classifies the round, so the
+		// reference is a CAUSAL one and never a chronological guess.
+		const roundRecord = this.recordExecutionStagnationDecision({
 			kind: "round_observation",
 			iteration: this.state.iteration,
 			productivity: observation.productivity,
@@ -3991,9 +4068,16 @@ export class AgentRuntime {
 			// This is the record that answers "which progress observation
 			// did the stagnation mechanism accept, and therefore which
 			// episode did it discharge".
+			//
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+			// the acceptance references the ROUND whose verdict was
+			// accepted, so the join from the consumed tool classification
+			// to the round verdict to the accepted progress is an explicit
+			// identity reference and not chronology.
 			this.recordExecutionStagnationDecision({
 				kind: "progress_acceptance",
 				iteration: this.state.iteration,
+				...(roundRecord !== undefined ? { roundSeq: roundRecord.seq } : {}),
 				productivity: observation.productivity,
 				progressAccepted: true,
 				transition,
@@ -4029,9 +4113,18 @@ export class AgentRuntime {
 				: decision.kind === "inject"
 					? "available"
 					: "below_threshold";
-		this.recordExecutionStagnationDecision({
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE RECOVERY EVALUATION RECORD.
+		//
+		// It references the ROUND whose verdict produced the evaluation, so
+		// the join from the consumed tool classification to the round
+		// verdict to the recovery evaluation is an explicit identity
+		// reference and not chronology.
+		const evaluationRecord = this.recordExecutionStagnationDecision({
 			kind: "recovery_evaluation",
 			iteration: this.state.iteration,
+			...(roundRecord !== undefined ? { roundSeq: roundRecord.seq } : {}),
 			evaluationReason,
 			unproductiveRoundsAfter: after.unproductiveRounds,
 			episodeInstructionsAfter: after.instructionsInjected,
@@ -4073,10 +4166,40 @@ export class AgentRuntime {
 			decision,
 		);
 		const chargeAfter = this.executionStagnation;
-		this.recordExecutionStagnationDecision({
-			kind: "recovery_injection",
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE RUN-UNIQUE ATTEMPT REFERENCE.
+		//
+		// The EPISODE-scoped counter (`chargeAfter.instructionsInjected`)
+		// is NOT a run-unique identity: an episode reset discharges it, so
+		// the same number can name two different attempts within one run.
+		// This reference is minted ONCE per charge and is the identity that
+		// joins the charge, the later request inclusion and any subsequent
+		// accounting to ONE attempt.
+		//
+		// It is derived from the run identity plus a monotonic attempt
+		// ordinal, so it is unique within the run and carries no content.
+		const recoveryAttemptRef = this.nextExecutionStagnationRecoveryAttemptRef();
+		// THE ACCOUNTING CHARGE.
+		//
+		// This record establishes ONE fact: the accounting moved. It does
+		// NOT establish that any instruction reached a provider request. The
+		// request inclusion is a SEPARATE record, produced at the
+		// request-assembly boundary, and joins back to this charge through
+		// `recoveryAttemptRef` and `chargeSeq`.
+		const chargeRecord = this.recordExecutionStagnationDecision({
+			kind: "recovery_charge",
 			iteration: this.state.iteration,
 			attempt: chargeAfter.instructionsInjected,
+			recoveryAttemptRef,
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+			// the charge references the EVALUATION that admitted it and the
+			// ROUND whose verdict produced that evaluation, so the join
+			// from the round verdict to the evaluation to the accounting
+			// charge is an explicit identity reference and not chronology.
+			...(evaluationRecord !== undefined
+				? { roundSeq: evaluationRecord.seq }
+				: {}),
 			transition: "episode_charged",
 			unproductiveRoundsBefore: chargeBefore.unproductiveRounds,
 			unproductiveRoundsAfter: chargeAfter.unproductiveRounds,
@@ -4088,6 +4211,16 @@ export class AgentRuntime {
 			effectiveMaxRecoveryInstructions: effectiveEpisodeLimit,
 			effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
 		});
+		// The PENDING INCLUSION is remembered so the request-assembly
+		// boundary can observe whether the instruction actually reached an
+		// assembled request. Until that observation happens, inclusion is
+		// NOT established — it is simply unknown.
+		this.pendingExecutionStagnationInjection = {
+			recoveryAttemptRef,
+			chargeSeq: chargeRecord?.seq,
+			attempt: chargeAfter.instructionsInjected,
+			iteration: this.state.iteration,
+		};
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 (AMENDMENT-01).
 		//
 		// The corrective instruction authorizes exactly ONE further parent
@@ -5642,6 +5775,14 @@ export class AgentRuntime {
 		// decision evidence from one execution can ever be attributed to
 		// another — and the sequence numbering restarts with it.
 		this.executionStagnationDecisionHistory.clear();
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the pending recovery INCLUSION and the attempt ordinal are
+		// RUN-SCOPED, exactly like the accounting they explain. A fresh run
+		// starts with NO pending inclusion and a fresh ordinal, so an
+		// attempt reference from one run can never be mistaken for an
+		// attempt of another.
+		this.pendingExecutionStagnationInjection = undefined;
+		this.executionStagnationRecoveryAttemptOrdinal = 0;
 		this.resetExecutionRoundFacts();
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 		// bounded-objective accounting is RUN-SCOPED, exactly like the R1
@@ -6176,6 +6317,20 @@ export class AgentRuntime {
 				normalized.message === this.state.lastError &&
 				this.state.lastErrorReported;
 			this.state.status = status;
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+			//
+			// THE APPLIED OUTCOME, AT ITS AUTHORITATIVE BOUNDARY.
+			//
+			// This is where the run's terminal disposition is ACTUALLY
+			// committed, so this is the only layer at which the applied
+			// outcome of a requested stop is observable. The observation is
+			// fire-and-forget and failure-isolated: it never influences the
+			// disposition, the result or the run.
+			//
+			// It joins to the requested stop through the recorded terminal
+			// evaluation identity, so the exported evidence carries the
+			// chain REQUESTED -> APPLIED rather than an assumed outcome.
+			this.observeExecutionStagnationTerminalApplication(status);
 			this.state.lastError = normalized.message;
 			this.state.lastErrorClass = errorClass;
 			this.state.lastErrorReported = errorAlreadyReported;
@@ -7857,6 +8012,22 @@ export class AgentRuntime {
 
 		this.observeProviderReady(request);
 
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE REQUEST-INCLUSION OBSERVATION.
+		//
+		// It is taken HERE — after compaction, after every `beforeModel`
+		// transform and after the budget enforcement — so it observes the
+		// request the provider actually receives, not an earlier draft.
+		//
+		// The observation is failure-isolated and never alters the request,
+		// the recovery accounting, the scheduling or the instruction text.
+		try {
+			this.observeExecutionStagnationInjection(request, modelRequestId);
+		} catch {
+			// A capture failure must never interrupt execution.
+		}
+
 		this.config.logger?.debug("Agent model request diagnostics", {
 			iteration: this.state.iteration,
 			providerId:
@@ -8618,6 +8789,21 @@ export class AgentRuntime {
 			// controlled-stop ORIGIN. It is a RUNTIME-initiated termination
 			// and is DISTINCT from an explicit user cancel, even though both
 			// produce the same terminal `status`.
+			//
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+			// (C1): the PENDING TERMINAL APPLICATION is established
+			// BEFORE the abort observation is taken, so the observation is
+			// deferred to the boundary that actually commits the run's
+			// terminal disposition and carries the applied outcome.
+			this.pendingExecutionStagnationTerminalApplication = {
+				iteration: this.state.iteration,
+				terminalEvaluation: this.executionStagnationTerminalEvaluation(
+					"bounded_recovery_exhausted",
+				),
+				terminalEvaluationSeq: undefined,
+				stopReason: "bounded_recovery_exhausted",
+				stopAuthority: "bounded_recovery_latch",
+			};
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
 				"bounded_recovery_exhausted",
@@ -8638,6 +8824,20 @@ export class AgentRuntime {
 		// observation capacity is exhausted and no progress was observed.
 		if (this.observationCapacityBlockPending) {
 			this.observationCapacityBlockPending = false;
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+			// (C1): the PENDING TERMINAL APPLICATION is established
+			// BEFORE the abort observation is taken, so the observation is
+			// deferred to the boundary that actually commits the run's
+			// terminal disposition and carries the applied outcome.
+			this.pendingExecutionStagnationTerminalApplication = {
+				iteration: this.state.iteration,
+				terminalEvaluation: this.executionStagnationTerminalEvaluation(
+					"observation_capacity_exhausted",
+				),
+				terminalEvaluationSeq: undefined,
+				stopReason: "observation_capacity_exhausted",
+				stopAuthority: "observation_capacity",
+			};
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
 				"observation_capacity_exhausted",
@@ -9336,7 +9536,35 @@ export class AgentRuntime {
 		reason: unknown,
 		stopAuthority?: AgentRuntimeStopAuthority,
 		stopReason?: AgentRuntimeStopReason,
+		appliedOutcome?: ExecutionStagnationTerminalOutcome,
 	): void {
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE ABORT OBSERVATION IS EMITTED EXACTLY ONCE.
+		//
+		// When a terminal application is PENDING, the applied outcome is
+		// not yet knowable at the abort-request boundary. The observation
+		// is therefore DEFERRED to the boundary that actually commits the
+		// run's terminal disposition, so the single exported abort record
+		// carries the outcome that was actually applied.
+		//
+		// The deferral applies ONLY to the stop paths whose terminal
+		// disposition is committed by the run loop — the terminal authority
+		// and the bounded-recovery latch. A stop raised from a hook is
+		// observed immediately, because that path does not carry the
+		// stagnation terminal evidence at all.
+		//
+		// A second abort record is never emitted: the incumbent
+		// "exactly one abort observation per run" invariant is preserved.
+		if (
+			appliedOutcome === undefined &&
+			this.pendingExecutionStagnationTerminalApplication !== undefined &&
+			(stopAuthority === "terminal_authority" ||
+				stopAuthority === "bounded_recovery_latch" ||
+				stopAuthority === "observation_capacity")
+		) {
+			return;
+		}
 		const sink = this.config.modelBehaviorTraceSink;
 		if (!sink?.onRunAbortRequested) {
 			return;
@@ -9390,14 +9618,152 @@ export class AgentRuntime {
 					// The evaluation and the request are recorded as
 					// DISTINCT records, so a reader can tell a concluded
 					// evaluation from an applied outcome.
-					...(stopAuthority === "terminal_authority"
-						? this.buildExecutionStagnationTerminalEvidence(stopReason)
+					// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+					// (C1).
+					//
+					// THE TERMINAL DECISION EVIDENCE IS BUILT FOR EVERY
+					// RUNTIME-CONTROLLED STOP.
+					//
+					// The applied outcome is a fact about the RUN, not only
+					// about the stagnation mechanism, so it is reported
+					// for every runtime-controlled stop. The stagnation
+					// EVALUATION and the stagnation-SPECIFIC facts are
+					// resolved by the applicable stop reason: for an
+					// unrelated stop the evaluation is reported as
+					// UNAVAILABLE and no stagnation fact is attributed to
+					// a decision the stagnation mechanism did not make.
+					...(stopAuthority !== undefined &&
+						stopAuthority !== "unclassified" &&
+						stopAuthority !== "runtime_hook"
+						? this.buildExecutionStagnationTerminalEvidence(
+								stopReason,
+								appliedOutcome,
+							)
 						: {}),
 				},
 			});
 		} catch {
 			// Failure isolation.
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE APPLIED OUTCOME OBSERVATION.
+	 *
+	 * It is called at the boundary where the run's terminal disposition is
+	 * ACTUALLY committed, so it is the only layer at which the applied
+	 * outcome of a requested stop is observable.
+	 *
+	 * It records ONE `terminal_application` record that joins to the
+	 * requested stop through the terminal evaluation identity, so a reader
+	 * can tell a requested stop from a committed one.
+	 *
+	 * When NO stop was requested, nothing is recorded: there is no
+	 * application to report, and the absence is not reported as a false
+	 * outcome.
+	 */
+	private observeExecutionStagnationTerminalApplication(
+		status: AgentRunResult["status"],
+	): void {
+		const pending = this.pendingExecutionStagnationTerminalApplication;
+		if (!pending) {
+			return;
+		}
+		this.pendingExecutionStagnationTerminalApplication = undefined;
+		const applied = status === "aborted" ? "applied" : "not_applied";
+		// The stop was requested and the run's terminal disposition has now
+		// been committed. The outcome is therefore APPLIED, and it is
+		// recorded at the boundary that actually applied it.
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
+		// the applied outcome joins to the terminal EVALUATION through the
+		// evaluation's sequence identity. The evaluation record is written
+		// FIRST — at the authority boundary that concluded it — so the
+		// reference is always to an EXISTING predecessor, never to a
+		// record that does not exist yet.
+		const evaluationRecord = this.recordExecutionStagnationDecision({
+			kind: "terminal_evaluation",
+			iteration: pending.iteration,
+			terminalEvaluation: pending.terminalEvaluation ?? "unavailable",
+			...(pending.stopReason !== undefined
+				? { stopReason: pending.stopReason }
+				: {}),
+		});
+		this.recordExecutionStagnationDecision({
+			kind: "terminal_application",
+			iteration: pending.iteration,
+			...(evaluationRecord !== undefined
+				? { terminalEvaluationSeq: evaluationRecord.seq }
+				: {}),
+			...(pending.terminalEvaluation !== undefined
+				? { terminalEvaluation: pending.terminalEvaluation }
+				: {}),
+			...(pending.stopReason !== undefined
+				? { stopReason: pending.stopReason }
+				: {}),
+			terminalOutcome: applied,
+		});
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE APPLIED OUTCOME, CARRIED TO THE EXPORT.
+		//
+		// The abort-request observation was taken BEFORE the disposition
+		// was committed, so the applied outcome could not be known there.
+		// The exported incident therefore re-observes the abort through
+		// the INCUMBENT channel at the boundary that actually applied the
+		// stop, so the exported evidence carries the REQUESTED -> APPLIED
+		// chain instead of a requested stop that never resolves.
+		//
+		// It reuses the incumbent observation channel and the incumbent
+		// payload shape: no new telemetry subsystem, no new authority, and
+		// no change to the stop itself.
+		this.observeRunAbortRequested(
+			"runtime_controlled_stop",
+			pending.stopReason ?? "execution_stagnation_recovery_exhausted",
+			pending.stopAuthority ?? "terminal_authority",
+			pending.stopReason,
+			applied,
+		);
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE ACTUAL TERMINAL EVALUATION.
+	 *
+	 * It is resolved from the APPLICABLE stop reason, at the boundary that
+	 * holds the authority's own conclusion — never assumed from the fact
+	 * that a stop was requested.
+	 *
+	 * When the applicable stop reason is not the stagnation stop reason,
+	 * the stagnation evaluation does not apply and is reported as
+	 * UNAVAILABLE, which is a truthful absence rather than a borrowed
+	 * fact.
+	 */
+	private executionStagnationTerminalEvaluation(
+		stopReason: AgentRuntimeStopReason | undefined,
+	): ExecutionStagnationTerminalEvaluation {
+		if (stopReason !== "execution_stagnation_recovery_exhausted") {
+			// The stop was NOT concluded by the stagnation authority, so
+			// there is no stagnation evaluation to report.
+			return "unavailable";
+		}
+		// The stagnation authority concluded the stop because the recovery
+		// allowance was exhausted. The captured evaluation records carry
+		// the reason the authority reached, so the conclusion is read from
+		// the runtime's OWN captured evaluation rather than assumed.
+		const exhausted = this.executionStagnationDecisionHistory
+			.records()
+			.some(
+				(record) =>
+					record.kind === "recovery_evaluation" &&
+					(record.evaluationReason === "episode_allowance_exhausted" ||
+						record.evaluationReason === "run_ceiling_exhausted" ||
+						record.evaluationReason === "both_exhausted"),
+			);
+		return exhausted ? "recovery_exhausted" : "unavailable";
 	}
 
 	/**
@@ -9414,28 +9780,91 @@ export class AgentRuntime {
 	 */
 	private buildExecutionStagnationTerminalEvidence(
 		stopReason: AgentRuntimeStopReason | undefined,
+		appliedOutcome?: ExecutionStagnationTerminalOutcome,
 	): Record<string, unknown> {
 		const history = this.executionStagnationDecisionHistory;
 		const truncation = history.truncation();
 		const records = history.records();
-		const lastAccepted = records
-			.filter((record) => record.kind === "progress_acceptance")
-			.at(-1);
-		const lastInjection = records
-			.filter((record) => record.kind === "recovery_injection")
-			.at(-1);
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE STAGNATION-SPECIFIC FACTS APPLY ONLY TO THE STAGNATION STOP.
+		//
+		// A run stopped for an UNRELATED reason (an operator cancellation,
+		// a bounded-recovery exhaustion, an observation-capacity stop) has
+		// no stagnation recovery evaluation to report, and reporting one
+		// anyway would attribute a foreign decision to the stagnation
+		// mechanism. The facts are therefore restricted to the applicable
+		// actual stop reason.
+		const stagnationApplies =
+			stopReason === "execution_stagnation_recovery_exhausted";
+		const lastAccepted = stagnationApplies
+			? records
+					.filter((record) => record.kind === "progress_acceptance")
+					.at(-1)
+			: undefined;
+		const lastInjection = stagnationApplies
+			? records.filter((record) => record.kind === "recovery_charge").at(-1)
+			: undefined;
 		return {
 			// THE EVALUATION.
-			stagnationTerminalEvaluation: "recovery_exhausted",
-			// THE APPLIED OUTCOME.
 			//
-			// This boundary is where the stop is REQUESTED, and the
-			// incumbent controlled-stop machinery commits the run's
-			// terminal disposition from here. The outcome is therefore
-			// reported as APPLIED at this boundary — never as a
-			// recommendation.
-			stagnationTerminalOutcome: "applied",
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+			//
+			// It is the ACTUAL evaluation, captured at the authority that
+			// concluded it — never a literal assumed from the fact that a
+			// stop was requested. When the applicable stop reason is not
+			// the stagnation stop reason, the stagnation evaluation does
+			// not apply and is reported as UNAVAILABLE.
+			stagnationTerminalEvaluation: this.executionStagnationTerminalEvaluation(
+				stopReason,
+			),
+			// THE OUTCOME AT THIS BOUNDARY.
+			//
+			// This boundary is where the stop is REQUESTED. The run's
+			// terminal disposition is committed LATER — in the run loop's
+			// terminal catch block, after this abort has been raised — so
+			// the applied outcome is NOT observable HERE and must never be
+			// claimed here. The outcome is therefore reported as REQUESTED,
+			// and the applied outcome joins to it through the incumbent
+			// downstream run-finished evidence.
+			stagnationTerminalOutcome: appliedOutcome ?? "requested",
 			...(stopReason !== undefined ? { stagnationStopReason: stopReason } : {}),
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+			//
+			// THE TERMINAL EVALUATION RECORD.
+			//
+			// The evaluation is recorded HERE, at the boundary that holds
+			// the authority's conclusion, and it is the CAUSAL PREDECESSOR
+			// the later applied outcome joins to. It is recorded only when
+			// the evaluation actually applies to this stop reason.
+			...(stagnationApplies
+				? (() => {
+						const evaluationRecord =
+							this.recordExecutionStagnationDecision({
+								kind: "terminal_evaluation",
+								iteration: this.state.iteration,
+								terminalEvaluation:
+									this.executionStagnationTerminalEvaluation(stopReason),
+								...(stopReason !== undefined
+									? { stopReason }
+									: {}),
+							});
+						// The pending terminal application was established at the
+						// stop-REQUEST boundary (before this observation was
+						// taken), so the abort observation was deferred to the
+						// boundary that actually applies the stop. Only the
+						// terminal evaluation identity is filled in here.
+						if (this.pendingExecutionStagnationTerminalApplication) {
+							this.pendingExecutionStagnationTerminalApplication = {
+								...this.pendingExecutionStagnationTerminalApplication,
+								terminalEvaluationSeq: evaluationRecord?.seq,
+							};
+						}
+						return evaluationRecord === undefined
+							? {}
+							: { stagnationTerminalEvaluationSeq: evaluationRecord.seq };
+					})()
+				: {}),
 			// THE LAST ACCEPTED PROGRESS IDENTITY.
 			//
 			// It is the identity of the round whose verdict the stagnation
@@ -9497,6 +9926,29 @@ export class AgentRuntime {
 					? { evaluationReason: record.evaluationReason }
 					: {}),
 				...(record.attempt !== undefined ? { attempt: record.attempt } : {}),
+				// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+				// (C1): the RUN-UNIQUE attempt reference and the charge
+				// reference are the CAUSAL identity links. They are carried
+				// through the projection so the exported evidence joins the
+				// charge to the request inclusion by identity, not by
+				// chronology.
+				...(record.recoveryAttemptRef !== undefined
+					? { recoveryAttemptRef: record.recoveryAttemptRef }
+					: {}),
+				// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+				// (C1): the CAUSAL PREDECESSOR REFERENCES are carried through
+				// the projection, so an exported incident joins the round
+				// verdict to the accepted progress, the evaluation and the
+				// accounting charge BY IDENTITY rather than by chronology.
+				...(record.roundSeq !== undefined
+					? { roundSeq: record.roundSeq }
+					: {}),
+				...(record.nextRoundSeq !== undefined
+					? { nextRoundSeq: record.nextRoundSeq }
+					: {}),
+				...(record.chargeSeq !== undefined
+					? { chargeSeq: record.chargeSeq }
+					: {}),
 				...(record.injectionOutcome !== undefined
 					? { injectionOutcome: record.injectionOutcome }
 					: {}),
@@ -9505,6 +9957,17 @@ export class AgentRuntime {
 					: {}),
 				...(record.terminalOutcome !== undefined
 					? { terminalOutcome: record.terminalOutcome }
+					: {}),
+				// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01
+				// (C1): the terminal EVALUATION and its causal predecessor
+				// reference are carried through the projection so the
+				// exported evidence joins the requested stop to the applied
+				// outcome by identity.
+				...(record.terminalEvaluation !== undefined
+					? { terminalEvaluation: record.terminalEvaluation }
+					: {}),
+				...(record.terminalEvaluationSeq !== undefined
+					? { terminalEvaluationSeq: record.terminalEvaluationSeq }
 					: {}),
 				...(record.stopReason !== undefined
 					? { stopReason: record.stopReason }
@@ -9519,6 +9982,37 @@ export class AgentRuntime {
 				? { stagnationDecisionHistoryDroppedToSeq: truncation.droppedToSeq }
 				: {}),
 			stagnationDecisionHistoryRetainedCount: truncation.retainedCount,
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+			//
+			// THE APPEND-FAILURE DISCLOSURE.
+			//
+			// A record that could not be captured at all is counted and
+			// disclosed, so the loss is never silent. A consumer can tell
+			// that a record was lost, instead of inferring that it never
+			// existed.
+			stagnationDecisionHistoryAppendFailureCount:
+				truncation.appendFailureCount,
+			// THE MEASURED VOLUME, AND WHETHER IT IS AN ESTIMATE.
+			//
+			// The byte bound is enforced against the SAME estimate that is
+			// reported here, so the claim and the measurement cannot
+			// disagree — and the estimate is labelled as one.
+			stagnationDecisionHistoryRetainedBytes: truncation.retainedBytes,
+			stagnationDecisionHistoryRetainedBytesIsEstimate:
+				truncation.retainedBytesIsEstimate,
+			// THE EFFECTIVE POLICY IS ALREADY DISCLOSED.
+			//
+			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+			//
+			// The effective thresholds and allowances the evaluator
+			// consumed are carried by the INCUMBENT stagnation decision
+			// facts (`stagnationUnproductiveRoundThreshold`,
+			// `stagnationMaxRecoveryInstructions`,
+			// `stagnationMaxTotalRecoveryInstructions`), which are read
+			// from the runtime's OWN policy at the decision boundary. A
+			// SECOND copy of the same values under different names would
+			// be a duplicate fact that could drift, so no duplicate is
+			// added here.
 		};
 	}
 
@@ -9540,6 +10034,89 @@ export class AgentRuntime {
 			// A capture failure must never interrupt execution.
 			return undefined;
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * Mint ONE run-unique recovery attempt reference.
+	 *
+	 * It combines the run identity with a monotonic attempt ordinal, so it
+	 * is unique WITHIN the run even when an episode reset discharges the
+	 * episode-scoped counter. It carries no content: it is an opaque
+	 * identity, never a prompt, a tool name or a message.
+	 */
+	private nextExecutionStagnationRecoveryAttemptRef(): string {
+		this.executionStagnationRecoveryAttemptOrdinal += 1;
+		const runId = this.state.runId ?? "run";
+		return `recovery_attempt_${runId}_${this.executionStagnationRecoveryAttemptOrdinal}`;
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE REQUEST-INCLUSION OBSERVATION.
+	 *
+	 * It is called at the ONE place where a model request is assembled, and
+	 * it inspects the ASSEMBLED request for the runtime-owned corrective
+	 * instruction. Only this boundary can establish that the instruction
+	 * actually reached a request.
+	 *
+	 * It is OBSERVATIONAL and FAILURE-ISOLATED: it never alters the
+	 * request, the recovery accounting, the scheduling or the instruction
+	 * text.
+	 */
+	private observeExecutionStagnationInjection(
+		request: AgentModelRequest,
+		preparationRequestId: string,
+	): void {
+		const pending = this.pendingExecutionStagnationInjection;
+		if (!pending) {
+			return;
+		}
+		// The instruction is present only when the assembled request
+		// actually carries a message the runtime owns as the corrective
+		// instruction. The ownership marker is the runtime's own
+		// `runtimeAuthority`, so a user-authored message can never be
+		// mistaken for the runtime's instruction.
+		const carried = request.messages.some(
+			(message) =>
+				message.metadata?.runtimeAuthority ===
+				"execution_stagnation_recovery",
+		);
+		if (!carried) {
+			// The instruction was charged but did NOT reach this request.
+			// It is recorded as an explicit NEGATIVE observation: prepared,
+			// not included. It is never reported as injected.
+			this.recordExecutionStagnationDecision({
+				kind: "recovery_injection",
+				iteration: pending.iteration,
+				attempt: pending.attempt,
+				recoveryAttemptRef: pending.recoveryAttemptRef,
+				...(pending.chargeSeq !== undefined
+					? { chargeSeq: pending.chargeSeq }
+					: {}),
+				injectionOutcome: "prepared_not_injected",
+			});
+			this.pendingExecutionStagnationInjection = undefined;
+			return;
+		}
+		// The instruction WAS carried by this assembled request. The
+		// request identity is the preparation identity — the SAME id the
+		// request is issued under, so the inclusion joins to an exact
+		// request identity rather than to a timestamp.
+		this.recordExecutionStagnationDecision({
+			kind: "recovery_injection",
+			iteration: pending.iteration,
+			attempt: pending.attempt,
+			recoveryAttemptRef: pending.recoveryAttemptRef,
+			...(pending.chargeSeq !== undefined
+				? { chargeSeq: pending.chargeSeq }
+				: {}),
+			injectionOutcome: "injected",
+			modelRequestId: preparationRequestId,
+		});
+		this.pendingExecutionStagnationInjection = undefined;
 	}
 
 	/**
@@ -12226,6 +12803,40 @@ export class AgentRuntime {
 		// DISTINCT from an explicit user cancel — the two produce the same
 		// terminal `status` but a different cause.
 		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+		//
+		// THE PENDING TERMINAL APPLICATION IS ESTABLISHED FIRST.
+		//
+		// This is the boundary at which the stop is REQUESTED. The run's
+		// terminal disposition is committed later, so the applied outcome
+		// is NOT knowable here. The pending application is established
+		// BEFORE the abort observation is taken, so the abort observation
+		// can be DEFERRED to the boundary that actually applies the stop
+		// and the single exported abort record carries the applied
+		// outcome.
+		//
+		// The pending application is established only for the stop
+		// authorities whose terminal disposition is committed by the run
+		// loop — the terminal authority, the bounded-recovery latch and
+		// the observation-capacity authority. A stop raised from a hook is
+		// observed immediately, because that path carries no stagnation
+		// terminal evidence and its disposition is not committed by the
+		// run loop's terminal boundary.
+		const stopReason = classifyRuntimeStopReason(control.reason);
+		if (
+			authority === "terminal_authority" ||
+			authority === "bounded_recovery_latch" ||
+			authority === "observation_capacity"
+		) {
+			this.pendingExecutionStagnationTerminalApplication = {
+				iteration: this.state.iteration,
+				terminalEvaluation:
+					this.executionStagnationTerminalEvaluation(stopReason),
+				terminalEvaluationSeq: undefined,
+				stopReason,
+				stopAuthority: authority,
+			};
+		}
 		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1):
 		// the STOP AUTHORITY and the TYPED STOP REASON are captured HERE,
 		// at the authoritative decision seam — the one place that knows
@@ -12237,7 +12848,7 @@ export class AgentRuntime {
 			"runtime_controlled_stop",
 			control.reason,
 			authority,
-			classifyRuntimeStopReason(control.reason),
+			stopReason,
 		);
 		throw new ControlledStopError(control.reason);
 	}

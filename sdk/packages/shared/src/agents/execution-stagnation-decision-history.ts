@@ -57,18 +57,28 @@
  *                                stagnation mechanism ACCEPTED.
  *   - `recovery_evaluation`    — an EVALUATION: the recovery eligibility
  *                                decision and its reason.
- *   - `recovery_injection`     — a RECOVERY ACTION: an instruction that was
- *                                actually injected and charged.
+ *   - `recovery_charge`         — an ACCOUNTING CHARGE: the recovery
+ *                                allowance was actually charged.
+ *   - `recovery_injection`     — a REQUEST INCLUSION: an instruction that was
+ *                                actually carried by an assembled request.
  *   - `terminal_evaluation`    — a TERMINAL DECISION: the evaluation that
  *                                concluded the recovery was exhausted.
  *   - `terminal_application`   — an APPLIED OUTCOME: whether the stop was
  *                                actually applied.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * `recovery_charge` and `recovery_injection` are SEPARATE kinds because
+ * they are separate facts. A charge establishes that the accounting moved;
+ * it does NOT establish that any instruction reached a provider request. The
+ * inclusion kind exists so the two facts can never be conflated.
  */
 export type ExecutionStagnationDecisionRecordKind =
 	| "round_observation"
 	| "round_accounting"
 	| "progress_acceptance"
 	| "recovery_evaluation"
+	| "recovery_charge"
 	| "recovery_injection"
 	| "terminal_evaluation"
 	| "terminal_application";
@@ -135,11 +145,40 @@ export type ExecutionStagnationRecoveryInjectionOutcome =
  *
  * A recommendation is not an application. The runtime reports the applied
  * outcome only when it actually applied it.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * The vocabulary distinguishes THREE states:
+ *
+ *   - `requested`  — the terminal authority CONCLUDED a stop and the abort
+ *                    was requested at the abort-request boundary. The run's
+ *                    terminal disposition was not yet committed at that
+ *                    boundary, so an applied outcome MUST NOT be claimed.
+ *   - `applied`    — the run's terminal disposition was actually committed.
+ *   - `not_applied` — the authority concluded a stop but the run continued.
  */
 export type ExecutionStagnationTerminalOutcome =
+	/** The stop was REQUESTED at the abort-request boundary. */
+	| "requested"
 	/** The stop was requested and the run's terminal disposition committed. */
-	"applied";
-/** The terminal authority concluded a stop, but the run continued. */
+	| "applied"
+	/** The terminal authority concluded a stop, but the run continued. */
+	| "not_applied";
+
+/**
+ * The EVALUATION that concluded a terminal stop.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
+ * The evaluation is a CLOSED vocabulary. It is reported only when the
+ * evaluation actually happened at its authoritative boundary; it is never
+ * assumed from the fact that a stop was requested.
+ */
+export type ExecutionStagnationTerminalEvaluation =
+	/** The recovery allowance was exhausted at the terminal boundary. */
+	| "recovery_exhausted"
+	/** The evaluation could not be established at this boundary. */
+	| "unavailable";
 
 /**
  * ONE decision-history record.
@@ -213,9 +252,33 @@ export interface ExecutionStagnationDecisionRecord {
 	 */
 	readonly evaluationReason?: ExecutionStagnationRecoveryEvaluationReason;
 	/**
-	 * The recovery attempt's identity within the run.
+	 * The recovery attempt's EPISODE-scoped counter.
+	 *
+	 * It is the value the EPISODE-scoped allowance held after the charge.
+	 * It is NOT a run-unique identity: the episode counter is discharged by
+	 * an episode reset, so two different attempts in one run can share it.
+	 * Use {@link recoveryAttemptRef} to identify an attempt uniquely.
 	 */
 	readonly attempt?: number;
+	/**
+	 * The RUN-UNIQUE identity of the recovery attempt.
+	 *
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * The episode-local counter alone cannot identify an attempt: an episode
+	 * reset discharges it, so the same number names different attempts at
+	 * different points of one run. This reference is unique within the run
+	 * and is the identity that joins the charge, the request inclusion and
+	 * any later accounting to ONE attempt.
+	 */
+	readonly recoveryAttemptRef?: string;
+	/**
+	 * The identity of the charge this record follows or belongs to.
+	 *
+	 * It is the CAUSAL PREDECESSOR reference that joins a request
+	 * inclusion to the accounting charge that authorised it.
+	 */
+	readonly chargeSeq?: number;
 	/**
 	 * Whether the recovery instruction was actually injected.
 	 */
@@ -232,7 +295,30 @@ export interface ExecutionStagnationDecisionRecord {
 	 */
 	readonly terminalOutcome?: ExecutionStagnationTerminalOutcome;
 	/**
+	 * The EVALUATION that concluded the terminal stop.
+	 *
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * It is reported only when the evaluation actually happened at its
+	 * authoritative boundary; it is never inferred from the fact that a stop
+	 * was requested.
+	 */
+	readonly terminalEvaluation?: ExecutionStagnationTerminalEvaluation;
+	/**
+	 * The identity of the terminal evaluation this record follows.
+	 *
+	 * It is the CAUSAL PREDECESSOR reference that joins an applied outcome
+	 * to the evaluation that concluded it.
+	 */
+	readonly terminalEvaluationSeq?: number;
+	/**
 	 * The terminal stop reason, as the canonical bounded identifier.
+	 *
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * It is the RUNTIME's canonical closed stop-reason vocabulary, NOT an
+	 * arbitrary string: the export boundary restricts it to the incumbent
+	 * vocabulary so it can never become a covert channel for free-form text.
 	 */
 	readonly stopReason?: string;
 	/**
@@ -278,6 +364,17 @@ export class ExecutionStagnationDecisionHistory {
 	private evictedFromSeq: number | undefined;
 	private evictedToSeq: number | undefined;
 	private byteVolume = 0;
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * THE COUNT OF APPEND FAILURES.
+	 *
+	 * A record that fails to serialize is DROPPED — a capture failure is
+	 * never presented as a complete capture. It is also COUNTED, so the
+	 * loss is DISCLOSED rather than silent: a consumer can tell that a
+	 * record was lost, instead of inferring that it never existed.
+	 */
+	private appendFailureCount = 0;
 
 	constructor(
 		private readonly maxRecords: number = EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
@@ -289,8 +386,8 @@ export class ExecutionStagnationDecisionHistory {
 	 *
 	 * The record's sequence number is ASSIGNED here, so the order is the
 	 * order of the boundary that produced it. A record that fails to
-	 * serialize is DROPPED — a capture failure is never presented as a
-	 * complete capture.
+	 * serialize is DROPPED and COUNTED — a capture failure is never
+	 * presented as a complete capture, and it is never silent.
 	 */
 	append(
 		record: Omit<ExecutionStagnationDecisionRecord, "seq">,
@@ -306,6 +403,7 @@ export class ExecutionStagnationDecisionHistory {
 			return stamped;
 		} catch {
 			// A capture failure must never interrupt execution.
+			this.appendFailureCount += 1;
 			return undefined;
 		}
 	}
@@ -373,6 +471,15 @@ export class ExecutionStagnationDecisionHistory {
 	 * RANGE tells a consumer exactly which part of the history is missing,
 	 * so a missing predecessor is identifiable as missing rather than
 	 * inferred to have never existed.
+	 *
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+	 *
+	 * `appendFailureCount` discloses the records that could not be
+	 * captured at all. A capture failure is therefore never silent.
+	 *
+	 * `retainedBytes` is an ESTIMATE, and `retainedBytesIsEstimate` says
+	 * so explicitly — the byte bound is enforced against the SAME estimate
+	 * that is reported, so the claim matches the measurement.
 	 */
 	truncation(): {
 		readonly truncated: boolean;
@@ -381,8 +488,11 @@ export class ExecutionStagnationDecisionHistory {
 		readonly droppedToSeq?: number;
 		readonly retainedCount: number;
 		readonly retainedBytes: number;
+		readonly retainedBytesIsEstimate: boolean;
+		readonly appendFailureCount: number;
 		readonly maxRecords: number;
 		readonly maxBytes: number;
+		readonly maxBytesIsEstimate: boolean;
 	} {
 		return {
 			truncated: this.evictedCount > 0,
@@ -395,8 +505,11 @@ export class ExecutionStagnationDecisionHistory {
 				: {}),
 			retainedCount: this.retained.length,
 			retainedBytes: this.byteVolume,
+			retainedBytesIsEstimate: true,
+			appendFailureCount: this.appendFailureCount,
 			maxRecords: this.maxRecords,
 			maxBytes: this.maxBytes,
+			maxBytesIsEstimate: true,
 		};
 	}
 
@@ -414,15 +527,22 @@ export class ExecutionStagnationDecisionHistory {
 		this.evictedFromSeq = undefined;
 		this.evictedToSeq = undefined;
 		this.byteVolume = 0;
+		this.appendFailureCount = 0;
 	}
 }
 
 /**
  * The approximate serialized size of ONE record.
  *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
+ *
  * It is an ESTIMATE, not an exact byte count: it counts the fixed key
- * overhead plus the length of every string value. It exists so the retained
- * volume is bounded and MEASURABLE, not to be an exact serializer.
+ * overhead plus the length of every string value.
+ *
+ * It exists so the retained volume is bounded and MEASURABLE, not to be an
+ * exact serializer. The byte bound is enforced against THIS SAME estimate,
+ * and the estimate is reported as an estimate — so the byte-bound claim
+ * and the measured volume cannot disagree.
  */
 export function estimateRecordBytes(
 	record: ExecutionStagnationDecisionRecord,
