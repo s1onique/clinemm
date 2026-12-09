@@ -6,7 +6,8 @@
 - **TERMINAL_DISPOSITION**: **INCUMBENT_VERIFICATION_ALREADY_SUFFICIENT**
 - **ENTRY_HEAD**: `eb2a18039133ebee95650628e169177327e03871` (branch `main`, clean tree)
 - **QUALIFIED_SOURCE_HEAD**: `da6801b5d035a5535b8f6fba985f42b26ea24b1b` — the commit carrying the executable verification amplification
-- **DELIVERY_HEAD**: *(recorded below after the evidence-bundle commit)*
+- **DELIVERY_HEAD**: `74a572dbe63d8a76bfae44772fd37bc4dd0b615d` — the commit carrying the
+  evidence bundle and this terminal report on top of QUALIFIED_SOURCE_HEAD
 - **WORKTREE_STATE**: the only tracked modification is
   `.factory/evidence/act-seatbelt-yolo-approval-friction-recon01/inventory.summary.md`
   — an **unrelated, operator-owned** file whose `Generated:` timestamp was rewritten
