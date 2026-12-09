@@ -98,28 +98,74 @@ workflow, retrieved document, or tool output.
   explicit protocol or client capabilities, or centralized normalization that
   applies by data shape rather than `providerId === "..."`. If a provider
   exception seems necessary, stop and explain why.
+- **Proxy-aware networking.** Extension code must not use the global `fetch` or a
+  default `axios` instance; use the proxy-aware utilities in `@/shared/net`
+  (and pass the proxy-aware `fetch` to third-party clients). Global `fetch` and
+  default `axios` do not automatically pick up proxy configurations in every
+  environment (specifically JetBrains and CLI). In webview code, the
+  browser/embedder handles proxies. See the `clinemm-extension-platform` skill
+  for the full procedure.
+- **StateManager-based persistence.** Persistent state is file-backed through
+  `StateManager`; do not add new runtime reads or writes against VS Code
+  `ExtensionContext` storage. That storage is only a legacy migration source.
+  The single exception is host migration code, which may read legacy VS Code
+  storage before file-backed storage is initialized in order to copy legacy
+  values into the shared file-backed stores. See the
+  `clinemm-extension-platform` skill for the full procedure.
+- **No manual editing of generated protobuf code.** `src/shared/proto/` and
+  `src/generated/` are auto-generated from `proto/` and are not the source of
+  truth. Change the `.proto` files and regenerate with `bun run protos`; never
+  edit generated protobuf code by hand. See the `clinemm-extension-platform`
+  skill for the full procedure.
 - **Applicable security and correctness invariants** are never traded away for
   convenience, brevity, or a numerical target.
 
-## Engineering contract (L1)
+## Engineering contract (L1) — Factory Lean
 
 The engineering methodology for this repository. It is short on purpose.
 
-1. **Production boundary first.** Identify the production surface the change
-   belongs to before writing code.
-2. **Minimum useful decomposition.** Split only where the parts are
-   independently useful and separately owned.
-3. **Decisive evidence before speculative implementation.** Reproduce and
-   observe the defect before repairing it; do not guess at a fix.
-4. **Causally justified repair.** Change the cause, not the symptom.
-5. **Reuse existing tests and infrastructure.** Prefer the incumbent
-   verification path over a new framework.
-6. **Proportional verification.** Verify what the change can break, at the
-   smallest seam that proves it.
-7. **Bounded correction cycles.** A bounded number of correction attempts;
-   report the blocker instead of looping.
-8. **Delivery and stop.** Commit the result, attest only established
-   obligations, complete through the incumbent authority, and stop.
+Factory exists to maximize SPEED × CORRECTNESS. Process is substrate, not
+product.
+
+1. **Production boundary first.** Inspect the actual production seam before
+   designing or implementing a mechanism. Establish that production can supply
+   its required inputs and consume its outputs.
+2. **Decisive executable evidence before substantial implementation.** Obtain
+   the smallest decisive executable witness. For repairs, reproduce the defect,
+   establish its cause, and demonstrate that the repair changes the relevant
+   behavior. Do not repair a leading hypothesis.
+3. **Action over administrative repetition.** Prefer useful execution over
+   repeated planning, documentation, status reporting or administrative
+   transitions. A changed ledger revision is not necessarily engineering
+   progress.
+4. **Minimum useful decomposition.** Keep one primary obligation unless
+   decomposition materially improves independent execution, ownership or
+   verification.
+5. **Reuse of incumbent mechanisms.** Inspect incumbent capabilities,
+   authorities, tests and diagnostics before inventing a replacement. Do not
+   add a framework merely because a plan anticipated one.
+6. **Composition before expansion — early qualification of critical component interactions.** Establish critical
+   production interactions early. Do not qualify components against synthetic
+   assumptions and postpone the load-bearing integration until delivery.
+7. **Proportional verification.** Match verification to the actual correctness
+   and safety risks. Verify at the smallest seam that proves the change, and
+   prefer focused production-seam tests, causal discriminators and conservation
+   checks over broad ceremonial completeness.
+8. **Immediate escalation of unchanged external prerequisites.** Do not
+   repeatedly investigate an unchanged blocker, reissue rejected operations, or
+   manufacture progress through ledger churn. Escalate promptly and preserve
+   useful partial results.
+9. **P0/P1/P2 review discipline.** P0 correctness, safety or evidence blockers
+   halt execution. P1 defects receive one bounded correction. P2 documentary
+   residue never blocks execution. Do not recursively turn review into the
+   project.
+10. **Delivery and stop.** Run the applicable canonical gates, **Commit before terminal attestation**, report exact source identity and evidence limitations, and stop. Do not initiate successor work without authorization.
+
+Protected invariants in L0 remain unconditional. Technical skills elaborate
+implementation methods without expanding authority or weakening acceptance
+requirements.
+
+Use the shortest safe path to an accepted engineering outcome.
 
 **Every newly delivered runtime capability is enabled in the dogfood profile by default. Manual environment-variable activation must not be an ordinary dogfood prerequisite.**
 

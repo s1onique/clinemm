@@ -236,17 +236,25 @@ describe("AG-02 instruction layering", () => {
 
 		it("keeps the engineering contract (L1) in the always-loaded surface", async () => {
 			const assembled = assembleRules(await discoverAlwaysLoadedRules());
-			// L1 methodology: production boundary first, decisive evidence
-			// before speculative implementation, causal repair, reuse of
-			// existing tests, proportional verification, bounded correction
-			// cycles, delivery and stop.
+			// L1 methodology (integrated Factory Lean contract): production
+			// boundary first, decisive executable evidence before substantial
+			// implementation, action over administrative repetition, minimum
+			// useful decomposition, reuse of incumbent mechanisms, early
+			// qualification of critical component interactions, proportional
+			// verification, immediate escalation of unchanged external
+			// prerequisites, P0/P1/P2 review discipline, and delivery and stop
+			// with the commit-before-terminal-attestation ordering.
 			for (const label of [
 				/Production boundary first/i,
-				/Decisive evidence before speculative implementation/i,
-				/Causally justified repair/i,
-				/Reuse existing tests and infrastructure/i,
+				/Decisive executable evidence before substantial implementation/i,
+				/Action over administrative repetition/i,
+				/Minimum useful decomposition/i,
+				/Reuse of incumbent mechanisms/i,
+				/Composition before expansion/i,
 				/Proportional verification/i,
-				/Bounded correction cycles/i,
+				/Immediate escalation of unchanged external prerequisites/i,
+				/P0\/P1\/P2 review discipline/i,
+				/Commit before terminal attestation/i,
 				/Delivery and stop/i,
 			]) {
 				expect(assembled, `engineering contract item ${label} is missing`).toMatch(label);
