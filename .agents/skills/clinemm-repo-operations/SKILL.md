@@ -20,6 +20,7 @@ Load the reference only when that specific operational area is in play.
 | `StateManager` cache vs direct `globalState` access | `references/operations.md` — *StateManager Cache vs Direct globalState Access* |
 | Rendering a cancelled/interrupted chat message | `references/operations.md` — *ChatRow Cancelled/Interrupted States* |
 | Rewriting an expression into statement form under a lint rule | `references/operations.md` — *Preserve Declaration and Lifetime Semantics* |
+| Comparing behaviour against a baseline commit (baseline isolation, temporary worktrees, protected stashes) | `references/operations.md` — *Baseline isolation* |
 | VSIX packaging prerequisites (`dist/` must exist) | `references/operations.md` — *VSIX Packaging* |
 | Desktop app (Tauri) headless vs native build, Rust toolchain, system libs | `references/operations.md` — *Desktop app* |
 

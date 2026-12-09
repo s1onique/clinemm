@@ -292,6 +292,110 @@ output filename passed via `--out`.
 - Inspect local health with `bun run cli doctor`; `bun run cli version` prints the version.
 - An actual agent turn requires an **LLM provider credential**. With no credentials the default `cline` provider fails fast with an `Unauthorized` error and the interactive TUI shows a provider sign-in screen. Configure via `cline auth` or provider env vars (e.g. `ANTHROPIC_API_KEY`, `CLINE_API_KEY`, `OPENROUTER_API_KEY`); see `apps/cli/README.md`.
 
+### Baseline isolation — comparing against a baseline commit
+
+**Invariant.** Compare baseline and subject behaviour using isolated worktrees
+or equivalent isolated checkouts bound to exact source identities. **Never use
+protected stashes or the incumbent working tree as temporary baseline
+machinery.** Historical stash contents do not supersede newer committed work.
+
+This is a permanent repository-operation rule. A stash-based baseline is the
+mechanism that reintroduced historical versions of tracked files during the
+ESFP-02 incident: restoring a conflicting stash over the incumbent checkout
+reverted already-committed functionality and regressed protected invariants.
+The incumbent working tree is the *subject* of the comparison, so using it as
+the *baseline* machinery destroys the very thing being measured.
+
+#### Procedure
+
+1. **Discover the correct baseline commit.** Never assume `HEAD^` is the
+   intended baseline — `HEAD^` is frequently an unrelated recent commit, and
+   the intended baseline may be older, on another branch, or an explicitly
+   recorded historical anchor. Look for the baseline named by the task, the
+   incident, or the acceptance criteria; confirm it with `git log` and
+   `git cat-file -t <sha>` before use. If no baseline can be identified with
+   confidence, stop and report `NOT_EXECUTED` rather than substituting one.
+2. **Record the baseline and subject commit identities** before running
+   anything, e.g. `git rev-parse <baseline>` and `git rev-parse HEAD`. These
+   exact SHAs are the evidence that the two runs actually compared different
+   sources.
+3. **Create an isolated detached worktree at the baseline commit:**
+
+   ```bash
+   git worktree add --detach "$TMPDIR/fbi-baseline-<short-sha>" <baseline-sha>
+   ```
+
+   Use a path **outside** the incumbent checkout (a temp dir or a sibling
+   path), and never reuse a worktree that already exists for another purpose.
+4. **Prepare dependencies, generated files and build artifacts within the
+   appropriate checkout.** Each side prepares its own tree: `bun install`
+   inside the baseline worktree, `bun run build:sdk` inside whichever checkout
+   needs SDK `dist/`, `bun run protos` inside the checkout whose protos changed,
+   and so on. Never point a build at the other checkout's artifacts and never
+   write into shared mutable build output that both sides consume.
+5. **Execute equivalent verification commands against baseline and subject.**
+   The *same* command, with the *same* arguments, must run in both checkouts —
+   otherwise the comparison measures the command, not the source.
+6. **Attribute failures using actual observed results.** A failure observed at
+   the baseline is pre-existing; a failure observed only at the subject is
+   introduced by the subject. Record what each run actually printed. Never
+   infer a baseline result, and never "fix" the baseline checkout to make it
+   agree with the subject.
+7. **Remove only the worktree created for the comparison**, after checking it
+   for unexpected changes:
+
+   ```bash
+   git -C "$TMPDIR/fbi-baseline-<short-sha>" status --short   # must be clean
+   git worktree remove "$TMPDIR/fbi-baseline-<short-sha>"
+   ```
+
+   If the baseline worktree is dirty, inspect the diff before removing it —
+   that dirt may be a real finding. Never remove a worktree you did not
+   create, and never run `git worktree prune` or a broad cleanup that could
+   take out another owner's worktree.
+8. **Verify incumbent HEAD, index, working-tree state and protected stash
+   identities are unchanged by the baseline verification.** Re-read them and
+   compare against the values recorded at entry:
+
+   ```bash
+   git rev-parse HEAD
+   git status --porcelain=v1
+   git diff --cached --stat
+   git stash list --format='%gd|%H|%gs'
+   ```
+
+   The stash list must match entry **exactly** — same entries, same order,
+   same commit identities. Any difference is a baseline-verification defect,
+   not a cleanup task.
+
+#### Boundaries of a detached worktree
+
+A detached worktree isolates **checkout state** only. It does **not** isolate:
+
+- shared refs (branches, tags, and other worktrees' refs),
+- the stash stack,
+- repository-wide configuration (`git config`, hooks),
+- shared mutable build artifacts, caches, or external resources
+  (package registries, network services, `node_modules` shared by path).
+
+Do not modify shared refs, the stash stack, repository-wide configuration or
+shared mutable build artifacts as part of baseline execution. If a command
+needs to write to any of those, run it in a way that does not mutate them
+(a per-checkout config, an isolated cache directory), or do not run it.
+
+#### When worktrees are unavailable
+
+If worktree creation is unavailable or unauthorized, use an **equivalent
+isolated checkout** — a separate clone at the baseline commit, or a detached
+checkout in its own directory. If **no** safe equivalent exists, report the
+baseline verification as `NOT_EXECUTED` and say why.
+
+**Do not fall back to stashing the incumbent checkout.** There is no safe
+stash-based fallback: `stash push`/`stash pop` on the incumbent checkout
+mutates the very tree under measurement, and a conflicting stash restoration
+reinstates historical file versions over newer committed work.
+
+
 ### Build / Lint / test
 - SDK packages (`@cline/shared|llms|agents|core|sdk`) resolve each other through compiled `dist/` (their `exports` point only at `dist/`, with no `development` source condition). You **must** run `bun run build:sdk` after changing SDK dependencies/source before running the CLI or SDK tests, otherwise imports fail with missing `@cline/*` / missing `dist/` errors. Running processes do **not** hot-reload SDK source changes — rebuild and restart.\
 - Known cloud-env test artifact: `@cline/core` test `src/services/workspace/workspace-manifest.test.ts > readGitWorkspaceState > prefers origin and returns the current branch` fails because cloud VMs configure git `insteadOf` rules that rewrite GitHub remotes to `https://x-access-token:...@github.com/...`. This is an environment artifact, not a code bug.

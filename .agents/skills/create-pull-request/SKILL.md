@@ -38,8 +38,15 @@ git status
 
 If there are uncommitted changes, ask the user whether to:
 - Commit them as part of this PR
-- Stash them temporarily
+- Leave them in place (recommended — this is the default; do not touch them)
 - Discard them (with caution)
+
+**Do not stash the working tree as a convenience.** `git stash push` /
+`git stash pop` mutates the incumbent checkout, and a conflicting stash
+restoration reinstates historical file versions over newer committed work.
+This repository's protected stash stack must be preserved verbatim. If a
+baseline comparison is needed, use an isolated worktree instead — see the
+`clinemm-repo-operations` skill's *Baseline isolation* section.
 
 ## Gather Context
 
