@@ -763,7 +763,7 @@ export default {
 			name: string;
 			handler?: (input: string) => unknown;
 		}> = [];
-		const rules: Array<{ content: unknown }> = [];
+		const rules: Array<{ content?: unknown }> = [];
 		const builders: Array<{ build: (messages: Message[]) => unknown }> = [];
 		await session.extensions[0]?.setup?.(
 			{

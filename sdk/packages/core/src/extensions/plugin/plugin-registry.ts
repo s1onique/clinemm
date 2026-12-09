@@ -1053,25 +1053,58 @@ export class PluginRegistry {
 		input: PluginSessionLoadInput,
 		timeouts: PluginTimeouts,
 	): AgentExtensionRule {
+		// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): an ATOMIC contribution is
+		// guarded by the SAME guard as the content, so a plugin's atomic
+		// contribution and its legacy content behave identically under the
+		// plugin lifecycle.
+		const contribution = rule.contribution;
 		const content = rule.content;
-		if (typeof content !== "function") return rule;
+		if (typeof content !== "function" && !contribution) return rule;
 		return {
 			...rule,
-			content: async () => {
-				if (!this.isUsable(entry, instance)) return "";
-				try {
-					return await this.guardedCall(
-						entry,
-						instance,
-						`rule:${rule.id}`,
-						timeouts.call,
-						input,
-						() => content.call(rule),
-					);
-				} catch {
-					return "";
-				}
-			},
+			...(contribution
+				? {
+						contribution: async () => {
+							if (!this.isUsable(entry, instance))
+								return { content: undefined, documents: [], complete: false };
+							try {
+								return await this.guardedCall(
+									entry,
+									instance,
+									`rule:${rule.id}`,
+									timeouts.call,
+									input,
+									() => contribution.call(rule),
+								);
+							} catch {
+								return {
+									content: undefined,
+									documents: [],
+									complete: false,
+								};
+							}
+						},
+					}
+				: {}),
+			...(typeof content === "function"
+				? {
+						content: async () => {
+							if (!this.isUsable(entry, instance)) return "";
+							try {
+								return await this.guardedCall(
+									entry,
+									instance,
+									`rule:${rule.id}`,
+									timeouts.call,
+									input,
+									() => content.call(rule),
+								);
+							} catch {
+								return "";
+							}
+						},
+					}
+				: {}),
 		};
 	}
 

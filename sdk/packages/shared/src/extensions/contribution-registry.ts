@@ -23,7 +23,16 @@ export type AgentExtensionCommandResult =
 
 export interface AgentExtensionRule {
 	id: string;
-	content: string | (() => string | Promise<string>);
+	/**
+	 * The rendered content of this rule.
+	 *
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): a rule that exposes an
+	 * ATOMIC `contribution` does NOT need this field: its rendered content
+	 * comes from that single observation. The field is therefore optional,
+	 * and a rule without it contributes nothing unless it exposes an atomic
+	 * contribution.
+	 */
+	content?: string | (() => string | Promise<string>);
 	source?: string;
 	/**
 	 * Include this rule only while the named tool is available after host,
@@ -44,8 +53,58 @@ export interface AgentExtensionRule {
 	 * composition still records that the rule contributed content, but the
 	 * contributing document identities are unknown for that rule. The
 	 * provenance is never fabricated.
+	 *
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): this resolver and
+	 * `content` are TWO SEPARATE observations, so a producer that reads a
+	 * live snapshot through both of them can render revision A and record
+	 * revision B. A producer that can observe its instruction source
+	 * atomically SHOULD use `contribution` instead, which resolves the
+	 * rendered content and its document provenance from ONE observation.
 	 */
 	documents?: () => ReadonlyArray<InstructionDocumentProvenance>;
+	/**
+	 * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ATOMIC contribution of
+	 * this rule to the effective instruction composition.
+	 *
+	 * A resolver that returns the rendered content AND the provenance of the
+	 * documents that content came from, from ONE observation of its
+	 * instruction source. The composition seam prefers this over the
+	 * separate `content` / `documents` pair, because a separate pair is two
+	 * observations and therefore cannot guarantee that the recorded
+	 * provenance describes the content that was actually rendered.
+	 *
+	 * When present, the rule's `content` and `documents` are NOT consulted:
+	 * there is exactly ONE observation per composition.
+	 */
+	contribution?: () => Promise<AgentExtensionRuleContribution>;
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the atomic contribution of one
+ * registered rule to the effective instruction composition.
+ *
+ * The rendered content and the document provenance are derived from the SAME
+ * observation, so they can never describe different instruction revisions.
+ */
+export interface AgentExtensionRuleContribution {
+	/** The rendered content of the rule, when it rendered anything. */
+	readonly content?: string;
+	/**
+	 * The ordered documents of the rule's rendered content.
+	 *
+	 * ONLY rendered contributions are contributors. A document whose content
+	 * was not rendered is not a contributor and is never reported as one.
+	 */
+	readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
+	/**
+	 * Whether every contributing document was observed.
+	 *
+	 * `false` when at least one rendered contribution could not be attributed
+	 * to an observed document. A composition identity must then NOT be minted,
+	 * because a digest over an incomplete inventory does not describe the
+	 * composition.
+	 */
+	readonly complete: boolean;
 }
 
 export interface AgentExtensionMessageBuilder<TMessage = unknown> {

@@ -48,7 +48,10 @@ import {
 	sha256Hex,
 } from "@cline/shared";
 import { resolveGlobalAgentsRulesPath } from "@cline/shared/storage";
-import { listEnabledRulesFromRecords } from "../../runtime/safety/rules";
+import {
+	formatRulesForSystemPrompt,
+	listEnabledRulesFromRecords,
+} from "../../runtime/safety/rules";
 import type {
 	RuleConfig,
 	UserInstructionConfigWatcher,
@@ -136,6 +139,69 @@ export function toInstructionDocumentProvenance(
 		contentSha256: sha256Hex(record.item.instructions),
 		name: record.item.name,
 	};
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ATOMIC observation of the
+ * effective rule selection of a watcher snapshot.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The rendered rule section and the rule-document provenance used to be read
+ * through TWO independent observations of the SAME watcher: one read
+ * rendered the content, a second read resolved the document list. Two
+ * observations are two snapshots, so the rendered content could be revision A
+ * while the recorded provenance described revision B — the composition
+ * identity then named a composition that was never sent to the model.
+ *
+ * The operation below performs ONE snapshot read, selects the enabled
+ * records ONCE, and derives BOTH the rendered content and the document
+ * provenance from those SAME selected records. Content and provenance can
+ * therefore never describe different instruction revisions.
+ *
+ * The rendered content is produced by the INCUMBENT renderer
+ * (`formatRulesForSystemPrompt`) over the incumbent selection
+ * (`listEnabledRulesFromRecords`), so the rendered prompt is unchanged.
+ */
+export interface RuleSelectionObservation {
+	/** The rendered rules section, exactly as the incumbent renderer emits it. */
+	readonly content: string;
+	/** The ordered contributing documents of the SAME selection. */
+	readonly documents: InstructionDocumentProvenance[];
+}
+
+/**
+ * The ATOMIC observation of the effective rule selection of ONE watcher
+ * snapshot.
+ *
+ * The snapshot is read ONCE and the enabled records are selected ONCE. The
+ * rendered content and the document provenance are both derived from those
+ * same selected records, so they describe the SAME effective selection.
+ */
+export function observeRuleSelectionFromWatcher(
+	watcher: UserInstructionConfigWatcher,
+	options?: { workspacePath?: string },
+): RuleSelectionObservation {
+	const snapshot = watcher.getSnapshot("rule");
+	const records: RuleDocumentRecord[] = [...snapshot.entries()].map(
+		([id, record]) => ({
+			id,
+			filePath: record.filePath,
+			item: record.item as RuleConfig,
+		}),
+	);
+	// Select the enabled records ONCE. The rendered content and the document
+	// provenance are both derived from THIS selection.
+	const enabled = listEnabledRulesFromRecords(records as never);
+	const content = formatRulesForSystemPrompt(enabled);
+	const documents = enabled.map((rule) => {
+		const source = records.find((candidate) => candidate.item === rule);
+		return toInstructionDocumentProvenance(
+			source ?? { id: rule.name, filePath: rule.name, item: rule },
+			options,
+		);
+	});
+	return { content, documents };
 }
 
 /**

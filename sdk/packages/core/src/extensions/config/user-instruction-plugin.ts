@@ -10,7 +10,10 @@ import type {
 	SkillConfig,
 	UserInstructionConfigWatcher,
 } from "./user-instruction-config-loader";
-import { listRuleDocumentsFromWatcher } from "./instruction-document-provenance";
+import {
+	listRuleDocumentsFromWatcher,
+	observeRuleSelectionFromWatcher,
+} from "./instruction-document-provenance";
 
 type SkillsExecutorMetadataItem = {
 	id: string;
@@ -265,6 +268,29 @@ export function createUserInstructionPlugin(
 				api.registerRule({
 					id: "cline-user-instructions:rules",
 					source: "user-instruction-watcher",
+					// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ATOMIC
+					// contribution. The rendered content and the document
+					// provenance are derived from ONE watcher snapshot and ONE
+					// enabled-record selection, so the recorded provenance
+					// always describes the content that was actually rendered.
+					//
+					// The separate `content` / `documents` pair below is the
+					// LEGACY shape: it is TWO independent observations of the
+					// watcher, so it can render revision A and record revision
+					// B. It is retained for consumers that read the rule
+					// fields directly, but the composition seam resolves the
+					// atomic contribution instead.
+					contribution: async () => {
+						const observation = observeRuleSelectionFromWatcher(
+							options.watcher,
+							{ workspacePath: options.workspacePath },
+						);
+						return {
+							content: observation.content,
+							documents: observation.documents,
+							complete: true,
+						};
+					},
 					content: () => loadRulesForSystemPromptFromWatcher(options.watcher),
 					// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ordered
 					// contributing instruction documents of this rule.

@@ -88,6 +88,7 @@ export type {
 	AgentExtensionProvider,
 	AgentExtensionRegistry,
 	AgentExtensionRule,
+	AgentExtensionRuleContribution,
 	AgentExtensionSessionContext,
 	ContributionRegistryExtension,
 	ContributionRegistryOptions,

@@ -160,15 +160,18 @@ function formatToolResultError(output: unknown): string {
 async function resolveRuleContent(
 	rule: AgentExtensionRule,
 ): Promise<string | undefined> {
-	const content =
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): `content` is optional,
+	// because a rule that exposes an ATOMIC `contribution` renders its
+	// content from that single observation instead.
+	const raw =
 		typeof rule.content === "function" ? await rule.content() : rule.content;
-	const trimmed = content.trim();
+	const trimmed = raw?.trim() ?? "";
 	return trimmed.length > 0 ? trimmed : undefined;
 }
 
 /**
- * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04-CORRECTION-01 (AG-04-C1): the ONE
- * atomic observation of a registered rule's contribution to the composition.
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ONE atomic observation of
+ * a registered rule's contribution to the composition.
  *
  * The content AND the document provenance are derived from the SAME
  * resolution operation. A rule therefore contributes its rendered content and
@@ -194,7 +197,17 @@ interface RuleCompositionContribution {
 	readonly complete: boolean;
 }
 
-async function resolveRuleContribution(
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the fallback observation of a
+ * rule that does NOT expose an atomic contribution.
+ *
+ * The content and the documents are TWO SEPARATE observations, so the
+ * rendered content and the recorded provenance CAN come from different
+ * snapshots. That is why a rule that CAN observe its instruction source
+ * atomically must expose `contribution`: this fallback cannot establish
+ * snapshot atomicity, and the composition therefore does not claim it.
+ */
+async function resolveLegacyRuleContribution(
 	rule: AgentExtensionRule,
 ): Promise<RuleCompositionContribution> {
 	const content = await resolveRuleContent(rule);
@@ -218,7 +231,56 @@ async function resolveRuleContribution(
 		// INCOMPLETE rather than falsely complete.
 		return { content, documents: [], complete: false };
 	}
-	return { content, documents, complete: true };
+	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the content and the
+	// documents were observed SEPARATELY. The provenance is therefore only
+	// PARTIAL: the inventory may describe a different revision than the
+	// rendered content, so no composition identity may be minted over it.
+	return { content, documents, complete: false };
+}
+
+/**
+ * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the ONE atomic observation of a
+ * registered rule's contribution to the composition.
+ *
+ * A rule that exposes an ATOMIC contribution is observed ONCE: its rendered
+ * content and its document provenance come from that single observation and
+ * therefore describe the SAME instruction revision.
+ *
+ * A rule that does NOT expose one falls back to the incumbent behaviour,
+ * which observes content and documents SEPARATELY. Such an observation is
+ * only PARTIAL — the provenance cannot claim to describe the rendered
+ * content — so no composition identity is minted over it.
+ */
+async function resolveRuleContribution(
+	rule: AgentExtensionRule,
+): Promise<RuleCompositionContribution> {
+	if (rule.contribution) {
+		try {
+			const observation = await rule.contribution();
+			const content = observation.content?.trim();
+			// A rule that rendered NO content contributes NOTHING: it is not
+			// a contributor, so it never appears in the document inventory.
+			if (!content) {
+				return { documents: [], complete: true };
+			}
+			return {
+				content,
+				documents: observation.documents,
+				// The producer states whether EVERY contributing document was
+				// observed. A producer that cannot attest completeness
+				// reports an incomplete observation, and the composition
+				// identity is then NOT minted.
+				complete: observation.complete !== false,
+			};
+		} catch {
+			// A provenance resolver must never affect model execution. A
+			// failing atomic producer yields NO content and NO documents, so
+			// the rule contributes nothing and the observation stays
+			// incomplete rather than falsely complete.
+			return { documents: [], complete: false };
+		}
+	}
+	return resolveLegacyRuleContribution(rule);
 }
 
 function mergeSystemPromptRules(
