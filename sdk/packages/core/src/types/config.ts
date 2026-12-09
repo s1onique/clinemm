@@ -397,6 +397,14 @@ export interface CoreSessionConfig
 	 *
 	 * ABSENT means the host supplies no veto authority, so the grant is
 	 * decided on the committed evidence alone.
+	 *
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-03: the reader's `undefined` return means the authority
+	 * could NOT be established, which is DISTINCT from an absent reader.
+	 * The grant is refused with `AUTHORITY_UNAVAILABLE`: it is never
+	 * collapsed into "no veto in force" (which would silently permit the
+	 * grant) and never reported as a specific veto (which would falsely
+	 * attribute a cancellation the host never observed).
 	 */
 	resourceGrantVetoReader?: () =>
 		| readonly import("../runtime/host/task-resource-additive-grant-authority").AdditiveGrantVeto[]

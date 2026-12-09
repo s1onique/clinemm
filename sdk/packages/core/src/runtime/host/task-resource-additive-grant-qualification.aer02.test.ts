@@ -255,6 +255,7 @@ describe("AER-02 — bounded autonomous logical-request budget extensions", () =
 					activeItemId: "item-root",
 					incumbentBlockers: 0,
 					incumbentDistinctReceiptIds: 1,
+					incumbentVerifiedReceiptIds: 1,
 					incumbentNegativeReceiptIds: 0,
 					incumbentObservationCovered: true,
 					incumbentDeclaredProgress: true,

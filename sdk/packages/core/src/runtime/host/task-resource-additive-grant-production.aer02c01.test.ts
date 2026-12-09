@@ -43,7 +43,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AgentResourceLimits } from "@cline/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { CommittedTwlItem } from "./task-resource-additive-grant-authority";
+import type {
+	AdditiveGrantVeto,
+	AdditiveGrantVetoReader,
+	CommittedTwlItem,
+} from "./task-resource-additive-grant-authority";
 import { TaskResourceBudgetAuthority } from "./task-resource-budget-authority";
 
 // ---------------------------------------------------------------------------
@@ -80,20 +84,20 @@ interface CommittedLedger {
 	readonly revision: number;
 	readonly activeItemId: string | null;
 	readonly items: readonly {
-		readonly itemId: string
-		readonly state: string
-		readonly blockers: readonly string[]
+		readonly itemId: string;
+		readonly state: string;
+		readonly blockers: readonly string[];
 		readonly receipts: readonly {
-			readonly receiptId: string
-			readonly conditionId: string
-			readonly verdict: string
-			readonly revision: number
-		}[]
-		readonly verificationCondition?: string | null
-		readonly renewalCount?: number
-		readonly expiryCount?: number
-	}[]
-	readonly allocationHistoryComplete?: boolean
+			readonly receiptId: string;
+			readonly conditionId: string;
+			readonly verdict: string;
+			readonly revision: number;
+		}[];
+		readonly verificationCondition?: string | null;
+		readonly renewalCount?: number;
+		readonly expiryCount?: number;
+	}[];
+	readonly allocationHistoryComplete?: boolean;
 }
 
 /**
@@ -102,7 +106,9 @@ interface CommittedLedger {
  * It is the SAME reduction the production host reader performs; the witness
  * reuses it so the committed facts are not re-derived.
  */
-function committedItemFor(item: CommittedLedger["items"][number]): CommittedTwlItem {
+function committedItemFor(
+	item: CommittedLedger["items"][number],
+): CommittedTwlItem {
 	return {
 		itemId: item.itemId,
 		state: item.state,
@@ -120,7 +126,7 @@ function committedItemFor(item: CommittedLedger["items"][number]): CommittedTwlI
 		renewalCount: item.renewalCount ?? 0,
 		expiryCount: item.expiryCount ?? 0,
 		recoveryAllowanceExhausted: false,
-	}
+	};
 }
 
 /**
@@ -178,9 +184,9 @@ function ledgerWith(
  * never has to know how many tranches have landed.
  */
 function exhaustCurrentAllocation(envelope: {
-	grantState(): { consumed: number; allocated: number | undefined }
-	admitLogicalRequest(): { ok: boolean; reason?: string }
-	logicalAllocationExhausted: boolean
+	grantState(): { consumed: number; allocated: number | undefined };
+	admitLogicalRequest(): { ok: boolean; reason?: string };
+	logicalAllocationExhausted: boolean;
 }): void {
 	const allocated = envelope.grantState().allocated;
 	if (allocated === undefined) {
@@ -221,7 +227,9 @@ function committedStateReaderFor(
 		if (!ledger) return undefined;
 		const activeItemId = ledger.activeItemId;
 		if (activeItemId === null) return undefined;
-		const item = ledger.items.find((candidate) => candidate.itemId === activeItemId);
+		const item = ledger.items.find(
+			(candidate) => candidate.itemId === activeItemId,
+		);
 		if (!item) return undefined;
 		if (ledger.allocationHistoryComplete !== true) return undefined;
 		return {
@@ -243,11 +251,19 @@ function committedStateReaderFor(
  * The vetoes come from the SAME committed ledger: a cancelled ledger is an
  * operator cancellation, and a ledger whose committed allocation decision
  * was `stagnation_exhausted` is an exhausted recovery.
+ *
+ * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — CORRECTION-03: the
+ * reader's return type carries the THREE distinct outcomes: an array of the
+ * vetoes in force, or `undefined` when the authority could NOT be
+ * established. An absent ledger is an UNESTABLISHED authority, so it
+ * reports `undefined` rather than an empty array.
  */
-function vetoReaderFor(ledger: CommittedLedger | undefined): () => readonly string[] {
+function vetoReaderFor(
+	ledger: CommittedLedger | undefined,
+): AdditiveGrantVetoReader {
 	return () => {
-		if (!ledger) return [];
-		const vetoes: string[] = [];
+		if (!ledger) return undefined;
+		const vetoes: AdditiveGrantVeto[] = [];
 		if (ledger.activeItemId === null && ledger.revision > 0) {
 			// The ledger is terminal with no owner: the operator cancelled.
 			vetoes.push("operator_cancellation");

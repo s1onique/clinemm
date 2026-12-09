@@ -76,6 +76,26 @@ export interface AdditiveGrantProgressEvidence {
 	readonly incumbentDistinctReceiptIds: number;
 	/** Negative receipt ids recorded against the current owner. */
 	readonly incumbentNegativeReceiptIds: number;
+	/**
+	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	 * — CORRECTION-03: the DISTINCT qualifying identities that were
+	 * INDEPENDENTLY VERIFIED.
+	 *
+	 * This is the count of receipt identities whose verdict ESTABLISHED the
+	 * condition — the `verified` observations, produced after the preceding
+	 * grant boundary.
+	 *
+	 * It is DISTINCT from {@link incumbentDistinctReceiptIds}, which counts
+	 * every qualifying identity, INCLUDING the ones that established
+	 * nothing. An `unverified` receipt is a real, committed observation,
+	 * but it is a NEGATIVE observation: it records that the condition was
+	 * NOT established. It must never count as an independently verified
+	 * progress fact.
+	 *
+	 * The grant requires at least one of these, so an ordinary unverified
+	 * receipt cannot INDEPENDENTLY authorize additional resources.
+	 */
+	readonly incumbentVerifiedReceiptIds: number;
 	/** Whether the current owner's observation was covered. */
 	readonly incumbentObservationCovered: boolean;
 	/** Whether the current owner DECLARED progress. */
@@ -413,6 +433,31 @@ export function additiveGrantEvidenceForCommittedItem(
 			// the whole history would let a grant be justified by evidence
 			// that predates the previous grant.
 			incumbentDistinctReceiptIds: postBoundaryIdentities.length,
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-03: the INDEPENDENTLY VERIFIED identities
+			// produced after the preceding grant boundary.
+			//
+			// This is the count of DISTINCT identities whose verdict
+			// ESTABLISHED the condition. An `unverified` receipt is a real,
+			// committed observation, but it is a NEGATIVE one: it records
+			// that the condition was NOT established, so it cannot count as
+			// a verified progress fact.
+			//
+			// It is computed over the same post-boundary identity set, so
+			// the same freshness rule applies: evidence committed before
+			// the preceding grant cannot justify another one.
+			//
+			// Without this, an ordinary unverified receipt INDEPENDENTLY
+			// authorized additional resources: it was counted as a
+			// qualifying credit, and — because a negative that is the
+			// CURRENT verdict of its condition is not a disqualifying
+			// negative — it was the sole reason the grant was justified.
+			incumbentVerifiedReceiptIds: (item.receipts ?? []).filter(
+				(receipt) =>
+					committedTwlReceiptIdentity(receipt) !== undefined &&
+					receipt.verdict === "verified" &&
+					isAfterBoundary(receipt.revision),
+			).length,
 			// A committed NEGATIVE verdict is a disqualifying observation, so
 			// it is never counted as a qualifying credit. It is reported
 			// explicitly so the predicate can refuse it.
@@ -461,7 +506,9 @@ export function additiveGrantEvidenceForCommittedItem(
 			incumbentDeclaredProgress: item.declaredProgress ?? false,
 			incumbentRenewalCount: item.renewalCount ?? 0,
 			recoveryAllowanceExhausted: item.recoveryAllowanceExhausted ?? false,
-			...(boundary === undefined ? {} : { precedingGrantBoundaryRevision: boundary }),
+			...(boundary === undefined
+				? {}
+				: { precedingGrantBoundaryRevision: boundary }),
 		},
 	};
 }
@@ -480,11 +527,13 @@ export function additiveGrantEvidenceForCommittedItem(
  * partially-known or synthesized value. A reader that cannot establish the
  * committed facts returns `undefined`, which fails the grant closed.
  */
-export type AdditiveGrantCommittedStateReader = () => CommittedTwlItem | undefined;
+export type AdditiveGrantCommittedStateReader = () =>
+	| CommittedTwlItem
+	| undefined;
 
 /**
  * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
- * — CORRECTION-01.
+ * — CORRECTION-01, REFINED BY CORRECTION-03.
  *
  * The HOST-OWNED READER of the AUTHORITATIVE VETOES in force for a task.
  *
@@ -496,10 +545,22 @@ export type AdditiveGrantCommittedStateReader = () => CommittedTwlItem | undefin
  * logical allocation is exhausted, so the vetoes are read exactly when they
  * can matter.
  *
+ * THE ABSENT AND THE UNKNOWN ARE DIFFERENT FACTS
+ * -----------------------------------------------
  * It returns the vetoes that are IN FORCE. An empty array means no veto is
- * in force; it never means "unknown".
+ * in force.
+ *
+ * `undefined` means the authority could NOT be established: the host
+ * could not read one of the incumbent authorities. That is an UNAVAILABLE
+ * authority, not an absent veto, and the grant is REFUSED with
+ * `AUTHORITY_UNAVAILABLE`. It is never treated as "no veto in force",
+ * because that would silently PERMIT a grant the host could not justify,
+ * and it is never reported as a specific veto, because that would falsely
+ * attribute a cancellation the host never observed.
  */
-export type AdditiveGrantVetoReader = () => readonly AdditiveGrantVeto[];
+export type AdditiveGrantVetoReader = () =>
+	| readonly AdditiveGrantVeto[]
+	| undefined;
 
 /**
  * The OUTCOME of a delegated grant decision.
@@ -527,6 +588,7 @@ export type AdditiveGrantDecision =
 				| "EVIDENCE_ALREADY_CONSUMED"
 				| "ABSOLUTE_AUTHORIZATION_REACHED"
 				| "AUTHORITATIVE_VETO"
+				| "AUTHORITY_UNAVAILABLE"
 				| "ACCOUNTING_UNAVAILABLE"
 				| "UNRELATED_HARD_LIMIT_BLOCKS_DISPATCH"
 				| "CONCURRENT_GRANT";
@@ -559,7 +621,40 @@ export function additiveGrantIsJustified(
 ): boolean {
 	if (evidence.activeItemId === null) return false;
 	if (evidence.incumbentDistinctReceiptIds <= 0) return false;
+	// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	// — CORRECTION-03: an ordinary UNVERIFIED receipt must not
+	// INDEPENDENTLY authorize additional resources.
+	//
+	// A receipt whose verdict is `unverified` is a real, committed
+	// observation, but it is a NEGATIVE one: it records that the
+	// condition was NOT established. It is genuine work, and the
+	// incumbent ledger keeps the item `in_progress` on the strength of
+	// it — but it establishes NOTHING about the condition, so it cannot
+	// by itself be the reason more resources are granted.
+	//
+	// Before CORRECTION-03 it WAS: an `unverified` receipt was counted
+	// as a qualifying credit, and because a negative that is the
+	// CURRENT verdict of its condition is not a disqualifying
+	// negative, the single unverified receipt was the SOLE reason the
+	// grant was justified.
+	//
+	// The grant now requires INDEPENDENTLY VERIFIED progress: at least
+	// one distinct `verified` identity produced after the preceding
+	// grant boundary. An unverified receipt may accompany it (the work
+	// is real), but it never authorizes on its own.
+	if (evidence.incumbentVerifiedReceiptIds <= 0) return false;
 	if (evidence.incumbentNegativeReceiptIds > 0) return false;
+	// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+	// — CORRECTION-03: an EXHAUSTED RECOVERY episode refuses the grant.
+	//
+	// The task's recovery allowance for the episode is spent: it is STUCK.
+	// An exhausted recovery episode is a reason to STOP, never a reason to
+	// give the task more resources.
+	//
+	// The fact was already carried by the evidence shape and read from the
+	// committed item, but it was never CONSULTED by the predicate, so an
+	// exhausted episode still earned a grant. It is now enforced here.
+	if (evidence.recoveryAllowanceExhausted) return false;
 	if (!evidence.incumbentObservationCovered) return false;
 	if (!evidence.incumbentDeclaredProgress) return false;
 	return true;
@@ -814,8 +909,27 @@ export class AdditiveGrantAuthority {
 		if ((this.vetoes.get(taskId)?.size ?? 0) > 0) {
 			return { granted: false, reason: "AUTHORITATIVE_VETO" };
 		}
+		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+		// — CORRECTION-03: an UNAVAILABLE authority refuses the grant.
+		//
+		// The reader returns `undefined` when the host could NOT establish
+		// one of the incumbent authorities. That is a third fact, distinct
+		// from both "a veto is in force" and "no veto is in force":
+		//
+		//   - treating it as "no veto" SILENTLY PERMITS a grant the host
+		//     could not justify, which is the exact abuse this authority
+		//     exists to exclude;
+		//   - treating it as a specific veto FALSELY ATTRIBUTES a
+		//     cancellation (or a blocked termination, or an exhausted
+		//     recovery) that the host never observed.
+		//
+		// So the grant is refused with its own reason. The authority is
+		// UNAVAILABLE, and the refusal says exactly that.
 		const taskVetoReader = this.vetoReaders.get(taskId);
-		const hostVetoes = taskVetoReader?.() ?? [];
+		const hostVetoes = taskVetoReader === undefined ? [] : taskVetoReader();
+		if (hostVetoes === undefined) {
+			return { granted: false, reason: "AUTHORITY_UNAVAILABLE" };
+		}
 		if (hostVetoes.length > 0) {
 			return { granted: false, reason: "AUTHORITATIVE_VETO" };
 		}
@@ -1002,7 +1116,32 @@ export class AdditiveGrantAuthority {
 			// that actually decided the outcome. The veto is the
 			// AUTHORITATIVE reason and it must be reported as such.
 			const taskVetoReader = this.vetoReaders.get(taskId);
-			const hostVetoes = taskVetoReader?.() ?? [];
+			const hostVetoes = taskVetoReader === undefined ? [] : taskVetoReader();
+			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+			// — CORRECTION-03: an UNAVAILABLE authority refuses the grant.
+			//
+			// The reader returns `undefined` when the host could NOT
+			// establish one of the incumbent authorities. It is a THIRD
+			// fact, distinct from "a veto is in force" and "no veto is
+			// in force": treating it as "no veto" would SILENTLY PERMIT
+			// a grant the host could not justify, and treating it as a
+			// specific veto would FALSELY ATTRIBUTE a cancellation the
+			// host never observed.
+			//
+			// So the refusal carries its own reason and names the
+			// UNAVAILABLE authority, nothing else.
+			if (hostVetoes === undefined) {
+				const refusal: AdditiveGrantDecision = {
+					granted: false,
+					reason: "AUTHORITY_UNAVAILABLE",
+				};
+				this.lastDecisions.set(taskId, refusal);
+				envelope.recordGrantDecision({
+					granted: false,
+					reason: refusal.reason,
+				});
+				return { granted: false, reason: refusal.reason };
+			}
 			if ((this.vetoes.get(taskId)?.size ?? 0) > 0 || hostVetoes.length > 0) {
 				const refusal: AdditiveGrantDecision = {
 					granted: false,

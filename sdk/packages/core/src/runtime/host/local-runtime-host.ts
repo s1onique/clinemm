@@ -1717,17 +1717,28 @@ export class LocalRuntimeHost implements RuntimeHost {
 			const committedStateReader =
 				configWithProvider.resourceGrantCommittedStateReader;
 			if (committedStateReader !== undefined) {
-				// The veto reader is HOST-OWNED. A reader that cannot
-				// establish the vetoes reports "no veto in force", which is
-				// the ABSENT case: the committed evidence alone then
-				// decides the grant.
+				// The veto reader is HOST-OWNED, and its THREE outcomes are
+				// kept distinct:
+				//
+				//   - no reader installed at all — the host supplies no veto
+				//     authority, so the committed evidence alone decides;
+				//   - the reader returns an ARRAY — the authority was
+				//     established and reports the vetoes in force;
+				//   - the reader returns `undefined` — the authority could
+				//     NOT be established, and the grant is refused with
+				//     `AUTHORITY_UNAVAILABLE`.
+				//
+				// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
+				// — CORRECTION-03: the unknown case is NOT collapsed into an
+				// empty array. Collapsing it made an unestablished authority
+				// indistinguishable from "no veto in force", so the grant
+				// SILENTLY PERMITTED itself on an authority the host could
+				// not read.
 				const vetoReader = configWithProvider.resourceGrantVetoReader;
 				this.taskResourceBudgets.installCommittedStateAdditiveGrantEvaluator(
 					sessionId,
 					committedStateReader,
-					vetoReader === undefined
-						? undefined
-						: () => vetoReader() ?? [],
+					vetoReader === undefined ? undefined : () => vetoReader(),
 				);
 			}
 		}

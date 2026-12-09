@@ -294,11 +294,13 @@ export function buildGrantVetoReader(input: {
 	 * could NOT be established. An unknown authority is NOT a veto.
 	 */
 	readonly readRecoveryExhausted: () => boolean | undefined
-}): () => readonly AdditiveGrantVeto[] {
+}): () => readonly AdditiveGrantVeto[] | undefined {
 	return () => {
 		const vetoes: AdditiveGrantVeto[] = []
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02)
-		// — CORRECTION-02: an UNKNOWN authority is NOT a veto.
+		// — CORRECTION-02, REFINED BY CORRECTION-03.
+		//
+		// THE ABSENT FACT AND THE UNKNOWN FACT ARE DIFFERENT.
 		//
 		// CORRECTION-01 reported an unreadable authority as a veto
 		// ("fails closed"), which made a transient read failure look like an
@@ -306,20 +308,40 @@ export function buildGrantVetoReader(input: {
 		// optimistic fallback in the wrong direction: it invented an
 		// authority the host could not establish.
 		//
-		// The ABSENT case is now distinguished from the UNKNOWN case: an
-		// authority that reports `false` says "no veto in force"; an
-		// authority that reports `undefined` says "not established", and
-		// it contributes no veto.
+		// CORRECTION-02 distinguished the ABSENT case from the UNKNOWN case
+		// by DROPPING the unknown: an authority that reports `undefined`
+		// contributed no veto. That was the opposite defect: dropping it
+		// made an unestablished authority indistinguishable from "no veto
+		// in force", so the grant SILENTLY PERMITTED itself on the strength
+		// of an authority the host could not read.
+		//
+		// CORRECTION-03 keeps the THIRD fact distinct:
+		//
+		//   `false`     — the authority was established and reports no veto;
+		//   `true`      — the authority was established and reports a veto;
+		//   `undefined` — the authority could NOT be established.
+		//
+		// The UNKNOWN case is reported as `undefined` to the grant
+		// authority, which refuses the grant with `AUTHORITY_UNAVAILABLE`.
+		// It is never turned into a veto (that would falsely attribute a
+		// cancellation the host never observed) and it is never dropped
+		// (that would silently permit the grant).
 		const cancelled = input.readOperatorCancelled()
-		if (cancelled === true) {
+		const blocked = input.readBlockedTermination()
+		const recovery = input.readRecoveryExhausted()
+		// An UNESTABLISHED authority is reported as such, and it takes
+		// precedence over the vetoes that WERE established: the grant
+		// cannot be decided at all, so no veto can be named.
+		if (cancelled === undefined || blocked === undefined || recovery === undefined) {
+			return undefined
+		}
+		if (cancelled) {
 			vetoes.push("operator_cancellation")
 		}
-		const blocked = input.readBlockedTermination()
-		if (blocked === true) {
+		if (blocked) {
 			vetoes.push("blocked_termination")
 		}
-		const recovery = input.readRecoveryExhausted()
-		if (recovery === true) {
+		if (recovery) {
 			vetoes.push("exhausted_recovery")
 		}
 		return vetoes
