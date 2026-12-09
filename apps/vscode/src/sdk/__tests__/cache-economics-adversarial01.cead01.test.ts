@@ -108,12 +108,16 @@ describe("CE-01 W6 — adversarial witnesses", () => {
 			semantics: "INCLUSIVE",
 			counters: { totalInputTokens: 1_000, cacheReadInputTokens: 800 },
 		})
-		expect(accounting.ordinaryUncachedInputTokens).toBe(200)
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+		// cache-write count is UNKNOWN here, so the ordinary uncached bucket
+		// is NOT established — `total - cacheRead` is the NON-READ remainder,
+		// which still contains the unreported cache writes.
+		expect(accounting.ordinaryUncachedInputTokens).toBeUndefined()
 		expect(accounting.nonReadInputTokens).toBe(200)
+		// The cache reads were subtracted EXACTLY ONCE: the NON-READ
+		// remainder plus the cache reads conserves the inclusive total.
 		expect(
-			(accounting.ordinaryUncachedInputTokens ?? 0) +
-				(accounting.cacheReadInputTokens ?? 0) +
-				(accounting.cacheWriteInputTokens ?? 0),
+			(accounting.nonReadInputTokens ?? 0) + (accounting.cacheReadInputTokens ?? 0),
 		).toBe(accounting.totalInputTokens)
 	})
 

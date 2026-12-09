@@ -208,6 +208,19 @@ export interface CacheEvidenceRetentionDisclosure {
 	 * upstream of the archive.
 	 */
 	readonly truncated: boolean
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+	 * ACCOUNTING SCOPE of the counters above.
+	 *
+	 * The counters are GLOBAL-RING ACCOUNTING: they count every observation
+	 * the producer recorded into the retained ring, across every session and
+	 * task — NOT only the observations that belong to this incident.
+	 *
+	 * INCIDENT-SCOPED accounting is NOT established on this substrate, so the
+	 * disclosure states the scope explicitly rather than letting a reader
+	 * mistake a global count for a per-incident one.
+	 */
+	readonly accountingScope: "GLOBAL_RING"
 }
 
 /**
@@ -239,6 +252,16 @@ export interface CacheEvidenceInput {
 		readonly recordsObserved: number
 		readonly recordsRetained: number
 		readonly recordsEvicted: number
+		/**
+		 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+		 * ACCOUNTING SCOPE of the counters.
+		 *
+		 * `GLOBAL_RING` means the counters count every observation the
+		 * producer recorded into the retained ring, across every session and
+		 * task — NOT only this incident's observations. Incident-scoped
+		 * accounting is not established on this substrate.
+		 */
+		readonly accountingScope?: "GLOBAL_RING"
 	}
 	/** The build/source identity, where available. */
 	readonly sourceIdentity?: { readonly sourceHead?: string; readonly extensionVersion?: string }
@@ -457,6 +480,11 @@ export function buildCacheEvidence(input: CacheEvidenceInput): {
 				recordsRetained: input.retention.recordsRetained,
 				recordsEvicted: input.retention.recordsEvicted,
 				truncated: input.retention.recordsEvicted > 0,
+				// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+				// counters are GLOBAL-RING ACCOUNTING unless the producer
+				// states otherwise. The scope is disclosed so a reader never
+				// mistakes a global count for an incident-scoped one.
+				accountingScope: input.retention.accountingScope ?? "GLOBAL_RING",
 			}
 		: undefined
 

@@ -62,13 +62,56 @@ describe("CE-01 W1 — provider accounting semantics", () => {
 			semantics: "INCLUSIVE",
 			counters: { totalInputTokens: 1000, cacheReadInputTokens: 800 },
 		})
-		expect(a.ordinaryUncachedInputTokens).toBe(200)
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): with the
+		// cache-write count UNKNOWN, the ordinary uncached bucket is NOT
+		// established: `total - cacheRead` is the NON-READ remainder, which
+		// still contains the unreported cache writes. Publishing it as the
+		// ordinary uncached bucket would absorb the unreported writes as
+		// zero.
+		expect(a.ordinaryUncachedInputTokens).toBeUndefined()
+		expect(a.nonReadInputTokens).toBe(200)
+		expect(a.source.ordinaryUncachedInputTokens).toBe("UNKNOWN")
+		expect(a.source.nonReadInputTokens).toBe("DERIVED")
+		// The cache reads were subtracted EXACTLY ONCE.
+		expect(a.nonReadInputTokens! + a.cacheReadInputTokens!).toBe(a.totalInputTokens!)
+	})
+
+	it("derives the ordinary uncached bucket when the cache-write count is KNOWN", () => {
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): with the
+		// cache-write count known, the provider contract establishes the
+		// categories as mutually exclusive, so:
+		//
+		//     ordinaryUncached = total - cacheRead - cacheWrite
+		const a = normalizeCacheAccounting({
+			semantics: "INCLUSIVE",
+			counters: {
+				totalInputTokens: 1000,
+				cacheReadInputTokens: 800,
+				cacheWriteInputTokens: 100,
+			},
+		})
+		expect(a.ordinaryUncachedInputTokens).toBe(100)
 		expect(a.nonReadInputTokens).toBe(200)
 		expect(a.source.ordinaryUncachedInputTokens).toBe("DERIVED")
-		// The cache reads were subtracted EXACTLY ONCE.
-		expect(a.ordinaryUncachedInputTokens! + a.cacheReadInputTokens!).toBe(
-			a.totalInputTokens!,
-		)
+		expect(a.anomalies).toHaveLength(0)
+	})
+
+	it("rejects a CONTRADICTORY INCLUSIVE partition", () => {
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): a
+		// partition that does not sum is rejected outright — no share, no
+		// cost, never a plausible but false percentage.
+		const a = normalizeCacheAccounting({
+			semantics: "INCLUSIVE",
+			counters: {
+				totalInputTokens: 1000,
+				cacheReadInputTokens: 800,
+				cacheWriteInputTokens: 100,
+				reportedUncachedInputTokens: 200,
+			},
+		})
+		expect(a.cacheAvailability).toBe("CONTRADICTORY")
+		expect(a.anomalies.map((x) => x.kind)).toContain("PARTITION_DOES_NOT_SUM")
+		expect(computeCacheReadShare(a).share).toBeUndefined()
 	})
 
 	it("keeps an unreported cache-read counter UNKNOWN rather than zero", () => {

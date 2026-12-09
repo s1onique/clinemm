@@ -214,10 +214,13 @@ export function projectCacheAttempt(
 			// the reported uncached bucket — that would publish a fabricated
 			// zero as an observed uncached count.
 			//
-			// The ordinary uncached quantity is left UNKNOWN here and derived
-			// by the canonical accounting under the INCLUSIVE contract, where
-			// it is `total - cacheRead` — a DERIVED quantity, correctly
-			// labelled as such.
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+			// ordinary uncached quantity is left UNKNOWN here and derived by
+			// the canonical accounting. Under the INCLUSIVE contract it is
+			// `total - cacheRead - cacheWrite`, which the accounting derives
+			// ONLY when the cache-write count is KNOWN. With an unreported
+			// cache-write count the ordinary uncached bucket stays UNKNOWN
+			// and only the NON-READ remainder is published.
 			reportedUncachedInputTokens: undefined,
 			outputTokens: observation.tokensOut,
 			providerReportedCost: observation.cost,

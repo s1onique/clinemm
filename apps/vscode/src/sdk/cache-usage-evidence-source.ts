@@ -108,6 +108,22 @@ export interface RetainedCacheUsageRetention {
 	readonly recordsRetained: number
 	/** The number of observations that were LOST to the capacity bound. */
 	readonly recordsEvicted: number
+	/**
+	 * ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+	 * ACCOUNTING SCOPE of the counters above.
+	 *
+	 * The retained usage evidence lives in ONE module-level ring. The
+	 * counters are therefore GLOBAL-RING ACCOUNTING: they count every
+	 * observation the producer recorded into that ring, across every session
+	 * and task, NOT the observations belonging to one incident.
+	 *
+	 * INCIDENT-SCOPED accounting is NOT established on this substrate: the
+	 * ring does not partition its observations by session or task, so a
+	 * per-incident observed/retained/evicted count cannot be derived from it.
+	 * The scope is stated so a reader never mistakes a global count for an
+	 * incident-scoped one.
+	 */
+	readonly accountingScope: "GLOBAL_RING"
 }
 
 
@@ -190,6 +206,7 @@ export function getRetainedCacheUsageRetention(): RetainedCacheUsageRetention {
 		recordsObserved: usageRing.observed,
 		recordsRetained: usageRing.count,
 		recordsEvicted: usageRing.evicted,
+		accountingScope: "GLOBAL_RING",
 	}
 }
 

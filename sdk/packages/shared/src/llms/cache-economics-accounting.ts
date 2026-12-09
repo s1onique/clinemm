@@ -43,8 +43,18 @@
  *    when the provider contract establishes it.
  * 4. NEVER INFER THE ORDINARY UNCACHED COUNT beyond what the contract
  *    permits: `ordinaryUncachedInputTokens` is established only from a
- *    DISJOINT contract, or from an INCLUSIVE contract with a KNOWN cache-read
- *    count (in which case it is a DERIVED quantity, flagged as such).
+ *    DISJOINT contract that reports its own uncached bucket, or from an
+ *    INCLUSIVE contract with a KNOWN cache-read count AND a KNOWN cache-write
+ *    count, where the provider contract establishes the categories as
+ *    MUTUALLY EXCLUSIVE (in which case it is a DERIVED quantity, flagged as
+ *    such).
+ *
+ *    The canonical INCLUSIVE example: total=1000, reads=800, writes=UNKNOWN
+ *    yields share=80%, non-read=200, ordinary-uncached=UNDEFINED and
+ *    writes=UNDEFINED. The `200` is the NON-READ remainder (it still
+ *    contains the unreported cache writes); it is NOT the ordinary uncached
+ *    bucket, because the uncached remainder cannot be separated from the
+ *    unreported writes without inventing the write bucket as zero.
  * 5. AN INVALID INPUT MUST NOT YIELD A PLAUSIBLE BUT FALSE PERCENTAGE. A
  *    contradictory partition (cache reads exceeding total input, negative
  *    counters) yields an accounting ANOMALY and NO share.
@@ -476,20 +486,53 @@ export function normalizeCacheAccounting(
 	} else if (
 		semantics === "INCLUSIVE" &&
 		totalInputTokens !== undefined &&
-		cacheReadInputTokens !== undefined
+		cacheReadInputTokens !== undefined &&
+		cacheWriteInputTokens !== undefined
 	) {
-		// DERIVED exactly once: total - cacheRead. The cache writes are NOT
-		// subtracted here; they are a DISJOINT-contract bucket, and the
-		// inclusive total already contains them.
-		const derived = totalInputTokens - cacheReadInputTokens;
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+		// ORDINARY UNCACHED BUCKET IS DERIVED ONLY WHEN THE CACHE-WRITE
+		// COUNT IS KNOWN.
+		//
+		// The INCLUSIVE total contains BOTH the cache reads and the cache
+		// writes, so `total - cacheRead` is the NON-READ remainder — it still
+		// contains the cache writes. It is the ORDINARY UNCACHED bucket only
+		// when the cache-write count is also KNOWN and the provider contract
+		// establishes the categories as mutually exclusive, in which case:
+		//
+		//     ordinaryUncached = total - cacheRead - cacheWrite
+		//
+		// When the cache-write count is UNKNOWN the ordinary uncached bucket
+		// stays UNKNOWN: deriving `total - cacheRead` in its place would
+		// publish the NON-READ remainder under the ordinary-uncached name and
+		// silently absorb the unreported writes as zero.
+		const derived = totalInputTokens - cacheReadInputTokens - cacheWriteInputTokens;
 		if (derived < 0) {
 			anomalies.push({
 				kind: "CACHE_READS_EXCEED_TOTAL_INPUT",
-				detail: `cache reads (${cacheReadInputTokens}) exceed total input (${totalInputTokens}); the partition is contradictory.`,
+				detail: `cache reads (${cacheReadInputTokens}) + cache writes (${cacheWriteInputTokens}) exceed total input (${totalInputTokens}); the partition is contradictory.`,
 			});
 		} else {
 			ordinaryUncachedInputTokens = derived;
 			ordinaryUncachedProvenance = "DERIVED";
+		}
+	} else if (
+		semantics === "INCLUSIVE" &&
+		totalInputTokens !== undefined &&
+		cacheReadInputTokens !== undefined &&
+		cacheWriteInputTokens === undefined
+	) {
+		// The cache-write count is UNKNOWN. The ordinary uncached bucket is
+		// therefore NOT established — it cannot be separated from the
+		// unreported cache writes without inventing the write bucket as zero.
+		// The NON-READ remainder (total - cacheRead) IS established and is
+		// published as the NON-READ bucket below, which is the truthful
+		// quantity: it still contains the unreported writes.
+		const nonReadRemainder = totalInputTokens - cacheReadInputTokens;
+		if (nonReadRemainder < 0) {
+			anomalies.push({
+				kind: "CACHE_READS_EXCEED_TOTAL_INPUT",
+				detail: `cache reads (${cacheReadInputTokens}) exceed total input (${totalInputTokens}); the partition is contradictory.`,
+			});
 		}
 	}
 
@@ -513,6 +556,11 @@ export function normalizeCacheAccounting(
 		totalInputTokens !== undefined &&
 		cacheReadInputTokens !== undefined
 	) {
+		// The NON-READ remainder: `total - cacheRead`. This quantity STILL
+		// CONTAINS the cache writes (known or unknown), which is exactly what
+		// distinguishes it from the ORDINARY UNCACHED bucket. It is
+		// established whenever the inclusive total and the cache reads are
+		// known, REGARDLESS of whether the cache-write count is known.
 		const derived = totalInputTokens - cacheReadInputTokens;
 		if (derived >= 0) {
 			nonReadInputTokens = derived;
@@ -550,6 +598,39 @@ export function normalizeCacheAccounting(
 			kind: "UNCOMPATIBLE_WITH_INCLUSIVE_TOTAL",
 			detail: `the reported uncached bucket (${c.reportedUncachedInputTokens}) exceeds the inclusive total input (${totalInputTokens}).`,
 		});
+	}
+
+	// --- The INCLUSIVE mutually-exclusive partition conservation -------------
+	//
+	// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): when the
+	// cache-write count is KNOWN, the provider contract establishes the
+	// categories as mutually exclusive, so:
+	//
+	//     total = cacheRead + cacheWrite + ordinaryUncached
+	//
+	// A partition that does not sum is CONTRADICTORY and is rejected
+	// outright: it yields no share and no cost, never a plausible but false
+	// percentage.
+	//
+	// The comparison uses the provider's OWN reported uncached bucket when it
+	// reported one. Comparing the DERIVED bucket against the total would be
+	// vacuous: the derived bucket is computed as the remainder, so it always
+	// sums by construction and a genuine contradiction would go unnoticed.
+	if (
+		semantics === "INCLUSIVE" &&
+		totalInputTokens !== undefined &&
+		cacheReadInputTokens !== undefined &&
+		cacheWriteInputTokens !== undefined &&
+		isFiniteNonNegative(c.reportedUncachedInputTokens)
+	) {
+		const sum =
+			cacheReadInputTokens + cacheWriteInputTokens + (c.reportedUncachedInputTokens as number);
+		if (sum !== totalInputTokens) {
+			anomalies.push({
+				kind: "PARTITION_DOES_NOT_SUM",
+				detail: `cache reads (${cacheReadInputTokens}) + cache writes (${cacheWriteInputTokens}) + uncached (${c.reportedUncachedInputTokens}) = ${sum}, which is not the reported total input (${totalInputTokens}).`,
+			});
+		}
 	}
 
 	// --- Availability -------------------------------------------------------

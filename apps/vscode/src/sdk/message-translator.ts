@@ -163,7 +163,18 @@ function normalizeUsageEvent(usageEvent: {
 		tokensOut: usageEvent.outputTokens ?? 0,
 		cacheWrites,
 		cacheReads,
-		totalCost: usageEvent.cost ?? usageEvent.totalCost ?? 0,
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+		// ABSENT PROVIDER COST STAYS ABSENT.
+		//
+		// The legacy fallback `?? 0` turned "the provider reported no cost"
+		// into "the provider reported a cost of zero". Downstream, the cache
+		// evidence read that zero as a PROVIDER-REPORTED cost, so an absent
+		// cost was published as a measured zero — a fabricated cost figure.
+		//
+		// The cost is therefore OPTIONAL: it is absent when the provider
+		// stated no cost, and it is present — including a genuine zero —
+		// only when the provider actually reported one.
+		totalCost: usageEvent.cost ?? usageEvent.totalCost,
 		totalInputTokens,
 	}
 }
@@ -2561,8 +2572,29 @@ function translateAgentEvent(
 			// attributed to an arbitrary incident.
 			const eventSessionId = sessionEvent ? readSessionEventId(sessionEvent) : undefined
 			const taskIdentity = state.activeTaskIdentity()
-			const usageSessionId = eventSessionId ?? taskIdentity.sessionId
-			const usageTaskId = taskIdentity.taskId
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): THE
+			// ACTIVE TASK IDENTITY IS NEVER ATTACHED TO A CONFLICTING
+			// OBSERVATION.
+			//
+			// The event's OWN session identity is the strongest evidence about
+			// the observation's session. When it CONFLICTS with the active
+			// session identity, the observation belongs to a DIFFERENT
+			// session: attaching the active task identity to it would label a
+			// foreign session's usage with the active task's identity, and the
+			// export's identity join would then attribute it to the active
+			// task's incident.
+			//
+			// The producer therefore FAILS CLOSED on a conflict: it binds
+			// NEITHER identity, so the observation carries no session/task
+			// identity and the export's join admits it to no incident. The
+			// observation is still recorded — losing the observation would hide
+			// real usage — but it is recorded UNBOUND.
+			const sessionIdentityConflicts =
+				eventSessionId !== undefined &&
+				taskIdentity.sessionId !== undefined &&
+				eventSessionId !== taskIdentity.sessionId
+			const usageSessionId = sessionIdentityConflicts ? undefined : (eventSessionId ?? taskIdentity.sessionId)
+			const usageTaskId = sessionIdentityConflicts ? undefined : taskIdentity.taskId
 			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
 			// RETAINED USAGE EVIDENCE seam.
 			//
@@ -2614,9 +2646,25 @@ function translateAgentEvent(
 					//
 					// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02):
 					// a minted observation id is NOT a provider usage receipt.
-					// The receipt's PHYSICAL-ATTEMPT identity is not available
-					// on this substrate, so the fact is DISCLOSED rather
-					// than papered over.
+					//
+					// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03):
+					// the DEDUPLICATION QUALIFICATION IS STATED HONESTLY.
+					//
+					// This id is an OBSERVATION id: it identifies one recorded
+					// usage observation inside this translator's monotonic
+					// sequence. It is NOT:
+					//
+					//   - a PHYSICAL-ATTEMPT identity — the runtime does not
+					//     expose the physical attempt that produced the usage
+					//     here, so two physical attempts that produced
+					//     identical usage are indistinguishable; and
+					//   - a REPLAY-STABLE provider receipt — a provider that
+					//     replays the same usage would mint a DIFFERENT id, so
+					//     a replayed usage is NOT deduplicated by this key.
+					//
+					// The key therefore deduplicates only RE-RECORDING of the
+					// same observation within this producer. Both unavailable
+					// identities are DISCLOSED rather than papered over.
 					receiptId: `usage-${state.nextTs()}`,
 					timestamp: Date.now(),
 				},
@@ -3070,7 +3118,7 @@ function appendPersistedMetricsMessage(
 		usage.tokensOut === 0 &&
 		(usage.cacheWrites ?? 0) === 0 &&
 		(usage.cacheReads ?? 0) === 0 &&
-		(usage.totalCost ?? 0) === 0
+		usage.totalCost === undefined
 	) {
 		return
 	}

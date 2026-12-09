@@ -67,9 +67,18 @@ describe("CE-01 W5 — the cache economics baseline over the real capture", () =
 		expect(session.providerId).toBe("deepseek")
 		expect(session.modelId).toBe("deepseek-flash")
 
-		// The DISJOINT partition: total = uncached + reads + writes.
-		expect(session.tokens.totalInputTokens).toBe(
-			session.tokens.cacheReadTokens + (session.tokens.ordinaryUncachedTokens ?? 0),
+		// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-03 (CE-01-C03): the
+		// capture reports NO cache-write bucket, so the ordinary uncached
+		// bucket is NOT established — it cannot be separated from the
+		// unreported cache writes without inventing that write bucket as
+		// zero. It therefore stays unavailable rather than understated.
+		expect(session.tokens.ordinaryUncachedTokens).toBeUndefined()
+		expect(session.tokens.cacheWriteTokens).toBeUndefined()
+		// The NON-READ remainder is established: it still contains the
+		// unreported cache writes, which is exactly why it is not the
+		// ordinary uncached bucket.
+		expect(session.tokens.nonReadTokens).toBe(
+			session.tokens.totalInputTokens - session.tokens.cacheReadTokens,
 		)
 		// The share is TOKEN-WEIGHTED.
 		expect(session.cacheReadShare).toBeCloseTo(
