@@ -65,13 +65,13 @@ export type {
 	ExecutionStagnationAccounting,
 	ExecutionStagnationDecision,
 	ExecutionStagnationPolicy,
+	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
+	// (TCL-PC-01, W1): the pure production terminal decision.
+	ExecutionStagnationTerminalDecision,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-CORRECTION-01
 	// (TCL-01-C01): the observable facts handed to the optional terminal
 	// authority at the tool-result continuation boundary.
 	ExecutionStagnationTerminalObservation,
-	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
-	// (TCL-PC-01, W1): the pure production terminal decision.
-	ExecutionStagnationTerminalDecision,
 	ParsedExecutionStagnationNotice,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the exact runtime
@@ -101,15 +101,15 @@ export {
 	// this ONE function, so the three authorities cannot disagree about
 	// whether a corrective instruction can actually be injected.
 	isCorrectiveInstructionAvailable,
+	isExecutionStagnationNoticeMessage,
+	parseExecutionStagnationNoticeMessage,
+	type RecoveryOutputOverridePolicy,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 (ESFP-01): the
 	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling of a
 	// policy. The admission decision, the R1 reachability consultation and
 	// the terminal decision all resolve the whole-run envelope through it,
 	// so the three authorities cannot disagree about the ceiling.
 	resolveAbsoluteRecoveryCeiling,
-	isExecutionStagnationNoticeMessage,
-	parseExecutionStagnationNoticeMessage,
-	type RecoveryOutputOverridePolicy,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the FROZEN FAILURE
 // WITNESS for the stall session. It records only aggregate, non-content
@@ -119,5 +119,26 @@ export {
 	FROZEN_STALL_ROUND_TOOL_NAMES,
 	FROZEN_STALL_SESSION_ID,
 } from "./execution-stagnation.fixture";
+export type {
+	ExecutionStagnationAccountingTransition,
+	ExecutionStagnationDecisionRecord,
+	ExecutionStagnationDecisionRecordKind,
+	ExecutionStagnationRecoveryEvaluationReason,
+	ExecutionStagnationRecoveryInjectionOutcome,
+	ExecutionStagnationTerminalOutcome,
+} from "./execution-stagnation-decision-history";
+// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the BOUNDED
+// execution-stagnation DECISION HISTORY — the identity-bound record of the
+// decisions the runtime actually took (round verdicts, accounting
+// transitions, accepted progress, recovery evaluation/injection/charge and
+// the terminal decision and its applied outcome).
+//
+// It is OBSERVATIONAL: it defines no authority and mutates no accounting.
+export {
+	EXECUTION_STAGNATION_DECISION_HISTORY_MAX_BYTES,
+	EXECUTION_STAGNATION_DECISION_HISTORY_MAX_RECORDS,
+	ExecutionStagnationDecisionHistory,
+	estimateRecordBytes,
+} from "./execution-stagnation-decision-history";
 export * from "./recovery/types";
 export * from "./types";

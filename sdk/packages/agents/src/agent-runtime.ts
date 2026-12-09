@@ -108,6 +108,12 @@ import type {
 	ExecutionRoundObservation,
 	ExecutionRoundProductivity,
 	ExecutionStagnationAccounting,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the bounded
+	// decision-history types the runtime records at its own production
+	// boundaries.
+	ExecutionStagnationAccountingTransition,
+	ExecutionStagnationDecisionRecord,
+	ExecutionStagnationRecoveryEvaluationReason,
 	LiveAgentRuntimeEvent,
 	LiveAgentRuntimeStateSnapshot,
 	ModelBehaviorTraceEditApprovalOutcome,
@@ -148,6 +154,9 @@ import {
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the bounded
+	// decision-history ring buffer the runtime records into.
+	ExecutionStagnationDecisionHistory,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -1596,7 +1605,9 @@ export function stripControlPlaneMutationFact(
 		return output;
 	}
 	if (Array.isArray(output)) {
-		return output.map((entry) => stripControlPlaneMutationFact(entry, toolName));
+		return output.map((entry) =>
+			stripControlPlaneMutationFact(entry, toolName),
+		);
 	}
 	if (!output || typeof output !== "object") {
 		return output;
@@ -1841,6 +1852,28 @@ export class AgentRuntime {
 	 */
 	private executionStagnation: ExecutionStagnationAccounting =
 		createExecutionStagnationAccounting();
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+	 *
+	 * THE BOUNDED DECISION HISTORY.
+	 *
+	 * The incumbent terminal snapshot reports CURRENT-STATE predicates only,
+	 * so it cannot establish WHICH progress observation was accepted, WHEN
+	 * the accounting transitioned, or WHICH recovery limit was charged when.
+	 * This ring buffer records those facts AT the production boundary that
+	 * applied them.
+	 *
+	 * IT IS PURELY OBSERVATIONAL. Appending a record never influences a
+	 * verdict, a counter, an eligibility decision, an injection or a stop.
+	 * Every record is produced from a value the runtime had ALREADY
+	 * computed, so a record can never disagree with the decision it
+	 * describes.
+	 *
+	 * It is RUN-SCOPED: a new run starts with an empty history, so no
+	 * decision evidence from one execution can be attributed to another.
+	 */
+	private readonly executionStagnationDecisionHistory =
+		new ExecutionStagnationDecisionHistory();
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).
 	 *
@@ -3865,14 +3898,148 @@ export class AgentRuntime {
 		if (!policy || policy.enabled === false) {
 			return;
 		}
-		this.executionStagnation = foldExecutionRound(
-			this.executionStagnation,
-			observation,
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+		//
+		// THE ACCOUNTING TRANSITION BOUNDARY.
+		//
+		// This is the ONLY place where the round's verdict is FOLDED into
+		// the accounting, so it is the authoritative boundary for BOTH the
+		// round observation and the accounting transition. The transition is
+		// captured HERE — at the boundary that APPLIES it — and NOT
+		// reconstructed later from the resulting counters.
+		//
+		// The BEFORE values are read from the accounting the runtime already
+		// holds, and the AFTER values from the accounting the runtime is
+		// about to hold. The pure fold functions never mutate their input,
+		// so the two are exactly the transition that was applied.
+		const before = this.executionStagnation;
+		this.executionStagnation = foldExecutionRound(before, observation);
+		const after = this.executionStagnation;
+		const effectiveThreshold = Math.max(
+			1,
+			Math.floor(policy.unproductiveRoundThreshold),
 		);
+		const effectiveEpisodeLimit = Math.max(0, policy.maxRecoveryInstructions);
+		const effectiveRunLimit = Math.max(
+			0,
+			policy.maxTotalRecoveryInstructions ?? policy.maxRecoveryInstructions,
+		);
+		// THE TRANSITION ITSELF.
+		//
+		// A counter that is zero does NOT establish that a reset occurred,
+		// and a counter above zero does NOT establish when it advanced, so
+		// the transition names what actually happened.
+		let transition: ExecutionStagnationAccountingTransition;
+		if (
+			after.unproductiveRounds === 0 &&
+			before.unproductiveRounds > 0 &&
+			after.instructionsInjected === 0 &&
+			before.instructionsInjected > 0
+		) {
+			// The streak AND the episode allowance were discharged by the
+			// SAME transition, and the run-scoped ceiling was preserved.
+			transition = "episode_reset_run_preserved";
+		} else if (
+			after.unproductiveRounds === 0 &&
+			before.unproductiveRounds > 0
+		) {
+			// The streak was RESET. The episode allowance was NOT
+			// discharged, so this is a streak reset alone.
+			transition = "streak_reset";
+		} else if (
+			after.instructionsInjected === 0 &&
+			before.instructionsInjected > 0
+		) {
+			// The episode allowance was discharged while the streak
+			// continued.
+			transition = "episode_reset";
+		} else if (after.unproductiveRounds > before.unproductiveRounds) {
+			transition = "advanced";
+		} else {
+			transition = "preserved";
+		}
+		// THE ACCEPTED-PROGRESS OBSERVATION.
+		//
+		// A progress round is one the incumbent accounting CONSUMED as
+		// meaningful progress: it is exactly the set that discharges the
+		// streak and the episode allowance. The reference is the round's
+		// own identity, never a retrospective guess from the most recent
+		// editor call, a timestamp, a command or a tool event.
+		const progressAccepted =
+			observation.productivity === "edited" ||
+			observation.productivity === "executed" ||
+			observation.productivity === "awaiting";
+		this.recordExecutionStagnationDecision({
+			kind: "round_observation",
+			iteration: this.state.iteration,
+			productivity: observation.productivity,
+			progressAccepted,
+			transition,
+			unproductiveRoundsBefore: before.unproductiveRounds,
+			unproductiveRoundsAfter: after.unproductiveRounds,
+			episodeInstructionsBefore: before.instructionsInjected,
+			episodeInstructionsAfter: after.instructionsInjected,
+			runInstructionsBefore: before.runInstructionsInjected,
+			runInstructionsAfter: after.runInstructionsInjected,
+			effectiveUnproductiveRoundThreshold: effectiveThreshold,
+			effectiveMaxRecoveryInstructions: effectiveEpisodeLimit,
+			effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
+		});
+		if (progressAccepted) {
+			// THE ACCEPTED PROGRESS EVENT, with its CAUSAL identity.
+			//
+			// This is the record that answers "which progress observation
+			// did the stagnation mechanism accept, and therefore which
+			// episode did it discharge".
+			this.recordExecutionStagnationDecision({
+				kind: "progress_acceptance",
+				iteration: this.state.iteration,
+				productivity: observation.productivity,
+				progressAccepted: true,
+				transition,
+				unproductiveRoundsBefore: before.unproductiveRounds,
+				unproductiveRoundsAfter: after.unproductiveRounds,
+				episodeInstructionsBefore: before.instructionsInjected,
+				episodeInstructionsAfter: after.instructionsInjected,
+				runInstructionsBefore: before.runInstructionsInjected,
+				runInstructionsAfter: after.runInstructionsInjected,
+				effectiveUnproductiveRoundThreshold: effectiveThreshold,
+				effectiveMaxRecoveryInstructions: effectiveEpisodeLimit,
+				effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
+			});
+		}
 		const decision = decideExecutionStagnation(
 			this.executionStagnation,
 			policy,
 		);
+		// THE RECOVERY EVALUATION.
+		//
+		// The evaluation reason names WHICH limit was spent at THIS
+		// boundary. It never claims a historical ordering between two
+		// limits that changed together: the ordering is established only by
+		// the captured transition history.
+		const evaluationReason: ExecutionStagnationRecoveryEvaluationReason =
+			decision.kind === "allowance_exhausted"
+				? after.instructionsInjected >= effectiveEpisodeLimit &&
+					after.runInstructionsInjected >= effectiveRunLimit
+					? "both_exhausted"
+					: after.instructionsInjected >= effectiveEpisodeLimit
+						? "episode_allowance_exhausted"
+						: "run_ceiling_exhausted"
+				: decision.kind === "inject"
+					? "available"
+					: "below_threshold";
+		this.recordExecutionStagnationDecision({
+			kind: "recovery_evaluation",
+			iteration: this.state.iteration,
+			evaluationReason,
+			unproductiveRoundsAfter: after.unproductiveRounds,
+			episodeInstructionsAfter: after.instructionsInjected,
+			runInstructionsAfter: after.runInstructionsInjected,
+			effectiveUnproductiveRoundThreshold: effectiveThreshold,
+			effectiveMaxRecoveryInstructions: effectiveEpisodeLimit,
+			effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
+		});
 		if (decision.kind === "allowance_exhausted") {
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 			// R2 ENTRY POINT.
@@ -3892,10 +4059,35 @@ export class AgentRuntime {
 		if (decision.kind !== "inject") {
 			return;
 		}
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+		//
+		// THE RECOVERY CHARGE BOUNDARY.
+		//
+		// The charge is applied HERE, so the before/after values below are
+		// exactly the transition that was applied. The EPISODE-scoped
+		// counter advances and the RUN-scoped counter advances with it; the
+		// streak resets so a further injection needs a FRESH streak.
+		const chargeBefore = this.executionStagnation;
 		this.executionStagnation = applyExecutionStagnationDecision(
-			this.executionStagnation,
+			chargeBefore,
 			decision,
 		);
+		const chargeAfter = this.executionStagnation;
+		this.recordExecutionStagnationDecision({
+			kind: "recovery_injection",
+			iteration: this.state.iteration,
+			attempt: chargeAfter.instructionsInjected,
+			transition: "episode_charged",
+			unproductiveRoundsBefore: chargeBefore.unproductiveRounds,
+			unproductiveRoundsAfter: chargeAfter.unproductiveRounds,
+			episodeInstructionsBefore: chargeBefore.instructionsInjected,
+			episodeInstructionsAfter: chargeAfter.instructionsInjected,
+			runInstructionsBefore: chargeBefore.runInstructionsInjected,
+			runInstructionsAfter: chargeAfter.runInstructionsInjected,
+			effectiveUnproductiveRoundThreshold: effectiveThreshold,
+			effectiveMaxRecoveryInstructions: effectiveEpisodeLimit,
+			effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
+		});
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 (AMENDMENT-01).
 		//
 		// The corrective instruction authorizes exactly ONE further parent
@@ -5444,6 +5636,12 @@ export class AgentRuntime {
 		// from a clean streak AND a clean instruction allowance, so a prior
 		// run's stall cannot consume the next run's recovery budget.
 		this.executionStagnation = createExecutionStagnationAccounting();
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the
+		// decision history is RUN-SCOPED, exactly like the accounting it
+		// explains. A fresh run starts with an EMPTY history, so no
+		// decision evidence from one execution can ever be attributed to
+		// another — and the sequence numbering restarts with it.
+		this.executionStagnationDecisionHistory.clear();
 		this.resetExecutionRoundFacts();
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 		// bounded-objective accounting is RUN-SCOPED, exactly like the R1
@@ -9183,10 +9381,164 @@ export class AgentRuntime {
 					...(stopAuthority === "terminal_authority"
 						? this.buildExecutionStagnationDecisionFacts()
 						: {}),
+					// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+					//
+					// THE TERMINAL DECISION EVIDENCE.
+					//
+					// The terminal AUTHORITY concluded the stop; this
+					// boundary is where the stop is actually REQUESTED.
+					// The evaluation and the request are recorded as
+					// DISTINCT records, so a reader can tell a concluded
+					// evaluation from an applied outcome.
+					...(stopAuthority === "terminal_authority"
+						? this.buildExecutionStagnationTerminalEvidence(stopReason)
+						: {}),
 				},
 			});
 		} catch {
 			// Failure isolation.
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+	 *
+	 * THE TERMINAL DECISION EVIDENCE.
+	 *
+	 * It records the evaluation that CONCLUDED the recovery was exhausted
+	 * and the request that actually applied it. The two are separate records
+	 * because an evaluation is not an application.
+	 *
+	 * The record references the DECISION HISTORY it concludes, so the
+	 * terminal decision remains joinable to the history that produced it.
+	 */
+	private buildExecutionStagnationTerminalEvidence(
+		stopReason: AgentRuntimeStopReason | undefined,
+	): Record<string, unknown> {
+		const history = this.executionStagnationDecisionHistory;
+		const truncation = history.truncation();
+		const records = history.records();
+		const lastAccepted = records
+			.filter((record) => record.kind === "progress_acceptance")
+			.at(-1);
+		const lastInjection = records
+			.filter((record) => record.kind === "recovery_injection")
+			.at(-1);
+		return {
+			// THE EVALUATION.
+			stagnationTerminalEvaluation: "recovery_exhausted",
+			// THE APPLIED OUTCOME.
+			//
+			// This boundary is where the stop is REQUESTED, and the
+			// incumbent controlled-stop machinery commits the run's
+			// terminal disposition from here. The outcome is therefore
+			// reported as APPLIED at this boundary — never as a
+			// recommendation.
+			stagnationTerminalOutcome: "applied",
+			...(stopReason !== undefined ? { stagnationStopReason: stopReason } : {}),
+			// THE LAST ACCEPTED PROGRESS IDENTITY.
+			//
+			// It is the identity of the round whose verdict the stagnation
+			// mechanism ACCEPTED, taken from the acceptance boundary itself
+			// — never derived retrospectively from the most recent editor
+			// call, a timestamp, a command or a tool event.
+			...(lastAccepted !== undefined
+				? {
+						stagnationLastAcceptedProgressIteration: lastAccepted.iteration,
+						stagnationLastAcceptedProgressProductivity:
+							lastAccepted.productivity,
+						stagnationLastAcceptedProgressSeq: lastAccepted.seq,
+					}
+				: {}),
+			// THE LAST RECOVERY CHARGE.
+			...(lastInjection !== undefined
+				? {
+						stagnationLastRecoveryAttempt: lastInjection.attempt,
+						stagnationLastRecoveryChargeSeq: lastInjection.seq,
+					}
+				: {}),
+			// THE BOUNDED HISTORY, with its LOSS DISCLOSURE.
+			//
+			// The history is the evidence the terminal decision is
+			// explained BY, so it travels with the decision. The truncation
+			// block discloses exactly what was lost.
+			stagnationDecisionHistory: records.map((record) => ({
+				kind: record.kind,
+				seq: record.seq,
+				iteration: record.iteration,
+				...(record.productivity !== undefined
+					? { productivity: record.productivity }
+					: {}),
+				...(record.progressAccepted !== undefined
+					? { progressAccepted: record.progressAccepted }
+					: {}),
+				...(record.transition !== undefined
+					? { transition: record.transition }
+					: {}),
+				...(record.unproductiveRoundsBefore !== undefined
+					? { unproductiveRoundsBefore: record.unproductiveRoundsBefore }
+					: {}),
+				...(record.unproductiveRoundsAfter !== undefined
+					? { unproductiveRoundsAfter: record.unproductiveRoundsAfter }
+					: {}),
+				...(record.episodeInstructionsBefore !== undefined
+					? { episodeInstructionsBefore: record.episodeInstructionsBefore }
+					: {}),
+				...(record.episodeInstructionsAfter !== undefined
+					? { episodeInstructionsAfter: record.episodeInstructionsAfter }
+					: {}),
+				...(record.runInstructionsBefore !== undefined
+					? { runInstructionsBefore: record.runInstructionsBefore }
+					: {}),
+				...(record.runInstructionsAfter !== undefined
+					? { runInstructionsAfter: record.runInstructionsAfter }
+					: {}),
+				...(record.evaluationReason !== undefined
+					? { evaluationReason: record.evaluationReason }
+					: {}),
+				...(record.attempt !== undefined ? { attempt: record.attempt } : {}),
+				...(record.injectionOutcome !== undefined
+					? { injectionOutcome: record.injectionOutcome }
+					: {}),
+				...(record.modelRequestId !== undefined
+					? { modelRequestId: record.modelRequestId }
+					: {}),
+				...(record.terminalOutcome !== undefined
+					? { terminalOutcome: record.terminalOutcome }
+					: {}),
+				...(record.stopReason !== undefined
+					? { stopReason: record.stopReason }
+					: {}),
+			})),
+			stagnationDecisionHistoryTruncated: truncation.truncated,
+			stagnationDecisionHistoryDroppedCount: truncation.droppedCount,
+			...(truncation.droppedFromSeq !== undefined
+				? { stagnationDecisionHistoryDroppedFromSeq: truncation.droppedFromSeq }
+				: {}),
+			...(truncation.droppedToSeq !== undefined
+				? { stagnationDecisionHistoryDroppedToSeq: truncation.droppedToSeq }
+				: {}),
+			stagnationDecisionHistoryRetainedCount: truncation.retainedCount,
+		};
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01).
+	 *
+	 * Record ONE decision-history entry.
+	 *
+	 * It is OBSERVATIONAL and FAILURE-ISOLATED: a capture failure never
+	 * interrupts the execution path, and it never writes to any counter the
+	 * decision consumes.
+	 */
+	private recordExecutionStagnationDecision(
+		record: Omit<ExecutionStagnationDecisionRecord, "seq">,
+	): ExecutionStagnationDecisionRecord | undefined {
+		try {
+			return this.executionStagnationDecisionHistory.append(record);
+		} catch {
+			// A capture failure must never interrupt execution.
+			return undefined;
 		}
 	}
 
@@ -9259,8 +9611,7 @@ export class AgentRuntime {
 			// unrelated reason". The field is therefore renamed to the
 			// CURRENT-STATE predicate it actually evaluates, and the
 			// historical reset event is recorded as a DEC-01 input below.
-			stagnationStreakEmptyAtDecision:
-				accounting.unproductiveRounds === 0,
+			stagnationStreakEmptyAtDecision: accounting.unproductiveRounds === 0,
 			stagnationEpisodeAllowanceUndischargedAtDecision:
 				accounting.instructionsInjected === 0,
 			// THE RECOVERY OUTCOME AND EXHAUSTION REASON.
@@ -9276,17 +9627,15 @@ export class AgentRuntime {
 			// fact is true when the EPISODE allowance or the absolute ceiling
 			// is spent. It is a CURRENT exhaustion fact, not a record of
 			// which budget bound FIRST.
-			stagnationRecoveryExhausted:
-				!isCorrectiveInstructionAvailable(
-					accounting.instructionsInjected,
-					accounting.runInstructionsInjected,
-					Math.max(0, policy.maxRecoveryInstructions),
-					Math.max(
-						0,
-						policy.maxTotalRecoveryInstructions ??
-							policy.maxRecoveryInstructions,
-					),
+			stagnationRecoveryExhausted: !isCorrectiveInstructionAvailable(
+				accounting.instructionsInjected,
+				accounting.runInstructionsInjected,
+				Math.max(0, policy.maxRecoveryInstructions),
+				Math.max(
+					0,
+					policy.maxTotalRecoveryInstructions ?? policy.maxRecoveryInstructions,
 				),
+			),
 			// WHICH BUDGET IS CURRENTLY SPENT.
 			//
 			// `stagnationExhaustedBy` names the limit that is spent AT THE
@@ -9307,7 +9656,7 @@ export class AgentRuntime {
 			// input below.
 			stagnationCurrentlyExhaustedBy:
 				accounting.instructionsInjected >=
-					Math.max(0, policy.maxRecoveryInstructions)
+				Math.max(0, policy.maxRecoveryInstructions)
 					? "episode_allowance"
 					: accounting.runInstructionsInjected >=
 							Math.max(
