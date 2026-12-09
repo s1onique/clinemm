@@ -201,11 +201,21 @@ interface RuleCompositionContribution {
  * ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the fallback observation of a
  * rule that does NOT expose an atomic contribution.
  *
- * The content and the documents are TWO SEPARATE observations, so the
- * rendered content and the recorded provenance CAN come from different
- * snapshots. That is why a rule that CAN observe its instruction source
+ * The rendered content and the documents would be TWO SEPARATE observations, so
+ * the recorded provenance CAN come from a different snapshot than the rendered
+ * content. That is why a rule that CAN observe its instruction source
  * atomically must expose `contribution`: this fallback cannot establish
  * snapshot atomicity, and the composition therefore does not claim it.
+ *
+ * ACT-04 TERMINAL MICRO-AMENDMENT: the legacy `documents()` resolver is NOT
+ * consulted at all. It is an INDEPENDENT observation, so the documents it
+ * returns may describe a DIFFERENT revision than the content that was actually
+ * rendered — retaining them would put a possibly-mismatched document into the
+ * composition's inventory, and a partial inventory must contain ONLY reliably
+ * attributed documents. The rendered content is preserved (the contribution
+ * still reaches the prompt); the provenance is reported as UNAVAILABLE: an
+ * empty document inventory and an INCOMPLETE observation, so no composition
+ * identity is minted over it.
  */
 async function resolveLegacyRuleContribution(
 	rule: AgentExtensionRule,
@@ -216,26 +226,12 @@ async function resolveLegacyRuleContribution(
 	if (!content) {
 		return { documents: [], complete: true };
 	}
-	if (!rule.documents) {
-		// The content WAS rendered, but no document resolver exists. The
-		// contributing documents are unknown, so the observation is
-		// incomplete. No document identity is fabricated.
-		return { content, documents: [], complete: false };
-	}
-	let documents: ReadonlyArray<InstructionDocumentProvenance>;
-	try {
-		documents = await rule.documents();
-	} catch {
-		// A provenance resolver must never affect model execution. A failing
-		// resolver yields NO documents, which makes the observation
-		// INCOMPLETE rather than falsely complete.
-		return { content, documents: [], complete: false };
-	}
-	// ACT-CLINEMM-ADAPTIVE-GOVERNANCE-04 (AG-04): the content and the
-	// documents were observed SEPARATELY. The provenance is therefore only
-	// PARTIAL: the inventory may describe a different revision than the
-	// rendered content, so no composition identity may be minted over it.
-	return { content, documents, complete: false };
+	// The content WAS rendered, but the contributing documents cannot be
+	// attributed to the rendered revision: the legacy `documents()` resolver is
+	// an independent observation and is deliberately NOT consulted. The
+	// contributing documents are therefore UNKNOWN, the observation is
+	// INCOMPLETE, and no document identity is fabricated.
+	return { content, documents: [], complete: false };
 }
 
 /**
@@ -270,7 +266,15 @@ async function resolveRuleContribution(
 				// observed. A producer that cannot attest completeness
 				// reports an incomplete observation, and the composition
 				// identity is then NOT minted.
-				complete: observation.complete !== false,
+				//
+				// ACT-04 TERMINAL MICRO-AMENDMENT: a rendered contribution with an
+				// EMPTY document inventory is NOT complete either. The producer
+				// claims completeness, but there is no attributable document to
+				// attest, so the rendered content cannot be tied to any document.
+				// Completeness therefore requires BOTH the producer's explicit
+				// attestation AND a nonempty attributable document inventory.
+				complete:
+					observation.complete !== false && observation.documents.length > 0,
 			};
 		} catch {
 			// A provenance resolver must never affect model execution. A

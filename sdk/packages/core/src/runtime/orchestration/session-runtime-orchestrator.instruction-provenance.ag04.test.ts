@@ -258,6 +258,64 @@ describe("AG-04 instruction-provenance snapshot atomicity", () => {
 		expect(provenance?.compositionSha256).toBeUndefined();
 	});
 
+	it("AG04-P2: a MIXED composition reports PARTIAL availability with exactly the attributable document", async () => {
+		// A composition that mixes one validly attributed contribution with one
+		// rendered contribution that carries an EMPTY document inventory. The
+		// valid document is reported; the unattributable contribution
+		// contributes no document of its own. The composition as a whole is
+		// only PARTIAL, so no identity is minted over it.
+		const validDocument = documentFor(
+			"attributed.md",
+			"Attributed",
+			"ATTRIBUTED RULE BODY.",
+		);
+
+		const extension: AgentExtension = {
+			name: "mixed-ext",
+			manifest: { capabilities: ["rules"] },
+			setup: (api) => {
+				api.registerRule({
+					id: "mixed-ext:attributed",
+					contribution: async () => ({
+						content: "ATTRIBUTED RULE BODY.",
+						documents: [validDocument],
+						complete: true,
+					}),
+				});
+				api.registerRule({
+					id: "mixed-ext:unattributed",
+					contribution: async () => ({
+						content: "RENDERED BODY WITH NO OBSERVABLE DOCUMENTS.",
+						documents: [],
+						complete: true,
+					}),
+				});
+			},
+		};
+
+		const { systemPrompt, provenance } = await composeThroughProductionSeam([
+			extension,
+		]);
+
+		// Both rendered contributions survive in the prompt.
+		expect(systemPrompt).toContain("ATTRIBUTED RULE BODY.");
+		expect(systemPrompt).toContain(
+			"RENDERED BODY WITH NO OBSERVABLE DOCUMENTS.",
+		);
+
+		// The composition is only PARTIAL: the empty-inventory contribution
+		// makes the whole observation incomplete, so NO identity is minted.
+		expect(provenance?.availability).toBe("partial");
+		expect(provenance?.compositionSha256).toBeUndefined();
+
+		// The inventory contains EXACTLY the one reliably attributed document.
+		expect(provenance?.documents).toHaveLength(1);
+		expect(provenance?.documents[0]?.sourceId).toBe("attributed.md");
+		expect(provenance?.documents[0]?.contentSha256).toBe(
+			validDocument.contentSha256,
+		);
+	});
+
 	it("AG04-P3: the rendered prompt content, ordering and precedence are conserved", async () => {
 		const extension: AgentExtension = {
 			name: "ordering-ext",
@@ -328,11 +386,13 @@ describe("AG-04 instruction-provenance snapshot atomicity", () => {
 		expect(provenance?.compositionSha256).toBeUndefined();
 	});
 
-	it("AG04-P5: a legacy SEPARATE-observation producer mints NO identity", async () => {
+	it("AG04-P5: a legacy SEPARATE-observation producer reports UNAVAILABLE provenance", async () => {
 		// A rule that resolves its content and its documents through TWO
 		// separate observations cannot establish snapshot atomicity. The
-		// rendered content is preserved, but no composition identity is
-		// minted over a possibly-mismatched inventory.
+		// rendered content is preserved, but the independent `documents()`
+		// resolver is NOT consulted: its inventory may describe a different
+		// revision than the rendered content, and a partial inventory must
+		// contain ONLY reliably attributed documents.
 		const snapshot = new ControllableSnapshot({
 			name: "Root",
 			instructions: "Rule body revision A.",
@@ -348,6 +408,7 @@ describe("AG-04 instruction-provenance snapshot atomicity", () => {
 			}
 		};
 
+		let documentsResolverCalls = 0;
 		const extension: AgentExtension = {
 			name: "legacy-separate-ext",
 			manifest: { capabilities: ["rules"] },
@@ -360,6 +421,7 @@ describe("AG-04 instruction-provenance snapshot atomicity", () => {
 						return `## ${observed.name}\n${observed.instructions}`;
 					},
 					documents: () => {
+						documentsResolverCalls += 1;
 						const observed = snapshot.read();
 						return [
 							documentFor(
@@ -379,8 +441,15 @@ describe("AG-04 instruction-provenance snapshot atomicity", () => {
 
 		// The incumbent rendered content is preserved.
 		expect(systemPrompt).toContain("Rule body revision A.");
-		// But the provenance does NOT claim to describe it.
-		expect(provenance?.availability).toBe("partial");
+
+		// The independent legacy resolver is NEVER consulted: it is a separate
+		// observation and could describe a different revision.
+		expect(documentsResolverCalls).toBe(0);
+
+		// The provenance does NOT claim to describe the rendered content: the
+		// provenance is UNAVAILABLE — no documents, and NO identity.
+		expect(provenance?.availability).toBe("unavailable");
+		expect(provenance?.documents).toEqual([]);
 		expect(provenance?.compositionSha256).toBeUndefined();
 	});
 });
