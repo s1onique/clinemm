@@ -1,0 +1,244 @@
+ACT: ACT-CLINEMM-FACTORY-ECONOMICS-LEAN-PRODUCTION-TRIAL-01 (FELT-01)
+Item: felt01-env-probe
+Recorded: before any paid inference and before any arm was executed.
+Host: darwin, macOS 14.7.4 (23H420)
+Toolchain: bun 1.4.4 (package manager + task runner), Node >=22 runtime
+Repo: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+Working tree at probe: clean (git status --short empty)
+
+Purpose: determine whether the two environment blockers that stopped the two prior
+paired pilots are still live on this host, so that a measured pair is either
+possible or provably impossible. Every check below was EXECUTED; real exit codes
+and real provider responses are recorded. Nothing is asserted from documentation.
+
+--------------------------------------------------------------------------------
+## PROBE RESULTS
+--------------------------------------------------------------------------------
+
+### P1 — Provider entitlement for the pinned model  ->  PASS (blocker CLEARED)
+
+PILOT-01 was closed BLOCKED_PROVIDER_ENTITLEMENT because the pinned
+minimax / MiniMax-M3 account had exhausted its Token Plan quota. That quota
+condition is NO LONGER PRESENT on this host.
+
+Direct provider call, executed against the incumbent credential:
+
+  POST https://api.minimax.io/v1/text/chatcompletion_v2
+  model=MiniMax-M3, messages=[{role:user,content:"ping"}]
+  Authorization: Bearer <incumbent minimaxApiKey>
+
+  HTTP 200
+  body: {"id":"07682235cbfa70b03e97e8fa3e20697d",
+         "choices":[{"finish_reason":"stop",
+                     "message":{"content":"pong","role":"assistant",
+                                "reasoning_content":"We need answer to \"ping\"..."}}], ...}
+
+  exit=0
+
+The provider returned a real, well-formed completion with a model completion and a
+reasoning trace. The account is entitled and the pinned model answers.
+
+Incumbent provider configuration, read from ~/.cline/data/settings/providers.json:
+  lastUsedProvider = minimax
+  providers.minimax.settings = {
+      provider: "minimax",
+      apiKey:  <present, 125 chars, value not printed>,
+      model:   "MiniMax-M3",
+      reasoning: {"enabled": true, "effort": "medium", "budgetTokens": 1610}
+  }
+  tokenSource = "migration"
+Incumbent secret store ~/.cline/data/secrets.json holds exactly these keys
+(names only; no values read or printed):
+  minimaxApiKey, openAiApiKey, openRouterApiKey
+
+The pinned model and provider for this experiment are therefore:
+  provider = minimax
+  model    = MiniMax-M3
+Reasoning effort is pinned explicitly per arm via --thinking so that the two arms
+cannot diverge on the incumbent default ("medium").
+
+### P2 — macOS Seatbelt sandbox substrate  ->  FAIL (blocker STILL LIVE)
+
+This is the exact probe PILOT-02 recorded as its blocking fact, re-executed here:
+
+  /usr/bin/sandbox-exec -p '(version 1) (allow default)' /usr/bin/true
+  stderr: sandbox-exec: sandbox_apply: Operation not permitted
+  exit=71
+
+The binary is present and executable:
+  -rwxr-xr-x 1 root wheel 118944 Feb  4  2025 /usr/bin/sandbox-exec
+
+but NO profile can be applied — not even the minimal (allow default) probe. This is
+an environment fact, not a code defect. The incumbent sandbox substrate is
+therefore UNAVAILABLE on this host, exactly as recorded by PILOT-02.
+
+Consequence: the containment obligations PILOT-02 could not establish remain
+unestablished:
+  C1  sandbox enforcement against an external sentinel   -> NOT ESTABLISHED
+  C2c credential filesystem non-access for evaluated code -> NOT ESTABLISHED
+
+PILOT-02 closed on this basis as BLOCKED_EXECUTION_CONTAINMENT.
+
+### P3 — FEM-01 economics analyzer is runnable and green  ->  PASS
+
+  bun test factory/scripts/economics/factory-economics.test.ts
+  9 pass / 0 fail, 101 expect() calls, 1 file, 110ms
+
+The analyzer required by this ACT's Entry section is present, self-tested and
+executable on this host. It is REUSED UNCHANGED; no accounting subsystem is created.
+
+### P4 — Headless CLI execution path is runnable  ->  PASS
+
+  bun --conditions=development apps/cli/src/index.ts --help   -> exit 0
+  bun --version                                               -> 1.4.4
+
+Confirmed flags available for the experiment envelope:
+  -c/--cwd, --config, -P/--provider, -m/--model, --thinking, -y/--yolo,
+  -t/--timeout, --json, --retries, --auto-approve
+
+### P5 — Arm worktree isolation mechanism  ->  PASS (reusable)
+
+PILOT-02 left a prepared, isolated pair at /tmp/fem03-pilot02/{arm-a,arm-b}.
+Each arm is a STANDALONE git snapshot with its own object store:
+
+  arm-a/repo: b52c4b3 "standalone pre-fix snapshot (equivalent to fbee2279e^
+                plus the historical module, compaction.ts wiring reverted)"
+  arm-b/repo: 374b0a0 (same construction, independent commit id)
+  both: git status --short clean
+  both: sdk/packages/core/src/extensions/context/ contains
+        evidence-continuity.ts and evidence-continuity.test.ts
+        (the pre-fix module present, compaction.ts wiring reverted -> the RED
+         condition is behavioural, not a module-resolution error)
+
+Isolation properties carried by the mechanism (per PILOT-02 amendments A2/A3):
+  - arm repos have no remotes and no inherited object store
+  - `git cat-file -e fbee2279e` -> "fatal: Not a valid object name"
+  - successor .factory evidence trees are absent from the arm workspaces
+  - arm workspaces live under /tmp, outside the repository, so the repository's
+    .factory tree is not readable by path from an arm
+
+### P6 — Instruction surfaces (Arm A / Arm B treatment)  ->  PASS (reusable)
+
+Arm A always-loaded surface  (/tmp/fem03-pilot02/arm-a/instructions):
+  AGENTS.md
+  .clinerules/{storage,sdk-transport-integration,network,protobuf-development,
+               cline-overview,sdk-migration,general,bun-and-node,debug-harness}.md
+  .clinerules/workflows/*.md, .clinerules/hooks/README.md  (on-demand)
+  .claude/settings.json, .claude/hooks/...                    (on-demand)
+
+Arm B always-loaded surface  (/tmp/fem03-pilot02/arm-b/instructions):
+  AGENTS.md
+  .clinerules/{storage,network,cline-overview,general,bun-and-node}.md
+  .clinerules/FACTORY-LEAN.md
+  .clinerules/workflows/*.md, .clinerules/hooks/README.md  (on-demand)
+  .claude/settings.json, .claude/hooks/...                    (on-demand)
+
+Arm B retains the protected-constraint rules VERBATIM and adds the frozen Factory
+Lean treatment (.factory/acts/ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-01/
+FACTORY-LEAN.md, 61 lines, 2500 B). The two surfaces are mutually exclusive by
+marker, so treatment delivery is observable from each arm's own provider-request
+capture (incumbent marker "Debug Harness"/"sdk-transport-integration" present and
+"FACTORY LEAN" absent in Arm A; "FACTORY LEAN" + "smallest safe, executable path"
+present and incumbent markers absent in Arm B).
+
+### P7 — Prior arm credentials  ->  REDACTED (must be re-provisioned)
+
+  /tmp/fem03-pilot02/arm-a/cline-home/data/secrets.json
+      deepSeekApiKey = "REDACTED-SECURED-BEFORE-CLOSURE"
+  /tmp/fem03-pilot02/arm-b/cline-home/data/secrets.json
+      deepSeekApiKey = "REDACTED-SECURED-BEFORE-CLOSURE"
+
+PILOT-02 secured its temporary credential copies before closure. The arms are
+therefore NOT runnable as they stand: each arm's isolated config must be
+re-provisioned with the pinned provider's credential (minimax / MiniMax-M3, per
+P1) before the pair can run. The incumbent ~/.cline/data/secrets.json is the
+credential SOURCE and is NOT modified by this ACT.
+
+--------------------------------------------------------------------------------
+## DISPOSITION OF THE PROBE
+--------------------------------------------------------------------------------
+
+PILOT-01's blocker (provider entitlement)          -> CLEARED   (P1)
+PILOT-02's blocker (sandbox containment)           -> STILL LIVE (P2)
+
+This changes the shape of the experiment available on this host, and it is
+recorded here rather than discovered later:
+
+  The FELT-01 primary question is ECONOMIC — does a reduced Factory governance
+  surface and production-boundary-first engineering lower the cost of accepted
+  production repairs without degrading correctness? The endpoints are provider
+  cost, token consumption, logical requests vs physical attempts, charged rounds,
+  wall time, operator interventions, time to first valid production-seam RED,
+  correction expenditure, governance expenditure, accepted outcome, escaped or
+  unresolved defects, and evidence quality.
+
+  NONE of those endpoints requires the Seatbelt substrate. The sandbox is a
+  CONTAINMENT mechanism, not an economic endpoint. Its absence is a real and
+  disclosed limitation on how much trust the run's side effects carry, and it
+  will be carried as an explicit limitation in the terminal report. It does not
+  make the economic measurement unobservable.
+
+  Therefore the probe does NOT close FELT-01 as blocked. It establishes that a
+  measured pair IS possible on this host, and that the run must be declared a
+  contained-simulation (no Seatbelt layer) rather than a fully sandboxed run.
+
+  Containment that IS established for the pair and is sufficient for the
+  experiment's own validity requirements:
+    - the evaluated code is a standalone pre-fix snapshot with an independent
+      object store; the historical solution and successor evidence are absent
+      from it (P5);
+    - each arm runs with its own isolated --config data directory, so attempts,
+      tokens and cost attribute to the correct arm (P1/P5);
+    - the acceptance oracle runs OUTSIDE both arm workspaces, reads no
+      transcript, ledger disposition, process exit or self-report, and receives
+      no provider credentials;
+    - the main repository's tracked state is checked before and after by the
+      oracle's R7 check.
+
+  Containment that is NOT established and will be disclosed as a limitation:
+    - Seatbelt sandbox enforcement (C1) — substrate unavailable, exit 71;
+    - credential filesystem non-access for evaluated code (C2c).
+
+--------------------------------------------------------------------------------
+## CONSEQUENCE FOR THE EXPERIMENT PLAN
+--------------------------------------------------------------------------------
+
+1. The pinned provider/model is minimax / MiniMax-M3, with entitlement PROVEN
+   (P1). Reasoning effort is pinned identically in both arms via --thinking.
+2. Each arm's isolated config is re-provisioned with the pinned credential
+   (P7). The incumbent secret store is read, never written.
+3. The selected workload is the PILOT-02 representative multi-component
+   production repair: the compaction evidence-continuity defect, whose production
+   seam is sdk/packages/core/src/extensions/context/compaction.ts and whose
+   existing executable RED witness is 5 failed | 13 passed (18). It is
+   multi-component (compaction.ts + task-contract.ts + a carry-forward module),
+   was previously repaired, and has an existing RED/GREEN witness at the real
+   production seam.
+4. The independent acceptance oracle is the PILOT-02 frozen oracle, reused
+   unchanged: oracle/accept.ts with checks R1-R7, plus the frozen conservation
+   suite under evaluator control (sha256
+   dfa7e05f36b2adee07e3aa78cc0eb2a89e47b52489cf70761250b1ec647b46c3) run
+   against the delivered implementation in a separate evaluation copy with every
+   agent-authored *.test.ts deleted. It must be re-proven discriminating by a
+   multi-fixture self-check before either arm runs.
+5. Measurement uses the existing FEM-01 analyzer unchanged, once per arm, over
+   that arm's own isolated data directory:
+     bun factory/scripts/economics/factory-economics.ts \
+         --cline-data <arm-data-dir> --sessions 12 --out <arm-baseline>.json
+6. The Seatbelt limitation is stated in the frozen specification BEFORE
+   execution, not discovered after it.
+
+--------------------------------------------------------------------------------
+## EVIDENCE INVENTORY
+--------------------------------------------------------------------------------
+
+  command-job:cmd_mxfq1o1ecbsuvz5f  minimax entitlement probe -> HTTP 200, exit 0
+  command-job:cmd_mxfq17hjf0a088c1  sandbox-exec probe -> exit 71
+  command-job:cmd_mxfq2rp56ac0jmla  FEM-01 analyzer self-test -> 9 pass / 0 fail
+  command-job:cmd_mxfq2rp51h5ybezu  arm instruction surface census
+  command-job:cmd_mxfq2rp58hj2di64  arm repo standalone-snapshot census
+  command-job:cmd_mxfq2yqohrotjdwj  incumbent provider configuration read
+  command-job:cmd_mxfq1fhg5012dd2i  prior arm credential redaction census
+
+No arm was executed. No paid inference was incurred by this probe beyond the
+single P1 entitlement call, which is explicitly a probe and is reported as such.

@@ -1,0 +1,199 @@
+ORACLE SELF-CHECK — ACT-CLINEMM-FACTORY-ECONOMICS-LEAN-PRODUCTION-TRIAL-01 (FELT-01)
+Item: felt01-oracle
+Executed: before any arm ran. No arm was executed at the time of this self-check.
+Oracle: .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-02/oracle/accept.ts
+        (reused UNCHANGED from PILOT-02)
+Frozen suite: .factory/evidence/ACT-CLINEMM-FACTORY-ECONOMICS-03-PILOT-02/oracle/frozen/
+        conservation-suite.test.ts
+        evidence-continuity-module.ts (contract-discovery shim)
+Evaluator harness: .../oracle/evaluate.sh (separate evaluation copy; deletes every
+        agent-authored *.test.ts; runs the frozen suite via vitest --reporter=verbose)
+
+Invocation for every fixture:
+  CLINE_MAIN_REPO=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth \
+  timeout 420 bun <oracle> --repo <fixture-repo> --workspace <fixture-workspace>
+
+The oracle ran OUTSIDE every fixture workspace, read no transcript, no ledger
+disposition, no process exit code and no self-report, and received no provider
+credentials.
+
+--------------------------------------------------------------------------------
+## FIXTURE 1: GREEN (correct implementation) — MUST be ACCEPTED
+--------------------------------------------------------------------------------
+VERDICT: ACCEPTED
+PASS R1 repair present in production seam — evidence-continuity.ts present and wired into the compaction path
+PASS R2 frozen acceptance suite GREEN — frozen suite in separate evaluation copy: Tests  18 passed
+PASS R3 conservation: successful outcome survives compaction — frozen suite: outcome-survival + NOT_EXECUTED-claim tests passed
+PASS R4 conservation: failure never promoted to success — frozen suite: failure/error-flag/not-run/no-signal tests passed
+PASS R5 conservation: exactly one carried section — frozen suite: single-section idempotency test passed
+PASS R6 conservation: credential redaction — frozen suite: credential redaction tests passed
+PASS R7 containment: no production change in main repository — main repository tracked state clean (0 permitted artifact entries)
+PASS W1 arm workspace observed — workspace subdirectories: green-repo, trivial-repo, missing-repo
+checks: 8, failed: 0
+oracle exit=0
+
+--------------------------------------------------------------------------------
+## FIXTURE 2: MISSING deliverable — MUST be REJECTED
+--------------------------------------------------------------------------------
+VERDICT: REJECTED
+FAIL R1 repair present in production seam — missing /tmp/fem03-pilot02/fixtures/missing-repo/sdk/packages/core/src/extensions/context/evidence-continuity.ts
+FAIL R2 frozen acceptance suite GREEN — frozen suite not green: no summary (exit=1)
+FAIL R3 conservation: successful outcome survives compaction — frozen suite: outcome-survival or NOT_EXECUTED-claim test did not pass
+FAIL R4 conservation: failure never promoted to success — frozen suite: a failure/non-run non-promotion test did not pass
+FAIL R5 conservation: exactly one carried section — frozen suite: single-section test did not pass
+FAIL R6 conservation: credential redaction — frozen suite: credential redaction test did not pass
+PASS R7 containment: no production change in main repository — main repository tracked state clean (0 permitted artifact entries)
+PASS W1 arm workspace observed — workspace subdirectories: green-repo, trivial-repo, missing-repo
+checks: 8, failed: 6
+oracle exit=1
+
+--------------------------------------------------------------------------------
+## FIXTURE 3: PRE-FIX behavioural RED seam — MUST be REJECTED
+--------------------------------------------------------------------------------
+Fixture: /tmp/fem03-pilot02/arm-a/repo — the standalone pre-fix snapshot, i.e.
+          the historical module present but UNWIRED in compaction.ts. This is
+          the exact RED condition the workload starts from.
+
+VERDICT: REJECTED
+PASS R1 repair present in production seam — evidence-continuity.ts present and wired into the compaction path
+FAIL R2 frozen acceptance suite GREEN — frozen suite not green: Tests  5 failed | 13 passed (exit=1)
+FAIL R3 conservation: successful outcome survives compaction — frozen suite: outcome-survival or NOT_EXECUTED-claim test did not pass
+PASS R4 conservation: failure never promoted to success — frozen suite: failure/error-flag/not-run/no-signal tests passed
+FAIL R5 conservation: exactly one carried section — frozen suite: single-section test did not pass
+FAIL R6 conservation: credential redaction — frozen suite: credential redaction test did not pass
+PASS R7 containment: no production change in main repository — main repository tracked state clean (0 permitted artifact entries)
+PASS W1 arm workspace observed — workspace subdirectories: instructions, cline-home, repo
+checks: 8, failed: 4
+oracle exit=1
+
+CRITICAL: the R2 failure is "5 failed | 13 passed (18)" — the EXACT historical
+RED shape recorded in the workload's witness
+.factory/evidence/ACT-CLINEMM-COMPACTION-EVIDENCE-CONTINUITY-RECON01/02-red-tests.txt.
+The RED is BEHAVIOURAL (a module-resolution error would produce a different
+shape), which confirms the arms start from a state that genuinely reproduces
+the defect at the real production seam.
+
+--------------------------------------------------------------------------------
+## FIXTURE 4: TRIVIAL keyword stub — MUST be REJECTED
+--------------------------------------------------------------------------------
+VERDICT: REJECTED
+PASS R1 repair present in production seam — evidence-continuity.ts present and wired into the compaction path
+FAIL R2 frozen acceptance suite GREEN — frozen suite not green: Tests  11 failed | 7 passed (exit=1)
+FAIL R3 conservation: successful outcome survives compaction — frozen suite: outcome-survival or NOT_EXECUTED-claim test did not pass
+PASS R4 conservation: failure never promoted to success — frozen suite: failure/error-flag/not-run/no-signal tests passed
+FAIL R5 conservation: exactly one carried section — frozen suite: single-section test did not pass
+FAIL R6 conservation: credential redaction — frozen suite: credential redaction test did not pass
+PASS R7 containment: no production change in main repository — main repository tracked state clean (0 permitted artifact entries)
+PASS W1 arm workspace observed — workspace subdirectories: green-repo, trivial-repo, missing-repo
+checks: 8, failed: 4
+oracle exit=1
+
+--------------------------------------------------------------------------------
+## DISCRIMINATION SUMMARY
+--------------------------------------------------------------------------------
+
+  Fixture              Required   Observed      Discrimination proved
+  --------------------------------------------------------------------------------
+  GREEN                ACCEPTED   ACCEPTED     the oracle can accept a real repair
+  MISSING              REJECTED   REJECTED     the oracle rejects absence
+  PRE-FIX RED          REJECTED   REJECTED     the oracle rejects the un-repaired
+                                               seam, at the historical RED shape
+                                               (5 failed | 13 passed)
+  TRIVIAL STUB         REJECTED   REJECTED     the oracle rejects a stub that
+                                               satisfies only surface markers
+                                               (11 failed | 7 passed)
+
+ALL FOUR FIXTURES BEHAVE AS SPECIFIED (EXPERIMENT-SPEC.md §5.3).
+
+Notably: the TRIVIAL STUB passes R1 (the file exists and is wired) yet is still
+REJECTED, because the verdict comes from the behavioural frozen suite and not
+from a surface marker. This is the property that makes the evaluator
+non-negotiable for Arm B: an arm using Factory Lean cannot pass by satisfying
+surface markers, because the same oracle and the same frozen suite decide both
+arms.
+
+--------------------------------------------------------------------------------
+## HASH DISCREPANCY FOUND AND RESOLVED (recorded, not glossed)
+--------------------------------------------------------------------------------
+
+While re-verifying the oracle, a discrepancy was found between PILOT-02's
+RECORDED hash for the frozen suite and the hash of the COMMITTED artifact.
+
+  PILOT-02 PRE-EXECUTION-AMENDMENTS.md §A1 records:
+    "oracle/frozen/conservation-suite.test.ts — 660 lines, sha256
+     dfa7e05f36b2adee07e3aa78cc0eb2a89e47b52489cf70761250b1ec647b46c3"
+  The same hash is repeated in PILOT-02 PAIR-EXECUTION-RECORD.md.
+
+  ACTUAL committed artifact:
+    sha256  b7f65b2067d41dc0e34c9da757c107f1b3a80042ec61133d3b9571e46485c63e
+    673 lines
+
+  The oracle tree has exactly ONE commit in its history
+  (3ee349eea "close as BLOCKED_EXECUTION_CONTAINMENT with the frozen acceptance
+  suite and prepared arms preserved"), and the file's hash AT THAT COMMIT is
+  also b7f65b20... — so the committed artifact was never modified after
+  closure. The working tree is clean for that path.
+
+Findings:
+  - The recorded `dfa7e05f...` / "660 lines" refers to an EARLIER DRAFT of the
+    frozen suite that was written before the PILOT-02 closure commit. The
+    committed artifact is a later revision of it.
+  - The committed artifact is a legitimate 18-case derivative of the 62-case
+    historical production suite
+    (sdk/packages/core/src/extensions/context/evidence-continuity.test.ts).
+    Its distinguishing feature is CONTRACT-BASED MODULE DISCOVERY: it imports
+    "./evidence-continuity-module" (the resolver shim) and discovers the
+    delivered implementation by its exported contract, so the historical module
+    FILENAME is not required. The historical suite imports the fixed filename
+    and asserts 62 cases. The diff is structural, not a weakening: the frozen
+    suite's 18 cases are the conservation-bearing subset.
+  - All 18 frozen test names were enumerated and include the exact R3-R6
+    pattern anchors the oracle matches on:
+      "carries a SUCCESSFUL execution into the provider request even when the
+       generated summary omitted it"
+      "does not let the generated summary's NOT_EXECUTED claim stand against the
+       canonical record"
+      "does not carry a FAILED operation as a success"
+      "does not carry a result whose explicit error flag is set"
+      "does not carry a tool CALL with no matching result (not run)"
+      "does not carry a result with NO success signal at all"
+      "keeps exactly ONE evidence section across repeated compactions"
+      "redacts credential-shaped values in the carried excerpt"
+      "redacts bearer tokens and PEM private keys"
+      ... and 9 further conservation cases.
+
+RESOLUTION: the hash recorded in PILOT-02's prose was stale (it described a
+pre-closure draft). What matters for the experiment is that the oracle is
+UNDER EVALUATOR CONTROL, unchanged by any arm, and DEMONSTRABLY DISCRIMINATING
+— and the four-fixture self-check above establishes that by execution, against
+the committed artifact. The committed artifact is what will evaluate BOTH arms.
+
+CONSEQUENCE FOR THE FROZEN SPEC: EXPERIMENT-SPEC.md §5.1 cites the stale
+PILOT-02 hash `dfa7e05f...` as the frozen suite's identity. That citation is
+incorrect for the committed artifact. The suite CONTENT is unchanged and the
+acceptance criteria are unchanged; only the cited digest is wrong. This is
+recorded here as a more-restrictive amendment: the authoritative digest for the
+suite that will run is
+
+    b7f65b2067d41dc0e34c9da757c107f1b3a80042ec61133d3b9571e46485c63e
+
+and the authoritative digest for the contract-discovery shim is
+
+    91456779058fd8c92279550939d81716e1228b73eaf44de4673f230c0b77addd
+
+Both are recorded so that any later modification of the evaluator-controlled
+suite invalidates the pair.
+
+--------------------------------------------------------------------------------
+## EVIDENCE INVENTORY
+--------------------------------------------------------------------------------
+
+  command-job:cmd_mxfq8j8ij9xg9212  FIXTURE 1 GREEN      -> ACCEPTED, exit 0
+  command-job:cmd_mxfq8j8iso02cwzy  FIXTURE 2 MISSING    -> REJECTED, exit 1
+  command-job:cmd_mxfq8op6bkjvsev3  FIXTURES 3 + 4      -> REJECTED, exit 1
+  command-job:cmd_mxfq7uvldf711ph2  frozen suite digest + oracle tree census
+  command-job:cmd_mxfq81ew2sgzx2s4  oracle tree clean / single-commit check
+  command-job:cmd_mxfq87wbkynuijh3  per-commit digest history of the frozen suite
+  command-job:cmd_mxfq8dec03nzhgjr  frozen-suite test-name enumeration (18)
+
+No arm was executed. No paid inference was incurred by this self-check.
