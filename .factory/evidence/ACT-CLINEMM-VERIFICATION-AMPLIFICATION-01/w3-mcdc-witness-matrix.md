@@ -1,6 +1,51 @@
-# VA-01 — W3 MC/DC INDEPENDENCE WITNESS MATRIX (CORRECTION-01)
+# VA-01 — W3 MC/DC INDEPENDENCE WITNESS MATRIX (CORRECTION-02)
 
-## W3 exit marker: **INDEPENDENCE_EVIDENCE_PARTIAL**
+## W3 exit marker: **INDEPENDENCE_EVIDENCE_PARTIAL_UNQUANTIFIED**
+
+## CORRECTION-02 NOTICE — the CORRECTION-01 QUANTITATIVE RATIOS are RETRACTED
+
+The CORRECTION-01 matrix published a denominator of **25** "atomic Boolean conditions"
+together with three derived ratios: `witnessed_independence_ratio = 20 / 25 = 0.800`,
+`witnessed_or_masking_ratio = 21 / 25 = 0.840`, and a `feasible_independence_ratio` /
+`total_condition_witness_ratio` pair in `w6-w7-economics.md`. Those ratios are
+**RETRACTED**.
+
+The reason is established, not assumed. The CORRECTION-01 denominator was produced by
+**reading the seam's source and counting expressions by hand**; it was never produced by
+an instrument and never measured. A denominator assembled by hand is a judgement about
+what counts as an "atomic Boolean condition", and that judgement changes the denominator
+silently — the same seam yields different totals depending on whether a compound
+expression is counted as one condition or as its operands, whether a table lookup is a
+Boolean condition at all, and whether a fallthrough arm is a condition. A ratio over such
+a denominator is therefore a **number without a measurement behind it**: it looks
+precise and is not verifiable by any re-execution.
+
+What CORRECTION-01 DID establish, and what is preserved:
+
+- The **per-condition classification table below** — each atomic expression, its
+  classification, its witness and its basis. These are statements about named,
+  individually checkable witnesses and they remain useful and are retained.
+- The **behavioural tests** in the witness file. They exercise the real production
+  decision functions with legitimate inputs and assert independently specified expected
+  outcomes. They remain useful and are retained.
+- The **defects the correction found** in the predecessor's witnesses — the D1.C3,
+  D5 and D6 pairs that asserted the same outcome on both sides — and the corrected
+  witnesses that replaced them.
+
+What is **not** claimed, and is withdrawn:
+
+- **No numeric independence ratio of any kind.** Neither `0.800`, nor `0.840`, nor the
+  predecessor's `1.00`, is asserted by this ACT. `ATOMIC_BOOLEAN_CONDITIONS = 25` is
+  withdrawn as a **denominator for any ratio**; it is retained below only as a
+  non-quantitative enumeration of the expressions the ACT chose to witness.
+- **No coverage percentage, no MC/DC percentage, no "X of Y" total.**
+- **No MC/DC denominator reconstruction** — explicitly out of scope for this closure.
+
+The classification of each condition remains a matter of record, and a reader may count
+the table for themselves; the ACT declines to present the result as a ratio, because a
+ratio over a hand-assembled denominator asserts a precision the evidence does not carry.
+
+**The ACT's exit marker is `INDEPENDENCE_EVIDENCE_PARTIAL_UNQUANTIFIED`.**
 
 ## CORRECTION-01 NOTICE — the predecessor matrix was INVALID
 
@@ -19,8 +64,10 @@ reading the delivered witness file and the production seam:
    condition under test AND the decision outcome follows. The predecessor's pairs
    frequently asserted the SAME outcome on both sides, which establishes nothing.
 
-The CORRECTION-01 denominator is reconstructed below from the ACTUAL atomic Boolean
-expressions in `apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts`.
+The CORRECTION-01 denominator was reconstructed below from the ACTUAL atomic Boolean
+expressions in `apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts`. That
+reconstruction is retained as an enumeration; its use as a **ratio denominator** is
+withdrawn by CORRECTION-02 as described above.
 
 ## EVIDENCE CLASS — stated plainly
 
@@ -87,7 +134,7 @@ qualified are left UNQUALIFIED rather than forced into a class.
 |---|---|---|---|---|
 | A1 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D1-A | the two operands are independently varied across `"1"`, `"true"`, `"0"`, `"false"` and produce different enablement outcomes |
 | A2 | MASKING_INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-B | the second operand is MASKED whenever the first is true; a state in neither allowlist evaluates only the first operand |
-| A3 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-E1 | the CORRECTED witness varies the dependency state so the disposition differs: an UNRESOLVED dependency (target not disposed, dependency-bearing item the only candidate) yields `outstanding_but_none_eligible`, a RESOLVED one yields `eligible_work_exists` |
+| A3 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-E1 | the CORRECTION-02 witness varies the dependency state so the disposition differs: an UNRESOLVED dependency (target not disposed; the dependency-bearing item w1 is UNBLOCKED so only the dependency arm can reject it; the dependency target w2 is INDEPENDENTLY INELIGIBLE so it cannot answer `eligible_work_exists` on its own) yields `outstanding_but_none_eligible`, a RESOLVED one yields `eligible_work_exists` |
 | A4 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D5-D | the CORRECTED witness varies the owner over BOTH ownerless spellings (`null` and `undefined`) and both take the ownerless denial, while the non-null owner takes `allocation_present` — the decision outcome differs on each side |
 | A5 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D2-D | the empty-name case is exercised against the non-empty case and the outcome differs |
 | A6 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D2-B/W-D2-C | an exempt name and an ordinary name are exercised and the authority outcome differs |
@@ -101,7 +148,7 @@ qualified are left UNQUALIFIED rather than forced into a class.
 | A14 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-C | a root WITH children is exercised against a root WITHOUT children; both reach `eligible_work_exists` through DIFFERENT paths, and the container/eligibility distinction is what the pair establishes |
 | A15 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-B | an open state is exercised against an unrecognized state and the disposition differs |
 | A16 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-D | a blocked item is exercised against an unblocked item and the disposition differs |
-| A17 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-E1 | the CORRECTED witness observes the unresolved-dependency branch taking its TRUE branch (`outstanding_but_none_eligible`) and its FALSE branch (`eligible_work_exists`) |
+| A17 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D6-E1 | the CORRECTION-02 witness observes the unresolved-dependency branch taking its TRUE branch (`outstanding_but_none_eligible`) and its FALSE branch (`eligible_work_exists`). The CORRECTION-01 fixture for this witness was DEFECTIVE — it blocked the dependency-bearing item w1, so the blockers arm rejected w1 before the dependency arm was reached, and the dependency target w2 was itself unblocked and could answer `eligible_work_exists` alone. CORRECTION-02 keeps w1 unblocked and makes w2 independently ineligible. |
 | A18 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D1-A | the disabled policy is exercised against the enabled policy and the admission outcome differs |
 | A19 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D2-A | the control-plane tool is exercised against an ordinary tool and the admission reason differs |
 | A20 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D2-B | an independent-authority tool is exercised against an ordinary tool and the admission reason differs |
@@ -111,25 +158,35 @@ qualified are left UNQUALIFIED rather than forced into a class.
 | A24 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D4-C | an incumbent skip is exercised against no incumbent skip and the composed result differs |
 | A25 | INDEPENDENCE_WITNESSED | EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS | W-D5-C | an admitted decision is exercised against a denied one and the composed result differs |
 
-### CORRECTION-01 denominators
+### CORRECTION-02 denominators — WITHDRAWN as ratios
 
-- **ATOMIC_BOOLEAN_CONDITIONS = 25**
-- **INDEPENDENCE_WITNESSED = 20**
-- **MASKING_INDEPENDENCE_WITNESSED = 1** (A2)
-- **INDEPENDENCE_NOT_WITNESSED = 1** (A14)
-- **INFEASIBLE_UNDER_CONTRACT = 1** (A23)
-- **UNOBSERVABLE = 0**
-- `witnessed_independence_ratio = 20 / 25 = 0.800`
-- `witnessed_or_masking_ratio = 21 / 25 = 0.840`
+The CORRECTION-01 section below published these denominators and two ratios. The
+**ratios are RETRACTED** and the denominator is **withdrawn as a ratio denominator**;
+the enumeration it was derived from is retained as a non-quantitative list of the
+expressions the ACT chose to witness.
+
+- **ATOMIC_BOOLEAN_CONDITIONS = 25** — retained as an *enumeration* of the witnessed
+  expressions. **Not** asserted as a denominator for any ratio.
+- **INDEPENDENCE_WITNESSED = 20** — retained as a *count of classification entries in
+  the table above*. **Not** asserted as a ratio numerator.
+- **MASKING_INDEPENDENCE_WITNESSED = 1** (A2) — a classification entry, not a ratio term.
+- **INDEPENDENCE_NOT_WITNESSED = 1** (A14) — a classification entry, not a ratio term.
+- **INFEASIBLE_UNDER_CONTRACT = 1** (A23) — a classification entry, not a ratio term.
+- **UNOBSERVABLE = 0** — a classification entry, not a ratio term.
+- `witnessed_independence_ratio = 20 / 25 = 0.800` — **RETRACTED.**
+- `witnessed_or_masking_ratio = 21 / 25 = 0.840` — **RETRACTED.**
 
 The predecessor's `feasible_independence_ratio = 1.00` and
-`total_condition_witness_ratio = 1.00` are **RETRACTED**. The supported result is
-**21 of 25 atomic Boolean conditions witnessed or masking-witnessed (0.840)**; 20 of
-25 are witnessed outright (0.800).
+`total_condition_witness_ratio = 1.00` remain **RETRACTED**. So does CORRECTION-01's
+`0.800` and `0.840`. **No numeric independence ratio survives this ACT.**
 
-100% is NOT a target. The CORRECTION-01 witness suite narrowed the unqualified set
-from 8 conditions to 2 by correcting the D1, D5 and D6 witnesses. The remaining
-unqualified conditions are listed below with the reason each stays unqualified.
+100% is NOT a target, and neither is any other percentage. What the ACT asserts is the
+**per-condition classification** and the **per-witness basis**, both of which a reader
+can check one entry at a time against the delivered witness file and the production
+seam. The CORRECTION-01 witness suite narrowed the unqualified set by correcting the
+D1, D5 and D6 witnesses; CORRECTION-02 corrects one further fixture defect (the
+blocked-w1 dependency fixture, described below) without changing the count of
+qualification categories, because the count itself is not asserted as a quantity.
 
 ### The conditions that remain unqualified
 

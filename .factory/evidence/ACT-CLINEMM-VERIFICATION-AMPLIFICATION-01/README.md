@@ -25,8 +25,8 @@ platform was built, and no evidence database was created.
 
 | Path | Role |
 |---|---|
-| `apps/vscode/src/sdk/__tests__/task-work-ledger.verification-amplification01.va01-mcdc-witness.test.ts` | 22 executed source-level independence witnesses (W3). No production change. |
-| `factory/scripts/va01-mutation-harness.ts` | The mutation harness (CORRECTION-01): exact-match apply → execute, inside a DISPOSABLE ISOLATED `git worktree` at the pinned source commit. It performs NO automatic restoration and NEVER mutates the operator's active checkout; an unknown target hash or unexpected tracked dirt is a REFUSAL that modifies no file. No dependency. |
+| `apps/vscode/src/sdk/__tests__/task-work-ledger.verification-amplification01.va01-mcdc-witness.test.ts` | The executed source-level independence witnesses (W3), plus the retained behavioural tests. No production change. |
+| `factory/scripts/va01-mutation-harness.ts` | The FROZEN MUTATION INVENTORY and its READ-ONLY `--list` listing. **CORRECTION-02: the mutation EXECUTION and calibration paths are DISABLED** — they refuse read-only, before any worktree is created and before any file is created, modified or removed. The CORRECTION-01 harness mirrored the operator's dependency store into the worktree, which made the worktree's `node_modules/@cline` a junction to the operator's real scope directory, so `linkWorkspacePackages()` removed and replaced the OPERATOR'S ACTIVE package links through that scope. No dependency. |
 
 ## §14.2 EVIDENCE IDENTITY
 
@@ -59,7 +59,7 @@ merely because it was generated before it.
 |---|---|---|
 | The production decision was exercised through a deterministic test | **REAL_PRODUCTION_SEAM** | — |
 | The defects introduced during the challenge are artificial | **SYNTHETIC_REAL** | not a LIVE incident reproduction; not LIVE behavioural qualification; not evidence that a historical production failure occurred; not proof of global software correctness |
-| The 32 independence witnesses | **EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS** | **NOT** `MEASURED_RUNTIME_MCDC` — no condition or MC/DC instrument exists in the repository and none was installed |
+| The independence witnesses | **EXECUTED_SOURCE_LEVEL_INDEPENDENCE_WITNESS** | **NOT** `MEASURED_RUNTIME_MCDC` — no condition or MC/DC instrument exists in the repository and none was installed. **No numeric independence ratio is asserted** (exit marker `INDEPENDENCE_EVIDENCE_PARTIAL_UNQUANTIFIED`). |
 | The mutation verdicts | Executed test outcomes against synthetic defects | not a mutation-score claim about the repository |
 | The coverage metrics | Counts of executed witnesses | not coverage-tool readings; no MC/DC inferred from branch coverage |
 
@@ -70,10 +70,19 @@ the single bounded seam examined — the Task Work Ledger's work-plane execution
 admission boundary — the **incumbent ClineMM verification suite already killed 12 of 12
 frozen meaningful safety-relevant mutants** aimed at its most consequential decisions.
 No verification gap existed, and none was manufactured to justify the ACT. What the
-ACT nonetheless leaves behind is reusable: an explicit frozen decision inventory, 32
-executed independence witnesses, a frozen mutant inventory with exact reproducible
-patches, and a safe, dependency-free harness — so the next change to this seam
-can be qualified against an existing executable oracle instead of by reasoning about
-correctness from scratch. The recurring cost of that oracle is **+0.17 s** (≈4% of a
-4.21 s focused gate), with **0 new dependencies** and **zero production semantic
-change**.
+ACT leaves behind is reusable: an explicit frozen decision inventory, a per-condition
+classification of executed independence witnesses, and a frozen mutant inventory with
+exact reproducible patches.
+
+**The mutation EXECUTION harness is DISABLED pending isolation.** The CORRECTION-01
+harness mirrored the operator's dependency store into the disposable worktree, which
+made the worktree's `node_modules/@cline` a junction to the operator's real scope
+directory; `linkWorkspacePackages()` then removed and replaced the OPERATOR'S ACTIVE
+package links through that scope. `node_modules/` is untracked, so the unchanged
+production hash and a clean `git status` were both blind to that mutation. The
+execution and calibration paths are therefore disabled and refuse read-only; the frozen
+inventory and its read-only `--list` listing are preserved. **No claim is made that
+the current mutation harness is safely reusable.**
+
+The recurring cost of the retained oracle is **+0.17 s** (≈4% of a 4.21 s focused
+gate), with **0 new dependencies** and **zero production semantic change**.

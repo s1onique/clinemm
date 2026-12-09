@@ -222,23 +222,37 @@ Measured overhead **+0.17 s** ≤ 2 s → **within target**.
 **Optional mutation challenge target:** ≤ 120 s for the selected bounded inventory.
 Measured ≈ 120 s for 12 mutants → **at target, not exceeded**.
 
-### §13.2 COVERAGE METRICS — CORRECTION-01
+### §13.2 COVERAGE METRICS — CORRECTION-02 (RATIOS WITHDRAWN)
 
-| Ratio | Predecessor (RETRACTED) | CORRECTION-01 |
-|---|---|---|
-| `feasible_independence_ratio = witnessed_feasible_conditions / feasible_conditions` | 32 / 32 = **1.00** — RETRACTED | **20 / 25 = 0.800** |
-| `total_condition_witness_ratio = witnessed_conditions / total_selected_conditions` | 32 / 32 = **1.00** — RETRACTED | **20 / 25 = 0.800** |
-| `witnessed_or_masking_ratio` | (not reported) | **21 / 25 = 0.840** |
+**No numeric independence ratio is asserted by this ACT.** Every ratio below is
+**RETRACTED** — the predecessor's `1.00` values and CORRECTION-01's `0.800` / `0.840`
+alike. No replacement ratio is published, and none is implied.
 
-The predecessor's denominator counted fallthrough arms, catch arms, table lookups
-and structural dispatch comparisons as "atomic Boolean conditions", and several of
-its "independence pairs" asserted the SAME outcome on both sides. CORRECTION-01
-reconstructs the denominator from the seam's ACTUAL atomic Boolean expressions
-(ATOMIC_BOOLEAN_CONDITIONS = 25) and counts only witnesses that discriminate.
-Full classification in `w3-mcdc-witness-matrix.md`.
+| Ratio | Predecessor | CORRECTION-01 | CORRECTION-02 |
+|---|---|---|---|
+| `feasible_independence_ratio` | 32 / 32 = **1.00** — RETRACTED | 20 / 25 = **0.800** — RETRACTED | **NOT REPORTED** |
+| `total_condition_witness_ratio` | 32 / 32 = **1.00** — RETRACTED | 20 / 25 = **0.800** — RETRACTED | **NOT REPORTED** |
+| `witnessed_or_masking_ratio` | (not reported) | 21 / 25 = **0.840** — RETRACTED | **NOT REPORTED** |
 
-Neither ratio is a coverage-tool reading: both are counts of **executed source-level
-independence witnesses**, explicitly NOT `MEASURED_RUNTIME_MCDC`.
+**Why the CORRECTION-01 ratios are withdrawn.** The CORRECTION-01 denominator
+(`ATOMIC_BOOLEAN_CONDITIONS = 25`) was assembled by **reading the seam's source and
+counting expressions by hand**. It was never produced by an instrument and never
+measured. A hand-assembled denominator is a judgement about what counts as an atomic
+Boolean condition, and that judgement silently changes the total: the same seam yields
+different denominators depending on whether a compound expression counts as one
+condition or as its operands, whether a table lookup is a Boolean condition at all, and
+whether a fallthrough arm is a condition. A ratio over such a denominator is a number
+without a measurement behind it — precise-looking and not verifiable by any
+re-execution. **MC/DC denominator reconstruction is explicitly out of scope for this
+closure**, so no replacement denominator is produced either.
+
+**What is retained.** The per-condition classification table in
+`w3-mcdc-witness-matrix.md` — each atomic expression, its classification, its witness
+and its basis — together with the behavioural tests in the witness file. These are
+statements about named, individually checkable witnesses, and a reader may count the
+table for themselves; the ACT declines to present the result as a ratio.
+
+**Exit marker:** `INDEPENDENCE_EVIDENCE_PARTIAL_UNQUANTIFIED`.
 
 ### §13.3 MUTATION METRICS
 
@@ -353,9 +367,9 @@ harness). §20's future directions remain **not authorised for implementation**.
 
 | Hypothesis | Disposition | Measured basis |
 |---|---|---|
-| **H1 — Decision independence** | **PARTIALLY CONFIRMED** | 20 of 25 ACTUAL atomic Boolean conditions have an executed independence witness (`witnessed_independence_ratio = 0.800`); 1 more is masking-witnessed (0.840 with masking). The predecessor's 32/32 is RETRACTED. |
+| **H1 — Decision independence** | **PARTIALLY CONFIRMED, UNQUANTIFIED** | The seam carries a per-condition classification of executed source-level independence witnesses, with each entry naming its witness and its basis (`w3-mcdc-witness-matrix.md`). **No ratio is asserted** — the CORRECTION-01 `0.800` / `0.840` are RETRACTED and the predecessor's `32/32` remains RETRACTED. Exit marker `INDEPENDENCE_EVIDENCE_PARTIAL_UNQUANTIFIED`. |
 | **H2 — Verification gap** | **REJECTED for this seam and this inventory** | The incumbent suite killed 12/12 frozen meaningful mutants; 0 survivors. A gap was NOT found — and none was manufactured to find one. |
-| **H3 — Verification amplification** | **CONFIRMED as a mechanism, NOT REQUIRED as a remedy** | The added witnesses execute successfully and add independence witnesses for 20 of 25 atomic Boolean conditions, but they kill 0 additional mutants, because none survived. The mechanism works; the gap it would close does not exist here. |
+| **H3 — Verification amplification** | **CONFIRMED as a mechanism, NOT REQUIRED as a remedy** | The added witnesses execute successfully against the real production seam, but they kill 0 additional mutants, because none survived. The mechanism works; the gap it would close does not exist here. The mechanism is currently **DISABLED** — see the containment notice below. |
 | **H4 — Economic viability** | **CONFIRMED FOR THIS SEAM AND THIS INVENTORY ONLY** | +0.17 s recurring overhead (predecessor's measurement) against a 2 s target; 0 new dependencies; ~120 s optional mutation pass (predecessor's measurement) against a 120 s target; no production change. **This is NOT a claim of Factory-wide economic viability and NOT a claim of demonstrated future review savings.** |
 | **H5 — Model independence** | **CONFIRMED for the mechanism** | Every witness and every mutation verdict was produced by deterministic executable evidence against REAL production code; no verdict depended on the reasoning quality of the model that wrote the implementation. **Not** a claim of cross-model productivity improvement or model cost reduction — no comparative experiment was run. |
 
@@ -369,10 +383,13 @@ The pilot's headline is a **negative result with a positive byproduct**:
   This is evidence that the recent ACT work on this seam (TWL execution admission,
   PACL-01 completion liveness) **did** leave the seam well covered — and it is a
   strong argument that repeating this pattern on THIS seam would be wasted effort.
-- **Positive byproduct:** the seam now has an explicit, frozen decision inventory, 32
-  executed independence witnesses, a frozen mutant inventory with exact patches, and a
-  repeatable, safe harness — so the next change to this seam can be qualified
+- **Positive byproduct:** the seam now has an explicit, frozen decision inventory, a
+  per-condition classification of executed independence witnesses, and a frozen mutant
+  inventory with exact patches — so the next change to this seam can be qualified
   against an *existing* oracle instead of reasoning about correctness from scratch.
+  **The mutation EXECUTION mechanism is currently DISABLED pending a genuinely
+  isolated execution environment** (see the containment notice below); the frozen
+  inventory and its read-only `--list` listing remain.
 
 **The transferable lesson for Factory is the pattern, not the coverage number:** the
 value of this ACT is that it replaced a speculative review question ("does the

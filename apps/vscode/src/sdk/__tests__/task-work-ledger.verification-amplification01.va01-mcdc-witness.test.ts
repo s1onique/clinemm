@@ -360,12 +360,32 @@ describe("VA-01 W3 — D6 eligible-work probe classification", () => {
 		// UNRESOLVED dependency: the dependency target is open (not disposed),
 		// so the dependency-bearing item is NOT eligible. With no other
 		// candidate, the ledger owes work but nothing can take it.
+		//
+		// ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01-CORRECTION-02.
+		//
+		// The CORRECTION-01 fixture made the dependency-bearing item w1
+		// BLOCKED (`blockers: ["b1"]`) while the dependency target w2 was
+		// UNBLOCKED. That fixture was defective in two ways:
+		//
+		//   1. w1 was skipped by the BLOCKERS arm BEFORE the dependency
+		//      arm was ever reached, so the witness did not discriminate the
+		//      unresolved-dependency branch — it discriminated the blockers
+		//      arm again, exactly the defect CORRECTION-01 had set out to
+		//      repair in the predecessor's version of this fixture.
+		//   2. w2 (the dependency target) was itself UNBLOCKED, so it was
+		//      an eligible candidate in its own right. The probe could have
+		//      answered `eligible_work_exists` because of w2 alone, without
+		//      ever judging w1's dependency.
+		//
+		// The CORRECTED fixture keeps w1 UNBLOCKED — so the only reason w1
+		// is ineligible is its UNRESOLVED dependency — and makes w2
+		// INDEPENDENTLY INELIGIBLE by blocking it. Now the disposition
+		// `outstanding_but_none_eligible` can only be produced by the
+		// unresolved-dependency arm, and w2 can never answer
+		// `eligible_work_exists` on its own.
 		expect(
 			probeTwlEligibleWork(
-				committed([
-					eligibleItem("w1", { dependencies: ["w2"], blockers: ["b1"] }),
-					eligibleItem("w2", { blockers: ["b2"] }),
-				]),
+				committed([eligibleItem("w1", { dependencies: ["w2"] }), eligibleItem("w2", { blockers: ["b2"] })]),
 			),
 		).toBe("outstanding_but_none_eligible")
 

@@ -1,52 +1,63 @@
 #!/usr/bin/env bun
 /**
- * ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01 (VA-01) — CORRECTION-01 —
- * THE MUTATION HARNESS.
+ * ACT-CLINEMM-VERIFICATION-AMPLIFICATION-01 (VA-01) — CORRECTION-02 —
+ * THE MUTATION HARNESS — DISABLED PENDING ISOLATION.
  *
  * WHAT THIS IS
  * ------------
- * A bounded, SELF-CONTAINED harness that applies ONE precise, exact-match
- * production mutation at a time, executes the focused suites against the
- * mutated source, and records the verdict.
+ * The FROZEN INVENTORY of 12 precise, exact-match production mutations, plus
+ * the read-only `--list` listing of that inventory.
  *
- * It is the §10.1 option-2 instrument ("small isolated mutation scripts or
- * explicit controlled patches"), chosen because the repository carries NO
- * mutation dependency and the ACT forbids introducing heavyweight tooling
- * without a demonstrated necessity.
+ * WHAT THIS IS NOT — MUTATION EXECUTION IS DISABLED
+ * ---------------------------------------------------
+ * The mutation EXECUTION path and the clean-calibration path are DISABLED.
+ * They REFUSE, read-only, before ANY worktree is created and before ANY file
+ * is created, modified or removed.
  *
- * THE SAFETY CONTRACT (CORRECTION-01)
- * -----------------------------------
- *   1. The ACTIVE DEVELOPMENT CHECKOUT IS NEVER MUTATED. Every mutation is
- *      applied inside a DISPOSABLE `git worktree` created at the pinned HEAD.
- *   2. The harness NEVER runs `git checkout -- <file>` on the operator's
- *      checkout. There is no automatic restoration path at all: the harness
- *      does not own, and therefore never destroys, operator-authored changes.
- *   3. The target content MUST equal the pinned pristine hash before anything
- *      runs. Unknown source content is REFUSED — with NO file modification of
- *      any kind. A hash mismatch is NOT evidence that an interrupted mutation
- *      owns the file, so a mismatch never triggers a restoration.
- *   4. Unexpected TRACKED DIRT in the checkout is REFUSED, again without
- *      modifying any file.
- *   5. A mutation is applied ONLY if its anchor occurs EXACTLY ONCE.
- *   6. Each execution is BOUND to the exact source under test: the worktree
- *      is created from the pinned commit, and the mutated file's SHA-256 and
- *      the pinned pristine SHA-256 are both recorded in the result.
- *   7. BASELINE and AMPLIFIED result artifacts are distinguished: a clean
- *      calibration writes `baseline-*` artifacts, a mutated run writes
- *      `amplified-*` artifacts.
- *   8. A FAILED clean calibration produces a FAILING EXIT STATUS. A clean
- *      baseline that does not pass is an INFRASTRUCTURE_ERROR, never a
- *      survivor.
- *   9. INFRASTRUCTURE ERRORS are never reported as assertion kills. The
+ * WHY (the P0 that disabled it)
+ * ------------------------------
+ * `mirrorDependencyStore()` symlinks each entry of the operator's dependency
+ * store into the disposable worktree's `node_modules` — INCLUDING the `@cline`
+ * SCOPE DIRECTORY as a single junction to the operator's real
+ * `apps/vscode/node_modules/@cline`. `linkWorkspacePackages()` then executes
+ * `rmSync()` on each entry UNDER that scope and replaces it with a
+ * `symlinkSync()`. Because the scope entry in the worktree is a JUNCTION to
+ * the operator's real scope directory, those `rmSync()` calls operate on the
+ * OPERATOR'S ACTIVE PACKAGE LINKS: they delete and replace the links in the
+ * operator's checkout.
+ *
+ * The unchanged production file hash and a clean `git status` do NOT prove
+ * dependency-tree conservation: `node_modules/` is not tracked, so those two
+ * observations are blind to this class of mutation.
+ *
+ * The mechanism was independently reproduced using Node.js filesystem
+ * primitives in a disposable temporary directory.
+ *
+ * CONSEQUENCE: the harness in its CORRECTION-01 form is NOT safely reusable.
+ * It is retained here ONLY as (a) the frozen inventory and (b) the read-only
+ * `--list` listing. Building a genuinely isolated execution environment is a
+ * SEPARATE, future act and is explicitly OUT OF SCOPE here: the prohibitions
+ * for this closure forbid a new isolation implementation.
+ *
+ * THE PRESERVED CONTRACT (still true of what remains)
+ * ---------------------------------------------------
+ *   1. The harness NEVER runs `git checkout -- <file>` on the operator's
+ *      checkout. There is no automatic restoration path at all.
+ *   2. The harness NEVER creates a worktree, never creates a file and never
+ *      modifies or removes a file in the operator's checkout. The disabled
+ *      execution path refuses BEFORE any such operation.
+ *   3. Unknown source content is REFUSED — with NO file modification of any
+ *      kind.
+ *   4. INFRASTRUCTURE ERRORS are never reported as assertion kills. The
  *      verdict vocabulary is closed: an infrastructure error is its own
  *      verdict and its own exit status.
  *
  * USAGE
  * -----
- *   bun factory/scripts/va01-mutation-harness.ts <mutant-id|--list|--calibrate>
+ *   bun factory/scripts/va01-mutation-harness.ts --list
  *
- * The suite set is supplied by the caller through VA01_SUITE_FILES (a
- * comma-separated list of paths relative to apps/vscode).
+ * `--list` is READ-ONLY and is the ONLY supported mode. `<mutant-id>` and
+ * `--calibrate` are DISABLED and refuse read-only.
  */
 
 import { createHash } from "node:crypto";
@@ -410,6 +421,14 @@ const EXIT_INFRASTRUCTURE_ERROR = 3;
 const EXIT_REFUSED = 5;
 /** The exit status for a failed clean calibration. */
 const EXIT_CALIBRATION_FAILED = 6;
+/**
+ * The exit status for a DISABLED mutation execution or calibration request.
+ *
+ * A distinct status keeps "the mechanism is switched off" separable from
+ * "the mechanism ran and refused for an unrelated reason", so a caller can
+ * tell containment from a safety refusal.
+ */
+const EXIT_MUTATION_EXECUTION_DISABLED = 7;
 
 /**
  * A DISPOSABLE, ISOLATED checkout for one execution.
@@ -740,11 +759,13 @@ async function main(): Promise<void> {
 	const arg = process.argv[2];
 	if (!arg) {
 		console.error(
-			"usage: va01-mutation-harness.ts <mutant-id|--list|--calibrate>",
+			"usage: va01-mutation-harness.ts --list",
 		);
 		process.exit(2);
 	}
 	if (arg === "--list") {
+		// READ-ONLY. The frozen inventory is listed and nothing else happens:
+		// no worktree is created, no file is written, nothing is modified.
 		for (const mutant of MUTANTS) {
 			console.log(
 				`${mutant.id}\t${mutant.invariant}\t${mutant.safetyRelevant ? "safety" : "non-safety"}`,
@@ -753,14 +774,47 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	const isCalibration = arg === "--calibrate";
+	// -------------------------------------------------------------------------
+	// CONTAINMENT GATE — MUTATION EXECUTION IS DISABLED (CORRECTION-02).
+	//
+	// The CORRECTION-01 execution path built a disposable `git worktree` and
+	// then mirrored the operator's dependency store into it. That mirror made
+	// the worktree's `node_modules/@cline` a JUNCTION to the operator's real
+	// scope directory, so the subsequent `rmSync()`/`symlinkSync()` pair in
+	// `linkWorkspacePackages()` deleted and replaced the OPERATOR'S ACTIVE
+	// package links. `node_modules/` is untracked, so the unchanged production
+	// hash and a clean `git status` were both blind to that mutation.
+	//
+	// The execution path is therefore DISABLED. This refusal happens BEFORE
+	// any worktree is created and BEFORE any file is created, modified or
+	// removed — it is a pure read of the argument.
+	//
+	// A genuinely isolated execution environment is a SEPARATE, future act:
+	// the prohibitions for this closure forbid a new isolation implementation.
+	// -------------------------------------------------------------------------
+	const requested = arg === "--calibrate" ? "--calibrate" : arg;
+	const isCalibration = requested === "--calibrate";
 	const mutant = isCalibration
 		? undefined
-		: MUTANTS.find((entry) => entry.id === arg);
+		: MUTANTS.find((entry) => entry.id === requested);
 	if (!isCalibration && !mutant) {
-		console.error(`unknown mutant: ${arg}`);
+		console.error(`unknown mutant: ${requested}`);
 		process.exit(2);
 	}
+
+	refuse(
+		"mutation execution and calibration are DISABLED pending a genuinely isolated execution environment",
+		`requested: ${requested}\n` +
+			"the CORRECTION-01 execution path mirrored the operator's dependency store into the\n" +
+			"disposable worktree, which made the worktree's node_modules/@cline a junction to\n" +
+			"the operator's real scope directory; linkWorkspacePackages() then removed and\n" +
+			"replaced the OPERATOR'S ACTIVE package links through that scope. node_modules/ is\n" +
+			"untracked, so an unchanged production hash and a clean git status do not prove\n" +
+			"dependency-tree conservation.\n" +
+			"no worktree was created and no file was created, modified or removed.\n" +
+			"the frozen inventory remains readable with: --list",
+		EXIT_MUTATION_EXECUTION_DISABLED,
+	);
 
 	// 0. SAFETY GATE — refuse without modifying any file.
 	//    The target MUST equal the pinned pristine hash. A hash mismatch is
