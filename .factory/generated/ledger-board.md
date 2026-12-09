@@ -85,7 +85,7 @@
 
 ## EPIC-CLINEMM-IECR — EPIC-CLINEMM-IECR
 
-- `EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01` [task] ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — scope the stagnation recovery allowance to the recovery episode — open
+- `EPIC-CLINEMM-IECR/ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01` [task] ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01 — scope the stagnation recovery allowance to the recovery episode — in_progress
 - `EPIC-CLINEMM-IECR/TWL-VERIFICATION-AUTHORITY-01` [task] TWL machine-condition admission and verification authority integrity — closed
 - `EPIC-CLINEMM-IECR/ACT-CLINEMM-PCK-TOOL-RESULT-CONSERVATION-01` [task] PCK request protocol closure repair — closed
 - `EPIC-CLINEMM-IECR/BEH-01` [task] Repeated tool failure classification — open
