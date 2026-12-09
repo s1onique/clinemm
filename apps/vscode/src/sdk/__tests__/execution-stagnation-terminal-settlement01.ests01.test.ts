@@ -660,7 +660,7 @@ describe("ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / F1 — the 
 		expect(settled?.terminate).toBe(true)
 		expect(settled?.reason).toBe("execution_stagnation_recovery_exhausted")
 		// The DISPOSITION is retained on the host's own settlement record.
-		const recorded = readExecutionStagnationSettlement(sessionId)
+		const recorded = readExecutionStagnationSettlement(sessionId, undefined)
 		expect(recorded?.disposition).toBe("blocked")
 		expect(recorded?.blockedItemIds).toContain("qual-externally-blocked")
 		expect(recorded?.blockedPrerequisites).toContain(

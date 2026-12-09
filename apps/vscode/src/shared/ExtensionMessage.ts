@@ -1632,6 +1632,43 @@ export interface ClineTerminalTelemetryReport {
 		 */
 		readonly window: "binding_lifetime"
 	}
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 (ESTS-01) —
+	 * the BOUNDED TERMINAL SETTLEMENT of a run that the runtime's
+	 * execution-stagnation authority stopped.
+	 *
+	 * It is deliberately SEPARATE from every other field:
+	 *
+	 *   - it is NOT the stop reason. The stop reason is the CANONICAL cause
+	 *     `execution_stagnation_recovery_exhausted`, a closed vocabulary, and
+	 *     it is classified downstream. This settlement never replaces it and
+	 *     never concatenates ledger content into it.
+	 *   - it is NOT `successfulCompletion`. A settlement NEVER asserts that
+	 *     the work is done: the disposition is the truth about the COMMITTED
+	 *     state at the moment the run stopped, and the run stays a truthful,
+	 *     resumable interrupted run.
+	 *
+	 * The obligation identities are BOUNDED and SANITIZED before they reach
+	 * this boundary. They originate in model-influenced ledger data, so they
+	 * can never carry file contents, command text, credentials or model prose
+	 * into an operator-visible surface.
+	 */
+	readonly executionStagnationSettlement?: {
+		/** The truthful disposition of the committed state at the stop. */
+		readonly disposition: "blocked" | "outstanding" | "settled" | "unknown"
+		/**
+		 * The STABLE canonical cause of the stop. It is the incumbent
+		 * `execution_stagnation_recovery_exhausted` identity, unchanged — the
+		 * settlement never alters it.
+		 */
+		readonly reason: string
+		/** The bounded, sanitized identities of the still-outstanding obligations. */
+		readonly outstandingItemIds: readonly string[]
+		/** The bounded, sanitized identities of the outstanding BLOCKED obligations. */
+		readonly blockedItemIds: readonly string[]
+		/** The bounded, sanitized recorded prerequisites that block them. */
+		readonly blockedPrerequisites: readonly string[]
+	}
 }
 
 export interface ClineMessage {

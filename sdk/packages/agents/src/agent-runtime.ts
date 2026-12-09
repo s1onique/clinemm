@@ -3135,6 +3135,11 @@ export class AgentRuntime {
 				this.executionStagnation.runInstructionsInjected,
 			authorizedInterventionReachable:
 				this.isAuthorizedInterventionReachable(),
+			// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+			// (ESTS-01-CORRECTION-02, C2): the runtime's OWN run identity, so a
+			// host-side settlement can be scoped to the run that produced it and
+			// a later run of the same session can never inherit it.
+			runId: this.state.runId,
 		};
 	}
 

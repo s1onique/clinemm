@@ -60,6 +60,7 @@ import {
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
+import { clearExecutionStagnationSettlement, readExecutionStagnationSettlement } from "./execution-stagnation-settlement"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
@@ -972,6 +973,55 @@ export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessi
 }
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+ * (ESTS-01-CORRECTION-02, C1/C3) — ATTACH THE BOUNDED SETTLEMENT TO THE
+ * OPERATOR-FACING PROJECTION.
+ *
+ * THIS IS THE PRODUCTION CONSUMER of the settlement record.
+ *
+ * The settlement is a HOST-side observation of the COMMITTED state at the
+ * moment the runtime's execution-stagnation authority stopped the run. It is
+ * published in its OWN field of the incumbent operator-facing terminal
+ * projection, so:
+ *
+ *   - the CANONICAL stop cause is untouched (it never lives in this
+ *     projection at all — it is the runtime's typed stop reason);
+ *   - the settlement NEVER asserts a successful completion: it is a
+ *     SEPARATE field from `successfulCompletion`, and the run stays a
+ *     truthful, resumable interrupted run; and
+ *   - an ABSENT settlement is absent, never fabricated: a session that was
+ *     never stopped by the stagnation authority, a resumed run and a
+ *     restarted host all publish NO settlement.
+ *
+ * It NEVER throws: a settlement that cannot be read is simply not published,
+ * and the report is unaffected either way.
+ */
+function withSettlement(
+	report: ClineTerminalTelemetryReport,
+	sessionId: string,
+	runId: string | undefined,
+): ClineTerminalTelemetryReport {
+	try {
+		const settlement = readExecutionStagnationSettlement(sessionId, runId)
+		if (!settlement) return report
+		return {
+			...report,
+			executionStagnationSettlement: {
+				disposition: settlement.disposition,
+				reason: settlement.reason,
+				outstandingItemIds: settlement.outstandingItemIds,
+				blockedItemIds: settlement.blockedItemIds,
+				blockedPrerequisites: settlement.blockedPrerequisites,
+			},
+		}
+	} catch {
+		// A settlement that cannot be read is never a reason to change the
+		// report, and never a reason to fail the publication.
+		return report
+	}
+}
+
+/**
  * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the production source of the
  * terminal telemetry footer.
  *
@@ -1003,6 +1053,7 @@ export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessi
 export function resolveTerminalTelemetryReportForSession(
 	sessionId: string,
 	runtimeOutcome: ClineTerminalTelemetryRuntimeOutcome = "completed",
+	runId?: string,
 ): ClineTerminalTelemetryReport | undefined {
 	// A blank subject identity is not an authority claim. There is no session to
 	// attribute telemetry to, so no footer is published — that is an ABSENCE of
@@ -1020,8 +1071,8 @@ export function resolveTerminalTelemetryReportForSession(
 		// ledger accounting. They are host-side execution observations, not
 		// ledger state, so they never enter `counts`.
 		const runtimeObservations = getTaskWorkLedgerRuntimeObservations(subject)
-		if (!runtimeObservations) return report
-		return { ...report, runtimeObservations }
+		const withObservations = runtimeObservations ? { ...report, runtimeObservations } : report
+		return withSettlement(withObservations, subject, runId)
 	}
 
 	const captured = lastCommittedSnapshots.get(subject)
@@ -1029,25 +1080,35 @@ export function resolveTerminalTelemetryReportForSession(
 		// `resolveTerminalTelemetryAvailability` still validates it: a captured
 		// snapshot is not trusted merely because it was captured.
 		const availability = resolveTerminalTelemetryAvailability({ enabled: true, snapshot: captured })
-		return buildTerminalTelemetryReport(availability, runtimeOutcome)
+		const report = buildTerminalTelemetryReport(availability, runtimeOutcome)
+		return report ? withSettlement(report, subject, runId) : report
 	}
 
 	if (requirement.get(subject)?.required === true) {
-		return buildTerminalTelemetryReport({ kind: "unavailable", reason: TWL_TELEMETRY_REASON_BINDING_ABSENT }, runtimeOutcome)
+		const report = buildTerminalTelemetryReport(
+			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_BINDING_ABSENT },
+			runtimeOutcome,
+		)
+		return report ? withSettlement(report, subject, runId) : report
 	}
 
 	const policy = peekSessionExecutionPolicy(subject)
 	if (policy === undefined) {
-		return buildTerminalTelemetryReport(
+		const report = buildTerminalTelemetryReport(
 			{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_AUTHORITY_UNKNOWN },
 			runtimeOutcome,
 		)
+		return report ? withSettlement(report, subject, runId) : report
 	}
 	if (!policy.taskWorkLedger.enabled) {
 		// POSITIVE OFF: an established, session-bound execution decision.
 		return undefined
 	}
-	return buildTerminalTelemetryReport({ kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_MISSING }, runtimeOutcome)
+	const report = buildTerminalTelemetryReport(
+		{ kind: "unavailable", reason: TWL_TELEMETRY_REASON_SNAPSHOT_MISSING },
+		runtimeOutcome,
+	)
+	return report ? withSettlement(report, subject, runId) : report
 }
 
 /**
@@ -1419,6 +1480,13 @@ export async function openTaskWorkLedgerBinding(options: TWLSessionBindingOption
 				// window can never shadow, or be mistaken for, the live binding's
 				// own observations.
 				retainLastRuntimeObservations(options.sessionId, undefined)
+				// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+				// (ESTS-01-CORRECTION-02, C2): a NEW binding supersedes any
+				// settlement retained when an older binding for this session was
+				// disposed. Dropping it here is what guarantees a retained
+				// settlement can never shadow, or be mistaken for, the live
+				// binding's own state.
+				clearExecutionStagnationSettlement(options.sessionId)
 				// W3: a (re)attached binding starts a NEW execution activation,
 				// whose round identities are scoped to the committed revision it
 				// restored/initialized at.
@@ -1936,6 +2004,19 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// never a zero.
 	const runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? undefined
 	clearSchedulingState(sessionId)
+	// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+	// (ESTS-01-CORRECTION-02, C2) — RELEASE THE RETAINED SETTLEMENT.
+	//
+	// Disposal ends the session's host-owned lifecycle, so every settlement the
+	// session retained is released with it. A RESUMED run therefore cannot
+	// observe a stale settlement as its own, and a subsequent unrelated stop
+	// cannot inherit one.
+	//
+	// The release happens HERE, at the incumbent disposal seam that already
+	// owns the session's retained host state (the committed snapshot and the
+	// runtime observations). No independent timer and no independent eviction
+	// infrastructure is introduced.
+	clearExecutionStagnationSettlement(sessionId)
 	// ACT-CLINEMM-TWL-EVIDENCE-LOCATION-IDENTITY-01-CORRECTION-01 (W1): the
 	// evidence grant pins a directory descriptor, so disposal is where that
 	// descriptor is returned. The grant record (identity + ownership) is retained:

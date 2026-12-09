@@ -92,11 +92,11 @@ import {
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
+import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import {
 	observeExecutionStagnationSettlement,
 	recordExecutionStagnationSettlement,
 } from "./task-work-ledger/execution-stagnation-settlement"
-import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import { allowsBoundedObjectiveRecovery, type TWLRecoveryAttachment } from "./task-work-ledger/session-binding"
 import { openTaskWorkLedgerBinding, taskWorkLedgerCompletionGate } from "./task-work-ledger/session-host"
 import { SidecarTWLSnapshotStore } from "./task-work-ledger/snapshot-store"
@@ -2083,16 +2083,21 @@ export async function buildSessionConfig(input: SessionConfigInput): Promise<Cor
 							// what the committed state shows, and the run
 							// stays a resumable interrupted run — it is
 							// NEVER reported as a successful completion.
-							const settlement = observeExecutionStagnationSettlement(
-								input.sessionId?.trim() || undefined,
-							)
+							const settlement = observeExecutionStagnationSettlement(input.sessionId?.trim() || undefined)
 							// The SETTLEMENT DISPOSITION is retained for the
 							// operator-visible projection. It is recorded
 							// on the session's own settlement record — an
 							// EXISTING host facility — and is deliberately
 							// NOT concatenated into the stop reason.
+							// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+							// (ESTS-01-CORRECTION-02, C2): the record is scoped to the
+							// RUNTIME'S OWN RUN IDENTITY, not to the session identity
+							// alone. A resumed run and a subsequent unrelated run reuse
+							// the session identity, so a session-scoped record could be
+							// read by a LATER run as if it were its own.
 							recordExecutionStagnationSettlement(
 								input.sessionId?.trim() || undefined,
+								observation.runId,
 								settlement,
 							)
 							return { terminate: true, reason: decision.reason }

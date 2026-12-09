@@ -425,6 +425,25 @@ export interface ExecutionStagnationTerminalObservation {
 	 * new telemetry and no new wire field.
 	 */
 	readonly runRecoveryInstructionsInjected: number;
+	/**
+	 * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+	 * (ESTS-01-CORRECTION-02, C2) - THE RUNTIME'S OWN RUN IDENTITY.
+	 *
+	 * The runtime allocates `runId` inside `AgentRuntime.execute(...)`, so it
+	 * is the RUNTIME-OWNED boundary that distinguishes one RUN from the next.
+	 *
+	 * It is published here for ONE reason: a host-side settlement must belong
+	 * to the RUN that produced it. The incumbent session identity alone does
+	 * NOT identify a run - a resumed run and a subsequent unrelated run reuse
+	 * the same session identity - so a settlement scoped only by session
+	 * could be read by a LATER run as if it were its own.
+	 *
+	 * It is an IDENTITY, not an authority: it grants nothing, decides
+	 * nothing and is not a decision input. It carries NO tool argument, NO
+	 * tool output content and NO ledger state, so the observation's
+	 * fail-closed property is preserved exactly.
+	 */
+	readonly runId?: string;
 }
 
 /**

@@ -113,8 +113,7 @@ import { boundTelemetryText } from "./terminal-telemetry-projection"
  * incumbent terminal-telemetry facility rather than being concatenated into
  * the cause.
  */
-export const EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX =
-	"execution_stagnation_settlement:"
+export const EXECUTION_STAGNATION_SETTLEMENT_REASON_PREFIX = "execution_stagnation_settlement:"
 
 /**
  * THE DISPOSITION CLASSES a settlement may report.
@@ -283,13 +282,9 @@ export function projectExecutionStagnationSettlement(
  * unreadable committed state is UNKNOWN, and an UNKNOWN state never claims a
  * settlement.
  */
-export function observeExecutionStagnationSettlement(
-	sessionId: string | undefined,
-): ExecutionStagnationSettlement {
+export function observeExecutionStagnationSettlement(sessionId: string | undefined): ExecutionStagnationSettlement {
 	try {
-		return projectExecutionStagnationSettlement(
-			observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId),
-		)
+		return projectExecutionStagnationSettlement(observeTaskWorkLedgerCompletionHoldDeadEnd(sessionId))
 	} catch {
 		// An unreadable ledger is NOT an established settlement.
 		return projectExecutionStagnationSettlement(null)
@@ -315,16 +310,82 @@ export function observeExecutionStagnationSettlement(
  * attestation or withdrawal. A resumed run re-evaluates from scratch: the
  * record is OVERWRITTEN by the next terminal decision and it never confers
  * any authority.
+ *
+ * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
+ * (ESTS-01-CORRECTION-02, C1/C2) — THE RECORD IS RUN-SCOPED AND
+ * LIFECYCLE-OWNED.
+ *
+ * The delivered CORRECTION-01 record was keyed by SESSION ID ALONE. That made
+ * it an ORPHAN: it had a production writer and no production consumer, and it
+ * could not answer the question it was asked to answer, because a session id
+ * does not identify a RUN.
+ *
+ * The corrections are:
+ *
+ *   1. RUN SCOPING. The record is keyed by (sessionId, runId). The runtime's
+ *      own run identity is the discriminator the incumbent ledger already
+ *      uses for round accounting (`roundIdentity`, session-host.ts), so the
+ *      settlement belongs to the SAME run that produced it and not merely to
+ *      a reused session identity. A RESUMED run has a different run id, so a
+ *      resumed run can never read a stale settlement as its own.
+ *   2. NO CROSS-RUN INHERITANCE. A subsequent unrelated stop in the same
+ *      session has a different run id and therefore never inherits the
+ *      previous run's settlement.
+ *   3. LIFECYCLE OWNERSHIP. The record is RELEASED by the incumbent session
+ *      disposal seam (`disposeTaskWorkLedgerBinding`) and SUPERSEDED by the
+ *      incumbent new-binding seam (`openTaskWorkLedgerBinding`), exactly like
+ *      the retained committed snapshot and the retained runtime observations.
+ *      No independent timer and no independent eviction infrastructure is
+ *      introduced.
+ *   4. BOUNDED RETENTION. The retained records are capped by the incumbent
+ *      retention bound, so a long-lived host cannot accumulate them without
+ *      limit.
+ *
+ * HOST RESTART LIMITATION. These records are IN-MEMORY and are NOT persisted.
+ * A host restart therefore loses them: after a restart no settlement is
+ * reported for an interrupted run, and the operator-facing projection reports
+ * NO settlement rather than a reconstructed one. That is the fail-closed
+ * direction — an absent settlement is never a fabricated one.
  */
 interface ExecutionStagnationSettlementRecord {
 	readonly sessionId: string
+	readonly runId: string
 	readonly settlement: ExecutionStagnationSettlement
 }
+
+/**
+ * The retention bound for the retained settlement records.
+ *
+ * It is the INCUMBENT retention bound, so the settlement channel inherits the
+ * established bound instead of introducing a second limit with a different
+ * lifetime.
+ */
+export const EXECUTION_STAGNATION_SETTLEMENT_RETENTION_LIMIT = 64
 
 const settlementRecords = new Map<string, ExecutionStagnationSettlementRecord>()
 
 /**
- * RECORD the settlement disposition for a session.
+ * THE KEY of a retained settlement record.
+ *
+ * The key is the (sessionId, runId) PAIR, so a reused session identity can
+ * never collide with a previous run's record. An absent run identity is
+ * rendered as a distinct sentinel rather than being collapsed onto the
+ * session identity, so a record with no run identity can never be read by a
+ * run that HAS one.
+ */
+function settlementKey(sessionId: string | undefined, runId: string | undefined): string | undefined {
+	const subject = typeof sessionId === "string" ? sessionId.trim() : ""
+	if (subject.length === 0) {
+		return undefined
+	}
+	const run = typeof runId === "string" ? runId.trim() : ""
+	// The sentinel is not a value a real run id can produce, because a run id
+	// that is only whitespace is normalized to the empty string above.
+	return `${subject} ${run.length === 0 ? " no-run" : run}`
+}
+
+/**
+ * RECORD the settlement disposition for a session AND a run.
  *
  * It NEVER throws and it NEVER fails the terminal decision: a settlement
  * that cannot be recorded is simply not recorded, and the stop reason is
@@ -332,13 +393,25 @@ const settlementRecords = new Map<string, ExecutionStagnationSettlementRecord>()
  */
 export function recordExecutionStagnationSettlement(
 	sessionId: string | undefined,
+	runId: string | undefined,
 	settlement: ExecutionStagnationSettlement,
 ): void {
-	if (!sessionId) {
+	const key = settlementKey(sessionId, runId)
+	if (key === undefined) {
 		return
 	}
+	const subject = (sessionId as string).trim()
+	const run = typeof runId === "string" ? runId.trim() : ""
 	try {
-		settlementRecords.set(sessionId, { sessionId, settlement })
+		// Re-insert so the map's insertion order is a recency order, and the
+		// eviction below drops the OLDEST retained record first.
+		settlementRecords.delete(key)
+		settlementRecords.set(key, { sessionId: subject, runId: run, settlement })
+		while (settlementRecords.size > EXECUTION_STAGNATION_SETTLEMENT_RETENTION_LIMIT) {
+			const oldest = settlementRecords.keys().next()
+			if (oldest.done === true) break
+			settlementRecords.delete(oldest.value)
+		}
 	} catch {
 		// A record that cannot be written is never a reason to change the
 		// terminal decision.
@@ -346,30 +419,44 @@ export function recordExecutionStagnationSettlement(
 }
 
 /**
- * READ BACK the recorded settlement disposition for a session.
+ * READ BACK the recorded settlement disposition for a session AND a run.
  *
- * `undefined` means the host has not recorded a settlement for the session —
- * either no terminal decision has been taken, or the recorded settlement was
- * discarded. It NEVER means "the work is done".
+ * `undefined` means the host has not recorded a settlement for THAT RUN —
+ * either no terminal decision has been taken for it, or the recorded
+ * settlement was released or superseded. It NEVER means "the work is done".
  */
 export function readExecutionStagnationSettlement(
 	sessionId: string | undefined,
+	runId: string | undefined,
 ): ExecutionStagnationSettlement | undefined {
-	if (!sessionId) {
+	const key = settlementKey(sessionId, runId)
+	if (key === undefined) {
 		return undefined
 	}
-	return settlementRecords.get(sessionId)?.settlement
+	return settlementRecords.get(key)?.settlement
 }
 
 /**
  * FORGET the recorded settlement for a session.
  *
- * The record is scoped to the run that produced it: a RESUMED run
- * re-evaluates from scratch, and no settlement allowance survives the stop.
+ * This is the SESSION-scoped release used by the incumbent disposal seam:
+ * disposal ends the session's host-owned lifecycle, so every retained
+ * settlement for that session is released with it. A resumed run therefore
+ * cannot observe a stale settlement, and a subsequent unrelated stop cannot
+ * inherit one.
+ *
+ * Releasing by SESSION is deliberately broader than releasing by run: the
+ * disposal seam owns the whole session, so it releases everything the session
+ * retained.
  */
 export function clearExecutionStagnationSettlement(sessionId: string | undefined): void {
-	if (!sessionId) {
+	const subject = typeof sessionId === "string" ? sessionId.trim() : ""
+	if (subject.length === 0) {
 		return
 	}
-	settlementRecords.delete(sessionId)
+	for (const [key, record] of settlementRecords) {
+		if (record.sessionId === subject) {
+			settlementRecords.delete(key)
+		}
+	}
 }
