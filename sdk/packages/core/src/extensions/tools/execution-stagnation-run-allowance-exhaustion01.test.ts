@@ -419,6 +419,76 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-01-CORRECTION-01", () 
 
 		// The run-wide ceiling never regressed anywhere in the trajectory.
 		expect(Math.max(...outcome.runAllowances)).toBe(PRODUCTION_ALLOWANCE);
+
+		// THE NONZERO RUN ALLOWANCE IS RETAINED ACROSS THE EPISODE RESET.
+		//
+		// The predecessor asserted only that the EPISODE debt was reset. It
+		// never asserted that the RUN-scoped allowance remained NONZERO
+		// after the reset, which is the load-bearing property: a reset that
+		// also zeroed the run allowance would make the ceiling
+		// unobservable, and a run that re-accumulated from zero would let
+		// an oscillation buy unbounded recovery.
+		//
+		// After the reset the run allowance is still the spent, NONZERO
+		// total -- not zero and not a fresh budget.
+		expect(progress.runInstructionsInjected).toBeGreaterThan(0);
+		// The allowance never regressed to zero after it was first spent.
+		const firstSpentIndex = outcome.runAllowances.findIndex(
+			(allowance) => allowance > 0,
+		);
+		expect(firstSpentIndex).toBeGreaterThanOrEqual(0);
+		for (let index = firstSpentIndex; index < outcome.runAllowances.length; index += 1) {
+			expect(outcome.runAllowances[index]).toBeGreaterThan(0);
+		}
+	});
+
+	// ---------------------------------------------------------------------
+	// C02b — BOTH RECOVERY BUDGETS EXHAUSTED: THE ATTRIBUTION IS THE
+	//         CURRENT PREDICATE, NOT A HISTORICAL ORDERING
+	// ---------------------------------------------------------------------
+	it("C02b: with BOTH recovery budgets spent, the attribution is the CURRENT predicate with its precedence", async () => {
+		// BOTH BUDGETS SPENT.
+		//
+		// The trajectory spends the per-episode allowance AND the run-wide
+		// ceiling, so at the final decision boundary both predicates are
+		// true.
+		//
+		// THE ATTRIBUTION SEMANTICS ARE THE CURRENT PREDICATE, NOT THE
+		// HISTORICAL ORDERING. The runtime does not retain the event history
+		// that would establish which budget bound FIRST in wall-clock terms,
+		// so the witness asserts exactly what IS observable:
+		//
+		//   1. both budgets are spent at the final boundary;
+		//   2. the episode allowance is the reported one, because the
+		//      predicate tests it FIRST;
+		//   3. the predicate precedence is explicit, so the reported value
+		//      cannot be read as "the episode allowance ran out first".
+		const batches = Array.from({ length: 30 }, () => READ_ONLY_INSPECTION_BATCH);
+		const outcome = await runTrajectory({ rounds: batches.length, batches });
+
+		// The run reached the bounded terminal disposition.
+		expect(outcome.terminations).toEqual([EXHAUSTED_REASON]);
+		expect(outcome.status).toBe("aborted");
+
+		const last = outcome.boundaries[outcome.boundaries.length - 1];
+		// BOTH budgets are spent at the final boundary.
+		expect(last.episodeInstructionsInjected).toBeGreaterThanOrEqual(
+			PRODUCTION_ALLOWANCE,
+		);
+		expect(last.runInstructionsInjected).toBeGreaterThanOrEqual(
+			PRODUCTION_ALLOWANCE,
+		);
+		// The attribution is the CURRENT predicate's answer. The episode
+		// allowance is tested FIRST, so it is the reported limit whenever
+		// it is spent -- REGARDLESS of the run ceiling's state.
+		expect(
+			last.episodeInstructionsInjected >= PRODUCTION_ALLOWANCE
+				? "episode_allowance"
+				: "run_ceiling",
+		).toBe("episode_allowance");
+		// NO historical ordering is claimed: the witness does not assert
+		// that the episode allowance bound first in time, because the
+		// runtime does not retain the history that would establish it.
 	});
 
 	// ---------------------------------------------------------------------

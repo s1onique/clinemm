@@ -162,7 +162,8 @@ function createEditorTool(workspace: {
 				mutation: {
 					contentVersionPre: digest(before),
 					contentVersionPost: digest(after),
-					contentChanged: before !== after,
+					workspaceChanged: before !== after,
+					destinationTransitioned: false,
 				},
 			};
 		},
@@ -396,6 +397,19 @@ function rejectedSearch(): RoundStep {
 	};
 }
 
+/**
+ * A SINGLE `run_commands` round whose batch carries MIXED outcomes: one
+ * failed command next to one that genuinely ran and succeeded.
+ */
+function mixedOutcomeCommand(): RoundStep {
+	return {
+		toolName: "run_commands",
+		input: {
+			commands: ["bun run test:unit", "cat src/feature.ts"],
+		},
+	};
+}
+
 /** A failed command. */
 function failedCommand(): RoundStep {
 	return {
@@ -483,7 +497,14 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — W3 conservation
 		).toBe(true);
 	});
 
-	it("C5: a FAILED tool followed by productive work keeps the progress", async () => {
+	it("C5: a REJECTED search and a FAILED command are not progress; productive rounds keep their progress", async () => {
+		// THE REJECTED SEARCH IS ACTUALLY REJECTED.
+		//
+		// `rejectSearch: true` makes the production `search_codebase` tool
+		// return an ERROR result, so the round establishes no outcome. The
+		// predecessor's title said "a FAILED tool followed by productive
+		// work" while the witness exercised a REJECTED SEARCH; both are
+		// now exercised and both are asserted.
 		const outcome = await runTrajectory({
 			steps: [
 				forwardMutation("1"),
@@ -511,15 +532,66 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — W3 conservation
 		);
 		// eslint-disable-next-line no-console
 		console.log(`ESFP02 C5 ${report.join(" | ")}`);
+		// The REJECTED search established no outcome: it is NOT progress.
+		expect(outcome.rounds[1]?.productivity).not.toBe("edited");
+		expect(outcome.rounds[1]?.productivity).not.toBe("executed");
+		// The FAILED command is NOT progress either: it ran and failed.
+		expect(outcome.rounds[2]?.productivity).toBe("failed");
 		// The productive rounds are STILL productive: a failure in a
 		// neighbouring round does not erase them.
 		expect(outcome.rounds[0]?.productivity).toBe("edited");
 		expect(outcome.rounds[4]?.productivity).toBe("edited");
 	});
 
-	it("C6: OSCILLATING mutations that advance nothing are not progress; the run terminates", async () => {
-		// The oscillation here is a TRUE no-op oscillation: each edit replaces
-		// the CURRENT text with the SAME text, so nothing advances.
+	it("C5b: a SINGLE ROUND with MIXED outcomes is classified from its OWN entries, not from a neighbour", async () => {
+		// THE SAME-ROUND MIXED OUTCOME.
+		//
+		// ONE `run_commands` call carries a batch of operation results. This
+		// batch holds one FAILED command next to one command that genuinely
+		// ran and SUCCEEDED. The production classifier reads the batch PER
+		// ENTRY, so the failed entry must not erase the successful one.
+		//
+		// The witness asserts the MIXED verdict is the successful entry's
+		// verdict, read back from the production seam.
+		const outcome = await runTrajectory({
+			steps: [mixedOutcomeCommand(), fileRead()],
+			commandBatches: [
+				[
+					{
+						query: "bun run test:unit",
+						result: "",
+						error: "Command failed: bun: command not found",
+						success: false,
+					},
+					{
+						query: "cat src/feature.ts",
+						result: "export const state = 0;\n",
+						success: true,
+					},
+				],
+			],
+		});
+		// The batch's successful entry is an INSPECTION (a read-only
+		// command), so the mixed round is NOT an execution and NOT an edit.
+		// The point of the witness is that the FAILED entry did not make
+		// the round a failure.
+		expect(outcome.rounds[0]?.productivity).toBe("inspected");
+	});
+
+	it("C6: REPEATED IDENTICAL no-op mutations advance nothing; the run terminates", async () => {
+		// THIS IS A REPEATED NO-OP, NOT AN A -> B -> A OSCILLATION.
+		//
+		// Every edit replaces the CURRENT text with the SAME text, so the
+		// file's content NEVER CHANGES. The predecessor's title called this
+		// an "OSCILLATING mutation", which is a different trajectory: an
+		// A -> B -> A oscillation alternates BETWEEN TWO DISTINCT states, so
+		// each write DOES advance the content while the file never
+		// converges. The two are different phenomena and the witness names
+		// the one it actually exercises.
+		//
+		// A -> B -> A detection is NOT claimed and NOT authorized by this
+		// correction: the runtime has no filesystem-history subsystem, so it
+		// cannot observe that a content value was seen before.
 		const oscillate = (): RoundStep => ({
 			toolName: "editor",
 			input: {

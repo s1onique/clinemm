@@ -393,7 +393,8 @@ async function applyChanges(
 	// touched file and the POST digest covers the post-patch state.
 	let preDigest = "";
 	let postDigest = "";
-	let contentChanged = false;
+	let workspaceChanged = false;
+	let destinationTransitioned = false;
 
 	for (const [filePath, change] of Object.entries(changes)) {
 		const sourceAbsPath = resolveFilePath(cwd, filePath, restrictToCwd);
@@ -438,13 +439,18 @@ async function applyChanges(
 					});
 				}
 				touched.push(`${filePath}: [deleted]`);
-				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a
-				// DELETE advances the destination (the content is gone), so
-				// the pre/post digests differ whenever the file had content.
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+				// a DELETE transitions the destination's EXISTENCE, so it advances
+				// the WORKSPACE even when the deleted file was EMPTY.
+				//
+				// The predecessor derived the verdict from content equality
+				// alone, so an empty file's deletion was classified as
+				// non-advancing. Existence is a workspace-state fact that
+				// content equality cannot express.
 				preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
 				postDigest += `${filePath}:\n`;
-				contentChanged =
-					contentChanged || (change.oldContent ?? "").length > 0;
+				workspaceChanged = true;
+				destinationTransitioned = true;
 				break;
 			}
 			case PatchActionType.ADD: {
@@ -466,11 +472,13 @@ async function applyChanges(
 					});
 				}
 				touched.push(filePath);
-				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: an ADD
-				// advances the destination (the file did not exist before).
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+				// an ADD transitions the destination's EXISTENCE, so it advances
+				// the WORKSPACE even when the added file is EMPTY.
 				preDigest += `${filePath}:\n`;
 				postDigest += `${filePath}:${change.newContent}\n`;
-				contentChanged = contentChanged || change.newContent.length > 0;
+				workspaceChanged = true;
+				destinationTransitioned = true;
 				break;
 			}
 			case PatchActionType.UPDATE: {
@@ -503,14 +511,18 @@ async function applyChanges(
 						});
 					}
 					touched.push(`${filePath} -> ${change.movePath}`);
-					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a
-					// MOVE advances the destination — the old path's content
-					// is gone and the new path holds the content.
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+					// a MOVE transitions the destination's PATH, so it advances the
+					// WORKSPACE even when the content is preserved byte-for-byte.
+					//
+					// The predecessor derived the verdict from content equality
+					// alone, so a content-preserving rename was classified as
+					// non-advancing. The path transition is a workspace-state
+					// fact that content equality cannot express.
 					preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
 					postDigest += `${change.movePath}:${change.newContent}\n`;
-					contentChanged =
-						contentChanged ||
-						(change.oldContent ?? "") !== change.newContent;
+					workspaceChanged = true;
+					destinationTransitioned = true;
 				} else {
 					const pre = observation
 						? await observation.measurePreWrite(
@@ -530,16 +542,19 @@ async function applyChanges(
 						});
 					}
 					touched.push(filePath);
-					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: an
-					// in-place UPDATE advances the destination only when the
-					// patched content DIFFERS from the content it replaced.
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 -- CORRECTION-01 (C1):
+					// an in-place UPDATE is an IN-PLACE write to an existing
+					// path, so the destination's existence and path did NOT
+					// transition: only the content comparison decides the
+					// verdict.
+					//
 					// A patch that rewrites text with IDENTICAL text is a
 					// well-formed patch that changes nothing, and the fact
-					// must say so.
+					// must say so. The no-op patch is therefore still rejected.
 					preDigest += `${filePath}:${change.oldContent ?? ""}\n`;
 					postDigest += `${filePath}:${change.newContent}\n`;
-					contentChanged =
-						contentChanged ||
+					workspaceChanged =
+						workspaceChanged ||
 						(change.oldContent ?? "") !== change.newContent;
 				}
 				break;
@@ -571,7 +586,8 @@ async function applyChanges(
 		mutation: {
 			contentVersionPre: digestContent(preDigest),
 			contentVersionPost: digestContent(postDigest),
-			contentChanged,
+			workspaceChanged,
+			destinationTransitioned,
 		},
 	};
 }

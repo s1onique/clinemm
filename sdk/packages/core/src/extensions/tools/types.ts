@@ -22,12 +22,35 @@ import type {
 // =============================================================================
 
 /**
- * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1).
  *
- * THE VERIFIED MUTATION FACT.
+ * THE VERIFIED WORKSPACE-CHANGE FACT.
  *
  * A mutation tool that WRITES to the workspace can report, from the write it
- * actually performed, whether the destination's CONTENT advanced.
+ * actually performed, whether the WORKSPACE ADVANCED.
+ *
+ * WHY THIS IS NOT A CONTENT-EQUALITY FACT
+ * ---------------------------------------
+ * The predecessor conflated "the bytes are the same" with "the workspace is
+ * the same". A workspace mutation advances the workspace when the
+ * destination's EXISTENCE or PATH transitioned, even when the bytes are
+ * identical:
+ *
+ *   - creating an EMPTY file (the destination came into existence),
+ *   - deleting an EMPTY file (the destination ceased to exist),
+ *   - renaming/moving a file (the destination's path transitioned).
+ *
+ * None of those is observable from content equality alone, so a
+ * content-only fact necessarily mis-classified them as non-advancing.
+ *
+ * THE THREE OUTCOMES
+ * ------------------
+ * The fact distinguishes exactly three outcomes:
+ *
+ *   - `changed`   — the writer VERIFIED that the workspace advanced.
+ *   - `unchanged` — the writer VERIFIED that the workspace did NOT advance.
+ *   - `not established` — the writer did not establish either. The fact is
+ *     then ABSENT, and absence is never read as "unchanged".
  *
  * THE FACTS ARE DATA-SHAPE FACTS
  * -------------------------------
@@ -35,11 +58,9 @@ import type {
  * writer measured BEFORE and AFTER the write. They are opaque identifiers,
  * never file content, never a path, never prose.
  *
- * `contentChanged` is the writer's OWN VERIFIED conclusion: it is true only
- * when both versions were measured and they differ. When the measurement was
- * skipped (`contentVersionPre` or `contentVersionPost` is absent) the writer
- * does NOT claim a change, so `contentChanged` is `false` and the fact is
- * carried as "not established" rather than as "unchanged".
+ * `workspaceChanged` is the writer's OWN VERIFIED conclusion about the
+ * workspace, derived from the destination's existence/path transition AND the
+ * content comparison — never from the content comparison alone.
  */
 export interface ToolMutationFact {
 	/** The content version measured BEFORE the write, when it was measured. */
@@ -47,11 +68,25 @@ export interface ToolMutationFact {
 	/** The content version measured AFTER the write, when it was measured. */
 	readonly contentVersionPost?: string;
 	/**
-	 * Whether the write VERIFIEDLY ADVANCED the destination's content.
+	 * Whether the write VERIFIEDLY ADVANCED THE WORKSPACE.
 	 *
-	 * `true` only when BOTH versions were measured and they DIFFER.
+	 * `true` when the destination's existence or path transitioned, OR when
+	 * both content versions were measured and they DIFFER.
+	 *
+	 * `false` only when the writer VERIFIED that the workspace did not
+	 * advance. A writer that did not establish the outcome reports NO fact
+	 * at all, so "not established" is never confused with "unchanged".
 	 */
-	readonly contentChanged: boolean;
+	readonly workspaceChanged: boolean;
+	/**
+	 * Whether the destination's EXISTENCE or PATH transitioned.
+	 *
+	 * `true` for a creation (including an EMPTY file), a deletion (including
+	 * an EMPTY file), and a rename/move — regardless of content equality.
+	 *
+	 * `false` for an in-place write to an existing path.
+	 */
+	readonly destinationTransitioned?: boolean;
 }
 
 /**

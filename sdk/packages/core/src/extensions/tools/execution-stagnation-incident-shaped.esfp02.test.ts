@@ -164,7 +164,7 @@ function finishRound(): Iterable<AgentModelEvent> {
  * definitions.ts:1085-1133`) takes `{path, old_text?, new_text, insert_line?}`
  * and returns the PRODUCTION envelope `{query, result, success}` — plus, since
  * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02, the VERIFIED mutation
- * fact `{mutation: {contentVersionPre?, contentVersionPost?, contentChanged}}`.
+ * fact `{mutation: {contentVersionPre?, contentVersionPost?, workspaceChanged}}`.
  *
  * This handler is REAL in the sense that matters: it mutates a REAL file on
  * disk and its RESULT REFLECTS THE REAL POST-MUTATION CONTENT. The readback
@@ -208,7 +208,8 @@ function createEditorTool(workspace: {
 				mutation: {
 					contentVersionPre: digest(before),
 					contentVersionPost: digest(after),
-					contentChanged: before !== after,
+					workspaceChanged: before !== after,
+					destinationTransitioned: false,
 				},
 			};
 		},

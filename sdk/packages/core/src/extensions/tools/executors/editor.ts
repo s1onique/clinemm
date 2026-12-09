@@ -228,15 +228,22 @@ async function createFile(
 			removed: 0,
 		});
 	}
-	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: a CREATION always
-	// establishes the destination's content, because the file did not exist
-	// before the write. The PRE version is therefore the digest of the EMPTY
-	// content, and the write advanced the destination unless it wrote an
-	// empty file.
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+	// a CREATION transitions the destination's EXISTENCE, so it advances the
+	// WORKSPACE even when the created file is EMPTY.
+	//
+	// The predecessor derived the verdict from content equality alone, so an
+	// empty file's creation was classified as non-advancing. Existence is a
+	// workspace-state fact that content equality cannot express.
+	//
+	// The PRE version is the digest of the EMPTY content, because the file
+	// did not exist before the write. The write advanced the destination
+	// because the destination CAME INTO EXISTENCE.
 	reportMutation(reporter, {
 		contentVersionPre: digestContent(""),
 		contentVersionPost: digestContent(normalized),
-		contentChanged: normalized.length > 0,
+		workspaceChanged: true,
+		destinationTransitioned: true,
 	});
 	return `File created successfully at: ${filePath}`;
 }
@@ -295,14 +302,18 @@ async function replaceInFile(
 		});
 	}
 
-	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the write's OWN
-	// VERIFIED content comparison.
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+	// the write's OWN VERIFIED workspace comparison.
 	//
 	// `content` is what the file held BEFORE the write and `updated` is what
 	// it holds AFTER it. Comparing them establishes whether the write
-	// ADVANCED the destination at all — a fact the input shape cannot
+	// ADVANCED THE WORKSPACE at all — a fact the input shape cannot
 	// establish, because a replacement of text with IDENTICAL text is a
 	// well-formed edit that changes nothing.
+	//
+	// This is an IN-PLACE write to an existing path, so the destination's
+	// existence and path did NOT transition: the verdict is the content
+	// comparison alone. The no-op edit is therefore still rejected.
 	//
 	// The versions are OPAQUE DIGESTS, never the content itself: the fact
 	// travels to the progress classifier, which must be able to compare two
@@ -310,7 +321,8 @@ async function replaceInFile(
 	reportMutation(reporter, {
 		contentVersionPre: digestContent(content),
 		contentVersionPost: digestContent(updated),
-		contentChanged: content !== updated,
+		workspaceChanged: content !== updated,
+		destinationTransitioned: false,
 	});
 
 	const diff = createLineDiff(content, updated, maxDiffLines);
@@ -353,12 +365,15 @@ async function insertInFile(
 		});
 	}
 
-	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02: the write's OWN
-	// VERIFIED content comparison, exactly as for the replacement path.
+	// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — CORRECTION-01 (C1):
+	// the write's OWN VERIFIED workspace comparison, exactly as for the
+	// replacement path. An insertion is an IN-PLACE write to an existing
+	// path, so only the content comparison decides the verdict.
 	reportMutation(reporter, {
 		contentVersionPre: digestContent(content),
 		contentVersionPost: digestContent(updated),
-		contentChanged: content !== updated,
+		workspaceChanged: content !== updated,
+		destinationTransitioned: false,
 	});
 
 	return `Inserted content at line ${insertLineOneBased} in ${filePath}.`;

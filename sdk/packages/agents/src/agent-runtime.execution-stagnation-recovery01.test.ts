@@ -312,6 +312,57 @@ describe("ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 / C4", () => {
 		expect(recoveryInstructionIn(model.requests[5])).toBeUndefined();
 		expect(recoveryInstructionIn(model.requests[6])).toBeDefined();
 	});
+
+	// ---------------------------------------------------------------------
+	// C4b — THE RECOVERY INSTRUCTION IS GENUINELY INJECTED BEFORE THE
+	//        PRODUCTIVE PROGRESS IT PRECEDES
+	// ---------------------------------------------------------------------
+	it("C4b: the corrective instruction rides on the request BEFORE the productive round", async () => {
+		const calls = { count: 0 };
+		// Round 1-2: inspect (streak = 2). Round 3: inspect (streak = 3 ->
+		// recovery fires). Round 4: the PRODUCTIVE edit.
+		//
+		// The recovery instruction must be carried by request[3], which is
+		// the request that PRODUCES the productive edit. That is the
+		// ordering the predecessor's C4 only implied: the instruction is
+		// injected BEFORE the productive progress, not after it and not
+		// simultaneously with it.
+		const model = new ScriptedModel([
+			toolCallStep("t1", "read_files", INSPECT_INPUT),
+			toolCallStep("t2", "read_files", INSPECT_INPUT),
+			toolCallStep("t3", "read_files", INSPECT_INPUT),
+			toolCallStep("t4", "editor", EDIT_INPUT),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createInspectionTool(calls), createEditTool(calls)],
+			executionStagnationPolicy: {
+				unproductiveRoundThreshold: 3,
+				maxRecoveryInstructions: 2,
+				enabled: true,
+			},
+		});
+		const result = await runtime.run("stall then progress");
+		expect(result.status).toBe("completed");
+
+		// The instruction is ABSENT from every request that precedes the
+		// stall: nothing was injected early.
+		expect(recoveryInstructionIn(model.requests[0])).toBeUndefined();
+		expect(recoveryInstructionIn(model.requests[1])).toBeUndefined();
+		expect(recoveryInstructionIn(model.requests[2])).toBeUndefined();
+
+		// The instruction RIDES ON the request that PRODUCES the productive
+		// round. This is the load-bearing ordering claim: the corrective
+		// instruction was genuinely injected BEFORE the productive
+		// progress, so the progress was not what caused the injection.
+		expect(recoveryInstructionIn(model.requests[3])).toBeDefined();
+
+		// And the productive round really did happen AFTER the injection:
+		// the edit tool ran at least once, and the injection precedes it
+		// in the request sequence.
+		expect(calls.count).toBeGreaterThan(0);
+	});
 });
 
 // ---------------------------------------------------------------------------

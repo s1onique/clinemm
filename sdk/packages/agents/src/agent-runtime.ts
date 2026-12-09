@@ -1535,6 +1535,48 @@ function textFromToolMessage(message: AgentMessage | undefined): string {
 	}
 }
 
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 -- CORRECTION-01 (C1).
+ *
+ * STRIP THE CONTROL-PLANE MUTATION FACT FROM THE MODEL-FACING OUTPUT.
+ *
+ * The production mutation tools return their result envelope as the tool's
+ * output. The runtime serializes that output into the provider-visible tool
+ * result (`toPersistedToolResultContent` JSON-serializes the whole value),
+ * so anything the envelope carries REACHES THE PROVIDER REQUEST.
+ *
+ * The mutation fact is CONTROL-PLANE EVIDENCE: it exists so the host's
+ * progress classifier can tell a workspace-advancing write from a
+ * non-advancing one. The predecessor attached it to the model-facing
+ * envelope, so the fact leaked into model-facing content and gave the model
+ * a field it could observe -- and therefore attempt to influence.
+ *
+ * The fact is removed from the model-facing output here, at the boundary
+ * that owns both readings:
+ *
+ *   - the classifier reads the fact from the UNSTRIPPED output, before
+ *     this projection, so its authority is unchanged;
+ *   - the model-facing message carries only the model-facing content.
+ *
+ * The strip is a pure, structural projection of the ENVELOPE SHAPE. It
+ * never reads, parses or matches prose, and it removes ONLY the envelope's
+ * own `mutation` field.
+ */
+function stripControlPlaneMutationFact(output: unknown): unknown {
+	if (Array.isArray(output)) {
+		return output.map((entry) => stripControlPlaneMutationFact(entry));
+	}
+	if (!output || typeof output !== "object") {
+		return output;
+	}
+	const record = output as Record<string, unknown>;
+	if (!("mutation" in record)) {
+		return output;
+	}
+	const { mutation: _controlPlaneFact, ...modelFacing } = record;
+	return modelFacing;
+}
+
 function normalizeInput(input: AgentRunInput): AgentMessage[] {
 	if (typeof input === "string") {
 		return [createMessage("user", [{ type: "text", text: input }])];
@@ -9168,29 +9210,40 @@ export class AgentRuntime {
 			// the round that preceded the decision. It is the fact that
 			// separates meaningful progress from a non-progressing round.
 			stagnationLastRoundProductivity: this.classifyExecutionRound(),
-			// THE PROGRESS RESET OR NON-RESET REASON.
+			// THE CURRENT ACCOUNTING STATE AT THE DECISION BOUNDARY.
 			//
-			// `stagnationProgressReset` is true when the accepted progress
-			// CLEARED the streak and DISCHARGED the episode allowance. When
-			// it is false the streak ADVANCED, which is what the authority
-			// observed. The two are mutually exclusive, so the reason is
-			// never ambiguous.
-			stagnationProgressReset:
-				accounting.unproductiveRounds === 0 &&
+			// `stagnationProgressReset` is a CURRENT-STATE predicate, NOT a
+			// historical reset event. It is true when the accounting at THIS
+			// decision boundary shows an empty streak and an undischarged
+			// episode allowance.
+			//
+			// The predecessor labelled it "the progress reset reason" and
+			// documented it as "the accepted progress CLEARED the streak".
+			// That is a HISTORICAL claim about an EVENT, and the runtime
+			// does not retain the event history that would support it: the
+			// counters are current state, so the predicate cannot
+			// distinguish "the last accepted progress reset the streak" from
+			// "the streak was empty when the decision was taken for an
+			// unrelated reason". The field is therefore renamed to the
+			// CURRENT-STATE predicate it actually evaluates, and the
+			// historical reset event is recorded as a DEC-01 input below.
+			stagnationStreakEmptyAtDecision:
+				accounting.unproductiveRounds === 0,
+			stagnationEpisodeAllowanceUndischargedAtDecision:
 				accounting.instructionsInjected === 0,
 			// THE RECOVERY OUTCOME AND EXHAUSTION REASON.
 			//
 			// `stagnationRecoveryExhausted` says NO corrective instruction can
-			// be admitted any more. It consumes the SAME shared predicate the
-			// admission decision and the terminal decision consume
-			// (`isCorrectiveInstructionAvailable`), so the three authorities
-			// cannot disagree about whether the recovery is spent.
+			// be admitted any more AT THIS DECISION BOUNDARY. It consumes the
+			// SAME shared predicate the admission decision and the terminal
+			// decision consume (`isCorrectiveInstructionAvailable`), so the
+			// three authorities cannot disagree about whether the recovery
+			// is spent.
 			//
 			// The recovery is exhausted when EITHER limit is reached, so the
 			// fact is true when the EPISODE allowance or the absolute ceiling
-			// is spent — whichever bound first. That is precisely the
-			// distinction an exported incident needs: it says WHICH budget
-			// ran out.
+			// is spent. It is a CURRENT exhaustion fact, not a record of
+			// which budget bound FIRST.
 			stagnationRecoveryExhausted:
 				!isCorrectiveInstructionAvailable(
 					accounting.instructionsInjected,
@@ -9202,13 +9255,25 @@ export class AgentRuntime {
 							policy.maxRecoveryInstructions,
 					),
 				),
-			// WHICH BUDGET BOUND FIRST.
+			// WHICH BUDGET IS CURRENTLY SPENT.
 			//
-			// `stagnationExhaustedBy` names the limit that actually ran out.
-			// It is a CLOSED vocabulary and it is the fact that distinguishes
-			// "the per-episode budget was spent" from "the whole-run ceiling
-			// was spent".
-			stagnationExhaustedBy:
+			// `stagnationExhaustedBy` names the limit that is spent AT THE
+			// DECISION BOUNDARY. It is a CLOSED vocabulary and it is the
+			// fact that distinguishes "the per-episode budget is spent" from
+			// "the whole-run ceiling is spent".
+			//
+			// IT DOES NOT SAY WHICH BUDGET BOUND FIRST. The predecessor's
+			// comment claimed it named "the limit that actually ran out" and
+			// that it said "whichever bound first", but the predicate is a
+			// CURRENT-STATE comparison with a fixed precedence: the episode
+			// allowance is tested FIRST. When both budgets are spent, the
+			// episode allowance is reported even if the run ceiling was
+			// reached earlier in wall-clock terms. The runtime does not
+			// retain the event history that would establish which bound
+			// first, so the field is renamed to the CURRENT predicate it
+			// evaluates and the historical ordering is recorded as a DEC-01
+			// input below.
+			stagnationCurrentlyExhaustedBy:
 				accounting.instructionsInjected >=
 					Math.max(0, policy.maxRecoveryInstructions)
 					? "episode_allowance"
@@ -9220,6 +9285,12 @@ export class AgentRuntime {
 							)
 						? "run_ceiling"
 						: "none",
+			// THE PREDICATE PRECEDENCE THE ABOVE FIELD APPLIES.
+			//
+			// This makes the equivalence explicit: when the episode
+			// allowance is spent, the reported limit is the episode
+			// allowance REGARDLESS of the run ceiling's state.
+			stagnationExhaustionPredicatePrecedence: "episode_allowance_first",
 			stagnationAuthorizedInterventionReachable:
 				this.isAuthorizedInterventionReachable(),
 		};
@@ -10957,7 +11028,12 @@ export class AgentRuntime {
 				type: "tool-result",
 				toolCallId: prepared.toolCall.toolCallId,
 				toolName: prepared.toolCall.toolName,
-				output: result.output,
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 --
+				// CORRECTION-01 (C1): the control-plane mutation fact is
+				// STRIPPED from the model-facing content. The classifier
+				// above already read it from the unstripped output, so its
+				// authority is unchanged.
+				output: stripControlPlaneMutationFact(result.output),
 				isError: result.isError,
 			},
 		]);

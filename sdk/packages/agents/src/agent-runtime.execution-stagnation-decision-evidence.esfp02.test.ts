@@ -247,21 +247,32 @@ describe("ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 — W4 decision evi
 		// assert a verdict, it reads the one the seam produced.
 		expect(payload.stagnationLastRoundProductivity).toBe("inspected");
 
-		// THE PROGRESS RESET OR NON-RESET REASON.
+		// THE CURRENT ACCOUNTING STATE AT THE DECISION BOUNDARY.
 		//
-		// The streak ADVANCED (it reached the threshold), so the accepted
-		// progress did NOT reset the accounting.
-		expect(payload.stagnationProgressReset).toBe(false);
+		// These are CURRENT-STATE predicates, NOT historical reset events.
+		// The streak had ADVANCED to the threshold at the decision boundary,
+		// so the streak was not empty and the episode allowance was spent.
+		expect(payload.stagnationStreakEmptyAtDecision).toBe(false);
+		expect(payload.stagnationEpisodeAllowanceUndischargedAtDecision).toBe(
+			false,
+		);
 
 		// THE RECOVERY OUTCOME AND EXHAUSTION REASON.
 		expect(payload.stagnationRecoveryExhausted).toBe(true);
 		expect(payload.stagnationAuthorizedInterventionReachable).toBe(false);
-		// WHICH BUDGET BOUND FIRST.
+		// WHICH BUDGET IS CURRENTLY SPENT.
 		//
-		// The per-episode allowance bound first: the run-scoped counter is
-		// below the absolute ceiling. This is the fact that distinguishes
-		// the two budgets, which produce the SAME stop reason.
-		expect(payload.stagnationExhaustedBy).toBe("episode_allowance");
+		// The per-episode allowance is spent and the run-scoped counter is
+		// below the absolute ceiling, so the episode allowance is reported.
+		//
+		// This is a CURRENT predicate with a FIXED precedence, not a record
+		// of which budget bound first. The precedence is reported
+		// explicitly so a consumer cannot read it as a historical
+		// ordering.
+		expect(payload.stagnationCurrentlyExhaustedBy).toBe("episode_allowance");
+		expect(payload.stagnationExhaustionPredicatePrecedence).toBe(
+			"episode_allowance_first",
+		);
 	});
 
 	it("the facts are INERT when the stagnation policy is ABSENT", async () => {

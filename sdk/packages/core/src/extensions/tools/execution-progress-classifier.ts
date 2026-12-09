@@ -1347,12 +1347,26 @@ export function createHostExecutionProgressClassifier(): NonNullable<
 		//
 		// WHY THE FACT IS READ BY DATA SHAPE
 		// ----------------------------------
-		// The fact is a `contentChanged` boolean plus two opaque content
+		// The fact is a `workspaceChanged` boolean plus two opaque content
 		// digests. It is NEVER a prose read and never a provider-specific
 		// string comparison.
-		const mutation = readVerifiedMutationFact(result?.output);
-		if (mutation !== undefined) {
-			return mutation.contentChanged ? "edited" : "inspected";
+		//
+		// WHY THE PRODUCER MUST BE TRUSTED
+		// --------------------------------
+		// The fact is CONTROL-PLANE EVIDENCE. Only the production mutation
+		// tools' own envelope -- which owns the write's result -- may assert
+		// it. The predecessor accepted the fact from ANY result that
+		// happened to carry a structurally matching boolean, so arbitrary
+		// tool output, JSON prose and unsupported tool identities could
+		// manufacture the model's own progress signal.
+		//
+		// An UNTRUSTED producer leaves the fact NOT ESTABLISHED, so the
+		// incumbent fallback applies unchanged.
+		if (TRUSTED_MUTATION_PRODUCERS.includes(toolName)) {
+			const mutation = readVerifiedMutationFact(result?.output);
+			if (mutation !== undefined) {
+				return mutation.workspaceChanged ? "edited" : "inspected";
+			}
 		}
 		if (toolName !== "run_commands") {
 			return undefined;
@@ -1681,12 +1695,13 @@ function readObservationPolarity(output: unknown): ObservationPolarity {
 }
 
 /**
- * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 -- CORRECTION-01 (C1).
  *
- * THE VERIFIED MUTATION FACT, read from a tool observation.
+ * THE VERIFIED WORKSPACE-CHANGE FACT, read from a tool observation.
  *
  * The fact is carried by the production mutation tools' result envelope as
- * `mutation`: `{ contentVersionPre?, contentVersionPost?, contentChanged }`.
+ * `mutation`: `{ contentVersionPre?, contentVersionPost?, workspaceChanged,
+ * destinationTransitioned? }`.
  *
  * The reading is a DATA-SHAPE read:
  *
@@ -1701,10 +1716,28 @@ function readObservationPolarity(output: unknown): ObservationPolarity {
  * "unchanged". A malformed fact is also `undefined`, so a broken envelope
  * degrades to the incumbent behaviour instead of inventing a verdict.
  */
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 -- CORRECTION-01 (C1).
+ *
+ * THE TRUSTED PRODUCER PATHS.
+ *
+ * The mutation fact is CONTROL-PLANE EVIDENCE. It is authoritative only when
+ * it was produced by the production mutation tools' own envelope, which owns
+ * the write's result.
+ *
+ * The predecessor accepted ANY result carrying a structurally matching
+ * boolean, so arbitrary tool output, JSON prose, a malformed fact and an
+ * unsupported tool identity all gained progress-classification authority.
+ *
+ * The boundary is now the TOOL IDENTITY: only the production mutation tools
+ * may assert a fact, and an unsupported tool identity never carries authority.
+ */
+const TRUSTED_MUTATION_PRODUCERS: readonly string[] = ["editor", "apply_patch"];
+
 function readVerifiedMutationFact(
 	output: unknown,
-): { readonly contentChanged: boolean } | undefined {
-	const read = (value: unknown): { contentChanged: boolean } | undefined => {
+): { readonly workspaceChanged: boolean } | undefined {
+	const read = (value: unknown): { readonly workspaceChanged: boolean } | undefined => {
 		if (typeof value === "string") {
 			try {
 				return read(JSON.parse(value));
@@ -1730,10 +1763,10 @@ function readVerifiedMutationFact(
 			return undefined;
 		}
 		const fact = mutation as Record<string, unknown>;
-		if (typeof fact.contentChanged !== "boolean") {
+		if (typeof fact.workspaceChanged !== "boolean") {
 			return undefined;
 		}
-		return { contentChanged: fact.contentChanged };
+		return { workspaceChanged: fact.workspaceChanged };
 	};
 	return read(output);
 }

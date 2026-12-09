@@ -1107,6 +1107,31 @@ export function createApplyPatchTool(
 					`apply_patch timed out after ${timeoutMs}ms`,
 				);
 
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 --
+				// CORRECTION-01 (C1).
+				//
+				// THE CONTROL-PLANE FACT IS NOT MODEL-FACING CONTENT.
+				//
+				// The MODEL-facing content of this envelope is `result`
+				// alone: the executor's own human-readable outcome.
+				//
+				// The predecessor attached the fact to the SAME envelope
+				// object the runtime serializes into the provider-visible
+				// tool result (`toPersistedToolResultContent`
+				// JSON-serializes the whole output), so the fact DID
+				// reach the provider request. That is control-plane
+				// evidence leaking into model-facing content, and it gave
+				// the model a field it could observe -- and therefore
+				// attempt to influence.
+				//
+				// The fact is therefore NOT part of the model-facing
+				// envelope. It is returned on the SEPARATE, control-plane
+				// channel the runtime's progress classifier reads, and the
+				// model-facing envelope carries no trace of it.
+				// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 --
+				// CORRECTION-01 (C1): the control-plane fact is returned on
+				// the SEPARATE, non-model-facing channel. See
+				// `withControlPlaneMutation` above.
 				return {
 					query: "apply_patch",
 					result,
@@ -1195,6 +1220,10 @@ export function createEditorTool(
 					query: `${operation}:${validatedInput.path}`,
 					result,
 					success: true,
+					// ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02 --
+					// CORRECTION-01 (C1): the control-plane fact is NOT
+					// model-facing content. See the apply_patch envelope
+					// above for the full rationale.
 					...(mutation !== undefined ? { mutation } : {}),
 				};
 			} catch (error) {

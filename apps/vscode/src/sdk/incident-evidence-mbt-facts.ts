@@ -173,15 +173,23 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	"stagnationMaxRecoveryInstructions",
 	"stagnationMaxTotalRecoveryInstructions",
 	//
-	// THE PROGRESS RESET / NON-RESET REASON, and the RECOVERY OUTCOME.
+	// THE CURRENT ACCOUNTING STATE AT THE DECISION BOUNDARY, and the
+	// RECOVERY OUTCOME.
 	//
-	// `stagnationProgressReset` says the accepted progress CLEARED the
-	// streak and DISCHARGED the episode allowance; when it is false the
-	// streak ADVANCED. `stagnationRecoveryExhausted` says the recovery
-	// budget was spent, and `stagnationAuthorizedInterventionReachable`
-	// says an authorized intervention was still pending or reachable.
-	"stagnationProgressReset",
+	// `stagnationStreakEmptyAtDecision` and
+	// `stagnationEpisodeAllowanceUndischargedAtDecision` are CURRENT-STATE
+	// predicates evaluated at the decision boundary. They are NOT records of
+	// a historical reset EVENT: the runtime does not retain the event
+	// history that would establish whether the last accepted progress reset
+	// the streak, so the facts are named for what they evaluate.
+	//
+	// `stagnationRecoveryExhausted` says the recovery budget is spent NOW,
+	// and `stagnationAuthorizedInterventionReachable` says an authorized
+	// intervention was still pending or reachable.
+	"stagnationStreakEmptyAtDecision",
+	"stagnationEpisodeAllowanceUndischargedAtDecision",
 	"stagnationRecoveryExhausted",
+	"stagnationExhaustionPredicatePrecedence",
 	"stagnationAuthorizedInterventionReachable",
 ])
 
@@ -298,14 +306,22 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	//
 	// THE RECOVERY-EXHAUSTION REASON VOCABULARY.
 	//
-	// WHICH budget ran out is the fact that distinguishes "the per-episode
-	// corrective-instruction allowance was spent" from "the whole-run
-	// recovery ceiling was spent". Both produce the SAME stop reason, so
-	// without this fact an exported incident cannot say which one bound
-	// first.
+	// WHICH budget is CURRENTLY spent is the fact that distinguishes "the
+	// per-episode corrective-instruction allowance is spent" from "the
+	// whole-run recovery ceiling is spent". Both produce the SAME stop
+	// reason.
+	//
+	// IT DOES NOT establish which budget bound FIRST. The predicate has a
+	// FIXED precedence (the episode allowance is tested first), and the
+	// runtime does not retain the history that would establish the actual
+	// ordering. The accompanying
+	// `stagnationExhaustionPredicatePrecedence` fact makes that precedence
+	// explicit so a consumer cannot read a precedence artifact as a
+	// historical ordering.
 	//
 	// The set is CLOSED and a value outside it is DROPPED, never coerced.
-	stagnationExhaustedBy: new Set<string>(["episode_allowance", "run_ceiling", "none"]),
+	stagnationCurrentlyExhaustedBy: new Set<string>(["episode_allowance", "run_ceiling", "none"]),
+	stagnationExhaustionPredicatePrecedence: new Set<string>(["episode_allowance_first"]),
 	// the compaction strategy
 	strategy: new Set<string>(["basic", "agentic"]),
 	// the serialized wire thinking mode
