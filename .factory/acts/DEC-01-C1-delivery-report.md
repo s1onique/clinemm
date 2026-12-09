@@ -181,3 +181,38 @@ mistake the estimate for an exact byte count.
 the two composition witnesses are ~380 ms and ~360 ms respectively. No new
 benchmark framework was introduced, and no benchmark numbers are claimed
 beyond these observed wall-clock times.
+
+---
+
+## 7. Exact committed source identity
+
+The bounded correction was committed as:
+
+```
+7e646869cf0cb2b308839bb61f209c8aeb260b76
+ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1): correct the evidence-conservation defects
+```
+
+| Property | Value |
+| --- | --- |
+| **Exact final HEAD** | `7e646869cf0cb2b308839bb61f209c8aeb260b76` |
+| Parent (the reviewed subject) | `9e414025fa615615c3c4d557c96b75d1f8da9249` |
+| Delta | 13 files changed, 3 289 insertions(+), 41 deletions(-) |
+| Working tree after commit | clean — `git status --short` empty |
+
+Every gate result in §2 was **re-executed against this committed subject**
+(not against an unbound pre-commit working tree): the agents focused suites
+(5 files / 16 tests, 1.16 s) and the vscode focused suites (3 files / 8
+tests, 3.29 s) both PASS against `7e646869c`.
+
+**Protected stash conservation:** both protected stashes are present and
+untouched by this cycle — `stash@{0}: On main: daf01-wip` and
+`stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02…`.
+Neither was checked out, applied, diffed against, popped or dropped; they
+were only ever listed. The commit's own pre-commit tooling created and
+removed its own temporary stash (`5b16672c6`) and left no residue.
+
+**Unexpected tracked dirt:** none. The only tracked modifications present
+at the start of this cycle were this correction's own in-flight edits; no
+third-party or unrelated tracked change was found, and none was cleaned
+away, stashed or silently discarded.
