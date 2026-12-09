@@ -1018,10 +1018,180 @@ export function isInspectionCommandInput(input: unknown): boolean {
  *   - every other command call is `inspected` or `executed` according to the
  *     command classification.
  */
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — BOUNDED
+ * CORRECTION-01 (C1) — THE AUTHORITATIVE LEDGER ADVANCE.
+ *
+ * THE DEFECT THIS REPAIRS
+ * ----------------------
+ * The runtime classifies ONE tool call by its INPUT SHAPE alone
+ * (`AgentRuntime.classifyToolCallProductivity`): an edit shape is an edit, a
+ * `commands` array is a command, and EVERYTHING ELSE is an inspection. The
+ * host's `classifyToolCall` hook may override that, but it only spoke for
+ * `run_commands`.
+ *
+ * The model-callable `task_work_ledger` tool therefore fell through to the
+ * structural fallback: its input is `{ operation, itemId, expectedRevision, … }`
+ * — neither edit-shaped nor command-shaped — so EVERY ledger round was
+ * classified `inspected`, INCLUDING a round that COMMITTED an authoritative
+ * settlement advance through the kernel.
+ *
+ * The consequence was measured at the real production seam: a round that
+ * attested the coordinating root was classified `inspected`, exactly like a
+ * read-only ledger inspection. A real settlement advance therefore never
+ * reset the stagnation streak and was never counted as progress, so a
+ * model working purely through the ledger could be declared stagnant while it
+ * was in fact settling the task.
+ *
+ * THE REPAIR
+ * ----------
+ * The HOST owns the ledger, so the HOST is the layer that legitimately knows
+ * whether a ledger operation COMMITTED an authoritative advance. This module
+ * therefore reads that fact from the production tool result's DATA SHAPE —
+ * the committed disposition and the closed effect union — and reports the
+ * round as `executed` when the ledger really advanced.
+ *
+ * WHAT IT DELIBERATELY DOES NOT DO
+ * ---------------------------------
+ *   - It never reads the operation NAME to decide progress. A `checkpoint`
+ *     that changed nothing is NOT progress, and an `inspect` is NEVER
+ *     progress; the decision is made from the COMMITTED STATE, not from the
+ *     requested operation.
+ *   - It never claims progress for a REFUSED or a NO-EFFECT operation: those
+ *     leave the authoritative state unchanged.
+ *   - It never inspects ledger CONTENT, item identities, titles or prose. It
+ *     reads only the disposition and the effect kind.
+ *   - It introduces no new vocabulary, no new state machine and no new
+ *     authority: it reports the EXISTING `executed` verdict, which the
+ *     incumbent accounting already consumes as progress.
+ */
+
+/**
+ * The production ledger tool's stable name.
+ *
+ * It is the HOST's own tool identity, not a provider-specific string match:
+ * the host defines the tool, so the host may recognise its own tool.
+ */
+const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger";
+
+/**
+ * The CLOSED set of ledger effects that constitute an AUTHORITATIVE ADVANCE.
+ *
+ * These are the production `TWLEffectJson` kinds (elm-bridge.ts): a
+ * committed snapshot, a quantum handoff to the parent, and an authorized
+ * parent completion. Each one means the ledger's committed state MOVED.
+ *
+ * `hold_parent_completion` and `refuse_transition` are NOT advances: the
+ * first holds the obligation open and the second refused the transition, so
+ * neither moved the authoritative state. `no_effect` is, by definition, not
+ * an effect.
+ */
+/**
+ * The CLOSED set of ledger effects that constitute an AUTHORITATIVE ADVANCE.
+ *
+ * These are the production `TWLEffectJson` kinds (elm-bridge.ts): a
+ * committed snapshot, a quantum handoff to the parent, and an authorized
+ * parent completion. Each one means the ledger's committed state MOVED.
+ *
+ * `hold_parent_completion` and `refuse_transition` are NOT advances: the
+ * first holds the obligation open and the second refused the transition, so
+ * neither moved the authoritative state. `no_effect` is, by definition, not
+ * an effect.
+ */
+const AUTHORITATIVE_LEDGER_EFFECT_KINDS: ReadonlySet<string> = new Set([
+	"persist_snapshot",
+	"yield_to_parent",
+	"authorize_parent_completion",
+]);
+
+/**
+ * Whether the ledger tool result reports a COMMITTED, AUTHORITATIVE advance.
+ *
+ * The production result contract (`settlementOf` in ledger-tool.ts) is:
+ *
+ *   - `disposition: "committed"` with `ok: true` — the kernel COMMITTED the
+ *     transition and the durable state advanced;
+ *   - `disposition: "no_effect"` — the operation had no authoritative
+ *     effect;
+ *   - `disposition: "refused"` with `ok: false` — the kernel refused it.
+ *
+ * The effect kind then narrows WHICH committed transition it was, and the
+ * closed advance set decides whether the authoritative state actually MOVED.
+ *
+ * Only the DISPOSITION and the EFFECT KIND are read. No operation name, no
+ * item identity, no title and no prose is inspected, so this reading is a
+ * data-shape read rather than a guess about the model's intent.
+ */
+function ledgerCallCommittedAuthoritativeAdvance(output: unknown): boolean {
+	if (typeof output === "string") {
+		try {
+			return ledgerCallCommittedAuthoritativeAdvance(JSON.parse(output));
+		} catch {
+			// A plain-text result carries no structured disposition.
+			return false;
+		}
+	}
+	if (!output || typeof output !== "object") {
+		return false;
+	}
+	const record = output as Record<string, unknown>;
+	// The production per-operation result may be wrapped in the runtime's
+	// single-element array envelope.
+	const entries = Array.isArray(output) ? output : [record];
+	for (const entry of entries) {
+		if (!entry || typeof entry !== "object") {
+			continue;
+		}
+		const candidate = entry as Record<string, unknown>;
+		if (candidate.ok !== true) {
+			continue;
+		}
+		if (candidate.disposition !== "committed") {
+			continue;
+		}
+		const effect = candidate.effect;
+		if (!effect || typeof effect !== "object") {
+			continue;
+		}
+		const kind = (effect as Record<string, unknown>).kind;
+		if (
+			typeof kind === "string" &&
+			AUTHORITATIVE_LEDGER_EFFECT_KINDS.has(kind)
+		) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — BOUNDED
+ * CORRECTION-01 (C1).
+ *
+ * THE AUTHORITATIVE LEDGER ADVANCE IS PROGRESS.
+ *
+ * A `task_work_ledger` call that COMMITTED an authoritative advance is
+ * reported as `executed`: the model produced real, durable progress toward
+ * the deliverable. A ledger call that only READ the ledger, or that was
+ * refused, or that had no effect, is reported as `inspected` — it is
+ * successful, but it is not progress toward the deliverable, and it must not
+ * launder a non-progressing round into a productive one.
+ */
 export function createHostExecutionProgressClassifier(): NonNullable<
 	ExecutionStagnationPolicy["classifyToolCall"]
 > {
 	return (toolName, input, result) => {
+		if (toolName === TASK_WORK_LEDGER_TOOL_NAME) {
+			// THE AUTHORITATIVE LEDGER ADVANCE. The host owns the ledger, so
+			// the host is the layer that legitimately knows whether the
+			// committed state moved.
+			//
+			// A REFUSED or a NO-EFFECT ledger call advances nothing, and a
+			// read-only inspection advances nothing; both stay `inspected`.
+			return ledgerCallCommittedAuthoritativeAdvance(result?.output)
+				? "executed"
+				: "inspected";
+		}
 		if (toolName !== "run_commands") {
 			return undefined;
 		}
