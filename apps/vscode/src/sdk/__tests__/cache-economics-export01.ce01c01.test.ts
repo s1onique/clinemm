@@ -199,7 +199,20 @@ describe("CE-01-C01 — the connected ordinary incident export", () => {
 	it("generates and reopens an actual ZIP whose manifest conserves the members", async () => {
 		setRetainedCacheUsageCaptureArmed(true)
 		recordRetainedCacheUsage({
-			observation: { tokensIn: 126_720, cacheReads: 757_568, cacheWrites: 0, tokensOut: 100 },
+			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
+			// producer carries the provider's INCLUSIVE total input, because
+			// the legacy disjoint buckets cannot reconstruct it. Without it the
+			// archive's own accounting has no established denominator, so the
+			// retained observation carries NO cache accounting and the archive
+			// truthfully reports PROVIDER_UNAVAILABLE instead of a share.
+			// 126_720 + 757_568 + 0 = 884_288.
+			observation: {
+				tokensIn: 126_720,
+				cacheReads: 757_568,
+				cacheWrites: 0,
+				tokensOut: 100,
+				totalInputTokens: 884_288,
+			},
 			identity: { sessionId: "session-1", taskId: "task-1", receiptId: "r1" },
 		})
 
