@@ -1539,6 +1539,21 @@ function settlementOf(
 				...token,
 				effect: outcome.effect,
 				projection: boundedProjection(outcome.projection),
+				// ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 —
+				// FINAL CONSERVATION PROBE (ESSC-01).
+				//
+				// The SETTLEMENT STATE BEFORE the commit. The committed
+				// `projection` carries the AFTER state, and the after state
+				// alone cannot distinguish a settlement ADVANCEMENT from a
+				// durable mutation that settled nothing — a ledger that
+				// already held settled obligations reports a nonzero count
+				// either way.
+				//
+				// The before/after PAIR is what lets the host's progress
+				// classifier tell SEMANTIC ADVANCEMENT from PERSISTENCE,
+				// SCHEDULING and incidental state mutation. Only the
+				// settlement counters are carried; no prose and no identity.
+				settlementBefore: boundedProjection(outcome.settlementBefore),
 			}
 		case "not_persisted":
 			return {

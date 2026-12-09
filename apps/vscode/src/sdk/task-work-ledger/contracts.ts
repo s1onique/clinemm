@@ -86,6 +86,22 @@ export type TWLOpOutcome =
 			readonly model: TWLSnapshotJson
 			readonly effect: TWLEffectJson
 			readonly projection: TWLProjectionJson
+			/**
+			 * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL
+			 * CONSERVATION PROBE (ESSC-01).
+			 *
+			 * The SETTLEMENT COUNTERS of the ledger state BEFORE this
+			 * transition was committed.
+			 *
+			 * The committed `projection` carries the counters AFTER the
+			 * commit, which is not enough to decide whether the commit
+			 * ADVANCED anything: a ledger that already held settled
+			 * obligations reports a nonzero count after a transition that
+			 * settled nothing. The before/after PAIR is the discriminating
+			 * fact, and the coordinator — which owns the serialized commit
+			 * chain — is the layer that legitimately observes both.
+			 */
+			readonly settlementBefore: TWLProjectionJson
 	  }
 	| {
 			readonly kind: "refused"

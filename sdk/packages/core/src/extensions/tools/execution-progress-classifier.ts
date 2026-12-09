@@ -1105,6 +1105,114 @@ const AUTHORITATIVE_LEDGER_EFFECT_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL
+ * CONSERVATION PROBE (ESSC-01).
+ *
+ * THE DEFECT THIS REPAIRS
+ * ----------------------
+ * The C1 predicate above is EFFECT-KIND-ONLY: any committed ledger effect of
+ * kind `persist_snapshot` or `yield_to_parent` was reported as progress.
+ * But the kernel commits `PersistSnapshot` for EVERY committed transition
+ * (`Transition.elm`, `advance`), including transitions that change NOTHING
+ * about what the task owes:
+ *
+ *   - `select_item` — an ownership/scheduling change;
+ *   - `checkpoint_item` — a metadata update;
+ *   - `observe_progress` — a durable evidence-reference update;
+ *   - `record_round` — a durable round charge;
+ *   - `breakdown` — a scope change.
+ *
+ * Durable state mutation is NOT semantic advancement. The reproduced
+ * counterexample at the real production seam: a committed `checkpoint`
+ * operation left the coordinating root OUTSTANDING and was nevertheless
+ * classified `executed`, so the stagnation streak was reset by a round that
+ * advanced nothing and recovery exhaustion was never naturally reached.
+ *
+ * THE REPAIR
+ * ----------
+ * Semantic advancement is read from the LEDGER'S OWN SETTLEMENT STATE, which
+ * the production result already carries:
+ *
+ *   - the committed effect `authorize_parent_completion` IS an advance by
+ *     construction: the kernel emits it only when every mandatory obligation
+ *     is already settled (`Transition.elm`, `evaluateCompletion`);
+ *   - a committed `persist_snapshot` / `yield_to_parent` is an advance ONLY
+ *     when the committed result's SETTLEMENT COUNTERS moved: the production
+ *     bounded projection carries the kernel's own `verifiedCount` and
+ *     `attestedCount` (`Domain.elm`, `verifiedCount` / `attestedCount`), and
+ *     a transition that settles an obligation increments one of them while a
+ *     scheduling, metadata, charge or scope transition increments neither.
+ *
+ * The counters are the EXISTING typed transition facts of the ledger. No new
+ * public protocol, state machine, recorder or policy subsystem is introduced:
+ * this narrows an existing predicate over facts the host already owns.
+ *
+ * WHAT IT DELIBERATELY DOES NOT DO
+ * ---------------------------------
+ *   - It never infers progress from a generic revision increment: a
+ *     committed snapshot with an unchanged settlement count is NOT progress.
+ *   - It never infers progress from successful persistence: the effect kind
+ *     alone never decides the verdict.
+ *   - It never reads prose, item identities, titles or operation names.
+ */
+const SETTLEMENT_COUNTER_FIELDS: readonly string[] = ["verifiedCount", "attestedCount"];
+
+/**
+ * The settlement counters carried by a ledger projection.
+ *
+ * The production per-operation result embeds the kernel's bounded projection
+ * (`ledger-tool.ts`, `settlementOf` -> `boundedProjection`), whose
+ * `verifiedCount` and `attestedCount` are the kernel's own counts of settled
+ * obligations (`Domain.elm`).
+ *
+ * `undefined` means the value does not carry the counters at all — the
+ * settlement state could not be established, so no settlement advancement may
+ * be claimed from it.
+ */
+function readSettlementCounters(projection: unknown): number[] | undefined {
+	if (!projection || typeof projection !== "object" || Array.isArray(projection)) {
+		return undefined
+	}
+	const record = projection as Record<string, unknown>
+	const counters: number[] = []
+	for (const field of SETTLEMENT_COUNTER_FIELDS) {
+		const value = record[field]
+		if (typeof value !== "number" || !Number.isFinite(value)) {
+			return undefined
+		}
+		counters.push(value)
+	}
+	return counters
+}
+
+/**
+ * Whether the committed ledger result reports a SETTLEMENT advancement.
+ *
+ * The COMMITTED transition's own effect carries the transition identity, and
+ * the result carries the ledger's SETTLEMENT COUNTS AFTER the commit together
+ * with the counts BEFORE it (the transition's own before/after settlement
+ * state). A settlement ADVANCEMENT is a STRICT INCREASE in at least one of
+ * the settlement counters.
+ *
+ * A strict increase is the discriminating fact: a transition that settles an
+ * obligation increments a counter, while a scheduling, metadata, charge or
+ * scope transition leaves every counter UNCHANGED — even when the ledger
+ * already held settled obligations before the commit.
+ *
+ * A result whose settlement state cannot be established establishes NO
+ * settlement advancement: the classifier never claims a progress it cannot
+ * read.
+ */
+function ledgerCallSettledAnObligation(result: Record<string, unknown>): boolean {
+	const after = readSettlementCounters(result.projection)
+	const before = readSettlementCounters(result.settlementBefore)
+	if (after === undefined || before === undefined) {
+		return false
+	}
+	return after.some((counter, index) => counter > (before[index] ?? 0))
+}
+
+/**
  * Whether the ledger tool result reports a COMMITTED, AUTHORITATIVE advance.
  *
  * The production result contract (`settlementOf` in ledger-tool.ts) is:
@@ -1118,9 +1226,21 @@ const AUTHORITATIVE_LEDGER_EFFECT_KINDS: ReadonlySet<string> = new Set([
  * The effect kind then narrows WHICH committed transition it was, and the
  * closed advance set decides whether the authoritative state actually MOVED.
  *
- * Only the DISPOSITION and the EFFECT KIND are read. No operation name, no
- * item identity, no title and no prose is inspected, so this reading is a
- * data-shape read rather than a guess about the model's intent.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL
+ * CONSERVATION PROBE (ESSC-01): the effect kind ALONE does not decide the
+ * verdict any more. A committed `persist_snapshot` or `yield_to_parent` is
+ * an advance ONLY when the committed result also reports a SETTLEMENT
+ * ADVANCEMENT (see `ledgerCallSettledAnObligation`). A committed transition
+ * that merely persisted scheduling, metadata, a durable charge or a scope
+ * change settles nothing, so it is NOT progress.
+ *
+ * `authorize_parent_completion` remains an advance by construction: the
+ * kernel emits it only when every mandatory obligation is already settled.
+ *
+ * Only the DISPOSITION, the EFFECT KIND and the LEDGER'S OWN SETTLEMENT
+ * COUNTERS are read. No operation name, no item identity, no title and no
+ * prose is inspected, so this reading is a data-shape read rather than a
+ * guess about the model's intent.
  */
 function ledgerCallCommittedAuthoritativeAdvance(output: unknown): boolean {
 	if (typeof output === "string") {
@@ -1154,10 +1274,21 @@ function ledgerCallCommittedAuthoritativeAdvance(output: unknown): boolean {
 			continue;
 		}
 		const kind = (effect as Record<string, unknown>).kind;
-		if (
-			typeof kind === "string" &&
-			AUTHORITATIVE_LEDGER_EFFECT_KINDS.has(kind)
-		) {
+		if (typeof kind !== "string") {
+			continue;
+		}
+		if (!AUTHORITATIVE_LEDGER_EFFECT_KINDS.has(kind)) {
+			continue;
+		}
+		if (kind === "authorize_parent_completion") {
+			// The kernel emits this effect only when every mandatory
+			// obligation is settled, so the advancement is established by
+			// the effect's own construction.
+			return true;
+		}
+		// A committed snapshot / quantum handoff is an advance ONLY when the
+		// ledger's own settlement state says an obligation was settled.
+		if (ledgerCallSettledAnObligation(candidate)) {
 			return true;
 		}
 	}

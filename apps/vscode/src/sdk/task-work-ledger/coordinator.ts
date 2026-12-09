@@ -1697,6 +1697,11 @@ export class TaskWorkLedgerCoordinator {
 			model: step.model,
 			effect: step.effect,
 			projection: step.projection,
+			// ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 —
+			// FINAL CONSERVATION PROBE (ESSC-01): the settlement state BEFORE
+			// the re-drive commit. The re-drive is A's own application, so
+			// the before state is the state A was formed against.
+			settlementBefore: this.projection,
 		}
 	}
 
@@ -2098,6 +2103,18 @@ export class TaskWorkLedgerCoordinator {
 		// engineering decision, so neither may advance the token the model forms
 		// its proposals against. Every other transition is engineering intent.
 		const advancesEngineering = String(operation.tag) !== "record_round" && !runtimeOwnedScheduling
+		// ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — FINAL
+		// CONSERVATION PROBE (ESSC-01).
+		//
+		// The SETTLEMENT STATE BEFORE this commit, captured before the commit
+		// replaces it. The committed `projection` carries the AFTER state, and
+		// the after state alone cannot distinguish a settlement ADVANCEMENT
+		// from a durable mutation that settled nothing — a ledger that
+		// already held settled obligations reports a nonzero count either way.
+		//
+		// The coordinator owns the serialized commit chain, so it is the layer
+		// that legitimately observes BOTH sides of the transition.
+		const settlementBefore = this.projection
 		if (
 			!this.commitCandidate(step, advancesEngineering, {
 				tag: String(operation.tag),
@@ -2122,6 +2139,7 @@ export class TaskWorkLedgerCoordinator {
 			model: step.model,
 			effect: step.effect,
 			projection: step.projection,
+			settlementBefore,
 		}
 	}
 
@@ -2713,6 +2731,12 @@ export class TaskWorkLedgerCoordinator {
 			model: step.model,
 			effect: { kind: "no_effect" },
 			projection: step.projection,
+			// ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 —
+			// FINAL CONSERVATION PROBE (ESSC-01): the settlement state BEFORE
+			// the reconciliation adopted the durable candidate. The
+			// reconciliation PROVED that the candidate was already durable,
+			// so no new settlement advancement occurred here.
+			settlementBefore: this.projection,
 		}
 	}
 }
