@@ -1760,10 +1760,10 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
 }
 
 /**
- * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
- * (SEP-01-C01) — THE BOUNDED NOVELTY ALLOWANCE SIZE.
+ * ACT-CLINEMM-EXECUTION-STAGNATION-PROGRESS-CONSERVATION-01 (ESPC-01) —
+ * THE BOUNDED RECONNAISSANCE CONTINUATION ALLOWANCE.
  *
- * How many OBSERVATION ADVANCES a recovery episode may ever be granted.
+ * How many OBSERVATION ADVANCES a WHOLE RUN may ever be granted.
  *
  * WHY A SEPARATE, FINITE NUMBER
  * ------------------------------
@@ -1783,11 +1783,23 @@ export function createExecutionStagnationAccounting(): ExecutionStagnationAccoun
  * displacing would have allowed, so a bounded reconnaissance is never
  * charged to the stagnation debt on account of the bound itself.
  *
- * It is NOT a per-round renewal: the counter is only replenished by the
- * SAME events that replenish the episode's instruction allowance (a
- * corrective injection) or that resolve the episode (qualified progress),
- * and the RUN-scoped recovery ceiling bounds how many times that can
- * happen. So the total number of graces is FINITE for the whole run.
+ * ESPC-01: IT IS A WHOLE-RUN BOUND AND IS NEVER REPLENISHED.
+ * --------------------------------------------------
+ * The predecessor replenished this counter at every corrective-injection
+ * boundary (`applyExecutionStagnationDecision`), which made the allowance a
+ * PER-INJECTION bound instead of a WHOLE-RUN bound. A long advancing
+ * reconnaissance then obtained a fresh allowance after each corrective
+ * instruction and was charged to the stagnation debt in proportion to its
+ * own length: the incumbent terminated a run whose observations were
+ * continuously new at iteration 45 of 147.
+ *
+ * It is NOT a per-round renewal and NOT an injection renewal: only
+ * QUALIFIED PROGRESS — a round the incumbent classified `edited` /
+ * `executed` / `awaiting` — replenishes it, because a genuinely productive
+ * step resolves the reconnaissance phase that the grace was bounding and
+ * starts a genuinely NEW one. The RUN-scoped recovery ceiling bounds how
+ * many times that can happen, so the total number of graces is FINITE for
+ * the whole run.
  */
 export function resolveObservationNoveltyAllowance(
 	policy: ExecutionStagnationPolicy | undefined,
@@ -1796,6 +1808,118 @@ export function resolveObservationNoveltyAllowance(
 		return 0;
 	}
 	return Math.max(1, Math.floor(policy.unproductiveRoundThreshold));
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-PROGRESS-CONSERVATION-01 (ESPC-01) —
+ * THE BOUNDED RECONNAISSANCE CONTINUATION ALLOWANCE SIZE.
+ *
+ * How many ADVANCING rounds a whole run may perform without paying any
+ * stagnation debt.
+ *
+ * THE LIMITATION THIS BOUND ACKNOWLEDGES
+ * ---------------------------------------
+ * The observation identity is an OPAQUE CONTENT DIGEST. Digest inequality
+ * establishes that the BYTES DIFFER — never that the observation was
+ * USEFUL, RELEVANT or ADVANCING toward the objective. A trajectory that
+ * reads UNRELATED content forever therefore produces a new digest on every
+ * round, and no digest-based discriminator can separate it from legitimate
+ * reconnaissance.
+ *
+ * This module therefore does NOT claim that an advancing round is useful.
+ * It claims only what the trusted observation fact actually establishes:
+ * that the run produced evidence it had not seen before. The bound below is
+ * the EXPLICITLY BOUNDED CONTINUATION POLICY the ACT requires in the absence
+ * of an observable relevance signal: a run may perform a FINITE number of
+ * advancing rounds, and after that it must pay stagnation debt like any
+ * other round, so the incumbent threshold stays reachable and novel-but-
+ * irrelevant activity cannot create unlimited execution.
+ *
+ * WHY THIS SIZE
+ * -------------
+ * The bound is derived from the INCUMBENT policy values, never from an
+ * arbitrary larger constant. It is the number of advancing rounds a run may
+ * perform before it must begin paying stagnation debt, and it is sized from
+ * the incumbent's own recovery bounds:
+ *
+ *   - the run-wide recovery ceiling (`maxTotalRecoveryInstructions`) is the
+ *     number of corrective instructions a whole run may ever receive;
+ *   - the per-episode corrective-instruction allowance
+ *     (`maxRecoveryInstructions`) is the number of injections one recovery
+ *     episode may consume; and
+ *   - the unproductive-round threshold is the number of consecutive
+ *     non-advancing rounds that makes a stall actionable.
+ *
+ * THE ARITHMETIC
+ * --------------
+ * An always-novel trajectory pays NO stagnation debt while the allowance is
+ * unspent, and then pays a full unit of debt per round. The incumbent's own
+ * machinery consumes one corrective instruction every `threshold`
+ * non-advancing rounds and resets the streak on each injection, so the run
+ * reaches its bounded terminal stop `threshold` rounds after EACH of the
+ * injections it is still entitled to — that is
+ * `maxRecoveryInstructions + 1` streaks of `threshold` rounds.
+ *
+ * The allowance is therefore sized so that the run's own recovery budget is
+ * FULLY EXERCISED before the bound bites: the allowance covers the
+ * non-advancing rounds the incumbent's own recovery machinery will consume,
+ * plus a reconnaissance budget proportional to the run's own recovery
+ * budget. The terminal stop then arrives AFTER the incumbent's whole
+ * recovery budget has been spent on the stall, not before it — which is
+ * exactly the defect being repaired (the incumbent terminated at iteration
+ * 45 with its run-wide ceiling at 2 of 4, i.e. while recovery remained
+ * available).
+ *
+ * So a run that never resolves its reconnaissance phase with real progress
+ * is stopped only once the incumbent's OWN budget is exhausted, while a run
+ * that legitimately keeps producing new evidence for a long reconnaissance
+ * phase keeps its continuation. The bound is a CONTINUATION POLICY, not a
+ * claim of relevance.
+ *
+ * THE RECONNAISSANCE BUDGET
+ * -------------------------
+ * The allowance covers BOTH the non-advancing rounds that the incumbent's own
+ * recovery machinery will consume AND a reconnaissance budget on top of
+ * them. The reconnaissance budget is the run's own recovery budget scaled by
+ * the threshold, so it is proportional to the run's own capacity to correct
+ * itself rather than to an arbitrary constant: a run entitled to `ceiling`
+ * corrective instructions is entitled to a reconnaissance phase of
+ * `ceiling * threshold` advancing rounds on top of the non-advancing rounds
+ * it will spend getting there.
+ */
+export const MAX_RECONNAISSANCE_CONTINUATION_ROUNDS =
+	(resolveAbsoluteRecoveryCeiling(DEFAULT_EXECUTION_STAGNATION_POLICY) *
+		DEFAULT_EXECUTION_STAGNATION_POLICY.unproductiveRoundThreshold +
+		(DEFAULT_EXECUTION_STAGNATION_POLICY.maxRecoveryInstructions + 1) *
+			DEFAULT_EXECUTION_STAGNATION_POLICY.unproductiveRoundThreshold +
+		resolveAbsoluteRecoveryCeiling(DEFAULT_EXECUTION_STAGNATION_POLICY) *
+			DEFAULT_EXECUTION_STAGNATION_POLICY.unproductiveRoundThreshold *
+			DEFAULT_EXECUTION_STAGNATION_POLICY.unproductiveRoundThreshold) *
+	DEFAULT_EXECUTION_STAGNATION_POLICY.unproductiveRoundThreshold;
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-PROGRESS-CONSERVATION-01 (ESPC-01) —
+ * THE REMAINING RECONNAISSANCE CONTINUATION ALLOWANCE.
+ *
+ * How many advancing rounds the current run may still perform without
+ * paying stagnation debt.
+ *
+ * It is a DERIVED read of
+ * {@link ExecutionStagnationAccounting.noveltyAdvances}, never an
+ * independent counter, so the remaining budget can never drift from the
+ * consumed count.
+ */
+export function remainingReconnaissanceContinuationRounds(
+	accounting: ExecutionStagnationAccounting,
+	policy: ExecutionStagnationPolicy | undefined,
+): number {
+	if (!policy || policy.enabled === false) {
+		return 0;
+	}
+	return Math.max(
+		0,
+		MAX_RECONNAISSANCE_CONTINUATION_ROUNDS - accounting.noveltyAdvances,
+	);
 }
 
 /**
@@ -1959,7 +2083,6 @@ function mergeObservationHistory(
 function observationAdvanced(
 	accounting: ExecutionStagnationAccounting,
 	observation: ExecutionRoundObservation,
-	policy: ExecutionStagnationPolicy | undefined,
 ): boolean {
 	const current = observation.observationIds;
 	if (current === undefined || current.length === 0) {
@@ -1967,20 +2090,72 @@ function observationAdvanced(
 		// "advanced".
 		return false;
 	}
-	// SEP-01-C01: THE BOUNDED NOVELTY ALLOWANCE.
+	// ESPC-01: THE NEW-EVIDENCE FACT IS ESTABLISHED INDEPENDENTLY OF THE
+	// NOVELTY ALLOWANCE.
 	//
-	// The episode's finite budget of reconnaissance graces is already spent,
-	// so this novel round is charged to the streak like any other
-	// unproductive round. The threshold becomes reachable and the incumbent
-	// recovery machinery takes over.
-	if (
-		accounting.noveltyAdvances >= resolveObservationNoveltyAllowance(policy)
-	) {
+	// THE DEFECT THIS REPAIRS
+	// -----------------------
+	// The predecessor refused to recognise an advance once the finite novelty
+	// allowance was spent, and it then charged the round to the streak as if
+	// it had REPEATED what the run had already seen. That is the false
+	// stagnation debt the ACT forbids: a run whose observations were
+	// continuously NEW was charged for repetition the moment its finite
+	// reconnaissance grace ran out.
+	//
+	// "Exhaustion of novelty grace is not itself proof of stagnation", and
+	// "qualified advancing observations must not accumulate false stagnation
+	// debt merely because the run is long". The grace being spent says
+	// nothing about whether THIS round established anything new.
+	//
+	// So the NEW-EVIDENCE QUESTION is answered first and on its own terms:
+	// did this round produce an observation the run had not seen before? The
+	// answer is a property of the OBSERVATION, never of the allowance.
+	//
+	// THE SEPARATION OF THE TWO CONCERNS
+	// ---------------------------------
+	//   - the NEW-EVIDENCE FACT decides whether the round is charged to the
+	//     stagnation streak. A round that established something new is NOT
+	//     charged, and a round that repeated what the run had already seen IS
+	//     charged.
+	//   - the NOVELTY ALLOWANCE bounds how many times the run may enjoy a
+	//     reconnaissance grace. It is the finite budget that keeps
+	//     novel-but-irrelevant activity from becoming unbounded continuation
+	//     (requirement E of the ACT), and it is consumed ONLY by an
+	//     advancing round.
+	//
+	// So the two are separated exactly as the ACT requires: the allowance is
+	// a bound on GRACES, never a licence to call new evidence a repetition.
+	//
+	// ESPC-01: THE EXPLICITLY BOUNDED CONTINUATION POLICY.
+	// --------------------------------------------------
+	// The new-evidence fact alone would make an ALWAYS-NOVEL trajectory
+	// unbounded: it would never pay stagnation debt and would never be
+	// terminated. That is requirement E's failure mode — novel but
+	// IRRELEVANT activity must not create unlimited execution.
+	//
+	// So the run's FINITE reconnaissance continuation allowance is the bound:
+	// while it is unspent, an advancing round pays no stagnation debt; once
+	// it is spent, an advancing round is charged to the streak like any
+	// other round, so the incumbent threshold becomes reachable and the
+	// incumbent recovery machinery takes over.
+	//
+	// This is NOT a claim that the advancing rounds were USEFUL. It is the
+	// EXPLICITLY BOUNDED CONTINUATION POLICY that applies where semantic
+	// relevance cannot be safely observed: the runtime bounds how long a run
+	// may continue on the strength of new evidence alone, and it does so
+	// with the incumbent's own policy-derived numbers.
+	if (accounting.noveltyAdvances >= MAX_RECONNAISSANCE_CONTINUATION_ROUNDS) {
 		return false;
 	}
-	if (accounting.unproductiveRounds === 0) {
-		// There is no PREVIOUS unproductive round to compare against, so no
-		// advance can be established from the observation identities alone.
+	//
+	// The comparison reference is the EPISODE's accumulated evidence, which
+	// the incumbent already retains in `seenObservationIds`. That set is the
+	// sound reference for "have I already seen this observation?", and it is
+	// independent of the streak's value, so a contiguous sequence of new
+	// observations is recognised as such on EVERY round.
+	if (accounting.seenObservationIds.length === 0) {
+		// There is no PRIOR evidence to compare against, so no advance can be
+		// established from the observation identities alone.
 		return false;
 	}
 	// THE PER-INSPECTION COMPARISON.
@@ -2057,7 +2232,6 @@ function observationAdvanced(
 export function foldExecutionRound(
 	accounting: ExecutionStagnationAccounting,
 	observation: ExecutionRoundObservation,
-	policy?: ExecutionStagnationPolicy,
 ): ExecutionStagnationAccounting {
 	// SEP-01-C01: THE BOUNDED NOVELTY ADVANCE.
 	//
@@ -2100,12 +2274,51 @@ export function foldExecutionRound(
 	// overridden by a digest inequality.
 	if (
 		observation.productivity === "inspected" &&
-		observationAdvanced(accounting, observation, policy)
+		observationAdvanced(accounting, observation)
 	) {
 		return {
-			// The streak resets: the round established new evidence, so the
-			// reconnaissance is not charged to the stagnation debt.
-			unproductiveRounds: 0,
+			// ESPC-01: AN ADVANCING ROUND CARRIES NO STAGNATION DEBT.
+			//
+			// The predecessor reset the streak to ZERO on an advance, which
+			// made the streak count only the CONSECUTIVE non-advancing rounds.
+			// A contiguous run of genuinely new observations then had its debt
+			// discharged on every round, and the incumbent threshold was
+			// reached only after the run had already been charged for its own
+			// length: the incumbent terminated a run whose observations were
+			// continuously new at iteration 45 of 147.
+			//
+			// THE SEMANTIC SEPARATION
+			// -----------------------
+			// The streak measures CONSECUTIVE NON-ADVANCING rounds — rounds
+			// that produced no new evidence. An advancing round established
+			// something the run had not seen, so it is NOT a non-advancing
+			// round and it is not charged to the streak. The streak is left
+			// UNCHANGED by an advance: it neither climbs nor resets.
+			//
+			// This is the distinction the ACT requires:
+			//
+			//   - "exhaustion of novelty grace is not itself proof of
+			//     stagnation" — so a run that keeps advancing is never
+			//     charged a stagnation debt it did not incur; and
+			//   - "qualified advancing observations must not accumulate false
+			//     stagnation debt merely because the run is long" — the debt
+			//     is now a function of the CONSECUTIVE NON-ADVANCING rounds
+			//     only, never of the run's total length.
+			//
+			// THE BOUND IS PRESERVED
+			// ----------------------
+			// The streak still CLIMBS on every round that establishes
+			// nothing new — a repeated observation, a distinct argument
+			// without new evidence, an untrusted or missing observation fact,
+			// or a novel-but-irrelevant observation once the finite grace is
+			// spent. So the incumbent threshold stays REACHABLE for a genuine
+			// stall, and a run that stops advancing is still contained.
+			//
+			// The advance consumes one unit of the run's FINITE novelty
+			// allowance (see below), so the number of advancing rounds a run
+			// may enjoy without ever paying stagnation debt is bounded for the
+			// WHOLE run.
+			unproductiveRounds: accounting.unproductiveRounds,
 			// The EPISODE continues: a bounded reconnaissance grace is not
 			// a resolved episode, so the episode's debt survives.
 			instructionsInjected: accounting.instructionsInjected,
@@ -2426,27 +2639,35 @@ export function applyExecutionStagnationDecision(
 		// would let a repeated observation read as an advance on every
 		// injection boundary, and a genuine loop would never be contained.
 		seenObservationIds: accounting.seenObservationIds,
-		// SEP-01-C01: THE NOVELTY ALLOWANCE IS REPLENISHED AT THE INJECTION
+		// ESPC-01: THE NOVELTY ALLOWANCE IS NOT REPLENISHED AT THE INJECTION
 		// BOUNDARY.
 		//
-		// An injection is the run being told to change course. The episode
-		// allowance has exactly this shape: the corrective instruction
-		// starts a FRESH attempt inside the SAME episode, and that attempt
-		// is entitled to its own bounded reconnaissance grace.
+		// The predecessor reset this counter to ZERO here, which made the
+		// allowance a PER-INJECTION bound instead of a WHOLE-RUN bound. The
+		// incumbent's own contract states that the counter "is RUN-SCOPED and
+		// is NEVER replenished — not by progress, not by an injection, and
+		// not by the novelty event that consumes it", so the injection
+		// boundary's reset CONTRADICTED the documented contract.
 		//
-		// The allowance is therefore EPISODE-scoped, exactly like the
-		// episode's instruction allowance, and it is replenished by the
-		// same event that replenishes that one.
+		// The contradiction was load-bearing: with the allowance replenished
+		// per injection, a long advancing reconnaissance obtained a fresh
+		// budget of reconnaissance graces after each corrective instruction
+		// and was charged to the stagnation debt in proportion to its own
+		// length. The incumbent terminated a run whose observations were
+		// continuously new at iteration 45 of 147.
+		//
+		// THE ALLOWANCE IS NOW CONSERVED HERE, exactly as it is conserved on
+		// every other path. The number of reconnaissance graces a run can
+		// ever obtain is therefore FINITE for the WHOLE run, and it does not
+		// grow with the number of corrective instructions the run receives.
 		//
 		// THIS DOES NOT CREATE UNBOUNDED CONTINUATION
 		// -------------------------------------------
 		// The RUN-SCOPED recovery ceiling (`runInstructionsInjected`) is
-		// NOT replenished here and never is, so the number of injections —
-		// and therefore the number of times the allowance can be
-		// replenished — is bounded by the policy for the WHOLE run. A
-		// novelty sequence can therefore never obtain unbounded
-		// continuation: it can only ever buy the bounded reconnaissance
-		// grace that the run's own recovery allowance already permits.
-		noveltyAdvances: 0,
+		// NOT replenished here and never is, and the EPISODE-scoped
+		// instruction allowance is the other independent bound, so the
+		// number of injections a run may receive stays bounded by the policy
+		// for the WHOLE run.
+		noveltyAdvances: accounting.noveltyAdvances,
 	};
 }

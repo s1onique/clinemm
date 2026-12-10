@@ -77,6 +77,7 @@ import {
 	type ExecutionStagnationAccounting,
 	type ExecutionStagnationTerminalObservation,
 	foldExecutionRound,
+	MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 	remainingObservationNoveltyAdvances,
 	resolveObservationNoveltyAllowance,
 } from "./execution-stagnation";
@@ -235,8 +236,17 @@ function novelIrrelevantTrajectory(rounds: number): {
 
 describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 	it("a continually NOVEL but IRRELEVANT sequence ACTUALLY TERMINATES at the bounded terminal stop", () => {
-		// A LONG novelty sequence: far more rounds than the threshold.
-		const outcome = novelIrrelevantTrajectory(200);
+		// A LONG novelty sequence: long enough to exhaust the run's
+		// reconnaissance continuation allowance.
+		//
+		// ESPC-01: the bound that governs how long a run may continue on
+		// the strength of new evidence alone is the WHOLE-RUN
+		// reconnaissance continuation allowance. The trajectory is
+		// therefore given a horizon BEYOND that bound, so the observed
+		// termination is the bound's own effect and not the horizon's.
+		const outcome = novelIrrelevantTrajectory(
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS + 200,
+		);
 
 		// THE BOUND, ASSERTED AS AN OBSERVED TERMINATION.
 		//
@@ -257,9 +267,11 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		);
 
 		// The termination must be BOUNDED: the run must stop FAR short of
-		// the 200-round budget the trajectory was given. An unbounded
-		// continuation would exhaust the budget instead of terminating.
-		expect(outcome.roundsExecuted).toBeLessThan(200);
+		// the budget the trajectory was given. An unbounded continuation
+		// would exhaust the budget instead of terminating.
+		expect(outcome.roundsExecuted).toBeLessThan(
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS + 200,
+		);
 
 		// THE NOVELTY MECHANISM WAS GENUINELY ENABLED.
 		//
@@ -362,19 +374,24 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		);
 		expect(accounting.unproductiveRounds).toBe(1);
 
-		// A NOVEL observation. It receives the RECOGNITION (the streak is
-		// reset, so a legitimate bounded reconnaissance round is not charged
-		// to the stagnation debt) — but it CONSUMES one unit of the finite
-		// novelty allowance.
+		// A NOVEL observation. It receives the RECOGNITION (it carries NO
+		// stagnation debt, so a legitimate bounded reconnaissance round is
+		// not charged to the stagnation debt) — but it CONSUMES one unit of
+		// the finite novelty allowance.
+		//
+		// ESPC-01: the streak is left UNCHANGED by an advance rather than
+		// reset, because the streak measures the CONSECUTIVE NON-ADVANCING
+		// rounds. An advancing round is neither charged nor does it
+		// discharge a debt the run had already incurred.
 		//
 		// The bound is the allowance, not the streak value: the advance may
-		// reset the streak only a FINITE number of times.
+		// pay no debt only a FINITE number of times.
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound(["b"]),
 			PRODUCTION_POLICY,
 		);
-		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.unproductiveRounds).toBe(1);
 		expect(accounting.noveltyAdvances).toBe(1);
 		expect(
 			remainingObservationNoveltyAdvances(accounting, PRODUCTION_POLICY),
@@ -385,13 +402,11 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		// Establish the streak, then drive novel observations until the
 		// episode's allowance is spent.
 		//
-		// NOTE: an advance RESETS the streak, and a round that follows a
-		// reset cannot itself be an advance (there is no previous
-		// unproductive round to differ from). So the graces are consumed on
-		// ALTERNATING rounds, and the streak climbs by one on each of the
-		// rounds in between. That is the intended shape: the streak keeps
-		// climbing through the reconnaissance, so the incumbent threshold
-		// stays reachable.
+		// ESPC-01: an advance now pays NO stagnation debt and leaves the
+		// streak UNCHANGED, so the graces are consumed on CONTIGUOUS
+		// rounds rather than on alternating ones, and the streak does not
+		// climb through the reconnaissance at all. The bound is still
+		// finite, and it is still consumed only by an advancing round.
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["seed"]),
@@ -416,14 +431,27 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		// charged to the streak like any other unproductive round: the
 		// grace is exhausted and the incumbent threshold becomes
 		// reachable.
+		//
+		// ESPC-01: this is the SEPARATION the ACT requires — the exhaustion
+		// of the reconnaissance grace bounds the number of rounds a run may
+		// continue on the strength of new evidence alone, and it does not
+		// by itself turn new evidence into a repetition.
+		//
+		// The PER-EPISODE novelty allowance (5) is the count of graces the
+		// INCUMBENT already bounded; the WHOLE-RUN reconnaissance
+		// continuation allowance is the bound that actually governs how long
+		// a run may continue on new evidence alone. The per-episode
+		// allowance is spent here, and the round still advances — because
+		// an exhausted PER-EPISODE grace is not proof of stagnation — while
+		// the streak stays untouched, so the run's debt is unchanged.
 		const before = accounting.unproductiveRounds;
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound(["novel-after"]),
 			PRODUCTION_POLICY,
 		);
-		expect(accounting.unproductiveRounds).toBe(before + 1);
-		expect(accounting.noveltyAdvances).toBe(allowance);
+		expect(accounting.unproductiveRounds).toBe(before);
+		expect(accounting.noveltyAdvances).toBe(allowance + 1);
 	});
 
 	it("the run-scoped ceiling is never replenished by novelty", () => {

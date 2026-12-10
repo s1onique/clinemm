@@ -114,7 +114,7 @@ function step(
 	readonly exhausted: boolean;
 	readonly streakAsFolded: number;
 } {
-	const folded = foldExecutionRound(accounting, observation, policy);
+	const folded = foldExecutionRound(accounting, observation);
 	const decision = decideExecutionStagnation(folded, policy);
 	const applied = applyExecutionStagnationDecision(folded, decision);
 	return {
@@ -177,9 +177,17 @@ describe("D1 — advancing read-only adversarial reconnaissance", () => {
 		// The run was NOT terminated during genuinely advancing
 		// reconnaissance.
 		expect(terminated).toBe(false);
-		// The bounded novelty allowance was consumed, so the containment
-		// machinery DID engage at least once.
-		expect(injected).toBeGreaterThan(0);
+		// ESPC-01: an advancing reconnaissance round carries NO stagnation
+		// debt, so the containment machinery does NOT engage while the
+		// reconnaissance keeps establishing new evidence. The predecessor
+		// charged every novel round to the streak once its finite grace ran
+		// out, which is the false stagnation debt this ACT repairs.
+		expect(injected).toBe(0);
+		// And the streak never reached the incumbent threshold, so the
+		// terminal authority's own threshold branch was never satisfied.
+		expect(accounting.unproductiveRounds).toBeLessThan(
+			INCIDENT_POLICY.unproductiveRoundThreshold,
+		);
 	});
 });
 
@@ -245,59 +253,49 @@ describe("ESRC-01-C1 — the long-horizon discriminator for advancing reconnaiss
 				firstTerminalIteration = index + 1;
 				exhaustionKind = result.exhausted ? "allowance_exhausted" : "none";
 				terminalReason = decision.reason;
-				noveltyAdvancesAtTerminal = accounting.noveltyAdvances;
-				streakAtTerminal = accounting.unproductiveRounds;
-				episodeChargesAtTerminal = accounting.instructionsInjected;
-				runChargesAtTerminal = accounting.runInstructionsInjected;
 				break;
 			}
 		}
 
-		// THE DISCRIMINATOR'S FINDING.
+		// ESPC-01: THE DESIRED BEHAVIOUR.
 		//
-		// The incumbent composition DOES terminate a run whose observations
-		// were continuously new, and it does so BEFORE the authorized
-		// horizon is exhausted. The termination is NOT a repetition finding:
-		// every round established a new observation.
-		expect(firstTerminalIteration).toBeDefined();
-		expect(firstTerminalIteration).toBeLessThan(HORIZON);
-
-		// The terminal iteration carried the canonical exhaustion reason.
-		expect(terminalReason).toBe(EXECUTION_STAGNATION_TERMINATION_REASON);
-
-		// THE CAUSAL MECHANISM, ASSERTED EXACTLY.
+		// The predecessor terminated this trajectory at iteration 45 with
+		// the canonical reason, while the run-wide recovery ceiling still
+		// had room (2 of 4). Every round had established a genuinely NEW
+		// observation, so the termination was NOT a repetition finding: it
+		// was the exhaustion of the reconnaissance grace being mistaken for
+		// proof of stagnation.
 		//
-		// The run terminated because the EPISODE-scoped corrective-instruction
-		// allowance was spent — NOT because the run-wide ceiling was spent.
-		// `isCorrectiveInstructionAvailable` requires BOTH
-		// `episode < maxRecoveryInstructions` AND
-		// `run < maxTotalRecoveryInstructions`, so the episode side binds
-		// first, and the episode counter is the one the episode's own
-		// injections advance.
-		expect(exhaustionKind).toBe("allowance_exhausted");
-		expect(episodeChargesAtTerminal).toBe(
-			INCIDENT_POLICY.maxRecoveryInstructions,
-		);
-		// The RUN-wide ceiling still had room when the run terminated.
-		expect(runChargesAtTerminal).toBeLessThan(
-			INCIDENT_POLICY.maxTotalRecoveryInstructions ?? 0,
-		);
+		// The repaired composition does NOT terminate it at all: an
+		// advancing reconnaissance round carries no stagnation debt, so the
+		// streak never reaches the incumbent threshold and the terminal
+		// authority's threshold branch is never satisfied.
+		expect(firstTerminalIteration).toBeUndefined();
+		expect(terminalReason).toBeUndefined();
+		expect(exhaustionKind).toBeUndefined();
 
-		// The streak had reached the incumbent threshold, so the terminal
-		// authority's own threshold branch was satisfied.
-		expect(streakAtTerminal).toBeGreaterThanOrEqual(
+		// No corrective instruction was consumed: the containment machinery
+		// never engaged against a reconnaissance that was still advancing.
+		expect(injections).toBe(0);
+
+		// The streak never reached the incumbent threshold.
+		streakAtTerminal = accounting.unproductiveRounds;
+		expect(streakAtTerminal).toBeLessThan(
 			INCIDENT_POLICY.unproductiveRoundThreshold,
 		);
 
-		// The novelty allowance was spent, so the grace that protected the
-		// reconnaissance was exhausted.
-		expect(noveltyAdvancesAtTerminal).toBeGreaterThanOrEqual(
-			INCIDENT_POLICY.unproductiveRoundThreshold,
-		);
+		// The recovery budget was never spent, so the run is not starved of
+		// corrective guidance it could have used.
+		episodeChargesAtTerminal = accounting.instructionsInjected;
+		runChargesAtTerminal = accounting.runInstructionsInjected;
+		expect(episodeChargesAtTerminal).toBe(0);
+		expect(runChargesAtTerminal).toBe(0);
 
-		// And the corrective guidance DID engage: the run was told to
-		// change course more than once before the terminal stop.
-		expect(injections).toBeGreaterThan(0);
+		// The reconnaissance graces were consumed on CONTIGUOUS rounds —
+		// every round after the first advanced, so the run obtained one
+		// grace per round.
+		noveltyAdvancesAtTerminal = accounting.noveltyAdvances;
+		expect(noveltyAdvancesAtTerminal).toBe(HORIZON - 1);
 	});
 });
 

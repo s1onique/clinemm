@@ -150,11 +150,16 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 	it("a novel observation at the JUSTIFIED inspection boundary still advances", () => {
 		// The legitimate case is preserved: an INSPECTED round whose
 		// observation is new is recognised as an advance.
+		//
+		// ESPC-01: an advancing round carries NO stagnation debt, so the
+		// streak is left UNCHANGED rather than reset. The advance is still
+		// recognised — the grace is still consumed — and the streak still
+		// measures the consecutive NON-ADVANCING rounds.
 		const accounting = foldAll([
 			round("inspected", ["seed"]),
 			round("inspected", ["novel"]),
 		]);
-		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.unproductiveRounds).toBe(1);
 		expect(accounting.noveltyAdvances).toBe(1);
 	});
 
@@ -348,9 +353,15 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 	it("a RECOVERY INJECTION advances the episode and run counters exactly once", () => {
 		// The injection is the incumbent recovery event: it advances the
 		// EPISODE-scoped counter and the RUN-scoped ceiling, and it starts
-		// a fresh streak. The novelty allowance is replenished at exactly
-		// this boundary, which is what bounds the total number of graces
-		// by the run-scoped ceiling.
+		// a fresh streak.
+		//
+		// ESPC-01: the novelty allowance is NOT replenished at the injection
+		// boundary. The predecessor reset it there, which made the grace
+		// budget grow with the number of corrective instructions the run
+		// received and let a long advancing reconnaissance be charged to
+		// the stagnation debt in proportion to its own length. The counter
+		// is RUN-SCOPED and is conserved here, exactly as it is conserved
+		// on every other path.
 		//
 		// The SAME observation is repeated, so the rounds are charged to the
 		// streak rather than recognised as advances, and the streak reaches
@@ -382,7 +393,7 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 		// The episode's accumulated evidence is preserved across the
 		// injection: an advance does not un-observe anything.
 		expect(applied.seenObservationIds.length).toBeGreaterThan(0);
-		// The novelty allowance is replenished at the injection boundary.
-		expect(applied.noveltyAdvances).toBe(0);
+		// The novelty allowance is CONSERVED at the injection boundary.
+		expect(applied.noveltyAdvances).toBe(accounting.noveltyAdvances);
 	});
 });

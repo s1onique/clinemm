@@ -140,9 +140,6 @@ import {
 	// the READ-ONLY decision snapshot, so the live decision history is
 	// observable AT THE MANUAL CAPTURE BOUNDARY.
 	buildExecutionStagnationDecisionSnapshot,
-	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
-	// the snapshot TYPE, for the runtime's public read surface.
-	type ExecutionStagnationDecisionSnapshot,
 	// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01: the runtime-owned
 	// parent-obligation reference vocabulary.
 	buildParentObligationReferences,
@@ -167,6 +164,9 @@ import {
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the bounded
 	// decision-history ring buffer the runtime records into.
 	ExecutionStagnationDecisionHistory,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	// the snapshot TYPE, for the runtime's public read surface.
+	type ExecutionStagnationDecisionSnapshot,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -4249,14 +4249,15 @@ export class AgentRuntime {
 		// about to hold. The pure fold functions never mutate their input,
 		// so the two are exactly the transition that was applied.
 		//
-		// SEP-01-C01: the fold receives the RUNTIME'S OWN POLICY. The
-		// policy is what resolves the BOUNDED NOVELTY ALLOWANCE: without it
-		// the allowance resolves to ZERO, so the novelty mechanism is
-		// DISABLED and an observation advance could never be granted. The
-		// policy argument is therefore part of the transition's MEANING, not
-		// an optional input.
+		// ESPC-01: the fold no longer receives the policy. The
+		// NEW-EVIDENCE FACT is established independently of the novelty
+		// allowance, and the reconnaissance continuation allowance is a
+		// module-level whole-run bound, so the fold's outcome no longer
+		// depends on the policy that governs the RECOVERY allowances. The
+		// policy is still read below, for the recovery bounds the runtime
+		// applies after the fold.
 		const before = this.executionStagnation;
-		this.executionStagnation = foldExecutionRound(before, observation, policy);
+		this.executionStagnation = foldExecutionRound(before, observation);
 		const after = this.executionStagnation;
 		const effectiveThreshold = Math.max(
 			1,

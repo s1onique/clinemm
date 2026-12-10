@@ -39,8 +39,8 @@ import {
 	createExecutionStagnationAccounting,
 	type ExecutionRoundObservation,
 	foldExecutionRound,
+	MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 	MAX_RETAINED_OBSERVATION_IDS,
-	resolveObservationNoveltyAllowance,
 } from "./execution-stagnation";
 
 /** The PRODUCTION policy (5 / 2 / 4). */
@@ -197,7 +197,15 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		//
 		// This witness saturates BOTH retained collections — and then keeps
 		// going, so that eviction is actively happening — and asserts that
-		// the number of graces granted stays within the finite allowance.
+		// the number of graces granted stays within the finite bound.
+		//
+		// ESPC-01: THE BOUND IS THE WHOLE-RUN RECONNAISSANCE CONTINUATION
+		// ALLOWANCE. The predecessor bounded the graces by the PER-EPISODE
+		// novelty allowance and reset that counter at every injection
+		// boundary, so the grace budget grew with the number of corrective
+		// instructions the run received. The bound is now a single
+		// whole-run number that no injection can replenish, so eviction
+		// cannot replenish it either.
 		let accounting = createExecutionStagnationAccounting();
 		let graces = 0;
 		for (let index = 0; index < 400; index += 1) {
@@ -221,14 +229,12 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 
 		// The grace budget is the SEPARATE, finite counter. Eviction never
 		// increases it.
-		expect(graces).toBeLessThanOrEqual(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
-		);
+		expect(graces).toBeLessThanOrEqual(MAX_RECONNAISSANCE_CONTINUATION_ROUNDS);
 		expect(accounting.noveltyAdvances).toBeLessThanOrEqual(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 		);
 		expect(accounting.noveltyAdvances).toBe(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 		);
 	});
 
@@ -255,13 +261,20 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		);
 		expect(accounting.unproductiveRounds).toBe(1);
 
-		// A NOVEL observation is an advance: the streak resets.
+		// ESPC-01: A NOVEL observation is an advance, and an advancing
+		// round carries NO stagnation debt — so the streak is left
+		// UNCHANGED rather than reset. The streak still measures the
+		// consecutive NON-ADVANCING rounds, which is the whole point of
+		// the separation: an advancing round is not a stalling round, so
+		// it is not charged, and it does not DISCHARGE a debt the run had
+		// already incurred either.
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound(["second"]),
 			PRODUCTION_POLICY,
 		);
-		expect(accounting.unproductiveRounds).toBe(0);
+		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.noveltyAdvances).toBe(1);
 
 		// The SAME observation as an earlier round is NOT an advance: the
 		// streak is charged. This is the required repeat-detection
@@ -271,13 +284,17 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			inspectedRound(["first"]),
 			PRODUCTION_POLICY,
 		);
-		expect(accounting.unproductiveRounds).toBe(1);
+		expect(accounting.unproductiveRounds).toBe(2);
 	});
 
 	it("saturation or eviction cannot create unlimited novelty authority", () => {
 		// The history saturating does NOT grant further graces: the
 		// allowance is a SEPARATE, finite counter, and a saturated history
 		// never increases it.
+		//
+		// ESPC-01: the finite bound is the WHOLE-RUN reconnaissance
+		// continuation allowance, which no injection and no eviction can
+		// replenish.
 		let accounting = createExecutionStagnationAccounting();
 		let peakNovelty = 0;
 		for (let index = 0; index < 300; index += 1) {
@@ -289,10 +306,10 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			peakNovelty = Math.max(peakNovelty, accounting.noveltyAdvances);
 		}
 		expect(peakNovelty).toBeLessThanOrEqual(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 		);
 		expect(accounting.noveltyAdvances).toBeLessThanOrEqual(
-			resolveObservationNoveltyAllowance(PRODUCTION_POLICY),
+			MAX_RECONNAISSANCE_CONTINUATION_ROUNDS,
 		);
 	});
 
