@@ -160,5 +160,21 @@ export {
 	ExecutionStagnationDecisionHistory,
 	estimateRecordBytes,
 } from "./execution-stagnation-decision-history";
+// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3): the
+// READ-ONLY DECISION SNAPSHOT.
+//
+// It projects the incumbent decision history and accounting into a bounded,
+// privacy-safe observation that can be captured at an ordinary, NON-TERMINAL
+// boundary — so a manual incident taken while the task is still EXECUTING
+// carries the same decision evidence the terminal boundary already carries.
+//
+// It is a READER: it appends no record, re-runs no classifier, advances no
+// counter and consumes no recovery allowance.
+export type {
+	ExecutionStagnationDecisionSnapshot,
+	ExecutionStagnationDecisionSnapshotAvailability,
+	ExecutionStagnationDecisionSnapshotInput,
+} from "./execution-stagnation-decision-snapshot";
+export { buildExecutionStagnationDecisionSnapshot } from "./execution-stagnation-decision-snapshot";
 export * from "./recovery/types";
 export * from "./types";

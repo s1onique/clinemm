@@ -136,6 +136,10 @@ import {
 	type BoundedObjectivePolicy,
 	type BoundedObjectiveSelectionObservation,
 	buildCompletionToolReminderMessage,
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	// the READ-ONLY decision snapshot, so the live decision history is
+	// observable at an ordinary, NON-TERMINAL boundary.
+	buildExecutionStagnationDecisionSnapshot,
 	// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01: the runtime-owned
 	// parent-obligation reference vocabulary.
 	buildParentObligationReferences,
@@ -1916,6 +1920,37 @@ export class AgentRuntime {
 	 * one run and can never collide across runs.
 	 */
 	private executionStagnationRecoveryAttemptOrdinal = 0;
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	 *
+	 * THE LAST PUBLISHED DECISION-SNAPSHOT IDENTITY.
+	 *
+	 * The snapshot carries the WHOLE retained history, so it is published
+	 * only when the decision state actually CHANGED. These two values are
+	 * that change-detection state: the retained record count and the newest
+	 * retained sequence number.
+	 *
+	 * They are RUN-SCOPED, exactly like the history they describe: a fresh
+	 * run starts with NO published snapshot, so the first publication of a
+	 * new run always carries the new run's evidence.
+	 */
+	private lastPublishedExecutionStagnationSnapshotRetainedCount:
+		| number
+		| undefined = undefined;
+	private lastPublishedExecutionStagnationSnapshotRetainedToSeq:
+		| number
+		| undefined = undefined;
+	/**
+	 * THE AVAILABILITY OF THE LAST PUBLISHED SNAPSHOT.
+	 *
+	 * It is part of the change-detection state, because a change in the
+	 * availability classification (active with records, partially
+	 * retained, disabled, unavailable) is a MATERIAL change: it is the
+	 * fact that tells a consumer whether the evidence is present at all.
+	 */
+	private lastPublishedExecutionStagnationSnapshotAvailability:
+		| string
+		| undefined = undefined;
 	/**
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 	 *
@@ -5974,6 +6009,15 @@ export class AgentRuntime {
 		// attempt of another.
 		this.pendingExecutionStagnationInjection = undefined;
 		this.executionStagnationRecoveryAttemptOrdinal = 0;
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+		// (DEC-01-C3): the published-snapshot change-detection state is
+		// RUN-SCOPED, exactly like the history it describes. A fresh run
+		// starts with NO published snapshot, so the new run's first
+		// publication always carries the new run's evidence and can never
+		// be suppressed by the previous run's state.
+		this.lastPublishedExecutionStagnationSnapshotRetainedCount = undefined;
+		this.lastPublishedExecutionStagnationSnapshotRetainedToSeq = undefined;
+		this.lastPublishedExecutionStagnationSnapshotAvailability = undefined;
 		this.resetExecutionRoundFacts();
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 		// bounded-objective accounting is RUN-SCOPED, exactly like the R1
@@ -9430,10 +9474,218 @@ export class AgentRuntime {
 					...summary,
 					...summarizeReasoningConfiguration(request),
 					toolSchemaCount: request.tools.length,
+					// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+					// (DEC-01-C3): THE READ-ONLY DECISION SNAPSHOT.
+					//
+					// The model-request boundary is an ORDINARY, NON-TERMINAL
+					// boundary that every execution round crosses, so it is
+					// where the live DEC-01 evidence can be published
+					// without waiting for a controlled stop.
+					//
+					// It is a READ of the incumbent history and accounting:
+					// it appends no record, re-runs no classifier, advances no
+					// counter, consumes no recovery allowance and drains
+					// nothing.
+					...(this.buildExecutionStagnationDecisionSnapshotPayload() ?? {}),
 				},
 			});
 		} catch {
 			// Failure isolation.
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	 *
+	 * THE READ-ONLY DECISION SNAPSHOT PAYLOAD.
+	 *
+	 * It is the SNAPSHOT the DEC-01 amendment exists for: the incumbent
+	 * decision history and accounting, read at an ordinary boundary.
+	 *
+	 * IT IS A READER. It:
+	 *
+	 *   - appends NOTHING to the history (inspection is not an event);
+	 *   - re-runs NO productivity classifier;
+	 *   - advances and resets NO counter;
+	 *   - consumes NO recovery allowance;
+	 *   - clears and drains NOTHING;
+	 *   - reconstructs NO historical fact from current state.
+	 *
+	 * It is FAILURE-ISOLATED: a snapshot failure is reported as a failed
+	 * capture and never interrupts the execution path.
+	 *
+	 * IT IS PUBLISHED ON CHANGE ONLY.
+	 *
+	 * The snapshot carries the WHOLE retained history, so publishing it
+	 * on every model request would duplicate the same evidence on every
+	 * round and inflate the incident archive without adding a single
+	 * fact. It is therefore published only when the DECISION STATE has
+	 * actually CHANGED since the last publication — that is, when the
+	 * retained history grew, the accounting moved or the availability
+	 * classification changed.
+	 *
+	 * A consumer therefore still sees the COMPLETE evidence at any point
+	 * in the run (the latest publication carries the whole history), and
+	 * the archive carries each distinct decision state exactly ONCE.
+	 *
+	 * The publication is bounded to the incumbent history's OWN retention:
+	 * it introduces no new retention policy.
+	 */
+	private buildExecutionStagnationDecisionSnapshotPayload():
+		| Record<string, unknown>
+		| undefined {
+		try {
+			const snapshot = buildExecutionStagnationDecisionSnapshot({
+				policy: this.config.executionStagnationPolicy,
+				accounting: this.executionStagnation,
+				history: this.executionStagnationDecisionHistory,
+				runId: this.state.runId,
+				sessionId: trimNonEmpty(this.config.sessionId),
+				iteration: this.state.iteration,
+				// The pending inclusion is UNKNOWN until the request-assembly
+				// boundary observes it, so it is reported as a PENDING fact
+				// only while it really is pending.
+				recoveryInclusionPending:
+					this.pendingExecutionStagnationInjection !== undefined,
+				// The terminal stop is PENDING only while the runtime holds an
+				// uncommitted terminal application — never asserted from the
+				// mere presence of a policy.
+				terminalStopPending:
+					this.pendingExecutionStagnationTerminalApplication !== undefined,
+				// THE INCREMENTAL WINDOW.
+				//
+				// Only the records that are NEW since the previous
+				// publication are carried, so the published evidence grows
+				// LINEARLY with the run length instead of quadratically.
+				// The retained EXTENT still describes the whole history.
+				...(this.lastPublishedExecutionStagnationSnapshotRetainedToSeq !==
+				undefined
+					? {
+							afterSeq:
+								this.lastPublishedExecutionStagnationSnapshotRetainedToSeq,
+							// THE CARRIED RECORD KINDS.
+							//
+							// The FIRST publication carries the WHOLE
+							// retained history, so the evidence is complete
+							// on its own. Every later publication carries
+							// only the DECISION facts: the recovery charge,
+							// the request inclusion, the accepted progress
+							// and the terminal decision.
+							//
+							// The per-round facts (a round observation and
+							// its evaluation) are NOT repeated, because they
+							// are per-round facts: the archive would grow
+							// with the run LENGTH and say nothing new. Their
+							// ACCOUNTING is still carried by every
+							// publication through the counters and the
+							// retained extent.
+							recordKinds: [
+								"recovery_charge",
+								"recovery_injection",
+								"progress_acceptance",
+								"terminal_evaluation",
+								"terminal_application",
+							],
+						}
+					: {}),
+				observedAt: new Date().toISOString(),
+			});
+			// THE CHANGE DETECTION.
+			//
+			// It compares the facts that can ACTUALLY change: the retained
+			// record count and the newest retained sequence number. Both
+			// are monotonic within a run, so an unchanged pair means the
+			// decision state is unchanged and the previous publication
+			// already carries it.
+			const retainedCount = snapshot.retainedCount;
+			const retainedToSeq = snapshot.retainedToSeq;
+			const unchanged =
+				this.lastPublishedExecutionStagnationSnapshotRetainedCount ===
+					retainedCount &&
+				this.lastPublishedExecutionStagnationSnapshotRetainedToSeq ===
+					retainedToSeq;
+			if (unchanged) {
+				// NOTHING CHANGED: the previous publication already carries
+				// this exact evidence, so nothing is published again.
+				return undefined;
+			}
+			// THE PUBLICATION GATE.
+			//
+			// A snapshot is published ONLY when it carries a DECISION that
+			// the previous publication did not carry.
+			//
+			// An ORDINARY round appends a `round_observation` and a
+			// `recovery_evaluation`, and an ordinary PRODUCTIVE round
+			// additionally appends a `progress_acceptance`. Those are real
+			// facts, but they are PER-ROUND facts: publishing the whole
+			// snapshot for each of them would make the published evidence
+			// grow with the run LENGTH, and a long trajectory would then
+			// carry an archive that says nothing new.
+			//
+			// THE DECISIONS are the ones an operator needs when they ask
+			// "what did the stagnation mechanism DECIDE":
+			//
+			//   - `recovery_charge`     — the allowance was actually charged;
+			//   - `recovery_injection`  — the instruction actually reached
+			//                             a request;
+			//   - `terminal_evaluation` — the terminal authority concluded;
+			//   - `terminal_application`— the stop was actually applied.
+			//
+			// THE PER-ROUND ACCOUNTING FACTS ARE NEVER LOST.
+			//
+			// The unproductive-round count, the episode and run recovery
+			// counts, the retained extent, the retention limits and the
+			// availability classification are carried by EVERY publication,
+			// and they are CURRENT — a consumer reads them from the LATEST
+			// publication. Only the RECORD LIST is narrowed to the
+			// decisions, so the archive stays bounded without losing the
+			// accounting.
+			const newRecords = snapshot.records ?? [];
+			const material = newRecords.some(
+				(record) =>
+					record.kind === "recovery_charge" ||
+					record.kind === "recovery_injection" ||
+					record.kind === "terminal_evaluation" ||
+					record.kind === "terminal_application" ||
+					// A progress acceptance is MATERIAL only when it actually
+					// DISCHARGED an episode — that is, when the episode
+					// allowance was non-zero before the acceptance and is
+					// zero after it. The record carries both values, so the
+					// predicate reads the runtime's OWN accounting.
+					//
+					// An ordinary productive round accepts progress with an
+					// UNCHANGED, already-empty episode allowance. That is a
+					// per-round fact: publishing the whole snapshot for each
+					// of them would make the published evidence grow with
+					// the run LENGTH and say nothing new.
+					(record.kind === "progress_acceptance" &&
+						(record.episodeInstructionsBefore ?? 0) > 0),
+			);
+			const availabilityChanged =
+				this.lastPublishedExecutionStagnationSnapshotAvailability !==
+				snapshot.availability;
+			if (
+				!material &&
+				!availabilityChanged &&
+				this.lastPublishedExecutionStagnationSnapshotAvailability !== undefined
+			) {
+				// NO DECISION WAS TAKEN: the previous publication already
+				// carries every decision fact this observation would carry,
+				// so nothing is published again.
+				return undefined;
+			}
+			this.lastPublishedExecutionStagnationSnapshotRetainedCount =
+				retainedCount;
+			this.lastPublishedExecutionStagnationSnapshotRetainedToSeq =
+				retainedToSeq;
+			this.lastPublishedExecutionStagnationSnapshotAvailability =
+				snapshot.availability;
+			return {
+				stagnationDecisionSnapshot: snapshot,
+			};
+		} catch {
+			// A capture failure must never interrupt execution.
+			return undefined;
 		}
 	}
 

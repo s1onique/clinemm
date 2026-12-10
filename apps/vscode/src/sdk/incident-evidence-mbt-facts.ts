@@ -1005,6 +1005,33 @@ export function projectMbtPayload(payload: unknown): Record<string, unknown> {
 			}
 			continue
 		}
+		//
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+		// (DEC-01-C3).
+		//
+		// (5c) THE READ-ONLY DECISION SNAPSHOT.
+		//
+		// The snapshot is a SINGLE bounded structure, so it is projected
+		// here for the same reason the decision history and the terminal
+		// application are: the incumbent "structures are never copied" rule
+		// would drop it silently.
+		//
+		// It is projected with the SAME closed-vocabulary, numeric-counter
+		// and opaque-identity rules the decision history uses, and its own
+		// retained RECORDS are projected with the incumbent decision-history
+		// projection. It therefore cannot carry user text.
+		//
+		// The snapshot is an INDEPENDENTLY IDENTIFIABLE capture-time
+		// observation: it carries its own availability token and its own
+		// observation timestamp, so a consumer can always tell a live
+		// observation apart from the terminal decision evidence.
+		if (key === "stagnationDecisionSnapshot") {
+			const projected = projectStagnationDecisionSnapshot(value)
+			if (projected !== undefined && Object.keys(projected).length > 0) {
+				out[key] = projected
+			}
+			continue
+		}
 		// (1) NUMERIC / BOOLEAN FACT, on the explicit allowlist.
 		if (typeof value === "boolean") {
 			if (MBT_NUMERIC_FACT_KEYS.has(key)) {
@@ -1161,6 +1188,179 @@ const MBT_DECISION_HISTORY_STOP_REASONS: ReadonlySet<string> = new Set<string>([
 	"operator_cancellation",
 	"unclassified",
 ])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+ *
+ * THE CLOSED vocabulary of the decision SNAPSHOT's availability.
+ *
+ * It is the SDK's own `ExecutionStagnationDecisionSnapshotAvailability`
+ * vocabulary, written out here so the export boundary restricts the value
+ * to the authority's own set. A value outside it is DROPPED — never
+ * redacted, never replaced.
+ *
+ * It is what keeps the six states DISTINCT: an EMPTY history, a DISABLED
+ * policy, an UNAVAILABLE runtime, a PARTIALLY retained history and a
+ * FAILED capture can never be read as one another.
+ */
+const MBT_DECISION_SNAPSHOT_AVAILABILITY: ReadonlySet<string> = new Set<string>([
+	"active_with_records",
+	"active_no_records_yet",
+	"policy_absent_or_disabled",
+	"runtime_unavailable",
+	"history_partially_retained",
+	"capture_failed",
+])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+ *
+ * THE NUMERIC FACTS of the decision snapshot.
+ *
+ * They are counters, thresholds, sequence identities and byte volumes —
+ * never content. An absent fact stays ABSENT: a zero unproductive-round
+ * count and an UNOBSERVED unproductive-round count are materially
+ * different facts, so nothing is defaulted and nothing is zeroed.
+ */
+const MBT_DECISION_SNAPSHOT_NUMERIC_KEYS: ReadonlySet<string> = new Set<string>([
+	"iteration",
+	"effectiveUnproductiveRoundThreshold",
+	"effectiveMaxRecoveryInstructions",
+	"effectiveMaxTotalRecoveryInstructions",
+	"unproductiveRounds",
+	"episodeRecoveryInstructions",
+	"runRecoveryInstructions",
+	"lastAcceptedProgressSeq",
+	"lastAcceptedProgressIteration",
+	"lastRecoveryChargeSeq",
+	"retainedFromSeq",
+	"retainedToSeq",
+	"retainedCount",
+	"maxRecords",
+	"maxBytes",
+	"retainedBytes",
+	"droppedCount",
+	"droppedFromSeq",
+	"droppedToSeq",
+	"appendFailureCount",
+])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+ *
+ * THE BOOLEAN FACTS of the decision snapshot.
+ *
+ * `policyActive` says whether a stagnation policy governs the runtime at
+ * all; `recoveryInclusionPending` says whether a charged instruction has
+ * NOT yet been observed at a request; `terminalStopPending` says whether a
+ * stop has been requested but not committed; `truncated` says whether
+ * history was evicted; `retainedBytesIsEstimate` labels the byte volume.
+ */
+const MBT_DECISION_SNAPSHOT_BOOLEAN_KEYS: ReadonlySet<string> = new Set<string>([
+	"policyActive",
+	"recoveryInclusionPending",
+	"terminalStopPending",
+	"truncated",
+	"retainedBytesIsEstimate",
+])
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+ *
+ * Project the READ-ONLY DECISION SNAPSHOT into its privacy-safe form.
+ *
+ * It is the SAME per-record rules the decision history uses — closed
+ * vocabularies, numeric counters and opaque identities only — so the
+ * snapshot can never carry user text, a prompt, a tool payload, a file
+ * path or a credential.
+ *
+ * The snapshot's own RECORDS are projected with the incumbent
+ * `projectStagnationDecisionHistory` projection, so the retained history
+ * inside a snapshot is bounded and sanitized exactly as the terminal
+ * evidence's history is.
+ *
+ * An absent fact stays ABSENT. Nothing is defaulted and nothing is zeroed.
+ */
+export function projectStagnationDecisionSnapshot(value: unknown): Record<string, unknown> | undefined {
+	if (!value || typeof value !== "object" || Array.isArray(value)) {
+		return undefined
+	}
+	const source = value as Record<string, unknown>
+	const out: Record<string, unknown> = {}
+
+	// THE AVAILABILITY TOKEN.
+	//
+	// It is the ONLY field that states whether the evidence is present,
+	// absent, partial or unavailable. It is copied ONLY when it is a
+	// member of the authority's own closed vocabulary.
+	const availability = ownValue(source, "availability")
+	if (typeof availability === "string" && MBT_DECISION_SNAPSHOT_AVAILABILITY.has(availability)) {
+		out.availability = availability
+	}
+
+	// THE OBSERVATION TIMESTAMP.
+	//
+	// It is an ISO-8601 instant. The incumbent ENVELOPE projection accepts
+	// a bounded timestamp string, so the SAME bound is applied here — a
+	// value that could carry free-form text is DROPPED rather than
+	// exported.
+	const observedAt = ownValue(source, "observedAt")
+	if (typeof observedAt === "string" && observedAt.length > 0 && observedAt.length <= 64) {
+		out.observedAt = observedAt
+	}
+
+	// THE IDENTITIES.
+	//
+	// The run id and the session id are carried with the SAME bound the
+	// incumbent ENVELOPE projection applies to them (a bounded, non-empty
+	// identifier), so the snapshot's identity rule cannot drift from the
+	// rule the incumbent already uses for the very same identities.
+	for (const key of ["runId", "sessionId"] as const) {
+		const identity = ownValue(source, key)
+		if (typeof identity === "string" && identity.length > 0 && identity.length <= 256) {
+			out[key] = identity
+		}
+	}
+
+	// THE PRODUCTIVITY VERDICT of the last accepted progress.
+	//
+	// It is a closed vocabulary, so it can never carry free-form text.
+	const lastAcceptedProgressProductivity = ownValue(source, "lastAcceptedProgressProductivity")
+	if (
+		typeof lastAcceptedProgressProductivity === "string" &&
+		MBT_STRING_FACT_VOCABULARIES.stagnationDecisionHistoryProductivity?.has(lastAcceptedProgressProductivity)
+	) {
+		out.lastAcceptedProgressProductivity = lastAcceptedProgressProductivity
+	}
+
+	// THE NUMERIC FACTS.
+	for (const key of MBT_DECISION_SNAPSHOT_NUMERIC_KEYS) {
+		const numeric = ownValue(source, key)
+		if (typeof numeric === "number" && Number.isFinite(numeric)) {
+			out[key] = numeric
+		}
+	}
+
+	// THE BOOLEAN FACTS.
+	for (const key of MBT_DECISION_SNAPSHOT_BOOLEAN_KEYS) {
+		const flag = ownValue(source, key)
+		if (typeof flag === "boolean") {
+			out[key] = flag
+		}
+	}
+
+	// THE RETAINED RECORDS.
+	//
+	// They are projected with the INCUMBENT decision-history projection, so
+	// the retained history inside a snapshot is bounded and sanitized
+	// exactly as the terminal evidence's history is.
+	const records = projectStagnationDecisionHistory(ownValue(source, "records"))
+	if (records.length > 0) {
+		out.records = records
+	}
+
+	return out
+}
 
 /**
  * Project the BOUNDED DECISION HISTORY into its privacy-safe form.
