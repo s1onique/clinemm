@@ -39,6 +39,7 @@ import {
 	type AgentRuntimeEvent,
 	type AgentRuntimeRecoverySnapshot,
 	type AgentRuntimeStateSnapshot,
+	type ExecutionStagnationDecisionSnapshot,
 	RUNTIME_CONFIG_EXTENSION_KINDS,
 	type ToolApprovalRequest,
 	type ToolApprovalResult,
@@ -1277,6 +1278,24 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	runtimeSnapshot(sessionId: string | undefined): AgentRuntimeStateSnapshot | undefined {
 		return this.inner.getActiveRuntimeSnapshot(sessionId)
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	 * Returns the CAPTURE-TIME DECISION SNAPSHOT of the currently active
+	 * `AgentRuntime` instance for `sessionId`, if any.
+	 *
+	 * Proxies to `ClineCore.getActiveRuntimeDecisionSnapshot(sessionId)`,
+	 * which reaches `LocalRuntimeHost.getActiveRuntimeDecisionSnapshot`
+	 * and the live `AgentRuntime.executionStagnationDecisionSnapshot()`.
+	 *
+	 * It returns `undefined` when the host does not implement the
+	 * underlying accessor, or when no live runtime is available. The
+	 * consumer MUST report that as RUNTIME UNAVAILABILITY and MUST NEVER
+	 * substitute an older snapshot for the current one.
+	 */
+	executionStagnationDecisionSnapshot(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined {
+		return this.inner.getActiveRuntimeDecisionSnapshot(sessionId)
 	}
 
 	/**

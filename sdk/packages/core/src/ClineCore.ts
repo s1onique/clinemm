@@ -2,6 +2,7 @@ import type {
 	AgentRuntimeEvent,
 	AgentRuntimeRecoverySnapshot,
 	BasicLogger,
+	ExecutionStagnationDecisionSnapshot,
 	ITelemetryService,
 	LiveAgentRuntimeStateSnapshot,
 } from "@cline/shared";
@@ -717,6 +718,43 @@ export class ClineCore {
 			return undefined
 		}
 		return this.host.getActiveRuntimeSnapshot(sessionId)
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	 *
+	 * Synchronous proxy to `LocalRuntimeHost.getActiveRuntimeDecisionSnapshot(sessionId)`.
+	 *
+	 * It returns the CAPTURE-TIME DECISION SNAPSHOT of the currently active
+	 * `AgentRuntime` for `sessionId`: the incumbent DEC-01 decision history
+	 * and accounting, read at the moment of the call.
+	 *
+	 * It exists so a MANUAL incident capture, taken while the task is still
+	 * EXECUTING, carries the ACTUAL CURRENTLY RETAINED decision evidence —
+	 * without waiting for a controlled stop and without continuously
+	 * publishing the whole history.
+	 *
+	 * It returns `undefined` when there is no live runtime to observe. The
+	 * consumer MUST report that as RUNTIME UNAVAILABILITY and MUST NEVER
+	 * substitute an older snapshot for it.
+	 *
+	 * PUBLIC API DELTA: yes. Adds ClineCore.getActiveRuntimeDecisionSnapshot.
+	 * Surface stability: PROVISIONAL — internal-use-only during DEC-01-C3
+	 * qualification; not for third-party consumers yet.
+	 */
+	getActiveRuntimeDecisionSnapshot(
+		sessionId: string | undefined,
+	): ExecutionStagnationDecisionSnapshot | undefined {
+		if (!sessionId) return undefined
+		const host = this.host as {
+			getActiveRuntimeDecisionSnapshot?: (
+				sid: string | undefined,
+			) => ExecutionStagnationDecisionSnapshot | undefined
+		}
+		if (!host.getActiveRuntimeDecisionSnapshot) {
+			return undefined
+		}
+		return host.getActiveRuntimeDecisionSnapshot(sessionId)
 	}
 	/**
 	 * ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION06-ELM-PRODUCTION-WIRING:

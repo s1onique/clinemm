@@ -244,6 +244,22 @@ export const OBSERVATION_CAPACITY_SOURCE_ID = "observation_capacity_diagnostic"
 export const OBSERVATION_CAPACITY_MEMBER = "evidence-observation-capacity.jsonl"
 
 /**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+ * the canonical source id of the CAPTURE-TIME DECISION SNAPSHOT.
+ *
+ * It carries the incumbent DEC-01 decision history and accounting as they
+ * were AT THE CAPTURE BOUNDARY, so a manual incident taken while the task
+ * is still EXECUTING carries the same decision evidence the terminal
+ * boundary already carries.
+ */
+export const EXECUTION_STAGNATION_DECISION_SOURCE_ID = "execution_stagnation_decision_snapshot"
+
+/**
+ * The archive member that carries the capture-time decision snapshot.
+ */
+export const EXECUTION_STAGNATION_DECISION_MEMBER = "evidence-execution-stagnation-decision.jsonl"
+
+/**
  * The inventory schema version.
  */
 export const EVIDENCE_INVENTORY_SCHEMA_VERSION = 1
@@ -289,13 +305,26 @@ import { getDogfoodFeatureActivationState } from "./dogfood-feature-activation"
 // configuration disclosure.
 import { type ResolvedDogfoodFeatureState, resolveDogfoodFeatureStates, toFeatureProfile } from "./dogfood-feature-profile"
 import { resolveClineMmRuntimeProfile } from "./dogfood-runtime-profile"
+// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+// the CAPTURE-TIME DECISION SNAPSHOT acquisition.
+//
+// It is acquired ONCE, at the manual capture boundary, so a manual
+// incident taken while the task is still EXECUTING carries the ACTUAL
+// CURRENTLY RETAINED DEC-01 decision history and accounting — without
+// waiting for a controlled stop and without continuously publishing the
+// whole history.
+import {
+	EXECUTION_STAGNATION_DECISION_NOT_CAPTURED_REASON,
+	EXECUTION_STAGNATION_DECISION_UNAVAILABLE_REASON,
+	type ExecutionStagnationDecisionCaptureResult,
+} from "./execution-stagnation-decision-capture"
 import {
 	getExtensionHostHotloopDiagnosticSnapshot,
 	isExtensionHostHotloopDiagnosticEnabled,
 } from "./extension-host-hotloop-diagnostic"
 import { getHepCompactionShadowAvailability } from "./hep-compaction-shadow"
 import { getHepTwlAllocationShadowAvailability } from "./hep-twl-allocation-shadow"
-import { projectMbtRecord } from "./incident-evidence-mbt-facts"
+import { projectMbtRecord, projectStagnationDecisionSnapshot } from "./incident-evidence-mbt-facts"
 import { safeTurnPhase } from "./incident-evidence-privacy"
 import type {
 	AutomaticIncidentSealedEvidence,
@@ -1270,8 +1299,9 @@ export function captureEvidenceInventory(
 	subject: EvidenceSubject,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
 	capacityCapture?: ObservationCapacityCaptureResult | undefined,
+	decisionCapture?: ExecutionStagnationDecisionCaptureResult | undefined,
 ): SealedEvidenceInventory {
-	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlCapture, capacityCapture))
+	return toSealedEvidenceInventory(collectEvidenceInventory(subject, undefined, twlCapture, capacityCapture, decisionCapture))
 }
 
 /**
@@ -1469,6 +1499,7 @@ export function collectEvidenceInventory(
 	sealed?: AutomaticIncidentSealedEvidence,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
 	capacityCapture?: ObservationCapacityCaptureResult | undefined,
+	decisionCapture?: ExecutionStagnationDecisionCaptureResult | undefined,
 ): EvidenceInventory {
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01-CORRECTION-01 (W2):
 	// the RETAINED SNAPSHOT is authoritative.
@@ -1508,7 +1539,7 @@ export function collectEvidenceInventory(
 	if (sealed) {
 		return inventoryFromLegacyPartialSeal(sealed, subject)
 	}
-	return collectLiveEvidenceInventory(subject, sealed, twlCapture, capacityCapture)
+	return collectLiveEvidenceInventory(subject, sealed, twlCapture, capacityCapture, decisionCapture)
 }
 
 /**
@@ -1523,6 +1554,7 @@ function collectLiveEvidenceInventory(
 	sealed?: AutomaticIncidentSealedEvidence,
 	twlCapture?: TwlAllocationCaptureResult | undefined,
 	capacityCapture?: ObservationCapacityCaptureResult | undefined,
+	decisionCapture?: ExecutionStagnationDecisionCaptureResult | undefined,
 ): EvidenceInventory {
 	const acquiredAt = new Date().toISOString()
 	const entries: EvidenceInventoryEntry[] = []
@@ -2238,6 +2270,81 @@ function collectLiveEvidenceInventory(
 					? OBSERVATION_CAPACITY_NOT_CAPTURED_REASON
 					: OBSERVATION_CAPACITY_UNAVAILABLE_REASON),
 			memberPath: OBSERVATION_CAPACITY_MEMBER,
+		})
+	}
+
+	// --- THE CAPTURE-TIME DECISION SNAPSHOT ---------------------------
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	//
+	// It carries the incumbent DEC-01 decision history and accounting as
+	// they were AT THE CAPTURE BOUNDARY, so a manual incident taken while
+	// the task is still EXECUTING carries the ACTUAL CURRENTLY RETAINED
+	// decision evidence — without waiting for a controlled stop and
+	// without continuously publishing the whole history.
+	//
+	// It is acquired ONCE, at the capture boundary, and is passed IN. The
+	// inventory NEVER queries the live runtime itself, so an export can
+	// never attach a newer runtime state to an older incident.
+	//
+	// There is NO historical latest-snapshot fallback and NO foreign
+	// runtime substitution: when no live runtime existed at the capture
+	// boundary, the state is EXPLICITLY unavailable, never a stale value.
+	const decisionSnapshot = decisionCapture?.evidence?.snapshot
+	if (decisionSnapshot !== undefined) {
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+		// (DEC-01-C3): the record is projected through the INCUMBENT
+		// privacy projection, so the snapshot — and the retained decision
+		// history inside it — is reduced to closed-vocabulary verdicts,
+		// numeric counters, boolean predicates and opaque identities.
+		//
+		// It can therefore never carry a prompt, a tool payload, a file
+		// path, a message body or a credential. The projection is the SAME
+		// one the terminal decision evidence already uses, so the two
+		// boundaries cannot drift apart.
+		const projected = projectStagnationDecisionSnapshot(decisionSnapshot)
+		entries.push(
+			entry({
+				sourceId: EXECUTION_STAGNATION_DECISION_SOURCE_ID,
+				membership: "canonical",
+				armed: true,
+				recordCount: 1,
+				selected: projected !== undefined ? [projected] : [],
+				excludedCount: 0,
+				identityScope: "SESSION_SCOPED",
+				acquiredAt,
+				reason: "the capture-time decision snapshot carries the live runtime's own execution-stagnation decision history and accounting for the captured session, so it is session-scoped evidence of that session's decision state",
+				memberPath: EXECUTION_STAGNATION_DECISION_MEMBER,
+			}),
+		)
+	} else {
+		// THE TWO ABSENCES ARE DISTINCT.
+		//
+		//   - an explicit CAPTURED ABSENCE means the acquisition was
+		//     attempted at the capture boundary and it observed no live
+		//     runtime; and
+		//   - NO CAPTURE AT ALL means the acquisition never happened for
+		//     this incident (a HISTORICAL incident predating the
+		//     canonical decision acquisition).
+		//
+		// Neither ever claims the accounting was ZERO, and neither ever
+		// substitutes an older snapshot for the current one.
+		entries.push({
+			sourceId: EXECUTION_STAGNATION_DECISION_SOURCE_ID,
+			armed: false,
+			membership: "canonical",
+			availability: "LIVE_UNOBSERVABLE",
+			identityScope: "SESSION_SCOPED",
+			acquiredAt,
+			recordCount: 0,
+			selectedRecordCount: 0,
+			excludedRecordCount: 0,
+			loss: false,
+			reason:
+				decisionCapture?.absence?.reason ??
+				(decisionCapture === undefined
+					? EXECUTION_STAGNATION_DECISION_NOT_CAPTURED_REASON
+					: EXECUTION_STAGNATION_DECISION_UNAVAILABLE_REASON),
+			memberPath: EXECUTION_STAGNATION_DECISION_MEMBER,
 		})
 	}
 

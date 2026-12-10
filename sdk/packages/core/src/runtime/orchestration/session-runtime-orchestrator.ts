@@ -47,6 +47,7 @@ import {
 	createContributionRegistry,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
 	EDIT_OBSERVATION_WORKSPACE_METADATA_KEY,
+	type ExecutionStagnationDecisionSnapshot,
 	type InstructionCompositionProvenance,
 	type InstructionDocumentProvenance,
 	type ITelemetryService,
@@ -1104,6 +1105,34 @@ export class SessionRuntime {
 	 */
 	snapshot(): LiveAgentRuntimeStateSnapshot | undefined {
 		return this.activeRuntime?.snapshot();
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	 *
+	 * THE CAPTURE-TIME DECISION SNAPSHOT.
+	 *
+	 * It returns the incumbent DEC-01 decision history and accounting of
+	 * the currently active `AgentRuntime` instance for this session, if any.
+	 *
+	 * It exists so a MANUAL incident capture, taken while the task is
+	 * still EXECUTING, carries the ACTUAL CURRENTLY RETAINED decision
+	 * evidence — the same evidence the terminal boundary already carries,
+	 * obtained without waiting for a controlled stop.
+	 *
+	 * It is a READ. The `AgentRuntime` method it reaches appends no
+	 * record, re-runs no classifier, advances no counter, consumes no
+	 * recovery allowance and drains nothing.
+	 *
+	 * It returns `undefined` when there is no live runtime to observe:
+	 * between runs, after `stop()` / `dispose()`, or when the session is
+	 * not active on this host. The caller MUST report that as runtime
+	 * unavailability and MUST NEVER substitute an older snapshot for it.
+	 */
+	executionStagnationDecisionSnapshot():
+		| ExecutionStagnationDecisionSnapshot
+		| undefined {
+		return this.activeRuntime?.executionStagnationDecisionSnapshot?.();
 	}
 	notifyPendingUserMessage(): void {
 		this.activeRuntime?.notifyPendingUserMessage();

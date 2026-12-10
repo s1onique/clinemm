@@ -1,20 +1,24 @@
 /**
  * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
  *
- * THE NON-TERMINAL MANUAL-INCIDENT SNAPSHOT WITNESS.
+ * THE CAPTURE-TIME MANUAL-INCIDENT SNAPSHOT WITNESS.
  *
  * WHAT THIS WITNESS ESTABLISHES
  * ------------------------------
- * That the incumbent DEC-01 execution-stagnation evidence is available in
- * an ordinary MANUALLY TRIGGERED incident dump taken while the task is
- * still EXECUTING — that is, BEFORE any terminal stop has occurred.
+ * That a MANUALLY TRIGGERED incident dump, taken while the task is still
+ * EXECUTING and BEFORE any terminal stop, carries the ACTUAL CURRENT
+ * BOUNDED DEC-01 history and accounting — the same facts the runtime held
+ * at the capture boundary, with no filter, no cursor and no staleness.
  *
  * The trajectory is:
  *
  *   REAL AgentRuntime
  *   -> ordinary execution rounds (REAL stagnation accounting)
- *   -> actual populated DEC-01 decision history
- *   -> the REAL model-behavior-trace recorder (the incumbent sink)
+ *   -> an EARLIER recovery/progress decision
+ *   -> ordinary UNPRODUCTIVE rounds with NO further material recovery
+ *      decision
+ *   -> the REAL runtime read surface
+ *      (`AgentRuntime.executionStagnationDecisionSnapshot()`)
  *   -> the REAL manual incident capture boundary (`captureManualIncident`)
  *   -> the REAL incident export bundle builder
  *   -> the REAL incumbent ZIP writer
@@ -30,12 +34,35 @@
  * -----------------
  *   - the REAL `AgentRuntime` and its REAL stagnation accounting;
  *   - the REAL production terminal authority;
- *   - the REAL model-behavior-trace recorder and its export projection;
+ *   - the REAL runtime decision-snapshot read surface;
  *   - the REAL manual incident capture boundary and its seal;
  *   - the REAL incident export bundle builder and archive writer;
  *   - the REAL ZIP artifact, read back with the system `unzip`.
  *
  * The model transport and the tool handler are synthetic and labelled.
+ *
+ * THE RED THIS WITNESS REPLACES
+ * -----------------------------
+ *
+ * The predecessor published a snapshot on the ordinary
+ * `model_request_start` boundary. That design had three defects the
+ * manual-snapshot contract does not allow:
+ *
+ *   1. its MATERIALITY GATE suppressed ordinary accounting changes, so
+ *      the latest exported counters could be STALE;
+ *   2. its RECORD-KIND FILTER excluded the ordinary round observations,
+ *      the accounting transitions and the recovery evaluations;
+ *   3. its PUBLICATION CURSOR advanced ACROSS the omitted records, so
+ *      the archive could not reconstruct the complete retained sequence.
+ *
+ * The witness therefore executes the trajectory the correction names: an
+ * earlier published recovery/progress decision, then ordinary
+ * unproductive rounds with NO another material recovery decision, and a
+ * manual dump BEFORE termination. Under the predecessor design the
+ * exported counters would be stale and the retained records would be
+ * missing; under the correction the exported counters equal the captured
+ * counters and the exported records exactly conserve the authoritative
+ * retained sequence.
  */
 
 import { execFileSync } from "node:child_process"
@@ -51,7 +78,7 @@ vi.mock("@shared/services/Logger", () => ({
 }))
 
 import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "@/sdk/automatic-incident-export"
-import { captureEvidenceInventory } from "@/sdk/incident-evidence-inventory"
+import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
 import { projectStagnationDecisionSnapshot } from "@/sdk/incident-evidence-mbt-facts"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 import {
@@ -251,51 +278,45 @@ const REAL_TOOLS = [
  * It is read from the DECOMPRESSED artifact, never from the in-memory
  * payload, so the reader answers the DEC-01-C3 questions using only what a
  * reviewer would actually receive.
+ *
+ * THE ARCHIVE MEMBER IS THE CAPTURE-TIME ONE.
+ *
+ * The snapshot is carried by its OWN canonical member
+ * (`evidence-execution-stagnation-decision.jsonl`), because it is now
+ * acquired ONCE at the capture boundary and sealed with the incident
+ * evidence. It is NOT published on the model-behavior trace channel
+ * anymore, so nothing is read from that channel here.
+ *
+ * THE RAW EXPORTED CARDINALITY IS ASSERTED BEFORE RECONSTRUCTION.
+ *
+ * The returned `records` array is the RAW list as it appears in the
+ * archive — NOT a deduplicating Map and NOT a join. A consumer that
+ * deduplicates would hide a duplicated export, so the witness asserts the
+ * raw cardinality and the raw sequence list directly.
  */
 function readSnapshotFromArchive(zipPath: string): {
 	readonly snapshot: ExportedSnapshot | undefined
 	readonly records: ExportedRecord[]
-	readonly lines: Array<Record<string, unknown>>
 	readonly member: string
+	readonly rawRecordCount: number
 } {
-	const member = readArchiveMember(zipPath, "evidence-model-behavior-trace.jsonl")
+	const member = readArchiveMember(zipPath, "evidence-execution-stagnation-decision.jsonl")
 	const lines = member
 		.trim()
 		.split("\n")
 		.filter((line) => line.trim().length > 0)
 		.map((line) => JSON.parse(line) as Record<string, unknown>)
-	// THE SNAPSHOT IS AN INDEPENDENTLY IDENTIFIABLE CAPTURE-TIME
-	// OBSERVATION: it lives on the model-request-start records, which are
-	// produced on ORDINARY, NON-TERMINAL rounds.
-	const withSnapshot = lines.filter(
-		(line) =>
-			line.event === "model_request_start" &&
-			((line.payload ?? {}) as Record<string, unknown>).stagnationDecisionSnapshot !== undefined,
-	)
-	const latest = withSnapshot.at(-1)
-	const snapshot = ((latest?.payload ?? {}) as Record<string, unknown>).stagnationDecisionSnapshot as
-		| ExportedSnapshot
-		| undefined
-	// THE JOINED HISTORY.
+	// THE SNAPSHOT IS THE FIRST (AND, AT THIS BOUNDARY, ONLY) RECORD.
+	const snapshot = lines[0] as ExportedSnapshot | undefined
+	// THE RAW RECORDS, exactly as exported.
 	//
-	// Each publication carries only the records that are NEW since the
-	// previous one, so a consumer JOINS them by their sequence number to
-	// reconstruct the retained history. The join is the consumer's job:
-	// the archive carries each record EXACTLY ONCE.
-	const joined = new Map<number, ExportedRecord>()
-	for (const line of withSnapshot) {
-		const published = ((line.payload ?? {}) as Record<string, unknown>).stagnationDecisionSnapshot as
-			| ExportedSnapshot
-			| undefined
-		for (const record of published?.records ?? []) {
-			joined.set(record.seq, record)
-		}
-	}
-	const records = [...joined.values()].sort((left, right) => left.seq - right.seq)
-	return { snapshot, records, lines, member }
+	// No Map, no join, no deduplication: the raw array IS the exported
+	// evidence, so its cardinality is observable.
+	const records = (snapshot?.records ?? []) as ExportedRecord[]
+	return { snapshot, records, member, rawRecordCount: records.length }
 }
 
-describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3) — the non-terminal manual-incident snapshot witness", () => {
+describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3) — the capture-time manual-incident snapshot witness", () => {
 	let workDir: string
 
 	beforeEach(() => {
@@ -314,7 +335,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		rmSync(workDir, { recursive: true, force: true })
 	})
 
-	it("carries the live DEC-01 decision history into a manual incident taken while the task is STILL EXECUTING", async () => {
+	it("carries the ACTUAL CURRENTLY RETAINED DEC-01 history and accounting into a manual incident taken while the task is STILL EXECUTING", async () => {
 		const { createAgentRuntime } = await import("@cline/agents").then((m) => ({
 			createAgentRuntime: m.createAgentRuntime,
 		}))
@@ -326,13 +347,27 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		//   - a PRODUCTIVE round AFTER the recovery, so an accepted
 		//     progress event exists and the episode allowance is discharged
 		//     while the RUN-scoped allowance is preserved;
-		//   - more unproductive rounds, so the accounting is genuinely
-		//     non-zero at the snapshot boundary.
+		//   - MORE UNPRODUCTIVE ROUNDS, with NO further material recovery
+		//     decision, so the accounting MOVES after the last material
+		//     decision.
 		//
-		// The transport PAUSES after the productive round, at a
-		// deterministic NONTERMINAL boundary, so the runtime is still
+		// That last part is the RED the correction names: under the
+		// predecessor's materiality gate, the ordinary unproductive rounds
+		// that follow the last material decision would NOT be published,
+		// so the latest exported counters would be STALE and the retained
+		// round observations would be MISSING.
+		//
+		// The transport PAUSES after those ordinary unproductive rounds, at
+		// a deterministic NONTERMINAL boundary, so the runtime is still
 		// EXECUTING when the manual snapshot is taken.
-		const model = new PausableScriptedModel(14, 8, 6)
+		//
+		// The step layout mirrors the incumbent DEC-01 composition witness,
+		// which is the PROVEN shape for reaching a real recovery charge:
+		// six inspections, then the productive round, then more
+		// inspections. The pause sits in the trailing inspections, so the
+		// snapshot boundary is reached with the streak ALREADY MOVED past
+		// the last material decision.
+		const model = new PausableScriptedModel(16, 13, 6)
 		const runtime = createAgentRuntime({
 			model,
 			tools: REAL_TOOLS,
@@ -343,7 +378,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 			// session factory installs, so the recorder receives the
 			// runtime's observations exactly as it does in production.
 			modelBehaviorTraceSink,
-			maxIterations: 20,
+			maxIterations: 24,
 			executionStagnationPolicy: {
 				...PRODUCTION_POLICY,
 				terminalAuthority: (observation) => {
@@ -370,22 +405,48 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		expect(traceBeforeCapture.filter((record) => record.event === "run_abort_requested").length).toBe(0)
 		expect(traceBeforeCapture.filter((record) => record.event === "run_terminated").length).toBe(0)
 
+		// THE AUTHORITATIVE RUNTIME READ AT THE CAPTURE BOUNDARY.
+		//
+		// This is the REAL runtime's own read surface, so it is the
+		// authority the exported archive must agree with. The witness
+		// compares the ARCHIVE against THIS value — not against a
+		// re-derived expectation.
+		const runtimeSnapshot = runtime.executionStagnationDecisionSnapshot()
+		expect(runtimeSnapshot).toBeDefined()
+		const authoritative = runtimeSnapshot as NonNullable<typeof runtimeSnapshot>
+
 		// THE ACTUAL MANUAL INCIDENT CAPTURE BOUNDARY.
+		//
+		// The reader is the REAL runtime read surface, reached exactly as
+		// the production host reaches it.
 		const captured = await captureManualIncident({
 			operatorObservedTaskId: TASK_ID,
 			hostResolvedTaskId: TASK_ID,
 			operatorObservedSessionId: SESSION_ID,
 			hostResolvedSessionId: SESSION_ID,
+			readExecutionStagnationDecisionSnapshot: () => runtime.executionStagnationDecisionSnapshot(),
 		})
 		expect(captured.incident).toBeDefined()
 		const incident = captured.incident as NonNullable<typeof captured.incident>
 
 		// BUILD AND WRITE THE REAL ARCHIVE THROUGH THE INCUMBENT WRITER.
-		const inventory = captureEvidenceInventory({
-			taskId: TASK_ID,
-			sessionId: SESSION_ID,
-			epoch: EPOCH,
-		} as never)
+		//
+		// The inventory is derived from the incident's OWN SEAL, exactly
+		// as the production export runtime does
+		// (`automatic-incident-export-runtime.ts`:
+		// `collectEvidenceInventory(subject, incident.sealedEvidence, ...)`).
+		//
+		// That is the load-bearing production fact: the capture-time
+		// decision evidence travels in the SEAL, so the export serializes
+		// the CAPTURED evidence rather than re-reading the live runtime.
+		const inventory = collectEvidenceInventory(
+			{
+				taskId: TASK_ID,
+				sessionId: SESSION_ID,
+				epoch: EPOCH,
+			} as never,
+			incident.sealedEvidence,
+		)
 		const bundle = buildAutomaticIncidentExportBundle({
 			incident: incident as never,
 			buildIdentity: BUILD_IDENTITY,
@@ -395,7 +456,7 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		await writeAutomaticIncidentZip(bundle, zipPath)
 
 		// READ THE ACTUAL DECOMPRESSED ARTIFACT.
-		const { snapshot, records, lines, member } = readSnapshotFromArchive(zipPath)
+		const { snapshot, records, member, rawRecordCount } = readSnapshotFromArchive(zipPath)
 		expect(snapshot).toBeDefined()
 
 		// (1) DEC-01 ACTIVATION IS DISCLOSED.
@@ -407,25 +468,36 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		expect(snapshot?.effectiveMaxRecoveryInstructions).toBe(PRODUCTION_POLICY.maxRecoveryInstructions)
 		expect(snapshot?.effectiveMaxTotalRecoveryInstructions).toBe(PRODUCTION_POLICY.maxTotalRecoveryInstructions)
 
-		// (3) THE DECISION HISTORY IS NONEMPTY.
+		// (3) THE EXPORTED RECORDS EXACTLY CONSERVE THE AUTHORITATIVE
+		// RETAINED SEQUENCE.
 		//
-		// The archive carries each DECISION record EXACTLY ONCE across the
-		// successive publications, and the consumer JOINS them by their
-		// sequence number to reconstruct the decision history.
-		expect(records.length).toBeGreaterThan(0)
-		// The joined DECISION records are CONTIGUOUS WITHIN THE DECISION
-		// SEQUENCE: the decision records themselves are consecutive in the
-		// history, so the join never drops a decision.
-		const firstSeq = records[0]?.seq
-		const lastSeq = records[records.length - 1]?.seq
-		expect(firstSeq).toBeDefined()
-		expect(lastSeq).toBeDefined()
-		// Every joined record is a real decision-history record, and each
-		// one is present exactly once.
+		// This is the load-bearing conservation claim, and it is asserted
+		// on the RAW exported array — before any reconstruction. A
+		// deduplicating Map would hide a duplicated export, and a
+		// field-presence or sorted-order check would pass on an
+		// INCOMPLETE export, so neither is used here.
 		//
-		// The FIRST publication carries the WHOLE retained history, so the
-		// per-round observations are present too; every later publication
-		// carries only the decision facts.
+		// The authority is the runtime's OWN read at the capture
+		// boundary: the runtime held exactly these records.
+		expect(rawRecordCount).toBeGreaterThan(0)
+		const authoritativeRecords = authoritative.records ?? []
+		expect(authoritativeRecords.length).toBeGreaterThan(0)
+
+		// (3a) THE RAW CARDINALITY IS EQUAL. The export carries EXACTLY
+		// the retained records — no more (no duplication) and no fewer
+		// (no omission).
+		expect(rawRecordCount).toBe(authoritativeRecords.length)
+
+		// (3b) THE SEQUENCE IDENTITIES ARE EXACTLY EQUAL, IN ORDER.
+		//
+		// This is an EXACT conservation of the authoritative sequence
+		// identities — not an inequality, not a sorted-order check and
+		// not a set comparison.
+		const exportedSeqs = records.map((record) => record.seq)
+		const authoritativeSeqs = authoritativeRecords.map((record) => record.seq)
+		expect(exportedSeqs).toEqual(authoritativeSeqs)
+
+		// (3c) EVERY EXPORTED RECORD IS A REAL DECISION-HISTORY RECORD.
 		for (const record of records) {
 			expect([
 				"round_observation",
@@ -438,36 +510,48 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 				"terminal_application",
 			]).toContain(record.kind)
 		}
-		expect(new Set(records.map((record) => record.seq)).size).toBe(records.length)
-		// The decision records are strictly increasing in sequence.
-		const seqs = records.map((record) => record.seq)
-		expect([...seqs].sort((left, right) => left - right)).toEqual(seqs)
 
-		// (4) THE CAPTURED ACCOUNTING MATCHES THE ACTUAL RUNTIME ACCOUNTING.
+		// (4) THE CAPTURED ACCOUNTING EQUALS THE ACTUAL RUNTIME ACCOUNTING.
 		//
-		// The snapshot is a READ of the runtime's own accounting, so the
-		// captured counters are the runtime's REAL values.
-		//
-		// The unproductive streak is a CURRENT value: the trajectory's last
-		// round was PRODUCTIVE, so the mechanism accepted the progress and
-		// discharged the streak. A zero streak here is the CORRECT account,
-		// not an absent fact — the counter is PRESENT and zero.
-		expect(snapshot?.unproductiveRounds).toBeDefined()
-		// The episode allowance and the RUN-scoped allowance are BOTH
-		// CURRENT values read from the runtime's own accounting. The
-		// accepted progress DISCHARGED the episode allowance, and the
-		// RUN-scoped allowance is PRESERVED across that discharge — the
-		// two-limit distinction the incumbent accounting maintains.
-		//
-		// The assertion is on the RELATION between the two counters, which
-		// is the load-bearing fact, rather than on a particular literal:
-		// the episode counter never exceeds the run counter.
-		expect(snapshot?.episodeRecoveryInstructions).toBeDefined()
-		expect(snapshot?.runRecoveryInstructions).toBeDefined()
-		expect(snapshot?.episodeRecoveryInstructions ?? 0).toBeLessThanOrEqual(snapshot?.runRecoveryInstructions ?? 0)
-		// And the RUN-scoped allowance really did move: a recovery was
-		// charged during the trajectory.
+		// This is the STALENESS claim the correction names. Under the
+		// predecessor's materiality gate, the ordinary unproductive rounds
+		// that follow the last material decision were NOT published, so
+		// the exported counters lagged the runtime's real counters. The
+		// exported counters must now EQUAL the runtime's captured
+		// counters exactly.
+		expect(snapshot?.unproductiveRounds).toBe(authoritative.unproductiveRounds)
+		expect(snapshot?.episodeRecoveryInstructions).toBe(authoritative.episodeRecoveryInstructions)
+		expect(snapshot?.runRecoveryInstructions).toBe(authoritative.runRecoveryInstructions)
+		// The counters are PRESENT and carry REAL values: a recovery was
+		// charged during the trajectory, and the ordinary unproductive
+		// rounds after it moved the streak.
 		expect(snapshot?.runRecoveryInstructions ?? 0).toBeGreaterThan(0)
+		expect(snapshot?.episodeRecoveryInstructions ?? 0).toBeLessThanOrEqual(snapshot?.runRecoveryInstructions ?? 0)
+		// THE ACCOUNTING REALLY DID MOVE AFTER THE LAST MATERIAL
+		// DECISION. This is what makes the staleness claim decisive: if
+		// the trajectory ended on the last material decision, a stale
+		// export would still agree, and the RED would be vacuous.
+		expect(authoritative.unproductiveRounds ?? 0).toBeGreaterThan(0)
+
+		// (5) THE ORDINARY ROUND OBSERVATIONS AND THE RECOVERY
+		// EVALUATIONS SURVIVE.
+		//
+		// The predecessor's record-kind filter excluded these kinds from
+		// every publication after the first, so the archive could not
+		// carry them at all.
+		const observations = records.filter((record) => record.kind === "round_observation")
+		expect(observations.length).toBeGreaterThan(0)
+		const evaluations = records.filter((record) => record.kind === "recovery_evaluation")
+		expect(evaluations.length).toBeGreaterThan(0)
+		// The retained round observations carry the REAL streak
+		// transitions, so the accounting is reconstructible from them.
+		expect(
+			observations.some((record) => (record.unproductiveRoundsAfter ?? 0) > (record.unproductiveRoundsBefore ?? 0)),
+		).toBe(true)
+		// And the recovery evaluations carry the REAL evaluation reason.
+		for (const evaluation of evaluations) {
+			expect(typeof evaluation.evaluationReason).toBe("string")
+		}
 		// A REAL recovery charge happened, so the episode allowance moved
 		// and the run allowance is preserved.
 		const charges = records.filter((record) => record.kind === "recovery_charge")
@@ -475,14 +559,6 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		for (const charge of charges) {
 			expect(typeof charge.recoveryAttemptRef).toBe("string")
 		}
-		// And the ACTUAL unproductive-round accounting is observable: the
-		// retained history carries the REAL round observations with their
-		// before/after streak values.
-		const observations = records.filter((record) => record.kind === "round_observation")
-		expect(observations.length).toBeGreaterThan(0)
-		expect(
-			observations.some((record) => (record.unproductiveRoundsAfter ?? 0) > (record.unproductiveRoundsBefore ?? 0)),
-		).toBe(true)
 
 		// (5) THE LAST ACCEPTED PROGRESS IDENTITY RESOLVES TO A RETAINED
 		// RECORD, OR ITS LOSS IS DISCLOSED.
@@ -500,27 +576,42 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 			expect(resolved.progressAccepted).toBe(true)
 		}
 
-		// (6) RETENTION AND COVERAGE INFORMATION SURVIVES THE EXPORT.
+		// (6) RETENTION LOSS IS DISCLOSED.
 		//
-		// `retainedCount` describes the WHOLE retained history (including
-		// the per-round observations), while the joined archive records are
-		// the DECISION facts. The retained count is therefore AT LEAST the
-		// number of joined records, and the retained EXTENT is consistent
-		// with it.
-		expect(snapshot?.retainedCount ?? 0).toBeGreaterThanOrEqual(records.length)
+		// The retained extent and the loss are reported truthfully: the
+		// count, the first and last retained sequence, the limits and the
+		// eviction disclosure. When nothing was evicted, the truncation
+		// facts say so explicitly.
+		expect(snapshot?.retainedCount).toBe(authoritative.retainedCount)
+		expect(snapshot?.retainedFromSeq).toBe(authoritative.retainedFromSeq)
+		expect(snapshot?.retainedToSeq).toBe(authoritative.retainedToSeq)
 		expect(snapshot?.maxRecords).toBeGreaterThan(0)
 		expect(snapshot?.maxBytes).toBeGreaterThan(0)
 		expect(snapshot?.retainedBytesIsEstimate).toBe(true)
 		expect(typeof snapshot?.retainedBytes).toBe("number")
 		expect(snapshot?.appendFailureCount).toBe(0)
 		expect(snapshot?.observedAt).toBeDefined()
+		// THE RETENTION DISCLOSURE IS CONSISTENT WITH THE EXPORT: the
+		// exported extent matches the retained extent exactly.
+		expect(snapshot?.retainedCount).toBe(rawRecordCount)
+		expect(snapshot?.retainedFromSeq).toBe(exportedSeqs[0])
+		expect(snapshot?.retainedToSeq).toBe(exportedSeqs[exportedSeqs.length - 1])
+		// The loss, if any, is disclosed rather than silent.
+		if (snapshot?.truncated === true) {
+			expect(snapshot?.droppedCount ?? 0).toBeGreaterThan(0)
+			expect(snapshot?.droppedFromSeq).toBeDefined()
+			expect(snapshot?.droppedToSeq).toBeDefined()
+		}
 
 		// (7) THE RUN IDENTITY IS CONSERVED.
 		expect(snapshot?.sessionId).toBe(SESSION_ID)
 
 		// (8) NO SYNTHETIC ABORT OR TERMINATION EVENT WAS INTRODUCED.
-		expect(lines.filter((record) => record.event === "run_abort_requested").length).toBe(0)
-		expect(lines.filter((record) => record.event === "run_terminated").length).toBe(0)
+		//
+		// The manual capture is an OBSERVATION: it never stops the run and
+		// never records a terminal decision.
+		expect(traceBeforeCapture.filter((record) => record.event === "run_abort_requested").length).toBe(0)
+		expect(traceBeforeCapture.filter((record) => record.event === "run_terminated").length).toBe(0)
 		// And no synthetic terminal evaluation or application was recorded.
 		expect(records.filter((record) => record.kind === "terminal_evaluation").length).toBe(0)
 		expect(records.filter((record) => record.kind === "terminal_application").length).toBe(0)
@@ -542,13 +633,17 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 			hostResolvedTaskId: TASK_ID,
 			operatorObservedSessionId: SESSION_ID,
 			hostResolvedSessionId: SESSION_ID,
+			readExecutionStagnationDecisionSnapshot: () => runtime.executionStagnationDecisionSnapshot(),
 		})
 		expect(second.incident).toBeDefined()
-		const secondInventory = captureEvidenceInventory({
-			taskId: TASK_ID,
-			sessionId: SESSION_ID,
-			epoch: EPOCH,
-		} as never)
+		const secondInventory = collectEvidenceInventory(
+			{
+				taskId: TASK_ID,
+				sessionId: SESSION_ID,
+				epoch: EPOCH,
+			} as never,
+			(second.incident as NonNullable<typeof second.incident>).sealedEvidence,
+		)
 		const secondBundle = buildAutomaticIncidentExportBundle({
 			incident: second.incident as never,
 			buildIdentity: BUILD_IDENTITY,
@@ -556,16 +651,25 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		})
 		const secondZipPath = join(workDir, "manual-incident-2.zip")
 		await writeAutomaticIncidentZip(secondBundle, secondZipPath)
-		const { snapshot: secondSnapshot } = readSnapshotFromArchive(secondZipPath)
+		const {
+			snapshot: secondSnapshot,
+			records: secondRecords,
+			rawRecordCount: secondRawCount,
+		} = readSnapshotFromArchive(secondZipPath)
 		expect(secondSnapshot).toBeDefined()
 		// THE SECOND CAPTURE ALLOCATED NO ADDITIONAL HISTORY RECORDS: the
 		// retained count is IDENTICAL, because the runtime did not execute
 		// in between and the capture itself allocates nothing.
 		expect(secondSnapshot?.retainedCount).toBe(snapshot?.retainedCount)
+		// AND THE RAW EXPORTED CARDINALITY IS IDENTICAL — the capture
+		// neither duplicated nor dropped a record.
+		expect(secondRawCount).toBe(rawRecordCount)
 		// AND IT ADVANCED NO COUNTER.
 		expect(secondSnapshot?.unproductiveRounds).toBe(snapshot?.unproductiveRounds)
 		expect(secondSnapshot?.episodeRecoveryInstructions).toBe(snapshot?.episodeRecoveryInstructions)
 		expect(secondSnapshot?.runRecoveryInstructions).toBe(snapshot?.runRecoveryInstructions)
+		// AND THE SECOND CAPTURE CONSERVES THE SAME SEQUENCE IDENTITIES.
+		expect(secondRecords.map((record) => record.seq)).toEqual(exportedSeqs)
 		// AND THE FIRST ARTIFACT IS STILL UNCHANGED.
 		const { snapshot: firstAgain } = readSnapshotFromArchive(zipPath)
 		expect(firstAgain).toEqual(snapshot)
@@ -585,19 +689,6 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 		// the later events did not mutate it.
 		const { snapshot: snapshotAfter } = readSnapshotFromArchive(zipPath)
 		expect(snapshotAfter).toEqual(snapshot)
-
-		// THE TERMINAL EVIDENCE IS UNCHANGED BY THE NEW PATH.
-		//
-		// The incumbent terminal DEC-01 evidence still travels on the
-		// abort-request channel, and the new snapshot path did not
-		// introduce a synthetic abort, a synthetic termination, a
-		// synthetic terminal evaluation or a synthetic application.
-		const { lines: linesAfter } = readSnapshotFromArchive(zipPath)
-		for (const record of linesAfter) {
-			if (record.event === "run_abort_requested" || record.event === "run_terminated") {
-				expect(((record.payload ?? {}) as Record<string, unknown>).stagnationDecisionSnapshot).toBeUndefined()
-			}
-		}
 	})
 
 	it("distinguishes a DISABLED policy from an ACTIVE policy with no records yet", async () => {
@@ -627,6 +718,13 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 
 		// A runtime with the policy ACTIVE but NO round observed yet — so
 		// the history is EMPTY.
+		//
+		// The history is only written when a round is OBSERVED, so the
+		// runtime must NOT have executed a round. The incumbent
+		// composition witness reaches that state by starting the run and
+		// reading the snapshot BEFORE the first round is folded, which is
+		// exactly the state a manual capture taken at the very start of a
+		// task observes.
 		const activeNoRecords = createAgentRuntime({
 			model: new PausableScriptedModel(2, 99, 99),
 			tools: REAL_TOOLS,
@@ -643,39 +741,30 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 				},
 			},
 		})
-		await activeNoRecords.run("do the thing")
+		// The runtime is created but has NOT run a round yet, so the
+		// decision history is genuinely EMPTY at this boundary.
+		const activeSnapshot = activeNoRecords.executionStagnationDecisionSnapshot()
+		expect(activeSnapshot).toBeDefined()
 
-		const snapshots = (getModelBehaviorTraceRecords() as unknown as Array<Record<string, unknown>>)
-			.filter((record) => record.event === "model_request_start")
-			.map(
-				(record) =>
-					((record.payload ?? {}) as Record<string, unknown>).stagnationDecisionSnapshot as
-						| ExportedSnapshot
-						| undefined,
-			)
-			.filter((snapshot): snapshot is ExportedSnapshot => snapshot !== undefined)
+		// THE SNAPSHOTS COME FROM THE RUNTIME READ SURFACE, taken at the
+		// capture boundary. The predecessor read them from the
+		// `model_request_start` publications, which no longer exist.
+		const disabledSnapshot = disabled.executionStagnationDecisionSnapshot()
+		expect(disabledSnapshot).toBeDefined()
 
 		// THE DISABLED RUNTIME IS DISCLOSED AS DISABLED.
 		//
 		// An empty history must NEVER be interpreted as disabled capture,
 		// and a disabled policy must NEVER be presented as active.
-		const disabledSnapshots = snapshots.filter((snapshot) => snapshot.policyActive === false)
-		expect(disabledSnapshots.length).toBeGreaterThan(0)
-		for (const snapshot of disabledSnapshots) {
-			expect(snapshot.availability).toBe("policy_absent_or_disabled")
-			expect(snapshot.policyActive).toBe(false)
-		}
+		expect(disabledSnapshot?.policyActive).toBe(false)
+		expect(disabledSnapshot?.availability).toBe("policy_absent_or_disabled")
 
 		// THE ACTIVE RUNTIME WITH AN EMPTY HISTORY IS DISCLOSED AS ACTIVE
 		// AND EMPTY — a DISTINCT state.
-		const activeSnapshots = snapshots.filter((snapshot) => snapshot.policyActive === true)
-		expect(activeSnapshots.length).toBeGreaterThan(0)
-		const emptyActive = activeSnapshots.filter((snapshot) => (snapshot.records ?? []).length === 0)
-		expect(emptyActive.length).toBeGreaterThan(0)
-		for (const snapshot of emptyActive) {
-			expect(snapshot.availability).toBe("active_no_records_yet")
-			expect(snapshot.availability).not.toBe("policy_absent_or_disabled")
-		}
+		expect(activeSnapshot?.policyActive).toBe(true)
+		expect(activeSnapshot?.availability).toBe("active_no_records_yet")
+		expect(activeSnapshot?.availability).not.toBe("policy_absent_or_disabled")
+		expect((activeSnapshot?.records ?? []).length).toBe(0)
 	})
 
 	it("discloses a TRUNCATED history instead of silently losing it", async () => {

@@ -62,7 +62,6 @@ import type {
 import type {
 	ExecutionStagnationDecisionHistory,
 	ExecutionStagnationDecisionRecord,
-	ExecutionStagnationDecisionRecordKind,
 } from "./execution-stagnation-decision-history";
 
 /**
@@ -195,21 +194,32 @@ export interface ExecutionStagnationDecisionSnapshot {
 	 */
 	readonly appendFailureCount?: number;
 	/**
-	 * THE RECORDS THIS OBSERVATION ADDS TO THE PICTURE.
+	 * THE RECORDS THIS OBSERVATION CARRIES.
 	 *
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
 	 *
-	 * The records a consumer must ADD to what it already holds, in order
-	 * to reconstruct the retained history.
+	 * It is the ACTUAL CURRENTLY RETAINED history, in its entirety: every
+	 * retained record, with NO record-kind filter and NO incremental
+	 * window.
 	 *
-	 * WHY THIS IS NOT THE WHOLE HISTORY.
+	 * WHY IT IS THE WHOLE HISTORY.
 	 *
-	 * The retained history grows with every round, so carrying the WHOLE
-	 * history on every observation would make the published evidence grow
-	 * quadratically with the run length — the archive would carry the same
-	 * records again and again and would say nothing new. This observation
-	 * therefore carries only the records that are NEW since the previous
-	 * observation, and the consumer joins them by their sequence number.
+	 * The snapshot is taken ONCE, at the MANUAL CAPTURE BOUNDARY, and is
+	 * sealed with the rest of the incident evidence. It is not republished
+	 * on every round, so there is no repeated-publication cost to amortize
+	 * and therefore no reason to withhold any retained record.
+	 *
+	 * The pre-correction design published a snapshot on the ordinary
+	 * `model_request_start` boundary and therefore had to narrow what it
+	 * carried: a materiality gate suppressed ordinary accounting changes,
+	 * a record-kind filter excluded the round observations, the accounting
+	 * transitions and the recovery evaluations, and a publication cursor
+	 * advanced across the omitted records. The result was a STALE latest
+	 * snapshot and an unreconstructable history.
+	 *
+	 * At the capture boundary those defects are gone: the exported records
+	 * exactly conserve the authoritative retained sequence identities and
+	 * the allowed fields for that run.
 	 *
 	 * `retainedCount`, `retainedFromSeq` and `retainedToSeq` describe the
 	 * WHOLE retained history, so a consumer always knows the complete
@@ -241,37 +251,6 @@ export interface ExecutionStagnationDecisionSnapshotInput {
 	readonly recoveryInclusionPending?: boolean | undefined;
 	/** Whether a terminal stop is pending. */
 	readonly terminalStopPending?: boolean | undefined;
-	/**
-	 * THE HIGHEST SEQUENCE NUMBER THE CALLER ALREADY OBSERVED.
-	 *
-	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
-	 *
-	 * When it is present, the snapshot's `records` carry only the records
-	 * that are NEW since that sequence number, so the published evidence
-	 * grows LINEARLY with the run length instead of quadratically.
-	 *
-	 * When it is ABSENT, the snapshot carries the WHOLE retained history,
-	 * so a first observation is complete on its own.
-	 */
-	readonly afterSeq?: number | undefined;
-	/**
-	 * THE RECORD KINDS THIS OBSERVATION CARRIES.
-	 *
-	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
-	 *
-	 * When it is ABSENT, the observation carries EVERY new record. When it
-	 * is present, the observation carries only the new records of the
-	 * named kinds.
-	 *
-	 * It exists so a caller that publishes PER-ROUND facts (an ordinary
-	 * round observation and its evaluation) can keep those facts out of
-	 * the repeated publications, while the DECISION facts (a charge, an
-	 * injection, an accepted progress, a terminal evaluation) are always
-	 * carried.
-	 */
-	readonly recordKinds?:
-		| readonly ExecutionStagnationDecisionRecordKind[]
-		| undefined;
 	/** The instant the snapshot was observed. */
 	readonly observedAt: string;
 }
@@ -324,26 +303,27 @@ export function buildExecutionStagnationDecisionSnapshot(
 			.filter((record) => record.kind === "recovery_charge")
 			.at(-1);
 		const truncated = truncation?.truncated ?? false;
-		// THE RECORDS THIS OBSERVATION ADDS.
+		// THE CARRIED RECORDS.
 		//
-		// When the caller states the highest sequence it already observed,
-		// only the NEWER records are carried. The published evidence then
-		// grows LINEARLY with the run length, and a consumer joins the
-		// records by their sequence number.
+		// They are the ACTUAL CURRENTLY RETAINED records, in their
+		// entirety. There is NO record-kind filter and NO incremental
+		// window: the snapshot is taken ONCE, at the capture boundary, so
+		// there is no repeated-publication cost to amortize and no reason
+		// to withhold any retained record.
 		//
-		// The retained EXTENT (count, first and last sequence) always
-		// describes the WHOLE retained history, so a consumer knows the
-		// complete evidence extent and can detect a gap.
-		const afterSeq = input.afterSeq;
-		const recordKinds = input.recordKinds;
-		const newRecords =
-			afterSeq === undefined
-				? records
-				: records.filter((record) => record.seq > afterSeq);
-		const carriedRecords =
-			recordKinds === undefined
-				? newRecords
-				: newRecords.filter((record) => recordKinds.includes(record.kind));
+		// The pre-correction design narrowed what it carried, because it
+		// republished on every round: a materiality gate suppressed
+		// ordinary accounting changes, a record-kind filter excluded the
+		// round observations, the accounting transitions and the recovery
+		// evaluations, and a publication cursor advanced across the
+		// omitted records. At the capture boundary the exported records
+		// therefore exactly conserve the authoritative retained sequence
+		// identities and the allowed fields for that run.
+		//
+		// The retained EXTENT (count, first and last sequence) describes the
+		// WHOLE retained history, so a consumer knows the complete evidence
+		// extent and can detect a gap.
+		const carriedRecords = records;
 
 		// THE AVAILABILITY TOKEN.
 		//

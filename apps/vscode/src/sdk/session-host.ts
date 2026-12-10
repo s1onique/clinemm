@@ -21,7 +21,13 @@ import type {
 	StartSessionInput,
 	StartSessionResult,
 } from "@cline/core"
-import type { AgentResult, AgentRuntimeEvent, AgentRuntimeRecoverySnapshot, AgentRuntimeStateSnapshot } from "@cline/shared"
+import type {
+	AgentResult,
+	AgentRuntimeEvent,
+	AgentRuntimeRecoverySnapshot,
+	AgentRuntimeStateSnapshot,
+	ExecutionStagnationDecisionSnapshot,
+} from "@cline/shared"
 
 export interface SdkSessionHost {
 	readonly runtimeAddress: string | undefined
@@ -126,6 +132,26 @@ export interface SdkSessionHost {
 	 * method.
 	 */
 	runtimeSnapshot?(sessionId: string | undefined): AgentRuntimeStateSnapshot | undefined
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	 * Returns the CAPTURE-TIME DECISION SNAPSHOT of the currently active
+	 * `AgentRuntime` instance for `sessionId`, if any.
+	 *
+	 * It carries the incumbent DEC-01 decision history and accounting as
+	 * they are AT THE MOMENT OF THE CALL, so a MANUAL incident capture
+	 * taken while the task is still EXECUTING carries the ACTUAL CURRENTLY
+	 * RETAINED decision evidence — without waiting for a controlled stop
+	 * and without continuously publishing the whole history.
+	 *
+	 * It returns `undefined` when there is no live runtime to observe
+	 * (no active session, no live `AgentRuntime`, or a host that cannot
+	 * surface it). The consumer MUST report that as RUNTIME UNAVAILABILITY
+	 * and MUST NEVER substitute an older snapshot for it.
+	 *
+	 * Optional, exactly like `runtimeSnapshot?()`: hosts that cannot
+	 * surface the live runtime MUST omit this method.
+	 */
+	executionStagnationDecisionSnapshot?(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined
 	/**
 	 * ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION06-ELM-PRODUCTION-WIRING:
 	 * Synchronous accessor for the names of the tools the runtime

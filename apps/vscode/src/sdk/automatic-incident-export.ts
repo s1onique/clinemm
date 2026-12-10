@@ -167,6 +167,19 @@ export const EXPORT_ARCHIVE_PATHS = [
 	// so an archive can distinguish an UNOBSERVED capacity from an
 	// absent one.
 	"evidence-observation-capacity.jsonl",
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	// the CAPTURE-TIME DECISION SNAPSHOT.
+	//
+	// It carries the incumbent DEC-01 decision history and accounting as
+	// they were AT THE CAPTURE BOUNDARY, so a manual incident taken while
+	// the task is still EXECUTING carries the ACTUAL CURRENTLY RETAINED
+	// decision evidence — without waiting for a controlled stop and
+	// without continuously publishing the whole history.
+	//
+	// The member is ALWAYS present, even when no live runtime was
+	// reachable, so an archive can distinguish an UNOBSERVED decision state
+	// from an absent one.
+	"evidence-execution-stagnation-decision.jsonl",
 	// ACT-CLINEMM-CACHE-ECONOMICS-01 (CE-01): the MANDATORY cache evidence.
 	//
 	// These members are ALWAYS present, even when the cache telemetry is
@@ -674,15 +687,11 @@ export function buildAutomaticIncidentExportBundle(input: {
 	add("cache-evidence-summary.json", `${JSON.stringify(cache.summary, null, 2)}\n`)
 	add(
 		"cache-evidence-attempts.jsonl",
-		cache.attemptRecords.length > 0
-			? `${cache.attemptRecords.map((r) => JSON.stringify(r)).join("\n")}\n`
-			: "",
+		cache.attemptRecords.length > 0 ? `${cache.attemptRecords.map((r) => JSON.stringify(r)).join("\n")}\n` : "",
 	)
 	add(
 		"cache-evidence-context-boundaries.jsonl",
-		cache.contextBoundaries.length > 0
-			? `${cache.contextBoundaries.map((b) => JSON.stringify(b)).join("\n")}\n`
-			: "",
+		cache.contextBoundaries.length > 0 ? `${cache.contextBoundaries.map((b) => JSON.stringify(b)).join("\n")}\n` : "",
 	)
 
 	add("README.txt", README_TEXT)

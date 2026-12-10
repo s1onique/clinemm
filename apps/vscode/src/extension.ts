@@ -272,6 +272,31 @@ async function resolveLiveExecutionIdentityForIncidentExport(): Promise<
 }
 
 /**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+ * THE CAPTURE-TIME DECISION SNAPSHOT READER.
+ *
+ * It reaches the CURRENTLY ACTIVE runtime through the controller's own
+ * host seam, so a MANUAL incident captured while the task is still
+ * EXECUTING carries the ACTUAL CURRENTLY RETAINED DEC-01 decision history
+ * and accounting.
+ *
+ * It returns `undefined` when no live runtime is reachable — no active
+ * session, no live `AgentRuntime`, or a host that cannot surface it. The
+ * capture then records an EXPLICIT runtime unavailability. An OLD
+ * snapshot is NEVER substituted for the current one.
+ */
+function readExecutionStagnationDecisionSnapshotForIncidentExport():
+	| import("@cline/shared").ExecutionStagnationDecisionSnapshot
+	| undefined {
+	try {
+		const { WebviewProvider } = require("./core/webview") as typeof import("./core/webview")
+		return WebviewProvider.getInstance()?.controller?.getExecutionStagnationDecisionSnapshot()
+	} catch {
+		return undefined
+	}
+}
+
+/**
  * ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
  * Resolve the EXACT build and runtime identity of the running code.
  *
@@ -1678,6 +1703,18 @@ ${ctx.cellJson || "{}"}
 					operatorObservedTaskId: activeTaskId,
 					hostResolvedTaskId: activeTaskId,
 					liveIdentity,
+					// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+					// (DEC-01-C3): the CAPTURE-TIME DECISION SNAPSHOT reader.
+					//
+					// It reaches the CURRENTLY ACTIVE runtime, so a manual
+					// incident taken while the task is still EXECUTING
+					// carries the ACTUAL CURRENTLY RETAINED DEC-01 decision
+					// history and accounting. When no live runtime is
+					// reachable, the capture records an EXPLICIT
+					// unavailability — an OLD snapshot is NEVER substituted
+					// for the current one.
+					readExecutionStagnationDecisionSnapshot: (sessionId) =>
+						readExecutionStagnationDecisionSnapshotForIncidentExport(),
 					persist: async (incident) => {
 						const persisted = await persistAutomaticIncident(context, incident)
 						return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }

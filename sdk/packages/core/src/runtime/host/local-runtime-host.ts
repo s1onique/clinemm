@@ -15,6 +15,7 @@ import {
 	createSessionId,
 	type ITelemetryService,
 	isLikelyAuthError,
+	type ExecutionStagnationDecisionSnapshot,
 	type LiveAgentRuntimeStateSnapshot,
 	normalizeUserInput,
 	type ToolDefinition,
@@ -2667,6 +2668,37 @@ export class LocalRuntimeHost implements RuntimeHost {
 		const active = this.sessions.get(sessionId);
 		if (!active) return undefined;
 		return active.agent.snapshot?.();
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3).
+	 *
+	 * Returns the CAPTURE-TIME DECISION SNAPSHOT of the currently active
+	 * `AgentRuntime` instance for `sessionId`, if any.
+	 *
+	 * It exists so a MANUAL incident capture, taken while the task is still
+	 * EXECUTING, carries the ACTUAL CURRENTLY RETAINED DEC-01 decision
+	 * history and accounting — without waiting for a controlled stop and
+	 * without continuously publishing the whole history.
+	 *
+	 * It returns `undefined` when there is no live runtime to observe:
+	 *   * the session is not active on this host,
+	 *   * the session is active but no `AgentRuntime` instance is alive,
+	 *   * the active session's `agent` lacks the method (defensive).
+	 *
+	 * The production chain is `?.()`-only, exactly like
+	 * `getActiveRuntimeSnapshot`: the absent-method case and the
+	 * returns-`undefined` case collapse to the same consumer behaviour.
+	 * The consumer MUST report that as RUNTIME UNAVAILABILITY and MUST
+	 * NEVER substitute an older snapshot for it.
+	 */
+	getActiveRuntimeDecisionSnapshot(
+		sessionId: string | undefined,
+	): ExecutionStagnationDecisionSnapshot | undefined {
+		if (!sessionId) return undefined;
+		const active = this.sessions.get(sessionId);
+		if (!active) return undefined;
+		return active.agent.executionStagnationDecisionSnapshot?.();
 	}
 
 	/**

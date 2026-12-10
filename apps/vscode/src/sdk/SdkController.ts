@@ -32,11 +32,19 @@ import { loadCloudModels } from "@cline/core/cloud"
 import { defaultParserHelperLocator, MvdanShHelper } from "@cline/core/internal/parser-helper-runtime"
 import type { ProviderConfig } from "@cline/llms"
 import type { CommandExecutionPlan } from "@cline/shared"
-import { formatDisplayUserInput, type RemoteConfig, type RemoteConfigBundle } from "@cline/shared"
+import {
+	type ExecutionStagnationDecisionSnapshot,
+	formatDisplayUserInput,
+	type RemoteConfig,
+	type RemoteConfigBundle,
+} from "@cline/shared"
 import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
+// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-side
+// cache telemetry projection that feeds the TaskHeader's Cache section.
+import { type CacheTelemetryProjection, projectCacheTelemetry } from "@shared/cacheTelemetryProjection"
 import { CLOUD_CREATION_UNCONFIRMED_ERROR_CODE, CLOUD_SESSION_MODE, isCloudSessionId } from "@shared/cloud/cloud-sessions"
 // ACT-CLINEMM-TEL-04 (W1): the coordinator instance that owns the
 // CURRENT execution, so a live identity speaks the same vocabulary as
@@ -244,9 +252,6 @@ import { pickTaskHeaderPresentationForPublication } from "./task-header-elm-auth
 import { captureTaskHeaderSelectorInput } from "./task-header-selector-input-capture"
 import { TaskOperationFence } from "./task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "./task-proxy"
-// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-side
-// cache telemetry projection that feeds the TaskHeader's Cache section.
-import { projectCacheTelemetry, type CacheTelemetryProjection } from "@shared/cacheTelemetryProjection"
 import {
 	createCanonicalRestorePhaseCallback,
 	selectTaskShadowArbiterSnapshot,
@@ -1701,6 +1706,33 @@ export class Controller {
 			coordinatorInstanceId: getCompletionIncidentCoordinatorInstanceId(),
 			extensionHostInstanceId: getAutomaticIncidentExtensionHostInstanceId(),
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	 * THE CAPTURE-TIME DECISION SNAPSHOT READER.
+	 *
+	 * It returns the incumbent DEC-01 decision history and accounting of
+	 * the CURRENTLY ACTIVE runtime, read at the moment of the call.
+	 *
+	 * It exists so a MANUAL incident capture, taken while the task is
+	 * still EXECUTING, carries the ACTUAL CURRENTLY RETAINED decision
+	 * evidence — without waiting for a controlled stop and without
+	 * continuously publishing the whole history.
+	 *
+	 * It returns `undefined` when there is no live runtime to observe: no
+	 * active session, no live `AgentRuntime`, or a host that cannot
+	 * surface it. The caller MUST report that as RUNTIME UNAVAILABILITY
+	 * and MUST NEVER substitute an older snapshot for the current one.
+	 */
+	getExecutionStagnationDecisionSnapshot(): ExecutionStagnationDecisionSnapshot | undefined {
+		const activeSession = this.sessions?.getActiveSession()
+		const sessionId = activeSession?.sessionId
+		if (!sessionId) {
+			// No active session: there is no live runtime to observe.
+			return undefined
+		}
+		return activeSession?.sdkHost?.executionStagnationDecisionSnapshot?.(sessionId)
 	}
 
 	// Bridges SDK events to the webview's gRPC streams.
@@ -4775,9 +4807,7 @@ export class Controller {
 	 * session replacement publishes the new task's accounting rather than
 	 * retaining the previous session's.
 	 */
-	private projectCacheTelemetryForPublication(
-		snapshotTask: TaskProxy | undefined,
-	): CacheTelemetryProjection | undefined {
+	private projectCacheTelemetryForPublication(snapshotTask: TaskProxy | undefined): CacheTelemetryProjection | undefined {
 		const messages = snapshotTask?.messageStateHandler.getClineMessages()
 		if (!messages || messages.length === 0) {
 			// No usage observation for this task. An absent projection is an

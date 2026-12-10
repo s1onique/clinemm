@@ -53,6 +53,9 @@ import {
 	registerRetentionPeerStore,
 	retentionSequenceOf,
 } from "./automatic-incident-capture"
+// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+// the CAPTURE-TIME DECISION SNAPSHOT acquisition.
+import { captureExecutionStagnationDecisionSnapshot } from "./execution-stagnation-decision-capture"
 import { OBSERVATION_CAPACITY_SOURCE_ID, TWL_ALLOCATION_TEVIDENCE_SOURCE_ID } from "./incident-evidence-inventory"
 import { countSealedSources, sealIncidentEvidence } from "./incident-evidence-seal"
 // ACT-CLINEMM-TEL-04 (W4): the ONE authoritative gap projection. The
@@ -241,6 +244,23 @@ export interface ManualCaptureInput {
 	readonly persist?: (
 		incident: AutomaticIncident,
 	) => Promise<{ readonly succeeded: boolean; readonly bytes: number; readonly error?: string }>
+	/**
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	 * THE READER that reaches the LIVE runtime's DEC-01 decision state at
+	 * the capture boundary.
+	 *
+	 * It is INJECTED, so the capture depends on the host's runtime seam
+	 * and not on a global singleton, and so a test can supply the real
+	 * runtime directly.
+	 *
+	 * It is called ONCE, with the CAPTURED session. When it yields no
+	 * snapshot, the capture records an EXPLICIT runtime unavailability —
+	 * it NEVER substitutes an older snapshot for the current one and
+	 * NEVER reports the accounting as zero.
+	 */
+	readonly readExecutionStagnationDecisionSnapshot?: (
+		sessionId: string | undefined,
+	) => import("@cline/shared").ExecutionStagnationDecisionSnapshot | undefined
 }
 
 /**
@@ -532,6 +552,7 @@ export function sealManualEvidence(
 	subject: ManualIncidentSubject,
 	twlCapture?: import("./task-work-ledger/allocation-evidence").TwlAllocationCaptureResult | undefined,
 	capacityCapture?: import("./observation-capacity-capture").ObservationCapacityCaptureResult | undefined,
+	decisionCapture?: import("./execution-stagnation-decision-capture").ExecutionStagnationDecisionCaptureResult | undefined,
 ): AutomaticIncidentSealedEvidence {
 	return sealIncidentEvidence(
 		{
@@ -546,6 +567,7 @@ export function sealManualEvidence(
 		},
 		twlCapture,
 		capacityCapture,
+		decisionCapture,
 	)
 }
 
@@ -1301,7 +1323,22 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 	// It is a COPY, so a later export carries the state that was
 	// CAPTURED and never the coordinator's state at export time.
 	const capacityCapture = captureObservationCapacityDiagnostic()
-	const sealed = sealManualEvidence(subject, twlCapture, capacityCapture)
+	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	// the CAPTURE-TIME DECISION SNAPSHOT is captured HERE, at the manual
+	// capture boundary, and SEALED with the rest of the evidence.
+	//
+	// It is a COPY of the ACTUAL CURRENTLY RETAINED DEC-01 decision
+	// history and accounting, so a later export carries the evidence that
+	// was CAPTURED and never the runtime's state at export time.
+	//
+	// It is acquired through the READER the caller supplies. When no live
+	// runtime can be reached, the result is an EXPLICIT unavailability —
+	// an OLD snapshot is NEVER substituted for the current one.
+	const decisionCapture = captureExecutionStagnationDecisionSnapshot(
+		input.readExecutionStagnationDecisionSnapshot ?? (() => undefined),
+		subject.capturedSessionId,
+	)
+	const sealed = sealManualEvidence(subject, twlCapture, capacityCapture, decisionCapture)
 	const { sealed: sealedCount, unavailable: unavailableCount } = countSealedSources(sealed)
 
 	// ACT-CLINEMM-TEL-04 (W1): the incident identity carries the
