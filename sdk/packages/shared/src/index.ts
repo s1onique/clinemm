@@ -757,13 +757,22 @@ export type {
 	InstructionDocumentProvenance,
 	InstructionDocumentScope,
 	InstructionProvenanceAvailability,
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+	// the canonical validation result for a PERSISTED provenance carrier.
+	InstructionProvenanceValidation,
 } from "./runtime/instruction-provenance";
 export {
 	buildInstructionCompositionProvenance,
 	computeCompositionSha256,
 	INSTRUCTION_COMPOSITION_UNAVAILABLE,
 	INSTRUCTION_PROVENANCE_METADATA_KEY,
+	isSha256HexDigest,
 	sha256Hex,
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+	// the CANONICAL AG-04 validation primitive. The incident-export reader
+	// reuses it instead of maintaining an independent implementation of the
+	// AG-04 consistency rules.
+	validateInstructionProvenanceCarrier,
 } from "./runtime/instruction-provenance";
 // ACT-CLINEMM-POST-COMPACTION-PREFIX-FORENSICS-01: the shared primitives for
 // the post-compaction prefix-cache forensics boundary — the opt-in switch, the

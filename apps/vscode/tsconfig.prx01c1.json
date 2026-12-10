@@ -1,0 +1,79 @@
+{
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1) —
+	// dedicated typecheck project for the provider-request export witnesses.
+	//
+	// Mirrors the B2PO01 / TWQC01 bridge pattern: the PRX-01 vertical witness
+	// imports the REAL provider-request capture WRITER source
+	// (`sdk/packages/llms/src/providers/provider-request-capture`) so that the
+	// writer that actually persists a record is the one under test, and the
+	// PRX-01-C1 RED witness imports the PRESERVED PREIMAGE copy of the
+	// defective acquisition module from the same out-of-rootDir source tree.
+	//
+	// The base `tsconfig.json` EXCLUDES those files (see its `exclude`
+	// array, because their resolved sources live OUTSIDE the base project
+	// `rootDir`); THIS project owns their typecheck.
+	//
+	// NOTE: TypeScript `paths` do NOT merge across `extends`, so ALL the
+	// base path entries are redeclared below.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"rootDir": "../..",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": [
+				"./src/*"
+			],
+			"@api/*": [
+				"./src/core/api/*"
+			],
+			"@core/*": [
+				"./src/core/*"
+			],
+			"@generated/*": [
+				"./src/generated/*"
+			],
+			"@hosts/*": [
+				"./src/hosts/*"
+			],
+			"@integrations/*": [
+				"./src/integrations/*"
+			],
+			"@packages/*": [
+				"./src/packages/*"
+			],
+			"@services/*": [
+				"./src/services/*"
+			],
+			"@shared/*": [
+				"./src/shared/*"
+			],
+			"@utils/*": [
+				"./src/utils/*"
+			]
+		}
+	},
+	"include": [
+		"src/sdk/__tests__/provider-request-capture-export.prx01.test.ts",
+		"src/sdk/__tests__/provider-request-capture-export.prx01c1.test.ts",
+		"src/sdk/__tests__/provider-request-capture-export.prx01c1.red.test.ts",
+		"src/sdk/__tests__/provider-request-capture-export.prx01c1.defective-preimage.ts",
+		// The AMBIENT declarations the witnesses' production imports need.
+		// `rootDir` is widened to `../..` above (the source-importing witnesses
+		// resolve sources OUTSIDE the base project rootDir), which changes how
+		// TypeScript resolves the base project's ambient type roots, so the
+		// declarations are included EXPLICITLY here.
+		"src/types/**/*.d.ts"
+	],
+	// The base `exclude` (inherited) lists the witness files themselves, so
+	// it MUST be overridden here for this project to own their typecheck.
+	"exclude": [
+		"node_modules",
+		"webview-ui",
+		"src/test/e2e/**/*",
+		"src/test/scenarios/**/*",
+		"src/test/cline-core-vitest-stub.ts",
+		"src/test/bun-test-preload.ts",
+		"src/generated/**/*"
+	]
+}

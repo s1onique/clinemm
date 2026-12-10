@@ -243,6 +243,219 @@ export function computeCompositionSha256(
 }
 
 /**
+ * The fields a document identity may carry.
+ *
+ * The persisted carrier may carry arbitrary extra fields. Only these fields
+ * are projected onto the validated document; every other field is DROPPED.
+ * An unexpected field is never exported, so it cannot leak operator data or
+ * misrepresent the document.
+ */
+const INSTRUCTION_DOCUMENT_FIELD_ALLOWLIST = [
+	"sourceId",
+	"scope",
+	"contentSha256",
+	"name",
+] as const;
+
+/**
+ * The scopes a document identity may carry.
+ *
+ * A scope outside this set is not a known identity, so the document is
+ * rejected rather than exported with an unrecognized scope.
+ */
+const INSTRUCTION_DOCUMENT_SCOPES = new Set([
+	"workspace",
+	"global",
+	"package",
+	"unknown",
+]);
+
+/**
+ * Whether a string is a well-formed digest.
+ *
+ * The composition and content digests are lowercase hex SHA-256 values. A
+ * record carrying anything else is malformed and is rejected, so an invalid
+ * digest can never be presented as a valid identity.
+ */
+export function isSha256HexDigest(value: unknown): value is string {
+	return (
+		typeof value === "string" &&
+		value.length === 64 &&
+		/^[0-9a-f]{64}$/.test(value)
+	);
+}
+
+/**
+ * The outcome of validating ONE persisted instruction-provenance carrier.
+ *
+ * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+ * the canonical validation result. A carrier that is VALID keeps its
+ * qualified AG-04 semantics; a carrier that is INVALID degrades to
+ * `unavailable` and carries NO composition identity.
+ */
+export type InstructionProvenanceValidation =
+	| {
+			readonly valid: true;
+			readonly availability: InstructionProvenanceAvailability;
+			readonly compositionSha256?: string;
+			readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
+	  }
+	| {
+			readonly valid: false;
+			readonly availability: "unavailable";
+			readonly documents: ReadonlyArray<InstructionDocumentProvenance>;
+	  };
+
+/**
+ * Validate and project ONE document of a persisted provenance carrier.
+ *
+ * Returns `undefined` for a malformed document. A malformed document is
+ * REJECTED, not silently downgraded: a document with an invalid digest, an
+ * unknown scope or a non-string identity cannot be described truthfully.
+ */
+function projectValidatedInstructionDocument(
+	candidate: unknown,
+): InstructionDocumentProvenance | undefined {
+	if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+		return undefined;
+	}
+	const record = candidate as Record<string, unknown>;
+	const sourceId = record.sourceId;
+	const scope = record.scope;
+	const contentSha256 = record.contentSha256;
+	if (typeof sourceId !== "string" || sourceId.length === 0) {
+		return undefined;
+	}
+	if (typeof scope !== "string" || !INSTRUCTION_DOCUMENT_SCOPES.has(scope)) {
+		return undefined;
+	}
+	if (!isSha256HexDigest(contentSha256)) {
+		return undefined;
+	}
+	const name = record.name;
+	if (name !== undefined && typeof name !== "string") {
+		return undefined;
+	}
+	const projected: Record<string, unknown> = {};
+	for (const field of INSTRUCTION_DOCUMENT_FIELD_ALLOWLIST) {
+		if (field === "name") {
+			if (typeof name === "string") {
+				projected.name = name;
+			}
+			continue;
+		}
+		const value = record[field];
+		if (typeof value === "string") {
+			projected[field] = value;
+		}
+	}
+	return projected as unknown as InstructionDocumentProvenance;
+}
+
+/**
+ * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+ * the CANONICAL validation of a persisted instruction-provenance carrier.
+ *
+ * This is the SINGLE implementation of the AG-04 consistency rules. It was
+ * extracted from the incumbent capture WRITER's own validator
+ * (`captureInstructionProvenance` in
+ * `sdk/packages/llms/src/providers/provider-request-capture.ts`) so that the
+ * writer and the incident-export reader can no longer drift apart: the
+ * reader previously carried an INDEPENDENT, WEAKER reimplementation that
+ * accepted a `complete` carrier over an EMPTY inventory and never checked
+ * the composition digest against the inventory it claimed to describe.
+ *
+ * The rules are the AG-04-C1 rules, unchanged:
+ *
+ *   - the availability must be one of the known values;
+ *   - an `unavailable` or `partial` carrier may NOT carry a composition
+ *     identity — an identity over an incomplete inventory falsely
+ *     attributes a composition;
+ *   - a `complete` carrier MUST carry a well-formed composition identity;
+ *   - the composition identity MUST be CONSISTENT with the document
+ *     inventory: it is recomputed from the projected documents and must
+ *     match. A mismatch means the identity does not describe the documents
+ *     it claims to describe, and the carrier is REJECTED;
+ *   - a `complete` carrier over an EMPTY inventory is REJECTED: there is no
+ *     composition to describe;
+ *   - an `unavailable` carrier may NOT carry documents; and
+ *   - every document is validated, and a malformed document invalidates the
+ *     whole carrier.
+ *
+ * A REJECTED carrier degrades to `unavailable` with NO identity. The
+ * validation NEVER reconstructs a provenance from the current filesystem
+ * state: it only ever recomputes the digest for VALIDATION, over the
+ * documents the carrier itself carries.
+ */
+export function validateInstructionProvenanceCarrier(
+	candidate: unknown,
+): InstructionProvenanceValidation {
+	if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	const record = candidate as Record<string, unknown>;
+	const availability = record.availability;
+	if (
+		availability !== "complete" &&
+		availability !== "partial" &&
+		availability !== "unavailable"
+	) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	const rawDocuments = record.documents;
+	if (!Array.isArray(rawDocuments)) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	const documents: InstructionDocumentProvenance[] = [];
+	for (const rawDocument of rawDocuments) {
+		const projected = projectValidatedInstructionDocument(rawDocument);
+		if (!projected) {
+			// A malformed document invalidates the carrier: a composition
+			// whose inventory contains an undescribable entry cannot be
+			// described truthfully.
+			return { valid: false, availability: "unavailable", documents: [] };
+		}
+		documents.push(projected);
+	}
+	const compositionSha256 = record.compositionSha256;
+	if (availability === "unavailable" || availability === "partial") {
+		// An unavailable or partial composition has NO identity. A carrier
+		// that carries one is inconsistent and is rejected outright.
+		if (compositionSha256 !== undefined) {
+			return { valid: false, availability: "unavailable", documents: [] };
+		}
+		if (availability === "unavailable" && documents.length > 0) {
+			return { valid: false, availability: "unavailable", documents: [] };
+		}
+		return {
+			valid: true,
+			availability,
+			documents: documents.map((document) => ({ ...document })),
+		};
+	}
+	// `complete`: the identity is REQUIRED and must be well formed.
+	if (!isSha256HexDigest(compositionSha256)) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	// PRX-01-C1: a `complete` carrier over an EMPTY inventory describes no
+	// composition at all, so it cannot be a complete observation.
+	if (documents.length === 0) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	// The identity must be consistent with the document inventory it claims
+	// to describe.
+	if (computeCompositionSha256(documents) !== compositionSha256) {
+		return { valid: false, availability: "unavailable", documents: [] };
+	}
+	return {
+		valid: true,
+		availability,
+		compositionSha256,
+		documents: documents.map((document) => ({ ...document })),
+	};
+}
+
+/**
  * The provenance of a composition that could NOT be observed.
  *
  * The provenance is explicitly represented as unavailable. It is never

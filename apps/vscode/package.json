@@ -692,7 +692,8 @@
 		"test:vitest:twqc01": "vitest run --config vitest.config.twqc01.ts",
 		"test:vitest:crcd01": "vitest run --config vitest.config.crcd01.ts",
 		"test:vitest:b2po01": "vitest run --config vitest.config.b2po01.ts",
-		"check-types:b2po01": "tsc -p tsconfig.b2po01.json --noEmit"
+		"check-types:b2po01": "tsc -p tsconfig.b2po01.json --noEmit",
+		"check-types:prx01c1": "tsc -p tsconfig.prx01c1.json --noEmit"
 	},
 	"lint-staged": {
 		"src/shared/storage/state-keys.ts": [
