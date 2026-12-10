@@ -541,6 +541,61 @@ describe("PRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projecti
 		expect((provenance.documents as unknown[]).length).toBe(0)
 	})
 
+	it("G3f2 — a WHITESPACE-BEARING digest-bearing property is never rewritten while the composition identity is retained", () => {
+		// PRX-01-C1 (terminal inline amendment): the WHITESPACE extension of
+		// G3f.
+		//
+		// G3f covers a name that is REJECTED outright (an over-long name).
+		// This witness covers the other digest-bearing case the incumbent
+		// implementation mishandled: a name that IS carryable but whose
+		// value the incumbent NORMALIZED (trimmed).
+		//
+		// Trimming a digest-bearing property while RETAINING the original
+		// `compositionSha256` exports a carrier that describes an inventory
+		// it no longer matches. The exported provenance must therefore
+		// either remain EXACTLY CONSERVED and VALID, or degrade to
+		// unavailable — never carry a rewritten property beside the
+		// original identity.
+		const whitespaceName = "AGENTS.md  "
+		const documents = [
+			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: whitespaceName },
+			{ sourceId: "CLAUDE.md", scope: "global", contentSha256: "b".repeat(64), name: "CLAUDE.md" },
+		]
+		const digest = computeCompositionSha256(documents as never)
+		writeInRoot(
+			"cap_whitespace_g3f2.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({
+				instructionProvenance: {
+					availability: "complete",
+					compositionSha256: digest,
+					observationStage: "ai_sdk_prompt",
+					documents,
+				},
+			}),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(1)
+		const provenance = (acquisition.records[0] as Record<string, unknown>).instructionProvenance as Record<string, unknown>
+		const projectedDocuments = (provenance.documents as Array<Record<string, unknown>> | undefined) ?? []
+		if (provenance.availability === "unavailable") {
+			// DEGRADED: no identity, no documents.
+			expect(provenance.compositionSha256).toBeUndefined()
+			expect(projectedDocuments.length).toBe(0)
+		} else {
+			// EXACTLY CONSERVED and VALID.
+			expect(provenance.availability).toBe("complete")
+			expect(provenance.compositionSha256).toBe(digest)
+			expect(projectedDocuments[0].name).toBe(whitespaceName)
+			const revalidation = validateInstructionProvenanceCarrier(provenance)
+			expect(revalidation.valid).toBe(true)
+			if (revalidation.valid) {
+				expect(revalidation.compositionSha256).toBe(digest)
+			}
+		}
+		// The forbidden middle case is NEVER reached.
+		expect(validateInstructionProvenanceCarrier(provenance).valid || provenance.availability === "unavailable").toBe(true)
+	})
+
 	it("G3g — a PROJECTED complete carrier RE-VALIDATES as valid under the canonical validator", () => {
 		const documents = [
 			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: "AGENTS.md" },
@@ -567,6 +622,125 @@ describe("PRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projecti
 		expect(revalidation.valid).toBe(true)
 		expect(revalidation.availability).toBe("complete")
 		expect(revalidation.documents.length).toBe(2)
+		if (revalidation.valid) {
+			expect(revalidation.compositionSha256).toBe(digest)
+		}
+	})
+
+	it("G3h — a WHITESPACE-BEARING document property is either conserved EXACTLY or degrades to unavailable", () => {
+		// PRX-01-C1 (terminal inline amendment): the WHITESPACE discriminator.
+		//
+		// The canonical AG-04 validator preserves a document's rendered NAME
+		// VERBATIM (`projected.name = name`) and `computeCompositionSha256`
+		// digests `document.name ?? ""` verbatim. A name that bears
+		// whitespace is therefore a VALID, digest-bearing property of the
+		// composition.
+		//
+		// The incumbent projection TRIMMED the name while RETAINING the
+		// original `compositionSha256`. The exported carrier then described
+		// an inventory it no longer matched, so re-validating it under the
+		// canonical validator REJECTED it.
+		//
+		// The contract is a DISJUNCTION, and this witness asserts it:
+		//
+		//   - either the exported provenance REMAINS EXACTLY CONSERVED and
+		//     VALID — the whitespace-bearing property is carried byte for
+		//     byte, the composition identity is the one the source carried,
+		//     and the exported carrier re-validates; or
+		//   - or it DEGRADES TO UNAVAILABLE — no identity, no documents.
+		//
+		// What must NEVER happen is the middle case: a REWRITTEN property
+		// carried alongside the ORIGINAL composition identity.
+		const whitespaceName = "AGENTS.md "
+		const documents = [
+			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: whitespaceName },
+			{ sourceId: "CLAUDE.md", scope: "global", contentSha256: "b".repeat(64), name: "CLAUDE.md" },
+		]
+		const digest = computeCompositionSha256(documents as never)
+		writeInRoot(
+			"cap_whitespace.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({
+				instructionProvenance: {
+					availability: "complete",
+					compositionSha256: digest,
+					observationStage: "ai_sdk_prompt",
+					documents,
+				},
+			}),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(1)
+		const provenance = (acquisition.records[0] as Record<string, unknown>).instructionProvenance as Record<string, unknown>
+
+		const projectedDocuments = (provenance.documents as Array<Record<string, unknown>> | undefined) ?? []
+		if (provenance.availability === "unavailable") {
+			// DEGRADED: no identity, no documents.
+			expect(provenance.compositionSha256).toBeUndefined()
+			expect(projectedDocuments.length).toBe(0)
+		} else {
+			// CONSERVED EXACTLY: the whitespace-bearing property is carried
+			// byte for byte, the ORIGINAL composition identity is retained,
+			// and the exported carrier is VALID under the canonical
+			// validator.
+			expect(provenance.availability).toBe("complete")
+			expect(provenance.compositionSha256).toBe(digest)
+			expect(projectedDocuments.length).toBe(2)
+			expect(projectedDocuments[0].name).toBe(whitespaceName)
+			const revalidation = validateInstructionProvenanceCarrier(provenance)
+			expect(revalidation.valid).toBe(true)
+			expect(revalidation.availability).toBe("complete")
+			if (revalidation.valid) {
+				expect(revalidation.compositionSha256).toBe(digest)
+			}
+		}
+		// The forbidden middle case is NEVER reached: the exported carrier
+		// never carries a REWRITTEN property alongside the ORIGINAL
+		// composition identity. If it survived, it is exactly the source
+		// carrier — so it re-validates.
+		if (provenance.availability !== "unavailable") {
+			expect(validateInstructionProvenanceCarrier(provenance).valid).toBe(true)
+		}
+	})
+
+	it("G3i — a whitespace-bearing document property is CONSERVED EXACTLY, and never rewritten", () => {
+		// PRX-01-C1 (terminal inline amendment): the POSITIVE discriminator.
+		//
+		// The whitespace-bearing name is a VALID AG-04 document property, so
+		// the reader CONSERVES it byte for byte and retains the ORIGINAL
+		// composition identity. It is not normalized, not trimmed and not
+		// silently dropped.
+		const whitespaceName = "AGENTS.md\t"
+		const documents = [
+			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: whitespaceName },
+			{ sourceId: "CLAUDE.md", scope: "global", contentSha256: "b".repeat(64), name: "CLAUDE.md" },
+		]
+		const digest = computeCompositionSha256(documents as never)
+		writeInRoot(
+			"cap_whitespace_exact.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({
+				instructionProvenance: {
+					availability: "complete",
+					compositionSha256: digest,
+					observationStage: "ai_sdk_prompt",
+					documents,
+				},
+			}),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(1)
+		const provenance = (acquisition.records[0] as Record<string, unknown>).instructionProvenance as Record<string, unknown>
+		expect(provenance.availability).toBe("complete")
+		expect(provenance.compositionSha256).toBe(digest)
+		const projectedDocuments = provenance.documents as Array<Record<string, unknown>>
+		expect(projectedDocuments.length).toBe(2)
+		// EXACTLY the source value — not the trimmed form.
+		expect(projectedDocuments[0].name).toBe(whitespaceName)
+		expect(projectedDocuments[0].name).not.toBe(whitespaceName.trim())
+		// The exported carrier — exactly as exported — is VALID and carries
+		// the ORIGINAL composition identity.
+		const revalidation = validateInstructionProvenanceCarrier(provenance)
+		expect(revalidation.valid).toBe(true)
+		expect(revalidation.availability).toBe("complete")
 		if (revalidation.valid) {
 			expect(revalidation.compositionSha256).toBe(digest)
 		}

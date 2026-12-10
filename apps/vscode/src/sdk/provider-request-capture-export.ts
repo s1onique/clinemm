@@ -274,19 +274,43 @@ function isAttemptOrdinal(value: unknown): value is number {
  * that cannot be carried safely is OMITTED — never truncated, never
  * normalized, never replaced with a placeholder that could collide
  * with a real identity.
+ *
+ * PRX-01-C1 (terminal inline amendment): the value is PRESERVED EXACTLY.
+ *
+ * The incumbent implementation TRIMMED the value and returned the TRIMMED
+ * form. Trimming is a NORMALIZATION: it rewrites the identity into a
+ * different string. The reader therefore NEVER rewrites an identity: it
+ * either carries the value BYTE FOR BYTE, or it rejects it.
+ *
+ * Why this matters for the provenance carrier: the AG-04 composition
+ * digest COVERS each document's rendered name
+ * (`computeCompositionSha256` includes `document.name ?? ""`), and the
+ * canonical validator preserves a document's name VERBATIM. A trimmed
+ * name therefore produces a DIFFERENT composition identity, so retaining
+ * the original `compositionSha256` alongside a rewritten name exported a
+ * carrier that described an inventory it no longer matched — the
+ * exported carrier was REJECTED when it was re-validated.
+ *
+ * A value that the canonical AG-04 rules ACCEPT — including one that bears
+ * whitespace — is a VALID, digest-bearing property, so it is carried
+ * EXACTLY. The reader does not normalize it and does not discard it: it
+ * conserves the value, and the composition identity the carrier carries
+ * stays the one the source carried.
  */
 function safeIdentity(value: unknown): string | undefined {
 	if (typeof value !== "string") {
 		return undefined
 	}
-	const trimmed = value.trim()
-	if (trimmed.length === 0 || trimmed.length > MAX_IDENTITY_LENGTH) {
+	if (value.length === 0 || value.length > MAX_IDENTITY_LENGTH) {
 		return undefined
 	}
-	if (isAbsoluteFilesystemPath(trimmed)) {
+	if (isAbsoluteFilesystemPath(value)) {
 		return undefined
 	}
-	return trimmed
+	// The value is carried BYTE FOR BYTE. It is never trimmed, never
+	// collapsed and never rewritten: a carried identity is ALWAYS the
+	// exact value the source carried.
+	return value
 }
 
 /**
@@ -294,19 +318,26 @@ function safeIdentity(value: unknown): string | undefined {
  *
  * A name is not an identity, but it is still operator-authored text, so
  * the same absolute-path rule applies and an over-long name is omitted.
+ *
+ * PRX-01-C1 (terminal inline amendment): a name is PRESERVED EXACTLY,
+ * exactly like an identity. The name is a DIGEST-BEARING property of the
+ * AG-04 composition, so it is never trimmed and never rewritten: a name
+ * the canonical AG-04 rules accept — including one that bears whitespace
+ * — is carried BYTE FOR BYTE, and the composition identity the carrier
+ * carries stays the one the source carried.
  */
 function safeName(value: unknown): string | undefined {
 	if (typeof value !== "string") {
 		return undefined
 	}
-	const trimmed = value.trim()
-	if (trimmed.length === 0 || trimmed.length > MAX_NAME_LENGTH) {
+	if (value.length === 0 || value.length > MAX_NAME_LENGTH) {
 		return undefined
 	}
-	if (isAbsoluteFilesystemPath(trimmed)) {
+	if (isAbsoluteFilesystemPath(value)) {
 		return undefined
 	}
-	return trimmed
+	// The name is carried BYTE FOR BYTE — never trimmed, never collapsed.
+	return value
 }
 
 /**
