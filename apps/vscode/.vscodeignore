@@ -165,6 +165,35 @@ old_docs/**
 !dist/runtime-assets/hep-compaction-shadow/node_modules/
 !dist/runtime-assets/hep-compaction-shadow/node_modules/**
 
+# ACT-CLINEMM-HEP-TWL-RUNTIME-IDENTITY-01: the packaged TWL ALLOCATION
+# shadow assets (the evaluator worker, its declared schema, the packaged
+# policy, the operator-approval record and the CEL implementation the
+# evaluator imports).
+#
+# The SAME re-inclusion the compaction shadow above requires is required
+# here, and it is required for the SAME reason plus one more: the ignore
+# rule `**/*.ts` above excludes every TypeScript file, and the CEL
+# implementation's package carries five `.d.ts` DECLARATION files beside
+# its `.js` modules.
+#
+# Those declaration files are part of the EVALUATOR ARTEFACT CLOSURE: the
+# closure digest covers EVERY file of the CEL package, and the packaged
+# admission record is minted over that closure. When the VSIX dropped the
+# five `.d.ts` files, the INSTALLED extension carried a 21-entry closure
+# while the packaged admission record still bound the 26-entry closure,
+# so the live identity recomputed at the admission boundary disagreed with
+# the record and every TWL allocation observation was refused at
+# admission with `record 78e27f38f903, live 5dd4537cdd0d` — the CEL
+# evaluation never ran. The compaction shadow was unaffected because its
+# own negation kept its declaration files.
+#
+# Re-including the whole package keeps the installed closure identical to
+# the closure the operator approved, so strict identity verification is
+# PRESERVED: no digest comparison is weakened, admission is not bypassed,
+# and no approved subject changes.
+!dist/runtime-assets/hep-twl-allocation-shadow/node_modules/
+!dist/runtime-assets/hep-twl-allocation-shadow/node_modules/**
+
 # Ignore E2E build files
 e2e-build.mjs
 test-results/
