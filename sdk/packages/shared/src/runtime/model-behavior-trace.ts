@@ -2219,6 +2219,40 @@ const FORBIDDEN_PAYLOAD_KEYS = new Set([
 ]);
 
 /**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-RECOVERY-COMPOSITION-01 (W3).
+ *
+ * The payload keys whose ARRAYS are projected TAIL-FIRST.
+ *
+ * WHY A NAMED SET AND NOT A BLANKET RULE
+ * --------------------------------------
+ * The generic array ceiling keeps the HEAD of an array and discards the
+ * TAIL. That is the right default for an array of independent facts, where
+ * the earliest entries are as informative as the latest.
+ *
+ * It is exactly backwards for the execution-stagnation DECISION HISTORY,
+ * because that array is an ORDERED TRAJECTORY: it exists to explain WHY a
+ * run stopped, so the records that carry the explanation are the LAST
+ * ones — the terminal evaluation, the terminal application, the last
+ * accepted progress and the last recovery charge.
+ *
+ * The incident `manual-incident-mxh1b577-1-51zozi` observed the
+ * consequence. The runtime retained 350 decision records and reported
+ * `stagnationDecisionHistoryRetainedCount: 350` with
+ * `stagnationDecisionHistoryTruncated: false`, but the exported trace
+ * carried only the OLDEST 64 of them — a contiguous seq 1..64 prefix that
+ * ended at iteration 27, while the run reached iteration 147. The entire
+ * terminal tail was destroyed, so the export could state THAT the run
+ * stopped but could never show the decision trajectory that led there.
+ *
+ * The set is EXPLICIT and CLOSED: only the named key changes behaviour,
+ * and every other array keeps the incumbent head-side projection. Nothing
+ * about the payload's privacy contract changes — the same closed-vocabulary
+ * verdicts, numeric counters and opaque identities are produced either
+ * way, and the SAME 64-record ceiling applies, so the payload cannot grow.
+ */
+const TAIL_PRESERVED_PAYLOAD_KEYS = new Set(["stagnationDecisionHistory"]);
+
+/**
  * Strip non-privacy-safe values from a payload.
  *
  * Allowed value shapes: `undefined`, `null`, booleans, finite numbers,
@@ -2235,12 +2269,51 @@ export function sanitizePayload(
 			out[key] = "[REDACTED_BY_TRACE_SCHEMA]";
 			continue;
 		}
-		out[key] = sanitizePayloadValue(payload[key]);
+		out[key] = sanitizePayloadValue(payload[key], key);
 	}
 	return out;
 }
 
-function sanitizePayloadValue(value: unknown): unknown {
+/**
+ * Select the records a TAIL-PRESERVED array retains.
+ *
+ * The selection is by the records' OWN decision-sequence identity, so the
+ * retained set is the most recent records regardless of the order the
+ * producer happened to write them in.
+ *
+ * A record without a usable sequence identity cannot be established as a
+ * terminal record, so it must not displace one. The selection therefore
+ * keeps such records only in the space left over after every record WITH a
+ * sequence identity has been placed, and it falls back to the array's own
+ * tail when NO record carries a sequence identity at all.
+ */
+function selectTailPreservedRecords(
+	value: readonly unknown[],
+	ceiling: number,
+): readonly unknown[] {
+	if (value.length <= ceiling) {
+		return value;
+	}
+	const identified = value.filter(
+		(item): item is { readonly seq: number } =>
+			typeof item === "object" &&
+			item !== null &&
+			!Array.isArray(item) &&
+			typeof (item as { readonly seq?: unknown }).seq === "number" &&
+			Number.isFinite((item as { readonly seq: number }).seq),
+	);
+	if (identified.length === 0) {
+		// No record establishes its own sequence identity, so the array's
+		// own tail is the only ordering available.
+		return value.slice(value.length - ceiling);
+	}
+	const bySequence = [...identified].sort(
+		(left, right) => left.seq - right.seq,
+	);
+	return bySequence.slice(bySequence.length - ceiling);
+}
+
+function sanitizePayloadValue(value: unknown, key?: string): unknown {
 	if (value === undefined || value === null) {
 		return value;
 	}
@@ -2256,13 +2329,45 @@ function sanitizePayloadValue(value: unknown): unknown {
 		return value.length <= 64 ? value : `[STRING:${value.length}]`;
 	}
 	if (Array.isArray(value)) {
+		// ACT-CLINEMM-EXECUTION-STAGNATION-RECOVERY-COMPOSITION-01 (W3).
+		//
+		// THE TERMINAL-TAIL PRESERVATION.
+		//
+		// The generic projection keeps the HEAD of an array and discards the
+		// TAIL. For the execution-stagnation DECISION HISTORY that is
+		// backwards: the history is an ORDERED TRAJECTORY that exists to
+		// explain WHY a run stopped, so the records that carry the
+		// explanation are the LAST ones.
+		//
+		// The incident `manual-incident-mxh1b577-1-51zozi` observed the
+		// consequence: the runtime retained 350 decision records and
+		// reported `stagnationDecisionHistoryRetainedCount: 350` with
+		// `stagnationDecisionHistoryTruncated: false`, but the exported
+		// trace carried only the OLDEST 64 of them — a contiguous seq
+		// 1..64 prefix ending at iteration 27, while the run reached
+		// iteration 147. The terminal evaluation, the terminal
+		// application, the last accepted progress and the last recovery
+		// charge were all destroyed.
+		//
+		// The NAMED key is therefore projected TAIL-FIRST: the most recent
+		// records are retained and the oldest are dropped. The SAME
+		// 64-record ceiling applies, so the payload cannot grow, and every
+		// record is still reduced to the same closed-vocabulary verdicts,
+		// numeric counters and opaque identities, so the privacy contract is
+		// unchanged. Every OTHER array keeps the incumbent head-side
+		// projection.
+		if (key !== undefined && TAIL_PRESERVED_PAYLOAD_KEYS.has(key)) {
+			return selectTailPreservedRecords(value, 64).map((item) =>
+				sanitizePayloadValue(item),
+			);
+		}
 		return value.slice(0, 64).map((item) => sanitizePayloadValue(item));
 	}
 	if (typeof value === "object") {
 		const record = value as Record<string, unknown>;
 		const out: Record<string, unknown> = {};
-		for (const key of Object.keys(record).slice(0, 64)) {
-			out[key] = sanitizePayloadValue(record[key]);
+		for (const recordKey of Object.keys(record).slice(0, 64)) {
+			out[recordKey] = sanitizePayloadValue(record[recordKey]);
 		}
 		return out;
 	}
