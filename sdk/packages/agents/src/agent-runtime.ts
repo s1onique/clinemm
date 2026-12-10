@@ -5236,6 +5236,25 @@ export class AgentRuntime {
 		const selectorRequestId = createUID("sel");
 		let stream: AsyncIterable<AgentModelEvent>;
 		try {
+			// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W1).
+			//
+			// The selection inference is a LOGICAL inference operation of its
+			// OWN: a second model request with its own system prompt, its own
+			// message and no tools — not a retry of the turn that preceded it.
+			// It therefore consumes the task-global logical entitlement exactly
+			// like an ordinary request does.
+			//
+			// Without this charge the auxiliary inference was dispatched while
+			// the task's logical entitlement was already fully consumed: the
+			// governed task performed an inference it had no authorization
+			// for, and the recovery stage could therefore outlive the
+			// entitlement that is supposed to contain it.
+			//
+			// A denial is as quiet as the incumbent physical denial below: the
+			// selection does not activate, its activation allowance stays spent
+			// (the caller already charged it), and the authoritative refusal is
+			// surfaced by the existing logical-admission seam on the next round.
+			this.enforceLogicalAdmission();
 			// HCE-02: an auxiliary selection inference is a real provider
 			// dispatch; it is charged against the physical-attempt budget.
 			this.enforcePhysicalAdmission();

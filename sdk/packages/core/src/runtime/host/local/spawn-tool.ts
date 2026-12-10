@@ -166,6 +166,11 @@ export function createSessionSpawnTool(
 					extensions: config.extensions,
 					logger: config.logger,
 					telemetry: config.telemetry,
+					// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3):
+					// the session's ONE task envelope is carried into the
+					// delegated child, so a sub-agent's inference consumes the
+					// SAME task-global entitlement as its parent.
+					resourceBudget: config.resourceBudget,
 				},
 			getConnectionConfig: () =>
 				deps

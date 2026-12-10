@@ -56,6 +56,17 @@ export interface DelegatedAgentRuntimeConfig
 	 * delegated-agent telemetry (Langfuse `sessionId`) groups with it.
 	 */
 	sessionId?: string;
+	/**
+	 * ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3).
+	 *
+	 * The PARENT task's `ResourceAdmissionEnvelope`.
+	 *
+	 * A delegated agent that receives it consumes the SAME task-global
+	 * logical and physical entitlement as its parent, so child inference is
+	 * contained by the parent's ceiling instead of initializing a fresh,
+	 * unbounded one.
+	 */
+	resourceBudget?: AgentConfig["resourceBudget"];
 }
 
 export interface DelegatedAgentConfigProvider {
@@ -143,6 +154,14 @@ export function buildDelegatedAgentConfig(
 		requestToolApproval: options.requestToolApproval,
 		logger: runtimeConfig.logger,
 		role: options.role,
+		// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3).
+		//
+		// The child runtime RECEIVES the parent task's envelope instead of
+		// minting a fresh one. `AgentRuntime` prefers a supplied envelope
+		// (`config.resourceBudget ?? new ResourceAdmissionEnvelope(...)`), so
+		// the child's inference is charged against the SAME task-global
+		// accounting — no silent entitlement multiplication.
+		resourceBudget: runtimeConfig.resourceBudget,
 	};
 }
 

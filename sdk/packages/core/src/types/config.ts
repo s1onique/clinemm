@@ -533,6 +533,23 @@ export interface CoreSessionConfig
 	 */
 	boundedObjectivePolicy?: AgentConfig["boundedObjectivePolicy"];
 	/**
+	 * ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3).
+	 *
+	 * The task's ONE `ResourceAdmissionEnvelope`, as the host resolved it.
+	 *
+	 * A DELEGATED child agent (a `spawn_agent` sub-agent or a team
+	 * teammate) is built from this configuration, so carrying the envelope
+	 * here is what makes the child belong to the SAME governed task
+	 * instead of minting a fresh, unbounded entitlement of its own.
+	 *
+	 * This is the EXISTING propagation mechanism — the delegated agent's
+	 * runtime already prefers a supplied envelope over minting one
+	 * (`config.resourceBudget ?? new ResourceAdmissionEnvelope(...)`) —
+	 * not a new accounting hierarchy. Absent means "no task envelope",
+	 * which is the incumbent DEFAULT OFF behaviour.
+	 */
+	resourceBudget?: AgentConfig["resourceBudget"];
+	/**
 	 * ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01 (AMENDMENT-01):
 	 * optional read-only observation sink for the R2 bounded-objective
 	 * SELECTION boundary.

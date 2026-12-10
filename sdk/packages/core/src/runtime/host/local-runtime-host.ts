@@ -1684,6 +1684,20 @@ export class LocalRuntimeHost implements RuntimeHost {
 			previouslyBudgetedTask,
 			authorizationMetadataUnavailable,
 		);
+		// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3).
+		//
+		// Publish the task's ONE envelope on the session configuration, so the
+		// runtime builder and the spawn tool can carry it into DELEGATED child
+		// agents. Without this the child built its own configuration, found no
+		// envelope and silently initialized a FRESH, unbounded entitlement —
+		// governed inference escaping the task-global ceiling.
+		//
+		// The field is optional and is only populated for a session whose
+		// envelope the host actually resolved: an unbudgeted session keeps the
+		// incumbent DEFAULT OFF behaviour.
+		if (resourceBudget) {
+			configWithProvider.resourceBudget = resourceBudget;
+		}
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install the
 		// OPERATOR's DELEGATED ADDITIVE GRANT authority on the trusted task
 		// owner.

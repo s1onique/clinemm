@@ -712,6 +712,10 @@ export class DefaultRuntimeBuilder implements RuntimeBuilder {
 			logger: logger ?? config.logger,
 			telemetry: input.telemetry ?? config.telemetry,
 			workspaceMetadata: config.workspaceMetadata,
+			// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01 (IAC-01 / W3): the
+			// delegated child consumes the PARENT task's ONE envelope, so its
+			// inference is contained by the same task-global entitlement.
+			resourceBudget: config.resourceBudget,
 		});
 		if (normalized.enableSpawnAgent) {
 			if (configuredAgents.configs.length > 0) {
