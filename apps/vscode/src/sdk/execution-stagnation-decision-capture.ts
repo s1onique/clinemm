@@ -93,6 +93,20 @@ export const EXECUTION_STAGNATION_DECISION_UNAVAILABLE_REASON =
 	"no live runtime could be reached at the capture boundary, so the execution-stagnation decision history and accounting were not observed"
 
 /**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+ * — SUBJECT-IDENTITY AMENDMENT.
+ *
+ * The truthful reason published when the reader returned a snapshot that
+ * does NOT belong to the requested session.
+ *
+ * It names the CONFLICT explicitly, so a reader never mistakes a foreign
+ * runtime's evidence for the subject's own. The subject's decision state
+ * was NOT observed, and this reason says exactly that.
+ */
+export const EXECUTION_STAGNATION_DECISION_SESSION_CONFLICT_REASON =
+	"the reader returned a decision snapshot that does not belong to the requested session, so the execution-stagnation decision history and accounting of the requested session were not observed"
+
+/**
  * The truthful reason published when the decision snapshot was NOT
  * CAPTURED for this incident at all.
  *
@@ -112,10 +126,50 @@ export const EXECUTION_STAGNATION_DECISION_NOT_CAPTURED_REASON =
  * It is INJECTED rather than imported, so the acquisition depends on the
  * host's runtime seam and not on a global singleton, and so a test can
  * supply the real runtime directly.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+ * — SUBJECT-IDENTITY AMENDMENT.
+ *
+ * The reader is called with the REQUESTED session and MUST resolve THAT
+ * session — never whichever session happens to be active. It returns
+ * `undefined` when the requested session cannot reach a live runtime.
  */
 export type ExecutionStagnationDecisionSnapshotReader = (
 	sessionId: string | undefined,
 ) => ExecutionStagnationDecisionSnapshot | undefined
+
+/**
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+ * — SUBJECT-IDENTITY AMENDMENT.
+ *
+ * Whether a snapshot's OWN session identity matches the requested one.
+ *
+ * The snapshot carries the host-owned session identity it was observed
+ * under. A snapshot WITHOUT a session identity names no session, so it
+ * cannot be attributed to the requested one and is REJECTED: an
+ * unattributed snapshot is exactly the foreign evidence this amendment
+ * forbids.
+ *
+ * The comparison is exact. The requested session is compared as the
+ * captured subject named it, so a reader that answered for ANOTHER
+ * session is detected rather than accepted.
+ */
+function snapshotMatchesRequestedSession(
+	snapshot: ExecutionStagnationDecisionSnapshot,
+	requestedSessionId: string | undefined,
+): boolean {
+	if (typeof requestedSessionId !== "string" || requestedSessionId.length === 0) {
+		// No requested session: there is no session to attribute the
+		// snapshot to. The subject is unbound, so the acquisition binds
+		// nothing.
+		return false
+	}
+	if (typeof snapshot.sessionId !== "string" || snapshot.sessionId.length === 0) {
+		// The snapshot names NO session: it cannot be attributed.
+		return false
+	}
+	return snapshot.sessionId === requestedSessionId
+}
 
 /**
  * Capture the DEC-01 decision snapshot ONCE, at the capture boundary.
@@ -126,6 +180,16 @@ export type ExecutionStagnationDecisionSnapshotReader = (
  * The reader is called with the CAPTURED session. When it yields no
  * snapshot, the result is an EXPLICIT absence — never a fallback to an
  * older snapshot and never a zeroed accounting.
+ *
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+ * — SUBJECT-IDENTITY AMENDMENT.
+ *
+ * The returned snapshot is ACCEPTED only when its OWN session identity
+ * matches the REQUESTED one. A snapshot that names no session, or names
+ * a DIFFERENT session, is REJECTED here and reported as an EXPLICIT
+ * unavailability: the acquisition boundary is where foreign runtime
+ * evidence would otherwise enter the incident, so it is where the
+ * rejection belongs.
  */
 export function captureExecutionStagnationDecisionSnapshot(
 	reader: ExecutionStagnationDecisionSnapshotReader,
@@ -140,6 +204,12 @@ export function captureExecutionStagnationDecisionSnapshot(
 	}
 	if (snapshot === undefined) {
 		return { absence: { reason: EXECUTION_STAGNATION_DECISION_UNAVAILABLE_REASON } }
+	}
+	if (!snapshotMatchesRequestedSession(snapshot, sessionId)) {
+		// The snapshot does not belong to the requested session. It is
+		// REJECTED: it must never enter this incident as the subject's
+		// own decision evidence.
+		return { absence: { reason: EXECUTION_STAGNATION_DECISION_SESSION_CONFLICT_REASON } }
 	}
 	return { evidence: { snapshot } }
 }

@@ -272,25 +272,28 @@ async function resolveLiveExecutionIdentityForIncidentExport(): Promise<
 }
 
 /**
- * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+ * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+ * — SUBJECT-IDENTITY AMENDMENT.
+ *
  * THE CAPTURE-TIME DECISION SNAPSHOT READER.
  *
- * It reaches the CURRENTLY ACTIVE runtime through the controller's own
+ * It reaches the REQUESTED session's runtime through the controller's own
  * host seam, so a MANUAL incident captured while the task is still
  * EXECUTING carries the ACTUAL CURRENTLY RETAINED DEC-01 decision history
- * and accounting.
+ * and accounting OF THAT SESSION.
  *
- * It returns `undefined` when no live runtime is reachable — no active
- * session, no live `AgentRuntime`, or a host that cannot surface it. The
- * capture then records an EXPLICIT runtime unavailability. An OLD
- * snapshot is NEVER substituted for the current one.
+ * It returns `undefined` when the requested session cannot reach a live
+ * runtime — it is not the active session, it has no live `AgentRuntime`,
+ * or the host cannot surface it. The capture then records an EXPLICIT
+ * runtime unavailability. The currently active session's snapshot is NEVER
+ * substituted for the subject's own.
  */
-function readExecutionStagnationDecisionSnapshotForIncidentExport():
-	| import("@cline/shared").ExecutionStagnationDecisionSnapshot
-	| undefined {
+function readExecutionStagnationDecisionSnapshotForIncidentExport(
+	sessionId: string | undefined,
+): import("@cline/shared").ExecutionStagnationDecisionSnapshot | undefined {
 	try {
 		const { WebviewProvider } = require("./core/webview") as typeof import("./core/webview")
-		return WebviewProvider.getInstance()?.controller?.getExecutionStagnationDecisionSnapshot()
+		return WebviewProvider.getInstance()?.controller?.getExecutionStagnationDecisionSnapshot(sessionId)
 	} catch {
 		return undefined
 	}
@@ -1704,17 +1707,20 @@ ${ctx.cellJson || "{}"}
 					hostResolvedTaskId: activeTaskId,
 					liveIdentity,
 					// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
-					// (DEC-01-C3): the CAPTURE-TIME DECISION SNAPSHOT reader.
+					// (DEC-01-C3) — SUBJECT-IDENTITY AMENDMENT: the
+					// CAPTURE-TIME DECISION SNAPSHOT reader.
 					//
-					// It reaches the CURRENTLY ACTIVE runtime, so a manual
-					// incident taken while the task is still EXECUTING
-					// carries the ACTUAL CURRENTLY RETAINED DEC-01 decision
-					// history and accounting. When no live runtime is
-					// reachable, the capture records an EXPLICIT
-					// unavailability — an OLD snapshot is NEVER substituted
-					// for the current one.
+					// It reaches the REQUESTED session's runtime, so a
+					// manual incident taken while the task is still
+					// EXECUTING carries the ACTUAL CURRENTLY RETAINED
+					// DEC-01 decision history and accounting OF THAT
+					// SESSION. When the requested session cannot reach
+					// a live runtime, the capture records an EXPLICIT
+					// unavailability — the currently active session's
+					// evidence is NEVER substituted for the subject's
+					// own.
 					readExecutionStagnationDecisionSnapshot: (sessionId) =>
-						readExecutionStagnationDecisionSnapshotForIncidentExport(),
+						readExecutionStagnationDecisionSnapshotForIncidentExport(sessionId),
 					persist: async (incident) => {
 						const persisted = await persistAutomaticIncident(context, incident)
 						return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }

@@ -61,15 +61,17 @@ export async function reportTaskProblem(
 			// subject task, so this can never cross task authority.
 			liveIdentity: controller.getLiveExecutionIdentity(),
 			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
-			// (DEC-01-C3): the CAPTURE-TIME DECISION SNAPSHOT reader.
+			// (DEC-01-C3) — SUBJECT-IDENTITY AMENDMENT: the CAPTURE-TIME
+			// DECISION SNAPSHOT reader.
 			//
-			// It reaches the CURRENTLY ACTIVE runtime, so a manual
+			// It reaches the REQUESTED session's runtime, so a manual
 			// incident taken while the task is still EXECUTING carries
 			// the ACTUAL CURRENTLY RETAINED DEC-01 decision history and
-			// accounting. When no live runtime is reachable, the
-			// capture records an EXPLICIT unavailability — an OLD
-			// snapshot is NEVER substituted for the current one.
-			readExecutionStagnationDecisionSnapshot: (sessionId) => controller.getExecutionStagnationDecisionSnapshot(),
+			// accounting OF THAT SESSION. When the requested session
+			// cannot reach a live runtime, the capture records an
+			// EXPLICIT unavailability — the currently active session's
+			// evidence is NEVER substituted for the subject's own.
+			readExecutionStagnationDecisionSnapshot: (sessionId) => controller.getExecutionStagnationDecisionSnapshot(sessionId),
 			persist: async (incident) => {
 				const persisted = await persistAutomaticIncident(controller.context, incident)
 				return { succeeded: persisted.succeeded, bytes: persisted.bytes, error: persisted.error }

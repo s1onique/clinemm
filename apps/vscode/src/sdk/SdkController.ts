@@ -1709,30 +1709,51 @@ export class Controller {
 	}
 
 	/**
-	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
+	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
+	 * — SUBJECT-IDENTITY AMENDMENT.
+	 *
 	 * THE CAPTURE-TIME DECISION SNAPSHOT READER.
 	 *
 	 * It returns the incumbent DEC-01 decision history and accounting of
-	 * the CURRENTLY ACTIVE runtime, read at the moment of the call.
+	 * the REQUESTED session's runtime, read at the moment of the call.
 	 *
 	 * It exists so a MANUAL incident capture, taken while the task is
 	 * still EXECUTING, carries the ACTUAL CURRENTLY RETAINED decision
 	 * evidence — without waiting for a controlled stop and without
 	 * continuously publishing the whole history.
 	 *
-	 * It returns `undefined` when there is no live runtime to observe: no
-	 * active session, no live `AgentRuntime`, or a host that cannot
-	 * surface it. The caller MUST report that as RUNTIME UNAVAILABILITY
-	 * and MUST NEVER substitute an older snapshot for the current one.
+	 * SUBJECT BINDING (the amendment).
+	 *
+	 * The reader resolves the REQUESTED session and ONLY that session. It
+	 * never falls back to the currently active session: the active session
+	 * may be a DIFFERENT execution, and its decision history must never
+	 * enter this incident.
+	 *
+	 * It returns `undefined` when the requested session cannot reach a
+	 * live runtime — no such session, no live `AgentRuntime`, or a host
+	 * that cannot surface it. The caller MUST report that as RUNTIME
+	 * UNAVAILABILITY and MUST NEVER substitute an older snapshot for the
+	 * current one.
 	 */
-	getExecutionStagnationDecisionSnapshot(): ExecutionStagnationDecisionSnapshot | undefined {
-		const activeSession = this.sessions?.getActiveSession()
-		const sessionId = activeSession?.sessionId
+	getExecutionStagnationDecisionSnapshot(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined {
 		if (!sessionId) {
-			// No active session: there is no live runtime to observe.
+			// No requested session: there is no subject to observe.
 			return undefined
 		}
-		return activeSession?.sdkHost?.executionStagnationDecisionSnapshot?.(sessionId)
+		// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03
+		// (DEC-01-C3) — SUBJECT-IDENTITY AMENDMENT: the REQUESTED
+		// session is resolved, never the currently active one.
+		//
+		// The session must still be the ACTIVE one to own a live
+		// runtime: the host holds one live runtime per active session.
+		// When the requested session is NOT the active session, there is
+		// no authorized live runtime to observe, and the result is an
+		// EXPLICIT unavailability — never the active session's evidence.
+		const activeSession = this.sessions?.getActiveSession()
+		if (!activeSession || activeSession.sessionId !== sessionId) {
+			return undefined
+		}
+		return activeSession.sdkHost?.executionStagnationDecisionSnapshot?.(sessionId)
 	}
 
 	// Bridges SDK events to the webview's gRPC streams.
