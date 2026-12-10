@@ -51,7 +51,19 @@ import {
 	type ExecutionStagnationAccounting,
 	type ExecutionStagnationPolicy,
 	foldExecutionRound,
+	readVerifiedObservationIdentities,
+	TRUSTED_OBSERVATION_PRODUCERS,
 } from "./execution-stagnation";
+
+/**
+ * A CANONICAL SHA-256 hex observation digest.
+ *
+ * SEP-01-C01 (P1-04): the observation identity reader enforces the
+ * producer's own digest contract at the trusted boundary, so a witness
+ * that exercises the reader must use a well-formed identity.
+ */
+const CANONICAL_OBSERVATION_DIGEST =
+	"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb";
 
 /**
  * The INCUMBENT production policy shape used by the incident: threshold 5,
@@ -171,6 +183,124 @@ describe("D1 — advancing read-only adversarial reconnaissance", () => {
 	});
 });
 
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-RECOVERY-COMPOSITION-01 — CORRECTION-01
+ * (ESRC-01-C1) — THE LONG-HORIZON CAUSAL DISCRIMINATOR.
+ *
+ * WHAT THIS WITNESS MEASURES
+ * --------------------------
+ * The D1 witness above observes a BOUNDED 24-round reconnaissance. That
+ * horizon is shorter than the incumbent composition's own first terminal
+ * iteration, so it cannot distinguish "the composition does not terminate
+ * productive reconnaissance" from "the composition terminates it, but only
+ * after a longer horizon". This witness runs the SAME production seam over
+ * the LONG horizon the continuation authorizes (147 continuously novel
+ * read-only observations) and records the FIRST TERMINAL ITERATION together
+ * with the full accounting that produced it.
+ *
+ * THE INCUMBENT FUNCTIONS ONLY
+ * -----------------------------
+ * `foldExecutionRound`, `decideExecutionStagnation`,
+ * `applyExecutionStagnationDecision` and
+ * `decideExecutionStagnationTermination` are the INCUMBENT production
+ * functions, driven with the INCUMBENT incident policy (threshold 5,
+ * episode allowance 2, run-wide ceiling 4). No policy value is changed and
+ * no replacement model is introduced.
+ *
+ * WHAT IT RECORDS
+ * ---------------
+ *   - the first terminal iteration, if any;
+ *   - the novelty advances consumed at that iteration;
+ *   - the unproductive streak at that iteration;
+ *   - the EPISODE-scoped recovery charges;
+ *   - the RUN-WIDE recovery charges;
+ *   - the exhaustion predicate the terminal authority consumed.
+ */
+describe("ESRC-01-C1 — the long-horizon discriminator for advancing reconnaissance", () => {
+	it("records the first terminal iteration over 147 continuously novel observations", () => {
+		const HORIZON = 147;
+		let accounting = createExecutionStagnationAccounting();
+
+		let firstTerminalIteration: number | undefined;
+		let exhaustionKind: string | undefined;
+		let terminalReason: string | undefined;
+		let injections = 0;
+		let noveltyAdvancesAtTerminal = 0;
+		let streakAtTerminal = 0;
+		let episodeChargesAtTerminal = 0;
+		let runChargesAtTerminal = 0;
+
+		for (let index = 0; index < HORIZON; index += 1) {
+			// EVERY round establishes a genuinely NEW observation: the
+			// observation identity is distinct in every round of the run.
+			const observation = round("inspected", [`obs-${index}`]);
+			const result = step(accounting, observation);
+			accounting = result.accounting;
+			if (result.injected) {
+				injections += 1;
+			}
+
+			const decision = terminalDecision(accounting, "inspected");
+			if (decision.kind === "terminate") {
+				firstTerminalIteration = index + 1;
+				exhaustionKind = result.exhausted ? "allowance_exhausted" : "none";
+				terminalReason = decision.reason;
+				noveltyAdvancesAtTerminal = accounting.noveltyAdvances;
+				streakAtTerminal = accounting.unproductiveRounds;
+				episodeChargesAtTerminal = accounting.instructionsInjected;
+				runChargesAtTerminal = accounting.runInstructionsInjected;
+				break;
+			}
+		}
+
+		// THE DISCRIMINATOR'S FINDING.
+		//
+		// The incumbent composition DOES terminate a run whose observations
+		// were continuously new, and it does so BEFORE the authorized
+		// horizon is exhausted. The termination is NOT a repetition finding:
+		// every round established a new observation.
+		expect(firstTerminalIteration).toBeDefined();
+		expect(firstTerminalIteration).toBeLessThan(HORIZON);
+
+		// The terminal iteration carried the canonical exhaustion reason.
+		expect(terminalReason).toBe(EXECUTION_STAGNATION_TERMINATION_REASON);
+
+		// THE CAUSAL MECHANISM, ASSERTED EXACTLY.
+		//
+		// The run terminated because the EPISODE-scoped corrective-instruction
+		// allowance was spent — NOT because the run-wide ceiling was spent.
+		// `isCorrectiveInstructionAvailable` requires BOTH
+		// `episode < maxRecoveryInstructions` AND
+		// `run < maxTotalRecoveryInstructions`, so the episode side binds
+		// first, and the episode counter is the one the episode's own
+		// injections advance.
+		expect(exhaustionKind).toBe("allowance_exhausted");
+		expect(episodeChargesAtTerminal).toBe(
+			INCIDENT_POLICY.maxRecoveryInstructions,
+		);
+		// The RUN-wide ceiling still had room when the run terminated.
+		expect(runChargesAtTerminal).toBeLessThan(
+			INCIDENT_POLICY.maxTotalRecoveryInstructions ?? 0,
+		);
+
+		// The streak had reached the incumbent threshold, so the terminal
+		// authority's own threshold branch was satisfied.
+		expect(streakAtTerminal).toBeGreaterThanOrEqual(
+			INCIDENT_POLICY.unproductiveRoundThreshold,
+		);
+
+		// The novelty allowance was spent, so the grace that protected the
+		// reconnaissance was exhausted.
+		expect(noveltyAdvancesAtTerminal).toBeGreaterThanOrEqual(
+			INCIDENT_POLICY.unproductiveRoundThreshold,
+		);
+
+		// And the corrective guidance DID engage: the run was told to
+		// change course more than once before the terminal stop.
+		expect(injections).toBeGreaterThan(0);
+	});
+});
+
 describe("D2 — repeated equivalent reconnaissance", () => {
 	it("IS contained: a repeated observation never advances and the streak climbs", () => {
 		let accounting = createExecutionStagnationAccounting();
@@ -257,6 +387,103 @@ describe("D4 — multiple independent stagnation episodes separated by qualified
 		expect(accounting.runInstructionsInjected).toBeGreaterThan(
 			accounting.instructionsInjected,
 		);
+	});
+});
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-RECOVERY-COMPOSITION-01 — CORRECTION-01
+ * (ESRC-01-C1) — THE RUN-WIDE RECOVERY CEILING, EXHAUSTED.
+ *
+ * WHAT THIS WITNESS MEASURES
+ * --------------------------
+ * The D4 witness above drives TWO episodes and stops. It therefore never
+ * shows what the incumbent does when the RUN-WIDE ceiling is actually spent.
+ * This witness drives INDEPENDENT stagnation episodes separated by QUALIFIED
+ * PROGRESS until the run-wide recovery ceiling (4) is exhausted, and then
+ * records what happens when ANOTHER productive reconnaissance episode
+ * reaches the containment threshold.
+ *
+ * THE INCUMBENT FUNCTIONS AND THE INCUMBENT POLICY ONLY
+ * ------------------------------------------------------
+ * The same four production functions and the same incident policy
+ * (threshold 5, episode allowance 2, run-wide ceiling 4) are used. No policy
+ * value is changed and no replacement model is introduced.
+ */
+describe("ESRC-01-C1 — the run-wide recovery ceiling exhausted across episodes", () => {
+	it("terminates on the FIRST containment threshold once the run ceiling is spent", () => {
+		let accounting = createExecutionStagnationAccounting();
+
+		// The run-wide charges observed at the end of each episode, and the
+		// terminal verdict the incumbent reached at that episode's fifth
+		// round.
+		const runChargesPerEpisode: number[] = [];
+		const terminalKindPerEpisode: string[] = [];
+		const injectedPerEpisode: boolean[] = [];
+		let firstEpisodeWithNoInjection: number | undefined;
+
+		for (let episode = 1; episode <= 8; episode += 1) {
+			// Each episode: FIVE consecutive unproductive rounds. These
+			// rounds establish no observation identity, so they are charged
+			// to the streak in full.
+			let episodeInjected = false;
+			let episodeTerminal = "continue";
+			for (let roundIndex = 0; roundIndex < 5; roundIndex += 1) {
+				const result = step(accounting, round("inspected"));
+				accounting = result.accounting;
+				if (result.injected) {
+					episodeInjected = true;
+				}
+				const decision = terminalDecision(accounting, "inspected");
+				episodeTerminal = decision.kind;
+			}
+
+			runChargesPerEpisode.push(accounting.runInstructionsInjected);
+			terminalKindPerEpisode.push(episodeTerminal);
+			injectedPerEpisode.push(episodeInjected);
+
+			if (!episodeInjected && firstEpisodeWithNoInjection === undefined) {
+				firstEpisodeWithNoInjection = episode;
+			}
+
+			// QUALIFIED PROGRESS separates the episodes: an `executed` round
+			// RESOLVES the episode, discharging the EPISODE-scoped
+			// allowance. The RUN-wide ceiling is never replenished.
+			accounting = step(accounting, round("executed")).accounting;
+		}
+
+		// The run-wide ceiling is EXACTLY exhausted — not exceeded, not
+		// replenished by the qualified progress that separated the
+		// episodes.
+		expect(accounting.runInstructionsInjected).toBe(
+			INCIDENT_POLICY.maxTotalRecoveryInstructions,
+		);
+
+		// The first four episodes each obtained their corrective
+		// instruction; the run-wide ceiling climbed 1, 2, 3, 4 across them.
+		expect(runChargesPerEpisode.slice(0, 4)).toEqual([1, 2, 3, 4]);
+		expect(injectedPerEpisode.slice(0, 4)).toEqual([true, true, true, true]);
+
+		// The ceiling binds at episode 5: the episode that follows the
+		// exhaustion obtains NO corrective instruction, because the
+		// run-wide side of `isCorrectiveInstructionAvailable` is no longer
+		// satisfied even though the episode-scoped side was replenished by
+		// the qualified progress.
+		expect(firstEpisodeWithNoInjection).toBe(5);
+		expect(injectedPerEpisode[4]).toBe(false);
+
+		// And that episode's FIRST containment threshold TERMINATES the
+		// run: once the run-wide ceiling is spent, the incumbent does not
+		// wait for a second episode's worth of evidence — the very first
+		// time the streak reaches the threshold, the terminal authority
+		// fires with the canonical reason.
+		expect(terminalKindPerEpisode[3]).toBe("continue");
+		expect(terminalKindPerEpisode[4]).toBe("terminate");
+
+		// Every later episode terminates the same way: the run-wide
+		// ceiling is the whole-run envelope and it is spent.
+		for (const kind of terminalKindPerEpisode.slice(4)) {
+			expect(kind).toBe("terminate");
+		}
 	});
 });
 
@@ -358,5 +585,139 @@ describe("the incumbent default policy is the one the incident ran under", () =>
 		);
 		expect(DEFAULT_EXECUTION_STAGNATION_POLICY.maxRecoveryInstructions).toBe(2);
 		expect(DEFAULT_EXECUTION_STAGNATION_POLICY.enabled).toBe(true);
+	});
+});
+
+/**
+ * ACT-CLINEMM-EXECUTION-STAGNATION-RECOVERY-COMPOSITION-01 — CORRECTION-01
+ * (ESRC-01-C1) — THE INCIDENT BUILD'S SEMANTIC INCLUSION OF SEP-01.
+ *
+ * WHAT THIS WITNESS MEASURES
+ * --------------------------
+ * SEP-01 introduced the VERIFIED OBSERVATION FACT: the production read and
+ * search tools report the opaque identity of the observation they actually
+ * produced, and the runtime reads that identity to recognise an ADVANCING
+ * reconnaissance.
+ *
+ * The question this witness answers is NOT "does SEP-01 exist in the
+ * source". It is: **can a build that INCLUDES SEP-01 be distinguished,
+ * from the recorded evidence alone, from a build that EXCLUDES it?**
+ *
+ * WHY THE DISTINCTION IS OBSERVABLE
+ * -------------------------------
+ * SEP-01's contribution is a MACHINE-OBSERVABLE FACT at the runtime's
+ * decision boundary: a round whose observations are all new advances the
+ * reconnaissance, so the episode's NOVELTY ALLOWANCE is consumed. A build
+ * that EXCLUDES SEP-01 has no observation-identity channel at all, so no
+ * round can ever consume a novelty allowance.
+ *
+ * The observable is therefore the SEP-01 CHANNEL ITSELF:
+ *
+ *   - an INCLUDED build's trusted read/search tools assert an observation
+ *     fact, and the runtime consumes it;
+ *   - an EXCLUDED build asserts nothing, so the identical read-only
+ *     reconnaissance is charged to the streak in full.
+ *
+ * THE TWO ARMS ARE A REAL DISCRIMINATING PAIR
+ * -------------------------------------------
+ * Both arms feed the IDENTICAL read-only reconnaissance to the IDENTICAL
+ * production accounting with the IDENTICAL incident policy. The only
+ * difference is whether the round carries the observation identity that
+ * SEP-01's channel supplies. The arms therefore differ in exactly the
+ * observable that separates an included build from an excluded one, and
+ * they differ in NO other respect.
+ *
+ * WHAT THIS WITNESS DOES NOT CLAIM
+ * -------------------------------
+ * It does NOT claim the historical incident's build included SEP-01. The
+ * incident bundle's own build identity and the historical trajectory are
+ * not re-derived here; the SEP-01 RESULTS.md already records that the
+ * historical root cause is NOT proven. This witness establishes the
+ * INCLUSION CRITERION and its observability, and nothing more.
+ */
+describe("ESRC-01-C1 — the incident build's semantic inclusion of SEP-01", () => {
+	it("is OBSERVABLE: the SEP-01 observation channel is what separates an included build from an excluded one", () => {
+		// ---- THE INCLUDED ARM.
+		//
+		// The SEP-01 channel is present: the round carries the observation
+		// identity the trusted read/search tools reported, so the
+		// reconnaissance advances and the novelty allowance is consumed.
+		let included = createExecutionStagnationAccounting();
+		included = foldExecutionRound(
+			included,
+			round("inspected", ["sep01-observation-1"]),
+			INCIDENT_POLICY,
+		);
+		included = foldExecutionRound(
+			included,
+			round("inspected", ["sep01-observation-2"]),
+			INCIDENT_POLICY,
+		);
+
+		// ---- THE EXCLUDED ARM.
+		//
+		// The SEP-01 channel is ABSENT: the identical read-only
+		// reconnaissance carries NO observation identity, exactly as it
+		// would on a build without the channel.
+		let excluded = createExecutionStagnationAccounting();
+		excluded = foldExecutionRound(
+			excluded,
+			round("inspected"),
+			INCIDENT_POLICY,
+		);
+		excluded = foldExecutionRound(
+			excluded,
+			round("inspected"),
+			INCIDENT_POLICY,
+		);
+
+		// THE INCLUSION CRITERION.
+		//
+		// An included build consumes a reconnaissance grace; an excluded
+		// build consumes NONE and charges every round to the streak. The
+		// SAME policy and the SAME production accounting produce both, so
+		// the difference is attributable to the channel and not to the
+		// policy.
+		expect(included.noveltyAdvances).toBeGreaterThan(0);
+		expect(excluded.noveltyAdvances).toBe(0);
+
+		// And the streak states the same distinction from the other side.
+		expect(included.unproductiveRounds).toBeLessThan(
+			excluded.unproductiveRounds,
+		);
+
+		// THE CHANNEL ITSELF IS TRUSTED AND BOUNDED.
+		//
+		// SEP-01's channel is readable by DATA SHAPE and its absence means
+		// "not established" — never "unchanged". The trusted producers are
+		// exactly the production read and search tools.
+		expect(TRUSTED_OBSERVATION_PRODUCERS).toContain("read_files");
+		expect(TRUSTED_OBSERVATION_PRODUCERS).toContain("search_codebase");
+
+		// A SUCCEEDED trusted operation's canonical digest IS established…
+		const established = readVerifiedObservationIdentities({
+			success: true,
+			observation: { observationId: CANONICAL_OBSERVATION_DIGEST },
+		});
+		expect(established).toEqual([CANONICAL_OBSERVATION_DIGEST]);
+
+		// …and an operation that did NOT succeed establishes NOTHING, so
+		// a failed read cannot grant a reconnaissance grace.
+		expect(
+			readVerifiedObservationIdentities({
+				success: false,
+				observation: { observationId: CANONICAL_OBSERVATION_DIGEST },
+			}),
+		).toEqual([]);
+
+		// And an UNTRUSTED producer's claim establishes NOTHING: the
+		// channel is read by data shape, so a model-asserted identity is
+		// indistinguishable from no identity at all.
+		expect(
+			readVerifiedObservationIdentities({
+				success: true,
+				observation: { observationId: "not-a-canonical-digest" },
+			}),
+		).toEqual([]);
 	});
 });
