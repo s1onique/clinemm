@@ -133,12 +133,67 @@ export type ExecutionStagnationRecoveryEvaluationReason =
  * The incumbent distinguishes PLANNING from INJECTION, and this vocabulary
  * preserves that distinction: an instruction that was prepared but never
  * carried by an assembled request is not reported as injected.
+ *
+ * ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01).
+ *
+ * THE TELEMETRY REPAIR.
+ *
+ * The incumbent vocabulary had exactly two tokens, and it UNDERSTATED the
+ * case the runtime actually observes. At the request-assembly boundary the
+ * runtime distinguishes FOUR states, and only two of them were expressible:
+ *
+ *   - the instruction CARRIED the assembled request        -> `injected`
+ *   - the instruction was prepared and inserted into the
+ *     runtime's canonical transcript, but the assembled
+ *     request did not carry it                            -> was expressible
+ *   - the attempt was SUPERSEDED by a later attempt before
+ *     the request was assembled                            -> was NOT expressible
+ *   - the attempt was never observed at the assembly
+ *     boundary at all (the turn ended first)               -> was NOT expressible
+ *
+ * The repair adds the two missing tokens AND splits the negative case, so a
+ * consumer can tell "the runtime did its part and the request-shaping seam
+ * dropped it" from "nothing was ever prepared".
+ *
+ * IT IS TELEMETRY ONLY. It changes NO accounting: the allowance is charged at
+ * the charge boundary exactly as before, the thresholds are untouched, and no
+ * run ceiling is reset. It only makes the OBSERVED outcome expressible.
  */
 export type ExecutionStagnationRecoveryInjectionOutcome =
 	/** The instruction was assembled into the next model request. */
 	| "injected"
-	/** The instruction was prepared but never reached a request. */
-	| "prepared_not_injected";
+	/**
+	 * The instruction was prepared but never reached a request.
+	 *
+	 * SRA-01: this token is RETAINED for backward compatibility. It means
+	 * "prepared, and the assembled request did not carry it" — and it does
+	 * NOT distinguish WHY. The refined token below names the cause.
+	 */
+	| "prepared_not_injected"
+	/**
+	 * SRA-01: the instruction was prepared AND inserted into the runtime's
+	 * canonical transcript, but the assembled provider-bound request did not
+	 * carry it.
+	 *
+	 * THE RUNTIME'S PART WAS DONE. The instruction left the runtime; it did
+	 * not reach the provider. A consumer can therefore distinguish this from
+	 * a case in which the runtime never prepared anything.
+	 */
+	| "prepared_transcript_not_delivered"
+	/**
+	 * SRA-01: the attempt was superseded — a later recovery attempt
+	 * replaced it before the request was assembled.
+	 */
+	| "superseded"
+	/**
+	 * SRA-01: the attempt was never observed at the request-assembly
+	 * boundary, so its outcome is UNKNOWN.
+	 *
+	 * This is the honest token for "the runtime charged the allowance and
+	 * the turn ended before the request was assembled". It is never
+	 * reported as delivered and never as discarded.
+	 */
+	| "unknown";
 
 /**
  * The APPLIED outcome of a terminal stop.

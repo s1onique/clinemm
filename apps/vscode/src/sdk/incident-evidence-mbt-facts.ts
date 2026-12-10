@@ -1133,8 +1133,24 @@ const MBT_DECISION_HISTORY_EVALUATION_REASONS: ReadonlySet<string> = new Set<str
 
 /**
  * The CLOSED vocabulary of a decision-history record's injection outcome.
+ *
+ * ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01).
+ *
+ * The vocabulary is extended by the tokens the runtime can now OBSERVE. The
+ * projection MUST accept them: a closed vocabulary that dropped a token the
+ * runtime emits would silently discard the very fact the repair exists to
+ * record — the loss would be indistinguishable from "never happened".
+ *
+ * `prepared_not_injected` is RETAINED so that records captured before the
+ * repair remain readable.
  */
-const MBT_DECISION_HISTORY_INJECTION_OUTCOMES: ReadonlySet<string> = new Set<string>(["injected", "prepared_not_injected"])
+const MBT_DECISION_HISTORY_INJECTION_OUTCOMES: ReadonlySet<string> = new Set<string>([
+	"injected",
+	"prepared_not_injected",
+	"prepared_transcript_not_delivered",
+	"superseded",
+	"unknown",
+])
 
 /**
  * The CLOSED vocabulary of a decision-history record's terminal outcome.

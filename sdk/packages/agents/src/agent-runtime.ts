@@ -10435,6 +10435,21 @@ export class AgentRuntime {
 			// The instruction was charged but did NOT reach this request.
 			// It is recorded as an explicit NEGATIVE observation: prepared,
 			// not included. It is never reported as injected.
+			//
+			// ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01).
+			//
+			// THE REFINED NEGATIVE TOKEN.
+			//
+			// The runtime inserted the corrective instruction into its OWN
+			// canonical transcript at the charge boundary, so the runtime's
+			// part was DONE. What failed is the request-shaping seam
+			// downstream of it. The incumbent vocabulary could not express
+			// that, so a consumer could not tell "the runtime prepared it and
+			// the seam dropped it" from "the runtime never prepared it".
+			//
+			// This is a TELEMETRY refinement ONLY: the accounting is
+			// untouched, the thresholds are untouched, and no run ceiling is
+			// reset. The allowance was charged exactly as before.
 			this.recordExecutionStagnationDecision({
 				kind: "recovery_injection",
 				iteration: pending.iteration,
@@ -10443,7 +10458,7 @@ export class AgentRuntime {
 				...(pending.chargeSeq !== undefined
 					? { chargeSeq: pending.chargeSeq }
 					: {}),
-				injectionOutcome: "prepared_not_injected",
+				injectionOutcome: "prepared_transcript_not_delivered",
 			});
 			this.pendingExecutionStagnationInjection = undefined;
 			return;
