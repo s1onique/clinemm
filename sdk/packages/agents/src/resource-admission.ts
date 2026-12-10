@@ -359,6 +359,24 @@ export class ResourceAdmissionEnvelope implements AgentResourceBudget {
 		validateLimit("maxElapsedMs", limits.maxElapsedMs);
 		if (limits.maxLogicalRequests !== undefined) {
 			this.maxLogicalRequests = limits.maxLogicalRequests;
+			// TRBC-01 — the operator's own declaration IS the ABSOLUTE logical
+			// authorization.
+			//
+			// AER-02 keeps ALLOCATION (`maxLogicalRequests`) and ABSOLUTE
+			// AUTHORIZATION (`authorizedLogicalRequests`) apart, and
+			// `admitLogicalRequest()` enforces the ABSOLUTE authorization
+			// FIRST. This operator-owned boundary was never raising it, so the
+			// absolute ceiling stayed frozen at the value the envelope was
+			// CONSTRUCTED with: every later operator extension raised only the
+			// allocation, the absolute branch then refused the admission, and
+			// the extension was silently ineffective.
+			//
+			// The absolute authorization may only ever be raised through this
+			// boundary (see `delegateAdditiveGrantAuthority`), so this is the
+			// one transition that must keep the two facts consistent. It stays
+			// fail-closed: a declaration BELOW the live allocation still
+			// narrows both, and the CONSUMED count is never reset.
+			this.authorizedLogicalRequests = limits.maxLogicalRequests;
 		}
 		if (limits.maxPhysicalAttempts !== undefined) {
 			this.maxPhysicalAttempts = limits.maxPhysicalAttempts;
